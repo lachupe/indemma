@@ -2,15 +2,19 @@
 lower room (footing), the land never rises over a lower room's floor (nothing covered), a drop of FACE_DROP or more has a face, and a body of
 water lies at its rooms' floor with the world water's kind (the words' only where it opens on none). Rules any correct frame satisfies, no
 map state."""
+import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from bake.side_pieces import frame_coast as fc
 from bake.side_pieces import frame_land as fl
 from bake.side_pieces import shell_rock  # noqa: E402
 from bake.side_pieces import side_frames as sf  # noqa: E402
@@ -716,38 +720,155 @@ class SeaFromTheMask(Rules, unittest.TestCase):
         self.assertFalse((land.water[yard] > 0).any(), "sea in a yard the rooms close round")
 
 
-class HandLand(Rules, unittest.TestCase):
-    """A hand's land (HAND_LAND) in a frame whose world sea mask holds the sea all round it (the coast study's C2: the mask's coast on
-    Harlond's own land): no sea on its points, the mask's or a hand sea's; the sea elsewhere is the mask's as before."""
+class StatedCoast(Rules, unittest.TestCase):
+    """A space whose coast a hand states (data/overlays/frame_sides_hand.json, frame_coast.py): a town north of a gulf that opens west, with a yard
+    between its houses, a quay, a pier, a pond, a jetty room of the sea on rocks and a bridge over a stream. Land is the default; the sea stands
+    in the gulf, before the fronts and under the decks alone."""
 
-    def setUp(self):
-        self.rows = {"60": row(1, 0, 0, terrain="CITY"), "61": row(2, 0, 0, terrain="CITY"), "62": row(2, 0, 1, terrain="CITY")}
-        self.saved = (fl.HAND_LAND, fl.HAND_SEA)
-        fl.HAND_LAND = {"f": [(3.0, -10.0, 10.0, 10.0)]}       # east of the rooms
-        fl.HAND_SEA = {"f": [(3.0, 0.0, 4.0, 1.0)]}           # a hand sea inside it: the land wins
-        fronts = {"sides": {"60": ["west"]}, "by": "world", "sea_at": lambda x, y: np.ones(np.shape(x), bool), "frame": "f"}
-        self.land = fl.make(self.rows, {}, fronts=fronts)
-        self.sea = next(b for b in self.land.bodies if b["kind"] == "sea")
-        px, _ = game_axes(self.land)
-        self.px = np.broadcast_to(px, self.land.height.shape)
+    COAST = {
+        "gulf": [[-12, -7, 4.5], [6, -7, 4.5], [10, -7, 2]],
+        "rocks": [{"line": [[4, -3.4, 0.3], [4, -4.4, 0.5]], "top": -0.12, "reason": "r"}],
+        "fronts": [{"at": [3, 0, "south"], "reason": "r"}],
+        "levels": [{"at": [7, 0], "level": -0.35, "reason": "r"}],
+        "streams": [{"line": [[-1.5, 3, 0.2], [-4, 3, 0.3]], "level": -0.55, "current": "west", "under": [[-3, 3]],
+                     "wood": [[-1, 3, 0.8], [-2, 3, 0.8]], "reason": "r"}],
+    }
 
-    def tearDown(self):
-        fl.HAND_LAND, fl.HAND_SEA = self.saved
+    @classmethod
+    def setUpClass(cls):
+        city = {"terrain": "CITY"}
+        ring = [(x, y) for x in range(0, 3) for y in range(0, 3) if (x, y) != (1, 1)]
+        cls.rows = {str(100 + k): row(x, y, 0, **city) for k, (x, y) in enumerate(ring)}
+        cls.rows.update({"200": row(3, 0, 0, **city), "202": row(4, -3, 0, terrain="SHALLOW", water="sea"),
+                         "203": row(7, 0, 0, terrain="WATER", water="lake"), "204": row(7, -1, 0, terrain="WATER", water="lake"),
+                         "205": row(-3, 3, 0, **city), "206": row(2, 0, 1, **city), "207": row(3, -2, 0, **city), "208": row(4, -2, 0, **city)})
+        cls.facts = {"207": {"name": "A Pier", "deck_front": "pier"}, "208": {"name": "A Pier", "deck_front": "pier"},
+                     "202": {"name": "A Jetty", "deck_front": "jetty"}}
+        cls.table = {"frames": {"f": {"rooms": cls.rows}}, "edges": []}
+        cls.coast = fc.on_lattice(cls.COAST)
+        cls.land = fl.make_all(cls.table, cls.facts, coasts={"f": cls.coast})["f"]
+        cls.by_kind = {b["kind"]: b for b in cls.land.bodies}
+        cls.sea = cls.land.water == cls.by_kind["sea"]["id"]
+        px, py = fl.point_axes(cls.land.west, cls.land.north, cls.land.wide, cls.land.deep)
+        cls.gx, cls.gy = np.meshgrid(px, py)
+        cls.inside = np.zeros(cls.sea.shape, bool)
+        for r in cls.rows.values():
+            cls.inside |= mask(cls.land, r)
 
-    def test_no_sea_on_the_hands_land(self):
-        wet = self.land.water == self.sea["id"]
-        self.assertTrue(np.any(self.px >= 3.0), "the frame reaches the hand's land")
-        self.assertFalse(wet[self.px >= 3.0].any(), "sea on the hand's land")
+    def test_no_mask_of_the_worlds_sea_is_asked_for(self):
+        asked = []
+        real = fl.sea_fronts
+        with mock.patch.object(fl, "sea_fronts", lambda table, fid, facts, folder, *rest: asked.append(folder) or real(table, fid, facts, None, *rest)):
+            fl.make_all(self.table, self.facts, folder="a world", coasts={"f": self.coast})
+            fl.make_all(self.table, self.facts, folder="a world")
+        self.assertEqual(asked, [None, "a world"])
 
-    def test_the_sea_elsewhere_is_the_masks(self):
-        wet = self.land.water == self.sea["id"]
-        self.assertTrue(np.all(wet[(self.px < 0.5) & (self.land.kind == fl.OPEN)]), "the mask's sea west of the rooms")
-        self.assert_nothing_covered(self.land, self.rows)
+    def test_the_sea_traces_to_the_gulf_a_front_or_a_deck(self):
+        way = float(np.hypot(*(a - b for a, b in zip(fc.wander(self.gx, self.gy), (self.gx, self.gy)))).max())
+        gulf = fc.outside_line(self.coast["gulf"], self.gx, self.gy) <= way
+        x0, y0, x1, _ = fl.lattice_rect(self.rows["200"])
+        front = (self.gy < y0) & (self.gy >= y0 - fc.WATERFRONT - 2 * way) & (self.gx > x0 - way) & (self.gx < x1 + way)
+        self.assertFalse((self.sea & ~gulf & ~front & ~self.inside).any())
 
-    def test_the_hands_lands_are_rectangles(self):
-        for fid, boxes in self.saved[0].items():
-            for x0, y0, x1, y1 in boxes:
-                self.assertTrue(x0 < x1 and y0 < y1, (fid, x0, y0, x1, y1))
+    def test_a_yard_between_houses_and_the_ground_past_the_town_are_land(self):
+        self.assertFalse(self.land.water[mask(self.land, row(1, 1, 0))].any())
+        self.assertFalse(self.land.water[0].any(), "the land's north edge")
+
+    def test_the_gulf_is_one_water_open_to_the_west(self):
+        self.assertTrue(self.sea[:, 0].any(), "the gulf ends inside the land")
+        start = np.zeros(self.sea.shape, bool)
+        start[:, 0] = True
+        self.assertTrue(np.array_equal(fc.flood(start, self.sea), self.sea), "a sea of its own")
+
+    def test_the_quay_and_the_piers_have_water(self):
+        x0, y0, x1, _ = fl.lattice_rect(self.rows["200"])
+        before = (self.gy < y0) & (self.gy > y0 - 1.0) & (self.gx > x0) & (self.gx < x1)
+        self.assertTrue(np.all(self.sea[before]))
+        self.assertFalse(self.sea[mask(self.land, self.rows["200"])].any(), "sea under the quay")
+        for rid in ("207", "208"):
+            self.assertTrue(np.all(self.sea[mask(self.land, self.rows[rid])]), rid)
+
+    def test_the_pond_stands_behind_a_bank_over_the_sea(self):
+        lake, sea = self.by_kind["lake"], self.by_kind["sea"]
+        self.assertEqual(lake["level"], -0.35)
+        self.assertGreater(lake["level"], sea["level"])
+        pond = self.land.water == lake["id"]
+        pad = np.pad(pond, 1)
+        beside = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~pond
+        self.assertFalse((beside & self.sea).any(), "the pond touches the sea")
+        self.assertTrue(np.all(self.land.height[beside] > lake["level"]), "the pond's bank lies under its water")
+
+    def test_the_jetty_of_the_sea_stands_on_rock_and_keeps_its_water(self):
+        here = mask(self.land, self.rows["202"])
+        self.assertTrue(np.all(self.sea[here]))
+        self.assertGreater(float(self.land.height[here].max()), self.by_kind["sea"]["level"], "no rock over the water")
+        self.assertLess(float(self.land.height[here].max()), top(self.rows["202"]), "rock through the jetty's floor")
+        south = mask(self.land, row(4, -4.4, 0, w=0.4, h=0.4))
+        self.assertTrue(np.all(self.land.water[south & (self.land.height > self.by_kind["sea"]["level"])] == 0))
+        self.assertTrue(np.any(self.land.height[south] > self.by_kind["sea"]["level"]), "the rock past the jetty")
+
+    def test_the_stream_runs_under_its_bridge_out_of_its_wood(self):
+        stream = self.by_kind["river"]
+        self.assertEqual(stream["current"], fl.FLOW_AXIS["west"])
+        here = self.land.water == stream["id"]
+        self.assertTrue((here & mask(self.land, self.rows["205"])).any(), "no stream under the bridge")
+        self.assertTrue((here & ~self.inside).any())
+        wood = (fc.outside_line(self.coast["streams"][0]["wood"], self.gx, self.gy) <= 0.0) & (self.land.kind == fl.OPEN)
+        self.assertTrue(wood.any() and np.all(self.land.cover[wood] == fl.ground_layer("FOREST")))
+
+    def test_the_water_rules_hold(self):
+        self.assertEqual({k: v for k, v in fl.water_faults(self.land, self.rows).items() if v}, {})
+
+    def test_no_coast_past_the_rooms_runs_straight_on_a_cell_line(self):
+        for sea, inside in ((self.sea, self.inside), (self.sea.T, self.inside.T)):
+            for k in range(fl.PER, sea.shape[0], fl.PER):
+                run = 0
+                for edge in (sea[k - 1] != sea[k]) & ~inside[k - 1] & ~inside[k]:
+                    run = run + 1 if edge else 0
+                    self.assertLessEqual(run, 2 * fl.PER)
+
+    def test_a_cliff_keeps_the_lands_height_at_the_shore(self):
+        cliff = dict(self.COAST, cliffs=[{"line": [[-12, -2.5, 2], [2, -2.5, 2]], "reason": "r"}])
+        steep = fl.make_all(self.table, self.facts, coasts={"f": fc.on_lattice(cliff)})["f"]
+        dry = (steep.water == 0) & (steep.kind == fl.OPEN) & (self.gx < 0) & (self.gy < 0) & (self.gy > -3)
+        self.assertGreater(float(steep.height[dry].min()), float(self.land.height[dry].min()) + 0.3)
+
+
+class CoastFile(unittest.TestCase):
+    """frame_coast.read(): the hand's file is refused where a statement is broken, and every space it states a coast for is a space with a
+    gulf."""
+
+    def read(self, coast, reason="r"):
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, fc.FILE), "w", encoding="utf-8") as handle:
+                json.dump({"spaces": {"f": {"reason": reason, "coast": coast}}}, handle)
+            return fc.read(folder)
+
+    def test_a_cells_number_is_its_middle(self):
+        out = self.read({"gulf": [[0, 0, 1], [1, 0, 1]], "levels": [{"at": [3, 4], "level": -0.3, "reason": "r"}]})["f"]
+        self.assertEqual(out["gulf"], [[0.5, 0.5, 1], [1.5, 0.5, 1]])
+        self.assertEqual(out["levels"][0]["at"], [3.5, 4.5])
+
+    def test_broken_statements_are_refused(self):
+        gulf = [[0, 0, 1], [1, 0, 1]]
+        for coast in ({"gulf": gulf[:1]}, {"keeps": []}, {"gulf": gulf, "fronts": [{"at": [0, 0, "up"], "reason": "r"}]},
+                      {"gulf": gulf, "keeps": [{"line": gulf}]}, {"gulf": gulf, "rocks": [{"line": gulf[:1], "top": 0, "reason": "r"}]}):
+            with self.subTest(coast=coast), self.assertRaises(ValueError):
+                self.read(coast)
+        with self.assertRaises(ValueError):
+            self.read({"gulf": gulf}, reason="")
+
+    def test_a_front_or_a_level_where_nothing_stands_is_refused(self):
+        rects = {"1": (0.0, 0.0, 1.0, 1.0)}
+        with self.assertRaises(ValueError):
+            fc.with_fronts({"fronts": [{"at": [5.5, 0.5, "west"]}]}, None, rects)
+        with self.assertRaises(ValueError):
+            fc.with_levels({"levels": [{"at": [0.5, 0.5], "level": 0}]}, [], rects)
+
+    def test_the_file_reads_and_no_file_is_no_coast(self):
+        self.assertTrue(fc.read())
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(fc.read(folder), {})
 
 
 class SideGround(unittest.TestCase):
