@@ -17,7 +17,9 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools"), os.path.join(ROOT, "tools", "images")]
 
+import asset_list  # noqa: E402
 import made_for  # noqa: E402
+import plain_words  # noqa: E402
 import player_bodies  # noqa: E402
 import tripo_install  # noqa: E402
 from thingsdb import core, made  # noqa: E402
@@ -55,6 +57,20 @@ class Describe(unittest.TestCase):
         self.assertEqual([(m["source"], m.get("take_of"), core.installed_file(m)) for m in record["models"]],
                          [("tripo/fish-p1b", "tripo/fish-p2", ""), ("tripo/fish-p2", None, FISH)])
 
+    def test_a_row_that_names_only_its_job_was_made_by_that_job(self):
+        for source, rows in (("meshy/warden", 1), ("tripo/warden-p2", 2)):
+            record = core.new_record("creature:warden", {})
+            record["models"] = [{"job": "keep/meshy/warden", "md5": "1", "verdict": "accepted", "installed": {"asset": FISH}}]
+            core.describe({"creature:warden": record}, "a warden", ["warden"], source=source, asset=FISH)
+            self.assertEqual((len(record["models"]), record["models"][-1].get("md5")), (rows, "1" if rows == 1 else None))
+
+    def test_a_filled_why_is_never_overwritten(self):
+        known = {}
+        core.describe(known, "a boat", ["boat"], source="meshy/boat", why="the user's words")
+        for _ in range(2):
+            record = core.describe(known, "a boat", ["boat"], source="meshy/boat", why="seen beside the installed one")
+        self.assertEqual((record["models"][0]["why"], record["models"][0]["note"]), ("the user's words", "seen beside the installed one"))
+
     def test_a_deleted_model_keeps_its_words_and_no_source(self):
         record = core.describe({}, "no fish: a bent sheet", ["fish"], source="tripo/fish-p1", verdict="deleted", deleted="deleted by the user's word")
         row = record["models"][0]
@@ -81,6 +97,10 @@ class Inventory(unittest.TestCase):
         for name in ("sword.glb", "sword_preview.glb", "finished-leaf.glb"):
             self.put("keep/meshy/" + name, "glb")
         self.put("keep/meshy/briar/model.glb", "glb")
+        for name in ("b2-P2.zip", "b2-P7-kraken.zip", "tc9-C31.zip", "tc9-C31b.zip"):
+            self.put("keep/tripo-studio/b2/_inbox/" + name.replace("b2-", "tc9-"), "zip")
+        self.put("keep/tripo-studio/b2/finished/C31-dog.glb", "glb")
+        self.put("keep/tripo-studio/bodies/installed-1223/a.glb", "glb")
         self.put("data/props/meshy_kits/bushes.json", json.dumps({"kit": "bushes", "dest": "assets/props/bushes", "items": {"1": {
             "name": "Briar", "skip": True, "target": {"none": "retired by the user"}, "source_file": {"path": "briar/model.glb"}}}}))
         known = {}
@@ -107,17 +127,46 @@ class Inventory(unittest.TestCase):
                          {"tripo/fish-p1b": "used", "tripo/fish-p0": "earlier", "tripo/owl-p1": "installed", "meshy/fox": "kept",
                           "meshy/unknown": "unrecorded", "meshy/ugly": "rejected", "tripo/fish-gone": "deleted",
                           "meshy/sword.glb": "unrecorded", "meshy/briar": "rejected",
-                          "tripo-studio/b2/finished/P2.glb": "unrecorded", "tripo-studio/b1/pictures/P3-heron-back.png": "picture"})
+                          "tripo-studio/b2/finished/P2.glb": "unrecorded", "tripo-studio/b2/finished/C31-dog.glb": "unrecorded",
+                          "tripo-studio/b2/_inbox/tc9-C31.zip": "unrecorded", "tripo-studio/b2/_inbox/tc9-P7-kraken.zip": "unrecorded", "tripo-studio/b1/pictures/P3-heron-back.png": "picture"})
         self.assertEqual(sum(sum(row.values()) for row in made.totals(self.entries).values()), len(self.entries))
 
     def test_a_plain_word_finds_the_body_and_the_mob_that_uses_it(self):
         hits = made.search(self.entries, ["trout"])
         self.assertEqual((hits[0]["source"], hits[0]["files"], hits[0]["mobs"]), ("tripo/fish-p1b", [FISH], ["brook trout"]))
-        self.assertEqual([e["source"] for e in made.search(self.entries, ["owls"])], [])
+        self.assertEqual([e["source"] for e in made.search(self.entries, ["owls"])], ["tripo/owl-p1"])
         self.assertEqual([e["source"] for e in made.search(self.entries, ["owl"])], ["tripo/owl-p1"])
 
     def test_a_retired_piece_says_whose_word_took_it_out(self):
         self.assertEqual([e["why"] for e in self.entries if e["source"] == "meshy/briar"], ["retired by the user"])
+
+    def test_the_rows_without_a_record_or_words_are_counted_in_every_state(self):
+        found = made.lacking([{"record": "", "shows": ""}, {"record": "kit:x", "shows": ""}, {"record": "a", "shows": "b"}])
+        self.assertEqual(found, {"no record": 1, "no words": 2})
+
+    def test_a_file_belongs_to_one_entry(self):
+        second = core.new_record("creature:copy", {})
+        second["models"] = [{"source": "meshy/fox", "shows": "a fox", "names": ["fox"], "verdict": "candidate", "installed": {"asset": FISH}}]
+        core.save(second, os.path.join(self.root, "data", "things"))
+        entries, _note = made.inventory(self.root, self.keep, {FISH: ("used", "")})
+        self.assertEqual(sum(FISH in e["files"] for e in entries), 1)
+
+    def test_without_a_census_nothing_is_called_undrawn(self):
+        entries, _note = made.inventory(self.root, self.keep, {})
+        lines = [made.lines_of(e)[0] for e in entries if e["state"] == "installed"]
+        self.assertTrue(lines)
+        self.assertEqual([line for line in lines if "not known" not in line], [])
+
+    def test_a_list_of_models_is_no_use_of_one(self):
+        rows = {"a": {"status": "named", "named_by": sorted(asset_list.CATALOGUE_ONLY)}, "b": {"status": "named", "named_by": ["baked edges"]},
+                "gone": {"status": "may"}}
+        self.assertEqual(list(made.current_list({"pieces": rows}, {"a": {}, "b": {}})["pieces"]), ["b"])
+
+    def test_a_folder_name_speaks_only_for_what_has_no_words(self):
+        entry = {**made.entry_of("meshy/golem-sheet", "meshy"), "shows": "an axe", "names": ["axe"], "mobs": [], "pool": "", "pool_mobs": [],
+                 "pieces": [], "state": "kept"}
+        self.assertEqual((made.search([entry], ["golem"]), made.search([entry], ["golem"], deep=True)), ([], [entry]))
+        self.assertEqual(len(made.search([{**entry, "shows": "", "names": []}], ["golem"])), 1)
 
     def test_a_word_matches_whole(self):
         self.assertEqual(made.search(self.entries, ["ow"]), [])
@@ -129,6 +178,18 @@ class Inventory(unittest.TestCase):
         out = os.path.join(self.root, "sheet.jpg")
         self.assertEqual(made.contact_sheet([("a", "used", picture), ("b", "kept", "")], out), 1)
         self.assertTrue(os.path.getsize(out))
+
+
+class PlainWords(unittest.TestCase):
+    def test_singular_and_plural_find_each_other(self):
+        for asked, text in (("horses", "a brown horse"), ("wolves", "Grey_Wolf.glb"), ("wolf", "two wolves"), ("spiders", "spider"),
+                            ("trouts", "trout"), ("swords", "Sword2.glb"), ("berry", "red berries"), ("dwarves", "dwarf"), ("torches", "torch"),
+                            ("man", "two horsemen"), ("horsemen", "a horseman"), ("wolf cubs", "wolf cub")):
+            self.assertEqual(plain_words.says(text, [asked]), asked != "man", (asked, text))
+
+    def test_a_part_of_a_word_is_no_match(self):
+        for asked, text in (("cat", "location"), ("rat", "generated"), ("glass", "a glas"), ("ass", "a glass")):
+            self.assertFalse(plain_words.says(text, [asked]), (asked, text))
 
 
 class Installers(unittest.TestCase):

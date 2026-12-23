@@ -56,6 +56,7 @@ sys.path[:0] = [ROOT, HERE]
 import release_set  # noqa: E402
 import store_check  # noqa: E402
 import asset_find  # noqa: E402
+import plain_words  # noqa: E402
 from bake.shared import paths  # noqa: E402
 from thingsdb import made  # noqa: E402
 
@@ -213,14 +214,8 @@ def request_row(root, thing, place, ticket, importance="P2", klass="prop"):
 
 # --- find --------------------------------------------------------------------------------------------------------------
 
-def words_match(text, words):
-    low = text.lower()
-    return all(w in low for w in words)
-
-
 def find(root, words, lib=None):
-    """{section: [lines]} of what matches every word (case-insensitive) in the library, the things and the requests."""
-    words = [w.lower() for w in words]
+    """{section: [lines]} of what has every word (tools/plain_words.py) in the library, the things and the requests."""
     lib = lib if lib is not None else library(root)
     held = released(root, lib)
     out = collections.OrderedDict((k, []) for k in ("files", "things", "requests"))
@@ -229,7 +224,7 @@ def find(root, words, lib=None):
         for inner, size in sorted(files.items()):
             if inner.endswith(".import") or release_set.is_licence(inner):
                 continue
-            if words_match(folder + "/" + inner, words):
+            if plain_words.says(folder + "/" + inner, words):
                 state = "released" if inner in held[name] else "library only"
                 if inner in marks:
                     state += ", reserved: " + marks[inner]
@@ -242,7 +237,7 @@ def find(root, words, lib=None):
             continue
         text = " ".join([rel, str(d.get("id", "")), " ".join(map(str, d.get("aliases", []) or [])),
                          json.dumps(d.get("subject", ""))])
-        if words_match(text, words):
+        if plain_words.says(text, words):
             out["things"].append("%s  status %s, %d models" % (rel, d.get("status", "?"), len(d.get("models", []) or [])))
     try:
         with open(os.path.join(root, REQUESTS)) as handle:
@@ -250,7 +245,7 @@ def find(root, words, lib=None):
     except OSError:
         rows = []
     for l in rows:
-        if words_match(l, words):
+        if plain_words.says(l, words):
             cells = [c.strip() for c in l.strip("|").split("|")]
             out["requests"].append("%s  %s  status: %s" % (cells[0], cells[1][:70], cells[4] if len(cells) > 4 else "?"))
     return out
@@ -277,7 +272,7 @@ def show_made(hits, limit=25):
 def sheet_of(hits, pieces, out, limit=60):
     keep = made.keep_folder()
     images = paths.store("images")
-    tiles = [(made.title(e), made.STATE_WORDS[e["state"]], made.picture_file(e, keep)) for e in hits]
+    tiles = [(made.title(e), made.state_words(e), made.picture_file(e, keep)) for e in hits]
     tiles += [(h["piece"], "piece of " + h["kit"], asset_find.picture_path(images, h["picture"])) for h in pieces]
     if not tiles:
         return
@@ -295,7 +290,7 @@ def cmd_find(a):
     show_made(hits)
     for note in notes:
         print("  note: " + note)
-    found = find(ROOT, [w.lower() for w in a.words])
+    found = find(ROOT, a.words)
     show_find(found)
     if not (pieces or hits or any(found.values())):
         print("nothing matches %s" % " ".join(a.words))
@@ -334,15 +329,16 @@ def cmd_used(a):
     entries, _note = made.inventory(ROOT, uses=uses)
     rows = [r for r in made.used_files(entries, uses) if not a.tool or r["made_by"] == a.tool]
     if a.words:
-        rows = [r for r in rows if words_match(" ".join([r["file"], r["shows"], r["use"], *r["names"]]), [w.lower() for w in a.words])]
+        rows = [r for r in rows if plain_words.says(" ".join([r["file"], r["shows"], r["use"], *r["names"]]), a.words)]
     counts = collections.Counter(r["made_by"] for r in rows)
     if a.json:
         print(json.dumps({"totals": counts, "files": rows}, indent=1, ensure_ascii=False))
         return 0
     if a.words or a.list:
         for r in rows:
-            print("%s  [%s]\n    shows: %s\n    use: %s" % (r["file"], r["made_by"], r["shows"] or "not said", r["use"]))
+            print("%s  [%s, %s]\n    shows: %s\n    use: %s" % (r["file"], r["made_by"], r["where"], r["shows"] or "not said", r["use"]))
     print("model files the game uses: %d (%s)" % (len(rows), ", ".join("%s %d" % c for c in counts.most_common())))
+    print("generated ones without words for what they show: %d" % sum(1 for r in rows if r["made_by"] != "not generated" and not r["shows"]))
     return 0
 
 

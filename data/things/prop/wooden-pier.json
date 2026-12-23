@@ -24,12 +24,13 @@
     "dock",
     "boardwalk"
    ],
+   "note": "matched by side-by-side render with the installed model (same shape and details; triangle count differs)",
    "picture": "inventory-1223/remesh-wooden-pier",
    "shows": "long wooden plank pier on posts",
    "source": "meshy/remesh-wooden-pier",
    "verdict": "accepted",
    "when": "2026-10-10",
-   "why": "matched by side-by-side render with the installed model (same shape and details; triangle count differs)"
+   "why": "A landing's planks (props kind \"landing\", beside the plank pile)."
   }
  ],
  "pictures": [],

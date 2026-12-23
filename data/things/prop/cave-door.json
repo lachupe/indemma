@@ -25,12 +25,13 @@
     "rock door",
     "lantern"
    ],
+   "note": "community download remeshed; matched by side-by-side render with the installed model (same shape and details; triangle count differs)",
    "picture": "inventory-1223/remesh-cave-door",
    "shows": "rock pile with an arched wooden door and lantern glow",
    "source": "meshy/remesh-cave-door",
    "verdict": "accepted",
    "when": "2026-10-10",
-   "why": "community download remeshed; matched by side-by-side render with the installed model (same shape and details; triangle count differs)"
+   "why": "A cave entered through a door (EntranceModels \"cave_door\": MUME's DOOR on the way in); the user, 2026-10-10: \"cave entrance with a door\"."
   }
  ],
  "pictures": [],

@@ -26,6 +26,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import plain_words  # noqa: E402
+
 from bake.shared import paths  # noqa: E402
 ROOT = paths.ROOT
 
@@ -96,7 +98,6 @@ def search(words, culture='', deep=False):
     cultures = kit_cultures()
     draws = drawn_by(load('data/props/rules.json')['kinds'])
     pics = pictures_by_asset()
-    words = [w.lower() for w in words]
     hits = []
     for key, p in pieces.items():
         if not isinstance(p, dict):
@@ -104,8 +105,8 @@ def search(words, culture='', deep=False):
         kit = str(p.get('kit', ''))
         made_in = cultures.get(kit, '')
         pic, prompts = pics.get(str(p.get('path', '')).replace('res://', ''), ('', ''))
-        text = ' '.join([key, kit, str(p.get('what', '')), prompts if deep else '']).lower().replace('_', ' ')
-        if not all(re.search(r'\b' + re.escape(w), text) for w in words) or (culture and made_in != culture):
+        text = ' '.join([key, kit, str(p.get('what', '')), prompts if deep else ''])
+        if not plain_words.says(text, words) or (culture and made_in != culture):
             continue
         hits.append({'piece': key, 'kit': kit, 'culture': made_in, 'drawn_by': draws.get(key, []), 'what': str(p.get('what', '')),
                      'picture': str(p.get('picture') or pic)})

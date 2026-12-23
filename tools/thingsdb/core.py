@@ -187,24 +187,32 @@ def owner(known, asset, source):
                 return record, row
     for record in known.values():
         for row in record.get('models', []):
-            if source and source in (row.get('source'), row.get('was')) and (not asset or not installed_file(row)):
+            if source and source in made_by(row) and (not asset or not installed_file(row)):
                 return record, row
     return None, None
+
+
+def made_by(row):
+    """The job paths a model row names as its maker: its `source`, the folder it `was`, or the older `job` with or without its store."""
+    job = str(row.get('job') or '').strip('/')
+    job = job.split('/', 1)[1] if job.startswith(('keep/', 'storage/')) else job
+    return {p for p in (row.get('source'), row.get('was'), *((job, *(s + job for s in STORES)) if job else ())) if p}
 
 
 def describe(known, shows, names, source='', asset='', family='creature', thing='', take_of='', **facts):
     """Records what a made model shows in the record that has it, else in `thing`, in the record of the better take, or in
     a new one named after its first name. `known` is records(); returns the changed record, which the caller saves. The same
-    asset installed from another job keeps the old row, as an earlier take of the new one."""
+    asset installed from another job keeps the old row, as an earlier take of the new one. A `why` a row has stays: a new one
+    goes into its `note`."""
     names, asset = search_names(names), asset.removeprefix('res://')
     if not str(shows).strip() or not names:
         raise ValueError('a made model needs plain words for what it shows and at least one search name')
     record, row = owner(known, asset, source)
-    if row is not None and asset and source and row.get('source') not in (None, source) and installed_file(row) == asset:
+    if row is not None and asset and source and made_by(row) and source not in made_by(row) and installed_file(row) == asset:
         old = {k: v for k, v in row.items() if k != 'installed'}
         old['take_of'] = source
         record['models'].insert(record['models'].index(row), old)
-        for key in ('md5', 'bytes', 'job', 'file', 'task', 'when', 'why', 'picture', 'judged_by', 'take_of'):
+        for key in ('md5', 'bytes', 'job', 'file', 'task', 'when', 'why', 'picture', 'judged_by', 'take_of', 'note'):
             row.pop(key, None)
     if row is None:
         better = owner(known, '', take_of)[0] or owner(known, '', source)[0]
@@ -215,6 +223,8 @@ def describe(known, shows, names, source='', asset='', family='creature', thing=
         row = {'verdict': 'accepted' if asset else 'candidate'}
         record.setdefault('models', []).append(row)
     row.update({'shows': ' '.join(str(shows).split()), 'names': names})
+    if facts.get('why') and row.get('why') not in (None, '', facts['why']):
+        facts['note'] = facts.pop('why')
     row.update({k: v for k, v in dict(facts, source=source, take_of=take_of).items() if v})
     if asset and installed_file(row) != asset:
         row['installed'] = {'asset': asset}

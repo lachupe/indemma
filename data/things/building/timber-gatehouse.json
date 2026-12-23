@@ -24,12 +24,13 @@
     "timber gatehouse",
     "towers"
    ],
+   "note": "holes in the walkway wall; matched by side-by-side render with the installed model (same shape and details; triangle count differs)",
    "picture": "inventory-1223/remesh-timber-gatehouse",
    "shows": "gatehouse of two stone and timber towers joined by a covered wooden walkway",
    "source": "meshy/remesh-timber-gatehouse",
    "verdict": "accepted",
    "when": "2026-10-10",
-   "why": "holes in the walkway wall; matched by side-by-side render with the installed model (same shape and details; triangle count differs)"
+   "why": "A guardpost's look (EntranceModels \"guardpost\": a gate, house or hut whose words say guard, outpost, watch-house, garrison)."
   }
  ],
  "pictures": [],

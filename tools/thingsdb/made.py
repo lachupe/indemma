@@ -19,7 +19,8 @@ Where each fact comes from:
 
 States (one each, the first that holds):
   used             a file made from it is reached by the game
-  installed        a file made from it is in the library or the release, and nothing draws it
+  installed        a file made from it is in the library or the release (the row says which), and nothing draws it: a table that
+                   only lists models (asset_list.CATALOGUE_FILES) is no use
   rejected         the record rejects it, a kit catalogue retired it, it lies in a rejected/ folder, or no model came back
   deleted          its files are gone from keep/ by the user's word; the record says when and why
   earlier          the record names a better take (`take_of`), or another take of the same record is the installed one
@@ -37,12 +38,14 @@ import os
 import re
 import subprocess
 
+import asset_list
+import plain_words
 from bake.shared import paths
 from thingsdb import core
 
 STORES = tuple(s.rstrip("/") for s in core.STORES)
 STATES = ("used", "installed", "kept", "earlier", "rejected", "deleted", "picture", "unrecorded")
-STATE_WORDS = {"used": "used in the game", "installed": "installed, drawn by nothing", "kept": "kept, not installed",
+STATE_WORDS = {"used": "used in the game", "installed": "installed, drawn by nothing", "unknown": "installed, use not known on this machine", "kept": "kept, not installed",
                "earlier": "earlier take or duplicate", "rejected": "rejected or broken", "deleted": "deleted from keep/", "picture": "picture, never a model",
                "unrecorded": "unrecorded"}
 MODEL_FILES = (".glb", ".gltf", ".fbx", ".obj")
@@ -163,6 +166,20 @@ def loose_files(top):
     return [os.path.join(top, n + ".glb") for n in stems if not n.startswith("finished-") and not any(n.startswith(o + "_") for o in stems)]
 
 
+def other_takes(folder):
+    """The downloads of a batch no finished body came from: each zip of _inbox/ is one generated body, and of those with one
+    code (C31, C31b) the last is the one that was finished."""
+    def code(name):
+        return re.sub(r"^tc\d+[a-z]?-", "", os.path.splitext(name)[0]).split("-")[0].lower()
+    done = {re.sub(r"[a-z]$", "", code(n)) for n in os.listdir(os.path.join(folder, "finished")) if n.endswith(".glb")}
+    inbox = os.path.join(folder, "_inbox")
+    zips = collections.defaultdict(list)
+    for name in sorted(os.listdir(inbox), key=lambda n: (code(n), n)) if os.path.isdir(inbox) else ():
+        if name.lower().endswith(".zip"):
+            zips[re.sub(r"[a-z]$", "", code(name))].append(os.path.join(inbox, name))
+    return [path for key, group in sorted(zips.items()) for path in (group[:-1] if key in done else group)]
+
+
 def scan_keep(keep):
     """[job row] of every generation job in keep/, by source path."""
     found = []
@@ -177,9 +194,10 @@ def scan_keep(keep):
                 found += [(store, f) for f in job_paths(folder)]
             elif os.path.isdir(os.path.join(folder, "finished")):
                 found += [(store, f) for f in sorted(glob.glob(os.path.join(glob.escape(folder), "finished", "*.glb")))]
+                found += [(store, f) for f in other_takes(folder)]
             else:
                 found += [(store, os.path.join(folder, n)) for n in sorted(os.listdir(folder))
-                          if os.path.isdir(os.path.join(folder, n)) and n not in NOT_JOBS and not n.startswith("_")]
+                          if os.path.isdir(os.path.join(folder, n)) and n not in NOT_JOBS and not n.startswith(("_", "installed-"))]
     rows = (job_row(keep, store, os.path.relpath(path, keep)) for store, path in found)
     return [r for r in rows if r]
 
@@ -334,17 +352,31 @@ def git_line(root, *args):
         return ""
 
 
+def read_bytes(path):
+    with open(path, "rb") as handle:
+        return handle.read()
+
+
+def current_list(listed, pieces):
+    """The asset list without what is no use: a piece only a catalogue names, and one taken out of the pieces since it was built."""
+    kept = {name: row for name, row in listed.get("pieces", {}).items() if name in pieces
+            and not (row.get("status") == "named" and set(row.get("named_by") or ["?"]) <= asset_list.CATALOGUE_ONLY)}
+    return {**listed, "pieces": kept}
+
+
 def stamp_of(root):
     import asset_census
     listed = asset_census.default_asset_list()
+    code = [read_bytes(os.path.join(os.path.dirname(core.__file__), "..", n)) for n in ("asset_census.py", "asset_list.py", "thingsdb/made.py")]
     changed = git_line(root, "diff", "HEAD", "--", "data", "src", "bake", "scenes", ":!data/things")
     parts = [git_line(root, "rev-parse", "HEAD:data", "HEAD:src", "HEAD:bake", "HEAD:scenes"), changed,
              str(os.path.getmtime(listed)) if os.path.exists(listed) else ""]
-    return hashlib.sha256("\n".join(parts).encode()).hexdigest()
+    return hashlib.sha256("\n".join(parts).encode() + b"".join(code)).hexdigest()
 
 
 def census_uses(root):
-    """({model file: (census status, reason)}, "") of the library's models, kept beside the scratch files until the data or the
+    """({model file: (census status, reason)}, "") of the library's models; a table that lists models without placing them
+    (asset_list.CATALOGUE_FILES) is no use of one. Kept beside the scratch files until the data or the
     code changes; ({}, why not) without a store checkout or the asset list a verdict needs."""
     import asset_census
     kept = os.path.join(paths.storage(), "tmp", "made-inventory", "uses-%s.json" % os.path.basename(root))
@@ -359,8 +391,8 @@ def census_uses(root):
     if not os.path.exists(listed):
         return {}, "no asset list on this machine (tools/asset_list.py build)"
     packs, world, not_in = asset_census.store_packs()
-    rows, _notes = asset_census.census_of(root, packs, world, not_in, asset_list=asset_census.json_of(listed),
-                                          library=asset_census.library_files(root))
+    rows, _notes = asset_census.census_of(root, packs, world, not_in, asset_list=current_list(asset_census.json_of(listed), read(root, PIECES).get("pieces", {})),
+                                          library=asset_census.library_files(root), unread=asset_list.CATALOGUE_FILES)
     files = {rel: (row["status"], str(row.get("reason") or "")) for rel, row in rows.items()
              if rel.endswith((*MODEL_FILES, ".tscn")) and "texture_variants" not in rel}
     os.makedirs(os.path.dirname(kept), exist_ok=True)
@@ -435,7 +467,7 @@ def described(entry, links):
     pieces = [links.pieces[links.piece_of[a]] for a in entry["files"] if a in links.piece_of]
     for tid, row in rows:
         entry["record"] = entry["record"] or tid
-        for key in ("shows", "names", "picture", "why"):
+        for key in ("shows", "names", "picture", "why", "note"):
             entry[key] = entry[key] or row.get(key) or entry[key]
         entry["why"] = entry["why"] or row.get("deleted", "")
     whats = list(dict.fromkeys(str(p.get("what", "")) for p in pieces if p.get("what")))
@@ -452,8 +484,8 @@ def described(entry, links):
 
 
 def entry_of(source, tool, models=1):
-    return {"source": source, "tool": tool, "models": models, "files": [], "rows": [], "record": "", "replaced": False, "retired": "", "shows": "",
-            "names": [], "picture": "", "why": "", "pictures": [], "tasks": [], "at": "", "sent": [], "words": "", "library": []}
+    return {"source": source, "tool": tool, "models": models, "files": [], "rows": [], "record": "", "replaced": False, "retired": "",
+            "shows": "", "names": [], "picture": "", "why": "", "note": "", "released": [], "use_known": True, "pictures": [], "tasks": [], "at": "", "sent": [], "words": "", "library": []}
 
 
 def model_entries(root, keep, uses):
@@ -465,7 +497,7 @@ def model_entries(root, keep, uses):
     for job in jobs:
         entry = {**entry_of(job["source"], job["tool"]), **job}
         entry["rows"] = links.rows.get(job["source"], [])
-        entry["files"] = sorted(a for a in links.assets.get(job["source"], ()) if not uses or a in uses)
+        entry["files"] = sorted(a for a in links.assets.get(job["source"], ()) if links.asset_source[a] == job["source"] and (not uses or a in uses))
         named = {tid for tid, _row in entry["rows"]} | links.named.get(job["source"], set())
         entry["record"] = next(iter(sorted(named)), "")
         entry["replaced"] = bool(named & installed)
@@ -597,7 +629,18 @@ def inventory(root, keep=None, uses=None):
         uses, note = census_uses(root)
     models, links = model_entries(root, keep, uses)
     pictures = picture_entries(root, keep, models, links)
+    held = released_models(root)
+    for entry in models + pictures:
+        entry["use_known"] = bool(uses)
+        entry["released"] = None if held is None else [a for a in entry["files"] if a in held]
     return models + pictures, note
+
+
+def released_models(root):
+    """The model files the release holds, None without a store checkout."""
+    import made_for
+    held = made_for.released_files(root)
+    return None if held is None else {f for f in held if f.endswith(MODEL_FILES)}
 
 
 
@@ -606,21 +649,22 @@ FIELDS = (("names", 8), ("shows", 5), ("mobs", 4), ("file", 3), ("pool", 2), ("w
 
 def fields_of(entry):
     return {"names": " | ".join(entry["names"]), "shows": entry["shows"], "mobs": " | ".join(entry["mobs"]),
-            "file": " ".join([entry["source"], entry["record"], *entry["files"], *entry["pieces"]]),
-            "pool": " | ".join([entry["pool"], *entry["pool_mobs"]]), "words": entry["words"]}
+            "file": " ".join([entry["record"], *entry["files"], *entry["pieces"], *([] if worded(entry) else [entry["source"]])]),
+            "pool": " | ".join([entry["pool"], *entry["pool_mobs"]]), "words": entry["words"] + " " + entry["source"]}
 
 
-def spoken(text):
-    return re.sub(r"[_/.:-]+", " ", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)).lower()
+def worded(entry):
+    """Whether somebody said what the thing shows, so that its folder's name need not speak for it."""
+    return bool(entry["shows"])
 
 
 def score(entry, words):
-    """How well an entry answers the words: every word must stand whole (or in the plural) in one of its fields; 0 for no."""
-    fields = {k: spoken(v) for k, v in fields_of(entry).items()}
+    """How well an entry answers the words: every word must stand whole (tools/plain_words.py) in one of its fields; 0 for no."""
+    fields = {k: plain_words.spoken(v) for k, v in fields_of(entry).items()}
     whole = " ".join(words)
     total = 12 if whole in (n.lower() for n in entry["names"]) else 0
     for word in words:
-        find = re.compile(r"\b%s(s|es)?\b" % re.escape(spoken(word)))
+        find = plain_words.pattern(word)
         best = max((weight for name, weight in FIELDS if find.search(fields[name])), default=0)
         if not best:
             return 0
@@ -690,6 +734,15 @@ def title(entry):
     return entry["shows"].split(";")[0][:60] or os.path.basename(entry["source"]) or os.path.basename(entry["files"][0])
 
 
+def state_words(entry):
+    return STATE_WORDS["unknown" if entry["state"] == "installed" and not entry["use_known"] else entry["state"]]
+
+
+def where_words(entry, asset):
+    """Whether a file is in the release, or only in the library beside it."""
+    return "" if entry["released"] is None else "released" if asset in entry["released"] else "library only"
+
+
 def used_for(entry):
     if entry["mobs"]:
         return "drawn for " + short(entry["mobs"], 6)
@@ -703,10 +756,10 @@ def short(names, most):
 
 
 def lines_of(entry, keep=""):
-    out = ["%s  [%s, %s]" % (title(entry), entry["tool"], STATE_WORDS[entry["state"]])]
+    out = ["%s  [%s, %s]" % (title(entry), entry["tool"], state_words(entry))]
     if entry["shows"]:
         out.append("    shows: " + entry["shows"][:200])
-    out += ["    file: " + f for f in entry["files"][:4]]
+    out += ["    file: %s%s" % (f, "  (%s)" % where_words(entry, f) if where_words(entry, f) else "") for f in entry["files"][:4]]
     if len(entry["files"]) > 4:
         out.append("    ... and %d more files" % (len(entry["files"]) - 4))
     use = used_for(entry)
@@ -716,10 +769,15 @@ def lines_of(entry, keep=""):
         out.append("    %s: keep/%s%s" % ("was" if entry["state"] == "deleted" else "source", entry["source"], "" if not entry["record"] else "  record: " + entry["record"]))
     if entry["why"] and (entry["retired"] or entry["state"] not in ("used", "picture")):
         out.append("    why: " + entry["why"][:240])
+    if entry["note"]:
+        out.append("    note: " + entry["note"][:240])
     picture = picture_file(entry, keep)
     if picture:
         out.append("    picture: keep/" + os.path.relpath(picture, keep))
     return out
+
+
+LACKS = ("no record", "no words")
 
 
 def totals(entries):
@@ -727,16 +785,20 @@ def totals(entries):
 
 
 def show_totals(entries):
-    table = totals(entries)
-    print("%-14s" % "tool" + "".join("%12s" % s for s in STATES) + "%9s" % "total")
-    for tool, row in table.items():
-        print("%-14s" % tool + "".join("%12d" % row.get(s, 0) for s in STATES) + "%9d" % sum(row.values()))
-    whole = collections.Counter(e["state"] for e in entries)
-    print("%-14s" % "all" + "".join("%12d" % whole[s] for s in STATES) + "%9d" % len(entries))
+    print("%-14s" % "tool" + "".join("%11s" % s for s in (*STATES, "total", *LACKS)))
+    for tool in (*totals(entries), "all"):
+        rows = [e for e in entries if tool in (e["tool"], "all")]
+        states, lacks = collections.Counter(e["state"] for e in rows), lacking(rows)
+        print("%-14s" % tool + "".join("%11d" % n for n in (*(states[s] for s in STATES), len(rows), *(lacks[k] for k in LACKS))))
+
+
+def lacking(entries):
+    """How many, whatever their state, no record or catalogue names, and how many have no words for what they show."""
+    return {"no record": sum(not e["record"] for e in entries), "no words": sum(not worded(e) for e in entries)}
 
 
 def plain(entry):
-    keys = ("source", "tool", "state", "record", "shows", "names", "files", "pieces", "mobs", "pool", "at", "why", "library", "picture")
+    keys = ("source", "tool", "state", "record", "shows", "names", "files", "pieces", "mobs", "pool", "at", "why", "note", "released", "library", "picture")
     return {k: entry[k] for k in keys if entry.get(k)}
 
 
@@ -750,7 +812,7 @@ def used_files(entries, uses):
         entry = by_file.get(asset)
         out.append({"file": asset, "made_by": entry["tool"] if entry else "not generated", "shows": entry["shows"] if entry else "",
                     "names": entry["names"] if entry else [], "source": entry["source"] if entry else "", "record": entry["record"] if entry else "",
-                    "use": (used_for(entry) if entry else "") or reason})
+                    "where": where_words(entry, asset) if entry else "", "use": (used_for(entry) if entry else "") or reason})
     return out
 
 

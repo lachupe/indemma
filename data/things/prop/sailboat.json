@@ -24,12 +24,13 @@
     "ship",
     "sail"
    ],
+   "note": "matched by side-by-side render with the installed model (same shape and details; triangle count differs)",
    "picture": "inventory-1223/remesh-sailboat",
    "shows": "wooden sailing boat with one pale sail",
    "source": "meshy/remesh-sailboat",
    "verdict": "accepted",
    "when": "2026-10-10",
-   "why": "matched by side-by-side render with the installed model (same shape and details; triangle count differs)"
+   "why": "A boat at the water's edge or afloat (props kinds \"boat\", \"boat_afloat\", beside the canoe); the user, 2026-10-10: \"boat\"."
   }
  ],
  "pictures": [],
