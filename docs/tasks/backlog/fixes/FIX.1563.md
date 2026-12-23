@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_lone_arches_baked.py passes on the world of the bake that carries the cure"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_lone_arches_baked"
+deep_check: "the landing bake's side pieces hold no lone arch piece"
 ---
 
 # FIX.1563 — One arch piece stands without wall beside it in the town ring at room 11543 (ring:town/11543#0; test_lone_arches_baked is red on main)
