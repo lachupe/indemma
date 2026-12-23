@@ -17,7 +17,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "meshy"))
 import texture_imports as rule  # noqa: E402
+import stale_imports  # noqa: E402
 import texture_variants  # noqa: E402
+from compression import zstd  # noqa: E402
 
 FLOOR_CODE = 'const F := "res://assets/murals/floor.jpg"\n'
 ROOMS_CODE = ('const A := "res://assets/floors/stone.jpg"\nconst B := "res://assets/murals/%s.jpg"\n'
@@ -368,6 +370,74 @@ class TextureVariants(unittest.TestCase):
         other = other_project / "assets" / "texture_variants" / "low" / "props" / "Crate_Image_2.jpg"
         self.assertEqual(first, texture_variants.image_uid(other))
         self.assertRegex(first, r'^uid://[a-y0-8]+$')
+
+
+def scene_file(pictures):
+    def text(value):
+        raw = value.encode() + b"\0"
+        return struct.pack("<I", len(raw)) + raw
+
+    body = struct.pack("<IIIII", 0, 1, 4, 7, 6) + text("PackedScene") + struct.pack("<QIQ", 0, 3, 2 ** 64 - 1)
+    body += b"\0" * 44 + struct.pack("<I", 0) + struct.pack("<I", len(pictures))
+    for path, number in pictures:
+        body += text("Texture2D") + text("res://" + path) + struct.pack("<Q", number)
+    half = len(body) // 2 + 1
+    blocks = [zstd.compress(body[:half]), zstd.compress(body[half:])]
+    head = b"RSCC" + struct.pack("<IIII", 2, half, len(body), len(blocks[0]))
+    return head + struct.pack("<I", len(blocks[1])) + b"".join(blocks)
+
+
+class StaleScenes(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = self.dir.name
+        os.makedirs(os.path.join(self.root, ".godot", "imported"))
+        os.makedirs(os.path.join(self.root, "assets", "kit"))
+        self.number = 0x261dd043d2ee8931
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def model(self, name, named):
+        pictures = os.path.join("assets", "kit", name + ".png")
+        with open(os.path.join(self.root, pictures + ".import"), "w") as handle:
+            handle.write('[remap]\n\nimporter="texture"\nuid="%s"\n' % stale_imports.uid_text(self.number))
+        scene = name + ".glb-0123456789abcdef0123456789abcdef.scn"
+        with open(os.path.join(self.root, ".godot", "imported", scene), "wb") as handle:
+            handle.write(scene_file([(pictures, named)]))
+        with open(os.path.join(self.root, ".godot", "imported", scene[:-4] + ".md5"), "w") as handle:
+            handle.write("source_md5=\"1\"\n")
+        with open(os.path.join(self.root, "assets", "kit", name + ".glb.import"), "w") as handle:
+            handle.write('[remap]\n\nimporter="scene"\npath="res://.godot/imported/%s"\n' % scene)
+        return scene
+
+    def test_the_uid_text_is_the_one_godot_wrote(self):
+        self.assertEqual(stale_imports.uid_text(self.number), "uid://bfep1ocoayyvh")
+
+    def test_a_scene_naming_the_pictures_uid_is_current(self):
+        self.model("fresh", self.number)
+        self.assertEqual(stale_imports.stale_scenes(self.root), [])
+        self.assertEqual(stale_imports.main(["--root=" + self.root, "--scenes"]), 0)
+
+    def test_a_scene_naming_another_uid_is_stale_and_the_files_to_delete_are_named(self):
+        scene = self.model("old", self.number + 1)
+        self.model("fresh", self.number)
+        self.assertEqual(stale_imports.stale_scenes(self.root),
+                         [("assets/kit/old.glb", "assets/kit/old.png", scene)])
+        self.assertEqual(stale_imports.deletions(self.root, scene),
+                         [os.path.join(".godot", "imported", scene),
+                          os.path.join(".godot", "imported", scene[:-4] + ".md5")])
+        self.assertEqual(stale_imports.main(["--root=" + self.root, "--scenes"]), 1)
+        self.assertEqual(stale_imports.main(["--root=" + self.root, "--quiet"]), 0)
+        self.assertTrue(os.path.exists(os.path.join(self.root, ".godot", "imported", scene)))
+
+    def test_a_scene_that_is_missing_or_unreadable_is_not_judged(self):
+        scene = self.model("broken", self.number + 1)
+        with open(os.path.join(self.root, ".godot", "imported", scene), "wb") as handle:
+            handle.write(b"RSCC")
+        self.assertEqual(stale_imports.stale_scenes(self.root), [])
+        os.remove(os.path.join(self.root, ".godot", "imported", scene))
+        self.assertEqual(stale_imports.stale_scenes(self.root), [])
 
 
 if __name__ == "__main__":

@@ -19,10 +19,10 @@ from PIL import Image
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))  # the project, for the package bake
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from bake.shared import paths as store_paths  # noqa: E402
+import stale_imports  # noqa: E402
 import texture_imports as texture_rule  # noqa: E402
 
 ROOT = pathlib.Path(store_paths.ROOT)
-UID_CHARS = "abcdefghijklmnopqrstuvwxy012345678"
 UID_LINE = re.compile(r'(?m)^uid="uid://([a-y0-8]+)"$')
 
 
@@ -112,13 +112,7 @@ def resize(data, maximum):
 def image_uid(picture):
     res = texture_rule.res_path(picture)
     value = int.from_bytes(hashlib.sha256(res.encode("utf-8")).digest()[:8], "big") & 0x7FFFFFFFFFFFFFFF
-    chars = []
-    while True:
-        chars.append(UID_CHARS[value % len(UID_CHARS)])
-        value //= len(UID_CHARS)
-        if not value:
-            break
-    return "uid://" + "".join(reversed(chars))
+    return stale_imports.uid_text(value)
 
 
 def write_import(picture, is_normal):
