@@ -9,7 +9,7 @@ alone (printed, within a few thousandths). Each cut plane is a true bisection of
 section is closed by a flat cap of stone that spans the section's front to back outline at every height, its UVs on a plain stone
 texel of the model's own texture. Prints one line starting "CUT_TO_LENGTH". Never writes over the input.
 """
-import os as _guard_os, sys as _guard_sys  # tools/write_guard.py: never over the input without --in-place
+import os as _guard_os, sys as _guard_sys
 _guard_sys.path.insert(0, _guard_os.path.join(_guard_os.path.dirname(_guard_os.path.abspath(__file__)), ".."))
 import write_guard  # noqa: E402
 import argparse
@@ -31,7 +31,7 @@ def arguments():
     p.add_argument("--from", dest="start", type=float, required=True)
     p.add_argument("--length", type=float, default=4.0)
     p.add_argument("--height", type=float, default=6.0)
-    return p.parse_args(argv)
+    return write_guard.parse(p, argv)
 
 
 def kept_height(bm, x0, x1):
