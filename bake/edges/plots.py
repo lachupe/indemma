@@ -380,7 +380,7 @@ def table(houses, frames, sides):
                     higher=plots_beside.higher_sides(rows, members, wall_top, set(house.get("over_or_under", ()))), roof=roof_mark(house.get("roof", ""), house["key"]))
         if shut(beside, members):
             plot = replace(plot, painted=painted_side(house["key"], plot, [(cells[room], side) for room, side in plots_beside.open_walls(rows, members)]))
-        out.append({"rooms": members, "design": plot.name, **({"key": house["key"]} if plot.painted else {})})
+        out.append({"rooms": members, "design": plot.name, "solo": True, **({"key": house["key"]} if plot.painted else {})})
     return out
 
 

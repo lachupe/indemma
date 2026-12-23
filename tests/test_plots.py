@@ -694,6 +694,9 @@ class LegendHomes(unittest.TestCase):
         design = plots.table([made], {"space:home": {"rooms": rows}}, sides)[0]["design"]
         plot = plots.Plot.read(design)
         self.assertEqual((plot.cells, plot.closed, plot.around["east"]["out"]), ({(0, 0): {"south": plots.Way(2.75, 3.4)}}, {(0, 0): set()}, True))
+        table = plots.table([made], {"space:home": {"rooms": rows}}, sides)
+        self.assertTrue(table[0].get("solo"))
+        self.assertEqual(place_checks.plot_faults(table, {"space:home": {"rooms": rows}}, sides, []), [])
 
 
 class Check(unittest.TestCase):

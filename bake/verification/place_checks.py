@@ -243,6 +243,7 @@ def plot_faults(plots, frames, sides, houses):
     out, owned = [], {room: "a model" for house in houses for room in house["rooms"]}
     for made in plots:
         rooms, plot = made["rooms"], plot_table.Plot.read(made["design"])
+        solo = bool(made.get("solo"))
         for room in rooms:
             if room in owned:
                 out.append((room, "%s stands over it beside its plot house" % owned[room]))
@@ -251,6 +252,7 @@ def plot_faults(plots, frames, sides, houses):
         if rows is None:
             out.append((rooms[0], "its rooms lie in no one frame"))
             continue
+        frame_rows = {room: rows[room] for room in rooms} if solo else rows
         if len(rooms) != len(plot.cells):
             out.append((rooms[0], "its house has %d rooms, its design %d" % (len(rooms), len(plot.cells))))
             continue
@@ -261,7 +263,7 @@ def plot_faults(plots, frames, sides, houses):
             if abs(row[5] - rows[rooms[0]][5]) > LEVEL_OFF:
                 out.append((room, "its floor is %.2f, its house's %.2f" % (row[5], rows[rooms[0]][5])))
         try:
-            cells = plot_table.cells_in(rows, rooms, plot.size)
+            cells = plot_table.cells_in(frame_rows, rooms, plot.size)
         except plot_table.NoPlot as why:
             out.append((rooms[0], str(why)))
             continue
@@ -269,6 +271,8 @@ def plot_faults(plots, frames, sides, houses):
             out.append((rooms[0], "its rooms lie at %s, its house's at %s" % ([cells[room] for room in rooms], list(plot.cells))))
             continue
         beside = [row for row in sides if any(face["room"] in rooms for face in row["faces"].values())]
+        if solo:
+            beside = [row for row in beside if not all(face["room"] in rows for face in row["faces"].values())]
         for hidden, doorways in ((False, plot.cells), (True, plot.hidden)):
             ways, word = plot_table.ways_of(beside, rooms, hidden), "hidden " if hidden else ""
             for room in rooms:
@@ -279,7 +283,7 @@ def plot_faults(plots, frames, sides, houses):
                     elif seen[side].word != planned[side].word:
                         out.append((room, "its %sway %s is %s, its house's doorway %s" % (word, side, seen[side].word, planned[side].word)))
         out.extend((rooms[0], why) for why in painted_faults(plot, plot_table.shut(beside, rooms),
-                                                             plot_table.painted_walls(plot, [(cells[room], side) for room, side in plots_beside.open_walls(rows, rooms)]), made.get("key", "")))
+                                                             plot_table.painted_walls(plot, [(cells[room], side) for room, side in plots_beside.open_walls(frame_rows, rooms)]), made.get("key", "")))
     return out
 
 
