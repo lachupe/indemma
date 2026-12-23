@@ -526,24 +526,11 @@ func arrival_side(from: String, to: String) -> String:
 	return str(RectIndex.crossing(ports.map.catalogue().layout, from, to).get("arrive", ""))
 
 func player_spot(id: String, came_from: String) -> Vector3:
+	return on_drawn_ground(cleared_spot(id, came_from, spot_in_room(id, came_from)), id)
+
+func cleared_spot(id: String, came_from: String, point: Vector3) -> Vector3:
 	var view: MapRoomView = ports.map.window().view_of(id) if ports.map.window() != null else null
-	return on_drawn_ground(off_wells(view, StandClear.clear(view, spot_in_room(id, came_from))), id)
-
-const FEET_RADIUS: float = 0.2
-const WELL_STEP: float = 0.25
-const WELL_RINGS: int = 24
-
-static func off_wells(view: MapRoomView, point: Vector3) -> Vector3:
-	if view == null or not view.is_inside_tree() or view.bridge or not RoomExits.in_stairwell(view, view.to_local(point), FEET_RADIUS):
-		return point
-	for ring: int in range(1, WELL_RINGS + 1):
-		for k: int in range(16):
-			var at: Vector3 = point + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 16.0) * WELL_STEP * ring
-			var local: Vector3 = view.to_local(at)
-			if absf(local.x) <= StandClear.IN_ROOM and absf(local.z) <= StandClear.IN_ROOM and not RoomExits.in_stairwell(view, local, FEET_RADIUS) \
-					and StandClear.is_free(StandClear.solids(view), at):
-				return at
-	return point
+	return StandClear.clear(view, point, came_from != "up" and came_from != "down")
 
 func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 	if ports.map.catalogue() == null or ports.map.window() == null:
@@ -901,8 +888,8 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 		widths[enter] = path_width()
 		offsets[enter] = PathRecord.offset_on(layout, to, enter, last, path_width())
 		var step: Vector3i = Grid.OFFSETS[enter]
-		goal = ports.map.window().in_room(to, Vector3(float(step.x), 0.0, -float(step.y)) * PLAYER_INSET
-			+ road_aside(to, enter, RoadLines.road_record(widths, widths, Vector4.ZERO, offsets, Vector2.ONE)))
+		goal = cleared_spot(to, Grid.SIDES[enter], ports.map.window().in_room(to, Vector3(float(step.x), 0.0, -float(step.y)) * PLAYER_INSET
+			+ road_aside(to, enter, RoadLines.road_record(widths, widths, Vector4.ZERO, offsets, Vector2.ONE))))
 	var points := PackedVector3Array()
 	var rooms: Array[String] = []
 	var first: PathRecord.Crossing = crossings[0]
