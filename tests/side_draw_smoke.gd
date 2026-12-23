@@ -629,6 +629,7 @@ func check_frames(draw: SideDraw, pieces: SidePieces) -> void:
 	draw.attach(window)
 	window.cache.put(StringName(pieces.frames[frame]), 0, FrameState.new())
 	window.cache.drop_all()
+	draw.drop_unkept()
 	check(draw.built.is_empty() and draw.instances == 0, "a frame left and let go by the cache frees its tiles")
 	draw.attached = null
 	window.free()

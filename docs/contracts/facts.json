@@ -8092,7 +8092,7 @@
    "id": "side.tiles_kept",
    "sees": "how long the wall tiles and the cave shell of a frame stay built: while the frame is drawn or the frame cache holds any storey of it; a release of one storey takes nothing from the frame the body is in, so walls are not made again under the body",
    "stage": "game runtime",
-   "owner": "src/runtime/world/side_draw.gd:on_released",
+   "owner": "src/runtime/world/side_draw.gd:drop_unkept",
    "record": "",
    "readers": [
     "src/runtime/world/cave_shell_draw.gd"

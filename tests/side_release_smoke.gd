@@ -29,8 +29,19 @@ func stand_shell() -> Node:
 	shell.attach([bare, bare], str(PLACE) + "|0|0,0")
 	return shell.get_node_or_null("Shell_0")
 
+func gone(node: Variant) -> bool:
+	return not is_instance_valid(node) or (node as Node).is_queued_for_deletion()
+
 func put(storey: int) -> void:
 	window.cache.put(PLACE, storey, FrameState.new(PLACE))
+
+func step() -> void:
+	await process_frame
+	await process_frame
+
+func evict(storey: int) -> void:
+	window.cache.evict(window.cache.peek(PLACE, storey))
+	await step()
 
 func run() -> void:
 	window = MapWindow.new()
@@ -38,25 +49,46 @@ func run() -> void:
 	draw.pieces = SidePieces.new()
 	draw.pieces.frames = PackedStringArray(["", str(PLACE)])
 	draw.attach(window)
+	get_root().add_child(draw)
 	var stood: Dictionary[Vector4i, Node3D] = stand_tiles()
-	var rock: Node = stand_shell()
+	var rock: Variant = stand_shell()
 	check(rock != null, "a piece of the cave shell stands")
 	window.active_frame = PLACE
 	put(1)
-	window.cache.evict(window.cache.peek(PLACE, 1))
+	await evict(1)
 	check(stands(stood), "the walls of the place the body is in stay when the cache lets go of another storey of it")
 	put(0)
 	put(1)
 	window.cache.drop_all()
+	await step()
 	check(stands(stood), "they stay when the cache lets go of everything")
-	check(not rock.is_queued_for_deletion(), "so does the rock of a cave the body is in")
+	check(not gone(rock), "so does the rock of a cave the body is in")
 	put(0)
 	put(1)
 	window.active_frame = MapLayout.WORLD
-	window.cache.evict(window.cache.peek(PLACE, 1))
+	await evict(1)
 	check(stands(stood), "a place the body left keeps its walls while the cache holds a storey of it")
-	window.cache.evict(window.cache.peek(PLACE, 0))
-	check(draw.built.is_empty() and rock.is_queued_for_deletion(), "the last storey let go frees the walls and the rock of a place the body left")
+	await evict(0)
+	check(draw.built.is_empty() and gone(rock), "the last storey let go frees the walls and the rock of a place the body left")
+	window.active_frame = PLACE
+	await step()
+	stood = stand_tiles()
+	rock = stand_shell()
+	var most: int = window.cache.entries_most
+	window.cache.entries_most = 0
+	put(0)
+	await step()
+	check(stands(stood), "a release while the frame is still drawn takes no walls")
+	window.active_frame = MapLayout.WORLD
+	await step()
+	check(draw.built.is_empty() and gone(rock), "a place let go in the switch away from it frees its walls and its rock once it is left")
+	window.cache.entries_most = most
+	window.active_frame = PLACE
+	await step()
+	stood = stand_tiles()
+	window.active_frame = MapLayout.WORLD
+	await step()
+	check(draw.built.is_empty(), "a place left with nothing in the cache keeps no walls")
 	draw.free()
 	window.free()
 	end_test(1 if failed else 0)
