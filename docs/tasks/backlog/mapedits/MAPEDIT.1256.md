@@ -157,3 +157,7 @@ Pictures:
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.793 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Cause (read in code): baked side pieces are drawn by SideKitDraw, which never asked for the hewn kits' stone, so S5a did not reach 116335's walls (hewn kit pieces on all four sides in data/world). Fix: SideKitDraw draws them in the installed hewn rock. Not rendered or tested in Godot. Branch claude/mapedit-1256-7a2cd4 @ 269f01f3fe. Views: 116335 eyes 270/90/0, 6859, 111159, 2905.
