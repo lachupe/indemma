@@ -126,7 +126,7 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=
     if store_step:
         from bake.paint import paint_tiles
         pieces = paint_tiles.PaintPieces(store_step, say)
-    paint = surface_paint.paint_layers(C, workers, say, plates_of=plates_by_tile(C), pieces=pieces)
+    paint = surface_paint.paint_layers(C, world.fine, workers, say, plates_of=plates_by_tile(C), pieces=pieces)
     clock.lap("paint_layers")
     if paint is None:
         say("paint after the planes: nothing owned, no paint")
