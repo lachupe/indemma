@@ -6,47 +6,108 @@ priority: "P0"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"judgement": "Design reviewed: a release for some platforms leaves the others on their installed version, still working"}
 worker_size: "large"
 topic_plan: "self"
+verification: {"scenario": "delta, publish and worker tests and the launcher smokes pass: a partial delta writes only the named platforms' manifests, publish refuses a partial release without a per-platform-aware manifest.json, the launcher reads manifest-<platform>.json and ignores a delta not for its platform", "judgement": "Design reviewed: a release for some platforms leaves the others on their installed version, still working"}
+fast_check: "tests/test_release_delta.py tests/test_release_publish.py tests/test_releases_worker.py"
+deep_check: "tests/launcher_install_smoke.gd tests/launcher_run_smoke.gd"
 ---
 
 # FEAT.740 — Publish a release per platform: some platforms update while the others stay on their version and keep working
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23 (relayed by the coordinator): "We need to be able to deploy separately" and "Start a worker
+on it"; later the same day: "Let opus refine and deepseek implement". Facts of the day are in the last section.
+Outcome: a delta can be published for some platforms while the others stay on their installed release and keep working,
+safe for launchers already installed (0.3.0, 0.3.1). Design: ADR 0537. Excluded: a base for some platforms (GitHub
+"latest" is one base for all); deploying the Worker; any publish, promote, tag or R2/GitHub change (dry runs only).
+Depends on: none.
+Constraints: ADR 0475 (point 6 revised in part by ADR 0537), ADR 0468 (signed, never backwards), ADR 0474 (only the
+engine is per platform), ADR 0221.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: release delta layout: tools/release/delta.py writes it, tools/release/publish.py publishes it, the
+launcher (src/runtime/launcher/launcher_installer.gd) reads it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `delta.py --platforms=linux,windows` over a base of three platforms writes `manifest-linux.x86_64.json` and
+  `manifest-windows.x86_64.json` (identical signed bytes, `platforms` naming both), no `manifest.json`, and refuses a
+  named platform whose engine the new build lacks; a non-engine pack dropped is still refused.
+- `delta.py` for every platform (the default) writes `manifest.json` and every `manifest-<platform>.json`, identical bytes.
+- `delta.py --platforms=.. --refresh-held=PATH|base` also writes `manifest.json` and each held platform's manifest as the
+  launcher refresh: the held content's entries with only `launcher` replaced by the new build's, the held content's
+  release name and notes, the new serial, `platforms` = every platform of the base.
+- `publish.py` publishes every manifest of the folder (chunks, then per-platform sig+manifest, `manifest.json` last);
+  refuses a serial below the live one of the same name (or equal with other bytes); refuses a partial release when the
+  live `manifest.json` afterwards carries no `platforms`; deletes only chunks no live manifest names; budget on the union.
+- The launcher reads `manifest-<its platform>.json` (+ `.sig`) as its delta and ignores (with a note) a delta whose
+  `platforms` lacks its platform; the Worker serves `manifest-*.json(.sig)` short-lived.
+- Compatibility: a launcher of 0.3.x reading `manifest.json` after a partial publish with refresh gets only the new
+  launcher on a held platform (its game unchanged) and, after its restart, its own platform's delta.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Python: tests/test_release_delta.py, tests/test_release_publish.py, tests/test_releases_worker.py (and
+services/releases-worker/test/worker.test.js). Godot smokes (one slot run): tests/launcher_install_smoke.gd,
+tests/launcher_run_smoke.gd. No bake, no picture.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Design: ADR 0537 (proposed; written by the FEAT.740 worker, 2026-12-23). Key facts read in code: the launcher's
+User-Agent is the constant `indemma-launcher` (launcher_http_source.gd), so the Worker cannot tell platforms of installed
+launchers apart; LauncherPlan.is_for filters only engines; the launcher pack (launcher.pck) is platform-free and loads no
+native library (export preset "Launcher"), so a new launcher.pck runs on a 0.3.0 engine.
+Rejected: (a) routing by User-Agent (installed launchers send none with a platform); (b) a "poison" engine entry for the
+held platform without sums (0.3.0 launchers there fail the plan and show an error with Offline start on every start: the
+game keeps working but the player sees a failure; a hack).
+Questions for the user (reported by the worker): the transition release must ship a launcher refresh (or wait for a full
+macOS build); macOS players then see their launcher update once and, with automatic updates off, an offer named after
+their held release.
 
-## Handoff / resume
+### Implementation spec (for the implementer)
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Platform strings are the launcher's: `linux.x86_64`, `windows.x86_64`, `macos.universal`; an engine entry is
+`engine-<platform>`. Short names on the command line (`linux`, `windows`, `macos`) map to the base's platform whose string
+starts with `<short>.`; a full string is accepted too.
+
+delta.py
+- `platforms_of(manifest)`: sorted platforms from its `engine-*` entries.
+- `plan(base, new, expect_base, platforms=None)`: platforms None = every base platform. Refuse a named platform not in the
+  base, or whose engine the new build lacks. An engine of the base whose platform is not named: not a "drop"; leave it
+  (and any new-build engine of an unnamed platform) out of the delta. Non-engine drops stay refused. The manifest gains
+  `platforms` (named, sorted) and `base_platforms` (the base's, sorted).
+- `refresh(base, held, new, serial)`: held = a delta manifest dict or None (base alone). Entries = held's packs (or []) with
+  the `launcher` entry replaced by the new build's when its version differs from the base's (removed when equal to the
+  base's); release/notes = held's (or the base's); kind delta, base = base release, serial = new serial, `platforms` =
+  `base_platforms` = every base platform. Refuse a held delta for another base.
+- `make(..., platforms=None, refresh_held=None)`: writes `manifest-<p>.json` for each named platform; when every base
+  platform is named also `manifest.json` (same bytes); with `refresh_held` (a path or "base"), refused when every platform
+  is named, writes `manifest.json` and `manifest-<held p>.json` as the refresh. Each written manifest signed (identical
+  bytes may copy the signature). Chunks: every chunk any written manifest names (the refresh's held chunks come from
+  `--held-chunks DIR`, required when the held delta names chunks; the launcher's chunks from --chunks). upload.txt lists
+  them all; a new `manifests.txt` lists the manifest names written.
+- CLI: `--platforms`, `--refresh-held`, `--held-chunks`.
+
+publish.py
+- Reads `manifests.txt` (refuse without it). check_local verifies each listed manifest (signature, kind delta, chunks).
+- Live names = `manifest.json` + `manifest-<p>.json` for p in the union of every local manifest's `base_platforms` and
+  `platforms`. Read each live one (None when absent).
+- Refuse: a local manifest whose serial is below the live one of its name, or equal with other bytes.
+- Refuse a folder without `manifest.json` when the live `manifest.json` is absent or has no `platforms`.
+- uploads = chunks of local manifests not named by any live manifest; deletes = (chunks of live manifests that are being
+  replaced, and journal leftovers) minus chunks of every live-after manifest. Budget: union of live-after chunks.
+- Order: chunks; then each `manifest-*.json` (sig first, manifest second); `manifest.json` (sig, manifest) last; deletes;
+  read back every written name (bucket and --url).
+
+Launcher
+- LauncherPlan: `static func delta_manifest(platform: String) -> String` = "manifest-%s.json" % platform. Installer reads
+  the delta with that name and its signature `<name>.sig` (`_signature_problem` takes the manifest name).
+- ReleaseManifest parses `platforms: PackedStringArray` (a list of strings; anything else is a problem).
+- LauncherPlan.make: a delta whose `platforms` is non-empty and lacks `platform` is ignored with a note.
+
+Worker: SHORT_LIVED becomes a test: `manifest.json`, `manifest-<name>.json` and their `.sig`.
+update.sh: `--platforms` and `--refresh-held` passed through to delta.py. Docs: docs/manual/releasing.md and skill
+indemma-release name per-platform deltas, the refresh and the transition.
 
 ## Goal, user's words and today's facts
 
