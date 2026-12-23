@@ -187,6 +187,7 @@
    "modules": [
     "bake.layout_py",
     "bake.layout_py.boundary_dump",
+    "bake.layout_py.built_floor",
     "bake.layout_py.elevation_read",
     "bake.layout_py.exact_compare",
     "bake.layout_py.face_depth",

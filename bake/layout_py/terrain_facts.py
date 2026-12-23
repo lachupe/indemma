@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 
-from bake.layout_py import elevation_read, godot_math, ground_choice, land_read, map_elevation, map_layout, rect_index
+from bake.layout_py import built_floor, elevation_read, godot_math, ground_choice, land_read, map_elevation, map_layout, rect_index
 from bake.layout_py.godot_values import Vector3i
 from bake.room_rules.room_facts import presentation
 from bake.shared import exit_rule
@@ -48,6 +48,8 @@ def relief_of(view, layout, rid, hills=True):
     result.extend(v32.r(value) for value in controls)
     bits = ((land_cells_round(layout, rid) | land_sides_round(layout, rid)) & rm.LAND_MASK) \
         | ((bank_sides(layout, rid) & rm.BANK_MASK) << rm.BANK_AT) | ((way_sides(view, layout, rid) & rm.WAY_MASK) << rm.WAY_AT)
+    if lift and built_floor.built(view, rid):
+        bits |= 1 << rm.BUILT_AT
     result.append(v32.r(float(bits)))
     if lift:
         result.extend(lift[:9])

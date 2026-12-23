@@ -2449,15 +2449,42 @@
      "file": "bake/shared/relief_height.py",
      "of": "src/shared/map/height/relief_height.gd",
      "parity": "tests/test_relief_height.py"
+    },
+    {
+     "file": "native/band_body/src/terrain.cpp",
+     "of": "src/shared/map/height/relief_height.gd",
+     "parity": "tests/native_bands_smoke.gd"
     }
    ],
    "forbid": [],
    "guards": [
     "tests/relief_height_smoke.gd",
-    "tests/test_relief_height.py"
+    "tests/test_relief_height.py",
+    "tests/built_floor_smoke.gd"
    ],
    "drawn_check": "tests/relief_height_smoke.gd (the game's ReliefHeight.drawn_height, which draws the room's ground, on the shared rows of tests/fixtures/parity/relief_height.json taken from stage-1 ground records)",
    "ticket": "FEAT.586",
+   "state": "settled"
+  },
+  {
+   "id": "floor.built",
+   "sees": "whether a room's floor is built (indoors, no water, and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; natural ground keeps its soft shape",
+   "stage": "3 layout",
+   "owner": "bake/layout_py/built_floor.py:built",
+   "record": "the ground record's relief `rl`, bit BUILT_AT of its land number",
+   "readers": [
+    "bake/layout_py/map_elevation.py",
+    "bake/layout_py/terrain_facts.py",
+    "src/shared/map/height/relief_height.gd",
+    "src/shared/rooms/ground_producer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_built_floor.py"
+   ],
+   "drawn_check": "tests/built_floor_smoke.gd (the floor GroundProducer.relief_arrays draws from a built relief: flat, straight ramp, sharp edges, at the walking height)",
+   "ticket": "FIX.1589",
    "state": "settled"
   },
   {
@@ -4657,7 +4684,8 @@
     "bake/surface/land_looks.py",
     "bake/surface/land_trench.py",
     "bake/shared/vocab.py",
-    "src/shared/core/vocab.gd"
+    "src/shared/core/vocab.gd",
+    "bake/layout_py/built_floor.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -4708,7 +4736,8 @@
       "tools/found_gd/ground/water_flow.gd",
       "src/runtime/map/flee_risk.gd",
       "bake/layout_py/layout_facts.py",
-      "tools/found_gd/layout/storeys.gd"
+      "tools/found_gd/layout/storeys.gd",
+      "bake/layout_py/built_floor.py"
      ],
      "known": [
       "bake/edges/frames.py",

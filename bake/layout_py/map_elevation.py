@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from bake.layout_py import elevation_read as er
+from bake.layout_py import built_floor, elevation_read as er
 from bake.layout_py import ground_choice, land_read, map_layout, rect_index, relief_scale
 from bake.layout_py import godot_math as gm, space_elevation
 from bake.shared import exit_rule, grid, way_shape
@@ -137,6 +137,10 @@ def controls(view, layout, rid):
     result = [v32.r(value) for value in [0.0] + edges + corners]
     half = abutment_half()
     for side in range(4):
+        ends = [corners[k] for k in ((0, 3), (0, 1), (1, 2), (3, 2))[side]]
+        code = side_code(view, layout, rid, side, around[EDGE_INDEX[side]], [edges[side]] + ends)
+        if code >= rm.STRAIGHT_CODE and not abutment(view, layout, rid, side, around[EDGE_INDEX[side]], watery):
+            result.extend(v32.r(value) for value in (code, -8.0, 8.0, edges[side], ends[0], ends[1]))
         if abutment(view, layout, rid, side, around[EDGE_INDEX[side]], watery):
             ends = (corners[(0, 0, 1, 3)[side]], corners[(3, 1, 2, 2)[side]])
             code = side + rm.ABUTMENT_CODE
@@ -144,6 +148,14 @@ def controls(view, layout, rid):
                                                      code, -half, half, 0.0, edges[side], edges[side],
                                                      code, half, 8.0, 0.0, edges[side], ends[1]))
     return kept_controls(result, raised)
+
+
+def side_code(view, layout, rid, side, other, heights):
+    own = built_floor.built(view, rid)
+    if not own and not (other and built_floor.built(view, other)) or all(abs(height) <= 0.0001 for height in heights):
+        return side
+    ramped = own and heights[0] > 0.0 and er.joined_across(view.rooms, rid, side, other)
+    return side + rm.STRAIGHT_CODE + (rm.RAMP_CODE if ramped else 0)
 
 
 def abutment_half():
@@ -177,7 +189,10 @@ def side_height(view, layout, rid, side, other, own, watery):
         return room_floor(layout, other) - own
     if watery != er.water_level(layout, other):
         return 0.0 if watery else room_floor(layout, other) - own
-    return (room_floor(layout, other) - own) * 0.5
+    gap = room_floor(layout, other) - own
+    if built_floor.built(view, other if gap > 0.0 else rid):
+        return max(gap, 0.0)
+    return gap * 0.5
 
 
 def corner_height(view, layout, rid, at_corner, first_side, second_side, own, watery):
@@ -196,6 +211,9 @@ def corner_height(view, layout, rid, at_corner, first_side, second_side, own, wa
             if continuous(view, layout, start, side, to):
                 reached[to] = True
                 grew = True
+    laid = built_corner(view, layout, reached)
+    if not math.isnan(laid):
+        return laid - own
     held = math.nan
     for room in reached:
         if holds_level(view, layout, room) and not watery:
@@ -216,6 +234,16 @@ def corner_height(view, layout, rid, at_corner, first_side, second_side, own, wa
     for room in reached:
         total += room_floor(layout, room)
     return total / len(reached) - own
+
+
+def built_corner(view, layout, reached):
+    if any(er.water_level(layout, room) for room in reached):
+        return math.nan
+    free = [room for room in reached if not holds_level(view, layout, room)]
+    floors = [room_floor(layout, room) for room in free if built_floor.built(view, room)]
+    if not floors:
+        return math.nan
+    return max(max(floors), sum(room_floor(layout, room) for room in free) / len(free))
 
 
 def controls_by_point(view, layout, rid, own, watery):
@@ -267,9 +295,10 @@ def controls_by_point(view, layout, rid, own, watery):
                 runs.append([cuts[k], cuts[k + 1], other])
         here = []
         for start, end, other in runs:
-            here.append([start, end, side_height(view, layout, rid, side, other, own, watery),
-                         knot_height(view, layout, rid, side, line, start, knots, own, watery),
-                         knot_height(view, layout, rid, side, line, end, knots, own, watery)])
+            heights = [side_height(view, layout, rid, side, other, own, watery),
+                       knot_height(view, layout, rid, side, line, start, knots, own, watery),
+                       knot_height(view, layout, rid, side, line, end, knots, own, watery)]
+            here.append([start, end] + heights + [side_code(view, layout, rid, side, other, heights)])
         stretches.append(here)
         middles.append(rm.stretch_height(here, (span[0] + span[1]) * 0.5))
     if not found:
@@ -280,7 +309,7 @@ def controls_by_point(view, layout, rid, own, watery):
                                          west[-1][4], east[-1][4], east[0][3], west[0][3])]
     for side in range(4):
         here = stretches[side]
-        if len(here) == 1:
+        if len(here) == 1 and here[0][5] < rm.STRAIGHT_CODE:
             continue
         for stretch in here:
             ends = []
@@ -290,7 +319,7 @@ def controls_by_point(view, layout, rid, own, watery):
             if ends[0] > ends[1]:
                 ends.reverse()
                 heights.reverse()
-            result.extend(v32.r(value) for value in (side, ends[0], ends[1], stretch[2], heights[0], heights[1]))
+            result.extend(v32.r(value) for value in (stretch[5], ends[0], ends[1], stretch[2], heights[0], heights[1]))
     return kept_controls(result, raise_of(layout, rid))
 
 
