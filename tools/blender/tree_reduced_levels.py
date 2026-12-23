@@ -152,7 +152,7 @@ def choose_wood(tree, loose):
 
 def rooted(nodes):
     middles, bands = np.array([node["middle"] for node in nodes]), np.array([node["band"] for node in nodes])
-    for i, node in enumerate(nodes):
+    for node in nodes:
         lower = np.flatnonzero(bands < node["band"])
         if node["parent"] is None and len(lower):
             node["parent"] = int(lower[np.linalg.norm(middles[lower] - node["middle"], axis=1).argmin()])
