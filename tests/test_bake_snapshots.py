@@ -100,7 +100,7 @@ class Snapshots(unittest.TestCase):
         parent = snapshots.Run.new([], "parent")
         for name in ("read", "fit", "heights"):
             parent.stage(ctx, name, 0.0)
-        snapshots.probe("heights.point", np.zeros((2, 2)))            # no active run: nothing
+        snapshots.probe("heights.point", np.zeros((2, 2)))
         self.assertEqual(len(parent.record["snapshots"]), 3)
         child = snapshots.Run.new([], "child", parent, "fit")
         self.assertEqual([e["name"] for e in child.record["snapshots"]], ["read", "fit"])
