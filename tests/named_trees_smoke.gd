@@ -195,6 +195,13 @@ func hollow_over(id: String) -> bool:
 		and over.any(func(other: String) -> bool: return not BakedRooms.flag(catalogue, other, "aloft"))
 
 func check_hollows() -> void:
+	var is_on_bridge := func(id: String) -> bool:
+		return TypedRead.flag(BakedRooms.record(catalogue, id, "look"), "up_a_tree") and BakedRooms.flag(catalogue, id, "bridge") \
+			and not BakedRooms.flag(catalogue, id, "aloft")
+	var is_flet := func(id: String) -> bool:
+		var note: String = str(BakedRooms.record(catalogue, id, "look").get("note", ""))
+		return is_on_bridge.call(id) and WordLists.compiled("\\b(?:flet|platform)\\b").search(note) != null \
+			and WordLists.compiled("intersection|junction").search(note) == null
 	var holds := func(id: String, item: Dictionary) -> bool:
 		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING \
 			and NamedTrees.on_open_ground(catalogue, id) and hollow_over(id)
@@ -205,19 +212,21 @@ func check_hollows() -> void:
 			"%s: the room inside a massive tree does not cut its crown: %s" % [id, heights])
 		if not stood.is_empty():
 			stood[0].get_parent().get_parent().queue_free()
-	var spans: Array = []
-	var flets: Array = []
+	var over_flet := func(id: String, item: Dictionary) -> bool:
+		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING \
+			and NamedTrees.on_open_ground(catalogue, id) and rooms_over(id).any(is_flet)
+	for id: String in matched("a massive tree with a flet over it", over_flet):
+		var stood: Array[Node3D] = trees_of(id)
+		var heights: Array = stood.map(height_of)
+		check(not heights.is_empty() and float(heights.max()) > float(NamedTrees.size_row("large")["height"]),
+			"%s: a massive tree that holds a flet stands taller than a large one: %s" % [id, heights])
+		if not stood.is_empty():
+			stood[0].get_parent().get_parent().queue_free()
+	var wrong: Array = []
 	for id: String in catalogue.rooms.keys():
-		var look: Dictionary = BakedRooms.record(catalogue, id, "look")
-		if not TypedRead.flag(look, "up_a_tree") or not BakedRooms.flag(catalogue, id, "bridge") or BakedRooms.flag(catalogue, id, "aloft"):
-			continue
-		if not TreeStand.only_crossings(look):
-			if TreeStand.held_by_tree(catalogue, id):
-				spans.append(id)
-		elif not TreeStand.held_by_tree(catalogue, id):
-			flets.append(id)
-	check(spans.is_empty(), "A room that is itself a rope bridge keeps the crowns under it: %s" % [spans])
-	check(flets.is_empty(), "A flet that bridges leave from holds its tree: %s" % [flets])
+		if is_flet.call(id) != TreeStand.held_by_tree(catalogue, id) and is_on_bridge.call(id):
+			wrong.append(id)
+	check(wrong.is_empty(), "A flet holds its tree and a room that is itself where rope bridges meet or run does not: %s" % [wrong])
 
 func check_drawn() -> void:
 	var great_oak := func(id: String, item: Dictionary) -> bool:
