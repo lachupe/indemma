@@ -10382,6 +10382,29 @@
    "state": "settled"
   },
   {
+   "id": "release.delta_per_platform",
+   "sees": "which delta a player's launcher installs: its own platform's manifest-<platform>.json (a partial release leaves the other platforms on theirs), manifest.json only for launchers from before ADR 0537 (a full delta or the launcher refresh), never a serial going back per manifest",
+   "stage": "release",
+   "owner": "tools/release/delta.py:make",
+   "record": "",
+   "readers": [
+    "tools/release/publish.py:plan",
+    "src/runtime/launcher/launcher_plan.gd:delta_manifest",
+    "src/runtime/launcher/launcher_installer.gd:_install",
+    "services/releases-worker/src/index.js:shortLived"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_release_delta.py",
+    "tests/test_release_publish.py",
+    "tests/launcher_install_smoke.gd"
+   ],
+   "drawn_check": "tests/test_release_delta.py (a partial delta writes only the named platforms' manifests; the refresh holds only the new launcher)",
+   "ticket": "FEAT.740",
+   "state": "settled"
+  },
+  {
    "id": "release.notes",
    "sees": "the \"What's new\" text of a release, shown by the launcher while it offers, downloads and has installed the update: its sections (the main changes, in more detail, thank you), its plain words and the rule that no ticket number or unasked name stands in it",
    "stage": "launcher",
