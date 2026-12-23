@@ -104,7 +104,8 @@ static func link(bridge_view: MapRoomView, river_view: MapRoomView) -> void:
 	record["length"] = float(record["length"]) * along.length()
 	record["along"] = along.normalized()
 	if record.has("to_deck"):
-		record["to_deck"] = (record["to_deck"] as Transform3D) * across.affine_inverse()
+		var to_deck: Transform3D = record["to_deck"]
+		record["to_deck"] = to_deck * across.affine_inverse()
 	river_view.set_meta(DrawnGround.DECK_ARCH, record)
 
 static func bend(deck: Node3D, rise: float) -> void:

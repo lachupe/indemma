@@ -108,7 +108,8 @@ static func deck_lift(view: Node3D, point: Vector3) -> float:
 		var profile: PackedFloat32Array = record["profile"]
 		var share: float = 1.0
 		if record.has("arms"):
-			var on_deck: Vector3 = (record["to_deck"] as Transform3D) * local
+			var to_deck: Transform3D = record["to_deck"]
+			var on_deck: Vector3 = to_deck * local
 			for arm: Rect2 in record["arms"]:
 				if on_deck.x >= arm.position.x and on_deck.x <= arm.end.x:
 					share = minf(share, arm_share(arm, on_deck.z))
