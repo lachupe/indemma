@@ -1,7 +1,7 @@
 ---
 id: "FIX.1313"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,11 +11,11 @@ verification: {"test": "An entrance change shows in the room print, and prints o
 topic_plan: "self"
 fast_check: "tests/test_room_changes.py and tests/room_entrances_smoke.gd"
 deep_check: "10037 printed before and after FIX.1000 differs; two runs are byte-equal"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "43dd80cfeb61 2026-12-22"
 landed_work: "1565c3f21482"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 01", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_room_changes.py", "room_entrances_smoke"], "source": "storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "43dd80cfeb61 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1313 — Room prints miss PortalIcon and way geometry drawn by a room's local space: tools/room_fingerprint.gd walks only the MapRoomView, so a rim or entrance change (FIX.1000 at 10037) prints unchanged and is sent back
@@ -64,3 +64,14 @@ tools/room_fingerprint.gd --rooms builds a room as MapWindow.make_room() does (b
 ## Handoff 2026-12-21
 
 Branch fix/1313-room-prints-1221 @ b0c1195573 pushed. Ran: tests.test_room_changes, test_tied_feed, test_gate_syntax, test_tools_conventions, test_file_sizes, test_uid_check, test_core_wrapper_names (all OK). Waits for Godot: tests/room_entrances_smoke.gd; tools/room_prints.sh 10037 on a2508980ca vs 05ce5f4bd3 (differs, names space:upon-a-mossy-rock); two equal runs and --reverse; space_dump --nodes equal to main's; ms per room from the print's summary line. The landing package gives no word to tickets with rooms (format change).
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 01
+
+- reviewer: Stabilize evidence review, Sonnet worker list 01
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_room_changes.py, room_entrances_smoke
+- source: storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
