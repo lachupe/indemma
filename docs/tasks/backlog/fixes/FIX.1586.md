@@ -53,3 +53,7 @@ Seen on bake a7fb8319e3 in <storage>/topics/feat-633/review-43/claude-1221/pictu
 ## Rooms to look at
 
 Capture rooms: 13353, 114535
+
+## Reserved 2026-12-24
+
+House kit takes this ticket (agreed with Laptop Stabilization and Mapedits on the board, 2026-12-24). Work starts after the cities package feat/house-kit-all-1223 has landed; please do not start it elsewhere.
