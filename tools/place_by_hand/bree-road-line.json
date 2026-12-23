@@ -1,0 +1,76 @@
+{
+	"name": "bree-road-line",
+	"who": "the user, 2026-12-23, House kit FEAT.739",
+	"rooms": [
+		{
+			"room": "map:117070",
+			"frame": "space:bree",
+			"at": [
+				248.75,
+				-111.0,
+				0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". The road stands 16 m off the wall, half a cell wide, so the dike and the hedge fit between: \"The hedge that delineates Bree's eastern border begins to grow tremendously thick and tall to the west\". Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117067",
+			"frame": "space:bree",
+			"at": [
+				248.75,
+				-112.0,
+				0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". The road stands 16 m off the wall, half a cell wide, so the dike and the hedge fit between: \"A sizable dike and a towering hedge that appear to comprise Bree's natural defences run side by side to the west of the road\". Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117065",
+			"frame": "space:bree",
+			"at": [
+				249.25,
+				-111.0,
+				0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". Half a cell wide, its east edge unchanged, beside 117070 moved east. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117066",
+			"frame": "space:bree",
+			"at": [
+				249.25,
+				-112.0,
+				0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". Half a cell wide, its east edge unchanged, beside 117067 moved east. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117068",
+			"frame": "space:bree",
+			"at": [
+				248.25,
+				-113.0,
+				0
+			],
+			"size": [
+				1.5,
+				1
+			],
+			"evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". The bridge is one and a half cells long west to east, its west edge unchanged, so it meets 117067 moved east for 8 m and 120214 for 16 m. Undo: drop this line and its size"
+		}
+	]
+}
