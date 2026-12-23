@@ -43,3 +43,7 @@ Blockers / unverified: no real package run; a receipt lists what was written, no
 ## Note 2026-12-23
 
 2026-12-23 00:29, Bake workers (72d053088f58): drop fix/specs-applied-2-1222; BAKE.158 replaces it and lands with prep/bake2-1222 (bfa1af6bb8). Supersede this ticket by BAKE.158 once that is on main.
+
+## Note 2026-12-23
+
+2026-12-23, Tools sweep laptop: handed over to the session Bake work handover (test machine, d869c508; message 375db700bc02) on the user's word: 'Handover 1480 to the new bake session'. It supersedes this ticket by BAKE.158 once bake2 is on main; the steps are in the notes above.
