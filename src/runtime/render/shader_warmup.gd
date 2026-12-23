@@ -86,6 +86,8 @@ const SHADER_CACHE: String = "user://shader_cache"
 ## The stamp of the last pass gone through, by device (stamp_now(), warm_by(); FEAT.422, FIX.821): a start whose
 ## stamp matches is proven warm and does not hold the world for the pass (ADR 0242).
 const STAMP: String = "user://warm_up_stamp.json"
+const TEXT_UNREAD: String = "shaders_unread"
+const FEATURES_NEW: String = "features_new"
 ## Where the engine keeps its pipeline cache (one file a renderer and device: pipelines.*.cache).
 const PIPELINE_CACHE: String = "user://vulkan"
 const PIPELINE_CACHE_SETTING: String = "rendering/rendering_device/pipeline_cache/enable"
@@ -170,14 +172,15 @@ enum Pass { BACKGROUND, PLAIN }
 const HOLD_NAMES: Dictionary[String, Hold] = {"blind": Hold.BLIND, "none": Hold.NONE, "hidden": Hold.HIDDEN}
 const PASS_NAMES: Dictionary[String, Pass] = {"background": Pass.BACKGROUND, "plain": Pass.PLAIN}
 
-enum Stage { OFF, PUMP, KICK, MARK, ATTACH, REVEAL, PLAIN, CLEAR, AWAIT_VIEW, HOLD, OPEN, STEP, CLOSE }
+enum Stage { OFF, PUMP, KICK, MARK, ATTACH, REVEAL, PLAIN, CLEAR, AWAIT_VIEW, HOLD, OPEN, STEP, CLOSE, JUDGE }
 ## What each stage does in a frame, for the log's line (the longest frame's stage).
 const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the view's first frames",
 	Stage.KICK: "making the materials", Stage.MARK: "waiting for the compiler", Stage.ATTACH: "putting a batch on the stage",
 	Stage.REVEAL: "showing a batch", Stage.PLAIN: "resting between two kinds",
 	Stage.CLEAR: "taking the pass's own view down", Stage.AWAIT_VIEW: "waiting for the load",
 	Stage.HOLD: "the first view's rooms being built", Stage.OPEN: "showing the first view",
-	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown"}
+	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown",
+	Stage.JUDGE: "reading the shaders' text"}
 const UNDRAWN_HELD: Array[Stage] = [Stage.ATTACH, Stage.REVEAL, Stage.PLAIN, Stage.HOLD, Stage.OPEN, Stage.STEP]
 
 var record_all: bool = false
@@ -201,8 +204,15 @@ var _chunk_before_seal: Variant = null
 ## A stamp exists for this device, matching or not (cold_by()).
 var _stamped: bool = false
 var cache_evidence: Dictionary = {}
-## A warm start's tail compiled a shader from its source: the stamp lied, and was deleted.
 var stamp_stale: bool = false
+var shader_text: Callable = ShaderCatalogue.text_hash
+var _text: Array[String] = []
+var _text_task: int = -1
+var _growth: Array[int] = []
+var _growth_task: int = -1
+var _saved: Dictionary = {}
+var _observed: Dictionary = {}
+var _kept_features: PackedStringArray = []
 var shipped_path: String = SHIPPED
 var needs: Dictionary = {}
 var features_on: PackedStringArray = []
@@ -578,6 +588,10 @@ func _exit_tree() -> void:
 	if _hidden != null and is_instance_valid(_hidden):
 		_hidden.disable_3d = false
 	_let_go()
+	Workers.let_go(_text_task)
+	Workers.let_go(_growth_task)
+	_text_task = -1
+	_growth_task = -1
 	if seal.running():
 		seal.step = PipelineCacheSeal.Step.IDLE
 		_end_seal_chunk()
@@ -973,9 +987,10 @@ func begin(force: bool = false) -> void:
 	if pass_mode == Pass.PLAIN:
 		_kick.clear()
 	_wait = CompileWait.new(threads)
-	var observed: Dictionary = stamp_now()
-	report_shader("plan", "kinds=%d excluded=%d view=%s cache_files=%d" % [total, dropped, observed["view"], observed["shader_cache_files"]])
-	_cache_files0 = int(observed["shader_cache_files"])
+	_read_text()
+	_observed = stamp_now()
+	report_shader("plan", "kinds=%d excluded=%d view=%s cache_files=%d" % [total, dropped, _observed["view"], _observed["shader_cache_files"]])
+	_cache_files0 = TypedRead.int_of(_observed, "shader_cache_files", -1)
 	_started_ms = Time.get_ticks_msec()
 	_pipelines0 = pipelines_all()
 	_wait_frames = 0
@@ -983,16 +998,45 @@ func begin(force: bool = false) -> void:
 	add_child(WarmFirst.build(RenderPath.method() == "mobile"))
 	var stamps: Dictionary = read_stamps(stamp_path)
 	_stamped = not sentinel_key.is_empty() and stamps.has(sentinel_key)
-	var saved: Dictionary = TypedRead.dict_of(stamps[sentinel_key]) if _stamped else {}
+	_saved = TypedRead.dict_of(stamps[sentinel_key]) if _stamped else {}
 	cache_evidence = {"background": pass_mode == Pass.BACKGROUND,
-		"shader_files": _cache_files0, "previous_shader_files": TypedRead.int_of(saved, "shader_cache_files", -1),
-		"pipeline_cache": observed["pipeline_cache"], "pipeline_bytes": observed["pipeline_cache_bytes"],
-		"previous_pipeline_bytes": TypedRead.int_of(saved, "pipeline_cache_bytes", -1)}
-	if warm_by(saved, observed, cache_evidence) and pass_mode == Pass.BACKGROUND:
-		_begin_warm()
+		"shader_files": _cache_files0, "previous_shader_files": TypedRead.int_of(_saved, "shader_cache_files", -1),
+		"pipeline_cache": _observed["pipeline_cache"], "pipeline_bytes": _observed["pipeline_cache_bytes"],
+		"previous_pipeline_bytes": TypedRead.int_of(_saved, "pipeline_cache_bytes", -1)}
+	_judge()
 
-## A start proven warm (warm_by()): every kind goes to the tail, which runs after the view with its own view and
-## stage; the set is empty and done, so neither the load nor the first view is held.
+func _read_text() -> void:
+	var into: Array[String] = []
+	var read: Callable = shader_text
+	_text = into
+	_text_task = Workers.start(func() -> void: into.append(str(read.call())), null, true, "the shaders' text")
+
+func _text_known() -> bool:
+	if _text_task < 0:
+		return true
+	if not Workers.is_done(_text_task):
+		return false
+	Workers.wait(_text_task)
+	_text_task = -1
+	return true
+
+func _text_hash() -> String:
+	return _text[0] if _text_task < 0 and not _text.is_empty() else ""
+
+func _judge() -> void:
+	var warm: bool = warm_by(_saved, _observed, cache_evidence)
+	var reason: String = TypedRead.text(cache_evidence, "reason")
+	if reason == TEXT_UNREAD and _text_task >= 0 and pass_mode == Pass.BACKGROUND:
+		stage = Stage.JUDGE
+		return
+	report_shader("verdict", "reason=%s" % reason)
+	if reason in ["match", FEATURES_NEW]:
+		_kept_features = TypedRead.strings(_saved, "features")
+	if warm and pass_mode == Pass.BACKGROUND:
+		_begin_warm()
+	else:
+		stage = Stage.PUMP
+
 func _begin_warm() -> void:
 	warm_start = true
 	var all_later: Array[Dictionary] = []
@@ -1341,6 +1385,10 @@ func _advance(frame_ms: float) -> void:
 	if not _drawing and stage in UNDRAWN_HELD:
 		return
 	match stage:
+		Stage.JUDGE:
+			if _text_known():
+				_observed["shaders"] = _text_hash()
+				_judge()
 		Stage.PUMP:
 			_wait_frames += 1
 			if _wait_frames == 2 and pass_mode == Pass.PLAIN:
@@ -1391,6 +1439,7 @@ func _advance(frame_ms: float) -> void:
 		Stage.ATTACH:
 			if not _queue.is_empty() and _heavy_first(_queue[0]):
 				return
+			_watch_growth()
 			_since_ms = now
 			_asked_since = CompileWait.pipelines_asked()
 			if _bind_ms > SLOW_MS:
@@ -1518,7 +1567,7 @@ func _advance(frame_ms: float) -> void:
 			_step_name = "step %d of the first view" % _step_number
 		Stage.CLOSE:
 			_wait_frames += 1
-			if _wait_frames >= 4:
+			if _wait_frames >= 4 and _text_known():
 				_close()
 
 ## The next step's size by the last frame's length.
@@ -1611,7 +1660,7 @@ func _close() -> void:
 	if features_compiled.is_valid():
 		features_compiled.call(feature_groups)
 	stage = Stage.OFF
-	if not capped and not stamp_stale and not sentinel_key.is_empty():
+	if not capped and not sentinel_key.is_empty():
 		_begin_seal()
 	print(summary())
 
@@ -1620,9 +1669,13 @@ func cache_file() -> String:
 
 func _begin_seal() -> void:
 	if pipeline_cache_state(cache_file()) == "off":
-		write_stamp(stamp_path, sentinel_key, stamp_now())
+		if _stamps_anew():
+			write_stamp(stamp_path, sentinel_key, stamp_now())
 		return
 	_save_cache()
+
+func _stamps_anew() -> bool:
+	return not warm_start or stamp_stale
 
 func _save_cache() -> void:
 	_chunk_before_seal = ProjectSettings.get_setting(CHUNK_SETTING)
@@ -1635,7 +1688,11 @@ func leaving() -> bool:
 func keeps_compiled() -> bool:
 	var now: int = clock_ms.call()
 	if not leaving():
-		if warm_start or (stage == Stage.OFF and not seal.running()) or pipeline_cache_state(cache_file()) == "off":
+		if stage == Stage.OFF and not seal.running():
+			return false
+		if warm_start and not _tail_compiled():
+			return false
+		if pipeline_cache_state(cache_file()) == "off":
 			return false
 		_leaving_since_ms = now
 		if seal.running():
@@ -1658,6 +1715,9 @@ func _tick_seal() -> void:
 		return
 	if seal.bytes < 0:
 		print("Shader warm-up: no pipeline cache was saved after the pass; no stamp, the next start holds the world.")
+		return
+	if not _stamps_anew() and seal.bytes >= TypedRead.int_of(_saved, "pipeline_cache_bytes", -1):
+		print("Shader warm-up: nothing was compiled from its source; the stamp stays as it was.")
 		return
 	write_stamp(stamp_path, sentinel_key, stamp_now())
 	print("Shader warm-up: the pipeline cache is saved with the pass's pipelines (%.1f MB); stamp written." % (seal.bytes / 1048576.0))
@@ -1691,12 +1751,8 @@ func unlisted(kicked: Array[String]) -> Array[String]:
 	return found
 
 func _end_tail() -> void:
-	if warm_start and cold_by(true, _cache_files0, cache_files.call()):
-		# The stamp said warm and a shader was compiled from its source all the same (a cleared cache, a change the
-		# stamp does not see): the next start is judged without it.
-		stamp_stale = true
-		remove_stamp(stamp_path, sentinel_key)
-		print("Shader warm-up: the stamp said warm but the shader cache grew in the tail; stamp deleted, the next start holds the world.")
+	if warm_start:
+		_tail_compiled()
 	tail_ms = Time.get_ticks_msec() - _tail_started_ms
 	tail_pipelines = pipelines_all() - _tail_pipelines0
 	tail = false
@@ -1704,6 +1760,35 @@ func _end_tail() -> void:
 	_piece = ""
 	_wait_frames = 0
 	stage = Stage.CLOSE
+
+func _tail_compiled() -> bool:
+	if not stamp_stale:
+		_judge_growth(int(cache_files.call()))
+	return stamp_stale
+
+func _watch_growth() -> void:
+	if not warm_start or stamp_stale:
+		return
+	if _growth_task >= 0:
+		if not Workers.is_done(_growth_task):
+			return
+		Workers.wait(_growth_task)
+		_growth_task = -1
+		_judge_growth(_growth[0])
+		if stamp_stale:
+			return
+	var into: Array[int] = []
+	var count: Callable = cache_files
+	_growth = into
+	_growth_task = Workers.start(func() -> void: into.append(int(count.call())), null, false, "the shader cache's files")
+
+func _judge_growth(files: int) -> void:
+	if not cold_by(true, _cache_files0, files):
+		return
+	stamp_stale = true
+	_kept_features = []
+	remove_stamp(stamp_path, sentinel_key)
+	print("Shader warm-up: the stamp said warm but a shader was compiled in the tail; the stamp is deleted, and a true one is written once the pass is through.")
 
 ## Whether the pass is over, its tail included, or not running (before begin() too: begin() is called as the load
 ## starts). The gate of online Play reads it (ADR 0209, ADR 0242).
@@ -1739,10 +1824,6 @@ func let_in() -> void:
 
 # --- The stamp (FEAT.422, FIX.821, ADR 0242) ------------------------------------------------------------------------
 
-## What a start's stamp says, now: {engine, build, device, view, shader_cache_files, pipeline_cache}. `engine` the
-## Godot build's hash; `build` the game's version and the shipped kinds' text; `device` the sentinel's key (renderer,
-## adapter, driver); `view` the root viewport's settings that make pipelines of their own (Godot's "features met
-## late"); `pipeline_cache` whether the engine's file is there ("off" where the setting has it off).
 func stamp_now() -> Dictionary:
 	var shipped: String = FileAccess.get_file_as_string(shipped_path) if FileAccess.file_exists(shipped_path) else ""
 	var build: String = "%s|%d" % [str(ProjectSettings.get_setting("application/config/version", "")), shipped.hash()]
@@ -1753,7 +1834,16 @@ func stamp_now() -> Dictionary:
 			root.use_debanding, root.positional_shadow_atlas_size, root.positional_shadow_atlas_16_bits]
 	return {"engine": str(Engine.get_version_info().get("hash", "")), "build": build, "device": sentinel_key,
 		"view": view, "shader_cache_files": cache_files.call(), "pipeline_cache": pipeline_cache_state(cache_file()),
-		"pipeline_cache_bytes": int(PipelineCacheSeal.state_of(cache_file())[0]), "kinds": total}
+		"pipeline_cache_bytes": int(PipelineCacheSeal.state_of(cache_file())[0]), "kinds": total,
+		"shaders": _text_hash(), "features": _features_warmed()}
+
+func _features_warmed() -> Array[String]:
+	var found: Array[String] = []
+	for feature: String in features_on + feature_groups + _kept_features:
+		if not feature in found:
+			found.append(feature)
+	found.sort()
+	return found
 
 ## "present", "missing", or "off" (the engine's pipeline cache switched off: nothing to lose).
 static func pipeline_cache_state(file: String) -> String:
@@ -1761,10 +1851,6 @@ static func pipeline_cache_state(file: String) -> String:
 		return "off"
 	return "present" if int(PipelineCacheSeal.state_of(file)[0]) > 0 else "missing"
 
-## Whether a start is proven warm by the stamp `saved` (the one owner of "does this start hold the world for the
-## warm-up", docs/contracts/facts.json `start.warm_verdict`): the same Godot, build, device and view settings, the
-## shader cache with at least the files it had, and the pipeline cache still there with at least the bytes it had when
-## the stamp was written, which is only once it was saved after the pass (PipelineCacheSeal; FIX.1009), or off.
 static func warm_by(saved: Dictionary, now: Dictionary, evidence: Dictionary = {}) -> bool:
 	var reason: String = stamp_reason(saved, now)
 	evidence["reason"] = reason
@@ -1789,12 +1875,25 @@ static func stamp_reason(saved: Dictionary, now: Dictionary) -> String:
 		return "pipeline_missing"
 	if str(saved.get("pipeline_cache", "")) != cache:
 		return "pipeline_mode_changed"
-	if cache == "off":
-		return "match"
-	var bytes_then: int = TypedRead.int_of(saved, "pipeline_cache_bytes", -1)
-	if bytes_then <= 0:
-		return "previous_pipeline_size_unknown"
-	return "match" if TypedRead.int_of(now, "pipeline_cache_bytes", -1) >= bytes_then else "pipeline_shrank"
+	if cache != "off":
+		var bytes_then: int = TypedRead.int_of(saved, "pipeline_cache_bytes", -1)
+		if bytes_then <= 0:
+			return "previous_pipeline_size_unknown"
+		if TypedRead.int_of(now, "pipeline_cache_bytes", -1) < bytes_then:
+			return "pipeline_shrank"
+	var text_then: String = TypedRead.text(saved, "shaders")
+	var text_now: String = TypedRead.text(now, "shaders")
+	if text_then.is_empty():
+		return "shaders_missing"
+	if text_now.is_empty():
+		return TEXT_UNREAD
+	if text_then != text_now:
+		return "shaders_changed"
+	var features_then: PackedStringArray = TypedRead.strings(saved, "features")
+	for feature: String in TypedRead.strings(now, "features"):
+		if not feature in features_then:
+			return FEATURES_NEW
+	return "match"
 
 ## The stamps by device key ({} where there is no file, or it is not readable).
 static func read_stamps(path: String) -> Dictionary:

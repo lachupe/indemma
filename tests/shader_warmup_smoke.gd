@@ -13,9 +13,9 @@ extends "res://tests/test_support.gd"
 #   - the pass spreads over frames: no more than STEP_MOST kinds in one, no frame's own script over SCRIPT_MS, every
 #     kind shown, and it ends; a load is held while it runs and no longer, the twins in what holds it; a view opened
 #     after a pass that was not cold is not hidden, one after a cold pass is, until its rooms are built, and then shown;
-#   - the stamp (ADR 0242): a start whose stamp matches (same Godot, build, device, view settings, no fewer shader cache
-#     files, the pipeline cache there) holds neither the load nor the view, every kind in the tail; one field changed
-#     or no stamp holds the load; a warm start whose tail grew the shader cache deletes its stamp;
+#   - the stamp (ADR 0242): a start whose stamp matches (same Godot, build, shader text, device, view settings, no fewer
+#     shader cache files, the pipeline cache there) holds neither the load nor the view, every kind in the tail; one
+#     field changed or no stamp holds the load; a warm start whose tail grew the shader cache writes a new stamp;
 #   - the modes of the candidate (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"), each through the same made-up set: `--warm-hold=none` holds
 #     nothing after a cold pass; `--warm-free-view=early` frees the pass's view in the frame the held view is shown; `--warm-hold=hidden`
 #     holds the load until the pass's view is gone, leaves the root's 3D on with its camera seeing nothing (whichever
@@ -65,6 +65,7 @@ func run() -> void:
 		return
 	shipped_list()
 	pieces()
+	shader_text()
 	await pass_spreads()
 	record()
 	if drawn:
@@ -73,6 +74,32 @@ func run() -> void:
 		print("  SKIPPED: the walk in the game, checked only off screen (xvfb) with --warm-up=on")
 	print("shader_warmup_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func shader_text() -> void:
+	var shipped: String = ShaderCatalogue.text_hash()
+	check(shipped.length() == 64 and shipped == ShaderCatalogue.text_hash(), "the shipped shaders' text has one hash, the same twice")
+	var folder: String = "user://shader_text_smoke-%d" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(folder + "/inner")
+	check(ShaderCatalogue.text_hash(folder).is_empty(), "a folder without shaders has none")
+	var write := func(name: String, text: String) -> void:
+		var file := FileAccess.open(folder.path_join(name), FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+	write.call("one.gdshader", "shader_type spatial;")
+	write.call("inner/shared.gdshaderinc", "float a;")
+	var before: String = ShaderCatalogue.text_hash(folder)
+	write.call("inner/shared.gdshaderinc", "float b;")
+	var changed: String = ShaderCatalogue.text_hash(folder)
+	check(not before.is_empty() and before != changed, "a changed include changes it")
+	write.call("inner/notes.txt", "no shader")
+	check(ShaderCatalogue.text_hash(folder) == changed, "a file that is no shader does not")
+	write.call("inner/shared.gdshaderinc", "float a;")
+	check(ShaderCatalogue.text_hash(folder) == before, "and the old text has the old hash")
+	write.call("inner/shared.gdshaderinc", "")
+	check(ShaderCatalogue.text_hash(folder).is_empty(), "a text that cannot be read gives none")
+	for name: String in ["one.gdshader", "inner/shared.gdshaderinc", "inner/notes.txt", "inner"]:
+		DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
 
 func shipped_list() -> void:
 	var kinds: Array[Dictionary] = ShaderWarmup.read_file(ShaderWarmup.SHIPPED)
@@ -162,10 +189,6 @@ func pieces() -> void:
 	label.free()
 	warmup.free()
 
-## The pass over a made-up set, in this tree: forced, since headless wants none.
-## The stamp (ShaderWarmup.warm_by(), ADR 0242): a start whose stamp matches holds nothing, every kind in the tail;
-## one field changed, fewer shader cache files, the pipeline cache gone, or no stamp: the load is held. A warm start
-## whose tail compiles a shader from its source deletes its stamp; one gone through cleanly writes it.
 ## WorkerClock.through() (FIX.821 P2): with the pool idle it is true within a few frames, not CLEAR_MS on; while a
 ## worker thread is held in one unbroken run (a compile's shape) it stays false, and turns true once that run ends.
 func clock_through() -> void:
@@ -217,9 +240,9 @@ func stamp_across_scales(make: Callable) -> void:
 
 func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var now: Dictionary = {"engine": "e1", "build": "b1", "device": "d1", "view": "msaa=0", "shader_cache_files": 50,
-		"pipeline_cache": "present", "pipeline_cache_bytes": 4096}
+		"pipeline_cache": "present", "pipeline_cache_bytes": 4096, "shaders": "t1", "features": []}
 	check(ShaderWarmup.warm_by(now.duplicate(), now), "a stamp equal to now proves the start warm")
-	for key: String in ["engine", "build", "device", "view"]:
+	for key: String in ["engine", "build", "device", "view", "shaders"]:
 		var changed: Dictionary = now.duplicate()
 		changed[key] = "other"
 		check(not ShaderWarmup.warm_by(changed, now), "a stamp of another %s does not" % key)
@@ -240,6 +263,26 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		and ShaderWarmup.stamp_reason(now, shorter) == "pipeline_shrank"
 		and ShaderWarmup.stamp_reason(now, fewer) == "shader_files_decreased",
 		"cache evidence explains the warm decision")
+	var older: Dictionary = now.duplicate()
+	older.erase("shaders")
+	var unread: Dictionary = now.duplicate()
+	unread["shaders"] = ""
+	var rewritten: Dictionary = now.duplicate()
+	rewritten["shaders"] = "t2"
+	var wider: Dictionary = now.duplicate()
+	wider["features"] = ["sdfgi"]
+	check(ShaderWarmup.stamp_reason(older, now) == "shaders_missing"
+		and ShaderWarmup.stamp_reason(now, unread) == "shaders_unread"
+		and ShaderWarmup.stamp_reason(now, rewritten) == "shaders_changed"
+		and ShaderWarmup.stamp_reason(now, wider) == "features_new"
+		and ShaderWarmup.stamp_reason(wider, now) == "match",
+		"a stamp without the shaders' text, a text not read, another text and a feature not yet compiled each hold; a feature no longer used does not")
+	var uncached: Dictionary = now.duplicate()
+	uncached["pipeline_cache"] = "off"
+	var uncached_rewritten: Dictionary = uncached.duplicate()
+	uncached_rewritten["shaders"] = "t2"
+	check(ShaderWarmup.stamp_reason(uncached, uncached) == "match" and ShaderWarmup.stamp_reason(uncached, uncached_rewritten) == "shaders_changed",
+		"with the pipeline cache off the shaders' text still decides")
 	check(not ShaderWarmup.warm_by({}, now), "nor no stamp at all")
 	var stamp: String = folder + "/stamp.json"
 	var pipes: String = folder + "/vulkan"
@@ -247,6 +290,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var cache: String = pipes + "/pipelines.test.cache"
 	FileAccess.open(cache, FileAccess.WRITE).store_string("x")
 	var files: Array[int] = [50]
+	var text: Array[String] = ["t1"]
 	var saves: Array[int] = [0]
 	var save := func() -> void:
 		saves[0] += 1
@@ -265,10 +309,10 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.seal.quiet_ms = 200
 		made.seal.settle_ms = 0
 		made.cache_files = func() -> int: return files[0]
+		made.shader_text = func() -> String: return text[0]
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
-	# No stamp: the load is held, and the pass gone through writes one.
 	var chunk_before: float = float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING))
 	var first: ShaderWarmup = make.call()
 	first.begin(true)
@@ -289,14 +333,16 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var written: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
 	check(saves[0] == 1 and int(written.get("pipeline_cache_bytes", -1)) == 65,
 		"its stamp is written once the cache was saved after the pass, with the saved size: %s" % [written])
+	check(str(written.get("shaders", "")) == "t1", "and holds the shaders' text it compiled")
 	check(is_equal_approx(float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)), chunk_before),
 		"and the pipeline cache's chunk is put back")
 	first.queue_free()
-	# The stamp matches: nothing held from the first frame, every kind in the tail.
 	var warm: ShaderWarmup = make.call()
 	warm.begin(true)
+	check(warm.holds_play() or warm.warm_start, "until the shaders' text is read nothing opens")
+	await verdict(warm)
 	check(warm.warm_start and not warm.holding_load() and warm.set_done and int(warm.progress()["left"]) == wanted,
-		"a matching stamp: the load is not held from the first frame, all %d kinds left for the tail (%d)" % [wanted, int(warm.progress()["left"])])
+		"a matching stamp: the load is not held once the text is read, all %d kinds left for the tail (%d)" % [wanted, int(warm.progress()["left"])])
 	await process_frame
 	check(not warm.holding_load(), "nor in the frame after")
 	warm.view_opening(root)
@@ -307,10 +353,12 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	while warm.progress()["active"] and frames < 4000:
 		await process_frame
 		frames += 1
-	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device"),
-		"a warm start whose tail grew the shader cache deletes its stamp")
-	# A warm tail waits on WorkerClock.through(), not CLEAR_MS a batch (a timing: a warning, not a check), and only after
-	# its last batch: the batches before it go on without a marker (ShaderWarmup._overlaps()).
+	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device") and warm.seal.running(),
+		"a warm start whose tail grew the shader cache takes the untrue stamp away before the pipeline cache is saved")
+	await sealed(warm)
+	var anew: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
+	check(int(anew.get("shader_cache_files", -1)) == 51 and int(anew.get("pipeline_cache_bytes", -1)) == 66,
+		"and writes a true one once it is: %s" % [anew])
 	var tail_pace: Dictionary = warm.pace["tail"]
 	check(int(tail_pace["batches"]) > 2 and int(tail_pace["marks"]) == 2,
 		"a warm tail of %d batches waits on two markers, its materials' and its last batch's (%d)" % [int(tail_pace["batches"]), int(tail_pace["marks"])])
@@ -318,13 +366,12 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		push_warning("the warm tail still waited %d ms over %d batches: %s" % [int(tail_pace["quiet"]), int(tail_pace["batches"]), ShaderWarmup.pace_words("tail", tail_pace)])
 	print(ShaderWarmup.pace_words("warm tail", tail_pace))
 	warm.queue_free()
-	# A stamp of another build: held again.
+	await two_starts(make, stamp, text, files, wanted)
+	await cut_short(make, stamp, files)
 	ShaderWarmup.write_stamp(stamp, "test|device", {"engine": "other"})
 	var changed_build: ShaderWarmup = make.call()
 	changed_build.begin(true)
 	check(changed_build.holding_load() and not changed_build.warm_start, "a stamp that does not match: the load is held")
-	# A load that failed opens no view: told so (view_opening(null), StartupWatch.finish_load()), the pass still ends,
-	# else online Play waits on it for the session (FIX.821 review C).
 	frames = 0
 	while changed_build.holding_load() and frames < 2000:
 		await process_frame
@@ -343,6 +390,76 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	DirAccess.remove_absolute(cache)
 	DirAccess.remove_absolute(pipes)
 	DirAccess.remove_absolute(stamp)
+
+func verdict(pass_of: ShaderWarmup) -> void:
+	var frames: int = 0
+	while pass_of.stage == ShaderWarmup.Stage.JUDGE and frames < 600:
+		await process_frame
+		frames += 1
+
+func sealed(pass_of: ShaderWarmup) -> void:
+	var frames: int = 0
+	while pass_of.seal.running() and frames < 4000:
+		await process_frame
+		frames += 1
+
+func run_through(pass_of: ShaderWarmup) -> void:
+	var frames: int = 0
+	while pass_of.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	pass_of.view_opening(root)
+	while pass_of.progress()["active"] and frames < 6000:
+		await process_frame
+		frames += 1
+	await sealed(pass_of)
+
+func two_starts(make: Callable, stamp: String, text: Array[String], files: Array[int], wanted: int) -> void:
+	var before: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
+	var same: ShaderWarmup = make.call()
+	same.begin(true)
+	await verdict(same)
+	check(same.warm_start and not same.holding_load(), "the start after a compiling tail is warm again")
+	await run_through(same)
+	check(not same.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == before,
+		"a warm start that compiles nothing leaves the stamp as it was")
+	same.queue_free()
+	text[0] = "t2"
+	var updated: ShaderWarmup = make.call()
+	updated.begin(true)
+	await verdict(updated)
+	check(not updated.warm_start and updated.holding_load() and updated.holds_play() and int(updated.progress()["left"]) == wanted,
+		"a changed shader text: the load and Play are held, and all %d kinds are compiled first" % wanted)
+	check(str(updated.cache_evidence["reason"]) == "shaders_changed", "and the log says why: %s" % [updated.cache_evidence["reason"]])
+	files[0] += 3
+	await run_through(updated)
+	var after: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
+	check(str(after.get("shaders", "")) == "t2" and int(after.get("shader_cache_files", -1)) == files[0], "that start writes its stamp: %s" % [after])
+	updated.queue_free()
+	var second: ShaderWarmup = make.call()
+	second.begin(true)
+	await verdict(second)
+	check(second.warm_start and not second.holding_load() and not second.holds_play() and second.set_done,
+		"the second start after the change is warm and opens at once")
+	await run_through(second)
+	check(not second.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == after, "and it asks for nothing new")
+	second.queue_free()
+
+func cut_short(make: Callable, stamp: String, files: Array[int]) -> void:
+	var quiet: ShaderWarmup = make.call()
+	quiet.begin(true)
+	await verdict(quiet)
+	check(quiet.warm_start and not quiet.keeps_compiled() and ShaderWarmup.read_stamps(stamp).has("test|device"),
+		"a quit in a warm tail that compiled nothing waits for nothing and keeps the stamp")
+	quiet.queue_free()
+	var busy: ShaderWarmup = make.call()
+	busy.begin(true)
+	await verdict(busy)
+	files[0] += 1
+	check(busy.warm_start and busy.keeps_compiled() and not ShaderWarmup.read_stamps(stamp).has("test|device"),
+		"a quit in a warm tail that compiled saves the pipelines and takes the untrue stamp away")
+	busy.queue_free()
+	await process_frame
 
 func fade_steps(stage: Node, shown_frames: Dictionary[Node, int], faded: float) -> Array[String]:
 	var wrong: Array[String] = []

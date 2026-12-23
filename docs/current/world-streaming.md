@@ -417,9 +417,13 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - Every drawn kind whose feature is on holds the load, the twins included, on every scope and preset, Minimum too
   (`pick()`, ADR 0419). LET ME IN lets the player in early; the rest compile in the background after the view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
-  device, view settings, shader cache files, pipeline cache present). A start whose stamp matches (`warm_by()`) holds
-  nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
-  deletes the stamp. Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
+  the text of every shipped shader and include with the project settings that enter generated code
+  (`ShaderCatalogue.text_hash()`), the features compiled, device, view settings, shader cache files, pipeline cache size).
+  A start whose stamp matches (`warm_by()`) holds nothing: every kind goes to the tail and the world is built at once
+  (ADR 0242). The text is read and hashed on a worker thread at every start; until it is known the start holds
+  (`Stage.JUDGE`). A changed shader text or a feature not compiled yet makes the start hold like a first one. A tail that
+  grows the shader cache takes the stamp away and writes a true one once its pipelines are saved, so the next start is
+  warm; a tail that compiled nothing leaves the stamp as it is (PERF.18). Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
   offline never waits.
 - For now the connection to MUME itself waits for the shaders (ADR 0539, PERF.18). `StartupWatch.holds_link()` decides:
   `ShaderWarmup.holds_play()`, and before the load has begun whether a pass is going to come. A start proven warm, the
