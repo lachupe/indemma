@@ -61,8 +61,19 @@ func on_transparency() -> void:
 	check(mesh_of(view).material_override == plain, "its materials are left alone there")
 	view.free()
 
+func veiled() -> void:
+	for by_materials: bool in [true, false]:
+		var view := figure()
+		view.fader.by_materials = by_materials
+		view.fader.veil(true)
+		var look := mesh_of(view).material_override as BaseMaterial3D
+		check(look.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA, "a veiled body is drawn blended (materials %s)" % by_materials)
+		check(look.next_pass != null, "a veiled opaque material carries the depth pass of its nearest layer (materials %s)" % by_materials)
+		view.free()
+
 func run() -> void:
 	on_materials()
 	on_transparency()
+	veiled()
 	await process_frame
 	end_test()
