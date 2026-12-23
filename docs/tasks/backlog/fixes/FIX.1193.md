@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_way_pieces: no way lacks an opening piece, no side is open without a way, the opening is at least the way's width"}
+topic_plan: "self"
+fast_check: "the rule test on the made-up case in Acceptance"
+deep_check: "bake verification of the landing package"
 ---
 
 # FIX.1193 — An exit the map shows opens its side: nothing drawn across it, a miniature's side to the world has no wall, the opening is at least the way's width
