@@ -11,12 +11,12 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "A test over every room of the shipped map"
 deep_check: "The next shared bake and the map tests"
 worker_size: "large"
-stage: "in-progress"
+review: {"reviewer": "sonnet-reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "b7951ef6d396", "verdict": "land", "check": ["room_table_smoke", "room_table_parts_smoke", "test_map_table.py", "test_room_table_readers.py"], "measured": "map stage 497/525 to 378/348 ms and load peak 400 to 75 MB against main 89cca6448a (heap 376 to 53 MB)", "remaining": "delete the unused RoomTable.holding(); rules version in map.var's head not built; next baked package writes map.var; topic tour lines are outside this slice", "source": "<storage>/perf/world-store-1221/perf168/review-land.md", "topic": {}, "recorded_by": "worker-reviewer-PERF.168-09022bb7"}
+implementers: ["322bf818-f7b5-4065-90c1-64f059a67986", "4f4a5afe-0022-41a6-8fa0-daefc59ac77b", "Claude fixer PERF.168", "a536ce7e-3d90-481f-becc-8c64663e9101", "worker-fixer-PERF.168-16169cfb", "worker-fixer-PERF.168-a91bff25", "worker-fixer-PERF.168-f385f1c5"]
+stage: "handed-over"
 branch: "perf/168-room-table-packed"
 worktree: "mume3d-roomtable"
-assignment: {"session": "worker-fixer-PERF.168-a91bff25", "name": "Claude fixer PERF.168", "machine": "archalpha", "worktree": "mume3d-roomtable", "branch": "perf/168-room-table-packed", "started": "2026-12-22T01:54:17Z"}
-implementers: ["4f4a5afe-0022-41a6-8fa0-daefc59ac77b", "Claude fixer PERF.168", "a536ce7e-3d90-481f-becc-8c64663e9101", "worker-fixer-PERF.168-16169cfb", "worker-fixer-PERF.168-a91bff25"]
-review: {"reviewer": "sonnet-reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "b7951ef6d396", "verdict": "land", "check": ["room_table_smoke", "room_table_parts_smoke", "test_map_table.py", "test_room_table_readers.py"], "measured": "map stage 497/525 to 378/348 ms and load peak 400 to 75 MB against main 89cca6448a (heap 376 to 53 MB)", "remaining": "delete the unused RoomTable.holding(); rules version in map.var's head not built; next baked package writes map.var; topic tour lines are outside this slice", "source": "<storage>/perf/world-store-1221/perf168/review-land.md", "topic": {}, "recorded_by": "worker-reviewer-PERF.168-09022bb7"}
+assignment: {"session": "worker-fixer-PERF.168-f385f1c5", "name": "Claude fixer PERF.168", "machine": "archalpha", "worktree": "mume3d-roomtable", "branch": "perf/168-room-table-packed", "started": "2026-12-23T17:11:56Z"}
 ---
 
 # PERF.168 — The room table as one packed file behind the typed readers (ADR world store, step 2)
