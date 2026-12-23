@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found
 
 2026-12-23, Tests role, on the landed world of be9342e04f (headless, test machine): space_shell_smoke is red with 2 of 34 checks: 'From 120219 none of space:guard-tower's own walls is drawn: 16 laid, 1 drawn' and 'Back in 120219 they are hidden again: 16 laid, 1 drawn'. The same two reds twice, with and without FIX.1541's land file, so that change is not the cause. The smoke is not in tests/land_tests.txt, so the landing did not see it. Not looked into: which of the 16 wall holders draws, whether it is a wall the tower shares with the gate room 120219 (then the test's inner_walls() counts too much) or a real wall inside the model, and which commit began it (last landed change to local_spaces.gd: 2026-12-22, FEAT.692 and FIX.1503). Logs: storage/test-review-1221/fix1541/trial/space_shell_smoke.log.
+
+## Red on main 2026-12-23
+
+space_shell_smoke red on main c63e3ed04 (source A: rented machine, session c330392c, board 398f74604f84) and main 0206afb274 (source B: arch map tier): room 120219, one wall of space:guard-tower still drawn from outside.
