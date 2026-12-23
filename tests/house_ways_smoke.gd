@@ -221,7 +221,7 @@ func painted_until_seen_from_the_street() -> void:
 func painted_before_anyone_enters() -> void:
 	var map := painted_town("south")
 	var current: Dictionary = map.derived_get(BuildingIndex.PLANS, &"current")
-	current.merge({"crowns": {"home": {"rooms": ["home"]}}, "sights": {"home": ["home", "lane", "yard"]}})
+	current.merge({"houses": {"home": ["home"]}, "sights": {"home": ["home", "lane", "yard"]}, "heard": BuildingIndex.houses_by_room({"home": ["home", "lane", "yard"]})})
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	policy.visit("yard")
@@ -283,7 +283,7 @@ func found_from_another_room_of_the_house() -> void:
 	var current: Dictionary = map.derived_get(BuildingIndex.PLANS, &"current")
 	var rooms := ["home", "annex"]
 	current["finishes"]["home"]["plan"].merge({"rooms": rooms, "offsets": [[0.0, 0.0], [1.0, 0.0]]}, true)
-	current.merge({"crowns": {"home": {"rooms": rooms}}, "sights": {"home": rooms + ["lane"]}, "heard": BuildingIndex.houses_by_room({"home": rooms + ["lane", "alley"]})})
+	current.merge({"houses": {"home": rooms}, "sights": {"home": rooms + ["lane"]}, "heard": BuildingIndex.houses_by_room({"home": rooms + ["lane", "alley"]})})
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	check(has_painted(map), "its one way hidden behind the other room, the house has its painted door")

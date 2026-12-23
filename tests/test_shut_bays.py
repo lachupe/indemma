@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import json
 import unittest
 from pathlib import Path
@@ -24,21 +25,27 @@ def piece(key: str, part: str, shape: str, x: float, wide: float, high: float = 
             "yaw": 180.0, "pitch": 0.0, "material": "plaster"}
 
 
+def hidden_ways() -> set[tuple[str, str]]:
+    with gzip.open(KIT.parent / "world" / "edges.json.gz", "rt", encoding="utf-8") as handle:
+        edges = json.load(handle)["edges"]
+    return {(str(edge[end]), str(edge[f"dir_{end}"])) for edge in edges for end in "ab"
+            if edge.get(end) and any((edge.get("discovery") or {}).get(told) for told in ("hidden", "secret", "secret_a", "secret_b"))}
+
+
 class ShutBays(unittest.TestCase):
-    def test_every_opening_of_an_outer_wall_has_a_plain_wall_of_its_own_width_in_every_town(self):
-        houses = stored()
+    def test_a_plain_wall_waits_only_in_the_bay_of_a_hidden_way_and_fills_it(self):
+        houses, hidden = stored(), hidden_ways()
         self.assertEqual({name.partition("/")[0] for name in houses}, {"fornost_crowns", "bree_crowns", "plots"})
         for name, house in houses.items():
-            twins = {p["key"]: p for p in house.get("shut", [])}
-            for home, group in shut_bays.bays_of(house["placements"] + house.get("miniature_ground", [])).items():
-                if "|" in home:
-                    continue
-                anchor = shut_bays.anchor_in(group)
-                self.assertIn(home + "/shut", twins, name)
-                twin = twins[home + "/shut"]
-                self.assertEqual((twin["size"][0], twin["yaw"]), (anchor["size"][0], anchor["yaw"]), f"{name} {home}")
-                self.assertAlmostEqual(shut_bays.aside(anchor, twin)[0], 0.0, places=3, msg=f"{name} {home}")
-                self.assertNotIn(twin["part"], shut_bays.OPENING_ANCHORS)
+            anchors = {shut_bays.home_of(p): p for p in house["placements"] if p["shape"] == "anchor" and p["part"] in shut_bays.OPENING_ANCHORS}
+            walls = {p["key"]: p for p in house.get("shut", []) if "way" in p}
+            self.assertEqual({p["key"].partition("/shut")[0] + "/shut" for p in house.get("shut", [])}, set(walls), name)
+            for key, wall in walls.items():
+                anchor = anchors[shut_bays.home_of(wall)]
+                self.assertIn(tuple(wall["way"]), hidden, f"{name} {key}")
+                self.assertEqual((wall["size"][0], wall["yaw"]), (anchor["size"][0], anchor["yaw"]), f"{name} {key}")
+                self.assertAlmostEqual(shut_bays.aside(anchor, wall)[0], 0.0, places=3, msg=f"{name} {key}")
+                self.assertNotIn(wall["part"], shut_bays.OPENING_ANCHORS)
 
     def test_a_bay_takes_the_nearest_plain_wall_and_one_without_any_gets_no_twin(self):
         wall = [piece("s1/south-1/0-4/plain", "wall", "box", 2.0, 4.0), piece("s1/south-1/12-16/plain", "wall", "box", 14.0, 4.0)]
@@ -49,6 +56,8 @@ class ShutBays(unittest.TestCase):
         self.assertEqual([(p["key"], p["origin"][0], p["size"][0], p.get("way")) for p in made["shut"]],
                          [("s1/south-1/4-10/shut", 7.0, 6.0, ["7", "south"])])
         self.assertEqual(made["placements"], house["placements"])
+        self.assertIs(shut_bays.with_twins(house, {}), house)
+        self.assertIs(shut_bays.with_twins(house, {"s1/north-1/4-10": ["7", "north"]}), house)
 
 
 if __name__ == "__main__":

@@ -35,7 +35,6 @@ house_ways_smoke fast
 closed_bays_smoke fast
 painted_arch_smoke fast
 joined_walls_smoke fast
-untold_sides_smoke fast
 known_house_smoke fast
 outdoor_doors_smoke fast
 exit_marks_smoke fast

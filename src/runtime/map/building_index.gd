@@ -9,7 +9,7 @@ var catalogue: MapCatalogue
 var planned_keys: Dictionary[String, String] = {}
 var planned_clusters: Dictionary[String, Dictionary] = {}
 
-func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Callable()) -> void:
+func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 	catalogue = map_data
 	planned_keys.clear()
 	planned_clusters.clear()
@@ -63,11 +63,16 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 			planned_clusters[anchor] = part
 			for room: String in part["rooms"]:
 				planned_keys[room] = anchor
-
 	if map_data != null:
-		map_data.derived_drop(PLANS)
 		join_crown_groups()
 		connect_hillsides()
+	return candidates
+
+func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Callable()) -> void:
+	if map_data != null:
+		map_data.derived_drop(PLANS)
+	var candidates := planned(map_data, plans)
+	if map_data != null:
 		var plans_in_use := resolve(candidates)
 		for anchor: String in refused(map_data, plans, plans_in_use):
 			push_warning("the planned house of %s does not fit its rooms and is not drawn" % anchor)
@@ -341,25 +346,21 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			continue
 		for member: String in rooms:
 			fronts[member] = frame
-	var seen_from := sights(accepted)
-	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts, "sockets": sockets, "sights": seen_from, "heard": heard(accepted, seen_from)}
+	var made := {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts, "sockets": sockets}
+	made.merge(HouseReach.table(self, accepted, owners))
+	return made
 
-func sights(houses: Dictionary) -> Dictionary:
+static func homes(houses: Dictionary) -> Dictionary:
 	var found := {}
-	for anchor: String in houses:
-		var near: Dictionary[String, bool] = {}
-		for room: String in TypedRead.arr(TypedRead.dict(houses, anchor), "rooms"):
-			near[room] = true
-			for side: int in Grid.SIDES.size():
-				for other: String in catalogue.layout.beside(room, side):
-					near[other] = true
-		found[anchor] = near.keys()
+	for house: String in houses:
+		for room: String in TypedRead.arr(houses, house):
+			found[room] = house
 	return found
 
 func heard(houses: Dictionary, seen_from: Dictionary) -> Dictionary:
 	var told := {}
 	for house: String in houses:
-		var rooms := TypedRead.arr(TypedRead.dict(houses, house), "rooms")
+		var rooms := TypedRead.arr(houses, house)
 		var near := TypedRead.arr(seen_from, house).duplicate()
 		for room: String in rooms:
 			for pair: Array in WayRecords.sides_of(catalogue, room):
@@ -395,14 +396,14 @@ static func outer_edge_stands(houses: Dictionary, one: String, other: String) ->
 static func houses_seen_from(map_data: MapCatalogue, rooms: Array) -> Array[String]:
 	var found: Array[String] = []
 	var told := resolved(map_data, "heard")
-	var houses := resolved(map_data, "crowns")
+	var houses := resolved(map_data, "houses")
 	var taken: Dictionary[String, bool] = {}
 	for id: String in rooms:
 		for house: String in TypedRead.arr(told, id):
 			if taken.has(house):
 				continue
 			taken[house] = true
-			for room: String in TypedRead.arr(TypedRead.dict(houses, house), "rooms"):
+			for room: String in TypedRead.arr(houses, house):
 				found.append(room)
 	return found
 
@@ -664,7 +665,7 @@ class Seen extends RefCounted:
 		map = known_by
 
 	func shows(layout: MapLayout, room: String) -> bool:
-		if map != null and map.discovering() and not map.drawn(room):
+		if map != null and map.discovering() and not map.drawn(room) and not BuildingIndex.outside_stands(map, room):
 			return false
 		if layout.frame_of(room) != layout.frame_of(body) or layout.storey_of(room) > top:
 			return false

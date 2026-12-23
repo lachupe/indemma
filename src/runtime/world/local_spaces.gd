@@ -241,7 +241,7 @@ func flush_resting_spaces() -> void:
 
 func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 	var layout: MapLayout = window.catalogue.layout
-	var by_room: Dictionary = SpaceRead.spaces_held_by(layout, frame)["by_room"]
+	var index: Dictionary = SpaceRead.spaces_held_by(layout, frame)
 	var here: bool = frame == window.active_frame and storey == window.drawn_storey
 	var kept: Dictionary = {}
 	if not here:
@@ -250,7 +250,7 @@ func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 			return
 		kept = entry.state.space_roots
 	var keys: Array[StringName] = []
-	for space: StringName in by_room.get(id, []):
+	for space: StringName in spaces_held_with(id, index):
 		if DiscoveryPolicy.of(window.catalogue).space_streamed(window.catalogue, space):
 			keys.append(space)
 	var doors: Dictionary = layout.side_models_of(id)
@@ -410,13 +410,21 @@ func lidded_roots() -> Dictionary:
 			whole[space] = space_roots[space]
 	return whole
 
+func spaces_held_with(room: String, index: Dictionary) -> Array[StringName]:
+	var held: Array[StringName] = []
+	held.assign(TypedRead.arr(TypedRead.dict(index, "by_room"), room))
+	if window.catalogue.discovering():
+		for space: StringName in HouseReach.places_beside(window.catalogue, room):
+			if TypedRead.dict(index, "order").has(space):
+				held.append(space)
+	return held
+
 func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.active_frame) -> Array[StringName]:
 	var index: Dictionary = SpaceRead.spaces_held_by(window.catalogue.layout, frame)
-	var by_room: Dictionary = index["by_room"]
 	var order: Dictionary = index["order"]
 	var found: Dictionary[StringName, bool] = {}
 	for room: String in holding:
-		for space: StringName in by_room.get(room, []):
+		for space: StringName in spaces_held_with(room, index):
 			found[space] = true
 	var held: Array[StringName] = []
 	for space: StringName in found:
