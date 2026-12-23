@@ -14035,10 +14035,10 @@
    "sees": "how palette-shaded buildings, roofs, walls and props derive per-material PBR roughness, specular, metallic and exposed rain wetness without extra texture samplers",
    "stage": "runtime: materials",
    "owner": "src/runtime/ground/palette.gd:shade",
-   "record": "ShaderMaterial base_roughness and base_metallic uniforms consumed by palette_pbr() in palette.gdshaderinc",
+   "record": "ShaderMaterial base_roughness and base_metallic uniforms consumed by palette_pbr() in palette.gdshaderinc; its gloss grain fades out by pixel size (gloss_grain()) and is a constant with Graphics > Fine ground off, as the Minimum and Laptop presets have it (the shader global ground_fine, GraphicsSettings.hand_ground_fine())",
    "readers": [
     "src/runtime/world/shaders/palette.gdshaderinc",
-    "src/runtime/world/shaders/palette.gdshader",
+    "src/runtime/world/shaders/palette_opaque.gdshaderinc",
     "src/runtime/world/shaders/palette_both.gdshader"
    ],
    "mirrors": [],
