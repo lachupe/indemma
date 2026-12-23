@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-1534-drag"
 verification: {"scenario": "MapInfoGlyphs.shape() gives parts for every kind the map info names and no read-only error"}
 topic_plan: "self"
 fast_check: "tests/map_info_glyphs_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["862c21b6-ee0a-4aad-bbcc-c475b95e7ddd", "fix-1534-drag"]
+stage: "in-progress"
+branch: "fix/1442-1446-client-1223"
+worktree: "strange-wright-b66be2"
+assignment: {"session": "862c21b6-ee0a-4aad-bbcc-c475b95e7ddd", "name": "fix-1534-drag", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "strange-wright-b66be2", "branch": "fix/1442-1446-client-1223", "started": "2026-12-23T16:24:33Z"}
 ---
 
 # FIX.1442 — map_info_glyphs fills a const dictionary, which is read-only at run time
