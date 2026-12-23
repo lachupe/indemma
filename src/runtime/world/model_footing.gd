@@ -100,7 +100,7 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 
 const SUBMERGED_CLEAR: float = 0.1
 const SUBMERGED_DEPTH_LEAST: float = 0.5
-const SUBMERGED_PROBE: float = 0.5
+const SUBMERGED_REACH: float = 3.0
 
 static func submerge(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	var icon: PortalIcon = root.icon
@@ -120,13 +120,21 @@ static func submerge(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	if is_nan(floor_y) or box.end.y <= 0.0:
 		return
 	var front := Vector3(box.get_center().x, 0.0, box.position.z)
-	var ahead: Vector3 = root.transform * icon.transform * (front + Vector3(0.0, 0.0, -SUBMERGED_PROBE))
-	var bed: float = layout.ground.at_local(Vector2(ahead.x, ahead.z), origin)
+	var held: Vector3 = icon.transform * front
+	var inward: Vector3 = -icon.transform.basis.z.normalized()
+	var land := func(back: float) -> float:
+		var at: Vector3 = root.transform * (held + inward * back)
+		return layout.ground.at_local(Vector2(at.x, at.z), origin)
+	var bed: float = land.call(SUBMERGED_REACH)
 	var surface: float = floor_y
 	if is_nan(bed) or floor_y - bed < SUBMERGED_DEPTH_LEAST:
 		bed = floor_y
 		surface = floor_y + MapTerrain.WATER_OVER
-	var held: Vector3 = icon.transform * front
+	else:
+		var back: float = 0.0
+		while back < SUBMERGED_REACH and float(land.call(back)) > bed + SUBMERGED_CLEAR:
+			back += SHORE_STEP
+		held += inward * back
 	icon.scale *= minf((surface - bed - SUBMERGED_CLEAR) / (box.end.y * icon.scale.y), 1.0)
 	icon.position += held - icon.transform * front
 	icon.position.y = (root.transform.affine_inverse() * Vector3(0.0, bed, 0.0)).y

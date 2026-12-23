@@ -633,6 +633,7 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 	check(not looks.is_empty() and bad.is_empty(), "Every cave way draws exactly the mouth look_of() gives it: %s" % [bad.slice(0, 12)])
 
 const SUBMERGED_SEEN: float = 1.0
+const SUBMERGED_BURIED: float = 0.2
 
 func ways_out_of_rooms_under_water(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	var layout: MapLayout = map.layout
@@ -661,6 +662,10 @@ func ways_out_of_rooms_under_water(map: MapCatalogue, overlay: MapOverlay, holde
 				var surface: float = water if water - sill >= ModelFooting.SUBMERGED_DEPTH_LEAST else water + MapTerrain.WATER_OVER
 				if box.end.y > surface:
 					bad.append("%s: its top %.2f stands over the water %.2f" % [key, box.end.y, surface])
+				var front: Vector3 = placed * Vector3(ModelFooting.bounds(icon).get_center().x, 0.0, ModelFooting.bounds(icon).position.z)
+				var before: float = layout.ground.at(front.x, front.z)
+				if water - sill >= ModelFooting.SUBMERGED_DEPTH_LEAST and before > sill + SUBMERGED_BURIED:
+					bad.append("%s: the bank %.2f stands before its opening (sill %.2f)" % [key, before, sill])
 				if box.end.y - sill < SUBMERGED_SEEN:
 					bad.append("%s: only %.2f of it stands over its sill" % [key, box.end.y - sill])
 			stood.free()
