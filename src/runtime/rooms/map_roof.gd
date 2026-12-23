@@ -339,6 +339,12 @@ static func corner_rooms(layout: MapLayout, room: String, side: int, face: int) 
 		found.append_array(layout.beside(other, turns[1]))
 	return found
 
+static func turf_of(catalogue: MapCatalogue, outside: String) -> Color:
+	if outside.is_empty():
+		return Smial.TURF
+	var ground := catalogue.layout.ground.blend_ground(outside)
+	return catalogue.layout.ground.ground_colour(outside) if not ground.is_empty() and int(ground[0]) in GroundKinds.LAND_TYPES else Smial.TURF
+
 func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level: float) -> void:
 	var joins := TypedRead.dict(roof_facts, "hillside_joins")
 	var layout := catalogue.layout
@@ -350,7 +356,7 @@ func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level
 	var faces := [front, (front + 2) % 4]
 	var reaches: Array[Vector3] = []
 	for row: int in range(2):
-		var most := Smial.TOE_OUT if row == 0 else Smial.WALL_OUT + BANK_TIGHT
+		var most := Smial.EAVES_OUT if row == 0 else Smial.WALL_OUT + BANK_TIGHT
 		reaches.append(Vector3.ONE * turf_reach(catalogue, layout.beside(anchor_id, faces[row]), most))
 	var rows: Array[Vector3] = [Vector3.UP * hillside_bed(catalogue, anchor_id, front), Vector3.UP * hillside_bed(catalogue, anchor_id, (front + 2) % 4)]
 	for index: int in range(2):
@@ -370,7 +376,8 @@ func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level
 	var reach := {"front": reaches[0], "back": reaches[1], "ends": sides}
 	var hill := Smial.ridge(front, ends, beds, reach, level, anchor_id)
 	turf_extent = hill[0].get_aabb()
-	add_mesh(hill[0], Palette.shade(null, Color(0.82, 0.84, 0.73), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+	turf_colour = turf_of(catalogue, str(turf_open[0][2]))
+	add_mesh(hill[0], Smial.turf_material(turf_colour), "Turf")
 	add_mesh(hill[1], HouseKitCrown.material_for("stone"), "Eaves")
 	add_mesh(hill[2], HouseKitCrown.material_for("stone"), "SmialChimney")
 
