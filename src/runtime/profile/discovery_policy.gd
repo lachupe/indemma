@@ -14,6 +14,7 @@ static func of(catalogue: MapCatalogue) -> DiscoveryPolicy:
 
 var enabled: bool = false
 signal secrets_changed(id: String, direction: String)
+signal changing
 
 var found_doors_only: bool = false
 var map_revision: int = 0
@@ -56,6 +57,7 @@ func copy_map_knowledge(map: MapCatalogue, copy: MapCatalogue) -> void:
 		copy.set_meta(&"way_records", WayRecords.of(map))
 
 func configure(map: MapCatalogue, knowledge: Dictionary, on: bool) -> void:
+	changing.emit()
 	enabled = on
 	visited.clear()
 	seen.clear()
@@ -111,6 +113,7 @@ static func resolve_key(map: MapCatalogue, key: String, record: Dictionary) -> S
 func visit(id: String) -> bool:
 	if visited.has(id):
 		return false
+	changing.emit()
 	visited[id] = true
 	if enabled:
 		map_revision += 1
@@ -135,6 +138,7 @@ func learn(id: String, direction: String) -> bool:
 	var held: Object = _map.get_ref() if _map != null else null
 	var map: MapCatalogue = held as MapCatalogue
 	var learnt: Array[Array] = []
+	changing.emit()
 	for face: Array in faces(map, id, direction):
 		var found: Dictionary = secrets.get(face[0], {})
 		if found.has(face[1]):
@@ -156,6 +160,7 @@ func use(id: String, direction: String) -> bool:
 	var walked: Dictionary = used_exits.get(id, {})
 	if walked.has(direction):
 		return false
+	changing.emit()
 	walked[direction] = true
 	used_exits[id] = walked
 	return enabled and not signs_early
@@ -379,6 +384,7 @@ func look(map: MapCatalogue, body: String, fps: bool, open_door: Callable) -> bo
 				at = target
 	if next == seen:
 		return false
+	changing.emit()
 	seen = next
 	sight_revision += 1
 	return true
