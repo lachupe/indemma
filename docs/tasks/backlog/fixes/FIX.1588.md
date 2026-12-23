@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-23
+
+Order of 44 pictures for FEAT.633: views in14409 and in14410 failed twice on the laptop and once on the rented machine, main 9622e3a4d8, baked world a7fb8319e3. The land is done; hooks_building() (src/runtime/world/map_window.gd:944) stays true, so one WindowHook never stops building. Which one is not traced. Outcome: the space comes to rest, by a cure in the hook and not by a time limit; a rule test that every hook rests in every kind of space.
