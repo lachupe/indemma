@@ -91,3 +91,7 @@ Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): not done on main: on
 The cause is not a placement on the map. It is filed as FIX.1347 (Rooms whose words say dry land or a dry bed are still laid as water, and a bridge gets no bank there), and this ticket waits for it.
 
 One part belongs to FIX.798; see its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Met by FIX.1347, already in base 112ba7227f: readings_water.json gives 119632 water_dry ground bed from the room's own words; test_dry_ground 16 OK. The laptop bake of 12-23 12:31 lacks it, so it shows only after a later bake; look then (dry-ford:119632:orbit:180:0.8:30, eyes 0 and 180). No code change, no commit. South neighbour 13118 A Hedgerow (SHALLOW, 'old tributary', tracks in the dirt) is still laid as water: not named by the user, left as is.
