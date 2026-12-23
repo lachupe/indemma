@@ -70,3 +70,7 @@ A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabili
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 5290c84fccdbee1ba825f06c63362e02)
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NOT-FIXED fix: 0995c4b496; check: tests/shell_open_smoke.gd (read only via commit) why: storage/ticket-shots/stabilize-nobake-1219/laptop/fix1275_72_barazinbar.png (taken 12-19 11:15, after the fix; I opened it) still shows a dark see-through ring arcing over the floor and stair of room 72, with torn dark shards left, right and bottom. No later commit names the fault. not checked: a fresh picture of today's main (window_roofs.gd changed on 12-20..12-22, so it could differ).
