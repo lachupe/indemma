@@ -232,6 +232,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add(RuleTimers.AT, RuleTimers.ABOUT_AT, timers.run_at, "Rules", "Timer at a time")
 	add("script", ClientScripts.ABOUT, func(args: String, _c: Dictionary) -> void: scripts.run_command(args), "Scripts", "Script")
 	add("gd", ClientScripts.ABOUT_EXPRESSION, func(args: String, _c: Dictionary) -> void: scripts.run_expression(args), "Scripts", "Run GDScript")
+	add("inspect", InspectCommand.ABOUT, func(args: String, _c: Dictionary) -> void: inspect(args), "Developer", "Inspect")
 
 const EDITS: PackedStringArray = ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
 var audio: AudioCommand
@@ -239,6 +240,23 @@ var scripts := ClientScripts.new()
 var places := QuickPlaces.new()
 var timers := RuleTimers.new()
 var land_zones: ZoneController
+var inspector: Inspector = null
+
+func use_inspector(reader: Inspector) -> void:
+	inspector = reader
+	scripts.ask_inspector = reader.ask
+	scripts.record_flow = reader.start_recording.bind(&"scripts")
+	scripts.unheard = reader.unheard
+	reader.flowed.connect(scripts.hear_flow)
+
+func inspect(args: String) -> void:
+	var words: PackedStringArray = args.strip_edges().split(" ", false, 1)
+	if words.is_empty():
+		engine.said.emit(InspectCommand.ABOUT, false)
+		return
+	var told: Dictionary = await inspector.ask(words[0].to_lower(), words[1].strip_edges() if words.size() > 1 else "")
+	if inspector != null:
+		inspector.unheard(func() -> void: engine.said.emit(InspectCommand.text_of(told), told.has("error")))
 
 func toggle_calls() -> void:
 	var hud: Hud = ports.ui.hud
@@ -515,6 +533,7 @@ func release() -> void:
 	ground_loot = null
 	land_zones = null
 	examine_popup = null
+	inspector = null
 	# A cell's question still open holds a lambda of this runner (run_cell()).
 	prompt.handler = Callable()
 	if _poll.timeout.is_connected(poll_rules):
@@ -527,6 +546,9 @@ func release() -> void:
 	scripts.send_raw = Callable()
 	scripts.package_of = Callable()
 	scripts.remember = Callable()
+	scripts.ask_inspector = Callable()
+	scripts.record_flow = Callable()
+	scripts.unheard = Callable()
 	if not scripts.is_inside_tree():
 		scripts.free()
 	timers.release()

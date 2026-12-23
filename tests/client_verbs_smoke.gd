@@ -18,6 +18,7 @@ const COMMAND_ARGS: Dictionary[String, Array] = {
 	"collect": ["status", "on", "off", "nope"], "scouting": ["status", "missing", "stop"], "slot": ["1", "99", "3 bash", "14 Look=look", "14 -ask what: Say=say $0", "14 =", "x"],
 	"unslot": ["3", "14", "99"], "quick": ["Look=look", "-for 5 -pri 2 Hi=say hi", "-mob orc Hi=say hi", "nope"], "unquick": ["Look", "-mob orc Hi", "nope"], "show": ["log hi", "comms hi", "combat hi", "group hi", "info hi", "notice hi", "banner hi", "status hi", "nope hi"],
 	"if": ["(1 > 0) #print yes", "(1 >", "nope"], "else": ["#print no", "nope"], "in": ["probe (60000) #print hi", "probe=", "nope"], "at": ["probe (12:00:00) #print hi", "probe=", "nope"],
+	"inspect": ["about", "state", "look readers.vitals", "save ../out", "nope"],
 	"audio": ["list", "play nope", "loop nope", "stop all", "volume master 50", "volume master x", "mute all", "unmute all", "reload", "nope"],
 	"event": ["room=#print $event.name", "+nope", "nope=look", "nope"], "unevent": ["room", "nope"],
 }

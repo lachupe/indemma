@@ -57,11 +57,13 @@ class Run:
 	var lines: Array[Callable] = []
 	var packages: Dictionary[String, Array] = {}
 	var waits: Array[Wait] = []
+	var flows: Array[Callable] = []
+	var asking: int = 0
 	var busy: bool = false
 	var pending: Object = null
 
 	func idle() -> bool:
-		return not busy and lines.is_empty() and packages.is_empty() and waits.is_empty()
+		return not busy and asking == 0 and lines.is_empty() and packages.is_empty() and waits.is_empty() and flows.is_empty()
 
 	func answer() -> void:
 		if asked:
@@ -75,6 +77,7 @@ class Run:
 		lines.clear()
 		packages.clear()
 		waits.clear()
+		flows.clear()
 
 var engine: CommandEngine = null
 var config_folder: Callable = Callable()
@@ -82,6 +85,9 @@ var send_raw: Callable = Callable()
 var package_of: Callable = Callable()
 var remember: Callable = Callable()
 var visited: Callable
+var ask_inspector: Callable = Callable()
+var record_flow: Callable = Callable()
+var unheard: Callable = Callable()
 var allowed: bool = false:
 	set(value):
 		if allowed == value:
@@ -92,6 +98,8 @@ var allowed: bool = false:
 var runs: Array[Run] = []
 var _faults: Faults = null
 var seconds_run: float = 0.0
+var _recording: bool = false
+var _telling: bool = false
 
 func _ready() -> void:
 	name = "ClientScripts"
@@ -339,6 +347,7 @@ func _sweep() -> void:
 func _end(one: Run, why: String = "") -> void:
 	runs.erase(one)
 	one.close()
+	_record_if_heard()
 	if one.asked and not why.is_empty():
 		one.faults.append("%s: stopped before it had a value: %s." % [RUN_NAME, why])
 	one.answer()
@@ -437,6 +446,39 @@ func set_timer(script: ClientScript, seconds: float, handler: Callable, again: b
 	made.every = maxf(seconds, SHORTEST_EVERY_S) if again else 0.0
 	made.due = seconds_run + (made.every if again else maxf(seconds, 0.0))
 	one.waits.append(made)
+
+func inspect_for(script: ClientScript, what: String, args: String) -> Dictionary:
+	var one: Run = run_of(script)
+	if one == null or not ask_inspector.is_valid():
+		return {"ok": false, "error": "there is nothing to ask"}
+	one.asking += 1
+	var told: Dictionary = await ask_inspector.call(what, args)
+	one.asking -= 1
+	return told
+
+func listen_flow(script: ClientScript, handler: Callable) -> void:
+	var one: Run = run_of(script)
+	if one != null:
+		one.flows.append(handler)
+		_record_if_heard()
+
+func _record_if_heard() -> void:
+	var wanted: bool = runs.any(func(one: Run) -> bool: return not one.flows.is_empty())
+	if wanted != _recording and record_flow.is_valid():
+		_recording = wanted
+		record_flow.call(wanted)
+
+func hear_flow(entry: Dictionary) -> void:
+	if _telling or not _recording:
+		return
+	_telling = true
+	unheard.call(_tell_flow.bind(entry))
+	_telling = false
+
+func _tell_flow(entry: Dictionary) -> void:
+	for one: Run in runs.duplicate():
+		for handler: Callable in one.flows.duplicate():
+			_call(one, handler, [copy_of(entry)])
 
 func hear_line(line: String) -> void:
 	for one: Run in runs.duplicate():
