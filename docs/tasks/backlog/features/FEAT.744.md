@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "C++ libraries and sync"
 verification: {"scenario": "A client that asks gets MUME's bytes both ways, equal to what the stand-in sent, with no pass phrase in them"}
 topic_plan: "self"
 fast_check: "tests/inspector_smoke.gd"
 deep_check: "tools/play_server.py check"
+implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync"]
+stage: "in-progress"
+branch: "feat/mume-wire-1223"
+worktree: "mume3d-wire"
+assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-wire", "branch": "feat/mume-wire-1223", "started": "2026-12-23T19:33:16Z"}
 ---
 
 # FEAT.744 — MUME's bytes as they come, over the connection to the running game and in test sessions
