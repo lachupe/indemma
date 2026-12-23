@@ -1,23 +1,20 @@
 ---
 id: "FEAT.737"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "C++ libraries and sync: finish and land"
+owner: "unassigned"
 verification: {"scenario": "With the setting on, a telnet client on this computer reads the terminal's text and its typed lines run as lines typed in the game; with it off nothing listens"}
 worker_size: "large"
 topic_plan: "self"
 fast_check: "tests/client_port_smoke.gd"
 deep_check: "A text client connected to a running game on the test machine against the stand-in MUME"
-review: {"reviewer": "indemma-reviewer", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "d1bbf176707e", "verdict": "land", "check": ["inspector_smoke", "client_port_smoke"], "source": "fresh indemma-reviewer run in the C++ libraries session, 2026-12-23: slices 2 and 3, 02a683d69b then the fixes to d1bbf17670", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
 implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync: finish and land"]
-stage: "baking"
-branch: "feat/client-port-tools-1223@d1bbf17670"
-worktree: "cpp-libs-sync-67c3e0"
-stage_note: "package nb032a"
-assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cpp-libs-sync-67c3e0", "branch": "feat/client-port-tools-1223@d1bbf17670", "started": "2026-12-23T14:59:33Z"}
+landed: "824f871c2e9f 2026-12-23"
+review: {"reviewer": "indemma-reviewer", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "d1bbf176707e", "verdict": "land", "check": ["inspector_smoke", "client_port_smoke"], "source": "fresh indemma-reviewer run in the C++ libraries session, 2026-12-23: slices 2 and 3, 02a683d69b then the fixes to d1bbf17670", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498", "landed": "824f871c2e9f 2026-12-23"}
+closed: "2026-12-23"
 ---
 
 # FEAT.737 — Another client connects to the running game: MUME's text as the client shows it, typed lines and every client command
