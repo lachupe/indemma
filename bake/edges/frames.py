@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import numpy as np
+
 from bake.shared import vocab
 from bake.edges import kit_face
 from bake.room_rules.room_facts import look, presentation as p, water, words
@@ -29,6 +31,10 @@ RECT_EPSILON = 0.001
 
 def snapped(value):
     return kit_face.snapped(float(value))
+
+
+def laid(value):
+    return float(np.format_float_positional(np.float32(value), unique=True, trim="0"))
 
 
 def cause_of(step, rid, side):
@@ -94,7 +100,7 @@ def row_of(step, rid):
     c, layout = step.catalogue, step.layout
     x, y, w, h = geometry.piece_rect(layout, rid)
     walls = "".join(wall_of(step, rid, side) for side in range(len(SIDES)))
-    return [snapped(x), snapped(y), snapped(w), snapped(h), layout.storey_of(rid), snapped(layout.floor(rid)), snapped(layout.scale_of(rid)), walls,
+    return [laid(x), laid(y), laid(w), laid(h), layout.storey_of(rid), snapped(layout.floor(rid)), laid(layout.scale_of(rid)), walls,
             step.sky.sky(rid), c.field(rid, "terrain", ""), water_kind(step, rid), world_water(step, rid)]
 
 
@@ -121,8 +127,8 @@ def rings_of(step, frame, rows):
         ring = boundary.ring_inside(step, frame, storey)
         if not ring:
             continue
-        found.append({"storey": storey, "rect": [snapped(part) for part in ring["rect"]], "gate": ring["gate"],
-                      "at": [snapped(part) for part in ring["at"]], "key": boundary.ring_key(frame, ring["room"], storey),
+        found.append({"storey": storey, "rect": [laid(part) for part in ring["rect"]], "gate": ring["gate"],
+                      "at": [laid(part) for part in ring["at"]], "key": boundary.ring_key(frame, ring["room"], storey),
                       "floor": snapped(floors[storey]), "gate_model": gate_model(step, record)})
     return found
 
@@ -184,7 +190,7 @@ def moved(step, rid):
     scale = layout.scale_of(rid)
     if storey == coord[2] and on_its_cell(rect, coord) and scale >= FULL_SCALE - RECT_EPSILON:
         return None
-    return [snapped(part) for part in rect] + [storey, snapped(min(scale, FULL_SCALE))]
+    return [laid(part) for part in rect] + [storey, laid(min(scale, FULL_SCALE))]
 
 
 def world_moved(step):
