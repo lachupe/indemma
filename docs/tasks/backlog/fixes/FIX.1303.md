@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The hold smoke fails when a hand line of a receipt field has no receipt"}
 topic_plan: "self"
 fast_check: "hand_edits_hold_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1181-1468-1303-editor-1223"
+worktree: "mume3d-bf-edit"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1181-1468-1303-editor-1223", "started": "2026-12-23T19:06:47Z"}
 ---
 
 # FIX.1303 — hand_edits_hold_smoke reads the receipts for the fields it does not measure itself (FIX.832 child 10, acceptance 3)
