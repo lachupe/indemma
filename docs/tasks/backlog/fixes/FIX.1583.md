@@ -134,3 +134,7 @@ FIX.1131 is only quoted as the case that showed the gap; this is a tool fix with
 ## Note 2026-12-23
 
 Handed over in the bundle land/small-fixes-1223 @ cbf4099e53, gate 18 of 18 green (2026-12-23)
+
+## Carries FIX.1580 2026-12-23
+
+Commit 5a1699d21b of this ticket also cured FIX.1580 (room_entrances_smoke red: "room 10140 window holds six spaces no room wants"). The window was right: the test asked before the far rooms' list was renewed. room_entrances_smoke is a named check of this ticket's review and passed on main 76182e72ec91 after the landing.
