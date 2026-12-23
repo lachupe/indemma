@@ -133,7 +133,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0108 — The room under a bridge is drawn under its deck, at the river's level, with the water running through](0108-room-under-a-bridge-drawn-under-its-deck.md) · accepted · water, layout, rooms
 - [0168 — A crest's or canyon's member keeps the floor the ridge leaves it](0168-a-crest-or-canyon-member-keeps-the-floor-the-ridge-leaves-it.md) · accepted · land, canyons, bake, heights
 - [0187 — A moved room leaves no trace at its old cell](0187-a-moved-room-leaves-no-trace-at-its-old-cell.md) · accepted · layout, land, miniatures, map-edits
-- [0495 — A footprint's level is decided once by the bake, laid into the land where it is seated, and read by the game](0495-a-footprint-s-level-is-decided-once-by-the-bake-laid-into-the-land-whe.md) · accepted · bake, land, spaces
+- [0495 — A footprint's level is decided once by the bake from the final sides, and read by the game](0495-a-footprint-s-level-is-decided-once-by-the-bake-laid-into-the-land-whe.md) · accepted · bake, land, spaces
 - [0443 — Summits follow descriptions and stand over their immediate surroundings](0443-summits-follow-descriptions-and-stand-over-their-immediate-surrounding.md) · accepted · land, hills, heights
 - [0451 — A walked path across a canyon dips a little, it does not drop to the canyon's floor](0451-a-walked-path-across-a-canyon-dips-a-little-it-does-not-drop-to-the-ca.md) · accepted · land, canyons, bake, heights
 
