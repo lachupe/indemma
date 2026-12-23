@@ -1,7 +1,7 @@
 ---
 id: "FIX.1430"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,12 @@ verification: {"test": "The board shows planned, handed-over and not handed-over
 topic_plan: "self"
 fast_check: "tests/test_status_landings.py"
 deep_check: "tests/test_status_board.py, test_status_page.py, test_landing_kind.py"
-implementers: ["Orga", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"]
 landed: "34b75e20df3f 2026-12-22"
 landed_work: "34b75e20df3f"
-stage: "shots"
-stage_note: "test-only: python3 tools/verify_tickets.py prove FIX.1430 \u00b7 Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 prove_by: "test_landing_kind.py,test_status_board.py,test_status_landings.py,test_status_page.py"
+implementers: ["Orga", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_status_landings.py", "test_status_board.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "34b75e20df3f 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1430 — The status board shows where every unlanded branch is: planned, handed over or not handed over
@@ -63,3 +63,14 @@ Implemented: tools/status_landings.py, the commands plan and landings, terminal,
 Validation: the Python tests above, test_status_topic, test_status_followup, test_fact_owners and test_handover_check pass; live data read-only
 Next action: third independent review, then the landing; restart the board service and enter the plan afterwards
 Blockers / unverified: no landing gate (frozen), no browser look at the page
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_status_landings.py, test_status_board.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
