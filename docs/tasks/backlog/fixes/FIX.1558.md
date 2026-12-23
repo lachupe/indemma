@@ -37,3 +37,7 @@ Constraints: the landing's decisions on small lists stay.
 ## Validation
 
 Fast: a test of the predicates over a list of thousands of paths. Deep: none.
+
+## Note 2026-12-23
+
+Read at 4b883223d7 on 2026-12-23 (nothing run): the piped form stands in tools/land.sh 277, 525, 526, 542, 543, 551, 555, 729, 731, 749, 757, tools/land_package.sh 346 and 503, and also in tools/lib/conflict_resolvers.sh 2 and 6, which the ticket does not list. Outside the landing: quick_gate.sh 302 and 305, preview_bake.sh 282-283, found_refresh.sh 33, perf_tour.sh 44, tests/run_all.sh 327, tools/hooks/pre-commit 37 and 45.
