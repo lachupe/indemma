@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "8fc9c4d98febae48f4cbc7f7b9316a6d"
 requested_at: "2026-11-17T13:44:09Z"
 implementers: ["997e6c1d-8d96-4914-9164-2685af0e3db0", "mapedit-908"]
+blocked_on: "user"
 ---
 
 # MAPEDIT.908 — west is not yet marked as exit? A door? A door archway? May be even add text stating where it leads?
@@ -103,3 +104,7 @@ Arch: in today's baked data 2725 west has kit walls and a cavekit/gate-rock arch
 ## Status 2026-12-23
 
 Waits on the user: a small label at each way out saying where it leads.
+
+## Question for the user
+
+- A small label at each way out, shown while you stand in the room, saying where it leads (such as A Hidden Trail)? Recommended: yes.
