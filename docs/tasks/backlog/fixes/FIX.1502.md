@@ -12,6 +12,7 @@ fast_check: "far_levels_smoke"
 deep_check: "cover_plan_smoke"
 implementers: ["Cover bias", "Vegetation"]
 landed: "b93a4a6085cf 2026-12-23"
+stage: "live"
 ---
 
 # FIX.1502 — Bushes of the ground cover are drawn in their coarsest shape even close up, on every graphics setting
