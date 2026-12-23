@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+One fault with FIX.1582/1594. The 1000 rounds ran inside one frame; take_posed() takes chunks only within the frame's shared slice, so after it was spent the rest took nothing. Red logs of 2026-12-23: 373 and 414 of 503 layers, none that differs from the at-once build. The worker poses the same trees. The smoke now starts from a spent slice and waits over frames. Fix f56afa2fe2, test only. Found beside it: FIX.1606.
