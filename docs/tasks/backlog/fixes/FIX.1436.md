@@ -66,3 +66,7 @@ Shown the before/after pairs of 109506, 109641 and 773 (c60d6d465b against PERF.
 ## Verification 2026-12-23: failed
 
 The landing 5e8290b9a6e2 names it in a `Fixes:` trailer, but its rooms (109506 109507 34296) printed the same before and after the package (tools/room_changes.py show FIX.1436): an unchanged room cannot pass, so it is open again.
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NEEDS-TEST fix: bfc44c6163 (cave_shell_top.gdshader uses textureGrad, read on main); why: no test fails on texture() with implicit gradients in a branch. Test: a tree check forbidding texture() in a per-pixel branch of cave_shell_top. The user saw the pairs and said "Yes, land it" (2026-12-23). The record's "Verification 2026-12-23: failed" comes from unchanged room prints, which a shader change cannot move.
