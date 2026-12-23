@@ -10,11 +10,12 @@ verification: {"scenario": "A made-up front on water with another room's land be
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 stage: "in-progress"
 branch: "fix/me1223-piers"
 worktree: "mume3d-me1223-piers"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-piers", "branch": "fix/me1223-piers", "started": "2026-12-23T16:04:48Z"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+review: {"reviewer": "independent Opus review, two rounds", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "79881bbbedd5", "verdict": "land", "check": ["test_building_fronts.py"], "remaining": "bake, pictures of 21446 east and 21725 west", "source": "<storage>/mapedit-batch/1223/reports/review-1368.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # FIX.1368 — A house over the water stands on its side line and over the lawn behind, not inside its water room
@@ -91,3 +92,15 @@ Asked which size the elven boathouse at 21446 should have (its own 8.49 x 9.56, 
 ## Work 2026-12-23 evening
 
 Branch mapedit/hythe-boathouse-1223. The model's own size (9.56 deep) still covers the lawn's standing spot 8 past the line: decided shallower (about 7 deep), by the user's words "squeezed in room on the western side of the room". The gate and stones came from the lawn's own west side 21725: its course goes. The land under the house is lowered to its floor. 97 houses on dry land have a second way's course on their front line too (list: <storage>/mapedit-batch/1223/reports/boathouse-1368.md): not changed, not judged.
+
+## Independent review 2026-12-23 · 79881bbbedd5 · independent Opus review, two rounds
+
+- reviewer: independent Opus review, two rounds
+- model: claude-opus-5-6
+- day: 2026-12-23
+- sha: 79881bbbedd5
+- verdict: land
+- check: test_building_fronts.py
+- remaining: bake, pictures of 21446 east and 21725 west
+- source: <storage>/mapedit-batch/1223/reports/review-1368.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
