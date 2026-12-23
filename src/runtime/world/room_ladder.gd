@@ -187,7 +187,7 @@ func _replace_prop(nearest: MapRoomView) -> bool:
 	_note_piece(nearest.id, RoomRung.PROPS, started)
 	return true
 
-func step(until: int) -> Array[String]:
+func _t_step(until: int) -> Array[String]:
 	var woken: Array[String] = []
 	while until < 0 or Time.get_ticks_usec() < until:
 		if not _ready_props.is_empty():
@@ -205,7 +205,7 @@ func step(until: int) -> Array[String]:
 			break
 	return woken
 
-func step_background(until: int) -> void:
+func _t_step_background(until: int) -> void:
 	var rest_until: int = until
 	if reach_preload.rest_paced():
 		var cap: int = Time.get_ticks_usec() + FrameBudget.STANDING_REST_USEC
@@ -214,7 +214,7 @@ func step_background(until: int) -> void:
 		if not _lay(until) and not one_piece(true, false) and not window.queue_ahead() and not rest_piece(rest_until):
 			return
 
-func rest_piece(until: int) -> bool:
+func _t_rest_piece(until: int) -> bool:
 	if until >= 0 and Time.get_ticks_usec() >= until or not window.pending.is_empty() or window.horizon.building:
 		return false
 	if window.plans.rest_ready():
@@ -317,7 +317,7 @@ func add_props(view: MapRoomView) -> void:
 	_props.append(view.get_instance_id())
 	_props_step[view.get_instance_id()] = 0
 
-func follow_wanted(wanted: Dictionary[String, bool]) -> void:
+func _t_follow_wanted(wanted: Dictionary[String, bool]) -> void:
 	for id: String in _building.keys():
 		if not wanted.has(id):
 			cancel(_building[id])
@@ -568,3 +568,37 @@ func _note_piece(id: String, rung: int, started: int) -> void:
 	if spent > PIECE_WARN_USEC:
 		pieces_over += 1
 		FrameBudget.warn_piece(id, rung, spent)
+
+func step(until: int) -> Array[String]:
+	var began: int = Time.get_ticks_usec()
+	var result: Array[String] = _t_step(until)
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["step"] = int(spent.get("step", 0)) + Time.get_ticks_usec() - began
+	spent["step#"] = int(spent.get("step#", 0)) + 1
+	Engine.set_meta("spent", spent)
+	return result
+
+func step_background(until: int) -> void:
+	var began: int = Time.get_ticks_usec()
+	_t_step_background(until)
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["step_background"] = int(spent.get("step_background", 0)) + Time.get_ticks_usec() - began
+	spent["step_background#"] = int(spent.get("step_background#", 0)) + 1
+	Engine.set_meta("spent", spent)
+
+func rest_piece(until: int) -> bool:
+	var began: int = Time.get_ticks_usec()
+	var result: bool = _t_rest_piece(until)
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["rest_piece"] = int(spent.get("rest_piece", 0)) + Time.get_ticks_usec() - began
+	spent["rest_piece#"] = int(spent.get("rest_piece#", 0)) + 1
+	Engine.set_meta("spent", spent)
+	return result
+
+func follow_wanted(wanted: Dictionary[String, bool]) -> void:
+	var began: int = Time.get_ticks_usec()
+	_t_follow_wanted(wanted)
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["follow_wanted"] = int(spent.get("follow_wanted", 0)) + Time.get_ticks_usec() - began
+	spent["follow_wanted#"] = int(spent.get("follow_wanted#", 0)) + 1
+	Engine.set_meta("spent", spent)

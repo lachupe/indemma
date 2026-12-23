@@ -69,7 +69,7 @@ func reach_on() -> bool:
 	return reach_enabled and not reach_waits and window.catalogue != null and not _reach_low and window.catalogue.rooms.has(window.current) \
 		and (window.body_pin.is_empty() or window.body_pin == window.current)
 
-func follow_reach(until: int) -> void:
+func _t_follow_reach(until: int) -> void:
 	if not reach_enabled or _reach_low or window.catalogue == null:
 		if not ahead.is_empty() or not reach.rooms.is_empty():
 			drop_plan()
@@ -339,7 +339,7 @@ func plan_surrounds() -> void:
 		seen[key] = true
 		_reach_keys[FrameCache.key(frame, window.key_storey(id))] = true
 
-func plan_ahead() -> void:
+func _t_plan_ahead() -> void:
 	_plan_stale = false
 	_planned_from = window.current
 	_planned_lead = lead_steps()
@@ -363,7 +363,7 @@ func plan_ahead() -> void:
 	_to_look.append_array(viewpoints())
 	_to_look.append_array(_gates)
 
-func look_ahead(until: int) -> void:
+func _t_look_ahead(until: int) -> void:
 	if _to_look.is_empty():
 		return
 	var looked: int = 0
@@ -382,7 +382,7 @@ func look_ahead(until: int) -> void:
 	if _to_look.is_empty():
 		plan_reads()
 
-func plan_reads() -> void:
+func _t_plan_reads() -> void:
 	var used: Array[String] = viewpoints() + _gates
 	for id: String in _shown_from.keys():
 		if not id in used:
@@ -397,7 +397,7 @@ func plan_reads() -> void:
 	resting_pool.sort_spare()
 	window.reserve_rooms()
 
-func plan_rest() -> void:
+func _t_plan_rest() -> void:
 	var layout: MapLayout = window.catalogue.layout
 	rest.clear()
 	_rest_keys.clear()
@@ -428,7 +428,7 @@ func stands(id: String) -> bool:
 func wants_ahead(id: String) -> bool:
 	return (near.has(id) or _rest_keys.has(id)) and window.catalogue.drawn(id) and not wanted.has(id) and not stands(id)
 
-func build_next_ahead() -> bool:
+func _t_build_next_ahead() -> bool:
 	if resting_pool.full() and not near_known():
 		return false
 	while _ahead_at < ahead.size():
@@ -438,7 +438,7 @@ func build_next_ahead() -> bool:
 			return true
 	return false
 
-func build_next_rest() -> bool:
+func _t_build_next_rest() -> bool:
 	if not near_known() or _ahead_at < ahead.size():
 		return false
 	while _rest_at < rest.size():
@@ -448,7 +448,7 @@ func build_next_rest() -> bool:
 			return true
 	return false
 
-func build_ahead(id: String) -> bool:
+func _t_build_ahead(id: String) -> bool:
 	if not wants_ahead(id) or window.ladder.queued(id):
 		return false
 	var layout: MapLayout = window.catalogue.layout
@@ -566,3 +566,69 @@ func order_along() -> void:
 
 func restore(state: FrameState) -> void:
 	shown_ahead = state.ahead
+
+func follow_reach(until: int) -> void:
+	var began: int = Time.get_ticks_usec()
+	_t_follow_reach(until)
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["follow_reach"] = int(spent.get("follow_reach", 0)) + Time.get_ticks_usec() - began
+	spent["follow_reach#"] = int(spent.get("follow_reach#", 0)) + 1
+	Engine.set_meta("spent", spent)
+
+func plan_ahead() -> void:
+	var began: int = Time.get_ticks_usec()
+	_t_plan_ahead()
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["plan_ahead"] = int(spent.get("plan_ahead", 0)) + Time.get_ticks_usec() - began
+	spent["plan_ahead#"] = int(spent.get("plan_ahead#", 0)) + 1
+	Engine.set_meta("spent", spent)
+
+func look_ahead(until: int) -> void:
+	var began: int = Time.get_ticks_usec()
+	_t_look_ahead(until)
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["look_ahead"] = int(spent.get("look_ahead", 0)) + Time.get_ticks_usec() - began
+	spent["look_ahead#"] = int(spent.get("look_ahead#", 0)) + 1
+	Engine.set_meta("spent", spent)
+
+func plan_reads() -> void:
+	var began: int = Time.get_ticks_usec()
+	_t_plan_reads()
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["plan_reads"] = int(spent.get("plan_reads", 0)) + Time.get_ticks_usec() - began
+	spent["plan_reads#"] = int(spent.get("plan_reads#", 0)) + 1
+	Engine.set_meta("spent", spent)
+
+func plan_rest() -> void:
+	var began: int = Time.get_ticks_usec()
+	_t_plan_rest()
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["plan_rest"] = int(spent.get("plan_rest", 0)) + Time.get_ticks_usec() - began
+	spent["plan_rest#"] = int(spent.get("plan_rest#", 0)) + 1
+	Engine.set_meta("spent", spent)
+
+func build_next_ahead() -> bool:
+	var began: int = Time.get_ticks_usec()
+	var result: bool = _t_build_next_ahead()
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["build_next_ahead"] = int(spent.get("build_next_ahead", 0)) + Time.get_ticks_usec() - began
+	spent["build_next_ahead#"] = int(spent.get("build_next_ahead#", 0)) + 1
+	Engine.set_meta("spent", spent)
+	return result
+
+func build_next_rest() -> bool:
+	var began: int = Time.get_ticks_usec()
+	var result: bool = _t_build_next_rest()
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["build_next_rest"] = int(spent.get("build_next_rest", 0)) + Time.get_ticks_usec() - began
+	spent["build_next_rest#"] = int(spent.get("build_next_rest#", 0)) + 1
+	Engine.set_meta("spent", spent)
+	return result
+
+func build_ahead(id: String) -> bool:
+	var result: bool = _t_build_ahead(id)
+	if result:
+		var made: Dictionary = Engine.get_meta("made", {})
+		made[id] = true
+		Engine.set_meta("made", made)
+	return result

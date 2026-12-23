@@ -47,7 +47,7 @@ func let_go(id: String) -> void:
 	window.retire(resting[id])
 	resting.erase(id)
 
-func sort_spare() -> void:
+func _t_sort_spare() -> void:
 	_spare.clear()
 	for id: String in reach_preload.reach.rooms:
 		if may_go(id):
@@ -112,7 +112,7 @@ const WAKE_AT_ONCE_CELLS: float = 2.5
 const PLAN_STALL_MSEC: int = 1500
 var late_count: int = 0
 
-func wake_some(until: int, at_once: bool = false) -> Array[String]:
+func _t_wake_some(until: int, at_once: bool = false) -> Array[String]:
 	var woken: Array[String] = []
 	var index: int = 0
 	var late: bool = false
@@ -193,7 +193,7 @@ func resting_most() -> int:
 		return RESTING_MOST
 	return maxi(ReachPreload.REACH_FLOOR_ROOMS, reach_preload.reach_allowance())
 
-func trim_resting() -> void:
+func _t_trim_resting() -> void:
 	var most: int = resting_most()
 	if resting.size() <= most or not reach_preload.near_known():
 		return
@@ -214,3 +214,28 @@ func stash(state: FrameState) -> void:
 
 func restore(state: FrameState) -> void:
 	resting = state.resting
+
+func trim_resting() -> void:
+	var began: int = Time.get_ticks_usec()
+	_t_trim_resting()
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["trim_resting"] = int(spent.get("trim_resting", 0)) + Time.get_ticks_usec() - began
+	spent["trim_resting#"] = int(spent.get("trim_resting#", 0)) + 1
+	Engine.set_meta("spent", spent)
+
+func sort_spare() -> void:
+	var began: int = Time.get_ticks_usec()
+	_t_sort_spare()
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["sort_spare"] = int(spent.get("sort_spare", 0)) + Time.get_ticks_usec() - began
+	spent["sort_spare#"] = int(spent.get("sort_spare#", 0)) + 1
+	Engine.set_meta("spent", spent)
+
+func wake_some(until: int, at_once: bool = false) -> Array[String]:
+	var began: int = Time.get_ticks_usec()
+	var result: Array[String] = _t_wake_some(until, at_once)
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["wake_some"] = int(spent.get("wake_some", 0)) + Time.get_ticks_usec() - began
+	spent["wake_some#"] = int(spent.get("wake_some#", 0)) + 1
+	Engine.set_meta("spent", spent)
+	return result

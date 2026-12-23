@@ -301,7 +301,7 @@ func role_spots(id: String) -> Dictionary:
 			result[role] = in_room(id, WayShape.point(anchors["spot:" + role]))
 	return result
 
-func refresh(id: String) -> void:
+func _t_refresh(id: String) -> void:
 	revision += 1
 	budget.open(BODY_ROOM)
 	var layout: MapLayout = catalogue.layout
@@ -1364,7 +1364,7 @@ func place_name(frame: StringName) -> String:
 
 var _spaces_at_once: bool = false
 
-func shown_from(id: String) -> Array[String]:
+func _t_shown_from(id: String) -> Array[String]:
 	return window_rooms(id, reach_for(id) * Grid.SIZE).filter(func(room: String) -> bool: return StoreyRead.drawn_with(catalogue.layout, room, id))
 
 func window_rooms(around: String, reach: float) -> Array[String]:
@@ -2019,3 +2019,20 @@ func set_grid_mode(mode: String) -> void:
 	if catalogue != null:
 		update_boundaries()
 	guides.follow()
+
+func refresh(id: String) -> void:
+	var began: int = Time.get_ticks_usec()
+	_t_refresh(id)
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["refresh"] = int(spent.get("refresh", 0)) + Time.get_ticks_usec() - began
+	spent["refresh#"] = int(spent.get("refresh#", 0)) + 1
+	Engine.set_meta("spent", spent)
+
+func shown_from(id: String) -> Array[String]:
+	var began: int = Time.get_ticks_usec()
+	var result: Array[String] = _t_shown_from(id)
+	var spent: Dictionary = Engine.get_meta("spent", {})
+	spent["shown_from"] = int(spent.get("shown_from", 0)) + Time.get_ticks_usec() - began
+	spent["shown_from#"] = int(spent.get("shown_from#", 0)) + 1
+	Engine.set_meta("spent", spent)
+	return result
