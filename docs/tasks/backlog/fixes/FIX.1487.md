@@ -48,3 +48,7 @@ Implemented: none
 Validation: none
 Next action: pick up after FIX.1478 lands.
 Blockers / unverified: none
+
+## Note 2026-12-23
+
+Cause: a headless #shot returns before it draws, so the smoke could only look right after apply(). The shot's frames are now one function (take_picture) that a headless run steps through too; the smoke looks after each frame. Red with a console that restores layers on frame two.
