@@ -741,3 +741,7 @@ Smokes ended 00:40: 11 of 12 green; room_windows_smoke red on the same 646 sides
 ## Note 2026-12-23
 
 23 Dec, the user on Fornost: garrison's south rooms are the city wall with battlements, north rooms a building; city wall pretty much straight; palisade gate look C, old stone footings ('Ok, C'). Words and plan: storage fornost-user-1223.md, fornost-wall-plan.png.
+
+## City walls straight: Havens now, Bree's look as drafts
+
+The user, 2026-12-23: "Have you actually straightened city walls? Fornost, bree? GH also fits well"; "Bree city walls may be improved in visuals btw". Fornost is straight on its branch. Harlond gets one south and one east line with one step at 1642, Forlond one north line at y -74.5 with the gate in front (1751, 1750, 1757 name the wall on their north side). Bree: hedge and dike still bend with the rooms; three drafts of the look first, then the line.
