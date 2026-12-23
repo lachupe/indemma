@@ -1271,7 +1271,7 @@ static func ring_material(mesh: Mesh, shade: int) -> Material:
 		if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
 			source = candidate
 			break
-	return Palette.with_relief(Palette.shade(source, Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)], 1.0))
+	return WallSurfaces.dressed(Palette.shade(source, Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)], 1.0))
 
 func ring_cover(node: Node3D, cover: Dictionary) -> void:
 	var made_of: Array = ring_cut(cover)

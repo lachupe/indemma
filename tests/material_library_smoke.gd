@@ -276,17 +276,23 @@ func check_wall_surfaces() -> void:
 			continue
 		var mesh: Mesh = CaveKit.loaded("wall_surfaces/" + model, path)
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
-		var laid: ShaderMaterial = Palette.with_relief(Palette.shade(source, Color(0.61, 0.6, 0.59), 1.0))
-		check(laid.shader == WallSurfaces.SHADER, "%s is drawn with its scan" % model)
+		var laid: ShaderMaterial = WallSurfaces.dressed(Palette.shade(source, Color(0.61, 0.6, 0.59), 1.0))
+		check(laid.shader == Palette.SCAN_SHADER, "%s is drawn with its scan" % model)
 		check(laid.get_shader_parameter("source_texture") == source.albedo_texture, "%s keeps its own picture" % model)
 		var layers: Vector3 = laid.get_shader_parameter("scan_layers")
 		check(minf(layers.x, minf(layers.y, layers.z)) >= 0.0, "%s names three layers of the pack" % model)
 		check(Palette.cuts(laid) and Palette.fades(laid) and Palette.opens(laid), "%s is cut, faded and opened as any kit wall" % model)
 		var cut: ShaderMaterial = Palette.cut(laid, 3.0)
-		check(cut.shader == WallSurfaces.CUT_SHADER and cut.get_shader_parameter("surface_map") == laid.get_shader_parameter("surface_map")
+		check(cut.shader == Palette.SCAN_CUT_SHADER and cut.get_shader_parameter("surface_map") == laid.get_shader_parameter("surface_map")
 			and is_equal_approx(float(cut.get_shader_parameter("cut_y")), 3.0), "%s keeps its scan when it is cut" % model)
 		var faded: ShaderMaterial = Palette.faded(laid)
 		check(faded.shader == Palette.FADE_SHADER and faded.get_shader_parameter("source_texture") == source.albedo_texture, "%s fades to its picture" % model)
+
+	var plain: ShaderMaterial = Palette.shade(null, Color(0.31, 0.32, 0.33), 1.0)
+	var early: ShaderMaterial = Palette.cut(plain, 2.0)
+	Palette.lay_scan(plain, {"scan_layers": Vector3(1.0, 2.0, 0.0)})
+	check(early.shader == Palette.SCAN_CUT_SHADER and early.get_shader_parameter("scan_layers") == Vector3(1.0, 2.0, 0.0),
+		"a wall cut before its scan was read takes the scan when it comes")
 
 func models_with_scans() -> PackedStringArray:
 	var found := PackedStringArray()

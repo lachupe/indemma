@@ -57,21 +57,21 @@ ScanRead scan_read(vec2 uv, vec3 world, vec3 face, vec3 normal, vec3 to_eye, flo
 		at = seen;
 	}
 	vec4 colour = textureGrad(scan_albedo_height, vec3(at, layer), at_x, at_y);
-	vec4 relief = textureGrad(scan_normal_rough, vec3(at, layer), at_x, at_y);
+	vec4 fine_read = textureGrad(scan_normal_rough, vec3(at, layer), at_x, at_y);
 
 	vec3 facing_right = cross(vec3(0.0, 1.0, 0.0), normal);
 	facing_right = length(facing_right) < 0.05 ? vec3(1.0, 0.0, 0.0) : normalize(facing_right);
 	vec3 facing_up = cross(normal, facing_right);
 	float turn = (uv_x.x * uv_y.y - uv_x.y * uv_y.x) * dot(cross(along_x, along_y), normal) > 0.0 ? -1.0 : 1.0;
 	vec2 lean = mapped.rg * 2.0 - 1.0;
-	vec2 rough_lean = (relief.rg * 2.0 - 1.0) * bump;
+	vec2 rough_lean = (fine_read.rg * 2.0 - 1.0) * bump;
 
 	float broad = cover_noise(world.xz * 0.31 + world.y * vec2(0.23, 0.41)) * 0.65 + cover_noise(world.xz * 1.1 + world.y * vec2(0.9, 0.7) + 17.0) * 0.35;
 	float stone = fract(kind * 0.618034) - 0.5;
 	ScanRead read;
 	read.colour = mix(vec3(1.0), colour.rgb / SCAN_MEAN, grain) * (1.0 + worn * ((broad - 0.5) * 0.16 + (kind < 4.5 ? stone * 0.1 : 0.0)));
 	read.normal = normalize(normal + right * rough_lean.x + up * rough_lean.y + facing_right * lean.x * turn + facing_up * lean.y);
-	read.roughness = mix(0.4, relief.a, worn);
-	read.occlusion = mapped.b * mix(1.0, relief.b, worn);
+	read.roughness = mix(0.4, fine_read.a, worn);
+	read.occlusion = mapped.b * mix(1.0, fine_read.b, worn);
 	return read;
 }

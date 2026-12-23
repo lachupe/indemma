@@ -1,8 +1,8 @@
 # Scanned surfaces on the wall kits (FEAT.743)
 
 The wall kits' models have one colour picture for a whole piece. The kits in `data/props/wall_surfaces.json` are drawn with scanned stone and
-plaster over it: `Palette.with_relief()` asks `WallSurfaces.lay()`, which finds the kit picture in the table's `maps` and gives the material
-`palette_scan.gdshader`. A picture without a map keeps the relief read from its colour.
+plaster over it: `WallSurfaces.dressed()` finds the kit picture in the table's `maps`, reads the scan in the background (`KitLoad.late()`) and
+gives the material `palette_scan.gdshader` when it is there. A picture without a map keeps the relief read from its colour.
 
 ## What decides which texel is which material
 

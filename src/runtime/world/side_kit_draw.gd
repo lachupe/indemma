@@ -232,7 +232,7 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
 				source = candidate
 				break
-		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
+		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
 static func lining_of(finish: Dictionary, side: String) -> Dictionary:

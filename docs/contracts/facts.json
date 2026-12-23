@@ -15455,10 +15455,13 @@
    "id": "wall.surface",
    "sees": "which scanned stone or plaster a wall kit's picture is drawn with, and which part of a piece is which stone, dressed stone or plaster (the kit itself: wall.wears)",
    "stage": "runtime: materials",
-   "owner": "src/runtime/ground/wall_surfaces.gd:lay",
+   "owner": "src/runtime/render/wall_surfaces.gd:dressed",
    "record": "data/props/wall_surfaces.json and the maps in assets/wall_surfaces, made from the kits' models by tools/wall_surfaces.py",
    "readers": [
     "src/runtime/ground/palette.gd",
+    "src/runtime/rooms/room_tone.gd",
+    "src/runtime/rooms/way_object.gd",
+    "src/runtime/world/side_kit_draw.gd",
     "src/runtime/world/shaders/palette_opaque.gdshaderinc"
    ],
    "mirrors": [],
