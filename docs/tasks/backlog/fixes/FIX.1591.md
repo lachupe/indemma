@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Road into Bree"
 verification: {"scenario": "The roads of 117097 and 117063 run unbroken and at full width to the entrance of Bree's miniature and are the most worn track there"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_town_roads"
 deep_check: "bake 7p and 7c, then pictures of 117097 and 117063"
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Road into Bree"]
+stage: "in-progress"
+branch: "fix/road-into-bree-1223"
+worktree: "mume3d-roadbree"
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Road into Bree", "machine": "archalpha", "worktree": "mume3d-roadbree", "branch": "fix/road-into-bree-1223", "started": "2026-12-23T18:26:01Z"}
 ---
 
 # FIX.1591 — The Old East Road stops in the grass before Bree's miniature (117097 east): a road that leads into a town runs up to its gate, as the most used track
