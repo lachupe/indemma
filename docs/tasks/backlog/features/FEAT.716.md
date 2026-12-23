@@ -81,3 +81,7 @@ feat/bree-ground-716 @ bde0b4452b: PERF.179 and PERF.191 merged, the wall search
 ## Ready for the user's look 2026-12-23
 
 feat/bree-ground-716 @ c2543c16f0, main be9342e04f merged. room_materials_smoke, hidden_house_side_smoke, ground_field_smoke, architecture_smoke, scripts_compile_smoke and shader_compile_smoke on three renderers passed (the last four on fab165dcb1). Wall search per room: median 0.18 ms, worst 0.6 to 0.9 ms (0.25 and 0.8 to 0.9 before the cheaper search, 0.09 and 0.2 before the ticket). Reviews: <storage>/topics/bree-finish/1223/ground-merge-review.md, ground-last-review.md. Pictures ordered (shots/ground-atlas-order.txt). Owed before landing: the user's look, GPU time, merge of the newer main, landing gate.
+
+## The user's decision 2026-12-23
+
+The user, 2026-12-23 about 21:17, in the Graphics session, after the before and after pictures: "2 sure, land"
