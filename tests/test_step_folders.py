@@ -960,6 +960,19 @@ class FailureReport(StepProject, unittest.TestCase):
         self.assertEqual(len(shown) - 1, step_folders.LOG_TAIL)
         self.assertEqual(shown[-1], "line 60")
 
+    def test_fail_lines_and_then_a_crash_show_the_fail_lines_and_the_traceback(self):
+        script = "echo 'FAIL: bad check'; for i in $(seq 1 40); do echo filler $i; done; python3 -c 'raise ValueError(\"boom\")'; exit 1"
+        shown = step_folders.failure_report(self.failed_log(script))
+        self.assertIn("1 check failed", shown[0])
+        self.assertEqual(shown[1], "FAIL: bad check")
+        self.assertIn("also crashed", shown[2])
+        self.assertTrue(any(line.startswith("Traceback") for line in shown))
+        self.assertEqual(shown[-1], "ValueError: boom")
+
+    def test_fail_lines_without_a_crash_do_not_add_the_end_of_the_log(self):
+        shown = step_folders.failure_report(self.failed_log("echo 'FAIL: x'; for i in $(seq 1 40); do echo filler $i; done; exit 1"))
+        self.assertEqual(len(shown), 2)
+
     def test_the_subcommand_prints_the_same_lines(self):
         log = self.failed_log("echo 'FAIL: x'; exit 1")
         said = io.StringIO()

@@ -1092,11 +1092,12 @@ def say(text):
 
 
 FAIL_PREFIX = "FAIL: "
+CRASH_MARK = "Traceback (most recent call last):"
 LOG_TAIL = 25
 
 
 def failure_report(log_path, tail=LOG_TAIL):
-    """The lines that say why a failed step failed: every FAIL line of its log with their number, else the end of the log."""
+    """The lines that say why a failed step failed: every FAIL line of its log with their number, else the end of the log; the end too when the log holds a traceback."""
     try:
         with open(log_path, encoding="utf-8", errors="replace") as handle:
             lines = handle.read().splitlines()
@@ -1104,7 +1105,10 @@ def failure_report(log_path, tail=LOG_TAIL):
         return ["no log at %s" % log_path]
     failed = [line for line in lines if line.startswith(FAIL_PREFIX)]
     if failed:
-        return ["%d %s failed, every FAIL line of %s:" % (len(failed), "check" if len(failed) == 1 else "checks", log_path), *failed]
+        shown = ["%d %s failed, every FAIL line of %s:" % (len(failed), "check" if len(failed) == 1 else "checks", log_path), *failed]
+        if any(line.startswith(CRASH_MARK) for line in lines):
+            shown += ["the step also crashed (a traceback is in its log); the end of its log:", *lines[-tail:]]
+        return shown
     return ["the end of its log %s:" % log_path, *lines[-tail:]]
 
 
