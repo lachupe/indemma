@@ -1026,6 +1026,7 @@ func on_link_state(state: String) -> void:
 		if commands != null and commands.input_controller != null:
 			commands.input_controller.cancel_holds()
 		if commands != null:
+			commands.engine.forget_partial()
 			commands.scripts.stop_all("the link dropped")
 		navigator.end_peek()
 		navigator.stop_route(Navigator.LINK_DOWN)
