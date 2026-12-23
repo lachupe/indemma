@@ -41,6 +41,7 @@ This is the umbrella. Packages (CONCEPT.md §6; each lands alone, sizes there):
 | 9 | Water and bridges (cascade, decks, fords) | here; FEAT.146 I4/I5 |
 | 10 | Archways of their own and the Meshy list | FEAT.143, FEAT.97 |
 | 11 | Dressings by exit clause only; stub audit | here; FEAT.145 T7 |
+| 12 | A door shows its state: broken, bashed, blocked, locked, on the leaf and in the exits line (the user, 2026-12-23) | FEAT.735 |
 
 Each package still in "here" gets its own backlog record when it is next in line. Package 1 comes first: the
 read-only owner's diff against today's builders is the bug list for 2-11.
