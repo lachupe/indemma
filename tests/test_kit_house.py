@@ -12,6 +12,7 @@ from bake.layout_py import map_buildings  # noqa: E402
 from bake.planes import building_size  # noqa: E402
 from bake.props import word_rules  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
+from bake.room_rules.room_facts import sky as room_sky  # noqa: E402
 from bake.room_rules.side_records import door_models, kit_house  # noqa: E402
 from tests.test_edges_doors import way, world  # noqa: E402
 from tests.test_edges_houses import town  # noqa: E402
@@ -143,7 +144,8 @@ class Words(unittest.TestCase):
         if door:
             for rid, side, to in (("2", "east", "3"), ("3", "west", "2")):
                 step.catalogue.rooms[rid]["exits"][side] = way([to], ("EXIT", "DOOR"))
-        with mock.patch.object(step, "resolve", return_value={"materials": {"state": state}}):
+        with mock.patch.object(step, "resolve", return_value={"materials": {"state": state}}), \
+                mock.patch.object(step.sky, "look_sky", return_value=room_sky.ROOFED):
             return kit_house.design_of(step, ["2"], list(looks), self.FRONT, kit_house.exit_ways(step, ["2"]), people)
 
     def test_a_poor_house_is_ramshackle_by_its_words_and_only_where_its_reading_is_worn(self):

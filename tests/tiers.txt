@@ -815,3 +815,4 @@ covered_house_lids_smoke map
 kit_stair_smoke fast
 covered_side_leaf_smoke fast
 body_ties_worker_smoke fast
+broken_roof_board_smoke fast
