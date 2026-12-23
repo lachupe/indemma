@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-548"
+owner: "unassigned"
 request_id: "0f3cd8b0f01b43dace48d0b0c9cca665"
 requested_at: "2026-11-09T23:02:44Z"
 implementers: ["9741848e-2cff-44ae-bb0b-c97932812bea", "mapedit-548"]
-stage: "in-progress"
-branch: "claude/mapedit-548-207375"
-worktree: "mapedit-548-207375"
-assignment: {"session": "9741848e-2cff-44ae-bb0b-c97932812bea", "name": "mapedit-548", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-548-207375", "branch": "claude/mapedit-548-207375", "started": "2026-12-23T19:50:14Z"}
 ---
 
 # MAPEDIT.548 — this is a ford, dried up ford, not full blown river as it is rendered
