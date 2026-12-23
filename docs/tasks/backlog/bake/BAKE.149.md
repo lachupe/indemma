@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: ["FIX.1404"]
 owner: "unassigned"
 verification: {}
+implementers: ["worker of Bake session"]
+review: {"reviewer": "fresh reviewer of BAKE.149", "model": "Opus", "day": "2026-12-23", "sha": "d15757eaa2", "verdict": "land", "check": ["test_room_tiles.py"], "measured": "all tiles remade on a code or table change before; 1734 random runs, 0 stale and 0 needless after; no bake measured", "remaining": "8t's second real run at 0 tiles; per table row after BAKE.184", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-149.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # BAKE.149 — Room tiles made again for nothing: after a bake that keeps them the next one redoes all 70,847 families
@@ -63,3 +65,16 @@ Blockers / unverified: see the evidence
 ## Note 2026-12-23
 
 2026-12-23: independent review: LAND @ d15757eaa2 after two rounds of repairs (REVIEW-149.md). Not run: Godot, a bake, the gate. Goes into perf/bake-153-heights-step-1223 once that branch's proof has ended.
+
+## Independent review 2026-12-23 · d15757eaa2 · fresh reviewer of BAKE.149
+
+- reviewer: fresh reviewer of BAKE.149
+- model: Opus
+- day: 2026-12-23
+- sha: d15757eaa2
+- verdict: land
+- check: test_room_tiles.py
+- measured: all tiles remade on a code or table change before; 1734 random runs, 0 stale and 0 needless after; no bake measured
+- remaining: 8t's second real run at 0 tiles; per table row after BAKE.184
+- source: <storage>/bake-review-1221/checks/morning/REVIEW-149.md
+- recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
