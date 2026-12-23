@@ -1,7 +1,7 @@
 ---
 id: "FIX.1405"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "The card names a missing and a drawn thing on the sa
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "b729c1997ebd 2026-12-23"
 landed_work: "b729c1997ebd"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The card names a missing and a drawn thing on the same side"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_room_record.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "b729c1997ebd 2026-12-23", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1405 — The room card drops a missing thing on the same side as a drawn one
@@ -54,3 +54,14 @@ Blockers / unverified: the three-letter word gap is not part of this ticket.
 ## Lead's reading 2026-12-22
 
 Code read and agreed (fix/1405-card-same-side-1222 @ 61483050a1): a shared side word is no shared thing; 132 missing lines come back in 126 rooms. NOT visible to anybody until data/world/room_notes.json.gz is made anew, and it must not be made from the main checkout's data/world/room_records: those are of 2026-11-12, older than the re-keying of every room (FIX.915, 2026-12-05). Order: a fresh room_record run on the world of the 13:00 bake, then room_record.py notes. Known leftover: words under four letters never match, so 'inn ruins south' stands beside 'remains of a two-storey inn south'.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_room_record.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
