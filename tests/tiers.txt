@@ -849,3 +849,4 @@ rules_roundtrip_smoke fast
 water_front_cover_smoke fast
 compressed_file_smoke fast
 map_info_glyphs_smoke fast
+fill_facts_wait_smoke fast
