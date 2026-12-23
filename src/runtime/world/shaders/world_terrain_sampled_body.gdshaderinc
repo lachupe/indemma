@@ -5,6 +5,7 @@
 #include "res://src/shared/world/shaders/land_way.gdshaderinc"
 #include "res://src/shared/world/shaders/land_finish.gdshaderinc"
 #include "res://src/shared/world/shaders/mountain_rock.gdshaderinc"
+#include "res://src/runtime/world/shaders/atlas_tones.gdshaderinc"
 
 #if CURRENT_RENDERER == RENDERER_MOBILE
 #define LAND_SHARES_FROM_MAPS
@@ -206,12 +207,15 @@ vec3 land_near_detail(vec2 xz, float road, float marsh, vec3 normal, float eye_a
 }
 #endif
 
-uniform float atlas_amount = 0.0;
-
 vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atlas_water, float atlas_marsh) {
 	float lightness = dot(atlas_base, COVER_LUMA);
 	float yellow = atlas_base.g - atlas_base.b;
 	float ruddy = atlas_base.r - atlas_base.g;
+	float blueness = (2.0 * atlas_base.b - atlas_base.r - atlas_base.g) / max(lightness, 0.05) + 0.2 * (1.0 - atlas_water) - 0.18 * atlas_marsh;
+	float open_water = smoothstep(-0.35, -0.23, blueness);
+	float covered = smoothstep(0.015, 0.6, atlas_water);
+	float wet = covered * (1.0 - open_water);
+	atlas_marsh = max(atlas_marsh * (1.0 - smoothstep(0.33, 0.43, lightness)), wet);
 	float woods = smoothstep(0.0, 0.04, yellow) * (1.0 - smoothstep(-0.03, 0.01, ruddy)) * (1.0 - smoothstep(0.32, 0.4, lightness)) * (1.0 - atlas_marsh);
 	float bright = smoothstep(0.46, 0.7, lightness);
 	float field = max(smoothstep(0.02, 0.12, yellow), smoothstep(0.02, 0.06, ruddy)) * (1.0 - woods) * (1.0 - bright);
@@ -219,14 +223,13 @@ vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atl
 	vec3 land = mix(pigment, atlas_base, bright);
 	land = mix(land, lightness * vec3(1.08, 1.17, 0.46), field * 0.6);
 	land = mix(land, lightness * vec3(0.5, 0.86, 0.6), woods * 0.85);
-	land = mix(land, lightness * vec3(0.66, 1.12, 1.08), atlas_marsh * 0.75);
+	land = mix(land, atlas_wetland(lightness, wet * 0.2), atlas_marsh * 0.75);
 	float facing = dot(atlas_slope.xz, normalize(SLOPE_LIGHT_FROM.xz));
 	float rise = facing * 1.6 / (1.0 + abs(facing) * 1.2) * (1.0 - bright * 0.5);
 	land *= vec3(1.0) + rise * (rise > 0.0 ? vec3(0.8, 0.74, 0.6) : vec3(0.68, 0.6, 0.44));
 	vec3 russet = vec3(0.47, 0.235, 0.1) * (0.8 + lightness * 0.5);
 	land = mix(land, russet, smoothstep(0.04, 0.34, atlas_road) * 0.8);
-	vec3 channel = mix(atlas_base, vec3(0.04, 0.2, 0.32) * (0.72 + lightness), 0.85);
-	return mix(land, channel, smoothstep(0.015, 0.6, atlas_water));
+	return mix(land, atlas_open_water(atlas_base), covered * open_water);
 }
 
 void fragment() {
