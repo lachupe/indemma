@@ -1819,6 +1819,7 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.527 (the user, 2026-11-15, acceptance; the size its position's evidence gives (tools/place_by_hand.py, hand-20261109-tharbad-eregion)", "origin": "hand"}
 		},
 		"mume:1141816": {
+			"hand": [{"anchor": "floor", "at": [0.0, 4.2], "evidence": "MAPEDIT.1173 (the user, 2026-11-25, at Tower Stairwell 5587: \"exit north may be a normal stair going north up here\"): a narrow stone flight against the north side, one storey high, rising north to The Tower's Second Floor (5630). The room: \"These stairs lead up towards the second level of the tower. They were built very narrow\". Undo: drop this line", "facing": 180.0, "height": 4.6, "pieces": ["way_rock_cut_steps"], "prop": "slab_stair", "tint": "none"}],
 			"local": {"at": [321.0, -70.0, 0.0], "evidence": "MAPEDIT.16: the Tower Stairwell (5587) one cell south, east of the Ruined Tower's southern half, so that its stair north goes north and up into The Tower's Second Floor (5630), whose south side stands over its north side one storey up (the user: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -69.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
 		},
