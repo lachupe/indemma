@@ -12,36 +12,20 @@ verification: {}
 # FIX.1610 — An arch counts bushes, fences and boulders as its wall: 24 arches still stand in the open
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-23, on 7013 North Bruinen: "about 4, room 7013 - yes, if needed. And remove the stupid archway in open, i thought we got rid of all of them" (MAPEDIT.111). Before: "Never put a single archway anywhere. Never" (2026-12-17), "thats archway with a wall, not without it" (2026-12-18).
+Cause: arch_stands() (bake/side_pieces/side_frame.py) asked for any piece of the side on both sides of the way, so bushes, reeds, fences and boulders counted as the arch's wall. At 7013 the words name the natural bridge overhead (7014), and a kit's stone gateway stood in the bank's bushes.
+Outcome: an arch the client stands needs built wall (a wall kit, stone wall, ruin wall) on both sides. 24 of the 579 arches of the bake of 2026-12-23 12:31 go: 106056, 11012, 112241, 11329, 114313, 116552, 117061, 12846, 153, 16827, 20830, 21070, 21658, 3028, 3425, 563, 5733, 7010, 7012, 7050, 7062, 7228, 7332, 8013. Door frames: none stands in the open.
+Of these, words name a wooden arch in a hedge or on a garden path at 3425/4590 and 11329/11330; they go too, by the user's rule.
+Depends on: FIX.1600 (the branch stands on it; it drops the arches nobody names).
+Constraints: ADR 0427.
+Fact and owner: `prop.arch`; the client's edge arch: side_frame.arch_stands().
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 7013 north, 7012 and the ways 7050 west and 7062 north stand no gateway.
+- No arch of `side_pieces.bin`'s `arches` stands without built wall on both sides (tests/test_lone_arches_baked.py, after the next bake).
+- Arches in kit walls and stone walls stay: 555 of 579.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+test_side_frame.py, test_never_a_lone_arch.py, test_lone_arches_baked.py (after the bake). Picture: 7013 from the south, looking north at the natural bridge.
