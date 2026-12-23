@@ -682,7 +682,7 @@
    "id": "rooms.meet",
    "sees": "whether two rooms meet: two sides are on one line, and two rooms share a stretch of a side, an edge or a corner, where their rectangles are at most 0.001 of a cell (1.6 cm) apart, so what stands on the line is one wall, one opening or one rest",
    "stage": "shared numbers",
-   "owner": "bake/shared/grid.py:on_one_line",
+   "owner": "bake/shared/meet.py:on_one_line",
    "record": "",
    "readers": [
     "bake/coarse_plan/plan_world.py",
@@ -738,7 +738,8 @@
       "bake/*/*.py"
      ],
      "allow": [
-      "bake/shared/grid.py"
+      "bake/shared/grid.py",
+      "bake/shared/meet.py"
      ],
      "known": [],
      "removed_by": "FEAT.633"

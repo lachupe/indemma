@@ -1170,7 +1170,7 @@ class BakeConstantsOnce(unittest.TestCase):
         self.assertEqual(grid.CELL_UNITS, grid.FINE * grid.UNIT)
 
     def test_limits_equal_the_clients(self):
-        from bake.shared import grid
+        from bake.shared import grid, meet
         import re
 
         def constant(path, name):
@@ -1185,7 +1185,7 @@ class BakeConstantsOnce(unittest.TestCase):
         # FIX.800 step 7a: the ring's roof clearance and sink are the game's numbers, imported by bake/side_pieces/city_ring.py
         self.assertEqual(constant("src/runtime/rooms/map_roof.gd", "EAVE"), grid.ROOF_EAVE)
         self.assertEqual(constant("src/runtime/rooms/palisade_ring.gd", "SINK"), grid.RING_SINK)
-        self.assertEqual(constant("src/shared/map/map_layout.gd", "RECT_EPSILON"), grid.RECT_EPSILON)
+        self.assertEqual(constant("src/shared/map/map_layout.gd", "RECT_EPSILON"), meet.RECT_EPSILON)
         # FIX.366: how far a miniature's room may stand off its ground and still be on it, the game's and the bake's one number
         self.assertEqual(constant("src/shared/map/height/ground_height.gd", "LIFT_OFF_LAND"), grid.LIFT_OFF_LAND)
 
@@ -1277,8 +1277,8 @@ class BakeConstantsOnce(unittest.TestCase):
     def test_the_layouts_own_limits_are_the_same(self):
         from bake.layout import land_layout
         from bake.layout_py import map_layout
-        from bake.shared import grid, ground_reach
-        self.assertEqual({grid.RECT_EPSILON}, {land_layout.RECT_EPSILON, map_layout.RECT_EPSILON, ground_reach.TOUCH})
+        from bake.shared import ground_reach, meet
+        self.assertEqual({meet.RECT_EPSILON}, {land_layout.RECT_EPSILON, map_layout.RECT_EPSILON, ground_reach.TOUCH})
 
     def test_the_point_formula_and_the_upsampler(self):
         import numpy as np

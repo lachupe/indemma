@@ -21,7 +21,7 @@ import collections
 import math
 
 from bake.shared import vocab
-from bake.shared.grid import on_one_line
+from bake.shared.meet import on_one_line
 
 LETTER = vocab.letters(4)       # {"north": "n", ...}: directions.json's (bake/shared/vocab.py)
 SHARED_LEAST = 0.07

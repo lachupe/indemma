@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-from bake.shared.grid import MEET_WITHIN, on_one_line
+from bake.shared.meet import MEET_WITHIN, on_one_line
 
 
 def toward(rect, water):

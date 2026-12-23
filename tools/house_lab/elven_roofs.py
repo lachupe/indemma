@@ -17,7 +17,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 from bake.edges import plots, plots_beside  # noqa: E402
 from bake.room_rules.side_records import plot_house  # noqa: E402
-from bake.shared import grid, keys, map_seed, paths  # noqa: E402
+from bake.shared import keys, map_seed, meet, paths  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from tools.house_lab import block_roof as B  # noqa: E402
 from tools.house_lab.past_walls import NEAR, Higher, enters, higher_rooms, level_of  # noqa: E402
@@ -324,7 +324,7 @@ def ends_of(rect: list, side: str) -> list[tuple[float, float]]:
 
 
 def near(one: tuple[float, float], other: tuple[float, float]) -> bool:
-    return all(grid.on_one_line(a, b) for a, b in zip(one, other, strict=True))
+    return all(meet.on_one_line(a, b) for a, b in zip(one, other, strict=True))
 
 
 def level_with(one: list, other: list) -> bool:
@@ -356,7 +356,7 @@ def runs_on(rows: dict, edges: list[dict], house: list[str]) -> list[list[str]]:
 
 
 def lies_under(low: list, top: list) -> bool:
-    inside = all(top[i] - grid.MEET_WITHIN <= low[i] and low[i] + low[i + 2] <= top[i] + top[i + 2] + grid.MEET_WITHIN for i in (0, 1))
+    inside = all(top[i] - meet.MEET_WITHIN <= low[i] and low[i] + low[i + 2] <= top[i] + top[i + 2] + meet.MEET_WITHIN for i in (0, 1))
     return inside and float(low[6]) == 1.0 and plots_beside.floor_of(top) - plots_beside.floor_of(low) > LEVEL_HEIGHT / 2
 
 

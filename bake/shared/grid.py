@@ -10,6 +10,7 @@ import re
 import numpy as np
 
 from bake.shared import code_ran, words
+from bake.shared.meet import MEET_WITHIN, on_one_line
 
 
 def rect_texels(rect, box, texels):
@@ -115,17 +116,6 @@ def east_units(box, i):
 def north_units(box, j):
     """north_cells() at the fine points, in world units (z is its minus)."""
     return north_cells(box, np.asarray(j)) * CELL_UNITS
-
-
-RECT_EPSILON = 0.001
-FLOAT_NOISE = 1e-9
-MEET_WITHIN = RECT_EPSILON + FLOAT_NOISE
-
-
-def on_one_line(a, b):
-    """Whether two rooms' sides at `a` and `b` (cells) lie on one line: at most the game's RECT_EPSILON apart. Whether two rooms meet is asked
-    here and in the predicates below, never with a limit of the asker's own (docs/contracts/facts.json, rooms.meet)."""
-    return abs(a - b) <= MEET_WITHIN
 
 
 def line_of_each(places):

@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import math
 
-from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT, MEET_WITHIN, on_one_line
+from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
+from bake.shared.meet import MEET_WITHIN, on_one_line
 
 SIDES = ("north", "east", "south", "west")
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}

@@ -29,7 +29,7 @@ from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell.ways import SEAT_CLEAR
 from bake.shared.cave_way_size import WAY_NARROW
-from bake.shared.grid import MEET_WITHIN
+from bake.shared.meet import MEET_WITHIN
 from bake.shared.noise import value_noise
 
 STEP = 0.5

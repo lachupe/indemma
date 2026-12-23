@@ -5,7 +5,8 @@ from __future__ import annotations
 
 from bake.shared import exit_rule
 from bake.inputs import hand_layers
-from bake.shared.grid import on_one_line, rect_overlaps
+from bake.shared.grid import rect_overlaps
+from bake.shared.meet import on_one_line
 from bake.inputs.rect_points import rect_of
 
 SET_IN_SIDES = ("north", "east", "south", "west")

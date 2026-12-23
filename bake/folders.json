@@ -41,6 +41,7 @@
     "bake.shared.lexicon",
     "bake.shared.manifest",
     "bake.shared.map_seed",
+    "bake.shared.meet",
     "bake.shared.mapxml",
     "bake.shared.needles",
     "bake.shared.land_mask",

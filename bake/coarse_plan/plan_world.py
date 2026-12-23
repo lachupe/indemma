@@ -9,7 +9,7 @@ from collections import defaultdict
 from bake.surface import desolation
 from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand
-from bake.shared import grid
+from bake.shared import grid, meet
 from bake.shared import vocab
 
 
@@ -81,7 +81,7 @@ def drawn_rect(room):
     if "x" not in room or "y" not in room:
         return None
     return (room["x"], room["y"], room["x"] + 1, room["y"] + 1)
-def rects_share(p, q, touch=grid.MEET_WITHIN):
+def rects_share(p, q, touch=meet.MEET_WITHIN):
     """Whether two rectangles (west, south, east, north) share an area (bake/grid.rects_overlap(): more than `touch` along each axis); False
     for None."""
     return p is not None and q is not None and grid.rects_overlap(grid.sized(p), grid.sized(q), touch)
@@ -171,10 +171,10 @@ def stretch_of(rooms, e):
     r, t = corners_of(b, db)
     r, t = min(r, t), max(r, t)
     k = 1 if da in ("north", "south") else 0
-    if not grid.on_one_line(p[k], r[k]):
+    if not meet.on_one_line(p[k], r[k]):
         return (r, t) if b.get("scale", 1.0) < a.get("scale", 1.0) else (p, q)
     lo, hi = max(p[1 - k], r[1 - k]), min(q[1 - k], t[1 - k])
-    if hi - lo <= grid.MEET_WITHIN or grid.on_one_line(lo, p[1 - k]) and grid.on_one_line(hi, q[1 - k]):
+    if hi - lo <= meet.MEET_WITHIN or meet.on_one_line(lo, p[1 - k]) and meet.on_one_line(hi, q[1 - k]):
         return p, q
     return ((lo, p[1]), (hi, p[1])) if k == 1 else ((p[0], lo), (p[0], hi))
 def segments(world, edges):

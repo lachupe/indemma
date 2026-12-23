@@ -34,7 +34,7 @@ import os
 import re
 
 from bake.room_rules import model_pool
-from bake.shared import grid
+from bake.shared import meet
 
 ROW = "town_row"
 OPEN = "town_open"
@@ -172,7 +172,7 @@ def busy(world, e, k, rid):
             continue
         a, b = pw.corners_of(world["rooms"][rid], other)
         line = a[1]
-        out += [end for end, pt in (("lo", p), ("hi", q)) if grid.on_one_line(pt[1], line) and grid.on_one_line(a[1], b[1])]
+        out += [end for end, pt in (("lo", p), ("hi", q)) if meet.on_one_line(pt[1], line) and meet.on_one_line(a[1], b[1])]
     return sorted(set(out))
 
 

@@ -41,7 +41,7 @@ from bake.inputs.spaces import off_storeys
 from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
-from bake.shared import grid, side_key
+from bake.shared import grid, meet, side_key
 from bake.side_pieces import side_city
 from bake.side_pieces.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
@@ -377,8 +377,8 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
         for room, side in faces(e):
             if room in geo and side in pw.SIDES:
                 r, t = sorted(pw.corners_of(geo[room], side))
-                on = grid.on_one_line(r[k], p[k]) and side in (("north", "south") if k == 1 else ("east", "west")) \
-                    and min(q[1 - k], t[1 - k]) - max(p[1 - k], r[1 - k]) > grid.MEET_WITHIN
+                on = meet.on_one_line(r[k], p[k]) and side in (("north", "south") if k == 1 else ("east", "west")) \
+                    and min(q[1 - k], t[1 - k]) - max(p[1 - k], r[1 - k]) > meet.MEET_WITHIN
                 mine[(room, side)].append((p[1 - k], q[1 - k], e) if on else (r[1 - k], t[1 - k], e))
     bare = defaultdict(list)
     for rid in sorted(here):

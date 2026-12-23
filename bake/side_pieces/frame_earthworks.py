@@ -13,7 +13,7 @@ from itertools import pairwise
 import numpy as np
 
 from bake.inputs import earthworks_spec
-from bake.shared import grid
+from bake.shared import grid, meet
 from bake.shared.noise import value_noise
 from bake.side_pieces.shell_rock import OUT_SIDES, outside_box
 
@@ -60,7 +60,7 @@ def room_left(rooms, rects, gx, gy):
 def beside(a, b):
     """Whether two boxes touch along a stretch of a side, not at a corner alone."""
     over = grid.rect_overlaps(grid.sized(a), grid.sized(b))
-    return grid.rects_meet(grid.sized(a), grid.sized(b)) and max(over) > grid.MEET_WITHIN
+    return grid.rects_meet(grid.sized(a), grid.sized(b)) and max(over) > meet.MEET_WITHIN
 
 
 def causeways(rects, ways):
