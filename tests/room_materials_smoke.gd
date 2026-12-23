@@ -350,7 +350,7 @@ func check_feet() -> void:
 
 func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0, "owned": 0}
-	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
+	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
 	var secret: Array[String] = []
 	var far: Array[String] = []
 	var plain: Array[String] = []
