@@ -38,7 +38,7 @@ BASE_TABLE = wall_kits.table()
 LOAD_TABLE = {
     **{key: BASE_TABLE[key] for key in ("schema", "varied_share", "whole_files", "look_gates", "ring_gates", "solid_for_art",
                                         "packs", "wide_open_ways", "way_files")},
-    "roofed": {},
+    "roofed": {}, "places": {},
     "leaves": {},
     "look_leaves": {},
     "windows": {},
@@ -117,6 +117,15 @@ class PairTable(unittest.TestCase):
                         problem = wall_kits.pair_mismatch("outer")
                     self.assertIn("outer", problem)
                     self.assertIn("inner", problem)
+
+    def test_a_post_the_pair_shares_with_other_kits_belongs_to_the_pair(self):
+        post = "elven/corner"
+        shared = {kit: dict(row, files=dict(row["files"], corner=post)) for kit, row in PAIR_KITS["kits"].items() if kit != "wood_panel"}
+        with mock.patch.object(wall_kits, "table", return_value=dict(PAIR_KITS, kits=dict(PAIR_KITS["kits"], **shared))):
+            meshes = ["kit:" + wall_kits.kit_file(own) for own in ("stone_house/wall", "wood_panel/wall", post)]
+            self.assertEqual(one_wall.failing(meshes, [face(kit="stone_house"), face(kit="wood_panel")]), "")
+            self.assertEqual(one_wall.failing(meshes + ["kit:" + wall_kits.kit_file("log_house/wall")],
+                                              [face(kit="stone_house"), face(kit="wood_panel")]), one_wall.TWO_KITS)
 
     def test_a_pair_does_not_excuse_a_third_kits_piece(self):
         meshes = ["kit:" + wall_kits.kit_file("stone_house/wall"), "kit:" + wall_kits.kit_file("log_house/wall")]

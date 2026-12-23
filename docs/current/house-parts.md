@@ -100,21 +100,27 @@ Such a leaf may list `finishes`, a colour for each metal it can be made of. The 
 the House of the Mirdain has a bronze and a silver pair of one model. A metal it does not list changes nothing, and no other leaf lists any. A secret door wears its finish like any other door; one without a finish keeps the grey of a secret leaf.
 Until it is found, the covered side shows the wall. Where the leaf itself is the cover, it is drawn without its finish.
 
-## Rivendell's great house
+## The houses of Rivendell and the Grey Havens
 
-`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. No kit names them yet, so no room wears them.
+`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. With `--finish havens` it makes the bays and the balustrade of the two Grey Havens into `assets/house_parts/grey_havens/`: cooler, more worn stone, silver-grey window wood, waves for leaves.
+
+`places` in `data/props/wall_kits.json` says who wears them ([bake rule 5.14](../contracts/bake-rules.md)): in Rivendell `rivendell_house`, whose inside partner `rivendell_panel` is the wood, in Harlond and Forlond `havens_house`, stone on both faces.
+Every bay of a side that looks at the open has a window; a wall between two rooms has none. A room whose own words name another material keeps it. The river path, the northern entrance and the tree houses of Rivendell, the White Ship and the coast beyond it have an empty row and stay as they were.
+The closed edge of an open room there gets the kit's balustrade (`rail`) where the room's words name a balcony, balustrade or railing and no other material for it. Doorways stay the pointed elven gate.
+`pier`, `arch`, `balustrade-post`, `band`, `band-corner` and `eave-strut` are laid by nothing yet: the bake has no fact that says a court's walk is roofed.
+
 Each file carries one material and one picture, like the elven gate: the wall drawer gives a mesh one material, so stone, window oak and pane share the picture. The vine, the leaves and the band of the
 arch are laid out of the kit's own `gate-open`, lightened to the white of the stone, and so is the fine grain of the plain stone; its soft clouds and the wood are drawn by the script. `closed_solids.py` beside it fills faces round holes and turns every solid outward.
 
 | Part | Size | Stands |
 |---|---|---|
-| `bay-plain`, `bay-window` | 4.0 x 4.15 x 0.6 | as the wall kits' bays: finished face at -Z, back on Z = 0. The top 0.30 is flat, for a carved band. The window is 1.8 x 2.0 clear, sill at 1.10, open through the wall |
+| `bay-plain`, `bay-window` | 4.0 x 4.15 x 0.6 | as the wall kits' bays: finished face at -Z, back on Z = 0. The band (leaves, or waves in the Havens) is carved in the top 0.30. The window is 1.8 x 2.0 clear, sill at 1.10, open through the wall |
 | `panel`, `panel-window` | 4.0 x 4.15 x 0.15 | the lining of the room's face, seen from -Z; the second leaves the window free |
 | `pier` | 0.6 x 0.6 x 4.15 | on its own axis, on every joint of the 4 m grid. Above 2.20 a core that the arches cover, seen only at corners and ends |
 | `arch` | 4.0 x 2.32 x 0.6, from 1.83 to 4.15 high | on its own axis, from pier to pier. Clear 2.8, springing at 2.20 on corbels, crown at 3.60 |
 | `balustrade-run`, `balustrade-post` | 2.0 x 1.0 x 0.3; 0.4 x 0.4 x 1.15 | two runs a bay, a post over each joint of the 4 m grid; it covers the last 0.2 of the runs beside it |
 | `bay-half`, `panel-half` | 2.0 x 4.15 x 0.6; 2.0 x 4.15 x 0.15 | beside a way, half with half. Same profile and same stone at the joints as the whole bay |
-| `band`, `band-corner` | 4.0 x 0.3 x 0.08; 0.08 x 0.3 x 0.08 | the carved leaves of the upper floor line, back on Z = 0 against the bay's flat top or the arch's face, foot at 3.85. The pattern repeats each 4 m. In an inner corner two bands cut into each other as a mitre; round an outer corner the corner piece closes the gap |
+| `band`, `band-corner` | 4.0 x 0.3 x 0.08; 0.08 x 0.3 x 0.08 | the carved leaves of the upper floor line, back on Z = 0 against the arch's face, foot at 3.85. The pattern repeats each 4 m. In an inner corner two bands cut into each other as a mitre; round an outer corner the corner piece closes the gap |
 | `eave-strut` | 0.14 x 1.75 x 0.9 | dark wood on the joints of the 4 m grid, wall face on Z = 0, Y = 0 at the wall's top. It hangs 1.47 down, reaches 0.88 out and rises 0.28, where the underside of the elven eave runs |
 
 Its green stands apart in `assets/house_parts/rivendell_green/` (`tools/blender/rivendell_green.py`): leaf cards on thin stems, at most 500 triangles a piece. All pieces name one picture, `leaves.png`,
@@ -191,7 +197,7 @@ wall; where the unknown room's side is finished in timber (8055|8056) the front 
 The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between
 wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot, spire and gable window.
 
-The walls below are the kit `elven_house` of `data/props/wall_kits.json`. `front` names the piece of each 4 m bay of a side that looks at the open, counted from
+The walls below are the kit `elven_house` of `data/props/wall_kits.json`, or the kit the place names for it. `front` names the piece of each 4 m bay of a side that looks at the open, counted from
 both corners inward and begun again when the list ends; a wall between two roofed rooms keeps the kit's ordinary mix (plain bays in a joined house). `corner` is the carved pier where two sides meet.
 A windowed bay left beside a way stays a half panel, and a room under the rock keeps its solid wall. A wall the room's words
 fill whole with art (`solid_for_art`) is solid inside and shows blind windows outside; any smaller picture hangs between two windows (`windows`). Any kit can state both. They need a bake.

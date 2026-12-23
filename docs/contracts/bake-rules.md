@@ -264,6 +264,12 @@ its building cluster and lid are dropped and its walls stay, as for a name that 
 *Held by* `tests/test_kit_house.py`, `tests/test_broken_roofs.py`.
 *From* FIX.1526, FEAT.633.
 
+**5.14 A place's own house kit is a row of data.** `places` in `data/props/wall_kits.json` names, for a space, the kit that stands in for a roofed people's kit there and in every space inside it. The nearest space with a row decides, and an empty row keeps
+the people's kit. It is applied last: a hand's kit, an open room, hewn rock, another people's kit and a room whose own words name another material stay as they are; a material that was only derived gives way, and wood in the room's own words is the
+lining of a kit with an inside partner. The house of a legend's home seen from the street asks the same rule. No code names a place. What the people's kit decides by its name (ruins, gates, battlements) a place's kit takes from `wall_kits.people_kit()`.
+*Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
+*From* 0174, FEAT.407.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

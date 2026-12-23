@@ -107,7 +107,9 @@ TABLE: dict = {}
 _BOXES: dict = {}
 READ = None
 PROPS: dict = {}
-CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0)}
+CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
+          "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
+          "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0)}
 PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in list(bl.PIECES.values()) + list(CRESTS.values())})
 
 
@@ -732,6 +734,10 @@ def own_module(module, face, key, side):
     raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
+def draws_details(face):
+    return float((TABLE.get(face["kit"]) or {}).get("share", 1.0)) > 0.0
+
+
 def front_module(rec, face, u, length):
     bays = (TABLE.get(face["kit"]) or {}).get("front") if rec.get("front") else None
     return {"wall": WALL, "wall_detail": DETAIL}[bays[int(min(u, length - u) // SEGMENT) % len(bays)]] if bays else ""
@@ -816,7 +822,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             if faces[face].get("rock_behind"):
                 continue
             rng = random.Random(sc.seed_of(g.key, face, i))
-            module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE else slot
+            module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE and draws_details(faces[face]) else slot
             module = front_module(rec, faces[face], u, g.L) or module if slot == WALL else module
             chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i)))
         if not chosen:
