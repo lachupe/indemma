@@ -59,3 +59,7 @@ Blockers / unverified: see the evidence
 ## Note 2026-12-23
 
 2026-12-23: correction of today's note: a moved world file wakes the step, but Godot keeps every room whose own values did not move (about 41 s). Only the code and the tables read remake all rooms. In bake2 2,987 and 1,864 of 70,866 pieces came out different. Built: perf/bake-149-room-tiles-1223 @ 41b4a144bc, in review. Not built: table rows per room, about 190 lines, up to 230-260 s per changed prop rule or model (inferred).
+
+## Note 2026-12-23
+
+2026-12-23: independent review: LAND @ d15757eaa2 after two rounds of repairs (REVIEW-149.md). Not run: Godot, a bake, the gate. Goes into perf/bake-153-heights-step-1223 once that branch's proof has ended.
