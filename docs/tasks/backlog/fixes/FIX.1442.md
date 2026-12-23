@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 Found by Client, 2026-12-22, by reading; not run. src/runtime/hud/map_info_glyphs.gd:70 declares const _SHAPES: Dictionary = {} and shape() (line 239) fills it with merge(). A const container is read-only at run time: the same pattern in the client events broke with 'Dictionary is in read-only state' (FEAT.541), so shape() gives no parts and an error on every call. Only tools/map_info_sheet.gd calls it as far as seen. Outcome: the shapes are held by an instance or a const table written out, no static var (ARCH.27).
+
+## Note 2026-12-23
+
+Cause: a const Dictionary filled at run time is read-only, so shape() had no parts. Fix: shape() builds the one kind asked for (a match), the shapes unchanged; tests/map_info_glyphs_smoke.gd.
