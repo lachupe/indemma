@@ -5,17 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Shaders track"
+owner: "Shader"
 topic_plan: "docs/plan/shader-track.md"
 verification: {"visual": "The rock floor of room 5615 before and after, the same view, for the user's look; ns per pixel of the rock floor on the weak chip and the RTX before and after"}
 fast_check: "shader_compile_smoke on the three renderers"
 deep_check: "5615 picture pair for the user's look; glbench before and after"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
 stage: "in-progress"
-branch: "perf/181-rock-floor-1222"
-worktree: "mume3d-rock-181"
-stage_note: "Worker on PERF.191's tip; lands after FEAT.716 (agreed with Graphics 05:43)"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-rock-181", "branch": "perf/181-rock-floor-1222", "started": "2026-12-22T04:44:23Z"}
+branch: "perf/181-rock-land-1223"
+worktree: "mume3d-rock-land"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-rock-land", "branch": "perf/181-rock-land-1223", "started": "2026-12-23T20:37:51Z"}
 ---
 
 # PERF.181 — Rock floor: 55 noises a pixel replaced by one prepared noise tile
