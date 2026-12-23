@@ -12,6 +12,7 @@ landed_work: "1565c3f21482"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["bridge_placeholders_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "43dd80cfeb61 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.752 --session=NAME)"
+implementers: ["Big Stabilization"]
 ---
 
 # FIX.752 — Bridge decks with a way out across the span: the rail runs on and no arm leads off (Durin's Chimney)
