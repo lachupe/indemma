@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Walking out each listed side, no part of the bridge stands across the way"}
+topic_plan: "self"
+fast_check: "tests/cave_mouths_smoke.gd"
+deep_check: "census over the real map"
 ---
 
 # FIX.1577 — A bridge's solid end may stand in an ordinary way out of the room under it (12826, 12833, 38154, 96425, 98125)
