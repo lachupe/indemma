@@ -6,23 +6,26 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A preloaded shader with a broken include fails the smoke headless and on each renderer; the clean tree passes"}
+topic_plan: "self"
+fast_check: "shader_compile_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1570 — shader_compile_smoke passes although a shader does not compile: shaders loaded with the scripts report their error before the test starts listening
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by FEAT.626 on 2026-12-23 (section "Found" below).
+Outcome: the smoke compiles a new Shader from the text of every file, so what a preload compiled earlier cannot hide an error. No game file changes.
+Depends on: none
+Constraints: facts row render.shader_files
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A shader under `src/` that does not compile makes `tests/shader_compile_smoke.gd` fail headless, on Forward+, on Mobile and on Compatibility, also when a script preloads it before the test runs.
+- The unchanged tree passes in the same four runs.
 
 ## Validation
 
