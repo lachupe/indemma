@@ -5,11 +5,16 @@ status: "open"
 priority: "P0"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shader"
 verification: {"measurement": "Intel instructions and compile seconds of the one floor shader against main's three; before/after pictures of every floor kind, border, road, shore and weather"}
 topic_plan: "self"
 fast_check: "shader_compile_smoke, warm_kinds_smoke, room_materials_smoke"
 deep_check: "cold every-place tour; cold start on the Intel laptop"
+implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
+stage: "in-progress"
+branch: "perf/214-floor-1223"
+worktree: "mume3d-floor-214"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-floor-214", "branch": "perf/214-floor-1223", "started": "2026-12-23T22:10:00Z"}
 ---
 
 # PERF.214 — The room floor from prepared pictures: one small floor shader, everything fixed worked out offline
