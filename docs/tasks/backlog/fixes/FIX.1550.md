@@ -10,12 +10,12 @@ verification: {"scenario": "a room's face is the same mesh whether built before 
 topic_plan: "self"
 fast_check: "a smoke comparing RoomFill's prepared face rows with the live ones"
 deep_check: "tests/instance_cache_smoke.gd"
-stage: "in-progress"
-branch: "fix/1550-face-rows"
-worktree: "mume3d-fix1550"
-assignment: {"session": "worker-fixer-PERF.206-ed06f680", "name": "Claude fixer PERF.206", "machine": "archalpha", "worktree": "mume3d-fix1550", "branch": "fix/1550-face-rows", "started": "2026-12-23T09:28:09Z"}
-implementers: ["600aa1f2-7b96-4f46-aa5f-1519bc1db401", "Claude fixer PERF.206", "worker-fixer-PERF.206-ed06f680"]
 review: {"reviewer": "Claude reviewer FIX.1550", "model": "claude-sonnet-5-6", "day": "2026-12-23", "sha": "140b2a9ee0", "verdict": "land", "check": ["face_rows_smoke"], "source": "second look: diff ab578446b5..140b2a9ee0 adds only the .uid; landing gate on the tip as reported by the builder: 5 of 5 smokes and 9 python modules passed; deep check instance_cache_smoke left to the run on main+branch after the merge into PERF.206", "held_by": ["Claude reviewer FIX.1550"], "answers": "HOLD at ab578446b5 met: tests/face_rows_smoke.gd.uid is committed at 140b2a9ee0, the only change since", "topic": {}, "recorded_by": "worker-reviewer-FIX.1550-a4d3342c"}
+implementers: ["600aa1f2-7b96-4f46-aa5f-1519bc1db401", "Claude fixer PERF.206", "worker-fixer-PERF.206-ed06f680"]
+stage: "handed-over"
+branch: "fix/1550-face-rows@140b2a9ee0"
+worktree: "mume3d-fix1550"
+assignment: {"session": "worker-fixer-PERF.206-ed06f680", "name": "Claude fixer PERF.206", "machine": "archalpha", "worktree": "mume3d-fix1550", "branch": "fix/1550-face-rows@140b2a9ee0", "started": "2026-12-23T10:14:51Z"}
 ---
 
 # FIX.1550 — A room's face is drawn from rows prepared by RoomFill or worked out live, and the two disagree (room 117616, 6 mm)
