@@ -12,4 +12,4 @@ var bytes: int = 0
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and shelf != null:
-		shelf.release(self)
+		shelf.release(digest, bytes)

@@ -353,14 +353,18 @@ func late_pictures() -> void:
 	check(forced.picture.settled and forced.picture.found, "a room forced to finish still gets its picture")
 	check_eq(forced.digest, FloorNumbers.digest(numbers), "computed once, on a worker")
 	var gone := FloorPictureJob.new(numbers, shelf, FloorPicture.new())
-	var short_lived := ShaderMaterial.new()
-	gone.picture.attach(short_lived)
+	var kept: WeakRef = attach_and_free(gone.picture)
+	check(kept.get_ref() == null, "the picture does not keep its room's material alive")
 	plans.late_picture(gone)
-	short_lived = null
 	plans.finish_all()
 	check(not gone.picture.settled, "a room freed before its picture is there takes none")
 	check(plans.late.is_empty() and plans.late_dropped >= 1, "and its job is dropped")
 	view.free()
+
+func attach_and_free(picture: FloorPicture) -> WeakRef:
+	var material := ShaderMaterial.new()
+	picture.attach(material)
+	return weakref(material)
 
 func numbers_cost() -> void:
 	var rooms: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "5": "SHALLOW", "7": "FOREST", "8": "HILLS"}
@@ -384,5 +388,8 @@ func numbers_cost() -> void:
 			var held: Dictionary = FloorPictureJob.numbers_of(map, ground)
 			spent.append(Time.get_ticks_usec() - at)
 			needing += 1 if FloorNumbers.needs_picture(held) else 0
+	var first: PackedInt64Array = spent.slice(0, grounds.size())
+	spent = spent.slice(grounds.size())
 	spent.sort()
+	print("floor_pictures_smoke: the first pass, room by room: %s usec" % str(first))
 	print("floor_pictures_smoke: numbers on the main thread over %d floors (%d of them need a picture): median %d usec, worst %d usec" % [spent.size(), needing, spent[spent.size() / 2], spent[spent.size() - 1]])
