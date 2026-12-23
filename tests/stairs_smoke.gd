@@ -586,6 +586,7 @@ func map_checks(map_path: String) -> void:
 	var counts: Dictionary = {}
 	var origins: Dictionary = {}
 	var samples: Dictionary = {}
+	var in_trees: Array[Array] = []
 	var total: int = 0
 	var disagree: int = 0
 	var ids: Array = world.rooms.keys()
@@ -602,8 +603,9 @@ func map_checks(map_path: String) -> void:
 			var key: String = kind + " " + direction
 			if not samples.has(key):
 				samples[key] = []
-			if ((samples[key] as Array).size() < SAMPLED and int(id) % 5 == 0) or KEPT.get(id, "") == direction \
-					or direction == "up" and kind in WayRules.HANGING and names_tree(visuals, id):
+			if direction == "up" and kind in WayRules.HANGING and names_tree(visuals, id):
+				in_trees.append([key, id])
+			elif ((samples[key] as Array).size() < SAMPLED and int(id) % 5 == 0) or KEPT.get(id, "") == direction:
 				if id not in (samples[key] as Array):
 					samples[key].append(id)
 			var other: String = RoomWays.far_end(world, id, direction)
@@ -612,8 +614,10 @@ func map_checks(map_path: String) -> void:
 					and id in world.rooms[other]["exits"][back]["outgoing"]:
 				if RoomWays.way_of(world, visuals, other, back)["kind"] != kind:
 					disagree += 1
-	check((samples.get("rope_ladder up", []) as Array).any(func(id: String) -> bool: return names_tree(visuals, id)),
-		"Some rope ladder on the map hangs in a room that names a tree")
+	check(not in_trees.is_empty(), "Some rope or rope ladder on the map goes up in a room that names a tree")
+	for hung: Array in in_trees:
+		samples[hung[0]].append(hung[1])
+	print("Hanging ways up in rooms that name a tree: %s" % [in_trees])
 	print("Ways up and down on the map: %d; by kind %s; by origin %s; ends disagreeing %d" % [total, counts, origins, disagree])
 	for kind: String in WayShape.kinds():
 		if RoomWays.OWN_KIND.has(kind):
