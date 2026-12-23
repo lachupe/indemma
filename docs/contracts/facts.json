@@ -5724,15 +5724,65 @@
    "state": "settled"
   },
   {
-   "id": "client.inspector",
-   "sees": "whether another session may look into and drive the running game: only with the developer options on (off as shipped), only from this machine; the sign on screen while it is attached and a line in the terminal for everything it does; what passed between MUME, the core and the screen in the last ten minutes, pass phrase and account name masked (FEAT.720)",
+   "id": "client.port",
+   "sees": "whether another client may connect to the running game: only with the player's own setting on (off as shipped), only from this machine, one at a time; what it reads (the terminal's text, never a hidden line) and that its lines run as the player's typed ones, but for the switch of Player scripts",
    "stage": "game runtime",
-   "owner": "src/runtime/app/inspector_attach.gd:InspectorAttach",
+   "owner": "src/runtime/session/client_port.gd:ClientPort",
    "record": "",
    "readers": [
-    "src/runtime/app/inspector.gd",
+    "src/runtime/app/explorer_root.gd",
+    "src/runtime/hud/connection_page.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "TCPServer\\.new\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/client_port.gd"
+     ],
+     "known": []
+    }
+   ],
+   "guards": [
+    "tests/client_port_smoke.gd"
+   ],
+   "drawn_check": "tests/client_port_smoke.gd (nothing listens while off; a client reads and types; a pass phrase is shown nowhere; HTTP is closed unread)",
+   "ticket": "FEAT.737",
+   "state": "settled"
+  },
+  {
+   "id": "input.mmapper_commands",
+   "sees": "what a line that starts with MMapper's prefix does: with the player's setting on it runs as the client's own line, or is answered; it never goes to MUME",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/mmapper_commands.gd:MmapperCommands",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/hud/connection_page.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/mmapper_commands_smoke.gd"
+   ],
+   "drawn_check": "tests/mmapper_commands_smoke.gd (each door command and its short form, timers, what is not carried)",
+   "ticket": "FEAT.738",
+   "state": "settled"
+  },
+  {
+   "id": "client.inspector",
+   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/game_hands.gd:GameHands",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd",
     "src/runtime/app/map_explorer.gd",
-    "tools/play_driver.gd"
+    "tools/play_driver.gd",
+    "tools/play_server/way_in.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -5740,8 +5790,8 @@
     "tests/inspector_smoke.gd",
     "tests/test_play_server.py"
    ],
-   "drawn_check": "tests/inspector_smoke.gd (the sign, the terminal's lines, nothing while the options are off)",
-   "ticket": "FEAT.720",
+   "drawn_check": "tests/inspector_smoke.gd (the answers, the terminal's lines, what is refused)",
+   "ticket": "FEAT.737",
    "state": "settled"
   },
   {
@@ -5982,8 +6032,7 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "src/runtime/session/link_thread.gd",
-      "src/runtime/app/inspector_attach.gd"
+      "src/runtime/session/link_thread.gd"
      ],
      "known": [],
      "removed_by": "PERF.90"
@@ -11025,7 +11074,7 @@
   },
   {
    "id": "sound.world_source",
-   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
+   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a missile blow also as its flight, halfway between shooter and target where both have a figure, for the same time; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
    "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.*; data/config/system/reactions.txt (the sound of each event); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
@@ -11139,6 +11188,27 @@
    "state": "open"
   },
   {
+   "id": "sound.thing",
+   "sees": "which sound a thing you handle, a door of your room and the sky make: an item event's act and the matter of its item (its category, the metal words of armour), coins for a purchase or a sale, a door's swing by its baked leaf and material at its side of the room, food eaten and drink drunk (a command MMapper observed to succeed), a lock turned (a door unlocked, or locked by somebody MUME names; your own locking is silent, since MMapper sends it like a door only found locked) and a flash's thunder; items and doors each off by their own switch.",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/thing_sounds.gd:play",
+   "record": "data/audio/sound_catalogue.json item.*, door.*, note.coins, weather.thunder; data/config/system/reactions.txt item.*, door.*, sky.thunder; assets/sounds/item, assets/sounds/door, assets/sounds/weather (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/shot_voices.gd",
+    "src/runtime/audio/sound_catalogue.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/thing_sounds_smoke.gd",
+    "tests/test_sound_catalogue.py",
+    "tests/test_sound_levels.py"
+   ],
+   "drawn_check": "tests/thing_sounds_smoke.gd (made item events, eating and drinking, deals, doors, locks and thunder: each sounds its own, a refused item none, each switch silences its group, a door sounds from its side)",
+   "ticket": "FEAT.550",
+   "state": "open"
+  },
+  {
    "id": "sound.skill",
    "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",
@@ -11189,7 +11259,7 @@
   },
   {
    "id": "sound.place_bed",
-   "sees": "which place bed a room plays over its land bed: the sound of what the place is (street, inn, shop, smithy, kitchen, camp fire, temple, prison or slave pen, den, hive), read from the room readings into data/audio/room_sounds.json.gz `places` (tools/readings_sound.py place_of: the place kind and the words of the room's name, else in a room indoors its MUME flags in the map seed (RENT an inn, the shop flags a shop, STABLE and PET_SHOP a stable, the guild flags a guild) and anywhere FERRY a quay; a place the words call abandoned or ruined has none; a wanted place with no recording yet (stable, barracks, guild, quay, graveyard) is silent); the room's own place whole, otherwise the nearest place one audible exit away at up to three tenths, tapering from one grid cell to two; on the Ambience bus, faded like the beds, quieter by night by the sound's night_db; a room whose words state the same sound as a point (a forge heard in a smithy, a tavern in an inn) keeps the point and has no place bed, so it is heard once",
+   "sees": "which place bed a room plays over its land bed: the sound of what the place is (street, inn, shop, smithy, kitchen, camp fire, temple, prison or slave pen, den, hive), read from the room readings into data/audio/room_sounds.json.gz `places` (tools/readings_sound.py place_of: the place kind and the words of the room's name, else in a room indoors its MUME flags in the map seed (RENT an inn, the shop flags a shop, STABLE and PET_SHOP a stable, the guild flags a guild) and anywhere FERRY a quay; a place the words call abandoned or ruined has none; a barracks sounds only where the room's reading says it is lived in (lived_in or thriving) and its area is a city (Bree, Fornost, the Grey Havens, the Blue Mountains) or dwarves use it (the user, 2026-12-23: dwarf halls are city); the stable is the one place still wanted with no recording and is silent, and the camp has none of its own, its lit fire sounding as a point); the room's own place whole, otherwise the nearest place one audible exit away at up to three tenths, tapering from one grid cell to two; on the Ambience bus, faded like the beds, quieter by night by the sound's night_db; a room whose words state the same sound as a point (a forge heard in a smithy, a tavern in an inn) keeps the point and has no place bed, so it is heard once",
    "stage": "game runtime",
    "owner": "src/runtime/audio/place_bed.gd:heard",
    "record": "data/audio/room_sounds.json.gz",
@@ -11211,13 +11281,13 @@
     "tests/place_bed_smoke.gd",
     "tests/test_readings_sound.py"
    ],
-   "drawn_check": "tests/place_bed_smoke.gd (a made room's own place plays whole on the Ambience bus, the room beside it hears it at the next-door share, two rooms away nothing; the night share follows night_db) and tests/test_readings_sound.py (the place of made kinds and names; abandoned places and spider lairs have none)",
+   "drawn_check": "tests/place_bed_smoke.gd (a made room's own place plays whole on the Ambience bus, the room beside it hears it at the next-door share, two rooms away nothing; the night share follows night_db) and tests/test_readings_sound.py (the place of made kinds and names; abandoned places and spider lairs have none; a barracks only lived in and in a city or a dwarf hall)",
    "ticket": "FEAT.564",
    "state": "open"
   },
   {
    "id": "sound.mob_voice",
-   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never), except that a blow at the hard-blow threshold always cries as mob.hurt.<voice>.heavy (the hurt cry louder and lower where the voice has no heavy take); played at the mob by FightSounds (sound.world_source)",
+   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never), except that a blow at the hard-blow threshold always cries as mob.hurt.<voice>.heavy (the hurt cry louder and lower where the voice has no heavy take); two more moments only for a voice with a reactions line of its own, never its kind's: notice, once when a known creature of the room turns on the player (again after it left or fought someone else or nobody for 60 s; not on entering, never with its attack cry within 4 s), and idle, one creature of the room at random, awake and in no fight, first 10 to 40 s after the room fills and then every 30 to 90 s, while the player is in no fight and at most four voices sound; played at the mob by FightSounds (sound.world_source)",
    "stage": "game runtime",
    "owner": "src/runtime/audio/mob_voices.gd:voice_of",
    "record": "data/audio/mob_cries.json",
@@ -11236,9 +11306,10 @@
     }
    ],
    "guards": [
-    "tests/mob_voices_smoke.gd"
+    "tests/mob_voices_smoke.gd",
+    "tests/fight_sounds_smoke.gd"
    ],
-   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; FightSounds makes the shot and drops others' cries in a busy fight)",
+   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; FightSounds makes the shot and drops others' cries in a busy fight); tests/fight_sounds_smoke.gd (notice, idle and the missile's flight, from the room's own packages)",
    "ticket": "FEAT.551",
    "state": "open"
   },
@@ -12235,7 +12306,7 @@
   },
   {
    "id": "start.stage_record",
-   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the land's shader variants compiling, the land bake's first fill, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: off; the land: Land detail off; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings; a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the land's shader variants compiling, the land bake's first fill, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: the same settings once more; the land: Land detail off; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings, the warm-up alone tried twice and never turned off (ADR 0536); a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
    "stage": "game runtime",
    "owner": "src/runtime/render/start_ladder.gd:decide",
    "record": "",

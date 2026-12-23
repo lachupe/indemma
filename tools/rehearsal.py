@@ -507,7 +507,8 @@ def outcome_of(folder, beside, fresh):
     summed = sums(folder)
     before = "" if fresh else passed_before(summed)
     if before:
-        print("rehearsal: passed before, nothing it copies or runs has changed since: %s" % before)
+        since = time.strftime("%H:%M", time.localtime(os.path.getmtime(os.path.join(passes(), summed))))
+        print("rehearsal: passed before, held from %s, nothing it copies or runs has changed since: %s" % (since, before))
         return PASSED
     rehearse(folder, beside)
     outcome = verdict(folder)
