@@ -51,13 +51,12 @@ func upload(data: FloorPictureData) -> FloorTextures:
 	GpuReadback.charge(OWNER, made.bytes)
 	return made
 
-func release(gone: FloorTextures) -> void:
+func release(digest: String, freed: int) -> void:
 	_lock.lock()
-	var held: WeakRef = _live.get(gone.digest)
-	var alive: Object = held.get_ref() if held != null else null
-	if held != null and (alive == null or alive == gone):
-		_live.erase(gone.digest)
-	_bytes -= gone.bytes
+	var held: WeakRef = _live.get(digest)
+	if held != null and held.get_ref() == null:
+		_live.erase(digest)
+	_bytes -= freed
 	_lock.unlock()
 
 func live_bytes() -> int:

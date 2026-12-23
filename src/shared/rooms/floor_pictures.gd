@@ -133,8 +133,8 @@ func _open() -> void:
 	_table = _handle.get_buffer(count * _row_size)
 
 func _key_of(digest: String) -> PackedByteArray:
-	var key: PackedByteArray = digest.substr(0, _digest_bytes * 2).hex_decode()
-	return key if key.size() == _digest_bytes else PackedByteArray()
+	var named: String = digest.substr(0, _digest_bytes * 2)
+	return named.hex_decode() if named.length() == _digest_bytes * 2 and named.is_valid_hex_number() else PackedByteArray()
 
 func _find(digest: String) -> int:
 	var key: PackedByteArray = _key_of(digest)
