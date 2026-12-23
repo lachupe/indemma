@@ -12750,13 +12750,14 @@
    "sees": "whether a way is a secret one, and whether the player knows it: a secret not known is concealed (its cover, no exit, no label, no far room), a known one is the door it is. With Discovery off every secret is known (the user, 2026-12-09: \"secrets system misbehaving?\"; a cartographer sees the doors as they are, only Discovery mode conceals); with it on a secret is known once found from either of its faces",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:secret_known",
-   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret (the side row's face, WayRecords.side_row()); for a way up or down data/world/edges.json.gz#exit_doors `secret` (BakedEdges.secret_exit()); DiscoveryPolicy.secret_of() is the one read of both, secret_known() / way_unknown() / row_known() the one answer whether it is known; the finds are the profile's (ProfileKnowledge.record_secret())",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret (the side row's face, WayRecords.side_row()); for a way up or down data/world/edges.json.gz#exit_doors `secret` (BakedEdges.secret_exit()); DiscoveryPolicy.secret_of() is the one read of both, secret_either() the same asked of both ends of a side, secret_known() / way_unknown() / row_known() the one answer whether it is known; the finds are the profile's (ProfileKnowledge.record_secret())",
    "readers": [
     "src/runtime/rooms/way_object.gd",
     "src/runtime/rooms/room_exits.gd",
     "src/runtime/rooms/way_openings.gd",
     "src/runtime/rooms/cave_secret_faces.gd",
     "src/runtime/rooms/house_door.gd",
+    "src/runtime/rooms/room_attach.gd",
     "src/runtime/ground/secret_ways.gd",
     "src/shared/map/ground_path.gd",
     "src/runtime/profile/known_exits.gd",
@@ -15215,10 +15216,10 @@
   },
   {
    "id": "world.town_ground",
-   "sees": "town paving courses, worn joints, broken paving infill, nearby grain, wheel rut and verge transitions, wall-base dirt, surface roughness and pooling",
+   "sees": "town paving courses, worn joints, broken paving infill, worn grass and earth, broken joins between grounds, nearby grain, wheel rut and verge transitions, wall-base dirt, surface roughness and pooling",
    "stage": "runtime: ground",
    "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc",
-   "record": "road_stone_cell in road_stones.gdshaderinc sets shared course geometry. road_stone_at in the same include sets stone and infill relief. road_line_field in road_line.gdshaderinc supplies the rut strength. RoomMaterials supplies wall_grime_sides. lay_cover supplies pooling.",
+   "record": "road_stone_cell in road_stones.gdshaderinc sets shared course geometry. road_stone_at in the same include sets stone and infill relief. road_line_field in road_line.gdshaderinc supplies the rut strength. RoomAttach.frontage supplies wall_runs, wall_feet and the entries, and RoomAttach.ground supplies weathered under an open sky. RoomMaterials supplies wall_grime_sides for ground that is not weathered. lay_cover supplies pooling.",
    "readers": [
     "src/runtime/rooms/room_materials.gd",
     "src/runtime/rooms/room_attach.gd",
@@ -15232,8 +15233,8 @@
     "tests/architecture_smoke.gd",
     "tests/room_materials_smoke.gd"
    ],
-   "drawn_check": "tests/room_materials_smoke.gd (verifies shared ground textures, town floor material dressing and wall_grime_sides uniform; visually verified on Forward+ Bree captures)",
-   "ticket": "FEAT.613, FEAT.629, FEAT.630, FEAT.632",
+   "drawn_check": "tests/room_materials_smoke.gd (verifies shared ground textures, town floor material dressing, the wall_grime_sides uniform, and on the released map where wall dirt stands, where it ends and that no secret way gets a gap or fan; FEAT.716 is not yet judged on pictures)",
+   "ticket": "FEAT.613, FEAT.629, FEAT.630, FEAT.632, FEAT.716",
    "state": "settled"
   },
   {
