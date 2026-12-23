@@ -1570,6 +1570,7 @@ func make_view(id: String, frame: StringName) -> MapRoomView:
 	view.drawn_view_of = view_of; view.model_walled = turf_walled; view.course_stones = sides.course_stones
 	add_child(view)
 	view.visibility_changed.connect(views_changed)
+	view.floor_changed.connect(views_changed)
 	view.transform = RectIndex.room_transform(layout, id, frame, origin)
 	shaped.shaped_changed()
 	if timer != null: timer.lap(RoomPhases.NODE)

@@ -840,3 +840,4 @@ broken_roof_board_smoke fast
 face_rows_smoke map
 filler_idle_smoke fast
 wall_idle_smoke fast
+land_idle_smoke fast
