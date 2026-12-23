@@ -55,7 +55,7 @@ The user looks three times: at the light (step 1), at the finished street (after
 
 ## Handover, 2026-12-23 09:05
 
-The user, 2026-12-23: "Write a handover, lets move you to the old agent". This replaces the handover of 2026-12-22; that text is in this file's history on `ledger`. Everything is pushed, no worker or test of this session runs, and nothing waits on the user except the author name under "Open with the user".
+The user, 2026-12-23: "Write a handover, lets move you to the old agent". This replaces the handover of 2026-12-22; that text is in this file's history on `ledger`. Everything is pushed, no worker or test of this session runs, and nothing waits on the user.
 
 ### Where each ticket stands
 
@@ -92,10 +92,6 @@ After PERF.179 and PERF.191 are on main: merge main (conflict in `room_attach.gd
 
 - "skip more screenshots for now" (2026-12-22). Not withdrawn: no pictures until the user wants them.
 - Relayed by the coordinator on the board, not said here: after the bake land the pending work without a bake, finish pending work and prepare the next bake; start nothing new.
-
-### Open with the user
-
-The shared clone on the edit machine has the author name `--show-origin` in its git config. Asked once, no answer, not changed. The cure: `git -C /home/db/mume/mume3d config user.name lachupe`. Until then set `GIT_AUTHOR_NAME` and `GIT_COMMITTER_NAME` per command.
 
 ### Files
 
