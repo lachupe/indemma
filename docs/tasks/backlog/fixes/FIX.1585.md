@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Pictures of 2026-12-23
+
+Seen on bake a7fb8319e3 in <storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/second/gate37879-straight.png and gate96472-straight.png (brighten them): the floor at the wall's line lies up to about a step below the wall's foot, so the room's floor ends and lava or black shows in a long slit under the wall; at 96472 it runs the whole side, both sides of the gate. Outcome: a kit wall's foot always reaches the floor drawn under it, by rule, on sloping and stepped floors too. The half unit between gate and wall is FIX.1566, this is the height.
