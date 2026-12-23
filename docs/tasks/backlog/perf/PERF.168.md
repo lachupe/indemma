@@ -157,11 +157,11 @@ Performance, 2026-12-23 (board 38a6f8a583a4): accepted, not cut: about 1 s once 
 ## Handoff / resume
 
 Updated: 2026-12-23
-Commit: perf/168-room-table-packed @ 37454b5698, pushed
-Done: round on de3a8f09d9 compared with main; two reds fixed (5aac14c58d); main merged, Python green
-Next action: hold the full Godot round until bake2 LANDED and Performance says; then merge main once more, run the list both ways on that one commit, `tools/quick_gate.sh --landing`, fresh Sonnet review, hand-over (name the `_far_held` race as a fix of main's own code: 1 of 3 failed before, 6 of 6 green after)
-Decided: the 1.5 s seed text path is accepted and named in the hand-over; needs a bake: yes
-Unverified: no Godot run on the merged tree; the fixes' other callers only through the five tests named above
+Commit: perf/168-room-table-packed @ e3f976f9ff, pushed
+Done: two reds fixed (5aac14c58d); main with bake2 (be9342e04f) merged (94cd2ec2f7, 17 conflicts by hand, 35 readers moved), then two readers only Godot saw (`MapCatalogue.placed()`, `room_tiles_smoke`'s `lay_out`). Python 573 ok / 7 skipped on 94cd2ec2f7; scripts_compile 2076 checks and room_table_smoke green on the tip
+Next action: wait for Performance's word that the no-bake package landed; merge it, move `tests/face_rows_smoke.gd`'s `map.rooms` (fix/1550-face-rows), full round once both ways on that commit, `tools/quick_gate.sh --landing`, fresh Sonnet review, hand-over
+Hand-over must name: the `_far_held` race as main's own (1 of 3 before, 6 of 6 after); the accepted 1.5 s seed text path with its numbers; needs a bake: yes
+Unverified: the full round on the merged tree; no gate, no review
 
 ## Taken up again, and what it gives in speed, 2026-12-22
 
