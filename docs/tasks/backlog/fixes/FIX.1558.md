@@ -15,36 +15,20 @@ deep_check: "none"
 # FIX.1558 — land.sh: printf or git piped into grep -q under pipefail reads a found match as none on large lists; a retest can be skipped
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-23 while fixing FIX.1557 (the user: "Go over the whole log of the current session, fix all error").
+Outcome: the landing scripts read a list of any size right.
+Evidence: `printf '%s\\n' "${list[@]}" | grep -q PATTERN` under `set -o pipefail` reads as no match when grep leaves before printf has
+written everything; in sync_checkout.sh 199 of 200 tries on 1848 files. The same form: tools/land.sh lines 277, 525-555, 729, 731, 749,
+757 and tools/land_package.sh 339, 482 (at be9342e04f; the git | grep -q ones by reading, not measured). Line 729 decides moved_code.
+Also: land.sh's own fast-forward of the shared checkout does not ask sync_checkout.sh's guard for a running game.
+Depends on: FIX.1557 (the form that works: grep -q PATTERN <(printf ...)).
+Constraints: the landing's decisions on small lists stay.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each predicate answers the same for ten files and for thousands.
+- The shared checkout's code does not move while a game runs from it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Fast: a test of the predicates over a list of thousands of paths. Deep: none.
