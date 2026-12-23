@@ -276,3 +276,7 @@ Model request rows (verbatim from the branch's docs/model-requests.md, status re
 ## Blue Mountains prototype, 2026-12-21
 
 House Kit prototype feat/kit-fornost-wear-1221 through e4ee018c97 fits full, half and attached-column walls within measured panels, adds rib supports, stepped columns, friezes and material-specific pillars, and corrects stone overhang. Existing doors, niches, gates, corners and extensions remain. Pending Arch visit with kit-blue-1221.views for workshop 5, hall 38, 97325–28, 119446 and 39. No release claim.
+
+## State and study 2026-12-23
+
+Resumed by the session Blue Mountains. State against main: <storage>/topics/feat-285/STATE-1223.md. Kit study of 105 rooms (API batch, 2.28 dollars): indemma-knowledge branch reading/blue-mountains-looks-1223, readings/blue-mountains-kit-2026-12-23. Plan proposed to the user, not decided: <storage>/topics/feat-285/PLAN-1223.md (step 1: the Hall of Rubies 30-33 as proof of side columns, ribs, rough-hewn ceiling and height). Nothing built yet.
