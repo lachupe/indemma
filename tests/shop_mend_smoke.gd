@@ -82,6 +82,9 @@ func check_mend() -> void:
 	shop.update_receipts()
 	check(shop.receipts_label.text == "Receipt for helm: not collected in time, sold.", "and at last sold: %s" % shop.receipts_label.text)
 	trade.receipts.clear()
+	check(shop.yours_controls.is_empty() and shop.mend_button.disabled, "the helm is with the keeper: nothing is offered until the next listing")
+	carry([{"name": "a great helm", "count": 1, "condition": "cracked", "flags": []},
+		{"name": "a pot helm", "count": 1, "condition": "flawless", "flags": []}, "a long sword", "an apple"])
 	# A mend answered with no money took nothing: no receipt.
 	shop.pick_mend("helm")
 	shop.mend_button.pressed.emit()

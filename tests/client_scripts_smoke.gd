@@ -9,6 +9,10 @@ var bad: Array[String] = []
 var made: CommandEngine
 var scripts: ClientScripts
 var packages: Dictionary = {}
+var answers: Array[Dictionary] = []
+
+class Bell extends RefCounted:
+	signal rung
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -27,6 +31,7 @@ func build() -> void:
 	made.line_heard.connect(scripts.hear_line)
 	made.handlers["script"] = func(args: String, _c: Dictionary) -> void: scripts.run_command(args)
 	made.handlers["gd"] = func(args: String, _c: Dictionary) -> void: scripts.run_expression(args)
+	made.clock = func() -> float: return scripts.seconds_run
 	root.add_child(scripts)
 	scripts.set_process(false)
 
@@ -213,6 +218,98 @@ func expressions() -> void:
 	typed("#gd Engine.get_version_info()[\"major\"]")
 	check(notes == ["4"], "Godot's own classes are there: %s" % [notes])
 
+func ask(code: String) -> void:
+	answers.append(await scripts.evaluate(code))
+
+func asked(code: String) -> Dictionary:
+	notes.clear()
+	bad.clear()
+	sent.clear()
+	answers.clear()
+	ask(code)
+	return answers[0] if not answers.is_empty() else {}
+
+func faults_in(answer: Dictionary) -> PackedStringArray:
+	return answer.get("faults", PackedStringArray())
+
+func evaluating() -> void:
+	scripts.tick(2.0)
+	check(asked("[2 + 2, \"a\"]") == {"value": [4, "a"], "faults": PackedStringArray()}, "evaluate() gives the value itself: %s" % [answers])
+	check(asked("{var n = 3; return n * 2}").get("value") == 6, "statements return theirs: %s" % [answers])
+	check(asked("send(\"look\")") == {"value": null, "faults": PackedStringArray()} and sent == ["look"], "a call that gives nothing back: %s %s" % [answers, sent])
+	check(notes.is_empty() and scripts.runs.is_empty(), "the Log is told nothing: %s" % [notes])
+	check(asked("{await wait(1.0); return 7}").is_empty() and scripts.runs.size() == 1, "a coroutine is waited for: %s" % [answers])
+	scripts.tick(1.1)
+	check(answers == [{"value": 7, "faults": PackedStringArray()}] and scripts.runs.is_empty(), "and gives its value: %s" % [answers])
+	check(asked("await value(\"nothere\")").get("value") == "", "an await in an expression keeps its value: %s" % [answers])
+	expect_script_error(func() -> void: asked("2 +"))
+	check(answers.size() == 1 and answers[0]["value"] == null and not faults_in(answers[0]).is_empty(), "what does not compile is a fault: %s" % [answers])
+	expect_script_error(func() -> void: asked("{var n = null; n.fall()}"))
+	check(answers.size() == 1 and faults_in(answers[0]).size() == 1 and faults_in(answers[0])[0].begins_with("#gd: "), "so is what fails as it runs: %s" % [answers])
+	asked("{await wait(1.0); var n = null; n.fall()}")
+	expect_script_error(func() -> void: scripts.tick(1.1))
+	check(answers.size() == 1 and faults_in(answers[0]).size() == 1 and scripts.runs.is_empty(), "after a wait too: %s" % [answers])
+	check(notes.is_empty(), "no fault reaches the Log: %s" % [notes])
+	check(faults_in(asked(" ")).size() == 1 and faults_in(asked("{}")).size() == 1, "nothing to evaluate is a fault")
+	asked("{await wait(5.0); send(\"never\"); return 1}")
+	scripts.stop_all("the link dropped")
+	check(answers.size() == 1 and answers[0]["value"] == null and faults_in(answers[0])[0].contains("the link dropped"), "the link's end answers who waits: %s" % [answers])
+	scripts.tick(10.0)
+	check(answers.size() == 1 and sent.is_empty() and notes.is_empty(), "once, and nothing of it runs on: %s %s" % [sent, notes])
+	asked("{for n in range(%d): send(str(n))}" % (ClientScripts.SENDS_A_SECOND + 5))
+	check(sent.size() == ClientScripts.SENDS_A_SECOND and faults_in(answers[0]).size() == 1 and notes.is_empty(), "the cap binds it, told as a fault: %d %s" % [sent.size(), answers])
+	scripts.tick(2.0)
+	sent.clear()
+	made.run_rule("action x", ";".join(range(15).map(func(n: int) -> String: return "say %d" % n)), {})
+	var before: int = sent.size()
+	asked("{for n in range(10): send(str(n))}")
+	check(before == 15 and sent.size() == ClientScripts.SENDS_A_SECOND - 15 and faults_in(answers[0]).size() == 1, "rules and scripts share the cap: %d %d %s" % [before, sent.size(), answers])
+	scripts.tick(2.0)
+	asked("{on_line(func(_line): send(\"heard\")); return 1}")
+	check(answers.size() == 1 and scripts.runs.size() == 1, "one that listens has answered and goes on: %s" % [answers])
+	made.hear_output("A line.\n")
+	check(sent == ["heard"], "it hears: %s" % [sent])
+	asked("{await wait(5.0); return 1}")
+	scripts.allowed = false
+	check(answers.size() == 1 and faults_in(answers[0])[0].contains("switched off"), "switched off as it waits: %s" % [answers])
+	for by_hand: bool in [false, true]:
+		made.by_hand = by_hand
+		check(asked("send(\"look\")").get("value") == null and faults_in(answers[0])[0].contains("scripts are off") and sent.is_empty() and scripts.runs.is_empty(),
+			"off, it refuses every caller: %s" % [answers])
+	made.by_hand = false
+	scripts.allowed = true
+	typed("#gd {await wait(5.0); return 1}")
+	scripts.stop_all("the link dropped")
+	check(bad.size() == 1 and bad[0].contains("the link dropped") and notes == bad, "a typed #gd says so once: %s" % [notes])
+
+func stopped_scripts() -> void:
+	scripts.tick(2.0)
+	write("helper", "func run():\n\tawait looping()\n\tsend(\"never\")\nfunc looping():\n\twhile true:\n\t\tawait wait(1.0)\n\t\tsend(\"round\")\n")
+	typed("#script helper")
+	scripts.tick(1.1)
+	scripts.tick(1.1)
+	check(sent == ["round", "round"], "a helper that loops on wait() goes round: %s %s" % [sent, bad])
+	typed("#script stop helper")
+	for n: int in range(5):
+		scripts.tick(2.0)
+	check(sent.is_empty() and scripts.runs.is_empty(), "stopped, the loop sends nothing more: %s" % [sent])
+
+	var bell := Bell.new()
+	packages["Bell"] = bell
+	write("bell", "var rest = false\nfunc run():\n\tawait gmcp(\"Bell\").rung\n\trest = true\n\tsend(\"never\")\n\tcommand(\"say never\")\n\tshow(\"never\")\n"
+		+ "\tset_value(\"rang\", \"yes\")\n\tafter(0.0, func(): send(\"never\"))\n\ton_line(func(_line): send(\"never\"))\n\tawait wait(1.0)\n\tsend(\"never\")\n")
+	typed("#script bell")
+	check(scripts.running("bell") != null, "it waits for another object's signal: %s" % [notes])
+	var body: ClientScript = scripts.running("bell").body
+	typed("#script stop bell")
+	notes.clear()
+	bell.rung.emit()
+	made.hear_output("A line.\n")
+	scripts.tick(5.0)
+	check(body.get("rest") == true, "the signal still runs the rest of a stopped script")
+	check(sent.is_empty() and notes.is_empty() and not made.vars.has("rang") and scripts.runs.is_empty(), "which can do nothing to the client: %s %s" % [sent, notes])
+	packages.erase("Bell")
+
 func other_peoples_files() -> void:
 	var text: String = "#alias ok=look\n#alias evil={say hi;#script hello x}\n#bind F5={#alias deep={#GD OS.get_name()}}\n#action ^x=#gd 1\n#alias fine=#scripted\n"
 	var folder: String = ConfigTree.folder(ROOT).path_join(ConfigTree.INCLUDES)
@@ -248,10 +345,29 @@ func run() -> void:
 	hearing()
 	faults()
 	expressions()
+	evaluating()
+	stopped_scripts()
 	other_peoples_files()
 	manual_examples()
+	let_go_at_exit()
 	scripts.queue_free()
 	await process_frame
 	if not failed:
 		print("PASS: client scripts")
 	end_test(1 if failed else 0)
+
+func held_run(script_name: String) -> WeakRef:
+	return weakref(scripts.running(script_name))
+
+func let_go_at_exit() -> void:
+	scripts.stop_all()
+	scripts.allowed = true
+	scripts.tick(2.0)
+	answers.clear()
+	asked("{await wait(5.0); return 1}")
+	var one: WeakRef = held_run(ClientScripts.RUN_NAME)
+	var body: WeakRef = body_of(ClientScripts.RUN_NAME)
+	check(scripts.runs.size() == 1 and answers.is_empty(), "an evaluation waits: %s" % [answers])
+	scripts.release()
+	check(one.get_ref() == null and body.get_ref() == null, "the game's end lets a waiting #gd go, its script and its run")
+	check(answers.is_empty(), "and nobody is answered then: %s" % [answers])

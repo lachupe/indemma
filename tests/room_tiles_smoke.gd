@@ -196,6 +196,7 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0 and lazy.closures_made == 0 and lazy.pieces_made == 0,
 		"switched off, the fill reads the tiles and prepares nothing ahead")
 	fill_makes_the_pieces(store, str(chosen.keys()[0]))
+	fill_waits_only_for_models_that_come(store, str(chosen.keys()[0]))
 	var walls_only := RoomFill.new()
 	walls_only.store = store
 	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
@@ -269,6 +270,26 @@ func fill_makes_the_pieces(store: TileStore, near: String) -> void:
 	check(is_same(gate, WayObject.gate_mesh(2.0, 1.5)), "a gate leaf of one size is made once and kept")
 	for kind: String in CaveFormations.SHAPES:
 		check(is_same(pieces.formation(kind), pieces.formation(kind)), "the cave formation %s is made once and kept" % kind)
+
+func fill_waits_only_for_models_that_come(store: TileStore, near: String) -> void:
+	var was: KitLoad.Mode = KitLoad.mode
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "1")
+	for mode: KitLoad.Mode in [KitLoad.Mode.OFFLINE, KitLoad.Mode.PLAY]:
+		KitLoad.mode = mode
+		var fill := RoomFill.new()
+		fill.store = store
+		fill.start(catalogue, overlay, near)
+		var deadline: int = Time.get_ticks_msec() + 30000
+		while not fill.ready() and fill.kit_waits == 0 and Time.get_ticks_msec() < deadline:
+			fill.step(-1)
+			OS.delay_msec(1)
+		if mode == KitLoad.Mode.OFFLINE:
+			check(fill.ready() and fill.kit_waits == 0, "where models are read on demand the fill ends frame by frame, with no models step to wait for")
+		else:
+			check(not fill.ready() and fill.kit_waits == 1, "where the models step runs the fill waits for it")
+			fill.fill_now()
+	KitLoad.mode = was
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "0")
 
 func switch_env(key: String, word: String) -> void:
 	OS.set_environment(str(PerformanceSwitches.row(key)["env"]), word)

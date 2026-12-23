@@ -4,7 +4,6 @@ extends RefCounted
 const PATH: String = "res://data/audio/sound_catalogue.json"
 const FILES: String = "res://assets/sounds"
 const NIGHT: String = ".night"
-const ON: String = "on"
 const PART: String = "."
 const YOURS: String = "yours"
 
@@ -18,15 +17,13 @@ class Recording:
 
 var sounds: Dictionary = {}
 var folder: String = FILES
-var heard: Dictionary[String, String] = {}
+var reactions: Reactions = null
 var own: PlayerSounds = PlayerSounds.new()
 
-func _init(made: Dictionary = {}, files_folder: String = FILES) -> void:
+func _init(made: Dictionary = {}, files_folder: String = FILES, table: Reactions = null) -> void:
 	sounds = made
 	folder = files_folder
-	for id: String in sounds:
-		for event: String in TypedRead.strings(entry(id), ON):
-			heard[event] = id
+	reactions = table if table != null else ReactionRules.shipped()
 
 static func shipped() -> SoundCatalogue:
 	var data: Variant = JsonFile.fixed(PATH)
@@ -135,13 +132,8 @@ func every_file(zones: ZoneBook = null) -> PackedStringArray:
 	return out
 
 func heard_on(event: String) -> String:
-	var at: String = event
-	while not heard.has(at):
-		var cut: int = at.rfind(PART)
-		if cut < 0:
-			return ""
-		at = at.left(cut)
-	return heard[at]
+	var id: String = reactions.sound_of(event)
+	return id if has(id) and not looped(id) else ""
 
 func number(id: String, field: String, otherwise: float) -> float:
 	return TypedRead.num(entry(id), field) if entry(id).has(field) else otherwise

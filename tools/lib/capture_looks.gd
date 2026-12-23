@@ -1,23 +1,10 @@
 class_name CaptureLooks
 extends RefCounted
 
-# The capture console's diagnostics (FEAT.355; once world_capture.gd's flags, deleted): layers and pieces left out of the
-# pictures, the distance dial and the fine ground switched, the accents' look, what a frame costs and what stands in a
-# room's sides or a box of the world. Each is a console command; the layers left out stand for every later #shot.
-#
-#   #hide LAYER,LAYER... | none        land, distant, horizon, spaces, rooms, bake, edges, surround, water (none: all back)
-#   #hide pieces ACCENT,... | none     a side's barrier pieces of those accents (rocks, lip, cairns...), face (every face_*
-#                                      dressing), terrain-rock (the rooms' own rock dressing): which draws a rock along a rim
-#   #dial on|off|all                   the distance dial as data/render/distance_dial.json has it, off (the pictures of
-#                                      before), or every rank drawn (no saving); the rooms are drawn again
-#   #fine on|off                       Graphics > Fine ground (off as the laptop preset has it)
-#   #grid off|full|soft                the room grid's mode (FEAT.385)
-#   #accent NAME                       the look every accent takes (PropLooks.ACCENT_LOOKS), to picture each
-#   #stats [FRAMES]                    draw calls, primitives and ms a frame over FRAMES (10), resident memory, the dressing
-#   #dump sides ID,... | near X0 Z0 X1 Z1   what stands on a room's sides (SideNodes), or every drawn node in a box: lines
-
 const SideNodes = preload("res://tools/lib/side_nodes.gd")
-const LAYERS: Array[String] = ["land", "distant", "horizon", "spaces", "rooms", "bake", "edges", "surround", "water"]
+const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
+const CoverClutter = preload("res://src/runtime/world/cover_clutter.gd")
+const LAYERS: Array[String] = ["land", "distant", "horizon", "spaces", "rooms", "bake", "edges", "surround", "water", "figure", "particles", "boats", "cover"]
 
 var app: MapExplorer
 var hidden: PackedStringArray = []
@@ -46,7 +33,6 @@ func hide(args: PackedStringArray) -> String:
 	show_all()
 	return ""
 
-## Leaves out what #hide names, before a #shot; show_all() after it puts back what this hid, and nothing else.
 func apply() -> void:
 	var off: Array[Node] = []
 	if "distant" in hidden:
@@ -60,8 +46,13 @@ func apply() -> void:
 				or child == app.window.edges and "edges" in hidden:
 			off.append(child)
 		if child is SideDraw and "bake" in hidden and (child as SideDraw).shown:
-			(child as SideDraw).shown = false   # (SideDraw sets its own visibility each frame from `shown`)
+			(child as SideDraw).shown = false
 			_unshown.append(child)
+	if "cover" in hidden:
+		for hook: CoverClutter in clutter_layers():
+			if hook.shown:
+				hook.shown = false
+				_unshown.append(hook)
 	if not pieces.is_empty():
 		for found: Node in app.window.find_children("*", "MultiMeshInstance3D", true, false):
 			var batch := found as MultiMeshInstance3D
@@ -72,6 +63,16 @@ func apply() -> void:
 	var reaches: Variant = (app.world_terrain as Node).get("water")
 	if reaches is Node3D and "water" in hidden:
 		off.append(reaches)
+	if "figure" in hidden:
+		off.append_array(figure_parts())
+	if "particles" in hidden:
+		off.append(app.weather_view)
+		for kind: String in ["GPUParticles3D", "CPUParticles3D"]:
+			off.append_array(app.get_tree().root.find_children("*", kind, true, false))
+	if "boats" in hidden:
+		for node: Node in app.get_tree().root.find_children("*", "Node3D", true, false):
+			if node is AfloatBob:
+				off.append(node)
 	for node: Node in off:
 		if node != null and (node as Node3D).visible:
 			(node as Node3D).visible = false
@@ -79,18 +80,42 @@ func apply() -> void:
 	if "land" in hidden:
 		land(true)
 
-## Puts back what apply() hid.
 func show_all() -> void:
 	for node: Node in _off:
 		if is_instance_valid(node):
 			(node as Node3D).visible = true
 	for node: Node in _unshown:
-		if is_instance_valid(node):
+		if not is_instance_valid(node):
+			continue
+		if node is SideDraw:
 			(node as SideDraw).shown = true
+		elif node is CoverClutter:
+			(node as CoverClutter).shown = true
 	_off.clear()
 	_unshown.clear()
 	if _land_off:
 		land(false)
+
+func clutter_layers() -> Array[CoverClutter]:
+	var found: Array[CoverClutter] = []
+	for child: Node in app.window.get_children():
+		if child is CoverClutter:
+			found.append(child as CoverClutter)
+	return found
+
+func clutter() -> Dictionary:
+	var out: Dictionary = {}
+	for hook: CoverClutter in clutter_layers():
+		out[hook.layer] = {"shown": hook.shown, "building": hook.building(), "chunks": hook.chunks.size(), "tier": hook.tier(),
+			"totals": hook.totals(), "caps": CoverClutter.budgets(hook.dial_of(app.window), hook.tier())}
+	return out
+
+func figure_parts() -> Array[Node]:
+	var parts: Array[Node] = app.actor.find_children("*", "VisualInstance3D", true, false)
+	parts.append_array(app.ghost.find_children("*", "VisualInstance3D", true, false))
+	if is_instance_valid(app.actor.saddle.mount):
+		parts.append_array(app.actor.saddle.mount.find_children("*", "VisualInstance3D", true, false))
+	return parts
 
 func land(off: bool) -> void:
 	var terrain: Node = app.world_terrain
@@ -104,10 +129,11 @@ func land(off: bool) -> void:
 		terrain.push()
 
 func dial(args: PackedStringArray) -> String:
-	if args.is_empty() or not args[0] in ["on", "off", "all"]:
-		return "#dial takes on, off or all"
+	if args.is_empty() or not args[0] in ["on", "off", "all", "levels-off"]:
+		return "#dial takes on, off, all or levels-off"
+	app.dial.levels_wanted = args[0] != "levels-off"
 	match args[0]:
-		"on": DistanceDial.use(app.catalogue, DistanceDial.numbers())
+		"on", "levels-off": DistanceDial.use(app.catalogue, DistanceDial.numbers())
 		"off": DistanceDial.use(app.catalogue, DistanceDial.with("on", false))
 		"all": DistanceDial.use(app.catalogue, DistanceDial.with("saving", false))
 	app.window.reload_visuals()

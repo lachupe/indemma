@@ -19,7 +19,7 @@ extends "res://tests/test_support.gd"
 # clicks open are tests/thing_card_smoke.gd's); that with the
 # body elsewhere and in the dark the lists say so and take no click. That in Discovery mode a keeper's role is
 # written only where MUME answered him or the room's own line says it. That the description takes the lists'
-# place; that the ids, the place column and the raw exit flags are there only with the Developer menu on; that
+# place; that the ids, the place column and the raw exit flags are there only with the developer options on; that
 # the same rows again draw nothing anew; and that the card's least height is no more than the room panel's was.
 #
 #   ./run.sh --headless --script tests/room_card_smoke.gd
@@ -429,7 +429,7 @@ func least_height() -> void:
 	info.set_developer(true)
 	await settle(3)
 	check(info.get_combined_minimum_size().y <= OLD_DOOR_FLAGS and info.exit_flags.visible and info.place_column.visible,
-		"nor with the Developer menu on, the place column and the raw flags back: %.1f against %.1f" % [info.get_combined_minimum_size().y, OLD_DOOR_FLAGS])
+		"nor with the developer options on, the place column and the raw flags back: %.1f against %.1f" % [info.get_combined_minimum_size().y, OLD_DOOR_FLAGS])
 	info.free()
 
 ## The card in the game: the feed from Room.Chars and the room's contents, the sizes, the clicks, the body
@@ -467,7 +467,7 @@ func in_the_game() -> void:
 	await settle(3)
 	check(not info.present_shown() and not people.visible and not things.visible and present(info).is_empty(),
 		"a room with nobody and nothing in it has no lists")
-	check(not hud.menu.registry.developer and not info.developer, "the Developer menu is off to begin with")
+	check(not hud.menu.registry.developer and not info.developer, "the developer options are off to begin with")
 
 	# -- The street: who is who --
 	link.feed([[Protocol.GROUP_SET, [{"id": 2, "name": "Gandalf", "type": "ally"}, {"id": 1, "name": "Tester", "type": "you"}]]])
@@ -739,7 +739,7 @@ func in_the_game() -> void:
 	# developer reads is in the Details window, never on the card.
 	check(info.room_id_label.visible and info.room_id_label.text == "#1" and not info.place_column.visible and info.place_text().is_empty()
 		and not info.exit_flags.visible and info.exits_text() == "Exits: [east]" and not info.doors.visible,
-		"without the Developer menu: the number, no place column, no raw flags; the exits, and no doors' line for an ordinary door (FEAT.27): %s" % info.exits_text())
+		"without the developer options: the number, no place column, no raw flags; the exits, and no doors' line for an ordinary door (FEAT.27): %s" % info.exits_text())
 	check(info.room_id_label.get_global_rect().position.y < info.exits.get_global_rect().position.y - 0.5
 		and info.details_button.visible and info.copy_id.visible
 		and info.name_line.is_ancestor_of(info.room_id_label) and info.name_line.is_ancestor_of(info.copy_id)
@@ -802,7 +802,7 @@ func in_the_game() -> void:
 	check(info.people_list.tooltip_text.is_empty() and info.things_list.tooltip_text.is_empty()
 		and people.mouse_filter == Control.MOUSE_FILTER_STOP, "the rows carry words only: no tooltip of their own, nor the card's")
 
-## The id's copy icon, with the Developer menu on (FEAT.27): right after the number on the name's line and short of
+## The id's copy icon, with the developer options on (FEAT.27): right after the number on the name's line and short of
 ## the Description button; a click on it copies the map's number as plain digits and the notice under the exits says
 ## so. A headless display has no clipboard (ConsolePanel.has_clipboard()), so there the number is read through
 ## InfoBar.room_id_copied(), the string the press hands to DisplayServer.clipboard_set().

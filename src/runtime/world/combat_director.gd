@@ -26,7 +26,7 @@ extends Node3D
 # waiting and ride flags -- and from the text's events about "you"; everyone else's from Room.Chars.
 
 ## Something the player should be told about, in a sentence -- for the transcript.
-signal notice(text: String)
+signal notice(text: String, kind: String)
 ## A step MUME refused, in a few words for the room panel's line under the exits: "Too tired",
 ## "Closed", "Engaged!". The explorer's fight hooks show it there (fight_hooks.gd).
 signal step_refused(words: String)
@@ -223,6 +223,7 @@ var _busy: Dictionary = {}
 var _striking: Dictionary = {}
 var _answered: Dictionary = {}
 var fx := FxPlayer.new()
+var acts := SkillActs.new(self)
 var voices := CasterVoice.new()
 var _strained: bool = false
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
@@ -273,6 +274,7 @@ func bind(source: CombatFeed, state: CharVitals, room: RoomChars, crowd: RoomOcc
 	feed.attack_refused.connect(func(reason: String, _wanted: String, _event: Dictionary) -> void: CombatStates.on_attack_refused(self, reason, _wanted, _event))
 	feed.disengaged.connect(func(who: String, _event: Dictionary) -> void: CombatStates.on_disengaged(self, who, _event))
 	feed.backstab_setup.connect(func(phase: String, attacker: String, target: String, event: Dictionary) -> void: CombatStates.on_backstab_setup(self, phase, attacker, target, event))
+	feed.skill.connect(func(phase: String, who: String, skill_name: String, event: Dictionary) -> void: acts.on_skill(phase, who, skill_name, event))
 	feed.rescue.connect(func(phase: String, rescuer: String, rescued: String, _event: Dictionary) -> void: CombatStates.on_rescue(self, phase, rescuer, rescued, _event))
 	feed.assist.connect(func(phase: String, helper: String, ally: String, _event: Dictionary) -> void: CombatStates.on_assist(self, phase, helper, ally, _event))
 	feed.disengage_refused.connect(func(reason: String, _event: Dictionary) -> void: CombatStates.on_disengage_refused(self, reason, _event))
@@ -622,6 +624,7 @@ func process_frame_work(delta: float) -> void:
 	update_tether()
 	CombatTethers.update_pairs(self, delta)
 	var now: float = clock.call()
+	acts.step(now)
 	if group != null and now - _marked_at >= MARK_EVERY:
 		CombatGroup.mark_group(self)
 		CombatGroup.clear_ways(self, true)
@@ -719,6 +722,7 @@ func on_cast(event: Dictionary) -> void:
 		"started":
 			if own:
 				_strained = CombatFeed.strained(event)
+			acts.give_way(view)
 			view.set_casting(true)
 			_casts[key] = [view, clock.call() + CastRing.CAST_TIMEOUT]
 			start_ring(view)
@@ -862,6 +866,7 @@ func prune_rings() -> void:
 func body_moved(walked: bool) -> void:
 	# Another room: what was lost was lost there.
 	targets.lost = false
+	acts.left_room()
 	# Where anyone went from the last room is said no longer (TODO 12.3).
 	CombatGroup.clear_ways(self)
 	_gone.clear()
@@ -911,6 +916,7 @@ func forget() -> void:
 			(child as CastRing).clear()
 	_rings.clear()
 	fx.forget()
+	acts.forget()
 	_released.clear()
 	_own.clear()
 	_gone.clear()

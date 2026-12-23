@@ -17,7 +17,7 @@
 #                 (slots: once per starvation, not once per waiter).
 #
 # One line per job when it ends (`wait_for: NAME DONE` / `FAILED: exit N` / `FAILED: died without a status`), then the last
-# lines of its log. Exit 0 when every job ended with 0, else 1 (a job failed or died), 4 (no record), 124 (timeout), 2 (usage),
+# lines of its log. Exit 0 when every job ended with 0, else 1 (a job failed or died), 75 (none failed, a job got no slot: `NO SLOT: exit 75`), 4 (no record), 124 (timeout), 2 (usage),
 # 3 (a package waits too long: `wait_for: package-NAME WAITING: ...`; it still runs, wait again).
 # From the laptop: a background Bash whose command is `ssh TEST_HOST 'cd ~/mume/indemma && tools/wait_for.sh package-NAME'`;
 # stopping that ssh stops only the waiter, never the job.
@@ -41,7 +41,7 @@ ended() {   # ended NAME CODE TEXT: the line, the log's end, the exit code so fa
   echo "wait_for: $1 $3 (after $SECONDS s)"
   local log=""; { read -r _ _ _ log _ < "$dir/$1.job"; } 2>/dev/null
   if [[ -n "$log" && "$log" != - && -f "$log" ]]; then tail -n 4 "$log" | sed 's/^/wait_for:   /'; fi
-  (( $2 > worst )) && worst=$2
+  (( $2 == 75 ? worst == 0 : $2 > worst || (worst == 75 && $2 > 0) )) && worst=$2
   return 0
 }
 # A running package's wait past $wake s that this record has not woken for yet: said once, exit 3.
@@ -68,6 +68,7 @@ while (( ${#left[@]} )); do
     state="$(job_state "$name")"
     case "$state" in
       "DONE 0") ended "$name" 0 "DONE" ;;
+      "DONE 75") ended "$name" 75 "NO SLOT: exit 75 (no slot or no room came: neither pass nor failure)" ;;
       DONE*) ended "$name" 1 "FAILED: exit ${state#DONE }" ;;
       DIED*) ended "$name" 1 "FAILED: died without a status (pid ${state#DIED } is gone: killed, or the machine restarted)" ;;
       NONE) if (( SECONDS >= appear )); then ended "$name" 4 "NO RECORD in $dir after $appear s (not started? tools/job.sh list)"; else still+=("$name"); fi ;;

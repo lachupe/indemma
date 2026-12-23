@@ -238,3 +238,6 @@ const XML_TAG_OBJECT: String = "object"
 static func room_id_of(fields: Dictionary) -> String:
 	var raw: Variant = fields.get("id")
 	return str(int(raw)) if raw is float or raw is int else str(raw) if raw is String else ""
+
+static func cut_short(payload: Dictionary) -> bool:
+	return payload.get("complete", true) == false

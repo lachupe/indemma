@@ -3,6 +3,14 @@
 Rules for every coding agent, whatever the provider; `CLAUDE.md` imports this file. It holds the standing rules only.
 Procedures are skills, commands are the manual, and task state lives in task records.
 
+## Keep the goal through the discussion
+
+- The topic lead owns the user conversation and one current plan on the ledger. Answer questions and resume. Only the
+  user's explicit change of goal or priority changes the order. Record steering at once, with the step it displaced.
+- Run the [track check](skills/session/indemma-track-check/SKILL.md) at resume, after steering, before assigning work and
+  after every landing or review. Keep acceptance short and proportionate
+  ([session workflow](docs/agent-workflow.md#keeping-a-track-on-course)).
+
 ## Start
 
 1. Start here on entry and after compaction. Follow [indemma-start-session](skills/session/indemma-start-session/SKILL.md).

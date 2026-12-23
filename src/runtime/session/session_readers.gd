@@ -81,7 +81,7 @@ func _init() -> void:
 	HeldNodes.own(self)
 
 ## The whole set, each made here once: the session's composition root.
-static func build() -> SessionReaders:
+static func build(reactions: Reactions) -> SessionReaders:
 	var readers := SessionReaders.new()
 	readers.room_chars = RoomChars.new()
 	readers.room_objects = GroundItems.new()
@@ -104,7 +104,7 @@ static func build() -> SessionReaders:
 	readers.important_log = ImportantLog.new()
 	readers.transcript = TranscriptFilter.new()
 	readers.text_reader = TextReaderState.new()
-	readers.comms_feed = CommsFeed.new()
+	readers.comms_feed = CommsFeed.new(reactions)
 	readers.skill_intel = SkillIntelState.new()
 	readers.stat_request = CharStatRequest.new()
 	readers.actions = ActionModel.new()
@@ -115,6 +115,7 @@ static func build() -> SessionReaders:
 	readers.room_event_feed = RoomEventFeed.new()
 	readers.trade = TradeState.new()
 	readers.room_contents.classifier = readers.classifier()
+	readers.char_items.classifier = readers.classifier()
 	HeldNodes.own(readers)
 	return readers
 
@@ -170,6 +171,8 @@ func use_char_items(items: CharItemsScript) -> void:
 	if items != char_items and is_instance_valid(char_items) and char_items.get_parent() == null:
 		char_items.free()
 	char_items = items
+	if char_items.classifier == null:
+		char_items.classifier = classifier()
 	HeldNodes.own(self)
 
 ## The one ItemClassifier of the session: made the first time, then handed to everyone through the contexts.

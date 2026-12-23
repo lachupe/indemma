@@ -50,12 +50,6 @@ func open() -> void:
 func close() -> void:
 	visible = false
 
-func toggle() -> void:
-	if visible:
-		close()
-	else:
-		open()
-
 func place() -> void:
 	if not is_inside_tree():
 		return
@@ -140,6 +134,10 @@ func fill_rules(rules: CommandEngine) -> void:
 	column.add_child(table)
 	table.refresh()
 	controls["rules_table"] = table
+
+func refresh_rules() -> void:
+	if controls.has("rules_table"):
+		(controls["rules_table"] as LogRulesTable).refresh()
 
 func reload() -> void:
 	if reload_rules.is_valid():
