@@ -115,3 +115,7 @@ The user, 2026-12-23, on a small label at each way out saying where it leads, sh
 ## Outcome 2026-12-23: waits
 
 FEAT.325 builds the label at each way out (the user's yes of 2026-12-23)
+
+## User 2026-12-23: labels
+
+Asked whether ways out of a place should carry a small '→ A Hidden Trail' label, the user answered: "Yes, add labels". Built under FEAT.325 by the session feat-325-way-labels (branch claude/feat-325-way-labels-466ed2), not in this ticket's branch.
