@@ -145,3 +145,7 @@ HANDOFF 2026-12-23, checkpoint by Claude fixer PERF.206 (job outgrew a small 'te
 ## Note 2026-12-23
 
 2026-12-23 slice 1 built and pushed, 548aff21c2 (Sonnet fixer): the rest list with its own job queue, plan queue and space list; near first; no pacing yet. room_ladder_smoke (new order check) and architecture green. reach_near's check that no room is built ahead beyond the near ones came with this branch's old design (main never had it) and is replaced by the count line (Performance agreed). reach_near late rooms / nearest cells, tip vs main 53801977dd, one run each, load 15 to 17: 8778 walked at once 31/8 vs 115/8, typed run at once 226/6 vs 473/5; 6321 walked at once 145/8 vs 147/8, typed run at once 1045/3 vs 592/4; every other row 0 vs 0. The worse row repeated 6 times each, alternating, load 9 to 16: tip 449 575 201 310 163 910, main 702 226 281 842 773 562: run-to-run noise on both sides, so pacing goes on (nearest distance not recorded in the repeats; slice 3 measures it). Main's bree check 'every room a step shows stands' is red on main src, green on the tip. Next: slice 2 pacing. Before slice 3 merge main be9342e04f (bake2) so both sides have the same data (Performance).
+
+## Note 2026-12-23
+
+2026-12-23 slice 2 (pacing, FrameBudget.STANDING_REST_USEC 2000) pushed 3e0f1b2fcc: room_ladder, architecture, reach_near green. reach_near, one run, load fell to 4: 8778 walk at once 34/8, typed run at once 448/5; 6321 walk at once 145/8, typed run at once 226/6; other rows 0. Next: merge main (bake2, be9342e04f) then slice 3 counts.
