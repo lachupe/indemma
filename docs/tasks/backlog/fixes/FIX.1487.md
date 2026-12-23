@@ -1,22 +1,22 @@
 ---
 id: "FIX.1487"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "FIX.1487, 1135, 1136: capture smoke, release export"
+owner: "unassigned"
 verification: {"test": "the smoke fails when a hidden layer comes back within the shot's frames (tests/capture_console_smoke.gd)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/capture_console_smoke.gd"
 deep_check: "none: a test's own robustness, no picture involved"
 implementers: ["3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "FIX.1486 and FIX.1487 capture refusals", "FIX.1487, 1135, 1136: capture smoke, release export"]
-review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "2b3fcb58131c", "verdict": "land", "check": ["capture_console_smoke"], "source": "<storage>/topics/stabilize-1223/1487-review.md", "topic": {}, "recorded_by": "3d54c1ec-5f31-4473-9c35-af5d5eddfd7d"}
-stage: "baking"
-branch: "fix/1486-capture-refusal-1223"
-worktree: "trusting-kalam-d3638b"
-stage_note: "package nb032b"
-assignment: {"session": "3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "name": "FIX.1487, 1135, 1136: capture smoke, release export", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "trusting-kalam-d3638b", "branch": "fix/1486-capture-refusal-1223", "started": "2026-12-23T16:19:24Z"}
+landed: "2b3fcb58131c 2026-12-23"
+landed_work: "2b3fcb58131c"
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "2b3fcb58131c", "verdict": "land", "check": ["capture_console_smoke"], "source": "<storage>/topics/stabilize-1223/1487-review.md", "topic": {}, "recorded_by": "3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "landed": "2b3fcb58131c 2026-12-23"}
+proven: "40d1367f30d3 2026-12-23 capture_console_smoke"
+proof_landing: "2b3fcb58131c 2026-12-23"
+closed: "2026-12-23"
 ---
 
 # FIX.1487 — The capture console smoke checks #hide right after it is applied, not in the frames a shot draws
