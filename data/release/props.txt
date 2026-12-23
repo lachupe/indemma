@@ -1011,16 +1011,16 @@ meshy-generated/Table_Trestle.glb
 meshy-generated/Table_Trestle_Image_0.jpg
 meshy-generated/Torch_Sconce_Iron.glb
 meshy-generated/Torch_Sconce_Iron_Image_0.jpg
-meshy-havens-gate/Havens_Forlond_Arch.glb  # reserved: FEAT.633 Grey Havens city gates, installed unplaced; the placing wires it
-meshy-havens-gate/Havens_Forlond_Leaf.glb  # reserved: FEAT.633 Grey Havens city gates, installed unplaced; the placing wires it
-meshy-havens-gate/Havens_Forlond_Wall.glb  # reserved: FEAT.633 Grey Havens city gates, installed unplaced; the placing wires it
-meshy-havens-gate/Havens_Forlond_Watchtower.glb  # reserved: FEAT.633 Grey Havens city gates, installed unplaced; the placing wires it
-meshy-havens-gate/Havens_Harlond_Arch.glb  # reserved: FEAT.633 Grey Havens city gates, installed unplaced; the placing wires it
-meshy-havens-gate/Havens_Harlond_Buttress.glb  # reserved: FEAT.633 Grey Havens city gates, installed unplaced; the placing wires it
-meshy-havens-gate/Havens_Harlond_Leaf.glb  # reserved: FEAT.633 Grey Havens city gates, installed unplaced; the placing wires it
-meshy-havens-gate/Havens_Harlond_Tower.glb  # reserved: FEAT.633 Grey Havens city gates, installed unplaced; the placing wires it
-meshy-havens-gate/Havens_Harlond_Wall.glb  # reserved: FEAT.633 Grey Havens city gates, installed unplaced; the placing wires it
-meshy-havens-gate/Havens_Harlond_Watchtower.glb  # reserved: FEAT.633 Grey Havens city gates, installed unplaced; the placing wires it
+meshy-havens-gate/Havens_Forlond_Arch.glb
+meshy-havens-gate/Havens_Forlond_Leaf.glb
+meshy-havens-gate/Havens_Forlond_Wall.glb
+meshy-havens-gate/Havens_Forlond_Watchtower.glb
+meshy-havens-gate/Havens_Harlond_Arch.glb
+meshy-havens-gate/Havens_Harlond_Buttress.glb
+meshy-havens-gate/Havens_Harlond_Leaf.glb
+meshy-havens-gate/Havens_Harlond_Tower.glb
+meshy-havens-gate/Havens_Harlond_Wall.glb
+meshy-havens-gate/Havens_Harlond_Watchtower.glb
 meshy-houses/Barn.glb
 meshy-houses/Barn_Image_0.jpg
 meshy-houses/Boat_House.glb
