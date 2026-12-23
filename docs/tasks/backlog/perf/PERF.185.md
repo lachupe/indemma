@@ -1,21 +1,20 @@
 ---
 id: "PERF.185"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 topic_plan: "docs/plan/shader-track.md"
 verification: {"measurement": "ns per pixel before and after on the weak stand-in and the RTX (the audit's glbench); pixel difference 0 at the water views the worker names; instruction counts by count_ref.py"}
 fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
 deep_check: "the pixel-difference views and glbench"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "baking"
-branch: "land/shader-cheap-1223@c27b3b0e4b"
-worktree: "mume3d-water-185"
-stage_note: "package nb7"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-water-185", "branch": "land/shader-cheap-1223@c27b3b0e4b", "started": "2026-12-23T00:34:46Z"}
+landed: "71c6da012e96 2026-12-23"
+landed_work: "c27b3b0e4b41"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 ns per pixel before and after on the weak stand-in and the RTX (the audit's glbench); pixel difference 0 at the water views the worker names; instruction counts by count_ref.py"
 ---
 
 # PERF.185 — Water works out its waves where they are faded to nothing: far water and the shore's broken line

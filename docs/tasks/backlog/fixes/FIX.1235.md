@@ -1,24 +1,22 @@
 ---
 id: "FIX.1235"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "House kit worker"
+owner: "unassigned"
 verification: {"test": "test_house_lab, test_lab_town, test_lab_far pass with no WALL_DEPTH alias and a custom-wall-depth family fixture"}
 topic_plan: "self"
 fast_check: "pytest tests/test_house_lab.py tests/test_lab_town.py tests/test_lab_far.py"
 deep_check: "tests/run_all.sh house_lab_town_smoke"
-review: {"reviewer": "indemma-reviewer", "model": "Gemini Neon (Medium)", "day": "2026-12-23", "sha": "5acb94f2a5", "verdict": "land", "check": ["test_house_lab.py", "test_lab_town.py", "test_lab_far.py"], "source": "subagent review 1f0832e3-086c-4bdd-87b3-becf07000087", "topic": {}, "recorded_by": "unregistered"}
 requests: []
 dropped_requests: ["FEAT.633"]
 implementers: ["House kit worker"]
-stage: "baking"
-branch: "fix/1235-wall-depth-1223@5acb94f2a5"
-worktree: "mume3d-fix1235"
-stage_note: "package nb7"
-assignment: {"session": "House kit worker", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1235", "branch": "fix/1235-wall-depth-1223@5acb94f2a5", "started": "2026-12-23T00:10:45Z"}
+landed: "5acb94f2a5ab 2026-12-23"
+landed_work: "5acb94f2a5ab"
+review: {"reviewer": "indemma-reviewer", "model": "Gemini Neon (Medium)", "day": "2026-12-23", "sha": "5acb94f2a5", "verdict": "land", "check": ["test_house_lab.py", "test_lab_town.py", "test_lab_far.py"], "source": "subagent review 1f0832e3-086c-4bdd-87b3-becf07000087", "topic": {}, "recorded_by": "unregistered", "landed": "5acb94f2a5ab 2026-12-23"}
+closed: "2026-12-23"
 ---
 
 # FIX.1235 — House lab: a kit's wall depth and post projection kept in two places
