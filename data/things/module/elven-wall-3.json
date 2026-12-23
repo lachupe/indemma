@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/wallkits/elven/wall.glb"
+   },
    "judged_by": "render",
    "names": [
     "elven wall",
@@ -17,7 +20,7 @@
    "picture": "tripo/elven-wall-p1/model-rendered.webp",
    "shows": "pale grey elven stone wall with a frieze of pointed arches and a carved vine band",
    "source": "tripo/elven-wall-p1",
-   "verdict": "candidate",
+   "verdict": "accepted",
    "why": "also the source of wall-half.glb and the wall-course pieces"
   },
   {
@@ -32,10 +35,32 @@
    "take_of": "tripo/elven-wall-p1",
    "verdict": "candidate",
    "why": "faulty take of tripo/elven-wall-p1: broken lower wall surface"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "elven wall",
+    "wall"
+   ],
+   "shows": "pale grey elven stone wall with a carved band, a finish trial",
+   "source": "tripo/wall-angle.glb",
+   "take_of": "tripo/elven-wall-p1",
+   "verdict": "candidate"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "elven wall",
+    "wall"
+   ],
+   "shows": "pale grey elven stone wall with a carved band, a finish trial",
+   "source": "tripo/wall-flat.glb",
+   "take_of": "tripo/elven-wall-p1",
+   "verdict": "candidate"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

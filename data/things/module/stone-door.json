@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/doors/meshy/Statuary_Door_Meshy.glb"
+   },
    "judged_by": "render",
    "names": [
     "stone door",
@@ -18,11 +21,11 @@
    "picture": "inventory-1223/dwarven-props-statuary-door",
    "shows": "grey stone door slab carved with a dwarf holding a sword under an arch",
    "source": "meshy/dwarven-props-statuary-door",
-   "verdict": "candidate"
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

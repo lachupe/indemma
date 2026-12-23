@@ -17,11 +17,12 @@
    "picture": "inventory-1223/props-troll-hoard",
    "shows": "troll hoard: open chests and barrels fused together, half rough",
    "source": "meshy/props-troll/hoard",
-   "verdict": "candidate"
+   "verdict": "rejected",
+   "why": "the coins came as grey blobs, rejected (data/asset-provenance.json)"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "rejected",
  "subject": {}
 }

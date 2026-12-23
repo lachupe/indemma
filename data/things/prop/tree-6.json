@@ -16,11 +16,12 @@
    "picture": "inventory-1223/grove-2k-round-crown-short",
    "shows": "short broadleaf tree with a round crown",
    "source": "meshy/grove-2k/round_crown_short",
-   "verdict": "candidate"
+   "verdict": "rejected",
+   "why": "the light tree set of the Evolution kit: taken out of the game by the user, 2026-11-28 (data/asset-provenance.json); the Meshy trees of 2026-11-21 replaced it"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "rejected",
  "subject": {}
 }

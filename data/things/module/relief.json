@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/murals/models/aule_fathers_relief.glb"
+   },
    "judged_by": "render",
    "names": [
     "relief",
@@ -19,11 +22,11 @@
    "picture": "inventory-1223/feat17-aule-fathers-relief",
    "shows": "round relief: Aule in the middle and the seven Fathers of the Dwarves around him",
    "source": "meshy/feat17-aule-fathers-relief",
-   "verdict": "candidate"
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/wallkits/rough/gate.glb"
+   },
    "judged_by": "render",
    "names": [
     "doorway",
@@ -17,11 +20,11 @@
    "picture": "inventory-1223/rough-stone-walls-2026-11-15-004-rough-doorway",
    "shows": "rough fieldstone wall with a square doorway",
    "source": "meshy/rough-stone-walls-2026-11-15/004-rough-doorway.glb",
-   "verdict": "candidate"
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

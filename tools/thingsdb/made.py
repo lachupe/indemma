@@ -20,7 +20,7 @@ Where each fact comes from:
 States (one each, the first that holds):
   used             a file made from it is reached by the game
   installed        a file made from it is in the library or the release, and nothing draws it
-  rejected         the record rejects it, it lies in a rejected/ folder, or no model came back
+  rejected         the record rejects it, a kit catalogue retired it, it lies in a rejected/ folder, or no model came back
   deleted          its files are gone from keep/ by the user's word; the record says when and why
   earlier          the record names a better take (`take_of`), or another take of the same record is the installed one
   kept             recorded, good or not judged, never installed
@@ -155,11 +155,20 @@ def job_paths(folder):
     return [folder] if loose or not parts else parts
 
 
+def loose_files(top):
+    """The first model of each of the oldest jobs, which lie in a store's own folder and not in one per job: soldier2.glb, not
+    its soldier2_rigged.glb."""
+    names = sorted(n for n in os.listdir(top) if n.endswith(".glb"))
+    stems = [n[:-4] for n in names]
+    return [os.path.join(top, n + ".glb") for n in stems if not n.startswith("finished-") and not any(n.startswith(o + "_") for o in stems)]
+
+
 def scan_keep(keep):
     """[job row] of every generation job in keep/, by source path."""
     found = []
     for store in STORES:
         top = os.path.join(keep, store)
+        found += [(store, f) for f in (loose_files(top) if os.path.isdir(top) else ())]
         for name in sorted(os.listdir(top)) if os.path.isdir(top) else ():
             folder = os.path.join(top, name)
             if not os.path.isdir(folder) or name == "tools":
@@ -174,6 +183,12 @@ def scan_keep(keep):
     rows = (job_row(keep, store, os.path.relpath(path, keep)) for store, path in found)
     return [r for r in rows if r]
 
+
+
+def retired_words(item):
+    """Why a kit's piece was taken out of the game, in the catalogue's words; '' for a piece that is in."""
+    target = item.get("target")
+    return str(target.get("none") or "") if item.get("skip") and isinstance(target, dict) else ""
 
 
 class Links:
@@ -191,6 +206,7 @@ class Links:
         self.asset_source = {}
         self.named = collections.defaultdict(set)
         self.folders = {}
+        self.retired = {}
         self.pieces = read(root, PIECES).get("pieces", {})
         self.piece_of = {bare(str(p.get("path", ""))): key for key, p in self.pieces.items()}
         self.records = core.records(root=os.path.join(root, "data", "things"))
@@ -259,9 +275,15 @@ class Links:
                 where = item.get("source_file") or kit.get("source_file")
                 source = self.resolve(where.get("path") if isinstance(where, dict) else where)
                 piece = self.pieces.get(kit.get("piece_prefix", "") + str(item.get("piece", "")))
+                asset = bare(str((piece or {}).get("path", ""))) or "%s/%s.glb" % (str(kit.get("dest", "")).rstrip("/"), item.get("name", ""))
                 if source:
                     self.named[source].add("kit:" + str(kit.get("kit", "")))
-                    self.link(source, bare(str((piece or {}).get("path", ""))))
+                    self.link(source, asset)
+                words = retired_words(item)
+                if words:
+                    self.retired[asset] = words
+                    if source:
+                        self.retired.setdefault(source, words)
             whole = kit.get("source_file")
             if whole and kit.get("dest"):
                 self.folders[kit["dest"].rstrip("/")] = self.resolve(whole.get("path") if isinstance(whole, dict) else whole)
@@ -395,6 +417,8 @@ def state_of(entry, uses):
     """The one state of an entry: STATES, the first that holds."""
     if any(uses.get(a, ("",))[0] == "used" for a in entry["files"]):
         return "used"
+    if entry["retired"]:
+        return "rejected"
     if entry["files"]:
         return "installed"
     rows = [row for _tid, row in entry["rows"]]
@@ -417,13 +441,18 @@ def described(entry, links):
     whats = list(dict.fromkeys(str(p.get("what", "")) for p in pieces if p.get("what")))
     whats += [links.weapons[a] for a in entry["files"] if links.weapons.get(a)]
     entry["shows"] = entry["shows"] or "; ".join(whats)
+    retired = [links.retired[a] for a in entry["files"] if a in links.retired]
+    if not entry["files"] and entry["source"] in links.retired:
+        retired = [links.retired[entry["source"]]]
+    entry["retired"] = retired[0] if retired and len(retired) >= len(entry["files"]) else ""
+    entry["why"] = entry["retired"] or entry["why"]
     entry["pieces"] = sorted(links.piece_of[a] for a in entry["files"] if a in links.piece_of)
     entry["piece_picture"] = next((p["picture"] for p in pieces if p.get("picture")), "")
     return entry
 
 
 def entry_of(source, tool, models=1):
-    return {"source": source, "tool": tool, "models": models, "files": [], "rows": [], "record": "", "replaced": False, "shows": "",
+    return {"source": source, "tool": tool, "models": models, "files": [], "rows": [], "record": "", "replaced": False, "retired": "", "shows": "",
             "names": [], "picture": "", "why": "", "pictures": [], "tasks": [], "at": "", "sent": [], "words": "", "library": []}
 
 
@@ -685,7 +714,7 @@ def lines_of(entry, keep=""):
         out.append("    use: " + use)
     if entry["source"]:
         out.append("    %s: keep/%s%s" % ("was" if entry["state"] == "deleted" else "source", entry["source"], "" if not entry["record"] else "  record: " + entry["record"]))
-    if entry["why"] and entry["state"] not in ("used", "picture"):
+    if entry["why"] and (entry["retired"] or entry["state"] not in ("used", "picture")):
         out.append("    why: " + entry["why"][:240])
     picture = picture_file(entry, keep)
     if picture:

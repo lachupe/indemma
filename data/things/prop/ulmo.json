@@ -17,11 +17,12 @@
    "picture": "inventory-1223/memorials-ulmo-copper",
    "shows": "copper-green and red statue of Ulmo rising from a wave",
    "source": "meshy/memorials/ulmo-copper",
-   "verdict": "candidate"
+   "verdict": "rejected",
+   "why": "read as a seated brown elder; the user, 2026-10-08: \"Remake Ulmo, pull a few images from online?\"; replaced by memorials/ulmo-standing"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "rejected",
  "subject": {}
 }

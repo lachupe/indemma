@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/props/meshy-memorials/Tomb_Wardens_Pair.glb"
+   },
    "judged_by": "render",
    "names": [
     "dwarf statue",
@@ -18,11 +21,11 @@
    "picture": "inventory-1223/memorials-tomb-hammer-warden",
    "shows": "black statue of a dwarf warrior with a great hammer on a plinth",
    "source": "meshy/memorials/tomb-hammer-warden",
-   "verdict": "candidate"
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

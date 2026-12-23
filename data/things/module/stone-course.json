@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/wallkits/rough/wall-course.glb"
+   },
    "judged_by": "render",
    "names": [
     "stone course",
@@ -17,11 +20,11 @@
    "picture": "inventory-1223/rough-stone-walls-2026-11-15-005-rough-wall-course",
    "shows": "one low course of rough stones",
    "source": "meshy/rough-stone-walls-2026-11-15/005-rough-wall-course.glb",
-   "verdict": "candidate"
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

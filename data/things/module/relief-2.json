@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/murals/models/mellyrn_relief.glb"
+   },
    "judged_by": "render",
    "names": [
     "relief",
@@ -19,11 +22,11 @@
    "picture": "inventory-1223/feat17-mellyrn-relief",
    "shows": "relief of five mallorn trees with golden leaves",
    "source": "meshy/feat17-mellyrn-relief",
-   "verdict": "candidate"
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

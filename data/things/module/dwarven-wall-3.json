@@ -17,11 +17,12 @@
    "picture": "inventory-1223/kit-hewn-wall-dwarven",
    "shows": "grey stone wall of thin courses with one raised band",
    "source": "meshy/kit-hewn/wall-dwarven",
-   "verdict": "candidate"
+   "verdict": "rejected",
+   "why": "the edit turned the rock into courses of small bricks, rejected (data/asset-provenance.json)"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "rejected",
  "subject": {}
 }

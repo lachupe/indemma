@@ -8,6 +8,9 @@
  "jobs": [],
  "models": [
   {
+   "installed": {
+    "asset": "assets/wallkits/rough/wall-variant.glb"
+   },
    "judged_by": "render",
    "names": [
     "stone wall",
@@ -17,11 +20,11 @@
    "picture": "inventory-1223/rough-stone-walls-2026-11-15-003-rough-wall-variant",
    "shows": "rough fieldstone wall, second pattern",
    "source": "meshy/rough-stone-walls-2026-11-15/003-rough-wall-variant.glb",
-   "verdict": "candidate"
+   "verdict": "accepted"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "installed",
  "subject": {}
 }

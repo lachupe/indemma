@@ -18,11 +18,12 @@
    "picture": "inventory-1223/kit-timber-wall",
    "shows": "timber-framed plaster wall panel",
    "source": "meshy/kit-timber/wall",
-   "verdict": "candidate"
+   "verdict": "rejected",
+   "why": "came as a slatted fence, skewed; not used (data/asset-provenance.json)"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "rejected",
  "subject": {}
 }

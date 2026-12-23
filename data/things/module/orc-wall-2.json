@@ -17,11 +17,12 @@
    "picture": "inventory-1223/kit-orcish-wall",
    "shows": "flat black rock wall slab",
    "source": "meshy/kit-orcish/wall",
-   "verdict": "candidate"
+   "verdict": "rejected",
+   "why": "a flat slab with blotches, rejected (data/asset-provenance.json)"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "rejected",
  "subject": {}
 }

@@ -78,6 +78,11 @@ class Inventory(unittest.TestCase):
         self.put("keep/tripo-studio/b1/pictures/P3-heron-front.png", "three")
         self.put("keep/tripo-studio/b1/pictures/P3-heron-back.png", "four")
         self.put("keep/tripo-studio/b2/finished/P2.glb", "glb")
+        for name in ("sword.glb", "sword_preview.glb", "finished-leaf.glb"):
+            self.put("keep/meshy/" + name, "glb")
+        self.put("keep/meshy/briar/model.glb", "glb")
+        self.put("data/props/meshy_kits/bushes.json", json.dumps({"kit": "bushes", "dest": "assets/props/bushes", "items": {"1": {
+            "name": "Briar", "skip": True, "target": {"none": "retired by the user"}, "source_file": {"path": "briar/model.glb"}}}}))
         known = {}
         core.describe(known, "a trout", ["trout"], source="tripo/fish-p1b", asset=FISH)
         core.describe(known, "a paler trout", ["trout"], source="tripo/fish-p0", take_of="tripo/fish-p1b")
@@ -101,6 +106,7 @@ class Inventory(unittest.TestCase):
         self.assertEqual({e["source"]: e["state"] for e in self.entries},
                          {"tripo/fish-p1b": "used", "tripo/fish-p0": "earlier", "tripo/owl-p1": "installed", "meshy/fox": "kept",
                           "meshy/unknown": "unrecorded", "meshy/ugly": "rejected", "tripo/fish-gone": "deleted",
+                          "meshy/sword.glb": "unrecorded", "meshy/briar": "rejected",
                           "tripo-studio/b2/finished/P2.glb": "unrecorded", "tripo-studio/b1/pictures/P3-heron-back.png": "picture"})
         self.assertEqual(sum(sum(row.values()) for row in made.totals(self.entries).values()), len(self.entries))
 
@@ -109,6 +115,9 @@ class Inventory(unittest.TestCase):
         self.assertEqual((hits[0]["source"], hits[0]["files"], hits[0]["mobs"]), ("tripo/fish-p1b", [FISH], ["brook trout"]))
         self.assertEqual([e["source"] for e in made.search(self.entries, ["owls"])], [])
         self.assertEqual([e["source"] for e in made.search(self.entries, ["owl"])], ["tripo/owl-p1"])
+
+    def test_a_retired_piece_says_whose_word_took_it_out(self):
+        self.assertEqual([e["why"] for e in self.entries if e["source"] == "meshy/briar"], ["retired by the user"])
 
     def test_a_word_matches_whole(self):
         self.assertEqual(made.search(self.entries, ["ow"]), [])

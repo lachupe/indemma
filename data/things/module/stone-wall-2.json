@@ -17,11 +17,12 @@
    "picture": "inventory-1223/kit-mannish-wall-b",
    "shows": "brown-grey ashlar town wall, second take",
    "source": "meshy/kit-mannish/wall-b",
-   "verdict": "candidate"
+   "verdict": "rejected",
+   "why": "smeared texture, not used (data/asset-provenance.json, the 2026-10 wall kits)"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "modelled",
+ "status": "rejected",
  "subject": {}
 }
