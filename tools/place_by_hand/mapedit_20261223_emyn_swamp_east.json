@@ -6,9 +6,11 @@
   "space:emyn-foul-swamp": {
    "portals": {
     "map:112138 east": {
+     "look": "model",
      "evidence": "MAPEDIT.1343 (the user, 2026-12-01: \"East is actually more or less mapped. It should be at least an instance entrance\"): the east exit of 112138 has no target in the map, and the Foul Swamp's rooms lead west into 112138, so the swamp's entrance stands on that side. No target is invented. Undo: drop this line"
     }
-   }
+   },
+   "evidence": "MAPEDIT.1343 (the user, 2026-12-01: \"East is actually more or less mapped. It should be at least an instance entrance\"): the Foul Swamp takes a second way in on 112138 east. Undo: drop this line"
   }
  },
  "watch": [
