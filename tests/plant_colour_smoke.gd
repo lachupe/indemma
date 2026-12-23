@@ -34,6 +34,8 @@ func run() -> void:
 	check_straw()
 	check_light()
 	check_mirkwood_oak()
+	check_lean()
+	check_side_lean()
 	check_pieces_are_named_right()
 	print("Plant colour smoke: %s" % ["FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
@@ -128,6 +130,54 @@ func check_mirkwood_oak() -> void:
 	check(absf(dark.r - want.r) < OAK_TOLERANCE and absf(dark.g - want.g) < OAK_TOLERANCE \
 		and absf(dark.b - want.b) < OAK_TOLERANCE, "a broad oak in Mirkwood is 54 71 46 times its light: %s" % (dark * 255.0))
 	check(dark.get_luminance() < home.get_luminance() and dark.b / dark.r > home.b / home.r, "a Mirkwood oak is darker and bluer than the one at home: %s against %s" % [dark, home])
+
+func check_lean() -> void:
+	var plant: StandardMaterial3D = pictured(PLANT)
+	var tint: Color = Color(0.8, 0.7, 0.6)
+	var wood: Color = Color(str(TreeSpecies.tone({}, "mirkwood", "tint", "ffffff")))
+	check(wood != Color.WHITE, "Mirkwood has a tint of its own in the tree trial")
+	check(PlantColours.region_tint("mirkwood") == wood, "the region's tint is the one TreeSpecies.tone() gives")
+	check(PlantColours.region_tint("") == Color.WHITE and PlantColours.region_tint("bree") == Color.WHITE, "Bree and a room with no region have no tint")
+	check(PlantColours.lean(plant, tint, "mirkwood") == tint * wood, "a plant standing in Mirkwood takes its tint")
+	check(PlantColours.lean(plant, tint, "bree") == tint and PlantColours.lean(plant, tint, "") == tint, "a plant standing in Bree takes none")
+	check(PlantColours.lean(pictured(ROCK), tint, "mirkwood") == tint, "a stone in Mirkwood takes none")
+
+func side_colour(mesh_name: String, plant: bool, lean: Color) -> Color:
+	var rows := PackedByteArray()
+	rows.resize(SideChunks.ROW_SIZE)
+	rows.encode_u16(0, 0)
+	rows.encode_u16(2, 1)
+	rows.encode_u16(4, 0)
+	rows.encode_u16(24, 20)
+	rows.encode_u16(26, 140)
+	rows[28] = 100
+	rows[29] = 120
+	rows[30] = 60
+	var decoded: Dictionary = {"names": PackedStringArray([mesh_name, "frame"]), "edges": PackedStringArray(["a"]),
+		"game_edges": PackedInt32Array([0]), "drawn": PackedStringArray([mesh_name]), "across": PackedVector3Array([Vector3.RIGHT]),
+		"rows": rows, "count": 1, "banks": [], "kits": [], "lines": [], "leans": PackedColorArray([lean])}
+	var facts: Dictionary = {mesh_name: {"shape": true, "foot": 0.0, "fit": Vector2.ONE, "own": false, "palette": false, "plant": plant}}
+	var posed: Dictionary = SideDraw.pose_chunk(decoded, null, facts, {})
+	var layer: Dictionary = (posed["layers"] as Dictionary).get(mesh_name, {})
+	if layer.is_empty():
+		failed = true
+		return Color.BLACK
+	for part: Vector2i in layer["parts"]:
+		var row: PackedFloat32Array = (layer["parts"][part] as Array)[0]
+		return Color(row[12], row[13], row[14], row[15])
+	failed = true
+	return Color.BLACK
+
+func check_side_lean() -> void:
+	var wood: Color = PlantColours.region_tint("mirkwood")
+	var undergrowth: String = str(SideDraw.UNDERGROWTH[0])
+	for mesh_name: String in ["crown", undergrowth]:
+		var home: Color = side_colour(mesh_name, true, PlantColours.region_tint("bree"))
+		var dark: Color = side_colour(mesh_name, true, wood)
+		var stone: Color = side_colour(mesh_name, false, wood)
+		check(home.r > 0.0 and absf(dark.r / home.r - wood.r) < 0.02 and absf(dark.g / home.g - wood.g) < 0.02 \
+			and absf(dark.b / home.b - wood.b) < 0.02, "a side %s standing in Mirkwood carries its tint: %s against %s" % [mesh_name, dark, home])
+		check(stone == home, "a side %s that is no plant takes none in Mirkwood" % mesh_name)
 
 func check_pieces_are_named_right() -> void:
 	var lost: Array[String] = []

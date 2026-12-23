@@ -34,7 +34,8 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	model.mesh = mesh
 	model.transform = placed(mesh.get_aabb(), record, ground)
 	for surface: int in range(mesh.get_surface_count()):
-		model.set_surface_override_material(surface, Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, view.kit_tint, view.kit_saturation))
+		var source := mesh.surface_get_material(surface) as StandardMaterial3D
+		model.set_surface_override_material(surface, Palette.shade(source, PlantColours.lean(source, view.kit_tint, view.region), view.kit_saturation))
 	model.set_meta("decorative", true)
 	view.add_child(model)
 

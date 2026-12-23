@@ -19,6 +19,7 @@ const UNDERGROWTH_VALUE: float = 0.46
 const UNDERGROWTH_SATURATION: float = 0.32
 const THIN: Dictionary[String, float] = {"lintel": 0.35, "limb": 0.38}
 const CANOPY_PIECES: PackedStringArray = ["crown", "limb"]
+const LEAF_PLANTS: PackedStringArray = ["crown", "tuft", "thicket"]
 const DEEPER: Dictionary[String, float] = {"ruin_run": 1.6, "ruin_breach": 1.6, "ruin_run_numenorean": 1.4, "ice": 0.6, "fence": 1.6}
 const LOW_LOOK: Dictionary[String, Dictionary] = {"ice": {1: Color(0.5, 0.56, 0.64)}}
 const LOW_SATURATION: float = 0.65
@@ -260,7 +261,7 @@ func take_filled() -> void:
 	_ring_dirty = true
 
 func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
-	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, keep_drawn)
+	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, region_leans(), keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
 	follow_fill(near, frame)
@@ -847,9 +848,27 @@ func learn(names: PackedStringArray) -> void:
 			var own: bool = NatureKit.is_tree(base) or modelled(fact)
 			_facts[fact] = {"shape": shape != null, "foot": shape.get_aabb().position.y if shape != null else 0.0,
 				"fit": fit_of(base, shape) if shape != null else Vector2.ONE, "own": own,
-				"palette": shape != null and DialRanks.palette_drawn(shape, null)}
+				"palette": shape != null and DialRanks.palette_drawn(shape, null), "plant": not own and (base in LEAF_PLANTS or PlantColours.natural_mesh(shape))}
+
+static func lean_of(leans: PackedColorArray, edge: int) -> Color:
+	return leans[edge] if edge >= 0 and edge < leans.size() else Color.WHITE
+
+func region_leans() -> PackedColorArray:
+	var leans := PackedColorArray()
+	var window: MapWindow = attached
+	if pieces == null or catalogue == null or window == null or window.overlay == null:
+		return leans
+	var by_region: Dictionary[String, Color] = {}
+	leans.resize(pieces.room_a.size())
+	for at: int in pieces.room_a.size():
+		var region: String = window.overlay.region_of(catalogue, pieces.room_a[at])
+		if not by_region.has(region):
+			by_region[region] = PlantColours.region_tint(region, pieces.room_a[at])
+		leans[at] = by_region[region]
+	return leans
 
 static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary, dial: Dictionary) -> Dictionary:
+	var leans: PackedColorArray = decoded.get("leans", PackedColorArray())
 	var names: PackedStringArray = decoded["names"]
 	var edge_names: PackedStringArray = decoded["edges"]
 	var game_edges: PackedInt32Array = decoded["game_edges"]
@@ -886,6 +905,8 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 			local = posed.origin
 			if not bool(layer["own"]) and mesh_name in UNDERGROWTH:
 				colour = lifted_colour(colour)
+			if bool(layer.get("plant", false)) and not bool(layer["own"]):
+				colour *= lean_of(leans, int(one["edge"]))
 		var closes: bool = bool(flags & SideChunks.CLOSES) and (mesh_name in SMALL or mesh_name in LEAFY)
 		var pose := Transform3D(basis, local)
 		var edge: int = one["edge"]

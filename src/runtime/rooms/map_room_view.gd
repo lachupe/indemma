@@ -741,7 +741,7 @@ func kit_material(mesh: Mesh) -> ShaderMaterial:
 	return kit_surface_material(mesh, 0)
 
 func kit_surface_material(mesh: Mesh, surface: int) -> ShaderMaterial:
-	return RoomTone.kit_surface(mesh, surface, kit_tint, kit_saturation)
+	return RoomTone.kit_surface(mesh, surface, kit_tint, kit_saturation, region)
 
 func wall_rock(family: String) -> Color:
 	var wall: Mesh = CaveKit.mesh("wall", family, wall_kit)
