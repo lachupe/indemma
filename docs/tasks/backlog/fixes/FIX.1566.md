@@ -5,16 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "FIX.1566 fixer (ordered by session Bake)"
+owner: "Claude fixer FIX.1566"
 verification: {"test": "A doorway beside the lifted course alone takes its foot and offset; a gate between two level rooms keeps its place"}
 topic_plan: "self"
 fast_check: "test_side_kits unit tests"
 deep_check: "in-memory before/after of all gate records, then the bake after tonight's"
-implementers: ["FIX.1566 fixer (ordered by session Bake)", "e97c497d-a07b-4967-8c31-6a895e4825b7", "worker-fixer-FIX.1566-ead62f6f"]
+implementers: ["5c4aacbd-5676-4829-8155-3c6621f6a0bb", "Claude fixer FIX.1566", "FIX.1566 fixer (ordered by session Bake)", "e97c497d-a07b-4967-8c31-6a895e4825b7", "worker-fixer-FIX.1566-ead62f6f", "worker-fixer-FIX.1566-f7767179"]
 stage: "in-progress"
 branch: "fix/1566-sunk-gates-1223"
 worktree: "mume3d-bhw-sunk1566"
-assignment: {"session": "worker-fixer-FIX.1566-ead62f6f", "name": "FIX.1566 fixer (ordered by session Bake)", "machine": "archalpha", "worktree": "mume3d-bhw-sunk1566", "branch": "fix/1566-sunk-gates-1223", "started": "2026-12-23T18:00:22Z"}
+assignment: {"session": "worker-fixer-FIX.1566-f7767179", "name": "Claude fixer FIX.1566", "machine": "archalpha", "worktree": "mume3d-bhw-sunk1566", "branch": "fix/1566-sunk-gates-1223", "started": "2026-12-23T18:04:41Z"}
 ---
 
 # FIX.1566 — Five dwarven gates are drawn half a unit clear of their own wall (96472 north, 96684 south, 37879 north, 37881 north, 102725 south)
