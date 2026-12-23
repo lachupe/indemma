@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "FIX.1465, 1466"
 verification: {"test": "An unchanged print reopens a ticket only when the landing baked and its work feeds the bake"}
 topic_plan: "self"
 fast_check: "tests/test_reopen_rule.py"
 deep_check: "none"
+implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466"]
+stage: "in-progress"
+branch: "fix/reopen-rule-1223"
+worktree: "cool-mccarthy-658afc"
+assignment: {"session": "10891b12-1c87-4741-ab79-29a7d9ac4a96", "name": "FIX.1465, 1466", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cool-mccarthy-658afc", "branch": "fix/reopen-rule-1223", "started": "2026-12-23T16:27:27Z"}
 ---
 
 # FIX.1571 — A landed client fix is reopened because its rooms printed the same, though the landing baked nothing
