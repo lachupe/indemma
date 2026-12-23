@@ -1058,6 +1058,25 @@ class CourseGround(unittest.TestCase):
         self.assertLess(at(opened, 3.0, -2.0), -1.0, "an open course flattens the ground it does not enclose")
         self.assertAlmostEqual(at(opened, 3.0, -2.0), at(bare, 3.0, -2.0), delta=0.5)
 
+    def test_a_way_through_a_ring_gate_wears_the_rooms_ground_under_the_arch(self):
+        from bake.inputs import gate_assembly
+        from bake.shared import cover_codecs as cc
+        corners = [[-0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]]
+        course = {"parts": [{"kind": "stone", "points": corners[:3], "reason": "quoted"},
+                            {"kind": "palisade", "points": corners[2:4], "assembly": "log-gate", "reason": "quoted"},
+                            {"kind": "stone", "points": corners[3:], "reason": "quoted"}]}
+        rows = {"a": row(0, 0, 0, sky="open", terrain="CITY"), "b": row(5, 5, -2, sky="roofed", terrain="CITY")}
+        with mock.patch.object(gate_assembly, "read", return_value={"log-gate": SimpleNamespace(width=8.0)}):
+            barred, through = (fl.make(rows, ways=ways, town_courses=[course]) for ways in ((), [("a", "east")]))
+        px, py = fl.point_axes(through.west, through.north, through.wide, through.deep)
+        street = through.cover[int(np.argmin(abs(py - 0.5))), int(np.argmin(abs(px - 0.5)))]
+        arch = (int(np.argmin(abs(py - 0.5))), int(np.argmin(abs(px - (1.0 + 0.5 / fl.PER)))))
+        self.assertEqual(int(through.cover[arch]), int(street))
+        self.assertNotEqual(int(barred.cover[arch]), int(street))
+        changed = np.argwhere(through.cover != barred.cover)
+        self.assertTrue(all(1.0 < px[i] < 1.0 + 1.0 / fl.PER and abs(py[j] - 0.5) <= 0.25 for j, i in changed))
+        self.assertEqual(int(street), cc.LAYERS.index("gravel"))
+
     RISE = 40.0
 
     def cliffed(self, shelled=None, more=None):

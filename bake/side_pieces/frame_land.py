@@ -550,10 +550,27 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     cover[cliffs] = cover_codecs.LAYERS.index("rock")
     for banded in beyond:
         cover_ground(cover, banded, px, py)
+    for rid, strip in gate_strips(town_courses, rows, rects, ways, px, py):
+        cover[strip & (kind == OPEN)] = layers[order.index(rid)]
     land = Land(west, north, wide, deep, height.astype(np.float32), kind, fam, water, round(base, 3), described, storeys,
                 storey_plane(source, order, rows, storeys[0]), bool(shell), cover, dug, [rid for rid in (works or {}).get("spans", ()) if rid in rects],
                 cliffs if cliffs.any() else None)
     return land
+
+
+def gate_strips(courses, rows, rects, ways, px, py):
+    from bake.inputs import gate_assembly, ring_course
+    x, y = np.meshgrid(px, py)
+    for rid, side in ways:
+        name = ring_course.assembly_at(courses, rows[rid], side) if int(rows[rid][4]) == 0 else ""
+        if not name:
+            continue
+        x0, y0, x1, y1 = rects[rid]
+        upright = side in ("east", "west")
+        past = {"north": y - y1, "south": y0 - y, "east": x - x1, "west": x0 - x}[side]
+        across = y - (y0 + y1) / 2.0 if upright else x - (x0 + x1) / 2.0
+        half = gate_assembly.read()[name].width / 2.0 / (grid.FINE * grid.UNIT)
+        yield rid, (past > 0.0) & (past < 1.0 / PER) & (np.abs(across) <= half)
 
 
 def course_ground(course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py, caves, ways):

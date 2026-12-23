@@ -195,7 +195,9 @@ hangs both as the way's `Door` in the room the player is in, they turn into the 
 never to a room Discovery can hide or by a way's name. `city_ring.check_course()` stops the bake when a stated course crosses a
 room, a home cell or a way. The ground inside the course and under its walls and towers to their whole depth belongs to the town:
 `frame_land.make()` levels it at the town's floor with a short bank outside down to the land, open and dry, with grass and rubble
-cover (`course_ground()`, `cover_ground()`), leaving rock and shell cells inside as they are. An open course encloses nothing: only the strip under its
+cover (`course_ground()`, `cover_ground()`), leaving rock and shell cells inside as they are. Where a way leaves through a gate of an assembly, the first row of
+land points past the room's side, across the opening and under the arch, wears the gate room's own ground and not the town's grass
+(`gate_strips()`). An open course encloses nothing: only the strip under its
 wall and on both its sides is levelled, at the floor of the rooms beside it, never water; where it ends in the sea a stated rock of the coast
 (`frame_sides_hand.json` `rocks`) is its foot. A course part stated `open` with a
 `rise` is a cliff of that height: `course_cliffs()` raises the land outward from the foot of the rooms beside the whole stretch along a
