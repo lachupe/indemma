@@ -10,11 +10,12 @@ verification: {"test": "no frame land as drawn stands over a room's floor as dra
 topic_plan: "self"
 fast_check: "instance_floors_smoke"
 deep_check: "frame_land_made_up_smoke"
-implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 stage: "in-progress"
 branch: "fix/land-over-floors-1567-1223"
 worktree: "mume3d-land1567"
 assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-land1567", "branch": "fix/land-over-floors-1567-1223", "started": "2026-12-23T16:43:49Z"}
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "b2c047bd5d", "verdict": "land", "check": ["instance_floors_smoke"], "source": "storage/topics/bree-finish/1223/land-over-floors-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # FIX.1567 — Instance rooms larger than one cell: the frame's land stands above the room's relief floor and cuts it in smooth curves (Bree 117669, 117090, 117663, 117660, 117077)
@@ -65,3 +66,13 @@ Fixed on fix/land-over-floors-1567-1223 (b2c047bd5d); 62 rooms covered before, 0
 ## The user's decision 2026-12-23
 
 The user, 2026-12-23 about 21:17, in the Graphics session, after the before and after pictures: "1 land"
+
+## Independent review 2026-12-23 · b2c047bd5d · fresh indemma-reviewer subagent, wrote no code
+
+- reviewer: fresh indemma-reviewer subagent, wrote no code
+- day: 2026-12-23
+- sha: b2c047bd5d
+- verdict: land
+- check: instance_floors_smoke
+- source: storage/topics/bree-finish/1223/land-over-floors-review.md
+- recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
