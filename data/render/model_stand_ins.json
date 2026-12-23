@@ -207,8 +207,6 @@
     "res://assets/nature/naturekit/grass_large.glb": ["tuft",[-0.1991,-0.05,-0.2121],[0.409,0.254,0.4079],"af49a595624abca7"],
     "res://assets/nature/naturekit/grass_leafs.glb": ["tuft",[-0.123,-0.05,-0.1334],[0.2345,0.1425,0.2573],"8bc4c0b17c2e64c3"],
     "res://assets/nature/naturekit/grass_leafsLarge.glb": ["tuft",[-0.2416,-0.05,-0.2431],[0.4759,0.1425,0.4873],"a68b9b3d9639afae"],
-    "res://assets/nature/naturekit/lily_large.glb": ["tuft",[-0.1359,-0.05,-0.157],[0.2719,0.098,0.3139],"c8f7080df0ae3166"],
-    "res://assets/nature/naturekit/lily_small.glb": ["tuft",[-0.0944,-0.05,-0.109],[0.1888,0.04,0.218],"38184c9eeb560aca"],
     "res://assets/nature/naturekit/log.glb": ["log",[-0.1092,-0.05,-0.355],[0.234,0.1732,0.71],"8c8fe8f6adfc03a3"],
     "res://assets/nature/naturekit/log_large.glb": ["log",[-0.5,-0.05,-0.2527],[1.0,0.4167,0.5493],"e7a92369062d491e"],
     "res://assets/nature/naturekit/mushroom_redGroup.glb": ["tuft",[-0.1363,-0.05,-0.112],[0.2696,0.2505,0.2542],"29f02df0589dd2b0"],
