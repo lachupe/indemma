@@ -113,7 +113,8 @@ static func resolve_key(map: MapCatalogue, key: String, record: Dictionary) -> S
 func visit(id: String) -> bool:
 	if visited.has(id):
 		return false
-	changing.emit()
+	if enabled:
+		changing.emit()
 	visited[id] = true
 	if enabled:
 		map_revision += 1
@@ -138,11 +139,12 @@ func learn(id: String, direction: String) -> bool:
 	var held: Object = _map.get_ref() if _map != null else null
 	var map: MapCatalogue = held as MapCatalogue
 	var learnt: Array[Array] = []
-	changing.emit()
 	for face: Array in faces(map, id, direction):
 		var found: Dictionary = secrets.get(face[0], {})
 		if found.has(face[1]):
 			continue
+		if enabled and learnt.is_empty():
+			changing.emit()
 		found[face[1]] = true
 		secrets[face[0]] = found
 		learnt.append(face)
@@ -160,7 +162,6 @@ func use(id: String, direction: String) -> bool:
 	var walked: Dictionary = used_exits.get(id, {})
 	if walked.has(direction):
 		return false
-	changing.emit()
 	walked[direction] = true
 	used_exits[id] = walked
 	return enabled and not signs_early
@@ -384,7 +385,8 @@ func look(map: MapCatalogue, body: String, fps: bool, open_door: Callable) -> bo
 				at = target
 	if next == seen:
 		return false
-	changing.emit()
+	if enabled:
+		changing.emit()
 	seen = next
 	sight_revision += 1
 	return true

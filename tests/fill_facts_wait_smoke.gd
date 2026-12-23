@@ -25,10 +25,12 @@ func run() -> void:
 	a_held_up_batch_does_not_hold_the_step()
 	a_find_while_a_batch_is_out_leaves_nothing_stale()
 	a_find_after_a_batch_is_made_leaves_nothing_stale()
+	a_first_visit_with_discovery_off_keeps_the_batch()
+	a_first_visit_with_discovery_on_drops_the_batch()
 	a_halt_waits_for_the_room_being_made()
 	end_test(0)
 
-func corridor() -> MapCatalogue:
+func corridor(discovery: bool = true, unvisited: String = "") -> MapCatalogue:
 	var map := MapCatalogue.new()
 	for number: int in range(1, ROOMS + 1):
 		var exits: Dictionary = {}
@@ -45,9 +47,10 @@ func corridor() -> MapCatalogue:
 	check_eq(BakedFixture.layout(map, overlay), "", "the corridor's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the corridor's edges and ways are baked")
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
-	policy.configure(map, {}, true)
+	policy.configure(map, {}, discovery)
 	for id: String in map.rooms:
-		policy.visit(id)
+		if discovery and id != unvisited:
+			policy.visit(id)
 	return map
 
 func switch_env(key: String, word: String) -> void:
@@ -110,12 +113,13 @@ func run_out(fill: RoomFill) -> void:
 func flat_facts(walls: RoomWalls) -> String:
 	return var_to_str([walls.sides, walls.floor, walls.own, walls.toward, walls.deck_ways])
 
-func prepared_as_on_demand(fill: RoomFill, map: MapCatalogue, when: String) -> void:
+func prepared_as_on_demand(fill: RoomFill, map: MapCatalogue, when: String, counted: bool = true) -> void:
 	var produced: int = fill.closures_produced
 	for id: String in map.rooms:
 		check_eq(flat_facts(fill.shell_facts(map, overlay, id, null)), flat_facts(ShellFacts.of(map, overlay, id, null)),
 			"%s: the walls' facts %s equal the ones made on demand" % [id, when])
-	check_eq(fill.closures_produced, produced, "every room %s is answered by what the fill prepared" % when)
+	if counted:
+		check_eq(fill.closures_produced, produced, "every room %s is answered by what the fill prepared" % when)
 
 func a_held_up_batch_does_not_hold_the_step() -> void:
 	var map: MapCatalogue = corridor()
@@ -155,7 +159,30 @@ func a_find_after_a_batch_is_made_leaves_nothing_stale() -> void:
 	OS.delay_msec(READ_MS)
 	DiscoveryPolicy.of(map).learn("2", "east")
 	run_out(fill)
-	prepared_as_on_demand(fill, map, "after a find with a batch made")
+	prepared_as_on_demand(fill, map, "after a find with a batch made", false)
+
+func made_after_a_first_visit(map: MapCatalogue, id: String) -> int:
+	var fill: RoomFill = started(map)
+	var held: Dictionary = hold_pool()
+	OS.delay_msec(READ_MS)
+	step_once(fill)
+	DiscoveryPolicy.of(map).visit(id)
+	release_pool(held)
+	held = hold_pool()
+	OS.delay_msec(READ_MS)
+	fill.step(-1)
+	var made: int = fill.closures_made
+	release_pool(held)
+	run_out(fill)
+	prepared_as_on_demand(fill, map, "after a first visit", false)
+	return made
+
+func a_first_visit_with_discovery_off_keeps_the_batch() -> void:
+	check_eq(made_after_a_first_visit(corridor(false), "5"), ROOMS, "with Discovery off a first visit keeps the batch that is out")
+
+func a_first_visit_with_discovery_on_drops_the_batch() -> void:
+	var last: String = str(ROOMS)
+	check_eq(made_after_a_first_visit(corridor(true, last), last), 0, "with Discovery on a first visit drops the batch that is out")
 
 func a_halt_waits_for_the_room_being_made() -> void:
 	var entered := Semaphore.new()

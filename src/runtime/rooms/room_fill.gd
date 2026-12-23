@@ -11,6 +11,7 @@ const MAKE_USEC: int = 6000
 const START_USEC: int = 90000
 const CLOSE_LEAST: int = 8
 const CLOSE_MOST: int = 512
+const CLOSE_FRAMED: int = 128
 const TAGS: Array[int] = [TileStore.GEOMETRY]
 const PLACED: StringName = &"placed"
 
@@ -439,13 +440,13 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 		settle_knowledge(catalogue)
 		if _closing == null:
 			if _facts == null:
-				_facts = _start_facts(catalogue)
+				_facts = _start_facts(catalogue, block)
 				continue
 			if not block and not FanOut.finished(_facts.group):
 				return false
 			FanOut.wait(_facts.group)
 			_closing = _facts
-			_facts = _start_facts(catalogue)
+			_facts = _start_facts(catalogue, block)
 		while _closing.kept < _closing.ids.size():
 			var id: String = _closing.ids[_closing.kept]
 			if not _walls.has(id):
@@ -457,8 +458,8 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 		_closing = null
 	return _dropped.is_empty()
 
-func _start_facts(catalogue: MapCatalogue) -> FactsBatch:
-	var most: int = CLOSE_MOST if FanOut.may_fan_out() else CLOSE_LEAST
+func _start_facts(catalogue: MapCatalogue, block: bool) -> FactsBatch:
+	var most: int = CLOSE_LEAST if not FanOut.may_fan_out() else CLOSE_MOST if block else CLOSE_FRAMED
 	var ids: Array[String] = []
 	while not _to_close.is_empty() and ids.size() < most:
 		var id: String = _to_close.pop_back()
