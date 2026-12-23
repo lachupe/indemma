@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Cover bias"
+owner: "Vegetation"
 verification: {"scenario": "A ground cover bush changes level at 83 and 28 px of its own height on every preset, and no batch is made without its scale"}
 topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "cover_plan_smoke"
-implementers: ["Cover bias"]
-stage: "in-progress"
-branch: "fix/1502-cover-bias-1222"
+implementers: ["Cover bias", "Vegetation"]
+stage: "handed-over"
+branch: "fix/1502-cover-alone-1223@7a111fbdf4"
 worktree: "mume3d-coverbias"
-assignment: {"session": "Cover bias", "name": "Cover bias", "machine": "archalpha", "worktree": "mume3d-coverbias", "branch": "fix/1502-cover-bias-1222", "started": "2026-12-22T11:28:00Z"}
+stage_note: "Full bush fix, chosen by the user on 2026-12-23 over the cheaper version (\"Yes, land it\"). Landing gate passed on this commit; no bake. Replaces fix/1502-cover-bias-1222."
+assignment: {"session": "Cover bias", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-coverbias", "branch": "fix/1502-cover-alone-1223@7a111fbdf4", "started": "2026-12-23T08:00:38Z"}
 ---
 
 # FIX.1502 — Bushes of the ground cover are drawn in their coarsest shape even close up, on every graphics setting
