@@ -1,13 +1,14 @@
 # 0534 — Another client may connect to the running game, and MMapper's commands come back as a layer
 Status: accepted
 Date: 2026-12-23   Decided by: the user
-Tags: client, input, protocol, testing   Tickets: FEAT.737, FEAT.738, FEAT.720, FEAT.744
+Tags: client, input, protocol, testing   Tickets: FEAT.737, FEAT.738, FEAT.720, FEAT.744, FEAT.747
 Changes: 0470 items 4 and 14
 
 ## Evidence
 - 2026-12-23: "normal connection for normal client, which you can also use for deep debugging though the normal tools we offer."
 - 2026-12-23: "a sort of compatibility mode with some mmapper commands ... a layer they enable / disable in settings."
 - 2026-12-23: "you need some access to the direct mume link data, as it comes and without client interference."; on the plan of `Indemma.Wire`: "Build it"
+- 2026-12-23: "i want you to be able to tell, that this was 2 packets, joined, as this original text, with this line endings, got processed by this and that actions"; "check if the tcp part is possible without much fuss"
 
 ## Context
 FEAT.720 gave an agent a way into the running game of its own: a call file, tokens, a protocol, bound to the developer options.
@@ -28,6 +29,10 @@ It carries the same text and the same typed lines a MUD client's connection carr
 5. A connected client may also ask for MUME's bytes, both ways, as they pass and before the client reads them (GMCP `Indemma.Wire`, base64). They are
    taken where MMapper's core has undone MUME's compression, for a listener that comes later could not. They are exact, but a piece that holds the pass
    phrase or the account's name is masked, marked and keeps its place and size. It only listens. Test sessions keep the same form.
+6. While the bytes are recorded the core says with each package what it was made from: a line or telnet message of MUME's with its places in the
+   bytes, a timer, the client, the connection. It is stamped where the core handles the line and travels with a line that is held back; it is never
+   guessed from content or time. The client adds each read of the socket, what the rules and actions did, and the places on the screen, and
+   `trace` tells them together. A read stands for the network packet: packets that came within the same millisecond are one read, and TLS hides them.
 
 ## Why
 One way in, the way every MUD client knows, in place of two; and players who come from MMapper keep the lines on their keys.
