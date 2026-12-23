@@ -91,7 +91,7 @@ static func way_out_far(view: MapRoomView, catalogue: MapCatalogue, direction: S
 	var frame: StringName = catalogue.layout.frame_of(view.id)
 	if catalogue.layout.miniature_space(frame):
 		return ""
-	var far: String = KnownExits.target(catalogue, view.id, direction)
+	var far: String = BakedRooms.exit_word(catalogue, view.id, direction, "target")
 	return far if catalogue.rooms.has(far) and leads_out(catalogue.layout, frame, catalogue.layout.frame_of(far)) else ""
 
 static func may_name(catalogue: MapCatalogue, id: String, direction: String, far: String) -> bool:
