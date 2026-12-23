@@ -17357,7 +17357,28 @@
    "ticket": "FIX.1475",
    "state": "settled"
   }
- ],
+ ,
+ {
+  "id": "floor.picture_file",
+  "sees": "the prepared pictures of a room floor (where road, border and shore lie) and which one a room takes: the file floor_pictures.bin is a table of rows by digest of the room's floor numbers, each row with its picture; no row means the floor is drawn plain, a row with flags 0 means it needs none",
+  "stage": "6 game",
+  "owner": "data/floor_pictures_layout.json",
+  "record": "data/world/floor_pictures.bin (written by the bake step 8ue)",
+  "readers": [
+   "src/shared/rooms/floor_pictures.gd",
+   "src/runtime/rooms/floor_picture_job.gd"
+  ],
+  "mirrors": [],
+  "forbid": [],
+  "guards": [
+   "tests/test_floor_picture_layout.py",
+   "tests/floor_pictures_smoke.gd"
+  ],
+  "drawn_check": "",
+  "ticket": "PERF.214",
+  "state": "open"
+ }
+],
  "mirror_phrases": {
   "pattern": "(?i)(mirror of|same rule as [A-Z][A-Za-z]+\\.|as the (game|client) (does|reads|draws|stands))",
   "paths": [
