@@ -96,3 +96,7 @@ Place a closed gate on the north side of 119701 (hand way/door line with an inst
 ## Status 2026-12-23
 
 Looked into today; it waits on a model: a black portal of seven stone blocks. stand-in next_cave_door_iron 3.4 m on the north wall; no request row for the real portal in docs/model-requests.md
+
+## Model approved 2026-12-24
+
+The user approved the new model for this place: "Yes" (MAPEDIT.731: "Yes, both", the cot and the floor hole). Being made with Meshy; branch mapedit/model-requests-1223.
