@@ -292,12 +292,6 @@ func open(tab: String = "") -> void:
 	show_tab_content()
 	place()
 
-func toggle(tab: String) -> void:
-	if visible and current() == tab:
-		close()
-	else:
-		open(tab)
-
 func close() -> void:
 	visible = false
 

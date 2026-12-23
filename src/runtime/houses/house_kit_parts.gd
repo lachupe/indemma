@@ -484,6 +484,15 @@ static func hang_sign(post: Node3D, emblem: String) -> MeshInstance3D:
 	return board
 
 
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for emblem: String in SignKit.PAINTED:
+		var holder := Node3D.new()
+		hang_sign(holder, emblem)
+		drawn.append({"piece": holder})
+	return drawn
+
+
 static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:
 	var size := point(row, "size")
 	var made := triple(TypedRead.arr(spec, "made"))

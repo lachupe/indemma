@@ -553,7 +553,7 @@ func check_paced_threshold() -> void:
 	budget.log_path = folder.path_join("paced.jsonl")
 	var was: int = Engine.max_fps
 	Engine.max_fps = 30
-	check(budget.long_frame_usec() == 1000000 / 30 + 8000, "at 30 fps a frame is long past 41 ms")
+	check(FrameBudget.long_frame_usec() == 1000000 / 30 + 8000, "at 30 fps a frame is long past 41 ms")
 	budget.close_frame(33400, 9000)
 	budget.close_frame(33400)
 	budget.flush()
@@ -568,7 +568,7 @@ func check_paced_threshold() -> void:
 		check(first is Dictionary and float((first as Dictionary).get("work_ms", 0.0)) == 30.0,
 			"the line gives the frame's work (%s)" % lines[0])
 	Engine.max_fps = 60
-	check(budget.long_frame_usec() == 25000, "at 60 fps past 25 ms")
+	check(FrameBudget.long_frame_usec() == 25000, "at 60 fps past 25 ms")
 	Engine.max_fps = was
 
 func check_attribution() -> void:

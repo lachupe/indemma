@@ -202,6 +202,7 @@ func run() -> void:
 		if feature is CharItemsScript:
 			char_items_count += 1
 	check(char_items_count == 1, "and only once: %d" % char_items_count)
+	items.set_process(false)
 	var window: Control = inventory.window
 	check(app.hud.popup_layer.is_ancestor_of(window) and app.hud.windows.taken.has(window),
 		"the window stands standalone in the HUD's popup layer")
@@ -388,9 +389,11 @@ func run() -> void:
 	frame("MMapper.Char.Item", {"action": "remove", "item": "a diamond ring", "text": "You stop using a diamond ring."})
 	await settle()
 	check(window.slot_cell("finger", 1).is_empty(), "a ring taken off leaves its finger")
-	var last: Control = window.cell_for("inventory", INVENTORY.size())
-	check(last != null and last.item.get("name") == "a diamond ring" and bool(last.item.get("guessed", false)),
-		"and joins what is carried, marked as not yet listed")
+	var newest: Control = window.cell_for("inventory", 0)
+	check(newest != null and newest.item.get("name") == "a diamond ring" and bool(newest.item.get("guessed", false)),
+		"and stands first in what is carried, as MUME lists it, marked as not yet listed")
+	window.choose_tab(0, false)
+	check(window.container_note.text == CharItemsScript.READING, "the window says it reads the inventory again: %s" % window.container_note.text)
 	frame("MMapper.Char.Item", {"action": "wear", "item": "a copper ring", "place": "right finger", "slot": "finger",
 		"text": "You put a copper ring on your right finger."})
 	await settle()
@@ -399,7 +402,7 @@ func run() -> void:
 		"text": "You get a flask of orkish draught from a leather backpack."})
 	await settle()
 	check(inventory.model.contents_of("used|backpack|1").items[2].count == 11, "a flask taken out counts the backpack's down")
-	check(inventory.model.inventory.back().name == "a flask of orkish draught", "and is carried")
+	check(inventory.model.inventory.front().name == "a flask of orkish draught", "and is carried")
 	frame("MMapper.Char.Item", {"action": "drop", "item": "the wafer", "text": "You drop the wafer."})
 	await settle()
 	check(inventory.model.find_in(inventory.model.inventory, "a lembas wafer") < 0, "a wafer dropped is gone")
@@ -411,6 +414,8 @@ func run() -> void:
 	await settle()
 	check(inventory.model.inventory.size() == INVENTORY.size() and not bool(inventory.model.inventory[2].get("guessed", false)),
 		"the next listing has the last word")
+	check(window.container_note.text != CharItemsScript.READING, "and the note about reading goes: %s" % window.container_note.text)
+	window.choose_tab(2, false)
 
 	# -- Keys --
 	# What the keys caused, without the window's own polls (equipment, inventory, the room), which go out on the
@@ -820,6 +825,7 @@ func run() -> void:
 	check(inventory.request_inventory_poll(), "legacy bridge allows one inventory poll")
 	before_poll = link.sent.size()
 	check(not inventory.request_inventory_poll() and link.sent.size() == before_poll, "legacy poll cannot flood while waiting for listing")
+	frame("MMapper.Char.Inventory", {"owner": "you", "items": []})
 	inventory.close()
 
 
@@ -833,36 +839,40 @@ func run() -> void:
 	frame("MMapper.Char.Item", {"action": "receive", "item": "a loaf of bread", "other": "Zhuk"})
 	frame("MMapper.Char.Item", {"action": "receive", "item": "a metal helmet", "other": "Stolb"})
 	inventory._process(0)
+	items.process_frame_work(CharItemsScript.DOUBT_WAIT_S)
 	check(link.sent.size() == before_poll, "gifts do not overlap the active command")
 	frame("MMapper.Char.Command", {"id": "giftread", "status": "observed"})
-	inventory._process(0)
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
 	check(link.sent.size() == before_poll + 1 and link.sent.back() == "inventory", "gift burst triggers one carried inventory refresh")
 	frame("MMapper.Char.Command", {"id": "giftinv", "command": "inventory", "status": "pending"})
 	frame("MMapper.Char.Inventory", {"owner": "you", "items": [{"name": "a silvan satchel", "count": 1}, {"name": "a water skin", "count": 1}, {"name": "a glass vial", "count": 1}, {"name": "a metal flask", "count": 1}]})
 	frame("MMapper.Char.Command", {"id": "giftinv", "status": "observed"})
-	check(not inventory._received_item_pending and inventory._recovery_commands.is_empty(), "gift refresh does not trigger container scans")
+	check(not items.carried_doubted and inventory._recovery_commands.is_empty(), "gift refresh does not trigger container scans")
 	frame("MMapper.Char.Command", {"id": "typedlook", "command": "look", "status": "pending"})
 	frame("MMapper.Char.Item", {"action": "receive", "item": "a loaf of bread"})
 	before_poll = link.sent.size()
 	inventory._process(0)
+	items.process_frame_work(CharItemsScript.DOUBT_WAIT_S)
 	check(link.sent.size() == before_poll and not inventory.request_ground(), "gift refresh waits for tracked terminal command too")
 	frame("MMapper.Char.Command", {"id": "typedlook", "status": "observed"})
-	inventory._process(0)
+	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
 	check(link.sent.size() == before_poll + 1 and link.sent.back() == "inventory", "gift refresh follows terminal command outcome")
 	frame("MMapper.Char.Command", {"id": "typedgiftinv", "command": "inventory", "status": "pending"})
+	frame("MMapper.Char.Inventory", {"owner": "you", "items": [{"name": "a loaf of bread", "count": 1}, {"name": "a silvan satchel", "count": 1}, {"name": "a water skin", "count": 1}, {"name": "a glass vial", "count": 1}, {"name": "a metal flask", "count": 1}]})
 	frame("MMapper.Char.Command", {"id": "typedgiftinv", "status": "observed"})
 	frame("MMapper.Char.Container", {"keyword": "satchel", "where": "carried", "target": "inventory.satchel", "snapshotId": "satchel1", "items": [helmet]})
 	check(inventory.model.contents_of("carried|satchel|1").items.size() == 1, "satchel listing populates its tab")
 	window.choose_tab(0, false)
-	window.context_for(window.cell_for("inventory", 1))
+	window.context_for(window.cell_for("inventory", 2))
 	check(window.quick_actions.any(func(a: Dictionary) -> bool: return a.get("verb") == "drink"), "skin has Drink action")
 	window.context_menu.hide()
 	window.open_destinations("pour")
 	check(window.destinations.any(func(d: Dictionary) -> bool: return d.label.begins_with("a glass vial")), "pour chooser includes vial")
 	check(window.destinations.any(func(d: Dictionary) -> bool: return d.label.begins_with("a metal flask")), "pour chooser includes flask")
 	window.destination_dialog.hide()
-	var skin_source: Dictionary = window.cell_for("inventory", 1).source()
-	var vial_source: Dictionary = window.cell_for("inventory", 2).source()
+	var skin_source: Dictionary = window.cell_for("inventory", 2).source()
+	var vial_source: Dictionary = window.cell_for("inventory", 3).source()
 	check(inventory.pour_liquid({}, skin_source, true) and link.sent.back() == "pour water inventory.skin", "room-water refill uses MUME pour syntax")
 	frame("MMapper.Char.Command", {"id": "water", "command": "pour water inventory.skin", "status": "pending"})
 	frame("MMapper.Char.Command", {"id": "water", "status": "unknown"})
@@ -877,7 +887,9 @@ func run() -> void:
 	before_poll = link.sent.size()
 	frame("MMapper.Char.Item", {"action": "receive", "item": "a loaf of bread"})
 	inventory._process(0)
-	check(link.sent.size() == before_poll, "gift while closed sends no automatic query")
+	check(link.sent.size() == before_poll, "a closed window asks nothing after a gift")
+	items.process_frame_work(CharItemsScript.DOUBT_WAIT_S)
+	check(link.sent.slice(before_poll) == ["inventory"], "what is carried is read again with the window closed too: %s" % [link.sent.slice(before_poll)])
 
 	# -- Give mode (FEAT.58): the window titled "Give to <name>", a click on a carried item gives it, coins ask an amount --
 	inventory.close()

@@ -14,6 +14,8 @@ func run() -> void:
 	await work_checks()
 	await rite_checks()
 	await sneak_checks()
+	await veil_checks()
+	await others_veil_checks()
 	await fought_checks()
 	await home_checks()
 	await cut_checks()
@@ -164,7 +166,7 @@ func kill_checks() -> void:
 	var orc: EntityView = occupants.views[10]
 	var slain: Array[bool] = []
 	var told: Array[String] = []
-	(room["director"] as CombatDirector).notice.connect(func(text: String) -> void: told.append(text))
+	(room["director"] as CombatDirector).notice.connect(func(text: String, _kind: String) -> void: told.append(text))
 	(room["director"] as CombatDirector).slain.connect(func(_event: Dictionary, _view: EntityView) -> void: slain.append(true))
 	feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "a burly orc"})
 	feed.receive(EVENT, {"kind": "death", "actor": "a burly orc"})
@@ -304,6 +306,73 @@ func avoided_checks() -> void:
 	feed = room["feed"]
 	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "detail": "avoided", "actor": "an experienced trapper", "target": "you"})
 	check(await until(func() -> bool: return actor.actions.acting == "dodge"), "the player dodges one from behind too")
+	await end_room(room)
+
+func opacity(view: EntityView) -> Vector2:
+	var span := Vector2(INF, 0.0)
+	for node: Node in view.model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh.get_parent() is FireView or mesh.mesh == null:
+			continue
+		for surface: int in range(mesh.mesh.get_surface_count()):
+			var look := mesh.get_active_material(surface) as BaseMaterial3D
+			if look != null:
+				span = Vector2(minf(span.x, look.albedo_color.a), maxf(span.y, look.albedo_color.a))
+	return span
+
+func veiled_all(view: EntityView) -> bool:
+	return opacity(view).is_equal_approx(Vector2.ONE * (1.0 - BodyFade.VEIL))
+
+func veil_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	var modes := CharModes.new()
+	modes.changed.connect(func(_key: String) -> void: SkillActs.wear(actor, modes))
+	check(opacity(actor).is_equal_approx(Vector2.ONE), "a body is solid: %s" % opacity(actor))
+	modes.receive(Protocol.CHAR_VITALS, {"hidden": true})
+	check(veiled_all(actor), "one hidden is a little see-through, every part alike: %s" % opacity(actor))
+	check(BodyFade.VEIL <= 0.4 and is_equal_approx(actor.plate.shown, 1.0), "but easy to find, its name whole")
+	actor.fader.fade_to(1.0, 0.0)
+	actor.fader.fade_to(0.0, 0.0)
+	check(veiled_all(actor), "going out of sight and back leaves the veil")
+	actor.rebody({"model": EntityView.MODEL_ROOT + EntityView.MODELS[1], "height": EntityView.HEIGHT}, "You")
+	check(actor.model != null and veiled_all(actor), "a new body is veiled as the old one")
+	check(actor.hang_accessory("light", {"at": "hand"}) != null and veiled_all(actor), "and what it takes in hand: %s" % opacity(actor))
+	actor.marks.set_spirit(true)
+	actor.marks.set_spirit(false)
+	check(veiled_all(actor), "a spirit no more, it is veiled again")
+	actor.dead = true
+	check(opacity(actor).is_equal_approx(Vector2.ONE), "the dead are solid")
+	actor.dead = false
+	check(veiled_all(actor), "alive again and still hidden")
+	modes.receive(Protocol.CHAR_VITALS, {"hidden": false})
+	check(opacity(actor).is_equal_approx(Vector2.ONE), "found, it is solid")
+	modes.receive(Protocol.CHAR_VITALS, {"hidden": true})
+	modes.clear()
+	check(opacity(actor).is_equal_approx(Vector2.ONE) and not actor.hiding, "a lost link leaves nobody hidden")
+	modes.free()
+	await end_room(room)
+
+func others_veil_checks() -> void:
+	var room: Dictionary = await fight_room(["a thief", "a thief"])
+	var occupants: RoomOccupants = room["occupants"]
+	var chars: RoomChars = room["chars"]
+	var director: CombatDirector = room["director"]
+	var first: EntityView = occupants.views[10]
+	var second: EntityView = occupants.views[11]
+	director.acts.on_stealth("sneak-arrive", "a thief", "west")
+	check(second.sneaking and second.veiled and not first.veiled, "the one who came last is the one who sneaked in")
+	director.acts.step(CombatBlows.now_seconds(director) + 60.0)
+	check(not second.sneaking and not second.veiled, "standing there it is whole again")
+	chars.apply_remove(10)
+	director.acts.on_stealth("sneak-move", "a thief", "west")
+	check(first.sneaking and first.veiled and not second.veiled, "one already out of Room.Chars is the one who sneaks off")
+	director.acts.on_stealth("sneak-arrive", "a thief", "west")
+	director.acts.on_stealth("hide-leave", "a thief", "")
+	check(not second.veiled, "leaving a hiding place shows it whole")
+	director.acts.on_stealth("sneak-arrive", "a thief", "west")
+	director.acts.forget()
+	check(not second.veiled and not second.sneaking, "and so does the session's end")
 	await end_room(room)
 
 func absorbed_checks() -> void:

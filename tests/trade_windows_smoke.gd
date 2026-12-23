@@ -578,7 +578,7 @@ func bare_explorer() -> void:
 	asked = last_request()
 	check(asked.get("action") == "shop.sell" and asked.get("items") == ["wafer", "wafer"], "a stack is sold piece by piece: %s" % asked)
 	finish()
-	(feature.shop.yours_controls["helm"]["tick"] as CheckBox).button_pressed = true
+	feature.shop.pick_yours("helm")
 	(feature.shop.yours_controls["2.helm"]["tick"] as CheckBox).button_pressed = true
 	feature.shop.sell_ticked.pressed.emit()
 	feature.shop.confirm_yes.pressed.emit()
@@ -795,6 +795,16 @@ func bare_explorer() -> void:
 	await settle(2)
 	await key(KEY_Q)
 	check(probe.heard.has(KEY_Q), "with a window open and nothing typed in, a letter goes on to its play key")
+	feature.close_all()
+	probe.heard.clear()
+	feature.ensure_trophies().show()
+	await settle(2)
+	feature.trophies.search.grab_focus()
+	await key(KEY_Q)
+	await key(KEY_M)
+	check(feature.typing() and probe.heard.is_empty(),
+		"a search typed in keeps every letter, a #window key's too: %s" % [probe.heard])
+	feature.trophies.search.release_focus()
 	feature.close_all()
 	probe.queue_free()
 

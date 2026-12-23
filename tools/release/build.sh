@@ -73,7 +73,7 @@ else
   rm -rf .godot/exported
   (( export_status == 0 )) && [[ -s "$full/mobile.pck" ]] \
     || { echo "build.sh: the Mobile export failed; see $out/export-mobile.log" >&2; exit 1; }
-  baked_args=(--baked "$full/mobile.pck")
+  baked_args=(--baked "$full/mobile.pck" --export-log "$out/export.log" --export-log "$out/export-mobile.log")
   echo "build.sh: exporting the launcher" >&2
   nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" tools/godot_slot.sh ./run.sh --headless \
     --export-pack "Launcher" "$out/launcher.pck" > "$out/export-launcher.log" 2>&1 \
@@ -166,7 +166,7 @@ LAUNCH
 chmod +x "$out/launcher.sh"
 fi
 awk 'NR==1 && $0=="---" {skip=1; next} skip && $0=="---" {skip=0; next} !skip' docs/map-model.md > "$out/MAP-MODEL.md"
-python3 - "$out" "${exported:+test}" <<'CHECK' || exit 1
+python3 - "$out" <<'CHECK' || exit 1
 import json, os, sys
 sys.path.insert(0, "tools/release")
 import packer
@@ -182,9 +182,5 @@ named = {c["file"] for p in manifest["packs"] for item in (p.get("parts") or [p]
 loose += ["chunks/" + f for f in os.listdir(os.path.join(out, "chunks")) if f not in named]
 if loose:
     sys.exit("build.sh: loose files in the release: " + ", ".join(loose))
-_, code_files = packer.read_pck(os.path.join(out, packer.CODE_FILE))
-for renderer, folder in (("Forward+", packer.BAKED_SHADERS), ("Mobile", packer.BAKED_MOBILE)):
-    if sys.argv[2] != "test" and not any(f.path.startswith(folder) for f in code_files):
-        sys.exit("build.sh: the code pack holds no baked " + renderer + " shaders (" + folder + ")")
 CHECK
 echo "build.sh: done: $out (release $release)" >&2

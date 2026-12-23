@@ -465,6 +465,9 @@ static func ink(control: Control, token: StringName) -> Color:
 		return control.get_theme_color(token, UiTheme.TOKEN_TYPE)
 	return UiTheme.live(token)
 
+static func told(colour: String, otherwise: Color) -> Color:
+	return Color.from_string(colour, otherwise)
+
 static func fade(alpha: float) -> Color:
 	return Color(1.0, 1.0, 1.0, alpha)
 
