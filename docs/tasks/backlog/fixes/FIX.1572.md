@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "roofless-temple:8015:orbit:0:0.9:40 shows the white tile slopes with no dark wedges"}
 topic_plan: "self"
 fast_check: "hard_edges_smoke, elven_roof_smoke, tests/test_meshy_install.py"
 deep_check: "picture check in the next capture round"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/roofs-1572-1223"
+worktree: "mume3d-roofs-1572"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-roofs-1572", "branch": "fix/roofs-1572-1223", "started": "2026-12-23T16:48:51Z"}
 ---
 
 # FIX.1572 — Elven hipped roofs: long dark streaks across the south slopes (8015 and the row north of it)
