@@ -67,3 +67,7 @@ Implemented: nothing
 Validation: none
 Next action: the mob model census, ranked, with smobs marked
 Blockers / unverified: none
+
+## Note 2026-12-23
+
+Full detail, 2026-12-23 (branch feat/full-detail-animals): the 14 Tripo animals of 2026-10-09 (fish, songbird, mallard, swan, crow, snake, bat, beetle, rabbit, mouse, squirrel, lizard, pig, sheep) had been cut to 800-2,000 triangles and 512 px by us. The user: Yes, restore them. Their whole meshes (about 3,000 triangles) and 1024 px skins are back; skeletons and clips are unchanged. Scripts and sheets: keep/tripo/full-detail-1223.
