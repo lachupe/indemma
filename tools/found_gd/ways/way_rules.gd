@@ -546,7 +546,7 @@ static func ground_support(layout: MapLayout, id: String, way: Dictionary) -> Di
 			"normal": [snappedf(out.x, 0.01), snappedf(-out.z, 0.01)]}
 		if way.has("deck_ladder"):
 			var ladder: Dictionary = way["deck_ladder"]
-			var foot: Vector3 = ladder["foot"]
+			var foot: Vector3 = ladder.get("base", ladder["foot"])
 			found["pier"] = bool(ladder["pier"])
 			found["line"] = [[snappedf(head.x, 0.01), snappedf(-head.z, 0.01), snappedf(head.y, 0.01)],
 				[snappedf(foot.x, 0.01), snappedf(-foot.z, 0.01), snappedf(foot.y, 0.01)]]

@@ -22,7 +22,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from bake.room_rules.room_facts import presentation
-from bake.ways import deck_ends, way_lean
+from bake.ways import deck_ends, ground_anchor, way_lean
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 BRIDGE = re.compile(r"\bbridge\b", re.I)
@@ -226,14 +226,26 @@ def ladder_of(case):
     return {key: list(value) if isinstance(value, tuple) else value for key, value in found.items()}
 
 
+def support_of(case):
+    land = DeckLand(dict(case, spans=True, held=True, height={"kind": "flat", "args": [0.0]}, deck="", under=""))
+    return json.loads(json.dumps(ground_anchor.ground_support(land, case["rid"], case["way"])))
+
+
 def lean_of(case):
     result = json.loads(json.dumps(case["result"]))
     far = case["far"]
+    stub = case.get("stub", {})
+    modelled = case.get("modelled", [])
+    refit = stub.get("refit")
+
+    def plate_fitted(rid, anchor):
+        return dict(anchor, **refit) if refit else anchor
+
     ctx = SimpleNamespace(laid=SimpleNamespace(rooms={}, frame_of=lambda rid: "", cell_of=lambda rid: (0, 0, 0)), w=world_of({"a": {}}), land=None, shell=set(), far=lambda rid, direction: far.get(direction, ""),
                           way_up_of=lambda rid, other: json.loads(json.dumps(case["column"])), depths=lambda rid: [0.5] * 4,
-                          modelled=lambda rid, direction: False, hand_stairwell=lambda rid, direction: False, plate_fitted=lambda rid, anchor: anchor)
-    with mock.patch.object(way_lean, "face_sides", return_value=[False] * 4), \
-            mock.patch.object(presentation, "stands_aloft", return_value=False):
+                          modelled=lambda rid, direction: direction in modelled, hand_stairwell=lambda rid, direction: False, plate_fitted=plate_fitted)
+    with mock.patch.object(way_lean, "face_sides", return_value=stub.get("faces", [False] * 4)), \
+            mock.patch.object(presentation, "stands_aloft", return_value=bool(stub.get("aloft", False))):
         way_lean.lean(ctx, "a", result, {}, [False] * 4)
     return json.loads(json.dumps(result))
 
@@ -314,10 +326,26 @@ class WayRulesParity(unittest.TestCase):
             with self.subTest(case["name"]):
                 self.assertTrue(agree(lean_of(case), case["after"]), (lean_of(case), case["after"]))
 
+    def test_the_support_line_of_a_deck_ladder_ends_at_its_base_else_its_foot(self):
+        for case in self.cases["supports"]:
+            with self.subTest(case["name"]):
+                self.assertTrue(agree(support_of(case), case["support"]), (support_of(case), case["support"]))
+        based = [case for case in self.cases["supports"] if "base" in case["way"]["deck_ladder"]]
+        footed = [case for case in self.cases["supports"] if "base" not in case["way"]["deck_ladder"]]
+        self.assertTrue(based and footed, "a ladder with a base and one without")
+        for case in based:
+            self.assertAlmostEqual(case["support"]["line"][1][2], case["way"]["deck_ladder"]["base"][1], delta=0.011)
+        for case in footed:
+            self.assertAlmostEqual(case["support"]["line"][1][2], case["way"]["deck_ladder"]["foot"][1], delta=0.011)
+
+    def test_a_pier_spot_is_taken_before_a_high_bank(self):
+        found = {case["name"]: case["ladder"] for case in self.cases["ladders"]}
+        self.assertTrue(found["a pier spot is taken before a high bank"]["pier"])
+
     def test_the_fixture_holds_a_hung_a_shared_a_swapped_and_a_free_climb(self):
         after = {case["name"]: case["after"] for case in self.cases["lean"]}
         kinds = {anchor.get("support", {}).get("kind", "") for result in after.values() for anchor in result.values()}
-        self.assertTrue({"hang", "none", "hand"} <= kinds)
+        self.assertTrue({"hang", "none", "hand", "model", "face", "tree"} <= kinds)
         self.assertTrue(any(anchor.get("support", {}).get("column") for result in after.values() for anchor in result.values()))
         self.assertTrue(any("climbed" in anchor for result in after.values() for anchor in result.values()))
 

@@ -123,7 +123,23 @@ func stand_free_checks(cases: Array) -> void:
 		check(not free.has("climbed"), name + ": a free way is no climbed kind turned")
 		check_eq(var_to_str(anchor), var_to_str(kept), name + ": the anchor given is not changed")
 
+func listed(value: Variant) -> Variant:
+	if value is Vector3:
+		return [(value as Vector3).x, (value as Vector3).y, (value as Vector3).z]
+	if value is Vector2:
+		return [(value as Vector2).x, (value as Vector2).y]
+	if value is PackedFloat32Array or value is PackedFloat64Array:
+		var items: Array = []
+		for item: Variant in value:
+			items.append(item)
+		return items
+	return value
+
 func near(got: Variant, want: Variant) -> bool:
+	if want == null:
+		return got == null
+	if got == null:
+		return false
 	if want is Dictionary:
 		if not got is Dictionary or (got as Dictionary).size() != (want as Dictionary).size():
 			return false
@@ -132,15 +148,11 @@ func near(got: Variant, want: Variant) -> bool:
 				return false
 		return true
 	if want is Array:
-		if not (got is Array or got is PackedFloat32Array or got is PackedFloat64Array):
+		var items: Variant = listed(got)
+		if not items is Array or (items as Array).size() != (want as Array).size():
 			return false
-		var items: Array = []
-		for item: Variant in got:
-			items.append(item)
-		if items.size() != (want as Array).size():
-			return false
-		for i: int in range(items.size()):
-			if not near(items[i], (want as Array)[i]):
+		for i: int in range((items as Array).size()):
+			if not near((items as Array)[i], (want as Array)[i]):
 				return false
 		return true
 	if want is float or want is int:
@@ -169,16 +181,45 @@ func ladder_checks(cases: Array) -> void:
 		var want: Dictionary = TypedRead.dict(case, "ladder")
 		check(near(got, want), name + ": the ladder hung beside the deck, got " + var_to_str(got) + " and the bake says " + var_to_str(want))
 
+func vec3(value: Variant) -> Vector3:
+	var items: Array = value
+	return Vector3(float(items[0]), float(items[1]), float(items[2]))
+
+func support_checks(cases: Array) -> void:
+	check(not cases.is_empty(), "the fixture has support cases")
+	for raw: Variant in cases:
+		var case: Dictionary = TypedRead.dict_of(raw)
+		var name: String = TypedRead.text(case, "name")
+		var layout := FakeLayout.new(MapCatalogue.new())
+		layout.rects = TypedRead.dict(case, "rects")
+		var way: Dictionary = TypedRead.dict(case, "way").duplicate(true)
+		way["a"] = vec3(way["a"])
+		way["b"] = vec3(way["b"])
+		var ladder: Dictionary = (way["deck_ladder"] as Dictionary)
+		for key: String in ["head", "foot", "out", "base"]:
+			if ladder.has(key):
+				ladder[key] = vec3(ladder[key])
+		var got: Dictionary = WayRules.ground_support(layout, TypedRead.text(case, "rid"), way)
+		var want: Dictionary = TypedRead.dict(case, "support")
+		check(near(got, want), name + ": the line a ladder hangs on, got " + var_to_str(got) + " and the bake says " + var_to_str(want))
+
 func lean_checks(cases: Array) -> void:
 	check(not cases.is_empty(), "the fixture has lean cases")
 	for raw: Variant in cases:
 		var case: Dictionary = TypedRead.dict_of(raw)
 		var name: String = TypedRead.text(case, "name")
+		if case.has("stub"):
+			continue
 		var fars: Dictionary = TypedRead.dict(case, "far")
 		var rooms: Dictionary = {"a": {"terrain": "FIELD", "exits": fars}, "b": {"terrain": "FIELD", "exits": {"up": "a"}}}
 		var built: Array = scene(rooms)
 		var map: MapCatalogue = built[0]
 		var overlay: MapOverlay = built[1]
+		var models: Dictionary = {}
+		for held: Variant in TypedRead.arr(case, "modelled"):
+			models[str(held)] = "a_model"
+		if not models.is_empty():
+			overlay.set_room_entry("a", {"way_models": models})
 		var cache: Dictionary = {}
 		var key: String = "%d|%d|%d|b|up" % [map.get_instance_id(), overlay.get_instance_id(), map.layout.get_instance_id()]
 		cache[key] = {"up": TypedRead.dict(case, "column")}
@@ -196,6 +237,7 @@ func run() -> void:
 	run_out_checks(TypedRead.arr(fixture, "run_out"))
 	stand_free_checks(TypedRead.arr(fixture, "stand_free"))
 	ladder_checks(TypedRead.arr(fixture, "ladders"))
+	support_checks(TypedRead.arr(fixture, "supports"))
 	lean_checks(TypedRead.arr(fixture, "lean"))
 	if failed:
 		end_test(1)
