@@ -90,9 +90,13 @@ def marshiness(rooms):
             around = [cells.get((room["x"] + dx, room["y"] + dy, room["z"]), ()) for dx, dy in OFFSETS]
             if all(rooms[q]["terrain"] not in water for side in around for q in side):
                 value = 0.2
-        for text in (name, desc) if value is None else ():
+        beside = False
+        for of_name, text in ((True, name), (False, desc)) if value is None else ():
             text = words.MARSH_BY_DIRECTION.sub(" ", text)
-            marshy, streamy = bool(words.MARSH_ROOM.search(text)), bool(stream.search(text))
+            marshy, streamy = bool(words.MARSH_ROOM.search(text)), bool(stream.search(text)) or beside
+            if of_name and streamy and not marshy and words.BESIDE_WATER.search(text):
+                beside = True
+                continue
             if marshy and not streamy:
                 value = 1.0
             elif streamy and not marshy:
