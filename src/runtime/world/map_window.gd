@@ -1654,6 +1654,10 @@ func renew_stand_ins(node: Node) -> bool:
 		return true
 	return false
 
+func forget_wall_facts(ids: Array[String]) -> void:
+	if catalogue != null:
+		RoomFill.of(catalogue).forget_closures(catalogue, ids)
+
 func rebuild_rooms(ids: Array[String]) -> void:
 	resting_pool.soil_near = {}
 	var rebuilt: bool = false
