@@ -26,6 +26,23 @@ class PlantedClock extends WorkerClock:
 		return not busy
 
 
+class NeverCompiled extends WorkerClock:
+	func readable() -> bool:
+		return true
+
+	func restart() -> void:
+		pass
+
+	func working() -> bool:
+		return false
+
+	func compiled() -> bool:
+		return false
+
+	func through() -> bool:
+		return false
+
+
 class UnreadClock extends WorkerClock:
 	func readable() -> bool:
 		return false
@@ -42,6 +59,8 @@ func run() -> void:
 	await check_view_that_never_comes()
 	await check_batch_gives_up()
 	await check_quit()
+	check_flicker()
+	check_first_view_join()
 	await check_minimised_hold()
 	await check_minimised_reveal()
 	await check_minimised_wait()
@@ -267,7 +286,7 @@ func check_minimised_hold() -> void:
 	check(warmup.holding_view() and not warmup.capped, "a window that is not drawn holds the view for twenty minutes and gives up on nothing")
 	drawing[0] = true
 	let_pass(warmup, CompileStall.MOST_MS / 1000 - 1)
-	check(warmup.holding_view() and not warmup.capped, "drawing again starts the count afresh")
+	check(warmup.holding_view() and not warmup.capped, "drawing again counts from there, not from before")
 	let_pass(warmup, 5)
 	check(not warmup.holding_view() and warmup.capped, "and a true hang while drawing still ends past the limit")
 	await let_go(warmup)
@@ -279,13 +298,44 @@ func check_minimised_reveal() -> void:
 	await until_loaded(warmup)
 	var drawing: Array[bool] = [false]
 	warmup.draws = func() -> bool: return drawing[0]
+	var piece := MeshInstance3D.new()
+	piece.set_meta(&"warm_kind", {"m": "no_early_open_kind"})
+	piece.visible = false
+	root.add_child(piece)
+	warmup._showing = [piece]
 	warmup.stage = ShaderWarmup.Stage.REVEAL
 	let_pass(warmup, COMPILE_S)
-	check(warmup.stage == ShaderWarmup.Stage.REVEAL and warmup.shown == 0 and not warmup.capped, "nothing is revealed while the window is not drawn")
+	check(warmup.stage == ShaderWarmup.Stage.REVEAL and warmup.shown == 0 and not piece.visible and not warmup.capped,
+		"a kind is not shown, nor counted as shown, while the window is not drawn")
 	drawing[0] = true
 	let_pass(warmup, 1)
-	check(warmup.stage != ShaderWarmup.Stage.REVEAL and not warmup.capped, "it goes on, normally, once it draws again")
+	check(warmup.shown == 1 and piece.visible and not warmup.capped, "it is, once it draws again")
+	root.remove_child(piece)
+	piece.free()
 	await let_go(warmup)
+
+
+func check_flicker() -> void:
+	var clock := PlantedClock.new()
+	var stall := CompileStall.new()
+	var hung_at: int = -1
+	for look: int in range(1, 40001):
+		if stall.hung(look * 10, Vector2i.ZERO, clock, look % 10 == 0) and hung_at < 0:
+			hung_at = look * 10
+	var most: int = CompileStall.MOST_MS
+	check(hung_at >= most and hung_at <= most + 2000, "a window that draws every tenth look still hangs after about the limit: %d ms" % hung_at)
+	var long := CompileStall.new()
+	long.hung(0, Vector2i.ZERO, clock)
+	for look: int in range(1, 3600):
+		long.hung(look * 1000, Vector2i.ZERO, clock, false)
+	long.hung(3600 * 1000, Vector2i.ZERO, clock)
+	check(long.still_ms == CompileStall.LOOK_MOST_MS, "an hour without drawing adds at most one look's cap")
+
+
+func check_first_view_join() -> void:
+	check(not StartupWatch.first_view_built(true, false), "the rooms standing and the set compiled do not open play while the land is not")
+	check(not StartupWatch.first_view_built(false, true), "nor does the land alone")
+	check(StartupWatch.first_view_built(true, true), "both do")
 
 
 func check_minimised_wait() -> void:
@@ -299,15 +349,18 @@ func check_minimised_wait() -> void:
 	var from: int = (COMPILE_S + 1) * 1000
 	check(not stood(stall, from, most, Vector2i.ZERO, clock), "the limit is counted from the first drawn look")
 	check(stood(stall, from + most * 1000, 2, Vector2i.ZERO, clock), "and a hang while drawing ends it")
-	var idle := PlantedClock.new()
+	var idle := NeverCompiled.new()
 	var wait := CompileWait.new(idle)
 	wait.begin(0, CompileWait.pipelines_asked(), 0, true, false, false)
 	await await_until(wait.marker_ran, 10.0, "the wait's marker")
-	idle.busy = true
 	var open: bool = false
 	for second: int in range(1, COMPILE_S + 1):
 		open = open or wait.through(second * 1000, false)
 	check(not open and not wait.timed_out, "a compile wait is not given up while nothing is drawn")
+	var given_up: bool = false
+	for second: int in range(COMPILE_S + 1, COMPILE_S + most + 4):
+		given_up = given_up or wait.through(second * 1000)
+	check(given_up and wait.timed_out, "and is, drawing, past the limit")
 	wait.finish()
 
 

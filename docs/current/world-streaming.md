@@ -433,7 +433,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   marker or round through), for `MOST_MS` = 300 s counted at most 1 s a look; `UNREAD_MOST_MS` = 30 min where the
   threads' clocks cannot be read (off Linux). Time while the window is not drawn (minimised, or the render loop off:
   `CompileStall.window_draws()`) never counts, and nothing is shown, revealed or opened in it; when drawing comes back
-  the count starts afresh. Headless always counts as drawing. A land whose bake is not made yet is waited for
+  the count goes on, a gap between two looks adding at most 1 s. Headless always counts as drawing. A land whose bake is not made yet is waited for
   (`LandBake.compiled_for()`) until it is made, or decided against. Then the log says "gave up", the kinds waited for, and no stamp is written; a land whose
   variants never came draws live. From 10 s on the loading line says what is waited for, or that nothing moves.
 - A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
@@ -499,7 +499,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
     last line says for how many of the held kinds a green result speaks.
   - About 12 to 15 minutes on the laptop with warm caches after the start (arrive median 7.5 s and 90th percentile 20 s on the
     ThinkPad's laptop-preset rows of docs/perf/tour-results.md, settle 1.5 s, plus the jump's walk and a 3 s stay: 15 to 20 s a leg
-    over 38 legs, plus the state steps); a cold start adds the warm-up (up to `SET_CAP_MS`).
+    over 38 legs, plus the state steps); a cold start adds the warm-up, as long as it compiles (a hang ends it after `CompileStall.MOST_MS`).
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never

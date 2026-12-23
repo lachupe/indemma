@@ -331,8 +331,6 @@ func warm_step() -> void:
 		warm_done("ahead")
 		return
 	var drawing: bool = bool(draws.call())
-	if not drawing:
-		wait.stall.restart()
 	if int(frames_drawn.call()) - _pieces_frame < PIECES_FRAMES:
 		return
 	if not _wait_asked:

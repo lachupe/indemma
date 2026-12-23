@@ -17,7 +17,6 @@ func restart() -> void:
 
 func hung(now: int, mark: Vector2i, clock: WorkerClock, drawing: bool = true) -> bool:
 	if not drawing:
-		restart()
 		return false
 	var first: bool = _looked_ms < 0
 	var passed: int = 0 if first else clampi(now - _looked_ms, 0, LOOK_MOST_MS)

@@ -242,14 +242,11 @@ func check_gives_up() -> void:
 	bake.warm_step()
 	check(not bake.compiled(), "a pool that stands still is waited for too")
 	bake.draws = func() -> bool: return false
-	bake.wait.stall.still_ms = CompileStall.MOST_MS
+	bake.wait.stall.still_ms = CompileStall.MOST_MS - 5000
 	now[0] += 1000
 	bake.warm_step()
-	check(not bake.compiled() and bake.wait.stall.still_ms == 0, "a window that is not drawn never counts towards the limit")
+	check(not bake.compiled() and bake.wait.stall.still_ms == CompileStall.MOST_MS - 5000, "a window that is not drawn adds nothing to the count and does not end the wait")
 	bake.draws = func() -> bool: return true
-	now[0] += 1000
-	bake.warm_step()
-	check(not bake.compiled(), "and drawing again starts the count afresh")
 	bake.wait.stall.still_ms = CompileStall.MOST_MS
 	now[0] += 1000
 	bake.warm_step()

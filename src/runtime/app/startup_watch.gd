@@ -319,7 +319,7 @@ func watch_startup() -> void:
 		ports.map.window().starting = startup.is_active()
 	if warmup.holding_view():
 		var window: MapWindow = ports.map.window()
-		warmup.view_built(window != null and window.drawn_whole() and land_compiled(), window.created_count if window != null else 0)
+		warmup.view_built(first_view_built(window != null and window.drawn_whole(), land_compiled()), window.created_count if window != null else 0)
 	if startup.is_active():
 		watch_graphics(startup.note_frame())
 		var meshes_ready: bool = true
@@ -381,6 +381,9 @@ func watch_startup() -> void:
 			Watchdog.done(&"load")
 		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
 	startup.poll()
+
+static func first_view_built(rooms_whole: bool, land_done: bool) -> bool:
+	return rooms_whole and land_done
 
 func land_compiled() -> bool:
 	return LandBakeScript.compiled_for(ports.map.terrain)

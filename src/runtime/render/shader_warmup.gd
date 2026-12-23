@@ -172,13 +172,13 @@ const PASS_NAMES: Dictionary[String, Pass] = {"background": Pass.BACKGROUND, "pl
 
 enum Stage { OFF, PUMP, KICK, MARK, ATTACH, REVEAL, PLAIN, CLEAR, AWAIT_VIEW, HOLD, OPEN, STEP, CLOSE }
 ## What each stage does in a frame, for the log's line (the longest frame's stage).
-const UNDRAWN_HELD: Array[Stage] = [Stage.ATTACH, Stage.REVEAL, Stage.PLAIN, Stage.HOLD, Stage.OPEN, Stage.STEP]
 const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the view's first frames",
 	Stage.KICK: "making the materials", Stage.MARK: "waiting for the compiler", Stage.ATTACH: "putting a batch on the stage",
 	Stage.REVEAL: "showing a batch", Stage.PLAIN: "resting between two kinds",
 	Stage.CLEAR: "taking the pass's own view down", Stage.AWAIT_VIEW: "waiting for the load",
 	Stage.HOLD: "the first view's rooms being built", Stage.OPEN: "showing the first view",
 	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown"}
+const UNDRAWN_HELD: Array[Stage] = [Stage.ATTACH, Stage.REVEAL, Stage.PLAIN, Stage.HOLD, Stage.OPEN, Stage.STEP]
 
 var record_all: bool = false
 ## `--warm-trace`: the pass says what each long frame followed.
@@ -1338,10 +1338,8 @@ func _give_up(before: String) -> void:
 func _advance(frame_ms: float) -> void:
 	var now: int = clock_ms.call()
 	WarmMaterials.unfade(_unfade)
-	if not _drawing:
-		_hold_stall.restart()
-		if stage in UNDRAWN_HELD:
-			return
+	if not _drawing and stage in UNDRAWN_HELD:
+		return
 	match stage:
 		Stage.PUMP:
 			_wait_frames += 1
