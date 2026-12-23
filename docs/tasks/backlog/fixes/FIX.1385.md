@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "before/after floor solve of all rooms: 120824 has no lift and stands above 120823 and 120825 by a walked step"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_land_compile tests.test_land_reading_first tests.test_crest_compile"
+deep_check: "none: the before/after solve of all rooms covers the real map"
 ---
 
 # FIX.1385 — A room whose name only mentions a hill is lifted as the hill itself
