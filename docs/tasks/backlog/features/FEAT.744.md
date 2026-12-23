@@ -10,11 +10,12 @@ verification: {"scenario": "A client that asks gets MUME's bytes both ways, equa
 topic_plan: "self"
 fast_check: "tests/inspector_smoke.gd"
 deep_check: "tools/play_server.py check"
-implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync", "C++ libraries and sync: finish and land"]
 stage: "handed-over"
 branch: "feat/mume-wire-1223"
 worktree: "mume3d-wire"
 assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-wire", "branch": "feat/mume-wire-1223", "started": "2026-12-23T19:33:16Z"}
+implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync", "C++ libraries and sync: finish and land"]
+review: {"reviewer": "independent indemma-reviewer", "model": "Claude Opus 5.6", "day": "2026-12-23", "sha": "3985ae8e6c2a", "verdict": "land", "check": ["inspector_smoke", "mumecore_godot_smoke", "test_play_server.py", "indemma-libs:TestMumeCore"], "remaining": "nothing of the acceptance; two rare findings are FIX.1611", "source": "storage/reviews/FEAT.744-2026-12-23.md", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
 ---
 
 # FEAT.744 — MUME's bytes as they come, over the connection to the running game and in test sessions
@@ -47,3 +48,15 @@ Fact and owner: client.inspector, `src/runtime/app/game_hands.gd:GameHands`
 - `tests/inspector_smoke.gd`, `tests/mumecore_godot_smoke.gd`, `tests/client_port_smoke.gd`, `tests/architecture_smoke.gd`, `tests/test_play_server.py`
 - indemma-libs: `TestMumeCore`, `TestNetRobust`
 - Deep: `tools/play_server.py check` (whole-session, its step `exact`) on the test machine. Never on the edit machine.
+
+## Independent review 2026-12-23 · 3985ae8e6c2a · independent indemma-reviewer
+
+- reviewer: independent indemma-reviewer
+- model: Claude Opus 5.6
+- day: 2026-12-23
+- sha: 3985ae8e6c2a
+- verdict: land
+- check: inspector_smoke, mumecore_godot_smoke, test_play_server.py, indemma-libs:TestMumeCore
+- remaining: nothing of the acceptance; two rare findings are FIX.1611
+- source: storage/reviews/FEAT.744-2026-12-23.md
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
