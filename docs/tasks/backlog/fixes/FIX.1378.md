@@ -13,6 +13,7 @@ deep_check: "not needed: one HUD window"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 requests: ["MAPEDIT.1425"]
 landed: "00fee9da0fae 2026-12-22"
+stage: "live"
 ---
 
 # FIX.1378 — Inventory window: the ground list opens too small, and the window should reach lower
