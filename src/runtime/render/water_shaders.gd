@@ -45,7 +45,7 @@ static func sheet_inputs(params: Dictionary, terrain_type: int, floor_kind: int)
 	var own_bed: bool = floor_kind == BED_CLEAR or floor_kind == BED_STREAM
 	inputs[&"room_look"] = true
 	var ground: Color = params.get(&"ground_color", Color(0.19, 0.27, 0.28)) as Color
-	inputs[&"tint"] = ground.srgb_to_linear()
+	inputs[&"tint"] = Vector3(ground.r, ground.g, ground.b)
 	inputs[&"wave_gain"] = Vector2(strength, strength * 0.35)
 	inputs[&"rapids"] = rapids
 	inputs[&"peat"] = peat

@@ -1,7 +1,7 @@
 # tier: fast
 # guards: assets/noise/wave_tile.png src/runtime/world/shaders/water_surface_body.gdshaderinc
 """The water sheet's room look (PERF.214): the foam seams read the prepared wave tile with thresholds that keep the share of
-foam the old lattice noise gave,.
+foam the old lattice noise gave.
 
     python3 -m unittest tests.test_water_sheet_look
 """
