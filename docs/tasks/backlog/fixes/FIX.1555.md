@@ -1,22 +1,21 @@
 ---
 id: "FIX.1555"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Laptops mume3d main sync"
+owner: "unassigned"
 verification: {"scenario": "At render scales 0.5 to 1 both warm-up views hold the mips their glow reads, and a Mobile start at 0.7 logs no mip error"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "subviewport_jobs_smoke at each render scale"
 deep_check: "one laptop Mobile start log at 0.7"
 implementers: ["1f10acee-1e61-4d44-8c73-c32b8deb5c17", "Laptops mume3d main sync"]
-review: {"reviewer": "Fresh Sonnet reviewer for FIX.1555", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "30970a10325e", "verdict": "land", "check": ["subviewport_jobs_smoke"], "remaining": "a laptop Mobile start log at render scale 0.7", "source": "reviewer's report to the session Laptops mume3d main sync, 2026-12-23", "topic": {}, "recorded_by": "1f10acee-1e61-4d44-8c73-c32b8deb5c17"}
-stage: "baking"
-branch: "fix/warm-glow-scale-1223"
-worktree: "mume3d-glowscale"
-stage_note: "package nb031b"
-assignment: {"session": "1f10acee-1e61-4d44-8c73-c32b8deb5c17", "name": "Laptops mume3d main sync", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-glowscale", "branch": "fix/warm-glow-scale-1223", "started": "2026-12-23T11:20:26Z"}
+landed: "30970a10325e 2026-12-23"
+landed_work: "30970a10325e"
+review: {"reviewer": "Fresh Sonnet reviewer for FIX.1555", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "30970a10325e", "verdict": "land", "check": ["subviewport_jobs_smoke"], "remaining": "a laptop Mobile start log at render scale 0.7", "source": "reviewer's report to the session Laptops mume3d main sync, 2026-12-23", "topic": {}, "recorded_by": "1f10acee-1e61-4d44-8c73-c32b8deb5c17", "landed": "30970a10325e 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: a laptop Mobile start log at render scale 0.7 \u00b7 planned: scenario \u00b7 At render scales 0.5 to 1 both warm-up views hold the mips their glow reads, and a Mobile start at 0.7 logs no mip error"
 ---
 
 # FIX.1555 — Mobile with a render scale under 1: the warm-up's views are still too small for the glow, every warm-up frame fails
