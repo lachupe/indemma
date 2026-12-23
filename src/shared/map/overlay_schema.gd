@@ -301,6 +301,9 @@ static func valid_portals(value: Variant) -> bool:
 				"claim":
 					if not (given is bool and given and said.has("size")):
 						return false
+				"over_line":
+					if not across or not finite_number(given) or float(given) <= 0.0 or float(given) > FOOTPRINT_REACH or not said.has("size"):
+						return false
 				"look":
 					if not given in PORTAL_LOOKS:
 						return false

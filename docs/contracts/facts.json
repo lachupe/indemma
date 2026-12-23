@@ -3703,7 +3703,9 @@
    "readers": [
     "src/runtime/world/building_front.gd",
     "src/runtime/rooms/room_exits.gd",
-    "src/runtime/rooms/cave_mouth.gd"
+    "src/runtime/rooms/cave_mouth.gd",
+    "src/shared/rooms/kept_clear.gd",
+    "bake/side_pieces/side_takers.py"
    ],
    "game_reads": [
     "along",

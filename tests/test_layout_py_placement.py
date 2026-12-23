@@ -7,7 +7,7 @@ from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import map_layout, rect_index, space_doors, space_schema, storey_rule, storeys
+from bake.layout_py import layout_placement, map_layout, rect_index, space_doors, space_schema, storey_rule, storeys
 from bake.layout_py.godot_values import GodotObject, Rect2, Vector2, Vector2i, Vector3i
 
 
@@ -117,6 +117,17 @@ class SpaceDoorsTest(unittest.TestCase):
             space_doors.place_side_doors(layout)
         self.assertEqual(list(layout.doors.side_doors), ["1"])
         self.assertEqual([(p["key"], p["look"], p["to"], p["by"]) for p in layout.doors.portals["space:s"]], [("1 east", "model", "", "hand")])
+
+    def test_a_size_alone_on_a_front_portal_is_its_width_and_depth_and_moves_nothing(self):
+        entry = {"front": "out east", "portals": {"out east": {"size": [0.5, 0.25]}}}
+        stated = layout_placement.hand_footprint(space_schema.said_fit(entry), {})
+        self.assertEqual(space_doors.hand_front("east", None, stated["size"]), {"width": 4.0, "depth": 8.0})
+
+    def test_how_far_a_front_stands_over_its_line_reaches_the_hand_front(self):
+        entry = {"front": "out east", "portals": {"out east": {"size": [0.5, 0.25], "over_line": 4}}}
+        stated = layout_placement.hand_footprint(space_schema.said_fit(entry), {})
+        self.assertEqual(space_doors.hand_front("east", None, stated["size"], space_schema.said_fit(entry)["over_line"]),
+                         {"width": 4.0, "depth": 8.0, "over_line": 4.0})
 
 
 if __name__ == "__main__":
