@@ -29,8 +29,8 @@ class FoundLayerSky(unittest.TestCase):
         self.addCleanup(self.folder.cleanup)
         self.under = write_layer(self.folder.name, "under.json", {"mume:7": "underground"})
         self.roofed = write_layer(self.folder.name, "roofed.json", {"mume:7": "roofed"})
-        patches = (mock.patch("bake.inputs.pandora_survey.load_mmapper", lambda _path: mmapper()),
-                   mock.patch.object(land_world, "load_land", lambda: {}))
+        patches = (mock.patch("bake.inputs.pandora_survey.load_mmapper", return_value=mmapper()),
+                   mock.patch.object(land_world, "load_land", return_value={}))
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)
