@@ -10,11 +10,12 @@ verification: {"scenario": "lighting_smoke day_strength_checks: outside from a h
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "landing gate"
-implementers: ["5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e", "fix-1485-house-daylight"]
 stage: "in-progress"
 branch: "fix/1485-house-daylight-1223"
 worktree: "fix-1485-6b2466"
 assignment: {"session": "5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e", "name": "fix-1485-house-daylight", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1485-6b2466", "branch": "fix/1485-house-daylight-1223", "started": "2026-12-23T20:14:09Z"}
+implementers: ["5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e", "fix-1485-house-daylight"]
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "62666bae86f8", "verdict": "land", "check": ["lighting_smoke"], "remaining": "the user looks at the view before it lands", "source": "<storage>/topics/stabilize-1223/FIX.1485-review.md", "topic": {}, "recorded_by": "5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e"}
 ---
 
 # FIX.1485 — From inside a house the world outside is drawn half as bright as standing in it
@@ -49,3 +50,15 @@ Blockers / unverified: none
 ## Note 2026-12-23
 
 Cause: MapLighting.apply_outside() added the open air's sun less the room's to OUTSIDE_LAYER without RenderPath.sun_gain(), which the main sun on the same layer has (0.18 x 2.3 + 1.004 = 1.42 of 2.72). A second fault showed with it: leaving the instance swaps it for the world in one frame, and the world started from the roof's sun (1.42 to 0.41 before, 2.72 to 0.41 with the gain alone), so enter() now carries the strength seen from inside over. Branch fix/1485-house-daylight-1223 @ 62666bae86. The user looks before it lands.
+
+## Independent review 2026-12-23 · 62666bae86f8 · fresh Opus reviewer
+
+- reviewer: fresh Opus reviewer
+- model: opus
+- day: 2026-12-23
+- sha: 62666bae86f8
+- verdict: land
+- check: lighting_smoke
+- remaining: the user looks at the view before it lands
+- source: <storage>/topics/stabilize-1223/FIX.1485-review.md
+- recorded_by: 5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e
