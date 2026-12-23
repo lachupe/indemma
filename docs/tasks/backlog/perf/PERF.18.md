@@ -5,18 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.346"]
-owner: "mume-14"
+owner: "Shader"
 worker_size: "medium"
 verification: {"measurement": "the warm-cache Bree tour after the start: DRAW pipeline compiles 0, SURFACE rises no waiting piece explains 0 in long frames, before and after (the counter of step1-plan 1b item 1)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "the counter's smoke and shader_warmup_smoke (the fixer names the new smoke)"
 deep_check: "the warm-cache Bree tour on the test machine (the release check rule, item 5), then the laptop batch"
 landed: "33a40aa45e51 2026-12-23"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
 stage: "in-progress"
-branch: "perf/18-guard-1223"
-worktree: "mume3d-warm-counter-18"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "mume-14", "machine": "archalpha", "worktree": "mume3d-warm-counter-18", "branch": "perf/18-guard-1223", "started": "2026-12-23T08:16:09Z"}
+branch: "perf/18-every-place-tour-1223"
+worktree: "mume3d-shaders-ready-1507"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-shaders-ready-1507", "branch": "perf/18-every-place-tour-1223", "started": "2026-12-23T14:15:01Z"}
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps
