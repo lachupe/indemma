@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+Untextured: MapRoof.build_hillside() drew the hill with a plain material (no picture, DETAIL_NONE) in colours of its own. Across the front: Smial.ridge() folded the front edge of the hill down to the ground and 1.65 out before the wall over the outer half of the front, on coarse columns, hence the jagged sheets. Cured in 14731572b2: the turf picture of the ground in the colour of the ground outside, a stone course along the wall head, the bank only beside the house. No bake. Not seen in the game yet.
