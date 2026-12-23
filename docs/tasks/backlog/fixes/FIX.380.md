@@ -10,6 +10,7 @@ landed: "6e81028e0f 2026-12-17"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_auto_display.py", "auto_display_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "6e81028e0f 2026-12-17", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.380 --session=NAME)"
+implementers: ["session of commit 06187e7b81, name not recorded"]
 ---
 
 # FIX.380 — Down/up exits default to miniatures: make instance the auto default for vertical spaces, miniature only when rooms fit in place at full size
