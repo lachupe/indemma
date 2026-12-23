@@ -1,5 +1,5 @@
 # runs: godot
-# reads: code
+# reads: world
 """space_dump.gd --all --overlay over a layer copy of a made-up three-room map: the unchanged layer completes and the layer with
 one room moved by a hand line completes and --against names that room."""
 import json

@@ -126,6 +126,7 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	if code != 0:
 		var detail: String = "".join(printed).strip_edges()
 		return "fixture bake failed (exit %d)%s" % [code, ": " + detail if not detail.is_empty() else ""]
+	_say_left_out(folder)
 	return ""
 
 
@@ -154,7 +155,6 @@ static func world(map_path: String, layers: Array[String], edited_overlay: Strin
 	_settle(making, folder)
 	if not _whole_world(folder):
 		return {"error": "the fixture world at %s lacks its layout, overlay, edges or way records after its bake" % folder}
-	_say_left_out(folder)
 	return {"folder": folder}
 
 
