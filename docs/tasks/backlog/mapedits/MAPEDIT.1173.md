@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1173"
 request_id: "5d2812cb859125fb7dd418e7d4cf38bd"
 requested_at: "2026-11-25T22:21:44Z"
+implementers: ["c341416c-2781-4cb5-a0c1-381a2d3af15d", "mapedit-1173"]
+stage: "in-progress"
+branch: "claude/mapedit-1173-e0ce43"
+worktree: "mapedit-1173-e0ce43"
+assignment: {"session": "c341416c-2781-4cb5-a0c1-381a2d3af15d", "name": "mapedit-1173", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1173-e0ce43", "branch": "claude/mapedit-1173-e0ce43", "started": "2026-12-23T19:26:18Z"}
 ---
 
 # MAPEDIT.1173 — exit north may be a normal stair going north up here
