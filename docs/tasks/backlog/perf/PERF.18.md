@@ -14,9 +14,9 @@ deep_check: "the warm-cache Bree tour on the test machine (the release check rul
 landed: "33a40aa45e51 2026-12-23"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
 stage: "in-progress"
-branch: "perf/18-every-place-tour-1223"
-worktree: "mume3d-shaders-ready-1507"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-shaders-ready-1507", "branch": "perf/18-every-place-tour-1223", "started": "2026-12-23T14:15:01Z"}
+branch: "perf/18-no-early-open-1223"
+worktree: "mume3d-warm-counter-18"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-warm-counter-18", "branch": "perf/18-no-early-open-1223", "started": "2026-12-23T14:48:48Z"}
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps
