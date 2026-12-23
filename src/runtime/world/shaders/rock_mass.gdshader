@@ -69,8 +69,10 @@ void fragment() {
 		vec3 tilt = vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z;
 		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP);
 		NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
+	} else {
+		albedo = surface_detail(albedo, world, face, eye);
 	}
-	ALBEDO = to_output(dusting(surface_detail(albedo, world, face, eye), world, face));
+	ALBEDO = to_output(dusting(albedo, world, face));
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.12;
 }

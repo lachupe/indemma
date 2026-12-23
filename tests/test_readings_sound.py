@@ -120,7 +120,15 @@ class ReadingsSound(unittest.TestCase):
     def test_more_places_by_their_words(self):
         kind = lambda k: [('place', 'kind', k, 'stated')]  # noqa: E731
         self.assertEqual(rs.place_of(reading('a', name='The Stables')), 'place.stable')
-        self.assertEqual(rs.place_of(reading('b', features=kind('guardroom'))), 'place.barracks')
+        lived = [('provenance', 'state', 'lived_in', 'stated')]
+        left = [('provenance', 'state', 'neglected', 'stated')]
+        self.assertEqual(rs.place_of(reading('b', features=kind('guardroom') + lived), area='bree'), 'place.barracks')
+        self.assertEqual(rs.place_of(reading('b2', features=kind('guardroom') + left), area='bree'), '')
+        self.assertEqual(rs.place_of(reading('b3', features=kind('guardroom') + lived), area='moria'), '')
+        self.assertEqual(rs.place_of(reading('b4', features=kind('guardroom')), area='bree'), '')
+        dwarven = [('provenance', 'used_by', 'dwarven', 'stated')]
+        self.assertEqual(rs.place_of(reading('b5', features=kind('barracks') + lived + dwarven), area='lhun-valley'), 'place.barracks')
+        self.assertEqual(rs.place_of(reading('b6', features=kind('barracks') + left + dwarven), area='lhun-valley'), '')
         self.assertEqual(rs.place_of(reading('c', name='The Guild of Mystics')), 'place.guild')
         self.assertEqual(rs.place_of(reading('d', name='Fish Quay')), 'place.docks')
         self.assertEqual(rs.place_of(reading('e', name='The Cemetery')), 'place.graveyard')
@@ -157,7 +165,8 @@ class ReadingsSound(unittest.TestCase):
         self.assertEqual(rs.place_of(reading('f', name='Viewing Platform over the Quay')), '')
         self.assertEqual(rs.place_of(reading('g', name='Fields near a Tavern')), '')
         self.assertEqual(rs.place_of(reading('h', name='Outside the Lair')), '')
-        self.assertEqual(rs.place_of(reading('i', name='The Barracks')), 'place.barracks')
+        self.assertEqual(rs.place_of(reading('i', name='The Barracks', features=[('provenance', 'state', 'lived_in', 'stated')]),
+                                     area='bree'), 'place.barracks')
         self.assertEqual(rs.place_of(reading('j', name='The Cemetery')), 'place.graveyard')
         self.assertEqual(rs.place_of(reading('k', name='Inn of the Prancing Pony')), 'place.inn')
         self.assertEqual(rs.place_of(reading('l', name='The Guild of Mystics')), 'place.guild')

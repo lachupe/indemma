@@ -59,6 +59,8 @@ var _body_key: String = "-"
 var _here := Vector2(INF, INF)
 var _reach: float = 0.0
 var _frame: int = 0
+var _seen_frame: StringName = MapLayout.WORLD
+var _unsure: Dictionary[StringName, bool] = {}
 var _storeys: Array[int] = [0]
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
@@ -88,6 +90,18 @@ func _exit_tree() -> void:
 	_fill.reset()
 
 func on_released(frame: StringName, _storey: int) -> void:
+	_unsure[frame] = true
+
+func drop_unkept() -> void:
+	if attached.active_frame != _seen_frame:
+		_unsure[_seen_frame] = true
+		_seen_frame = attached.active_frame
+	for frame: StringName in _unsure:
+		if frame != attached.active_frame and not attached.cache.keeps(frame):
+			drop_frame(frame)
+	_unsure.clear()
+
+func drop_frame(frame: StringName) -> void:
 	_shell.forget(str(frame))
 	var at: int = pieces.frames.find(str(frame)) if pieces != null else -1
 	if at <= 0:
@@ -100,6 +114,8 @@ func on_released(frame: StringName, _storey: int) -> void:
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"side_draw")
 	var window: MapWindow = attached
+	if window != null:
+		drop_unkept()
 	if window != null and window.catalogue != null and window.overlay != null:
 		FrameBudget.begin(&"side_draw.table")
 		var ways: BakedEdges = BakedEdges.of(window.catalogue)
@@ -722,9 +738,8 @@ func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictiona
 	piece_multi.mesh = mesh
 	piece_multi.instance_count = int(row[1])
 	piece_multi.buffer = masked(row[0], row[4], masks[tile], stride)
-	var layer := MultiMeshInstance3D.new()
+	var layer: MultiMeshInstance3D = DrawReach.batch(piece_multi, TypedRead.num_of(row[2]))
 	layer.name = "Side_" + key.replace(":", "_").replace(VARIANT, "_v")
-	layer.multimesh = piece_multi
 	layer.set_meta(META_ROW, row)
 	layer.set_meta(META_STRIDE, stride)
 	var plan: Rect2 = row[3]
@@ -1000,9 +1015,8 @@ func course_stones(stones: Array) -> Node3D:
 			reach = (placed[i] as Transform3D) * mesh.get_aabb() if i == 0 else reach.merge((placed[i] as Transform3D) * mesh.get_aabb())
 			if not own:
 				multi.set_instance_color(i, tints[i] as Color)
-		var layer := MultiMeshInstance3D.new()
+		var layer: MultiMeshInstance3D = DrawReach.batch(multi, FarLevels.bias_of(placed))
 		layer.name = "Side_" + drawn.replace(VARIANT, "_v")
-		layer.multimesh = multi
 		var look: Material = layer_material(drawn, mesh, own, false)
 		if look != null:
 			layer.material_override = look
@@ -1213,12 +1227,7 @@ static func lifted_colour(colour: Color) -> Color:
 	return Color.from_hsv(colour.h, minf(colour.s, UNDERGROWTH_SATURATION), maxf(colour.v, UNDERGROWTH_VALUE), colour.a)
 
 static func limb() -> Mesh:
-	var shape := CylinderMesh.new()
-	shape.top_radius = 0.5
-	shape.bottom_radius = 0.5
-	shape.height = 1.0
-	shape.radial_segments = 6
-	shape.rings = 1
+	var shape := ShapeLibrary.make_cylinder(0.5, 0.5, 1.0, 6, 1)
 	var arrays: Array = shape.get_mesh_arrays()
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]

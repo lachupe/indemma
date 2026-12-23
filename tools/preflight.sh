@@ -29,6 +29,11 @@
 #      that red into a WARN line. Results that differ between the runs, or a step with nothing to make, are a WARN line and "REHEARSAL DIFFERS" in the last one, never a
 #      red. Where it cannot run (no bwrap) the last line says "REHEARSAL NOT RUN (why)". A tree that passed before runs nothing. A stopped
 #      preflight stops it.
+# Every part is held or asked by itself: one that passed is held for 24 hours while nothing it read has moved (tools/part_cache.py for the
+# Python modules, the guards, the map-bound files and the side probe; the rehearsal by its own sum, tools/rehearsal.py, without
+# an age limit), so a resume asks only what a repair touched. The spec check is always asked. A line `part: NAME asked` or `part: NAME held from HH:MM` says each, a line
+# `preflight: parts: N asked, N held` counts them. No red stops the others: every part finishes and every fault is named.
+# PY_TEST_REUSE=0 asks everything but the rehearsal.
 # --dry-run prints what it would run and runs nothing. Logs in DIR (default $TMPDIR/indemma-preflight-PID); the last line says PASSED or
 # FAILED and the folder. Exit 0 passed, 1 failed, 5 usage.
 set -uo pipefail
@@ -64,6 +69,8 @@ if (( dry )); then
 fi
 out="${out:-$TMPDIR/indemma-preflight-$$}"
 mkdir -p "$out" || exit 5
+rm -rf "$out/parts.txt" "$out/sides"
+part() { python3 tools/part_cache.py run "preflight.$1" "--log=$out/$1.log" "--said=$out/parts.txt" "${@:2}"; }
 status=0
 tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
 python_pid=$!
@@ -76,24 +83,24 @@ printf '%s\n' "$needs" > "$out/needs.log"
 if (( bake_follows == 0 )); then
   echo "preflight: sides: no bake needed, data/world is the bake of this tree (bake/needs.py): probe not run"
 else
-  nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" > "$out/sides.log" 2>&1 &
+  part sides "--own=$out/sides" -- nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" 2> "$out/sides-runner.log" &
   sides_pid=$!
   nice -n "$NICE" python3 tools/rehearsal.py > "$out/rehearsal.log" 2>&1 &
   rehearsal_pid=$!
 fi
-if python3 tools/input_guards.py ${map:+"--map=$map"} > "$out/input-guards.log" 2>&1; then
+if part input-guards -- python3 tools/input_guards.py ${map:+"--map=$map"}; then
   echo "preflight: $(tail -n 1 "$out/input-guards.log")"
 else
   status=1
   echo "preflight: FAILED: the bake's input guards ($out/input-guards.log); the bake would stop on:"
-  sed 's/^/preflight:   /' "$out/input-guards.log" | tail -n 8
+  sed 's/^/preflight:   /' "$out/input-guards.log"
 fi
-if python3 tools/preflight.py map-bound ${map:+"--map=$map"} > "$out/map-bound.log" 2>&1; then
+if part map-bound -- python3 tools/preflight.py map-bound ${map:+"--map=$map"}; then
   echo "preflight: $(tail -n 1 "$out/map-bound.log")"
 else
   status=1
   echo "preflight: FAILED: map-bound files ($out/map-bound.log):"
-  sed 's/^/preflight:   /' "$out/map-bound.log" | tail -n 12
+  sed 's/^/preflight:   /' "$out/map-bound.log"
 fi
 rm -f "$out"/check-*.log
 if (( ${#specs[@]} )); then
@@ -109,7 +116,7 @@ for s in "${specs[@]+"${specs[@]}"}"; do
   meet="$(grep -c ': do not meet$' "$log")"
   if (( bad )); then
     status=1; echo "preflight: FAILED: $s: $bad stale, lost or clashing hand lines ($log):"
-    grep -E '^ +(STALE|LOST OR CLASH) ' "$log" | head -n 8 | sed 's/^ */preflight:   /'
+    grep -E '^ +(STALE|LOST OR CLASH) ' "$log" | sed 's/^ */preflight:   /'
   else
     echo "preflight: spec $s: no stale, lost or clashing line; $meet exits that do not meet (noted)"
   fi
@@ -117,7 +124,7 @@ done
 unbound="$(cat "$out"/check-*.log 2>/dev/null | grep '^UNBOUND hand space ' | sort -u)"
 if [[ -n "$unbound" ]]; then
   status=1; echo "preflight: FAILED: $(wc -l <<< "$unbound") hand spaces of the layers bind no room of the map, so they are not drawn:"
-  head -n 8 <<< "$unbound" | sed 's/^/preflight:   /'
+  sed 's/^/preflight:   /' <<< "$unbound"
 fi
 sides_code=0 sides_not_run="" sides_layout=""
 [[ -z "$sides_pid" ]] || { wait "$sides_pid"; sides_code=$?; }
@@ -133,16 +140,16 @@ elif (( sides_code == 2 )); then
   echo "preflight: SIDES PROBE NOT RUN: $sides_not_run"
 elif (( sides_warn )); then
   echo "preflight: WARN: the side rules are red with this code on the kept world, held as a warning (--sides-probe=warn, the coordinator's override; $out/sides.log):"
-  grep -v '^sides: note' "$out/sides.log" | tail -n 10 | sed 's/^/preflight:   /'
+  grep -v '^sides: note' "$out/sides.log" | sed 's/^/preflight:   /'
 else
   status=1
   echo "preflight: FAILED: the side rules with this code on the kept world ($out/sides.log):"
-  grep -v '^sides: note' "$out/sides.log" | tail -n 10 | sed 's/^/preflight:   /'
+  grep -v '^sides: note' "$out/sides.log" | sed 's/^/preflight:   /'
 fi
 rehearsal_code=0 rehearsal_said=""
 rehearsed="$rehearsal_pid"
 [[ -z "$rehearsed" ]] || { wait "$rehearsed"; rehearsal_code=$?; rehearsal_pid=""; }
-rehearsal_lines() { grep -vE '^rehearsal: (known|note|not reached)' "$out/rehearsal.log" | tail -n 14 | sed 's/^/preflight:   /'; }
+rehearsal_lines() { grep -vE '^rehearsal: (known|note|not reached)' "$out/rehearsal.log" | sed 's/^/preflight:   /'; }
 [[ -z "$rehearsed" ]] || grep '^rehearsal: note: ' "$out/rehearsal.log" | sed 's/^/preflight: /'
 if [[ -z "$rehearsed" ]]; then :
 elif (( rehearsal_code == 0 )); then
@@ -171,10 +178,20 @@ else
   status=1
   echo "preflight: FAILED: python ($(sed 's/\.py$//' "$out/python/failed.txt" 2>/dev/null | paste -sd ' ')); the logs are in $out/python:"
   while read -r module; do
-    grep -E '^(FAIL|ERROR):|Error: |^AssertionError' "$out/python/$module.log" 2>/dev/null | head -n 6 | sed "s/^/preflight:   ${module%.py}: /"
+    grep -E '^(FAIL|ERROR):|Error: |^AssertionError' "$out/python/$module.log" 2>/dev/null | sed "s/^/preflight:   ${module%.py}: /"
   done < "$out/python/failed.txt" 2>/dev/null
   tail -n 1 "$out/python-runner.log" | sed 's/^/preflight:   /'
 fi
+{
+  cat "$out/python/parts.txt" "$out/parts.txt" 2>/dev/null
+  if [[ -n "$rehearsed" ]]; then
+    since="$(sed -n 's/^rehearsal: passed before, held from \([0-9:]*\),.*/\1/p' "$out/rehearsal.log" | tail -n 1)"
+    echo "preflight.rehearsal ${since:+held from $since}$([[ -n "$since" ]] || echo asked)"
+  fi
+  for s in "${specs[@]+"${specs[@]}"}"; do echo "preflight.spec:$s asked"; done
+} | sort > "$out/all-parts.txt"
+sed 's/^/part: /' "$out/all-parts.txt"
+echo "preflight: parts: $(grep -c '^[^ ]* asked' "$out/all-parts.txt") asked, $(grep -c '^[^ ]* held from ' "$out/all-parts.txt") held (each by name in this log, 'part: ')"
 wall=$(( $(date +%s) - began ))
 notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}${sides_layout:+; sides: $sides_layout}${rehearsal_said:+; $rehearsal_said}"
 if (( status == 0 )); then echo "preflight: PASSED in $wall s$notice; logs in $out"; else echo "preflight: FAILED in $wall s$notice; logs in $out"; fi

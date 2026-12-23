@@ -373,11 +373,8 @@ static func village(across: float, deep: float, look: Dictionary, seed: String, 
 			continue
 		perimeter.append(p)
 	for p: Vector3 in perimeter:
-		var bush := SphereMesh.new()
-		bush.radius = rng.randf_range(0.45, 0.6)
-		bush.height = bush.radius * 1.5
-		bush.radial_segments = 7
-		bush.rings = 4
+		var radius: float = rng.randf_range(0.45, 0.6)
+		var bush := ShapeLibrary.make_sphere(radius, radius * 1.5, 7, 4)
 		Smial.add_part(hedge, bush, Transform3D(Basis(), p + Vector3.UP * bush.radius * 0.55), HEDGE * rng.randf_range(0.85, 1.12))
 	# The green, and a well on it.
 	var green := ShapeLibrary.make_cylinder(2.2, 2.2, 0.04, 16)

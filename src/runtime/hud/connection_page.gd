@@ -1,6 +1,8 @@
 class_name ConnectionPage
 extends VBoxContainer
 
+const CLIENTS_NOTE: String = "Any program of this computer may then read the terminal and play your character; with Player scripts on it can also run scripts, which can do anything on this computer"
+
 var session: Contexts.SessionContext = null
 var mode_picker := OptionButton.new()
 var mode_row: SettingsWindow.Row = null
@@ -12,6 +14,14 @@ var mmapper_port := SpinBox.new()
 var url_preview := HudStyle.text(MumeLink.DEFAULT_URL, HudStyle.SMALL_SIZE, &"text_dim")
 var status_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"accent")
 var reset_button := Button.new()
+var clients_on := CheckBox.new()
+var clients_port := SpinBox.new()
+var clients_row: SettingsWindow.Row = null
+var mmapper_on := CheckBox.new()
+var mmapper_prefix := LineEdit.new()
+var client_port: ClientPort = null
+var mmapper: MmapperCommands = null
+var remember: Callable
 var _filling: bool = false
 
 func _init() -> void:
@@ -99,6 +109,65 @@ func bind(context: Contexts.SessionContext) -> void:
 	add_child(SettingsWindow.row("", reset_button))
 	refresh()
 
+func bind_clients(port: ClientPort, layer: MmapperCommands, keep: Callable) -> void:
+	client_port = port
+	mmapper = layer
+	remember = keep
+	section("Other clients")
+	clients_on.name = "OtherClient"
+	clients_on.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(clients_on)
+	clients_on.toggled.connect(func(_on: bool) -> void: apply_clients())
+	clients_row = SettingsWindow.row("Let another client connect", clients_on, CLIENTS_NOTE)
+	add_child(clients_row)
+	clients_port.name = "OtherClientPort"
+	clients_port.min_value = 1
+	clients_port.max_value = 65535
+	clients_port.step = 1
+	clients_port.rounded = true
+	clients_port.custom_minimum_size.x = SettingsWindow.CONTROL_WIDTH
+	clients_port.value_changed.connect(func(_v: float) -> void: apply_clients())
+	add_child(SettingsWindow.row("Port for the other client", clients_port, "Default %d, MMapper's own; choose another while MMapper runs" % ClientPort.DEFAULT_PORT))
+	mmapper_on.name = "MmapperCommands"
+	mmapper_on.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(mmapper_on)
+	mmapper_on.toggled.connect(func(_on: bool) -> void: apply_mmapper())
+	add_child(SettingsWindow.row("MMapper commands", mmapper_on, "Lines such as _open north and _timer countdown run as the client's own; _help lists them"))
+	mmapper_prefix.name = "MmapperPrefix"
+	mmapper_prefix.max_length = 1
+	mmapper_prefix.custom_minimum_size.x = SettingsWindow.CONTROL_WIDTH
+	mmapper_prefix.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	mmapper_prefix.text_submitted.connect(func(_text: String) -> void: apply_mmapper())
+	mmapper_prefix.focus_exited.connect(apply_mmapper)
+	add_child(SettingsWindow.row("MMapper commands start with", mmapper_prefix, "Default %s" % MmapperCommands.DEFAULT_PREFIX))
+	client_port.changed.connect(refresh_clients)
+	refresh_clients()
+
+func apply_clients() -> void:
+	if _filling or client_port == null:
+		return
+	client_port.use(clients_on.button_pressed, int(clients_port.value))
+	remember.call()
+
+func apply_mmapper() -> void:
+	if _filling or mmapper == null:
+		return
+	mmapper.use(mmapper_on.button_pressed, mmapper_prefix.text)
+	refresh_clients()
+
+func refresh_clients() -> void:
+	if client_port == null:
+		return
+	var was: bool = _filling
+	_filling = true
+	clients_on.set_pressed_no_signal(client_port.on)
+	clients_on.disabled = not ClientPort.possible()
+	clients_port.value = client_port.port
+	clients_row.note.text = "%s. %s" % [client_port.state_words(), CLIENTS_NOTE]
+	mmapper_on.set_pressed_no_signal(mmapper.on)
+	mmapper_prefix.text = mmapper.prefix
+	_filling = was
+
 func on_mode_selected(index: int) -> void:
 	if _filling or session == null:
 		return
@@ -172,3 +241,4 @@ func refresh() -> void:
 	mmapper_port.value = TypedRead.int_of(data, "mmapper_port", LinkChoice.DEFAULT_MMAPPER_PORT)
 	_filling = false
 	update_preview()
+	refresh_clients()

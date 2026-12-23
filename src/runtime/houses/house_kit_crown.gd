@@ -347,6 +347,8 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 	for i: int in roof.rooms.size():
 		var ground := BuildingIndex.room_rect(plan, roof.rooms[i])
 		var planned := ground.has_area()
+		if planned and roof.rooms.find(roof.rooms[i]) != i:
+			continue
 		var plot := (ground.size if planned else BuildingIndex.plot_of(plan)) * Grid.SIZE
 		var heights: PackedFloat32Array = roof.bearings.get(roof.rooms[i], PackedFloat32Array())
 		for side: int in heights.size():
@@ -760,9 +762,8 @@ class Panes:
 				b.x.z, b.y.z, b.z.z, pose.origin.z,
 				seen.r, seen.g, seen.b, seen.a]))
 		batch.buffer = rows
-		var view := MultiMeshInstance3D.new()
+		var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(poses))
 		view.name = "HouseKitWindowPanes"
-		view.multimesh = batch
 		view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 		return view
 

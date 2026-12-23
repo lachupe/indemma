@@ -13,6 +13,8 @@ from collections.abc import Iterable
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_cache import pyc_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CORE_FILES = {
@@ -122,6 +124,42 @@ FILE_CALL = re.compile(r'^(?:\[pid\s+\d+\]\s+|\d+\s+)?(\w+)\((AT_FDCWD|\d+)?,?\s
 OPENS = {"open", "openat", "openat2", "execve", "execveat"}
 ASKS = {"stat", "lstat", "newfstatat", "statx", "access", "faccessat", "faccessat2", "readlink", "readlinkat"}
 DEPS_VERSION = "2"
+CALLED = re.compile(r"^(?:\[pid\s+\d+\]\s+|(\d+)\s+)?(?:(\w+)\(|<\.\.\. \w+ resumed>|(\+\+\+ (?:exited|killed)\b)|---)")
+FINISHED = re.compile(r"\)\s+=\s+(?:-?\d+|\?)\b|<unfinished \.\.\.>$|\+\+\+|^\S*\s*---")
+WRITES = re.compile(r"\bO_(WRONLY|RDWR|CREAT)\b")
+
+
+def whole(text: str) -> str:
+    if text and not text.endswith("\n"):
+        return "the trace is cut off in its last line"
+    started: set[str] = set()
+    ended: set[str] = set()
+    for line in text.splitlines():
+        match = CALLED.match(line)
+        if not match or not FINISHED.search(line):
+            return f"a trace line that cannot be read: {line[:80]}"
+        pid = match[1] or ""
+        if match[3]:
+            ended.add(pid)
+            continue
+        started.add(pid)
+        if match[2] in OPENS | ASKS and "<unfinished" not in line:
+            found = FILE_CALL.match(line)
+            if not found or found[4].startswith("..."):
+                return f"a trace line that cannot be read: {line[:80]}"
+    gone = sorted(started - ended)
+    return f"a process of the trace has no exit line ({gone[0] or 'the first'})" if gone else ""
+
+
+def pyc_read(path: str, call: str, rest: str, root: str) -> str | None:
+    if call in ASKS or WRITES.search(rest):
+        return None
+    if path.endswith("/__pycache__") or path == "__pycache__":
+        return None
+    source = pyc_source(path)
+    if not source or not os.path.isfile(os.path.join(root, source)):
+        raise ValueError(f"a compiled file with no source beside it: {path}")
+    return source
 
 
 def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
@@ -146,7 +184,12 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
         if not path.startswith(base + "/"):
             continue
         path = path[len(base) + 1:]
-        if path.split("/", 1)[0] in (".git", ".godot") or "__pycache__" in path:
+        if path.split("/", 1)[0] in (".git", ".godot"):
+            continue
+        if "__pycache__" in path.split("/"):
+            source = pyc_read(path, call, rest, base)
+            if source:
+                kinds.setdefault(source, set()).add("f")
             continue
         kinds.setdefault(path, set()).add(kind)
         if kind == "f" and path.endswith(".import"):
@@ -160,8 +203,17 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
 
 
 def record(strace: str) -> int:
+    text = Path(strace).read_text(errors="replace")
+    try:
+        reason = whole(text)
+        entries = [] if reason else touched(text)
+    except ValueError as error:
+        reason = str(error)
+    if reason:
+        print(f"pick_tests.py: no list kept ({reason})", file=sys.stderr)
+        return 1
     print(f"# deps {DEPS_VERSION}")
-    for kind, path in touched(Path(strace).read_text(errors="replace")):
+    for kind, path in entries:
         print(f"{kind} {path}")
     return 0
 
