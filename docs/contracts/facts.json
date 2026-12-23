@@ -7987,13 +7987,14 @@
   },
   {
    "id": "render.play_compiles",
-   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise after the warm-up's pass (while it runs, its own; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS ones counted, MESH ones left out; logged and tallied in play, red in the tours, and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
+   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise after the warm-up's pass (while it runs, its own; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS ones counted, MESH ones left out; logged and tallied in play, red in the tours; counted from the first view shown on every start with a RenderingDevice, a skipped warm-up included (nothing explains its compiles), and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
    "stage": "game runtime",
    "owner": "src/runtime/render/warm_play_count.gd:escapes_of",
    "record": "the log's 'compiled in play' lines, FrameBudget tallies play_draw, play_surface, play_canvas, and the tour's TOUR_WARM line",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
     "tools/perf_tour.gd",
+    "tools/lib/surface_rises.gd",
     "tools/perf_tour.py"
    ],
    "mirrors": [],
@@ -8002,7 +8003,7 @@
     "tests/warm_counter_smoke.gd",
     "tests/test_perf_tour.py"
    ],
-   "drawn_check": "tests/warm_counter_smoke.gd (the first view shown starts the counter; each frame of the warm-up reads the running counter (a planted rise through process_frame_work); a planted DRAW compile after the start counted and logged, even while the warm-up runs; a SURFACE rise while the warm-up runs not counted, after it counted as a freeze or a warn by the frame's length); tests/test_perf_tour.py (DRAW red in every tour; long SURFACE after the warm-up and drawn but not held red in the warm-cache tour; a Forward+ or Mobile tour with no running counter red, a Compatibility one said unmeasured); the counts themselves on a GPU in the tours",
+   "drawn_check": "tests/warm_counter_smoke.gd (the first view shown starts the counter, with the warm-up skipped too, never without a RenderingDevice; each frame of the warm-up reads the running counter (a planted rise through process_frame_work); a planted DRAW compile after the start counted and logged, even while the warm-up runs; a SURFACE rise while the warm-up runs not counted, after it counted as a freeze or a warn by the frame's length; the tour's --rises lays a planted rise on a piece that came complete, on one given its mesh later, on both or on neither, tells a kind that came without a rise, marks the frame that held its look, and its walk waits for the warm-up, the cache's save and the start); tests/test_perf_tour.py (DRAW red in every tour; long SURFACE after the warm-up and drawn but not held red in the warm-cache tour; a Forward+ or Mobile tour with no running counter red, a Compatibility one said unmeasured); the counts themselves on a GPU in the tours",
    "ticket": "PERF.18",
    "state": "open"
   },
@@ -8021,7 +8022,7 @@
    "guards": [
     "tests/warm_counter_smoke.gd"
    ],
-   "drawn_check": "tests/warm_counter_smoke.gd (the canvas list covers every canvas_item shader, on the tree and on a planted one, and a list that leaves one out is caught; the sticky views' settings); whether the bits are set before the pass needs a Mobile GPU",
+   "drawn_check": "tests/warm_counter_smoke.gd (the canvas list covers every canvas_item shader, on the tree and on a planted one, and a list that leaves one out is caught; the sticky views' settings); whether the bits are set before the first kind needs a Mobile GPU",
    "ticket": "PERF.18",
    "state": "open"
   },
@@ -14963,10 +14964,10 @@
    "sees": "how palette-shaded buildings, roofs, walls and props derive per-material PBR roughness, specular, metallic and exposed rain wetness without extra texture samplers",
    "stage": "runtime: materials",
    "owner": "src/runtime/ground/palette.gd:shade",
-   "record": "ShaderMaterial base_roughness and base_metallic uniforms consumed by palette_pbr() in palette.gdshaderinc",
+   "record": "ShaderMaterial base_roughness and base_metallic uniforms consumed by palette_pbr() in palette.gdshaderinc; its gloss grain fades out by pixel size (gloss_grain()) and is a constant with Graphics > Fine ground off, as the Minimum and Laptop presets have it (the shader global ground_fine, GraphicsSettings.hand_ground_fine())",
    "readers": [
     "src/runtime/world/shaders/palette.gdshaderinc",
-    "src/runtime/world/shaders/palette.gdshader",
+    "src/runtime/world/shaders/palette_opaque.gdshaderinc",
     "src/runtime/world/shaders/palette_both.gdshader"
    ],
    "mirrors": [],
@@ -15603,7 +15604,8 @@
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/render/water_shaders.gd",
     "src/runtime/app/startup_watch.gd",
-    "src/runtime/world/world_terrain.gd"
+    "src/runtime/world/world_terrain.gd",
+    "tools/lib/capture_events.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -17100,6 +17102,37 @@
    "drawn_check": "tests/side_draw_smoke.gd check_concealed_frames (a hidden way's frame is posed in its own layer tagged to the way and shows only from the room that may see it while unfound, from every room found or with Discovery off); tests/test_face_cover.py TheConcealedFramesTag (the bake tags only a frame of a covered secret face to its showing room)",
    "ticket": "FIX.1519",
    "state": "open"
+  },
+  {
+   "id": "land.producer_clock",
+   "sees": "the clock the land producer draws the sea, surf and mottle of the land's tiles with: the far harness's pin (LandTable.FAR_GLOBALS land_clock), the same in the bake's far tiles (bake/steps/far_tiles.gd) and the game's LandBake (LandBake.setup); no live clock, as each tile is drawn once and kept",
+   "stage": "world rendering",
+   "owner": "bake/surface/land_table.py:FAR_GLOBALS",
+   "record": "",
+   "readers": [
+    "src/shared/map/land_table.gd",
+    "src/shared/map/land_bind.gd",
+    "src/runtime/world/land_bake.gd",
+    "bake/steps/far_tiles.gd",
+    "src/shared/world/shaders/world_terrain_body.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "global_shader_parameter_set\\w*\\(\\s*[&^]?[\"']land_clock[\"']",
+     "allow": [
+      "src/shared/map/land_bind.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1475 (LandBind.clock the one writer; tests/test_land_bind.py test_the_land_clock_is_only_ever_the_far_pin holds what it is given)"
+    }
+   ],
+   "guards": [
+    "tests/test_land_bind.py"
+   ],
+   "drawn_check": "tests/test_land_bind.py (test_the_land_clock_is_only_ever_the_far_pin: in src and tools no .gd names land_clock, LandBind.clock or land_bind.gd beside LandBind.clock(LandTable.FAR_GLOBALS' pin), none sets a shader global by a name not written out or through the project settings, and land_bind.gd names clock and land_clock once each, so the game's tiles are drawn on the clock the far tiles are baked with; test_the_producer_reads_no_clock_of_its_own: the producer reads no TIME)",
+   "ticket": "FIX.1475",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
