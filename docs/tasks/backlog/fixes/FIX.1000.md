@@ -188,3 +188,7 @@ Pictures:
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NOT-FIXED fix: 8e5511ecf1; check: open_air_climb_smoke why: verification 2026-12-20 failed: the views "do not show a legible route up a steep rock face" (dark flat-topped block). No later fix found. FIX.1314 (tree spaces taking the rock rim) is the side effect. not checked: newer pictures.
+
+## Note 2026-12-23
+
+Stage shots is right. The failed pictures of 2026-12-20 (16:34) show 25fad6c085; the landed 8e5511ecf1 was committed after them (17:43: a lit, uneven rock with readable ledges) and has not been pictured. So the 'no later fix found' of the evidence check of 2026-12-23 does not hold. Missing: new pictures of 10037 on main and a verdict, an independent review on the record, the question's section marked answered (the user answered on 2026-12-17).
