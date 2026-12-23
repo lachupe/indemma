@@ -84,6 +84,14 @@ class SideDrawnWay(unittest.TestCase):
         self.assertEqual(rec["enclosure"]["family"], "ruin")
         self.assertNotIn(rec["entrance"]["type"], sc.ARCH_TYPES)
 
+    def test_a_gate_in_the_rock_stays_a_gap_in_the_rock(self):
+        rec = self.side("the gate itself is two stone slabs at the foot of the cliff.")
+        self.assertEqual((rec["enclosure"]["family"], rec["entrance"]["type"]), ("rock", "gap"))
+
+    def test_a_high_wooden_fence_stands_high(self):
+        rec = self.side("the trail ends at a high wooden fence enclosing the farm, with a wooden gate blocking the entrance.")
+        self.assertEqual(rec["enclosure"]["kind"], "palisade")
+
     def test_a_way_no_words_wall_is_left_open(self):
         rec = self.side(text="A path leads to the south.")
         self.assertEqual(rec, {"reason": "open_way"})
