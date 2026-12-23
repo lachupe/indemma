@@ -68,6 +68,11 @@ float hs_micro(vec3 p) {
 	return hs_noise(q) * 0.65 + hs_noise(q * 2.3 + 11.0) * 0.35;
 }
 
+float hs_whole_courses(float v) {
+	float row = fract(v);
+	return floor(v) + (row > 0.96 ? mix(0.96, 0.992, (row - 0.96) / 0.04) : row);
+}
+
 void fragment() {
 	if (house_blocking(world_position, INV_VIEW_MATRIX[0].xyz, FRAGCOORD.xy)) {
 		discard;
@@ -128,7 +133,9 @@ void fragment() {
 		courses = vec2(dot(course_position, along_local), dot(course_position, down_local) + UV.y);
 		vec2 uv = courses / scale_m;
 		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
-		vec2 at = hs_pom(uv, look, pdepth, slice_index);
+		bool whole_fall = UV.y != 0.0;
+		vec2 at = hs_pom(uv, look, whole_fall ? min(pdepth, 0.04 / scale_m) : pdepth, slice_index);
+		at.y = whole_fall ? hs_whole_courses(at.y) : at.y;
 		a = texture(albedo_height, vec3(at, slice_index));
 		m = texture(normal_rough, vec3(at, slice_index));
 		vec3 detail = hs_unpack(m, strength);
