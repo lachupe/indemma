@@ -767,8 +767,7 @@ func warm_piece(next: Array) -> void:
 	batch.instance_count = 2
 	batch.set_instance_transform(0, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.5)))
 	batch.set_instance_transform(1, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, 0.5)))
-	var many := MultiMeshInstance3D.new()
-	many.multimesh = batch
+	var many: MultiMeshInstance3D = DrawReach.batch(batch, 1.0)
 	many.material_override = next[0]
 	many.position = WARM_AT + Vector3(x, 0.0, z)
 	if rock:
