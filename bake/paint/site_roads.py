@@ -19,7 +19,7 @@ def proven(socket, row, room, entry, side):
     if any(str(g["room"]) == room for g in (row.get("enclosure") or {}).get("gates") or ()):
         return True
     at = entry.get("at")
-    return isinstance(at, (int, float)) and not isinstance(at, bool) or socket_bed.measured_at(socket, side) is not None
+    return (isinstance(at, (int, float)) and not isinstance(at, bool)) or socket_bed.measured_at(socket, side) is not None
 
 
 def face_of(row, side):

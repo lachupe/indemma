@@ -17,6 +17,7 @@ import math
 import os
 import sys
 import types
+import typing
 import unittest
 from unittest import mock
 
@@ -27,6 +28,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import gem_fit  # noqa: E402
+
 from bake.inputs import hand_layers  # noqa: E402
 from bake.paint import site_roads  # noqa: E402
 from bake.paint import surface_paint as sp  # noqa: E402
@@ -77,13 +79,13 @@ def context(rooms, sockets, rows):
     """The paint's context: every pair of `rooms` side by side and every room before a laid site walked in a straight line."""
     beds, plates, walks = {}, {}, []
     for i, r in rooms.items():
-        plates[i] = dict(zip(("ci", "cj"), pt_of(r["cx"], r["cy"])))
+        plates[i] = dict(zip(("ci", "cj"), pt_of(r["cx"], r["cy"]), strict=True))
         walks += [{"a": i, "b": t, "touching": True} for _d, targets, _f in r["exits"] for t in targets if t in rooms and int(i) < int(t)]
     for row in rows:
         if row.get("laid") and row.get("bed"):
             beds[row["bed"]] = {"id": row["bed"], "name": "bed", "terrain": "ROAD", "cls": "road", "kind": "bed", "by_way": bool(row.get("by_way")),
                                 "exits": [(a["direction"], [a["room"]], ["EXIT"]) for a in row["approaches"]]}
-            plates[row["bed"]] = dict(zip(("ci", "cj"), pt_of(*row["centre"])))
+            plates[row["bed"]] = dict(zip(("ci", "cj"), pt_of(*row["centre"]), strict=True))
             walks += [{"a": row["bed"], "b": a["room"], "touching": True} for a in row["approaches"] if a["room"] in rooms]
     return types.SimpleNamespace(rooms=rooms, bridges={}, beds=beds, corridor_records=walks, plate_by_id=plates, index=RectIndex(rooms),
                                  site_roads=site_roads.roads_into(sockets, rows, rooms, sp.PATH_HALF))
@@ -113,11 +115,11 @@ def painted(C, road, reach=8):
     rows, columns = np.mgrid[window[0]:window[1], window[2]:window[3]]
     east, north = (columns - i) * UNIT, (j - rows) * UNIT
     x, y = road["out"]
-    return list(zip((-east * x - north * y).ravel(), (east * -y + north * x).ravel(), points[..., 1].ravel().tolist()))
+    return list(zip((-east * x - north * y).ravel(), (east * -y + north * x).ravel(), points[..., 1].ravel().tolist(), strict=True))
 
 
 class OnTheBox(unittest.TestCase):
-    BOX = {"west": -500, "east": 500, "north": 500, "south": -500}
+    BOX: typing.ClassVar = {"west": -500, "east": 500, "north": 500, "south": -500}
 
     def setUp(self):
         state = ctx.fork_context()
