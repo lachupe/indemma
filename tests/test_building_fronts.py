@@ -797,6 +797,40 @@ class OffADeck(unittest.TestCase):
         self.assertAlmostEqual(row["rise"], -5.0 * scale, delta=0.01)
         self.assertAlmostEqual(15.0 + row["rise"], float(under.min()), delta=0.06)
 
+    def test_land_too_near_the_deck_takes_the_base_and_leaves_the_way_in_at_the_deck(self):
+        for near in (2.0, 2.5):
+            (row,), under, scale = self.stood(15.0 - near, size=(10.0, 12.0, 8.0), sill=5.0)
+            self.assertEqual(scale, bf.SHRINK[-1])
+            self.assertAlmostEqual(5.0 * scale + row["rise"], 0.0, places=2)
+            self.assertAlmostEqual(float(under.min()) - 15.0 - row["rise"], 5.0 * scale - near, places=2)
+            self.assertNotIn("moved", row)
+
+    def test_the_way_in_is_at_the_deck_or_the_row_says_moved(self):
+        steep = [lambda ex, ny, fall=fall: 12.0 - fall * (ny - 5.0) for fall in (0.4, -0.4)]
+
+        def pit(ex, ny):
+            return np.where(ex > 7.0, 8.0, 12.5)
+
+        moved = 0
+        for ground in [*(15.0 - low for low in np.arange(0.0, 9.0, 0.5)), *steep, pit]:
+            for sill in (0.0, 0.5, 2.0, 5.0):
+                (row,), under, scale = self.stood(ground, size=(10.0, 12.0, 8.0), sill=sill)
+                land = float(under.min()) - 15.0
+                if "moved" in row:
+                    moved += 1
+                    self.assertAlmostEqual(row["rise"], land, delta=0.1)
+                    continue
+                self.assertLessEqual(row["rise"], land + 0.3, "no base hangs")
+                if sill >= 1.0:
+                    self.assertAlmostEqual(sill * scale + row["rise"], 0.0, delta=0.3)
+                else:
+                    self.assertGreaterEqual(12.0 * scale + row["rise"], 3.5 - 0.3)
+        self.assertGreater(moved, 0)
+
+    def test_a_way_in_under_the_deck_at_the_rule_size_is_moved_not_passed_off_as_any_model(self):
+        (row,), _under, _scale = self.stood(9.0, size=(10.0, 12.0, 8.0), sill=5.0)
+        self.assertIn("too low", row["moved"])
+
     def test_a_model_too_low_for_a_way_in_is_kept_on_the_land_at_its_rule_size_and_named(self):
         (row,), under, scale = self.stood(9.0)
         self.assertEqual(scale, 1.0)

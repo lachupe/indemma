@@ -1,5 +1,6 @@
 """The model at a way in off a deck up a tree (heights.json `fixed`, kind "aloft"): one walks from a branch into a hollow trunk or a tree
-house, so the model stands on the land under the deck and its way in is at the deck's floor, on its face.
+house, so the model stands on the land under the deck and its way in is at the deck's floor, on its face. Where the two cannot both be, the way in
+is at the deck and the base in the land (sized()).
 
 frames() gives such a room the frame a plate gives a room of the land (its middle, its size, its floor). stand() finds the front's place beyond
 the deck's side line. It lays no land: the row's `rise` says how far the model's base stands under the deck's floor (negative), which the game
@@ -15,8 +16,9 @@ from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.grid import east_cells, north_cells
 
 WAY_TALL = 3.5
-ROUNDS = 6
+OWN_WAY_LEAST = 1.0
 MEETS = 0.05
+SHARES = np.round(np.arange(1.0, bf.SHRINK[-1] - 0.001, -0.005), 3)
 ON_THE_LAND = "a room up a tree: the model stands on the land as it is, its way in at the deck"
 TOO_LOW = "the model is too low for a way in at the deck"
 
@@ -33,38 +35,36 @@ def frames(fixed):
     return out
 
 
-def model_of(m, width, depth, measure=None, opening=None):
+def model_of(m, width, depth):
     """(height, height of its own way in's foot over its base) units of the front `m`'s model drawn `width` by `depth`; the height None where
-    nothing measures it, the foot 0 where the model has no way in of its own on its front."""
+    nothing measures it, the foot 0 where the model has no way in of its own up on its front (OWN_WAY_LEAST units of the file over its base:
+    lower is a door on the ground, its step or its plinth)."""
     path = m.get("model_file")
-    size = (measure or building_size.model_size)(path) if path else None
+    size = building_size.model_size(path) if path else None
     if not size:
         return (float(m["near_tall"]) if m.get("near_tall") else None), 0.0
     scale = min(width / size[0], depth / size[2])
-    return size[1] * scale, float((opening or model_doors.opening)(path, "front").get("sill", 0.0)) * scale
+    sill = float(model_doors.opening(path, "front").get("sill", 0.0))
+    return size[1] * scale, sill * scale if sill >= OWN_WAY_LEAST else 0.0
 
 
 def sized(width, depth, tall, sill, lift_of):
-    """[(share, lift)] the model may stand at, the best first: `lift_of(width, depth)` is how far the lowest land under its box lies under
-    the deck. A model with a way in of its own over its base stands at the one share that brings it to the deck; any other at the largest
-    share of SHRINK that leaves WAY_TALL of it over the deck."""
-    least = bf.SHRINK[-1]
+    """[(share, lift)] the model may stand at, the best first, [] where it is too low: `lift_of(width, depth)` is how far the lowest land
+    under its box lies under the deck, `lift` how far its base stands under the deck.
+    A model with a way in of its own up on its front (`sill`) has that way in at the deck and nowhere else: at the largest share that also has
+    its base on the land; where the land is too near for that, at the least share, its base in the land.
+    Any other model stands on the land at the largest share of SHRINK that leaves WAY_TALL of it over the deck."""
     if sill > 0.0:
-        share = 1.0
-        for _ in range(ROUNDS):
-            lift = lift_of(width * share, depth * share)
-            if not np.isfinite(lift):
-                break
-            if abs(sill * share - lift) <= MEETS:
-                return [(share, sill * share)]
-            share = lift / sill
-            if not least <= share <= 1.0:
-                break
+        sunk = [(sill * s - lift_of(width * s, depth * s), float(s)) for s in SHARES]
+        fits = [s for deep, s in sunk if abs(deep) <= MEETS]
+        if not fits:
+            fits = [s for deep, s in reversed(sunk) if np.isfinite(deep) and deep > 0.0]
+        return [(s, sill * s) for s in fits[:1]]
     shares = [(s, lift_of(width * s, depth * s)) for s in bf.SHRINK]
     return [(s, lift) for s, lift in shares if np.isfinite(lift) and (tall is None or tall * s >= lift + WAY_TALL)]
 
 
-def stand(m, plate, land, win, box, keep, wet, house_doors, held, houses=(), class_water=None, measure=None, opening=None):
+def stand(m, plate, land, win, box, keep, wet, house_doors, held, houses=(), class_water=None):
     """(None, row, None) as building_fronts.lay() gives a front no land is laid for. `keep`: the points of the window no model stands on
     (held land, water, walks, cores, thresholds), `wet` its water, `house_doors` those it may stand on; `held` (in place) takes the box, so no
     later front moves the land under it. The spots along the side are tried from the doorway's own; where none is free the model stays at its doorway,
@@ -74,7 +74,7 @@ def stand(m, plate, land, win, box, keep, wet, house_doors, held, houses=(), cla
     out, along, run = ml.frame(plate, m["side"], east_cells(box, ii), north_cells(box, jj))
     floor, ground = ml.door_floor(plate), land.astype(np.float64)
     width, depth = bf.size_of(m)
-    tall, sill = model_of(m, width, depth, measure, opening)
+    tall, sill = model_of(m, width, depth)
     at0 = bf.along_of(m, run, width)
     row = {"key": m["key"], "room": m["room"], "side": m["side"], "piece": m["piece"], "along": 0.0}
     if m.get("hand"):
