@@ -121,15 +121,16 @@ func run() -> void:
 
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
-	for id: String in ["1", "60", "61", "70", "80"]:
+	for id: String in ["1", "60", "61", "70"]:
 		policy.visit(id)
 	app.window.rebuild_rooms(["60", "61", "70", "80"])
 	await standing("60", ["60 west → A Hidden Trail"] as Array[String], "Discovery on: an unvisited place outside is not named")
 	await standing("61", nothing, "nor is any of the far room's")
 	policy.visit("3")
 	policy.visit("4")
+	policy.visit("80")
 	await standing("60", ["60 west → A Hidden Trail"] as Array[String], "back in the first room")
-	await standing("61", ["61 east → The Far Field"] as Array[String], "once visited it is named, and a secret way out not yet found is not")
+	await standing("61", ["61 east → The Far Field", "61 up → The Den"] as Array[String], "once visited it is named, and a secret way out not yet found is not")
 	check(policy.way_unknown(map, "61", "north"), "the way north is still unknown")
 	policy.learn("61", "north")
 	await standing("60", ["60 west → A Hidden Trail"] as Array[String], "away from it")
