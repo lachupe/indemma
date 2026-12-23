@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "3028 east has no arch in the side plan and exits whose words name one keep theirs"}
+topic_plan: "self"
+fast_check: "test_side_compose"
+deep_check: "old and new side plan of the whole map compared"
 ---
 
 # FIX.1600 — An exit through a fence gets the jambs of an arch nobody named (3028 east)
