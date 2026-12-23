@@ -31,7 +31,7 @@ def run_text(run: dict, tickets, names: dict[str, str]) -> str:
 
 
 def slot_rows(folder: dict, runs: list[dict], tickets, names: dict[str, str]) -> list[dict]:
-    inside = {slot["slot"]: (run, slot) for run in runs for slot in run["slots"] if slot["folder"] == folder["name"]}
+    inside = {slot["slot"]: (run, slot) for run in runs for slot in run.get("slots", []) if slot["folder"] == folder["name"]}
     rows = []
     for number in sorted({*range(folder["limit"] or 0), *folder["held"]}):
         text = slot_text(*inside[number], tickets, names) if number in inside else FREE
@@ -64,7 +64,7 @@ def card(board: dict, machine: dict) -> list[dict]:
     runs = machine["runs"]
     waiting = [run for run in runs if "for" in run]
     running = [run for run in runs if "for" not in run]
-    rows = [row for folder in machine["slots"]["folders"] for row in slot_rows(folder, runs, tickets, names)]
+    rows = [row for folder in (machine.get("slots") or {}).get("folders", []) for row in slot_rows(folder, runs, tickets, names)]
     own = [run for run in running if run["kind"] in status_run_records.OWN_LINE]
     rows += [{"head": "running", "text": run_text(run, tickets, names), "state": "own"} for run in own]
     if machine.get("package") and not any(run["kind"] == "package" for run in runs):
@@ -74,7 +74,7 @@ def card(board: dict, machine: dict) -> list[dict]:
         total = sum(float(godot.get("gb", 0.0)) for godot in outside)
         rows.append({"head": "outside the slots", "text": f"{len(outside)} Godots, {total:.1f} GB", "state": "outside"})
     rows += [{"head": "no slot", "text": run_text(run, tickets, names), "state": "running"} for run in running
-             if run["kind"] and not run["slots"] and run not in own]
+             if run["kind"] and not run.get("slots") and run not in own]
     return rows + waiting_rows(waiting, tickets, names)
 
 

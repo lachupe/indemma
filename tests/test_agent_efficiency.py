@@ -183,27 +183,19 @@ class Delivery(unittest.TestCase):
 
 
 class Board(unittest.TestCase):
-    def test_live_link_scans_only_on_request_and_escapes_results(self):
+    def test_the_live_page_has_no_agent_efficiency_link_or_route(self):
         board = dict(main="abc", notes=[], records=[], branches=[], machines=[], events=[])
         source = status_page.Source(collect=lambda: board, say=lambda: None)
-        with mock.patch.object(efficiency, "report", return_value=dict(
-                usage=None, delivery=None, gates=None, since="start", until="end", warnings=["<unsafe>"],
-                period_tokens_per_done=None)) as report:
-            self.assertNotIn('href="/efficiency"', status_page.page(board, NOW))
-            self.assertIn('href="/efficiency"', source.text())
-            report.assert_not_called()
+        with mock.patch.object(efficiency, "report") as report:
+            self.assertNotIn('href="/efficiency"', source.text())
             with status_page.server(source, port=0) as server:
                 thread = threading.Thread(target=server.serve_forever)
                 thread.start()
                 try:
                     with contextlib.closing(http.client.HTTPConnection(*server.server_address, timeout=5)) as conn:
-                        conn.request("GET", "/efficiency", headers={"Host": "invalid"})
-                        self.assertEqual(conn.getresponse().status, 403)
                         conn.request("GET", "/efficiency")
-                        response = conn.getresponse()
-                        self.assertEqual(response.status, 200)
-                        self.assertIn(b"&lt;unsafe&gt;", response.read())
+                        self.assertEqual(conn.getresponse().status, 404)
                 finally:
                     server.shutdown()
                     thread.join()
-            report.assert_called_once_with()
+            report.assert_not_called()

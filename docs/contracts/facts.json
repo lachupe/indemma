@@ -15508,6 +15508,24 @@
    "state": "settled"
   },
   {
+   "id": "status.work_state",
+   "sees": "what tickets are in work, grouped by track and topic, with their state, since time and session or worker detail",
+   "stage": "status board",
+   "owner": "tools/status_overview.py:ticket_work",
+   "record": "",
+   "readers": [
+    "tools/status_page.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_page.py"
+   ],
+   "drawn_check": "tests/test_status_page.py test_the_overview_lists_work_by_track_and_topic_once_with_state_since_and_detail",
+   "ticket": "FEAT.742",
+   "state": "settled"
+  },
+  {
    "id": "model.replacement",
    "sees": "which installed model represents a kit piece at the selected graphics detail",
    "stage": "prop rules",

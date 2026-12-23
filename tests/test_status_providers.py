@@ -225,11 +225,11 @@ class Queue(unittest.TestCase):
         for value in ("Slot 1 · Open", "Slot 2 · Occupied", "34s running", "Waiting 1m 05s", "test &lt;one&gt;"):
             self.assertIn(value, text)
 
-    def test_external_worker_explains_occupied_slot(self):
+    def test_resources_show_slots_without_worker_accounts_or_limits(self):
         machine = dict(machine="arch", at=status_store.stamp(), jobs=[dict(name="check", minutes=3)],
                        sessions=[dict(id="abc", status="working", role="worker", topics=["Workflow"], observed_jobs=["check"])])
         data = dict(external=1, jobs=[], settings=dict(limit=1))
         text = status_page.resources(dict(machines=[machine], workers=data), status_store.now())
-        self.assertIn("0 open · 1 active", text)
-        self.assertIn("External worker · Workflow", text)
-        self.assertIn("check · running 3m", text)
+        self.assertIn("Slots and wait times", text)
+        for gone in ("External worker", "0 open", "limit", "active", "Workflow"):
+            self.assertNotIn(gone, text)

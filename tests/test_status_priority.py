@@ -174,14 +174,27 @@ class Priority(unittest.TestCase):
         self.assertEqual(self.post({"ticket": "FIX.1", "priority": "P2"})[0], 200)
         self.assertEqual(status_priority.pending(self.store.events, {"FIX.1": "P2"}), {})
 
-    def test_a_session_card_sends_a_plain_message_to_that_session(self):
+    def test_the_message_form_still_addresses_a_session_and_there_is_no_quick_card(self):
         text = self.source.text()
-        self.assertIn('<form class="quick" data-to="s1"', text)
-        self.assertNotIn('class="quick"', status_page.page(board(), NOW))
+        self.assertIn('<form id="send"', text)
+        self.assertNotIn('class="quick"', text)
+        self.assertIn('value="s1"', text)
         self.assertEqual(self.post({"to": "s1", "text": "look at FIX.1 first"}, path="/say")[0], 200)
         caves = {"session": "s1", "name": "Caves", "role": "", "machine": "one"}
         [said] = status_messages.unread(self.store.events, caves, NOW)
         self.assertEqual((said["text"], said.get("type"), said["actor"]), ("look at FIX.1 first", None, "user"))
+
+    def test_priority_buttons_are_in_the_topics_tab_only(self):
+        self.records[0]["stage"] = "in-progress"
+        self.source.refresh()
+        text = self.source.text(force=True)
+        panels = re.findall(r'<div class="tab-panel" id="panel-([a-z-]+)" role="tabpanel"(?: hidden)?>', text)
+        starts = [text.index(f'<div class="tab-panel" id="panel-{name}"') for name in panels] + [text.index("</main>")]
+        parts = {name: text[starts[n]:starts[n + 1]] for n, name in enumerate(panels)}
+        self.assertIn("data-prio=", parts["topics"])
+        for name in ("overview", "communication", "acceptance", "landed"):
+            self.assertNotIn("data-prio=", parts[name], name)
+        self.assertIn("<b>P2</b>", parts["overview"])
 
 
 class Apply(unittest.TestCase):

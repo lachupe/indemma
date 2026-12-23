@@ -4550,9 +4550,6 @@
    "I001": 1,
    "SIM102": 1
   },
-  "tools/status_capacity.py": {
-   "UP017": 1
-  },
   "tools/status_disk.py": {
    "SIM105": 1
   },
@@ -4595,10 +4592,6 @@
   },
   "tools/status_transcript.py": {
    "I001": 1
-  },
-  "tools/status_usage.py": {
-   "B905": 1,
-   "I001": 2
   },
   "tools/status_worker_run.py": {
    "E501": 1

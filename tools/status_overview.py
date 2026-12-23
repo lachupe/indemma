@@ -1,3 +1,4 @@
+import datetime
 import hashlib
 import html
 import re
@@ -7,6 +8,7 @@ import status_messages
 import status_store
 import status_priority
 import status_work
+import status_accept
 
 
 def e(value) -> str:
@@ -15,6 +17,15 @@ def e(value) -> str:
 
 def key(prefix: str, value: str) -> str:
     return prefix + "-" + hashlib.sha256(value.encode()).hexdigest()[:16]
+
+
+def linked(text) -> str:
+    return status_board.TICKET.sub(lambda m: f'<a href="/ticket/{m[0]}" target="_blank" rel="noopener">{m[0]}</a>', e(text))
+
+
+def elapsed(at, now) -> str:
+    return (f'<time datetime="{at.isoformat()}" title="{at.astimezone().strftime("%Y-%m-%d %H:%M %Z")}">'
+            f'{status_board.relative(at, now)}</time>')
 
 
 def report_parts(entry: dict | None) -> dict:
@@ -240,3 +251,264 @@ def issues(board: dict, now, live: bool = False) -> str:
     if cards[first:]:
         out.append(f'<details id="more-issues"><summary>{len(fresh) - first} new · {len(found) - len(fresh)} seen</summary>' + "".join(cards[first:]) + '</details>')
     return "".join(out) + '</section>'
+
+
+STATE_RANK = {"waits on the user": 0, "baking": 1, "waiting for a gate": 2, "testing": 3, "waiting to land": 4,
+              "being coded": 5}
+STATE_CLASS = {"waits on the user": "blocked", "baking": "working", "waiting for a gate": "working",
+               "testing": "working", "waiting to land": "queued", "being coded": "working"}
+
+
+def work_names(board: dict) -> dict[str, str]:
+    names = {event["session"]: event["name"] for event in board.get("events", [])
+             if event.get("session") and event.get("name")}
+    for machine in board.get("machines", []) or []:
+        for one in machine.get("sessions", []) or []:
+            if one.get("id") and one.get("name"):
+                names[one["id"]] = one["name"]
+    return names
+
+
+def record_since(board: dict, row: dict, stage, now) -> datetime.datetime | None:
+    best = None
+    for event in board.get("events", []):
+        if event.get("ticket") != row["id"] or not event.get("at"):
+            continue
+        at = status_store.moment(event["at"])
+        if event.get("kind") == "stage" and status_board.task_index.canonical_stage(event.get("stage")) == stage:
+            best = at if best is None or at > best else best
+        elif event.get("kind") == "status" and event.get("status") == row.get("status"):
+            best = at if best is None or at > best else best
+    if best:
+        return best
+    assignment = row.get("assignment") or {}
+    if isinstance(assignment, dict) and assignment.get("started"):
+        try:
+            return status_store.moment(str(assignment["started"]))
+        except (TypeError, ValueError):
+            pass
+    created = (board.get("created") or {}).get(row["id"])
+    if created:
+        return datetime.datetime.fromtimestamp(float(created), datetime.timezone.utc)
+    return None
+
+
+def ticket_work(board: dict, now) -> dict[str, dict]:
+    records = board.get("records", [])
+    rows = {row["id"]: row for row in records}
+    events = board.get("events", [])
+    names = work_names(board)
+    found: dict[str, dict] = {}
+    found_slices = status_board.slices(events)
+
+    def add(ident: str, state: str, since, detail: str = "") -> None:
+        row = rows.get(ident)
+        if not row or row.get("status") in status_board.task_index.FINAL:
+            return
+        entry = found.setdefault(ident, {"state": state, "since": since, "details": []})
+        if STATE_RANK[state] < STATE_RANK[entry["state"]]:
+            entry["state"], entry["since"] = state, since
+        elif state == entry["state"] and since and (entry["since"] is None or since > entry["since"]):
+            entry["since"] = since
+        if detail and detail not in entry["details"]:
+            entry["details"].append(detail)
+
+    def session_detail(raw, names_map) -> str:
+        if not raw or raw == "unknown":
+            return ""
+        return "session " + names_map.get(raw, raw[:8])
+
+    queued = status_board.queue(board, now)
+    for part in ("waiting", status_board.BAKE_PART, "job queue"):
+        for item in queued.get(part, []) or []:
+            since = now - datetime.timedelta(hours=float(item.get("hours", 0)))
+            detail = session_detail(item.get("session_id") or item.get("session"), names)
+            for ident in item.get("tickets", []) or []:
+                add(ident, "waiting to land", since, detail)
+    for item in queued.get("in progress", []) or []:
+        kind, activity = item.get("kind", ""), item.get("activity", "")
+        if kind == "bake" or activity == "Baking":
+            state = "baking"
+        elif kind == "landing":
+            state = "baking"
+        elif kind in ("tests", "screenshots"):
+            state = "testing"
+        else:
+            state = "being coded"
+        since = now - datetime.timedelta(hours=float(item.get("hours", 0)))
+        detail = session_detail(item.get("session_id") or item.get("session"), names)
+        for ident in item.get("tickets", []) or []:
+            add(ident, state, since, detail)
+
+    for machine in board.get("machines", []) or []:
+        if not status_board.live_machine(machine, now):
+            continue
+        try:
+            at = status_store.moment(machine["at"]) if machine.get("at") else now
+        except (TypeError, ValueError):
+            at = now
+        for run in machine.get("runs", []) or []:
+            if not isinstance(run, dict):
+                continue
+            branches = run.get("branches") or []
+            ids = status_board.branch_tickets(board, found_slices, branches)
+            if not ids:
+                continue
+            kind, waiting_for = run.get("kind", ""), run.get("for", "")
+            seconds = run.get("wait_seconds") if waiting_for and "wait_seconds" in run else run.get("seconds", 0)
+            try:
+                since = at - datetime.timedelta(seconds=float(seconds or 0))
+            except (TypeError, ValueError):
+                since = at
+            if waiting_for:
+                if kind == "gate" or "gate" in str(waiting_for):
+                    state = "waiting for a gate"
+                elif kind == "package":
+                    state = "waiting to land"
+                elif kind in ("bake", "trial bake"):
+                    state = "baking"
+                elif kind in ("tests", "screenshots", "tool", "import", "preview"):
+                    state = "testing"
+                else:
+                    state = "being coded"
+            elif kind in ("bake", "trial bake", "package"):
+                state = "baking"
+            elif kind in ("gate", "tests", "screenshots", "import", "preview", "tool"):
+                state = "testing"
+            elif kind:
+                state = "being coded"
+            else:
+                continue
+            detail = session_detail(run.get("session"), names)
+            for ident in ids:
+                add(ident, state, since, detail)
+
+    waits = status_board.waits_on_user(records)
+    waiting = {row["id"]: row["id"] for rows in waits.values() for row in rows}
+    for question in status_messages.Messages(events).open_questions():
+        if status_messages.waits_on_user(question) and question.get("about") in rows:
+            waiting.setdefault(question["about"], question.get("about"))
+    for row in records:
+        ident = row["id"]
+        if row.get("status") in status_board.task_index.FINAL:
+            continue
+        stage = status_board.task_index.canonical_stage(row.get("stage"))
+        column = status_board.column(row)
+        if ident in waiting:
+            state = "waits on the user"
+        elif column == "baking":
+            state = "baking"
+        elif stage in ("handed-over", "package"):
+            state = "waiting to land"
+        elif stage == "in-progress":
+            state = "being coded"
+        elif stage == "user":
+            state = "waits on the user"
+        else:
+            continue
+        add(ident, state, record_since(board, row, stage, now))
+
+    worker_states = {"queued": "worker queued", "review": "worker review"}
+    for job in (board.get("workers") or {}).get("jobs", []) or []:
+        state = job.get("state")
+        label = worker_states.get(state, "worker running" if state in ("starting", "running") else "")
+        if label and job.get("ticket") in found:
+            add(job["ticket"], found[job["ticket"]]["state"], found[job["ticket"]]["since"], label)
+    for one in status_board.current_sessions(status_board.sessions_of(board, now)):
+        linked = set()
+        last = one.get("last") or {}
+        for field in ("ticket", "about"):
+            if last.get(field) in found:
+                linked.add(last[field])
+        if last.get("branch"):
+            linked.update(ident for ident in status_board.branch_tickets(board, found_slices, [last["branch"]])
+                          if ident in found)
+        current = str(one.get("current", ""))
+        for ident in found:
+            if current.startswith(ident):
+                linked.add(ident)
+        linked.update(ticket["id"] for ticket in one.get("backlog", []) if ticket.get("id") in found)
+        detail = "session " + status_board.session_name(one)
+        for ident in linked:
+            if detail not in found[ident]["details"]:
+                found[ident]["details"].append(detail)
+    for ident, entry in found.items():
+        assignment = rows[ident].get("assignment") or {}
+        if isinstance(assignment, dict):
+            label = assignment.get("name") or assignment.get("session") or ""
+            if label:
+                detail = session_detail(label, names)
+                if detail and detail not in entry["details"]:
+                    entry["details"].append(detail)
+    return found
+
+
+def work_groups(board: dict, found: dict[str, dict]) -> list[tuple[str, list[str]]]:
+    listed = status_board.tracks(board.get("goals", ""), board.get("records", []))
+    goal_of, topic_of, order = {}, {}, {}
+    for index, row in enumerate(listed):
+        for ticket in row.get("tickets", []):
+            ident = ticket.get("id")
+            if not ident:
+                continue
+            if row["level"] == "goal":
+                goal_of.setdefault(ident, row["name"])
+                order.setdefault(("goal", row["name"]), index)
+            else:
+                topic_of.setdefault(ident, row["name"])
+                order.setdefault(("topic", row["name"]), index)
+    grouped: dict[tuple[str, str], list[str]] = {}
+    for ident in found:
+        goal, topic = goal_of.get(ident, ""), topic_of.get(ident, "")
+        if goal and topic:
+            key = (goal, topic)
+        elif goal:
+            key = (goal, "")
+        elif topic:
+            key = ("Topics", topic)
+        else:
+            key = ("Other work", "")
+        grouped.setdefault(key, []).append(ident)
+    def sort_key(pair):
+        (goal, topic), _ = pair
+        rank = order.get(("goal", goal), order.get(("topic", topic), 9999))
+        return (rank, goal.casefold(), topic.casefold())
+    return [(f"{goal} · {topic}" if topic else goal, sorted(ids, key=lambda i: (found[i]["state"] != "waits on the user",
+                                                                             found[i]["state"], i)))
+            for (goal, topic), ids in sorted(grouped.items(), key=sort_key)]
+
+
+def work(board: dict, now, live: bool = False) -> str:
+    found = ticket_work(board, now)
+    rows = {row["id"]: row for row in board.get("records", [])}
+    out = ['<section id="work"><div class="section-head"><h2>What is being worked on</h2>'
+           f'<span class="dim">{len(found)} tickets</span></div>']
+    if not found:
+        out.append('<p class="dim">Nothing is being worked on.</p>')
+    for label, ids in work_groups(board, found):
+        out.append(f'<div class="work-group"><h3>{e(label)}</h3>')
+        for ident in ids:
+            row, entry = rows[ident], found[ident]
+            since = entry.get("since")
+            state = entry["state"]
+            time = f' <span class="dim">since {elapsed(since, now)}</span>' if since else ' <span class="dim">since unknown</span>'
+            detail = " · ".join(entry.get("details", []))
+            out.append(f'<div class="work-item" id="{key("work", ident)}">'
+                       f'<span class="chip">{linked(ident)}</span> '
+                       f'{status_priority.control(row, False)} <span class="work-title">{e(status_board.ticket_title(row))}</span> '
+                       f'<span class="state state-{STATE_CLASS[state]}">{e(state)}</span>{time}'
+                       + (f' <span class="dim">· {e(detail)}</span>' if detail else "")
+                       + f' {status_accept.goto(row.get("rooms", []))}'
+                       + f'{status_accept.thumbs(ident, row.get("pictures", []), small=True)}</div>')
+        out.append("</div>")
+    out.append("</section>")
+    sessions = status_board.current_sessions(status_board.sessions_of(board, now))
+    shown = {detail for entry in found.values() for detail in entry.get("details", [])}
+    loose = []
+    for one in sorted(sessions, key=lambda s: (s.get("status") != "working", s.get("name") or "")):
+        if "session " + status_board.session_name(one) in shown:
+            continue
+        loose.append(f'{e(status_board.session_name(one))} ({e(one.get("status", "unknown"))})')
+    text = "Sessions without a ticket: " + (" · ".join(loose) if loose else "none")
+    out.append(f'<section id="sessions"><p class="dim session-line">{text}</p></section>')
+    return "".join(out)

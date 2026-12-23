@@ -91,7 +91,7 @@ class TopicDetail(unittest.TestCase):
         self.assertNotIn("Old &lt;package&gt;", topics.split("Report history")[0])
         self.assertNotIn('class="state state-blocked"', topics)
         self.assertIn('href="#' + status_overview.key("focus", "Doors") + '-FIX.1"', topics)
-        self.assertIn('!field.closest(".worker-settings")', page)
+        self.assertNotIn(".worker-settings", page)
 
     def test_decision_overrides_live_work_and_queue_without_hiding_them(self):
         self.board["machines"] = [dict(machine="one", at=status_store.stamp(self.now), sessions=[
@@ -107,7 +107,8 @@ class TopicDetail(unittest.TestCase):
         text = topics()
         self.assertIn("Needs your decision · 1", text)
         self.assertIn('href="#accept"', text)
-        self.assertIn("Check &lt;hold&gt;", text)
+        self.assertIn("FIX.1 · worker queued", text)
+        self.assertNotIn("Check &lt;hold&gt;", text)
         self.assertIn("Worker</b> · working", text)
         self.assertEqual(text.count('class="topic-card"'), 1)
         self.ticket["stage"] = "fixing"

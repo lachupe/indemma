@@ -738,16 +738,10 @@ def session_name(one: dict) -> str:
     return brief((topics[0] if topics else one.get("role") or "Session") + " · " + one.get("id", "")[:8], 80)
 
 
-def session_agent(one: dict) -> str:
-    harness = one.get("harness", "")
-    agent = {"codex": "Codex", "claude": "Claude", "generic": ""}.get(harness, harness)
-    return " · ".join(part for part in (agent, one.get("model")) if part)
-
-
 def session_lines(one: dict, shown: int = BACKLOG_SHOWN) -> list[str]:
     items = [f"{t['id']} {t.get('priority', '?')} {stage_label(t['column'])}: {ticket_title(t)}" for t in one["backlog"]]
     rest = len(items) - shown
-    label = " · ".join(filter(None, (session_name(one), session_agent(one))))
+    label = session_name(one)
     return ([f"{label} ({one.get('status', '?')}), on {one['place']} ({one['machine']})",
              f"  topic: {one['topic']}", f"  now: {one['current']}",
              f"  backlog: {len(items)} (linked by {one['link']})" if one["link"] != "unknown" else "  backlog: unknown"]
@@ -802,7 +796,7 @@ def job_groups(jobs):
             job = {**job, "what": launcher["what"], "session": job.get("session") or launcher.get("session", "")}
         if job.get("phase"):
             job = {**job, "what": job["phase"] + " · " + job["what"]}
-        service = {"gate-queue": "Test gate queue watcher", "codex-queue": "Codex job queue watcher"}.get(name)
+        service = {"gate-queue": "Test gate queue watcher", "codex-queue": "Job queue watcher"}.get(name)
         if re.search(r"(?:^|/)status[.]py (?:serve|wait|beat|watch)(?: |$)", what):
             service = "Status board service or listener"
         if service:
