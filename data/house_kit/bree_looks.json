@@ -16,6 +16,7 @@
   "117079": {"walls": ["plaster", "whitewash"], "sign": ["117079", "south", "prancing_pony"]},
   "117654": {"walls": ["plank", "weathered"]},
   "117657": {"walls": ["plaster", "lime_warm"]},
+  "117659": {"walls": ["plank", "weathered"]},
   "117720": {"roofs": ["thatch", 54.0, "gable"]},
   "119462": {"walls": ["plaster", "sage"], "roofs": ["shingle", 48.0, "half"], "patterns": "kopfband", "windows": "multipane", "storeys": 1, "ridges": "x"}
  }

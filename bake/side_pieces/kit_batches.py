@@ -5,16 +5,16 @@ import numpy as np
 
 
 def kit_size(row):
-    return row.get("width", 4.), row.get("height", 4.), row.get("depth", 0.)
+    return row.get("width", 4.), row.get("height", 4.)
 
 
 def assemble(records, counts, size):
     tile = np.repeat(np.arange(len(counts)), counts)
     local = records["local"]
-    w, h, depth = records["dimensions"].T
+    w, h = records["dimensions"].T
     across = records["w"].astype(float) / 100 / np.maximum(w, .001)
     high = records["h"].astype(float) / 100 / np.maximum(h, .001)
-    deep = np.where(depth > 0, depth, across)
+    deep = records["deep"]
     yaw = (records["yaw"].astype(float) / 65535 * math.tau).astype(np.float32)
     co, sn = np.cos(yaw), np.sin(yaw)
     poses = np.zeros((len(records), 12), "<f4")
@@ -40,7 +40,7 @@ def assemble(records, counts, size):
     return [out[a:b].tobytes() for a, b in zip(slices, slices[1:])]
 
 
-def encode(tiles, rec, frames, first_kit, sizes, size, memo=None):
+def encode(tiles, rec, deep, frames, first_kit, sizes, size, memo=None):
     at = np.flatnonzero(rec["mesh"] >= first_kit)
     parts = {}
     keys = [None] * len(tiles)
@@ -49,7 +49,7 @@ def encode(tiles, rec, frames, first_kit, sizes, size, memo=None):
         starts = np.asarray([t[2] for t in tiles])
         indices = np.searchsorted(starts, at, side="right") - 1
         data = np.empty(len(at), dtype=[("local", "<u4"), ("group", "<u4"),
-                                        ("dimensions", "<f8", 3)] + [(n, rec.dtype[n]) for n in ("x", "y", "z", "yaw", "w", "h")])
+                                        ("dimensions", "<f8", 2), ("deep", "<f8")] + [(n, rec.dtype[n]) for n in ("x", "y", "z", "yaw", "w", "h")])
         data["local"] = at - starts[indices]
         r, g, b = selected["rgb"].astype(np.uint32).T
         material = (selected["mesh"].astype(np.uint32) << 24) | (r << 16) | (g << 8) | b
@@ -57,6 +57,7 @@ def encode(tiles, rec, frames, first_kit, sizes, size, memo=None):
         split = ((np.diff(indices[order]) != 0) | (np.diff(selected["edge"][order]) != 0) | (np.diff(material[order]) != 0))
         first = np.r_[0, np.flatnonzero(split) + 1]
         data["group"][order] = np.repeat(data["local"][order[first]], np.diff(np.r_[first, len(at)]))
+        data["deep"] = deep[at]
         data["dimensions"] = np.asarray(sizes)[selected["mesh"] - first_kit]
         for field in ("x", "y", "z", "yaw", "w", "h"):
             data[field] = selected[field]

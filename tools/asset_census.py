@@ -30,8 +30,8 @@ References (one rule for the roots and every reached text file):
   - a reached pack file's strings relative to its own folder (a .gltf's buffers and images);
   - a format string of a script (`"res://assets/nature/%s/%s.glb"`) with a fixed word of its own: a file matching it whose
     every %s part is a whole string of a reached file;
-  - a derived sibling: a script's suffix string (`"_rock.png"`, `".jpg"`) put on a used file's path without its extension
-    (CaveWallArt.on_rock(), PropWallArt);
+  - a derived sibling: a script's suffix string (`".jpg"`) put on a used file's path without its extension
+    (PropWallArt);
   - a reached model (.glb .gltf .fbx .obj): the files of its folder whose name begins with its stem and `_` (the import's
     extracted textures, which Graphics > Full-quality textures reads from the disk: FullTextures) and those whose name its
     bytes carry; a reached binary resource (.res .scn): the res:// paths it carries;
@@ -679,6 +679,9 @@ def add_piece_aliases(census, root):
             lod_rel = res_rel(str(lod))
             if census.known(lod_rel):
                 census.use(lod_rel, "imported_pieces:" + name, "lod of piece %s" % name)
+        prepared = res_rel(str(row.get("on_rock", "")))
+        if census.known(prepared):
+            census.use(prepared, "imported_pieces:" + name, "piece %s on rock" % name)
     return pieces
 
 

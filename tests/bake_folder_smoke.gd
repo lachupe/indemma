@@ -1,13 +1,6 @@
 # tier: fast own
 extends "res://tests/test_support.gd"
 
-# A bake is one folder (BAKE.1 of the 2026-10-28 review, src/shared/map/bake_folder.gd): under MUME_WORLD_FINE every file the land's
-# readers open -- WorldSurface (world.json, height.bin, ground.bin, classes.bin, sea_mask.json, height_fine.bin, heights.json,
-# ledges.json, the surface's mask, cuts, faces, massifs.json, surface.json, water.json and water.bin), LandPaint (paint.bin,
-# paint_classes.bin), HeightStory and FoundLayer.land_stamp() -- is the trial folder's, never data/world's. A small complete bake
-# is written here with values no real bake has, and its box (4 x 3 cells) fits no other bake's images: a second reader that
-# opens a data/world file instead leaves its piece out or reads a value other than the trial's, and fails here.
-#
 #   ./run.sh --headless --script tests/bake_folder_smoke.gd
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
@@ -54,7 +47,6 @@ func run() -> void:
 	check(surface.fine != null and is_equal_approx(surface.fine.get_pixel(3, 3).r, FINE), "height_fine.bin is the trial's: %s" % surface.fine_error)
 	check(surface.heights_path == trial.path_join("heights.json")
 		and is_equal_approx(float((surface.room_heights.get("1", {}) as Dictionary).get("floor", 0.0)), FLOOR), "heights.json's floors are the trial's")
-	check(surface.ledges_shipped and surface.ledges.has("1|2"), "ledges.json is the trial's (release.sh step 6 plans on the trial's land)")
 	check(surface.owned_source == "data" and surface.owned_cells == WIDE * DEEP, "the surface's mask is the trial's: %d cells" % surface.owned_cells)
 	check(surface.cuts != null, "cuts.bin is the trial's")
 	check_land_facts(surface)
@@ -84,14 +76,13 @@ func run() -> void:
 	check_refused(trial, "side_banks.var", "side banks")
 
 	# A trial without a file loads without it: nothing is borrowed from data/world.
-	for gone: String in ["ledges.json", "massifs.json"]:
-		DirAccess.remove_absolute(trial.path_join(gone))
-		DirAccess.remove_absolute(WorldPack.twin_of(trial.path_join(gone)))
+	DirAccess.remove_absolute(trial.path_join("massifs.json"))
+	DirAccess.remove_absolute(WorldPack.twin_of(trial.path_join("massifs.json")))
 	DirAccess.remove_absolute(trial.path_join("ground.bin"))
 	var short := WorldSurfaceScript.new()
-	check(short.load_file(), "a trial without ledges.json, massifs.json and ground.bin loads: %s" % short.error)
+	check(short.load_file(), "a trial without massifs.json and ground.bin loads: %s" % short.error)
 	check(short.ground == null and short.ground_texture == null, "ground.bin is a preview: not read unless preview_ground is set")
-	check(not short.ledges_shipped and short.ledges.is_empty() and short.massif_rooms.is_empty(), "with no ledges and no massifs, none of data/world's")
+	check(short.massif_rooms.is_empty(), "with no massifs, none of data/world's")
 
 	# A trial folder that holds no bake is no bake: the land does not load (it does not fall back on data/world).
 	OS.set_environment(BakeFolder.WORLD_FINE_ENV, root.path_join("empty"))
@@ -181,7 +172,6 @@ static func write_bake(dir: String) -> void:
 	DirAccess.copy_absolute(BakedFixture.rows_file(BakeFolder.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {"1": ["", "", BANK, ""]}}),
 		dir.path_join("side_banks.var"))
 	store_json(dir.path_join("massifs.json"), {"rooms": {"1": {"massif": "m1", "style": STYLE}}})
-	store_json(dir.path_join("ledges.json"), {"schema": 1, "ledges": [{"rooms": ["2", "1"], "course": [[0.0, FLOOR, 0.0], [1.0, FLOOR, 1.0]]}]})
 	store_json(dir.path_join("heights.json"), {"schema": 1, "rooms": {"1": {"floor": FLOOR}}})
 	var box: Dictionary = {"west": 0, "east": WIDE - 1, "south": 0, "north": DEEP - 1}
 	store_json(dir.path_join("world.json"), {
@@ -190,7 +180,6 @@ static func write_bake(dir: String) -> void:
 		"ground": {"file": "ground.bin", "width": hw, "height": hd},
 		"classes": {"file": "classes.bin", "width": hw, "height": hd},
 		"height_fine": {"file": "height_fine.bin", "width": fw, "height": fd, "points_per_cell": PER, "codec": "zstd"},
-		"ledges": {"file": "ledges.json", "count": 1},
 		"land_cells": {"file": "land_cells.bin", "width": WIDE, "height": DEEP},
 		"surface": {"mode": "release", "document": "surface.json",
 			"mask": {"file": "surface_mask.bin", "width": WIDE, "height": DEEP},

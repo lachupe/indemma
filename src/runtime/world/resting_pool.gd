@@ -90,7 +90,7 @@ func wake(id: String) -> void:
 		window.retire(old)
 		window.erase_view(id)
 		local_spaces.settle_inside(id)
-	window.views[id] = view
+	window.show_view(id, view)
 	view.rest = false
 	if view.plan_pending:
 		window.plans.finish(view)

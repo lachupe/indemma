@@ -1,4 +1,4 @@
-"""The rule of the verify's check `water_spikes` (step 10): the shipped water sheet (water_sheet.bin) has no step inside one water (FIX at 8197 River,
+"""The rule of the verify's check `water_spikes` (step 7y): the shipped water sheet (water_sheet.bin) has no step inside one water (FIX at 8197 River,
 the flume, 2026-10-21: "the water spikes are still there"), on a made-up sheet."""
 import os
 import sys

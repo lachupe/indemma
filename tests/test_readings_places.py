@@ -109,6 +109,23 @@ class Plan(unittest.TestCase):
         self.assertIn("over_materials", rp.plan([row], {"farm": reading}, {}, {}, {}, None, dressed)[1][0])
         self.assertEqual(rp.plan([dict(row, over_materials=True)], {"farm": reading}, {}, {}, {}, None, dressed)[1], [])
 
+    def test_a_hewn_room_of_a_dressed_place_is_its_peoples_stonework(self):
+        rows = [{"place": "farm", "key": key, "line": "masonry"} for key in ("k:mine", "k:lake")]
+        reading = dict(READING, rooms=[dict(r, basis="stated") if r["key"] == "k:mine" else r for r in READING["rooms"]])
+        for places, stone in ((("farm",), "worked"), (("elsewhere",), "hewn")):
+            rooms, refused = rp.plan(rows, {"farm": reading}, {}, {}, {}, dressed=frozenset(places))
+            self.assertEqual((rooms["k:mine"]["masonry"], rooms["k:lake"]["masonry"], refused), (stone, "natural", []), places)
+            self.assertEqual([rooms[key].get("dressed", False) for key in ("k:mine", "k:lake")], [stone == "worked", False], places)
+        living = {"k:mine": {"materials": {"walls": "living_rock"}}}
+        rooms, refused = rp.plan(rows[:1], {"farm": reading}, {}, {}, {}, None, living, frozenset(("farm",)))
+        self.assertEqual((rooms["k:mine"]["masonry"], refused), ("hewn", []), "its own words say living rock")
+
+    def test_a_dressed_row_names_a_read_place_once_with_its_reason(self):
+        good = {"place": "farm", "why": "finished work"}
+        self.assertEqual(rp.dressed_places([good], {"farm": READING}), (frozenset(("farm",)), []))
+        for rows in ([good, good], [{"place": "farm"}], [{"place": "nowhere", "why": "x"}], [{"why": "x"}]):
+            self.assertEqual(len(rp.dressed_places(rows, {"farm": READING})[1]), 1, rows)
+
     def test_unknown_rooms_fields_and_doubles(self):
         self.assertIn("no such room", plan([{"place": "farm", "key": "k:none"}])[1][0])
         self.assertIn("`with` takes", plan([{"place": "farm", "key": "k:hut", "with": {"elevation": 3}}])[1][0])
@@ -160,7 +177,7 @@ class Shipped(unittest.TestCase):
         hand, stone = rp.hand_stated(), rp.hand_masonry()
         self.assertEqual(set(rooms), set(accept))
         for key, entry in rooms.items():
-            self.assertLessEqual(set(entry), {"sky", "look_sky", "building", "masonry", "note"}, key)
+            self.assertLessEqual(set(entry), {"sky", "look_sky", "building", "masonry", "dressed", "note"}, key)
             self.assertTrue(entry["note"].startswith("place reading (tools/readings_places.py"), key)
             self.assertEqual("sky" in entry, "sky" in accept[key], key)
             for row in accept[key].values():

@@ -75,7 +75,7 @@ class Closed(unittest.TestCase):
         loose = {}
         for name, p, storey in caves():
             f, parts = built(p, storey)
-            got = mesh.loose_edges(f, parts)
+            got = np.concatenate(mesh.loose_edges(f, parts))
             if len(got):
                 loose[name] = [tuple(round(float(c), 2) for c in m) for m in got[:4]]
         total = sum(len(v) for v in loose.values())

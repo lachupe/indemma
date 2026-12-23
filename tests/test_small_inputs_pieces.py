@@ -72,9 +72,8 @@ class SmallInputsPieces(unittest.TestCase):
         self.assertEqual(recipe.RELEASE_STEPS["1t"].writes, (("store", "terrain_fact"), ("store", "terrain_fact_area")))
         self.assertEqual(recipe.RELEASE_STEPS["2"].writes, (("store", "fact"), ("store", "facts.code")))
         self.assertNotIn("4", recipe.RELEASE_STEPS)
-        for reader in ("5", "7"):
-            for kind in (step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA, step_pieces.RELIEF, step_pieces.FACT) + settle_input.KINDS:
-                self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
+        for kind in (step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA, step_pieces.RELIEF, step_pieces.FACT) + settle_input.KINDS:
+            self.assertIn(("store", kind), recipe.RELEASE_STEPS[recipe.LAND_STEP].reads, kind)
 
     def put_settle_inputs(self, natural="HILLS"):
         with self.store.tx() as tx:

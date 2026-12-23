@@ -4,11 +4,13 @@ extends RefCounted
 var window: MapWindow
 
 var resting_pool: RestingPool
+var roofing: WindowRoofs
 
 func _init(owner_window: MapWindow) -> void:
 	window = owner_window
 
 func unlink() -> void:
+	roofing = null
 	resting_pool = null
 
 var space_roots: Dictionary[StringName, LocalSpaceRoot] = {}
@@ -166,7 +168,9 @@ func renew_root(root: LocalSpaceRoot) -> bool:
 	space_roots.erase(key)
 	var door: String = side_door_room(key)
 	if door.is_empty():
-		build_space(key, root.drawn_signature).follow(window.current)
+		var made: LocalSpaceRoot = build_space(key, root.drawn_signature)
+		made.follow(window.current)
+		made.take_over(root)
 	else:
 		build_side_door(key, door, int(str(key).get_slice("|", 2)), window.active_frame, true)
 	window.remove_child(root)
@@ -268,7 +272,26 @@ func note_spaces_ahead(id: String, frame: StringName, storey: int, rest: bool = 
 		elif not spaces_rest.has(noted):
 			spaces_rest.append(noted)
 
-func build_space_ahead(rest: bool = false) -> bool:
+var _ahead: LocalSpaceRoot = null
+var _rest_lidded: LocalSpaceRoot = null
+
+func ahead_waiting(rest: bool = false) -> bool:
+	return not (spaces_rest if rest else spaces_ahead).is_empty() or lids_ahead(rest)
+
+func forget_ahead() -> void:
+	spaces_ahead.clear()
+	spaces_rest.clear()
+	_ahead = null
+	_rest_lidded = null
+
+func lids_ahead(rest: bool = false) -> bool:
+	var root: LocalSpaceRoot = _rest_lidded if rest else _ahead
+	return is_instance_valid(root) and not root.is_queued_for_deletion() and not root.lids_waiting.is_empty() \
+		and not space_roots.values().has(root)
+
+func build_space_ahead(at_once: bool = false, rest: bool = false) -> bool:
+	if lids_ahead(rest):
+		return roofing.stand_space_ahead(_rest_lidded if rest else _ahead, at_once)
 	var list: Array[Array] = spaces_rest if rest else spaces_ahead
 	while not list.is_empty():
 		var next: Array = list.pop_front()
@@ -306,6 +329,10 @@ func build_space_ahead(rest: bool = false) -> bool:
 			root.configure(window.catalogue, window.overlay, key, window.buildings, window.origin, frame)
 			MaterialLibrary.keep_under(root)
 			root.follow(window.current)
+			if rest:
+				_rest_lidded = root
+			else:
+				_ahead = root
 			spaces_built += 1
 			if here:
 				resting_spaces[key] = root
@@ -387,7 +414,14 @@ func settle_spaces() -> void:
 			var yard: MapRoomView = window.view_of(root.outside_room())
 			if yard != null:
 				yard.visible = window.details_shown and not root.cellar_only()
-	window.horizon.sync_spaces(space_roots if window.details_shown else {})
+	window.horizon.sync_spaces(window.shown_spaces())
+
+func lidded_roots() -> Dictionary:
+	var whole: Dictionary[StringName, LocalSpaceRoot] = {}
+	for space: StringName in space_roots:
+		if not space_roots[space].lacks_lid():
+			whole[space] = space_roots[space]
+	return whole
 
 func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.active_frame) -> Array[StringName]:
 	var index: Dictionary = SpaceRead.spaces_held_by(window.catalogue.layout, frame)
@@ -410,9 +444,12 @@ func drawn_signature(space: StringName) -> int:
 	var parts: PackedStringArray = ["1" if policy.space_drawn(window.catalogue, space) else "0"]
 	for nested: StringName in RectIndex.spaces_in(layout, space):
 		parts.append("%s=%d" % [nested, int(policy.space_drawn(window.catalogue, nested))])
+	var houses := BuildingIndex.standing(window.catalogue)
 	for room: String in SpaceRead.members_of(layout, space):
 		if window.catalogue.drawn(room):
 			parts.append(room)
+		elif houses.has(room):
+			parts.append("outside " + room)
 	return hash("|".join(parts))
 
 func resync_spaces() -> void:

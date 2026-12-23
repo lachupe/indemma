@@ -224,7 +224,7 @@ func rest_piece(until: int) -> bool:
 		return true
 	if _build_rest(false):
 		return true
-	if local_spaces.spaces_waiting.is_empty() and local_spaces.build_space_ahead(true):
+	if local_spaces.spaces_waiting.is_empty() and local_spaces.build_space_ahead(false, true):
 		return true
 	return window.queue_rest()
 

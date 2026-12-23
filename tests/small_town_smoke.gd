@@ -1,4 +1,4 @@
-# tier: parked
+# tier: map
 # world: readonly
 extends "res://tests/test_support.gd"
 
@@ -23,7 +23,8 @@ func run() -> void:
 		end_test(1)
 		return
 	var map: MapCatalogue = laid.catalogue
-	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
+	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
+	every_plot_stands(map)
 	var towns: Array[Dictionary] = []
 	for row: Dictionary in map.layout.ground.land.surface.sockets:
 		if TypedRead.flag(row, "settlement") and TypedRead.flag(row, "drawn"):
@@ -35,6 +36,19 @@ func run() -> void:
 		town_rules(map, row)
 		await late_arrival(map, row)
 	end_test(1 if failed else 0)
+
+func every_plot_stands(map: MapCatalogue) -> void:
+	var accepted := BuildingIndex.resolved(map, "crowns")
+	var owners := BuildingIndex.resolved(map, "owners")
+	var plots := BakedEdges.plots_on(map)
+	var refused: Array[String] = []
+	for row: Variant in plots:
+		var rooms := TypedRead.arr(TypedRead.dict_of(row), "rooms")
+		if not accepted.has(rooms[0]) or not rooms.all(func(room: Variant) -> bool: return owners.get(room) == rooms[0]):
+			refused.append(str(rooms[0]))
+	print("plot houses: %d, refused: %d" % [plots.size(), refused.size()])
+	check(not plots.is_empty() or not BakedEdges.plans_plots(map), "a world whose bake plans plot houses has some")
+	check(refused.is_empty(), "every house the bake plans on its plot stands: refused %s" % [refused])
 
 func town_rules(map: MapCatalogue, row: Dictionary) -> void:
 	var name := TypedRead.text(row, "id")
@@ -95,12 +109,26 @@ func drawn_once(map: MapCatalogue, town: SmallTown, crowns: Dictionary, name: St
 			owned[room] = true
 			if not SpaceRead.within(map.layout, map.layout.frame_of(room), town.space) or map.layout.cell_of(room).z != 0 or not accepted.has(anchor):
 				continue
+			if upstairs(map.layout, town.space, crowns, room):
+				if houses.has(room):
+					wrong.append("%s: an upper storey stands beside its house" % room)
+				continue
 			if int(homes.has(room)) + int(houses.get(room, "") == anchor) != 1:
 				wrong.append("%s: a home %s, a house of %s" % [room, homes.has(room), houses.get(room, "none")])
 	for room: String in SpaceRead.members_of(map.layout, town.space):
 		if map.layout.cell_of(room).z == 0 and not BuildingIndex.hillside_ways(map, room).is_empty() and not homes.has(room):
 			wrong.append("%s: a hillside home not drawn" % room)
 	check(wrong.is_empty(), "%s draws every crown and every home once: %s" % [name, wrong])
+
+func upstairs(layout: MapLayout, space: StringName, crowns: Dictionary, room: String) -> bool:
+	var tall := RectIndex.room_transform(layout, room, space).origin.y
+	for anchor: String in crowns:
+		for below: String in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
+			if below == room or not layout.rooms.has(below) or layout.frame_of(below) != layout.frame_of(room) or layout.cell_of(below) != layout.cell_of(room):
+				continue
+			if RectIndex.room_transform(layout, below, space).origin.y < tall:
+				return true
+	return false
 
 func touches_alone(town: SmallTown, plot: SmallTown.Plot, point: Vector2) -> bool:
 	for other: SmallTown.Plot in town.plots:

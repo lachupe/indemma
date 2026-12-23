@@ -23,7 +23,7 @@ class Rerun(unittest.TestCase):
             store = Store(pieces)
             self.addCleanup(store.close)
             with store.tx() as tx:
-                way_pieces.put(tx, given["ends"], way_records.sides(given), {})
+                way_pieces.put(tx, given["ends"], way_records.sides(given))
                 tx.set_step(way_pieces.BY, "ran")
             runs = []
             for _ in range(2):
