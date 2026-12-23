@@ -39,12 +39,12 @@ def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=
     land = np.full(SHAPE, 15.0, np.float32) if land_at is None else land_at(ex, ny).astype(np.float32)
     held = np.zeros((j1 - j0, i1 - i0), bool) if held_at is None else held_at(ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])
     out, along, _run = ml.frame(PLATE, letter, ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])
-    wet = None
+    wet, solid = None, held
     if wet_at is not None:      # the water is held land as well (lay_all(): keep = held | wet)
         wet = wet_at(ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])
         held = held | wet
     core = None if core_at is None else core_at(ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])     # the room's own walkable core (lay_all(): own_core)
-    new, row, laid = bf.lay(m, plate or PLATE, land[j0:j1, i0:i1], win, BOX, held, m["key"], wet, None, core, houses)
+    new, row, laid = bf.lay(m, plate or PLATE, land[j0:j1, i0:i1], win, BOX, held, m["key"], wet, None, core, houses, solid=solid)
     return land[j0:j1, i0:i1], new, row, laid, out, along
 
 
@@ -262,6 +262,19 @@ class Fronts(unittest.TestCase):
         other = lay("e", wet_at=lake, piece="house")[2]
         self.assertIn("moved", other, "a house its words do not stand over the water is moved there last, never dropped (ADR 0216)")
         self.assertNotIn("no_ground", other)
+
+    def test_a_house_over_the_water_with_no_seat_beyond_its_line_stands_in_its_own_water_room(self):
+        water = lambda ex, ny: np.ones(ex.shape, bool)
+        beyond = lambda ex, ny: ex > 5.5
+        core = lambda ex, ny: (np.abs(ex - 5.0) <= 3.0 / 16.0) & (np.abs(ny - 5.0) <= 3.0 / 16.0)
+        _b, new, row, laid, _o, _a = lay("e", wet_at=water, held_at=beyond, core_at=core, piece="house", on_water=True)
+        self.assertTrue(row.get("inside"), row)
+        self.assertTrue(row.get("on_water"), row)
+        self.assertNotIn("no_ground", row)
+        self.assertIsNone(new)
+        self.assertIsNone(laid)
+        self.assertEqual(row.get("along", 0.0), 0.0)
+        self.assertGreater(row["back"], 0.0)
 
     def test_the_water_words_and_their_mark(self):
         self.assertTrue(bf.on_water_words("Hythe on the Celebrant. this structure is designed to house a variety of slender boats and barges"))

@@ -501,7 +501,7 @@ def seat(before, out, along, floor, held, width, depth, at=0.0, shares=SHRINK, p
     return None, worst or "no footprint"
 
 
-def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None, houses=(), class_water=None, rise=0.0):
+def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None, houses=(), class_water=None, rise=0.0, solid=None):
     """One front `m` on its window of the land `h` (float32): (new land or None, row, footprint mask or None). The footprint at the side's
     middle, on the line, sized by seat(); the terrace (mouth_land.terrace()) at the door's floor over it and MARGIN round it, no face
     behind; its fill capped at FILL_MOST over the land as it was outside the footprint (so its outline never stands a cliff of its own).
@@ -516,7 +516,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     `moved` saying why (NO_SPOT); only a hand's `drop` stands no model. `house_doors`: the
     window's held land the model box may stand on all the same (bool, or None): the thresholds of the other doors into its house (lay_all()),
     never moved. `rise`: how far the plate's floor lies over the room's own (standing_plate()): inside the room the land climbs to it
-    (door_sites.approach()). `houses`: house_faults.house_rects() and the boxes of the fronts laid before: no seat (at any spot, share or gap, inside too) puts
+    (door_sites.approach()). `solid`: `held` without the water, for a house on the water that no seat beyond its line or on dry floor
+    holds: it stands inside its own room over the water, no land laid. `houses`: house_faults.house_rects() and the boxes of the fronts laid before: no seat (at any spot, share or gap, inside too) puts
     the model's box over one (house_faults.clash(), the verify's `double`); the next spot is tried, else the front is unlaid."""
     from bake.planes import mouth_land as ml
     from bake.planes import house_faults
@@ -634,6 +635,16 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         outside = "no free spot at the room's floor along the side (%s); the land draws the way" % outside
         row["by_land"] = True
     if m.get("on_water") and wet is not None and wet.any():
+        got = None if rock_door or m.get("course") or solid is None else rim_seat(hd, out, along, floor, solid, width, depth, run,
+                                                                                  slides_of(at0, run), core, None, over, afloat=True)
+        if got is not None and got[0] is not None:
+            _new, _laid, w, d, at, back = got
+            row.update(width=round(w, 2), depth=round(d, 2), inside=True, back=back, on_water=True, outside=outside)
+            if at:
+                row["along"] = round(at, 2)
+            if abs(at - at0) > 1e-9:
+                row["slid"] = round(at - at0, 2)
+            return None, row, None
         row.update(width=round(width, 2), depth=round(depth, 2), on_water=True, outside=outside)
         if at0:
             row["along"] = round(at0, 2)
@@ -688,14 +699,15 @@ def rock_at(hd, out, along, floor, at, width):
     return bool(line.any() and float(hd[line].max()) > floor + ROCK_LIP)
 
 
-def rim_seat(hd, out, along, floor, held, width, depth, run, spots, core, wet=None, over=None):
+def rim_seat(hd, out, along, floor, held, width, depth, run, spots, core, wet=None, over=None, afloat=False):
     """The bake's last resort for a front no spot beyond its side line holds (ADR 0163: "Inside, against the wall"): (new land, laid mask,
     width, depth, along) of the model standing inside its room, its back BACK_IN short of the side line, its box between the line and the
     room's walkable core (`core`, bool on the window: heights.json `core`, house_faults' core) and clear of it, or (None, why). The largest
     share of (width, depth) first (SHRINK), the box shrunk evenly where it would reach the core, never under LEAST deep nor min(LEAST,
     width) wide; at each share the spots along the side (`spots`, slides_of()) nearest first; nothing `held` (another's core or walk, a
     door, a mouth's land, the room's floor point, water) under the box; the strip under it levelled to the door's floor (inside_strip()); a
-    seat that leaves the model more than AIR_KEEP in the air is not taken, nor one whose box `over` (lay()) says lies over another house. Pure."""
+    seat that leaves the model more than AIR_KEEP in the air is not taken, nor one whose box `over` (lay()) says lies over another house.
+    `afloat`: the model rests on the water, so no strip is laid and no land is asked under it (True and None for the land and mask). Pure."""
     reach = float(max(-out[core].max(), 0.0)) if core is not None and core.any() else -float(out.min())
     if reach - BACK_IN - CORE_CLEAR < least_of(depth):
         return None, "the room's core lies %.1f from its side: no house %.1f deep fits between" % (reach, least_of(depth))
@@ -721,6 +733,11 @@ def rim_seat(hd, out, along, floor, held, width, depth, run, spots, core, wet=No
                 if taken:
                     why = why or "its box would stand over %s" % taken
                     continue
+                if afloat:
+                    if (box & held).any():
+                        why = why or "another's land under it (a walk, a door or a stand area)"
+                        continue
+                    return True, None, w, d, at, back
                 new, laid, said = inside_strip(hd, out, along - at, floor, held, w, d, run - abs(at), wet, back)
                 if said:
                     why = why or said
@@ -941,17 +958,17 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
         if classes_wet is not None and reads_class_water(dict(zip(("width", "depth"), size_of(m)))):
             class_here = classes_wet[j0:j1, i0:i1]
             wet_here = wet_here | class_here
-        keep = held[j0:j1, i0:i1] | wet_here | ml.corridor_lines(
+        solid = held[j0:j1, i0:i1] | ml.corridor_lines(
             [r for r in ml.near_rows(corridors, boxes, win, box) if {str(r[0]), str(r[1])} != {str(m["room"]), ml.across_of({"key": m["key"], "room": m["room"]})}], win, box)
         for oid, (c0, c1, d0, d1) in cores:
             if str(oid) != str(m["room"]) and c1 > i0 and c0 < i1 and d1 > j0 and d0 < j1:
-                keep[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0] = True
-        keep |= ml.floor_points(plate, box, win)
-        own_core = np.zeros(keep.shape, bool)
+                solid[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0] = True
+        solid |= ml.floor_points(plate, box, win) & ~wet_here
+        own_core = np.zeros(solid.shape, bool)
         for oid, (c0, c1, d0, d1) in cores:
             if str(oid) == str(m["room"]) and c1 > i0 and c0 < i1 and d1 > j0 and d0 < j1:
                 own_core[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0] = True
-        house_doors = np.zeros(keep.shape, bool)
+        house_doors = np.zeros(solid.shape, bool)
         steps = {}
         for door, (d0, d1, c0, c1), mask, *into in front_doors:
             if door != (m["room"], m["side"]) and d1 > j0 and d0 < j1 and c1 > i0 and c0 < i1:
@@ -960,18 +977,19 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
                 if into and into[0] and into[0] == m.get("space") and m["piece"] in PIECES:
                     step = step_of(plate, plates.get(door[0]))
                     if step is not None:
-                        at = np.zeros(keep.shape, bool)
+                        at = np.zeros(solid.shape, bool)
                         at[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = part
                         steps["%s:%s" % (door[0], names[door[1]])] = (step, at)
                         continue
                     house_doors[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
-                keep[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
+                solid[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
+        keep = solid | wet_here | ml.floor_points(plate, box, win)
         new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box, keep, m["key"],
-                             wet_here, house_doors, own_core, houses, class_here, rise)
+                             wet_here, house_doors, own_core, houses, class_here, rise, solid)
         if row is not None and classes_wet is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
             drawn_wet = classes_wet[j0:j1, i0:i1]
             new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box,
-                                 keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses, drawn_wet, rise)
+                                 keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses, drawn_wet, rise, solid)
         if row is None:
             continue
         if rise:
