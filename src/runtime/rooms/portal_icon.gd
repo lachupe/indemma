@@ -205,7 +205,7 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 	var porch_at := Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35)
 	if has_meta(HouseKitCrown.DOOR_FOOT_META):
 		var door_foot: Vector3 = get_meta(HouseKitCrown.DOOR_FOOT_META)
-		porch_at = Vector3(door_foot.x, extent.position.y + y, door_foot.z - 0.35)
+		porch_at = Vector3(door_foot.x, door_foot.y + y, door_foot.z - 0.35)
 	PropLights.attach_porch(self, porch_at)
 	if not model_path.is_empty():
 		ModelWindows.attach(self, model_path, model_seat, record)
@@ -267,6 +267,28 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 	set_meta("model", path)
 	model_path = path
 	model_seat = seat
+	return true
+
+func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
+	var plan: Dictionary = JsonFile.fixed(path)
+	if plan.is_empty():
+		push_warning("PortalIcon: the plan %s of space %s does not read; its rooms stand open" % [path, space])
+		return false
+	var house: HouseDraft = draft if draft != null and draft.ready() else HouseDraft.ready_for(null, str(space), HouseKitCrown.plan_walls(plan), false)
+	var turn := Transform3D(Basis(Vector3.UP, PI))
+	for part: Array in HouseKitCrown.plan_parts(plan, house.pour):
+		var mesh: Mesh = part[0]
+		var pose: Transform3D = part[1]
+		var material: Material = part[2]
+		var piece := add_piece(mesh, turn * pose, material, label)
+		DrawReach.cast(piece)
+		piece.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(str(space)))
+	if not house.panes.poses.is_empty():
+		var panes := house.panes.node()
+		panes.transform = turn
+		add_child(panes)
+	set_meta(HouseKitCrown.DOOR_FOOT_META, turn * HouseKitCrown.plan_foot(plan))
+	set_meta("model", path)
 	return true
 
 var model_look: Dictionary = {}

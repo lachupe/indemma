@@ -265,7 +265,8 @@ def valid_model(value):
         return False
     if value == MODEL_BUILT:
         return True
-    return value.startswith(RES) and value.lower().endswith(MODEL_SUFFIX) and resource_exists(value)
+    drawn = value.lower().endswith(MODEL_SUFFIX) or (value.startswith(model_doors.SHELLS) and value.endswith(".json"))
+    return value.startswith(RES) and drawn and resource_exists(value)
 
 
 def valid_portal_field(field, given, said, across):
@@ -400,7 +401,7 @@ def space_error(patch):
             return "Unknown field '%s'" % key
         if not valid_space_value(SPACE_FIELDS[key], value):
             if key == "model":
-                return "Invalid value for 'model': %s is not the res:// path of an existing .glb" % text_of(value)
+                return "Invalid value for 'model': %s is not the res:// path of an existing .glb or shell plan" % text_of(value)
             return "Invalid value for '%s'" % key
     return ""
 

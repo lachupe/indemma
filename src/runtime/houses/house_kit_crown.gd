@@ -8,6 +8,7 @@ const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
+const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
@@ -1175,6 +1176,9 @@ static func warm_drawn() -> Array[Dictionary]:
 	var portal := PortalIcon.new()
 	for space_id: String in _outer_spaces():
 		build_portal(portal, space_id)
+	for file: String in DirAccess.get_files_at(SHELL_FOLDER):
+		if file.get_extension() == "json":
+			portal.place_shell(SHELL_FOLDER + file, null, "Shell")
 	portal.set_faded(true)
 	drawn.append({"piece": portal})
 	return drawn
@@ -1303,6 +1307,14 @@ static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: 
 
 static func is_plan(path: String) -> bool:
 	return path.begins_with(PLAIN_FOLDER)
+
+
+static func is_shell(path: String) -> bool:
+	return path.begins_with(SHELL_FOLDER)
+
+
+static func plan_foot(plan: Dictionary) -> Vector3:
+	return _as_vec3(plan.get("door_foot"))
 
 
 static func plan_box(plan: Dictionary) -> AABB:

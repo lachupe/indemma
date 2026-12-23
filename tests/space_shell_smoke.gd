@@ -85,7 +85,7 @@ func walls_follow(space: StringName, outside: String, inside: String) -> void:
 
 func tower_checks(layout: MapLayout) -> void:
 	var record: Dictionary = layout.space(tower_id)
-	check(str(record.get("model", "")).ends_with("Bree_East_Gate_Tower.glb"), "The gate tower has its model: %s" % record.get("model"))
+	check(str(record.get("model", "")).ends_with("shells/bree-east-gate-tower.json"), "The gate tower has its plan: %s" % record.get("model"))
 	app.navigator.request_room(GATE, true)
 	await settle_scene()
 	var tower: LocalSpaceRoot = app.window.local_spaces.space_roots.get(tower_id)
@@ -99,8 +99,8 @@ func tower_checks(layout: MapLayout) -> void:
 	var half: Vector3 = (gate.global_transform.basis * Vector3(Grid.SIZE * 0.5, 0.0, Grid.SIZE * 0.5)).abs()
 	var gate_box := AABB(gate.global_position - half + Vector3(0.05, 0.0, 0.05), half * 2.0 - Vector3(0.1, -20.0, 0.1))
 	print("The gate tower: %s, the gate's cell %s" % [box, gate_box])
-	check(tower.shell.visible and box.size.y > 20.0 and box.size.y <= 24.1 and not box.intersects(gate_box),
-		"It stands its storeys tall (model_height 24), clear of the gate's own cell: %s, gate %s" % [box, gate_box])
+	check(tower.shell.visible and box.end.y > gate.global_position.y + 13.8 and box.end.y < gate.global_position.y + 16.0 and not box.intersects(gate_box),
+		"It stands its three storeys and its railing tall, clear of the gate's own cell: %s, gate %s" % [box, gate_box])
 	check(tower.shell.find_children("ShellGround", "", true, false).is_empty(), "The model lays no ground of its own")
 	var parent_frame: StringName = layout.parent_of(tower_id)
 	var claims: Dictionary = SpaceRead.footprints(layout, parent_frame)
