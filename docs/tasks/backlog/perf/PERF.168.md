@@ -184,6 +184,7 @@ Commit: perf/168-room-table-packed @ 3c41f5e466, pushed. Needs a bake: yes (3l, 
 Result against main 89cca6448a, 30,057 rooms: map stage 497/525 ms to 378/348 ms, load peak about 400 MB to 75 MB, heap 376 to 53 MB.
 Gate (rented machine, `--landing`): 202 of 205, 41 Python modules passed. Red, all on main 4b883223d7 alone with the same lines: `instance_cache_smoke` (node count 11365, was 9860), `redhorn_pass_smoke` (15161 props off the ground: boulder +0.99, boulder2 +0.24, boulder3 +1.12, boulder4 +2.32; 15257 way north not closed), `stairs_smoke` (21570 rope ladder up into the prop tree). Same `data/store.json` on both.
 `handover_check.sh` lacks only the gate record: a red gate's record is not copied to arch and main has no stored result for these three (coordinator asked to record main).
+Also red on the later main d28fc99fd2, same FAIL lines (`instance_cache_smoke` node count there 11364, was 9859).
 Outside the gate, main's too: `buildings`, `local_spaces`, `overlay_keys`, `room_windows` (same ERROR lines on main 4b3e586670), `thing_sounds` (seven FAIL lines on c63e3ed043).
 Fix of main's own code on the branch: the `_far_held` race in `local_spaces.gd`, `room_entrances_smoke` red 1 of 3 before, green 6 of 6 after.
 Accepted by Performance: from the seed's text (a checkout between a map change and the next bake) the map stage is about 1.5 s and the peak about 215 MB.
