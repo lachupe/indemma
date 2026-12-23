@@ -1151,7 +1151,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         wk = e.get("way_kind") or ""
         door = e.get("door") or {}
         flags = door.get("flags") or []
-        secret = bool((e.get("discovery") or {}).get("secret") or door.get("secret")) and not door.get("described")
+        secret = any(portals.covered_on(e, k) for k in "ab") if door.get("secret") else bool((e.get("discovery") or {}).get("secret"))
         if wk == "hidden" and not secret:
             wk = "door"
         etype, state = ENTRANCES.get(wk, ENTRANCE_DEFAULT)

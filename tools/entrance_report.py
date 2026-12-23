@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 UNDER = "the room has no plate on the land"         # bake/planes/mouth_land.py UNLAID["land"]: the way is under the land or the water
 WATER = "water before the side"                     # UNLAID["water"]
-CITY = "a city's gate stands on the city's own land"
+CITY = "a city stands on its own land, its gate in its own wall"
 HAND = "a hand stood it inside the room"
 HANGS = 0.3                                         # units of air under a squeezed-in front that are a flaw to list
 # What the game draws at a cave mouth out of water with no seat (CaveMouth.look_of(): every cave way one mouth; bake/water/mouth_water.py's

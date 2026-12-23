@@ -119,8 +119,6 @@ static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) ->
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
 const STONY: Array[String] = ["stone", "marble", "granite"]
 
-## A model leaf (the old DoorLeafDispatch.hang_model()): the kit's own (the row's leaf.model: file, size, pair), the timber look's gate
-## pair, the iron bars, else the shared dungeon leaf, filling the window (the row's leaf.size) at the opening's `depth` through the wall. False where the model is not installed.
 static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
 		material: String, depth: float) -> bool:
 	if leaf == "portcullis" and model.has("lift_frame"):
@@ -135,7 +133,6 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 		door.fixed = true
 		return true
 	var kit: String = str(model.get("kit", ""))
-	# FIX.922: the opening the leaf shuts is the way's (the row's leaf.size and leaf.opening's depth, WayOpening), never a kit's named clear.
 	var clear := Vector3(size.x * 0.5, size.y, depth * 0.5)
 	var stony: bool = material in STONY
 	var own: WallKits.Leaf = null
@@ -153,14 +150,12 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 			if own != null and ResourceLoader.exists(own.path):
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		_:
-			# A secret's leaf is the kit's own plain one (no name's), else the leaf the row names.
-			own = WallKits.leaf_of(kit, "") if secret and not kit.is_empty() else leaf_of_row(model)
+			own = WallKits.leaf_of(kit, "", TypedRead.text(model, "gate")) if secret and not kit.is_empty() else leaf_of_row(model)
 			mesh = CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
 	if own != null and mesh != null:
-		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh)
+		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh, TypedRead.arr(model, "finish"))
 		return true
 	if leaf == "kit" and CaveKit.door_leaf() != null:
-		# the dungeon kit's plain leaf, in the grey of stone for a stone door
 		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear, stony)
 		return true
 	return false

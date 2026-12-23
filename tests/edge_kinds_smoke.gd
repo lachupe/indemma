@@ -344,6 +344,10 @@ func elven_arch_owner() -> void:
 					"r8b: %s (%s): the elven archway stands: %s" % [said, kind, got])
 			else:
 				check_eq([str(got.get("piece", "?")), str(got.get("file", "?"))], ["", ""], "r8b: %s (%s): no arch stands" % [said, kind])
+	var hewn: Dictionary = elven.merged({"hewn": true}, true)
+	for way: Dictionary in [{"kind": EdgeWay.OPENING, "door": {"family": "", "flags": []}}, {"kind": EdgeWay.OPEN, "arch": DoorLook.elven_open(street)}]:
+		var wide: Dictionary = KitFace.doorway(way.merged({"kit_a": hewn, "kit_b": hewn, "side_kit": "elven"}))
+		check_eq([wide.get("of"), wide.get("file")], ["gate_hewn", "house_parts/elven/gate-wide"], "FEAT.730: an elven hall in rock keeps a wide arch: %s" % [wide])
 
 func run_closures() -> void:
 	var map := MapCatalogue.new()

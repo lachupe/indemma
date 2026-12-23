@@ -117,20 +117,24 @@
 			"own_colour": true,
 			"leaf": "none",
 			"beside_roof": "elven_house",
-			"files": {"wall": "elven/wall", "wall_half": "elven/wall-half", "wall_detail": "elven/wall", "corner": "elven/corner", "gate": "elven/gate-open", "gate_open": "elven/gate-open"},
+			"files": {"wall": "elven/wall", "wall_half": "elven/wall-half", "wall_detail": "elven/wall", "corner": "elven/corner", "gate": "elven/gate-open", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "elven/gate-open"},
 			"kept": ["elven/gate"],
 			"course": {"wall": "elven/wall-course", "wall_half": "elven/wall-half-course"},
 			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
-			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
+			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true,
+				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}}
 		},
 		"elven_house": {
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
 			"leaf": "none",
-			"files": {"wall": "elven_house/wall-plain", "wall_half": "elven_house/wall-half", "wall_detail": "elven_house/wall", "corner": "elven/corner", "gate": "elven/gate-open", "gate_open": "elven/gate-open"},
+			"files": {"wall": "elven_house/wall-plain", "wall_half": "elven_house/wall-half", "wall_detail": "elven_house/wall", "corner": "elven/corner", "gate": "elven/gate-open", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "elven/gate-open"},
 			"front": ["wall_detail"],
 			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true,
+				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}},
 			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"}
 		},
 		"elven_ruined": {

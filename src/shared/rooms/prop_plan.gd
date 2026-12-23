@@ -12,6 +12,10 @@ const EDGE_NEAR: float = 3.6
 const EDGE_FAR: float = 6.5
 const WALL_INSET: float = 0.75
 const ROUGH_INSET: float = 1.5
+const WALL_FACE: float = 0.5
+const UNIT_FACES: Array[float] = [Grid.SIZE / 2 - WALL_FACE, Grid.SIZE / 2 - WALL_FACE, Grid.SIZE / 2 - WALL_FACE, Grid.SIZE / 2 - WALL_FACE]
+const NO_BACKS: Array[float] = [0.0, 0.0, 0.0, 0.0]
+const OPENING_HALF: float = 2.2
 const WALL_SLOTS: Array[float] = [-5.6, -3.6, 3.6, 5.6]
 const MARGIN: float = 0.15
 const WALL_DEPTH: float = 0.6
@@ -194,7 +198,7 @@ static func long_slots(rng: RandomNumberGenerator, length: float, radius: float)
 	return result
 
 static func wall_order(normals: Array[Vector3], rough_sides: int, sides: Array[Dictionary], rng: RandomNumberGenerator,
-		closed_only: bool, surface: Callable = Callable()) -> Array[Dictionary]:
+		closed_only: bool, surface: Callable = Callable(), backs: Array[float] = NO_BACKS) -> Array[Dictionary]:
 	var order: Array[int] = [0, 1, 2, 3]
 	shuffle(order, rng)
 	var closed: Array[Dictionary] = []
@@ -205,7 +209,7 @@ static func wall_order(normals: Array[Vector3], rough_sides: int, sides: Array[D
 			continue
 		var normal: Vector3 = normals[side]
 		var rough: bool = boundary["kind"] != "stone" or (rough_sides & (1 << side)) != 0
-		var inset: float = ROUGH_INSET if rough else WALL_INSET
+		var inset: float = ROUGH_INSET if rough else maxf(WALL_INSET, backs[side])
 		var offsets: Array[float] = WALL_SLOTS.duplicate()
 		shuffle(offsets, rng)
 		if not bool(boundary["opening"]):
@@ -222,6 +226,40 @@ static func wall_order(normals: Array[Vector3], rough_sides: int, sides: Array[D
 	if not closed_only:
 		closed.append_array(doored)
 	return closed
+
+static func hangs(spec: Dictionary) -> bool:
+	if str(spec.get("place", "edge")) != "wall":
+		return false
+	for piece: Variant in spec.get("pieces", []):
+		if piece is Dictionary and (piece as Dictionary).has("hang"):
+			return true
+	for look: Variant in (spec.get("appearances", {}) as Dictionary).values():
+		if look is Dictionary and (look as Dictionary).has("hang"):
+			return true
+	return false
+
+static func wall_faces(layout: MapLayout, id: String) -> Array[float]:
+	var size: Vector2 = layout.rect_of(id).size
+	var deep: float = WALL_FACE * MapLayout.room_scale(layout, id)
+	var faces: Array[float] = []
+	for side: int in range(4):
+		faces.append(Grid.SIZE / 2 - deep / (size.x if side % 2 == 0 else size.y))
+	return faces
+
+static func wall_backs(spec: Dictionary, faces: Array[float]) -> Array[float]:
+	if str(spec.get("place", "edge")) != "wall" or hangs(spec):
+		return NO_BACKS
+	var radius: float = float(spec.get("footprint", 0.5))
+	var backs: Array[float] = []
+	for face: float in faces:
+		backs.append(Grid.SIZE / 2 - face + radius)
+	return backs
+
+static func beside_opening(sides: Array[Dictionary], slot: Dictionary, normal: Vector3, radius: float, half: float = OPENING_HALF) -> bool:
+	var side: int = int(slot.get("side", -1))
+	if side < 0 or side >= sides.size() or not bool(sides[side]["opening"]):
+		return true
+	return absf((slot["position"] as Vector3).dot(Vector3(-normal.z, 0.0, normal.x))) - radius >= half
 
 static func flat_wall(normal: Vector3, offset: float, inset: float, more: Dictionary) -> Dictionary:
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
@@ -264,13 +302,19 @@ static func area_key(area: ActiveArea) -> Array:
 	return [area.indoor, area.stand, area.reach, area.play_scale, area.ways, area.zone, area.swings]
 
 static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveArea, taken: Array[Vector3],
-		rng: RandomNumberGenerator) -> Dictionary:
+		rng: RandomNumberGenerator, faces: Array[float] = UNIT_FACES) -> Dictionary:
 	var place: String = str(spec.get("place", "edge"))
 	var radius: float = float(spec.get("footprint", 0.5))
-	var choices: Array[Dictionary] = wall_order(ActiveArea.SIDE_NORMALS, 0, sides, rng, bool(spec.get("closed_only", false))) if place == "wall" else floor_order(place, spec, radius, sides, {}, rng)
+	var choices: Array[Dictionary] = []
+	if place == "wall":
+		choices = wall_order(ActiveArea.SIDE_NORMALS, 0, sides, rng, bool(spec.get("closed_only", false)), Callable(), wall_backs(spec, faces))
+	else:
+		choices = floor_order(place, spec, radius, sides, {}, rng)
 	var blocked: Array[Vector3] = []
 	var lane: bool = false
 	for slot: Dictionary in choices:
+		if place == "wall" and not beside_opening(sides, slot, ActiveArea.SIDE_NORMALS[int(slot["side"])], radius):
+			continue
 		var allowed: bool = true
 		for circle: Vector3 in footprints(spec, slot):
 			var point := Vector3(circle.x, 0.0, circle.y)

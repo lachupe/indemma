@@ -7,6 +7,8 @@ const SCHEMA: int = 2
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
 const TILE: float = 64.0
+const LENT: String = "stretch"
+const POST: String = "kit_post"
 
 var loaded: bool = false
 var meshes: PackedStringArray = []
@@ -38,16 +40,19 @@ var kit_looks: Array = []
 var room_a: PackedStringArray = []
 var room_b: PackedStringArray = []
 var _lit: PackedByteArray = PackedByteArray()
+var _houses: Dictionary = {}
+var _houses_read: bool = false
 var entrances: Dictionary = {}
 var ring_houses: Dictionary = {}
 var ring_faces: Dictionary = {}
-var tower_ways: Dictionary = {}
 var arches: Dictionary = {}
 var inside_only: Dictionary = {}
+var concealed_frames: Dictionary = {}
 var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
 var frame_tiles: Dictionary[Vector4i, Vector2i] = {}
 var _room_tiles: Dictionary[String, Dictionary] = {}
+var _posts: Dictionary[Vector4i, PackedInt32Array] = {}
 var frames: PackedStringArray = [""]
 var count: int = 0
 var data: PackedByteArray = PackedByteArray()
@@ -452,9 +457,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	entrances = header.get("entrances", {}) as Dictionary if header.get("entrances", {}) is Dictionary else {}
 	ring_houses = TypedRead.dict(header, "ring_houses")
 	ring_faces = ring_boundaries(TypedRead.dict(header, "ring"))
-	tower_ways.clear()
-	for key: Variant in header.get("tower_ways", []):
-		tower_ways[str(key)] = true
 	arches.clear()
 	for key: Variant in header.get("arches", []):
 		arches[str(key)] = true
@@ -475,6 +477,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	held = header.get("held", {}) as Dictionary if header.get("held", {}) is Dictionary else {}
 	rests = TypedRead.dict(header, "rests")
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
+	concealed_frames = header.get("concealed_frames", {}) as Dictionary if header.get("concealed_frames", {}) is Dictionary else {}
 	together.clear()
 	for key: Variant in inside_only:
 		var listed: Array = inside_only[key] as Array if inside_only[key] is Array else []
@@ -550,6 +553,7 @@ func _read_tiles(rows: Array, tile_edges: Array) -> bool:
 	tiles.clear()
 	frame_tiles.clear()
 	_room_tiles.clear()
+	_posts.clear()
 	for i: int in range(rows.size()):
 		if not rows[i] is Array or rows[i].size() < 4 or not tile_edges[i] is Array:
 			reason = "invalid side tile"
@@ -573,6 +577,9 @@ func _read_tiles(rows: Array, tile_edges: Array) -> bool:
 func tiles_of_room(room: String) -> Dictionary:
 	return _room_tiles.get(room, {})
 
+func forget_tiles_of(room: String) -> void:
+	_room_tiles.erase(room)
+
 func add_room_tile(room: String, key: Vector4i) -> void:
 	if room.is_empty():
 		return
@@ -585,18 +592,34 @@ func lit(edge: int, map: MapCatalogue) -> bool:
 		return true
 	var known: int = _lit[edge]
 	if known == 0:
-		known = 1 if map.drawn(room_a[edge]) or map.drawn(room_b[edge]) else 2
+		known = 1 if map.drawn(room_a[edge]) or map.drawn(room_b[edge]) or BuildingIndex.outer_edge_stands(houses_lit(map), room_a[edge], room_b[edge]) else 2
 		_lit[edge] = known
 	return known == 1
 
+func stands(edge: int, map: MapCatalogue) -> bool:
+	return closed[edge] == 1 and lit(edge, map)
+
 func drawn_with(edge: int, map: MapCatalogue, body: String) -> bool:
-	if map == null or body.is_empty() or map.layout.lifted.subs.is_empty():
+	return map == null or body.is_empty() or on_storey_of(edge, map, body)
+
+func seen_outside(edge: int, map: MapCatalogue) -> bool:
+	return on_storey_of(edge, map, "")
+
+func on_storey_of(edge: int, map: MapCatalogue, body: String) -> bool:
+	if map.layout.lifted.subs.is_empty():
 		return true
 	return StoreyRead.drawn_with(map.layout, room_a[edge], body) \
 		or (not room_b[edge].is_empty() and StoreyRead.drawn_with(map.layout, room_b[edge], body))
 
+func houses_lit(map: MapCatalogue) -> Dictionary:
+	if not _houses_read:
+		_houses = BuildingIndex.standing(map)
+		_houses_read = true
+	return _houses
+
 func forget_lit() -> void:
 	_lit.fill(0)
+	_houses_read = false
 
 func exclude(key: String) -> void:
 	var at: int = edge_index.get(key, -1)
@@ -606,6 +629,9 @@ func exclude(key: String) -> void:
 func draws(key: String) -> bool:
 	var at: int = edge_index.get(key, -1)
 	return loaded and at >= 0 and closed[at] == 1
+
+func lent(key: String) -> bool:
+	return str(held.get(key, "")) == LENT
 
 func piece(tile: Vector2i, at: int) -> Dictionary:
 	var offset: int = at * RECORD
@@ -628,10 +654,6 @@ func entrance_of(ways: BakedEdges, id: String, side: int) -> Vector2:
 	var along: float = float(row[5]) if row.size() > 5 and room_b[edge_index[key]] == id else float(row[0])
 	return Vector2(along * (-1.0 if side % 2 == 0 else 1.0), float(row[1]))
 
-func under_tower(ways: BakedEdges, id: String, side: int) -> bool:
-	var key: String = key_of(ways, id, side)
-	return not key.is_empty() and tower_ways.has(key)
-
 func arch_stands(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)
 	return not key.is_empty() and arches.has(key)
@@ -640,6 +662,42 @@ func span_of_tile(tile_key: Vector4i) -> Vector2i:
 	if tile_key.x != 0 or tile_key.y != 0:
 		return frame_tiles.get(tile_key, Vector2i.ZERO)
 	return tiles.get(Vector2i(tile_key.z, tile_key.w), Vector2i.ZERO)
+
+func posts_in(tile_key: Vector4i) -> PackedInt32Array:
+	if not _posts.has(tile_key):
+		var rows := PackedInt32Array()
+		var span := span_of_tile(tile_key)
+		var role := roles.find(POST)
+		for row: int in range(span.x, span.x + span.y):
+			if data[row * RECORD + 1] & ROLE_MASK == role:
+				rows.append(row)
+		_posts[tile_key] = rows
+	return _posts[tile_key]
+
+func posts_near(tile_key: Vector4i, at: Vector3, reach: float) -> PackedInt32Array:
+	var found := PackedInt32Array()
+	var spot := Vector2(at.x, -at.z)
+	var low := Vector2i(((spot - Vector2.ONE * reach) / TILE).floor())
+	var high := Vector2i(((spot + Vector2.ONE * reach) / TILE).floor())
+	for x: int in range(low.x, high.x + 1):
+		for y: int in range(low.y, high.y + 1):
+			for row: int in posts_in(tile_key + Vector4i(0, 0, x, y)):
+				var within := Vector2(data.decode_u16(row * RECORD + 2), data.decode_u16(row * RECORD + 4)) / 65535.0
+				if ((Vector2(x, y) + within) * TILE).distance_to(spot) <= reach:
+					found.append(row)
+	return found
+
+func edge_of_row(row: int) -> String:
+	return edges[data.decode_u32(row * RECORD + 17)]
+
+func foot_of_row(row: int) -> float:
+	return data.decode_s16(row * RECORD + 6) / 100.0
+
+func width_of_row(row: int) -> float:
+	return data.decode_u16(row * RECORD + 10) / 100.0
+
+func top_of_row(row: int) -> float:
+	return (data.decode_s16(row * RECORD + 6) + data.decode_u16(row * RECORD + 12)) / 100.0
 
 func side_rows(id: String, edge: int) -> PackedInt32Array:
 	var rows := PackedInt32Array()

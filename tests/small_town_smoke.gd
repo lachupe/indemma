@@ -23,7 +23,8 @@ func run() -> void:
 		end_test(1)
 		return
 	var map: MapCatalogue = laid.catalogue
-	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
+	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
+	every_plot_stands(map)
 	var towns: Array[Dictionary] = []
 	for row: Dictionary in map.layout.ground.land.surface.sockets:
 		if TypedRead.flag(row, "settlement") and TypedRead.flag(row, "drawn"):
@@ -35,6 +36,19 @@ func run() -> void:
 		town_rules(map, row)
 		await late_arrival(map, row)
 	end_test(1 if failed else 0)
+
+func every_plot_stands(map: MapCatalogue) -> void:
+	var accepted := BuildingIndex.resolved(map, "crowns")
+	var owners := BuildingIndex.resolved(map, "owners")
+	var plots := BakedEdges.plots_on(map)
+	var refused: Array[String] = []
+	for row: Variant in plots:
+		var rooms := TypedRead.arr(TypedRead.dict_of(row), "rooms")
+		if not accepted.has(rooms[0]) or not rooms.all(func(room: Variant) -> bool: return owners.get(room) == rooms[0]):
+			refused.append(str(rooms[0]))
+	print("plot houses: %d, refused: %d" % [plots.size(), refused.size()])
+	check(not plots.is_empty() or not BakedEdges.plans_plots(map), "a world whose bake plans plot houses has some")
+	check(refused.is_empty(), "every house the bake plans on its plot stands: refused %s" % [refused])
 
 func town_rules(map: MapCatalogue, row: Dictionary) -> void:
 	var name := TypedRead.text(row, "id")

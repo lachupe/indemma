@@ -61,6 +61,8 @@ static func _read_rules() -> bool:
 	for flag: Variant in data.get("loadflags_off", []):
 		loadflags_off.append(str(flag))
 	for raw: Variant in data.get("rules", []):
+		if raw is Dictionary and (raw as Dictionary).has("roof"):
+			continue
 		var rule: Dictionary = compile_rule(raw)
 		if rule.is_empty():
 			continue

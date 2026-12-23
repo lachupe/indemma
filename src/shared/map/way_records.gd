@@ -9,6 +9,7 @@ const PLAIN: Array[String] = ["at", "facing", "size", "way", "placed_by"]
 
 const LAID_MAP: StringName = &"way_records_map"
 const LAID_METAS: Array[StringName] = [LAID_MAP]
+const HELD: StringName = &"way_records"
 const OURS: StringName = &"way_records_ours"
 
 static func mark_laid(catalogue: Object) -> void:
@@ -55,9 +56,9 @@ static func ends(catalogue: MapCatalogue, id: String, asked: Array[String] = [])
 static func of(catalogue: Object) -> WayRecords:
 	if catalogue == null:
 		return WayRecords.new()
-	if not catalogue.has_meta(&"way_records"):
-		catalogue.set_meta(&"way_records", read(MapBake.in_map(catalogue, NAME)))
-	return catalogue.get_meta(&"way_records") as WayRecords
+	if not catalogue.has_meta(HELD):
+		catalogue.set_meta(HELD, read(MapBake.in_map(catalogue, NAME)))
+	return catalogue.get_meta(HELD) as WayRecords
 
 static func sides(catalogue: Object) -> Dictionary:
 	return of(catalogue).side_rows
@@ -74,12 +75,18 @@ static func side_row(catalogue: Object, id: String, direction: String) -> Dictio
 			return row
 	return {}
 
+static func framed(catalogue: Object, kind: String) -> Array:
+	return of(catalogue).rows_framed(kind)
+
+static func side_concealed(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return catalogue != null and catalogue.discovering() and catalogue.side_concealed(side_row(catalogue, id, direction))
+
 static func shuts(row: Dictionary) -> bool:
 	return "closed" in TypedRead.arr(row, "states")
 
 static func forget(catalogue: Object) -> void:
-	if catalogue != null and catalogue.has_meta(&"way_records"):
-		catalogue.remove_meta(&"way_records")
+	if catalogue != null and catalogue.has_meta(HELD):
+		catalogue.remove_meta(HELD)
 
 static func read(named: String) -> WayRecords:
 	var file := WayRecords.new()
@@ -97,6 +104,9 @@ static func read(named: String) -> WayRecords:
 	file.found = true
 	return file
 
+static func held(catalogue: MapCatalogue) -> bool:
+	return catalogue != null and (catalogue.has_meta(HELD) or present(MapBake.of_map(catalogue)))
+
 static func present(bake: String) -> bool:
 	return WorldPack.exists(bake.path_join(NAME))
 
@@ -107,6 +117,7 @@ var side_rows: Dictionary = {}
 var _anchors: Dictionary = {}
 var _faces: Dictionary = {}
 var _faces_built: bool = false
+var _framed: Dictionary = {}
 var _lock := Mutex.new()
 
 func faces_of(id: String) -> Array:
@@ -123,6 +134,19 @@ func faces_of(id: String) -> Array:
 				(_faces[room] as Array).append([key, f])
 		_faces_built = true
 	var out: Array = _faces.get(id, [])
+	_lock.unlock()
+	return out
+
+func rows_framed(kind: String) -> Array:
+	_lock.lock()
+	if not _framed.has(kind):
+		var found_rows: Array = []
+		for key: String in side_rows:
+			var row: Dictionary = TypedRead.dict(side_rows, key)
+			if TypedRead.text(TypedRead.dict(row, "frame"), "kind") == kind:
+				found_rows.append(row)
+		_framed[kind] = found_rows
+	var out: Array = _framed[kind]
 	_lock.unlock()
 	return out
 

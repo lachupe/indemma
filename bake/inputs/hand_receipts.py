@@ -40,7 +40,7 @@ ROOM_FIELD_ANSWERS = {
     "note": ("words", "a note for people: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
     "fingerprints": ("words", "names the room: applies nothing"),
-    **{field: ("open", HOUSES) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building", "elven_roof",
+    **{field: ("open", HOUSES) for field in ("house_model", "house_inside", "roof_state", "house_in_place", "built_floor", "building", "elven_roof",
                                              "complex")},
     **{field: ("open", DOORS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials")},
     "dressed": ("held", "tests/test_dressed_rooms_baked.py"),

@@ -829,42 +829,7 @@
   },
   {
    "place": "a-dark-hall-5452661",
-   "key": "mm:13171",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "a-dark-hall-5452661",
    "key": "mm:13184",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "a-dark-hall-5452661",
-   "key": "mm:13169",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "a-dark-hall-5452661",
-   "key": "mm:13172",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "a-dark-hall-5452661",
-   "key": "mm:13168",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "a-dark-hall-5452661",
-   "key": "mm:13170",
    "batch": "P1",
    "line": "masonry",
    "over_materials": true
@@ -899,13 +864,6 @@
   },
   {
    "place": "a-dark-hall-5452661",
-   "key": "mm:13165",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "a-dark-hall-5452661",
    "key": "mm:13182",
    "batch": "P1",
    "line": "masonry",
@@ -927,20 +885,6 @@
   {
    "place": "a-dark-hall-5452661",
    "key": "mm:13179",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "a-dark-hall-5452661",
-   "key": "mm:13166",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "a-dark-hall-5452661",
-   "key": "mm:13167",
    "batch": "P1",
    "line": "masonry",
    "over_materials": true
@@ -1851,13 +1795,6 @@
   },
   {
    "place": "corridor-by-massive-metal-doors-4802593",
-   "key": "mume:12954557",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "corridor-by-massive-metal-doors-4802593",
    "key": "mume:13913193",
    "batch": "P1",
    "line": "masonry",
@@ -2477,13 +2414,6 @@
   },
   {
    "place": "escape-route-6305685",
-   "key": "mume:2181686",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "escape-route-6305685",
    "key": "mume:5540404",
    "batch": "P1",
    "line": "masonry",
@@ -2557,13 +2487,6 @@
    "key": "mume:241808",
    "batch": "P1",
    "line": "masonry"
-  },
-  {
-   "place": "foyer-3984532",
-   "key": "mume:945647",
-   "batch": "P1",
-   "line": "masonry",
-   "over_materials": true
   },
   {
    "place": "front-hall-10610642",
@@ -6158,13 +6081,6 @@
   },
   {
    "place": "hall-of-heroes-5213486",
-   "key": "mm:17814",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "hall-of-heroes-5213486",
    "key": "mm:18913",
    "batch": "P2",
    "line": "masonry",
@@ -6502,41 +6418,6 @@
   },
   {
    "place": "ost-in-edhil-648794",
-   "key": "mume:10247342",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:10279481",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:10377954",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:10420886",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:11696219",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
    "key": "mume:11750858",
    "batch": "P2",
    "line": "masonry",
@@ -6552,27 +6433,6 @@
   {
    "place": "ost-in-edhil-648794",
    "key": "mume:12169501",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:12896423",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:13057693",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:13629697",
    "batch": "P2",
    "line": "masonry",
    "over_materials": true
@@ -6600,27 +6460,6 @@
   },
   {
    "place": "ost-in-edhil-648794",
-   "key": "mume:15194416",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:15578917",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:15912542",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
    "key": "mume:16215868",
    "batch": "P2",
    "line": "masonry",
@@ -6642,62 +6481,13 @@
   },
   {
    "place": "ost-in-edhil-648794",
-   "key": "mume:2958962",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:304110",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:3515415",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:4013899",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
    "key": "mume:4583646",
    "batch": "P2",
    "line": "masonry"
   },
   {
    "place": "ost-in-edhil-648794",
-   "key": "mume:4986799",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:5145514",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
    "key": "mume:5400703",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:5816697",
    "batch": "P2",
    "line": "masonry",
    "over_materials": true
@@ -6711,35 +6501,7 @@
   },
   {
    "place": "ost-in-edhil-648794",
-   "key": "mume:613069",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:6521529",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
    "key": "mume:6709027",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:6769187",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:7233083",
    "batch": "P2",
    "line": "masonry",
    "over_materials": true
@@ -6754,13 +6516,6 @@
   {
    "place": "ost-in-edhil-648794",
    "key": "mume:8626052",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "ost-in-edhil-648794",
-   "key": "mume:9068073",
    "batch": "P2",
    "line": "masonry",
    "over_materials": true
@@ -6941,21 +6696,7 @@
   },
   {
    "place": "sloping-corridor-11747211",
-   "key": "mume:4293754",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "sloping-corridor-11747211",
    "key": "mume:5374711",
-   "batch": "P2",
-   "line": "masonry",
-   "over_materials": true
-  },
-  {
-   "place": "sloping-corridor-11747211",
-   "key": "mume:5905677",
    "batch": "P2",
    "line": "masonry",
    "over_materials": true
@@ -11691,6 +11432,26 @@
    "place": "sleeping-chambers-10872425",
    "batch": "K1",
    "why": "the halls of Thrain's folk are finished work in their own words (\"smooth walls and well-cut floor\", \"smooth, finely wrought\", \"Great pillars tower\", \"Dwarven statues\", a throne of slate-blue stone), so one dwarven dressing for the place (ADR 0104, FEAT.652); drop this row to undo"
+  },
+  {
+   "place": "hall-of-heroes-5213486",
+   "batch": "K2",
+   "why": "the vestibule, halls and quarters of the Hall of Heroes are finished work in their own words (\"intricately-carved and gem-laden floor, walls and ceilings\" 17807, \"carved and polished brilliantly by master craftsmen\" 17812, \"the fancy statues and masonry that are prevalent in this area\" 17814); the one crude chamber, 17814, stays cut rock by hand (FIX.1505, ADR 0490); drop this row to undo"
+  },
+  {
+   "place": "a-waiting-room-15452486",
+   "batch": "K2",
+   "why": "the halls under the natural crown are one dwarven dwelling whose waiting room has \"smooth walls\" (119483); one dressing for the place (FIX.1505, ADR 0490); drop this row to undo"
+  },
+  {
+   "place": "entrance-of-a-tomb-14080922",
+   "batch": "K2",
+   "why": "one dwarven tomb: \"its builders constructed it carefully, in order to let it last for ages. The walls are carved\" (12918), \"The walls, slightly carved\" (12919) (FIX.1505, ADR 0490); drop this row to undo"
+  },
+  {
+   "place": "entrance-to-the-old-tomb-10469226",
+   "batch": "K2",
+   "why": "one dwarven tomb: \"Fine white stonework lines either wall\" (103343), \"Ancient Dwarven runes cover the walls\" (103344) (FIX.1505, ADR 0490); drop this row to undo"
   }
  ],
  "spaces": [

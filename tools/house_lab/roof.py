@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from tools.house_lab import broken_roof, past_walls
 from tools.house_lab import framing as F
 from tools.house_lab import hull as H
 from tools.house_lab import parts as P
@@ -173,6 +174,7 @@ class RoofBuilder:
         for r in self.ranges:
             self.lay_fields(r)
         self.find_valleys()
+        self.broken = broken_roof.BrokenRoof(self, fixture.broken) if fixture.broken else None
         if self.step and not any(self.gable_step(r, idx) for r in self.ranges for idx in (0, 1)):
             self.wrong.append(Diagnostic("gable_jetty_no_end", fixture.key, P.q(0), P.q(0), "jetty",
                                          "no gable ends on a side the house may step out on"))
@@ -307,10 +309,12 @@ class RoofBuilder:
             self.plate(key, poly, plane, storey, source)
         for r in self.ranges:
             self.range_roof(r)
-        if self.fixture.dormers > 0 and self.form == "gable":
+        if self.fixture.dormers > 0 and self.form == "gable" and (self.broken is None or self.broken.stays_whole):
             self.place_dormers()
         if self.chimney is not None:
             self.place_chimney()
+        if self.broken is not None:
+            self.broken.lay()
 
     def plane(self, k: float, gu: float, gv: float) -> tuple[float, float, float]:
         return (k, gu, gv) if self.frame.axis == "x" else (k, gv, -gu)
@@ -331,9 +335,18 @@ class RoofBuilder:
 
     def plate(self, key: str, poly: list, plane: tuple, storey: int, source: dict) -> None:
         up = self.thick * math.sqrt(1 + plane[1] ** 2 + plane[2] ** 2)
-        self.b.add_hull(key, "roof_plane", "cutaway", "roof", source,
-                        H.column(poly, plane, [(plane[0] + up, plane[1], plane[2])]), storey=storey, group="lid",
-                        material=self.cover.material)
+
+        def heights(x: float, z: float) -> tuple[float, float]:
+            low = plane[0] + plane[1] * x + plane[2] * z
+            return low, low + up
+
+        parts = past_walls.kept_parts(poly, self.fixture.higher, heights, float(P.STOREY))
+        if self.broken is not None:
+            parts = [left for part in parts for left in self.broken.cut(source["range"], part)]
+        for i, part in enumerate(parts):
+            self.b.add_hull(f"{key}/{i}" if i else key, "roof_plane", "cutaway", "roof", source,
+                            H.column(part, plane, [(plane[0] + up, plane[1], plane[2])]), storey=storey, group="lid",
+                            material=self.cover.material)
 
     def within_parapet(self, r: Range, poly: list) -> list:
         if self.form != "flat":
@@ -403,6 +416,8 @@ class RoofBuilder:
         if r.kind == "gable":
             ua = float(r.u0) + (hr - r.top - self.knee(r, 0, hr)) / tan if ("end", 0) in planes else lo
             ub = float(r.u1) - (hr - r.top - self.knee(r, 1, hr)) / tan if ("end", 1) in planes else hi
+            if self.broken is not None:
+                ua, ub = self.broken.kept(r, 0, ua, ub)
             if ub - ua > 1e-6:
                 if self.cover.key == "thatch":
                     self.straw_ridge(r, ua, ub, vr, hr, tan, storey)
@@ -434,13 +449,16 @@ class RoofBuilder:
         span = float(r.v1 - r.v0)
         rise = (hr - r.top)
         for idx, u in ((0, float(r.u0)), (1, float(r.u1))):
+            if self.broken is not None and self.broken.torn(r, idx):
+                continue
             if r.ends[idx] in ("free", "lower") and self.form != "flat" and self.end(r, idx) != "hip":
                 inward = 1 if idx == 0 else -1
                 key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
                 step = self.gable_step(r, idx)
                 outer = u - inward * step
                 band = sorted((outer, outer + inward * float(self.m.wall_depth)))
-                window = self.gable_window(r, idx, hr)
+                met = self.gable_meets_higher(r, outer, inward, hr)
+                window = None if met else self.gable_window(r, idx, hr)
                 v0, v1 = float(r.v0), float(r.v1)
                 parts = [("", v0, v1, r.top, None)] if window is None else [
                     ("", v0, vr + window.start, r.top, None), ("/right", vr + window.end, v1, r.top, None),
@@ -451,7 +469,7 @@ class RoofBuilder:
                                     H.column(self.poly(band[0], band[1], a, c), (floor, 0.0, 0.0),
                                              [(lid, 0.0, 0.0)] if lid is not None else list(planes.values())), storey=storey, group="lid",
                                     material=self.wall_material(r))
-                if F.framed(self.b) and r.kind == "gable" and self.end(r, idx) != "hip" and not self.flush("u", idx, u):
+                if F.framed(self.b) and r.kind == "gable" and self.end(r, idx) != "hip" and not self.flush("u", idx, u) and not met:
                     self.frame_gable(r, idx, outer, inward, vr, hr, window, storey)
                 x, z = self.frame.xz(u, float(r.v0) + span / 2)
                 self.gables.append({"key": key, "range": r.key, "line": "u", "at": u, "base": r.top,
@@ -482,7 +500,9 @@ class RoofBuilder:
                 edge = float(r.v1 if side > 0 else r.v0) + side * eaves[side]
                 low = hr - abs(edge - vr) * tan
                 for a, c, kind in self.pieces(r, side):
-                    aa, cc = a + 0.02, c - 0.02
+                    if self.broken is not None:
+                        a, c = self.broken.kept(r, side, a, c)
+                    aa, cc = self.clear_lip(a + 0.02, c - 0.02, edge, side, low)
                     if kind == "eave" and cc - aa > 0.6:
                         near, far = ([self.point(u, edge + side * out, low + up) for out, up in P.STRAW_LIP] for u in (aa, cc))
                         self.b.add_hull(f"roof/{r.key}/thatch-eave-{'s' if side > 0 else 'n'}-{aa:g}", "thatch_eave",
@@ -496,6 +516,21 @@ class RoofBuilder:
             self.place(f"roof/{r.key}/flashing-high", "flashing", "box", {"rule": "flashing along the taller wall",
                        "range": r.key}, (lo + hi) / 2, hr + self.thick + 0.1, vr - r.high * 0.1, (hi - lo, 0.2, 0.2),
                        storey=storey)
+
+    def gable_meets_higher(self, r: Range, outer: float, inward: int, hr: float) -> bool:
+        if not self.fixture.higher:
+            return False
+        strip = self.poly(*sorted((outer, outer - inward * 0.2)), float(r.v0), float(r.v1))
+        return not past_walls.kept_parts(strip, self.fixture.higher, lambda x, z: (r.top, hr), float(P.STOREY))
+
+    def clear_lip(self, a: float, c: float, edge: float, side: int, low: float) -> tuple[float, float]:
+        if not self.fixture.higher or c <= a:
+            return a, c
+        outs, ups = zip(*P.STRAW_LIP, strict=True)
+        strip = self.poly(a, c, *sorted((edge + side * min(outs), edge + side * max(outs))))
+        parts = past_walls.kept_parts(strip, self.fixture.higher, lambda x, z: (low + min(ups), low + max(ups)), float(P.STOREY))
+        longest = max(([self.frame.uv(x, z)[0] for x, z in part] for part in parts), key=lambda us: max(us) - min(us), default=[a, a])
+        return min(longest), max(longest)
 
     def point(self, u: float, v: float, y: float) -> tuple[float, float, float]:
         x, z = self.frame.xz(u, v)

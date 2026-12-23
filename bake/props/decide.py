@@ -10,8 +10,8 @@ Per room (every room of the release map has an entry, an empty list included):
      (`exit:<kind>`: an archway or doorway exit is the side's opening). Each carries the reading's count, place and a
      first pass of material, make, size and state from its words (the reread, stage 4, fills the rest);
   2. what the word rules (bake/props/word_rules.py, the port of RoomProps.derive()) name that the reading does not is kept
-     as `origin: words` only where the registry row of the kind says `words_fill: true` (none does: Q1 answered "reading
-     only + features"); a room no reading covers gets no props (Q3);
+     as `origin: words` only where the registry row of the kind says `words_fill: true` (Q1 answered "reading only +
+     features"; the user excepted `roof_timbers` on 2026-12-23) and none of its `words_fill_unless` stands there; a room no reading covers gets no props (Q3);
      where both name a kind the words' record rides on the reading's item as `also`;
   2b. the game's own flags (MMapper mob and load flags: the shops, inns, guilds, stables, mail, clocks, herbs) add the
      furniture set the registry's `flag_sets` gives the flag, `origin: flag` with the flag as its provenance (the
@@ -918,6 +918,15 @@ class Baker:
                 r.dropped.append((kind, 'words_fill false'))
                 continue
             if not self.placement_allowed(ctx, kind):
+                continue
+            if w.get('source') == 'roof' and room_sky.of_room(ctx['room']) != room_sky.ROOFED:
+                self.words['dropped'][(kind, 'no built roof over the room')] += 1
+                r.dropped.append((kind, 'no built roof'))
+                continue
+            beside = next((kind_of(it['prop']) for it in r.items if kind_of(it['prop']) in row.get('words_fill_unless', ())), '')
+            if beside:
+                self.words['dropped'][(kind, 'the room has ' + beside)] += 1
+                r.dropped.append((kind, 'the room has ' + beside))
                 continue
             if self.rekinded(ctx, w):
                 self.words['rekinded'][kind] += 1

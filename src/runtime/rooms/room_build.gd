@@ -45,12 +45,6 @@ func entrance_of(id: String, side: int) -> Vector2:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces.entrance_of(ways, id, side) if pieces != null else Vector2(NAN, NAN)
 
-## Whether a ring's gate tower stands over room `id`'s way through side `side` (SidePieces.under_tower()): its arch is the gate, no leaf.
-func under_tower(id: String, side: int) -> bool:
-	var ways: BakedEdges = BakedEdges.of(catalogue)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	return pieces != null and pieces.under_tower(ways, id, side)
-
 func arch_stands(id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null

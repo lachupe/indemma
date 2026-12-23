@@ -11,7 +11,7 @@ from bake.edges import houses, kit_face  # noqa: E402
 from bake.layout_py import map_buildings
 from bake.layout_py.overlay_check import MODEL_BUILT  # noqa: E402
 from bake.room_rules.model_pool import godot_hash  # noqa: E402
-from bake.room_rules.side_records import door_models, kit_house  # noqa: E402
+from bake.room_rules.side_records import door_models, kit_house, plot_house  # noqa: E402
 from tests.test_edges_doors import piece, way, world  # noqa: E402
 
 HALL = "res://made-up/hall.glb"
@@ -251,7 +251,9 @@ class WhichRoomsStandAsOneBuilding(Made):
         rooms = {rid: {**room, "map_position_enu": [at * 5, 0, 0]} for at, (rid, room) in enumerate(step.catalogue.rooms.items())}
         frames = SimpleNamespace(frame_of={}, group_of={}, spaces={})
         rects = SimpleNamespace(sizes={}, centres={}, scales={}, realised={}, authored={})
-        layout = SimpleNamespace(rooms=rooms, frames=frames, rects=rects, places=SimpleNamespace(local={}), cells={}, _world_cells={}, props={})
+        layout = SimpleNamespace(rooms=rooms, frames=frames, rects=rects, places=SimpleNamespace(local={}), cells={}, _world_cells={}, props={},
+                                 ground=SimpleNamespace(land=SimpleNamespace(source=map_buildings.choice.NONE)), lifted=SimpleNamespace(lifts={}, subs={}),
+                                 land=SimpleNamespace(elevation={}))
         index = map_buildings.MapBuildings(step, layout)
         settings = mock.patch.object(map_buildings.rule_settings, "of", return_value=SimpleNamespace(house_max_rooms=6))
         settings.start()
@@ -367,6 +369,16 @@ class AModelOffersADoorwayOnEveryExit(Made):
             self.assertEqual((design.kind, design.cells), ("cabin", {(0, 0): ("front", "back")}))
             self.assertEqual(houses.records(step)[0]["model"], found["model"])
 
+    def test_a_house_no_model_fits_asks_for_its_plot_before_a_kit_house_is_fitted_into_its_room(self):
+        step = self.house(ONE_DOOR, {"room": "2", "dir": "east", "to": "3", "door": True})
+        with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]):
+            for footing, model, by in ((plot_house.PLOT, False, "plot"), (plot_house.FITTED, True, "kit"), ("", True, "kit")):
+                with mock.patch.object(door_models.plot_house, "asked", return_value={"footing": footing} if footing else {}):
+                    found = door_models.standing(step, "2")
+                    self.assertEqual((bool(found["model"]), found["by"]), (model, by), footing)
+        with mock.patch.object(door_models.plot_house, "asked", return_value={"footing": plot_house.PLOT}):
+            self.assertEqual(door_models.standing(self.house(THROUGH, {"room": "2", "dir": "east", "to": "3", "door": True}), "2")["model"], THROUGH)
+
     def test_a_look_with_no_kit_house_is_refused(self):
         step = self.house("res://made-up/mill_a.glb", {"room": "2", "dir": "east", "to": "3", "door": True})
         with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]):
@@ -385,7 +397,7 @@ class AModelOffersADoorwayOnEveryExit(Made):
         stood(step, ["2", "3"], "2", {"room": "2", "dir": "west", "to": "1", "door": True})
         step.catalogue.rooms["3"]["exits"]["north"] = way(["1"])
         with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]), \
-                mock.patch.object(step.layout, "storey_of", lambda rid: int(rid == "3")):
+                mock.patch.object(step.layout, "authored_storey", lambda rid: int(rid == "3")):
             self.assertEqual(door_models.standing(step, "2")["model"], ONE_DOOR)
 
     def test_the_ground_storey_is_the_one_with_the_ways_out_and_not_a_cellar(self):
@@ -398,9 +410,9 @@ class AModelOffersADoorwayOnEveryExit(Made):
                 step.catalogue.rooms["4"]["fields"]["terrain"] = [sky]
                 stood(step, ["2", "3"], "2", front)
                 with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]), \
-                        mock.patch.object(step.layout, "storey_of", lambda rid: -int(rid == "3")):
-                    ways = door_models.exit_ways(step, ["2", "3"])
-                    self.assertEqual(door_models.ground_rooms(step, ["2", "3"], ways), ["2"])
+                        mock.patch.object(step.layout, "authored_storey", lambda rid: -int(rid == "3")):
+                    ways = kit_house.exit_ways(step, ["2", "3"])
+                    self.assertEqual(kit_house.ground_rooms(step, ["2", "3"], ways), ["2"])
                     found = door_models.standing(step, "2")
                     self.assertEqual(found["by"], "kit")
                     self.assertEqual(sorted(kit_house.Design.read(os.path.basename(found["model"]).removesuffix(".json")).cells), [(0, 0)])
