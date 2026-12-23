@@ -6,15 +6,15 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "mume-9f"
-verification: {"test": "Startup succeeds and subsequent recordings preserve dependency invalidation"}
-topic_plan: "self"
-fast_check: "Force cross-thread import during recorder teardown"
-deep_check: "Exercise isolated board imports and subsequent dependency invalidation"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
 stage: "in-progress"
 branch: "fix/1176-recorder-lock-1223"
 worktree: "mume3d-bf-1176"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1176", "branch": "fix/1176-recorder-lock-1223", "started": "2026-12-23T22:22:44Z"}
+verification: {"test": "Recorder callbacks from several threads during start-up imports never see a cleared tool"}
+topic_plan: "self"
+fast_check: "test_code_ran.py"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1176 — Keep recorder callbacks safe during concurrent board startup imports
