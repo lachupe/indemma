@@ -353,7 +353,7 @@ class LandPackage(unittest.TestCase):
 
     def test_a_branch_that_landed_and_was_removed_is_skipped(self):
         self.branch("feat/a", **{"notes.md": "a\n"})
-        main = git(self.home, "rev-parse", "origin/main").stdout.strip()
+        main = git(self.home, "rev-parse", "origin/main").strip()
         (self.home / ".git/landed-branches.log").write_text(f"feat/gone {main}\n")
         done, calls = self.run_package("pkg-gone", "--alone", "feat/gone", "feat/a")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
