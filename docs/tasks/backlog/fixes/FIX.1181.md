@@ -10,11 +10,12 @@ verification: {"scenario": "A room grouped into a space keeps no world position 
 topic_plan: "self"
 fast_check: "an editor smoke of the grouping save"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
 stage: "in-progress"
 branch: "fix/1181-1468-1303-editor-b-1223"
 worktree: "mume3d-bf-edit"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1181-1468-1303-editor-b-1223", "started": "2026-12-23T19:14:02Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "80694f9db5c7", "verdict": "land", "check": ["space_verbs_smoke"], "source": "<storage>/topics/bugfixing-1223/review-edit.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1181 — Editor: a room grouped into a space keeps its old world position line in the user's overlay
@@ -43,3 +44,14 @@ hand_lines_fresh_smoke, hand_edits_hold_smoke; an editor smoke for the grouping 
 ## Handoff / resume
 
 Updated: 2026-12-16 CET. Next action: find where the editor creates a space and saves the overlay; drop or reframe the grouped rooms' lines there.
+
+## Independent review 2026-12-23 · 80694f9db5c7 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 80694f9db5c7
+- verdict: land
+- check: space_verbs_smoke
+- source: <storage>/topics/bugfixing-1223/review-edit.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
