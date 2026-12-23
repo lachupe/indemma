@@ -27,7 +27,7 @@ Fact and owner: the floor words (room.floor_words); find the row with tools/fact
 
 ## Validation
 
-- A Python test on made-up rooms: rock words, no floor words, words that name tracks.
+- `test_road_ruts.py`: a Python test on made-up rooms: rock words, no floor words, words that name tracks.
 
 ## Decisions and evidence
 

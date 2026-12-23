@@ -50,6 +50,8 @@ Area: land / trees. Priority: at least 40 of 181 rooms up a tree have such land.
 
 ## Validation
 
+- `test_aloft_land.py`: a made-up room up a tree beside a garden has the garden's ground under its deck.
+
 A rule test on the made-up case above; the rooms on pictures after the bake.
 Capture lines:
 

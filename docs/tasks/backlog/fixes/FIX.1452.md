@@ -26,7 +26,7 @@ Fact and owner: marshiness in the water plan; find the row with tools/facts.py w
 
 ## Validation
 
-- A Python test on made-up rooms: marsh words beside a river, river words, no words.
+- `test_marsh_words.py`: a Python test on made-up rooms: marsh words beside a river, river words, no words.
 
 ## Decisions and evidence
 

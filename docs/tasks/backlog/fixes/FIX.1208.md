@@ -21,10 +21,12 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The found tool's deck_pair() and lean() give the bake's answer for every bridge and stair on the shipped map (deck_ends.deck_of, way_lean), counted.
+- One owner remains, or a parity fixture is red when either side changes alone.
 
 ## Validation
+
+- `test_bridge_one_owner.py`: the two rules agree on the fixture rooms.
 
 <Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
 Name the actual checks for this ticket and any required visual or live follow-up.

@@ -26,7 +26,7 @@ Fact and owner: room.sky; tools/facts.py who bake/room_rules/room_facts/sky.py
 
 ## Validation
 
-- A Python test on a made-up glade beside a temple.
+- `test_sky_rule.py`: a Python test on a made-up glade beside a temple.
 
 ## Decisions and evidence
 
