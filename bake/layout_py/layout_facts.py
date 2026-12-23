@@ -276,10 +276,10 @@ def legend_house(f, record):
     kit = look.under_roof(own_kit if own_kit else look.kit_for(culture, "", family, True))
     if not kit and family == "worked":
         kit = look.built_of(culture, True)[0]
-    if known:
-        kit = wear.placed(f.w, entrance, inside, family, kit, culture) or kit
+    placed = wear.placed(f.w, entrance, inside, family, kit, culture) if known else ""
+    wood = bool(placed) and wear.stands_in_wood(f.w, entrance, inside, family)
     anchor = front if front else entrance
-    return {"culture": culture, "kit": kit,
+    return {"culture": culture, "kit": placed or kit, "look": "timber" if wood else "",
             "roof": map_buildings.roof_facts(f.w, f.layout.rooms, [entrance], [gm.ZERO3I], [entrance, anchor])}
 
 

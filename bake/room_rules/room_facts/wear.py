@@ -10,13 +10,15 @@ room's roof as wall_kits.under_roof() gives it.
 
 Last, the place: wall_kits.json `places` says which kit stands in for a roofed people's kit in a space and the spaces inside it, the
 nearest space with a row deciding (an empty row keeps the people's kit). A hand's kit, hewn and natural rooms and a room whose own words
-name another material keep what they have; only its own words count, never a neighbour's or a derived reading."""
+name another material keep what they have; only its own words count, never a neighbour's or a derived reading.
+Wood in a room's own words is the lining of a place's kit that has an inside partner, unless they say the room or its walls are built of
+it (says_built_of_wood()) and its own terrain is INDOORS, a home and not a room of a larger building: a group whose wear is wood and of whose rooms more than half say so stands in wood outside too."""
 from __future__ import annotations
 
 from collections import Counter
 
 from bake.room_rules import wall_kits
-from bake.room_rules.room_facts import look, reads
+from bake.room_rules.room_facts import look, reads, words
 from bake.room_rules.room_facts.layout import WORLD
 
 PLACE_STONES = ("dressed_stone", "marble")
@@ -104,17 +106,39 @@ def chosen(w, rid, family, hewn):
     return reads.memo(w._wears, (group, family, hewn), lambda: vote(w, members(w, group), family, hewn))
 
 
-def keeps_own_wall(patch, kit):
+def own_walls(patch):
     materials = patch.get("materials")
-    if not isinstance(materials, dict):
-        return False
-    how = materials.get("how")
+    how = materials.get("how") if isinstance(materials, dict) else None
     if not isinstance(how, dict) or str(how.get("walls", "")) not in look.OWN_WORDS:
+        return ""
+    return str(materials.get("walls", ""))
+
+
+def keeps_own_wall(patch, kit):
+    walls = own_walls(patch)
+    if not walls:
         return False
-    walls = str(materials.get("walls", ""))
     if look.LOOK_OF_WALLS.get(walls) == "timber":
         return not wall_kits.inside_kit(kit)
-    return walls not in PLACE_STONES or str(materials.get("tone") or "pale") != "pale"
+    return walls not in PLACE_STONES or str(patch["materials"].get("tone") or "pale") != "pale"
+
+
+def says_built_of_wood(w, rid, patch):
+    if look.LOOK_OF_WALLS.get(own_walls(patch)) != "timber":
+        return False
+    return words.rx("material_rule.BUILT_OF_WOOD").search(w.catalogue.field(rid, "description", "")) is not None
+
+
+def stands_in_wood(w, rid, patch, family):
+    if w.catalogue.field(rid, "terrain", "") != "INDOORS":
+        return False
+    if in_group(w, rid, patch, family)["look"] != "timber":
+        return False
+    group = group_of(w, rid)
+    if group is None:
+        return says_built_of_wood(w, rid, patch)
+    rooms = members(w, group)
+    return 2 * sum(says_built_of_wood(w, r, w.resolve(r)) for r in rooms) > len(rooms)
 
 
 def place_kits(w, rid):
@@ -124,7 +148,9 @@ def place_kits(w, rid):
 def of(w, rid, patch, family):
     wears = in_group(w, rid, patch, family)
     kit = placed(w, rid, patch, family, wears["kit"], wears["culture"]) if wears["roofed"] else ""
-    return dict(wears, kit=kit, look="", walls="") if kit else wears
+    if not kit or stands_in_wood(w, rid, patch, family):
+        return wears
+    return dict(wears, kit=kit, look="", walls="")
 
 
 def placed(w, rid, patch, family, kit, culture):
