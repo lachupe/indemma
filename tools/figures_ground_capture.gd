@@ -5,7 +5,7 @@ extends SceneTree
 # of them; a picture at each of --times= seconds after the switch (mid-walk, then at rest). Run inside a virtual
 # display, so nothing opens on the desktop:
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --script tools/figures_ground_capture.gd -- --map=/path/to/adra.xml --out=DIR --tag=after \
 #       [--rooms=8248,8288] [--relief=LAYER.json] [--crowd=10] [--times=0.5,1.0,3.0] [--bearings=0,90] [--pitch=-0.05]
 #
