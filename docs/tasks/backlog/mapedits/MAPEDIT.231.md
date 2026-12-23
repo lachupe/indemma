@@ -116,3 +116,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 It waits for a decision of the user. 113019. The instance stands, with a grey tower. Question: "The round watchtower at the White Tower is grey. Shall we make a white version of it, for 10 credits?" Recommended: yes.
+
+## Session 2026-12-23
+
+Already met, no code change. The instance stands with its seven rooms laid out as their exits say; the way 112849 north draws the round pale Tower_Small_Elven (layout_hand.json and the baked edges of 12-23), not the grey watchtower, so the 12-21 question (white version for 10 credits) is moot. The 11-27 check was shot from 113019, inside the instance; judge it from 112849. No picture taken. branch claude/mapedit-231-a2c2fc @ 112ba7227f (no commit). Views: tower-231-side:112849:side:north, tower-231-orbit:112849:orbit:180:25:30
