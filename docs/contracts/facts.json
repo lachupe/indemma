@@ -11597,7 +11597,7 @@
   },
   {
    "id": "side.wall_top_crest",
-   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of()), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
+   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of()), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441). A room of an upper storey (or a deck over the ground) lays none of these on a side where a ring course's gate assembly wall (one with no walk of its own) tops out above its floor: the wall is its barricade, the side held `course_wall` (city_ring.rail_on_course_wall(), FEAT.633). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:parapet",
    "record": "data/world/side_pieces.bin (the side's kit pieces)",
@@ -11606,6 +11606,7 @@
     "bake/side_pieces/battlements.py",
     "bake/side_pieces/city_ring.py",
     "bake/side_pieces/side_compose.py",
+    "bake/side_pieces/side_frames.py",
     "bake/side_pieces/side_pieces.py"
    ],
    "mirrors": [],

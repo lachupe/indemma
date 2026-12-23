@@ -102,21 +102,24 @@ def outward(a, b):
     return (0.0 - dy / length, dx / length)
 
 
-def assembly_at(courses, row, side):
-    """The gate assembly of the wall that stands on `side` of the room of frame row `row` ([x, y, wide, deep, ...]), "" where none does: a way
-    through that side is a gate of it."""
+def walls_at(courses, row, side):
     x0, y0, x1, y1 = float(row[0]), float(row[1]), float(row[0]) + float(row[2]), float(row[1]) + float(row[3])
     out = SIDES[side]
     axis = 0 if out[0] else 1
     line = {"north": y1, "south": y0, "east": x1, "west": x0}[side]
     lo, hi = (y0, y1) if axis == 0 else (x0, x1)
+    standing = []
     for course in courses or ():
         for s in wall_segments(course):
             a, b = s["a"], s["b"]
-            if s["assembly"] and outward(a, b)[axis] * out[axis] > 0.5 and abs(a[axis] - line) <= AXIS_EPS \
+            if outward(a, b)[axis] * out[axis] > 0.5 and abs(a[axis] - line) <= AXIS_EPS \
                     and min(max(a[1 - axis], b[1 - axis]), hi) - max(min(a[1 - axis], b[1 - axis]), lo) > AXIS_EPS:
-                return s["assembly"]
-    return ""
+                standing.append(s)
+    return standing
+
+
+def assembly_at(courses, row, side):
+    return next((s["assembly"] for s in walls_at(courses, row, side) if s["assembly"]), "")
 
 
 def on_side(segment, point):

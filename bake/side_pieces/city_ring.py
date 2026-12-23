@@ -85,6 +85,7 @@ GATE_EDGE = 0.1
 SLOT = 4.0
 MODULE_OVERLAP = 1.08
 from bake.shared.grid import ROOF_EAVE as EAVE  # noqa: E402
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from bake.shared import code_ran, gate_tower, surface_rank
 from bake.shared.grid import city_wall_scale
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9, LOW_WALL: 7.0}
@@ -463,6 +464,22 @@ def course_storey(world, rid):
     """Whether room `rid` stands on the ground the ring stands on: storey 0, not a deck a wall's height over or under it."""
     row = (world.get("frame_rows") or {}).get(rid)
     return row is None or (int(row[4]) == 0 and (len(row) < 6 or abs(float(row[5] or 0.0)) < pw.DECK_APART - EPS))
+
+
+def rail_on_course_wall(world, e):
+    if e.get("kind") not in NO_EXIT or not any((e.get(k) or {}).get("low") for k in ("kit_a", "kit_b")):
+        return False
+    from bake.inputs import ring_course
+    courses, rows = world.get("ring_courses") or {}, world.get("frame_rows") or {}
+    frame = (world.get("ring") or {}).get("frame") or {}
+    for rid, side in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b"))):
+        if rid not in rows or course_storey(world, rid):
+            continue
+        floor = int(rows[rid][4]) * LEVEL_HEIGHT + float(rows[rid][5] or 0.0)
+        walls = ring_course.walls_at(courses.get(frame.get(rid)), rows[rid], side)
+        if floor > 0.0 and any(s["assembly"] and box_size(assembly_of(world, frame[rid], s).wall)[1] > floor for s in walls):
+            return True
+    return False
 
 
 def course_places(world):
