@@ -834,6 +834,20 @@ class StatedCoast(Rules, unittest.TestCase):
         self.assertGreater(float(steep.height[dry].min()), float(self.land.height[dry].min()) + 0.3)
 
 
+class FrontWaterShore(unittest.TestCase):
+    def test_a_fronts_water_leaves_its_side_whole_and_narrows_on_a_wandering_shore(self):
+        px = py = np.arange(-2.0, 9.0, 0.125)
+        gx, gy = np.meshgrid(px, py)
+        rect = (0.0, 0.0, 1.0, 1.0)
+        nothing = np.zeros(gx.shape, bool)
+        sea = fc.sea_reach({"gulf": [[50.0, 50.0, 1.0], [51.0, 50.0, 1.0]]}, {"r": rect}, {"r": ["east"]}, [], [],
+                           np.ones(gx.shape, bool), nothing, px, py)
+        past, along = fc.beyond_side(rect, "east", gx, gy)
+        self.assertTrue(sea[(past > 0.0) & (past <= fc.FRONT_STRAIGHT) & (along <= 0.0)].all())
+        widths = sea[:, (px > rect[2] + fc.WATERFRONT - 1.0) & (px <= rect[2] + fc.WATERFRONT)].sum(axis=0) * 0.125
+        self.assertLess(float(widths.mean()), rect[3] - rect[1])
+
+
 class CoastFile(unittest.TestCase):
     """frame_coast.read(): the hand's file is refused where a statement is broken, and every space it states a coast for is a space with a
     gulf."""

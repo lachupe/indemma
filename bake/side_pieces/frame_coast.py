@@ -24,6 +24,8 @@ SHORE_VARY = 0.7
 POND_KEEP = 1.0
 POND_LEAST = 0.6
 WATERFRONT = 4.0
+FRONT_STRAIGHT = 1.0
+FRONT_NARROW = 0.5
 ROCK_SLOPE = 4.5
 SHAPES = ("keeps", "cliffs", "rocks", "streams")
 
@@ -167,7 +169,8 @@ def raise_rocks(coast, sea, level, bed, gx, gy, rooms, kind, water, height):
 
 def sea_reach(coast, rects, sides, dry, still, open_, deck, px, py):
     """The sea's points of a stated coast: the gulf open to the land's edge or to a front, each front's own water (WATERFRONT cells at most,
-    ending where it meets the gulf), and the decks that touch them."""
+    ending where it meets the gulf; as wide as its side for FRONT_STRAIGHT cells and along the dry rooms' kept strips, past that its edges
+    moved by wander() and narrowing), and the decks that touch them."""
     gx, gy = np.meshgrid(px, py)
     wx, wy = wander(gx, gy)
     hand_land = within(coast.get("keeps", ()), wx, wy)
@@ -180,7 +183,10 @@ def sea_reach(coast, rects, sides, dry, still, open_, deck, px, py):
         for side in sides[rid]:
             past, along = beyond_side(rects[rid], side, gx, gy)
             ends = WATERFRONT + (wx - gx + wy - gy)
-            strip = open_ & (past > 0.0) & (past <= ends) & (along <= np.hypot(wx - gx, wy - gy) * np.clip(past, 0.0, 1.0) * 0.5)
+            straight = (past <= ends) & (along <= np.hypot(wx - gx, wy - gy) * np.clip(past, 0.0, 1.0) * 0.5)
+            far, aside = beyond_side(rects[rid], side, wx, wy)
+            natural = (far <= WATERFRONT) & (aside + FRONT_NARROW * np.clip(far / WATERFRONT, 0.0, 1.0) ** 2 <= 0.0)
+            strip = open_ & (past > 0.0) & np.where((past <= FRONT_STRAIGHT) | keep, straight, natural)
             start = strip & (past <= point) & (along <= 0.0)
             fronts |= flood(start, strip & ~(gulf & ~keep)) | start
             touching |= start
