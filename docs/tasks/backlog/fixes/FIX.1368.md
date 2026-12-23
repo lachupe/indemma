@@ -79,3 +79,7 @@ On hold, waiting on the user's choice of size. The first fix (db81b34d5c, not ha
 ## The user, 2026-12-23: the elven boathouse model
 
 Asked how the boathouse at 21446 should stand (as it is, or half size inside), the user wrote: "IS it the elven boats house near lorien?", then "Then it has to get that elven boatshouse model, we generated it specially for this place", then "I do not care what says what - this place, this room - make it use that model". The model is assets/props/meshy-icons/Hythe_Boathouse_Elven.glb (building:hythe-boathouse-elven), 21446 east into 21921. How it stands (size, inside or on the side line) is still not answered.
+
+## Pictures 2026-12-23
+
+Taken on main 9622e3a4d8 (<storage>/mapedit-batch/1223/pictures/boathouse/pics): the elven boathouse model stands at 21446 east. Wrong beside it: a wooden field gate and stacked stones across its river front (edge 21446:east|21921:west, closure kind stone by 21725 and 21921, no door on the map); grass grows through its floor. Size asked: the model's own 8.49 x 9.56 or as drawn 11.37 x 12.8.
