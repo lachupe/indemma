@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "instance_cache_smoke green on arch and on the rented machine, node count the same after each full drop"}
+topic_plan: "self"
+fast_check: "instance_cache_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1581 — Instance cache build differs: node count 11366 against 9861, and a null material (instance_cache_smoke red on main)
