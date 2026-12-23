@@ -47,5 +47,6 @@ Validation: independent review "land after fixes", fixes made. On the rented mac
 architecture, inspector, client_inspect, client_port, filler_idle, wall_idle, land_idle). wall_idle goes red when the
 reset in wall_fade.gd fade_room (line 264 then) is removed. Red on main too: instance_cache_smoke (node count after
 everything is freed), space_shell_smoke (guard-tower walls).
-Next action: landing gate result, then the coordinator lands.
+Gate: tools/quick_gate.sh --landing passed on the rented machine for this commit (8 of 8, 6 cached); handover_check ok, bake fresh.
+Next action: the coordinator lands.
 Blockers / unverified: no saving in ms measured; no pictures; the character sheet item has no test of its own.
