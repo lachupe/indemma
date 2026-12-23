@@ -6,7 +6,7 @@ extends SceneTree
 # terminal's stream is fed by hand: three rooms of the loaded map walked, each with its name, its description as
 # the map has it, who is there, the exits and a prompt. Nothing is sent anywhere. Off screen only:
 #
-#   env -u DISPLAY -u WAYLAND_DISPLAY XDG_DATA_HOME=<scratch> xvfb-run -a -s "-screen 0 1920x1080x24" \
+#   env -u DISPLAY -u WAYLAND_DISPLAY XDG_DATA_HOME=<scratch> tools/xvfb.sh -s "-screen 0 1920x1080x24" \
 #       ./run.sh --display-driver x11 --rendering-method forward_plus --log-file <scratch>/capture.log \
 #       --script tools/transcript_filter_capture.gd -- --map=$(tools/store_paths.py map) --out=<folder> \
 #       [--room=117089] [--limit=600]

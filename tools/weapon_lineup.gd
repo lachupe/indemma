@@ -3,7 +3,7 @@ extends SceneTree
 # Stands one body holding every kind of weapon in a row, on guard, and under it the same row frozen
 # mid-swing, and photographs it: the weapons' look, grip and size are checked by eye here.
 #
-#     xvfb-run -a -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#     tools/xvfb.sh -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #         --script tools/weapon_lineup.gd -- --body=hunter [--out=/path/to/dir] [--columns=sword,staff] [--close]
 #
 # --body is one of BODIES' keys, or "all". Each body writes weapon-lineup-<body>.png (in --out, by

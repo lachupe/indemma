@@ -320,6 +320,36 @@ func target_in(items: Array, index: int) -> String:
 	var word: String = keyword(str(item.get("name", "")), TypedRead.int_of(item, "count", 1))
 	return target(word, nth_in(items, index, word))
 
+func sure_in(items: Array, word: String, unplaced: Array) -> bool:
+	for moved: Variant in unplaced:
+		var name: String = str(moved)
+		if name.is_empty():
+			return false
+		if not answers(name, word):
+			continue
+		var rows: PackedStringArray = []
+		for other: Dictionary in items:
+			if answers(str(other.get("name", "")), word):
+				rows.append(str(other.get("name", "")).to_lower())
+		if rows != PackedStringArray([name]):
+			return false
+	return true
+
+static func loss_unsure(items: Array, name: String) -> bool:
+	var first: Dictionary = {}
+	var last_at: int = -1
+	var at: int = -1
+	for item: Dictionary in items:
+		at += 1
+		if str(item.get("name", "")).to_lower() != name.to_lower():
+			continue
+		if last_at >= 0 and (at != last_at + 1 or item.get("condition") != first.get("condition")):
+			return true
+		if last_at < 0:
+			first = item
+		last_at = at
+	return false
+
 # -- Icons --------------------------------------------------------------------------------------
 
 ## Exact item art wins. Missing art uses kind, category, then miscellaneous defaults.
