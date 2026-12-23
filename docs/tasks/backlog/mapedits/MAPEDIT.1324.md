@@ -130,3 +130,7 @@ Covered by FIX.793 (one owner per stretch; T4 "a hold names its taker"): the sid
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.793 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Cause: 13420 north (the entrance) is drawn as the small knob rock and its whole side is held "knob" with no side pieces (baked data; 75 knob sides, all with none), so both flanks stand open. The hold is side_small.mouth_hold() returning None (read in code), in bake/side_pieces, which is House kit's: not edited. Fix: the knob holds only its own width and the rest of the line is coursed (FIX.793 T4). Not the same place as MAPEDIT.1325. No commit; branch claude/mapedit-1324-ad32f7 @ 240a21927b. View: cave-flanks:13420:side:north
