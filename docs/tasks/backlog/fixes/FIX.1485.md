@@ -70,3 +70,7 @@ Ready, waits for the user's look; PLEASE LAND not sent. fix/1485-house-daylight-
 ## Note 2026-12-23
 
 The user, 2026-12-23, relayed by the session Laptop Stabilization. Asked "Take before-and-after pictures of the daylight fix?" (take pictures / land without): "Take pictures / And land / Already now". So the landing does not wait for the look.
+
+## Note 2026-12-23
+
+Pictures at 12:30, clear, Enhanced, same camera, before cbf4099e53 and after 62666bae86: <storage>/topics/stabilize-1223/pictures-1485/before.png and after.png (110627 looking south), the same from above, and standing-outside.png. The land through the door is 1.8 times as bright (linear), the room and the sky measure the same. The surround there is bare land without trees, so the pictures do not show how flat shadows of trees or houses become.
