@@ -93,3 +93,7 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Map-edit audit 2026-12-22
 
 The House Kit has replaced the mansion since the complaint, and the flickering pair of surfaces was never named. Whether it still flickers is open. The check is now in FIX.1293 (`north:11509:side:north`, slow camera move).
+
+## Session 2026-12-23
+
+No two faces in one plane found in what is drawn now on 11509 north (code, baked rows and mesh bounds; no picture): gate z -0.7..0.7 about the side line, the yard miniature's walls from z 0.8. Overlaps seen on the way, not flicker: the miniature's door slab (z 0.39..1.17) sticks into the gateway and its roof eave (y 4.15) cuts the gate top (y 4.4). The pair of 11-17 stays unnamed. No change; branch claude/mapedit-919-fa48df unchanged at 240a21927b. Seating stays with FIX.1293. Still needed: a slow camera move, views north:11509:side:north and arch:11509:eyes:0.
