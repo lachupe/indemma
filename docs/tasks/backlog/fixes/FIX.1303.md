@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The hold smoke fails when a hand line of a receipt field has no receipt"}
+topic_plan: "self"
+fast_check: "hand_edits_hold_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1303 — hand_edits_hold_smoke reads the receipts for the fields it does not measure itself (FIX.832 child 10, acceptance 3)
