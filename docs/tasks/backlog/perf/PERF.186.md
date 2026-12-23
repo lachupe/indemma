@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-14"
 verification: {"measurement": "ns per pixel before and after on the weak stand-in and the RTX (the audit's glbench) for props, a rock mass and a cave wall; before/after pictures of a prop close and at play distance, one cave and one cliff near, for the user's look"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
 deep_check: "glbench and the before/after pictures"
 worker_size: "medium"
+implementers: ["a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
+stage: "in-progress"
+branch: "perf/186-props-rocks-1223"
+worktree: "mume3d-props-186"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "mume-14", "machine": "archalpha", "worktree": "mume3d-props-186", "branch": "perf/186-props-rocks-1223", "started": "2026-12-23T08:36:01Z"}
 ---
 
 # PERF.186 — Props and rocks pay for noise they do not need: gloss noise at any distance, and the old rock noise laid over the scanned rock
