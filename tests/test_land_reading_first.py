@@ -164,7 +164,9 @@ class Hints(unittest.TestCase):
 
     def test_the_hand_not_hill_list_needs_its_provenance(self):
         import tempfile
+
         from bake.inputs.hand_readers import read_land_extras
+
         rows = [{'id': 'NH.1', 'room': '120824', 'reason': 'a path beside the hills', 'author': 'the user', 'made': '2026-11-12'},
                 {'id': 'NH.2', 'room': '1'}]
         with tempfile.TemporaryDirectory() as tmp:
