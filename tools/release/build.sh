@@ -29,6 +29,9 @@ if [[ -n "$exported" ]]; then
   [[ -s "$exported/full.pck" && -s "$exported/launcher.pck" ]] \
     || { echo "build.sh: $exported holds no full.pck and launcher.pck" >&2; exit 2; }
 fi
+display_started() {
+  (( $1 != 69 )) || { echo "build.sh: the display could not start, nothing was exported; see $2" >&2; exit 69; }
+}
 notes_file="" full=""
 trap 'rm -rf "$full" "$notes_file"' EXIT
 if [[ -n "$release_name" ]]; then
@@ -58,19 +61,21 @@ else
   cp project.godot "$full/project.godot"
   export_status=0
   env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
-    xvfb-run -a -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
+    tools/xvfb.sh -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
     --rendering-driver vulkan --rendering-method forward_plus \
     --export-pack "Linux release" "$full/indemma.pck" > "$out/export.log" 2>&1 || export_status=$?
   cp "$full/project.godot" project.godot
+  display_started "$export_status" "$out/export.log"
   (( export_status == 0 )) || { echo "build.sh: the export failed; see $out/export.log" >&2; exit 1; }
   echo "build.sh: exporting again on Mobile for its baked shaders (minutes)" >&2
   rm -rf .godot/exported
   env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
-    xvfb-run -a -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
+    tools/xvfb.sh -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
     --rendering-driver vulkan --rendering-method mobile \
     --export-pack "Linux release" "$full/mobile.pck" > "$out/export-mobile.log" 2>&1 || export_status=$?
   cp "$full/project.godot" project.godot
   rm -rf .godot/exported
+  display_started "$export_status" "$out/export-mobile.log"
   (( export_status == 0 )) && [[ -s "$full/mobile.pck" ]] \
     || { echo "build.sh: the Mobile export failed; see $out/export-mobile.log" >&2; exit 1; }
   baked_args=(--baked "$full/mobile.pck" --export-log "$out/export.log" --export-log "$out/export-mobile.log")

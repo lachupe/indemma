@@ -313,6 +313,9 @@ the branch really changed, never one it left. The package prints those tickets' 
 main's world before its merges and on the landed world after; tools/room_changes.py writes per ticket whether they changed
 (<storage>/room-changes/ID.json, steps.log "room changes: N changed, M UNCHANGED"); an UNCHANGED ticket goes back to the
 pool at the feed with a `## Verification DAY: failed` section (steps.log "feed: held"), so it never waits for pictures;
+"unchanged" is written only where the landing carries a new bake (`data/world/manifest.json` changed) and the ticket's branch as
+merged (for a tied one, its root's branch) changed something the bake reads; a window, the log, light or a shader gets no word
+and stays where the closing rule put it (`land_stages.not_baked()`, room-changes.log "unchanged, no word", FIX.1571);
 two prints of different formats (the file's `_format`) give no word: no ticket is judged changed or unchanged and the pictures decide; capture shows the word to the verifier and apply refuses a pass on an unchanged room (FIX.791 step 5). After each package the coordinator runs:
 
 ```

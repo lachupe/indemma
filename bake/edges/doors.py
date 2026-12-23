@@ -14,10 +14,9 @@ from bake.room_rules.room_facts.catalogue import OPPOSITE, SIDES
 from bake.room_rules.room_facts.layout import WORLD
 from bake.room_rules.room_facts.world import kind_of, side_of
 from bake.room_rules.side_records import boundary, door_models as house_models, geometry
+from bake.room_rules.side_records.city_way import fenced_inside, into_city
 from bake.shared import code_ran
 
-CITY_PIECES = ("town", "village")
-ACROSS = "across"
 DOORWAY_KINDS = ("archway", "portcullis")
 DOOR_MODELS = "data/door_models.json"
 DOOR_READS = "data/door_reads.json"
@@ -131,25 +130,12 @@ def gem_palisade(step, rid):
     return any(str(row.get("space", "")) == space and gem_layout.enclosure_of(row).get("kind") == "palisade" for row in hand_layers.gems())
 
 
-def into_city(edge):
-    portal = edge.get("portal") or {}
-    return str(portal.get("gem_old_piece") or portal.get("piece", portal.get("icon", ""))) in CITY_PIECES
-
-
 def town_gate(step, edge):
     shown = str((edge.get("portal") or {}).get("face", ""))
     if not into_city(edge) or shown not in ("a", "b"):
         return ""
     town = "b" if shown == "a" else "a"
     return town if edge.get(town) and course_gate(step, edge[town], edge["dir_" + town]) else ""
-
-
-def fenced_inside(edge):
-    shown = str((edge.get("portal") or {}).get("face", ""))
-    if not into_city(edge) or shown not in ("a", "b", ACROSS):
-        return ""
-    inner = "b" if shown == "a" else "a"
-    return inner if edge.get(inner) and str((edge.get("closure_" + inner) or {}).get("kind", "")) == "fence" else ""
 
 
 def leafless(step, edge, face):

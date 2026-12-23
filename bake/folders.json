@@ -170,6 +170,7 @@
     "bake.room_rules.settle_input",
     "bake.room_rules.side_records",
     "bake.room_rules.side_records.boundary",
+    "bake.room_rules.side_records.city_way",
     "bake.room_rules.side_records.door_models",
     "bake.room_rules.side_records.geometry",
     "bake.room_rules.side_records.house_type",
