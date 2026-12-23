@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Laptop Stabilization"
 verification: {"scenario": "8552 east keeps its hand-lined pieces"}
 topic_plan: "self"
 fast_check: "test_side_hand.py"
 deep_check: "landing gate"
+implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "Laptop Stabilization"]
+stage: "in-progress"
+branch: "fix/1547-hand-sides-lay-1223"
+worktree: "mume3d"
+assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1547-hand-sides-lay-1223", "started": "2026-12-23T20:09:24Z"}
 ---
 
 # FIX.1547 — A hand-lined side becomes the twin of a held bridge side and loses its pieces (8552 east, 10 pieces to 0)
