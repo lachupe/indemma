@@ -11,12 +11,12 @@ verification: {"scenario": "A house, hut or tower icon that is seen through show
 topic_plan: "self"
 fast_check: "tests/portal_icons_smoke.gd"
 deep_check: "none: the rule test covers every icon kind with a porch lantern"
-implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "Fix 1537 and 1131 white ball, drips"]
 landed: "fbea63fa065c 2026-12-23"
 landed_work: "6f62fa46b17e"
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "fbea63fa065c", "verdict": "land", "check": ["portal_icons_smoke"], "source": "subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips", "topic": {}, "recorded_by": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "landed": "fbea63fa065c 2026-12-23"}
 stage: "shots"
 stage_note: "landed 2026-12-23; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A house, hut or tower icon that is seen through shows no porch glow, and shows it again when solid"
+implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "FIX.1537, 1131: white ball on the jetty, drips outdoors", "Fix 1537 and 1131 white ball, drips"]
 ---
 
 # FIX.1537 — A plain white ball hangs beside the player on Windblown Jetty (1732)
