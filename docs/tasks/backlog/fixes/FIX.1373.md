@@ -10,11 +10,12 @@ verification: {"scenario": "A made-up road in a bed narrower than itself has no 
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 stage: "in-progress"
 branch: "fix/me1223-paint-hills"
 worktree: "mume3d-me1223-paint"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-paint", "branch": "fix/me1223-paint-hills", "started": "2026-12-23T16:05:58Z"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["test_paint_walls.py"], "remaining": "bake, pictures 116968, 116014, 8639, 16312", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # FIX.1373 — Road paint climbs the walls of a narrow pass
@@ -68,3 +69,15 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Independent review 2026-12-23 · 663aeeb65ae9 · independent Opus review of the corrections, fresh context
+
+- reviewer: independent Opus review of the corrections, fresh context
+- model: claude-opus-5-6
+- day: 2026-12-23
+- sha: 663aeeb65ae9
+- verdict: land
+- check: test_paint_walls.py
+- remaining: bake, pictures 116968, 116014, 8639, 16312
+- source: <storage>/mapedit-batch/1223/reports/review3-corrections.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
