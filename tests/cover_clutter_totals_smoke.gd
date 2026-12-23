@@ -7,6 +7,32 @@ const PLAIN: String = "model|plain_probe"
 const PALETTE: String = "model|palette_probe"
 const FAMILY: String = "all|model"
 
+class Probe extends CoverClutterScript:
+	func _init() -> void:
+		super()
+		_origin = Vector3i.ZERO
+
+	func lay_mesh(key: String, mesh: Mesh) -> void:
+		_meshes[key] = mesh
+
+	func laid_mesh(key: String) -> Mesh:
+		return _meshes[key]
+
+	func plan_rows(chunk: Vector2i, rows: Array) -> void:
+		_plans[chunk] = [rows, true, {}]
+
+	func stop_after_rows(chunk: Vector2i, rows: Array, by_mesh: Dictionary, admitted: Dictionary) -> void:
+		plan_rows(chunk, rows)
+		_progress[chunk] = [rows.size(), by_mesh, null, admitted]
+		count_in(admitted)
+
+	func count_in(admitted: Dictionary) -> void:
+		for key: String in admitted:
+			_add(key, int(admitted[key]))
+
+	func own_budget() -> Dictionary:
+		return budgets(dial_of(null), _tier)
+
 func probe_mesh(palette: bool) -> Mesh:
 	var mesh := BoxMesh.new()
 	var own := StandardMaterial3D.new()
@@ -29,7 +55,7 @@ func poses_of(rows: Array) -> Dictionary:
 		by_mesh[row[0]].append([row[1], row[2], row[0] == PALETTE or (row[2] as Color).r <= 0.0])
 	return by_mesh
 
-func held(clutter: Node, key: String) -> int:
+func held(clutter: Probe, key: String) -> int:
 	var sum: int = 0
 	for node: Node3D in clutter.chunks.values():
 		for child: Node in node.get_children():
@@ -38,7 +64,7 @@ func held(clutter: Node, key: String) -> int:
 				sum += batch.multimesh.instance_count
 	return sum
 
-func agree(clutter: Node, step: String) -> void:
+func agree(clutter: Probe, step: String) -> void:
 	var totals: Dictionary[String, int] = clutter.totals()
 	var family: int = 0
 	for key: String in [PLAIN, PALETTE]:
@@ -46,17 +72,16 @@ func agree(clutter: Node, step: String) -> void:
 		family += held(clutter, key)
 	check_eq(int(totals.get(FAMILY, 0)), family, "%s: the model family total is the pieces its kinds' batches hold" % step)
 
-func build(clutter: Node, chunk: Vector2i, rows: Array) -> void:
-	clutter._plans[chunk] = [rows, true, {}]
+func build(clutter: Probe, chunk: Vector2i, rows: Array) -> void:
+	clutter.plan_rows(chunk, rows)
 	check(clutter.build_chunk(null, chunk), "chunk %s builds" % chunk)
 
 func run() -> void:
-	var clutter: Node = CoverClutterScript.new()
-	clutter._origin = Vector3i.ZERO
-	clutter._meshes[PLAIN] = probe_mesh(false)
-	clutter._meshes[PALETTE] = probe_mesh(true)
-	check(not DialRanks.palette_drawn(clutter._meshes[PLAIN], null), "the plain probe is a kind that is not palette-drawn")
-	check(DialRanks.palette_drawn(clutter._meshes[PALETTE], null), "the palette probe is palette-drawn")
+	var clutter := Probe.new()
+	clutter.lay_mesh(PLAIN, probe_mesh(false))
+	clutter.lay_mesh(PALETTE, probe_mesh(true))
+	check(not DialRanks.palette_drawn(clutter.laid_mesh(PLAIN), null), "the plain probe is a kind that is not palette-drawn")
+	check(DialRanks.palette_drawn(clutter.laid_mesh(PALETTE), null), "the palette probe is palette-drawn")
 	var rows_a: Array = rows_of(PLAIN, 5, 7, 0.0) + rows_of(PALETTE, 3, 4, 20.0)
 	var rows_b: Array = rows_of(PLAIN, 2, 6, 40.0) + rows_of(PALETTE, 1, 3, 60.0)
 	build(clutter, Vector2i(0, 0), rows_a)
@@ -72,12 +97,12 @@ func run() -> void:
 	check_eq(clutter.totals(), before_free, "a rebatch that changes nothing leaves every total as it was")
 
 	clutter.chunks[Vector2i(0, 0)].set_meta(CoverClutterScript.POSES, poses_of(rows_a))
-	clutter._meshes[PLAIN] = probe_mesh(true)
+	clutter.lay_mesh(PLAIN, probe_mesh(true))
 	clutter.rebatch(clutter.chunks[Vector2i(0, 0)])
 	agree(clutter, "after a rebatch whose mesh became palette-drawn")
 	check_eq(held(clutter, PLAIN), 12 + 2, "the rank-fill poses stand once the mesh is palette-drawn")
 
-	clutter._meshes[PLAIN] = probe_mesh(false)
+	clutter.lay_mesh(PLAIN, probe_mesh(false))
 	clutter.free_chunk(Vector2i(1, 0))
 	agree(clutter, "after freeing the second chunk")
 	build(clutter, Vector2i(1, 0), rows_b)
@@ -94,23 +119,22 @@ func run() -> void:
 	print("Cover clutter totals smoke: %d checks" % checks_run)
 	end_test(0)
 
-func fill_room(clutter: Node) -> int:
-	var budget: Dictionary = CoverClutterScript.budgets(clutter.dial_of(null), clutter._tier)
+func fill_room(clutter: Probe) -> int:
+	var budget: Dictionary = clutter.own_budget()
 	var share: float = float(budget["fill_share"])
 	var room: int = mini(int(int(budget["model_kind"]) * share), int(int(budget["model"]) * share))
 	check(room > 5, "the share leaves room for fills beside the five base poses: %d" % room)
 	return room
 
 func check_caps() -> void:
-	var clutter: Node = CoverClutterScript.new()
-	clutter._origin = Vector3i.ZERO
-	clutter._meshes[PLAIN] = probe_mesh(false)
+	var clutter := Probe.new()
+	clutter.lay_mesh(PLAIN, probe_mesh(false))
 	var room: int = fill_room(clutter)
 	var rows: Array = rows_of(PLAIN, 5, room + 20, 0.0)
 	build(clutter, Vector2i(0, 0), rows)
 	check_eq(held(clutter, PLAIN), 5, "before the swap a plain kind holds its base poses only")
 	clutter.chunks[Vector2i(0, 0)].set_meta(CoverClutterScript.POSES, poses_of(rows))
-	clutter._meshes[PLAIN] = probe_mesh(true)
+	clutter.lay_mesh(PLAIN, probe_mesh(true))
 	clutter.rebatch(clutter.chunks[Vector2i(0, 0)])
 	agree(clutter, "after a swap with more fills than the share")
 	check_eq(held(clutter, PLAIN), room, "the fills stop at the share of the kind and the family")
@@ -119,29 +143,23 @@ func check_caps() -> void:
 	clutter.free()
 
 func check_mid_build() -> void:
-	var clutter: Node = CoverClutterScript.new()
-	clutter._origin = Vector3i.ZERO
-	clutter._meshes[PLAIN] = probe_mesh(false)
+	var clutter := Probe.new()
+	clutter.lay_mesh(PLAIN, probe_mesh(false))
 	build(clutter, Vector2i(0, 0), rows_of(PLAIN, 3, 2, 0.0))
 	var before: Dictionary[String, int] = clutter.totals()
 	var admitted: Dictionary = {PLAIN: 4}
-	clutter._totals[FAMILY] = int(clutter._totals.get(FAMILY, 0)) + 4
-	clutter._totals[PLAIN] = int(clutter._totals.get(PLAIN, 0)) + 4
+	clutter.count_in(admitted)
 	clutter.release_admitted(admitted)
 	check_eq(clutter.totals(), before, "a chunk dropped in the middle of its build gives back what it had admitted")
 	clutter.free()
 
 func check_swap_between_slices() -> void:
-	var clutter: Node = CoverClutterScript.new()
-	clutter._origin = Vector3i.ZERO
-	clutter._meshes[PLAIN] = probe_mesh(true)
+	var clutter := Probe.new()
+	clutter.lay_mesh(PLAIN, probe_mesh(true))
 	var chunk: Vector2i = Vector2i(0, 0)
 	var room: int = fill_room(clutter)
 	var rows: Array = rows_of(PLAIN, 5, room + 20, 0.0)
-	clutter._plans[chunk] = [rows, true, {}]
-	clutter._progress[chunk] = [rows.size(), poses_of(rows), null, {PLAIN: 5}]
-	clutter._totals[FAMILY] = 5
-	clutter._totals[PLAIN] = 5
+	clutter.stop_after_rows(chunk, rows, poses_of(rows), {PLAIN: 5})
 	clutter.build_chunk(null, chunk)
 	agree(clutter, "after a mesh arrived between two slices")
 	check_eq(held(clutter, PLAIN), room, "the fills stop at the share when the mesh arrives between slices")
