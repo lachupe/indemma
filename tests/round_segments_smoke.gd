@@ -14,7 +14,7 @@ func run() -> void:
 	check_unnamed()
 	for wanted: PackedStringArray in built_kinds():
 		measure(wanted[0], wanted[1])
-	quit()
+	end_test(0)
 
 func built_kinds() -> Array[PackedStringArray]:
 	var seen: Dictionary[String, PackedStringArray] = {}
