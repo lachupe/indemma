@@ -189,6 +189,15 @@ static func in_course(root: LocalSpaceRoot) -> bool:
 	var portal: Dictionary = BakedEdges.portal_on(root.catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(root.record.get("id", "")))
 	return str(portal.get("piece", "")) == BakedEdges.PIECE_COURSE
 
+## Whether the way in `root` draws is drawn by its side (BakedEdges.PIECE_SIDE: its model would be an arch standing alone, ADR 0427):
+## no model stands at it, the side's course, or the open path or ford, shows the way.
+static func side_drawn(root: LocalSpaceRoot) -> bool:
+	if root.catalogue == null:
+		return false
+	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.entry)
+	var portal: Dictionary = BakedEdges.portal_on(root.catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(root.record.get("id", "")))
+	return str(portal.get("piece", "")) == BakedEdges.PIECE_SIDE
+
 ## The record a course gate's place is drawn from (in_course(), FIX.569; the user, 2026-11-27, at Birch Gate 10332: "no gate at all, no model for
 ## the village"): its own small building, the hut of the bake's row (bake/planes/building_fronts.py COURSE_GAP past the line, behind the course and its
 ## gate), never the gate model its record's icon names. Where the bake laid no row nothing stands (stand_front() false, no icon).

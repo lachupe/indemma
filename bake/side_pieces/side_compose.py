@@ -324,7 +324,8 @@ def words_of(world, e):
     for _, room, side in faces_of(world, e):
         side_text.append(sentences_for(room, side))
         whole.append((room.get("text") or "").lower())
-    side_text, whole = " ".join(side_text), " ".join(whole)
+    side_text.append((e.get("portal") or {}).get("told") or "")
+    side_text, whole = " ".join(side_text).strip(), " ".join(whole)
     found = {}
     for i, (kind, rx) in enumerate(WORD_RES):
         if rx.search(side_text):
@@ -1148,7 +1149,12 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                     neighbours.append(sides[k])
         family, by = sm.enclosure(world, faces_of(world, e), *enclosure_family(world, e, neighbours), ROCK_WORDS)
         hand = hand_of(world.get("hand_sides"), faces_of(world, e)) if by == HAND_BY else None
-        wk = e.get("way_kind") or ""
+        drawn_here = (e.get("portal") or {}).get("piece") == side_miniature.SIDE
+        if drawn_here and by not in ("words", HAND_BY):
+            sides[e["key"]] = {"reason": "open_way"}
+            reasons["open_way"] += 1
+            continue
+        wk = "gap" if drawn_here else e.get("way_kind") or ""
         door = e.get("door") or {}
         flags = door.get("flags") or []
         secret = any(portals.covered_on(e, k) for k in "ab") if door.get("secret") else bool((e.get("discovery") or {}).get("secret"))

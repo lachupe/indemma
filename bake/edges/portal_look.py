@@ -26,6 +26,7 @@ DOWN_INTO = r"\b(?:crawl|crawls|crawling|climb|climbs|climbing|squeeze|squeezes|
 PIECE_CUT = "cut"
 PIECE_INSET = "inset"
 PIECE_COURSE = "course"
+PIECE_SIDE = "side"
 COURSE_GATE_LEAVES = ("field_gate", "palisade_gate")
 MOUTH_KINDS = ("cave", "mine")
 IN_PIECE_PROPS = ("cairn_chamber", "hut", "roofless_watchtower", "timber_outlook")

@@ -152,7 +152,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		if SpaceSchema.legend_house(record):
 			LegendHouse.build(self, map, visuals, record)
 			return
-		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id):
+		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
 			return
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)

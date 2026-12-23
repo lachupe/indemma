@@ -81,7 +81,7 @@ def hand_seats(hand):
 DRAWN = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "model", "front", "fall_opening", "none")
 MOUTHS = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "fall_opening")
 WAY_OUT_WHY = "a way out only (MAPEDIT.83)"
-WHY_NONE = ("a hand's outside: none", "a gem is its front", "under water", WAY_OUT_WHY)
+WHY_NONE = ("a hand's outside: none", "a gem is its front", "under water", WAY_OUT_WHY, "the way's side draws it")
 SET_IN_PIECES = ("cut", "inset")
 OPEN_CLASSES = ("land", "city")
 WATER_CLASSES = ("water",)
