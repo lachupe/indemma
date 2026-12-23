@@ -508,8 +508,7 @@ RECIPES.update(cuts('points', 'scratching', [(FS % '655451-Rinus_Marais', 3.0, 4
                     most=1.5, fade=0.2))
 RECIPES.update(cuts('points', 'frogs', [(FS % '710246-Sahand.Zangeneh', 8.0, 11.0)], most=3.0, fade=0.5))
 RECIPES.update(cuts('points', 'owl', [(FS % '450214-Marcuspepsi', 1.8, 2.9)], most=3.0, fade=0.4))
-RECIPES.update(cuts('points', 'wolves', [(FS % '158780-Paresh', 2.0, 8.0)], most=6.0, fade=0.8))
-RECIPES['points/wolves_2.ogg'] = point(**{
+RECIPES['points/wolves_1.ogg'] = point(**{
     'from': FS % '130500-Ornery', 'whole': True, 'start': 8.5, 'length': 6.0,
     'filter': 'highpass=f=280:poles=2,highpass=f=280:poles=2,lowpass=f=1600,afftdn=nr=18:nf=-45:tn=1,afade=t=in:d=0.5,'
               'afade=t=out:st=5.0:d=1.0'})

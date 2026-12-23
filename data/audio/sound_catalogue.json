@@ -3461,8 +3461,7 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "points/wolves_1.ogg",
-    "points/wolves_2.ogg"
+    "points/wolves_1.ogg"
    ],
    "bus": "ambience",
    "priority": 2,
@@ -3475,7 +3474,7 @@
     20.0,
     60.0
    ],
-   "source": "https://freesound.org/s/158780/ and https://freesound.org/s/130500/",
+   "source": "https://freesound.org/s/130500/",
    "licence": "CC0"
   },
   "pt.woodcutting": {
