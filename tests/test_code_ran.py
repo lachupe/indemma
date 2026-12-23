@@ -1,6 +1,7 @@
 """The one code rule (bake/shared/code_ran.py, PERF.91 B1): which code a result ran, recorded at run time, and the contract that no
 memo hides code from a record."""
 import ast
+import importlib
 import json
 import os
 import subprocess
@@ -21,6 +22,7 @@ def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as handle:
         handle.write(textwrap.dedent(text))
+    importlib.invalidate_caches()
 
 
 class Fixture(unittest.TestCase):

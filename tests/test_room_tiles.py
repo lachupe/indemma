@@ -423,19 +423,22 @@ class RoomTilesTables(unittest.TestCase):
     def table_path(self, rel):
         return os.path.join(self.folder, "tables", rel)
 
+    def put(self, path, text):
+        path.write_text(text)
+        self.written += 1
+        os.utime(path, ns=(self.written, self.written))
+
     def write(self):
         rows = {name: {"width": width} for name, width in self.models.items()}
         for rel, doc in ((keyed_table.PIECES, {"pieces": rows}), (keyed_table.RULES, {"kinds": {}, "rules": []})):
             path = Path(self.table_path(rel))
             path.parent.mkdir(parents=True, exist_ok=True)
             fresh = path.with_suffix(".new")
-            fresh.write_text(json.dumps(doc))
-            self.written += 1
-            os.utime(fresh, ns=(self.written, self.written))
+            self.put(fresh, json.dumps(doc))
             fresh.replace(path)
-        (self.world / "edges.var").write_text(repr(sorted(self.doors.items())))
-        (self.world / "heights.var").write_text(repr(sorted(self.heights.items())))
-        (self.world / "overlay.var").write_text(repr(sorted(self.uses.items())))
+        self.put(self.world / "edges.var", repr(sorted(self.doors.items())))
+        self.put(self.world / "heights.var", repr(sorted(self.heights.items())))
+        self.put(self.world / "overlay.var", repr(sorted(self.uses.items())))
 
     def gathered(self, rid):
         return repr((self.uses[rid], self.heights[rid], [state for pair, state in sorted(self.doors.items()) if rid in pair]))
