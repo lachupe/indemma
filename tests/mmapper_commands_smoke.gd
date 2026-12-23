@@ -52,7 +52,8 @@ func _initialize() -> void:
 	sent.clear()
 	for line: String in ["_timer countdown blinded 90 back to $door", "_timer add cou b 5", "_timer li", "_timer rem b", "_map g 117621"]:
 		engine.run_typed(line)
-	check(ran == ["in blinded (90000) #show notice blinded is over: $0", "in b (5000) #show notice b is over", "in ", "in b=", "goto 117621"],
+	check(ran == ["in blinded (90000) {#show notice blinded is over: $0;#print blinded is over: $0}",
+		"in b (5000) {#show notice b is over;#print b is over}", "in ", "in b=", "goto 117621"],
 		"timers and the map: %s" % [ran])
 	check(sent.is_empty(), "nothing of it is sent: %s" % [sent])
 	timers(engine)
@@ -85,8 +86,9 @@ func timers(engine: CommandEngine) -> void:
 		ran.clear()
 		engine.run("_timer countdown spell 1 $1", {"1": words})
 		clock[0] += 2.0
+		said.clear()
 		rules.tick()
-		check(sent.is_empty() and ran == ["show notice spell is over: " + words], "as a text they are told as they are: %s, %s" % [ran, sent])
+		check(sent.is_empty() and ran == ["show notice spell is over: " + words] and said == ["spell is over: " + words], "as a text they are told as they are, on the screen and in the terminal: %s, %s, %s" % [ran, said, sent])
 	said.clear()
 	engine.run_typed("_timer countdown spell 60")
 	engine.run_typed("_timer remove spell")

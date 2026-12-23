@@ -129,8 +129,8 @@ func _timer(rest: PackedStringArray) -> Turned:
 		if words.size() < 3 or not words[2].is_valid_int() or int(words[2]) < 1 or int(words[2]) > SECONDS_MOST:
 			return Turned.says(usage, true)
 		var text: String = " ".join(words.slice(3))
-		return Turned.runs("#in %s (%d) #show notice %s is over%s" % [words[1], int(words[2]) * 1000, words[1],
-			"" if text.is_empty() else ": $0"], {"0": text})
+		var told: String = "%s is over%s" % [words[1], "" if text.is_empty() else ": $0"]
+		return Turned.runs("#in %s (%d) {#show notice %s;#print %s}" % [words[1], int(words[2]) * 1000, told, told], {"0": text})
 	if shortens(words[0], "list"):
 		return Turned.runs("#in")
 	if shortens(words[0], "remove") and words.size() == 2:
