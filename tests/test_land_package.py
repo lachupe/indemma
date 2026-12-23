@@ -723,6 +723,66 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.lists_clean()
 
+    def failed_two_branches(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.branch("feat/bad", **{"data/overlays/bad.json": "{}\n"})
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a", "feat/bad")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        (self.tmp / "land-red").unlink()
+
+    def test_a_resume_with_drop_lands_the_rest_without_the_dropped_branch(self):
+        self.failed_two_branches()
+        done, calls = self.run_package("--resume", "pkg", "--drop=origin/feat/bad")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual([c for c in calls if c != "found"], ["publish", "sync", "specs", "preflight", "land"])
+        folder = self.storage / "packages/pkg"
+        self.assertEqual((folder / "merged").read_text().split(), ["feat/a"])
+        self.assertIn("feat/bad", (folder / "dropped").read_text().split())
+        self.assertTrue((self.wt / "data/overlays/a.json").exists())
+        self.assertFalse((self.wt / "data/overlays/bad.json").exists())
+        self.assertIn("DROPPED on request: feat/bad", (folder / "steps.log").read_text())
+
+    def test_a_resume_with_drop_keeps_a_fix_listed_beside_it(self):
+        self.failed_two_branches()
+        self.branch("feat/a", **{"data/overlays/a2.json": "{}\n"})
+        done, _ = self.run_package("--resume", "pkg", "--drop=feat/bad", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual((self.storage / "packages/pkg/merged").read_text().split(), ["feat/a"])
+        self.assertTrue((self.wt / "data/overlays/a2.json").exists())
+        self.assertFalse((self.wt / "data/overlays/bad.json").exists())
+
+    def test_drop_names_only_a_merged_branch_and_goes_with_resume_and_no_manual_bake(self):
+        self.failed_two_branches()
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/none")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        self.assertEqual((self.storage / "packages/pkg/merged").read_text().split(), ["feat/a", "feat/bad"])
+        done, _ = self.run_package("pkg", "--alone", "--drop=feat/bad", "feat/a")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/bad", "--bake-from=3", "--bake-manual")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        self.assertTrue((self.wt / "data/overlays/bad.json").exists())
+
+    def test_a_failed_bake_step_names_the_branches_whose_files_woke_it(self):
+        kept = self.tmp / "kept-bake"
+        kept.mkdir()
+        (kept / "failed.json").write_text('{"tag": "7"}\n')
+        self.put(self.home, "bake/needs.py", 'import sys\nprint("\\n".join(("bake/woken.py", "data/woken/")) if "--wakes=7" in sys.argv else "")\n')
+        self.put(self.home, "tools/package_culprit.py", (ROOT / "tools/package_culprit.py").read_text())
+        self.put(self.home, "tools/land.sh", STEP.format(name="land", body=f'echo "{kept}" > "$STUB_STORAGE/packages/pkg/bake-kept"\necho "bake failed: kept in {kept}"\nexit 1'))
+        self.commit(self.home, "a landing whose bake fails")
+        git(self.home, "push", "-q", "origin", "main")
+        self.branch("feat/waker", **{"bake/woken.py": "x = 1\n"})
+        self.branch("feat/folder", **{"data/woken/part.json": "{}\n"})
+        self.branch("feat/quiet", **{"data/overlays/quiet.json": "{}\n"})
+        done, _ = self.run_package("pkg", "--alone", "feat/waker", "feat/folder", "feat/quiet")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        note = next(line for line in (self.storage / "packages/pkg/steps.log").read_text().splitlines() if "bake step 7 failed" in line)
+        self.assertIn("feat/waker feat/folder", note)
+        self.assertNotIn("feat/quiet", note)
+
     def test_the_bake_manual_refusal_posts_its_notice_and_starts_the_next_queued_package(self):
         self.fail_then_move_main()
         self.storage.joinpath("landing-queue.txt").write_text("nxt feat/none\n")

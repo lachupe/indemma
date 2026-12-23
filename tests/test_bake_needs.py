@@ -64,6 +64,16 @@ class NeedsBake(unittest.TestCase):
                 self.assertTrue(self.inputs(tmp, out, seed), rel)
                 write(path, was)
 
+    def test_the_files_that_wake_a_step_are_the_moved_inputs_it_reads_and_no_others(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            seed, out = self.project(tmp)
+            self.assertEqual(needs.waking_files("people", tmp, out, seed), [])
+            layer = sorted(r for r in bake_inputs.INPUTS if r in folk.INPUTS)[0]
+            write(os.path.join(tmp, layer), '{"rooms": {}}\n')
+            self.assertIn(layer, needs.waking_files("people", tmp, out, seed))
+            self.assertNotIn(layer, needs.waking_files("props", tmp, out, seed))
+            self.assertIsNone(needs.waking_files("people", tmp, os.path.join(tmp, "none"), seed))
+
     def test_a_step_without_a_record_is_new_and_another_interpreter_alone_is_no_need(self):
         steps = {"a": recipe.Code(entry="x"), "m": recipe.Code(reads=(("done", "*"),))}
         with mock.patch.object(recipe, "RELEASE_STEPS", steps):

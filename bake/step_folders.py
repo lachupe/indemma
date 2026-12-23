@@ -700,26 +700,35 @@ def _ran_sum(done):
     return hashlib.sha256(json.dumps(ran_of(done), sort_keys=True).encode()).hexdigest() if done else None
 
 
-def ran_moved(tag, held, machine=True):
-    """"" when every part of `held` (a step's ran_of()) holds now, else why not: the files of the code it ran whose sum moved (bake/shared/code_ran.py
-    changed_files(); its interpreter unit only with `machine`), the files no run records (static_sums()), a data/ or assets/ file it read.
-    The one check of a step's code and reads, for its done.json (why_not()) and for the release's manifest (bake/needs.py)."""
+def ran_moved_names(tag, held, machine=True):
+    """(what moved, the names) of the first part of `held` (a step's ran_of()) that does not hold now: the files of the code it ran whose sum moved
+    (bake/shared/code_ran.py changed_files(); its interpreter unit only with `machine`) and the files no run records (static_sums()), the data tables,
+    or the data/ or assets/ files it read. ("", []) when every part holds."""
     from bake.shared import code_ran
     files = code_ran.changed_files(held.get("code") or {}, machine=machine)
     static, kept = static_sums(tag), held.get("static") or {}
     files += sorted(name for name in set(static) | set(kept) if static.get(name) != kept.get(name))
     if files:
-        return "its code changed: %s" % (", ".join(files[:4]) + (" and %d more" % (len(files) - 4) if len(files) > 4 else ""))
+        return "its code changed", files
     tables, declared = held.get("data") or {}, static_data(tag)
     now = dict(code_ran.tables_now({name: sha for name, sha in tables.items() if name not in declared}), **declared)
     moved = sorted(name for name in set(tables) | set(now) if tables.get(name) != now.get(name))
     if moved:
-        return "its data changed: %s" % ", ".join(moved[:4])
+        return "its data changed", moved
     paths = read_paths()
-    for row in held.get("reads") or ():
-        if not reads.unchanged([row], paths):
-            return "a file it read changed: %s" % row[1]
-    return ""
+    read = [row[1] for row in held.get("reads") or () if not reads.unchanged([row], paths)]
+    return ("a file it read changed", read) if read else ("", [])
+
+
+def ran_moved(tag, held, machine=True):
+    """"" when every part of `held` holds now, else why not (ran_moved_names()). The one check of a step's code and reads, for its done.json
+    (why_not()) and for the release's manifest (bake/needs.py)."""
+    what, names = ran_moved_names(tag, held, machine)
+    if what == "its code changed":
+        return "%s: %s" % (what, ", ".join(names[:4]) + (" and %d more" % (len(names) - 4) if len(names) > 4 else ""))
+    if what == "its data changed":
+        return "%s: %s" % (what, ", ".join(names[:4]))
+    return "%s: %s" % (what, names[0]) if names else ""
 
 
 def _inputs(work, tag):
