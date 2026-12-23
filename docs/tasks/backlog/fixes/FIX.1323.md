@@ -1,7 +1,7 @@
 ---
 id: "FIX.1323"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "No fighter stands in a stairwell"}
 topic_plan: "self"
 fast_check: "tests/fight_wells_smoke.gd"
 deep_check: "combat, rider_combat, riding, crowd, crowd_wells, group_figures, occupant_spots, room_mobs smokes and a look at 7424, 7840, 9188"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "1b9b84f368aa 2026-12-22"
 landed_work: "1b9b84f368aa"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 No fighter stands in a stairwell"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 01", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["fight_wells_smoke"], "source": "storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "1b9b84f368aa 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1323 — Fighters can stand in a stairwell: RoomOccupantsFight.fight_places() never asks about wells, and out_of_wells returns a bad point when a room's whole lattice is wells
@@ -73,3 +73,14 @@ Now @ 115bcbad1b. This replaces the order in the first handoff, on the lead's wo
 ## Handoff 2026-12-22, third
 
 Now @ 1b9b84f368, after REVIEW-11 (findings 1 to 3). Finding 1: once everyone fighting the player fits the first row, one kept farther off goes to the nearest clear place at its own reach (held_or_nearer()); this is an exception to the second acceptance line. Python copy (<storage>/topics/stabilize-1221/work-1323/shrink_final.py), last one more than 3 off though a fresh layout has it at 2.2, before / after: from 3 1.8 / 0 %, from 6 10.6 / 0 %, from 10 14.2 / 0 %. Those who stay move at 95 %: joins to six then leaves 0.92 / 0.92; about ten with joins and leaves 0.96 / 0.96; two to four with joins and leaves 0.92 / 1.44 (the closing in itself). Closing in at any size made it 1.52 to 1.80, so with four or more left a moved fighter still stays far. Finding 2: rooms are read once a layout (fight_rooms); time not measured. Finding 3: a mounted left one is asked again after its foe is placed, at most three times; no test covers it. The smoke has two new cases: a shrinking fight and 30 fighters. Still open: a joiner kept far from a foe other than the player does not close in. Python tests and gdlint pass. NOT RUN: every Godot test, the gate and the three pictures (7424, 7840, 9188).
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 01
+
+- reviewer: Stabilize evidence review, Sonnet worker list 01
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: fight_wells_smoke
+- source: storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
