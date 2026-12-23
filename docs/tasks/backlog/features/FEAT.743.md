@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The dwarven and elven_house walls of 1496, 13353, 37247, 96472 and 3 show scanned stone and plaster with relief, near and far, in the same views as before"}
+topic_plan: "self"
+fast_check: "tests/material_library_smoke.gd"
+deep_check: "tests/shader_compile_smoke.gd"
 ---
 
 # FEAT.743 — Walls inside rooms wear scanned stone, plaster and wood with real relief, as the new houses do
