@@ -43,3 +43,7 @@ Updated: 2026-12-22
 Implemented: nothing
 Next action: reproduce, then refine
 Blockers / unverified: the fault itself is not shown by a run
+
+## Note 2026-12-23
+
+Reproduced on 8a95ef35cc (old readers, tests/compressed_file_smoke.gd, Godot 4.7.2 on the test machine): damage in blocks 2 to 6 of a 6-block file and files cut to 22, 7873, 11650 and 15745 of 15746 bytes were answered as a value; only damage in block 1 was refused. OverlayCompiled and LandInputsFile took a damaged last block as good. Cause: FileAccessCompressed answers -1 for a block that does not inflate, File.get_buffer() keeps the unwritten buffer, get_var() decodes it. Fix: CompressedFile (src/shared/core/compressed_file.gd) reads the GCPF layout itself, each block's zlib checksum, its size and the value's length checked; the four readers use it and test_world_pack_twins.py forbids open_compressed( in src. perf/168-room-table-packed adds another such read (room_table.gd:440): the branch that lands second switches it.
