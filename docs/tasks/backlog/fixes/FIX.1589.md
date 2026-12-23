@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## The user's words 2026-12-23
+
+On <storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/third/gate96472-top.png: "the \"roads\" and \"halls\" should not twist like this, as this sinus wave like \"road\" with rubber tiles". Outcome: a built floor (hall, paved road indoors, made of slabs or tiles) is flat over its room; the height between two rooms is taken by a straight stair or a straight ramp with clear edges at the side, never by a curve over the whole room. Natural ground (caves, land, trails) keeps its soft shape. FIX.1585 (the slit under the walls) is the same floor seen at the wall.
