@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from typing import ClassVar
 from unittest import mock
 
@@ -257,6 +258,14 @@ class Made(unittest.TestCase):
         sides = {key: {"blocker": "fence"} for key in edges}
         self.assertEqual(side_frames.drop_keys(edges, sides, edges, here, land=land), {"taken"})
         self.assertEqual(side_frames.drop_keys(edges, sides, edges, here, land=fl.make(rows)), set())
+
+    def test_a_side_half_over_the_dike_is_the_dikes(self):
+        edge = {"a": "b", "b": "", "dir_a": "south", "key": "own", "stretch": [[0.0, 0.0], [1.0, 0.0]]}
+        for share, taken in ((4, True), (3, False)):
+            dug = np.zeros((16, 8))
+            dug[:, :share] = DEPTH
+            land = SimpleNamespace(west=0.0, north=0.0, dug=dug)
+            self.assertEqual(side_frames.over_dike({"b": {"rect": (0.0, 0.0, 1.0, 1.0)}}, edge, land), taken)
 
     def test_the_release_stops_and_names_the_place(self):
         from bake.side_pieces import side_pieces

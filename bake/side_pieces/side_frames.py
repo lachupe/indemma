@@ -429,7 +429,7 @@ def over_drop(here, e):
 
 
 def over_dike(here, e, land):
-    """Whether a town's dike (Land.dug) runs under more than half of edge `e`'s line: the dike is the edge there, and what is left of a course
+    """Whether a town's dike (Land.dug) runs under half or more of edge `e`'s line: the dike is the edge there, and what is left of a course
     beside it would stand alone and close nothing."""
     if land is None or land.dug is None:
         return False
@@ -441,7 +441,7 @@ def over_dike(here, e, land):
     cols = np.floor((x0 + (x1 - x0) * along - land.west) * PER).astype(int)
     rows = np.floor((land.north + 1 - y0 - (y1 - y0) * along) * PER).astype(int)
     inside = (rows >= 0) & (rows < land.dug.shape[0]) & (cols >= 0) & (cols < land.dug.shape[1])
-    return bool((land.dug[rows[inside], cols[inside]] > 0.0).sum() > DIKE_SAMPLES / 2)
+    return bool((land.dug[rows[inside], cols[inside]] > 0.0).sum() >= DIKE_SAMPLES / 2)
 
 
 def state_tower(result, key, edge):

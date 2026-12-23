@@ -62,15 +62,15 @@
 			"room": "map:117068",
 			"frame": "space:bree",
 			"at": [
-				248.25,
+				248.5,
 				-113.0,
 				0
 			],
 			"size": [
-				1.5,
+				1,
 				1
 			],
-			"evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". The bridge is one and a half cells long west to east, its west edge unchanged, so it meets 117067 moved east for 8 m and 120214 for 16 m. Undo: drop this line and its size"
+			"evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". The bridge half a cell east, its size unchanged: its deck runs straight north and south through its middle, so half its width lands on 117067 moved east and half on 120214. Undo: drop this line and its size"
 		}
 	]
 }
