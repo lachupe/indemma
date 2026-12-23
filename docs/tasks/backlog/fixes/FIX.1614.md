@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+The sewer rooms 4018, 4019 and 4020 were placed by hand one storey over the ponds (FIX.78, layout_hand.json): level 1, cells (213,-12), (213,-11), (214,-11). The homes take no cell of the plan and stand at their front's side on level 0. 119733 (west of 3851) stands in the very cell under 4018, and its lid rises 3.15 to 4.35 m into that room. 119734 (north of 3852) stands beside 4020 and corner to corner with 4019, and its plot roof runs 0.36 m into them. `face_taken()` in bake/layout_py/layout_placement.py only sees a room in the home's cell when stairs join it to the front room, so the sewer never counts; and the roof of a home has no `capped` and no higher sides from the rooms around its stand, as a planned room has (tools/house_lab/past_walls.py, bake/edges/plots_beside.py `higher_sides`). Way to cure: give a home's stand the rooms over and beside it, so 119733 gets no roof over its garden (the room is open to the sky inside) and 119734 the roof that stops there. Found by the census of MAPEDIT.1444; nothing is built.
