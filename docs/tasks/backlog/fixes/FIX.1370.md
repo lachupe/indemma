@@ -43,7 +43,7 @@ Read: `wall_look()` at `bake/room_rules/room_facts/look.py:108` reads only `mate
 
 ## Validation
 
-A rule test on the made-up case above; the rooms on pictures after the bake.
+Rule test: tests/test_named_walls.py (test_named_walls) on the made-up case above; the rooms on pictures after the bake.
 Capture lines:
 
 ```
