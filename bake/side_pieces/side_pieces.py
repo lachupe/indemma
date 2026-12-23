@@ -964,7 +964,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     made_fine, landed, held, why, lone, inside, unreached, laid_inside = set(), set(), {}, {}, {}, {}, set(), set()
     over = world.get("over") or sm.model_rooms(world, edges)
     buildings = world.get("buildings") or {}
-    knobs = world.get("mouth_knobs") or set()
+    knobs = world.get("mouth_knobs") or {}
     model_boxes = sm.model_boxes(world, over, edges)
     mouth_laid, trimmed, entered = world.get("mouth_laid") or {}, {}, {}
     sides.update(sm.untwinned(sides, by_key, over, world.get("rooms"), world.get("mini_storeys")))
@@ -1023,7 +1023,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
             laid_inside.add(key); counts["model_sides_laid_inside"] += 1
         elif key in unreached and model_taken and not sm.inside_kit(rec):
             taken[key] = model_taken
-        spans = sm.face_spans(e, rec, mouth_laid, ground, lambda: geo_of(world, e, rec, runs), gap_rule.GAP_MOST) if e and not rec.get("same_as") else None
+        spans = sm.face_spans(e, rec, mouth_laid, ground, lambda: geo_of(world, e, rec, runs), gap_rule.GAP_MOST, knobs) if e and not rec.get("same_as") else None
         if spans is not None:
             entered[key] = rec
             sides[key] = rec = {k: v for k, v in rec.items() if k != "entrance"}; trimmed[key] = spans; counts["mouth_sides_trimmed"] += 1
