@@ -6,10 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "records/landed-trailers-1216"
-stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 landed: "796826e35863 2026-12-16"
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_sound_catalogue.py", "test_sound_levels.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "796826e35863 2026-12-16", "topic": {}, "recorded_by": "unregistered"}
+stage: "live"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1166 --session=NAME)"
 ---
 
 # FIX.1166 — Sound: Validate sound coverage in installed packs and measure the mix
@@ -53,3 +53,14 @@ Reviewer: Coordinator 1e1563461e1b, "no implementation contribution", 2026-12-15
 ## Listening verdict 2026-12-22
 
 The user listened to the route recording of 15 December on the listening page (default volumes). Verdict, in the user's words: "The whole mix was fine". No trim, default or recording change follows from the masking measurements. The sounds added on feat/sound-takes-1222 were not in that recording; their own verdicts are in FEAT.550.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_sound_catalogue.py, test_sound_levels.py
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
