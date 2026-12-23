@@ -12,23 +12,19 @@ verification: {}
 # FIX.1563 — One arch piece stands without wall beside it in the town ring at room 11543 (ring:town/11543#0; test_lone_arches_baked is red on main)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: from the session Bake, verbatim: "Study first: which rule placed it, since which commit, smallest cure in the bake code, and which steps it wakes. Report before building; the cure goes with a later bake."
+Outcome: a study of why one arch piece stands without wall beside it in the town ring at room 11543 (ring:town/11543#0), red on main in tests/test_lone_arches_baked.py with the landed world; then, with a later bake, a cure at the cause. The study changes no code and runs no bake, Godot or captures.
+Constraints: no special case for the room, no loosened test (ADR 0427).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The red is reproduced with tests/test_lone_arches_baked.py alone.
+- The study names the placing rule (file and line), why no wall stands beside the piece, since which commit with evidence and what stays unproven, the smallest cure at the cause with the other rooms it touches, and the bake steps it wakes.
+- The later cure turns the test green on the world of the bake that carries it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_lone_arches_baked.py
 
 ## Decisions and evidence
 
