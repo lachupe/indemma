@@ -1,22 +1,22 @@
 ---
 id: "FIX.1537"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Fix 1537 and 1131 white ball, drips"
+owner: "unassigned"
 requests: ["229bb89084b6efee1cd65b11607e4f56"]
 verification: {"scenario": "A house, hut or tower icon that is seen through shows no porch glow, and shows it again when solid"}
 topic_plan: "self"
 fast_check: "tests/portal_icons_smoke.gd"
 deep_check: "none: the rule test covers every icon kind with a porch lantern"
-stage: "in-progress"
-branch: "fix/1537-white-ball-1223"
-worktree: "focused-wiles-d9230e"
-assignment: {"session": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "name": "Fix 1537 and 1131 white ball, drips", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "focused-wiles-d9230e", "branch": "fix/1537-white-ball-1223", "started": "2026-12-23T16:32:46Z"}
 implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "Fix 1537 and 1131 white ball, drips"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "fbea63fa065c", "verdict": "land", "check": ["portal_icons_smoke"], "source": "subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips", "topic": {}, "recorded_by": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0"}
+landed: "fbea63fa065c 2026-12-23"
+landed_work: "6f62fa46b17e"
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "fbea63fa065c", "verdict": "land", "check": ["portal_icons_smoke"], "source": "subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips", "topic": {}, "recorded_by": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "landed": "fbea63fa065c 2026-12-23"}
+stage: "shots"
+stage_note: "landed 2026-12-23; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A house, hut or tower icon that is seen through shows no porch glow, and shows it again when solid"
 ---
 
 # FIX.1537 — A plain white ball hangs beside the player on Windblown Jetty (1732)
