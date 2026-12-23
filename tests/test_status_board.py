@@ -324,7 +324,6 @@ class Queue(unittest.TestCase):
             recent = status.recent_slot_runs(folder)
             self.assertEqual(len(recent), 1)
             html = status_page.slot_view(dict(machine="one", slots=dict(limit=6, occupied=0, held=[], recent=recent)))
-            self.assertIn("6 open", html)
             self.assertIn("1.2s", html)
             self.assertIn("&lt;draw&gt;", html)
 

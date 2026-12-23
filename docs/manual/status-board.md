@@ -23,7 +23,7 @@ an unmanaged background server. `page --out=FILE` remains a static export. The d
 `GET /health` reports board process identity, latest synchronization and coordinator assignment/run state separately.
 Use `journalctl --user -u indemma-status.service` for errors. Failed synchronization leaves stored data readable.
 
-Each row under Landings and queue leads with what the job does now (baking with its bake step, testing, building,
+Each row under Waiting to land leads with what the job does now (baking with its bake step, testing, building,
 taking screenshots, waiting for a named package or queue), then its tickets with priority, track and short title,
 who runs it, how long it has run and how long such a job usually takes (past landings, packages with and without a
 bake). Branch, commit, job and command sit under the row's details. A ticket id anywhere on the page opens
@@ -269,10 +269,10 @@ sent reads **you**.
 
 | Tab | Shows |
 |---|---|
-| Overview (default) | what waits on you, the tickets in work grouped by track and topic with their state and since time, blockers, and a card per machine: load, memory, disk, slots and what occupies it |
+| Overview (default) | what waits on you, the tickets in work grouped by track and topic with their state and since time, blockers, and a card per machine: load, memory, disk, slot use and what runs or waits |
 | Acceptance | each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk |
 | Communication | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; the form that sends as the user |
-| Landings | branches landed per day and the last landings with their changelog lines, beside the queue (waiting, in progress, landed) |
+| Landings | two queues side by side: *Without a bake* (planned no-bake packages, then hand-overs, oldest first) and *Bake* in two parts, *Next bake* (the packages the coordinator planned with a bake, `tools/status.py plan --bake`) and *Waiting* (bake hand-overs in no planned package), stacked on a narrow screen; then the machines under *Machines · what is running where*, each with its stats, its card of runs (each slot and what holds it, what runs without a slot, what waits and for what) and the packages queued on it; then the landed list with its per-day chart and marks (the machine it landed on, branches, tickets, how long the package took from its first start, how often it failed and was resumed, pictures); branch activity and coordinator runs below |
 | Topics | the tickets overview and **Ticket types** dashboard, the tracks and topics of docs/plan/goals.md, each opening into active tickets on a 60-day line, a collapsible Done / Archive folder for finished tickets, and the ticket priorities |
 
 Every track and topic has a Done / Archive folder, including when empty. Tickets whose record on main is `done` or
@@ -493,13 +493,17 @@ limits. New worker sessions use the name at launch. Address messages by session 
 Matching tips appear once. Quiet means at least 24 hours without activity and grants no permission to delete or land.
 Expand Worktrees with tracked edits for live machine snapshots. Check for untracked files separately before cleanup.
 
-**A machine's card** lists its slots with what runs in each (kind, branch, ticket, session, minutes, memory), then a line
+**A machine's card** in Landings under *Machines · what is running where* lists its slots with what runs in each
+(kind, branch, ticket, session, minutes, memory), then a line
 for a bake and for a package, runs without a slot, and what waits for what (a slot, a gate token, a package, the job
-queue). The scripts write this list themselves (`tools/status_run_records.py`, called by `tools/godot_slot.sh` and the runners);
+queue), followed by the packages queued on that machine. The scripts write this list themselves
+(`tools/status_run_records.py`, called by `tools/godot_slot.sh` and the runners);
 a killed run leaves it at the next snapshot. `tools/status.py board` prints the same rows. A slot held from a checkout
 older than the list says "started by an older script, no record".
 
-**Landings** reads local jobs and Godot locks on live refresh and shows the five most recent completed slot runs.
+**Landings** shows the two landing queues side by side, with the bake queue split into *Next bake* and *Waiting*, then
+the machine cards and the landed list. On a phone screen the queues stack. It reads local jobs and Godot locks on live
+refresh and shows the five most recent completed slot runs.
 The scheduler reserves all configured slots for exclusive imports. Python bake steps can run with all Godot slots open.
 A package reports its last confirmed step from the package logs. Passing the Godot checks can leave
 Python checks running. The package command allows a bake when needed and does not prove one ran.

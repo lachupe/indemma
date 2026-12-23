@@ -127,7 +127,7 @@ class Page(unittest.TestCase):
 
     def test_the_page_draws_its_sections_and_none_of_the_removed_ones(self):
         text = status_page.page(board(), NOW)
-        for name in ("machines", "waits-on-you", "tickets", "landing", "work", "sessions", "tracks", "landings"):
+        for name in ("machines", "waits-on-you", "tickets", "landing", "machine-board", "work", "sessions", "tracks", "landings"):
             self.assertIn(f'id="{name}"', text)
         for gone in ("slices in flight", "Topics (led", "lost?", "since "):
             self.assertNotIn(gone, text)
@@ -135,10 +135,16 @@ class Page(unittest.TestCase):
             self.assertNotIn(gone, text)
         self.assertIn("origin could not be fetched", text)
 
-    def test_the_queue_shows_waiting_then_in_progress_then_landed(self):
+    def test_the_landings_tab_shows_the_two_queues_then_machines_then_landed(self):
         text = status_page.page(board(), NOW)
-        self.assertLess(text.index("<h3>waiting"), text.index("<h3>in progress"))
-        self.assertLess(text.index("<h3>in progress"), text.index("<h3>landed"))
+        self.assertLess(text.index('id="landing"'), text.index('id="machine-board"'))
+        self.assertLess(text.index('id="machine-board"'), text.index('id="landings"'))
+        landing = text.split('<section id="landing"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('<div class="queues">', landing)
+        self.assertLess(landing.index('id="normal-queue"'), landing.index('id="bake-queue"'))
+        self.assertIn("Without a bake", landing)
+        self.assertIn("Next bake", landing)
+        self.assertIn("Waiting", landing)
 
     def test_the_overview_lists_work_by_track_and_topic_once_with_state_since_and_detail(self):
         goals = ("| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Stabilize** | FIX.1, FIX.2, FIX.3, FIX.4, FIX.5 | Caves |\n\n"
@@ -502,7 +508,7 @@ class Tabs(unittest.TestCase):
         for name in found:
             self.assertIn(f'href="#{name}"', text)
         where = {"overview": ("waits-on-you", "work", "machines", "sessions", "issues"), "acceptance": ("accept",), "communication": ("comms",),
-                 "landed": ("landings", "landing"), "topics": ("tickets", "tickets-summary", "tracks", "topics-reports")}
+                 "landed": ("landing", "machine-board", "landings"), "topics": ("tickets", "tickets-summary", "tracks", "topics-reports")}
         self.assertNotIn("operations", found)
         for name, sections in where.items():
             for section in sections:
@@ -847,10 +853,26 @@ class Drawn(unittest.TestCase):
                          (["gate-a: quick_gate"], ["handed over fix/a @ aaaaaaaaaa"]))
         self.assertEqual([i["what"] for i in found["job queue"]], ["queued package q fix/c"])
         text = status_page.page(full, NOW)
-        for expected in ("<b>Testing</b>", ">Caves</a>", "queued package q fix/c", "<b>Waiting</b> for the coordinator to take it", "memory low", "1 of 2 slots, 3 waiting for one",
+        for expected in ("Packages queued here · 1", "<b>Waiting</b> for the coordinator to take it", "memory low",
+                         "1 of 2 slots, 3 waiting for one", "1 running, 0 waiting, 1 packages queued, a package runs",
+                         "Waiting to land · 1", "What runs here",
                          "<b>slot 1</b> free", "<b>slot 2</b> screenshots · fix/c · Caves · capture.gd · 4 min · 6.8 GB",
                          "3 wait for a slot, the longest 11 min, and 1 of 2 are unoccupied"):
             self.assertIn(expected, text)
+        board_text = text.split('<section id="machine-board"', 1)[1].split("</section>", 1)[0]
+        self.assertLess(board_text.index("<b>slot 2</b>"), board_text.index("Packages queued here · 1"))
+
+    def test_a_landing_shows_where_it_landed_how_long_it_took_and_its_failures(self):
+        sha = "b" * 40
+        package = lambda at, step: {"at": at, "machine": "box", "kind": "package", "package": "nb9", "step": step}
+        events = [package("2026-12-09T10:00:00Z", "STARTED nb9 (2 branches)"), package("2026-12-09T10:05:00Z", "FAILED: preflight"),
+                  package("2026-12-09T10:20:00Z", f"LANDED {sha[:10]}")]
+        landings = [{"package": "nb9", "branches": ["fix/a", "fix/b"], "tickets": ["FIX.1"], "changes": ["Doors open."],
+                     "at": int(NOW.timestamp()) - 3600, "sha": sha, "shots": False}]
+        machines = [{"machine": "box", "place": "the rented machine", "at": "2026-12-09T11:59:00Z"}]
+        text = status_page.landed_list({**board(), "events": events, "landings": landings, "machines": machines}, NOW, 12)
+        for mark in ("the rented machine", "2 branches", "1 ticket", "took 20m 00s", "failed 1× and resumed", "Doors open."):
+            self.assertIn(mark, text)
 
 
 class WorkLines(unittest.TestCase):

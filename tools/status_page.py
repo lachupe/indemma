@@ -191,16 +191,12 @@ time, .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .waits h3 { margin: .7rem 0 .3rem; }
 .waits > details { border-top: 1px solid var(--line); padding-block: .35rem; }
 .waits .info { margin-bottom: .3rem; }
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: .8rem; }
 .comms-grid { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.4fr); align-items: start; gap: 1rem; }
 .send { position: sticky; top: 7.5rem; display: grid; gap: .5rem; padding: .7rem; background: var(--wash);
   border: 1px solid var(--line); border-radius: 8px; }
 .send label { display: grid; gap: .15rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .queue-table ul.tickets {margin:.25rem 0;padding-left:1.1rem}
 .queue-table td:first-child {white-space:nowrap;vertical-align:top}
-.slot-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem;margin:.5rem 0}
-.slot-list div {border:1px solid var(--line);border-radius:6px;padding:.5rem;overflow-wrap:anywhere}
-.slot-list .occupied {background:var(--action-bg);color:var(--action)}
 #queue-slots p {margin:.45rem 0;overflow-wrap:anywhere}
 .send .request-toggle { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; font-weight: 400; cursor: pointer; }
 .send .request-toggle input { flex: none; width: 1rem; height: 1rem; margin: 0; cursor: pointer; }
@@ -260,6 +256,10 @@ summary { overflow-wrap: anywhere; }
 .track > div { margin: .3rem 0 .3rem .85rem; }
 .track .bar { display: inline-flex; width: 5rem; vertical-align: middle; }
 .queue-group + .queue-group { margin-top: .65rem; }
+.queues { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: .8rem; align-items: start; margin: .6rem 0; }
+.queue { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; min-width: 0; }
+.queue > h3 { margin: 0 0 .4rem; }
+.queue h4 { margin: .2rem 0 .3rem; }
 .queue-group h3 { margin-bottom: .25rem; }
 .queue-table th:first-child, .queue-table td:first-child { white-space: nowrap; }
 .queue-table td:last-child { overflow-wrap: anywhere; }
@@ -270,6 +270,12 @@ summary { overflow-wrap: anywhere; }
 .landing-kind.needs-bake, .landing-kind.full-bake { background: var(--s0); color: #fff; }
 .queue-table .screenshots { border-color: var(--s2); }
 .queue-table .tests { border-color: var(--s3); }
+.machine-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .8rem; align-items: start; }
+.machine-board .machine { padding: .8rem .9rem; background: var(--surface); }
+.machine-board h4 { margin: .7rem 0 .25rem; font-size: .82rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.landed-marks { display: flex; flex-wrap: wrap; gap: .25rem; }
+.landed-marks span { font-size: .75rem; padding: 0 .35rem; border-radius: 4px; background: var(--wash); border: 1px solid var(--line); white-space: nowrap; }
+.landed-marks .failed { color: var(--warn); }
 .machines, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .5rem; align-items: start; }
 .machine, .card { min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: .5rem .7rem; overflow-wrap: anywhere; }
 .quick { display: flex; gap: .35rem; align-items: center; margin-top: .45rem; }
@@ -297,8 +303,9 @@ summary { overflow-wrap: anywhere; }
 .days i { display: block; width: 70%; max-width: 1.8rem; background: var(--s1); border-radius: 4px 4px 0 0; }
 .dates { display: flex; gap: 2px; font-size: .7rem; color: var(--muted); margin-bottom: .7rem; }
 .dates span { flex: 1; text-align: center; }
-@media (max-width: 70rem) { .pair, .comms-grid { grid-template-columns: minmax(0, 1fr); } .send { position: static; } }
+@media (max-width: 70rem) { .comms-grid { grid-template-columns: minmax(0, 1fr); } .send { position: static; } }
 @media (max-width: 34rem) { .shell { width: calc(100% - 1rem); } section { padding-inline: .65rem; } .lane { grid-template-columns: 1fr; }
+  .queues, .machine-board { grid-template-columns: minmax(0, 1fr); }
   .entry-meta time { margin-left: 0; } header { position: static; } .send .two { grid-template-columns: 1fr; }
   body:has(.topic-focus:not([hidden])) .tabs { flex-wrap:nowrap; }
   body:has(.topic-focus:not([hidden])) .heading > :first-child { display:none; }
@@ -674,53 +681,49 @@ def meter(label: str, used: float | None, text: str, level: str = "") -> str:
             f'<span class="{"alert" if level == "crit" else "dim"}">{e(text)}</span></div>')
 
 
+def health(one: dict, now: datetime.datetime) -> str:
+    free, total = one.get("memory_free_gb"), one.get("memory_total_gb")
+    disk, room = one.get("disk_free_gb"), one.get("disk_total_gb")
+    load, cores = one.get("load"), one.get("cores")
+    out = [meter("CPU", None if load is None or not cores else load / cores * 100,
+                 "no data yet" if load is None else f"load {load} of {cores} cores"),
+           meter("RAM", None if free is None or not total else (total - free) / total * 100,
+                 "no data" if free is None else f"{free} GB free" + (f" of {total}" if total else ""),
+                 "crit" if free is not None and free < MEMORY_LOW_GB else ""),
+           meter("Disk", None if disk is None or not room else (room - disk) / room * 100,
+                 "no data" if disk is None else f"{disk} GB free" + (f" of {room}" if room else ""),
+                 "crit" if disk is not None and disk < DISK_LOW_GB else "warn" if disk is not None and disk < DISK_SHORT_GB else "")]
+    out += ['<div class="alert">⚠ memory low</div>'] if free is not None and free < MEMORY_LOW_GB else []
+    out += ['<div class="alert">⚠ disk nearly full: clean up (skill indemma-cleanup)</div>'] if disk is not None and disk < DISK_LOW_GB else []
+    slots = one.get("slots") or {}
+    limit, occupied = slots.get("limit"), slots.get("occupied")
+    if (slots.get("waiting") and limit and occupied is not None and occupied < limit
+            and slots.get("longest_wait", 0) >= STALL_MINUTES):
+        out.append(f'<div class="alert">⚠ {slots["waiting"]} wait for a slot, the longest {slots["longest_wait"]} min, '
+                   f'and {limit - occupied} of {limit} are unoccupied</div>')
+    if slots:
+        waiting = f', {slots["waiting"]} waiting for one' if slots.get("waiting") else ""
+        use = f"{occupied} of {limit} slots" if limit and occupied is not None else "occupancy unavailable"
+        out.append(meter("Slots", occupied / limit * 100 if limit and occupied is not None else None, use + waiting))
+    return "".join(out)
+
+
 def machines(board: dict, now: datetime.datetime) -> str:
-    out = ['<section id="machines"><div class="section-head"><h2>Machines</h2></div><div class="machines">']
+    out = ['<section id="machines"><div class="section-head"><h2>Machines</h2>'
+           '<a href="#machine-board" class="dim">slots, what runs and what waits: Landings</a></div><div class="machines">']
     for one in board["machines"]:
         at = status_store.moment(one["at"])
-        silent = not status_board.live_machine(one, now)
-        free, total = one.get("memory_free_gb"), one.get("memory_total_gb")
-        disk, room = one.get("disk_free_gb"), one.get("disk_total_gb")
-        load, cores = one.get("load"), one.get("cores")
-        if silent:
+        if not status_board.live_machine(one, now):
             out.append(f'<div class="machine"><h3>{e(one.get("place") or one["machine"])}</h3>'
                        f'<div class="dim">{e(one["machine"])} · Offline · last seen {elapsed(at, now)}</div></div>')
             continue
-        alerts = []
-        alerts += ["memory low"] if free is not None and free < MEMORY_LOW_GB else []
-        alerts += ["disk nearly full: clean up (skill indemma-cleanup)"] if disk is not None and disk < DISK_LOW_GB else []
+        runs = one.get("runs", [])
+        waits = sum("for" in run for run in runs)
+        busy = ", ".join([f"{len(runs) - waits} running", f"{waits} waiting", f'{len(one.get("queue", []))} packages queued',
+                          *(["a package runs"] if one.get("package") else [])])
         out.append(f'<div class="machine"><h3>{e(one.get("place") or one["machine"])}</h3>'
-                   f'<div class="dim">{e(one["machine"])} · seen {elapsed(at, now)}</div>')
-        out.append(meter("CPU", None if load is None or not cores else load / cores * 100,
-                         "no data yet" if load is None else f"load {load} of {cores} cores"))
-        out.append(meter("RAM", None if free is None or not total else (total - free) / total * 100,
-                         "no data" if free is None else f"{free} GB free" + (f" of {total}" if total else ""),
-                         "crit" if free is not None and free < MEMORY_LOW_GB else ""))
-        out.append(meter("Disk", None if disk is None or not room else (room - disk) / room * 100,
-                         "no data" if disk is None else f"{disk} GB free" + (f" of {room}" if room else ""),
-                         "crit" if disk is not None and disk < DISK_LOW_GB else "warn" if disk is not None and disk < DISK_SHORT_GB else ""))
-        out += [f'<div class="alert">⚠ {e(alert)}</div>' for alert in alerts]
-        slots = one.get("slots") or {}
-        limit = slots.get("limit")
-        occupied = slots.get("occupied")
-        stalled = (slots.get("waiting") and limit and occupied is not None and occupied < limit
-                   and slots.get("longest_wait", 0) >= STALL_MINUTES)
-        if stalled:
-            out.append(f'<div class="alert">⚠ {slots["waiting"]} wait for a slot, the longest {slots["longest_wait"]} min, '
-                       f'and {limit - occupied} of {limit} are unoccupied</div>')
-        if slots:
-            waiting = f', {slots["waiting"]} waiting for one' if slots.get("waiting") else ""
-            use = f"{occupied} of {limit} slots" if limit and occupied is not None else "occupancy unavailable"
-            out.append(meter("Slots", occupied / limit * 100 if limit and occupied is not None else None, use + waiting))
-        _, background = status_board.job_groups(one.get("jobs", []))
-        out += [f'<div class="busy-line run-{row["state"]}"><b>{e(row["head"])}</b> {linked(row["text"])}</div>' for row in status_machine.card(board, one)]
-        inside = [f'<div class="busy-line"><b>Background</b> {e(j["description"])}</div>' for j in background]
-        inside += [f'<div class="busy-line"><b>queue</b> {e(line)}</div>' for line in one.get("queue", [])]
-        inside += [f'<div class="busy-line"><b>worktree</b> {e(w["name"])} <span class="dim">{e(w.get("branch", "?"))} · {w["dirty"]} changed file(s)</span></div>'
-                   for w in one.get("worktrees", []) if w.get("dirty")]
-        out.append(f'<details id="{key("machine", one["machine"])}"><summary class="dim">{len(one.get("queue", []))} in the landing queue, '
-                   f'{len(background)} background services, worktrees</summary>{"".join(inside) or "none"}</details>')
-        out.append("</div>")
+                   f'<div class="dim">{e(one["machine"])} · seen {elapsed(at, now)}</div>{health(one, now)}'
+                   f'<div class="dim">{e(busy)}</div></div>')
     if not board["machines"]:
         out.append('<div class="machine dim">no machine has written a snapshot yet</div>')
     out.append("</div></section>")
@@ -844,31 +847,14 @@ def duration(seconds):
 
 def slot_view(machine):
     slots = machine.get("slots") or {}
-    limit, used = slots.get("limit"), slots.get("occupied")
-    if limit is None or used is None:
-        return '<p class="dim">Godot slot usage unavailable</p>'
-    held = slots.get("held", [])
-    holders = {h["slot"]: h for h in slots.get("holders", []) if "slot" in h}
-    out = [f'<p><b>Godot · {max(0, limit-used)} open · {used} occupied</b> · {slots.get("waiting", 0)} waiting</p>']
-    if "held" in slots:
-        out.append('<div class="slot-list">')
-        for index in sorted(set(range(limit)) | set(held)):
-            if index not in held:
-                out.append(f'<div>Slot {index+1} · Open</div>')
-                continue
-            holder = holders.get(index)
-            detail = (f'{e(holder["what"])} · {duration(holder["seconds"])} running' if holder
-                      else e(machine.get("package") or "Reserved · command unavailable"))
-            out.append(f'<div class="occupied"><b>Slot {index+1} · Occupied</b><br>{detail}</div>')
-        out.append("</div>")
+    out = []
     if slots.get("recent"):
         out.append('<details id="recent-slots-' + e(machine["machine"]) + '"><summary>Recent completed Godot slot runs</summary>')
         for run in slots["recent"]:
             out.append(f'<p>{e(run["at"].replace("T", " "))} · {run["seconds"]:g}s · exit {run["code"]} · {e(run["what"])}</p>')
         out.append("</details>")
-    for waiter in slots.get("waiters", []):
-        out.append(f'<p>Waiting {duration(waiter["seconds"])} · {e(waiter["what"])}</p>')
-    if slots.get("waiting") and used < limit:
+    limit, used = slots.get("limit"), slots.get("occupied")
+    if slots.get("waiting") and limit is not None and used is not None and used < limit:
         out.append('<p class="dim">Open slots can still be waiting on memory, load or a package reservation.</p>')
     return "".join(out)
 
@@ -889,6 +875,46 @@ def resources(board, now):
                 out.append(f'<p>{e(job["description"])} · {e(job["name"])} · up {duration(job["minutes"]*60)}</p>')
             out.append("</details>")
     return "".join(out) + "</section>"
+
+
+def work_table(board: dict, rows: list[dict], part: str, label: str) -> str:
+    if not rows:
+        return '<p class="dim">None</p>'
+    return (f'<div class="table-wrap"><table class="queue-table" aria-label="{e(label)}"><tbody>'
+            + "".join(work_row(board, one, part) for one in rows) + '</tbody></table></div>')
+
+
+def machine_board(board: dict, now: datetime.datetime) -> str:
+    out = ['<section id="machine-board"><div class="section-head"><h2>Machines · what is running where</h2>'
+           '<span class="dim">Only Godot work takes slots. A bake can run other steps with all slots open.</span></div><div class="machine-board">']
+    for one in board["machines"]:
+        name = one["machine"]
+        out.append(f'<div class="machine" id="{key("board-machine", name)}"><h3>{e(one.get("place") or name)}</h3>')
+        if not status_board.live_machine(one, now):
+            out.append(f'<div class="dim">{e(name)} · Offline · last seen {elapsed(status_store.moment(one["at"]), now)}</div></div>')
+            continue
+        sampled = status_store.moment(one.get("slots_at", one["at"]))
+        out.append(f'<div class="dim">{e(name)} · sampled {elapsed(sampled, now)}</div>')
+        out.append(health(one, now))
+        summary = status_machine.summary(one)
+        out.append(f'<h4>What runs here{" · " + e(summary) if summary else ""}</h4>')
+        out += [f'<div class="busy-line run-{row["state"]}"><b>{e(row["head"])}</b> {linked(row["text"])}</div>' for row in status_machine.card(board, one)]
+        queued = one.get("queue", [])
+        if queued:
+            out.append(f'<h4>Packages queued here · {len(queued)}</h4>'
+                       + "".join(f'<div class="busy-line run-waiting"><b>queued</b> {linked(line)}</div>' for line in queued))
+        out.append(slot_view(one))
+        _, background = status_board.job_groups(one.get("jobs", []))
+        inside = [f'<div class="busy-line"><b>Background</b> {e(j["description"])} · {e(j["name"])} · up {duration(j["minutes"]*60)}</div>' for j in background]
+        inside += [f'<div class="busy-line"><b>worktree</b> {e(w["name"])} <span class="dim">{e(w.get("branch", "?"))} · {w["dirty"]} changed file(s)</span></div>'
+                   for w in one.get("worktrees", []) if w.get("dirty")]
+        if inside:
+            out.append(f'<details id="{key("background", name)}"><summary class="dim">{len(background)} background services, worktrees with edits</summary>'
+                       + "".join(inside) + "</details>")
+        out.append("</div>")
+    if not board["machines"]:
+        out.append('<div class="machine dim">no machine has written a snapshot yet</div>')
+    return "".join(out) + "</div></section>"
 
 
 def branch_activity(board, now):
@@ -1012,21 +1038,24 @@ def ticket_page(board: dict, ident: str, read=None) -> bytes | None:
     return body.encode()
 
 
-def glass(board: dict, now: datetime.datetime) -> str:
-    found, places = status_board.queue(board, now), status_board.named_places(board, now)
-    out = ['<section id="landing"><div class="section-head"><h2>Landings and queue</h2></div>',
-           f'<p class="landing-gate">{linked(status_landings.gate_line(board, now))}</p>', planned(places, now)]
-    for part, entries in found.items():
-        if part == "job queue" and not entries:
-            continue
-        window = f' · next bake window {e(status_board.landing_kind.window(now)["label"])}' if part == status_board.BAKE_PART else ""
-        out.append(f'<div class="queue-group"><h3>{e(part)} <span class="dim">· {len(entries)}{window}</span></h3>')
-        if entries:
-            out.append(f'<div class="table-wrap"><table class="queue-table" aria-label="{e(part)}"><tbody>')
-        for one in entries:
-            out.append(work_row(board, one, part))
-        out.append('</tbody></table></div>' if entries else '<p class="dim">None</p>')
-        out.append("</div>")
+def landing_queue(board: dict, now: datetime.datetime, found: dict | None = None) -> str:
+    found = status_board.queue(board, now) if found is None else found
+    places = status_board.named_places(board, now)
+    plain = [package for package in places["plan"] if not package.get("bake")]
+    baked = [package for package in places["plan"] if package.get("bake")]
+    normal, waiting = found["waiting"], found[status_board.BAKE_PART]
+    count = lambda packages, rows: len(rows) + sum(len(package["rows"]) for package in packages)
+    window = e(status_board.landing_kind.window(now)["label"])
+    out = [f'<section id="landing"><div class="section-head"><h2>Waiting to land · {count(places["plan"], normal + waiting)}</h2>'
+           f'<span class="dim">Planned packages first, then hand-overs by how long they wait</span></div>',
+           f'<p class="landing-gate">{linked(status_landings.gate_line(board, now))}</p><div class="queues">',
+           f'<div class="queue" id="normal-queue"><h3>Without a bake · {count(plain, normal)}</h3>',
+           planned(plain, now) + (work_table(board, normal, "waiting", "waiting to land without a bake") if normal or not plain else ""),
+           f'</div><div class="queue" id="bake-queue"><h3>Bake · {count(baked, waiting)}</h3>',
+           f'<div class="queue-group"><h4>Next bake · {count(baked, [])} <span class="dim">· window {window}</span></h4>',
+           planned(baked, now) if baked else '<p class="dim">No bake package planned yet</p>',
+           f'</div><div class="queue-group"><h4>Waiting · {len(waiting)} <span class="dim">· handed over, in no planned package</span></h4>',
+           work_table(board, waiting, "waiting", "waiting for a bake") + "</div></div></div>"]
     return "".join(out) + named_in_requests(places) + not_handed_over(places, now) + "</section>"
 
 
@@ -1035,12 +1064,9 @@ def place_line(one: dict, now: datetime.datetime) -> str:
             f'<span class="dim">{linked(" · ".join(status_board.place_bits(one, now)))}</span></div>')
 
 
-def planned(places: dict, now: datetime.datetime) -> str:
-    out = [f'<div class="queue-group"><h3>planned <span class="dim">· {len(places["plan"])}</span></h3>']
-    for package in places["plan"]:
-        out.append(f'<details id="{key("plan", package["package"])}"><summary>{linked(status_board.plan_head(package))}</summary>'
-                   + "".join(place_line(one, now) for one in package["rows"]) + "</details>")
-    return "".join(out) + ("" if places["plan"] else '<p class="dim">None</p>') + "</div>"
+def planned(packages: list[dict], now: datetime.datetime) -> str:
+    return "".join(f'<details open id="{key("plan", package["package"])}"><summary>{linked(status_board.plan_head(package))}</summary>'
+                   + "".join(place_line(one, now) for one in package["rows"]) + "</details>" for package in packages)
 
 
 def named_in_requests(places: dict) -> str:
@@ -1290,7 +1316,26 @@ def acceptance(board: dict, live: bool) -> str:
     return "".join(out)
 
 
-def landings(board: dict, now: datetime.datetime, rows: int) -> str:
+def package_marks(events: list[dict]) -> dict[str, dict]:
+    marks: dict[str, dict] = {}
+    for event in events:
+        if event["kind"] == "landed":
+            commit = str(event.get("landed") or event.get("sha") or "")[:10]
+            if commit:
+                marks.setdefault(commit, {"machine": event.get("machine", ""), "failed": 0, "started": event["at"]})
+        if event["kind"] != "package" or not event.get("package"):
+            continue
+        step = event.get("step", "")
+        mark = marks.setdefault("package:" + event["package"], {"failed": 0, "started": event["at"]})
+        if step.startswith("FAILED"):
+            mark["failed"] += 1
+        elif step.startswith("LANDED "):
+            marks[step.split()[1][:10]] = {**mark, "machine": event.get("machine", ""), "landed": event["at"]}
+            marks.pop("package:" + event["package"], None)
+    return marks
+
+
+def landed_list(board: dict, now: datetime.datetime, rows: int) -> str:
     found = board.get("landings", [])
     today = now.astimezone().date()
     days = [today - datetime.timedelta(days=n) for n in range(FLIGHT_DAYS - 1, -1, -1)]
@@ -1300,27 +1345,39 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
         if day in per:
             per[day] += len(package["branches"])
     most = max(per.values(), default=0) or 1
-    out = [f'<section id="landings"><div class="section-head"><h2>Recent landings</h2>'
+    places = {m["machine"]: m.get("place") or m["machine"] for m in board["machines"]}
+    marks = package_marks(board.get("events", []))
+    out = [f'<section id="landings"><div class="section-head"><h2>Landed</h2>'
            f'<span class="dim">Named branches per day · last {FLIGHT_DAYS} days</span></div><div class="days">']
     for day in days:
         n = per[day]
         label = str(n) if n and (n == most or day == today) else ""
         out.append(f'<div title="{day.isoformat()}: {n} branch(es) landed">{label}<i style="height:{n / most * 82:.1f}%"></i></div>')
     out.append('</div><div class="dates">' + "".join(f"<span>{day.strftime('%d')}</span>" for day in days) + "</div>")
-    out.append('<div class="table-wrap"><table aria-label="Recent landings"><thead><tr><th scope="col">Landed</th>'
-               '<th scope="col">Package</th><th scope="col">Changes</th></tr></thead><tbody>')
+    out.append('<div class="table-wrap"><table aria-label="Landed"><thead><tr><th scope="col">Landed</th>'
+               '<th scope="col">Package</th><th scope="col">Marks</th><th scope="col">Changes</th></tr></thead><tbody>')
     for package in list(reversed(found))[:rows]:
         when = elapsed(datetime.datetime.fromtimestamp(package["at"], datetime.timezone.utc), now)
         links = "".join(run_link(board, ident) for ident in status_runs.related(board.get("runs", {}), package))
         changes = package.get("changes", [])
         summary = changes[0] if changes else ", ".join(package["branches"]) or " ".join(package["tickets"]) or "Pipeline update"
+        mark = marks.get(package["sha"][:10], {})
+        bits = [f'<span title="where it landed">{e(places.get(mark["machine"], mark["machine"]))}</span>'] if mark.get("machine") else []
+        bits.append(f'<span>{e(status_board.plural(len(package["branches"]), "branch"))}</span>')
+        bits += [f'<span>{e(status_board.plural(len(package["tickets"]), "ticket"))}</span>'] if package["tickets"] else []
+        if mark.get("landed") and mark.get("started"):
+            took = (status_store.moment(mark["landed"]) - status_store.moment(mark["started"])).total_seconds()
+            bits.append(f'<span title="from its first start to the landing">took {e(duration(took))}</span>')
+        bits += [f'<span class="failed">failed {mark["failed"]}× and resumed</span>'] if mark.get("failed") else []
+        bits += ['<span>pictures</span>'] if package.get("shots") else []
         out.append(f'<tr><td class="dim">{when}</td><td><b>{e(package["package"] or "—")}</b> <span class="dim">{e(package["sha"][:10])}</span>{links}</td>'
+                   f'<td><div class="landed-marks">{"".join(bits)}</div></td>'
                    f'<td><details id="{key("landed", package["sha"], package["package"])}"><summary>{e(summary)}'
                    f'{f" <span class=dim>+{len(changes) - 1} more</span>" if len(changes) > 1 else ""}</summary>'
                    f'<div class="info">{"<br>".join(e(c) for c in changes[1:])}<br><b>branches</b> {e(", ".join(package["branches"]))}'
                    f'<br><b>tickets</b> {e(" ".join(package["tickets"]) or "none")}</div></details></td></tr>')
     if not found:
-        out.append('<tr><td class="dim" colspan="3">No recent landings.</td></tr>')
+        out.append('<tr><td class="dim" colspan="4">No recent landings.</td></tr>')
     out.append("</tbody></table></div></section>")
     return "".join(out)
 
@@ -1356,6 +1413,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
                  topic_jobs=status_worker_ui.topic_jobs(board.get("workers") or {}, now.timestamp()))
     counts = {"acceptance": waiting, "communication": len(unread)}
     tags = status_board.tags_of(board["machines"])
+    found = status_board.queue(board, now)
     out = ["<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            f'<meta name="page-token" content="{e(token)}">',
@@ -1386,7 +1444,8 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     bodies = {
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
-        "landed": [resources(board, now), '<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", branch_activity(board, now), run_history(board)],
+        "landed": [landing_queue(board, now, found), machine_board(board, now), landed_list(board, now, rows),
+                   branch_activity(board, now), run_history(board)],
         "topics": [tickets(board, now, live), tickets_widget(board), status_overview.topics(board, now, live=live),
                    '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>',
                    status_topic.details(board, now, live)]}
