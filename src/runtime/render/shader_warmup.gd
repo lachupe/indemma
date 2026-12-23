@@ -1776,11 +1776,12 @@ func _begin_seal() -> void:
 		return
 	_save_cache()
 
-func _stamp_through() -> void:
+func _stamp_through() -> bool:
 	if view_words() == str(_observed.get("view", "")):
 		write_stamp(stamp_path, sentinel_key, stamp_now())
-	else:
-		remove_stamp(stamp_path, sentinel_key)
+		return true
+	remove_stamp(stamp_path, sentinel_key)
+	return false
 
 func _stamps_anew() -> bool:
 	return not warm_start or stamp_stale
@@ -1830,9 +1831,10 @@ func _tick_seal() -> void:
 	if not _stamps_anew() and seal.bytes >= TypedRead.int_of(_saved, "pipeline_cache_bytes", -1):
 		print("Shader warm-up: nothing was compiled from its source; the stamp stays as it was.")
 		return
-	_stamp_through()
+	var stamped: bool = _stamp_through()
 	pass_note.drop()
-	print("Shader warm-up: the pipeline cache is saved with the pass's pipelines (%.1f MB); stamp written." % (seal.bytes / 1048576.0))
+	print("Shader warm-up: the pipeline cache is saved with the pass's pipelines (%.1f MB); %s." % [seal.bytes / 1048576.0,
+		"stamp written" if stamped else "no stamp, the view settings changed during the pass"])
 
 func _begin_tail() -> void:
 	tail = true
