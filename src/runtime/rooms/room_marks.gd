@@ -117,9 +117,8 @@ static func lay_mark(view: MapRoomView, side: int, plane: Vector3, kind: String,
 		instances.instance_count = placements.size()
 		for i: int in range(placements.size()):
 			instances.set_instance_transform(i, placements[i])
-		var batch := MultiMeshInstance3D.new()
+		var batch: MultiMeshInstance3D = DrawReach.batch(instances, FarLevels.bias_of(placements))
 		batch.name = piece
-		batch.multimesh = instances
 		batch.material_override = entry["material"]
 		batch.set_meta("steep_mark", kind)
 		# Low bedded pieces cast no shadow worth its draws: with the scrub's, the Ettenmoors' view drew 1.8 times the

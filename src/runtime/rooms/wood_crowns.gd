@@ -66,16 +66,14 @@ static func hang(room: MapRoomView, catalogue: MapCatalogue, placements: Array[T
 		if on:
 			custom.append(custom_of(dial, kept[i], feet[i], DialRanks.counted_at(room, feet[i])))
 			instances.set_instance_custom_data(i, custom[i])
-	var batch := MultiMeshInstance3D.new()
+	var batch: MultiMeshInstance3D = DrawReach.batch(instances, FarLevels.bias_of(kept))
 	batch.name = NAME
-	batch.multimesh = instances
 	BatchPoses.keep(batch, kept)
 	batch.set_meta(FEET, feet)
 	if not shadows:
 		DrawReach.none(batch)
 	batch.set_meta("decorative", true)
 	batch.set_meta("overhead", true)
-	DrawReach.levels(batch, FarLevels.bias_of(kept))
 	if on:
 		var stood := AABB(feet[0], Vector3.ZERO)
 		for foot: Vector3 in feet:

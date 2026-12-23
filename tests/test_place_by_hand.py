@@ -257,6 +257,55 @@ class MadeUpLayer(unittest.TestCase):
             self.assertEqual(handle.read(), after_first)
         self.assertFalse(os.path.exists(pbh.backup_path()))
 
+    def test_every_spec_that_cannot_be_applied_is_named_and_nothing_after_the_first_stays(self):
+        specs = [self.room_spec("first", 1), self.room_spec("middle", 2), self.room_spec("good", 3), self.room_spec("last", 4)]
+        paths = self.write_specs(*specs)
+        self.held_probe()
+        normal, applied = pbh.bases, pbh.APPLIED
+
+        def failing(ids):
+            if {"2", "4"} & set(ids):
+                raise SystemExit("no base for " + " ".join(sorted(ids)))
+            return normal(ids)
+
+        pbh.bases = failing
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as stop:
+            pbh.apply_files(paths, "", False, True)
+        for path in (paths[1], paths[3]):
+            self.assertIn(path + ": FAILED: no base for", out.getvalue())
+            self.assertIn(path, str(stop.exception.code))
+        self.assertNotIn(paths[2] + ": applied", out.getvalue())
+        self.assertEqual(set(layer_of(self.path)["rooms"]) & {"mume:1", "mume:2", "mume:3", "mume:4"}, {"mume:1"})
+        self.assertEqual(pbh.APPLIED, applied)
+        self.assertEqual(os.listdir(applied), ["first.json"])
+        self.assertFalse(os.path.exists(pbh.trial_path()))
+
+    def test_a_kill_during_the_trials_is_undone_by_the_next_apply(self):
+        with open(self.path) as handle:
+            whole = handle.read()
+        with open(pbh.trial_path(), "w") as handle:
+            handle.write(whole)
+        with open(self.path, "w") as handle:
+            handle.write("{}")
+        pbh.apply_files([], "", False, True)
+        with open(self.path) as handle:
+            self.assertEqual(handle.read(), whole)
+
+    def test_a_signal_stops_at_once_and_tries_nothing_more(self):
+        paths = self.write_specs(self.room_spec("one", 1), self.room_spec("two", 2))
+        self.held_probe()
+
+        def stopped(ids):
+            sys.exit(143)
+
+        pbh.bases = stopped
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as stop:
+            pbh.apply_files(paths, "", False, True)
+        self.assertEqual(stop.exception.code, 143)
+        self.assertNotIn(paths[1], out.getvalue())
+
     def test_first_apply_and_a_plain_re_apply_refuse_nothing(self):
         self.assertNotIn("refused", self.apply())
         first = layer_of(self.path)

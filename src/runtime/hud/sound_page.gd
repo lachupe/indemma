@@ -46,6 +46,8 @@ func bind(source: SoundSettings, catalogue: SoundCatalogue = null) -> void:
 	tick(SoundSettings.EFFECTS_ON, "Effects", "Fights, spells and skills")
 	slider(SoundSettings.EFFECTS, "Effects volume", "Fights, spells and skills, from where they happen")
 	tick(SoundSettings.STEPS_ON, "Footsteps", "Steps by the ground, hooves, wading and swimming")
+	tick(SoundSettings.DOORS_ON, "Doors", "Doors, gates and hatches opening and closing in your room")
+	tick(SoundSettings.ITEMS_ON, "Items", "Things picked up, dropped, worn and wielded, and coins at a shop")
 	tick(SoundSettings.NOTIFY_ON, "Notifications", "Tells and alerts")
 	slider(SoundSettings.NOTIFY, "Notifications volume")
 	tick(SoundSettings.UI_ON, "Interface sounds", "Clicks, windows opening and closing, pages and alerts")

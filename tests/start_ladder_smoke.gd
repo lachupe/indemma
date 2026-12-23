@@ -88,7 +88,11 @@ func check_every_stage_and_setting() -> void:
 			check(bool(found["taken"]) != bool(found["final"]), "it either takes a rung or is final: %s on %s" % [stage, ran])
 			check(says.contains(StartLadder.STAGE_WORDS[stage]) and says.count(".") == 1 and not says.contains("/"),
 				"one sentence naming the stage: %s" % says)
-			if bool(found["taken"]):
+			if found["rung"] == StartLadder.AGAIN:
+				check(stage == StartLadder.WARM_PASS and (found["rows"] as Dictionary).is_empty() and str(found["preset"]).is_empty()
+					and str(found["method"]).is_empty() and says.contains(StartLadder.RUNG_WORDS[StartLadder.AGAIN]),
+					"only a first death in the warm-up is tried again, on the same settings: %s on %s" % [stage, ran])
+			elif bool(found["taken"]):
 				var next: Dictionary = StartLadder.after(str(found["rung"]), StartLadder.settings_of(ran))
 				check(next != StartLadder.settings_of(ran) and says.contains(StartLadder.RUNG_WORDS[found["rung"]]),
 					"the rung changes the settings the start died on and is named: %s on %s -> %s" % [stage, ran, found["rung"]])
@@ -120,9 +124,9 @@ func check_stage_rules() -> void:
 			"the renderer a restart came from, where the one it went to died coming up"],
 		[StartLadder.RENDERER, settings("forward_plus"), StartLadder.MOBILE, "Forward+ died coming up: Mobile"],
 		[StartLadder.RENDERER, settings("mobile"), StartLadder.COMPATIBILITY, "Mobile died coming up: Compatibility"],
-		[StartLadder.WARM_PASS, settings(), StartLadder.WARM_OFF, "the pass died: no warm-up"],
+		[StartLadder.WARM_PASS, settings(), StartLadder.MINIMUM, "the pass died again: Minimum, the warm-up kept"],
 		[StartLadder.WARM_PASS, settings("forward_plus", false, StartLadder.WARM_FORCED), StartLadder.MINIMUM,
-			"a pass forced on the command line is not the setting's to switch off: Minimum"],
+			"a pass forced on the command line: Minimum too"],
 		[StartLadder.WARM_PASS, settings("forward_plus", true, StartLadder.WARM_FORCED, "off"), StartLadder.MOBILE,
 			"forced again on Minimum: Mobile"],
 		[StartLadder.LAND_VARIANTS, settings(), StartLadder.LAND_OFF, "the land's shaders died compiling: Land detail off"],
@@ -191,7 +195,7 @@ func check_rows_written() -> void:
 	StartLadder.settle("auto", seen(), path, record)
 	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path)) == "minimum" and RendererChoice.configured_in(path).is_empty(),
 		"a death in the first minute writes the Minimum rows, the renderer untouched")
-	check(GraphicsSettings.warm_up_in(path) == "off", "the Minimum rung also writes the warm-up off")
+	check(GraphicsSettings.warm_up_in(path) == "on", "the Minimum rung keeps the warm-up on")
 	leave_death(StartLadder.FIRST_MINUTE, StartLadder.settings_in(path, "forward_plus"))
 	var third: Dictionary = StartLadder.settle("auto", seen(), path, record)
 	check(third["choice"] == "mobile" and RendererChoice.configured_in(path) == "mobile"
@@ -209,9 +213,35 @@ func check_rows_written() -> void:
 	check(text() == at_bottom and str(last["note"]).contains("safest"), "a death on Compatibility changes nothing: %s" % last["note"])
 	fresh()
 	leave_death(StartLadder.WARM_PASS, settings())
-	StartLadder.settle("auto", seen(), path, record)
-	check(GraphicsSettings.warm_up_in(path) == "off" and GraphicsSettings.land_detail_in(path) == GraphicsSettings.LAND_DETAIL_DEFAULT,
-		"a death in the warm-up writes the warm-up off and nothing else")
+	var again: Dictionary = StartLadder.settle("auto", seen(), path, record)
+	check(text().is_empty() and again["rung"] == StartLadder.AGAIN and str(again["note"]).contains("once more"),
+		"a first death in the warm-up writes nothing and says it is tried once more: %s" % again["note"])
+	var kept: Dictionary = StartLadder.read(record)
+	kept["open"] = died(StartLadder.WARM_PASS, settings())["open"]
+	StartLadder.write(record, kept)
+	check(StartLadder.settle("auto", seen(), path, record)["rung"] == StartLadder.MINIMUM
+		and GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path)) == "minimum" and GraphicsSettings.warm_up_in(path) == "on",
+		"a second in a row takes Minimum and the warm-up stays on")
+	fresh()
+	kept = died(StartLadder.WARM_PASS, settings())
+	kept[StartLadder.WARM_DEATHS] = 1
+	kept["watch"] = {"pid": OS.get_process_id()}
+	StartLadder.write(record, kept)
+	StartLadder.leave(StartLadder.WARM_PASS, record)
+	check(StartLadder.read(record)[StartLadder.WARM_DEATHS] == 0, "a warm-up gone through starts the count over")
+	StartLadder.write(record, kept)
+	StartLadder.closed(record)
+	check(StartLadder.read(record)[StartLadder.WARM_DEATHS] == 0 and not StartLadder.unfinished(record),
+		"and so does a game that ends by itself in it")
+	fresh()
+	leave_death(StartLadder.WARM_PASS, settings())
+	StartLadder.launch({"adapter": ADAPTER}, path, record)
+	StartLadder.watch(seen(), path, record)
+	check(StartLadder.read(record)[StartLadder.WARM_DEATHS] == 1, "a start through the launcher keeps the count")
+	StartLadder.begin(StartLadder.RENDERER, StartLadder.BY_RESTART, seen(), path, record, "mobile")
+	StartLadder.closed(record)
+	check(StartLadder.read(record)[StartLadder.WARM_DEATHS] == 1, "and so does a restart for another renderer")
+	OS.unset_environment(StartLadder.LAUNCH_ENV)
 	fresh()
 	GraphicsSettings.store(StartLadder.KEY, StartLadder.OFF, path)
 	var before: String = text()
@@ -329,7 +359,8 @@ func check_killed_at_each_stage() -> void:
 		var next: Dictionary = StartLadder.settle("auto", seen(), path, record)
 		check(next["died"] and next["stage"] == stage and str(next["note"]).contains(StartLadder.STAGE_WORDS[stage]),
 			"the start after it names the stage: %s" % next["note"])
-		check(text() != before, "and comes up on other settings (%s)" % next["rung"])
+		check((text() == before) == (stage == StartLadder.WARM_PASS) and (next["rung"] == StartLadder.AGAIN) == (stage == StartLadder.WARM_PASS),
+			"and comes up on other settings, but once more on the same after the warm-up (%s)" % next["rung"])
 		check(not StartLadder.unfinished(record) and StartLadder.read(record)["last"]["stage"] == stage,
 			"the record is closed and keeps what it found")
 		if stage == StartLadder.RENDERER:

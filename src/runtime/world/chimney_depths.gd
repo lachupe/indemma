@@ -187,9 +187,8 @@ static func multi(title: String, mesh: Mesh, places: Array[Transform3D], shades:
 		many.set_instance_transform(i, places[i])
 		var shade: float = shades[i] * fade(places[i].origin.y + RectIndex.units(origin).y, floor_y)
 		many.set_instance_color(i, Color(STONE.r * shade, STONE.g * shade, STONE.b * shade))
-	var node := MultiMeshInstance3D.new()
+	var node: MultiMeshInstance3D = DrawReach.batch(many, FarLevels.bias_of(places))
 	node.name = title
-	node.multimesh = many
 	DrawReach.none(node)
 	node.material_override = material
 	return node
