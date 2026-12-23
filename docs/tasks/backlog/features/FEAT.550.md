@@ -1,17 +1,15 @@
 ---
 id: "FEAT.550"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "mume-d5"
+owner: "unassigned"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-stage: "baking"
-branch: "feat/sound-takes-1222@9753d43f8f"
-worktree: "mume3d-sound"
-stage_note: "package nb031f"
-assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/sound-takes-1222@9753d43f8f", "started": "2026-12-23T14:02:03Z"}
+landed: "b53d8de6d127 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.550 — Action sounds: footsteps by ground, water and riding, items and shop, doors, character moments and UI, each group with its own switch
