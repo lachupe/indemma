@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-745"
 request_id: "a2b1dadfa68cd6299ba22cbb6671c3fc"
 requested_at: "2026-11-14T16:19:46Z"
+implementers: ["8e6e850d-ae1f-4f81-a3ea-1b8d1f3321f9", "mapedit-745"]
+stage: "in-progress"
+branch: "claude/mapedit-745-f289b5"
+worktree: "mapedit-745-f289b5"
+assignment: {"session": "8e6e850d-ae1f-4f81-a3ea-1b8d1f3321f9", "name": "mapedit-745", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-745-f289b5", "branch": "claude/mapedit-745-f289b5", "started": "2026-12-23T19:12:28Z"}
 ---
 
 # MAPEDIT.745 — exit south is not blocked
