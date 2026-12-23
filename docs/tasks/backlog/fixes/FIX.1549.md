@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Laptop Stabilization"
 verification: {"scenario": "A way whose words say slope keeps a slope"}
 topic_plan: "self"
 fast_check: "own test on the branch"
 deep_check: "landing gate"
+implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "Laptop Stabilization"]
+stage: "in-progress"
+branch: "fix/1549-worded-slope-stays-1223"
+worktree: "mume3d"
+assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1549-worded-slope-stays-1223", "started": "2026-12-23T20:09:53Z"}
 ---
 
 # FIX.1549 — A way down whose words say slope is shrunk to a hole when its room has no place for it (115143 down)
