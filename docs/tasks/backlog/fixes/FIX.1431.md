@@ -10,11 +10,12 @@ verification: {"scenario": "The player arriving in 17109, 4770 and 98277 stands 
 topic_plan: "self"
 fast_check: "a smoke of the arrival spot"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
 stage: "in-progress"
 branch: "fix/1431-1449-client-1223"
 worktree: "mume3d-bf-edit"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1431-1449-client-1223", "started": "2026-12-23T20:02:43Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "b8edce62b74f", "verdict": "land", "check": ["arrival_off_wells_smoke"], "source": "<storage>/topics/bugfixing-1223/review-edit2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1431 — The player's own arrival spot lies in a stairwell in 17109, 4770 and 98277
@@ -64,3 +65,14 @@ props, StandClear and arrivals by up or down.
 ## Note 2026-12-23
 
 Scope after review (2026-12-23): the first acceptance line holds for the level ways of 17109, 4770 and 98277. An arrival by a way up or down stays at the stair's mouth as on main. By a Python count 136 level points in 123 rooms lay in a well; 135 find a clear place 0.5 to 3.0 m off.
+
+## Independent review 2026-12-23 · b8edce62b74f · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: b8edce62b74f
+- verdict: land
+- check: arrival_off_wells_smoke
+- source: <storage>/topics/bugfixing-1223/review-edit2.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
