@@ -50,6 +50,11 @@ def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=
 
 
 
+def _whole():
+    jj, ii = np.mgrid[0:SHAPE[0], 0:SHAPE[1]]
+    return east_cells(BOX, ii), north_cells(BOX, jj)
+
+
 def _grid(letter):
     win = ml.window_of(PLATE, letter, BOX, bf.WINDOW_IN)
     j0, j1, i0, i1 = win
@@ -499,7 +504,7 @@ class OverTheLine(unittest.TestCase):
         self.assertTrue(row["on_water"])
         for key in ("inside", "moved", "unlaid", "no_ground"):
             self.assertNotIn(key, row)
-        under = (out >= -4.0) & (out <= 6.0) & (np.abs(along) <= 4.0) & (before > 15.0)
+        under = (out >= -4.0) & (out <= 6.0 + bf.POINT / 2.0) & (np.abs(along) <= 4.0) & (before > 15.0)
         self.assertTrue(under.any())
         self.assertTrue((laid == under).all())
         self.assertTrue((new[under] == 15.0).all())
@@ -516,6 +521,35 @@ class OverTheLine(unittest.TestCase):
     def test_the_line_is_refused_for_a_house_that_does_not_stand_from_the_water(self):
         with self.assertRaises(ValueError):
             self.lay(on_water=False)
+
+    def lay_all(self, depth, classes_wet=None):
+        ex, ny = _whole()
+        fine = np.where(ex > 5.5, 17.0, 13.0).astype(np.float32)
+        front = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "house", "on_water": True,
+                 "hand": {"width": 6.0, "depth": depth, "over_line": 4.0}}
+        rows = bf.lay_all([front], {"100": PLATE}, fine, BOX, ex < 5.5, [], [], np.zeros(SHAPE, bool), None, (), None, classes_wet)
+        out, along, _run = ml.frame(PLATE, "e", ex, ny)
+        return fine, rows[0], out, along
+
+    def row_past(self, least):
+        out = ml.frame(PLATE, "e", *_whole())[0]
+        return float(np.unique(out[out >= least]).min())
+
+    def test_no_land_shows_under_a_back_edge_just_short_of_a_point_row(self):
+        row_at = self.row_past(2.0)
+        fine, row, out, along = self.lay_all(row_at + 4.0 - 0.01)
+        under = (out >= 0.0) & (out <= row_at + 1e-6) & (np.abs(along) <= 3.0)
+        self.assertTrue((out[under] > row_at - 0.01).any())
+        self.assertTrue((fine[under] == 15.0).all(), row)
+        self.assertTrue((fine[out > row_at + 1e-6] != 15.0).all(), "never the row after it")
+
+    def test_dry_land_in_a_water_texel_is_cut(self):
+        ex = _whole()[0]
+        texels = np.ones(SHAPE, bool)
+        fine, row, out, along = self.lay_all(7.0, texels)
+        under = (out >= 0.0) & (out <= 3.0) & (np.abs(along) <= 3.0)
+        self.assertTrue(under.any() and (ex[under] > 5.5).all())
+        self.assertTrue((fine[under] == 15.0).all(), row)
 
     def test_the_line_is_a_hand_key_and_no_house_stands_wholly_behind_it(self):
         self.assertIn("over_line", bf.HAND_KEYS)

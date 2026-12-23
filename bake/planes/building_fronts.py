@@ -548,7 +548,7 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
             return None
         return house_faults.clash(house_faults.box_cells(trial, m["side"], plate), str(m["room"]), houses)
     if "over_line" in hand:
-        return from_water(m, row, hd, out, along, floor, held, width, depth, at0, wet)
+        return from_water(m, row, hd, out, along, floor, held, width, depth, at0)
     sx, sy = NORMAL[m["side"]]
     tx, ty = (0, 1) if m["side"] in "ew" else (1, 0)
     cx, cy = ml.middle(plate)
@@ -656,7 +656,7 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     return None, row, None
 
 
-def from_water(m, row, hd, out, along, floor, held, width, depth, at, wet):
+def from_water(m, row, hd, out, along, floor, held, width, depth, at):
     from bake.planes import mouth_land as ml
     past = float(m["hand"]["over_line"])
     if not m.get("on_water") or not 0.0 < past < depth:
@@ -665,9 +665,7 @@ def from_water(m, row, hd, out, along, floor, held, width, depth, at, wet):
     row.update(width=round(width, 2), depth=round(depth, 2), gap=-past, on_water=True)
     if at:
         row["along"] = round(at, 2)
-    high = (out >= -past) & (out <= depth - past) & (np.abs(along - at) <= width / 2.0) & (hd > floor) & ~held
-    if wet is not None:
-        high &= ~wet
+    high = (out >= -past) & (out <= depth - past + POINT / 2.0) & (np.abs(along - at) <= width / 2.0) & (hd > floor) & ~held
     if not high.any():
         return None, row, None
     new = np.where(high, floor, hd)
@@ -963,9 +961,10 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid="the window leaves the map")))
             continue
         wet_here = wet[j0:j1, i0:i1]
+        texels = None if "over_line" in (m.get("hand") or {}) else classes_wet
         class_here = None
-        if classes_wet is not None and reads_class_water(dict(zip(("width", "depth"), size_of(m)))):
-            class_here = classes_wet[j0:j1, i0:i1]
+        if texels is not None and reads_class_water(dict(zip(("width", "depth"), size_of(m)))):
+            class_here = texels[j0:j1, i0:i1]
             wet_here = wet_here | class_here
         keep = held[j0:j1, i0:i1] | wet_here | ml.corridor_lines(
             [r for r in ml.near_rows(corridors, boxes, win, box) if {str(r[0]), str(r[1])} != {str(m["room"]), ml.across_of({"key": m["key"], "room": m["room"]})}], win, box)
@@ -994,8 +993,8 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
                 keep[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
         new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box, keep, m["key"],
                              wet_here, house_doors, own_core, houses, class_here, rise)
-        if row is not None and classes_wet is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
-            drawn_wet = classes_wet[j0:j1, i0:i1]
+        if row is not None and texels is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
+            drawn_wet = texels[j0:j1, i0:i1]
             new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box,
                                  keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses, drawn_wet, rise)
         if row is None:
