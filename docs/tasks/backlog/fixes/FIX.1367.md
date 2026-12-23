@@ -70,3 +70,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Finding 2026-12-23 (Mapedits)
+
+Not fixed. 109989's floor 5.02 is wanted (the deck stands on the tree); the defect is that nothing under bake/land reads aloft, so the same floor is stamped as land. 44 aloft rooms have such land. A room that lays no land must also stop owning it in fine.stamped_rooms, land_lay, land_stage, story and ground_choice, so it wakes 5h and 5. Proposed design and the 44 rooms: <storage>/mapedit-batch/1223/reports/land.md. Offered to the Bake session.
