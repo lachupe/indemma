@@ -11,10 +11,11 @@ verification: {"visual": "The rock floor of room 5615 before and after, the same
 fast_check: "shader_compile_smoke on the three renderers"
 deep_check: "5615 picture pair for the user's look; glbench before and after"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
-stage: "in-progress"
-branch: "perf/181-rock-land-1223"
+stage: "handed-over"
+branch: "perf/181-rock-land-1223@ec19341589c52c83b097b680971e165c3eaf6b88"
 worktree: "mume3d-rock-land"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-rock-land", "branch": "perf/181-rock-land-1223", "started": "2026-12-23T20:37:51Z"}
+stage_note: "landing gate 14 of 14 and 28 Python modules, drawn tests 4 of 4 on the exact tip"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-rock-land", "branch": "perf/181-rock-land-1223@ec19341589c52c83b097b680971e165c3eaf6b88", "started": "2026-12-23T22:00:07Z"}
 ---
 
 # PERF.181 — Rock floor: 55 noises a pixel replaced by one prepared noise tile
