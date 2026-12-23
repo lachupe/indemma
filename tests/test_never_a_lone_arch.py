@@ -93,19 +93,26 @@ def arch_judgements(head, rec):
         arch = [i for i in ii if roles[i] == 'kit_door' or key in framed and roles[i] in fr.FRAME_ROLES]
         if not arch:
             continue
+        xs, ys = at['x'][ii], at['y'][ii]
+        axis, heading = (at['x'], 0.0) if np.ptp(xs) >= np.ptp(ys) else (at['y'], math.pi / 2.0)
+        uc = float(np.mean([axis[i] for i in arch]))
         lead = max(arch, key=lambda i: rec['w'][i])
         x, y, yaw = at['x'][lead], at['y'][lead], rec['yaw'][lead] / 65535.0 * math.tau
+        if math.cos(yaw - heading) < 0.0:
+            yaw += math.pi
         s, half, v, thick = drawn_spans(at, rec, depths, np.array(arch), x, y, yaw)
         lo, hi, back, front = (s - half).min(), (s + half).max(), (v - thick).min(), (v + thick).max()
         mid = (lo + hi) / 2.0
         reach = math.hypot(max(-lo, hi), max(-back, front)) + course_reach
         near = [i for cx in range(int((x - reach) // COURSE_CELL), int((x + reach) // COURSE_CELL) + 1)
                 for cy in range(int((y - reach) // COURSE_CELL), int((y + reach) // COURSE_CELL) + 1)
-                for i in cells.get((int(at['frame'][lead]), int(at['storey'][lead]), cx, cy), ())]
+                for i in cells.get((int(at['frame'][lead]), int(at['storey'][lead]), cx, cy), ()) if rec['edge'][i] != e]
         s, half, v, thick = drawn_spans(at, rec, depths, np.array(near, int), x, y, yaw)
-        on_line = (v + thick >= back - rounding) & (v - thick <= front + rounding)
-        walled[key] = bool(np.any(on_line & (s < mid) & (s + half >= lo - rounding))
-                           and np.any(on_line & (s > mid) & (s - half <= hi + rounding)))
+        touching = ((v + thick >= back - rounding) & (v - thick <= front + rounding)
+                    & (s + half >= lo - rounding) & (s - half <= hi + rounding))
+        own = [(float(axis[i]), roles[i]) for i in ii]
+        other = [(uc + float(u) - mid, roles[near[n]]) for n, u in enumerate(s) if touching[n]]
+        walled[key] = fr.walled_both_sides([type('P', (), {'u': u, 'role': role}) for u, role in own + other], uc)
     return walled
 
 
@@ -128,12 +135,28 @@ class NeverALoneArch(unittest.TestCase):
 
     def test_the_census_finds_an_arch_piece_without_wall_on_both_sides(self):
         arch = [1.0, 3.0, 'archway', '', {'frame': 'arch'}]
-        head, rec = side_file([('a', 'core', 10.0, 5.0), ('a', 'frame', 12.0, 5.0), ('a', 'lintel', 12.0, 5.0), ('a', 'core', 14.0, 5.0),
-                               ('b', 'frame', 12.0, 20.0), ('b', 'core', 14.0, 20.0),
-                               ('c', 'kit_wall', 30.0, 10.0, 90), ('c', 'kit_door', 30.0, 12.0, 90), ('c', 'kit_wall', 30.0, 14.0, 90),
-                               ('d', 'kit_door', 40.0, 12.0, 90), ('d', 'kit_post', 40.0, 14.0, 90)],
+        head, rec = side_file([('a', 'core', 10.0, 5.0), ('a', 'frame', 12.0, 5.0), ('a', 'lintel', 12.5, 5.0), ('a', 'core', 15.0, 5.0),
+                               ('b', 'frame', 12.0, 20.0), ('b', 'core', 15.0, 20.0),
+                               ('c', 'kit_wall', 30.0, 10.0), ('c', 'kit_door', 30.0, 12.0), ('c', 'kit_wall', 30.0, 14.0),
+                               ('d', 'kit_door', 40.0, 12.0), ('d', 'kit_post', 40.0, 14.0)],
                               {'a': arch, 'b': arch})
         self.assertEqual(lone_arch_pieces(head, rec), ['b', 'd'])
+
+    def test_wall_under_the_arch_key_counts_on_either_side_of_it_however_far(self):
+        for name, west, east in (('far along the line', (5.0, 5.0), (20.0, 5.0)), ('off the line', (10.0, 8.0), (14.0, 8.0))):
+            with self.subTest(name):
+                head, rec = side_file([('arch', 'kit_door', 12.0, 5.0), ('arch', 'kit_wall', *west), ('arch', 'kit_wall', *east)], {})
+                self.assertEqual(lone_arch_pieces(head, rec), [])
+        head, rec = side_file([('arch', 'kit_door', 12.0, 5.0), ('arch', 'kit_wall', 8.0, 5.0), ('arch', 'kit_wall', 10.0, 5.0)], {})
+        self.assertEqual(lone_arch_pieces(head, rec), ['arch'])
+
+    def test_own_wall_on_one_side_and_touching_wall_of_another_key_on_the_other_count_together(self):
+        for turn in (0, 180):
+            for own, other, lone in ((5.0, 14.0, []), (20.0, 10.0, []), (5.0, 15.0, ['arch']), (20.0, 14.0, ['arch'])):
+                with self.subTest(turn=turn, own=own, other=other):
+                    head, rec = side_file([('arch', 'kit_door', 12.0, 5.0, turn), ('arch', 'kit_wall', own, 5.0),
+                                           ('next', 'kit_wall', other, 5.0)], {})
+                    self.assertEqual(lone_arch_pieces(head, rec), lone)
 
     def test_wall_on_the_arch_line_counts_whichever_key_holds_it(self):
         head, rec = side_file([('arch', 'kit_door', 12.0, 5.0), ('west', 'kit_wall', 10.0, 5.0), ('east', 'kit_wall', 14.0, 5.0)], {})
