@@ -7340,6 +7340,25 @@
    "state": "open"
   },
   {
+   "id": "prop.afloat",
+   "sees": "where a floating prop (a rules.json kind with `floats`, the water lilies) lies: at the drawn water's surface and only where its whole footprint is over water; a room with no such place draws none",
+   "stage": "runtime props",
+   "owner": "src/runtime/rooms/prop_slots.gd:floating_slot",
+   "record": "water_sheet.bin and water.bin (the world's water), frame_land.bin (a frame's water); the bake plans no pose for a floating kind",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "bake/room_tiles/room_emit.gd:prop_plan"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/props_placed_smoke.gd"
+   ],
+   "drawn_check": "tests/props_placed_smoke.gd check_floating() (every floating prop of the built map lies at its water's surface, its footprint over water)",
+   "ticket": "FIX.1552",
+   "state": "settled"
+  },
+  {
    "id": "prop.wall_seat",
    "sees": "where a thing at a wall stands in a cave shell's room: on its rock, its keep off it, or nowhere where the rock fills the wall's line (never inside the rock); a set of columns the words lay out (MapProps.arrange()) is drawn back towards the room's middle until it stands clear (CaveRoomField.clear_of_rock())",
    "stage": "runtime props",

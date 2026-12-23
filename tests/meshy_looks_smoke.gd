@@ -243,8 +243,6 @@ func check_from_images() -> void:
 	var made: Array[String] = ["img_pool_rock_rim", "img_mailbox_pigeonholes", "img_crops_wheat_patch", "img_chair_plain_oak", "img_counter_plank"]
 	for model: String in made:
 		check(NatureKit.has(model) and NatureMeshes.mesh(model) != null, "The model %s is installed and loads" % model)
-	# The pool: the rock-rimmed water 2.2 across, its rocks about half a metre over the ground and its water at it,
-	# two reed clumps, a grass tuft and two lily pads; murky the same, frozen the built ice alone.
 	var pool: Node3D = stood("pool", "")
 	check(pieces_of(pool, ["img_pool_rock_rim"]).size() == 1 and pieces_of(pool, ["reed"]).size() == 2
 		and pieces_of(pool, ["tevy_water_lily_pads"]).size() == 1 and pieces_of(pool, ["rustic_grass_tuft_large"]).size() == 1,

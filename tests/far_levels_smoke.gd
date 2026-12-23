@@ -136,15 +136,32 @@ func check_levels_rule() -> void:
 	var small := BoxMesh.new()
 	check(FarLevels.with_levels(small) == small, "a light mesh (a box) is kept as it is")
 
+func box_scene(size: Vector3) -> PackedScene:
+	var box := BoxMesh.new()
+	box.size = size
+	var source := ArrayMesh.new()
+	source.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, box.get_mesh_arrays())
+	var holder := Node3D.new()
+	var piece := MeshInstance3D.new()
+	piece.mesh = source
+	holder.add_child(piece)
+	piece.owner = holder
+	var scene := PackedScene.new()
+	scene.pack(holder)
+	holder.free()
+	return scene
+
 func check_level_size() -> void:
-	var long_side: float = 2.0
-	var flat: float = NatureMeshes.level_size(Vector3(long_side, long_side * 0.05, long_side * 0.5))
-	check(is_equal_approx(flat, long_side), "a flat plant's levels follow its longest side (%.3f of %.3f)" % [flat, long_side])
-	var turned: float = NatureMeshes.level_size(Vector3(long_side * 0.5, long_side * 0.05, long_side))
-	check(is_equal_approx(turned, long_side), "whichever way the long side lies (%.3f of %.3f)" % [turned, long_side])
-	for tall: Vector3 in [Vector3(1.0, 3.0, 1.0), Vector3(1.4, 1.0, 1.2)]:
-		var by_height: float = NatureMeshes.level_size(tall)
-		check(is_equal_approx(by_height, tall.y), "a standing plant's levels follow its height (%.3f of %.3f)" % [by_height, tall.y])
+	var measures: Dictionary[Vector3, float] = {Vector3(2.0, 0.1, 1.0): 2.0, Vector3(1.0, 0.1, 2.0): 2.0,
+		Vector3(1.0, 3.0, 1.0): 3.0, Vector3(1.4, 1.0, 1.2): 1.0}
+	for size: Vector3 in measures:
+		var made: Mesh = NatureMeshes.from_scene(box_scene(size), {"lod": ["level"]}, {"level": box_scene(size)})
+		var levels: Dictionary = (made.get_meta(GpuReadback.WHOLE) as Array)[0]
+		var keys: Array = levels.keys()
+		check(keys.size() == 1, "a mesh of %s is built with its one level (%d)" % [size, keys.size()])
+		var distance: float = keys[0] if not keys.is_empty() else 0.0
+		var wanted: float = measures[size] / NatureMeshes.LEVEL_PIXELS[0]
+		check(is_equal_approx(distance, wanted), "a model of %s changes level by %.2f of its size: %.5f, wanted %.5f" % [size, measures[size], distance, wanted])
 
 func check_full_points() -> void:
 	var near: Array = []

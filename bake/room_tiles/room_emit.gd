@@ -84,7 +84,7 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	for item: Dictionary in PropPlan.spaced_first(loose):
 		var name: String = str(item["prop"])
 		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(name))
-		if spec.is_empty() or item.has("on") or not PropNames.side_of(name).is_empty():
+		if spec.is_empty() or bool(spec.get("floats", false)) or item.has("on") or not PropNames.side_of(name).is_empty():
 			continue
 		spec = PropPlan.under_roof(spec, ground.sky, PropNames.appearance_of(name))
 		var place: String = str(spec.get("place", "edge"))

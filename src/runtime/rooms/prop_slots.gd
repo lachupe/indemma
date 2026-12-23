@@ -674,6 +674,78 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 	return {"position": Vector3(point.x, float(choice[0]["level"]), point.z), "yaw": yaw, "side": -1,
 		"afloat": str(choice[0]["across"])}
 
+const FLOAT_RIM: Array[Vector2] = [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(0.707, 0.707),
+	Vector2(0.707, -0.707), Vector2(-0.707, 0.707), Vector2(-0.707, -0.707)]
+
+static func floating_slot(room: MapRoomView, catalogue: MapCatalogue, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3],
+		rng: RandomNumberGenerator, toward: String, pinned: Array) -> Dictionary:
+	var candidates: Array[Dictionary] = []
+	if pinned.is_empty():
+		var radius: float = float(spec.get("footprint", 0.5))
+		candidates = floor_order(str(spec.get("place", "edge")), spec, radius, sides, room.anchors, rng)
+		var rest: Array[Dictionary] = gap_slots(radius)
+		shuffle(rest, rng)
+		candidates.append_array(rest)
+		if not toward_direction(toward).is_zero_approx():
+			candidates = nearest_first(candidates, toward_direction(toward))
+	else:
+		candidates.append(pinned_slot(pinned))
+	for candidate: Dictionary in candidates:
+		var level: float = floating_level(room, catalogue, spec, candidate)
+		if is_nan(level) or (pinned.is_empty() and not usable(room, candidate, spec, taken)):
+			continue
+		var slot: Dictionary = candidate.duplicate()
+		var at: Vector3 = slot["position"]
+		slot["position"] = Vector3(at.x, level, at.z)
+		slot["floating"] = true
+		return slot
+	return {}
+
+static func floating_level(room: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, candidate: Dictionary) -> float:
+	var points: Array[Vector3] = []
+	for circle: Vector3 in footprints(spec, candidate):
+		for rim: Vector2 in FLOAT_RIM:
+			points.append(Vector3(circle.x + rim.x * circle.z, 0.0, circle.y + rim.y * circle.z))
+	if points.is_empty():
+		return NAN
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(room.id)
+	if frame == MapLayout.WORLD and room.surfaced:
+		return world_water_level(layout, room.id, points, candidate["position"])
+	if frame != MapLayout.WORLD and FrameLandFile.sheet_room(layout, room.id):
+		return frame_water_level(layout, room.id, points)
+	return painted_water_level(room, catalogue, spec, candidate)
+
+static func world_water_level(layout: MapLayout, id: String, points: Array[Vector3], middle: Vector3) -> float:
+	var placed: Transform3D = RectIndex.room_transform(layout, id)
+	for point: Vector3 in points:
+		var world: Vector3 = placed * point
+		if is_nan(layout.ground.water_over(world.x, world.z)):
+			return NAN
+	var centre: Vector3 = placed * Vector3(middle.x, 0.0, middle.z)
+	return layout.ground.water_over(centre.x, centre.z) - placed.origin.y
+
+static func frame_water_level(layout: MapLayout, id: String, points: Array[Vector3]) -> float:
+	var frame: StringName = layout.frame_of(id)
+	var lands: FrameLandFile = FrameLandFile.of(layout.catalogue())
+	var middle: Vector2 = layout.rect_of(id).get_center()
+	var body: Dictionary = lands.body_at(frame, middle)
+	var placed: Transform3D = RectIndex.room_transform(layout, id, frame)
+	for point: Vector3 in points:
+		var across: Vector3 = placed.basis * point
+		if not lands.wet_at(frame, middle + Vector2(0.5, 0.5) + Vector2(across.x, -across.z) / Grid.SIZE, int(body["id"])):
+			return NAN
+	return float(body["level"]) - placed.origin.y
+
+static func painted_water_level(room: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, candidate: Dictionary) -> float:
+	var terrain: String = catalogue.field(room.id, "terrain", "")
+	var pooled: bool = room.has_meta("pool") or Vector4(GroundField.inputs_of(room).get("pool", Vector4.ZERO)) != Vector4.ZERO
+	if not room.deck_front.is_empty() or not (pooled or terrain in AFLOAT_TERRAINS):
+		return NAN
+	if (pooled or terrain != "SHALLOW") and ashore(room, catalogue, spec, candidate, BakedRooms.vector(catalogue, room.id, "water_kinds")):
+		return NAN
+	return DrawnGround.in_room(room, candidate["position"])
+
 static func moorings(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
 	var own_cell: Vector3i = layout.cell_of(id)
