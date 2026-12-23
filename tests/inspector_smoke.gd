@@ -385,6 +385,9 @@ func name_cut_over_two_reads() -> void:
 			entries.append({"n": entries.size() + 1, "t": 1.0, "from": MumeLink.FROM_MUME, "at": at, "bytes": Marshalls.raw_to_base64(piece.to_utf8_buffer())})
 		at += piece.length()
 	entries.append({"n": entries.size() + 1, "t": 1.0, "from": "core", "package": "X", "payload": "", "shown": {"main": ["here."]}, "made": {"cause": "line", "from": 0, "to": at, "since": 0}})
+	entries.append({"n": entries.size() + 1, "t": 1.0, "from": "core", "package": "X", "payload": "{\"text\":\"#90 and byte 900\"}"})
+	check(LineTrace.of(entries, "#90").has("error") and LineTrace.of(entries, "byte 900").has("error"), "an entry or a byte the record no longer holds is not answered with other words")
+	check(LineTrace.of(entries, "90 and").has("found"), "while words are")
 	var told: Dictionary = LineTrace.of(entries, "here.", [PackedStringArray(["Merriwag", Inspector.ACCOUNT])])
 	var line: Dictionary = told["line"]
 	check(str(line["original"]) == "You are <account> here.\\r\\n" and str(line["ending"]) == "\\r\\n" and not line.has("missing"), "a name cut over two reads is masked, what follows it stays: %s" % line)

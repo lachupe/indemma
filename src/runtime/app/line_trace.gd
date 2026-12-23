@@ -64,20 +64,22 @@ static func connections(entries: Array) -> PackedInt32Array:
 	return spans
 
 static func found_in(entries: Array, wanted: String) -> PackedInt32Array:
+	var numbered: bool = wanted.begins_with(ENTRY) and wanted.substr(1).is_valid_int()
+	var placed: bool = wanted.begins_with(BYTE) and wanted.substr(BYTE.length()).is_valid_int()
 	var on_screen: PackedInt32Array = []
 	for index: int in range(entries.size() - 1, -1, -1):
 		var entry: Dictionary = entries[index]
-		if wanted.begins_with(ENTRY) and wanted.substr(1).is_valid_int():
+		if numbered:
 			if number_of(entry, "n") == wanted.substr(1).to_int():
 				on_screen.append(index)
-		elif wanted.begins_with(BYTE) and wanted.substr(BYTE.length()).is_valid_int():
+		elif placed:
 			var made: Dictionary = entry.get("made", {})
 			var place: int = wanted.substr(BYTE.length()).to_int()
 			if str(made.get("cause", "")) in PLACED and number_of(made, "from") >= 0 and number_of(made, "from") <= place and place < number_of(made, "to"):
 				on_screen.append(index)
 		elif not wanted.is_empty() and says(screen_words(entry), wanted):
 			on_screen.append(index)
-	return on_screen if not on_screen.is_empty() or wanted.is_empty() else in_packages(entries, wanted)
+	return on_screen if numbered or placed or wanted.is_empty() or not on_screen.is_empty() else in_packages(entries, wanted)
 
 static func in_packages(entries: Array, wanted: String) -> PackedInt32Array:
 	var found: PackedInt32Array = []
