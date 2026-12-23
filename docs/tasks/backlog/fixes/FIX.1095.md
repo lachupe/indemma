@@ -1,7 +1,7 @@
 ---
 id: "FIX.1095"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"visual": "The east rock door fits the falls in 12353 and the pic
 topic_plan: "self"
 fast_check: "Run rock_door_size_smoke for doorway bounds and pictured West-gate dimensions."
 deep_check: "Run way_object_smoke and inspect whole-room east-facing views in 12353 and 14967 with found doors visible."
-implementers: ["11ad90ad-9e7e-4fca-8298-1fbc118a3cd9", "1fad1507-6854-5983-b851-e93746d39bdd", "coordinator-1417f3c6c2d2", "fix-1095-rock-door", "local_fix-1095"]
 landed: "fc5e2bed070b 2026-12-20"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 The east rock door fits the falls in 12353 and the pictured West-gate in 14967 retains its opening and face. \u00b7 capture --queue"
+implementers: ["11ad90ad-9e7e-4fca-8298-1fbc118a3cd9", "1fad1507-6854-5983-b851-e93746d39bdd", "coordinator-1417f3c6c2d2", "fix-1095-rock-door", "local_fix-1095"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_edges_sides.py", "way_object_smoke", "rock_door_size_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "fc5e2bed070b 2026-12-20", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1095 — A found rock door's face is sized from the West-gate, not its own doorway (12353 Glanduin falls, MAPEDIT.465)
@@ -98,3 +98,14 @@ The user's words (tools/accept.py, 2026-12-15-1938.json):
 ## Branch notes 2026-12-16 (branch cleanup)
 
 See FIX.1020: the branch fix/falls-rockdoor-size (deleted) carried its proof that this fix turned buildings_smoke green on the 2026-12-11 bake.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_edges_sides.py, way_object_smoke, rock_door_size_smoke
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
