@@ -142,6 +142,10 @@ class PatchChecks(unittest.TestCase):
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/unregistered.tscn"))
         self.assertFalse(oc.valid_value("house_model", "res://scenes/world.tscn"))
 
+    def test_a_waterfall_down_a_wall_names_its_side(self):
+        self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))
+        self.assertFalse(oc.valid_waterfall({"side": "", "partner": "wall"}))
+
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))
 
