@@ -16,7 +16,7 @@ sys.path[:0] = [ROOT]
 from bake.shared import map_seed  # noqa: E402
 from bake.shared.map_seed import Exit, Room, Seed  # noqa: E402
 from tools import play_story  # noqa: E402
-from tools.play_server import attendance, front, joined, plans, reactions, relay, server, stand_in, wire  # noqa: E402
+from tools.play_server import attendance, front, plans, reactions, relay, server, stand_in, way_in, wire  # noqa: E402
 
 
 def room(number, name, exits, flags=()):
@@ -385,81 +385,88 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(guard.shown("secret"), "<pass phrase>")
 
 
+class Game:
+    def __init__(self, about=True):
+        self.about, self.asked, self.writer = about, [], None
+
+    async def open(self):
+        self.listening = await asyncio.start_server(self.serve, "127.0.0.1", 0)
+        self.port = self.listening.sockets[0].getsockname()[1]
+        return self
+
+    async def serve(self, reader, writer):
+        self.writer, split = writer, wire.Splitter()
+        writer.write(wire.option(wire.WILL, wire.GMCP) + wire.text("Connected to the running game.\r\n"))
+        if not self.about:
+            writer.close()
+            return
+        while data := await reader.read(65536):
+            for kind, value in split.feed(data):
+                if kind == "block":
+                    asked = json.loads(wire.package_of(value[1])[1])
+                    self.asked.append((asked["word"], asked["rest"]))
+                    told = {"about": {"version": "9"}, "look": {"value": "caf\u00e9"}, "state": {"value": "x" * (3 << 20)}}.get(asked["word"], {})
+                    writer.write(wire.gmcp("Indemma.Answer", {"id": asked["id"], "ok": asked["word"] != "nothing", **told}))
+        writer.close()
+
+
 class Joining(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.folder = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.folder)
-        self.released = os.path.join(self.folder, "indemma")
-        self.checkout = os.path.join(self.folder, "godot", "app_userdata", "Indemma")
-        for game in (self.released, self.checkout):
-            os.makedirs(game)
-        patch = mock.patch.dict(os.environ, {"INDEMMA_PLAY_RUN": self.folder, "XDG_DATA_HOME": self.folder})
+        patch = mock.patch.dict(os.environ, {"INDEMMA_PLAY_RUN": self.folder})
         patch.start()
         self.addCleanup(patch.stop)
-        self.one = server.PlayServer("j", server.JOINED, self.folder)
-        await self.one.open()
-        self.addAsyncCleanup(self.one.stop)
 
-    def calls(self):
-        return [os.path.join(game, "inspector", "join.json") for game in (self.released, self.checkout)]
+    async def join(self, port):
+        one = server.PlayServer("j", server.JOINED, self.folder, port=port)
+        await one.open()
+        self.addAsyncCleanup(one.stop)
+        return one
 
-    async def visit(self, token):
-        reader, writer = await asyncio.open_connection("127.0.0.1", self.one.drive_port)
-        writer.write(json.dumps({"token": token}).encode() + b"\n")
-        await writer.drain()
-        return reader, writer
+    async def game(self, about=True):
+        one = await Game(about).open()
+        self.addCleanup(one.listening.close)
+        return one
 
-    async def test_released_games_and_checkouts_are_both_called_in_private(self):
-        for path in self.calls():
-            with open(path) as handle:
-                self.assertEqual(json.load(handle), {"port": self.one.drive_port, "token": self.one.token, "answer": self.one.answer_token})
-            self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+    async def test_a_session_joins_a_game_as_a_client_and_is_answered(self):
+        game = await self.game()
+        one = await self.join(game.port)
+        self.assertTrue((await one.answer({"command": "ready 5"}))["ok"])
+        self.assertEqual((await one.answer({"command": "look x"}))["value"], "caf\u00e9")
+        self.assertEqual(len((await one.answer({"command": "state"}))["value"]), 3 << 20)
+        self.assertFalse((await one.answer({"command": "nothing"}))["ok"])
+        self.assertEqual(game.asked[:3], [("flow", "on"), ("about", ""), ("look", "x")])
+        self.assertEqual(len(game.asked), 5)
 
-    async def test_the_first_game_to_answer_ends_the_call(self):
-        reader, writer = await self.visit(self.one.token)
-        writer.write(json.dumps({"ready": True, "problem": "", "about": {"version": "9"}}).encode() + b"\n")
-        await writer.drain()
-        self.assertTrue((await self.one.answer({"command": "ready 5"}))["ok"])
-        self.assertFalse(any(os.path.exists(path) for path in self.calls()))
-        writer.close()
+    async def test_what_flows_in_the_game_is_recorded(self):
+        game = await self.game()
+        one = await self.join(game.port)
+        await one.answer({"command": "ready 5"})
+        game.writer.write(wire.gmcp("Indemma.Flow", {"from": "engine", "changed": {"clock.hour": [1, 2]}}))
+        self.assertTrue((await one.answer({"command": "expect 3s from=engine clock.hour"}))["ok"])
 
-    async def test_the_server_shows_the_game_that_it_wrote_the_call(self):
-        reader, writer = await self.visit(self.one.token)
-        self.assertEqual(await asyncio.wait_for(reader.readline(), 5), self.one.answer_token.encode() + b"\n")
-        writer.close()
+    async def test_where_no_game_listens_it_says_what_to_switch_on(self):
+        one = await self.join(way_in.free_port())
+        answer = await one.answer({"command": "ready 5"})
+        self.assertFalse(answer["ok"])
+        self.assertIn("Let another client connect", answer["error"])
 
-    async def test_a_call_that_nobody_takes_is_taken_back(self):
-        with mock.patch.object(server, "CALL_S", 0):
-            await self.one.watch_call()
-        self.assertTrue(self.one.stopped.is_set())
-        self.assertFalse(any(os.path.exists(path) for path in self.calls()))
+    async def test_a_game_that_has_a_client_turns_it_away(self):
+        one = await self.join((await self.game(about=False)).port)
+        self.assertIn("another client", (await one.answer({"command": "ready 5"}))["error"])
 
-    async def test_another_server_s_call_stays(self):
-        with open(self.calls()[0], "w") as handle:
-            json.dump({"port": 1, "token": "other"}, handle)
-        joined.take_back(self.one.token)
-        self.assertEqual([os.path.exists(path) for path in self.calls()], [True, False])
-
-    async def test_a_call_that_cannot_be_written_everywhere_is_taken_back(self):
-        os.remove(self.calls()[1])
-        os.makedirs(self.calls()[1])
-        two = server.PlayServer("j2", server.JOINED, tempfile.mkdtemp(dir=self.folder))
-        with self.assertRaises(OSError):
-            await two.open()
-        self.assertFalse(os.path.exists(self.calls()[0]))
-        two.record.close()
-        for listening in (two.game, two.drive, two.control):
-            listening.close()
-
-    async def test_a_wrong_token_is_turned_away(self):
-        reader, writer = await self.visit("wrong")
-        self.assertEqual(await asyncio.wait_for(reader.read(), 5), b"")
-        self.assertTrue(all(os.path.exists(path) for path in self.calls()))
-        writer.close()
+    async def test_a_command_is_answered_when_the_game_leaves(self):
+        game = await self.game()
+        one = await self.join(game.port)
+        await one.answer({"command": "ready 5"})
+        game.writer.close()
+        self.assertFalse((await one.answer({"command": "look x"}))["ok"])
 
     async def test_the_visitor_neither_logs_in_nor_speaks_as_mume(self):
+        one = await self.join((await self.game()).port)
         for command in ("login", "enter", "world text A troll roars."):
-            self.assertFalse((await self.one.answer({"command": command}))["ok"], command)
+            self.assertFalse((await one.answer({"command": command}))["ok"], command)
 
 
 class Plans(unittest.TestCase):
