@@ -10,13 +10,13 @@ topic_plan: "docs/plan/shader-track.md"
 verification: {"measurement": "pixel difference 0 against main at a bare cave wall, a wall with each overlay (moss, dirt, slime, fungus, crust, crystal) and a cave floor, in game views and the GPU kit; ns per pixel before and after on the weak stand-in and the RTX (glbench)"}
 fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
 deep_check: "the pixel-difference views and glbench"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "in-progress"
-branch: "perf/192-cave-overlays-1222"
-worktree: "mume3d-cave-192"
-stage_note: "One worker with FIX.1436 (same shader); PERF.192 first, FIX.1436 on a branch on top of it."
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cave-192", "branch": "perf/192-cave-overlays-1222", "started": "2026-12-22T03:39:33Z"}
 worker_size: "medium"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "handed-over"
+branch: "land/shader-cheap-1223@c27b3b0e4b"
+worktree: "mume3d-cave-192"
+stage_note: "Pictures passed, gate passed 01:33 (session Shader)."
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cave-192", "branch": "land/shader-cheap-1223@c27b3b0e4b", "started": "2026-12-23T00:34:52Z"}
 ---
 
 # PERF.192 — Cave walls work out moss, slime, fungus, crust and crystal noise where there is none
