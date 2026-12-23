@@ -394,7 +394,6 @@ def result(ctx):
     if held is None:
         return None, ctx.canyon_report
     m = (held | ctx.hill_held) & ctx.region
-    ctx.report["hill_wall_points"] = int(np.count_nonzero(ctx.hill_held & ctx.region))
     jj, ii = np.nonzero(m)
     parts = ctx.canyon_part[jj, ii].astype(np.int8)
     hills = ctx.hill_held[jj, ii]

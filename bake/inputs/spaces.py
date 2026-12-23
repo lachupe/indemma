@@ -191,34 +191,6 @@ def land_cells(spaces):
     return [list(c) for c in sorted(out)]
 
 
-WAY_IN_REACH = 3        # cells: a space's front room stands for it to a room this near (a raised pair's reach, bake/land/room_heights.py)
-
-
-def way_in_of(spaces):
-    """{room of a space: the space's front room} of spaces_of()'s spaces: the front room stands for the space on the land. A room in two
-    spaces takes the front of the one whose id sorts last, whatever order the spaces come in."""
-    return {r: spaces[sid]["front"] for sid in sorted(spaces) if spaces[sid].get("front") for r in spaces[sid]["rooms"]}
-
-
-def cut_off_ways(rooms, inside, way_in):
-    """The ways of the rooms of `inside` that the spaces cut off from it, every exit of the room leading into a space the land leaves out, heard
-    through each space's front room (way_in_of()) where it stands within WAY_IN_REACH cells: {room: [(direction, front room, flags)]}. The Rock
-    Top 14719, whose one way is down into the Crevice in the Rock 14720 (a cave instance since FEAT.212 step 2), heard no room in the height
-    solve or the story and stood on the bare prior, 8.9 under the land round it (bake/land/pits.py's ringed stand; package s1126a's verify,
-    2026-11-26). One rule for the solve (room_heights()) and the story (story_links()). A room any exit joins to `inside` has none."""
-    out = {}
-    for i in inside if way_in else ():
-        room = rooms[i]
-        if any(t in inside and t != i for _d, targets, _f in room["exits"] for t in targets):
-            continue
-        for direction, targets, flags in room["exits"]:
-            for t in targets:
-                j = way_in.get(t)
-                if j in inside and j != i and max(abs(rooms[j]["x"] - room["x"]), abs(rooms[j]["y"] - room["y"])) <= WAY_IN_REACH:
-                    out.setdefault(i, []).append((direction, j, flags))
-    return out
-
-
 def land_floors(floors, frames, off=(), keep=()):
     """The floors (room id -> floor) of the rooms that stand on the world's land, for the side passes (bake/coarse_plan/coarse_bodies.py, bake/side_pieces/side_compose.py):
     a room with a floor that no local frame holds. `frames` is the edge bake's export (edges.json.gz `frames`, FrameGeometry.of(): every room
