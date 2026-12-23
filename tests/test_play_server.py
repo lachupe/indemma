@@ -583,6 +583,16 @@ class Joining(unittest.IsolatedAsyncioTestCase):
         game.writer.write(wire.gmcp("Indemma.Flow", {"from": "engine", "changed": {"clock.hour": [1, 2]}}))
         self.assertTrue((await one.answer({"command": "expect 3s from=engine clock.hour"}))["ok"])
 
+    async def test_a_message_that_cannot_be_read_is_named_in_the_record(self):
+        game = await self.game()
+        one = await self.join(game.port)
+        await one.answer({"command": "ready 5"})
+        game.writer.write(wire.gmcp("Indemma.Flow", {}).replace(b"{}", b'{"a": "\x01"}'))
+        deadline = time.monotonic() + 3
+        while not any("cannot be read" in str(e.get("error", "")) for e in one.record.entries) and time.monotonic() < deadline:
+            await asyncio.sleep(0.05)
+        self.assertTrue(any("cannot be read" in str(e.get("error", "")) for e in one.record.entries))
+
     async def test_the_games_own_bytes_are_kept_exact_and_read_as_mumes(self):
         game = await self.game()
         one = await self.join(game.port)

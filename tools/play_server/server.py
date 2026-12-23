@@ -210,9 +210,13 @@ class PlayServer:
         else:
             way.ask(FIRST, "own", self.token)
         self.driver = way
-        with contextlib.suppress(ConnectionError, ValueError):
+        try:
             async for package, message in way.told():
                 self.hear_game(package, message, joining)
+        except ConnectionError:
+            pass
+        except ValueError as error:
+            self.record.add("server", {"error": "the game sent what cannot be read: %s" % error})
         way.close()
         self.driver = None
         if not self.ready.is_set():

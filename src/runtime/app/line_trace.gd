@@ -30,8 +30,9 @@ static func of(entries: Array, wanted: String, secrets: Array[PackedStringArray]
 		return told
 	var here: Array[Dictionary] = []
 	for index: int in entries.size():
-		if spans[index] == span and (not (entries[index] as Dictionary).has("bytes") or near(entries[index] as Dictionary, from, to)):
-			here.append(entries[index])
+		var entry: Dictionary = entries[index]
+		if spans[index] == span and (not entry.has("bytes") or near(entry, from, to)):
+			here.append(entry)
 	here.assign(WireBytes.cleaned_entries(here, secrets))
 	told["cause"] = str(made["cause"])
 	told["line"] = original(here, from, to)
@@ -91,7 +92,8 @@ static func screen_words(entry: Dictionary) -> PackedStringArray:
 	var words: PackedStringArray = []
 	var shown: Dictionary = entry.get("shown", {})
 	for tab: String in shown:
-		words.append_array(PackedStringArray(shown[tab] as Array))
+		var lines: Array = shown[tab]
+		words.append_array(PackedStringArray(lines))
 	for step: Dictionary in entry.get("did", []):
 		if step.has("words"):
 			words.append(str(step["words"]))
@@ -165,7 +167,8 @@ static func around_secrets(bytes: PackedByteArray, size: int, start: int, end: i
 
 static func original(entries: Array[Dictionary], from: int, to: int) -> Dictionary:
 	var bytes: Dictionary = bytes_between(entries, from, to)
-	var told: Dictionary = {"from": from, "to": to, "original": bytes["text"], "ending": ending_of(bytes["last"] as PackedByteArray)}
+	var last: PackedByteArray = bytes["last"]
+	var told: Dictionary = {"from": from, "to": to, "original": bytes["text"], "ending": ending_of(last)}
 	if bytes["masked"]:
 		told["masked"] = true
 	if int(str(bytes["missing"])) > 0:
@@ -260,12 +263,15 @@ static func deed_words(done: Dictionary) -> String:
 		"judged":
 			var rules: Array[String] = []
 			for rule: Dictionary in done.get("rules", []):
-				rules.append("%s by %s" % [rule["field"], rule["source"] if not str(rule["source"]).is_empty() else rule["rule"]])
+				var by: String = str(rule["source"]) if not str(rule["source"]).is_empty() else str(rule["rule"])
+				rules.append("%s by %s" % [rule["field"], by if not by.is_empty() else "MMapper's ranking, no rule"])
 			var mark: String = ", marked %s" % JSON.stringify(done["mark"]) if done.has("mark") else ""
 			var hidden: String = ", so the Log leaves it out" if number_of(done, "level") == 0 else ""
-			return "judged as %s: level %d%s, to %s%s (%s)" % [done["kind"], number_of(done, "level"), hidden, done["zone"] if not str(done["zone"]).is_empty() else done["route"], mark, ", ".join(rules)]
+			return "judged%s: level %d%s, to %s%s (%s)" % ["" if str(done["kind"]).is_empty() else " as %s" % done["kind"], number_of(done, "level"), hidden, done["zone"] if not str(done["zone"]).is_empty() else done["route"], mark, ", ".join(rules)]
 		"matched":
-			return "matched the %s with %s" % [done["rule"], JSON.stringify(done["captures"])]
+			var captures: Dictionary = done["captures"]
+			var found: Array = captures.keys().filter(func(key: Variant) -> bool: return not str(captures[key]).is_empty())
+			return "matched the %s: %s" % [done["rule"], ", ".join(PackedStringArray(found.map(func(key: Variant) -> String: return "$%s = %s" % [key, captures[key]])))]
 		"ran":
 			return "ran %s: %s" % [done["rule"], done["commands"]]
 		"sound":

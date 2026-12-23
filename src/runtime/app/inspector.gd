@@ -144,7 +144,7 @@ func start_recording(wanted: bool, by: StringName) -> void:
 func listened_to() -> Array[Array]:
 	var link: MumeLink = ports.session.link_now()
 	var hud: Hud = ports.ui.hud
-		return [[link.package_judged, judged], [link.package_read, read_through], [link.package_sent, sent],
+	return [[link.package_judged, judged], [link.package_read, read_through], [link.package_sent, sent],
 		[link.wire_read, pass_read], [link.wire_passed, pass_wire],
 		[ports.session.readers.important_log.judged, line_judged],
 		[rules.action_matched, func(rule: String, line: String, captures: Dictionary) -> void: note("matched", {"rule": rule, "line": line, "captures": captures})],
@@ -165,11 +165,14 @@ func note(what: String, fields: Dictionary) -> void:
 	var steps: Array = _open.get_or_add("did", [])
 	steps.append(done)
 
+static func words_or_none(fields: Dictionary, key: String) -> String:
+	return "" if fields.get(key) == null else str(fields[key])
+
 func line_judged(fields: Dictionary, verdict: Dictionary) -> void:
 	var decided: Array[Dictionary] = []
 	for decision: Dictionary in verdict.get("decisions", []):
-		decided.append({"field": decision["field"], "source": TypedRead.text(decision, "source"), "rule": TypedRead.text(decision, "rule_id")})
-	var told: Dictionary = {"line": TypedRead.text(fields, "plain"), "kind": TypedRead.text(verdict, "kind_id"), "level": TypedRead.int_of(verdict, "level"),
+		decided.append({"field": decision["field"], "source": words_or_none(decision, "source"), "rule": words_or_none(decision, "rule_id")})
+	var told: Dictionary = {"line": TypedRead.text(fields, "plain"), "kind": words_or_none(verdict, "kind_id"), "level": TypedRead.int_of(verdict, "level"),
 		"route": TypedRead.text(fields, "route", "log"), "zone": TypedRead.text(verdict, "zone"), "rules": decided}
 	var style: Dictionary = TypedRead.dict(verdict, "style")
 	if not style.is_empty():
@@ -508,7 +511,7 @@ func save(label: String) -> Dictionary:
 static func write_moment(folder: String, kept: Array, told: Dictionary[String, Dictionary], secrets: Array[PackedStringArray]) -> bool:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in WireBytes.cleaned_entries(kept, secrets):
-		lines.append(JSON.stringify(entry) if entry.has("bytes") else without(JSON.stringify(entry), secrets))
+		lines.append(JsonFile.strict(JSON.stringify(entry) if entry.has("bytes") else without(JSON.stringify(entry), secrets)))
 	var written: bool = IoQueue.write_replace(folder.path_join("wire.jsonl"), "\n".join(lines) + "\n")
 	for word: String in told:
 		written = written and IoQueue.write_replace(folder.path_join(word + ".json"), JsonFile.text(told[word], JsonFile.Style.TAB, false))

@@ -313,8 +313,9 @@ func bytes_pass() -> void:
 
 func line_is_traced() -> void:
 	var first: String = "\u001b[31m<<< BAS"
-	var rest: String = "HED >>>\u001b[0m, says Quillon\r\n"
+	var rest: String = "HED >>>\u001b[0m, says Merriwag\r\n"
 	var whole: PackedByteArray = (first + rest).to_utf8_buffer()
+	link.wire_read.emit(900, 1, 1, 1000.0)
 	link.wire_read.emit(0, first.length(), first.length(), 1000.25)
 	link.wire_passed.emit(MumeLink.FROM_MUME, 0, first.to_utf8_buffer())
 	link.wire_read.emit(first.length(), rest.length(), 21, 1000.2514)
@@ -322,8 +323,8 @@ func line_is_traced() -> void:
 	app.commands.run_typed("#action BASHED={#show notice Get up!}")
 	await settle()
 	link.origin = {"cause": "line", "from": 0, "to": whole.size(), "since": 0, "t": 1000.252}
-	link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": "<<< BASHED >>>, says Quillon", "text": first + rest, "priority": 3, "route": "log", "seq": 90001, "tags": []}],
-		[Protocol.MMAPPER_TERMINAL_OUTPUT, {"text": first + rest, "source": "mume", "go_ahead": false}]])
+	link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": "<<< BASHED >>>, says Merriwag", "text": first + rest, "priority": 3, "route": "log", "seq": 90001, "tags": []}],
+		[Protocol.MMAPPER_TERMINAL_OUTPUT, {"text": first + rest, "source": "mud", "go_ahead": false}]])
 	link.origin = {"cause": "timer", "from": -1, "to": -1, "since": -1, "t": 1001.0}
 	link.feed([[Protocol.CHAR_VITALS, {"hp": 77}]])
 	link.origin = {}
@@ -338,7 +339,7 @@ func line_is_traced() -> void:
 	check(way.contains("joined after byte %d" % first.length()), "the joint is named: %s" % way)
 	check(way.contains("matched the action BASHED"), "the action that heard it")
 	check(way.contains("Get up!") and way.contains("a notice beside the player frame"), "what it showed, and where")
-	check(way.contains("judged as"), "the Log's verdict")
+	check(way.contains("judged: level 3, to log"), "the Log's verdict")
 	check(way.contains("on screen, tab main, line "), "the terminal's line")
 	check(way.contains("on screen, tab log, line "), "the Log's line")
 	var by_byte: Dictionary = await ask("trace", "byte 3")
@@ -346,10 +347,9 @@ func line_is_traced() -> void:
 	var place: Dictionary = await ask("trace", "\"hp\":77")
 	check(str(place.get("cause", "")).contains("timer") and not place.has("reads"), "what no byte caused says so: %s" % [place])
 	check(await refused("trace", "no such words") and await refused("trace", ""), "what is nowhere in the record is said to be")
-	app.inspector.keep_private("Quillon", false)
+	app.inspector.keep_private("Merriwag", false)
 	var hidden: String = JSON.stringify(await ask("trace", "BASHED >>>"))
-	check(not hidden.contains("Quillon") and hidden.contains("HED >>>"), "a name learnt later is masked in the trace, the rest stays: %s" % hidden.left(600))
-	app.inspector._names.erase("Quillon")
+	check(not hidden.contains("Merriwag") and hidden.contains("HED >>>"), "a name learnt later is masked in the trace, the rest stays: %s" % hidden.left(600))
 	app.commands.run_typed("#unaction BASHED")
 
 func cuts_hide_nothing() -> void:

@@ -15,5 +15,6 @@ func _initialize() -> void:
 		if entry is Dictionary:
 			entries.append(entry)
 	var told: Dictionary = LineTrace.of(entries, wanted)
-	print(told["error"] if told.has("error") else "\n".join(PackedStringArray(told["way"] as Array)))
+	var way: Array = told.get("way", [told.get("error", "")])
+	print("\n".join(PackedStringArray(way)))
 	quit(1 if told.has("error") else 0)

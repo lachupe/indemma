@@ -105,7 +105,7 @@ static func offer() -> PackedByteArray:
 	return PackedByteArray([IAC, WILL, CHARSET, IAC, WILL, GMCP])
 
 static func message(package: String, payload: Variant) -> PackedByteArray:
-	return PackedByteArray([IAC, SB, GMCP]) + (package + " " + JSON.stringify(payload)).to_utf8_buffer() + PackedByteArray([IAC, SE])
+	return PackedByteArray([IAC, SB, GMCP]) + (package + " " + JsonFile.strict(JSON.stringify(payload))).to_utf8_buffer() + PackedByteArray([IAC, SE])
 
 static func hides(on: bool) -> PackedByteArray:
 	return PackedByteArray([IAC, WILL if on else WONT, ECHO])
