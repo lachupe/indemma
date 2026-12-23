@@ -805,12 +805,12 @@ func menu() -> void:
 	var ids: Dictionary = {}
 	for line: String in edge.registry.tree():
 		ids[line.get_slice(" › ", line.get_slice_count(" › ") - 1)] = edge.registry.id_at(line)
-	check(edge.popup_of("Developer/Sky/Weather") != null and edge.popup_of(SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY + "/Lightning flashes") != null,
-		"Developer > Sky has its submenus, and Settings › Comfort the lightning's flashes")
+	check(edge.popup_of(MenuRegistry.DEVELOPER + "/Weather") != null and edge.popup_of(SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY + "/Lightning flashes") != null,
+		"the Developer page has the sky preview's lists, and Settings › Comfort the lightning's flashes")
 	for label: String in ["Follow the game", "Dawn", "Noon", "Night, full moon", "A day in two minutes",
 			"Full moon", "Crescent, evening", "New moon", "Rain", "Storm", "Snow", "Blizzard",
 			"Dense fog", "The Darkness", "Deep snow", "Frozen water", "Wet ground"]:
-		check(ids.has(label), "The Sky menus offer %s" % label)
+		check(ids.has(label), "The sky preview offers %s" % label)
 	edge.registry.run(ids["Crescent, evening"])
 	check(clock.previewing() and clock.moon_up and clock.moon_waxing and clock.moon_fullness() < 0.35,
 		"A crescent moon previews a thin waxing moon")
@@ -819,14 +819,15 @@ func menu() -> void:
 	check(clock.phase() == "night" and not clock.moon_up, "A new moon's night has no moon in it")
 	edge.registry.run(ids["Blizzard"])
 	check(weather.previewing() and weather.blizzard() and weather.sky == "snow", "Blizzard previews snow in a storm")
+	check(edge.registry.find(ids["Blizzard"]).is_ticked() and not edge.registry.find(ids["Snow"]).is_ticked(), "and is the sky shown as chosen")
+	edge.registry.run(&"sky.weather.mume")
+	check(not weather.previewing(), "As MUME says gives the weather back")
 	edge.registry.run(ids["Blizzard"])
-	check(not weather.previewing(), "and clicked again, the weather follows the game")
-	edge.registry.run(ids["Blizzard"])
-	check(weather.previewing() and weather.blizzard(), "and a third time previews it again")
+	check(weather.previewing() and weather.blizzard(), "and Blizzard previews it again")
 	edge.registry.run(ids["Deep snow"])
 	check(ground.previewing() and ground.preview.x > 0.9, "Deep snow previews the ground")
-	edge.registry.run(ids["Deep snow"])
-	check(not ground.previewing(), "and clicked again gives the ground back")
+	edge.registry.run(&"sky.ground.mume")
+	check(not ground.previewing(), "and As MUME says gives the ground back")
 	edge.registry.run(ids["Deep snow"])
 	edge.registry.run(ids["Night, full moon"])
 	check(clock.previewing() and clock.phase() == "night" and clock.moon_light > 0.9, "Night, full moon previews it")
@@ -836,6 +837,16 @@ func menu() -> void:
 	check(weather.darkness != "none", "The Darkness can be previewed")
 	edge.registry.run(ids["The Darkness"])
 	check(weather.darkness == "none", "and taken away again")
+	edge.registry.run(ids["The Darkness"])
+	edge.registry.run(&"sky.fog.mume")
+	check(not weather.previewing() and weather.sky == "clear" and weather.darkness == "none"
+		and edge.registry.find(StringName(MenuRegistry.DEVELOPER + "/Fog")).note == SkyPreview.WEATHER_NOTE,
+		"As MUME says under Fog ends the weather and the Darkness too, and the row says so")
+	edge.registry.run(&"sky.moon.mume")
+	check(not clock.previewing() and edge.registry.find(StringName(MenuRegistry.DEVELOPER + "/Moon")).note == SkyPreview.CLOCK_NOTE,
+		"As MUME says under Moon ends the previewed hour too, and the row says so")
+	edge.registry.run(ids["Night, full moon"])
+	edge.registry.run(ids["Storm"])
 	var saved: Array[int] = [0]
 	lighting.settings_changed.connect(func() -> void: saved[0] += 1)
 	edge.registry.run(SkyPreview.id_of("game.flashes", "off"))

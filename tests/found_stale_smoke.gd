@@ -5,6 +5,8 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 
 const FoundTool = preload("res://tools/found_gd/steps/found_tool.gd")
 const LocalSpaces = preload("res://tests/local_spaces_maps.gd")
+const Equivalence = preload("res://tests/found_equivalence_smoke.gd")
+const WIDE_TERRAIN: String = "FOREST"
 
 var failed: bool = false
 var map_path: String = ""
@@ -86,6 +88,8 @@ func run() -> void:
 	check(state(area) == "live area" and int(area.rules.found_state.get("rooms", 0)) == 1 and area.rules.source.begins_with("found+"),
 		"with live_edits, an edited layer stating a sky: the live area, of one room: %s" % [area.rules.found_state])
 	check(LayoutPipeline.fingerprint(area) == said_computed, "laid out as the rules lay it out with that layer")
+	live_area_of_some_spaces(dir, found_path)
+	live_area_too_wide(dir, found_path)
 	var shipped_said: LayoutPipeline.LayoutResult = lay([found_path, layer_path, said_path])
 	check(state(shipped_said) == "layers changed" and warned(shipped_said) and shipped_said.rules.source == "found",
 		"the shipped layers stating it (none edited): the stored spaces, said aloud: %s" % [shipped_said.rules.found_state])
@@ -114,6 +118,50 @@ func run() -> void:
 		"`members` is taken on a rejection only")
 	print("Found stale smoke: %s (%d checks)" % ["FAILED" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
+
+func live_area_of_some_spaces(dir: String, found_path: String) -> void:
+	var said: Dictionary = OverlaySchema.empty()
+	for id: String in ["30", "31"]:
+		said["rooms"][id] = {"building": false}
+	said["rooms"]["71"] = {"sky": "open"}
+	var said_path: String = dir + "/said-area.json"
+	check(AtomicFile.write_text(said_path, OverlayIO.layout(said)) == OK, "a layer stating a house and a cave otherwise is written")
+	var layers: Array[String] = [found_path, layer_path, said_path]
+	var computed: LayoutPipeline.LayoutResult = lay(layers, false, said_path, true)
+	var area: LayoutPipeline.LayoutResult = lay(layers, true, said_path, true)
+	var stored: SpaceRules = SpaceRulesLoad.from_found(area.overlay.found, area.catalogue)
+	var taken: int = int(area.rules.found_state.get("spaces", -1))
+	check(state(area) == "live area" and int(area.rules.found_state.get("rooms", 0)) == 3, "the live area, of the rooms stated: %s" % [area.rules.found_state])
+	check(taken > 0 and taken < stored.entries.size(), "the rules' answer for %d spaces, found.json's for the others of %d" % [taken, stored.entries.size()])
+	var reached: Array[StringName] = []
+	for id: StringName in stored.entries:
+		if not SpaceRulesLoad.same_space(stored.entries[id], computed.rules.entries.get(id, {})):
+			reached.append(id)
+	check(not reached.is_empty(), "the statement reaches a space: %s" % [reached])
+	check(LayoutPipeline.fingerprint(area) == LayoutPipeline.fingerprint(computed), "the live area laid out as the rules lay it out")
+	var ids: Array[StringName] = SpaceRead.space_ids(computed.layout)
+	var different: Array[StringName] = ids.filter(func(id: StringName) -> bool:
+		return var_to_str(Equivalence.without_scores(computed.layout.space(id))) != var_to_str(Equivalence.without_scores(area.layout.space(id))))
+	check(different.is_empty() and ids == SpaceRead.space_ids(area.layout), "every space laid out is equal: %s" % [different])
+
+func live_area_too_wide(dir: String, found_path: String) -> void:
+	var rooms: PackedStringArray = [LocalSpaces.made_up_map()]
+	for n: int in range(SpaceRulesLoad.LIVE_AREA_LIMIT + 1):
+		rooms.append(SeedMaps.room(str(1000 + n), "", "Wood", Vector3i(200 + n % 50, 200 + n / 50, 0), WIDE_TERRAIN))
+	var said: Dictionary = OverlaySchema.empty()
+	said["terrain"][WIDE_TERRAIN] = {"sky": "roofed"}
+	var said_path: String = dir + "/said-wide.json"
+	check(AtomicFile.write_text(said_path, OverlayIO.layout(said)) == OK, "a layer stating a terrain's sky is written")
+	var layers: Array[String] = [found_path, layer_path, said_path]
+	var kept_map: String = map_path
+	map_path = dir + "/map-wide.xml"
+	SeedMaps.write(map_path, SeedMaps.join(rooms))
+	var whole: LayoutPipeline.LayoutResult = lay(layers, true, said_path, true)
+	var computed: LayoutPipeline.LayoutResult = lay(layers, false, said_path, true)
+	map_path = kept_map
+	check(state(whole) == "computed" and str(whole.rules.found_state["why"]).contains("over"),
+		"a terrain's sky over too many rooms: the rules' path: %s" % [whole.rules.found_state])
+	check(LayoutPipeline.fingerprint(whole) == LayoutPipeline.fingerprint(computed), "the wide map laid out as computed")
 
 ## The made-up map laid out over `layers`, reading found.json or not, `edited` the edited layer ("" for none).
 func lay(layers: Array[String], use_found: bool = true, edited: String = "", live_edits: bool = false) -> LayoutPipeline.LayoutResult:

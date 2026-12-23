@@ -3,7 +3,7 @@ extends Node
 
 
 const OVERLAY: String = "user://demo-studio/overlay.json"
-const MENU: String = "Developer/Studio"
+const MENU: String = EdgeMenu.GAME + "/Studio"
 const MOBS: String = "user://demo-studio/mobs.json"
 
 var app: MapExplorer
@@ -48,7 +48,7 @@ var corpse_room: String = ""
 func _ready() -> void:
 	var registry: MenuRegistry = app.hud.menu.registry
 	registry.set_developer(true)
-	registry.add_submenu(MenuRegistry.DEVELOPER, "Studio", 900)
+	registry.add_submenu(EdgeMenu.GAME, "Studio", 40)
 	for kind: Dictionary in DemoStage.KINDS:
 		var id: String = str(kind["id"])
 		registry.add_radio(StringName("studio.stage." + id), MENU, str(kind["label"]), func() -> void: go_to(id),

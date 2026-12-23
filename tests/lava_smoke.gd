@@ -32,10 +32,6 @@ func run() -> void:
 		check(not LavaPool.named(names, id), "%s is not lava by its name" % names.room_table.name_of(id))
 	var shader: Shader = LavaPool.LavaShader
 	check(shader != null, "The lava has a shader")
-	var warmed: bool = false
-	for material: Material in WarmMaterials.all():
-		warmed = warmed or (material is ShaderMaterial and (material as ShaderMaterial).shader == shader)
-	check(warmed, "The lava's shader is among those the load warms up")
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):

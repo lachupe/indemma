@@ -142,8 +142,7 @@ func nodes_under(node: Node) -> int:
 
 func settle_scene() -> void:
 	await await_frames_until(func() -> bool:
-		return window.settled() and window.reach_preload.reach_settled() and not window.surround.building and not window.horizon.building \
-			and not window.hooks_building() and not app.hud.minimap.filling(), 120.0)
+		return not window.building() and window.reach_preload.reach_settled() and not app.hud.minimap.filling(), 120.0)
 	window.surround.finish()
 	if window.reach_preload.reach_on():
 		window.reach_preload.settle_reach_now()

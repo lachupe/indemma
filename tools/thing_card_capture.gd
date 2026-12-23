@@ -451,6 +451,7 @@ func take(name: String, region: Rect2 = Rect2()) -> void:
 	for bar: Node in app.hud.find_children("*", "VitalBar", true, false):
 		(bar as VitalBar).settle()
 	await HeadlessWorld.frames(self, 6)
+	app.hud.hints.settle()
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
 	image.save_png(out.path_join(name + ".png"))

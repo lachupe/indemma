@@ -319,10 +319,10 @@ func _cam(args: PackedStringArray) -> String:
 func _hour(args: PackedStringArray) -> String:
 	if args.is_empty() or not args[0].is_valid_float():
 		return "#hour needs an hour"
-	# `#hour H MOON`: the moon's light 0 to 1 (WorldClock.set_preview(): high in the south), none where not given.
 	if args.size() > 1 and not args[1].is_valid_float():
 		return "#hour's moon is a number from 0 to 1"
 	app.world_clock.set_preview(float(args[0]), float(args[1]) if args.size() > 1 else 0.0)
+	app.world_clock.set_process(false)
 	for step: int in range(3):
 		app.lighting.advance(30.0)
 	events.mark()
@@ -472,15 +472,12 @@ func _shot(args: PackedStringArray, reply: Dictionary) -> String:
 		reply["busy"] = events.busy()
 	looks.apply()   # what #hide names, left out of this picture (and put back after it)
 	if fixed_step:
-		# The camera exactly on its target (at_rest() allows REST_DISTANCE off it), then the shot on a frame boundary.
 		var rig: OrbitRig = app.rig
 		if not app.first_person and rig.follow_enabled and is_instance_valid(rig.follow_target):
 			rig.follow(rig.follow_target, true)
 		while Engine.get_process_frames() % SHOT_ALIGN_FRAMES != 0:
 			await tree.process_frame
 		reply["shot_frame"] = Engine.get_process_frames()
-		# The light at its target and applied now: MapLighting eases toward the hour and re-applies only every REFRESH
-		# seconds, so the picture otherwise depends on where in that cycle the boundary falls.
 		for step: int in range(3):
 			app.lighting.advance(30.0)
 		app.lighting.snap(app.lighting.sky)
@@ -497,7 +494,10 @@ func _shot(args: PackedStringArray, reply: Dictionary) -> String:
 		for frame: int in range(BLACK_WAIT_FRAMES):
 			await RenderingServer.frame_post_draw
 		picture = tree.root.get_texture().get_image()
+	reply["clutter"] = looks.clutter()
 	looks.show_all()
+	if app.world_clock.known():
+		reply["hour"] = app.world_clock.hour
 	if tries > 0:
 		reply["black_retries"] = tries
 	if crop.has_area():
@@ -577,7 +577,7 @@ func _open(args: PackedStringArray) -> String:
 		"settings":
 			var tab: String = ""
 			for name: String in SettingsWindow.TABS:
-				if rest.is_empty() or name.to_lower().begins_with(rest.to_lower()):
+				if not rest.is_empty() and name.to_lower().begins_with(rest.to_lower()):
 					tab = name
 					break
 			if not rest.is_empty() and tab.is_empty():

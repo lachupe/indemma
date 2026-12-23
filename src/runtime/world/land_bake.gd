@@ -2,9 +2,9 @@ extends Node
 
 const LandBakePlan = preload("res://src/runtime/world/land_bake_plan.gd")
 const VARIANT_MATERIALS: Dictionary[String, ShaderMaterial] = {
-	"LAND_BAKE": preload("res://src/runtime/world/land_materials/world_terrain_bake.tres"),
-	"LAND_SAMPLED": preload("res://src/runtime/world/land_materials/world_terrain_sampled.tres"),
-	"LAND_SAMPLED LAND_LIT": preload("res://src/runtime/world/land_materials/world_terrain_sampled_lit.tres"),
+	"LAND_BAKE": preload("res://data/render/shader_materials/shared/world/shaders/world_terrain_bake.tres"),
+	"LAND_SAMPLED": preload("res://data/render/shader_materials/runtime/world/shaders/world_terrain_sampled.tres"),
+	"LAND_SAMPLED LAND_LIT": preload("res://data/render/shader_materials/runtime/world/shaders/world_terrain_sampled_lit.tres"),
 }
 const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
 const LEVEL_UNITS: Array[float] = [64.0, 192.0, 512.0]
@@ -245,7 +245,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var piece := MeshInstance3D.new()
 	piece.mesh = LandBind.pass_quad(float(CHUNK), 2)
 	piece.material_override = VARIANT_MATERIALS["LAND_BAKE"]
-	return [{"piece": piece, "needs": {"heavy": true}}]
+	return [{"piece": piece, "needs": {"heavy": true, "device": true}}]
 
 func warmed() -> bool:
 	return not stopped and warm_stage >= 2 and not levels.is_empty() and levels.all(func(level: Level) -> bool:

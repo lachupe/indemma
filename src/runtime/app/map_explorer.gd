@@ -58,7 +58,7 @@ var worker: Thread
 var loading: bool = false
 var startup := StartupMonitor.new(RendererChoice.summary)
 var loading_panel := LoadingPanel.new()
-var readers := SessionReaders.build()
+var readers := SessionReaders.build(ReactionRules.shipped())
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
 var render_scale := RenderScale.new()
 var auto_load: bool = true
@@ -95,6 +95,8 @@ var group: GroupState = readers.group
 var session_controller: SessionController = SessionController.new(readers, contexts)
 var error_ring: ErrorRing = ErrorRing.new()
 var _error_ring_added: bool = false
+var inspector := Inspector.new(contexts)
+var inspector_attach := InspectorAttach.new(contexts, inspector)
 var world_hover := WorldHover.new()
 var mob_db: MobDatabase = readers.mob_db
 var combat_feed: CombatFeed = readers.combat_feed
@@ -440,7 +442,7 @@ func _ready() -> void:
 		elif MapSeed.is_seed(map_path):
 			startup_watch.begin_load(map_path, overlay_path)
 		else:
-			contexts.ui.tell("Map not found. Type #loadmap to choose a file.")
+			contexts.ui.tell("Map not found. Type #loadmap to choose a map folder.")
 	FrameBudget.begin(&"boot.profiles")
 	profiles_controller.start_profiles()
 	FrameBudget.end(&"boot.profiles")
@@ -503,7 +505,7 @@ func show_away() -> void:
 
 func setup_lighting() -> void:
 	lighting.name = "MapLighting"
-	lighting.warm_materials = WarmMaterials.all
+	lighting.warm_materials = WarmMaterials.drawn.bind(startup_watch.warmup)
 	add_child(lighting)
 
 func remember_settings() -> void:
@@ -1022,6 +1024,9 @@ func setup_ui() -> void:
 	hud.info.selection = func() -> int: return combat.targets.shown_id()
 	hud.info.set_developer(hud.menu.registry.developer)
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
+	add_child(inspector)
+	commands.use_inspector(inspector)
+	add_child(inspector_attach)
 	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
 	session_controller.friends.changed.connect(refresh_present)
 	session_controller.friends.changed.connect(func() -> void:

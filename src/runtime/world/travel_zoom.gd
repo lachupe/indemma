@@ -32,8 +32,9 @@ extends RefCounted
 # world's cap and showed more rock between the tunnels than tunnels. Open-air places (Bree's patch) and
 # the world keep MAX_SIZE. Coming in under rock, or out of it, the size eases as it does at the bounds.
 #
-# It works on top of whatever zoom the player chose. That is the base, and the pace only ever takes
-# the camera further out than the base, never nearer.
+# It works on top of whatever zoom the player chose. That is the base, and the pace by itself only ever
+# takes the camera further out than the base, never nearer; a size the player's wheel gives it on the move
+# (`chosen`) may be nearer, and the camera then goes in for the run and back out to the base.
 
 ## A position that is not known.
 const NOWHERE := Vector3(INF, INF, INF)
@@ -41,13 +42,7 @@ const NOWHERE := Vector3(INF, INF, INF)
 const ROOM: float = Grid.SIZE  # FIX.800: the one home of a cell's size
 ## How far back the pace is judged, in milliseconds.
 const WINDOW_MS: int = 4000
-## Moving steadily: at least this many steps in the window, the last two no more than this apart.
-## The gap was two seconds, which missed the first steps of a slower walk; the ease out now starts
-## on them.
 const STEADY_STEPS: int = 2
-const STEADY_GAP_MS: int = 2600
-## The furthest the pace takes the camera out, as a camera size: seventy per cent of the 98 it went
-## to before, which was still too far.
 const MAX_SIZE: float = 98.0 * 0.7
 ## The furthest out in a place drawn apart under rock (`under_rock`), as a camera size, scaled for a
 ## miniature as MAX_SIZE is. The user chose it from captures of Moria and a cave at the world's cap.
@@ -57,8 +52,12 @@ const MARGIN_ROOMS: float = 0.5
 ## How far the view may settle away from the room the character is in, in rooms, so that framing
 ## where the character has been never turns the view away from where it is going.
 const MAX_SHIFT_ROOMS: float = 1.0
-## After the last step, how long the view holds before easing back in. It was two seconds.
 const HOLD_MS: int = 1200
+const LONGEST_MS: int = 2600
+const BACK_MS: int = 800
+const HOLD_SHARE: float = 1.5
+const HOLD_GAPS: int = 3
+const KEPT_STEPS: int = 4
 ## How quickly it goes out, and comes back in, as rates per second, and the fastest it grows, in
 ## camera size per second. Going out was 3.0 with no limit, and a run took the camera from 21 to
 ## 98 in well under a second; now the first bit comes a little sooner, and a long way out no faster
@@ -73,6 +72,9 @@ const LOOK_RATE: float = 6.0
 var steps: Array[int] = []
 var places: Array[Vector3] = []
 var origins: Array[Vector3] = []
+var gaps: Array[int] = []
+var last_ms: int = -1
+var hold_ms: int = 0
 ## How far out the pace has the camera now, as a multiple of the base.
 var scale: float = 1.0
 ## Where the pace has the view look, on the ground, and how much of the view it has: 0 is the
@@ -112,17 +114,19 @@ var yaw: float = 0.0
 ## zoomed in", one and a half times at the view as made. A view so held also stays on the character: the
 ## pace moves its middle nowhere (weight stays 0), since a shift of a room is most of so near a view.
 var most_size: float = INF
+var chosen: float = INF
+var past_limit: float = 1.0
 
 var _here: Vector3 = NOWHERE
 var _goal_look: Vector3 = Vector3.ZERO
 
-## What the pace wants of a framing of `size`, as a multiple of `base`: never nearer than the base, never past most_size.
 func goal_of(size: float, base: float) -> float:
-	return maxf(1.0, minf(size, most_size * room_scale) / maxf(base, 0.001))
+	var least: float = minf(base, chosen * room_scale) if by_hand() else base
+	return maxf(least, minf(size, most_size * room_scale)) / maxf(base, 0.001)
 
 ## A step was taken at `now_ms`, to `to` from `from`; either one not given is worked out.
 func stepped(now_ms: int, to: Vector3 = NOWHERE, from: Vector3 = NOWHERE) -> void:
-	prune(now_ms)
+	beat(now_ms)
 	if not from.is_finite():
 		from = _here
 	if not to.is_finite():
@@ -132,19 +136,24 @@ func stepped(now_ms: int, to: Vector3 = NOWHERE, from: Vector3 = NOWHERE) -> voi
 	steps.append(now_ms)
 	places.append(to)
 	origins.append(from)
+	prune(now_ms)
 	_here = to
 
 ## A relocation, or a view chosen by hand: whatever pace there was says nothing any more.
 func reset() -> void:
-	steps.clear()
-	places.clear()
-	origins.clear()
+	stop()
+	last_ms = -1
 	scale = 1.0
 	weight = 0.0
 	_here = NOWHERE
 
+func calm(now_ms: int) -> void:
+	beat(now_ms)
+	drop_steps()
+	_here = NOWHERE
+
 func prune(now_ms: int) -> void:
-	while not steps.is_empty() and now_ms - steps[0] > WINDOW_MS:
+	while steps.size() > KEPT_STEPS and now_ms - steps[0] > WINDOW_MS:
 		steps.remove_at(0)
 		places.remove_at(0)
 		origins.remove_at(0)
@@ -174,20 +183,74 @@ func set_view(screen: Vector2, free: Rect2, turn: float, pitch: float) -> void:
 	deep = maxf(1.0, 1.6 / aspect) * height_share / maxf(sin(pitch), 0.2)
 	yaw = turn
 
-## Whether the steps in the window make steady movement, still going on at `now_ms`.
+func beat(now_ms: int) -> void:
+	var gap: int = now_ms - last_ms if last_ms >= 0 else LONGEST_MS + 1
+	last_ms = now_ms
+	if gap > (mini(hold_ms + BACK_MS, LONGEST_MS) if hold_ms > 0 else HOLD_MS):
+		stop()
+		return
+	gaps.append(gap)
+	if gaps.size() > HOLD_GAPS:
+		gaps.remove_at(0)
+	hold_ms = clampi(int(HOLD_SHARE * float(gaps.max())), HOLD_MS, LONGEST_MS)
+
+func stop() -> void:
+	gaps.clear()
+	hold_ms = 0
+	drop_steps()
+
+func drop_steps() -> void:
+	steps.clear()
+	places.clear()
+	origins.clear()
+
 func moving(now_ms: int) -> bool:
-	prune(now_ms)
-	if steps.size() < STEADY_STEPS or now_ms - steps[-1] > HOLD_MS:
+	return hold_ms > 0 and now_ms - last_ms <= hold_ms
+
+func by_hand() -> bool:
+	return is_inf(most_size) and is_finite(chosen)
+
+func turned(shown: float, was: float, base: float, now_ms: int) -> bool:
+	if not moving(now_ms):
 		return false
-	return steps[-1] - steps[-2] <= STEADY_GAP_MS
+	var going: float = wanted(base, now_ms) * base
+	var framed: bool = by_hand() or steps.size() >= STEADY_STEPS
+	if not framed or (shown > was) == (shown > going):
+		choose(shown, limit_here())
+	scale = shown / maxf(base, 0.001)
+	return true
+
+func forget_choice() -> void:
+	chosen = INF
+	past_limit = 1.0
+
+func choose(size: float, limit: float) -> void:
+	chosen = size / maxf(room_scale, 0.001)
+	past_limit = maxf(1.0, size / maxf(limit, 0.001))
+
+func limit_here() -> float:
+	return place_limit(bounded(Vector3(cos(yaw), 0.0, -sin(yaw)), Vector3(sin(yaw), 0.0, cos(yaw)), ROOM * room_scale))
+
+func place_limit(place: Rect2) -> float:
+	if not place.has_area():
+		return INF
+	var whole: float = maxf(place.size.x / across, place.size.y / deep)
+	return minf(whole, ROCK_MAX_SIZE * room_scale) if under_rock else whole
+
+func paced_size(fitting: float, limit: float) -> float:
+	if by_hand():
+		return minf(chosen * room_scale, limit * past_limit)
+	return minf(minf(fitting, MAX_SIZE * room_scale), limit)
 
 ## The camera size that frames the ground covered, and where the view should look to frame it, or
 ## an empty dictionary while the character is not moving steadily.
 func framing(now_ms: int) -> Dictionary:
-	if not moving(now_ms):
+	if not moving(now_ms) or (steps.size() < STEADY_STEPS and not by_hand()):
 		return {}
 	var here: Vector3 = where()
 	if not here.is_finite():
+		if places.is_empty():
+			return {}
 		here = places[-1]
 	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
 	var back := Vector3(sin(yaw), 0.0, cos(yaw))
@@ -216,14 +279,9 @@ func framing(now_ms: int) -> Dictionary:
 	var centre: Vector2 = box.get_center().clamp(near.position, near.end)
 	var half := Vector2(maxf(box.end.x - centre.x, centre.x - box.position.x),
 		maxf(box.end.y - centre.y, centre.y - box.position.y))
-	var size: float = minf(maxf(2.0 * half.x / across, 2.0 * half.y / deep), cap() * room_scale)
+	var limit: float = place_limit(place)
+	var size: float = paced_size(maxf(2.0 * half.x / across, 2.0 * half.y / deep), limit)
 	if place.has_area():
-		# No further out than the whole place takes. The view is drawn onto the place only along an axis where the
-		# place about fits in it (pull()): a small house is framed on its middle. Along a place wider than the view the
-		# middle stays the world's, on the character: held inside the place near its edge, it swung away from the
-		# border as the character walked there (FIX.218, the user, 2026-10-15: "when you move it zooms out like out
-		# and to the side away from the instance border"). Nor ever further from the character than MAX_SHIFT_ROOMS.
-		size = minf(size, maxf(place.size.x / across, place.size.y / deep))
 		var within := Vector2(size * across, size * deep) * 0.5
 		for axis: int in range(2):
 			var low: float = place.position[axis] + within[axis]
@@ -238,6 +296,8 @@ func framing(now_ms: int) -> Dictionary:
 		var low: float = needed.end[axis] - seen[axis]
 		var high: float = needed.position[axis] + seen[axis]
 		centre[axis] = clampf(centre[axis], low, high) if low <= high else needed.get_center()[axis]
+		var spare: float = maxf(seen[axis] - room * 0.5, 0.0)
+		centre[axis] = clampf(centre[axis], at[axis] - spare, at[axis] + spare)
 	return {"size": size, "look": right * centre.x + back * centre.y + Vector3.UP * here.y}
 
 ## How much a place `place` long along an axis draws a view `view` long onto it (framing()): none where the place
@@ -246,11 +306,6 @@ func framing(now_ms: int) -> Dictionary:
 static func pull(view: float, place: float, room: float) -> float:
 	var fade: float = PULL_ROOMS * room
 	return clampf((view - (place - fade)) / maxf(fade, 0.001), 0.0, 1.0)
-
-## The furthest out the pace goes here, at the world's scale: ROCK_MAX_SIZE in a place drawn apart under
-## rock, MAX_SIZE elsewhere.
-func cap() -> float:
-	return ROCK_MAX_SIZE if under_rock and bounds.has_area() else MAX_SIZE
 
 ## The place's ground (`bounds`) along the screen's two axes, grown by BOUNDS_MARGIN_ROOMS rooms of
 ## `room` units; a rectangle with no area where there is none.
@@ -362,10 +417,12 @@ func wanted(base: float, now_ms: int) -> float:
 ## camera size to show.
 func advance(delta: float, base: float, now_ms: int) -> float:
 	var frame: Dictionary = framing(now_ms)
+	var framed: bool = steps.size() >= STEADY_STEPS
 	var goal: float = 1.0
 	if not frame.is_empty():
 		goal = goal_of(float(frame["size"]), base)
-		_goal_look = frame["look"]
+		if framed:
+			_goal_look = frame["look"]
 	if goal > scale:
 		var eased: float = lerpf(scale, goal, 1.0 - exp(-OUT_RATE * delta))
 		scale = minf(eased, scale + OUT_SPEED * delta / maxf(base, 0.001))
@@ -376,7 +433,7 @@ func advance(delta: float, base: float, now_ms: int) -> float:
 	# The view settles on the ground covered only while the pace has the camera out; with the base
 	# at or beyond the framing, the camera stays on the character as it always did.
 	# While it has none of the view, where it looks is of no account, and it starts from its goal.
-	var aim: float = 1.0 if goal > 1.0 and is_inf(most_size) else 0.0
+	var aim: float = 1.0 if framed and goal > 1.0 and is_inf(most_size) else 0.0
 	if weight <= 0.01:
 		look = _goal_look
 	else:

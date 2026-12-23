@@ -777,7 +777,7 @@
   },
   {
    "id": "props.prefab",
-   "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings); a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name, each bridge in its room's own look (PropLooks.bridge_look) and its deck model, made in the Loading step when the performance switch prepare_props is on, else built as before",
+   "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings, whether a model was handed in); a handed model's mesh is a part of its own, shared as it is; a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name, each bridge in its room's own look (PropLooks.bridge_look) and its deck model, made in the Loading step when the performance switch prepare_props is on, else built as before",
    "stage": "game runtime",
    "owner": "src/runtime/bodies/prop_prefabs.gd:PropPrefabs",
    "record": "",
@@ -3411,7 +3411,6 @@
     "back",
     "depth",
     "gap",
-    "gate",
     "inside",
     "laid",
     "model",
@@ -4866,6 +4865,48 @@
    "state": "settled"
   },
   {
+   "id": "level.bias",
+   "sees": "how fine a mesh level a drawn thing gets for the size it is really drawn at: its own scale x the largest size the distance dial can draw one of its pieces at before the next count x the far ring's factor; with the dial off, through the eyes and beside the figure the dial takes no part and it is its own scale x the far ring's factor",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd:settle",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/dial_levels.gd",
+    "src/runtime/world/chunk_levels.gd",
+    "src/runtime/world/dial_follow.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/world/cover_clutter.gd",
+    "src/runtime/rooms/dial_ranks.gd",
+    "src/runtime/rooms/dressing_job.gd",
+    "src/runtime/rooms/wood_crowns.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "level_(dial|ring)_share",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/draw_reach.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.178",
+     "sample": [
+      "node.set_meta(&\"level_dial_share\", 0.5)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/distance_dial_smoke.gd",
+    "tests/filler_dial_smoke.gd",
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/filler_dial_smoke.gd levels_follow_size() (every layer of the forest band carries its own scale x the dial's share x the ring's, the share never under the size its trees are drawn at) and tests/distance_dial_smoke.gd levels_of_room() (the same for the rooms' batches, no level back and forth over one border of the zoom or of the figure), classes_and_walks() (line and unclassed pieces at 1) and cover_levels() (the ground cover)",
+   "ticket": "PERF.178",
+   "state": "settled"
+  },
+  {
    "id": "window.reach",
    "sees": "how many cells round the body the window builds rooms in full detail, by the Graphics preset (the small-prop detail row): the laptop preset and Minimum fewer than Balanced and Full; and whether a space's storey is built whole, by the preset: Balanced and Full yes, the laptop preset and Minimum the window's cells as on open land; the distant map draws the rooms past it; applied while running",
    "stage": "game runtime",
@@ -5377,6 +5418,27 @@
    "state": "settled"
   },
   {
+   "id": "client.inspector",
+   "sees": "whether another session may look into and drive the running game: only with the developer options on (off as shipped), only from this machine; the sign on screen while it is attached and a line in the terminal for everything it does; what passed between MUME, the core and the screen in the last ten minutes, pass phrase and account name masked (FEAT.720)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/inspector_attach.gd:InspectorAttach",
+   "record": "",
+   "readers": [
+    "src/runtime/app/inspector.gd",
+    "src/runtime/app/map_explorer.gd",
+    "tools/play_driver.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/inspector_smoke.gd",
+    "tests/test_play_server.py"
+   ],
+   "drawn_check": "tests/inspector_smoke.gd (the sign, the terminal's lines, nothing while the options are off)",
+   "ticket": "FEAT.720",
+   "state": "settled"
+  },
+  {
    "id": "link.quality",
    "sees": "the link to MUME's quality on the link mark beside capture: ping's average, jitter, min, max and loss over the last minute, or that ping is blocked (FEAT.465)",
    "stage": "game runtime",
@@ -5529,6 +5591,38 @@
    "state": "settled"
   },
   {
+   "id": "carried.word",
+   "sees": "the word a carried thing is named by in every command the client sends (\"helm\", \"2.helm\"), and whether there is one: after any change MUME counts anew, so until the inventory is listed again only a thing whose word no other carried thing answers to keeps it, and the inventory and shop windows say \"Reading your inventory again…\" for the rest",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/char_items.gd:carried_word",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory_model.gd",
+    "src/runtime/hud/trade_windows.gd",
+    "src/runtime/hud/fixture_verbs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "target_in\\((model\\.|char_items\\.)?inventory\\b",
+     "allow": [
+      "src/runtime/hud/inventory_model.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1512"
+    }
+   ],
+   "guards": [
+    "tests/char_items_smoke.gd",
+    "tests/inventory_actions_smoke.gd",
+    "tests/inventory_model_smoke.gd",
+    "tests/shop_window_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_actions_smoke.gd check_counted_anew() (every button that names a carried thing, pressed after each kind of change, against a small MUME that counts for itself)",
+   "ticket": "FIX.1512",
+   "state": "settled"
+  },
+  {
    "id": "link.edge_limits",
    "sees": "how much of the network one frame of the game takes (packages and bytes per frame, bytes from MUME per read), the largest message, the queues' caps, the deepest body, and which packages a flood never drops (ADR 0223, FIX.824)",
    "stage": "game runtime",
@@ -5582,7 +5676,8 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "src/runtime/session/link_thread.gd"
+      "src/runtime/session/link_thread.gd",
+      "src/runtime/app/inspector_attach.gd"
      ],
      "known": [],
      "removed_by": "PERF.90"
@@ -5621,7 +5716,7 @@
   },
   {
    "id": "link.package_valid",
-   "sees": "a package reaching a reader is valid: its name is known (Protocol or MMapper's table), its body parses, is within the size and depth caps and has the package's shape; any other is counted by kind and dropped with one log line per kind (ADR 0223, FIX.825)",
+   "sees": "a package reaching a reader is valid: its name is known (Protocol or MMapper's table), its body parses, is within the size and depth caps and has the package's shape, the speaker and words of Comm.Group and the talker and destination of Comm.Channel.Text without colour codes; any other is counted by kind and dropped with one log line per kind (ADR 0223, FIX.825)",
    "stage": "game runtime",
    "owner": "src/runtime/session/protocol_decoder.gd:decode",
    "record": "",
@@ -6445,7 +6540,14 @@
     "src/runtime/app/command_runner.gd",
     "src/runtime/hud/profile_screen.gd",
     "src/runtime/hud/keys_dialog.gd",
-    "src/runtime/hud/alias_buttons.gd"
+    "src/runtime/hud/alias_buttons.gd",
+    "src/runtime/hud/rule_rows.gd",
+    "src/runtime/hud/rules_choice.gd",
+    "src/runtime/hud/setup_page.gd",
+    "src/runtime/hud/setup_dialog.gd",
+    "src/runtime/hud/char_config_copy.gd",
+    "src/runtime/hud/rule_save.gd",
+    "src/runtime/hud/client_docs_dialog.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -6466,10 +6568,15 @@
     }
    ],
    "guards": [
+    "tests/rule_save_smoke.gd",
     "tests/config_include_smoke.gd",
     "tests/profile_creation_smoke.gd",
     "tests/command_engine_smoke.gd",
-    "tests/client_blocks_smoke.gd"
+    "tests/client_blocks_smoke.gd",
+    "tests/client_import_smoke.gd",
+    "tests/first_setup_smoke.gd",
+    "tests/rules_choice_smoke.gd",
+    "tests/rule_editor_smoke.gd"
    ],
    "drawn_check": "tests/alias_buttons_smoke.gd (in the running game a typed #button is drawn in the row and stands in config/core.txt in its order, a character's in config/characters/NAME.txt); tests/config_include_smoke.gd (order, an include where it stands, a line written back, the mirror, the move, a new character)",
    "ticket": "FEAT.575",
@@ -6499,6 +6606,45 @@
    ],
    "drawn_check": "tests/client_blocks_smoke.gd (a block holding comment rows with ; { } reads, unbraces, splits and runs the same way)",
    "ticket": "FEAT.579",
+   "state": "settled"
+  },
+  {
+   "id": "client.event_rules",
+   "sees": "which events a player's #event rule may name and when it runs: the client's own events, every package the decoder knows, a kind of line by its id; once per event, its fields as $event.FIELD, after the readers hold the package; not for what an event rule itself caused; outside play only connected, disconnected and left, with nothing sent to MUME",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/event_names.gd:is_known",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/input_profile.gd",
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/app/client_events.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/client_events_smoke.gd"
+   ],
+   "drawn_check": "tests/client_events_smoke.gd (a made package runs its rule once with its fields; an unknown name is refused; a target rule that targets does not loop; with the link down client commands run and nothing is sent)",
+   "ticket": "FEAT.541",
+   "state": "settled"
+  },
+  {
+   "id": "client.rule_timers",
+   "sees": "whether and when a #in or #at timer runs its command: once, only while the character plays and this client drives, never after link down or after the character leaves",
+   "stage": "6 game",
+   "owner": "src/runtime/app/rule_timers.gd:tick",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/client_timers_smoke.gd"
+   ],
+   "drawn_check": "tests/client_timers_smoke.gd (a timer runs once at its time; none runs after link down or out of the game; the cap holds across actions and timers)",
+   "ticket": "FEAT.545",
    "state": "settled"
   },
   {
@@ -6673,7 +6819,7 @@
   },
   {
    "id": "comm.tellers",
-   "sees": "who told the player something, newest first, read as the read-only $tell (the last) and $tellers (all of them, comma separated); a keeper's quote and the player's own tell name nobody",
+   "sees": "who told the player something, newest first, read as the read-only $tell (the last) and $tellers (all of them, comma separated); a keeper's quote, a group tell and the player's own tell name nobody",
    "stage": "6 game",
    "owner": "src/runtime/app/command_runner.gd",
    "record": "",
@@ -6700,6 +6846,71 @@
    "drawn_check": "tests/last_teller_smoke.gd (the reply field's pick box lists $tellers, newest first, and holds $tell)",
    "ticket": "FEAT.670",
    "state": "open"
+  },
+  {
+   "id": "comm.group_tell",
+   "sees": "which line is a group tell and which a private tell: the words before the first quote end in \" tells the group\", or are \"You tell the group\"; Communications' Group tab, the group's sound, the reply key, the group's calls and the lines floating over the world all ask this",
+   "stage": "6 game",
+   "owner": "src/runtime/session/last_teller.gd:is_group_tell",
+   "record": "",
+   "readers": [
+    "src/runtime/session/comms_feed.gd",
+    "src/runtime/hud/group_calls.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"( |You |you )tells? (the|your) group( ')?\"",
+     "allow": [
+      "src/runtime/session/last_teller.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1440: CommsFeed.is_group_tell_line deleted, LastTeller.is_group_tell decides",
+     "sample": [
+      "lower.contains(\" tells the group '\")",
+      "lower.begins_with(\"you tell your group '\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/last_teller_smoke.gd",
+    "tests/wave4_text_core_smoke.gd"
+   ],
+   "drawn_check": "tests/log_hookup_smoke.gd (the Communications Group tab shows both own and incoming group tells)",
+   "ticket": "FIX.1440",
+   "state": "settled"
+  },
+  {
+   "id": "comm.copies",
+   "sees": "which lines are the same words heard again from another source (marked-up text, channel, group package, Log, the player's own command) within two seconds, and so stand once in Communications and sound once; the same words from the same source are said again; wrapping and typographic quotes do not count, an unknown speaker matches any but the player, an emote goes by its words alone, and a group tell never pairs with another kind of line",
+   "stage": "6 game",
+   "owner": "src/runtime/session/last_teller.gd:first_copy",
+   "record": "",
+   "readers": [
+    "src/runtime/session/comms_feed.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "COPY_REACH|\"sources\": \\[heard\\.source\\]|_is_recent_duplicate",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1268: CommsFeed's own search through its last entries deleted, LastTeller.first_copy decides",
+     "sample": [
+      "\"sources\": [heard.source],",
+      "if _is_recent_duplicate(\"group\", plain, speaker):"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/last_teller_smoke.gd",
+    "tests/wave4_text_core_smoke.gd"
+   ],
+   "drawn_check": "tests/log_hookup_smoke.gd (the Communications Group tab shows both own and incoming group tells)",
+   "ticket": "FIX.1268",
+   "state": "settled"
   },
   {
    "id": "hud.peek",
@@ -7254,8 +7465,63 @@
    "state": "settled"
   },
   {
+   "id": "skill.act",
+   "sees": "how a delayed skill shows on the figure doing it: the pose held, where it is done (a corpse, a door), how long another's lasts, a rite's stages and their effects, a backstab's way round the victim, its thrust from behind, the victim's hit, turn and fall, and the way back (data/skills/acts.json)",
+   "stage": "6 game",
+   "owner": "src/runtime/world/skill_acts.gd:on_skill",
+   "record": "data/skills/acts.json; SkillActs._acts; EntityView.held",
+   "readers": [
+    "src/runtime/world/combat_states.gd:on_backstab",
+    "src/runtime/world/combat_states.gd:on_backstab_setup",
+    "src/runtime/world/combat_states.gd:on_death",
+    "src/runtime/world/combat_director.gd",
+    "src/runtime/bodies/body_actions.gd:play"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bset_(held_pose|stalking)\\(",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/skill_acts.gd",
+      "src/runtime/bodies/entity_view.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.524"
+    }
+   ],
+   "guards": [
+    "tests/skill_acts_smoke.gd"
+   ],
+   "drawn_check": "tests/skill_acts_smoke.gd (events through the feed: the player circles to the victim's back in the crouched walk, stabs before the victim turns, one killed falls after the stab, and is back in place)",
+   "ticket": "FEAT.524",
+   "state": "settled"
+  },
+  {
+   "id": "figure.veil",
+   "sees": "how a figure at stealth is drawn: a little see-through, its name whole and never harder to find than that; the player's own while Char.Vitals says hidden, another's from its sneaking arrival or departure until that walk ends or it leaves its hiding place; the dead are whole; beside a figure's coming into sight and going out of it, never in place of it",
+   "stage": "6 game",
+   "owner": "src/runtime/bodies/body_fade.gd:veil",
+   "record": "",
+   "readers": [
+    "src/runtime/world/skill_acts.gd",
+    "src/runtime/bodies/entity_view.gd",
+    "src/runtime/bodies/body_marks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/skill_acts_smoke.gd"
+   ],
+   "drawn_check": "tests/skill_acts_smoke.gd (veil_checks reads the opacity of every material the body draws with: hidden, found, dead, a new body, what it takes in hand, a lost link)",
+   "ticket": "FEAT.524",
+   "state": "settled"
+  },
+  {
    "id": "figure.gait",
-   "sees": "a figure's gait while it moves (walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
+   "sees": "a figure's gait while it moves (sneak, walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
    "stage": "6 game",
    "owner": "src/runtime/bodies/entity_view.gd:move_path",
    "record": "EntityView.motion, _gait, gait_scale; ended only by EntityView.stop_moving()",
@@ -7395,9 +7661,49 @@
    "guards": [
     "tests/warm_kinds_smoke.gd"
    ],
-   "drawn_check": "tests/warm_kinds_smoke.gd (owners answer, no owner entry left unread, no spatial shader file held on no format beyond tests/unheld_kinds_ratchet.json)",
+   "drawn_check": "tests/warm_kinds_smoke.gd (owners answer, no owner entry left unread, the shipped file current, no spatial shader file under src/ held on no format, no shader file of another mode without an owner saying how it is warmed, canvas_item ones aside, which WarmFirst draws on Forward+ and Mobile and which compile at first draw on Compatibility, where the warm-up does not run; the gate's logic on a planted tree)",
    "ticket": "PERF.126",
    "state": "settled"
+  },
+  {
+   "id": "render.play_compiles",
+   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise after the warm-up's pass (while it runs, its own; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS ones counted, MESH ones left out; logged and tallied in play, red in the tours, and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/warm_play_count.gd:escapes_of",
+   "record": "the log's 'compiled in play' lines, FrameBudget tallies play_draw, play_surface, play_canvas, and the tour's TOUR_WARM line",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd",
+    "tools/perf_tour.gd",
+    "tools/perf_tour.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/warm_counter_smoke.gd",
+    "tests/test_perf_tour.py"
+   ],
+   "drawn_check": "tests/warm_counter_smoke.gd (the first view shown starts the counter; each frame of the warm-up reads the running counter (a planted rise through process_frame_work); a planted DRAW compile after the start counted and logged, even while the warm-up runs; a SURFACE rise while the warm-up runs not counted, after it counted as a freeze or a warn by the frame's length); tests/test_perf_tour.py (DRAW red in every tour; long SURFACE after the warm-up and drawn but not held red in the warm-cache tour; a Forward+ or Mobile tour with no running counter red, a Compatibility one said unmeasured); the counts themselves on a GPU in the tours",
+   "ticket": "PERF.18",
+   "state": "open"
+  },
+  {
+   "id": "render.first_draws",
+   "sees": "what the start draws once during the warm-up's pass: every canvas_item shader of the catalogue in the root canvas, under the loading panel, and on Mobile two views that switch the sticky post-pass bits (one at render scale 0.5 for the separate post pass, as glow, a render scale under 1.0 or a screen-reading water switch it, one at 1.0 for the subpass), so no owner says how a canvas shader is warmed; the exception: the census skips canvas_item shaders on every renderer, and on Compatibility the warm-up does not run, so there a canvas shader compiles at its first draw as every shader does on GL (PERF.18)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/warm_first.gd:build",
+   "record": "none (built from the shader catalogue at each start)",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd",
+    "tools/warm_kinds_census.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/warm_counter_smoke.gd"
+   ],
+   "drawn_check": "tests/warm_counter_smoke.gd (the canvas list covers every canvas_item shader, on the tree and on a planted one, and a list that leaves one out is caught; the sticky views' settings); whether the bits are set before the pass needs a Mobile GPU",
+   "ticket": "PERF.18",
+   "state": "open"
   },
   {
    "id": "start.warm_verdict",
@@ -7516,15 +7822,25 @@
   },
   {
    "id": "render.shader_files",
-   "sees": "which spatial shaders the game draws with: every one a .gdshader file (variants by #define and #include), loaded by path, so the warm-up's held set and the release's shader baker can name and make it; none built from text in code",
+   "sees": "which shaders the game draws with: every one a .gdshader file anywhere under src/ (variants by #define and #include), found from the tree with its mode, loaded by path, so the warm-up, the census and the release's shader baker can name and make it; none built from text in code",
    "stage": "game runtime",
-   "owner": "src/runtime/render/warm_materials.gd:made",
-   "record": "src/runtime/world/shaders/*.gdshader",
+   "owner": "src/runtime/render/shader_catalogue.gd:files",
+   "record": "src/**/*.gdshader",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
-    "tests/shader_compile_smoke.gd"
+    "src/runtime/render/warm_materials.gd",
+    "tools/warm_kinds_census.gd",
+    "tests/shader_compile_smoke.gd",
+    "tools/release/packer.py:unbaked",
+    "tools/shader_inputs.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "tools/shader_materials.py:shader_files",
+     "of": "src/runtime/render/shader_catalogue.gd:files",
+     "parity": "tests/test_shader_materials.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "\\bShader\\.new\\(\\)",
@@ -7541,6 +7857,25 @@
    ],
    "drawn_check": "tests/shader_compile_smoke.gd (every .gdshader under src/ and every include they reach compiles, drawn under xvfb on each renderer in the capture tier)",
    "ticket": "PERF.18 (a shader made in code has a hash for an id, which no held set can name or make again)",
+   "state": "settled"
+  },
+  {
+   "id": "render.shader_materials",
+   "sees": "which saved material carries each shader file of the game into the release export, so the shader baker bakes it for Forward+ and Mobile (the baker visits exported Materials only, never a bare shader): one ShaderMaterial a shader file, at the shader's path under data/render/shader_materials/",
+   "stage": "release build",
+   "owner": "tools/shader_materials.py:wanted",
+   "record": "data/render/shader_materials/ (one .tres a shader file of src/, written by tools/shader_materials.py)",
+   "readers": [
+    "src/runtime/world/land_bake.gd",
+    "tools/release/packer.py:unbaked"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_shader_materials.py"
+   ],
+   "drawn_check": "tools/release/packer.py unbaked (a release build fails when an exported shader file has no exported saved material); tests/test_shader_materials.py (none missing, stale or left over)",
+   "ticket": "FIX.1418",
    "state": "settled"
   },
   {
@@ -7634,6 +7969,26 @@
    ],
    "drawn_check": "tests/arrival_hold_smoke.gd (the start, steps and relocations keep the view shown and never take FrameBudget.Mode.HOLD)",
    "ticket": "PERF.154",
+   "state": "settled"
+  },
+  {
+   "id": "window.building",
+   "sees": "whether the map's window is still building what a view of it draws: not settled(), the surround, the distant map's level or a window hook (SideDraw tiles, CoverClutter chunks, MapFiller trees, ExitLines' prepare of its lines); one predicate for the capture console's rooms_ready, HeadlessWorld.busy() and the instance cache smoke's settle (FIX.1484)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/map_window.gd:building",
+   "record": "",
+   "readers": [
+    "tools/lib/capture_events.gd",
+    "tools/lib/headless_world.gd",
+    "tests/instance_cache_smoke.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/capture_console_smoke.gd"
+   ],
+   "drawn_check": "tests/capture_console_smoke.gd (rooms_ready fires only with the window building nothing)",
+   "ticket": "FIX.1484",
    "state": "settled"
   },
   {
@@ -8167,7 +8522,8 @@
      ],
      "allow": [
       "src/runtime/render/render_scale.gd",
-      "src/runtime/render/figure_stage.gd"
+      "src/runtime/render/figure_stage.gd",
+      "src/runtime/render/warm_first.gd"
      ],
      "known": [],
      "removed_by": "PERF.24 (RendererChoice.apply_scale(), ShaderWarmup's --warm-scale and the probes' own writes moved to the owner or deleted; FigureStage sets its own SubViewport, not the main view)"
@@ -9860,12 +10216,14 @@
    "owner": "src/runtime/bodies/head_ties.gd:tie",
    "record": "",
    "readers": [
-    "src/runtime/bodies/retargeted_body.gd"
+    "src/runtime/bodies/retargeted_body.gd",
+    "src/runtime/bodies/rig_pool.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/head_ties_smoke.gd"
+    "tests/head_ties_smoke.gd",
+    "tests/body_ties_worker_smoke.gd"
    ],
    "drawn_check": "tests/head_ties_smoke.gd (two bodies of each kind of rig, every installed body at night as @full: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
    "ticket": "FIX.917",
@@ -10226,7 +10584,7 @@
    "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
-   "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (on, files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.* (on); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.*; data/config/system/reactions.txt (the sound of each event); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_place.gd",
@@ -10269,7 +10627,7 @@
    "sees": "which step sounds and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps.",
    "stage": "game runtime",
    "owner": "src/runtime/audio/step_sounds.gd:step_shot",
-   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds)",
+   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.*; data/config/system/reactions.txt step.* (the sound of each event); assets/sounds/step (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd",
@@ -10320,7 +10678,7 @@
    "sees": "which sound the interface makes, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds.",
    "stage": "game runtime",
    "owner": "src/runtime/audio/ui_sounds.gd:watch",
-   "record": "data/audio/sound_catalogue.json ui.* (on); assets/sounds/ui (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json ui.*; data/config/system/reactions.txt ui.* (the sound of each event); assets/sounds/ui (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd"
@@ -10341,7 +10699,7 @@
    "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",
    "owner": "src/runtime/audio/skill_sounds.gd:skill_shot",
-   "record": "data/audio/sound_catalogue.json skill.* (on); assets/sounds/skill (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json skill.*; data/config/system/reactions.txt skill.* (the sound of each event); assets/sounds/skill (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd"
@@ -11184,6 +11542,26 @@
    "state": "settled"
   },
   {
+   "id": "machine.landing_hold",
+   "sees": "whether the landing queue is held and why: a package got no slot or no memory, or its wait for the bake lock ran out; its line is first, nothing starts from the queue until the job landing-hold has found room twice running, a person starts it (`start --now`), or that package is started by hand; the held line itself lies in the record, not in landing-queue.txt (FIX.1345)",
+   "stage": "machine tools",
+   "owner": "tools/landing_queue.py",
+   "record": "<storage>/landing-queue.hold",
+   "readers": [
+    "tools/package_status.py",
+    "tools/status.py:snapshot_now"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_landing_queue.py",
+    "tests/test_land_queue.py"
+   ],
+   "drawn_check": "tests/test_land_queue.py test_a_package_without_a_slot_holds_the_queue_and_all_land_once_there_is_room",
+   "ticket": "FIX.1345",
+   "state": "settled"
+  },
+  {
    "id": "machine.package_live",
    "sees": "whether a landing package runs now, and its name: the lock on godot-slots/package.live that the package's own godot_slot.sh --package holds for its whole run, whoever asks and from whatever pid namespace; never judged by a pid, never removed by a reader (ADR 0323)",
    "stage": "machine tools",
@@ -11976,19 +12354,24 @@
   },
   {
    "id": "hud.quick_buttons",
-   "sees": "the session buttons of the quick action bar (the band over the cells, beside the fight line): which stand, in what order (priority, then newest), at most six, how long each stays, the number (1 to 6) each keeps while it stands and `#quick N` presses, and what a click runs; put by `#quick`, never saved, gone with the link",
+   "sees": "the buttons of the quick action bar (the band over the cells, beside the fight line), of the session and of the present places: which stand, in what order (priority, then newest), at most six, how long each stays, the number (1 to 6) each keeps while it stands and `#quick N` presses, and what a click runs; put by `#quick`, the session's never saved and gone with the link; the saved ones (`-room`, `-mob`, `-item`; `QuickPlaces` says which place is present) only while their room is the current one or their mob or item is there",
    "stage": "game runtime",
    "owner": "src/runtime/hud/quick_buttons.gd:put",
    "record": "",
    "readers": [
     "src/runtime/hud/hud.gd",
     "src/runtime/app/command_runner.gd",
-    "src/runtime/app/session_controller.gd"
+    "src/runtime/app/quick_places.gd",
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/camera_controller.gd",
+    "src/runtime/hud/rescue_offers.gd",
+    "src/runtime/hud/slots_page.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/quick_buttons_smoke.gd"
+    "tests/quick_buttons_smoke.gd",
+    "tests/quick_places_smoke.gd"
    ],
    "drawn_check": "tests/quick_buttons_smoke.gd run() (the buttons as drawn on the HUD: over the cells, in order, on one line, the lowest left out of a narrow band)",
    "ticket": "FEAT.370",
@@ -13418,6 +13801,51 @@
    "state": "settled"
   },
   {
+   "id": "client.reactions",
+   "sees": "what the client does by itself on an event: the place it is shown in, its colour, its sound and its Log level, by a dotted id; the shipped line, the player's line of the same id over it field by field, a later file before an earlier one and a longer id before a shorter one in the same file; off is no place and no sound",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/reactions.gd:Reactions",
+   "record": "data/config/system/reactions.txt; the player's #reaction lines (InputProfile.actions)",
+   "readers": [
+    "src/runtime/hud/effect_notices.gd",
+    "src/runtime/hud/reaction_places.gd",
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/audio/mob_voices.gd",
+    "src/runtime/hud/group_calls.gd",
+    "src/runtime/hud/floating_messages.gd",
+    "src/runtime/hud/text_dialogs.gd",
+    "src/runtime/session/comms_feed.gd",
+    "src/runtime/audio/sound_catalogue.gd",
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/zone_controller.gd",
+    "tools/reactions.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bplace_of\\(.*phase|\\.heard\\[|signal alerted\\b",
+     "sample": [
+      "signal alerted"
+     ],
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/reactions_smoke.gd",
+    "tests/test_message_places.py",
+    "tests/test_sound_catalogue.py"
+   ],
+   "drawn_check": "tests/reactions_smoke.gd (every shipped id against the values before the table; a made HUD shows each zone, a group call, a tell and a spell moved or switched off)",
+   "ticket": "FEAT.547",
+   "state": "settled"
+  },
+  {
    "id": "log.line_fate",
    "sees": "whether a line of MUME's is in the Log, at which level, in which colour and zone, with which sound, and which actions it fires",
    "stage": "game runtime",
@@ -13613,7 +14041,9 @@
    "readers": [
     "src/runtime/render/map_lighting.gd",
     "src/runtime/world/land_bake.gd",
-    "src/runtime/hud/graphics_dialog.gd"
+    "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/render/feature_groups.gd",
+    "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -13765,6 +14195,25 @@
    ],
    "drawn_check": "tests/landscape_view_rules_smoke.gd (checks high_framing_in resolution and SightClear smooth radius at Oblique 3/4 pitch)",
    "ticket": "FEAT.614",
+   "state": "settled"
+  },
+  {
+   "id": "camera.moving_size",
+   "sees": "how far out the high view's camera goes while the character is on the move: the ground the last steps covered up to the place's cap, or the one height the player's wheel gave it on the move (nearer than the resting zoom too), kept for the session until the high view is reset; the resting zoom is the base and never changes by it",
+   "stage": "runtime: camera",
+   "owner": "src/runtime/world/travel_zoom.gd:paced_size",
+   "record": "",
+   "readers": [
+    "src/runtime/app/camera_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/travel_zoom_smoke.gd",
+    "tests/map_smoke.gd"
+   ],
+   "drawn_check": "tests/map_smoke.gd (moving_wheel_checks turns the wheel on the move and reads the camera's size)",
+   "ticket": "FIX.1422",
    "state": "settled"
   },
   {
@@ -14298,7 +14747,7 @@
   },
   {
    "id": "render.warm_features",
-   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
+   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere, terrain lighting, its word the effective one lighting_for resolves) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
    "stage": "game runtime",
    "owner": "src/runtime/render/feature_groups.gd:FeatureGroups",
    "record": "user graphics settings: warm_scope",
@@ -14308,7 +14757,8 @@
     "src/runtime/render/map_lighting.gd",
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/render/water_shaders.gd",
-    "src/runtime/app/startup_watch.gd"
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -14326,28 +14776,524 @@
    ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
+    "tests/lighting_smoke.gd",
+    "tests/warm_pick_smoke.gd"
+   ],
+   "drawn_check": "tools/feature_probe.gd --at=feature_warm (a GPU run: a feature compiled by FeatureWarm, then switched on in the main view, compiles nothing more)",
+   "ticket": "PERF.132 (a lighting feature switched on in play compiled 30-90 pipelines in one frame, 8-24 s on the test machine), PERF.190",
+   "state": "settled"
+  },
+  {
+   "id": "render.base_materials",
+   "sees": "which base materials (StandardMaterial3D, ORMMaterial3D) the game draws with, and which shader features each turns on: made and chosen only by MaterialLibrary, whose combinations are a closed set compiled before play; a combination made elsewhere compiles its own shader on the render thread the frame after it is made, drawn or not, which no guard in play can hide (Godot 4.7.2 material_storage.cpp:2423-2440, shader_rd.cpp:865-884)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/material_library.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\b(StandardMaterial3D|ORMMaterial3D)\\.new\\(|\\binstantiate\\(\\s*&?[\"'](StandardMaterial3D|ORMMaterial3D)[\"']|\\bextends\\s+(Standard|ORM|Base)Material3D\\b)",
+     "sample": [
+      "var material := StandardMaterial3D.new()",
+      "var made = ORMMaterial3D.new()",
+      "var made := ClassDB.instantiate(&\"StandardMaterial3D\") as StandardMaterial3D",
+      "class_name GlowMaterial extends StandardMaterial3D",
+      "_paint(Color(\"#ff0000\"), StandardMaterial3D.new())"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/material_library.gd"
+     ],
+     "known": [
+      "src/runtime/bodies/body_marks.gd",
+      "src/runtime/bodies/body_props.gd",
+      "src/runtime/bodies/fire_view.gd",
+      "src/runtime/bodies/social_billboard.gd",
+      "src/runtime/data/creature_catalogue.gd",
+      "src/runtime/editor/selection_marker.gd",
+      "src/runtime/features/container_view.gd",
+      "src/runtime/ground/palette.gd",
+      "src/runtime/render/weather_view.gd",
+      "src/runtime/rooms/terrain_dressing.gd",
+      "src/runtime/rooms/town_kit.gd",
+      "src/runtime/rooms/way_object.gd",
+      "src/runtime/world/combat_director.gd"
+     ],
+     "removed_by": "PERF.143 (every base material comes from MaterialLibrary's shared kinds; the per-node copies deleted)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\b(?!((ao|metallic|refraction)_texture_channel|billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode|transparent)\\b)\\w+\\s*=\\s*(BaseMaterial3D|StandardMaterial3D|ORMMaterial3D)\\.[A-Z]|\\.set_(flag|feature)\\(\\s*(BaseMaterial3D|StandardMaterial3D|ORMMaterial3D)\\.|\\bset_(billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv|detail_blend_mode|emission_operator|distance_fade|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags|stencil_reference|grow_enabled|proximity_fade_enabled|heightmap_deep_parallax(_flip_binormal|_flip_tangent)?)\\(|\\.stencil_reference\\s*=(?!=)|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv_layer|detail_blend_mode|emission_operator|distance_fade_mode|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags|stencil_reference)[\"']|\\[\\s*&?[\"'](billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv_layer|detail_blend_mode|emission_operator|distance_fade_mode|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags|stencil_reference)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"'](set_(billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv|detail_blend_mode|emission_operator|distance_fade|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags|stencil_reference|grow_enabled|proximity_fade_enabled|heightmap_deep_parallax(_flip_binormal|_flip_tangent)?|flag|feature))[\"'])",
+     "sample": [
+      "material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA",
+      "\tshading_mode = StandardMaterial3D.SHADING_MODE_UNSHADED",
+      "made.set_flag(BaseMaterial3D.FLAG_UNSHADED, true)",
+      "made.set_feature(ORMMaterial3D.FEATURE_EMISSION, true)",
+      "m.set_cull_mode(BaseMaterial3D.CULL_DISABLED)",
+      "m.set_grow_enabled(true)",
+      "m.set(\"transparency\", mode)",
+      "m[\"transparency\"] = BaseMaterial3D.TRANSPARENCY_ALPHA",
+      "m.stencil_reference = 3",
+      "m.set_stencil_reference(3)",
+      "m.call(\"set_flag\", BaseMaterial3D.FLAG_UNSHADED, true)"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/material_library.gd"
+     ],
+     "known": [
+      "src/runtime/bodies/body_marks.gd",
+      "src/runtime/bodies/body_props.gd",
+      "src/runtime/bodies/fire_view.gd",
+      "src/runtime/bodies/social_billboard.gd",
+      "src/runtime/editor/selection_marker.gd",
+      "src/runtime/features/container_view.gd",
+      "src/runtime/ground/palette.gd",
+      "src/runtime/render/weather_view.gd",
+      "src/runtime/rooms/terrain_dressing.gd",
+      "src/runtime/rooms/way_object.gd",
+      "src/runtime/world/chimney_shaft.gd",
+      "src/runtime/world/combat_director.gd"
+     ],
+     "removed_by": "PERF.143 (every base material comes from MaterialLibrary's shared kinds; the per-node copies deleted)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.(albedo_texture_force_srgb|albedo_texture_msdf|anisotropy_enabled|ao_enabled|ao_on_uv2|backlight_enabled|bent_normal_enabled|billboard_keep_scale|clearcoat_enabled|detail_enabled|disable_ambient_light|disable_fog|disable_receive_shadows|disable_specular_occlusion|emission_enabled|emission_on_uv2|grow|heightmap_deep_parallax|heightmap_enabled|heightmap_flip_binormal|heightmap_flip_tangent|heightmap_flip_texture|normal_enabled|proximity_fade_enabled|refraction_enabled|rim_enabled|shadow_to_opacity|subsurf_scatter_enabled|subsurf_scatter_skin_mode|subsurf_scatter_transmittance_enabled|use_fov_override|use_particle_trails|use_point_size|use_z_clip_scale|uv1_triplanar|uv1_world_triplanar|uv2_triplanar|uv2_world_triplanar|vertex_color_is_srgb|vertex_color_use_as_albedo)\\s*=(?!=)|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](albedo_texture_force_srgb|albedo_texture_msdf|anisotropy_enabled|ao_enabled|ao_on_uv2|backlight_enabled|bent_normal_enabled|billboard_keep_scale|clearcoat_enabled|detail_enabled|disable_ambient_light|disable_fog|disable_receive_shadows|disable_specular_occlusion|emission_enabled|emission_on_uv2|heightmap_deep_parallax|heightmap_enabled|heightmap_flip_binormal|heightmap_flip_tangent|heightmap_flip_texture|normal_enabled|proximity_fade_enabled|refraction_enabled|rim_enabled|shadow_to_opacity|subsurf_scatter_enabled|subsurf_scatter_skin_mode|subsurf_scatter_transmittance_enabled|use_fov_override|use_particle_trails|use_point_size|use_z_clip_scale|uv1_triplanar|uv1_world_triplanar|uv2_triplanar|uv2_world_triplanar|vertex_color_is_srgb|vertex_color_use_as_albedo)[\"']|\\[\\s*&?[\"'](albedo_texture_force_srgb|albedo_texture_msdf|anisotropy_enabled|ao_enabled|ao_on_uv2|backlight_enabled|bent_normal_enabled|billboard_keep_scale|clearcoat_enabled|detail_enabled|disable_ambient_light|disable_fog|disable_receive_shadows|disable_specular_occlusion|emission_enabled|emission_on_uv2|heightmap_deep_parallax|heightmap_enabled|heightmap_flip_binormal|heightmap_flip_tangent|heightmap_flip_texture|normal_enabled|proximity_fade_enabled|refraction_enabled|rim_enabled|shadow_to_opacity|subsurf_scatter_enabled|subsurf_scatter_skin_mode|subsurf_scatter_transmittance_enabled|use_fov_override|use_particle_trails|use_point_size|use_z_clip_scale|uv1_triplanar|uv1_world_triplanar|uv2_triplanar|uv2_world_triplanar|vertex_color_is_srgb|vertex_color_use_as_albedo)[\"']\\s*\\]\\s*=(?!=))",
+     "sample": [
+      "material.emission_enabled = true",
+      "copy.vertex_color_use_as_albedo = true",
+      "made.set(&\"normal_enabled\", true)",
+      "m.set_deferred(\"emission_enabled\", true)",
+      "m.set_indexed(\"emission_enabled\", true)",
+      "m[\"emission_enabled\"] = true"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/material_library.gd"
+     ],
+     "known": [
+      "src/runtime/bodies/body_marks.gd",
+      "src/runtime/bodies/body_props.gd",
+      "src/runtime/bodies/fire_view.gd",
+      "src/runtime/bodies/social_billboard.gd",
+      "src/runtime/data/creature_catalogue.gd",
+      "src/runtime/render/weather_view.gd",
+      "src/runtime/rooms/terrain_dressing.gd"
+     ],
+     "removed_by": "PERF.143 (every base material comes from MaterialLibrary's shared kinds; the per-node copies deleted)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.(billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode|transparent)\\s*=(?!=)(?!\\s*CanvasItem\\.)|^\\s*(billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode|transparent)\\s*=\\s*(true|false|(?!CanvasItem\\.)\\w+\\.[A-Z][A-Z0-9_]*)\\b|\\bset_(draw_flag|alpha_cut_mode|texture_filter|alpha_antialiasing)\\(|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode|transparent)[\"']|\\[\\s*&?[\"'](billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode|transparent)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"'](set_(draw_flag|alpha_cut_mode|texture_filter|alpha_antialiasing|billboard_mode))[\"'])",
+     "sample": [
+      "label.billboard = BaseMaterial3D.BILLBOARD_ENABLED",
+      "\tshaded = false",
+      "sprite.double_sided = true",
+      "label.no_depth_test = true",
+      "m.fixed_size = true",
+      "sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD",
+      "sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST",
+      "sprite.set_draw_flag(SpriteBase3D.FLAG_SHADED, true)",
+      "sprite.transparent = false"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/material_library.gd"
+     ],
+     "known": [
+      "src/runtime/app/third_person_keys.gd",
+      "src/runtime/bodies/ground_items_view.gd",
+      "src/runtime/bodies/nameplate.gd",
+      "src/runtime/bodies/social_billboard.gd",
+      "src/runtime/bodies/steady_label.gd",
+      "src/runtime/demo/creature_gallery.gd",
+      "src/runtime/editor/selection_marker.gd",
+      "src/runtime/rooms/prop_wall_art.gd",
+      "src/runtime/world/place_label_view.gd"
+     ],
+     "removed_by": "PERF.202 (label and sprite draw flags come from one owner whose looks the warm-up compiles); a base material's flag in these files goes with PERF.143"
+    },
+    {
+     "pattern": "^\\[(sub_resource|gd_resource|ext_resource)\\b[^\\]]*\\btype=\\\"(Standard|ORM)Material3D\\\"",
+     "sample": [
+      "[sub_resource type=\"StandardMaterial3D\" id=\"StandardMaterial3D_a1\"]",
+      "[gd_resource type=\"ORMMaterial3D\" format=3]",
+      "[ext_resource type=\"StandardMaterial3D\" path=\"res://assets/look.tres\" id=\"1\"]"
+     ],
+     "files": [
+      "*.tscn",
+      "*.tres"
+     ],
+     "allow": [
+      "data/render/material_kinds/*"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    }
+   ],
+   "guards": [
+    "tests/material_kinds_smoke.gd"
+   ],
+   "drawn_check": "tests/material_kinds_smoke.gd (every combination MaterialLibrary hands out lands on a saved kind, the one the warm-up takes)",
+   "ticket": "PERF.176 (a base material made outside MaterialLibrary is a combination nobody warmed: its shader compiles in play)",
+   "state": "open"
+  },
+  {
+   "id": "render.global_features",
+   "sees": "which screen-wide pipeline features are on (MSAA, screen-space AA, TAA and motion vectors, the normal-roughness effects, SDFGI, glow, 3D scaling, HDR 2D, debanding, VRS, XR, probes and GI nodes, omni and spot shadows, subsurface scattering, compositor effects) and the engine calls that throw away every pipeline: switched only by their owners (FeatureGroups, FeatureWarm, GraphicsSettings, RenderScale), each switch a FeatureGroups group FeatureWarm compiles before it shows (ADR 0478); a switch elsewhere re-queues or clears every pipeline in play",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/feature_groups.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/render/feature_warm.gd",
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/render/render_scale.gd",
+    "src/runtime/render/map_lighting.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.(ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled\\s*=(?!=)(?!\\s*false\\b)|\\bset_(ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled\\((?!\\s*false\\b)|\\.set(_deferred|_indexed)?\\(\\s*&?[\"']((ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled)[\"']|\\[\\s*&?[\"']((ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"'](set_(ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled)[\"']|\\bbackground_mode\\s*=(?!=)[^#]*\\bBG_CANVAS\\b|\\bset_background\\([^)]*\\bBG_CANVAS\\b|\\benvironment_set_background\\(|\\benvironment_set_(ssao|ssr|sdfgi|glow)\\(|\\bcamera_attributes_set_(auto_exposure|dof_blur)\\(|\\bCameraAttributesPhysical\\.new\\(|\\binstantiate\\(\\s*&?[\"']CameraAttributesPhysical[\"'])",
+     "sample": [
+      "environment.ssao_enabled = true",
+      "environment.glow_enabled = enhanced",
+      "attributes.set_dof_blur_far_enabled(true)",
+      "environment.background_mode = Environment.BG_CANVAS",
+      "RenderingServer.environment_set_ssr(env, true, 64, 1.0, 0.2, 0.2)",
+      "env.set_deferred(\"glow_enabled\", true)",
+      "env.call(\"set_glow_enabled\", true)",
+      "env[\"glow_enabled\"] = true",
+      "cam.attributes = CameraAttributesPhysical.new()"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/feature_groups.gd",
+      "src/runtime/render/feature_warm.gd",
+      "src/runtime/render/graphics_settings.gd",
+      "src/runtime/render/render_scale.gd"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)\\s*=(?!=)|\\bset_(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|use_own_world_3d)\\(|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)[\"']|\\[\\s*&?[\"'](msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"'](set_(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|use_own_world_3d))[\"']|\\bviewport_set_(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_size)\\(|\\bdirectional_shadow_atlas_set_size\\(|\\bextends\\s+(Sub)?Viewport\\b)",
+     "sample": [
+      "get_viewport().use_taa = true",
+      "viewport.set_screen_space_aa(Viewport.SCREEN_SPACE_AA_FXAA)",
+      "made.use_hdr_2d = true",
+      "RenderingServer.viewport_set_use_debanding(rid, true)",
+      "get_viewport().set_deferred(\"msaa_3d\", 2)",
+      "RenderingServer.directional_shadow_atlas_set_size(4096, true)",
+      "sub.own_world_3d = true",
+      "sub.set_use_own_world_3d(true)",
+      "sub.call(\"set_use_own_world_3d\", true)",
+      "extends SubViewport"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/feature_groups.gd",
+      "src/runtime/render/feature_warm.gd",
+      "src/runtime/render/graphics_settings.gd",
+      "src/runtime/render/render_scale.gd"
+     ],
+     "known": [
+      "src/runtime/render/anti_aliasing.gd",
+      "src/runtime/render/figure_stage.gd",
+      "src/shared/map/land_bind.gd"
+     ],
+     "removed_by": "PERF.201 (adviser A7): the figure and land SubViewports take MSAA from the project's anti-aliasing setting through GraphicsSettings, warmed under each value; PERF.207: AntiAliasing's screen-space AA and debanding switch through FeatureGroups, compiled by FeatureWarm before they show"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\bProjectSettings\\.set(_setting)?\\(\\s*&?[\"']rendering/)",
+     "sample": [
+      "ProjectSettings.set_setting(\"rendering/anti_aliasing/quality/msaa_3d\", 2)"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/feature_groups.gd",
+      "src/runtime/render/feature_warm.gd",
+      "src/runtime/render/graphics_settings.gd",
+      "src/runtime/render/render_scale.gd"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\b(ReflectionProbe|VoxelGI|LightmapGI)\\.new\\(|\\binstantiate\\(\\s*&?[\"'](ReflectionProbe|VoxelGI|LightmapGI)[\"']|\\b(reflection_probe|voxel_gi|lightmap)_create\\(|\\bextends\\s+(ReflectionProbe|VoxelGI|LightmapGI)\\b)",
+     "sample": [
+      "var probe := ReflectionProbe.new()",
+      "extends VoxelGI",
+      "var rid := RenderingServer.lightmap_create()"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/feature_groups.gd",
+      "src/runtime/render/feature_warm.gd",
+      "src/runtime/render/graphics_settings.gd",
+      "src/runtime/render/render_scale.gd"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.shadow_enabled\\s*=(?!=)(?!\\s*false\\b)|^\\s*shadow_enabled\\s*=(?!=)(?!\\s*false\\b)|\\bset_shadow\\((?!\\s*false\\b)|\\.omni_shadow_mode\\s*=(?!=)|\\bset_shadow_mode\\(|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](shadow_enabled|omni_shadow_mode)[\"']|\\[\\s*&?[\"'](shadow_enabled|omni_shadow_mode)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"'](set_shadow|set_shadow_mode)[\"']|\\blight_set_shadow\\(\\s*[^,]+,(?!\\s*false\\b)|\\blight_omni_set_shadow_mode\\()",
+     "sample": [
+      "lamp.shadow_enabled = true",
+      "sun.shadow_enabled = on",
+      "lamp.omni_shadow_mode = OmniLight3D.SHADOW_CUBE",
+      "RenderingServer.light_set_shadow(rid, true)",
+      "omni.set_deferred(\"shadow_enabled\", true)",
+      "sun.set_shadow(true)",
+      "sun.call(\"set_shadow\", true)"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/feature_groups.gd",
+      "src/runtime/render/feature_warm.gd",
+      "src/runtime/render/graphics_settings.gd",
+      "src/runtime/render/render_scale.gd"
+     ],
+     "known": [
+      "src/runtime/render/map_lighting.gd"
+     ],
+     "removed_by": "PERF.200: the sun's shadow switch (MapLighting.set_sun_shadows, live_shadows at start) moves into GraphicsSettings with a FeatureGroups group FeatureWarm compiles"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\b(positional_soft_shadow_filter_set_quality|directional_soft_shadow_filter_set_quality|decals_set_filter|light_projectors_set_filter|lightmaps_set_bicubic_filter|material_set_use_debanding|sub_surface_scattering_set_quality)\\()",
+     "sample": [
+      "RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)",
+      "RenderingServer.material_set_use_debanding(true)"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/feature_groups.gd",
+      "src/runtime/render/feature_warm.gd",
+      "src/runtime/render/graphics_settings.gd",
+      "src/runtime/render/render_scale.gd"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\binstance_set_(ignore_culling|layer_mask|visibility_parent)\\(|\\.visibility_parent\\s*=(?!=)|\\bset_visibility_parent\\(|\\bVISIBILITY_RANGE_FADE_DEPENDENCIES\\b)",
+     "sample": [
+      "RenderingServer.instance_set_ignore_culling(rid, true)",
+      "piece.visibility_parent = ^\"../Far\"",
+      "piece.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DEPENDENCIES"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/feature_groups.gd",
+      "src/runtime/render/feature_warm.gd",
+      "src/runtime/render/graphics_settings.gd",
+      "src/runtime/render/render_scale.gd"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\b(Compositor|CompositorEffect)\\.new\\(|\\binstantiate\\(\\s*&?[\"'](Compositor|CompositorEffect)[\"']|\\.compositor\\s*=(?!=)|\\bset_compositor\\(|\\bcamera_set_compositor\\(|\\bextends\\s+CompositorEffect\\b)",
+     "sample": [
+      "camera.compositor = Compositor.new()",
+      "extends CompositorEffect"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/feature_groups.gd",
+      "src/runtime/render/feature_warm.gd",
+      "src/runtime/render/graphics_settings.gd",
+      "src/runtime/render/render_scale.gd"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\b(PointMesh|RibbonTrailMesh|TubeTrailMesh|TextMesh)\\.new\\(|\\binstantiate\\(\\s*&?[\"'](PointMesh|RibbonTrailMesh|TubeTrailMesh|TextMesh)[\"']|\\bextends\\s+(PointMesh|RibbonTrailMesh|TubeTrailMesh|TextMesh)\\b)",
+     "sample": [
+      "particles.mesh = PointMesh.new()",
+      "var words = ClassDB.instantiate(\"TextMesh\")"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/feature_groups.gd",
+      "src/runtime/render/feature_warm.gd",
+      "src/runtime/render/graphics_settings.gd",
+      "src/runtime/render/render_scale.gd"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^\\[(sub_resource|gd_resource|ext_resource|node)\\b[^\\]]*\\btype=\\\"(ReflectionProbe|VoxelGI|LightmapGI|Compositor|CompositorEffect|PointMesh|RibbonTrailMesh|TubeTrailMesh|TextMesh|CameraAttributesPhysical)\\\"|^(glow|ssao|ssil|ssr|sdfgi)_enabled = true|^msaa_(2d|3d) = [1-9]",
+     "sample": [
+      "[node name=\"Probe\" type=\"ReflectionProbe\" parent=\".\"]",
+      "[sub_resource type=\"TextMesh\" id=\"TextMesh_1\"]",
+      "glow_enabled = true",
+      "msaa_3d = 2"
+     ],
+     "files": [
+      "*.tscn",
+      "*.tres"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/render_scale_smoke.gd",
     "tests/lighting_smoke.gd"
    ],
    "drawn_check": "tools/feature_probe.gd --at=feature_warm (a GPU run: a feature compiled by FeatureWarm, then switched on in the main view, compiles nothing more)",
-   "ticket": "PERF.132 (a lighting feature switched on in play compiled 30-90 pipelines in one frame, 8-24 s on the test machine)",
+   "ticket": "PERF.176 (a global pipeline feature switched outside its owners re-queues or clears every pipeline in play, nothing warmed first)",
+   "state": "open"
+  },
+  {
+   "id": "render.shader_sources",
+   "sees": "where a shader the game draws can come from: only a .gdshader file under src/, which the shader catalogue finds and the warm-up compiles; never a shader file elsewhere, a Shader written inside a scene or resource, or a material or script that loads a shader from outside src/ (tools/ keeps its own lab shaders)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/warm_materials.gd",
+   "record": "src/**/*.gdshader",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*shader_type\\s+\\w+",
+     "sample": [
+      "shader_type spatial;"
+     ],
+     "files": [
+      "*.gdshader"
+     ],
+     "allow": [
+      "src/*",
+      "tools/*"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^\\[(sub_resource|gd_resource)\\b[^\\]]*\\btype=\\\"(Visual)?Shader(Include)?\\\"",
+     "sample": [
+      "[sub_resource type=\"Shader\" id=\"Shader_a1b2\"]",
+      "[gd_resource type=\"VisualShader\" load_steps=3 format=3]",
+      "[gd_resource type=\"ShaderInclude\" format=3]"
+     ],
+     "files": [
+      "*.tres",
+      "*.tscn"
+     ],
+     "allow": [
+      "tools/*"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^\\[ext_resource\\b(?=[^\\]]*\\btype=\\\"(Visual)?Shader(Include)?\\\")(?=[^\\]]*\\bpath=\\\"(?!res://src/))",
+     "sample": [
+      "[ext_resource type=\"Shader\" uid=\"uid://c3\" path=\"res://assets/water.gdshader\" id=\"1_ab\"]",
+      "[ext_resource path=\"res://tools/lab/glass.gdshader\" type=\"Shader\" id=\"2\"]",
+      "[ext_resource type=\"VisualShader\" path=\"res://assets/vs.tres\" id=\"1\"]"
+     ],
+     "files": [
+      "*.tres",
+      "*.tscn"
+     ],
+     "allow": [
+      "tools/*"
+     ],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:([\"'])(?!res://src/)[^\"'\\n]*/[^\"'\\n]*\\.gdshader(inc)?\\1)",
+     "sample": [
+      "const WATER := preload(\"res://assets/water.gdshader\")",
+      "const WATER := \"res://assets/water.gdshader\"",
+      "var glass = load(\"../../../assets/glass.gdshader\")",
+      "var inc = \"res://assets/wander.gdshaderinc\""
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\bVisualShader\\.new\\(|\\binstantiate\\(\\s*&?[\"'](Visual)?Shader[\"']|\\bshader_set_code\\(|\\bshader\\.code\\s*=(?!=)|\\.set_code\\()",
+     "sample": [
+      "var graph := VisualShader.new()",
+      "var made = ClassDB.instantiate(\"Shader\")",
+      "RenderingServer.shader_set_code(rid, text)",
+      "mat.shader.code = text",
+      "shader.set_code(text)"
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "none standing (PERF.176: red on the first)"
+    }
+   ],
+   "guards": [
+    "tests/shader_compile_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_compile_smoke.gd (every .gdshader under src/ and every include they reach compiles, drawn under xvfb on each renderer in the capture tier; the row's decision is held by text; the drawn check proves the src side)",
+   "ticket": "PERF.176 (PERF.126's review, F11: the catalogue reads res://src only; a shader anywhere else is compiled in play)",
    "state": "settled"
   },
   {
    "id": "release.baked_shaders",
-   "sees": "which renderers' shaders a release ships baked (Forward+ and Mobile, Vulkan): one export per renderer, the second export's baked shader caches joined into the code pack, a path baked by both holding the same bytes",
+   "sees": "which shaders a release ships baked (Forward+ and Mobile, Vulkan): one export per renderer, the second export's baked shader caches joined into the code pack, a path baked by both holding the same bytes; every exported shader file baked through its exported saved material, none failed by the baker",
    "stage": "release build",
-   "owner": "tools/release/packer.py:with_baked",
+   "owner": "tools/release/packer.py:unbaked",
    "record": "the code pack's .godot/shader_cache/",
    "readers": [
-    "tools/release/build.sh"
+    "tools/release/build.sh",
+    "tools/release/packer.py:with_baked",
+    "tools/release/packer.py:baker_failures"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_release_packer.py"
+    "tests/test_release_packer.py",
+    "tests/test_shader_materials.py"
    ],
-   "drawn_check": "tools/release/build.sh (a release build fails unless the code pack holds SceneForwardClusteredShaderRD and SceneForwardMobileShaderRD caches)",
-   "ticket": "PERF.135 (the weak machines run Mobile, which no release baked)",
+   "drawn_check": "tools/release/packer.py unbaked (a release build fails when an exported shader file has no exported saved material, or Forward+ or Mobile holds no caches, or an export log holds one of the shader baker's two failures); tests/test_release_packer.py",
+   "ticket": "PERF.135 (the weak machines run Mobile, which no release baked); FIX.1418 (the baker bakes exported materials only, so our shaders compiled on the first start)",
    "state": "settled"
   },
   {
@@ -15050,6 +15996,25 @@
    "state": "open"
   },
   {
+   "id": "figure.mannequin_height",
+   "sees": "the library mannequin's height in metres, one body length: what the gaits' speeds and the pool of the carried light under rock are measured in",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/figure_size.gd:MANNEQUIN_HEIGHT",
+   "record": "",
+   "readers": [
+    "src/runtime/bodies/entity_view.gd",
+    "src/runtime/render/cave_light.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd",
+   "ticket": "FIX.1379",
+   "state": "settled"
+  },
+  {
    "id": "room.model_fallback",
    "sees": "The Drawn line and the per-kind census identify the same substitute pieces from the baked choice and the place or door reading.",
    "stage": "3 bake Python",
@@ -15067,6 +16032,75 @@
    "drawn_check": "tests/test_room_fallbacks.py",
    "ticket": "FEAT.275",
    "state": "open"
+  },
+  {
+   "id": "window.name",
+   "sees": "which windows a player can open by name, what each is called, whether it is open and why it does not open: the same answer for a key, a button, a menu entry, #window, its help and its completion",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/window_registry.gd:run",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/main_menu.gd",
+    "src/runtime/features/console_panel.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\btoggle_(news|reader|comms|intel|trophies|large_map)\\(",
+     "paths": [
+      "src/runtime/*/*.gd",
+      "src/runtime/*/*/*.gd"
+     ],
+     "allow": [],
+     "sample": [
+      "text_dialogs.toggle_news()"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/window_registry_smoke.gd"
+   ],
+   "drawn_check": "tests/window_registry_smoke.gd (opens and closes every name in a headless client, nothing open after)",
+   "ticket": "FEAT.548",
+   "state": "settled"
+  },
+  {
+   "id": "window.letters",
+   "sees": "who may take a bare letter first: a text field with the caret, then a key bound to #window, then the open inventory or sheet, which keeps the rest from the play keys",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/dialog_stack.gd:keeps_letter",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/character_sheet.gd",
+    "src/runtime/hud/trade_windows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "is_bound_to\\(\\w+, \"#window",
+     "paths": [
+      "src/runtime/*/*.gd",
+      "src/runtime/*/*/*.gd"
+     ],
+     "allow": [],
+     "sample": [
+      "bindings.is_bound_to(key, \"#window sheet\")"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/window_registry_smoke.gd",
+    "tests/trade_windows_smoke.gd"
+   ],
+   "drawn_check": "tests/window_registry_smoke.gd (presses window keys, play keys and typed letters over the open inventory and sheet)",
+   "ticket": "FEAT.548",
+   "state": "settled"
   },
   {
    "id": "water.waterway",

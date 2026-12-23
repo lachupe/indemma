@@ -17,8 +17,8 @@ extends SceneTree
 #   numbers and the face and plinth meshes' boxes), signature (RoomSignatures.signature_of(): walls, openings, the
 #   floor's parameters, the markers); - in the four where it was not built; then its name.
 # Built: every room listed with --build; else a seeded sample (--sample=N, 400) of the listed rooms with an empty cell
-# beside them, where the land meets a room. The file holds no path and no time: two runs of one build are byte for
-# byte the same (tests/land_signatures_smoke.gd), so `cmp` works too.
+# beside them, where the land meets a room. The file holds no path and no time, so `cmp` works on two runs of one build too.
+# tests/land_signatures_smoke.gd holds the reading and the comparing; no test holds the collecting.
 #
 # --against=FILE compares with a file written earlier: every room that differs is printed (id, name, cell, the fields
 # and both values), a room in one file only counts as differing, the built fields are compared where both files built

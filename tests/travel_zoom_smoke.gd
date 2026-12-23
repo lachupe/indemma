@@ -1,17 +1,10 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
-# The map camera's pace: one room in focus at rest; moving steadily, the ground the recent steps
-# covered plus half a room around it -- two rooms and a little more pacing back and forth, as far as
-# the cap on a long run -- and back in, quickly, once the moves stop.
-#
-# In a place drawn apart -- an instance, a miniature drawn smaller -- it frames no more than the place's rooms
-# and half a room round them, the view kept on them (TravelZoom.bounds); the world, which has none, as it always
-# did. A place drawn apart under rock (TravelZoom.under_rock: Moria, a cave) is capped nearer, at ROCK_MAX_SIZE; the
-# world and an open-air place (Bree's patch) keep MAX_SIZE. With --map, walks in the world, the Prancing Pony, the
-# house of 2447, the cave of 116029, Moria, the cave of 112311 and Bree's patch.
-#
-#   ./run.sh --headless --script tests/travel_zoom_smoke.gd [-- --map=/path/to/arda.xml]
+const LocalSpaces = preload("res://tests/local_spaces_maps.gd")
+const SeedMaps = preload("res://tests/seed_maps.gd")
+const STEP_MS: int = 250
+const PLACE_FRAMES: int = 5
 
 var failed: bool = false
 
@@ -29,9 +22,8 @@ func run() -> void:
 	check(is_equal_approx(zoom.wanted(base, 0), 1.0), "at rest the camera stays where the player put it")
 	zoom.stepped(1000, room(1), room(0))
 	check(is_equal_approx(zoom.wanted(base, 1100), 1.0), "one step now and then keeps the one room in focus")
-	# A slower walk counts as steady movement from its second step: the gap used to be two seconds.
 	zoom.stepped(3300, room(2), room(1))
-	check(zoom.wanted(base, 3400) > 1.0, "two steps a little over two seconds apart already ease the camera out")
+	check(is_equal_approx(zoom.wanted(base, 3400), 1.0), "and so do steps further apart than the camera holds after one")
 
 	# Pacing w, e, w, e: the two rooms and half a room around them, with the view between them.
 	zoom.reset()
@@ -144,13 +136,13 @@ func run() -> void:
 
 	bounds_checks(base)
 	rock_checks(base)
-	var mapped: bool = false
-	for argument: String in OS.get_cmdline_user_args():
-		mapped = mapped or argument.begins_with("--map=")
-	if mapped:
-		await map_checks()
-	else:
-		print("travel zoom smoke: no --map given, the real map's places were not checked")
+	even_pace_checks(base)
+	uneven_pace_checks(base)
+	wheel_checks(base)
+	near_wheel_checks()
+	calm_checks(base)
+	wheel_place_checks(base)
+	await place_checks()
 	if failed:
 		end_test(1)
 		return
@@ -361,101 +353,276 @@ func rock_checks(base: float) -> void:
 	check(absf(outward[-1] - TravelZoom.MAX_SIZE) < 0.5 and out_step <= TravelZoom.OUT_SPEED / 30.0 + 0.01,
 		"and out of it, eases back out no faster than OUT_SPEED: %f, largest step %f" % [outward[-1], out_step])
 
-const MapSource = preload("res://tests/map_source.gd")
-## The frames walk() gives the explorer to take a relocation, and then the view put back, before it reads them.
-const WALK_FRAMES: int = 5
+const EAST := Vector3(TravelZoom.ROOM, 0.0, 0.0)
+const NORTH := Vector3(0.0, 0.0, -TravelZoom.ROOM)
+const FRAME_MS: int = 16
 
-## On the real map (with --map): the pace's bounds as MapExplorer gives them (TravelZoom.place_extent()) -- none in the
-## world, the Prancing Pony's rooms inside Bree, the house of 2447's and the cave of 116029's in their frames -- and a
-## walk in each frames no further than they allow, the world's run as far as the cap.
-func map_checks() -> void:
-	var map_path: String = MapSource.require()
-	if map_path.is_empty():
-		check(false, "The map is there")
-		return
-	var app: Node3D = load("res://scenes/world.tscn").instantiate()
+static func strides(zoom: TravelZoom, base: float, way: Vector3, gap_ms: int, start_ms: int, first: int, count: int) -> PackedFloat32Array:
+	var sizes := PackedFloat32Array()
+	for index: int in range(count):
+		var at: int = start_ms + index * gap_ms
+		zoom.stepped(at, room(first + index + 1, way), room(first + index, way))
+		sizes.append_array(waited(zoom, base, at, gap_ms))
+	return sizes
+
+static func waited(zoom: TravelZoom, base: float, from_ms: int, for_ms: int) -> PackedFloat32Array:
+	var sizes := PackedFloat32Array()
+	for now: int in range(from_ms + FRAME_MS, from_ms + for_ms + 1, FRAME_MS):
+		sizes.append(zoom.advance(FRAME_MS / 1000.0, base, now))
+	return sizes
+
+static func spread(sizes: PackedFloat32Array) -> float:
+	var least: float = INF
+	var most: float = -INF
+	for size: float in sizes:
+		least = minf(least, size)
+		most = maxf(most, size)
+	return most - least
+
+func even_pace_checks(base: float) -> void:
+	var made: float = CameraController.PRESETS[CameraController.THIRD_PERSON].y
+	for third: bool in [false, true]:
+		var own: float = made if third else base
+		for way: Vector3 in [EAST, NORTH]:
+			for gap_ms: int in [250, 500, 1000, 1500, 2000, 2500]:
+				var zoom := TravelZoom.new()
+				if third:
+					zoom.most_size = CameraController.third_walk_most(own)
+				@warning_ignore("integer_division")
+				var warm: int = 8000 / gap_ms
+				strides(zoom, own, way, gap_ms, 300000, 0, warm)
+				var sizes: PackedFloat32Array = strides(zoom, own, way, gap_ms, 300000 + warm * gap_ms, warm, 8)
+				check(spread(sizes) < 0.5, "steps every %d ms leave the camera where it is (third person %s, way %s): %f" % [gap_ms, third, way, spread(sizes)])
+	for gap_ms: int in [250, 500]:
+		var zoom := TravelZoom.new()
+		var out: PackedFloat32Array = strides(zoom, base, EAST, gap_ms, 400000, 0, 16)
+		var back: PackedFloat32Array = waited(zoom, base, 400000 + 16 * gap_ms, 1750 - gap_ms)
+		check(back[-1] - base <= (out[-1] - base) * 0.1, "1.75 s after a fast run's last step the camera is nine tenths of the way back: %f of %f" % [back[-1], out[-1]])
+
+static func paced_by(zoom: TravelZoom, base: float, gaps_ms: Array[int], start_ms: int) -> PackedFloat32Array:
+	var sizes := PackedFloat32Array()
+	var at: int = start_ms
+	for index: int in range(gaps_ms.size()):
+		zoom.stepped(at, room(index + 1), room(index))
+		sizes.append_array(waited(zoom, base, at, gaps_ms[index]))
+		at += gaps_ms[index]
+	return sizes
+
+func uneven_pace_checks(base: float) -> void:
+	var fast: Array[int] = []
+	fast.resize(12)
+	fast.fill(400)
+	for late: Array in [[1250, 11.0], [1300, 20.0]]:
+		var gaps: Array[int] = fast.duplicate()
+		gaps.append(int(late[0]))
+		gaps.append_array(fast)
+		var sizes: PackedFloat32Array = paced_by(TravelZoom.new(), base, gaps, 800000).slice(300)
+		check(spread(sizes) < float(late[1]), "one step %d ms late in a run moves the camera little: %f" % [late[0], spread(sizes)])
+	var walks: Array[Array] = [[1100, 1320, 1180, 1290, 1150, 1230, 1310, 1120], [1190, 1210], [1000, 1700, 1100, 1650], [300, 1500, 1500, 1500]]
+	for limping: Array in walks:
+		var gaps: Array[int] = [1000, 1000, 1000, 1000]
+		for index: int in range(24):
+			gaps.append(int(limping[index % limping.size()]))
+		var sizes: PackedFloat32Array = paced_by(TravelZoom.new(), base, gaps, 850000).slice(650)
+		check(spread(sizes) < 0.5, "uneven steps %s keep the camera where it is: %f" % [limping, spread(sizes)])
+	var slow: Array[int] = [1300, 1900, 2400, 1250, 1700, 2600, 1300]
+	check(spread(paced_by(TravelZoom.new(), base, slow, 900000)) < 0.01, "and slow ones never take it out")
+	var stopped := TravelZoom.new()
+	paced_by(stopped, base, fast, 950000)
+	var back: float = waited(stopped, base, 954800, 3000)[-1]
+	stopped.stepped(957800, room(13), room(12))
+	check(absf(waited(stopped, base, 957800, 1000)[-1] - back) < 0.01, "a single step after a rest does not take it out again")
+
+func near_wheel_checks() -> void:
+	for resting: float in [30.0, 46.0, 100.0]:
+		var zoom := TravelZoom.new()
+		zoom.choose(21.0, INF)
+		var sizes: PackedFloat32Array = strides(zoom, resting, EAST, 250, 1000000, 0, 16)
+		check(absf(sizes[-1] - 21.0) < 0.05 and largest_step(sizes, resting) < (resting - 21.0) * 0.1, "with the resting zoom at %f a run goes in to the size on the move, eased: %f" % [resting, sizes[-1]])
+		check(is_equal_approx(zoom.weight, 0.0), "the camera on the character there")
+		check(zoom.turned(18.9, 21.0, resting, 1004000), "a notch in there is the run's")
+		sizes = strides(zoom, resting, EAST, 250, 1004000, 16, 8)
+		check(absf(sizes[-1] - 18.9) < 0.05 and spread(sizes) < 0.05, "and stays on screen: %f" % sizes[-1])
+		sizes = waited(zoom, resting, 1006000, 4000)
+		check(is_equal_approx(sizes[-1], resting) and largest_step(sizes, 18.9) <= TravelZoom.OUT_SPEED * FRAME_MS / 1000.0 + 0.01, "after the stop it goes back out to the resting zoom, eased: %f" % sizes[-1])
+
+		zoom = TravelZoom.new()
+		var own: float = maxf(resting, TravelZoom.MAX_SIZE)
+		check(absf(strides(zoom, resting, EAST, 250, 1100000, 0, 16)[-1] - own) < 0.05, "with no size chosen a run goes no nearer than the resting zoom")
+		check(zoom.turned(own * 0.9, own, resting, 1104000) and is_equal_approx(zoom.chosen, own * 0.9), "and a notch in from there is the run's: %f" % zoom.chosen)
+
+	var under := TravelZoom.new()
+	under.bounds = Rect2(-TravelZoom.ROOM * 80.0, -TravelZoom.ROOM * 80.0, TravelZoom.ROOM * 160.0, TravelZoom.ROOM * 160.0)
+	under.under_rock = true
+	strides(under, 46.0, EAST, 250, 1200000, 0, 16)
+	check(under.turned(41.4, 46.0, 46.0, 1204000), "with the resting zoom past the cap under rock a notch in on a run is the run's")
+	check(absf(strides(under, 46.0, EAST, 250, 1204000, 16, 8)[-1] - 41.4) < 0.05, "and stays")
+	var house := TravelZoom.new()
+	house.choose(60.0, INF)
+	house.bounds = Rect2(-TravelZoom.ROOM * 0.5, -TravelZoom.ROOM * 0.5, TravelZoom.ROOM * 3.0, TravelZoom.ROOM)
+	walk_rooms(house, [room(0), room(1), room(2), room(1), room(0)], 1300000)
+	check(is_equal_approx(house.wanted(100.0, 1300700) * 100.0, 60.0), "a small place takes a chosen size no nearer than the resting zoom or the size itself: %f" % (house.wanted(100.0, 1300700) * 100.0))
+
+func calm_checks(base: float) -> void:
+	var zoom := TravelZoom.new()
+	var out: float = strides(zoom, base, EAST, 250, 1400000, 0, 16)[-1]
+	zoom.locate = func() -> Vector3: return room(16)
+	zoom.calm(1404000)
+	check(zoom.wanted(base, 1404050) == 1.0, "through a door to a room of another size the pace starts over")
+	check(is_equal_approx(waited(zoom, base, 1404000, 16)[-1], base + (out - base) * exp(-TravelZoom.IN_RATE * 0.016)), "the camera on its way in from where it was")
+	var shown: float = base * zoom.scale
+	check(zoom.turned(shown * 0.9, shown, base, 1404016), "a notch just after the door is still the run's")
+	var sizes: PackedFloat32Array = waited(zoom, base, 1404016, 224)
+	sizes.append_array(strides(zoom, base, EAST, 250, 1404250, 17, 8))
+	check(spread(sizes) < 0.05 and absf(sizes[-1] - shown * 0.9) < 0.05, "and stays on screen through the next steps: %f of %f" % [sizes[-1], shown * 0.9])
+	zoom.reset()
+	check(is_finite(zoom.chosen), "a relocation keeps the size on the move")
+	zoom.forget_choice()
+	check(absf(strides(zoom, base, EAST, 250, 1500000, 0, 16)[-1] - TravelZoom.MAX_SIZE) < 0.05, "forgotten, a run opens up as made")
+
+func wheel_checks(base: float) -> void:
+	var zoom := TravelZoom.new()
+	var out: float = strides(zoom, base, EAST, 250, 500000, 0, 16)[-1]
+	check(zoom.turned(out * 0.9, out, base, 504000), "on a run the wheel is the pace's")
+	var sizes: PackedFloat32Array = strides(zoom, base, EAST, 250, 504000, 16, 16)
+	check(absf(sizes[0] - out * 0.9) < 0.05 and spread(sizes) < 0.05, "a notch in on a run stays on screen: %f, %f" % [sizes[0], sizes[-1]])
+	var stopped: PackedFloat32Array = waited(zoom, base, 508000, 4000)
+	check(is_equal_approx(stopped[-1], base), "after the stop the camera is at the resting zoom: %f" % stopped[-1])
+	zoom.reset()
+	var again: float = strides(zoom, base, NORTH, 250, 520000, 0, 16)[-1]
+	check(absf(again - out * 0.9) < 0.05, "the next run, after a view put back, goes as far as the wheel said: %f" % again)
+	check(zoom.turned(again / 0.9, again, base, 524000) and zoom.turned(again / 0.81, again / 0.9, base, 524000), "notches out are the pace's too")
+	sizes = strides(zoom, base, NORTH, 250, 524000, 16, 16)
+	check(absf(sizes[-1] - again / 0.81) < 0.05 and sizes[-1] > TravelZoom.MAX_SIZE and spread(sizes) < 0.05, "and stay, past the pace's own furthest: %f" % sizes[-1])
+	for notch: int in range(30):
+		var before: float = base * zoom.scale
+		check(zoom.turned(maxf(OrbitRig.CLOSEST, before * 0.9), before, base, 528000), "every notch in on the run is the pace's")
+	check(absf(strides(zoom, base, NORTH, 250, 528000, 32, 8)[-1] - OrbitRig.CLOSEST) < 0.01, "which comes in as far as the wheel does, past the resting zoom")
+
+	zoom = TravelZoom.new()
+	var early: float = strides(zoom, base, EAST, 250, 540000, 0, 2)[-1]
+	check(early < TravelZoom.MAX_SIZE - 5.0 and zoom.turned(early / 0.9, early, base, 540500) and is_inf(zoom.chosen), "a notch out on the way out sets no size short of the pace's: %f" % early)
+	check(absf(strides(zoom, base, EAST, 250, 540500, 2, 16)[-1] - TravelZoom.MAX_SIZE) < 0.05, "and the pace still goes its whole way")
+	zoom = TravelZoom.new()
+	early = strides(zoom, base, EAST, 250, 550000, 0, 3)[-1]
+	check(zoom.turned(early * 0.9, early, base, 550750), "a notch in on the way out is the pace's")
+	check(absf(strides(zoom, base, EAST, 250, 550750, 3, 16)[-1] - early * 0.9) < 0.05, "and it goes no further out")
+	check(zoom.turned(early * 0.81, early * 0.9, base, 554750 + 900), "in the hold after the last step the wheel is still the pace's")
+	var kept: float = zoom.chosen
+	waited(zoom, base, 555650, 500)
+	check(zoom.scale > 1.0 and not zoom.turned(base * 1.1, base * 1.2, base, 556150) and zoom.chosen == kept, "once the camera comes back in it is the resting zoom's")
+	check(not zoom.turned(base * 0.9, base, base, 570000) and zoom.chosen == kept, "and at rest")
+
+	zoom = TravelZoom.new()
+	zoom.choose(30.0, INF)
+	zoom.most_size = 54.0
+	check(absf(strides(zoom, 36.0, EAST, 250, 590000, 0, 16)[-1] - 54.0) < 0.05, "the high view's size on the move is not third person's")
+
+	zoom = TravelZoom.new()
+	zoom.choose(12.0, INF)
+	strides(zoom, 10.0, NORTH, 250, 600000, 0, 8)
+	var near: Dictionary = zoom.framing(602000)
+	check(absf((near["look"] as Vector3).z - room(8, NORTH).z) <= float(near["size"]) * zoom.deep * 0.5, "however near the size, the character is in view: %s" % [near])
+
+func wheel_place_checks(base: float) -> void:
+	var zoom := TravelZoom.new()
+	zoom.choose(60.0, INF)
+	zoom.bounds = Rect2(-TravelZoom.ROOM * 80.0, -TravelZoom.ROOM * 80.0, TravelZoom.ROOM * 160.0, TravelZoom.ROOM * 160.0)
+	zoom.under_rock = true
+	var rock: float = strides(zoom, base, EAST, 250, 700000, 0, 16)[-1]
+	check(absf(rock - TravelZoom.ROCK_MAX_SIZE) < 0.05, "a size chosen in the world is held to the cap under rock: %f" % rock)
+	check(zoom.turned(rock / 0.9, rock, base, 704000), "a notch out at the cap under rock is the pace's")
+	var sizes: PackedFloat32Array = strides(zoom, base, EAST, 250, 704000, 16, 8)
+	check(absf(sizes[-1] - rock / 0.9) < 0.05 and spread(sizes) < 0.05, "and stays on screen: %f" % sizes[-1])
+	check(zoom.turned(rock * 0.9, rock / 0.9, base, 706000), "and notches back in")
+	check(absf(strides(zoom, base, EAST, 250, 706000, 24, 8)[-1] - rock * 0.9) < 0.05, "stay as well")
+
+	zoom = TravelZoom.new()
+	zoom.choose(60.0, INF)
+	zoom.bounds = Rect2(-TravelZoom.ROOM * 0.5, -TravelZoom.ROOM * 0.5, TravelZoom.ROOM * 3.0, TravelZoom.ROOM)
+	walk_rooms(zoom, [room(0), room(1), room(2), room(1), room(0)], 710000)
+	check(float(zoom.framing(710700)["size"]) <= whole_size(zoom, TravelZoom.ROOM) + 0.01, "a size chosen in the world shows no more than a small house takes")
+
+	zoom = TravelZoom.new()
+	zoom.choose(50.0, INF)
+	zoom.room_scale = 0.5
+	var small: float = strides(zoom, base * 0.5, EAST * 0.5, 250, 720000, 0, 16)[-1]
+	check(absf(small - 25.0) < 0.05, "in a half-size miniature the chosen size is half as large: %f" % small)
+	check(zoom.turned(small * 0.9, small, base * 0.5, 724000) and is_equal_approx(zoom.chosen, 45.0), "and a notch there is kept at full size: %f" % zoom.chosen)
+
+func place_checks() -> void:
+	var folder: String = test_path("travel_zoom_smoke")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var adit: Array[String] = [LocalSpaces.made_up_map(),
+		LocalSpaces.room_xml("9", "", "Street", Vector3i(8, 0, 0), "ROAD", {"west": "8", "north": "72"}),
+		LocalSpaces.room_xml("72", "", "Adit", Vector3i(90, 80, 0), "TUNNEL", {"south": "9", "east": "73"}),
+		LocalSpaces.room_xml("73", "", "End of the Adit", Vector3i(91, 80, 0), "TUNNEL", {"west": "72"})]
+	var map_path: String = SeedMaps.write(folder.path_join("map"), SeedMaps.join(adit))
+	var spaces: Dictionary = LocalSpaces.made_up_spaces()
+	(spaces["spaces"] as Dictionary).erase("cave:test")
+	(spaces["spaces"] as Dictionary)["adit:test"] = {"rooms": ["72", "73"], "front": "9 north", "origin": "hand", "display": "instance"}
+	var overlay_path: String = folder.path_join("spaces.json")
+	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(spaces)) == OK, "the made-up spaces are written")
+	var app: Node3D = (load("res://scenes/world.tscn") as PackedScene).instantiate()
 	app.auto_load = false
+	app.link.free()
+	app.link = OfflineLink.new()
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
 	await process_frame
-	await process_frame
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
-	var layout: MapLayout = app.catalogue.layout
-	var world: Dictionary = await walk(app, "983", 10)
-	check(not (world["bounds"] as Rect2).has_area() and not bool(world["rock"]) and absf(float(world["widest"]) - TravelZoom.MAX_SIZE) < 0.01,
-		"In the world no bounds, and a run opens up to the cap as before: %s" % world)
-	var pony: Dictionary = await walk(app, "117080", 3)
-	check(not layout.realised("117080") and layout.frame_of("117080") == layout.frame_of("117089")
-		and (pony["bounds"] as Rect2).has_area() and int(pony["steps"]) >= 2
-		and float(pony["widest"]) <= minf(float(pony["bounds_size"]), TravelZoom.MAX_SIZE * float(pony["scale"])) + 0.05,
-		"In the Pony, in Bree's own frame and scale, the pace stays in its rooms: %s" % pony)
-	for start: String in ["17721", "116032"]:
-		var place: Dictionary = await walk(app, start, 6)
-		check(layout.frame_of(start) != MapLayout.WORLD and (place["bounds"] as Rect2).has_area() and int(place["steps"]) >= 3
-			and float(place["widest"]) <= float(place["bounds_size"]) + 0.05,
-			"In the instance of %s the pace frames no more than its rooms: %s" % [start, place])
-	# Under rock: Moria (38115) and the cave of 112311 (walked from 112310), capped at ROCK_MAX_SIZE.
-	for start: String in ["38115", "112310"]:
-		var place: Dictionary = await walk(app, start, 10)
-		check(layout.frame_of(start) != MapLayout.WORLD and bool(place["rock"]) and int(place["steps"]) >= 3
-			and float(place["widest"]) <= TravelZoom.ROCK_MAX_SIZE + 0.05 and float(place["widest"]) > TravelZoom.ROCK_MAX_SIZE - 5.0,
-			"Under rock in the instance of %s the pace opens up to the rock cap and no further: %s" % [start, place])
-	# Bree's patch (117089's), in the open air: as the world, to the cap.
-	var bree: Dictionary = await walk(app, "117064", 10)
-	check(layout.frame_of("117064") == layout.frame_of("117089") and (bree["bounds"] as Rect2).has_area() and not bool(bree["rock"])
-		and absf(float(bree["widest"]) - TravelZoom.MAX_SIZE) < 0.05,
-		"In Bree's patch, under the sky, a run opens up to the world's cap as before: %s" % bree)
+	var baked: String = folder.path_join("bake")
+	check_eq(BakedFixture.bake(map_path, overlay_path, baked), "", "the made-up map is baked for the game to load")
+	await BakedFixture.within(baked, func() -> void:
+		app.startup_watch.begin_load(map_path, overlay_path)
+		if await await_until(func() -> bool: return not app.loading, 120.0, "the map load") and app.catalogue != null:
+			await places_of(app)
+		else:
+			check(false, "the explorer loads the made-up map"))
 	root.remove_child(app)
 	app.queue_free()
 	await process_frame
 
-func walk(app: Node3D, start: String, count: int) -> Dictionary:
-	var layout: MapLayout = app.catalogue.layout
-	app.navigator.request_room(start, true)
-	check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "The window round %s is drawn whole" % start)
-	for i: int in range(WALK_FRAMES):
-		await process_frame
+func places_of(app: Node3D) -> void:
+	var window: MapWindow = app.window
+	var street: Dictionary = await paced_in(app, ["1", "2", "3", "4", "5", "6"])
+	check(not (street["bounds"] as Rect2).has_area() and not bool(street["rock"]), "the world bounds nothing and is no rock: %s" % street)
+	check(float(street["widest"]) > float(street["rest"]) * 1.5 and float(street["widest"]) <= TravelZoom.MAX_SIZE + 0.05,
+		"a run along the street takes the camera out, no further than the cap: %s" % street)
+	var cottage: Dictionary = await paced_in(app, ["40", "41", "40", "41", "40"])
+	var small: float = TravelZoom.ROOM * window.drawn_scale("40")
+	check(window.active_frame == MapLayout.WORLD and small < TravelZoom.ROOM * 0.99, "the cottage is drawn small in the world: %f" % small)
+	check((cottage["bounds"] as Rect2).size.is_equal_approx(Vector2.ONE * TravelZoom.ROOM) and not bool(cottage["rock"]),
+		"a miniature bounds the pace by its own two rooms, which fill one cell between them, and is no rock: %s" % cottage)
+	check(float(cottage["widest"]) <= maxf(float(cottage["whole"]), float(cottage["rest"])) + 0.05, "pacing in it frames no more than it: %s" % cottage)
+	var tower: Dictionary = await paced_in(app, ["52"])
+	check(window.active_frame == &"tower:test" and (tower["bounds"] as Rect2).size.is_equal_approx(Vector2.ONE * TravelZoom.ROOM) and not bool(tower["rock"]),
+		"an instance bounds the pace by the rooms of the storey walked, a tower is no rock: %s" % tower)
+	var cave: Dictionary = await paced_in(app, ["70", "71", "70", "71", "70"])
+	check(window.active_frame == MapLayout.WORLD and (cave["bounds"] as Rect2).size.is_equal_approx(Vector2(TravelZoom.ROOM * 2.0, TravelZoom.ROOM))
+		and bool(cave["rock"]), "a cave the rules found, drawn in place, bounds the pace by its rooms, under rock: %s" % cave)
+	check(float(cave["widest"]) <= maxf(minf(float(cave["whole"]), TravelZoom.ROCK_MAX_SIZE), float(cave["rest"])) + 0.05,
+		"pacing in it frames no more than it, nor past the rock cap: %s" % cave)
+	var adit: Dictionary = await paced_in(app, ["72", "73", "72", "73", "72"])
+	check(window.active_frame == &"adit:test" and (adit["bounds"] as Rect2).size.is_equal_approx(Vector2(TravelZoom.ROOM * 2.0, TravelZoom.ROOM))
+		and bool(adit["rock"]), "a cave drawn as an instance bounds the pace by its rooms, under rock: %s" % adit)
+	var back: Dictionary = await paced_in(app, ["3"])
+	check(not (back["bounds"] as Rect2).has_area() and not bool(back["rock"]), "back in the street nothing bounds the pace: %s" % back)
+
+func paced_in(app: Node3D, rooms: Array[String]) -> Dictionary:
+	app.navigator.request_room(rooms[0], true)
+	check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "the window round %s is drawn whole" % rooms[0])
 	app.camera_controller.focus_room()
-	for i: int in range(WALK_FRAMES):
+	for i: int in range(PLACE_FRAMES):
 		await process_frame
-	check(is_equal_approx(app.travel_zoom.scale, 1.0) and app.travel_zoom.steps.is_empty()
-		and is_equal_approx(app.rig.camera.size, app.zoom_base * app.camera_controller.view_scale()),
-		"Before the walk from %s the pace is at rest and the camera at its base: scale %f, size %f" % [start, app.travel_zoom.scale, app.rig.camera.size])
-	var here: String = start
-	var way: String = ""
-	var visited: Array[String] = [start]
-	var widest: float = app.rig.camera.size
-	for step: int in range(count):
-		var next: String = ""
-		var ways: Array[String] = []
-		if not way.is_empty():
-			ways.append(way)
-		ways.append_array(MapLayout.HORIZONTAL)
-		for direction: String in ways:
-			for target: String in app.catalogue.room_table.leads(here, direction):
-				if not visited.has(target) and app.catalogue.drawn(target) and app.catalogue.mapped(target) \
-						and layout.frame_of(target) == layout.frame_of(start) and layout.space_of(target) == layout.space_of(start) \
-						and app.walker.step_way(here, target) == direction and not MapPresentation.is_deathtrap(app.catalogue, target):
-					next = target
-					way = direction
-					break
-			if not next.is_empty():
-				break
-		if next.is_empty():
-			break
-		visited.append(next)
-		here = next
-		app.navigator.request_room(next)
-		var until: int = Time.get_ticks_msec() + 450
+	var zoom: TravelZoom = app.travel_zoom
+	var rest: float = app.rig.camera.size
+	var widest: float = rest
+	for id: String in rooms.slice(1):
+		app.navigator.request_room(id)
+		var until: int = Time.get_ticks_msec() + STEP_MS
 		while Time.get_ticks_msec() < until:
 			await process_frame
 			widest = maxf(widest, app.rig.camera.size)
-	var zoom: TravelZoom = app.travel_zoom
-	var scale: float = app.window.drawn_scale(start)
-	var bounds: Rect2 = zoom.bounds
-	var whole: float = whole_size(zoom, TravelZoom.ROOM * scale) if bounds.has_area() else INF
-	print("  walk from %s: widest %.3f bounds %s whole %.3f steps %d scale %.3f rock %s" % [start, widest, bounds, whole, visited.size() - 1, scale, zoom.under_rock])
-	return {"widest": widest, "bounds": bounds, "bounds_size": whole, "steps": visited.size() - 1, "scale": scale, "rock": zoom.under_rock}
+	var whole: float = whole_size(zoom, TravelZoom.ROOM * app.window.drawn_scale(rooms[0])) if zoom.bounds.has_area() else INF
+	return {"bounds": zoom.bounds, "rock": zoom.under_rock, "rest": rest, "widest": widest, "whole": whole}

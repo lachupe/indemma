@@ -6,6 +6,158 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — #inspect shows what the client knows (#inspect state, #inspect errors), and scripts can read it and listen to it.
+
+## 2026-12-23 — The stone arch that stood alone in front of Forlond, Harlond and Ost-in-Edhil is gone; the city's own gate shows.
+
+## 2026-12-23 — Settings has a Developer page: one switch, Developer options, opens the map overlay, sky preview and tools there instead of in the game menu.
+
+## 2026-12-23 — Switching the developer options off also ends a sky, weather or ground preview chosen on the Developer page.
+
+## 2026-12-23 — Cave walls are cheaper to draw: moss, crust, crystal and the other coats are worked out only where they show, with the same pictures.
+
+## 2026-12-23 — Cave walls where two kinds of stone meet are read the same way on every graphics chip, so no thin lines can show there; the grain of the stone shifts very slightly.
+
+## 2026-12-23 — Water is cheaper to draw: waves are worked out only where they reach the picture, with the same look.
+
+## 2026-12-23 — The inventory and shop windows never sell, drop, give or wield another thing of the same word after your inventory changed: such things wait until the list is read again, everything else works on.
+
+## 2026-12-23 — With two waterskins, each Fill at a well fills its own.
+
+## 2026-12-23 — No button acts on the wrong one of two things that share a word: they wait a moment while the window says it reads your inventory again, and a thing with a word of its own keeps working, in a fight too.
+
+## 2026-12-23 — In a shop's Yours tab, Offer and Sell always act on the same item, and the Sell button names it with the keeper's price.
+
+## 2026-12-23 — Editing a rule in Edit Line Fate never loses it: a failed save leaves the old rule working, and an edit keeps the rule's label, its on or off state, a mark's part and the file it stands in.
+
+## 2026-12-23 — Reset bindings says whose keys go and which files it kept, and editing a switched-off reaction leaves it off.
+
+## 2026-12-23 — An alias, key, list or button you change takes effect even when an included file has one of the same name.
+
+## 2026-12-23 — A rules file cut short or locked by another program no longer costs you your rules; what stood before is kept as .bak.
+
+## 2026-12-23 — #slot 13 to #slot 24 press the commands row, and switching an action off works when an included file holds it.
+
+## 2026-12-23 — Changing many rules at once no longer holds the picture, and a rules file edited outside the game meanwhile keeps its lines.
+
+## 2026-12-23 — Quick buttons saved for a place keep their number, change in the right file, and text from the game can no longer pass as an option of #quick or #unquick.
+
+## 2026-12-23 — Sums with decimals, timers across sleep and rules on partial game data now do what the manual says.
+
+## 2026-12-23 — Keys that open a window also work while the inventory or the character sheet is open.
+
+## 2026-12-23 — Your own keys, aliases and actions are never replaced without a kept copy, and edits in a text editor survive the game's saves.
+
+## 2026-12-23 — `#reaction` also moves or switches off the Combat and Group tabs' lines and the notices of creatures, scouting and the link; a Log line you move leaves the Log.
+
+## 2026-12-23 — A slot can be an action's on/off switch (#slot 2 Idle=#action !idle), and an action can change what a slot holds while its key stays the same.
+
+## 2026-12-23 — Every window has a name: `#window NAME` opens or closes it, `#window NAME on` or `off` does one of the two, `#window` alone lists them, and Tab completes the name.
+
+## 2026-12-23 — `#reaction` moves, silences or switches off what the client shows and sounds by itself, group calls too, and a right click on a Log line sets its level.
+
+## 2026-12-23 — Your rules can now decide, count and wait: #if and #else, #var n=($n + 1), and the timers #in and #at.
+
+## 2026-12-23 — Your first character is asked how to set up keys and aliases, a click on a profile changes its starter, and Client Settings shows which file each line comes from.
+
+## 2026-12-23 — Save a quick button for a room, a mob or an item with #quick -room, -mob or -item; it shows only there, and a few rooms with levers and chains have one as shipped.
+
+## 2026-12-23 — New #event rules run your commands when your target or room changes, the link drops or MUME sends a package (#help events lists the names).
+
+## 2026-12-23 — #loadmap FOLDER plays another map folder again; #gd says why it stopped when it has no value
+
+## 2026-12-23 — A landing package that finds no Godot slot or memory says so instead of "tests failed", keeps every branch and its bake, and holds the landing queue until there is room.
+
+## 2026-12-23 — The room card names a missing thing that stands on the same side as a drawn one, and its Drawn and Missing lines follow the world as it is baked now.
+
+## 2026-12-23 — Every shader the game draws, houses included, is compiled before you enter, a first start compiles only the terrain lighting you chose, and a release fails its check when one of our shaders is not precompiled.
+
+## 2026-12-23 — Fewer stutters the first time a portrait is drawn, and on Mobile the first time glow, a lower render scale or a reflecting water appears.
+
+## 2026-12-23 — A first start compiles only the outdoor land it draws, and the first change of water, atmosphere or terrain lighting after a start now waits for its shaders
+
+## 2026-12-23 — A first start compiles only the outdoor land it draws, not both (about 12 s less compile work on a cold start)
+
+## 2026-12-23 — The first start no longer compiles our own shaders: the release now bakes every one of them for Forward+ and Mobile.
+
+## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+
+## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+
+## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+
+## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+
+## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+
+## 2026-12-22 — Bash, backstab, sneak, hide, search and the other delayed skills have their own poses and sounds, begun and ended by the game's lines: a backstab circles behind its victim, corrupt and create focus play in stages. No cast ring for skills.
+
+## 2026-12-22 — With the developer options on, a session on the same computer can look into the running game and act in it. A sign and a line in the terminal show it; with the options off nothing is recorded and nobody can attach.
+
+## 2026-12-22 — The key hints also appear at a low frame rate in a fight, while effects count their seconds.
+
+## 2026-12-22 — Holding Alt lays the key hints out over a few frames instead of in one, and a slot's hint no longer repeats the key its corner shows.
+
+## 2026-12-22 — Key hints on Alt no longer overlap or cover other text, and the icons at the lower right show their name and current key.
+
+## 2026-12-22 — The board's ticket summary shows Performance tickets again beside Bake.
+
+## 2026-12-22 — On clear days the daylight is brighter: a stronger sun and a slightly stronger fill in the Enhanced atmosphere. Night, dusk, rain and snow stay as they were, and the light eases when you step under a roof or into a cave.
+
+## 2026-12-22 — The leftover second copy of the model usage adder is deleted.
+
+## 2026-12-22 — The item stats importer no longer sends an email address to the wiki.
+
+## 2026-12-22 — A creature of a kind not seen before no longer stops the game for a moment while its body is made ready.
+
+## 2026-12-22 — Checks before landing now stop new code that would compile a shader during play: base materials, global render features and shader files outside src/ must go through their owners.
+
+## 2026-12-22 — A ticket with work in both the game and the shared C++ libraries closes only once the game's part has landed and been reviewed.
+
+## 2026-12-22 — Moving a thing from a bag straight to where you wear it no longer takes another thing of the same name when your inventory was cut short at the pager.
+
+## 2026-12-22 — A shop no longer waits for ever for what you carry when that list was cut short at the pager.
+
+## 2026-12-22 — Tickets for the shared C++ libraries can close on those libraries' own tests, and the ticket tools find a player request's stored camera however they are started.
+
+## 2026-12-22 — Leaving MUME's pager in the middle of a listing no longer empties your equipment, inventory or effects.
+
+## 2026-12-22 — A new material made outside the material library, a screen-wide graphics feature switched outside its owners, or a shader outside the game's shader folders now fails the contract check, naming the file and line, so none can compile in play unnoticed.
+
+## 2026-12-22 — A group tell floats over the world once instead of twice.
+
+## 2026-12-22 — The light you carry is stronger in caves.
+
+## 2026-12-22 — Warning and shop signs are medieval wooden boards; the modern diamond signs are gone.
+
+## 2026-12-22 — An opened boulder door rolls clear of the way instead of staying in front of it.
+
+## 2026-12-22 — The ground takes a third of the inventory window, and a divider you move stays where you put it.
+
+## 2026-12-22 — The room details show "Drawn here" only when the Developer menu is on.
+
+## 2026-12-22 — A group tell from another player shows once in Communications and sounds once, and a call said in it is shown.
+
+## 2026-12-22 — A group tell no longer changes whom the reply key answers, and it plays only the group tell's sound.
+
+## 2026-12-22 — A short or repeated group tell right after another one no longer goes missing from Communications.
+
+## 2026-12-22 — The Group tab calls your own entry "you" instead of "someone (you)".
+
+## 2026-12-22 — In high view the mouse wheel now always sets the running height while you run, closer than the standing zoom too, Reset view clears it, and one late step no longer throws the camera in.
+
+## 2026-12-22 — The notes under the mouse settings now say what each one does when ticked, inverted look included.
+
+## 2026-12-22 — Turning the mouse wheel while running in the high view now sets how far out the camera goes on the move and leaves the zoom at rest alone, and the camera no longer swings in and out on a slow walk.
+
+## 2026-12-22 — Trees, bushes and ground cover that shrink as you zoom out are now drawn with less detail to match their size, so wide views cost the graphics card less.
+
+## 2026-12-22 — Thickets along the edges of rooms now have the same muted greens as the bushes inside them.
+
+## 2026-12-22 — Bushes, hedges and grass tufts now have the same muted greens as the trees around them, instead of bright lime.
+
+## 2026-12-22 — Log in no longer stays locked when the game reads its models on demand
+
 ## 2026-12-22 — A landing no longer applies map edits a second time when their branch already carries the result.
 
 ## 2026-12-22 — Map edits from about 90 requests: Barrow-downs, troll and goblin caves, Mirkwood, Rivendell's heights, Tharbad's surroundings, the Greenway hills and many single rooms.
@@ -145,155 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-22 — Dungeons, castles and towers keep their stone ceilings.
 
 ## 2026-12-22 — The key window shows a key as bound only when it does something without a modifier; the guide's slot picture shows no fixed keys.
-
-## 2026-12-22 — Rooms deep in castles and dungeons keep their stone ceilings.
-
-## 2026-12-22 — The Greyflood runs unbroken through Tharbad.
-
-## 2026-12-22 — Rooms in ordinary stone houses have a boarded ceiling; halls, temples and towers keep their vaults.
-
-## 2026-12-22 — Bree's houses wear lime plaster and weathered boards; bright walls only where the rooms describe them.
-
-## 2026-12-22 — Places whose house has no walls yet are lit as open ground.
-
-## 2026-12-22 — Bree climbs higher on its hill, and the hobbit homes at the top stand in one hillside.
-
-## 2026-12-22 — Timber houses have whole frames: posts, rails, braces and framed gables with a window.
-
-## 2026-12-22 — Doors of small houses hang in the house front, not behind it.
-
-## 2026-12-22 — Built halls and cellars that border on a cave show their own walls on that side instead of bare rock.
-
-## 2026-12-22 — The road south of Tharbad runs beside a grass slope and an open quay, with no brambles or cliff slab.
-
-## 2026-12-22 — Earth, canvas and leather walls inside houses and caves are shaded smoothly instead of in square blocks.
-
-## 2026-12-22 — The quick action buttons above the slots have keys, Alt+1 to Alt+6, shown on each button.
-
-## 2026-12-22 — The bake's pass that lets down thin blades of land takes seconds instead of five minutes.
-
-## 2026-12-22 — Bake pools no longer spend their time measuring and copying memory.
-
-## 2026-12-22 — Roofs no longer hang in the air over houses that have no walls.
-
-## 2026-12-22 — Tharbad's sentry is a small stone guard house with a stone floor, standing over the river.
-
-## 2026-12-22 — Action bar slots have no keys until you bind your own, F11 no longer reports a bug (use the flag at the top right), and the keymap window follows your bindings as you change them.
-
-## 2026-12-22 — Tharbad's walls close round the city, its quay is open, and the river enters and leaves through open, dark mouths.
-
-## 2026-12-22 — Houses in Bree and Fornost have real window frames with casements, board shutters, hewn beams and stone chimneys.
-
-## 2026-12-22 — No rubble or furniture stands where a door, gate or boulder swings.
-
-## 2026-12-22 — The gate of the Last Bridge fortress opens and shuts with its door.
-
-## 2026-12-22 — The hollow tree houses at 21052, 21107 and 98306 show their door from outside.
-
-## 2026-12-22 — The Greyflood runs through Tharbad again, and its two iron grilles are gone.
-
-## 2026-12-22 — Doors between rooms of different widths hang in their frames instead of beside them.
-
-## 2026-12-22 — Every bake now records what became of each hand-set way, path, road, street and tree room.
-
-## 2026-12-22 — Doors of small houses, huts and sentry boxes can now be seen from inside, and they block the way while shut.
-
-## 2026-12-22 — The bake checks the land right after making it, so a bad land stops it before the long later steps
-
-## 2026-12-22 — The tree village is entered up from the forest below it, and the flooded shaft stands over the wreck it leads down to.
-
-## 2026-12-22 — Giant Pile of Garbage stands right beside the Labour Yard in the Hidden Orkish Outpost.
-
-## 2026-12-22 — Mountain Stream above the Crack stands half a cell further north.
-
-## 2026-12-22 — The Animal Pen stands clear of the cliff edge, and the cave on the Broken Trail opens in the mountain wall to the north.
-
-## 2026-12-22 — Moved the Swirling Pool in the Troll Caves one room west, against the Dark Stream.
-
-## 2026-12-22 — The Dark Dip in the Valley is part of the Dreadful Cave, entered down from the Secluded Valley.
-
-## 2026-12-22 — The Dark Well with its passage and foxhole, and the Narrow Tunnel with the Lonely Hill, are each one instance.
-
-## 2026-12-22 — Hill Road in Bree climbs past adjoining hobbit homes whose doors follow the street.
-
-## 2026-12-22 — Both roads into Bree share a single miniature within the hedge, without a second plinth.
-
-## 2026-12-22 — A ticket cannot lose the stored camera of its player request without somebody naming it.
-
-## 2026-12-22 — A ticket whose player request stored a camera no longer closes without a passed picture from it, also when the request is kept outside the ticket.
-
-## 2026-12-22 — Waiting and planned branches on the status board say when their hand-over has a condition or a later message names them.
-
-## 2026-12-22 — The status board lists requests that only name a branch and commit apart from the hand-overs, says when a handed-over commit was rewritten or withdrawn, and counts the older branches.
-
-## 2026-12-22 — A test that switches the way rules on can no longer make a later test fail.
-
-## 2026-12-22 — The status board shows the coordinator's planned packages, whether landings are open and what to send, and the branches nobody handed over; a hand-over counts by branch and SHA, whatever its words.
-
-## 2026-12-22 — The Mobile renderer no longer fails a glow draw every frame of the shader warm-up.
-
-## 2026-12-22 — A review's HOLD on a ticket stands until it is answered, and old pictures or later unreviewed code no longer close a ticket.
-
-## 2026-12-22 — Volumetric sky clouds and the Graphics Sky clouds row are retired; the sky always draws its flat cloud layer, and an old Volumetric choice is simply ignored.
-
-## 2026-12-22 — Bridges with an exit across their span now have an arm and an open rail there, tests start only when their memory fits, and memory is kept free for the player only while the game runs.
-
-## 2026-12-22 — Bake work has its own ticket kind, BAKE, and a renamed ticket is still found by its old number.
-
-## 2026-12-22 — A ticket closes only on a review that judged the work that landed, by someone other than its recorded builder; tickets the user was asked to judge wait for him.
-
-## 2026-12-22 — A ticket closes at landing when one independent review and the check it names are recorded, a speed ticket on its measured number, and any ticket on the user's own quoted word; otherwise it stays open and says what is missing.
-
-## 2026-12-22 — Log off says why renting did not work, and whether your character may still be in the game.
-
-## 2026-12-22 — In shops, guilds and inns only the button you pressed waits for MUME's answer, about five seconds at most.
-
-## 2026-12-22 — A purchase without a clear answer says that it may have gone through and what to check, and Buy stays locked while one is still running.
-
-## 2026-12-22 — Mithnaur, the kraken, the fell drake, the fell beast, the scaly beast, Frychra, the great brood mother, the great dark spider, the tall orc of the White Hand and the huorn have new bodies; the huorn walks.
-
-## 2026-12-22 — Speech MUME sends twice shows once in the Comms tab, and links in the terminal show their words.
-
-## 2026-12-22 — Fifteen creatures have bodies of their own: Arwen, Galadriel, Broghha, Wuda, Wyrdda, Eblees, the linden spirit, hobwills, wood sprites, brushmen, the ashen aberration, the tentacled beast, seagulls, whimbrels and great bustards.
-
-## 2026-12-22 — A landing no longer pushes an unbaked world when main moves by a bake input together with a file the branch touches, and a landing or package merge regenerates the shared test and facts lists and merges main first on a resume.
-
-## 2026-12-22 — `#script` and `#gd` run your own GDScript (off until you switch it on); what others say can no longer slip commands into a `#quick` button; `#gag +label`, `#unbind`, `#help COMMAND` and others do what they say.
-
-## 2026-12-22 — A plain `rg` in the ticket records skips tickets closed more than 30 days ago; `rg -uu`, `tools/task_index.py find` and `show` still reach them.
-
-## 2026-12-22 — The skills and working rules name the current gate, bake windows and records branch; work runs in Opus subsessions and Codex only makes images.
-
-## 2026-12-22 — The status page opens at a fraction of its size: old messages load on demand with a search, cards are short, and what waits on you comes first.
-
-## 2026-12-22 — Bilberry and heather bushes in the distance look like small bushes again, not like a few giant leaves.
-
-## 2026-12-22 — New Installing.md; the README and the player guide are rewritten to match the released game.
-
-## 2026-12-22 — The guides describe the baked layout as the game reads it; finished plans, old handovers and raw dumps are removed.
-
-## 2026-12-22 — Agents now have one GDScript style page: the official guide, Indemma's exceptions and the checks behind each rule.
-
-## 2026-12-21 — The data collection program and the map request guide now say that a request's picture shows the whole screen, chat and log included, and that members also send the items, exits and mobs they learn.
-
-## 2026-12-21 — Field foliage no longer touches the material cache from the barrier loader's thread.
-
-## 2026-12-21 — The variance smoke measures foliage tone as drawn, vertex colours included.
-
-## 2026-12-21 — The space rules' code ledger matches the shared terrain vocabulary.
-
-## 2026-12-21 — The bake now notices changes to house model doors and the Tharbad sentry box.
-
-## 2026-12-21 — The Greyflood flows beneath the sentry house at Tharbad and through the walled town beside the raised causeway.
-
-## 2026-12-21 — The Greyflood flows beneath the sentry house at Tharbad and through the walled town beside the raised causeway.
-
-## 2026-12-21 — Rooms inside a fallen tree now lie inside a fallen log on the land, and rooms inside a standing tree inside a great trunk.
-
-## 2026-12-21 — Return to character selection after Escape and keep the chosen profile when backing out of offline play.
-
-## 2026-12-21 — The graphics log identifies shaders, texture use and memory pressure during start-up and graphics changes.
-
-## 2026-12-21 — Python scripts are now linted with ruff in the quick gate; only findings beyond the recorded baseline fail.
-
-## 2026-12-21 — The looksmaxing skill now opens with its hard rules and loads each step's detail only when that step starts.

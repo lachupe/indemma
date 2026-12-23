@@ -237,7 +237,7 @@ func step(until: int, block: bool = false) -> void:
 	at = _spend(&"shells", at)
 	_shell_batches.clear()
 	_shell_rows.clear()
-	if (not _to_look.is_empty() or not _to_piece.is_empty()) and not block and not KitLoad.is_ready():
+	if (not _to_look.is_empty() or not _to_piece.is_empty()) and not block and KitLoad.models_awaited():
 		kit_waits += 1
 		return
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
@@ -259,7 +259,7 @@ func step(until: int, block: bool = false) -> void:
 			_spend(&"pieces", at)
 			return
 	at = _spend(&"pieces", at)
-	if props_ahead != null and props_ahead.planning() and not block and not KitLoad.is_ready():
+	if props_ahead != null and props_ahead.planning() and not block and KitLoad.models_awaited():
 		kit_waits += 1
 		return
 	if props_ahead != null and not props_ahead.prepare_some(until):

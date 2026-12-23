@@ -86,6 +86,12 @@ class ToolsConventionsTest(unittest.TestCase):
                  if re.search(r"^def read_json\(", p.read_text(encoding="utf-8"), re.M)]
         self.assertEqual(found, ["bake/shared/paths.py"])
 
+    def test_a_script_that_names_its_client_to_a_server_holds_no_email_address(self):
+        address = re.compile(r"[\w.%+-]+@[\w-]+(\.[\w-]+)*\.[a-z]{2,}", re.I)
+        found = [str(p.relative_to(ROOT)) for pattern in ("*.py", "*.sh", "*.gd") for p in everywhere(pattern)
+                 if re.search(r"user[-_ ]?agent", text := p.read_text(encoding="utf-8"), re.I) and address.search(text)]
+        self.assertEqual(found, [])
+
     def test_json_loaders_named_load_json_do_not_swallow(self):
         # a local load_json wraps store_paths.read_json; none catches a bad file itself
         for p in everywhere("*.py"):

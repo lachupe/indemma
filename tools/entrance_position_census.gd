@@ -93,8 +93,6 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 			var edge: Dictionary = BakedEdges.portal_on(catalogue, room, dir, str(id))
 			var piece: String = str(edge.get("piece", ""))
 			var shown: PortalIcon = made.icon
-			if piece == "town" and made.get_node_or_null("CityGate") is PortalIcon:
-				shown = made.get_node_or_null("CityGate") as PortalIcon
 			var row: Dictionary = {"key": "%s %s" % [room, dir], "space": str(id), "room": room, "dir": dir, "kind": "front" if bool(portal["front"]) else "side",
 				"name": catalogue.room_table.name_of(room), "by": str(portal.get("by", "")), "piece": piece, "mouth": str(edge.get("mouth", "")),
 				"footprint_by": str(record.get("footprint_by", "")) if bool(portal["front"]) else "", "inside": bool(record.get("inside", false)) if bool(portal["front"]) else bool(portal.get("inside", false)),

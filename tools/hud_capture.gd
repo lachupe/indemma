@@ -16,7 +16,7 @@ extends SceneTree
 #
 # --console takes the whole window with no session attached (the transcript hidden, "Hide telnet
 # window offline", 2026-09-30), then with the pretend link attached (console-offline, console-connected).
-# --menus takes the corner game menu with each drop-down open (FEAT.59: no bar), and menus.png with all of them (take_menus()).
+# --menus takes the corner game menu open (menu-game.png; take_game_menu()).
 # --sheet takes the character sheet (P, TODO 10.4) instead: empty, then filled (take_sheet()).
 # --windows takes the in-game windows over the HUD at --size (default 1280x800), each whole and cropped: the skills
 # window, the shop, the trophies, the inn, the sheet's pages, room details, loot, Keys, login, the Log off dialog
@@ -67,10 +67,9 @@ func run() -> void:
 		quit(2))
 	out = HeadlessWorld.argument("out", out)
 	DirAccess.make_dir_recursive_absolute(out)
-	root.size = Vector2i(1920, 1080)
-	if HeadlessWorld.flag("windows") or HeadlessWorld.flag("settings") or HeadlessWorld.flag("props-editor") or HeadlessWorld.flag("start"):
-		var asked: PackedStringArray = HeadlessWorld.argument("size", "1280x800").split("x")
-		root.size = Vector2i(int(asked[0]), int(asked[1]))
+	var in_a_window: bool = HeadlessWorld.flag("windows") or HeadlessWorld.flag("settings") or HeadlessWorld.flag("props-editor") or HeadlessWorld.flag("start")
+	var asked: PackedStringArray = HeadlessWorld.argument("size", "1280x800" if in_a_window else "1920x1080").split("x")
+	root.size = Vector2i(int(asked[0]), int(asked[1]))
 	app = HeadlessWorld.open_world(self, "hud_capture")
 	if app == null:
 		return
@@ -138,7 +137,7 @@ func run() -> void:
 		quit(0)
 		return
 	if HeadlessWorld.flag("menus"):
-		await take_menus()
+		await take_game_menu()
 		quit(0)
 		return
 	if HeadlessWorld.flag("windows"):
@@ -193,62 +192,17 @@ func run() -> void:
 	await take("groupframes-5", frame, app.hud.group)
 	quit(0)
 
-## The menu bar with each drop-down open (docs/current/hud-and-input.md, "Menus and the menu registry"): the five player menus, then the
-## Developer menu ticked on with its submenus. Each picture is the top right of the window, where the
-## menus are, and menus.png is all of them on one sheet.
-func take_menus() -> void:
+func take_game_menu() -> Image:
 	var menu: EdgeMenu = app.hud.menu
 	for i: int in range(4): await process_frame
-	var shots: Array[Image] = []
-	# FEAT.59: no bar; the corner button's Game menu, and the Developer submenu in it once Developer is on.
-	shots.append(await take_menu(menu, "Game"))
-	app.main_menu.set_developer(true)
-	for i: int in range(4): await process_frame
-	for path: String in ["Developer", "Developer/Overlay", "Developer/Sky", "Developer/Sky/Time of day", "Developer/Sky/Weather",
-			"Developer/Sky/Ground"]:
-		shots.append(await take_menu(menu, path))
-	# One sheet: three across.
-	var across: int = 3
-	var cell: Vector2i = shots[0].get_size()
-	var sheet := Image.create(cell.x * across, cell.y * ceili(shots.size() / float(across)), false, shots[0].get_format())
-	for index: int in range(shots.size()):
-		sheet.blit_rect(shots[index], Rect2i(Vector2i.ZERO, cell), Vector2i(index % across, index / across) * cell)
-	sheet.save_png(out.path_join("menus.png"))
-	print("HUD capture: %d menus in %s" % [shots.size(), out])
-
-## One drop-down open under its button, with the menus it hangs from, as a click through them opens it.
-func take_menu(menu: EdgeMenu, path: String) -> Image:
 	menu.hide_popups()
 	for i: int in range(2): await process_frame
-	# The paths walked from the corner button: the Developer submenu hangs from the Game menu.
-	var chain: Array[String] = []
-	if MenuRegistry.is_developer_path(path):
-		chain.append(EdgeMenu.GAME)
-	var walked: String = ""
-	for part: String in path.split("/"):
-		walked = part if walked.is_empty() else walked + "/" + part
-		chain.append(walked)
 	menu.open_game_menu()
-	var popup: PopupMenu = menu.popup_of(chain[0])
-	for i: int in range(3): await process_frame
-	for depth: int in range(1, chain.size()):
-		var parent: PopupMenu = popup
-		popup = menu.popup_of(chain[depth])
-		var row: int = -1
-		for index: int in range(parent.item_count):
-			if parent.get_item_submenu_node(index) == popup:
-				row = index
-		var beside: Vector2i = parent.position + Vector2i(parent.size.x, 0)
-		if row >= 0:
-			beside.y += int(parent.size.y * float(row) / maxf(parent.item_count, 1.0))
-		popup.about_to_popup.emit()
-		popup.popup(Rect2i(beside, Vector2i.ZERO))
-		for i: int in range(3): await process_frame
-	for i: int in range(3): await process_frame
+	for i: int in range(6): await process_frame
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
 	var crop: Image = image.get_region(Rect2i(maxi(image.get_width() - 1100, 0), 0, mini(image.get_width(), 1100), mini(image.get_height(), 620)))
-	crop.save_png(out.path_join("menu-%s.png" % path.replace("/", "-").replace(" ", "_").to_lower()))
+	crop.save_png(out.path_join("menu-game.png"))
 	return crop
 
 ## The bottom bars: the stats bar alone with a character in the game, then a fight.
@@ -318,6 +272,7 @@ func take_band(name: String) -> void:
 	for bar: Node in app.hud.find_children("*", "VitalBar", true, false):
 		(bar as VitalBar).settle()
 	for i: int in range(4): await process_frame
+	app.hud.hints.settle()
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
 	var path: String = out.path_join(name + ".png")
@@ -508,7 +463,7 @@ func take_windows() -> void:
 				node.call("open")
 				await take_window("window-sheet-%s" % feature_name.to_lower(), node.get("window"))
 				node.call("close")
-	# FIX.454: room details as a player reads it (Developer off), then with the Developer menu on.
+	# FIX.454: room details as a player reads it (developer options off), then with them on.
 	var info: InfoBar = app.hud.info
 	app.main_menu.set_developer(false)
 	# FIX.625: a long description in the flow, MUME's own line breaks in it, at the card's default width.
@@ -556,7 +511,7 @@ func take_windows() -> void:
 		await take_window("window-settings-%s" % tab.to_lower().replace(" ", "-"), settings)
 	settings.hide()
 	var menu: EdgeMenu = app.hud.menu
-	var menu_shot: Image = await take_menu(menu, "Game")
+	var menu_shot: Image = await take_game_menu()
 	menu_shot.save_png(out.path_join("window-game-menu.png"))
 	menu.hide_popups()
 	print("HUD capture: windows in %s" % out)
@@ -605,9 +560,14 @@ func take_settings() -> void:
 			"#action -core >hunger You are hungry.=eat bread", "#gag -core ^The sun rises", "#action -core >tells ^&1 tells you &2={#show comms $0}"]:
 		engine.run(line)
 	var settings: SettingsWindow = app.main_menu.ensure_settings()
+	app.main_menu.set_developer(false)
 	for tab: String in SettingsWindow.TABS:
 		settings.open(tab)
 		await take_window("settings-%s" % tab.to_lower().replace(" ", "-"), settings)
+	app.main_menu.set_developer(true)
+	settings.open(SettingsWindow.DEVELOPER)
+	await take_window("settings-developer-on", settings)
+	app.main_menu.set_developer(false)
 	var keys: KeysDialog = app.commands.keys_page()
 	settings.open(SettingsWindow.CLIENT)
 	for index: int in range(KeysDialog.TABS.size()):

@@ -390,6 +390,7 @@ func app_checks() -> void:
 
 	var root_path: String = throwaway("app")
 	app.profiles = Store.new(root_path, true)
+	IoQueue.replace(ConfigTree.core_path(app.commands.root), "# Shared\n")
 	app.profiles_controller.open_profiles()
 	await settle(3)
 	var screen: Screen = app.profile_screen

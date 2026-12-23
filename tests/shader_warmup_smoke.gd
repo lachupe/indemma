@@ -43,6 +43,7 @@ const BREE_ROOM: String = "mume:5449420"
 const MORIA_ROOM: String = "mume:14605767"
 ## The shaders of the project's the shipped list must have.
 const SHADERS: Array[String] = ["terrain", "palette", "water_surface", "horizon"]
+const FOLDER: String = "res://src/runtime/world/shaders"
 ## The most one frame of the pass may take its own script (ms), by the wall clock on a busy machine.
 const SCRIPT_MS: float = 250.0
 ## The most kinds the walks may meet that the shipped list lacks, and the most pipelines they may ask for after the
@@ -85,13 +86,13 @@ func shipped_list() -> void:
 		skinned += int(bool(kind["i"]))
 	var missing: Array[String] = []
 	for shader: String in SHADERS:
-		if not materials.has("%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader]):
+		if not materials.has("%s/%s.gdshader" % [FOLDER, shader]):
 			missing.append(shader)
 	check(missing.is_empty(), "among them the project's own shaders (missing: %s)" % [missing])
 	check(plain > 0 and skinned > 0, "plain materials' (%d) and skinned figures' (%d)" % [plain, skinned])
 	# Every one can be made again.
 	var given: Dictionary[String, bool] = {}
-	for material: Material in WarmMaterials.all():
+	for material: Material in WarmMaterials.made(ShaderCatalogue.spatial()):
 		given[ShaderWarmup.id_of(material)] = true
 	var unmade: Array[String] = []
 	var meshes: Dictionary[String, bool] = {}
@@ -264,7 +265,6 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.seal.quiet_ms = 200
 		made.seal.settle_ms = 0
 		made.cache_files = func() -> int: return files[0]
-		made.materials_provider = WarmMaterials.of
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
@@ -344,6 +344,24 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	DirAccess.remove_absolute(pipes)
 	DirAccess.remove_absolute(stamp)
 
+func fade_steps(stage: Node, shown_frames: Dictionary[Node, int], faded: float) -> Array[String]:
+	var wrong: Array[String] = []
+	if stage == null:
+		return wrong
+	for found: Node in stage.find_children("*", "GeometryInstance3D", true, false):
+		var piece := found as GeometryInstance3D
+		if not piece.has_meta(&"warm_kind"):
+			continue
+		var frame: int = shown_frames.get(piece, 0)
+		if piece.visible:
+			frame += 1
+			shown_frames[piece] = frame
+		var kind: Dictionary = piece.get_meta(&"warm_kind")
+		if not is_equal_approx(piece.transparency, faded if frame <= 1 else 0.0):
+			wrong.append("%s at shown frame %d: %.2f" % [ShaderWarmup.kind_id(kind), frame, piece.transparency])
+	return wrong
+
+
 func pass_spreads() -> void:
 	var folder: String = "user://shader_warmup_smoke-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -354,9 +372,9 @@ func pass_spreads() -> void:
 		plain_format | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS]
 	var lines: PackedStringArray = []
 	for shader: String in SHADERS + ["fire", "eyes", "spirit"]:
-		check(ResourceLoader.exists("%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader]), "the set's shader %s is a shipped file" % shader)
+		check(ResourceLoader.exists("%s/%s.gdshader" % [FOLDER, shader]), "the set's shader %s is a shipped file" % shader)
 		for format: int in formats.slice(0, 3):
-			lines.append(JSON.stringify({"m": "%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader], "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
+			lines.append(JSON.stringify({"m": "%s/%s.gdshader" % [FOLDER, shader], "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
 	for format: int in formats:
 		lines.append(JSON.stringify({"m": plain, "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": (format & Mesh.ARRAY_FORMAT_BONES) != 0}))
 	lines.append(JSON.stringify({"m": "node:Label3D|1|0|1|0|0|0|0|3", "f": 0, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
@@ -366,12 +384,11 @@ func pass_spreads() -> void:
 	file.close()
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
-	warmup.materials_provider = WarmMaterials.of
 	root.add_child(warmup)
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
 	var journal := GameLog.made(folder)
 	OS.add_logger(journal)
-	var sampled := ShaderWarmup.SHADER_FOLDER + "/world_terrain_sampled.gdshader"
+	var sampled := FOLDER + "/world_terrain_sampled.gdshader"
 	ShaderWarmup.report_shader("apply_bind", "kind=" + sampled, sampled)
 	warmup.begin(true)
 	# The shipped, their twins (the see-through plain ones, the palette's faded), less the one that cannot be made.
@@ -381,11 +398,18 @@ func pass_spreads() -> void:
 	var most_in_frame: int = 0
 	var frames: int = 0
 	var seen: int = 0
+	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
+	var shown_frames: Dictionary[Node, int] = {}
+	var fade_wrong: Array[String] = []
 	while warmup.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
 		most_in_frame = maxi(most_in_frame, warmup.shown - seen)
 		seen = warmup.shown
+		fade_wrong.append_array(fade_steps(warmup.get_node_or_null("WarmStage"), shown_frames, faded))
+	var twice: int = shown_frames.values().filter(func(count: int) -> bool: return count >= 2).size()
+	check(fade_wrong.is_empty() and twice > 0,
+		"every piece is faded from its binding through its first shown frame and opaque from its second (%d seen twice): %s" % [twice, fade_wrong])
 	OS.remove_logger(journal)
 	IoQueue.settle(journal.path)
 	var log_text := FileAccess.get_file_as_string(journal.path)
@@ -396,7 +420,7 @@ func pass_spreads() -> void:
 	var lines_logged := log_text.split("\n")
 	for index: int in lines_logged.size():
 		var entry := lines_logged[index]
-		if entry.contains("kind=%s/terrain.gdshader#%d#" % [ShaderWarmup.SHADER_FOLDER, formats[0]]):
+		if entry.contains("kind=%s/terrain.gdshader#%d#" % [FOLDER, formats[0]]):
 			if entry.contains("SHADER phase=bind "):
 				first_bind = index
 			if entry.contains("SHADER phase=show "):
@@ -456,7 +480,6 @@ func pass_spreads() -> void:
 func made(list: String) -> ShaderWarmup:
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
-	warmup.materials_provider = WarmMaterials.of
 	root.add_child(warmup)
 	return warmup
 
@@ -655,11 +678,15 @@ func modes(list: String) -> void:
 	var views: int = 0
 	var last_shown: int = 0
 	var near_camera: bool = true
+	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
+	var plain_frames: Dictionary[Node, int] = {}
+	var plain_wrong: Array[String] = []
 	frames = 0
 	while plain.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
 		views += int(plain.get_node_or_null("WarmView") != null)
+		plain_wrong.append_array(fade_steps(plain.get_node_or_null("WarmStage"), plain_frames, faded))
 		most_in_frame = maxi(most_in_frame, plain.shown - last_shown)
 		last_shown = plain.shown
 		var stage_root := plain.get_node_or_null("WarmStage") as Node3D
@@ -675,6 +702,9 @@ func modes(list: String) -> void:
 	check(most_in_frame == 1 and most_visible == 1 and frames >= 2 * (wanted - 1) and near_camera,
 		"a kind a frame, alone, before the camera, and a frame of rest after each (%d frames for %d kinds)" % [frames, wanted - 1])
 	check(plain.get_node_or_null("WarmStage") == null, "its pieces are gone when the set ends")
+	var plain_twice: int = plain_frames.values().filter(func(count: int) -> bool: return count >= 2).size()
+	check(plain_wrong.is_empty() and plain_twice > 0,
+		"a plain kind is faded on its first shown frame and opaque on its second before it hides (%d seen twice): %s" % [plain_twice, plain_wrong])
 	plain.cold = true
 	plain.view_opening(root)
 	check(not plain.holding_view() and not root.disable_3d and other.cull_mask == 0xFFFFF & ~8, "and the view after it is not held")

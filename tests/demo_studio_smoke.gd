@@ -45,8 +45,8 @@ func run() -> void:
 	check(app.overlay_path == TEST_OVERLAY, "the overlay being edited is the studio's: " + str(app.overlay_path))
 	check(not app.discovery.discovery_enabled(), "discovery is off: every stage is drawn")
 	check(app.mob_db.path == DemoStudioScript.MOBS, "the mob panel saves to the studio's own file: " + app.mob_db.path)
-	check(app.hud.menu.popup_of("Developer/Studio") != null and app.hud.menu.registry.developer, "the edge menu has Developer > Studio, and the Developer menu is on the bar")
-	check(not menu_has(app, "Developer", "Demo studio…"), "the studio does not offer itself again")
+	check(app.hud.menu.popup_of(DemoStudioScript.MENU) != null and app.hud.menu.registry.developer, "the game menu has the studio's submenu, and the developer options are on")
+	check(not menu_has(app, MenuRegistry.DEVELOPER, "Demo studio…"), "the studio does not offer itself again")
 	for id: String in DemoStage.kind_ids():
 		check(studio.go_to(id), "the studio goes to the %s stage" % id)
 		await await_frames_until(func() -> bool: return app.window.drawn_whole())
@@ -75,12 +75,23 @@ func run() -> void:
 	await process_frame
 	check(app.overlay_path == TEST_OVERLAY, "the game's overlay is never the one edited: " + str(app.overlay_path))
 	await mob_checks(app, studio)
+	preview_checks(app)
 	check(FileAccess.get_md5(OverlaySchema.GAME_OVERLAY) == game_overlay, "data/world_overlay.json is untouched")
 	check(FileAccess.get_md5(MobDatabase.DEFAULT_PATH) == game_mobs, "data/mobs/mobs.json is untouched")
 	app.queue_free()
 	await process_frame
 	print("demo_studio_smoke: %s" % ("FAILED %d" % failures if failures > 0 else "ok"))
 	end_test(1 if failures > 0 else 0)
+
+func preview_checks(app: Node3D) -> void:
+	var registry: MenuRegistry = app.hud.menu.registry
+	app.world_clock.set_preview(12.5, 0.0)
+	app.weather.set_preview("clear", "none", "none")
+	app.ground_cover.set_preview(Vector4.ZERO)
+	registry.set_developer(false)
+	check(app.world_clock.previewing() and app.weather.previewing() and app.ground_cover.previewing(),
+		"the studio's own hour, sky and ground stay when the developer options go off")
+	registry.set_developer(true)
 
 func menu_has(app: Node3D, menu: String, label: String) -> bool:
 	var popup: PopupMenu = app.hud.menu.popup_of(menu)
@@ -89,16 +100,14 @@ func menu_has(app: Node3D, menu: String, label: String) -> bool:
 			return true
 	return false
 
-## The game's own explorer offers the studio under Game, with no key.
 func entry_checks() -> void:
 	var game: Node3D = load("res://scenes/world.tscn").instantiate()
 	game.auto_load = false
 	game.persist_settings = false
 	root.add_child(game)
 	await process_frame
-	# The Developer submenu is in the game menu only while Developer is on (FEAT.59).
 	game.hud.menu.registry.set_developer(true)
-	check(menu_has(game, "Developer", "Demo studio…"), "the game's Developer menu offers the demo studio")
+	check(menu_has(game, MenuRegistry.DEVELOPER, "Demo studio…"), "the Developer page offers the demo studio")
 	game.queue_free()
 	await process_frame
 

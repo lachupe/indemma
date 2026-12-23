@@ -30,7 +30,7 @@ extends Node
 # compacted to one line a room then). It is never the overlay.
 
 ## A line for the transcript: what is left after each room of the zone, what a command answered.
-signal notice(text: String)
+signal notice(text: String, kind: String)
 ## The short status: "scouting Bree: 12/40 rooms, 30/55 exits", or "" when off.
 signal status_changed(text: String)
 
@@ -369,9 +369,9 @@ func say_room() -> void:
 		return
 	var left: PackedStringArray = exits_left(rooms[here])
 	if left.is_empty():
-		notice.emit("scouting: %s, every exit looked at. %s" % [rooms[here]["name"], short_progress()])
+		notice.emit("scouting: %s, every exit looked at. %s" % [rooms[here]["name"], short_progress()], "scout.done")
 	else:
-		notice.emit("scouting: %s, still to look: %s. %s" % [rooms[here]["name"], ", ".join(left), short_progress()])
+		notice.emit("scouting: %s, still to look: %s. %s" % [rooms[here]["name"], ", ".join(left), short_progress()], "scout.left")
 
 func index_zone() -> void:
 	_zone_rooms.clear()

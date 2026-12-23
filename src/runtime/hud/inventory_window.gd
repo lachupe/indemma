@@ -102,7 +102,6 @@ var ground_restore := Button.new()
 var ground_panel := VBoxContainer.new()
 var ground_maximized: bool = false
 var previous_storage_tab: String = ""
-var _split_before_ground: int = 96
 var tab_states: Dictionary = {}
 var ground_content := VBoxContainer.new()
 var split := VSplitContainer.new()
@@ -128,6 +127,7 @@ var _prefs := ConfigFile.new()
 var status := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var feedback := ItemFeedback.new()
 const BAR_SHOWN: int = 5
+const CARRIED_TO_GROUND: float = 2.0
 var action_bar := HBoxContainer.new()
 var more_button := Button.new()
 var custom_row := HBoxContainer.new()
@@ -248,6 +248,15 @@ func _init(sorter: ItemClassifier = null, kept: Model = null) -> void:
 	ground_browser.stack_mode = storage.stack_mode
 	stack_button.text = "Stacked" if storage.stack_mode else "Separate"
 	view_button.text = "List" if storage.grid_mode else "Grid"
+	split.split_offset = int(_prefs.get_value("storage", "split", 0))
+
+func keep_split() -> void:
+	_prefs.set_value("storage", "split", split.split_offset)
+	_prefs.save("user://inventory_ui.cfg")
+
+func share_split() -> void:
+	split.collapsed = ground_maximized or not ground_content.visible
+	ground_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL if ground_content.visible else Control.SIZE_FILL
 
 ## The strip give mode shows under the head (FEAT.58): a line of what to do, a button per kind of coin the player has,
 ## and, once one is chosen, the amount to give. Hidden outside give mode.
@@ -573,14 +582,15 @@ func build_info_side() -> Control:
 	# which closes the window (FEAT.434).
 	HudStyle.tint(cancel_button, &"warning")
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	# Shortened to its room under a group's roster at 1280x800 (WindowPlace.fit_bodies(); the review of 2026-12-03, A4).
 	HudStyle.shrinkable(split, 404)
-	split.split_offset = 96
+	split.drag_ended.connect(keep_split)
 	split.add_theme_constant_override("separation", 10)
 	split.dragger_visibility = SplitContainer.DRAGGER_VISIBLE
 	side.add_child(split)
 	storage.owner_window = self
 	storage.custom_minimum_size.y = 130
+	storage.size_flags_stretch_ratio = CARRIED_TO_GROUND
+	ground_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_child(storage)
 	split.add_child(ground_panel)
 	var ground_header := HBoxContainer.new()
@@ -593,6 +603,7 @@ func build_info_side() -> Control:
 	ground_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	ground_toggle.pressed.connect(func() -> void:
 		ground_content.visible = ground_toggle.button_pressed
+		share_split()
 		label_ground())
 	HudStyle.keep_keys_away(ground_toggle)
 	ground_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -779,12 +790,9 @@ func choose_tab(at: int, clicked: bool) -> void:
 	var maximize: bool = next_tab == GROUND_TAB
 	if maximize and not ground_maximized:
 		previous_storage_tab = shown_tab
-		_split_before_ground = split.split_offset
-	elif not maximize and ground_maximized:
-		split.split_offset = _split_before_ground
 	ground_maximized = maximize
 	ground_panel.visible = not maximize
-	split.collapsed = maximize
+	share_split()
 	ground_restore.visible = maximize
 	search.placeholder_text = "Search ground…" if maximize else "Search…"
 	shown_tab = next_tab
@@ -841,6 +849,12 @@ func update_storage_note() -> void:
 		container_note.text = "No matching items"
 	else:
 		container_note.text = "%d rows · %d items" % [storage.order.size(), storage.visible_quantity()]
+	if shown_tab.is_empty() and model.inventory_known and model.char_items != null and not model.char_items.carried_note().is_empty():
+		container_note.text = model.char_items.carried_note()
+
+func held_or(otherwise: String, source: Dictionary, target: Dictionary = {}) -> String:
+	var held: String = str(controller.call("held_words", source, target)) if controller != null and controller.has_method("held_words") else ""
+	return held if not held.is_empty() else otherwise
 
 ## How many things `items` are, a stack counted by its count.
 static func count_of(items: Array) -> int:
@@ -1042,7 +1056,7 @@ func move_copies(source: Dictionary, target: Dictionary, amount: int) -> void:
 				return
 			var commands: Array = controller.call("commands_for", moved, target, moved["members"], amount)
 			if commands.is_empty():
-				say("Cannot tell which ones to move; use the command line.", HudStyle.ink(null, &"warning"))
+				say(held_or("Cannot tell which ones to move; use the command line.", source, target), HudStyle.ink(null, &"warning"))
 			else:
 				controller.call("perform_all", commands, source, target)
 
@@ -1089,7 +1103,11 @@ func choose_lantern(flask: Dictionary) -> void:
 	_fill_choices = model.lanterns()
 	fill_menu.clear()
 	if _fill_choices.is_empty():
-		say("No lantern worn or carried.")
+		var held: String = ""
+		for index: int in range(model.inventory.size()):
+			if held.is_empty() and model.is_lantern(model.inventory[index]):
+				held = held_or("", {"role": "inventory", "index": index})
+		say(held if not held.is_empty() else "No lantern worn or carried.")
 		return
 	for i: int in range(_fill_choices.size()):
 		fill_menu.add_item(str(_fill_choices[i]["label"]), i)
@@ -1316,7 +1334,7 @@ func select_item(cell: Control) -> void:
 	if cell.role == "ground" and controller != null and controller.has_method("pickup_hint"):
 		say(str(controller.call("pickup_hint", selected_source)))
 	else:
-		say("%s · Actions or right-click to move" % str(cell.item.get("name", "")))
+		say(held_or("%s · Actions or right-click to move" % str(cell.item.get("name", "")), selected_source))
 
 func context_for(cell: Control) -> void:
 	if give_mode():
@@ -1558,7 +1576,7 @@ func run_quick_action(index: int) -> void:
 	elif can_transfer(_menu_source, action.target):
 		transfer(_menu_source, action.target)
 	else:
-		say("Wait for the current operation to finish, or select the item again if it changed.", HudStyle.ink(null, &"warning"))
+		say(held_or("Wait for the current operation to finish, or select the item again if it changed.", _menu_source, action.target), HudStyle.ink(null, &"warning"))
 
 func browse_container(cell: Control) -> void:
 	var id: String = model.tab_for(cell.role, cell.index)
@@ -1681,5 +1699,5 @@ func commit_destination() -> void:
 	elif can_transfer(_menu_source, target):
 		transfer(_menu_source, target)
 	else:
-		say("The item or destination changed. Select it again.", HudStyle.ink(null, &"warning"))
+		say(held_or("The item or destination changed. Select it again.", _menu_source, target), HudStyle.ink(null, &"warning"))
 	destination_dialog.hide()

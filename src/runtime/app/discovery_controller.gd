@@ -444,7 +444,7 @@ func learn_discovery_secret(id: String, direction: String, evidence: String, cro
 		elif learned:
 			changed.append(target)
 	if learned and DiscoveryPolicy.of(ports.map.catalogue()).enabled:
-		ports.ui.console.write_to("info", "Discovered a secret exit %s." % direction, "#a8bc92")
+		ports.ui.hud.reaction_places.tell("Discovered a secret exit %s." % direction, Reactions.SECRET_RECORD)
 		queue_discovery_refresh([], changed)
 	return learned
 

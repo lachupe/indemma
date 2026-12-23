@@ -27,6 +27,18 @@ Read when steps 1-3 start. Everything here goes into the knowledge folder `readi
 - Write `layout.md`: the new plan (an ASCII or SVG plan per level, a cross-section for stacked places) and a numbered
   list of proposed fixes, each with its quote. A proposal that makes a visible change goes to the user before step 5.
 
+### Connect facts before choosing assets
+
+- Read across rooms and scales. For every defining relationship record the evidence, what it implies
+  on screen, which system draws it, the gap, the ticket and the view or walk that would prove it.
+- Sketch the terrain section and sightlines. Follow the outside miniature through every approach to the
+  full-size streets and interiors. Compare the actual bake and runtime owner with the study. A plan or
+  mesh that exists on disk may never be selected.
+- Example. A rising hillside and two homes dug into it imply one landform, separate working entrances
+  and a believable view looking back downhill. Check the direction of the climb and both cutaways.
+- Carry unanswered relationships into the track plan. If a local change leaves the larger experience
+  wrong, fix that dependency first.
+
 ## 3. A case study of the inside
 
 What makes this place unlike any other: floors, walls, ceilings, domes and vaults, columns, light (fire, lamps, none),

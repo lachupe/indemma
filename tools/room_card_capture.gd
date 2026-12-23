@@ -19,7 +19,7 @@ extends SceneTree
 #   03-no-things        the street's people and nothing lying about: the people take the whole width
 #   04-description      the description opened: it replaces the lists
 #   05-hover-picked     the pointer over one row, another row the picked target
-#   06-developer        the Developer menu on: the ids, the place column and the raw exit flags back
+#   06-developer        the developer options on: the ids, the place column and the raw exit flags back
 #   07-not-observed     "Nothing observed here", as while a ghost is out (the card's state set by hand)
 # --before takes one picture only, 00-before-street, with whatever room panel the checkout has: run on the code
 # before the card, it is the comparison. It prints `CARD key=value` lines with the card's rectangle and what its
@@ -147,7 +147,7 @@ func run() -> void:
 		"mood": "normal", "spell-effort": "normal", "alertness": "normal", "position": "standing"}]])
 	link.feed([[Protocol.MMAPPER_CHAR_STAT, {"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 30, "mood": "normal", "affects": [], "wounds": []}]])
 	# The player's own settings are not read (persist_settings is off): the card is taken as a new player has it,
-	# the description shut and the Developer menu off.
+	# the description shut and the developer options off.
 	hud.info.set_description_shown(false)
 	hud.menu.registry.set_developer(false)
 	street()

@@ -102,9 +102,13 @@ func tell() -> void:
 		"doors": doors.doors_for(map_doors(), room), "room_keys": ["mume:" + room, room]}))
 	look()
 
+func offered() -> String:
+	return str(hud.strip.shown[0].get("words", "")) if hud.strip.visible else ""
+
 func look() -> void:
 	row.refresh()
 	hud.smart.refresh()
+	hud.strip.refresh()
 	badges.refresh()
 	letters.refresh()
 
@@ -166,7 +170,6 @@ func build() -> void:
 	model.report_path = test_path("refused_events_reports.log")
 	model.load_rules()
 	hud.bind_actions(model, SessionGate.playing_when(func() -> bool: return playing))
-	hud.set_band_panel_shown(true) # off as shipped, and the panel on the band is what is tested here
 	# As SessionController.setup_actions() binds them.
 	badges = hud.stats.badges
 	letters = hud.modes
@@ -330,7 +333,7 @@ func the_ice_door() -> void:
 	say(Protocol.MMAPPER_ROOM_DOOR, {"room": int(ICE_ROOM), "doors": [{"dir": "w", "name": "door", "since": 1790000100, "state": "iced"}]})
 	check(place.visible and lit(place) and place.text == "Melt the ice" and row.which.text == "west · door · iced",
 		"iced (MMapper.Room.Door): \"Melt the ice\" is lit: \"%s\" at \"%s\"" % [place.text, row.which.text])
-	check(hud.smart.large_text() == "Melt the ice", "and the smart panel offers it: \"%s\"" % hud.smart.large_text())
+	check(offered() == "Melt the ice", "and the strip offers it: \"%s\"" % offered())
 	later(90.0)
 	check(place.visible and lit(place), "and stays lit while the door stays iced")
 	check(click(place) == ["cast 'burning hands' door"], "one press, one command")
@@ -338,7 +341,7 @@ func the_ice_door() -> void:
 	say(Protocol.MMAPPER_ROOM_DOOR, {"room": int(ICE_ROOM), "doors": [{"dir": "w", "name": "door", "since": 1790000110, "state": "iced"}]})
 	check(place.visible and lit(place), "some of the ice melts down: still iced, still offered")
 	say(Protocol.MMAPPER_ROOM_DOOR, {"room": int(ICE_ROOM), "doors": [{"dir": "w", "name": "door", "since": 1790000120, "state": "molten"}]})
-	check(not place.visible and row.place_offer(0).is_empty() and row.which.text == "west · door · molten" and hud.smart.large_text() != "Melt the ice",
+	check(not place.visible and row.place_offer(0).is_empty() and row.which.text == "west · door · molten" and offered() != "Melt the ice",
 		"molten: the offer is gone: \"%s\"" % row.which.text)
 	say(Protocol.MMAPPER_ROOM_DOOR, {"room": int(ICE_ROOM), "doors": [{"dir": "w", "name": "door", "since": 1790000130, "state": "open"}]})
 	say(Protocol.ROOM_UPDATE_EXITS, {"w": {"name": "door", "flags": []}})

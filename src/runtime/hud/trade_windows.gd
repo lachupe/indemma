@@ -47,7 +47,11 @@ const REDRAW_S: float = 1.0
 ## _ready(). Null for windows standing on their own, which then ask nothing of the explorer.
 var ctx: Contexts = null
 ## The key table: the HUD's, or the defaults where there is no HUD (a test's bare explorer).
-var bindings: InputBindings = InputBindings.as_shipped()
+var bindings: InputBindings:
+	get:
+		if bindings == null:
+			bindings = InputBindings.as_shipped()
+		return bindings
 var state: TradeState = null
 var shop: ShopWindowScript = null
 var guild: GuildWindowScript = null
@@ -105,17 +109,23 @@ func _ready() -> void:
 	classifier = ctx.session.readers.classifier()
 	char_items = ctx.session.readers.char_items
 	if char_items != null:
+		char_items.ask_through(ctx.session.quiet, ctx.sink())
 		char_items.inventory_changed.connect(func(_items: Array) -> void:
 			state.values.clear()
 			if shop != null and shop.visible:
 				shop.refresh())
+		char_items.carried_doubt_changed.connect(func() -> void:
+			state.values.clear()
+			if shop != null and shop.visible:
+				shop.refresh_carried())
 	var chars: RoomChars = ctx.session.room_chars
 	if chars != null:
 		chars.occupant_removed.connect(on_someone_left)
 	var hud: Hud = ctx.ui.hud
 	if hud != null:
 		bindings = hud.bindings
-		hud.menu.registry.add_check(&"character.trophies", "Character", "Trophies", toggle_trophies, func() -> bool: return trophies != null and trophies.visible, 30)
+		hud.menu.windows.add("trophies", "Trophies", open_trophies, func() -> void: close(trophies), trophies_open)
+		hud.menu.registry.add_check(&"character.trophies", "Character", "Trophies", hud.menu.windows.toggle.bind("trophies"), hud.menu.windows.is_open.bind("trophies"), 30, "#window trophies")
 
 func _mount_window(window: Control) -> void:
 	window.closed.connect(func() -> void: close(window))
@@ -186,6 +196,8 @@ func open_shop(keeper: String) -> void:
 	if here != room_key or keeper != target.keeper:
 		state.reset_shop()
 	room_key = here
+	if char_items != null and not inventory_known():
+		char_items.want_carried(2.0 * REDRAW_S)
 	var flags: Array = room_flags()
 	target.open_for(keeper, trade_of(flags), "WEAPON_SHOP" in flags or "ARMOUR_SHOP" in flags)
 	on_top(target)
@@ -212,11 +224,8 @@ func open_trophies() -> void:
 	if state.trophies.is_empty():
 		target.ask("char.trophies", {}, AutoCommands.SOURCE_TROPHIES, "trop")
 
-func toggle_trophies() -> void:
-	if trophies != null and trophies.visible:
-		close(trophies)
-	else:
-		open_trophies()
+func trophies_open() -> bool:
+	return trophies != null and trophies.visible
 
 func on_top(window: Control) -> void:
 	opened.erase(window)
@@ -342,22 +351,29 @@ func purse_state() -> String:
 	return CharSheet.dot(newest)
 
 ## The carried items, each with its selector (MMapper's where it gave one, else the inventory's way
-## of naming it: "2.helm"), its place in the listing and what the classifier makes of it.
+## of naming it: "2.helm"), its place in the listing and what the classifier makes of it; `held` without a target while
+## no word is sure (CharItems.carried_word()).
 func carried() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if char_items == null:
 		return result
 	if classifier == null:
 		classifier = SessionReaders.bare_classifier()
+	if char_items.classifier == null:
+		char_items.classifier = classifier
 	var items: Array = char_items.inventory
 	for i: int in range(items.size()):
 		var item: Dictionary = items[i]
 		var kind: Dictionary = classifier.classify(str(item.get("name", "")))
 		# MMapper writes `selector: null` on the items of a snapshot listing: only a selector in words counts.
-		var given: Variant = item.get("selector")
+		var given: Variant = item.get("selector") if not char_items.carried_doubted else null
+		var word: String = str(given) if given is String else ""
+		if word.is_empty():
+			word = char_items.carried_word(items, i)
 		result.append({"name": str(item.get("name", "")), "count": maxi(1, int(item.get("count", 1))),
 			"condition": str(item.get("condition", "")) if item.get("condition") != null else "",
-			"target": str(given) if given is String and not (given as String).is_empty() else classifier.target_in(items, i),
+			"target": word,
+			"held": word.is_empty(),
 			"index": i,
 			"category": kind["category"], "matched": kind["matched"]})
 	return result
@@ -438,6 +454,9 @@ func show_item(number: int, on_text: Callable) -> bool:
 func on_answer_ended(op: Dictionary) -> void:
 	var id: String = str(op.get("id", ""))
 	var how: String = str(op.get("status", ""))
+	if char_items != null and str(op.get("action", "")).begins_with("shop.") and TradeState.may_have_gone_through(op):
+		char_items.carried_unknown()
+		char_items.want_carried()
 	if not _answers.has(id) or how in ["sent", "running", "done"]:
 		return
 	var reason: String = TradeState.reason_words(op).trim_suffix(".")
@@ -459,20 +478,32 @@ func on_deal(deal: Dictionary) -> void:
 	if _answers.has(asked):
 		(_answers[asked] as Callable).call(ShopWindowScript.deal_words(deal))
 		_answers.erase(asked)
-	if str(deal.get("kind", "")) in PAYING_DEALS and sheet != null:
+	var kind: String = str(deal.get("kind", ""))
+	if not kind in PAYING_DEALS:
+		return
+	if char_items != null and (kind in ["buy", "sell"] or int(deal.get("amount_copper", -1)) >= 0):
+		carried_dealt(kind, deal)
+		char_items.want_carried()
+	if sheet != null:
 		_purse_doubted = true
 		sheet.mark_stale("", PURSE_KEYS)
-		reread_after_deal()
+		read_purse(1.0)
 
-## After a buy, a sale or a mend the carried list and the purse are asked of MUME again (FIX.350: a sold shield stayed in
-## Yours and the purse stayed "(stale)" for good, since nothing asked). The inventory by the same auto line the inventory
-## window uses. The purse stays in doubt: neither the list (no purse line) nor a typed `info` states it again, and a quiet
-## `info` read was refused here; FIX.350 stays open for it. Only where a request may go (the gate's tests).
-func reread_after_deal() -> void:
-	if ctx == null or not gate().is_empty():
+func carried_dealt(kind: String, deal: Dictionary) -> void:
+	if kind not in ["buy", "sell"]:
+		char_items.doubt_carried()
 		return
-	ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory")
-	read_purse(1.0)
+	var names: Array = deal.get("items", [])
+	if names.is_empty():
+		names = [str(deal.get("item", ""))]
+	for given: Variant in names:
+		var item: String = str(given) if given is String else ""
+		if item.is_empty():
+			char_items.carried_unknown()
+		elif kind == "buy":
+			char_items.carried_gained(item)
+		else:
+			char_items.carried_lost(item)
 
 ## What a shop needs and a fresh login lacks (FIX.356): the carried list and the purse, read before the shop speaks. Only what is
 ## not known; the purse by a quiet `info` (the character sheet's own read).
@@ -489,8 +520,8 @@ func read_unknowns() -> bool:
 	if ctx == null or not gate().is_empty():
 		return false
 	var asked: bool = false
-	if char_items != null and not char_items.inventory_known:
-		ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory")
+	if char_items != null and not inventory_known():
+		char_items.want_carried()
 		asked = true
 	if purse_copper() < 0:
 		read_purse()
@@ -499,6 +530,9 @@ func read_unknowns() -> bool:
 
 func inventory_known() -> bool:
 	return char_items != null and char_items.inventory_known
+
+func unknown_note() -> String:
+	return char_items.carried_note() if char_items != null else CharItemsScript.ASKING
 
 ## The purse by a quiet `info`, `after` seconds from now: MMapper's quiet reads wait while a trade operation runs (QuietRead.allowed()),
 ## so after a deal the read comes when it has finished.
@@ -549,8 +583,6 @@ func process_frame_work(delta: float) -> void:
 		shop.update_receipts()
 		shop.update_purse()
 
-## While a window is open Escape closes the one opened last. The letters keep their play keys (FIX.772 K1: the windows
-## took every A-Z hotkey while open, in a fight too); only while a search field here is typed in do they stay with it.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or not any_open():
@@ -562,5 +594,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				break
 		get_viewport().set_input_as_handled()
 		return
-	if typing() and DialogStack.swallows_letters(key):
+	if typing() and DialogStack.keeps_letter(key, bindings, get_viewport()):
 		get_viewport().set_input_as_handled()

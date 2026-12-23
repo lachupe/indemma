@@ -851,11 +851,11 @@ func on_package(package: String, payload: Variant) -> void:
 		Protocol.MMAPPER_ROOM_CONTENTS:
 			on_contents(fields)
 		Protocol.MMAPPER_CHAR_EQUIPMENT:
-			if str(fields.get("owner", "you")) == "you":
+			if str(fields.get("owner", "you")) == "you" and not Protocol.cut_short(fields):
 				_equipment = listed_items(fields.get("items"))
 				update_carried()
 		Protocol.MMAPPER_CHAR_INVENTORY:
-			if not bool(fields.get("peek", false)):
+			if not bool(fields.get("peek", false)) and not Protocol.cut_short(fields):
 				_inventory = listed_items(fields.get("items"))
 				update_carried()
 
