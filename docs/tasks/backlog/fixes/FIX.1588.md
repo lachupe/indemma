@@ -10,11 +10,12 @@ verification: {"scenario": "hooks_rest_smoke passes, and views of 14409 and 1441
 topic_plan: "self"
 fast_check: "tests/hooks_rest_smoke.gd"
 deep_check: "capture of rooms 14409 and 14410 on the rented machine"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 stage: "in-progress"
 branch: "fix/inn-busy-1223"
 worktree: "mume3d-inn-busy"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-inn-busy", "branch": "fix/inn-busy-1223", "started": "2026-12-23T18:08:45Z"}
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "indemma-fixer a37f0404ee684174d"]
+review: {"reviewer": "indemma-reviewer aa7c8663a0de94ab0", "day": "2026-12-23", "sha": "a30d85e41f13", "verdict": "land", "check": ["hooks_rest_smoke"], "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1588.md, a fresh agent started by the session House kit, which did not write the code", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1588 — The game never finishes drawing the remains of an inn: 14409 and 14410 stay busy for ever
@@ -59,3 +60,13 @@ Order of 44 pictures for FEAT.633: views in14409 and in14410 failed twice on the
 ## Pictures 2026-12-23
 
 Both rooms draw now (branch fix/inn-busy-1223). Left for another ticket: 14409 and 14410 show the same view though one is the storey above the other, so the upper room seems not drawn as its own.
+
+## Independent review 2026-12-23 · a30d85e41f13 · indemma-reviewer aa7c8663a0de94ab0
+
+- reviewer: indemma-reviewer aa7c8663a0de94ab0
+- day: 2026-12-23
+- sha: a30d85e41f13
+- verdict: land
+- check: hooks_rest_smoke
+- source: <storage>/topics/feat-633/review-43/claude-1221/review-1588.md, a fresh agent started by the session House kit, which did not write the code
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
