@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["FIX.1477, 1520: lost hidden reads, quaff and draw"]
+review: {"reviewer": "independent Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "c3abe68f62ad", "verdict": "land", "check": ["indemma-libs:TestItemLines", "indemma-libs:TestCommandList", "char_items_smoke"], "source": "storage/topics/stabilize-1223/review-1477-1520.md", "topic": {}, "recorded_by": "412d9d25-47c6-4343-bc8b-0c49261fa238"}
 ---
 
 # FIX.1520 — MMapper does not follow quaff, so the carried list keeps a potion that was drunk
@@ -53,3 +55,14 @@ Found by the same review. "draw bow" with something in hand answers "You remove 
 ## Note 2026-12-23
 
 Cause: the library's item reader did not know quaff or draw, and read 'You remove X.' as no movement, so the core never told the client. MUME answers quaff with 'Ok.' and does not name the potion. Now quaff and draw are followed (itemCommands 8), a drunk potion leaves the carried list and a removed weapon enters it. Library indemma-libs fix/1520-quaff-draw-1223 @ 6d36f057d1 lands first, then client fix/1520-quaff-draw-1223 @ c3abe68f62. Checked: library tests 37 of 37, 7 client smokes; the client and the new library were not run together, nor on live MUME. Follow-up: shortened item verbs (qua potion) are not followed, for every verb, as before.
+
+## Independent review 2026-12-23 · c3abe68f62ad · independent Opus reviewer
+
+- reviewer: independent Opus reviewer
+- model: opus
+- day: 2026-12-23
+- sha: c3abe68f62ad
+- verdict: land
+- check: indemma-libs:TestItemLines, indemma-libs:TestCommandList, char_items_smoke
+- source: storage/topics/stabilize-1223/review-1477-1520.md
+- recorded_by: 412d9d25-47c6-4343-bc8b-0c49261fa238
