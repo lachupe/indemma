@@ -84,3 +84,7 @@ Blockers / unverified: see the proof levels under Cause
 - remaining: 101329 north on pictures after the next bake; face_taken guard does not cover the far-edge cell
 - source: subagent review e9a99894-e314-46b2-a0aa-8de8d853f889
 - recorded_by: unregistered
+
+## Note 2026-12-23
+
+Reverted out of bake2 (8693debfff): its only effect was legend houses for 17260/103023, drawn by the old drawer. Returns with FIX.1545 (house kit draws legend homes).
