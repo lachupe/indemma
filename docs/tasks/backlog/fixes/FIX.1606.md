@@ -12,17 +12,17 @@ verification: {}
 # FIX.1606 — Forest trees asked for before their model has loaded may keep missing extra trees and dial levels
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-23 by the independent review of FIX.1582 (f56afa2fe2), by reading; not reproduced, no picture.
+Outcome: a forest chunk drawn while its models load ends as the same forest as one drawn with the models already in.
+Depends on: PERF.212 changes map_filler.gd and is handed over; build on it.
+Constraints: PERF.14 14a: a chunk posed on a worker equals the chunk built at once.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: to be looked up at pickup
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A chunk first drawn with stand-ins and renewed has the same layers, extra trees and dial levels as one built with the models in.
+- A smoke holds it with a model that arrives late, and is red without the fix.
 
 ## Validation
 
@@ -32,8 +32,12 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+By reading: map_filler.gd learn() stores `palette` for a mesh once, from whatever mesh is there. A stand-in is not drawn with
+the palette shader, so it is stored as false. _renew_chunk() poses the chunk again when the real model arrives, but learn() skips
+a fact it already has, and only forget_meshes() (map, kit or shadow change) clears it. filler_pose.gd pose_chunk() then leaves out
+that mesh's extra trees and dial. forest_filler_smoke cannot see it: both sides of its comparison share the same facts.
+Not known: how often a model is still loading at that moment in play. side_draw.gd learn() stores its fact the same way; its
+renewal is not checked.
 
 ## Handoff / resume
 
