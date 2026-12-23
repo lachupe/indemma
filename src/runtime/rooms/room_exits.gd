@@ -77,6 +77,7 @@ static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, 
 
 const WAY_OUT: String = "ExitWayOut_"
 const WAY_OUT_LIFT: float = 1.8
+const WAY_OUT_OUTLINE: int = 10
 const SHOWN_WHEN: StringName = &"shown_when"
 
 static func leads_out(layout: MapLayout, from: StringName, to: StringName) -> bool:
@@ -108,6 +109,10 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	var label: Label3D = way_marker(view, catalogue, far, point + Vector3.UP * WAY_OUT_LIFT, holder)
 	label.set_meta(SHOWN_WHEN, may_name.bind(catalogue, view.id, direction, far))
 	(label as SteadyLabel).yields = true
+	label.no_depth_test = true
+	label.render_priority = 2
+	label.outline_render_priority = 1
+	label.outline_size = WAY_OUT_OUTLINE
 	label.visible = false
 
 const EXIT_POINTS: StringName = &"exit_points"

@@ -110,7 +110,9 @@ func run() -> void:
 	var far: Array[String] = ["61 east → The Far Field", "61 north → The Back Lane", "61 up → The Den"]
 	var nothing: Array[String] = []
 	await standing("60", hall, "Discovery off: each way out of the room stood in names what is outside, and no other room's")
-	await go("60")
+	var hall_view: MapRoomView = await go("60")
+	var named: SteadyLabel = exit_label(hall_view, HOLDER + "west")
+	check(named != null and named.no_depth_test, "no wall or door post cuts the name of a way out")
 	warning_outranks("60", "south")
 	await standing("61", far, "walked on, the next room's ways out are named and the first's are gone")
 	await standing("70", ["70 up → Far Hall"] as Array[String], "an instance inside another names its way out to the outer place")
