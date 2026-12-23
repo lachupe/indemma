@@ -6,7 +6,7 @@ const VERSION: int = 1
 const NONE: int = -1
 const NO_RECORD: Dictionary = {}
 const NO_VALUES: Array = []
-const NO_ROOMS: Array[String] = []
+const NO_ROOMS: Array = []
 const LONG_KEYS: Array[String] = ["description", "contents", "note"]
 const FINGERPRINT: int = 3
 const HEAD_KEYS: Array[String] = ["map_version", "markers"]
@@ -130,12 +130,12 @@ func cells() -> Array[Vector3i]:
 	return out
 
 
-func rooms_at(cell: Vector3i) -> Array[String]:
+func rooms_at(cell: Vector3i) -> Array:
 	return _in_cell.get(cell, NO_ROOMS)
 
 
 func first_at(cell: Vector3i) -> String:
-	var there: Array[String] = rooms_at(cell)
+	var there: Array = rooms_at(cell)
 	return there[0] if not there.is_empty() else ""
 
 
@@ -499,7 +499,7 @@ func forget_pools() -> void:
 
 
 func _stand(number: int, cell: Vector3i) -> void:
-	var there: Array[String] = rooms_at(cell).duplicate()
+	var there: Array = rooms_at(cell).duplicate()
 	there.append(_ids[number])
 	there.make_read_only()
 	_in_cell[cell] = there
