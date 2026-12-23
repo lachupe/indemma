@@ -152,10 +152,10 @@ def slope(ex, ny):
 
 
 class Drop(unittest.TestCase):
-    EDGES = [{"a": "200", "far": "100", "exit_a": True, "one_way_kind": "drop-or-ledge"},
+    EDGES = ({"a": "200", "far": "100", "exit_a": True, "one_way_kind": "drop-or-ledge"},
              {"a": "300", "b": "400", "exit_a": False, "exit_b": True, "one_way_kind": "drop-or-ledge"},
              {"a": "400", "b": "300", "exit_a": False, "exit_b": False, "kind": "closed"},
-             {"a": "500", "b": "100", "exit_a": True, "one_way_kind": "silent"}]
+             {"a": "500", "b": "100", "exit_a": True, "one_way_kind": "silent"})
 
     def row(self, bank, drops):
         mouth = {"key": "100:n|2:x", "room": "100", "side": "n", "value": "rock_face"}

@@ -102,7 +102,7 @@ def sunken_bed(dry_from=4 * FINE, waded=None):
     size = 5 * FINE
     box = {"west": 0, "east": 4, "south": 0, "north": 4}
     J, I = np.meshgrid(np.arange(size), np.arange(size), indexing="ij")
-    wet = I < dry_from
+    wet = dry_from > I
     land = np.where(wet, -UNDER_SHORE_LAND, 0.0).astype(np.float32)
     C = types.SimpleNamespace(box=box, under_water={"2": {"rect": [1.5, 1.5, 1.0, 1.0], "host": "1", "lift": -4.6}})
     stats = collections.Counter()

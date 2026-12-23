@@ -170,7 +170,7 @@ class TheLandStage(unittest.TestCase):
         self.ctx = None
         for patch in (mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.store}),
                       mock.patch.object(land_stage, "log", self.said.append), mock.patch.object(land_lay, "log", self.said.append),
-                      mock.patch.object(land_stage, "hand_open_sides", lambda _map: ({}, [])),
+                      mock.patch.object(land_stage, "hand_open_sides", return_value=({}, [])),
                       mock.patch.object(land_stage, "read_hand_rivers", lambda: copy.deepcopy(self.ctx.hand["rivers"])),
                       mock.patch.object(land_stage, "read_hand_summits", lambda: copy.deepcopy(self.ctx.hand["summits"])),
                       mock.patch.object(horns, "read_hand_horns", lambda: copy.deepcopy(self.ctx.hand["horns"]))):

@@ -128,7 +128,7 @@ class OpenSeaSide(unittest.TestCase):
         for start, step in ((self.rows[0] - 1, -1), (self.rows[-1] + 1, 1)):
             fade = [int(self.after[start + step * k, first]) for k in range(TEXELS)]
             self.assertEqual(fade, sorted(fade, reverse=True))
-            self.assertTrue(0 < fade[0])
+            self.assertGreater(fade[0], 0)
             self.assertGreater(fade[0], fade[-1])
 
 
