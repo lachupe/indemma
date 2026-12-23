@@ -107,6 +107,7 @@ func run() -> void:
 	await check_clutter(console)
 	await check_discovery(console)
 	await check_settle(console)
+	await check_features(console)
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])
@@ -225,7 +226,7 @@ func check_discovery(console: CaptureConsole) -> void:
 	check(app.discovery.discovery_enabled() and found_exits() == secrets,
 		"#discovery found: Discovery mode on and every secret exit found: %d of %d" % [found_exits(), secrets])
 	check(app.view_mode == CameraController.THIRD_PERSON and app.settings.saved(Settings.CHARACTER, {}) == kept,
-		"#discovery keeps the view and every character setting: %s" % [app.settings.saved(Settings.CHARACTER, {})])
+		"#discovery keeps the view and every character setting: %s, before %s" % [app.settings.saved(Settings.CHARACTER, {}), kept])
 	check(not "Playing as" in app.console.transcript.get_parsed_text() + app.console.status.text,
 		"#discovery writes no profile notice where a picture shows it")
 	check(bool((await console.run("#discovery off"))["ok"]) and not app.discovery.discovery_enabled(),
@@ -258,6 +259,48 @@ func check_settle(console: CaptureConsole) -> void:
 			and app.camera_controller.land_cut_at_rest(), "#cam cut %s: camera_settled fires with the land's cut at rest" % word)
 	check(fired_resting > 0 and fired_moving.is_empty(),
 		"rooms_ready and camera_settled fire only with the window building nothing and the exit lines and the land's cut at rest: %s" % [fired_moving])
+
+func check_features(console: CaptureConsole) -> void:
+	var warm: FeatureWarm = app.lighting.feature_warm
+	var method: String = RenderPath.method()
+	var words: Dictionary = FeatureGroups.live_words()
+	var key: String = ""
+	var other: String = ""
+	for row: String in FeatureGroups.CHOICES:
+		if not row in [GraphicsSettings.ATMOSPHERE_KEY, GraphicsSettings.LAND_LIGHT_KEY]:
+			continue
+		for word: String in FeatureGroups.CHOICES[row]:
+			if key.is_empty() and FeatureGroups.feature_of(row, word, method) != FeatureGroups.feature_of(row, str(words[row]), method):
+				key = row
+				other = word
+	warm.see(FeatureGroups.live_chosen())
+	if key.is_empty():
+		check(method == "gl_compatibility", "Only Compatibility leaves a Graphics choice without a feature of its own, not %s" % method)
+		check(bool((await console.run("#graphics %s natural" % GraphicsSettings.LAND_LIGHT_KEY))["ok"]) and console.events.features_idle(),
+			"On Compatibility a land light change holds nothing and FeatureWarm stays idle")
+		return
+	var before: String = str(words[key])
+	var ready_before: bool = console.events.parts()["shaders_ready"]
+	warm.seen.erase(FeatureGroups.feature_of(key, other, method))
+	check(console.events.features_idle(), "With nothing held and FeatureWarm idle the features wait for nothing")
+	var set_live: bool = GraphicsSettings.set_live_atmosphere(other) if key == GraphicsSettings.ATMOSPHERE_KEY else GraphicsSettings.set_live_land_light(other)
+	app.lighting.refresh_lighting()
+	check(set_live and GraphicsSettings.is_held(key) and warm.running(), "A choice whose feature is not compiled is held at its old word while FeatureWarm compiles (%s %s)" % [key, other])
+	check(not console.events.features_idle() and not console.events.parts()["shaders_ready"], "shaders_ready waits for the warm-up and the hold")
+	check(key in console.events.busy().get("shaders_ready", {}).get("held", []), "and the busy reply names the held choice: %s" % [console.events.busy()])
+	await settle_features(console)
+	check(not warm.running() and not GraphicsSettings.is_held(key) and console.events.features_idle(),
+		"shaders_ready's feature wait ends once the warm-up is through and the hold released")
+	check_eq(console.events.parts()["shaders_ready"], ready_before, "and shaders_ready reads as it did before the change")
+	var restored: bool = GraphicsSettings.set_live_atmosphere(before) if key == GraphicsSettings.ATMOSPHERE_KEY else GraphicsSettings.set_live_land_light(before)
+	app.lighting.refresh_lighting()
+	await settle_features(console)
+	check(restored and console.events.features_idle() and str(FeatureGroups.live_words()[key]) == before, "The choice is put back to %s and nothing is held" % before)
+
+func settle_features(console: CaptureConsole) -> void:
+	var until: int = Time.get_ticks_msec() + 130000
+	while not console.events.features_idle() and Time.get_ticks_msec() < until:
+		await process_frame
 
 func found_exits() -> int:
 	var count: int = 0

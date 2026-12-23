@@ -5,6 +5,21 @@ const SideFillFixture = preload("res://tests/side_fill_fixture.gd")
 
 var failed: bool = false
 
+func check_shared_stretches() -> void:
+	var spans: Array = [{"kind": "wall", "from": -4.0, "to": 4.0, "face": 7.5}]
+	check_eq(SidePieces.sides_of("rest:north/a#0"), [["a", 1]] as Array[Array], "a side left over between two ways belongs to its room")
+	check_eq(SidePieces.sides_of("rest:a:east|b:west"), [["a", 2], ["b", 0]] as Array[Array], "a stretch two rooms leave over belongs to both")
+	check_eq(SidePieces.rooms_of("rest:a:east|b:west"), PackedStringArray(["a", "b"]), "a stretch two rooms leave over is shown with both")
+	check_eq(SidePieces.sides_of("a:east|b:west"), [["a", 2], ["b", 0]] as Array[Array], "a way belongs to the rooms on both its sides")
+	for side: int in 4:
+		var room := Rect2(0.0, 0.0, 1.5, 1.5)
+		var parts: Array = SidePieces.placed_spans(spans, Vector2(0.0, 0.5), room, side) + SidePieces.placed_spans(spans, Vector2(0.5, 1.5), room, side)
+		check(RoomBuild.wall_run({"walled": true, "stretches": parts}, -8.0, 8.0), "the stretches of a side close it from corner to corner")
+	var lower := Rect2(0.0, 0.0, 1.5, 1.0)
+	var upper := Rect2(1.0, 1.0, 1.0, 1.0)
+	check(RectIndex.stretch_between(lower, upper, 1) == RectIndex.stretch_between(upper, lower, 3), "both rooms name one shared stretch")
+	check(RectIndex.stretch_between(lower, Rect2(1.5, 1.0, 1.0, 1.0), 1) == Vector2.ZERO, "rooms that only touch at a corner share no wall")
+
 func check_families() -> void:
 	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/props/side_families.json"))
 	check(table is Dictionary and (table as Dictionary).has("families"), "data/props/side_families.json reads")
@@ -81,6 +96,7 @@ func run() -> void:
 	check_lips()
 	check_kits()
 	check_kit_looks()
+	check_concealed_frames()
 	check_filled(pieces)
 	if FileAccess.file_exists("res://data/world/sides.json"):
 		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/sides.json"))
@@ -353,6 +369,7 @@ func check_kits() -> void:
 	check(spans.size() == 1 and spans[0]["from"] == -8.0 and spans[0]["kit"] == "timber" and not made.wall_spans(wall)[0].has("kit"),
 		"mounts use the exported spans without changing the shared wall")
 	view.free()
+	check_shared_stretches()
 	check(made.kit_meshes.size() == 3 and made.kit_looks.size() == 1 and made.kit_edges[0] == 1 and made.draws("1:east|2:west"),
 		"its kits table reads and the edge is a kit's, drawn by the bake")
 	var names := PackedStringArray(header["meshes"] as Array) + PackedStringArray(header["roles"] as Array)
@@ -495,6 +512,57 @@ func check_kit_looks() -> void:
 	var palette: ShaderMaterial = kits.material_of(base, "kit:own/b", row, 2, {"path": "x"})
 	check(coloured != null and palette != null and coloured != palette, "a kit in its own colours is not drawn in the palette's")
 
+func check_concealed_frames() -> void:
+	var key: String = "1:north|2:south"
+	var made := SidePieces.new()
+	made.concealed_frames = {key: ["2"]}
+	var rows := PackedByteArray()
+	rows.resize(SideChunks.ROW_SIZE)
+	rows.encode_u16(0, 0)
+	rows.encode_u16(2, 1)
+	rows.encode_u16(4, 0)
+	rows.encode_u16(24, 20)
+	rows.encode_u16(26, 140)
+	var decoded: Dictionary = {"names": PackedStringArray(["post", "frame"]), "edges": PackedStringArray([key]),
+		"game_edges": PackedInt32Array([0]), "drawn": PackedStringArray(["post"]), "across": PackedVector3Array([Vector3.RIGHT]),
+		"rows": rows, "count": 1, "banks": [], "kits": [], "lines": []}
+	var facts: Dictionary = {"post": {"shape": true, "foot": 0.0, "fit": Vector2.ONE, "own": false, "palette": false}}
+	var posed: Dictionary = SideDraw.pose_chunk(decoded, made, facts, {})
+	var tagged: String = ""
+	for layer_key: String in posed["layers"]:
+		tagged = str((posed["layers"][layer_key] as Dictionary).get("frame_edge", tagged))
+	check(tagged == key, "a hidden way's frame piece is posed in its own layer tagged to its way (%s)" % tagged)
+	var draw := SideDraw.new()
+	draw.pieces = made
+	var holder := Node3D.new()
+	holder.set_meta(SideDraw.FRAME_EDGE_META, key)
+	holder.set_meta(InsideOnly.STANDING, true)
+	draw.add_child(holder)
+	get_root().add_child(draw)
+	var map := MapCatalogue.new()
+	var records := WayRecords.new()
+	records.side_rows = {key: {"key": key, "faces": {
+		"a": {"room": "1", "dir": "north", "exit": true, "secret": true, "covered": true},
+		"b": {"room": "2", "dir": "south", "exit": true, "secret": false, "covered": false}}}}
+	map.set_meta(&"way_records", records)
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	draw.catalogue = map
+	draw.follow_inside("2", "2")
+	draw.style_frame_holder(holder)
+	check(holder.visible, "unfound: the frame shows in the room that may see the way")
+	draw.follow_inside("1", "1")
+	check(not holder.visible, "unfound: the frame hides in the room the way is secret from")
+	draw.follow_inside("3", "3")
+	check(not holder.visible, "unfound: the frame hides in a third room")
+	policy.secrets = {"1": {"north": true}}
+	draw.style_frame_holder(holder)
+	check(holder.visible and not holder.has_meta(InsideOnly.META), "found: the frame shows from every room")
+	policy.configure(map, {}, false)
+	draw.style_frame_holder(holder)
+	check(holder.visible, "with Discovery off the frame shows from every room")
+	draw.free()
+
 func front_share(mesh: Mesh) -> float:
 	var front: int = 0
 	var total: int = 0
@@ -632,9 +700,15 @@ func check_frames(draw: SideDraw, pieces: SidePieces) -> void:
 	check(gone and shown and draw.built.size() == built_keys and draw.instances == instances and draw.layers == layers,
 		"a frame switch keeps the tiles: hidden in the world, shown again, none rebuilt")
 	print("  frame %s: %d tiles built cold in %.1f ms, out and back in %.3f ms" % [pieces.frames[frame], built_keys, cold, back])
-	draw.on_released(StringName(pieces.frames[frame]), 0)
-	check(draw.built.is_empty() and draw.instances == 0, "the frame cache releasing the frame frees its tiles")
 	draw.follow_frame(0, [0])
+	var window := MapWindow.new()
+	draw.attach(window)
+	window.cache.put(StringName(pieces.frames[frame]), 0, FrameState.new())
+	window.cache.drop_all()
+	draw.drop_unkept()
+	check(draw.built.is_empty() and draw.instances == 0, "a frame left and let go by the cache frees its tiles")
+	draw.attached = null
+	window.free()
 
 func check_near_lookup() -> void:
 	var draw := SideDraw.new()

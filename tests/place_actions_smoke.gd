@@ -13,7 +13,7 @@ extends "res://tests/test_support.gd"
 #   - the user's layer: an entry added there is picked up, replaces the shipped one of its id, or takes it away;
 #     several commands in one entry are refused; a door's name with nothing saying how it is known is dropped;
 #   - on the HUD: the door row shows the offer lit, MUME's refusal of an Open makes the door iced with no MMapper
-#     package, the smart panel's large button is the place action, never while somebody is on the character;
+#     package, the strip's first cell is the place action, never while somebody is on the character;
 #   - one press sends one command, and nothing is sent without a press.
 #
 #   ./run.sh --headless --script tests/place_actions_smoke.gd
@@ -52,6 +52,7 @@ var skills: KnownSkills
 var items: CharItemsScript
 var row: DoorRow
 var panel: SmartPanel
+var strip: QuickStrip
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -81,7 +82,7 @@ func run() -> void:
 	if failed:
 		end_test(1)
 		return
-	print("PASS: place actions: requires three-valued, the Unqalome ice doors (burning hands, fireball, the exact commands, gone when molten or open), the rock at hand, in a container and absent, the user's layer, the door row's lit button, the panel's row 11 and never the large button while pinned, one command a press")
+	print("PASS: place actions: requires three-valued, the Unqalome ice doors (burning hands, fireball, the exact commands, gone when molten or open), the rock at hand, in a container and absent, the user's layer, the door row's lit button, the panel's row 11 and never the first cell while pinned, one command a press")
 	end_test(0)
 
 # -- The data and its evaluation alone ----------------------------------------------------------------------------
@@ -259,10 +260,14 @@ func tell() -> void:
 		"items": {"inventory": items.inventory, "equipment": items.equipment, "containers": items.containers, "known": items.inventory_known}}))
 	look()
 
+func first_words() -> String:
+	return str(strip.shown[0].get("words", "")) if strip.visible else ""
+
 func look() -> void:
 	row.refresh()
 	hud.target.refresh()
 	panel.refresh()
+	strip.refresh()
 	row.refresh()
 
 func enter(id: String, map_id: String, map_exits: Dictionary, info_exits: Dictionary) -> void:
@@ -303,13 +308,13 @@ func build() -> void:
 	director.targets.pick_clock = now
 	row = hud.doors
 	panel = hud.smart
+	strip = hud.strip
 	hud.bind_bars(director.targets, vitals, sheet, modes, group, record, SessionGate.playing_when(func() -> bool: return playing))
 	model = ActionModel.new()
 	model.clock = now
 	model.report_path = test_path("place_actions_reports.log")
 	model.load_rules()
 	hud.bind_actions(model, SessionGate.playing_when(func() -> bool: return playing))
-	hud.set_band_panel_shown(true) # off as shipped, and the panel on the band is what is tested here
 	hud.notice().clock = now
 
 func lit(button: Button) -> bool:
@@ -325,7 +330,7 @@ func on_the_row() -> void:
 	row.toggle_actions()
 	check(row.visible and row.which.text == "west · exit" and place.visible and place.text == "Melt the ice ?" and not lit(place),
 		"the Backroom, its door merely shut: the row has Melt the ice, dim with \"?\": \"%s\"" % place.text)
-	check(panel.large_text() != "Melt the ice", "and the panel does not offer what is not known to apply: \"%s\"" % panel.large_text())
+	check(first_words() != "Melt the ice", "and the panel does not offer what is not known to apply: \"%s\"" % first_words())
 	check(sent.is_empty(), "nothing was sent by showing it")
 	# MUME's refusal of the Open, as MMapper.Char.Refused, says the door is iced.
 	check(click(row.buttons["open"]) == ["open exit west"], "Open is sent")
@@ -346,28 +351,28 @@ func on_the_row() -> void:
 	say(Protocol.MMAPPER_ROOM_DOOR, {"doors": [{"dir": "west", "state": "iced"}]})
 
 func on_the_panel() -> void:
-	check(panel.large_text() == "Melt the ice" and panel.why.text == "cast 'burning hands' door",
-		"the panel's row 11: the large button is the place action, its command under it: \"%s\" / \"%s\"" % [panel.large_text(), panel.why.text])
+	check(first_words() == "Melt the ice" and str(strip.shown[0].get("why", "")) == "cast 'burning hands' door",
+		"the panel's row 11: the first cell is the place action, with its command: \"%s\" / \"%s\"" % [first_words(), strip.shown[0].get("why", "")])
 	clock_now += 10.0
-	var went: Array[String] = click(panel.large)
+	var went: Array[String] = click(strip.cells[0])
 	check(went == ["cast 'burning hands' door"] and panel.sends == 1, "a click on it sends the one command, through the door row's own press: %s" % [went])
 	clock_now += 10.0
 	look()
-	# Somebody on the character: never the large button, only an alternative.
+	# Somebody on the character: never the first cell, only an alternative.
 	say(Protocol.ROOM_CHARS_SET, [{"id": 7, "name": "an orc", "type": "npc", "fighting": "you"}])
 	say(Protocol.CHAR_VITALS, {"hp": 80, "maxhp": 100, "mp": 80, "maxmp": 100, "mana": 60, "maxmana": 100, "position": "fighting", "opponent": "an orc"})
 	var alts: Array[String] = []
-	for button: Button in panel.alts:
-		if button.visible:
-			alts.append(button.text)
-	check(model.current_facts().pinned == ActionFacts.YES and panel.large_text() != "Melt the ice" and "Melt the ice" in alts,
-		"pinned, it is never the large button, only an alternative: \"%s\" %s" % [panel.large_text(), alts])
+	for index: int in range(1, QuickStrip.CELLS):
+		if strip.visible and strip.cells[index].visible:
+			alts.append(str(strip.shown[index]["words"]))
+	check(model.current_facts().pinned == ActionFacts.YES and first_words() != "Melt the ice" and "Melt the ice" in alts,
+		"pinned, it is never the first cell, only an alternative: \"%s\" %s" % [first_words(), alts])
 	check(lit(row.place_buttons[0]), "the row still shows it lit")
 	say(Protocol.ROOM_CHARS_SET, [])
 	say(Protocol.CHAR_VITALS, {"hp": 80, "maxhp": 100, "mp": 80, "maxmp": 100, "mana": 60, "maxmana": 100, "position": "standing", "opponent": null})
 	# Out of mana: no offer anywhere.
 	say(Protocol.CHAR_VITALS, {"hp": 80, "maxhp": 100, "mp": 80, "maxmp": 100, "mana": 5, "maxmana": 100, "position": "standing", "opponent": null})
-	check(not row.place_buttons[0].visible and panel.large_text() != "Melt the ice", "out of mana: not offered")
+	check(not row.place_buttons[0].visible and first_words() != "Melt the ice", "out of mana: not offered")
 	say(Protocol.CHAR_VITALS, {"hp": 80, "maxhp": 100, "mp": 80, "maxmp": 100, "mana": 60, "maxmana": 100, "position": "standing", "opponent": null})
 
 func the_rock_on_the_row() -> void:

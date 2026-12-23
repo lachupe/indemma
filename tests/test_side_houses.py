@@ -12,6 +12,8 @@ import numpy as np
 
 from bake.side_pieces import city_ring as cr
 from bake.coarse_plan import plan_world as pw
+from bake.side_pieces import gap_rule
+from bake.side_pieces import side_census as census
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_houses as sh
 from bake.side_pieces import side_kits as sk
@@ -51,6 +53,39 @@ def flat():
 
 def kit_modules(ps):
     return [p for p in ps if str(p.mesh).startswith(KIT_DIRS)]
+
+
+class OpenSides(unittest.TestCase):
+    def side(self):
+        return sp.Geo("t:south|", (0.0, 0.0), (16.0, 0.0), (0.0, -1.0), -2.0, 2.0, sc.run_course("t:south|", 1, 4.0))
+
+    def house(self, g, u):
+        file = sh.PICKS["hobbit"][0]
+        _, size = sh.scale_of(file)
+        return cr.place(sp, g, file, "kit_wall", *g.xy(u, -(sh.BACK + size[2] / 2.0)), sh.front_of(g, {"face": "a"}), size, 0.0)
+
+    def fence(self, g, low, high):
+        return [sp.Piece(g, "fence", "core", u + 1.0, 0.0, 0.1, 1.0, 1.9, 0.0, (0, 0, 0), 0.0, 0.0, "fence") for u in np.arange(low, high - 0.5, 2.0)]
+
+    def widest(self, g, ps):
+        return census.crossing_widest(sp, g, ps, 1.0, [], [])
+
+    def test_a_house_with_its_back_on_the_line_closes_the_line(self):
+        g = self.side()
+        house = self.house(g, 4.0)
+        _, middle, deep = census.body(g, house)
+        self.assertAlmostEqual(middle + deep, -sh.BACK, places=2)
+        self.assertLess(self.widest(g, [house] + self.fence(g, 8.0, 16.0)), gap_rule.GAP_MOST)
+
+    def test_a_house_and_nothing_beside_it_leave_the_side_open(self):
+        g = self.side()
+        self.assertGreater(self.widest(g, [self.house(g, 4.0)]), 7.0)
+
+    def test_a_house_across_the_room_closes_no_line(self):
+        g = self.side()
+        house = self.house(g, 4.0)
+        house.x, house.y = g.xy(house.u, -12.0)
+        self.assertGreaterEqual(self.widest(g, [house] + self.fence(g, 8.0, 16.0)), gap_rule.GAP_MOST)
 
 
 class Decide(unittest.TestCase):
@@ -101,10 +136,10 @@ class Decide(unittest.TestCase):
         self.assertEqual([sh.people_of(world, r) for r in "hesdm"], ["mannish", "elven", "hobbit", "dunland", "mannish"])     # ADR 0126: hobbits by the Shire only; elves their own (FIX.734)
 
     def test_slots_fit_the_side_and_leave_busy_ends(self):
-        self.assertEqual(len(sh.slots(16.0)), 2)
-        self.assertEqual(len(sh.slots(16.0, 7.5)), 1)
-        self.assertEqual(sh.slots(5.0), [])
-        for u in sh.slots(16.0):
+        self.assertEqual(len(sh.slots(0.0, 16.0)), 2)
+        self.assertEqual(len(sh.slots(7.5, 16.0)), 1)
+        self.assertEqual(sh.slots(0.0, 5.0), [])
+        for u in sh.slots(0.0, 16.0):
             self.assertTrue(sh.WIDTH / 2.0 <= u <= 16.0 - sh.WIDTH / 2.0)
 
 

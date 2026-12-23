@@ -47,6 +47,10 @@ func answer(ask: String, of: Array) -> Variant:
 			return WallKits.base(of[0])
 		"has_piece":
 			return WallKits.has_piece(of[0], of[1])
+		"windows":
+			return WallKits.windows()
+		"windowed":
+			return WallKits.windowed(of[0])
 		"variants_of":
 			return WallKits.variants_of(of[0], of[1])
 		"own_colour":
@@ -58,6 +62,12 @@ func answer(ask: String, of: Array) -> Variant:
 			return WallKits.bare_outside(of[0])
 		"outside_kit":
 			return WallKits.outside_kit(of[0])
+		"inside_kit":
+			return WallKits.inside_kit(of[0])
+		"is_inside":
+			return WallKits.is_inside(of[0])
+		"paired_face":
+			return WallKits.paired_face(of[0])
 		"under_roof":
 			return WallKits.under_roof(of[0])
 		"face_kit":
@@ -67,7 +77,7 @@ func answer(ask: String, of: Array) -> Variant:
 		"stone_leaf":
 			return WallKits.stone_leaf(of[0])
 		"leaf_of":
-			return leaf(WallKits.leaf_of(of[0], of[1]))
+			return leaf(WallKits.leaf_of(of[0], of[1], of[2] if of.size() > 2 else ""))
 		"hangs_leaf":
 			return WallKits.hangs_leaf(of[0])
 		"leaf_path":

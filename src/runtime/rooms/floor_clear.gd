@@ -21,6 +21,7 @@ const MARGIN: float = ObjectBridges.CLEAR_MARGIN
 const LIFTED: StringName = &"floor_clear_lift"
 ## The meta under which a mesh keeps the heights of its faces lying flat (tops(): sorted, in its own units).
 const META: StringName = &"floor_clear_tops"
+const GRAIN: float = 0.0001
 
 ## How far `node` (a piece under a prop's holder, turned as it stands, its origin at height `at` in the holder's frame) must rise
 ## so that no face lying flat (UP) of any mesh it draws has its highest point within CLEAR of the holder's y 0. Read through each mesh's
@@ -79,37 +80,40 @@ static func lift_of(heights: PackedFloat32Array) -> float:
 			return d
 	return tries[tries.size() - 1]
 
-## The heights (its own units) of the highest point of each face lying flat of `mesh`, those within its bottom's reach of
-## a floor only (every face lying flat: a piece may stand lowered into the floor, `dy`), sorted and kept on the mesh.
 static func tops(mesh: Mesh) -> PackedFloat32Array:
 	if mesh == null:
 		return PackedFloat32Array()
 	if mesh.has_meta(META):
 		return mesh.get_meta(META)
-	var found: Dictionary = {}
-	var tris: PackedVector3Array = GpuReadback.faces(mesh)
-	for i: int in range(0, tris.size() - 2, 3):
-		var a: Vector3 = tris[i]
-		var b: Vector3 = tris[i + 1]
-		var c: Vector3 = tris[i + 2]
-		var n: Vector3 = (c - a).cross(b - a)   # Godot winds a front face clockwise
+	PropPrefabs.held().note_tops()
+	var found: Dictionary[float, bool] = {}
+	var corners: PackedVector3Array = GpuReadback.corners(mesh)
+	for i: int in range(0, corners.size() - 2, 3):
+		var a: Vector3 = corners[i].snappedf(GRAIN)
+		var b: Vector3 = corners[i + 1].snappedf(GRAIN)
+		var c: Vector3 = corners[i + 2].snappedf(GRAIN)
+		var n: Vector3 = (c - a).cross(b - a)
 		if n.length() < 1e-12 or n.normalized().y < UP:
 			continue
-		# (to a tenth of a millimetre of the model's units: one entry for a flat face's many triangles)
-		found[snappedf(maxf(a.y, maxf(b.y, c.y)), 1e-4)] = true
+		found[snappedf(maxf(a.y, maxf(b.y, c.y)), GRAIN)] = true
 	var out := PackedFloat32Array(found.keys())
 	out.sort()
 	mesh.set_meta(META, out)
 	return out
 
-## `node` itself where it draws, and every mesh under it.
-static func drawn_under(node: Node3D) -> Array[MeshInstance3D]:
+static func make_ready(node: Node3D) -> void:
+	for drawn: MeshInstance3D in drawn_under(node):
+		tops(drawn.mesh)
+
+static func drawn_under(node: Node) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
-	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
-		out.append(node)
-	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
-		if (child as MeshInstance3D).mesh != null:
-			out.append(child)
+	if node is FireView:
+		return out
+	var drawn := node as MeshInstance3D
+	if drawn != null and drawn.mesh != null:
+		out.append(drawn)
+	for child: Node in node.get_children():
+		out.append_array(drawn_under(child))
 	return out
 
 ## The transform of `drawn` in `node`'s own frame (the identity for `node` itself); works out of the tree.

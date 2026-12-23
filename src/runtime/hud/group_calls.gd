@@ -340,15 +340,24 @@ func call_heard(who: String, said: String) -> Dictionary:
 		return {}
 	call["who"] = GroupFrames.name_of(group.members[member]) if member != 0 else RoomChars.title({"name": RoomOccupants.match_name(who)})
 	call["leader"] = leader != 0 and member == leader
+	var answer: Reactions.Answer = reactions().answer(reaction_id(call))
+	if answer.off:
+		return {}
 	var key: String = "%s|%s|%s|%s" % [call["who"], call["call"], call["direction"], call["named"]]
 	var at: float = now()
 	if at - float(_recent.get(key, -INF)) < REPEAT_SECONDS:
 		return call
 	_recent[key] = at
-	show_call(call)
+	show_call(call, answer)
 	if names_one(call):
 		call["offer"] = offers.asked(hud, who, str(call["named"]), BANNER_SECONDS)
 	return call
+
+func reactions() -> Reactions:
+	return hud.reactions
+
+static func reaction_id(call: Dictionary) -> String:
+	return "call.%s.%s" % [call["call"], "leader" if bool(call["leader"]) else "member"]
 
 func names_one(call: Dictionary) -> bool:
 	return bool(call_of(str(call.get("call", ""))).get("names", false))
@@ -430,21 +439,39 @@ static func words_of(call: Dictionary) -> String:
 			said.append(part)
 	return "%s: %s" % [call["who"], " ".join(said)]
 
-func show_call(call: Dictionary) -> void:
-	if bool(call["leader"]):
-		banner.text = words_of(call)
-		banner_until = now() + BANNER_SECONDS
-	else:
-		line.text = words_of(call)
-		line_until = now() + BANNER_SECONDS
-	refresh_shown()
+func show_call(call: Dictionary, answer: Reactions.Answer) -> void:
+	reactions().ring(answer)
+	match answer.zone:
+		Reactions.BANNER:
+			show_banner(words_of(call), answer.colour)
+		Reactions.LINE:
+			show_line(words_of(call), answer.colour)
+		Reactions.NONE:
+			pass
+		_:
+			if hud != null:
+				hud.reaction_places.show(answer.zone, words_of(call), answer.colour)
 
 ## A line shown in the banner as a leader's call is, for BANNER_SECONDS (`#show banner TEXT`, FEAT.368: an action's
 ## zone). It shows only; nothing is sent.
-func show_banner(text: String) -> void:
+func show_banner(text: String, colour: String = "") -> void:
 	banner.text = text
 	banner_until = now() + BANNER_SECONDS
+	paint(banner, colour)
 	refresh_shown()
+
+func show_line(text: String, colour: String = "") -> void:
+	line.text = text
+	line_until = now() + BANNER_SECONDS
+	paint(line, colour)
+	refresh_shown()
+
+static func paint(label: Label, colour: String) -> void:
+	if colour.is_empty():
+		HudStyle.tint(label, &"warning")
+	else:
+		HudStyle.unfollow(label)
+		label.add_theme_color_override("font_color", HudStyle.told(colour, HudStyle.ink(label, &"warning")))
 
 ## The banner's words while it shows, else "".
 func banner_text() -> String:

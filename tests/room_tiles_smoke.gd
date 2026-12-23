@@ -506,8 +506,10 @@ func check_resolved_poses() -> void:
 		sides.append({"kind": "stone", "opening": side == 1})
 	var area: ActiveArea = RoomArea.dressing_of(view)
 	var rng := RandomNumberGenerator.new()
-	for place: String in ["edge", "wall", "corner", "approach", "quadrant"]:
-		var spec: Dictionary = {"place":place, "footprint":0.45}
+	for place: String in ["edge", "wall", "corner", "approach", "quadrant"] + NamedTrees.PLACES:
+		var spec: Dictionary = {"place":place, "footprint":0.45, "size": TreeWords.NORMAL, "near": false}
+		if place == NamedTrees.FALLEN:
+			spec["length"] = 4.0
 		var taken: Array[Vector3] = []
 		var poses: int = 0
 		for i: int in range(3):

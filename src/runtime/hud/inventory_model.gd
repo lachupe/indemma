@@ -20,10 +20,14 @@ extends RefCounted
 # among its namesakes there, which MMapper resolves: "put wafer equipment.2.pouch", "get flask
 # equipment.backpack", "put wafer inventory.sack"; one only a listing named, by MUME's own keyword.
 #
+# While MMapper's list of what is carried is in doubt, a carried thing has no name here either: carried_word() asks
+# CharItems, the owner of that doubt (docs/current/session-and-protocol.md).
+#
 # The model has no signals: the feature (inventory.gd) redraws the window when apply_event() says
 # something moved. tests/inventory_model_smoke.gd drives every function here directly.
 
 
+const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 ## The slot ids of the paper doll, as MMapper maps MUME's labels to them.
 const KNOWN_SLOTS: PackedStringArray = ["head", "neck", "about", "body", "arms", "hands", "wrist", "finger",
 	"waist", "belt", "legs", "feet", "shield", "wielded", "held", "light", "back", "across_back"]
@@ -40,6 +44,7 @@ const PLACED: PackedStringArray = ["neck", "wrist", "finger", "belt"]
 const LOOK_WAIT_MS: int = 15000
 
 var classifier: ItemClassifier
+var char_items: CharItemsScript = null
 var equipment: Array[Dictionary] = []
 var inventory: Array[Dictionary] = []
 var equipment_known: bool = false
@@ -269,6 +274,9 @@ func item_at(source: Dictionary) -> Dictionary:
 	var index: int = int(source.get("index", -1))
 	return list[index] if index >= 0 and index < list.size() else {}
 
+func is_still(source: Dictionary) -> bool:
+	return not source.has("observed_item") or source.observed_item == item_at(source)
+
 func _list_of(where: Dictionary) -> Array:
 	match str(where.get("role", "")):
 		"equipment":
@@ -284,7 +292,14 @@ func selector_of(source: Dictionary) -> String:
 		return ""
 	if str(source.get("role", "")) == "container":
 		return SubjectVerbs.item_target(contents_of(str(source.get("tab", ""))), int(source.index), classifier)
+	if str(source.get("role", "")) == "inventory":
+		return carried_word(int(source.index))
 	return classifier.target_in(_list_of(source), int(source.index))
+
+func carried_word(index: int) -> String:
+	if char_items == null:
+		return classifier.target_in(inventory, index)
+	return char_items.carried_word(inventory, index, not _before.is_empty())
 
 ## The command a drag from `source` to `target` asks MUME for, or "" when that drop means
 ## nothing. Sources are {role: inventory|equipment|container, index, tab}; targets are
@@ -377,16 +392,18 @@ func container_target(tab_id: String) -> String:
 		return str(tab.keyword)
 	if tab.source == "room":
 		return str(tab.target)
-	var list: Array = equipment if tab.source == "equipment" else inventory
+	if tab.source == "inventory":
+		var carried: String = carried_word(int(tab.index))
+		return "" if carried.is_empty() else "inventory." + carried
 	var word: String = str(tab.keyword)
-	return str(tab.source) + "." + ItemClassifier.target(word, classifier.nth_in(list, int(tab.index), word))
+	return "equipment." + ItemClassifier.target(word, classifier.nth_in(equipment, int(tab.index), word))
 
 ## How a command that looks in the equipment and then the inventory names the item at `index` of `role`: its keyword
 ## numbered among its namesakes worn and then carried, always with the number ("1.lantern", "2.lantern"), as MUME
 ## searches those places in that order (help specifying_objects.txt). "" where no word is sure. FEAT.31: `fill`.
 func worn_then_carried(role: String, index: int, copy: int = 0) -> String:
 	var list: Array = equipment if role == "equipment" else inventory if role == "inventory" else []
-	if index < 0 or index >= list.size():
+	if index < 0 or index >= list.size() or (role == "inventory" and carried_word(index).is_empty()):
 		return ""
 	var item: Dictionary = list[index]
 	var word: String = classifier.keyword(str(item.get("name", "")), int(item.get("count", 1)))
@@ -421,7 +438,7 @@ func lanterns() -> Array[Dictionary]:
 					continue
 				var where: String = str(item.get("label", "worn")) if role == "equipment" else "carried"
 				found.append({"role": role, "index": index, "target": target, "label": "%s (%s)" % [target, where],
-					"name": str(item.get("name", ""))})
+					"name": str(item.get("name", "")), "copy": copy, "observed_item": item.duplicate(true)})
 	return found
 
 # -- MUME's replies, applied at once ------------------------------------------------------------
@@ -458,7 +475,7 @@ func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 			moved.erase("label")
 			moved.erase("twoHanded")
 			moved[mark] = true
-			inventory.append(moved)
+			inventory.push_front(moved)
 		"get":
 			var from_tab: String = _tab_named(str(event.get("container", "")) if event.get("container") != null else "")
 			var taken: Dictionary = {}
@@ -471,7 +488,7 @@ func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 			taken["name"] = name
 			taken["text"] = name
 			taken[mark] = true
-			inventory.append(taken)
+			inventory.push_front(taken)
 		"put":
 			var moved: Dictionary = _take(inventory, name)
 			if moved.is_empty():
@@ -488,7 +505,7 @@ func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 			if given.is_empty():
 				return false
 			given[mark] = true
-			inventory.append(given)
+			inventory.push_front(given)
 		_:
 			return false
 	rebuild_tabs()

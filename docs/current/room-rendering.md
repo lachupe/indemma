@@ -127,7 +127,20 @@ town's rooms (flooded from the border, so a yard the town encloses is inside), a
 edge table's stated facts (a pier's, quay's or ship's room, the sea or the water named on that side, a side open by `open_by`, water on
 the line, a way into a place of the town); `lay()` stands the kind's modules 2.2 out of the outline (clear of a roof's eaves) (stone 6 m, a ruin where the words
 say the wall is broken, the village palisade), the runs meeting where the ring turns outwards, a tower there on a stone ring, a gate
-where the town's way leaves (the stone gatehouse, a palisaded settlement's own gate), any other way's corridor left clear. The pieces
+where the town's way leaves (the course's own opening, a palisaded settlement's own gate, or the gate tower of a side that
+`bake/shared/gate_tower.py` `GATES` names: Tharbad's north gate, MAPEDIT.1522), any other way's corridor left clear. A gate tower stands at
+its model's own size (30.83 wide, 23.94 deep, 17.5 high) with its passage along the way. Its middle lies `gate_tower.SEAT` = 10.17 m behind the
+gate's line, in the room that holds it: that room stands one cell out before the town's wall, so the wall's line is a cell less 2.2 m
+(`grid.RING_OUT`) behind the gate, and SEAT is that less the wall's inner half to its deepest face (0.5) and the stub's half where it is
+thinnest (3.13), so the stubs bite the wall at every height. The gate and its leaves stay on the side's line, 1.8 m inside the outer mouth;
+past 10.25 they would leave the vault. The wall ends in the tower's body (`covered()`), so no wall leads from the town out to the gate; every
+other side the footprint crosses lays round it; no side piece stands on the gate's side, and a room outside the gate that is no room of the
+town keeps no wall of its own. The timber leaves and the planks and bars round them are the way object's (`WayObject.TowerGate`) and hang on
+the face of the room that holds the tower, so Discovery shows tower and gate together. Props and figures of every room under it keep out of
+its two legs (`KeptClear.tower_legs()`), and it is see-through while the character stands in its body or a stub or behind one for the camera
+(`SideKitDraw.fade_over()`). `GATES` names the room by its stable key; the edge step writes the room into the gate's record (`doorway.holds`)
+and stops the bake when the game's map lacks the room or its door (`checks.gate_problems()`), and a gate in no stone ring is a T0 failure
+of the side stage (`city_ring.towerless()`). The pieces
 are the side's own: an open street's side gets the ring in place of FIX.530's room-high town wall, a building's keeps its wall with the
 ring behind it; a way the city keeps has its flanks under `ring:town/<room>#n`. Deleted: the rectangle palisade ring
 (`side_frames.ring_pieces()`), the stated town wall as the game's own builders' side (`side_city.own_keys()`'s wall branch,
@@ -186,6 +199,31 @@ wall is kit stone the arch already stands in it (`CaveKit` segments); elsewhere 
 leaf is sized to its clear opening, hinged on the inside of a jamb, and hung shut. `DoorState` opens
 the body's room's leaves from Room.Info, and the room across's copy with them: a leaf swings `DOOR_SWING` (80°) into the
 room, a DELAYED door slowly. A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
+
+**A door secret from one room only.** With Discovery on and the way not found, the room it is secret from has the cover and the other room the leaf
+(ADR 0504). Many leaves are built for both rooms (a slab as deep as the wall, a boulder, a bookcase on each face), so while the way is shut
+and unfound `WayObject.keep_to_own_room()` keeps the leaf on its own side of the line between the rooms: it is set back as far as its own wall's
+face allows, and what is still too deep is pressed flat at the line. From its own room its outline and front stay. Open, found or with
+Discovery off it is the whole leaf again (FIX.1513).
+
+A cover of growth or rock stands as high as the course beside the way: of the tallest closing piece on either side (never a tree) the lower one's
+size is laid once more in the window (`tall_piece()` in `bake/side_pieces/side_pieces.py`). While the way is shut and unfound, a leaf built
+higher than that cover (measured as drawn, with a tolerance of 0.05: `WayObject.cover_height()`) or behind a cover one can see through (a fence:
+`WayObject.seen_through()`) is not drawn while the player stands in the room it is secret from nor in a third room; it is tagged to its own room
+(`InsideOnly.tag()`, read against the player's room `MapWindow.current`) and is drawn whole at its own height from its own room, its meshes never
+changed in height. A leaf not higher than its cover is drawn for every room. The leaf's collider stays where it is. Found, open or with Discovery
+off the leaf is as before (FIX.1517).
+
+An entrance's frame in the side tiles (`side_frame.frame_pieces()`, roles `frame`, `lintel` and `mouth`) carries the way's tag in
+`side_pieces.bin`'s `concealed_frames`: the bake writes each edge with a covered secret face and a frame, with the rooms that may see
+the way. While Discovery is on and the way is not found (`DiscoveryPolicy.frame_concealed()`), `SideDraw` draws those pieces in a
+holder tagged to those rooms (`InsideOnly.tag()`, read against the player's room `MapWindow.current`), so the room the gate is secret
+from and a third room see the fence run through without posts; the room that may see the gate keeps them. Found or with Discovery off
+the frame stands from every room as before. The cover stones span the gap between the course's standing pieces either side of the frame,
+past the window where the posts stood and filled to the edge (`covered_span()`, `course_stones()`), so the cover closes the gap while
+the way is shut and unfound and the leaf closes it when shown. A gate opened from the room that may see it before it is found has the
+cover gone and the leaf standing open while its posts stay hidden from the room it is secret from and from a third room, so a third
+room sees the leaf without posts (FIX.1519).
 
 **By name.** `MapPresentation.door_family(name)` reads the door's keyword into a family: a
 piece of the wall (wall, panel, slab, plaque, sconce, seal ...) that turns flush with no frame; furniture (bookcase,

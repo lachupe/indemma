@@ -41,7 +41,7 @@ from bake.inputs.spaces import off_storeys
 from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
-from bake.shared import grid
+from bake.shared import grid, side_key
 from bake.side_pieces import side_city
 from bake.side_pieces.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
@@ -62,6 +62,7 @@ RING = "r"
 KIT = "k"
 ALOFT = "a"
 DROP = "drop"
+GATE_TOWER = "gate_tower"
 DIKE_SAMPLES = 32
 LAID = (COURSE, ALOFT)
 FULL = 0.999
@@ -250,7 +251,7 @@ def plank_pieces(world, room, side, facts, key):
     """A plank door's wall (FIX.133, the user 2026-10-11: "an ordinary farmhouse door, set flush in the wall"): plain boxes of the kit's stone
     (the family's wall file drawn as a box, "kit:<file>:box": SideKitDraw), PLANK_WALL deep and high, either side of the gap and over its head, on
     the room's floor; the gap is the leaf's (the room hangs it: RoomDoors, a slab of the wall for a door the words call plank). Role kit_plain:
-    no kit module, so the room's door path is the plain wall's, not a kit arch's."""
+    no kit module, so the room's door path is the plain wall's, not a kit arch's. With them the stretch they stand on (line_span())."""
     from bake.side_pieces import side_pieces as sp
     r = world["rooms"][room]
     p, q = pw.corners_of(r, side)
@@ -263,8 +264,8 @@ def plank_pieces(world, room, side, facts, key):
     out = []
     for lo, hi, foot, tall in ((0.0, mid - PLANK_GAP, 0.0, PLANK_WALL[1]), (mid + PLANK_GAP, g.L, 0.0, PLANK_WALL[1]),
                                (mid - PLANK_GAP, mid + PLANK_GAP, PLANK_OVER, PLANK_WALL[1] - PLANK_OVER)):
-        out.append(sk.piece(sp, g, mesh, sk.PLAIN, (lo + hi) / 2.0, 0.0, hi - lo, tall, yaw, look, 1, floor + foot, foot > 0.0))
-    return out
+        out.append(sk.piece(sp, g, mesh, sk.PLAIN, (lo + hi) / 2.0, 0.0, hi - lo, tall, yaw, look, 1, floor + foot, foot > 0.0, PLANK_WALL[0]))
+    return out, sp.line_span(g, 1.0)
 
 
 def storey_decks(base, frame_rooms, rids):
@@ -314,20 +315,56 @@ def storey_rooms(base, frame_rooms, rids):
     return rooms
 
 
-def rest_key(room, side, i):
-    """The pseudo side of room `room`'s own wall on its side `side` past the stretches its ways share (rests()): "rest:<side>/<room>#<i>", shown with
-    `room` (SidePieces.rooms_of())."""
-    return "rest:%s/%s#%d" % (side, room, i)
-
-
 REST_LEAST = 0.01
+
+
+def uncovered(low, high, spans):
+    """The stretches of `low` to `high` that no span (low, high) of `spans` reaches, longer than REST_LEAST."""
+    at, left = low, []
+    for lo, hi in sorted((max(lo, low), min(hi, high)) for lo, hi in spans if min(hi, high) - max(lo, low) > 1e-6):
+        if lo - at > REST_LEAST:
+            left.append((at, lo))
+        at = max(at, hi)
+    if high - at > REST_LEAST:
+        left.append((at, high))
+    return left
+
+
+def keep_own_inside(rest):
+    """A built wall back to back with a cave's rock is the inner surface of the room that built it, as on an edge the two share (kit_face.one_wall()):
+    the edge step gave each its wall on an edge of its own, so neither knows of the other until the stretch joins them."""
+    rock = {to: rest["kit_" + to].get("family") == "natural" for to in "ab" if rest.get("kit_" + to)}
+    if sorted(rock.values()) == [False, True]:
+        built = "a" if rock["b"] else "b"
+        if rest["kit_" + built].get("built"):
+            rest["kit_" + built] = dict(rest["kit_" + built], inner=True)
+
+
+def rest_edge(key, line, low, high, faces_left):
+    """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
+    faces a and b."""
+    (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
+    rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
+    for to, (room, side, face) in zip("ab", faces_left, strict=False):
+        f = "a" if face.get("a") == room and face.get("dir_a") == side else "b"
+        rest.update({to: room, "dir_" + to: side})
+        for name in ("kit", "closure", "outdoors"):
+            if face.get(name + "_" + f) is not None:
+                rest[name + "_" + to] = face[name + "_" + f]
+    keep_own_inside(rest)
+    kit = rest.get("kit_a") or rest.get("kit_b")
+    if kit:
+        rest["side_kit"] = kit.get("face_kit")
+    return rest
 
 
 def rests(here, rects, edges, deck=0, city=frozenset()):
     """The closed edges of a storey's rooms' own walls past their ways (FIX.417): a room wider than a cell met by fewer rooms across than its side is
     long has an edge per room across, each on the stretch the two share (coarse_bodies.stretch_of()), and the rest of the side, where no edge stands,
     is the room's own wall or course by its side's letter, as a side with no way (a closed edge with no room across): one edge per stretch left,
-    keyed rest_key(), with the room's face facts (kit, closure) and its `stretch`. Stretches are read on `here`'s rooms, as the laying reads them;
+    keyed rest_key(), with the room's face facts (kit, closure) and its `stretch`. A stretch two rooms leave over face to face is one closed edge of
+    both (shared_rest_key()), so whoever lays an edge lays it once: the kit's wall where a face has one, back to back where both have, else one
+    course. Stretches are read on `here`'s rooms, as the laying reads them;
     `rects` the storey's rooms' rectangles (a side met by a room of another deck has no rest: that room's own); `edges` the edges
     of `here`'s rooms; none on a side whose edge is a city's (`city`). The stretches of one line are the edges on it whichever room's they are (a room across with no way here has its own)."""
     geo = {rid: dict({"rect": r}, **({"scale": here[rid]["scale"]} if "scale" in here[rid] else {})) for rid, r in rects.items() if rid in here}
@@ -344,7 +381,7 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
                 on = abs(r[k] - p[k]) < 1e-6 and side in (("north", "south") if k == 1 else ("east", "west")) \
                     and min(q[1 - k], t[1 - k]) - max(p[1 - k], r[1 - k]) > 1e-6
                 mine[(room, side)].append((p[1 - k], q[1 - k], e) if on else (r[1 - k], t[1 - k], e))
-    out = []
+    bare = defaultdict(list)
     for rid in sorted(here):
         if here[rid].get("deck", 0) != deck or rid not in geo:
             continue
@@ -357,27 +394,23 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
             if any(o not in here for x in own for o in (x[2].get("a"), x[2].get("b")) if o in rects):
                 continue
             spans = [(lo, hi) for lo, hi, _ in own] + [(lo, hi) for lo, hi, d, o in lines.get((k, round(p[k], 4)), ()) if d == deck and not under(here, rid, o)]
-            cover = sorted((max(lo, p[1 - k]), min(hi, q[1 - k])) for lo, hi in spans if min(hi, q[1 - k]) - max(lo, p[1 - k]) > 1e-6)
-            at, left = p[1 - k], []
-            for lo, hi in cover:
-                if lo - at > REST_LEAST:
-                    left.append((at, lo))
-                at = max(at, hi)
-            if q[1 - k] - at > REST_LEAST:
-                left.append((at, q[1 - k]))
-            face = own[0][2]
-            f = "a" if face.get("a") == rid and face.get("dir_a") == side else "b"
-            for i, (lo, hi) in enumerate(left):
-                st = [[lo, p[1]], [hi, p[1]]] if k == 1 else [[p[0], lo], [p[0], hi]]
-                rest = {"key": rest_key(rid, side, i), "a": rid, "dir_a": side, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)",
-                        "stretch": st, "rest": face["key"]}
-                for name in ("kit", "closure", "outdoors"):
-                    if face.get(name + "_" + f) is not None:
-                        rest[name + "_a"] = face[name + "_" + f]
-                if rest.get("kit_a"):
-                    rest["side_kit"] = rest["kit_a"].get("face_kit")
-                out.append(rest)
-    return out
+            bare[(k, round(p[k], 4))] += [(lo, hi, (rid, side, own[0][2]), p[k]) for lo, hi in uncovered(p[1 - k], q[1 - k], spans)]
+    out = []
+    for (k, _), left in bare.items():
+        cover, count = defaultdict(list), defaultdict(int)
+        for lo, hi, face, place in left:
+            for low, high, across, _ in left:
+                if face[1] in ("north", "east") and across[1] == sc.opposite(face[1]) and min(hi, high) - max(lo, low) > REST_LEAST:
+                    both = (max(lo, low), min(hi, high))
+                    pair = sorted((face, across), key=lambda f: f[0])
+                    out.append(rest_edge(side_key.shared_rest_key(*pair[0][:2], *pair[1][:2]), (k, place), *both, pair))
+                    cover[face[:2]].append(both)
+                    cover[across[:2]].append(both)
+        for lo, hi, face, place in left:
+            for low, high in uncovered(lo, hi, cover[face[:2]]):
+                out.append(rest_edge(side_key.rest_key(*face[:2], count[face[:2]]), (k, place), low, high, [face]))
+                count[face[:2]] += 1
+    return sorted(out, key=lambda e: (e["a"], SIDES.index(e["dir_a"]), e["stretch"]))
 
 
 def over_drop(here, e):
@@ -401,6 +434,12 @@ def over_dike(here, e, land):
     rows = np.floor((land.north + 1 - y0 - (y1 - y0) * along) * PER).astype(int)
     inside = (rows >= 0) & (rows < land.dug.shape[0]) & (cols >= 0) & (cols < land.dug.shape[1])
     return bool((land.dug[rows[inside], cols[inside]] > 0.0).sum() > DIKE_SAMPLES / 2)
+
+
+def state_tower(result, key, edge):
+    if not hold_proofs.is_way(edge):
+        result["held"].setdefault(key, GATE_TOWER)
+        result.setdefault("open_by", {})[key] = GATE_TOWER
 
 
 def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None, land=None):
@@ -487,7 +526,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         seen.add(e["key"])
         plank = plank_face(e, here)
         if plank:
-            planks[face_key(*plank[:2])] = (plank_pieces(world, plank[0], plank[1], plank[2], face_key(*plank[:2])), plank_look(e))
+            planks[face_key(*plank[:2])] = (*plank_pieces(world, plank[0], plank[1], plank[2], face_key(*plank[:2])), plank_look(e))
             continue
         how = kit_edge(world, e)
         if (e.get("kind") in COURSE_KINDS or sc.hand_bordered(world, e) or sc.hand_walled(world, e)) and e["key"] not in city and side_hand.hand_of(world.get("hand_sides"), [(r, None, d) for r, d in faces(e) if r]):
@@ -524,11 +563,11 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     result["interface"], drops = list(result["interface"]) + sorted(near), drops - near
     result["pieces"] = {k: ps for k, ps in result["pieces"].items() if (k in kept or k.startswith("ring:")) and k not in drops | near}
     result["failures"] = {t: [f for f in fs if f[0] in kept and f[0] not in drops] for t, fs in result["failures"].items()}
-    for key, (ps, _look) in planks.items():
-        result["pieces"][key] = ps
+    for key, (ps, span, _look) in planks.items():
+        result["pieces"][key], result["line_spans"][key] = ps, span
     result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground, footing, beside)
     result["entrances"] = {k: v for k, v in (result.get("entrances") or {}).items() if k in kit | ways and result["pieces"].get(k)}
-    for key, (_ps, look) in planks.items():
+    for key, (_ps, _span, look) in planks.items():
         result["entrances"][key] = [0.0, round(2.0 * PLANK_GAP, 3), "door", "", look]
     result["land"] = []
     kept_holds = {k: v for k, v in result["held"].items() if v in ("model", sp.stretches.HELD)}
@@ -554,6 +593,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         if result["pieces"].get(key) or (twin and result["pieces"].get(twin)) or key in listed or result["held"].get(key) in ("model", sp.stretches.HELD):
             continue
         if key in ((result.get("ring") or {}).get("tower_sides") or ()):
+            state_tower(result, key, edge_of.get(key))
             continue
         if rec.get("reason") == sc.UNSTATED:
             result["held"][key] = sc.UNSTATED
@@ -719,7 +759,7 @@ def storey_view(shared, job, frames=None):
     fid, storey, deck, rids = job
     if frames is None or fid not in frames:
         rows = shared["rooms"][fid]
-        named = lambda k: any(half.split(":")[0] in rows for half in str(k).split("|"))
+        named = lambda k: any(room in rows for room in side_key.rooms_of(k))
         part = side_keys.canon({"rows": rows, "models": shared["models"][fid], "edges": {rid: shared["edges_of"].get(rid, []) for rid in sorted(rows)},
                                 "land": (shared.get("lands") or {}).get(fid), "city": sorted(k for k in shared["city"] if named(k)),
                                 "beside": list(shared.get("beside") or ()) if fid == "" else []})
@@ -1053,16 +1093,17 @@ def write(path, result, framed=(), memo=None):
 EDGE_CLOSED, EDGE_JOINED, EDGE_KIT, EDGE_PLAIN = 1, 2, 4, 8
 
 
-def wall_spans(kit, entrance):
-    half = grid.CELL_UNITS / 2
+def wall_spans(kit, entrance, length=grid.CELL_UNITS):
+    half = length / 2
     if entrance is None:
-        spans = [(-half + i * sk.SEGMENT, -half + (i + 1) * sk.SEGMENT, "wall") for i in range(int(grid.CELL_UNITS / sk.SEGMENT))]
+        count = max(1, round(length / sk.SEGMENT))
+        spans = [(-half + i * length / count, -half + (i + 1) * length / count, "wall") for i in range(count)]
     else:
         way = str(entrance[3]).removeprefix("kit:") if kit and len(entrance) > 3 else ""
         width = sk.WAY_GAP if kit else (0.0 if entrance[2] == "model" else float(np.float32(entrance[1])))
-        gap = width / 2
+        gap = min(width / 2, half)
         spans = [(-half, -gap, "wall"), (-gap, gap, "gate" if way not in ("", "-") else "gap"), (gap, half, "wall")]
-    return [{"kind": kind, "from": start, "to": end, "face": half - sk.FACE_DEPTH, "top": sk.LOOK_SIZE[1]} for start, end, kind in spans]
+    return [{"kind": kind, "from": start, "to": end, "face": grid.CELL_UNITS / 2 - sk.FACE_DEPTH, "top": sk.LOOK_SIZE[1]} for start, end, kind in spans]
 
 
 def index_part(bits, rows, counts):
@@ -1119,7 +1160,7 @@ def index_parts(bits, tiles, rec, names, memo):
         yield offset, storey, parts[key]
 
 
-def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None, memo=None):
+def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None, memo=None, line_spans=None):
     from bake.side_pieces.side_stretches import KIT_ROLES
 
     courses = {"core", "hero", "cover", "small", "filler", "kit_plain"} | KIT_ROLES
@@ -1146,9 +1187,10 @@ def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None
     for edge, profile in profiles.items():
         kit = int(flags[edge]) & EDGE_KIT
         entrance = entrances.get(edges[edge])
-        signature = (kit, tuple(entrance[1:4]) if entrance is not None else None)
+        length = (line_spans or {}).get(edges[edge], (0.0, 0.0, grid.CELL_UNITS))[2]
+        signature = (kit, tuple(entrance[1:4]) if entrance is not None else None, length)
         if signature not in spans_by_kind:
-            spans_by_kind[signature] = wall_spans(kit, entrance)
+            spans_by_kind[signature] = wall_spans(kit, entrance, length)
         spans = spans_by_kind[signature]
         if spans not in shapes:
             shapes.append(spans)
@@ -1185,7 +1227,7 @@ def encode(result, framed=(), memo=None):
         if not p:
             continue
         cols["edge"].append(c["edge"] + len(keys))
-        for name in ("x", "y", "z", "wr", "h", "yaw", "tint", "role", "closes"):
+        for name in ("x", "y", "z", "wr", "h", "yaw", "tint", "role", "closes", "deep"):
             cols[name].append(c[name])
         cols["frame"].append(np.full(len(p), numbers[frame], np.int64))
         cols["storey"].append(np.full(len(p), storey, np.int64))
@@ -1223,17 +1265,17 @@ def encode(result, framed=(), memo=None):
     tiles = tile_rows(order, tx, ty, c.get("frame"), c.get("storey"))
     edges = keys + interface + land + list(held)
     entrances = {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn}
-    index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, names, memo)
+    line_spans = {k: v for _, _, r in parts for k, v in (r.get("line_spans") or {}).items() if k in drawn}
+    index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, names, memo, line_spans)
     kit_names = sk.names(ps)
     kits = sk.table(kit_names)
     sizes = [kit_batches.kit_size(kits["meshes"][name]) for name in kit_names]
-    buffers = kit_batches.encode(tiles, rec, names, len(sp.MESHES), sizes, sp.TILE, memo)
+    buffers = kit_batches.encode(tiles, rec, c["deep"][order] if n else np.zeros(0), names, len(sp.MESHES), sizes, sp.TILE, memo)
     head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces/side_pieces.py, bake/side_pieces/side_frames.py)", "tile": sp.TILE,
                        "plan_shift": sp.PLAN_SHIFT, "meshes": sp.MESHES + kit_names, "kits": kits, "roles": sp.ROLES, "frames": names,
                        "edges": edges, "side_index": index, "interface": interface, "land": land, "held": held, "room_drawn": list(hold_proofs.ROOM_DRAWN), "listing": result.get("listing") or {},
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),
                        "arches": sorted({k for _, _, r in parts for k in r.get("arches") or () if k in drawn}),
-                       "tower_ways": sorted({k for _, _, r in parts for k in ((r.get("ring") or {}).get("tower_ways") or ())}),
                        "ring_houses": {k: v["house"] for _, _, r in parts for k, v in (r.get("ring") or {}).get("plan", {}).items()
                                        if v.get("house") and k in drawn},
                        "ring_towns": dict(sorted((k, v) for _, _, r in parts for k, v in ((r.get("ring") or {}).get("towns") or {}).items())),
@@ -1241,9 +1283,12 @@ def encode(result, framed=(), memo=None):
                        "twin_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("twin_ways") or {}).items()))),
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
                        "bodies": result.get("bodies") or {}, "entrances": entrances,
-                       "inside_only": inside, "tiles": tiles,
+                       "inside_only": inside, "concealed_frames": result.get("concealed_frames") or {}, "tiles": tiles,
+                       "rests": {k: line_spans[k][:2] for k in sorted(line_spans) if side_key.is_rest(k)},
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),
+                       "line_owners": sorted({k for _, _, r in parts for k in r.get("line_owners") or () if k in drawn}),
+                       "unoffered": sorted({k for k, v in held.items() if v == sp.stretches.HELD}.difference(*(r.get("offered") or () for _, _, r in parts))),
                        "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),
                        "open_world_kits": "model_inside",
                        "count": n,

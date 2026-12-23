@@ -43,6 +43,8 @@
 # BATCHED BY DEFAULT (the user, 2026-11-15: "always try to bake batches of packages"): as it starts, a package takes every
 # waiting line of the queue into itself (tools/landing_queue.py absorb: their branches, one bake), unless it or the line is
 # `--alone`. Queue a package with `tools/landing_queue.py add NAME BRANCH...`, which batches as well.
+# NO SLOT (FIX.1345): land.sh, the found run or the import ending 75 is neither pass nor failure: every branch and the bake stay, the slots'
+# reason is said, exit 75. The queue is held (tools/landing_queue.py hold) and the package is first in it as its own resume. That resume may still drop a red branch as its start could.
 # THE CHANGELOG comes from the `Changelog:` trailers of the branches that MERGED. A --changelog-file is used only when it is
 # the one file given and no branch was dropped: a file's entry for a dropped branch landed twice (MAPEDIT.448-480).
 # The run is a recorded job, package-NAME (tools/lib/job.sh): wait for it with `tools/wait_for.sh package-NAME`, which also
@@ -188,13 +190,13 @@ home="$here"
 (( ! continuing )) || home="$(attempt home)"
 next_package() {
   local queue="$storage/landing-queue.txt" popped queued_at line stamp turn_dir i
-  [[ -s "$queue" ]] || return 0
   if [[ -f "$home/tools/landing_queue.py" ]]; then
     popped="$(cd "$home" && python3 tools/landing_queue.py "--queue=$queue" pop 2>/dev/null)" || return 0
     [[ -n "$popped" ]] || return 0
     queued_at="${popped%% *}"
     line="${popped#* }"
   else
+    [[ -s "$queue" ]] || return 0
     queued_at="$(date +%s%N)"
     line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
   fi
@@ -209,12 +211,48 @@ next_package() {
   done
 }
 phase=start
-fail() {
+slots_since=$EPOCHSECONDS
+keep_for_resume() {
   echo "$phase" > "$log_dir/failed-phase"
   if [[ "$(git -C "${wt:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null)" == "land/$name" && -n "$(git -C "$wt" status --porcelain --untracked-files=no 2>/dev/null)" ]]; then
     git -C "$wt" merge --abort 2>/dev/null
-    git -C "$wt" -c user.email=lachupe@gmail.com commit -qam "WIP: package $name failed at $phase; kept for --resume" > /dev/null 2>&1
+    git -C "$wt" -c user.email=lachupe@gmail.com commit -qam "WIP: package $name $1 at $phase; kept for --resume" > /dev/null 2>&1
   fi
+}
+carried_options() {
+  carry=()
+  local f
+  for f in "${changelogs[@]+"${changelogs[@]}"}"; do carry+=("--changelog-file=$f"); done
+  for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
+  [[ -z "$sides_warn" ]] || carry+=("--sides-probe=warn:$sides_warn")
+  [[ -z "$rehearsal_warn" ]] || carry+=("--rehearsal=warn:$rehearsal_warn")
+  [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
+  [[ -z "$bake_manual" ]] || carry+=("$bake_manual")
+}
+no_slot() {
+  local refused key=""; refused="$(tools/godot_slot.sh "--refusal=$slots_since" 2>/dev/null)"
+  [[ "$refused" != *$'\t'* ]] || key="${refused%%$'\t'*}"
+  refused="${refused#*$'\t'}"
+  refused="${refused:-the slots left no reason (godot-slots/refused.log)}"
+  echo "drops $drops" > "$log_dir/no-slot"
+  keep_for_resume "got no slot"
+  step "NO SLOT: $*: $refused"
+  carried_options
+  if (cd "$home" && python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" hold "--reason=$*: $refused" "--key=$key" "--after=${GODOT_SLOT_PACKAGE:-$$}" \
+      -- --resume "$name" "${carry[@]+"${carry[@]}"}") > "$log_dir/hold.log" 2>&1; then
+    step "the queue is held; --resume $name is first and starts by itself once there is room (tools/landing_queue.py show)"
+  else
+    step "the queue could NOT be held (hold.log): nothing starts by itself"
+    say "coordinator: package $name ENDED, NO SLOT at $*: $refused ($(date +%H:%M)); neither pass nor failure, every branch is kept. The queue could not be held and nothing starts by itself: tools/land_package.sh --resume $name ${carry[*]+"${carry[*]}"}"
+  fi
+  exit 75; }
+fail_or_no_slot() {
+  (( $1 == 75 )) && no_slot "${*:2}"
+  fail "${*:2}"
+}
+fail() {
+  rm -f "$log_dir/no-slot"
+  keep_for_resume failed
   step "FAILED: $*"; say "coordinator: package $name ENDED, FAILED at $* ($(date +%H:%M))."; next_package; exit 1; }
 merge_one() {
   local ref="$1" conflicted remaining f resolved=1
@@ -264,6 +302,8 @@ room_prints_before() {
 }
 
 if (( ! continuing )); then
+  while IFS= read -r line; do [[ "$line" != "stays queued: "* ]] || step "the queue: $line"; done \
+    < <(cd "$here" && python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" began -- "${orig[@]}" 2>/dev/null)
   if (( ! alone )); then
     have=(); for b in "${branches[@]}"; do have+=("--have=$b"); done
     while read -r kind value; do
@@ -272,6 +312,7 @@ if (( ! continuing )); then
         branch) branches+=("$value") ;;
         changelog) changelogs+=("$value") ;;
         order) orders+=("$value") ;;
+        option) step "batched: $value of that line is NOT taken over" ;;
       esac
     done < <(cd "$here" && python3 tools/landing_queue.py absorb "${have[@]}")
   fi
@@ -301,9 +342,12 @@ if (( ! continuing )); then
     last="$(cat "$log_dir/failed-phase" 2>/dev/null || echo land)"
     step "RESUME at land/$name $(git rev-parse --short HEAD); the failed run stopped in: $last"
     rm -f "$log_dir/failed-phase"
+    drops=no
+    (( ${#branches[@]} )) || drops="$(sed -n 's/^drops //p' "$log_dir/no-slot" 2>/dev/null)"
     base="$(git merge-base HEAD origin/main)"
   else
-    rm -f "$log_dir/bake-kept" "$phases_file" "$log_dir/merged" "$log_dir/dropped" "$log_dir/specs-applied"
+    drops=yes
+    rm -f "$log_dir/no-slot" "$log_dir/bake-kept" "$phases_file" "$log_dir/merged" "$log_dir/dropped" "$log_dir/specs-applied"
     last=""
     was="$(git rev-parse HEAD)"
     git reset -q --hard
@@ -353,14 +397,8 @@ if (( ! continuing )); then
   else
     changed=0
   fi
-  printf 'kind %s\nhome %s\npremerge %s\nbranchbase %s\nbase %s\nlast %s\nchanged %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$branchbase" "$base" "${last:--}" "$changed" > "$attempt_file"
-  carry=()
-  for f in "${changelogs[@]+"${changelogs[@]}"}"; do carry+=("--changelog-file=$f"); done
-  for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
-  [[ -z "$sides_warn" ]] || carry+=("--sides-probe=warn:$sides_warn")
-  [[ -z "$rehearsal_warn" ]] || carry+=("--rehearsal=warn:$rehearsal_warn")
-  [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
-  [[ -z "$bake_manual" ]] || carry+=("$bake_manual")
+  printf 'kind %s\nhome %s\npremerge %s\nbranchbase %s\nbase %s\nlast %s\nchanged %s\ndrops %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$branchbase" "$base" "${last:--}" "$changed" "${drops:-no}" > "$attempt_file"
+  carried_options
   step "the merge exists: land/$name's own tools/land_package.sh goes on ($(git rev-parse --short HEAD))"
   exec "$wt/tools/land_package.sh" --continue "$name" "${carry[@]+"${carry[@]}"}"
   fail "exec of land/$name's own tools/land_package.sh"
@@ -368,9 +406,10 @@ fi
 
 [[ -s "$attempt_file" ]] || { echo "land_package.sh: --continue $name: no attempt record $attempt_file (start it plain or --resume it)" >&2; exit 5; }
 cd "$wt" || fail "landing worktree"
-kind="$(attempt kind)" premerge="$(attempt premerge)" branchbase="$(attempt branchbase)" base="$(attempt base)" last="$(attempt last)" changed="$(attempt changed)"
+kind="$(attempt kind)" premerge="$(attempt premerge)" branchbase="$(attempt branchbase)" base="$(attempt base)" last="$(attempt last)" changed="$(attempt changed)" drops="$(attempt drops)"
 [[ "$last" != - ]] || last=""
 resume=0; [[ "$kind" != resume ]] || resume=1
+[[ -n "$drops" ]] || { drops=yes; (( ! resume )) || drops=no; }
 mapfile -t merged < <(awk '!seen[$0]++' "$log_dir/merged" 2>/dev/null)
 mapfile -t dropped < <(awk '!seen[$0]++' "$log_dir/dropped" 2>/dev/null)
 branches=("${merged[@]+"${merged[@]}"}")
@@ -407,7 +446,7 @@ phase_publish() {
   while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
 }
 phase_sync() {
-  tools/sync_checkout.sh "--from=$sync_base" > "$log_dir/sync.log" 2>&1 || fail "sync_checkout (sync.log)"
+  tools/sync_checkout.sh "--from=$sync_base" > "$log_dir/sync.log" 2>&1 || fail_or_no_slot "$?" "sync_checkout (sync.log)"
   [[ ! -f tools/hand_ids.py ]] || python3 tools/hand_ids.py check > "$log_dir/hand_ids.log" 2>&1 || fail "an id twice (hand_ids.log)"
 }
 phase_specs() {
@@ -445,7 +484,7 @@ phase_found() {
     return 0
   fi
   step "found"
-  found "--map=$map" run > "$log_dir/found-run.log" 2>&1 || fail "found run (found-run.log)"
+  found "--map=$map" run > "$log_dir/found-run.log" 2>&1 || fail_or_no_slot "$?" "found run (found-run.log)"
   local flagged band code
   flagged="$(grep -oE "[0-9]+ flagged" "$log_dir/found-run.log" | head -n 1 | grep -oE "^[0-9]+")"
   band="$(python3 -m bake.shared.count_bands judge found_flags "${flagged:-0}" --what="found diff: ${flagged:-0} flagged entries (found-run.log)")"
@@ -453,7 +492,7 @@ phase_found() {
   step "$band"
   (( code == 0 )) || fail "found diff has flagged entries past the band (found-run.log)"
   python3 -m bake.layout_py.found_review accept --all --allow-empty > "$log_dir/found-accept.log" 2>&1 || fail "found accept (found-accept.log)"
-  found "--map=$map" bake-input > /dev/null 2>&1 || fail "found bake-input"
+  found "--map=$map" bake-input > /dev/null 2>&1 || fail_or_no_slot "$?" "found bake-input"
   python3 -m bake.layout_py.found_fresh --status --no-open "--map=$map" > "$log_dir/found-status.log" 2>&1 || fail "found status (found-status.log)"
   git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
 }
@@ -553,18 +592,18 @@ phase_land() {
   tools/land.sh --session="Coordinator" --gate "${bake[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
   code=$?
   tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
-  (( code == 1 && ! resume )) && drop_red_branches
+  [[ "$code $drops" == "1 yes" ]] && drop_red_branches
   if (( code == 7 )); then
     while IFS= read -r line; do step "$line"; say "coordinator: package $name: $line"; done < <(grep -F 'land.sh: RED: ' "$log_dir/land.log")
     code=0
   fi
-  (( code == 0 )) || fail "land.sh exit $code (land.log)"
+  (( code == 0 )) || fail_or_no_slot "$code" "land.sh exit $code (land.log)"
 }
 
 phase=facts; phase_facts
 phase=publish; phase_publish
 for p in sync specs found preflight bands land; do run_phase "$p"; done
-rm -f "$log_dir/failed-phase"
+rm -f "$log_dir/failed-phase" "$log_dir/no-slot"
 room_prints_after
 step "LANDED $(git rev-parse --short HEAD)${dropped:+; dropped: ${dropped[*]}}"
 feed_tied

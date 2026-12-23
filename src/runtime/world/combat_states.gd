@@ -41,7 +41,7 @@ static func on_flee(dir: CombatDirector, event: Dictionary) -> void:
 				view.actions.act("panic")
 			if yours:
 				CombatBlows.say(dir, view, "PANIC!", CombatDirector.INCOMING)
-				dir.notice.emit("Could not get away — still engaged.")
+				dir.notice.emit("Could not get away — still engaged.", "fight.flee.failed")
 			else:
 				CombatBlows.say(dir, view, "Cannot flee", CombatDirector.BYSTANDER)
 		"escaped":
@@ -79,7 +79,7 @@ static func on_refused(dir: CombatDirector, _event: Dictionary) -> void:
 		dir.actor.actions.act("stumble")
 	CombatBlows.say(dir, dir.actor, "Engaged!", CombatDirector.INCOMING)
 	dir.step_refused.emit(CombatFeed.refusal_words("fighting"))
-	dir.notice.emit("Engaged: only flee or escape will get you out.")
+	dir.notice.emit("Engaged: only flee or escape will get you out.", "fight.engaged")
 
 ## Any other move MUME refused, with MMapper's reason: too tired, get up first, asleep, the door
 ## closed, no way there, the mount refusing. The player's figure balks (EntityView's `stumble`: a
@@ -326,7 +326,7 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 	if name.is_empty():
 		var way: String = str(event.get("detail", ""))
 		if not way.is_empty():
-			dir.notice.emit("A death cry from the %s." % ("above" if way == "up" else "below" if way == "down" else way))
+			dir.notice.emit("A death cry from the %s." % ("above" if way == "up" else "below" if way == "down" else way), "fight.death.cry")
 		return
 	var departed: EntityView = null
 	if dir.occupants != null and not CombatFeed.is_you(name):
@@ -342,9 +342,9 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 	if (CombatFeed.is_you(name) or (view != null and view == dir.actor)) and not dir._own_dead:
 		dir.jolt.emit(CombatDirector.JOLT)
 	if CombatFeed.is_you(name):
-		dir.notice.emit("You are dead.")
+		dir.notice.emit("You are dead.", "fight.death.you")
 	elif not stabbed:
-		dir.notice.emit("%s is dead." % spoken_name(name))
+		dir.notice.emit("%s is dead." % spoken_name(name), "fight.death.other")
 	if view == null:
 		return
 	if not stabbed:
@@ -377,7 +377,7 @@ static func _fall_stabbed(dir: CombatDirector, event: Dictionary, view: EntityVi
 		return
 	dir.fx.slain(view, CombatBlows.now_seconds(dir))
 	dir.slain.emit(event, view)
-	dir.notice.emit("%s is dead." % spoken_name(str(event.get("actor", ""))))
+	dir.notice.emit("%s is dead." % spoken_name(str(event.get("actor", ""))), "fight.death.other")
 	CombatBlows.say(dir, view, "Dead", CombatDirector.BYSTANDER, FloatingText.LARGE)
 	view.set_pose("dead")
 

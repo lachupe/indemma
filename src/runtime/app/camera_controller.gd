@@ -584,7 +584,6 @@ func saved_view() -> Dictionary:
 		poses[String(which)] = [snappedf(_poses[which].x, 0.001), snappedf(_poses[which].y, 0.01)]
 	return poses
 
-## Takes the tilts and zooms a profile kept (saved_view()); what is missing or unreadable is left as made.
 func restore_view(saved: Variant) -> void:
 	_poses = PRESETS.duplicate()
 	if not saved is Dictionary:
@@ -592,9 +591,9 @@ func restore_view(saved: Variant) -> void:
 	var kept_poses: Dictionary = saved
 	for which: StringName in PRESETS:
 		var pose: Array = TypedRead.arr_of(kept_poses.get(String(which)))
-		if pose.size() == 2:
+		if pose.size() == 2 and is_finite(TypedRead.num_of(pose[1])):
 			var tilt: float = clampf(TypedRead.num_of(pose[0]), least_tilt(which, false), OrbitRig.PITCH_MOST)
-			var size: float = clampf(TypedRead.num_of(pose[1]), closest_zoom(which), 400.0)
+			var size: float = maxf(TypedRead.num_of(pose[1]), closest_zoom(which))
 			_poses[which] = Vector2(tilt, size)
 
 func nearby_view() -> void:
@@ -864,11 +863,6 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 			ports.body.set_facing(fps_forward())
 		ports.session.occupants.relay_view(ports.body.facing(), walker.crowd_look(), on)
 	ports.ui.remember_settings()
-
-## Opens the minimap up large over the world, or puts it back in its corner (M, Map > Large map).
-## The keys still play while it is open: the map follows each step.
-func toggle_large_map() -> void:
-	set_large_map(not ports.ui.hud.map_large)
 
 ## Opens or closes the large map. It is dragged and clicked, so it needs the pointer, which looking
 ## (out of the character's eyes, or third person turned by the mouse) has taken: opening it lets the pointer go, and

@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FIX.454: developer words only while the Developer menu is on (decided by Fable, 2026-11-12, user asleep), synthetic,
+# FIX.454: developer words only while the developer options are on (decided by Fable, 2026-11-12, user asleep), synthetic,
 # no map. With Developer off the room details window shows no file name, id, package name or internal word -- no
 # source or why under a row, no Stable key or MUME id, no Where section, no map number after an exit's room, no JSON
 # button -- and opens on the description; with it on they are all there. The link status says "Connected" and
@@ -10,7 +10,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/developer_words_smoke.gd
 
-## Words that must not show with the Developer menu off.
+## Words that must not show with the developer options off.
 const DEVELOPER_WORDS: PackedStringArray = ["Stable key", "mume:1234", "MUME id", "MMapper cell", "Room.Chars", "(97017)",
 	"exit flags", "OverlayKeys", "for developers", "Placement", "DrawnPlace", "Drawn as", "overlay regions",
 	"Drawn here", "a painted well", "a broken cart"]
@@ -111,5 +111,5 @@ func run() -> void:
 	link.free()
 
 	if not failed:
-		print("PASS: developer words only with the Developer menu on")
+		print("PASS: developer words only with the developer options on")
 	end_test(1 if failed else 0)

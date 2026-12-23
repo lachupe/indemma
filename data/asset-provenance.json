@@ -33262,6 +33262,95 @@
 			]
 		},
 		{
+			"id": "house-parts-dwarven",
+			"name": "House kit parts of the dwarven family",
+			"author": "modelled by the project with tools/blender/dwarven_gates.py and dwarven_stairs.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/dwarven",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"The stone is cut out of the pictures of wall.glb, gate.glb and gate-ruined.glb of the same kit, the knotwork is drawn from them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/dwarven_gates.py -- --out assets/house_parts/dwarven ; the stair parts the same way with dwarven_stairs.py",
+				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
+		},
+		{
+			"id": "house-parts-elven-gate",
+			"name": "The elven family's wide doorway and its door leaf",
+			"author": "modelled by the project with tools/blender/elven_gates.py and elven_leaves.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/elven/gate-wide*",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"The ashlar, the frieze and the vine are laid out of the picture of gate-open.glb; gate-wide_stone.jpg and gate-wide-leaf_stone.jpg are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_gates.py -- --out assets/house_parts/elven ; the leaf the same way with elven_leaves.py"
+			]
+		},
+		{
+			"id": "house-parts-rivendell",
+			"name": "House kit parts of Rivendell's great house",
+			"author": "modelled by the project with tools/blender/rivendell_parts.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the stone's clouds and all wood are drawn by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell"
+			]
+		},
+		{
+			"id": "house-parts-rivendell-green",
+			"name": "The living green of Rivendell's great house: ivy, climbing roses, hanging vines, bed and box",
+			"author": "modelled and drawn by the project with tools/blender/rivendell_green.py and drawn_leaves.py (Blender)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_green",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Every leaf and flower is drawn by the script, no picture of another pack. leaves.png is the one picture of all pieces, named by each GLB. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_green.py -- --out assets/house_parts/rivendell_green"
+			]
+		},
+		{
+			"id": "house-parts-elven",
+			"name": "House kit parts of the elven family",
+			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/elven",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_parts.py -- --out assets/house_parts/elven"
+			]
+		},
+		{
 			"id": "house-materials-2026-12-22",
 			"name": "House materials: 14 CC0 surface sets of Poly Haven and ambientCG",
 			"author": "Poly Haven (polyhaven.com) and ambientCG (Lennart Demes)",

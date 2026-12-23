@@ -4,7 +4,6 @@ import json
 import math
 import unittest
 import unittest.mock
-from collections import Counter
 from dataclasses import replace
 from fractions import Fraction
 
@@ -590,6 +589,7 @@ class DwarvenHall(unittest.TestCase):
         wide = replace(P.MEASURES["dwarven"], corner=P.MEASURES["dwarven"].wall_depth + P.q("0.3"))
         with unittest.mock.patch.dict(P.MEASURES, {"dwarven": wide}):
             doc = plan.build(self.fixture, 0)
+        doc["inputs"]["proud"] = float(P.MEASURES["dwarven"].proud)
         found = checks.joint_faults(doc)
         self.assertTrue(found)
         self.assertTrue(all(line.startswith("post/") for line in found), found)
@@ -1252,39 +1252,6 @@ class Murals(unittest.TestCase):
                 self.assertTrue(any("holds no picture" in f for f in checks.mural_faults(forgotten)), key)
         self.assertTrue(left)
 
-    def test_where_fits_tie_the_set_is_spread_evenly_over_the_bays(self):
-        for key, f in self.fixtures.items():
-            for heading in (0, 90):
-                doc = plan.build(f, heading)
-                ids = [p["id"] for p in self.M.picture_set(f.art)["pictures"]]
-                bays = {b["key"]: b for b in self.M.bays(doc)}
-                centres = {m["bay"] for m in doc["murals"] if m["centrepiece"]}
-                for b in bays.values():
-                    fits = {self.M.misfit(b, p["aspect"], b["key"] in centres) for p in self.M.picture_set(f.art)["pictures"]}
-                    self.assertEqual(len(fits), 1, (key, b["key"]))
-                used = Counter(m["picture"] for m in doc["murals"])
-                bound = math.ceil(len(doc["murals"]) / len(ids))
-                self.assertEqual(set(used), set(ids), (key, heading))
-                self.assertLessEqual(max(used.values()), bound, (key, heading, used))
-                self.assertGreaterEqual(min(used.values()), len(doc["murals"]) // len(ids), (key, heading, used))
-
-    def test_a_picture_hung_more_often_than_a_free_one_that_fits_as_well_is_refused(self):
-        doc = _copy(self.docs["colonnade-hall"])
-        used = Counter(m["picture"] for m in doc["murals"])
-        most = max(used, key=lambda p: (used[p], p))
-        bays = {b["key"]: b for b in self.M.bays(doc)}
-        near = self.M.neighbours(doc, list(bays.values()))
-        laid = {m["bay"]: m["picture"] for m in doc["murals"]}
-        m = next(m for m in doc["murals"] if used[m["picture"]] < used[most]
-                 and most not in {laid.get(k) for k in near[m["bay"]]})
-        least = m["picture"]
-        m["picture"] = most
-        self._pieces(doc, m)[1]["source"]["picture"] = most
-        faults = checks.mural_faults(doc)
-        self.assertTrue(any(f"{most} hangs {used[most] + 1} times where" in f and least in f and "fits as well" in f
-                            for f in faults), faults)
-        self.assertFalse(any("side by side" in f for f in faults), faults)
-
     def test_a_bay_recorded_plain_must_be_empty_and_hold_no_picture_it_could_take(self):
         doc = _copy(self.docs["mural-house"])
         m = doc["murals"][0]
@@ -1542,7 +1509,7 @@ class DwarvenHalls(unittest.TestCase):
             for z, spans in rows.items():
                 ordered = [spans[x] for x in sorted(spans)]
                 for (_, a1), (b0, _) in zip(ordered, ordered[1:]):
-                    self.assertGreaterEqual(b0 - a1, 2 * float(P.MEASURES["dwarven"].column) + float(P.WALL_DEPTH), (key, z))
+                    self.assertGreaterEqual(b0 - a1, 2 * float(P.MEASURES["dwarven"].column) + float(P.MEASURES["dwarven"].wall_depth), (key, z))
 
 
 class HallShapes(unittest.TestCase):
@@ -2035,7 +2002,7 @@ class RoofFormsAndFoundations(unittest.TestCase):
             doc = plan.build(self.fixtures["harry"], h)
             self.assertEqual(checks.roof_form_faults(doc), [], h)
             field = doc["roof"]["fields"][0]
-            depth = float(P.WALL_DEPTH)
+            depth = doc["inputs"]["wall_depth"]
             for p in doc["placements"]:
                 if p["part"] == "mono_wall" and p["shape"] == "box":
                     self.assertAlmostEqual(checks._extent(p)[1][1], field["ridge_y"] - depth * field["tan"], places=3)

@@ -2,7 +2,6 @@ class_name DialLevels
 extends RefCounted
 
 const FAR: StringName = &"dial_far"
-const STAND: StringName = &"dial_stand"
 const ROOM: StringName = &"dial_room_levels"
 const SIZED: StringName = &"dial_sized"
 const SLACK: float = 6.0
@@ -20,12 +19,10 @@ static func far_of(custom: PackedColorArray) -> float:
 		far = maxf(far, data.b)
 	return 1.0 if custom.is_empty() else far
 
-static func keep(batch: MultiMeshInstance3D, far: float, stand: float = 1.0) -> bool:
+static func keep(batch: MultiMeshInstance3D, far: float) -> bool:
 	if far >= 1.0:
 		return false
 	batch.set_meta(FAR, far)
-	if stand > 1.0:
-		batch.set_meta(STAND, stand)
 	return true
 
 static func plan_of(box: AABB) -> Rect2:
@@ -48,8 +45,8 @@ static func least_zoom(zoom: float) -> float:
 static func least_t(dial: Dictionary, away: float, zoom: float) -> float:
 	return maxf(DistanceDial.t_of(dial, maxf(away - SLACK, 0.0)), zoom)
 
-static func largest(far: float, t: float, stand: float = 1.0) -> float:
-	return minf(lerpf(1.0, far, t) * stand, 1.0)
+static func largest(far: float, t: float) -> float:
+	return minf(lerpf(1.0, far, t), 1.0)
 
 static func border(dial: Dictionary) -> float:
 	var ends: Vector2 = DistanceDial.reach(dial)

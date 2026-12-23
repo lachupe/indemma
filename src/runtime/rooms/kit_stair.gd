@@ -1,0 +1,106 @@
+class_name KitStair
+extends RefCounted
+
+const TABLE: String = "res://data/house_kit/dwarven_stairs.json"
+const FILE: String = "res://assets/house_parts/dwarven/%s.glb"
+const PARTS: Array[String] = ["step", "cheek", "newel"]
+const KIT: String = "stair_kit"
+
+static func table() -> Dictionary:
+	return TypedRead.dict_of(JsonFile.fixed(TABLE))
+
+static func number(row: String, name: String) -> float:
+	return TypedRead.num(TypedRead.dict(table(), row), name)
+
+static func files() -> Array[String]:
+	var found: Array[String] = []
+	for part: String in PARTS:
+		found.append(FILE % TypedRead.text(TypedRead.dict(table(), "parts"), part))
+	return found
+
+static func parts_of(kit: String) -> Array[Mesh]:
+	var found: Array[Mesh] = []
+	for path: String in files():
+		var part: Mesh = CaveKit.loaded("%s/%s" % [kit, path.get_file().get_basename()], path)
+		if part != null:
+			found.append(part)
+	return found
+
+static func draws(kit: String, kind: String, material: String, finish: String, reach: float, size: Vector2, up: bool) -> bool:
+	return kind == "stairs" and material == "stone" and finish == WayShape.FINISHED and TypedRead.arr(table(), "kits").has(kit) \
+		and steps(reach, run_of(size, up)) > 0 and files().all(func(path: String) -> bool: return ResourceLoader.exists(path))
+
+static func start_of(size: Vector2, up: bool) -> float:
+	return -size.y / 2.0 + (0.0 if up else 0.3)
+
+static func run_of(size: Vector2, up: bool) -> float:
+	return size.y / 2.0 - start_of(size, up)
+
+static func steps(reach: float, run: float) -> int:
+	var count := mini(roundi(reach / number("step", "rise")), floori(run / number("in_rooms", "least_tread") + 0.001))
+	return count if count > 0 and reach / count <= number("in_rooms", "most_rise") else 0
+
+static func solid_under(m: RoomWaysBuilder.Mesher, up: bool, size: Vector2) -> void:
+	var run := run_of(size, up)
+	var count := steps(m.height, run)
+	var tread := run / count
+	var rise := m.height / count
+	var wide := size.x - 0.2 - 0.06
+	for i: int in count:
+		var top := (i + 1) * rise if up else -(i + 1) * rise
+		var high := (top if up else top + m.height) - rise * 0.9
+		if high > 0.0:
+			m.box(Vector3(0.0, top - rise * 0.9 - high / 2.0, start_of(size, up) + (i + 0.5) * tread), Vector3(wide, high, tread + 0.01), "stone")
+	m.steps += count
+
+static func laid(kit: String, up: bool, reach: float, size: Vector2) -> ArrayMesh:
+	var parts := parts_of(kit)
+	if parts.size() != PARTS.size():
+		return null
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	lay_steps(tool, parts[0], up, reach, size)
+	if up and size.x - 2.0 * number("cheek", "wide") >= number("in_rooms", "least_clear"):
+		lay_cheeks(tool, parts[1], reach, size)
+		lay_newels(tool, parts[2], size)
+	return GpuReadback.made(tool)
+
+static func lay_steps(tool: SurfaceTool, part: Mesh, up: bool, reach: float, size: Vector2) -> void:
+	var run := run_of(size, up)
+	var count := steps(reach, run)
+	var tread := run / count
+	var rise := reach / count
+	var box := part.get_aabb()
+	var nose := number("in_rooms", "nose")
+	var deep := tread / (box.size.z - nose)
+	var stretch := Basis.from_scale(Vector3((size.x - 0.2) / box.size.x, rise / box.size.y, deep))
+	var facing := Basis(Vector3.UP, PI) if up else Basis.IDENTITY
+	var front := (box.end.z - nose) * deep
+	for i: int in count if up else count - 1:
+		var edge := start_of(size, up) + (i if up else i + 1) * tread
+		var at := Vector3(0.0, (i + 1) * rise if up else -(i + 1) * rise, edge + (front if up else -front))
+		GpuReadback.append(tool, part, 0, Transform3D(facing * stretch, at))
+
+static func lay_cheeks(tool: SurfaceTool, part: Mesh, reach: float, size: Vector2) -> void:
+	var run := run_of(size, true)
+	var slope := Vector2(run, reach).normalized()
+	var over := number("cheek", "over")
+	var first := number("newel", "scale") * 0.2
+	var box := part.get_aabb()
+	var last := minf(run * (1.0 - (over + box.end.y / slope.x) / reach), run + box.position.y * slope.y)
+	if last <= first:
+		return
+	var length := (last - first) / slope.x
+	var count := maxi(1, ceili(length / (number("cheek", "unit") * 1.1) - 0.001))
+	var along := Vector3(0.0, slope.y, slope.x)
+	var turned := Basis(along * (length / count), Vector3(0.0, slope.x, -slope.y), Vector3.LEFT)
+	for side: float in [-1.0, 1.0]:
+		for i: int in count:
+			var z := first + (last - first) * (i + 0.5) / count
+			GpuReadback.append(tool, part, 0, Transform3D(turned, Vector3(side * (size.x - number("cheek", "wide")) / 2.0, z * reach / run + over, start_of(size, true) + z)))
+
+static func lay_newels(tool: SurfaceTool, part: Mesh, size: Vector2) -> void:
+	var scale := number("newel", "scale")
+	var half := part.get_aabb().end * scale
+	for side: float in [-1.0, 1.0]:
+		GpuReadback.append(tool, part, 0, Transform3D(Basis.from_scale(Vector3.ONE * scale), Vector3(side * (size.x / 2.0 - half.x), 0.0, start_of(size, true) + half.z)))

@@ -109,7 +109,7 @@ func run() -> void:
 		and dialog.state_label.text.contains(held), "the moved F5 is yours, over what it held: %s" % dialog.state_label.text)
 	var shipped: int = dialog.shown.find_custom(func(row: Array) -> bool: return str(row[3]) == "system")
 	dialog.pick(shipped)
-	check(dialog.state_label.text.contains("inherited from shipped"), "a shipped row says it is inherited: %s" % dialog.state_label.text)
+	check(dialog.state_label.text.contains("inherited from system"), "a shipped row says it is inherited: %s" % dialog.state_label.text)
 
 	# A free key on a new entry is saved at once.
 	dialog.new_entry()
