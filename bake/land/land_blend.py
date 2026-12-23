@@ -12,6 +12,7 @@ from PIL import Image
 from bake.inputs.rect_points import rect_of
 from bake.land.sea import sea_mask
 from bake.shared.common import WATERY
+from bake.side_plan.open_sides import past_side
 from bake.shared.grid import cell_texels, east_cells, north_cells, rect_texels
 
 STAND_BACK = {"radius": 0.45, "wander": 0.25, "soft": 0.3}
@@ -194,14 +195,15 @@ def keeps_water(room_id, room, floors):
     return room["terrain"] in WATERY or bool(room.get("deck_front")) or room_id in floors
 
 
-def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, options=None):
+def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, open_sea=(), options=None):
     """The coast stands back from every dry room of the world (FIX.673, ADR 0414): no texel of the sea is left inside the rectangle of a
     room on storey 0 that keeps no water (keeps_water()), and round a room the sea stood in the land reaches out into the sea by `radius`
     cells, its outline wandering by `wander` cells (wander()) and soft over `soft`, so that a strip of rooms Arda's sea covered becomes a
     shore, never a row of squares; a room whose rectangle the sea left alone keeps its shore as it is. The sea is the classes' water joined to the box's edge (bake/land/sea.py sea_mask()); a lake or a river is not touched. The
     rectangles of the rooms that keep their water are never filled, a place's own (`left_out`) too: the water stays under a deck, a bridge
     and a room of water, and a shore meets them on their sides (a cave mouth set into a place's room of water keeps the water before
-    its side: bake1217z, 104383:south|104402:north). A room left out never stands the coast back itself. The land not laid by a room rises toward the room's own level by the same weight. Returns
+    its side: bake1217z, 104383:south|104402:north). Across a side of `open_sea` ([(room, side)], the hand's open sea) the land never reaches
+    out: the sea meets that side (110563 Sandy Beach west). A room left out never stands the coast back itself. The land not laid by a room rises toward the room's own level by the same weight. Returns
     {"rooms", "texels", "raised"}: the rooms the sea stood in, the texels of the sea taken back and the texels raised."""
     options = dict(STAND_BACK, **(options or {}))
     radius, wobble, soft = options["radius"], options["wander"], options["soft"]
@@ -217,6 +219,7 @@ def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, optio
         elif room_id not in left_out:
             dry.append(room)
     reach = radius + wobble + soft
+    open_rects = [(rect_of(rooms[room_id])[:4], side) for room_id, side in open_sea]
     weight, level = {}, {}
     touched = 0
     for room in dry:
@@ -236,6 +239,8 @@ def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, optio
                 continue
             else:
                 mx, my = east_cells(box, i, texels), north_cells(box, j, texels)
+                if any(past_side(mx, my, rect, side, reach) for rect, side in open_rects):
+                    continue
                 dx = max(west - mx, 0.0, mx - (west + w))
                 dy = max(south - my, 0.0, my - (south + h))
                 share = max(0.0, min(1.0, (radius + wobble * wander(mx, my) - math.hypot(dx, dy)) / soft + 0.5))

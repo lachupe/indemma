@@ -104,6 +104,26 @@ class StandBack(unittest.TestCase):
         self.assertEqual(surface, self.surface)
 
 
+class OpenSeaSide(unittest.TestCase):
+    def test_the_land_never_reaches_across_an_open_sea_side(self):
+        rooms, masks, surface, laid = made_up()
+        for y in range(8, 16):
+            del rooms["w%d" % y]
+        beach = rooms["s10"]
+        land_blend.stand_back(rooms, set(), {"bridge"}, BOX, TEXELS, masks, surface, laid, [("s10", "west")])
+        sea = sea_of(masks)
+        own = texels_of(beach)
+        west = min(i for i, _ in own)
+        rows = sorted({j for _, j in own})
+        self.assertFalse(any(sea[j, i] for i, j in own))
+        for j in rows:
+            for i in range(west - TEXELS // 2, west):
+                self.assertTrue(sea[j, i])
+                self.assertEqual(surface[j * SIZE[0] + i], -2.0)
+        other = sorted({j for _, j in texels_of(rooms["s14"])})
+        self.assertFalse(any(sea[j, west - 1] for j in other[1:-1]))
+
+
 class CaveMouthOnTheCoast(unittest.TestCase):
     def test_a_places_room_of_water_before_a_mouth_keeps_its_water(self):
         """A cave mouth on a room of water's side, the room before it a place's (left out of the land) room of water, a dry room of the
