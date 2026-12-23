@@ -62,3 +62,7 @@ Cause: MapLighting.apply_outside() added the open air's sun less the room's to O
 - remaining: the user looks at the view before it lands
 - source: <storage>/topics/stabilize-1223/FIX.1485-review.md
 - recorded_by: 5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e
+
+## Note 2026-12-23
+
+Ready, waits for the user's look; PLEASE LAND not sent. fix/1485-house-daylight-1223 @ 62666bae86f8d1acdc15052b51ccf1abc6e1cca1. Landing gate passed on arch (19 of 19), six light smokes passed, lighting_smoke fails without the fix (1.42 of 2.72). Contains land/small-fixes-1223 and lands with or after it. View: room 110627, look south through the opened door to 110430, clear noon, Enhanced; then walk out south once. Follow-up FIX.1607.
