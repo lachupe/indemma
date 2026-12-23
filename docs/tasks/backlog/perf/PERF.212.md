@@ -1,13 +1,16 @@
 ---
 id: "PERF.212"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 worker_size: "medium"
+landed: "9cadeaaf146d 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 name the builder with ticket_review.py attribute PERF.212 --session=ID"
 ---
 
 # PERF.212 — Per-frame main-thread scans run again although nothing changed (filler, storey cuts, land keys, character sheet, inspector)
