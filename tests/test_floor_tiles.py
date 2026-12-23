@@ -1,0 +1,196 @@
+# tier: fast
+# guards: tools/floor_tiles.py tools/floor_tiles.json assets/floors/* tests/floor_tiles_glsl.json src/runtime/world/shaders/terrain_body.gdshaderinc src/shared/world/shaders/road_stones.gdshaderinc src/runtime/world/shaders/loose_stones.gdshaderinc
+"""The floors' prepared materials (PERF.214 W1, tools/floor_tiles.py): the committed pictures are what the tool builds, each tile repeats
+exactly, the tool's formulas give the values the shader's GLSL gives (tests/floor_tiles_glsl.json, drawn from the shader's own text
+on a GPU driver) and its constants are the shader's.
+
+    python3 -m unittest tests.test_floor_tiles
+"""
+import json
+import os
+import re
+import sys
+import unittest
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, ROOT)
+import floor_tiles  # noqa: E402
+import numpy as np  # noqa: E402
+
+BODY = "src/runtime/world/shaders/terrain_body.gdshaderinc"
+STONES = "src/shared/world/shaders/road_stones.gdshaderinc"
+
+
+def read(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+        return handle.read()
+
+
+def floats(text):
+    return [float(v) for v in re.findall(r"-?\d+\.\d+|-?\d+", re.sub(r"vec\d", "", text))]
+
+
+def constant(source, name):
+    found = re.search(r"const\s+(?:float|vec\d|int)\s+%s\s*=\s*([^;]+);" % re.escape(name), source)
+    assert found, name
+    return floats(found.group(1))
+
+
+class Wraps(unittest.TestCase):
+    def test_every_tile_repeats_exactly(self):
+        for name, spec in floor_tiles.MATERIALS.items():
+            with self.subTest(material=name):
+                period = spec["period"]
+                base = floor_tiles.render(spec["draw"], period, 96)
+                for origin in ((period, 0.0), (0.0, -period), (2 * period, period)):
+                    shifted = floor_tiles.render(spec["draw"], period, 96, origin=origin)
+                    self.assertLessEqual(np.abs(base - shifted).max(), 1e-4, origin)
+
+    def test_every_stain_repeats_exactly(self):
+        for name in floor_tiles.STAINS:
+            with self.subTest(stain=name):
+                draw = floor_tiles.stain_draw(name)
+                base = floor_tiles.render(draw, floor_tiles.STAIN_PERIOD, 64)
+                for origin in ((floor_tiles.STAIN_PERIOD, 0.0), (0.0, -floor_tiles.STAIN_PERIOD)):
+                    shifted = floor_tiles.render(draw, floor_tiles.STAIN_PERIOD, 64, origin=origin)
+                    self.assertLessEqual(np.abs(base - shifted).max(), 1e-4, origin)
+
+    def test_the_unwrapped_formulas_do_not_repeat(self):
+        for name in ("street_flags", "dwarven_tiles", "gravel"):
+            with self.subTest(material=name):
+                spec = floor_tiles.MATERIALS[name]
+                one = floor_tiles.render(spec["draw"], spec["period"], 96, wrapped=False)
+                two = floor_tiles.render(spec["draw"], spec["period"], 96, wrapped=False, origin=(spec["period"], 0.0))
+                self.assertGreater(np.abs(one - two).max(), 0.05)
+
+
+class Glsl(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(ROOT, "tests/floor_tiles_glsl.json"), encoding="utf-8") as handle:
+            cls.ref = json.load(handle)
+        n, step = cls.ref["n"], cls.ref["step"]
+        xs = cls.ref["origin"][0] + (np.arange(n) + 0.5) * step
+        ys = cls.ref["origin"][1] + (np.arange(n) + 0.5) * step
+        cls.x, cls.y = np.meshgrid(xs, ys)
+        cls.sp = floor_tiles.Space(8.0, False, floor_tiles.NOISE)
+        cls.sine = floor_tiles.SINE_DTYPE
+        floor_tiles.SINE_DTYPE = np.float32
+
+    @classmethod
+    def tearDownClass(cls):
+        floor_tiles.SINE_DTYPE = cls.sine
+
+    def test_the_street_stones_look_as_the_shader_draws_them(self):
+        lays = {"street_flags": (floor_tiles.STREET_FLAGS, floor_tiles.STREET_WEAR), "setts": (floor_tiles.COBBLES, floor_tiles.STREET_WEAR),
+                "field": (floor_tiles.FIELD, floor_tiles.STREET_WEAR), "flags": (floor_tiles.FLAGS, floor_tiles.TILE_WEAR),
+                "broken_flags": (floor_tiles.STREET_FLAGS, floor_tiles.BROKEN_WEAR)}
+        for name, (lay, wear) in lays.items():
+            with self.subTest(material=name):
+                rgb, h, slope = floor_tiles.stones_look(self.sp, self.x, self.y, lay, wear, self.ref["pixel"])
+                ref = self.ref[name]
+                self.assertLess(np.abs(rgb - np.array(ref["look"])).mean(), 0.01)
+                self.assertLess(np.abs(h - np.array(ref["height"])).mean(), 0.003)
+                self.assertLess(np.abs(slope[0] - np.array(ref["slope"])[..., 0]).mean(), 0.02)
+                self.assertAlmostEqual(rgb.mean(), np.array(ref["look"]).mean(), delta=0.002)
+
+    def test_the_dwarven_floors_as_the_shader_draws_them_without_their_broad_stain(self):
+        pixel = 0.0094
+        colour, h, tx, ty = floor_tiles.dwarven_tiles(self.sp, self.x, self.y, pixel)
+        ref = self.ref["dwarven_tiles"]
+        np.testing.assert_allclose(colour, np.array(ref["colour"]), atol=2e-4)
+        np.testing.assert_allclose(h, np.array(ref["height"]), atol=2e-4)
+        np.testing.assert_allclose(tx, np.array(ref["slope"])[..., 0], atol=2e-4)
+        colour, h, _, _ = floor_tiles.dwarven_grand(self.sp, self.x, self.y, pixel)
+        ref = self.ref["dwarven_grand"]
+        np.testing.assert_allclose(colour, np.array(ref["colour"]), atol=2e-4)
+        np.testing.assert_allclose(h, np.array(ref["height"]), atol=2e-4)
+
+    def test_planks_and_loose_stones_as_the_shader_draws_them(self):
+        pixel = 0.0094
+        np.testing.assert_allclose(floor_tiles.planks(self.sp, self.x, self.y, pixel, grain=False)[0], np.array(self.ref["planks"]["colour"]), atol=2e-4)
+        cover, lit, tone = floor_tiles.loose_stones(self.sp, self.x, self.y, 0.4, 0.3, pixel)
+        np.testing.assert_allclose(np.dstack([cover, lit, tone]), np.array(self.ref["loose"]["values"]), atol=2e-4)
+
+
+class Constants(unittest.TestCase):
+    def test_the_street_stones_constants_are_the_shaders(self):
+        stones, body = read(STONES), read(BODY)
+        self.assertEqual(constant(stones, "STREET_FLAG_RATIO"), [floor_tiles.STREET_FLAG_RATIO])
+        self.assertEqual(constant(stones, "STREET_STONE_WEAR"), list(floor_tiles.STREET_WEAR))
+        self.assertEqual(constant(body, "TILE_WEAR"), list(floor_tiles.TILE_WEAR))
+        self.assertEqual(constant(body, "BROKEN_WEAR"), list(floor_tiles.BROKEN_WEAR))
+        self.assertEqual(constant(read("src/shared/world/shaders/slope_light.gdshaderinc"), "SLOPE_LIGHT_FROM"), list(floor_tiles.SLOPE_LIGHT_FROM))
+        self.assertEqual(floor_tiles.MATERIALS["street_flags"]["base"], tuple(constant(stones, "STREET_FLAGS_SRGB")))
+        self.assertEqual(floor_tiles.MATERIALS["setts"]["base"], tuple(constant(stones, "STREET_SETTS_SRGB")))
+        self.assertEqual(floor_tiles.MATERIALS["flags"]["base"], tuple(constant(body, "FLAG_COLOUR")))
+        self.assertEqual(constant(body, "DWARVEN_BAND"), [4.8])
+        self.assertEqual(constant(body, "DWARVEN_GRAND_SLAB"), [1.6])
+
+    def test_the_stone_sizes_and_depths_are_the_shaders(self):
+        stones = read(STONES)
+        sizes = re.search(r"vec2 road_stone_size\(int kind\) \{(.*?)\n\}", stones, re.S).group(1)
+        self.assertEqual(floats(re.search(r"ROAD_STONES_COBBLES \? vec2\(([^)]*)\)", sizes).group(1)), list(floor_tiles.stone_size(floor_tiles.COBBLES)))
+        self.assertEqual(floats(re.search(r"ROAD_STONES_FIELD \? vec2\(([^)]*)\)", sizes).group(1)), [floor_tiles.stone_size(floor_tiles.FIELD)[0]])
+        self.assertEqual(floats(re.search(r": vec2\(([^)]*)\) \* road_stone_unit", sizes).group(1)), list(floor_tiles.stone_size(floor_tiles.FLAGS)))
+        depth = re.search(r"float road_stone_depth\(int kind\) \{(.*?)\n\}", stones, re.S).group(1)
+        self.assertEqual(floats(re.search(r"ROAD_STONES_COBBLES \? ([\d.]+)", depth).group(1)), [floor_tiles.stone_depth(floor_tiles.COBBLES)])
+        self.assertEqual(floats(re.search(r"ROAD_STONES_FIELD \? ([\d.]+)", depth).group(1)), [floor_tiles.stone_depth(floor_tiles.FIELD)])
+        self.assertEqual(floats(re.search(r": ([\d.]+) \* road_stone_unit", depth).group(1)), [0.06])
+
+
+class Committed(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        missing = [rel for rel in (floor_tiles.ALBEDO, floor_tiles.NORMALS, floor_tiles.STAIN, floor_tiles.ALBEDO + ".import",
+                                   floor_tiles.NORMALS + ".import", floor_tiles.STAIN + ".import")
+                   if not os.path.isfile(os.path.join(ROOT, rel))]
+        if missing:
+            raise AssertionError("the floors pack is not installed (missing %s): pull it with tools/store.sh, or write it with python3 tools/floor_tiles.py"
+                                 % ", ".join(missing))
+        cls.albedo, cls.normals = floor_tiles.build()
+        cls.stain = floor_tiles.build_stain()
+
+    def test_the_pictures_are_what_the_tool_builds(self):
+        for rel, built in ((floor_tiles.ALBEDO, self.albedo), (floor_tiles.NORMALS, self.normals), (floor_tiles.STAIN, self.stain)):
+            self.assertTrue(np.array_equal(np.asarray(floor_tiles.committed(rel)), built), "%s is stale: run python3 tools/floor_tiles.py" % rel)
+
+    def test_the_table_and_imports_are_what_the_tool_writes(self):
+        self.assertEqual(json.loads(read(floor_tiles.TABLE)), floor_tiles.table())
+        rows = self.albedo.shape[0] // floor_tiles.TEXELS
+        for rel in (floor_tiles.ALBEDO, floor_tiles.NORMALS):
+            self.assertEqual(read(rel + ".import"), floor_tiles.import_text(rel, rows))
+        self.assertEqual(read(floor_tiles.STAIN + ".import"), floor_tiles.import_text(floor_tiles.STAIN, self.stain.shape[0] // floor_tiles.STAIN_TEXELS))
+
+    def test_the_stains_keep_the_mean_of_today(self):
+        for name in floor_tiles.STAINS:
+            with self.subTest(stain=name):
+                tile = floor_tiles.stain_channels(name)[..., :3].mean((0, 1))
+                today = np.mean([floor_tiles.stain_full(name, wrapped=False, origin=(500.0 + 64.0 * i, 700.0 + 64.0 * j), texels=256)[..., :3].mean((0, 1))
+                                 for i in range(3) for j in range(3)], axis=0)
+                self.assertLess(np.abs(tile - today).max(), 0.04)
+
+    def test_every_material_line_names_a_layer_and_at_most_one_stain(self):
+        lines = floor_tiles.table()["materials"]
+        self.assertEqual(set(lines), set(floor_tiles.RAW))
+        for name, entry in lines.items():
+            with self.subTest(material=name):
+                self.assertIn(entry["layer"], range(len(floor_tiles.MATERIALS)))
+                self.assertIn(entry["stain"], range(-1, len(floor_tiles.STAINS)))
+                for key in ("base", "tint"):
+                    self.assertEqual(set(entry[key]), {"ground", "colour"})
+                    self.assertEqual(len(entry[key]["colour"]), 3)
+
+    def test_the_layers_are_in_range(self):
+        for index, name in enumerate(floor_tiles.MATERIALS):
+            look = floor_tiles.unpack(self.albedo, index, floor_tiles.TEXELS)
+            slope = floor_tiles.unpack(self.normals, index, floor_tiles.TEXELS)
+            with self.subTest(material=name):
+                self.assertLessEqual(np.isin(look[..., :3], 255).mean(), 0.0005)
+                self.assertLessEqual(np.isin(slope[..., :2], (0, 255)).mean(), 0.0005)
+                self.assertTrue((slope[..., 3] == 255).all())
+
+
+if __name__ == "__main__":
+    unittest.main()
