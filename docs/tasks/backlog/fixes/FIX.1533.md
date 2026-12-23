@@ -11,11 +11,12 @@ verification: {"scenario": "Under every bridge look the way out in the bridge's 
 topic_plan: "self"
 fast_check: "tests/cave_mouths_smoke.gd"
 deep_check: "the same test on the real map (map tier)"
-implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "fix-1535-1533 Greyflood bridge"]
 stage: "in-progress"
 branch: "fix/1533-pier-off-exit-1223"
 worktree: "gifted-bohr-e1074d"
 assignment: {"session": "26d77c52-2f2b-4d5e-add6-d10774e65f63", "name": "fix-1535-1533 Greyflood bridge", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "gifted-bohr-e1074d", "branch": "fix/1533-pier-off-exit-1223", "started": "2026-12-23T16:37:20Z"}
+implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "fix-1535-1533 Greyflood bridge"]
+review: {"reviewer": "fresh Opus agent ae1f98930e2194058", "model": "opus", "day": "2026-12-23", "sha": "8d4a8fe28cb3", "verdict": "land", "check": ["cave_mouths_smoke"], "source": "storage/topics/stabilize-1223/review-FIX.1533.md", "topic": {}, "recorded_by": "26d77c52-2f2b-4d5e-add6-d10774e65f63"}
 ---
 
 # FIX.1533 — The bridge covers the north exit at Under the Bridge (11595)
@@ -73,3 +74,14 @@ Root cause: the crack north of 11595 is the bake's abutment_opening, which CaveM
 ## Note 2026-12-23
 
 Rooms (Godot census, 57 rooms straight under a bridge): the fix changes 11595 north only (opening 1.4 in, now 2.0 in, the pier's face); 7349 south, the only other opening in a bridge's end, stays at 1.4. Candidates the fix does not touch, where a solid bridge end and an ordinary way share a side (not looked at, no picture): 12826 W, 12833 W/E, 38154 S, 96425 N/S, 98125 W/E.
+
+## Independent review 2026-12-23 · 8d4a8fe28cb3 · fresh Opus agent ae1f98930e2194058
+
+- reviewer: fresh Opus agent ae1f98930e2194058
+- model: opus
+- day: 2026-12-23
+- sha: 8d4a8fe28cb3
+- verdict: land
+- check: cave_mouths_smoke
+- source: storage/topics/stabilize-1223/review-FIX.1533.md
+- recorded_by: 26d77c52-2f2b-4d5e-add6-d10774e65f63
