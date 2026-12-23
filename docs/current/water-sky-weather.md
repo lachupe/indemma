@@ -27,7 +27,7 @@ reported. The client invents detail inside a state, never a state.
 | `src/runtime/session/weather_state.gd` | `WeatherState`: the weather where the body stands |
 | `src/runtime/render/weather_view.gd` | `WeatherView`: rain, snow, blizzard and lightning bolts round the body |
 | `src/runtime/world/ground_cover.gd` | `GroundCover`: snow, frost, ice and wet on the floors and the land round the body |
-| `src/runtime/features/sky_preview.gd` | the Sky menu's previews of hours, moons, weathers and ground |
+| `src/runtime/features/sky_preview.gd` | the Developer page's previews of hours, moons, weathers and ground |
 | `src/runtime/world/horizon_view.gd` | `HorizonView`: the relief of distant ranges and the landmark meshes, built once per map |
 | `src/runtime/map/horizon_landmarks.gd` | `HorizonLandmarks`: `data/landmarks.json` resolved to cells; which parts a room sees |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map batch, darkened with `set_darkness()` and `set_tint()` (residency is in the world-streaming doc) |
@@ -201,8 +201,10 @@ does.
     (`render_mode disable_fog`), so a roof's or rock's haze leaves the plain backdrop below the horizon unchanged.
   - Nothing is lit or reflected by the sky (the ambient light is MapLighting's own colour), so its radiance map is
     the smallest (32) and redrawn only when something changes.
-- `SkyPreview` (the Sky menu) takes over the clock, weather or ground until "Follow the game". Whatever MUME says
-  meanwhile is kept.
+- `SkyPreview` (Settings › Developer › Sky and weather preview) takes over the clock, weather or ground until "Follow the game",
+  the list's "As MUME says" or the developer options going off. Whatever MUME says meanwhile is kept. The clock, the
+  weather and the ground each keep the name of the page's choice (`preview_choice`); a preview made without one (the demo
+  studio's, the offline world's) is not the page's to end.
 
 ## The horizon
 
