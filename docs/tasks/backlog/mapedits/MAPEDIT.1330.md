@@ -131,3 +131,7 @@ Outcome 2026-12-14 (branch `mapedit/1330-atop-the-tower`, neon2):
 ## 2026-12-23: walls and open sky taken out again
 
 The parapet sides and the hand sky for 11450 are not in the package: the accepted place reading says roofed (flag NO_SUNDEATH, readings_places.json), the room's words say 'not enclosed'. The user asked for the height only, which is done. Open: roof or open top?
+
+## 2026-12-23: the readings disagree on the top
+
+The review of 50fbccf649 found a second side: readings_skies.json reads 11450 as open, as the room's words do ('The top of the tower is not enclosed, but a turretted wall stands on all sides'). readings_places.json reads it as roofed, resting only on the game's NO_SUNDEATH flag. Until the user answers it bakes as today: a roof and no walls. If open: put the four parapet sides and sky open back (removed in 50fbccf649) and correct the place reading with them.
