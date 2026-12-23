@@ -45,3 +45,7 @@ Implemented: nothing
 Validation: none
 Next action: build it when the Bree plan allows
 Blockers / unverified: none
+
+## Note 2026-12-23
+
+Cause: MapLighting.apply_outside() added the open air's sun less the room's to OUTSIDE_LAYER without RenderPath.sun_gain(), which the main sun on the same layer has (0.18 x 2.3 + 1.004 = 1.42 of 2.72). A second fault showed with it: leaving the instance swaps it for the world in one frame, and the world started from the roof's sun (1.42 to 0.41 before, 2.72 to 0.41 with the gain alone), so enter() now carries the strength seen from inside over. Branch fix/1485-house-daylight-1223 @ 62666bae86. The user looks before it lands.
