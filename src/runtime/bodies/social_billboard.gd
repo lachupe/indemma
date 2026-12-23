@@ -428,7 +428,7 @@ static func dot_mesh() -> PrimitiveMesh:
 static func warm_drawn() -> Array[Dictionary]:
 	var dot := MeshInstance3D.new()
 	dot.mesh = dot_mesh()
-	return [{"piece": dot, "bare": true}]
+	return [{"piece": dot, "bare": true}, {"piece": glow_ring(), "bare": true}]
 
 ## The dots along the arc flown so far, the newest brightest, gone shortly after the landing.
 func _apply_trail(time: float) -> void:
@@ -465,19 +465,22 @@ func _prepare_glow() -> void:
 			_glow.visible = false
 		return
 	if _glow == null:
-		_glow = MeshInstance3D.new()
+		_glow = glow_ring()
 		_glow.name = "Glow"
 		_glow.top_level = true
-		var ring := ShapeLibrary.make_torus(0.6, 0.76, 24)
-		_glow.mesh = ring
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.albedo_color = GLOW_COLOUR
-		_glow.material_override = material
 		DrawReach.none(_glow)
 		add_child(_glow)
 	_glow.visible = true
+
+static func glow_ring() -> MeshInstance3D:
+	var ring := MeshInstance3D.new()
+	ring.mesh = ShapeLibrary.make_torus(0.6, 0.76, 24)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = GLOW_COLOUR
+	ring.material_override = material
+	return ring
 
 ## The faint ring at the feet of whoever socialed at the player, as long as the stamp lives.
 func _apply_glow(_time: float, alpha: float) -> void:

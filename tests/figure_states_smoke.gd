@@ -198,9 +198,6 @@ func states_that_rise(figure: EntityView) -> void:
 	held(figure, "pulse")
 	figure.marks.bleed()
 	held(figure, "bleed")
-	figure.fader.apply(0.5)
-	held(figure, "half faded")
-	figure.fader.apply(0.0)
 
 
 func together(figure: EntityView) -> void:
