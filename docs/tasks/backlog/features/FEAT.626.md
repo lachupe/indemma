@@ -47,3 +47,7 @@ The first trial uses a logarithmic blend over effective view size 460 to 1500 fr
 Implemented the frame and effective zoom checks, persistent opt-in switch and shared sampled terrain shader. Existing colour and coverage inputs supply the palette and road, marsh and water contrast. Dark green grouping is a colour cue only. No new label, hidden route or geometry inputs. The first shader compile caught an argument name collision. Renamed it and reran both headless checks successfully (25 area checks, 616 graphics checks). GPU timings, final appearance and independent review remain open.
 
 2026-12-15. Landed in 51c0166d09. [In-game measurements, images and limitations](../../../plan/living-atlas.md#first-live-terrain-trial) from f2f3a2fc2f confirm the effective zoom blend on all eight rings and clearing on a real frame change into Bree. The test jumped between rooms. The square colour transitions and distant specks occur in both treatments. See FIX.586 (distant black specks). Visual approval, player travel, depth and picking comparisons and the other rendering methods remain open.
+
+## The user's verdict, 2026-12-23
+
+The user tried Atlas on Auto: 'i tested it, but did not notice much effect, to be honest. Shall we ramp it up a big? Distance where it starts to apply lower and effect stronger?' Next: start the blend closer than view size 460, reach full strength earlier than 1500, and make the treatment plainly stronger. Off stays the default until the user has seen it.
