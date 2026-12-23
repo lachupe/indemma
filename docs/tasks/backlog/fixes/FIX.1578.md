@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The dry run on the committed map of moved paths exits 0"}
 topic_plan: "self"
 fast_check: "test_move_paths.py"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1144-1578-tools-1223"
+worktree: "mume3d-bf-small"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-small", "branch": "fix/1144-1578-tools-1223", "started": "2026-12-23T20:02:36Z"}
 ---
 
 # FIX.1578 — move_paths.py --dry-run stops on the real map: 175 old entries name files that no longer exist
