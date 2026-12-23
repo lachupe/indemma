@@ -94,6 +94,14 @@ class EachHalfOfASplitWayWearsItsOwnWallsGate(unittest.TestCase):
                 self.assertEqual(kit_face.width_of(record["doorway"]), min(map(kit_face.width_of, halves.values())))
                 self.assertIn(record["doorway"], halves.values())
 
+    def test_the_standing_wall_is_asked_first_so_it_wins_between_halves_equally_wide(self):
+        for faces in ((self.cut, self.rock), (self.rock, self.cut), (self.cut, self.elf), (self.elf, self.cut)):
+            record = towards_rock(faces[0], key="1:east|2:west", b="2", dir_b="west", kit_b=faces[1])
+            asked = list(kit_face.half_ways(record, as_before(record)))
+            with self.subTest(a=faces[0]["kit"], b=faces[1]["kit"]):
+                self.assertEqual(asked[0], wall_kits.standing_face({"a": faces[0], "b": faces[1]}))
+                self.assertEqual(sorted(asked), ["a", "b"])
+
     def test_halves_that_agree_add_nothing_to_the_record(self):
         for faces in ((self.cut, self.cut), (self.rock, self.rock)):
             record, halves = self.apart(*faces)
