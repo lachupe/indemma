@@ -52,3 +52,7 @@ Fast: a packer fixture test. Deep: the coordinator's next package plus one verbo
 Updated: 2026-12-22
 Next action: explain the 49/36 gap (a read of the warm-up's std: keys against the caches arch created).
 Blockers / unverified: none
+
+## Note 2026-12-23
+
+2026-12-23 (Shaders track, reading; storage/topics/shaders-1221/189-gap.md): the 49/36 gap is explained in part. 49 (Forward+) and 40 (Mobile) count shader codes (sha1) found both in a user shader cache of several weeks and builds and in the release pack; they are no list of held keys, and vertex formats do not change the sha. Three of the 49 are our own shaders. No standard material was found drawn but not held; 134 cache files are neither ours nor in the pack and stay unclassified. Held today: 38 standard keys, 17 without a saved material. Safest of the three options by reading: (ii), a GPU run per renderer that warms the held set into an empty cache, because (i) and (iii) trust the held set to be exactly the drawn one. Next: that run (warm-up, then a Bree walk, logging each standard version's sha and key), after bake2 and PERF.18's batch.
