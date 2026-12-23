@@ -20,12 +20,12 @@ assignment: {"session": "65796ba6-f995-4fdd-8b11-f0c03eff6f91", "name": "fix-158
 # FIX.1581 — Instance cache build differs: node count 11366 against 9861, and a null material (instance_cache_smoke red on main)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the tests, not by the user: instance_cache_smoke red on main c63e3ed04 (rented machine) and 0206afb274 (arch map tier), 2026-12-23.
+Outcome: after everything is dropped the same nodes are left every time. PERF.206's own red at room 117616 is not part of it.
+Depends on: none
+Constraints: PERF.205's rule stays: a release of one storey takes no walls from the frame the body is in.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: side.tiles_kept, src/runtime/world/side_draw.gd:drop_unkept
 
 ## Acceptance
 
