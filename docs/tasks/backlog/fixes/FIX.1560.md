@@ -17,7 +17,7 @@ Outcome: the shader warm-up runs before every play on Mobile and Forward+. Only 
 Evidence: the laptop's 12:12:01 start ended in the warm-up (its log stops at 12:12:06 with no quit line; crash or kill, not known). The 12:30 start
 took the safe start's "no shader warm-up" and stored `warm_up="off"`, which every later start kept.
 Exclusions: `--warm-up=on|off` stays for one run (tools, tests). Compatibility has no such pass.
-Constraints: ADR docs (revises 0478 items 14 and 15).
+Constraints: ADR 0536 (revises 0478 items 14 and 15).
 
 Fact and owner: `start.stage_record` (StartLadder.decide), `start.graphics` (GraphicsSettings), `start.pick` (StartPick.pick)
 
