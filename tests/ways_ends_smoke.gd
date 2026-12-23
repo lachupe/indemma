@@ -54,6 +54,17 @@ func world_of(layout: MapLayout, id: String, local: Vector3) -> Vector2:
 	var middle: Vector2 = layout.rect_of(id).get_center()
 	return Vector2(middle.x * Grid.SIZE + local.x, -middle.y * Grid.SIZE + local.z)
 
+func check_treads() -> void:
+	var points := PackedVector3Array([Vector3(0.0, 5.0, 0.0), Vector3(4.0, 5.0, 0.0), Vector3(8.0, 5.0, 0.0)])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	GroundWayBuilder.steps(st, points, WayShape.width())
+	var vertices: PackedVector3Array = st.commit_to_arrays()[Mesh.ARRAY_VERTEX]
+	var top: float = -INF
+	for vertex: Vector3 in vertices:
+		top = maxf(top, vertex.y)
+	check(top >= 5.0 + SurfaceRank.STEP, "a tread on level land stands a rank step over it, never in its plane (%.3f)" % (top - 5.0))
+
 ## Rooms built: no piece on a compass exit, and the buried way down of a plain entrance keeps its mouth.
 func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, world_ids: Array[String], builders: Array[String],
 		path_builders: Array[String]) -> void:
@@ -286,6 +297,7 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
+	check_treads()
 	var everything: bool = OS.get_cmdline_user_args().has("--all")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
