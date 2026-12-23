@@ -7,8 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "58771924cbce 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["unbaked_read_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "58771924cbce 2026-12-20", "topic": {}, "recorded_by": "unregistered"}
+stage: "live"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1089 --session=NAME)"
 ---
 
 # FIX.1089 — Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the empty unbaked folder
@@ -93,3 +94,14 @@ The survey for the guard (run from this session on the laptop) put the user's ga
 ## Refresh 2026-12-22
 
 The guard is built: 58771924cb, 2026-12-20 (reading a map that never went through the bake fails the test). "Not started" of 2026-12-18 and the "Next action" above are older. The change is in tests only. Open: an independent review.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: unbaked_read_smoke
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
