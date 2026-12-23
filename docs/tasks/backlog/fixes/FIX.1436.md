@@ -60,3 +60,7 @@ Fresh review r1 (storage topics/shaders-1221/192-review-r1.md): LAND AFTER FIXES
 ## Note 2026-12-22
 
 2026-12-22 05:31, lead: glbench at 1280x720, 20 draws, caches off. c60d6d465b against PERF.192 d16e58bda9: +0.05-0.06 ns per pixel (+1 %) in every scene on the weak chip (textureGrad for both stones); RTX within noise. File: <storage>/topics/shaders-1221/192/bench_weak.jsonl (side f).
+
+## The user said yes, 2026-12-23
+
+Shown the before/after pairs of 109506, 109641 and 773 (c60d6d465b against PERF.192): almost the same, grain shifts slightly, no seam on either side on the RTX. The user: "Yes, land it". Branch land/cave-stone-1223, on land/shader-cheap-1223.
