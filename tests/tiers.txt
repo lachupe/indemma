@@ -107,6 +107,7 @@ space_rules_cache_smoke fast
 space_model_smoke fast
 forest_portal_smoke fast
 legend_home_smoke fast
+legend_garden_parity_smoke fast
 space_shape_smoke fast
 entrance_models_smoke map
 shop_window_smoke fast

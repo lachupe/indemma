@@ -15,6 +15,7 @@ static func terrain_sky(terrain: String) -> String:
 	if terrain == "INDOORS":
 		return ROOFED
 	return OPEN
+const HOUSE_TYPES: String = "res://data/house_kit/house_types.json"
 const WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 const POCKET_ROOMS: int = 6
 const WATER_ROOMS: int = 80
@@ -83,6 +84,9 @@ func every_way(_room: Variant) -> Array:
 func sunlit(room: Variant) -> bool:
 	return reads_sun and sundeath(room) == "SUNDEATH"
 
+func open_by_hand(_room: Variant) -> bool:
+	return false
+
 func sky_said(room: Variant) -> String:
 	return own_stated(room, "sky") if sunlit(room) else stated_sky(room)
 
@@ -90,6 +94,8 @@ func environment_said(room: Variant) -> String:
 	return own_stated(room, "environment") if sunlit(room) else environment(room)
 
 func look_sky(room: Variant) -> String:
+	if open_by_hand(room):
+		return OPEN
 	var look: String = own_stated(room, "look_sky")
 	if look in SKIES:
 		if sunlit(room):
@@ -99,6 +105,8 @@ func look_sky(room: Variant) -> String:
 	return sky(room)
 
 func sky(room: Variant) -> String:
+	if open_by_hand(room):
+		return OPEN
 	var stated: String = sky_said(room)
 	if stated in SKIES:
 		return stated
@@ -145,6 +153,8 @@ func built_indoor(room: Variant) -> bool:
 	return inside_of(room, false)
 
 func inside_of(room: Variant, with_rock: bool) -> bool:
+	if open_by_hand(room):
+		return false
 	var ground: String = terrain(room)
 	var inside: bool = Vocab.has_terrain("indoor", ground) or (ground == "CITY" and sundeath(room) == "NO_SUNDEATH")
 	if ground == "INDOORS" and deathtrap(room):
@@ -378,6 +388,13 @@ class OnLayout extends SkyRule:
 		if not _sun.has(id):
 			_sun[id] = catalogue.field(id, "sundeath", "")
 		return _sun[id]
+
+	func open_by_hand(room: Variant) -> bool:
+		if catalogue == null or not catalogue.rooms.has(str(room)):
+			return false
+		var doc: Variant = JsonFile.fixed(HOUSE_TYPES)
+		var open: Dictionary = TypedRead.dict(TypedRead.dict_of(doc), "open") if doc is Dictionary else {}
+		return open.has(catalogue.stable_key(str(room)))
 
 	func beside_moved() -> bool:
 		var on: MapLayout = layout if layout != null else catalogue.layout if catalogue != null else null

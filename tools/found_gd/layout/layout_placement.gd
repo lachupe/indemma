@@ -10,6 +10,7 @@ static func place_spaces(layout: MapLayout) -> void:
 		describe(layout, record)
 		place(layout, record)
 		legend_placed(record)
+		legend_garden(layout, record)
 		take_kind(record, str(record.get("display", "")))
 		var from: String = str(layout.front_way(id).get("room", ""))
 		if not from.is_empty():
@@ -555,6 +556,21 @@ static func legend_placed(record: Dictionary) -> void:
 	record["front_fit"] = fit
 	record["footprint_by"] = "none"
 	record["inside"] = true
+
+const PLOT_HOUSES: String = "res://data/house_kit/plot_houses.json"
+
+static func towns() -> Dictionary:
+	var doc: Variant = JsonFile.fixed(PLOT_HOUSES)
+	return TypedRead.dict(TypedRead.dict_of(doc), "towns")
+
+static func legend_garden(layout: MapLayout, record: Dictionary) -> void:
+	record.erase("legend_garden")
+	if not SpaceSchema.legend_house(record) or str(record.get("door_look", "")) != "garden":
+		return
+	var front: String = SpaceSchema.front_room(record)
+	var parent: String = str(layout.frame_of(front)) if not front.is_empty() else str(record.get("parent", MapLayout.WORLD))
+	if towns().has(parent):
+		record["legend_garden"] = true
 
 const FOREST_GROUND: Array[String] = ["FOREST", "BRUSH"]
 

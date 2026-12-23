@@ -161,6 +161,8 @@ def frame(step, frame):
     front = front_of(step, frame)
     if front:
         held["front"] = front
+    if bool(record.get("legend_house", False)) and str(record.get("front_to", "")):
+        held["entrance"] = str(record.get("front_to", ""))
     return held
 
 

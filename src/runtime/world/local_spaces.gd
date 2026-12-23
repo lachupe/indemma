@@ -33,7 +33,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 		var root: LocalSpaceRoot = space_roots.get(space)
 		if root == null and resting_spaces.has(space):
 			root = wake_space(space)
-		var signature: int = drawn_signature(space) if miniature and policy.enabled else 0
+		var signature: int = space_signature(space, miniature, policy)
 		var rebuilt: bool = false
 		if root != null and root.drawn_signature != signature:
 			window.remove_child(root)
@@ -313,7 +313,7 @@ func build_space_ahead(at_once: bool = false) -> bool:
 			var miniature: bool = layout.miniature_space(key)
 			root = LocalSpaceRoot.new()
 			root.window = window
-			root.drawn_signature = drawn_signature(key) if miniature and DiscoveryPolicy.of(window.catalogue).enabled else 0
+			root.drawn_signature = space_signature(key, miniature, DiscoveryPolicy.of(window.catalogue))
 			root.visible = false
 			window.add_child(root)
 			root.configure(window.catalogue, window.overlay, key, window.buildings, window.origin, frame)
@@ -358,7 +358,7 @@ func build_next(space: StringName) -> void:
 
 func _build_waiting(space: StringName) -> void:
 	var miniature: bool = window.catalogue.layout.miniature_space(space)
-	var root: LocalSpaceRoot = build_space(space, drawn_signature(space) if miniature and DiscoveryPolicy.of(window.catalogue).enabled else 0)
+	var root: LocalSpaceRoot = build_space(space, space_signature(space, miniature, DiscoveryPolicy.of(window.catalogue)))
 	root.follow(window.current)
 
 var _none_ready_frame: int = -1
@@ -425,6 +425,11 @@ func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.a
 	held.sort_custom(func(a: StringName, b: StringName) -> bool: return int(order[a]) < int(order[b]))
 	return held
 
+func space_signature(space: StringName, miniature: bool, policy: DiscoveryPolicy) -> int:
+	var legend: bool = SpaceSchema.legend_house(window.catalogue.layout.space(space))
+	return drawn_signature(space) if policy.enabled and (miniature or legend) else 0
+
+
 func drawn_signature(space: StringName) -> int:
 	var layout: MapLayout = window.catalogue.layout
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
@@ -437,6 +442,12 @@ func drawn_signature(space: StringName) -> int:
 			parts.append(room)
 		elif houses.has(room):
 			parts.append("outside " + room)
+	var record: Dictionary = layout.space(space)
+	if SpaceSchema.legend_house(record):
+		var entrance: String = SpaceSchema.front_into(record)
+		for side: String in Grid.SIDES:
+			parts.append("%s=%d" % [side, int(WayRecords.side_concealed(window.catalogue, entrance, side))])
+		parts.append("shut=%d" % int(window.catalogue.house_shut(SpaceRead.members_of(layout, space))))
 	return hash("|".join(parts))
 
 func resync_spaces() -> void:
