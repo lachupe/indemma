@@ -87,11 +87,17 @@ seconds (7200): exit 75. Code: `tools/lib/gate_tokens.sh`.
 Likewise ruff on the changed `.py` files against `tools/ruff_baseline.json`, with `ruff format` as a report:
 [profiling.md](profiling.md#ruff-in-the-quick-gate).
 
+**Quick text check** (FEAT.727, no Godot): `tools/text_check.py [--base=REV]` runs before the gate and does not replace
+it. It checks the working tree against its merge base with origin/main, as last fetched: ruff, gdlint, uid, tiers, the
+fact registry, machine paths, and the layer map and text counts of `tests/architecture_smoke.gd`. Every fault is named as
+`FAULT check: file:line`; what it cannot check is a `SKIP` line, never a pass. Exit 0 no fault, 1 faults, 2 no base,
+3 a whole check could not run. `tools/handover_check.sh` does not call it: it already asks for a passed gate record.
+
 **Traps**: run it once per hand-over (a batch gets one); it leaves a record for HEAD that `tools/handover_check.sh`
 reads, so commit first. Offline: `--no-fetch`. A test unknown to you: `ls tests/*_smoke.gd`. Text-only changes skip the gate and handover check (ADR 0057).
 
 For the proof of test-only tickets (ADR 0222), a clean full gate records passing smoke names and completed Python
-modules, including preflight results reused on that tree. Missing or failed checks never count.
+modules, including those held from an earlier run ([parts held](landing.md#parts-held-bake171)). Missing or failed checks never count.
 A commit that only updates ticket history lacks implementation evidence. See [ticket routing](../agents/issue-tracker.md#evidence-and-closure).
 
 **Stopping a gate** (or a landing): its `xargs -P ... work` loop is left to init and keeps starting smokes. Find it from a
@@ -160,7 +166,7 @@ once more with nothing changed, with an edited map on the kept store, and the ed
 A step that stops, breaks its folder rule or hangs fails it (exit 1), by the step's name. A step that makes something with nothing
 changed, that gives another result than the run from nothing, or that has nothing to make on this map, is a difference (exit 4): the preflight warns of it and passes. The folder of a
 rehearsal that did not pass is kept in `<storage>/rehearsal` (the newest only) and its path printed; `verdict` and `one` look at it again. A pass is remembered
-by the sums of all it copies or runs, so an unchanged tree says "passed before" (`--fresh` runs it all the same). `LEFT_OUT` in that file names the steps it cannot
+by the sums of all it copies or runs, so an unchanged tree says "passed before, held from HH:MM" (`--fresh` runs it all the same). `LEFT_OUT` in that file names the steps it cannot
 run and why (a new step is rehearsed unless it stands there); `KNOWN` names the differences the steps still have, each a fault to mend in its step.
 
 ## run_all.sh tiers

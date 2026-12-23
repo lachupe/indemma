@@ -314,7 +314,7 @@ static func layer_of(family: String) -> MultiMeshInstance3D:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.use_colors = true
-	var layer := MultiMeshInstance3D.new()
+	var layer: MultiMeshInstance3D = DrawReach.batch(multi, 1.0)
 	layer.name = family.capitalize().replace(" ", "")
 	DrawReach.none(layer)
 	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
@@ -326,7 +326,6 @@ static func layer_of(family: String) -> MultiMeshInstance3D:
 		multi.mesh = bit_mesh(str(spec["shape"]))
 		layer.material_override = MaterialLibrary.standard(Color.WHITE, 0.95,
 			MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF)
-	layer.multimesh = multi
 	return layer
 
 ## A unit blob (about 1 across) whose rim wanders and fades to nothing: a whole middle, a ring at 0.8, the rim at 0.

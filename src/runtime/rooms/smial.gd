@@ -547,11 +547,8 @@ static func garden_mesh(door: Transform3D, rng: RandomNumberGenerator) -> ArrayM
 	# All within a step of the face: the garden is part of the lid, and a lid reaching further out would
 	# stand in the way of whoever is in the room in front of the door.
 	for x: float in [-1.9 - rng.randf() * 0.5, 1.9 + rng.randf() * 0.5]:
-		var bush := SphereMesh.new()
-		bush.radius = rng.randf_range(0.4, 0.5)
-		bush.height = bush.radius * 1.6
-		bush.radial_segments = 8
-		bush.rings = 4
+		var radius: float = rng.randf_range(0.4, 0.5)
+		var bush := ShapeLibrary.make_sphere(radius, radius * 1.6, 8, 4)
 		add_part(surface, bush, door * Transform3D(Basis(), Vector3(x, bush.radius * 0.7, 0.45)), leaves * rng.randf_range(0.85, 1.1))
 	var blooms: Array[Color] = [Color(0.86, 0.76, 0.38), Color(0.88, 0.86, 0.8), Color(0.55, 0.47, 0.66), Color(0.72, 0.32, 0.26)]
 	for i: int in range(10):

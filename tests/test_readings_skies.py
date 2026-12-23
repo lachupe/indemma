@@ -8,10 +8,13 @@ keeps back, a note on every room. Also the Y.4 guard that keeps a tree
 out of any room under a roof or rock (bake/inputs/sky.py; bake/props/decide.py), over the baked overlay.var.
 """
 # reads: world
+import contextlib
 import gzip
+import io
 import json
 import os
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -195,6 +198,81 @@ class SkyHeld(unittest.TestCase):
         self.assertNotIn('k:2', rooms)
         self.assertEqual(report['counts']['sky held by place (SKY_HELD), A2'], 1)
         self.assertEqual(report['counts']['sky held by place (SKY_HELD), A6'], 1)
+
+
+class Run(unittest.TestCase):
+    def setUp(self):
+        mm, index, readings, _ = setup()
+        keys = {i: k for k, i in index.items()}
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.out = os.path.join(folder.name, 'layer.json')
+        self.report = os.path.join(folder.name, 'report.json')
+        self.classes = os.path.join(folder.name, 'classes.json')
+        self.joined = os.path.join(folder.name, 'joined.jsonl')
+        with open(self.classes, 'w') as f:
+            json.dump([{'id': 'T2', 'keys': ['fp:0123456789ab']}, {'id': 'I4', 'keys': ['local:reading:2']}], f)
+        self.join(('fp:0123456789ab', 1, 'A Flet'), ('local:reading:2', 2, 'A Lake'))
+        for target, name, value in [(rs.rr, 'load', lambda path: mm), (rs.rr, 'by_key', lambda got: (keys, index)),
+                                    (rs.rr, 'stored_readings', lambda dirs: readings),
+                                    (rs.rr, 'text_hash', FakeRR.text_hash), (rs, 'decided_by', lambda path: {}),
+                                    (rs, 'looked_by', lambda path: frozenset())]:
+            patch = mock.patch.object(target, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def join(self, *rows):
+        with open(self.joined, 'w') as f:
+            for key, i, name in rows:
+                f.write(json.dumps({'key': key, 'id': i, 'name': name}) + '\n')
+
+    def run_tool(self, *extra):
+        argv = ['readings_skies.py', '--map=map', '--classes=' + self.classes, '--out=' + self.out,
+                '--report=' + self.report, *extra]
+        printed = io.StringIO()
+        with mock.patch.object(sys, 'argv', argv), contextlib.redirect_stdout(printed):
+            rs.main()
+        return printed.getvalue()
+
+    def written(self):
+        with open(self.out) as f:
+            return json.load(f)['rooms']
+
+    def keep(self, rooms):
+        with open(self.out, 'w') as f:
+            json.dump({'rooms': rooms}, f)
+        with open(self.out, 'rb') as f:
+            return f.read()
+
+    def test_a_class_under_retired_keys_writes_todays_rooms(self):
+        self.run_tool()
+        self.assertEqual(self.written()['k:2']['sky'], 'underground')
+        self.assertIn('Y.8', self.written()['k:1']['note'])
+
+    def test_a_retired_key_whose_id_now_names_another_room_is_not_followed(self):
+        self.join(('local:reading:2', 2, 'Another Room'))
+        self.run_tool()
+        self.assertNotIn('k:2', self.written())
+
+    def test_a_run_that_would_drop_a_sky_writes_nothing_and_names_the_room(self):
+        before = self.keep({'k:2': {'sky': 'underground'}, 'k:9': {'sky': 'open', 'up_a_tree': False}})
+        with self.assertRaises(SystemExit) as refused:
+            self.run_tool()
+        self.assertIn('k:9', str(refused.exception))
+        self.assertIn('sky, up_a_tree', str(refused.exception))
+        self.assertNotIn('k:2', str(refused.exception))
+        with open(self.out, 'rb') as f:
+            self.assertEqual(f.read(), before)
+        self.assertFalse(os.path.exists(self.report))
+
+    def test_a_dry_run_names_the_rooms_too(self):
+        self.keep({'k:9': {'sky': 'open'}})
+        self.assertIn('k:9', self.run_tool('--dry-run'))
+
+    def test_a_drop_asked_for_is_written(self):
+        self.keep({'k:9': {'sky': 'open'}})
+        self.run_tool('--accept-drops')
+        self.assertNotIn('k:9', self.written())
 
 
 class TreesUnderARoof(unittest.TestCase):

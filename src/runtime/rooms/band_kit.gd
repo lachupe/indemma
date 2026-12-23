@@ -186,10 +186,9 @@ static func band_flush(view: MapRoomView, surface: Node3D, ctx: Dictionary, at: 
 		instances.instance_count = placements.size()
 		for i: int in range(placements.size()):
 			instances.set_instance_transform(i, placements[i])
-		var batch := MultiMeshInstance3D.new()
+		var batch: MultiMeshInstance3D = DrawReach.batch(instances, FarLevels.bias_of(placements))
 		batch.name = "Band%d_%s" % [count, entry["piece"]]
 		count += 1
-		batch.multimesh = instances
 		var material: Material = entry["material"]
 		if material != null:
 			batch.material_override = material

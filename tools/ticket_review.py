@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -14,6 +15,30 @@ import records
 import status_store
 import task_index
 import verification_routes as routes
+
+MACHINE_PATH = re.compile(r"(?<![\w./~<>-])(?:/home/|/Users/|/root/|/tmp/|~/)[^\s\"'`<>)\]|,;]+")
+PATH_ARGUMENTS = ("source", "measured", "remaining", "answers")
+
+
+def portable(given: dict, root: Path) -> dict:
+    """The command-line words of `record` with each machine path of this machine's storage folder written `<storage>/...`
+    and each one in the checkout as a repo path; any other path under a home folder or /tmp is a ValueError saying what to
+    write. Judged once, before anything is written."""
+    from bake.shared import paths
+
+    def one(hit) -> str:
+        found = hit.group(0)
+        path = found.rstrip(".:")
+        full = os.path.abspath(os.path.expanduser(path))
+        for base, prefix in ((paths.storage(), "<storage>/"), (str(Path(root).resolve()), "")):
+            base = os.path.abspath(base)
+            if full.startswith(base + os.sep):
+                return prefix + os.path.relpath(full, base).replace(os.sep, "/") + found[len(path):]
+        raise ValueError(f"{found} is a path of one machine: write a file of the storage folder as <storage>/NAME, a file "
+                         "of the repository by its repo path, and anything else as words saying what it is")
+
+    return {k: MACHINE_PATH.sub(one, v) if k in PATH_ARGUMENTS and isinstance(v, str) else v for k, v in given.items()}
+
 
 EXTERNAL_REVIEWER = re.compile(r"^external:[A-Za-z0-9._-]{2,40}$")
 
@@ -298,6 +323,7 @@ def act(args, root: Path, parser: argparse.ArgumentParser | None = None) -> None
             return
         if args.action == "record":
             given = {k: getattr(args, k) or "" for k in ("reviewer", "day", "sha", "verdict", "source", "check", "measured", "remaining", "model", "builder", "answers")}
+            given = portable(given, root)
             if args.from_note:
                 given = {**{k: v for k, v in given.items() if v}, **noted_review(root, rows[args.id]),
                          **({"check": args.check} if args.check else {})}

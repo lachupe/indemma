@@ -41,12 +41,11 @@ func follow() -> void:
 		let_go()
 		return
 	if batch == null:
-		batch = MultiMeshInstance3D.new()
-		batch.name = NAME
 		var multi := MultiMesh.new()
+		batch = DrawReach.batch(multi, 1.0)
+		batch.name = NAME
 		multi.transform_format = MultiMesh.TRANSFORM_3D
 		multi.mesh = dash_mesh()
-		batch.multimesh = multi
 		batch.material_override = material()
 		DrawReach.none(batch)
 		window.add_child(batch)
