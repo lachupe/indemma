@@ -39,28 +39,28 @@ func rest_checks() -> void:
 
 func fallback_checks() -> void:
 	var sounds := SoundCatalogue.new({
-		"wolf.attack": {"on": ["mob.attack.beast.wolf"], "files": ["a.ogg"]},
-		"beast.attack": {"on": ["mob.attack.beast"], "files": ["b.ogg"]},
-		"beast.death": {"on": ["mob.death.beast"], "files": ["c.ogg"]},
-	})
+		"wolf.attack": {"files": ["a.ogg"]},
+		"beast.attack": {"files": ["b.ogg"]},
+		"beast.death": {"files": ["c.ogg"]},
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.attack.beast.wolf sound=wolf.attack\n#reaction mob.attack.beast sound=beast.attack\n#reaction mob.death.beast sound=beast.death"))
 	var voices: MobVoices = made()
 	check(sounds.heard_on(voices.said(MobVoices.ATTACK, "a grey wolf", 0.0)) == "wolf.attack", "a voice's own cry plays")
 	check(sounds.heard_on(voices.said(MobVoices.ATTACK, "a brown bear", 0.0)) == "beast.attack", "a voice without one takes its kind's")
 	check(sounds.heard_on(voices.said(MobVoices.DEATH, "a grey wolf", 0.0)) == "beast.death", "moment by moment")
 	check(sounds.heard_on(voices.said(MobVoices.HURT, "a wight", 0.0)).is_empty(), "a kind with no cry for the moment is silent")
 	sounds = SoundCatalogue.new({
-		"wolf.hurt": {"on": ["mob.hurt.beast.wolf"], "files": ["a.ogg"]},
-		"bear.hurt.heavy": {"on": ["mob.hurt.beast.bear.heavy"], "files": ["b.ogg"]},
-	})
+		"wolf.hurt": {"files": ["a.ogg"]},
+		"bear.hurt.heavy": {"files": ["b.ogg"]},
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt\n#reaction mob.hurt.beast.bear.heavy sound=bear.hurt.heavy"))
 	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a grey wolf", 0.0, true))) == "wolf.hurt",
 		"a voice with no heavy cry gives its hurt cry")
 	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a brown bear", 0.0, true))) == "bear.hurt.heavy",
 		"one with a heavy cry gives that")
 	sounds = SoundCatalogue.new({
-		"wolf.hurt": {"on": ["mob.hurt.beast.wolf"], "files": ["a.ogg"]},
-		"beast.hurt.heavy": {"on": ["mob.hurt.beast.heavy"], "files": ["b.ogg"]},
-		"bear.hurt.heavy": {"on": ["mob.hurt.beast.bear.heavy"], "files": ["c.ogg"]},
-	})
+		"wolf.hurt": {"files": ["a.ogg"]},
+		"beast.hurt.heavy": {"files": ["b.ogg"]},
+		"bear.hurt.heavy": {"files": ["c.ogg"]},
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt\n#reaction mob.hurt.beast.heavy sound=beast.hurt.heavy\n#reaction mob.hurt.beast.bear.heavy sound=bear.hurt.heavy"))
 	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a grey wolf", 0.0, true))) == "beast.hurt.heavy",
 		"a voiced mob reaches its kind's heavy cry before its own non-heavy cry")
 	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a brown bear", 0.0, true))) == "bear.hurt.heavy",
@@ -95,9 +95,9 @@ func shot_checks() -> void:
 	check(heavy != null and heavy.id == "mob.undead.hurt" and heavy.gain_db > shot.gain_db and heavy.pitch < 1.0 and heavy.rank > shot.rank,
 		"a heavy blow makes the hurt cry louder, lower and more important while no heavy take exists")
 	var kind_shots := ShotVoices.new(engine, SoundCatalogue.new({
-		"wolf.hurt": {"on": ["mob.hurt.beast.wolf"], "files": ["a.ogg"]},
-		"beast.hurt.heavy": {"on": ["mob.hurt.beast.heavy"], "files": ["b.ogg"]},
-	}))
+		"wolf.hurt": {"files": ["a.ogg"]},
+		"beast.hurt.heavy": {"files": ["b.ogg"]},
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt\n#reaction mob.hurt.beast.heavy sound=beast.hurt.heavy")))
 	engine.add_child(kind_shots)
 	kind_shots.set_process(false)
 	var kind_fights := FightSounds.new(kind_shots)
@@ -110,8 +110,8 @@ func shot_checks() -> void:
 		and wolf_kind_heavy.rank == wolf_plain.rank,
 		"a voiced mob hits a kind-level heavy row without adding the fallback heavy boost")
 	var no_heavy_shots := ShotVoices.new(engine, SoundCatalogue.new({
-		"wolf.hurt": {"on": ["mob.hurt.beast.wolf"], "files": ["a.ogg"]},
-	}))
+		"wolf.hurt": {"files": ["a.ogg"]},
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt")))
 	engine.add_child(no_heavy_shots)
 	no_heavy_shots.set_process(false)
 	var no_heavy_fights := FightSounds.new(no_heavy_shots)

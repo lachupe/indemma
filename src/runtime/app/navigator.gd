@@ -402,7 +402,7 @@ func request_direction(direction: String) -> void:
 	if not target.is_empty() and not door_shut(direction):
 		request_room(target)
 
-## Whether offline a shut door stops a step (Developer › Offline doors stop steps). Off by default: every offline movement goes
+## Whether offline a shut door stops a step (Settings › Gameplay & Discovery › Offline doors stop steps). Off by default: every offline movement goes
 ## through doors (the user, 2026-11-09: "Default - ignore doors for movement", FIX.421); `open` and `close` still turn the leaf.
 var doors_block: bool = false
 

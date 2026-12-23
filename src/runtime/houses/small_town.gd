@@ -198,6 +198,17 @@ static func stand(map: MapCatalogue, row: Dictionary, room: MapRoomView = null) 
 	return holder
 
 
+static func warm_drawn() -> Array[Dictionary]:
+	var plan := Plan.new()
+	plan.form = Form.new()
+	plan.form.fan(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.FORWARD]), TURF)
+	plan.windows = HouseKitCrown.Panes.new("", false)
+	plan.windows.add(Transform3D.IDENTITY)
+	var holder := Node3D.new()
+	plan.fill(holder)
+	return [{"piece": holder}]
+
+
 static func arrive(room: MapRoomView, id: int, plan: Plan) -> bool:
 	var holder := instance_from_id(id) as Node3D
 	if holder == null or not room.is_ancestor_of(holder) or holder.is_queued_for_deletion() or holder.get_child_count() > 0:

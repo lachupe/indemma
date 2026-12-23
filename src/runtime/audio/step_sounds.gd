@@ -26,11 +26,7 @@ func _init(voices: ShotVoices, contexts: Contexts) -> void:
 	sounds = voices.sounds
 	ports = contexts
 	grounds = TypedRead.dict(TypedRead.dict_of(TABLE.data), "grounds")
-	var ids: Array[String] = []
-	for event: String in sounds.heard:
-		if event.begins_with(STEP) and not ids.has(sounds.heard[event]):
-			ids.append(sounds.heard[event])
-	shots.warm(ids)
+	shots.warm(sounds.reactions.sounds_under([STEP + SoundCatalogue.PART]))
 
 static func contacts(before: float, now: float, beats: int) -> int:
 	if now < 0.0:

@@ -5,7 +5,7 @@
       DIR/results.txt (name code seconds [flag ...]) -> DIR/summary.json: passed, failed [names], noslot [names], total,
       cached, wall, waited, incomplete, line (the sentence run_all.sh prints), logs. tests/run_all.sh calls it.
   tools/gate_json.py gate DIR --status N --wall S [--kind K] [--tests-line TEXT] [--changed N] [--dirty]
-      -> DIR/gate.json beside gate.line: status (0 passed, 1 failed, 75 no slot), verdict, line, logs, wall, kind, changed,
+      -> DIR/gate.json beside gate.line: status (0 passed, 1 failed, 5 not ready, 75 no slot), verdict, line, logs, wall, kind, changed,
       tests {passed, total, cached}, head and the tree fingerprint (gate_results.tree_key: what a map-tier run reads).
       tools/quick_gate.sh calls it; tools/remote_gate.sh reads it.
   tools/gate_json.py get FILE KEY [KEY ...]     dotted keys (tests.passed), one value a line; lists joined by spaces; nothing
@@ -66,7 +66,7 @@ def gate(args) -> dict:
     found = re.match(r"(\d+) of (\d+) passed.*?\((\d+) of them CACHED", args.tests_line or "")
     if found:
         tests = dict(zip(("passed", "total", "cached"), map(int, found.groups())))
-    verdict = {0: "PASSED", 75: "NOSLOT"}.get(args.status, "FAILED")
+    verdict = {0: "PASSED", 5: "NOTREADY", 75: "NOSLOT"}.get(args.status, "FAILED")
     line = ""
     try:
         line = (out / "gate.line").read_text().strip()

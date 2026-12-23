@@ -91,8 +91,12 @@ void fragment() {
 	vec2 way = flow * mix(0.25, 1.2, running);
 	float far = length(VERTEX);
 	float near_fade = 1.0 - smoothstep(18.0, 70.0, far);
-	vec3 swell = flowing(p * 0.4, way * 0.4, 0.25, 3.1, TIME);
-	vec3 chop = flowing(p * 0.8 + vec2(5.3, 1.9), way * 0.8, 0.6, 1.7, TIME + 0.4);
+	vec3 swell = vec3(0.5, 0.0, 0.0);
+	vec3 chop = vec3(0.0);
+	if (near_fade > 0.0) {
+		swell = flowing(p * 0.4, way * 0.4, 0.25, 3.1, TIME);
+		chop = flowing(p * 0.8 + vec2(5.3, 1.9), way * 0.8, 0.6, 1.7, TIME + 0.4);
+	}
 	vec2 slope = (swell.yz * 0.05 + chop.yz * mix(0.01, 0.025, running)) * near_fade;
 	vec3 lifted = normalize(vec3(-slope.x, 1.0, -slope.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(lifted, 0.0)).xyz);
@@ -178,8 +182,9 @@ void fragment() {
 	color = mix(color, srgb_in(caustic_color), caustic * 0.5);
 	float band = (1.0 - smoothstep(0.02, 0.22, through)) * (1.0 - sea);
 	band *= 1.0 - clamp(shore_foam * 2.0, 0.0, 1.0);
-	float broken = 0.75 + 0.25 * noise_d(p * 0.3).x;
-	color = mix(color, shallow_here * 0.7, band * 0.5 * broken);
+	if (band != 0.0) {
+		color = mix(color, shallow_here * 0.7, band * 0.5 * (0.75 + 0.25 * noise_d(p * 0.3).x));
+	}
 	alpha = max(alpha, band * 0.35);
 	alpha = max(alpha, max(foam_here, shore_foam) * 0.85 * smoothstep(0.0, 0.05, through));
 	alpha *= smoothstep(0.0, 0.05, through);

@@ -89,6 +89,7 @@ func set_spirit(on: bool) -> void:
 	if view.spirit == on:
 		return
 	view.spirit = on
+	view.fader.lift_veil()
 	var spirit_material: ShaderMaterial = MaterialLibrary.shaded(EntityView.SPIRIT_SHADER)
 	for node: Node in view.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
@@ -104,6 +105,7 @@ func set_spirit(on: bool) -> void:
 			DrawReach.put_back(mesh, kept[1])
 	if not on:
 		_solid.clear()
+		view.fader.lay_veil()
 
 func pulse(colour: Color, rise: float = EntityView.PULSE_RISE, fall: float = EntityView.PULSE_FALL) -> void:
 	if view.model == null or not is_instance_valid(view.model) or not view.is_inside_tree():

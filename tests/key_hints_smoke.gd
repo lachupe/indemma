@@ -562,9 +562,9 @@ func no_key_twice(hud: Hud, about: String) -> void:
 	var twice: PackedStringArray = []
 	var keyed: int = 0
 	for row: ActionButtons in [hud.skill_buttons, hud.spell_buttons, hud.extra_buttons]:
-		for entry_name: String in row.buttons:
-			var face: ActionButtons.Face = row.faces[entry_name]
-			var cell: Button = row.buttons[entry_name]
+		for place: int in row.buttons:
+			var face: ActionButtons.Face = row.faces[place]
+			var cell: Button = row.buttons[place]
 			var hint: String = KeyHints.hint_of(cell)
 			if face.corner and not face.hint.is_empty():
 				keyed += 1

@@ -26,7 +26,7 @@ extends Node3D
 # waiting and ride flags -- and from the text's events about "you"; everyone else's from Room.Chars.
 
 ## Something the player should be told about, in a sentence -- for the transcript.
-signal notice(text: String)
+signal notice(text: String, kind: String)
 ## A step MUME refused, in a few words for the room panel's line under the exits: "Too tired",
 ## "Closed", "Engaged!". The explorer's fight hooks show it there (fight_hooks.gd).
 signal step_refused(words: String)
