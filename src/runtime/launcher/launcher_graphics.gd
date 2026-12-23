@@ -10,7 +10,7 @@ const ROW_KEYS: Array[String] = ["renderer", "warm_up", "land", "scale", "fps", 
 const ROW_LABELS: Dictionary[String, String] = {"display_driver": "Game display driver", "preset": "Preset", "renderer": "Renderer", "warm_up": "Shader warm-up",
 	"land": "Land detail", "scale": "Render scale", "fps": "Frame rate cap", "vsync": "VSync", "model_textures": "Model textures",
 	"character_textures": "Character textures", "full_textures": "Full-quality textures"}
-const WARM_WORDS: Dictionary[String, String] = {"auto": "Auto", "on": "On", "off": "Off"}
+const WARM_WORDS: Dictionary[String, String] = {"on": "On", "off": "Off"}
 const LAND_WORDS: Dictionary[String, String] = {"off": "Off", "low": "Low", "medium": "Medium", "high": "High"}
 const TEXTURE_WORDS: Dictionary[String, String] = {"low": "Low", "medium": "Medium", "high": "High"}
 const AUTO_SCALE: float = -1.0

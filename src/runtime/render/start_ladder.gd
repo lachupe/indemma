@@ -24,20 +24,20 @@ const STAGE_WORDS: Dictionary[String, String] = {RENDERER: "while the renderer c
 	FIRST_MINUTE: "in its first minute"}
 
 const BACK: String = "back"
-const WARM_OFF: String = "warm_off"
+const AGAIN: String = "again"
 const LAND_OFF: String = "land_off"
 const MINIMUM: String = "minimum"
 const MOBILE: String = "mobile"
 const COMPATIBILITY: String = "compatibility"
-const RUNGS: Array[String] = [BACK, WARM_OFF, LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY]
+const RUNGS: Array[String] = [BACK, AGAIN, LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY]
 const RUNG_WORDS: Dictionary[String, String] = {BACK: "the renderer that worked before",
-	WARM_OFF: "no shader warm-up", LAND_OFF: "Land detail off", MINIMUM: "the Minimum graphics preset",
+	AGAIN: "the same settings once more", LAND_OFF: "Land detail off", MINIMUM: "the Minimum graphics preset",
 	MOBILE: "the Mobile renderer", COMPATIBILITY: "the Compatibility renderer"}
 const RUNG_METHODS: Dictionary[String, String] = {MOBILE: "mobile", COMPATIBILITY: "gl_compatibility"}
 const FALLBACK: Array[String] = [MINIMUM, MOBILE, COMPATIBILITY]
 const LADDERS: Dictionary[String, Array] = {
 	RENDERER: [BACK, MOBILE, COMPATIBILITY],
-	WARM_PASS: [WARM_OFF, MINIMUM, MOBILE, COMPATIBILITY],
+	WARM_PASS: [MINIMUM, MOBILE, COMPATIBILITY],
 	LAND_VARIANTS: [LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY],
 	LAND_DRAW: [LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY],
 	WORLD_FRAME: FALLBACK,
@@ -48,6 +48,7 @@ const WARM_ON: String = "on"
 const WARM_NONE: String = "off"
 const WARM_FORCED: String = "forced"
 const WARM_WORDS: Array[String] = [WARM_ON, WARM_NONE, WARM_FORCED]
+const WARM_DEATHS: String = "warm_deaths"
 const KEPT_MOST: int = 8
 const STABLE_MS: int = 30000
 const STABLE_MOST_MS: int = 180000
@@ -86,7 +87,7 @@ static func same_adapter(first: String, second: String) -> bool:
 
 
 static func normal(parsed: Variant) -> Dictionary:
-	var found: Dictionary = {"version": VERSION, "watch": {}, "open": {}, "last": {}, "clean": [], "land": {}}
+	var found: Dictionary = {"version": VERSION, "watch": {}, "open": {}, "last": {}, "clean": [], "land": {}, WARM_DEATHS: 0}
 	if not parsed is Dictionary:
 		return found
 	for key: String in ["watch", "open", "last", "land"]:
@@ -94,6 +95,7 @@ static func normal(parsed: Variant) -> Dictionary:
 			found[key] = ((parsed as Dictionary)[key] as Dictionary).duplicate(true)
 	if (parsed as Dictionary).get("clean") is Array:
 		found["clean"] = ((parsed as Dictionary)["clean"] as Array).duplicate()
+	found[WARM_DEATHS] = maxi(TypedRead.int_val((parsed as Dictionary).get(WARM_DEATHS, 0)), 0)
 	if not found["open"].is_empty() and stages_of(found["open"]).is_empty():
 		found["open"] = {}
 	return found
@@ -128,8 +130,6 @@ static func moves(rung: String, settings: Dictionary) -> bool:
 	match rung:
 		BACK:
 			return not str(settings["from"]).is_empty() and settings["from"] != settings["method"]
-		WARM_OFF:
-			return settings["warm"] == WARM_ON
 		LAND_OFF:
 			return settings["land"] != "off"
 		MINIMUM:
@@ -147,15 +147,11 @@ static func after(rung: String, settings: Dictionary) -> Dictionary:
 		BACK:
 			out["method"] = settings["from"]
 			out["from"] = ""
-		WARM_OFF:
-			out["warm"] = WARM_NONE
 		LAND_OFF:
 			out["land"] = "off"
 		MINIMUM:
 			out["minimum"] = true
 			out["land"] = "off"
-			if out["warm"] != WARM_FORCED:
-				out["warm"] = WARM_NONE
 		MOBILE, COMPATIBILITY:
 			out["method"] = RUNG_METHODS[rung]
 	return out
@@ -194,7 +190,12 @@ static func decide(record: Dictionary, seen: Dictionary, mode: String) -> Dictio
 	var adapter: String = str(open.get("adapter", ""))
 	var adapter_now: String = str(seen.get("adapter", ""))
 	found["elsewhere"] = not adapter.is_empty() and not adapter_now.is_empty() and not same_adapter(adapter, adapter_now)
-	var rung: String = "" if mode == OFF or bool(found["elsewhere"]) else next_rung(stage, settings)
+	var rung: String = ""
+	if mode != OFF and not bool(found["elsewhere"]):
+		var deaths: int = TypedRead.int_val(record.get(WARM_DEATHS, 0)) if stage == WARM_PASS else 0
+		rung = AGAIN if stage == WARM_PASS and deaths == 0 else next_rung(stage, settings)
+		if stage == WARM_PASS:
+			next[WARM_DEATHS] = deaths + 1
 	next["last"] = {"stage": stage, "started": str(open.get("time", "")), "found": str(seen.get("time", "")),
 		"adapter": adapter, "settings": settings, "rung": rung, "flags": str(open.get("flags", ""))}
 	if mode == OFF or bool(found["elsewhere"]):
@@ -210,17 +211,12 @@ static func decide(record: Dictionary, seen: Dictionary, mode: String) -> Dictio
 	match rung:
 		BACK:
 			found["rows"] = {HELD_KEY: found["method"]}
-		WARM_OFF:
-			found["rows"] = {GraphicsSettings.WARM_KEY: "off"}
 		LAND_OFF:
 			found["rows"] = {GraphicsSettings.LAND_DETAIL_KEY: "off"}
-		MINIMUM:
-			if after(rung, settings)["warm"] == WARM_NONE:
-				found["rows"] = {GraphicsSettings.WARM_KEY: "off"}
 		MOBILE, COMPATIBILITY:
 			found["rows"] = {HELD_KEY: RUNG_METHODS[rung]}
-	found["sentence"] = "Indemma: the last start stopped %s, so this one uses %s; Game > Graphics can change it back." % [
-		STAGE_WORDS[stage], RUNG_WORDS[rung]]
+	found["sentence"] = "Indemma: the last start stopped %s, so this one uses %s%s." % [STAGE_WORDS[stage], RUNG_WORDS[rung],
+		"; Game > Graphics can change it back" if rung != AGAIN else ""]
 	return found
 
 
@@ -438,6 +434,8 @@ static func leave(stage: String, path: String = RECORD) -> void:
 	if not watched(record) or not stage in stages_of(record["open"]):
 		return
 	record["open"] = left(record["open"], stage)
+	if stage == WARM_PASS:
+		record[WARM_DEATHS] = 0
 	write(path, record)
 
 

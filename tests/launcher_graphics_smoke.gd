@@ -5,7 +5,7 @@ const RADEON_VULKAN: String = "AMD Radeon Pro 5300M"
 const RADEON_OPENGL: String = "AMD Radeon Pro 5300M OpenGL Engine"
 const OTHER: String = "NVIDIA GeForce RTX 3060"
 const RULES: Dictionary = {"rules": [{"id": "radeon-test", "tier": "fragile", "adapter": ["radeon pro 5300m"], "os": "macOS",
-	"preset": "minimum", "warm_up": "off", "renderer": "mobile", "why": "a test card"}],
+	"preset": "minimum", "renderer": "mobile", "why": "a test card"}],
 	"otherwise": {"id": "unknown-test", "preset": "balanced", "renderer": "forward_plus", "why": "not in the test table"}}
 
 var cfg: String = test_path("launcher-graphics.cfg")
@@ -55,7 +55,7 @@ func ran_clean() -> void:
 func write_death(method: String, minimum: bool) -> void:
 	var found: Dictionary = StartLadder.read(record)
 	found["open"] = StartLadder.entry(StartLadder.WORLD_FRAME, StartLadder.BY_GAME, {"adapter": OTHER, "time": "t0"},
-		{"method": method, "minimum": minimum, "warm": StartLadder.WARM_NONE if minimum else StartLadder.WARM_ON,
+		{"method": method, "minimum": minimum, "warm": StartLadder.WARM_ON,
 		"land": "off" if minimum else "medium"})
 	StartLadder.write(record, found)
 
@@ -71,14 +71,14 @@ func check_first_start_on_a_known_card() -> void:
 	reset()
 	var panel: LauncherGraphics = state(RADEON_OPENGL)
 	var rows: Dictionary = panel.selection
-	check(rows["preset"] == "minimum" and rows["renderer"] == "mobile" and rows["warm_up"] == "off" and rows["land"] == "off",
+	check(rows["preset"] == "minimum" and rows["renderer"] == "mobile" and rows["warm_up"] == "on" and rows["land"] == "off",
 		"first start on a card a fragile row knows: what the row gives, Minimum on Mobile: %s" % [rows])
 	check(panel.open and panel.first_start and not panel.unclean and panel.why.contains(LauncherGraphics.LATER)
 		and panel.why.contains("radeon-test") and panel.why.contains("a test card") and panel.why.contains("Minimum")
 		and panel.why.contains("Mobile") and not panel.why.contains("\n"),
 		"the panel opens and says in one line what was picked, the row that picked it and where to change it later: %s" % panel.why)
 	check(rows["marks"][StartPick.KEY] == "radeon-test", "the row is marked, so the game's start does not pick again")
-	check(LauncherGraphics.with_preset(rows, "laptop")["warm_up"] == "off" and LauncherGraphics.name_of_rows(rows) == "minimum",
+	check(LauncherGraphics.with_preset(LauncherGraphics.with_row(rows, "warm_up", "off"), "laptop")["warm_up"] == "off" and LauncherGraphics.name_of_rows(rows) == "minimum",
 		"a preset leaves the rows it does not name as they were, and still reads as itself")
 	check(not FileAccess.file_exists(cfg) and not FileAccess.file_exists(cfg + LauncherGraphics.PREVIEW_SUFFIX),
 		"looking writes nothing: the game's file is still absent and no preview is left")
@@ -161,7 +161,7 @@ func check_the_game_does_not_redo_what_the_launcher_wrote() -> void:
 	var settled: Dictionary = StartLadder.settle("auto", {"adapter": OTHER, "launch": OS.get_environment(StartLadder.LAUNCH_ENV)},
 		cfg, record)
 	check(not settled["died"] and FileAccess.get_file_as_string(cfg) == before and is_equal_approx(RendererChoice.scale_in(cfg), 1.0)
-		and GraphicsSettings.warm_up_in(cfg) == "off", "the game at its start takes no rung again and keeps the player's row")
+		and GraphicsSettings.warm_up_in(cfg) == "on", "the game at its start takes no rung again and keeps the player's row")
 
 
 func check_writes_through_the_owners() -> void:
@@ -204,7 +204,7 @@ func check_a_preset_keeps_its_other_rows() -> void:
 			var rows: Dictionary = LauncherGraphics.default_selection(name)
 			check(is_equal_approx(rows["scale"], float(GraphicsSettings.PRESETS[name]["scale"])) and rows["land"] == GraphicsSettings.PRESETS[name]["land"],
 				"%s is offered with the game's own rows" % name)
-	check(not preset.has("warm_up"), "Minimum leaves the warm-up to the machine; a fragile row writes it off")
+	check(not preset.has("warm_up"), "Minimum leaves the warm-up alone")
 
 
 func check_the_weak_presets_lower_the_room_cache() -> void:

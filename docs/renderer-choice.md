@@ -198,9 +198,8 @@ the adapter's type) and FEAT.556's `AdapterRule` are both folded into it; neithe
 - **A row** has an `id`, a `tier`, a `preset`, a `renderer`, its reason in words (`why`) and one or more conditions, all
   of which must hold: `adapter` (pieces of the name, any one found in it, case ignored), `adapter_not` (none found), `os`,
   `kind`, `ram_below_mb` (memory known and below), `ram_from_mb` (memory known and at least). "GPU generation" is the
-  adapter names: a few per vendor, plain text, no patterns. A row may also name `warm_up` (`auto`, `on` or `off`),
-  written after the preset: the Minimum preset leaves the warm-up to the machine (PERF.132), so the rows for a card
-  that fails in the warm-up and for drawing by the processor say `"warm_up": "off"` themselves.
+  adapter names: a few per vendor, plain text, no patterns. No row
+  turns the shader warm-up off (ADR 0535).
 - **Tiers, most cautious first**: `fragile` (a card known to fail: the bar Mac's Radeon Pro 5300M on macOS, Minimum on
   Mobile, ADR 0292), then `careful` (a software renderer, little memory, an integrated chip by kind or by name, an older
   card), then `strong` (a recent upper-range card with 16 GB of memory or more: the top preset on Forward+). A row of an
@@ -246,17 +245,17 @@ raised an hour in) opens the record again until it is through. A game that ends 
 
 What "safer" means is a ladder per stage (`StartLadder.LADDERS`); the rung taken is the first that changes the settings
 the dead start ran on (the record keeps them: renderer, whether on Minimum, the warm-up's hold, Land detail), so two
-starts never die in the same stage on the same settings:
+starts never die in the same stage on the same settings (the warm-up alone is tried twice):
 
 | Stage that stopped | Rungs, in order |
 | --- | --- |
 | `renderer` | back to the renderer a restart came from; else Mobile (from Forward+); Compatibility |
-| `warm_pass` | the warm-up off; Minimum; Mobile; Compatibility (ADR 0419: no rung without the heavy kinds) |
+| `warm_pass` | the first death: the same settings once more; a second in a row (`warm_deaths` in the record, 0 again once a pass is through): Minimum; Mobile; Compatibility. The warm-up is never turned off (ADR 0535) |
 | `land_variants`, `land_draw` | Land detail off; Minimum; Mobile; Compatibility |
-| `world_frame`, `first_minute` | Minimum on the same renderer, with the warm-up off unless a flag forced it; Mobile (from Forward+); Compatibility (FEAT.556's order) |
+| `world_frame`, `first_minute` | Minimum on the same renderer; Mobile (from Forward+); Compatibility (FEAT.556's order) |
 
 - One rung per death, never back up by itself. A start on Compatibility with nothing left says so and changes nothing.
-- Rows are written only after a death, and only the rung's own (the warm-up row, Land detail, the Minimum preset, the
+- Rows are written only after a death, and only the rung's own (Land detail, the Minimum preset, the
   renderer with its mark `[indemma] safe_renderer`); while the file still names the marked renderer later starts hold
   it; a row or renderer the player sets afterwards stays.
 - The start says why in one sentence naming the stage ("the last start stopped while the land was drawn into its
@@ -275,7 +274,8 @@ starts never die in the same stage on the same settings:
 
 The launcher (Compatibility, so it starts where the game does not) offers the start settings before Play: the preset
 (Auto, Minimum, Laptop, Balanced, Full) and, each changeable on its own, the renderer, the shader warm-up, land detail,
-render scale, frame cap and the three texture rows. `LauncherGraphics` (src/runtime/launcher/launcher_graphics.gd) holds it.
+render scale, frame cap and the three texture rows. It is the only place that turns the shader warm-up off
+(`[indemma] shader_warm_up`, on by default; ADR 0535). `LauncherGraphics` (src/runtime/launcher/launcher_graphics.gd) holds it.
 
 - **Pre-selected.** The same owners the game runs at its start are run on a scratch copy of the file, so the panel shows
   what the game would write and the game's file is not touched until Play: first start, `StartPick.settle` (the pick of

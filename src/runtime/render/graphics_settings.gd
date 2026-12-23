@@ -3,7 +3,7 @@ extends RefCounted
 
 const CFG: String = RendererChoice.CFG
 const SECTION: String = RendererChoice.AUTO_SECTION
-const WARM_KEY: String = "warm_up"
+const WARM_KEY: String = "shader_warm_up"
 const SHADOWS_KEY: String = "shadows"
 const PROPS_KEY: String = GraphicsWords.DETAIL_KEY
 const TREES_KEY: String = GraphicsWords.KIT_KEY
@@ -87,11 +87,11 @@ const CHARACTER_TEXTURES_KEY: String = "character_texture_tier"
 const CHARACTER_TEXTURE_CHOICES: Array[String] = ["low", "medium", "high"]
 const CHARACTER_TEXTURES_DEFAULT: String = "medium"
 
-const WARM_CHOICES: Array[String] = ["auto", "on", "off"]
+const WARM_CHOICES: Array[String] = ["on", "off"]
 const PROP_CHOICES: Array[String] = GraphicsWords.DETAILS
 const TREE_CHOICES: Array[String] = GraphicsWords.KIT_CHOICES
 const TREE_SHADOW_CHOICES: Array[String] = ["off", "near", "all"]
-const WARM_DEFAULT: String = "auto"
+const WARM_DEFAULT: String = "on"
 const SHADOWS_DEFAULT: bool = true
 const PROPS_DEFAULT: String = GraphicsWords.DETAIL_DEFAULT
 const TREES_DEFAULT: String = GraphicsWords.KIT_DEFAULT
@@ -788,8 +788,6 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_cascades(int(preset["cascades"]), path) and held
 	held = write_anti_aliasing(str(preset["anti_aliasing"]), path) and held
 	held = write_cache_max(int(preset["cache_max"]), path) and held
-	if preset.has("warm_up"):
-		held = write_warm_up(str(preset["warm_up"]), path) and held
 	held = write_model_textures(str(preset.get("model_textures", TEXTURES_DEFAULT)), path) and held
 	if preset.has("character_textures"):
 		held = write_character_textures(str(preset["character_textures"]), path) and held
