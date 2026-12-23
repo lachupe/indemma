@@ -10,11 +10,12 @@ verification: {"measurement": "before/after floor solve of all rooms: 120824 has
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_land_compile tests.test_land_reading_first tests.test_crest_compile"
 deep_check: "none: the before/after solve of all rooms covers the real map"
-implementers: ["FIX.1385: rooms beside a hill", "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"]
 stage: "in-progress"
 branch: "fix/1385-beside-a-hill-1223"
 worktree: "happy-chaum-46033a"
 assignment: {"session": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf", "name": "FIX.1385: rooms beside a hill", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "happy-chaum-46033a", "branch": "fix/1385-beside-a-hill-1223", "started": "2026-12-23T16:34:45Z"}
+implementers: ["FIX.1385: rooms beside a hill", "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"]
+review: {"reviewer": "Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)", "model": "opus", "day": "2026-12-23", "sha": "84fd77540f97", "verdict": "land", "check": ["test_land_compile.py"], "remaining": "pictures after the bake; odd steps FIX.1584; side pieces FIX.1576", "source": "subagent report to session FIX.1385, 2026-12-23: LAND for 84fd77540f; proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground", "topic": {}, "recorded_by": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"}
 ---
 
 # FIX.1385 — A room whose name only mentions a hill is lifted as the hill itself
@@ -78,3 +79,15 @@ Cause, proven: two halves. The name rule took a hill word anywhere in a name, an
 ## List of 51 and final floors, 2026-12-23
 
 Final tip 84fd77540f, solved again after the review's two corrections (113593 stays, 118185 leaves): 120824 14.6, no lift; 120823 14.3; 120825 13.5; 684 of 27604 rooms move more than 0.3 (392 up, 292 down), each with a reason. Off by a hand row (8): 4920, 7321, 21662, 118185, 21638, 120824, 118382, 113990; Stay on the hill (20): 20976, 118263, 118659, 13870, 5521, 18445, 113587, 113593, 16014, 16016, 120449, 105515, 120801, 117279, 112951, 120274, 121005, 20472, 119096, 4956; Off the hill by the name rule (23): 118856, 116701, 97468, 110301, 556, 16371, 110596, 111517, 113850, 6946, 7320, 121445, 117332, 1044, 116707, 116697, 120802, 161, 162, 110526, 6646, 117284, 120605. 4956 is the probable 51st, a guess: no hill word in its name. A name beside a hill still counts where the room reads as the top of a cliff or a plateau (113593, 116902, 120279). Odd steps left for the bake: FIX.1584.
+
+## Independent review 2026-12-23 · 84fd77540f97 · Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)
+
+- reviewer: Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)
+- model: opus
+- day: 2026-12-23
+- sha: 84fd77540f97
+- verdict: land
+- check: test_land_compile.py
+- remaining: pictures after the bake; odd steps FIX.1584; side pieces FIX.1576
+- source: subagent report to session FIX.1385, 2026-12-23: LAND for 84fd77540f; proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground
+- recorded_by: d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf
