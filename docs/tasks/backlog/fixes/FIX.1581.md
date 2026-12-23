@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Red on main 2026-12-23
 
 Test: tests/instance_cache_smoke.gd. Red on main c63e3ed04 (source A: rented machine, session c330392c, board 398f74604f84) and main 0206afb274 (source B: arch map tier). Failing: node count 11366 against 9861. B also logs 'Parameter "material" is null'; FIX.1564 landed at 9035799eb6 to fix ore-vein material nulls, so check whether B's null is another source. Related: PERF.206 (open, its own instance_cache red at room 117616), FIX.1484.
+
+## Cause 2026-12-23
+
+Still red on main 40913fddfe on arch and, in four earlier runs, on the rented machine: 11365 against 9860, only in the case 'bounded', cached == fresh green everywhere. A census of the window's children at both counts: the 1505 nodes are all SideDraw's (1205 against 2710), every other child is the same. Since PERF.205 (1439a2b100) a released frame is judged at SideDraw's next turn by FrameCache.keeps(), which also counted an entry only built ahead; the reach puts one in between, so the walls of the visit let go stayed or went by which came first. Cure: only an entry the body has been in holds walls (keeps_visited). side_release_smoke has the case, red without the cure. Null material: not in the arch run of 40913fddfe; in warm_kinds_smoke it comes from tools/warm_kinds_census.gd:182, piece.free() of a piece that alone holds its material.
