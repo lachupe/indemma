@@ -47,8 +47,9 @@ MODEL_FILES = (".glb", ".gltf", ".fbx", ".obj")
 JOB_FILES = (*MODEL_FILES, ".zip")
 PICTURE_FILES = (".png", ".jpg", ".jpeg", ".webp")
 PICTURE_STEPS = {"image", "image2image"}
-NOT_JOBS = {"rejected", "tools", "scripts", "raw", "finished", "superseded", "pictures", "installed"}
+NOT_JOBS = {"rejected", "tools", "scripts", "raw", "finished", "superseded", "pictures", "installed", "models", "split", "repair"}
 BODIES = ("assets/creatures/meshy/", "assets/creatures/tripo/")
+DERIVED = re.compile(r"(_LOD\d+|_Far|_Leaves|_Fallen|_Broken)$")
 RES = "res://"
 PIECES = "data/props/imported_pieces.json"
 KITS = "data/props/meshy_kits/*.json"
@@ -96,16 +97,29 @@ def files_under(folder):
     return [os.path.join(where, name) for where, _dirs, names in os.walk(folder) for name in names]
 
 
+def plain_stem(path):
+    """A model file's name without its extension and its working suffix: barn.raw.glb is the raw take of barn.glb."""
+    return re.sub(r"(\.raw|\.cut-for-parts|_double|-raw)$", "", os.path.splitext(os.path.basename(path))[0])
+
+
+def beside(whole):
+    """The pictures that belong to a model file that is a job by itself: its own name in theirs, or its code before a dash."""
+    folder, stem = os.path.dirname(whole), plain_stem(whole)
+    near = [n for n in glob.glob(os.path.join(glob.escape(folder), "*")) if stem in os.path.basename(n)]
+    near += glob.glob(os.path.join(glob.escape(os.path.dirname(folder)), "pictures", glob.escape(stem) + "-*"))
+    return near
+
+
 def job_row(keep, store, path):
     whole = os.path.join(keep, path)
     single = os.path.isfile(whole)
-    names = [whole] if single else files_under(whole)
+    names = [whole, *beside(whole)] if single else files_under(whole)
     tasks = [] if single else tasks_of(whole)
     steps = {str(t.get("step")) for t in tasks}
     models = [n for n in names if n.lower().endswith(JOB_FILES)]
     if not models and (not steps or steps <= PICTURE_STEPS):
         return None
-    pictures = sorted(os.path.relpath(n, keep) for n in names if n.lower().endswith(PICTURE_FILES))
+    pictures = sorted({os.path.relpath(n, keep) for n in names if n.lower().endswith(PICTURE_FILES)})
     sent = [str(v) for t in tasks for v in (t.get("sent") or {}).values() if isinstance(v, str) and v.lower().endswith(PICTURE_FILES)]
     words = " ".join(str((t.get("sent") or {}).get(k, "")) for t in tasks for k in ("prompt", "texture_prompt"))
     return {"source": path, "tool": "meshy-page" if store == "meshy" and not tasks else store, "models": len(models),
@@ -113,13 +127,26 @@ def job_row(keep, store, path):
             "at": str(tasks[0].get("at", ""))[:10] if tasks else "", "sent": sent, "words": words.strip()}
 
 
-def job_folders(folder):
-    """The job folders under one folder of a store: itself when it holds a job, else those below that do, else itself."""
+def job_paths(folder):
+    """The jobs under one folder of a store: itself when it holds one job, the folders below that hold one, or, for a folder of
+    loose downloads, each model file (its finished take before its raw one)."""
     def holds(names):
         return "tasks.jsonl" in names or "model.glb" in names
-    if holds(os.listdir(folder)):
+    names = os.listdir(folder)
+    if holds(names):
         return [folder]
-    return sorted(where for where, _dirs, names in os.walk(folder) if holds(names)) or [folder]
+    below = sorted(where for where, _dirs, inside in os.walk(folder) if holds(inside))
+    if below:
+        return below
+    loose = {}
+    for name in sorted(names, key=lambda n: (plain_stem(n) != os.path.splitext(n)[0], n)):
+        if name.endswith(".glb"):
+            loose.setdefault(plain_stem(name), os.path.join(folder, name))
+    if len(loose) > 1 and "download.glb" not in names:
+        return sorted(loose.values())
+    parts = [os.path.join(folder, n) for n in sorted(names) if os.path.isdir(os.path.join(folder, n)) and not n.startswith("_")]
+    parts = [p for p in parts if os.path.basename(p) not in NOT_JOBS and any(f.lower().endswith(JOB_FILES) for f in files_under(p))]
+    return [folder] if loose or not parts else parts
 
 
 def scan_keep(keep):
@@ -132,7 +159,7 @@ def scan_keep(keep):
             if not os.path.isdir(folder) or name == "tools":
                 continue
             if store != "tripo-studio":
-                found += [(store, f) for f in job_folders(folder)]
+                found += [(store, f) for f in job_paths(folder)]
             elif os.path.isdir(os.path.join(folder, "finished")):
                 found += [(store, f) for f in sorted(glob.glob(os.path.join(glob.escape(folder), "finished", "*.glb")))]
             else:
@@ -149,12 +176,15 @@ class Links:
     def __init__(self, root, sources, tasks):
         self.root = root
         self.sources = set(sources)
+        self.by_plain = {s: s for s in sources}
+        self.by_plain.update({os.path.join(os.path.dirname(s), plain_stem(s)): s for s in sources if s.endswith(".glb")})
         self.tasks = tasks
         self.rows = collections.defaultdict(list)
         self.assets = collections.defaultdict(set)
         self.asset_rows = {}
         self.asset_source = {}
         self.named = collections.defaultdict(set)
+        self.folders = {}
         self.pieces = read(root, PIECES).get("pieces", {})
         self.piece_of = {bare(str(p.get("path", ""))): key for key, p in self.pieces.items()}
         self.records = core.records(root=os.path.join(root, "data", "things"))
@@ -162,6 +192,7 @@ class Links:
         self.read_kits()
         self.read_tiers()
         self.read_provenance()
+        self.read_pieces()
 
     def resolve(self, ref):
         """The job a record's `job`, `source` or file path means: the path itself or the nearest folder above it that is one."""
@@ -171,11 +202,26 @@ class Links:
         if not self.sources:
             return ref if ref.startswith(tuple(s + "/" for s in STORES)) else None
         for start in (ref, *(store + "/" + ref for store in STORES)):
-            path = start
+            path = os.path.join(os.path.dirname(start), plain_stem(start)) if start.endswith(".glb") and start not in self.sources else start
             while "/" in path:
-                if path in self.sources:
-                    return path
+                if path in self.by_plain:
+                    return self.by_plain[path]
                 path = os.path.dirname(path)
+        return self.fitted(ref)
+
+    def fitted(self, ref):
+        """The job beside a file cut from its model by hand: great-gates/fitted/gate.glb is great-gates/gate, and
+        props/statue-bear-states/fallen.glb is props/statue-bear."""
+        parts = os.path.splitext(ref)[0].split("/")
+        for store in ("", *(s + "/" for s in STORES)):
+            if len(parts) < 3 - bool(store):
+                continue
+            group = store + "/".join(parts[:-2])
+            if group + "/" + parts[-1] in self.sources:
+                return group + "/" + parts[-1]
+            near = [s for s in self.sources if os.path.dirname(s) == group and parts[-2].startswith(os.path.basename(s) + "-")]
+            if near:
+                return max(near, key=len)
         return None
 
     def link(self, source, asset):
@@ -188,7 +234,8 @@ class Links:
             for row in record.get("models", []):
                 installed = row.get("installed") if isinstance(row.get("installed"), dict) else {}
                 asset = bare(str(installed.get("asset") or installed.get("path") or ""))
-                source = self.resolve(row.get("source")) or self.tasks.get(str(row.get("task"))) or self.resolve(row.get("job"))
+                source = self.resolve(row.get("source")) or self.tasks.get(str(row.get("task"))) or \
+                    self.resolve("%s/%s" % (row.get("job"), row.get("file")) if row.get("file") else row.get("job"))
                 if asset:
                     self.asset_rows[asset] = (tid, row)
                 if source:
@@ -209,6 +256,9 @@ class Links:
                 if source:
                     self.named[source].add("kit:" + str(kit.get("kit", "")))
                     self.link(source, bare(str((piece or {}).get("path", ""))))
+            whole = kit.get("source_file")
+            if whole and kit.get("dest"):
+                self.folders[kit["dest"].rstrip("/")] = self.resolve(whole.get("path") if isinstance(whole, dict) else whole)
 
     def read_tiers(self):
         for model, body in read(self.root, TIERS).get("bodies", {}).items():
@@ -221,6 +271,22 @@ class Links:
                 if asset.endswith(MODEL_FILES) and "texture_variants" not in asset and asset not in self.asset_source:
                     self.link(self.tasks.get(str(row.get("task_id"))) or self.resolve(row.get("source")), asset)
 
+
+
+    def read_pieces(self):
+        """A piece no catalogue gives a source: the file its door leaves were cut from, else its name in its kit's own folder."""
+        for piece in self.pieces.values():
+            asset = bare(str(piece.get("path", "")))
+            if asset in self.asset_source or not self.sources:
+                continue
+            leaves = (piece.get("gem") or {}).get("leaves") if isinstance(piece.get("gem"), dict) else None
+            source = self.resolve((leaves or {}).get("source"))
+            name = os.path.splitext(os.path.basename(asset))[0].lower().replace("_", "-")
+            if not source:
+                near = [s for s in self.sources if os.path.dirname(s) == "meshy/" + str(piece.get("kit"))
+                        and re.sub(r"^\d+-", "", plain_stem(s)) == name]
+                source = near[0] if len(near) == 1 else None
+            self.link(source, asset)
 
 
 def git_line(root, *args):
@@ -357,10 +423,17 @@ def model_entries(root, keep, uses):
         entry["record"] = next(iter(sorted(named)), "")
         entry["replaced"] = bool(named & installed)
         out.append(described(entry, links))
+    by_source = {e["source"]: e for e in out}
+    by_stem = {os.path.splitext(os.path.basename(a))[0]: e for e in out for a in e["files"]}
     linked = {a for e in out for a in e["files"]}
     loose = {a for a in (*uses, *links.asset_rows, *links.piece_of) if a.endswith(MODEL_FILES) and tool_of(a) and "/low/" not in a}
     for asset in sorted(loose - linked):
         if uses and asset not in uses:
+            continue
+        stem = os.path.splitext(os.path.basename(asset))[0]
+        owner = by_stem.get(DERIVED.sub("", stem)) or by_source.get(links.folders.get(os.path.dirname(asset)))
+        if owner:
+            owner["files"].append(asset)
             continue
         entry = entry_of(links.asset_source.get(asset, ""), tool_of(asset))
         entry["files"] = [asset]
