@@ -82,6 +82,10 @@ compares new with new.
 - The new part costs about 4 to 5 ms a room.
 - `tools/land_package.sh` prints the rooms before its merges, so with the old tool: the first package has two formats and gives no word.
 
+Review of 2026-12-23 (two rounds, LAND at 82bb25537f): added water's flow, marsh and sea, the way cave rock faces, and cases for the envelope and water.
+Known limits it left: rock re-triangulated between the same points still prints the same; renumbered water bodies in an instance's frame
+read as changed; no test changes a house plan, a sea flag, a rock's facing, or light other than gloom.
+
 ## Handoff / resume
 
 Next action: independent review, landing gate, hand-over to the coordinator. No bake needed.
