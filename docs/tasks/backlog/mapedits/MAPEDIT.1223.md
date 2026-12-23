@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1223"
+owner: "unassigned"
 request_id: "f2e23c31e4e140ddee0127f33685637d"
 requested_at: "2026-11-25T23:44:18Z"
 implementers: ["dc6f0fce-9fce-4758-b8dc-f789a6d93c33", "mapedit-1223"]
-stage: "in-progress"
-branch: "claude/mapedit-1223-540c3e"
-worktree: "mapedit-1223-540c3e"
-assignment: {"session": "dc6f0fce-9fce-4758-b8dc-f789a6d93c33", "name": "mapedit-1223", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1223-540c3e", "branch": "claude/mapedit-1223-540c3e", "started": "2026-12-23T19:27:10Z"}
 ---
 
 # MAPEDIT.1223 — this is a barn, not a city. We need better inner kits
