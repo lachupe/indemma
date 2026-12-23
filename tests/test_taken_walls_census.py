@@ -1,11 +1,8 @@
-import os
-import tempfile
 import unittest
 from unittest import mock
 
 import numpy as np
 
-from bake.side_pieces import side_pieces_file
 from bake.side_pieces.side_pieces_file import RECORD
 from bake.tools import taken_walls_census as census
 from bake.verification import checks
@@ -70,12 +67,8 @@ class TakenWalls(unittest.TestCase):
     def test_the_release_check_names_a_taken_wall_and_a_silent_side(self):
         for held, count in (({}, 1), ({"10:south|": "stretch"}, 1), ({"10:south|": "gem"}, 0)):
             asked = []
-            with tempfile.TemporaryDirectory() as folder:
-                with open(os.path.join(folder, "side_pieces.bin"), "wb") as handle:
-                    handle.write(b"-")
-                shipped = mock.Mock(folder=folder, edges=lambda: table(0.0))
-                with mock.patch.object(side_pieces_file, "of_bytes", return_value=laid(["kit_wall"], held)):
-                    checks.verify_own_walls(shipped, lambda ok, _told, name, found, asked=asked: asked.append((bool(ok), name, found)))
+            shipped = mock.Mock(edges=lambda: table(0.0), side_pieces=lambda held=held: laid(["kit_wall"], held))
+            checks.verify_own_walls(shipped, lambda ok, _told, name, found, asked=asked: asked.append((bool(ok), name, found)))
             self.assertEqual(asked, [(not count, "own_walls", count)])
 
     def test_the_finish_and_posts_of_a_wall_take_no_stretch(self):

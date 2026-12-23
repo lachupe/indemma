@@ -1944,7 +1944,7 @@ def course_stones(kind, width, top, key, f, beside=None, span=None):
     dry-stone wall's lay_stone_wall() and stack_walls() to `top`, the course's height beside the window) on a straight side through the window,
     so the cover is the same stones, sizes and tints as the course it closes. A course of growth or rock whose tallest piece `beside` the window
     (lower_beside(): the lower of the two sides') stands over that laying gets one more piece as wide, as high and as deep in the ground as
-    that one (tall_piece(), FIX.1517). Only with `span` (a concealed way's frame gap, covered_span(), FIX.1519) does the cover run across that
+    that one (tall_piece(), FIX.1517), and one lower than that laying lowers it: the cover stands out from neither neighbour. Only with `span` (a concealed way's frame gap, covered_span(), FIX.1519) does the cover run across that
     span and fill the slits its laying leaves. Rows [mesh, variant, x, z, y, w, h, yaw, rgb] in the window's frame: x along the side from its
     middle, z up from its floor, y across; w the footprint diameter, as the side tiles carry them."""
     from bake.side_pieces import side_variants
@@ -1974,9 +1974,11 @@ def course_stones(kind, width, top, key, f, beside=None, span=None):
                 q = make(g, rng, kind, "cover", uc, step + 0.06, line(g, kind, uc))
                 if ps:
                     q.h = min(q.h, max(p.h for p in ps))
-                ps.append(rubble_of(rng, q) if kind == "ruined_wall" else q)
+                ps.append(rubble_of(g, rng, q) if kind == "ruined_wall" else q)
     if beside and natural(kind):
         tall = tall_piece(g, width, beside, -left)
+        for p in ps:
+            p.h = min(p.h, tall.z + tall.h - p.z)
         if tall.z + tall.h > max((p.z + p.h for p in ps), default=0.0):
             ps.append(tall)
     return [[p.mesh, int(side_variants.choose(p.mesh, p.kind, key, p.x, p.y, False)[0]), round(p.x, 3), round(p.z, 3),

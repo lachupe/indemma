@@ -13,7 +13,7 @@ from bake.layout_py import overlay_reads
 from bake.room_rules.model_pool import godot_hash
 from bake.room_rules.room_facts.world import kind_of
 from bake.room_tiles import kinds
-from bake.shared import game_file, mapxml
+from bake.shared import game_file, keyed_table, mapxml
 from bake.shared.grid import CELL_UNITS
 from bake.shared.keys import room_key
 from bake.shared.paths import ROOT
@@ -123,8 +123,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     with gzip.open(os.path.join(args.world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
-    with open(os.path.join(ROOT, "data", "props", "rules.json"), encoding="utf-8") as handle:
-        rules = json.load(handle)["kinds"]
+    rules = keyed_table.load(os.path.join(ROOT, keyed_table.RULES))["kinds"]
     with gzip.open(os.path.join(args.world, "rooms.json.gz"), "rt", encoding="utf-8") as handle:
         facts = json.load(handle)["rooms"]
     named = {str(room.id): room_key(str(room.id), room.server) for room in mapxml.rooms_of(args.map or mapxml.default_map())}
