@@ -448,15 +448,15 @@ def world_rooms(layout, mm, keys, overlay):
 def plates_of(owners):
     from bake.ground_owners import ground_owners
     plates, held = {}, {}
+    laid = ground_owners.world_cells_laid(owners)
     for rid, (frame, storey, rect) in owners.rooms.items():
-        floor = ground_owners.drawn_when(owners, rid).startswith(ground_owners.FLOOR)
         if frame != WORLD:
-            if floor and frame in owners.frame_lands:
+            if frame in owners.frame_lands and ground_owners.drawn_when(owners, rid).startswith(ground_owners.FLOOR):
                 held.setdefault(frame, []).append(rid)
             continue
         if storey != 0 or ground_owners.land_draws(owners, rid):
             continue
-        if floor:
+        if ground_owners.land_waits(owners, rid, laid):
             held.setdefault(WORLD, []).append(rid)
         else:
             plates[rid] = rect

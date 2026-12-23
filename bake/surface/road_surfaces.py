@@ -25,8 +25,12 @@ and condition (ROAD_CONDITIONS), by the first rule that says one:
   6. "terrain": TERRAIN_DEFAULT (the looks the land drew before: an earth road, the hills' gravel).
 The condition, where nothing says it: the nearest along the road, the area's sure vote, else `kept` on a street and `worn` elsewhere.
 
+The road that runs into a town drawn beside its rooms (world.json `surface.paint.site_roads`, `town`: bake/paint/site_roads.py) is the most used
+there: used_most() wears its earth to deep ruts, whatever rule named it, from the room at the gate to the town's own cell.
+
 cells(): each road room's cell, then the cells round them with none (the corridors between the rooms' plates that a way crosses) take the
-nearest road cell's, over SPREAD rings; cover_stage writes them into the region texel (cover_codecs.pack_region()).
+nearest road cell's, over SPREAD rings; way_cells() wears the towns' roads after that, in their own cells alone, so no land beside them takes
+another way for it; cover_stage writes them into the region texel (cover_codecs.pack_region()).
 """
 from __future__ import annotations
 
@@ -282,6 +286,24 @@ def floor_condition(surface, condition, state):
     return floor if order.index(floor) > order.index(condition) else condition
 
 
+TRODDEN = ("dirt", "grassy")
+
+
+def used_most(roads, site_roads):
+    """`roads` (decide()'s, changed in place) with the road into each town worn as the most used: earth is `rutted`, and no such road is `kept` or
+    `overgrown`; stone, gravel and a ruined road stay what they are. Returns {town's cell (x, y): its road}, of two roads into one the more ruts."""
+    towns = {}
+    for site in site_roads:
+        rid = site["room"]
+        if not site["town"] or rid not in roads:
+            continue
+        surface, condition, basis = roads[rid]
+        roads[rid] = ("rutted" if surface in TRODDEN else surface, "worn" if condition in ("kept", "overgrown") else condition, basis)
+        cell = tuple(site["cell"])
+        towns[cell] = max(towns.get(cell, roads[rid]), roads[rid], key=lambda road: cc.ROAD_ROWS[road[0]][7])
+    return towns
+
+
 def cells(placed, roads, shape, spread=SPREAD):
     """{(column, row): (surface number, condition number)}: each road room's cell (`placed` [(id, cell, priority)], the smaller priority
     wins), then the cells with none round them, ring by ring over `spread` rings, the nearest road cell's (a side neighbour before a corner
@@ -308,6 +330,16 @@ def cells(placed, roads, shape, spread=SPREAD):
         for n, (_d, v) in grown.items():
             out[n] = v
         taken = set(grown)
+    return out
+
+
+def way_cells(placed, roads, site_roads, box, shape):
+    """cells() of the rooms' ways as decided, then the most used roads (used_most(), which changes `roads`) in the cells of their own rooms and of
+    their towns: what a neighbour takes never turns on the wear."""
+    out = cells(placed, roads, shape)
+    towns = used_most(roads, site_roads)
+    placed = placed + [(cell, (cell[0] - box["west"], box["north"] - cell[1]), 0) for cell in towns]
+    out.update(cells(placed, {**roads, **towns}, shape, spread=0))
     return out
 
 

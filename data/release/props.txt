@@ -2520,6 +2520,11 @@ quaternius-pirate-kit/Ship_Large_Atlas_Pirate.png
 quaternius-pirate-kit/Ship_Small.gltf
 quaternius-pirate-kit/Ship_Small_Atlas_Pirate.png
 quaternius-village/Round_Window.glb
+tevy-plants/Tevy_Water_Lily_Pads.glb
+tevy-plants/Tevy_Water_Lily_Pads_LOD1.glb
+tevy-plants/Tevy_Water_Lily_Pads_LOD2.glb
+tevy-plants/Tevy_Water_Lily_Pads_lily_levels_color.png
+tevy-plants/Tevy_Water_Lily_Pads_lily_levels_normal.png
 tevy-shrubs/Tevy_Bilberry_Bush.glb
 tevy-shrubs/Tevy_Bilberry_Bush_LOD1.glb
 tevy-shrubs/Tevy_Bilberry_Bush_LOD2.glb

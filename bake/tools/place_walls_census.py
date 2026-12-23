@@ -1235,7 +1235,7 @@ def load_census_world(world_dir_, map_path, overlays_dir):
     table = pw.read_edges(os.path.join(world_dir_, "edges.json.gz"))
     from bake.side_pieces import side_kits
     side_kits.use(table)
-    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), landform_field.hill_of(world_dir_))
+    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(world_dir_))
     smi_.load(world, table, overlays_dir)
     world["census_edges"] = {e["key"]: e for e in table["edges"]}
     world["frame_worlds"] = {fid: frame_world(world, frame) for fid, frame in (table.get("frames") or {}).items()}

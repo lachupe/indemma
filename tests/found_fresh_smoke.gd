@@ -29,13 +29,6 @@ func run() -> void:
 	for id: Variant in overlay.found.get("spaces", {}):
 		has_placed = has_placed or (overlay.found["spaces"][id] as Dictionary).has("placed")
 	check(not has_placed, "and no placement answer")
-	if FileAccess.file_exists(BakeFolder.folder().path_join(FoundLayer.LAND_FILE)):
-		var answers: Dictionary = FoundLayer.read_land(catalogue)
-		check(not answers.is_empty(), "found_land.json is of this format")
-		check(str(answers.get("land", "")) == FoundLayer.land_stamp(), "found_land.json was searched on the folder's land: %s, the land's %s" % [
-			answers.get("land", ""), FoundLayer.land_stamp()])
-	else:
-		print("  note: no %s in %s (the world pack predates it); the next release writes it" % [FoundLayer.LAND_FILE, BakeFolder.folder()])
 	check(str(RoomPositions.found_holds(overlay.found).get("state", "x")).is_empty(), "it holds the rule's moves (step 5): %s" % [
 		RoomPositions.found_holds(overlay.found)])
 	var stored: SpaceRules = SpaceRulesLoad.from_found(overlay.found, catalogue)

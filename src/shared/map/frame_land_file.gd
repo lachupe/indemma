@@ -221,6 +221,10 @@ func shell_plane(frame: StringName, storey: int) -> Dictionary:
 		_caps.erase(_caps.keys()[0])
 	return said
 
+func wet_at(frame: StringName, lattice: Vector2, body_id: int) -> bool:
+	var index: int = index_of(frame, lattice)
+	return index >= 0 and plane_at_index(frame, 1, index) != ROCK and plane_at_index(frame, 3, index) == body_id
+
 func way_out_cells(frame: StringName) -> Array:
 	var found: Variant = (header.get("ways_out", {}) as Dictionary).get(str(frame)) if loaded else null
 	return found as Array if found is Array else []

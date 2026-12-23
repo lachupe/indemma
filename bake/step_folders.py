@@ -76,6 +76,8 @@ GODOT_CACHE_FILES = frozenset((
 GODOT_CACHE_DIRS = frozenset(("editor", "imported", "shader_cache"))
 GODOT_IMPORTED_FILE = re.compile(r"^.+-[0-9a-f]{32}\.[A-Za-z0-9_.]+$")
 CACHE_KINDS = ("native", "bake-calls", "bake-tasks")
+CALL_CACHES = CACHE_KINDS[1:]
+CACHE_LEFTOVER = re.compile(r"^.+\.pkl\.[0-9]+\.part$")
 
 
 class Broke(RuntimeError):
@@ -392,10 +394,16 @@ def _cache_listing(cache_dirs):
             for name in files:
                 full = os.path.join(base, name)
                 allowed = (kind == "native" and depth == 0 and name.endswith(".so")) or (
-                    kind in ("bake-calls", "bake-tasks") and depth == 1 and name.endswith(".pkl"))
+                    kind in CALL_CACHES and depth == 1 and name.endswith(".pkl"))
                 if os.path.islink(full) or not allowed:
                     out[full] = _entry(full)
     return out
+
+
+def _swept(path, now, cache_dirs):
+    """Whether `path` is a killed run's half-written cache entry that the step's own prune removed (call_cache.TaskStore.prune()): gone, never new."""
+    base, name = os.path.split(path)
+    return path not in now and bool(CACHE_LEFTOVER.match(name)) and any(kind in CALL_CACHES and os.path.dirname(base) == at for kind, at in cache_dirs)
 
 
 def prepare(work, tag, argv=()):
@@ -521,8 +529,9 @@ def _outside_problems(work, tag, record=None):
     if before.get("store"):
         now.update(_store_listing(before["store"], skip=base))
     now.update(_godot_listing(before.get("godot"), strict=before.get("godot_strict", False)))
-    now.update(_cache_listing(before.get("caches", ())))
-    problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
+    cache_dirs = before.get("caches", ())
+    now.update(_cache_listing(cache_dirs))
+    problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now) if not _swept(path, now, cache_dirs)]
     written = _kinds_since(before["seq"])
     wrote = set(written) | set((record or {}).get("written", ()))
     problems += ["wrote piece kind %s, which it does not declare" % kind for kind in sorted(wrote) if kind not in kind_writes(tag)]
@@ -1082,6 +1091,27 @@ def say(text):
     print(text, flush=True)
 
 
+FAIL_PREFIX = "FAIL: "
+CRASH_MARK = "Traceback (most recent call last):"
+LOG_TAIL = 25
+
+
+def failure_report(log_path, tail=LOG_TAIL):
+    """The lines that say why a failed step failed: every FAIL line of its log with their number, else the end of the log; the end too when the log holds a traceback."""
+    try:
+        with open(log_path, encoding="utf-8", errors="replace") as handle:
+            lines = handle.read().splitlines()
+    except OSError:
+        return ["no log at %s" % log_path]
+    failed = [line for line in lines if line.startswith(FAIL_PREFIX)]
+    if failed:
+        shown = ["%d %s failed, every FAIL line of %s:" % (len(failed), "check" if len(failed) == 1 else "checks", log_path), *failed]
+        if any(line.startswith(CRASH_MARK) for line in lines):
+            shown += ["the step also crashed (a traceback is in its log); the end of its log:", *lines[-tail:]]
+        return shown
+    return ["the end of its log %s:" % log_path, *lines[-tail:]]
+
+
 def lock_path():
     """The shared bake lock's file: BAKE_LOCK, else <storage>/bake.lock (bake/release.sh, tools/package_locks.sh take the same)."""
     return common.env("BAKE_LOCK") or os.path.join(paths.storage(), "bake.lock")
@@ -1165,8 +1195,6 @@ def run(tag, work, command, manual_from=None, recalculate=False):
     env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
     if recalculate:
         env["MUME_BAKE_CALL_CACHE"] = "off"
-        if code.entry == recipe.WORLD_BAKE:
-            command = [*command, "--story-cache=off"]
     if tag not in OUTSIDE:
         env["TMPDIR"] = tmp
         env["SCRATCH"] = tmp
@@ -1560,6 +1588,7 @@ def main(argv=None):
     five = sub.add_parser("keep-good")
     five.add_argument("--work", required=True)
     five.add_argument("--label", required=True)
+    sub.add_parser("failure").add_argument("log")
     four = sub.add_parser("sweep")
     four.add_argument("--except", dest="spared", default="")
     a = parser.parse_args(argv)
@@ -1568,6 +1597,9 @@ def main(argv=None):
     if a.what in ("run", "try", "try-all", "recalculate") and os.environ.get(fault.ENV):
         print("step_folders: refused with %s set: only a look-ahead passes a fault, and it starts its steps itself" % fault.ENV, file=sys.stderr)
         return 5
+    if a.what == "failure":
+        print("\n".join(failure_report(a.log)))
+        return 0
     if a.what == "recalculate":
         return try_all(a.work, start=a.step or a.start, stop=a.step, map_path=a.map, cold=True, recalculate=True)
     if a.what == "run":

@@ -37,6 +37,22 @@ func run() -> void:
 				and PropArrangement.spots(plan, NORMALS, walls, open, shut, false, Vector2(0.5, 0.75)) == before,
 				"%s, ways %s: a room of a cell or less stands them as before (%d)" % [plan, open, before.size()])
 	check(PropArrangement.spots(plans[0], NORMALS, walls, shut, shut).size() == 12, "Against four walls of a cell: twelve")
+	check(PropArrangement.pier_words("in the water", "an abandoned pier") and not PropArrangement.pier_words("by the wall", "a pier")
+		and not PropArrangement.pier_words("in the water", "a flooded cavern"), "Pillars in the water of a pier are its piles")
+	for count: int in [3, 5]:
+		var line: Array[Vector3] = positions(PropArrangement.pier(count, through, "planks in an S-shape landing"))
+		var straight: Array[Vector3] = positions(PropArrangement.pier(count, through, "a pier"))
+		check(line.size() == count and straight.size() == count and closest(line) >= 2.0, "A pier of %d stands %d piles apart" % [count, line.size()])
+		check(straight.all(func(at: Vector3) -> bool: return is_equal_approx(at.x, straight[0].x)), "Straight where the words bend nothing: %s" % str(straight))
+		check(line.any(func(at: Vector3) -> bool: return at.x > straight[0].x + 0.5) and line.any(func(at: Vector3) -> bool: return at.x < straight[0].x - 0.5),
+			"An S swings to both sides: %s" % str(line))
+		var one_side: Array[bool] = [false, true, true, false]
+		var beside: Array[Vector3] = positions(PropArrangement.pier(count, one_side, "planks in an S-shape landing"))
+		check(beside.all(func(at: Vector3) -> bool: return at.x <= -1.5), "A way in the east: the piles stand to the west: %s" % str(beside))
+		var all_open: Array[bool] = [true, true, true, true]
+		var crossed: Array[Vector3] = positions(PropArrangement.pier(count, all_open, "planks in an S-shape landing"))
+		check(crossed.size() == count and crossed.all(func(at: Vector3) -> bool: return absf(at.x) >= 1.5 and absf(at.z) >= 1.5),
+			"Ways on every side: no pile on a line from the middle to one: %s" % str(crossed))
 	for around: int in [4, 6, 8, 10]:
 		var ring: Array[Vector3] = positions(PropArrangement.spots({"kind": "centre", "plural": true, "count": around}, NORMALS, walls, shut, shut))
 		check(ring.size() == around and closest(ring) >= PropArrangement.RING_APART - 0.01,

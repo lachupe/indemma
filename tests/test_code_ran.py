@@ -1,6 +1,8 @@
 """The one code rule (bake/shared/code_ran.py, PERF.91 B1): which code a result ran, recorded at run time, and the contract that no
 memo hides code from a record."""
 import ast
+import importlib
+import itertools
 import json
 import os
 import subprocess
@@ -16,11 +18,20 @@ sys.path.insert(0, ROOT)
 
 from bake.shared import code_ran, store  # noqa: E402
 
+SECONDS = itertools.count(1)
+
+
+def timed(path):
+    second = next(SECONDS)
+    os.utime(path, (second, second))
+
 
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as handle:
         handle.write(textwrap.dedent(text))
+    timed(path)
+    importlib.invalidate_caches()
 
 
 class Fixture(unittest.TestCase):
@@ -82,6 +93,7 @@ class Fixture(unittest.TestCase):
             text = handle.read()
         with open(self.path(name), "w") as handle:
             handle.write(text.replace(old, new))
+        timed(self.path(name))
 
 
 class Record(Fixture):
@@ -98,6 +110,8 @@ class Record(Fixture):
             stamp = os.stat(path)
             write(path, '"""Documentation"""\ndef step(x):\n    return x + 2\n')
             os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+            while os.stat(path).st_ctime_ns == stamp.st_ctime_ns:
+                os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
             self.assertFalse(code_ran.unchanged(recorded, self.root))
         os.unlink(os.path.join(self.root, "source-sums.json"))
         with unittest.mock.patch.dict(code_ran._FILE_SUMS, {}, clear=True), code_ran.source_cache(self.root):
@@ -344,9 +358,10 @@ class Record(Fixture):
         reader = unittest.mock.Mock()
         reader.step.return_value = {"code": "current"}
         reader.all.return_value = {}
+        reader.field.return_value = {"mm:1": 1}
         with code_ran.step("consumer"):
             people_pieces.rows_of(reader)
-            stair_pieces.ids_of(reader, {})
+            stair_pieces.ids_of(reader)
             used = code_ran.code()
         self.assertIn("bake/people/people_pieces.py", used)
         self.assertIn("bake/layout_rooms/kinds.py", used)
@@ -752,7 +767,6 @@ CONTAINERS = ("Dict", "List", "Set")
 MUTATORS = {"setdefault", "append", "update", "add", "extend", "clear", "pop", "popitem", "insert", "remove", "discard"}
 STATE_NOT_MEMOS = {
     ("bake/land/arda_cache.py", "_MEMORY"): "the Arda cache's pickled entries, each with the code set of its making, checked on a hit (arda_cache._fetch)",
-    ("bake/land/reads_before_windows.py", "_BEFORE_WINDOWS"): "the frozen reads of one context, replaced when the context changes",
     ("bake/room_rules/room_facts/reads.py", "_STACK"): "the stack of the room whose facts are read",
     ("bake/surface/cover_field.py", "SOLVING"): "the window handed to the tile jobs",
     ("bake/side_pieces/side_kits.py", "LOOKS"): "the look rows of one run",
@@ -965,9 +979,13 @@ class ImportData(Fixture):
         pieces = store.Store(os.path.join(self.root, "pieces.sqlite"))
         self.addCleanup(pieces.close)
         with pieces.tx() as tx:
-            state = code_ran.Kept(tx, "changed", None).settle(tx, run)
+            with unittest.mock.patch("builtins.print") as said:
+                state = code_ran.Kept(tx, "changed", None).settle(tx, run)
             self.assertEqual(state.partition("|")[0], "")
             self.assertEqual(tx.keys("changed.code"), [])
+        line, = (call.args[0] for call in said.call_args_list)
+        self.assertIn("changed: NO CODE SET KEPT", line)
+        self.assertIn("table.json", line)
 
     def test_fork_handoff_preserves_the_read_time_sum(self):
         loader = self.write_loader()

@@ -41,10 +41,13 @@ from bake.planes import building_fronts as bf
 from bake.shared import call_cache, lexicon
 from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs
 from bake.side_pieces import side_houses as sh, side_miniature
+from bake.side_pieces.hold_proofs import OPEN_HELD
 from bake.water import fall_cliff as fc
 from bake.rooms import drawn_sides
 from bake.shared import words
 from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, unstated
+
+WATER_GROUND = vocab.terrain("water")
 
 SIDES = pw.SIDES
 SCHEMA = 2
@@ -209,6 +212,7 @@ ARCH_FLANK = 2.5
 GATE_SAID = re.compile(r"\b(?:gates?|wickets?)\b")
 STILE_SAID = re.compile(r"\bstiles?\b")
 ARCH_SAID = re.compile(r"\b(?:arch\w*|gateways?)\b")
+DOORWAY_SAID = re.compile(r"\b(?:door\w*|portals?)\b")
 FREE_SAID = re.compile(r"\b(?:free-?\s?standing|stands? (?:alone|free|by itself|on its own)|alone|by itself|on its own)\b")
 RUIN_SAID = re.compile(r"\b(?:ruin\w*|broken|crumbl\w*|collapsed|fallen|shattered|tumbled)\b")
 WOOD_SAID = re.compile(r"\b(?:wooden|timber|wood|log|carved wood\w*)\s+(?:[a-z-]+\s+)?(?:arch|archway|gateway|gate)\b")
@@ -846,6 +850,13 @@ def twin_of(rooms, e, segs):
     return (here[0]["key"], True) if here else (None, False)
 
 
+def hand_segments(world, fine, segs):
+    hands = {e["key"]: (hand_of(world.get("hand_sides"), faces_of(world, e)) or ("",))[0] for e in fine}
+    on_line = {(s["p"], s["q"], s["z"], s["deck"]): s["key"] for s in segs}
+    return [s for e in fine if hands[e["key"]] for s in pw.segments(world, [e])
+            if hands[on_line[(s["p"], s["q"], s["z"], s["deck"])]] != hands[e["key"]]]
+
+
 def compose(world, edges):
     """The whole pass. Returns {"sides": {edge key: record}, "runs": {run id: record}, "reasons": Counter, "counts": {...}}."""
     rooms = world["rooms"]
@@ -909,10 +920,10 @@ def compose(world, edges):
     placed = {}
     places = place_courses(rooms)
     town = town_courses(world, edges)
-    chains = pw.chains_of(segs)
-    for chain in chains:
+    chains = [(c, "") for c in pw.chains_of(segs)] + [([s], ",hand:" + s["key"]) for s in hand_segments(world, fine, segs)]
+    for chain, own_line in chains:
         order, ring = order_chain(chain)
-        rid = run_id(order)
+        rid = run_id(order) + own_line
         keys = [s["key"] for s, _ in order]
         length = CELL * len(order)
         total = defaultdict(float)
@@ -1077,6 +1088,17 @@ def entrance_rule(etype, state, family, said, words, closure_kinds=(), by=""):
     return etype, state, family, None
 
 
+def unnamed_arch(world, e, etype, family, said):
+    """Whether way `e` was typed an archway that nothing names, in a course that grows or is fenced (FIELD_FAMILIES): no arch and no doorway in
+    `said` (the way's own words and its door's names), nor in the words or the name of either room. A way a wall kit carries (`e["doorway"]`) is
+    never one: its opening is cut in a built wall, whatever course the side has. A reading that only guessed a doorway from the room across is no
+    name; such a way is a plain gap in its course (FIX.1600)."""
+    if etype != "archway" or family not in FIELD_FAMILIES or e.get("doorway"):
+        return False
+    told = [said] + [("%s %s" % (room.get("name") or "", room.get("text") or "")).lower() for _, room, _ in faces_of(world, e)]
+    return not any(ARCH_SAID.search(text) or DOORWAY_SAID.search(text) for text in told)
+
+
 OPEN_COURSED = ("rock", "hedge", "stone", "fence")
 
 
@@ -1116,8 +1138,16 @@ def along_of(room, side, at):
     return round(at[k] - (p[k] + q[k]) / 2.0 * CELL, 3)
 
 
+def model_bodies(rooms, edges):
+    return {(pw.corners_of(rooms[f["room"]], f["dir"]), rooms[f["room"]].get("z", 0), f["space"]): f["room"]
+            for f in bf.fronts_of(edges)
+            if f.get("model_file") and f.get("space") and not (f.get("hand") or {}).get("drop")
+            and rooms.get(f["room"], {}).get("terrain") in WATER_GROUND}
+
+
 def plan_openings(world, edges, sides, placed, ends, reasons):
     rooms, drops = world["rooms"], fc.drop_sides(edges, lambda e: faces_of(world, e))
+    bodies = model_bodies(rooms, edges)
     for e in edges:
         walled = sk.decide(world, e) if e.get("doorway") else None
         lone = sk.lone_face(world, e, way=True) if walled == "client" and e["key"] not in sides else None
@@ -1137,6 +1167,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             reasons[code] += 1
             continue
         rid, room, side = faces[0]
+        if bodies.get((pw.corners_of(room, side), room.get("z", 0), (e.get("portal") or {}).get("space")), rid) != rid:
+            sides[e["key"]] = {"reason": OPEN_HELD}
+            reasons[OPEN_HELD] += 1
+            continue
         frame = "land" if rid in rooms else "plate"
         p, q = pw.stretch_of({r: v for r, v, _ in faces}, e)
         length = math.hypot(q[0] - p[0], q[1] - p[1]) * CELL
@@ -1162,11 +1196,13 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             state = "locked"
         if wk == "door" and by in ("terrain", "neighbours"):
             etype = "doorway"
-        flank, free = None, False
+        flank, free, unnamed = None, False, False
         if not secret and walled != "lay":
             said = " ".join([words_of(world, e)[1], door.get("called") or "", door.get("named") or ""] + [n or "" for n in door.get("names") or ()]).lower()
             kinds = [(e.get(cl) or {}).get("kind") for cl in ("closure_a", "closure_b")]
             before = family
+            unnamed = unnamed_arch(world, e, etype, family, said)
+            etype = "gap" if unnamed else etype
             etype, state, family, flank = entrance_rule(etype, state, family, said, words_of(world, e)[0], kinds, by)
             terr = terrain_pair(world, e)
             if etype in ARCH_TYPES and all(k == "none" for k in kinds) and len(terr) == 2 and all(t == "CITY" for t in terr):
@@ -1219,6 +1255,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                "secret": secret, "plate": plate_pair(world, e)}
         if flank:
             rec["enclosure"]["flank"] = flank
+        if unnamed and etype == "gap":
+            rec["unnamed_arch"] = True
         if e.get("through"):
             rec["through"] = True
         rec = dict(sk.way_through(world, e, rec), lone=True) if lone else sk.way_through(world, e, rec) if walled == "lay" else rec
@@ -1287,7 +1325,7 @@ def land_world(map_path, ground, overlays_dir, table):
     from bake.inputs.spaces import land_floors
     floors, off = {rid: row["floor"] for rid, row in ground.items()}, off_of(ground)
     world = pw.load_world(map_path, land_floors(floors, table.get("frames"), off), overlays_dir, table.get("world"),
-                          {rid for rid, row in ground.items() if row.get("hill")})
+                          {rid for rid, row in ground.items() if row.get("hill")}, {rid: row["dry"] for rid, row in ground.items() if row.get("dry")})
     world["landforms"] = {rid: row["landform"] for rid, row in ground.items() if row.get("landform")}
     world["way_sides"] = way_records.sides(table)
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)
@@ -1339,8 +1377,9 @@ def main(argv=None):
         heights = json.load(handle)
     rooms = heights["rooms"]
     table = pw.read_edges(args.edges)
+    hill, dry = landform_field.hill_and_dry(os.path.dirname(os.path.abspath(args.edges)))
     ground = side_ground.ground_of(drawn_floors(rooms, fixed=heights.get("fixed")), {rid: r["landform"] for rid, r in rooms.items() if r.get("landform")},
-                                   landform_field.hill_of(os.path.dirname(os.path.abspath(args.edges))), off_land(rooms))
+                                   hill, off_land(rooms), dry)
     result = planned(args.map, table, ground, args.overlays)
     print(report_text(result, table["edges"]))
     if args.out:

@@ -63,7 +63,6 @@ def colour(value):
 def room_of(w, rid):
     c = w.catalogue
     patch = w.resolve(rid)
-    terrain = c.field(rid, "terrain", "FIELD")
     own = c.rooms[rid]["exits"]
     exits = {d: exit_of(w, rid, d, own[d]) for d in DIRECTIONS if d in own}
     floor_terrain = w.floors.terrain_of(rid)
@@ -124,7 +123,7 @@ def room_of(w, rid):
         "pool": water.pool_shape(w, rid),
         "maze": w.maze.is_maze(rid),
         "shire": p.region_around(w, [rid]) in p.SMIAL_REGIONS,
-        "watery": terrain in p.WATERY,
+        "watery": p.water_terrain(w, rid) in p.WATERY,
         "wall_look": look.wall_look(materials),
         "wall_tint": colour(look.wall_tint(materials, "")),
         "tint_by_culture": look.tint_by_culture(materials),

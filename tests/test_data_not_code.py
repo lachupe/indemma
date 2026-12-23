@@ -259,7 +259,7 @@ class RoomTilesMigration(unittest.TestCase):
                 with store.tx() as tx:
                     tx.put(kinds.IN, "10|ground", {"stamp": "a10", "code": "c" * 64}, produce.STEP)
                     tx.put_bytes(kinds.GROUND, "10", b"made", produce.STEP)
-                self.assertEqual(produce.kept_stamps(store, "c" * 64, "data/world/bake.json=" + "d" * 16), {})
+                self.assertEqual(produce.kept_stamps(store, "c" * 64, {"data/world/bake.json=" + "d" * 16}), {})
             finally:
                 store.close()
 

@@ -682,7 +682,7 @@ func stand_height(id: String) -> float:
 	return room_floor(id) + (map.storey_of(id) * Grid.LEVEL_HEIGHT if map != null else 0.0)
 
 func ground_under(id: String) -> float:
-	return float(_record(id).get("g", 0.0))
+	return float(_record(id).get("g", room_floor(id)))
 
 func room_floor(id: String) -> float:
 	return float(_record(id).get("f", 0.0))
@@ -795,6 +795,13 @@ func water_sheet(x: float, z: float, id: String) -> float:
 		return NAN
 	var at: Vector2 = quad_index(x, z)
 	return land.surface.water_sheet_at(at.x, at.y, reach)
+
+func water_over(x: float, z: float) -> float:
+	if land.surface == null or land.source != Source.FINE:
+		return NAN
+	var spot: Vector2 = quad_index(x, z)
+	var level: float = land.surface.water_over(spot.x, spot.y)
+	return level if at(x, z) < level else NAN
 
 func relief_scale(id: String) -> float:
 	return float(_record(id).get("s", 1.0))

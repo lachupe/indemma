@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import numpy as np
+
 from bake.shared import vocab
 from bake.edges import kit_face
+from bake.room_rules import wall_packs
 from bake.room_rules.room_facts import look, presentation as p, water, words
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.side_records import boundary, door_models, geometry
@@ -25,10 +28,22 @@ CELL_HALF = 0.5
 CELL_SIZE = 1.0
 FULL_SCALE = 1.0
 RECT_EPSILON = 0.001
+CORNER_DIGITS = 4
 
 
 def snapped(value):
     return kit_face.snapped(float(value))
+
+
+def laid(value):
+    return float(np.format_float_positional(np.float32(value), unique=True, trim="0"))
+
+
+def laid_rect(x, y, w, h):
+    """The row's west, south, width and depth of a rectangle of the layout: its corners are rounded and its size is what lies between them, so
+    two rooms that touch in the layout's float32 numbers lie on one line here; a gap the layout leaves stays (meet.on_one_line() says who meets)."""
+    low, high = ([round(float(v), CORNER_DIGITS) for v in corner] for corner in ((x, y), (float(x) + float(w), float(y) + float(h))))
+    return [*low, *(kit_face.written(round(b - a, CORNER_DIGITS)) for a, b in zip(low, high, strict=True))]
 
 
 def cause_of(step, rid, side):
@@ -37,11 +52,11 @@ def cause_of(step, rid, side):
         return ""
     family = p.cave_masonry(step, rid, side)
     if family:
-        return "cave" if kit_face.available(family) else ""
+        return "cave" if wall_packs.available(family) else ""
     indoors = p.is_indoor(step, rid)
     if kind == "stone" or kind == "rock" and indoors:
         masonry = str(step.resolve(rid).get("masonry", look.default_family(step.catalogue.field(rid, "terrain", ""))))
-        if kit_face.available(masonry):
+        if wall_packs.available(masonry):
             return "building" if indoors else "stone"
     return ""
 
@@ -94,7 +109,7 @@ def row_of(step, rid):
     c, layout = step.catalogue, step.layout
     x, y, w, h = geometry.piece_rect(layout, rid)
     walls = "".join(wall_of(step, rid, side) for side in range(len(SIDES)))
-    return [snapped(x), snapped(y), snapped(w), snapped(h), layout.storey_of(rid), snapped(layout.floor(rid)), snapped(layout.scale_of(rid)), walls,
+    return [*laid_rect(x, y, w, h), layout.storey_of(rid), snapped(layout.floor(rid)), laid(layout.scale_of(rid)), walls,
             step.sky.sky(rid), c.field(rid, "terrain", ""), water_kind(step, rid), world_water(step, rid)]
 
 
@@ -121,8 +136,8 @@ def rings_of(step, frame, rows):
         ring = boundary.ring_inside(step, frame, storey)
         if not ring:
             continue
-        found.append({"storey": storey, "rect": [snapped(part) for part in ring["rect"]], "gate": ring["gate"],
-                      "at": [snapped(part) for part in ring["at"]], "key": boundary.ring_key(frame, ring["room"], storey),
+        found.append({"storey": storey, "rect": laid_rect(*ring["rect"]), "gate": ring["gate"],
+                      "at": [laid(part) for part in ring["at"]], "key": boundary.ring_key(frame, ring["room"], storey),
                       "floor": snapped(floors[storey]), "gate_model": gate_model(step, record)})
     return found
 
@@ -184,7 +199,7 @@ def moved(step, rid):
     scale = layout.scale_of(rid)
     if storey == coord[2] and on_its_cell(rect, coord) and scale >= FULL_SCALE - RECT_EPSILON:
         return None
-    return [snapped(part) for part in rect] + [storey, snapped(min(scale, FULL_SCALE))]
+    return laid_rect(*rect) + [storey, laid(min(scale, FULL_SCALE))]
 
 
 def world_moved(step):

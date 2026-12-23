@@ -180,6 +180,7 @@ class Records(unittest.TestCase):
         import gzip
         import tempfile
 
+        from bake.edge_land import side_way_pieces
         from bake.shared.store import Store
         from bake.ways import seat_pieces, way_export, way_pieces
         folder = tempfile.TemporaryDirectory()
@@ -190,7 +191,8 @@ class Records(unittest.TestCase):
         store = Store(os.path.join(folder.name, "pieces.sqlite"))
         self.addCleanup(store.close)
         with store.tx() as tx:
-            way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}})
+            way_pieces.put(tx, json.loads(json.dumps(ends)))
+            side_way_pieces.put(tx, {"a|b": {"drawer": "kit"}})
             tx.set_step(way_pieces.BY, "ran")
         given = way_records.read(seated_path)
         shell = way_records.taken(store, "shell")
@@ -267,7 +269,7 @@ class Records(unittest.TestCase):
         store = Store(store_path)
         self.addCleanup(store.close)
         with store.tx() as tx:
-            way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {})
+            way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}})
             tx.set_step(way_pieces.BY, "ran")
             tx.put(way_receipts.SEAT_FIELD, way_receipts.PATHS, {}, "test")
         hand_receipts.put_book(store, hand_receipts.new_book(), hand_receipts.SIDES)

@@ -1,17 +1,11 @@
-"""The planes tiles as pieces (PERF.76): tiles of planes_faces_stage.TILE_CELLS solved in the colours' order (tiles_of()), each reading
-its land, water and rooms within planes_faces.READ_CELLS of its cells, so a changed room wakes the tiles within that reach only, and a
-re-solved tile moves only tiles of later colours near it. A made-up stage on the real PieceKeep and tiles_side_by_side(): each tile's
-solve reads the rooms and the land within the reach, as the tiles before it left it, and writes its cells eased into a ring of
-planes_faces.MARGIN cells round them.
+"""The planes tiles' order (PERF.76): tiles of planes_faces_stage.TILE_CELLS solved in the colours' order (tiles_of()), each reading its land and
+rooms within planes_faces.READ_CELLS of its cells, on tiles_side_by_side() with a made-up solve; and the parts of the whole map their windows
+share. What wakes a kept tile: tests/test_planes_tile_keys.py.
 
     python3 -m unittest tests.test_planes_pieces
 """
-import hashlib
-import json
 import os
 import sys
-import tempfile
-import types
 import unittest
 from unittest import mock
 
@@ -21,11 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.planes import planes_faces_stage as pfs  # noqa: E402
-from bake.planes import planes_keep  # noqa: E402
+from bake.planes import planes_keep, tile_laying  # noqa: E402
 from bake.planes import planes_faces as pf  # noqa: E402
-from bake.planes.planes_context import PlanesContext, WorldKeep  # noqa: E402
-from bake.shared import store as store_mod  # noqa: E402
-from bake.shared.grid import FINE  # noqa: E402
 
 R = pf.READ_CELLS
 SIZE = pfs.TILE_CELLS
@@ -58,11 +49,6 @@ def rows_cols(cells, grow):
             min(x1 + grow + 1, BOX["east"] + 1))
 
 
-def land_key(world, cells):
-    j0, j1, i0, i1 = rows_cols(cells, R)
-    return hashlib.sha256(np.ascontiguousarray(world[j0:j1, i0:i1]).tobytes()).hexdigest()
-
-
 def solve(world, inputs, cells):
     x0, x1, y0, y1 = cells
     near = sum(v["f"] for v in inputs["map"].values()
@@ -82,62 +68,7 @@ def commit(world, res):
     world[w0:w1, v0:v1] = world[w0:w1, v0:v1] * (1 - res["w"]) + res["h"] * res["w"]
 
 
-class Stage:
-    """The made-up stage over a world folder and a store: run() solves or reads back every tile in order and returns the land, the
-    tiles dirty by their records and the tiles solved."""
-
-    def __init__(self, folder, store):
-        self.folder, self.store, self.n = folder, store, 0
-        self.world = os.path.join(folder, "world")
-        os.makedirs(self.world, exist_ok=True)
-        with open(os.path.join(self.world, "world.json"), "w") as handle:
-            json.dump({"height_fine": {"height": (BOX["north"] + 1) * FINE, "width": (BOX["east"] + 1) * FINE}, "box": BOX}, handle)
-        with open(os.path.join(self.world, "heights.json"), "w") as handle:
-            json.dump({"rooms": {}}, handle)
-        with open(os.path.join(self.world, "water.json"), "w") as handle:
-            json.dump({"reaches": [], "rooms": {}}, handle)
-
-    def run(self, inputs, order=None):
-        cells = order or tiles()
-        self.n += 1
-        pc = PlanesContext(world=self.world, world_out=None, out=self.folder, mapxml="", keep=WorldKeep(self.world))
-        pc.global_planes.update({r: (1.0, 0.0, 0.0) for r in ROOMS})
-        whole = {"up_land": types.SimpleNamespace(coarse=np.zeros(((BOX["north"] + 1) * 2, (BOX["east"] + 1) * 2), np.float32))}
-        kept = planes_keep.PieceKeep("planes.land", os.path.join(self.folder, "s%d" % self.n), cells, BOX, lambda m: None, pc,
-                                     inputs, {}, self.world, whole, store=self.store)
-        land, solved = base_land(), []
-        for k, c in enumerate(cells):
-            key = land_key(land, c)
-            got = kept.replay(k, key)
-            if got is None:
-                solved.append(k)
-                res = solve(land, inputs, c)
-                kept.save(k, ("solved", {"k": k}, res), key)
-            else:
-                res = got[2]
-            commit(land, res)
-        kept.finish({})
-        return land, {k for k in range(len(cells)) if k not in kept.reuse}, set(solved)
-
-
 FLOORS = {r: float(n % 7) for n, r in enumerate(sorted(ROOMS))}
-EDITED = ["3_2", "24_14", "52_44", "87_74", "45_50"]
-
-
-def colour(cells):
-    return pfs.colour_of(cells, BLOCK, SIZE, pfs.colours(SIZE, R))
-
-
-def ripple(cells, start):
-    """The tiles a re-solved tile `start` can move: those near it of a later colour, and theirs."""
-    seen, front = {start}, [start]
-    while front:
-        a = front.pop()
-        for b in range(len(cells)):
-            if b not in seen and colour(cells[b]) > colour(cells[a]) and pfs.near(cells[a], cells[b], R):
-                seen.add(b)
-                front.append(b)
-    return seen
 
 
 class Colours(unittest.TestCase):
@@ -163,67 +94,6 @@ class Colours(unittest.TestCase):
             fewer = tiles()
         every = tiles()
         self.assertEqual([c for c in every if c in set(fewer)], fewer)
-
-
-class Pieces(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
-        self.stage = Stage(self.tmp.name, self.store)
-
-    def tearDown(self):
-        self.store.close()
-        self.tmp.cleanup()
-
-    def cold(self, floors, order=None):
-        with tempfile.TemporaryDirectory() as other:
-            store = store_mod.Store(os.path.join(other, "p.sqlite"))
-            try:
-                return Stage(other, store).run(inputs_of(floors), order)[0]
-            finally:
-                store.close()
-
-    def test_an_unchanged_piece_is_read_back(self):
-        first, _dirty, solved = self.stage.run(inputs_of(FLOORS))
-        self.assertEqual(solved, set(range(len(tiles()))))
-        again, dirty, solved = self.stage.run(inputs_of(FLOORS))
-        self.assertEqual((dirty, solved), (set(), set()))
-        self.assertTrue(np.array_equal(again, first))
-
-    def test_a_one_room_edit_wakes_the_tiles_within_the_reach_only(self):
-        cells = tiles()
-        self.stage.run(inputs_of(FLOORS))
-        for room in EDITED:
-            x, y = ROOMS[room]
-            _land, dirty, _solved = self.stage.run(inputs_of(dict(FLOORS, **{room: FLOORS[room] + 1.0})))
-            within = {k for k, (x0, x1, y0, y1) in enumerate(cells) if x0 - R <= x <= x1 + R and y0 - R <= y <= y1 + R}
-            self.assertEqual(dirty, within, room)
-            self.assertLessEqual(len(dirty), 9, room)
-            self.stage.run(inputs_of(FLOORS))
-
-    def test_the_pieced_stage_equals_a_cold_one_after_an_edit(self):
-        self.stage.run(inputs_of(FLOORS))
-        for room in EDITED:
-            moved = dict(FLOORS, **{room: FLOORS[room] + 0.75})
-            land, _dirty, _solved = self.stage.run(inputs_of(moved))
-            self.assertTrue(np.array_equal(land, self.cold(moved)), room)
-
-    def test_a_reach_smaller_than_the_reads_is_caught(self):
-        self.stage.run(inputs_of(FLOORS))
-        moved = dict(FLOORS, **{"24_14": FLOORS["24_14"] + 0.75})
-        with mock.patch.object(planes_keep, "READ_CELLS", 0):
-            land, _dirty, _solved = self.stage.run(inputs_of(moved))
-        self.assertFalse(np.array_equal(land, self.cold(moved)))
-
-    def test_a_ripple_stays_within_the_later_colours_near_it(self):
-        cells = tiles()
-        self.stage.run(inputs_of(FLOORS))
-        for room in EDITED:
-            _land, dirty, solved = self.stage.run(inputs_of(dict(FLOORS, **{room: FLOORS[room] + 1.0})))
-            bound = set().union(*(ripple(cells, k) for k in dirty))
-            self.assertLessEqual(solved, bound, room)
-            self.assertLess(len(solved), len(cells), room)
-            self.stage.run(inputs_of(FLOORS))
 
 
 class WholeMap(unittest.TestCase):
@@ -261,27 +131,26 @@ class WholeMap(unittest.TestCase):
 
 
 class Chain(unittest.TestCase):
-    """No tile reads a neighbour's half-written land: tiles_side_by_side() in the colours' order gives the loop's land for any jobs."""
+    """No tile reads a neighbour's half-written land: tiles_side_by_side() in the colours' order, each tile written into the shared land by its own
+    process, gives the loop's land for any jobs."""
 
     def run_chain(self, jobs):
         inputs = inputs_of(FLOORS)
-        land = base_land()
+        land = tile_laying.shared(base_land())
         cells = tiles()
 
-        def solve_k(k):
-            return ("solved", None, solve(land, inputs, cells[k]), None)
-
-        def commit_k(k, outcome, _t, solved=None):
-            commit(land, outcome[2])
+        def work(k):
+            commit(land, solve(land, inputs, cells[k]))
         if jobs == 1:
             for k in range(len(cells)):
-                commit_k(k, solve_k(k), 0)
+                work(k)
         else:
-            pfs.tiles_side_by_side([(c, 1) for c in cells], jobs, solve_k, commit_k, R)
+            pfs.tiles_side_by_side([(c, 1) for c in cells], jobs, lambda k: False, work, lambda *_: None, R)
         return land
 
     def test_the_same_land_for_any_jobs(self):
         loop = self.run_chain(1)
+        self.assertFalse(np.array_equal(loop, base_land()))
         for jobs in (2, 4):
             self.assertTrue(np.array_equal(self.run_chain(jobs), loop), jobs)
 

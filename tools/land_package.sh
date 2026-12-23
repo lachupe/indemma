@@ -619,7 +619,9 @@ phase_land() {
     while IFS= read -r line; do step "$line"; say "coordinator: package $name: $line"; done < <(grep -F 'land.sh: RED: ' "$log_dir/land.log")
     code=0
   fi
-  (( code == 0 )) || fail_or_no_slot "$code" "land.sh exit $code (land.log)"
+  (( code == 0 )) && return 0
+  local checks; checks="$(sed -n 's/^ *\([0-9][0-9]*\) checks\{0,1\} failed, every FAIL line.*/\1/p' "$log_dir/land.log" | tail -n 1)"
+  fail_or_no_slot "$code" "land.sh exit $code (land.log)${checks:+; $checks failed checks, every FAIL line is in land.log}"
 }
 
 phase=facts; phase_facts
