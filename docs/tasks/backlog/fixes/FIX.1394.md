@@ -61,3 +61,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Red on main 2026-12-23
+
+redhorn_pass_smoke red on main c63e3ed04 (source A: full suite, rented machine, session c330392c, board 398f74604f84): room 15161 four boulders stand 0.24-2.32 above the ground; room 15257 north closed by its rock screen. No other open ticket for the second part.
