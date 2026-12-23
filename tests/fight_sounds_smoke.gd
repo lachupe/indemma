@@ -12,7 +12,11 @@ func run() -> void:
 	await tell_checks()
 	await blow_checks()
 	await burst_checks()
+	await fall_checks()
 	await voice_checks()
+	await notice_checks()
+	await idle_checks()
+	await arrow_checks()
 	await cap_checks()
 	await timing_checks()
 	await admission_checks()
@@ -213,6 +217,20 @@ func burst_checks() -> void:
 	engine.queue_free()
 	await end_fight(room)
 
+func fall_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var orc: EntityView = room["occupants"].views[10]
+	var engine: SoundEngine = bound(room)
+	engine.fights.set_process(false)
+	engine.shots.stop_all()
+	var other: ShotVoices.Shot = engine.fights.fall_shot(orc)
+	check(other != null and other.id == engine.fights.sounds.heard_on(FightSounds.FALL) and other.id == "fight.fall", "somebody else's body falling has its sound")
+	check(other != null and other.place.placed, "and it falls where that body is")
+	check(engine.fights.fall_shot(room["actor"]) == null, "your own body falling plays no fall")
+	check(engine.fights.fall_shot(null) == null, "and a body nobody has plays none")
+	engine.queue_free()
+	await end_fight(room)
+
 func voice_checks() -> void:
 	check(FightSounds.own_voice({}) == "man", "with no profile the voice is the man's")
 	check(FightSounds.own_voice({"sex": "female", "side": "free"}) == "woman.free", "a woman of the west side")
@@ -263,6 +281,165 @@ func voice_checks() -> void:
 	fights.cried = -INF
 	fights.play_hurt(FightSounds.Hurt.HEAVY)
 	check(ids_of(sounding(engine)).has("voice.woman.scream"), "a heavy fall with no blow is a scream: %s" % [ids_of(sounding(engine))])
+	engine.queue_free()
+	await end_fight(room)
+
+func voiced(room: Dictionary, time: Array[float]) -> SoundEngine:
+	var engine: SoundEngine = bound(room)
+	var races: Dictionary = {"burly orc": "orc", "grim orc": "orc", "old troll": "troll", "grey wolf": "wolf"}
+	engine.fights.mobs = MobVoices.new({"races": {"orc": "orc", "troll": "troll", "wolf": "beast.wolf"}},
+		func(mob: String) -> String: return str(races.get(MobDatabase.key_of(mob), "")))
+	engine.fights.set_process(false)
+	engine.fights.clock = func() -> float: return time[0]
+	engine.fights.rng.seed = 551
+	engine.shots.stop_all()
+	return engine
+
+func heard_after(engine: SoundEngine, does: Callable) -> PackedStringArray:
+	engine.shots.stop_all()
+	does.call()
+	return ids_of(sounding(engine))
+
+func fights_on(room: Dictionary, id: int, whom: Variant) -> void:
+	(room["chars"] as RoomChars).receive("Room.Chars.Update", {"id": id, "fighting": whom})
+
+func notice_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a grim orc", "an old troll", "a grey wolf"])
+	var chars: RoomChars = room["chars"]
+	var time: Array[float] = [1000.0]
+	var engine: SoundEngine = voiced(room, time)
+	var notice := PackedStringArray(["mob.orc.notice"])
+	var attack: Dictionary = {"actor": "a grim orc", "target": "you", "verb": "slash"}
+	var swing: Callable = func() -> void:
+		engine.fights.on_swung(attack, room["occupants"].views[11], room["actor"], 0.4, false)
+	check(heard_after(engine, fights_on.bind(room, 10, "you")).is_empty(), "one that fought you already when you saw it gives no notice")
+	check(heard_after(engine, fights_on.bind(room, 11, "you")) == notice, "a creature that turns on you gives its notice")
+	engine.shots.stop_all()
+	fights_on(room, 11, null)
+	fights_on(room, 11, "you")
+	check(sounding(engine).is_empty(), "not again when it turns on you a second time in the fight")
+	time[0] += 1.0
+	check(not heard_after(engine, swing).has("mob.orc.attack"), "its first blow right after has no attack cry on top")
+	time[0] += 10.0
+	check(heard_after(engine, swing).has("mob.orc.attack"), "a later one has")
+	fights_on(room, 11, null)
+	time[0] += FightSounds.NOTICE_AGAIN + 1.0
+	check(heard_after(engine, fights_on.bind(room, 11, "you")) == notice, "after a good while away from you it does again")
+	var figure: EntityView = room["occupants"].views[11]
+	engine.shots.stop_all()
+	fights_on(room, 11, null)
+	time[0] += FightSounds.NOTICE_AGAIN + 1.0
+	fights_on(room, 11, "you")
+	check(sounding(engine).size() == 1 and sounding(engine)[0].place.at.is_equal_approx(SoundPlace.figure(figure).at), "at its figure")
+	fights_on(room, 11, null)
+	time[0] += FightSounds.NOTICE_AGAIN + 1.0
+	engine.shots.stop_all()
+	swing.call()
+	fights_on(room, 11, "you")
+	check(ids_of(sounding(engine)).has("mob.orc.attack") and not ids_of(sounding(engine)).has("mob.orc.notice"),
+		"where the blow comes first, its attack cry stands alone")
+	for id: int in [12, 13]:
+		check(heard_after(engine, fights_on.bind(room, id, "you")).is_empty(), "a kind with no notice of its own is silent: %d" % id)
+	time[0] += 10.0
+	check(heard_after(engine, func() -> void:
+		chars.receive("Room.Chars.Remove", 11)
+		chars.receive("Room.Chars.Add", {"id": 11, "name": "a grim orc", "type": "npc", "fighting": "you"})).is_empty(),
+		"one that comes in already fighting you gives none")
+	chars.receive("Room.Chars.Remove", 11)
+	chars.receive("Room.Chars.Add", {"id": 11, "name": "a grim orc", "type": "npc"})
+	check(heard_after(engine, fights_on.bind(room, 11, "you")) == notice, "one that left and came back does")
+	var fighter: Dictionary = {"id": 20, "name": "a burly orc", "type": "npc", "fighting": "you"}
+	time[0] += 10.0
+	check(heard_after(engine, func() -> void:
+		chars.receive("Room.Info", {})
+		chars.receive("Room.Chars.Set", [fighter])
+		chars.receive("Room.Chars.Set", [fighter])).is_empty(), "entering a room and a room told again are silent")
+	chars.receive("Room.Chars.Add", {"id": 21, "name": "a grim orc", "type": "player"})
+	check(heard_after(engine, fights_on.bind(room, 21, "you")).is_empty(), "a player gives none, whatever the name")
+	engine.queue_free()
+	await end_fight(room)
+
+func idle_heard(engine: SoundEngine, time: Array[float], rounds: int = 1) -> PackedStringArray:
+	var heard := PackedStringArray()
+	for index: int in rounds:
+		time[0] += FightSounds.IDLE_WAIT.y + 1.0
+		heard.append_array(heard_after(engine, engine.fights.tick))
+	return heard
+
+func idle_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a grim orc", "a grey wolf", "an old troll"])
+	var chars: RoomChars = room["chars"]
+	var time: Array[float] = [1000.0]
+	var engine: SoundEngine = voiced(room, time)
+	check(idle_heard(engine, time).is_empty(), "nobody idles while one of the room fights you")
+	fights_on(room, 10, null)
+	var one: PackedStringArray = idle_heard(engine, time)
+	check(one.size() == 1 and one[0] in ["mob.orc.idle", "mob.wolf.idle"], "in peace one creature of the room is heard: %s" % [one])
+	check(sounding(engine)[0].place.placed and is_zero_approx(sounding(engine)[0].gain_db), "at its figure, as loud as its take")
+	engine.shots.stop_all()
+	time[0] += FightSounds.IDLE_WAIT.x - 1.0
+	engine.fights.tick()
+	check(sounding(engine).is_empty(), "and none for a long pause after it")
+	var both: PackedStringArray = idle_heard(engine, time, 40)
+	check(both.size() == 40 and both.has("mob.orc.idle") and both.has("mob.wolf.idle"), "one at a time, now one creature, now another")
+	(room["vitals"] as CharVitals).receive("Char.Vitals", {"opponent": "a wild boar"})
+	check((room["vitals"] as CharVitals).engaged() and idle_heard(engine, time).is_empty(), "nobody idles while you have an opponent")
+	(room["vitals"] as CharVitals).receive("Char.Vitals", {"opponent": null})
+	check(not (room["vitals"] as CharVitals).engaged() and not idle_heard(engine, time).is_empty(), "after it they do")
+	time[0] += FightSounds.IDLE_WAIT.y + 1.0
+	engine.shots.stop_all()
+	for id: String in ["fight.hit.slash", "fight.hit.crush", "fight.hit.pierce", "fight.dodge", "fight.parry"]:
+		var shot := ShotVoices.Shot.new()
+		shot.id = id
+		shot.place = SoundPlace.point(engine.listener.global_position)
+		engine.shots.play(shot)
+	var loud: int = engine.shots.sounding()
+	engine.fights.tick()
+	check(loud > FightSounds.BUSY and engine.shots.sounding() == loud, "an idle cry is dropped while sounds are busy: %d" % loud)
+	for word: String in FightSounds.SILENT_POSITIONS:
+		for id: int in [10, 11, 12]:
+			chars.receive("Room.Chars.Update", {"id": id, "position": word})
+		check(idle_heard(engine, time).is_empty(), "a creature %s does not idle, nor a kind with no idle take" % word)
+	chars.receive("Room.Info", {})
+	chars.receive("Room.Chars.Set", [{"id": 30, "name": "a burly orc", "type": "player", "position": "standing"}])
+	check(idle_heard(engine, time, 3).is_empty(), "a player never does")
+	chars.receive("Room.Chars.Add", {"id": 31, "name": "a burly orc", "type": "npc", "position": "standing"})
+	check(idle_heard(engine, time).size() == 1, "a creature that joins does")
+	chars.receive("Room.Chars.Remove", 31)
+	chars.receive("Room.Chars.Remove", 30)
+	check(engine.fights.idle_due == INF and idle_heard(engine, time).is_empty(), "an empty room has no pause running")
+	engine.queue_free()
+	await end_fight(room)
+
+func arrow_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])
+	var director: CombatDirector = room["director"]
+	var orc: EntityView = room["occupants"].views[10]
+	var man: EntityView = room["occupants"].views[11]
+	var engine: SoundEngine = bound(room)
+	engine.fights.set_process(false)
+	var fly: String = "fight.arrow.fly"
+	var arrow: Callable = func() -> ShotVoices.Shot:
+		for shot: ShotVoices.Shot in sounding(engine):
+			if shot.id == fly:
+				return shot
+		return null
+	for pair: Array in [["you", room["actor"], "a burly orc", orc], ["a tall man", man, "a burly orc", orc], ["a burly orc", orc, "you", room["actor"]]]:
+		var event: Dictionary = {"actor": pair[0], "target": pair[2], "verb": "shoot"}
+		engine.shots.stop_all()
+		director.blow_swung.emit(event, pair[1], pair[3], 0.5, false)
+		var shot: ShotVoices.Shot = arrow.call()
+		var halfway: Vector3 = SoundPlace.figure(pair[1]).at.lerp(SoundPlace.figure(pair[3]).at, 0.5)
+		check(shot != null and shot.place.placed and shot.place.at.is_equal_approx(halfway) and shot.span > 0.0 and shot.span <= 0.5,
+			"%s shooting %s is an arrow between them until it lands" % [pair[0], pair[2]])
+		check(ids_of(sounding(engine)).has("fight.shoot"), "beside the bow")
+	for other: Array in [["slash", orc, false, "a blade"], ["", orc, false, "a blow with no weapon named"], ["shoot", orc, true, "a blow catching up"],
+			["shoot", null, false, "a shot at nobody seen"]]:
+		engine.shots.stop_all()
+		director.blow_swung.emit({"actor": "you", "target": "a burly orc", "verb": other[0]}, room["actor"], other[1], 0.5, other[2])
+		check(arrow.call() == null, "%s has no arrow" % other[3])
+	check(engine.fights.fly_shot({"actor": "a tall man", "target": "a burly orc", "verb": "shoot"}, man, orc, 0.5, false, FightSounds.BUSY + 1) == null,
+		"a stranger's arrow is dropped while the fight is loud")
 	engine.queue_free()
 	await end_fight(room)
 

@@ -19,7 +19,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		room.remove_meta("floor_mesh")
 	if ground.laid and not room.aloft:
 		var sink: RoomSink = RoomTiles.sink_of(catalogue, room.id, overlay, knowledge)
-		if catalogue.layout.ground.building_sockets.has(room.id) or catalogue.layout.ground.building_approaches.has(room.id):
+		if RoomTiles.ground_row(catalogue, room.id, overlay, knowledge) < 0:
 			var flat := ground.produce()
 			if sink != null:
 				flat.prop_plan = sink.prop_plan
@@ -27,8 +27,6 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 					if batch["part"] != RoomSink.GROUND:
 						flat.batches.append(batch)
 			sink = flat
-		elif sink == null:
-			sink = ground.produce()
 		room.room_sink = sink
 		room.prop_plan = sink.prop_plan
 		FrameBudget.begin(&"room.attach", room.id)

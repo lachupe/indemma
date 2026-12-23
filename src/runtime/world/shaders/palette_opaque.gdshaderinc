@@ -104,7 +104,7 @@ void fragment() {
 	float pbr_rough = 0.94;
 	float pbr_spec = 0.15;
 	float pbr_metal = 0.0;
-	palette_pbr(lit_albedo, world, face, pbr_rough, pbr_spec, pbr_metal);
+	palette_pbr(lit_albedo, world, face, ground_fine, pbr_rough, pbr_spec, pbr_metal);
 	ALBEDO = to_output(lit_albedo);
 	NORMAL = mapped_normal(NORMAL, VERTEX, UV, seen);
 	ROUGHNESS = pbr_rough;

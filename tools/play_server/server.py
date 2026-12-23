@@ -12,7 +12,7 @@ import time
 
 from bake.shared import paths
 from tools import play_story
-from tools.play_server import attendance, joined, stand_in, wire
+from tools.play_server import attendance, joined, stand_in, way_in, wire
 from tools.play_server.reactions import Reactions
 from tools.play_server.relay import Relay
 
@@ -22,7 +22,8 @@ JOINED = "joined"
 IDLE_S = 1800
 CLIENT_LIMIT_S = 900
 READY_S = 3600
-CALL_S = 60
+GAME_PORT = 4242
+FIRST = -1
 COMMAND_S = 240
 LINE_LIMIT = 1 << 26
 READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow", "about", "errors", "frames", "dialogs", "story", "moment", "save", "rooms")
@@ -38,13 +39,14 @@ class PlayError(RuntimeError):
 
 
 class PlayServer:
-    def __init__(self, name, world, folder, pictures=False, size="1600x900", login_file="", upstream=None, client=True):
+    def __init__(self, name, world, folder, pictures=False, size="1600x900", login_file="", upstream=None, client=True, port=0):
         self.name, self.folder, self.pictures, self.size, self.client = name, folder, pictures, size, client
         self.world = world
         self.login_file = login_file
-        self.token, self.answer_token = secrets.token_hex(16), secrets.token_hex(16)
+        self.token = secrets.token_hex(16)
+        self.drive_port = port or (GAME_PORT if world == JOINED else way_in.free_port())
         self.record = wire.Record(os.path.join(folder, "wire.jsonl"))
-        self.upstream = upstream or (Relay(session=name) if world == "mume" else joined.Joined(self.token) if world == JOINED else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
+        self.upstream = upstream or (Relay(session=name) if world == "mume" else joined.Joined() if world == JOINED else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
         self.process, self.driver, self.waiting, self.number = None, None, {}, 0
         self.ready, self.stopped = asyncio.Event(), asyncio.Event()
         self.problem = ""
@@ -58,30 +60,18 @@ class PlayServer:
 
     async def open(self):
         self.game = await asyncio.start_server(self.on_game, "127.0.0.1", 0)
-        self.drive = await asyncio.start_server(self.on_driver, "127.0.0.1", 0, limit=LINE_LIMIT)
         path = socket_path(self.name)
         if os.path.exists(path):
             os.remove(path)
         self.control = await asyncio.start_unix_server(self.on_control, path, limit=LINE_LIMIT)
         os.chmod(path, 0o600)
         self.game_port = self.game.sockets[0].getsockname()[1]
-        self.drive_port = self.drive.sockets[0].getsockname()[1]
         if self.world == JOINED:
-            try:
-                joined.call(self.drive_port, self.token, self.answer_token)
-            except OSError:
-                joined.take_back(self.token)
-                raise
-            self.spawn(self.watch_call())
+            self.spawn(self.visit_game())
         elif self.client:
             await self.launch()
+            self.spawn(self.visit_game())
         self.spawn(self.watch_idle())
-
-    async def watch_call(self):
-        await asyncio.sleep(CALL_S)
-        if not self.ready.is_set():
-            self.record.add("server", {"stopped": "no game took the call within %d s" % CALL_S})
-            await self.stop()
 
     def spawn(self, work):
         task = asyncio.create_task(work)
@@ -152,9 +142,7 @@ class PlayServer:
         self.record.add("server", {"client_ended": code})
         self.driver = None
         self.ready.set()
-        for future in self.waiting.values():
-            if not future.done():
-                future.set_result({"ok": False, "error": "the client ended (exit %d), see client.log" % code})
+        self.nobody_answers("the client ended (exit %d), see client.log" % code)
 
     def idle(self):
         if self.answering or self.in_the_game() or self.waiting_for_a_slot():
@@ -180,43 +168,57 @@ class PlayServer:
             self.record.add("server", {"client": "disconnected"})
             writer.close()
 
-    async def on_driver(self, reader, writer):
-        try:
-            hello = json.loads(await reader.readline() or b"{}")
-            if not isinstance(hello, dict) or not secrets.compare_digest(str(hello.get("token", "")), self.token):
-                return
-            if self.driver is not None:
-                return
-            self.driver = writer
-            if self.world == JOINED:
-                joined.take_back(self.token)
-                writer.write(self.answer_token.encode("ascii") + b"\n")
-                await writer.drain()
-            while True:
-                line = await reader.readline()
-                if not line:
-                    return
-                message = json.loads(line)
-                if message.get("ready"):
-                    self.record.add("server", {"ready": message})
-                    self.problem = str(message.get("problem", ""))
-                    self.ready.set()
-                elif "flow" in message:
-                    self.flowed(message["flow"])
-                elif message.get("id") in self.waiting:
-                    future = self.waiting.pop(message["id"])
-                    if not future.done():
-                        future.set_result(message)
-        except (ConnectionError, ValueError):
+    async def visit_game(self):
+        joining = self.world == JOINED
+        way = await way_in.reach(self.drive_port, lambda: not joining and not self.stopped.is_set() and self.process.returncode is None)
+        if way is None:
+            self.not_let_in("no game lets a client in on port %d: is one running with Settings, Connection & Proxy, Let another client connect?" % self.drive_port)
             return
-        finally:
-            if self.driver is writer and self.world == JOINED:
-                self.record.add("server", {"game": "left"})
-                self.driver = None
-                for future in self.waiting.values():
-                    if not future.done():
-                        future.set_result({"ok": False, "error": "the game ended the visit"})
-            writer.close()
+        if joining:
+            way.ask(FIRST, "flow", "on")
+            way.ask(FIRST, "about")
+        else:
+            way.ask(FIRST, "own", self.token)
+        self.driver = way
+        with contextlib.suppress(ConnectionError, ValueError):
+            async for package, message in way.told():
+                self.hear_game(package, message, joining)
+        way.close()
+        self.driver = None
+        if not self.ready.is_set():
+            self.not_let_in("the game closed the door: another client is connected to it, or it ended")
+        if joining:
+            self.record.add("server", {"game": "left"})
+        self.nobody_answers("the game closed the connection")
+
+    def hear_game(self, package, message, joining):
+        if package == way_in.FLOW:
+            self.flowed(message)
+        elif package == way_in.READY:
+            self.let_in(message)
+        elif package == way_in.ANSWER and message.get("id") in self.waiting:
+            future = self.waiting.pop(message["id"])
+            if not future.done():
+                future.set_result(message)
+        elif package == way_in.ANSWER and joining and "version" in message:
+            self.let_in({"problem": "", "about": message})
+
+    def let_in(self, message):
+        self.record.add("server", {"ready": message})
+        self.problem = str(message.get("problem", ""))
+        self.ready.set()
+
+    def not_let_in(self, why):
+        if self.ready.is_set() or self.stopped.is_set():
+            return
+        self.record.add("server", {"error": why})
+        self.problem = why
+        self.ready.set()
+
+    def nobody_answers(self, why):
+        for future in self.waiting.values():
+            if not future.done():
+                future.set_result({"ok": False, "error": why})
 
     async def on_control(self, reader, writer):
         try:
@@ -331,12 +333,13 @@ class PlayServer:
         try:
             await asyncio.wait_for(self.ready.wait(), seconds)
         except TimeoutError:
-            raise PlayError("no game took the call within %d s: is one running with the developer options on?" % seconds if self.world == JOINED else
-                            "the client was not ready within %d s: %s" % (seconds, self.last_client_line())) from None
-        if self.driver is None:
-            raise PlayError("the game ended the visit" if self.world == JOINED else "the client is not running: %s" % self.last_client_line())
+            if self.world == JOINED:
+                raise PlayError("the program on port %d gave no answer within %d s: is it the game?" % (self.drive_port, seconds)) from None
+            raise PlayError("the client was not ready within %d s: %s" % (seconds, self.last_client_line())) from None
         if self.problem:
             raise PlayError(self.problem)
+        if self.driver is None:
+            raise PlayError("the game closed the connection" if self.world == JOINED else "the client is not running: %s" % self.last_client_line())
 
     def complain(self, why):
         if why:
@@ -368,7 +371,7 @@ class PlayServer:
         self.number += 1
         future = asyncio.get_running_loop().create_future()
         self.waiting[self.number] = future
-        self.driver.write(json.dumps({"id": self.number, "word": word, "rest": rest}).encode("utf-8") + b"\n")
+        self.driver.ask(self.number, word, rest)
         try:
             message = await asyncio.wait_for(future, COMMAND_S)
         except TimeoutError:
@@ -450,7 +453,7 @@ class PlayServer:
         if self.in_the_game():
             self.record.add("server", {"left": "the character stays in the game without a link"})
         if self.driver is not None:
-            self.driver.write(b'{"id":0,"word":"stop","rest":""}\n')
+            self.driver.ask(0, "stop")
         if self.process is not None and self.process.returncode is None:
             try:
                 await asyncio.wait_for(self.process.wait(), 40)
@@ -460,7 +463,7 @@ class PlayServer:
                 if self.process.returncode is None:
                     os.killpg(self.process.pid, signal.SIGKILL)
         await self.upstream.close()
-        for server in (self.game, self.drive, self.control):
+        for server in (self.game, self.control):
             server.close()
         with contextlib.suppress(FileNotFoundError):
             os.remove(socket_path(self.name))

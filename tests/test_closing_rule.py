@@ -1,4 +1,7 @@
+import argparse
+import contextlib
 import datetime
+import io
 import os
 import subprocess
 import sys
@@ -490,6 +493,59 @@ class Closing(Ground):
                         f"Judged SHA: {landed}. Verdict: LAND. Original: a.md.\n")
         gaps = ticket_review.closing(self.root, {"FIX.1": self.get()}, [], True)[0][1]
         self.assertTrue(any("2026-12-19" in g for g in gaps))
+
+
+class MachinePaths(Ground):
+    def setUp(self):
+        super().setUp()
+        self.home = "/ho" + "me/someone"
+        self.storage = os.environ["MUME_STORAGE"]
+
+    def text(self):
+        return (self.root / self.get()["path"]).read_text()
+
+    def command(self, **given):
+        base = dict(action="record", id="FIX.1", from_note=False, reviewer="fresh reviewer",
+                    day=datetime.date.today().isoformat(), sha=git(self.root, "rev-parse", "HEAD")[:12],
+                    verdict="land", check="door_smoke", model="", builder="builder", measured="",
+                    remaining="", answers="", source="reviews/door.md")
+        args = argparse.Namespace(**{**base, **given})
+        with contextlib.redirect_stdout(io.StringIO()):
+            ticket_review.act(args, self.root)
+
+    def test_a_storage_path_is_written_as_storage_in_the_field_and_the_note(self):
+        self.ticket()
+        self.command(source=f"{self.storage}/reviews/door.md")
+        self.assertEqual(self.get()["review"]["source"], "<storage>/reviews/door.md")
+        self.assertIn("- source: <storage>/reviews/door.md", self.text())
+        self.assertNotIn(self.storage, self.text())
+
+    def test_a_path_in_the_checkout_is_written_as_a_repo_path(self):
+        self.ticket()
+        self.command(source=f"{self.root}/docs/adr/INDEX.md", remaining=f"see {self.root}/docs/adr/INDEX.md.")
+        self.assertEqual(self.get()["review"]["source"], "docs/adr/INDEX.md")
+        self.assertEqual(self.get()["review"]["remaining"], "see docs/adr/INDEX.md.")
+
+    def test_a_foreign_path_is_refused_and_nothing_is_written(self):
+        self.ticket()
+        before = self.text()
+        for source in (f"{self.home}/notes/door.md", "/tm" + "p/door.md", "~/door.md"):
+            with self.assertRaisesRegex(ValueError, "<storage>"):
+                self.command(source=source)
+            self.assertEqual(self.text(), before)
+
+    def test_prose_naming_no_file_passes(self):
+        self.ticket()
+        self.command(source="board message about ~/ and /tm" + "p in general")
+        self.assertIn("/tm" + "p in general", self.get()["review"]["source"])
+
+    def test_an_old_review_with_a_machine_path_can_still_be_rewritten(self):
+        self.ticket()
+        review = {"reviewer": "x", "day": "2026-12-01", "sha": "abc1234", "verdict": "land", "source": f"{self.home}/old.md"}
+        task_index.set_field(self.root, self.get(), "review", review)
+        task_index.set_field(self.root, self.get(), "review", {**self.get()["review"], "landed": "abc1234 2026-12-02"})
+        self.assertEqual(self.get()["review"]["source"], f"{self.home}/old.md")
+        self.assertEqual(self.get()["review"]["landed"], "abc1234 2026-12-02")
 
 
 if __name__ == "__main__":
