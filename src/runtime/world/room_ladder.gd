@@ -83,6 +83,18 @@ func window_whole() -> bool:
 			return false
 	return true
 
+func ahead_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for job: Piecework in _ahead:
+		ids.append(job.id)
+	return ids
+
+func passing() -> int:
+	return _ahead.filter(func(job: Piecework) -> bool: return job.into).size()
+
+func props_begun(view: MapRoomView) -> bool:
+	return _props_step.get(view.get_instance_id(), 0) > 0
+
 func shells_waiting() -> int:
 	return _building.size() + _ahead.size()
 
@@ -156,13 +168,13 @@ func step(until: int) -> Array[String]:
 			continue
 		if (not resting_pool.waking.is_empty() or not _building.is_empty()) and _lay(until):
 			continue
-		if not _piece(false, true):
+		if not one_piece(false, true):
 			break
 	return woken
 
 func step_background(until: int) -> void:
 	while until < 0 or Time.get_ticks_usec() < until:
-		if not _lay(until) and not _piece(true, false) and not window.queue_ahead():
+		if not _lay(until) and not one_piece(true, false) and not window.queue_ahead():
 			return
 
 func _lay(until: int) -> bool:
@@ -329,7 +341,7 @@ func _next_job(ahead: bool) -> Piecework:
 		cancelled += 1
 	return null
 
-func _piece(ahead: bool, window_only: bool) -> bool:
+func one_piece(ahead: bool, window_only: bool) -> bool:
 	if not window.stepped_now() and body_whole():
 		var space: StringName = local_spaces.next_space()
 		if not space.is_empty():
