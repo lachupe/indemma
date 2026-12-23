@@ -131,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FEAT.407 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Rivendell's 24 planned rooms wear the new elven roofs; 30 player homes there still wear the old one-cell pyramid (LegendHouse lid, rv1129_roof_square), and elven places other than Rivendell and the Grey Havens keep old lids. No unused elven roof model helps and no new one is needed: House kit has to plan roofs for the homes (tools/house_lab/elven_roofs.py, src/runtime/houses). Nothing changed, no commit (base 240a21927b). No picture taken. Views: home-roof:105212:orbit:0:0.8:40, home-roof-s:101336:orbit:180:0.6:40
