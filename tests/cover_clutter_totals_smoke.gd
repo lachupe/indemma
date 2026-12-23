@@ -26,7 +26,7 @@ func poses_of(rows: Array) -> Dictionary:
 	for row: Array in rows:
 		if not by_mesh.has(row[0]):
 			by_mesh[row[0]] = []
-		by_mesh[row[0]].append([row[1], row[2]])
+		by_mesh[row[0]].append([row[1], row[2], row[0] == PALETTE or (row[2] as Color).r <= 0.0])
 	return by_mesh
 
 func held(clutter: Node, key: String) -> int:
@@ -88,5 +88,38 @@ func run() -> void:
 	for key: String in [PLAIN, PALETTE, FAMILY]:
 		check_eq(int(clutter.totals().get(key, 0)), 0, "no chunk is left, so %s counts nothing" % key)
 	clutter.free()
+	check_caps()
+	check_mid_build()
 	print("Cover clutter totals smoke: %d checks" % checks_run)
 	end_test(0)
+
+func check_caps() -> void:
+	var clutter: Node = CoverClutterScript.new()
+	clutter._origin = Vector3i.ZERO
+	clutter._meshes[PLAIN] = probe_mesh(false)
+	var rows: Array = rows_of(PLAIN, 5, 60, 0.0)
+	build(clutter, Vector2i(0, 0), rows)
+	check_eq(held(clutter, PLAIN), 5, "before the swap a plain kind holds its base poses only")
+	var budget: Dictionary = CoverClutterScript.budgets(clutter.dial_of(null), clutter._tier)
+	var share: float = float(budget["fill_share"])
+	var room: int = mini(int(int(budget["model_kind"]) * share), int(int(budget["model"]) * share))
+	clutter.chunks[Vector2i(0, 0)].set_meta(CoverClutterScript.POSES, poses_of(rows))
+	clutter._meshes[PLAIN] = probe_mesh(true)
+	clutter.rebatch(clutter.chunks[Vector2i(0, 0)])
+	agree(clutter, "after a swap with more fills than the share")
+	check_eq(held(clutter, PLAIN), maxi(5, room), "the fills stop at the share of the kind and the family")
+	clutter.free_chunk(Vector2i(0, 0))
+	agree(clutter, "after freeing the capped chunk")
+	clutter.free()
+
+func check_mid_build() -> void:
+	var clutter: Node = CoverClutterScript.new()
+	clutter._origin = Vector3i.ZERO
+	clutter._meshes[PLAIN] = probe_mesh(false)
+	build(clutter, Vector2i(0, 0), rows_of(PLAIN, 3, 2, 0.0))
+	var before: Dictionary[String, int] = clutter.totals()
+	var admitted: Dictionary = {PLAIN: 4}
+	clutter._totals[FAMILY] = int(clutter._totals.get(FAMILY, 0)) + 4
+	clutter.release_admitted(admitted)
+	check_eq(clutter.totals(), before, "a chunk dropped in the middle of its build gives back what it had admitted")
+	clutter.free()

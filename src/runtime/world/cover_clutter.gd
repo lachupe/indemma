@@ -308,7 +308,6 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 	var settled: bool = plan[1]
 	var clumps: Dictionary = plan[2]
 	var budget: Dictionary = budgets(dial_of(window), _tier)
-	var fill_share: float = float(budget["fill_share"])
 	if not _progress.has(chunk):
 		_progress[chunk] = [0, {}, null if settled else settle_of(window, chunk), {}]
 	var progress: Array = _progress[chunk]
@@ -349,15 +348,13 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 		var family: String = family_of(key)
 		var start: float = made[CoverSettle.START]
 		var counted: bool = made[CoverSettle.COUNTED]
-		var kind_cap: int = int(budget.get(family + "_kind", 1 << 30))
 		var custom: Color = made[CoverSettle.CUSTOM]
 		var stands: bool = pose_drawn(ranked[key], custom)
-		if stands and (not within(int(_totals.get(key, 0)) + int(counted_in.get(key, 0)), kind_cap, start, counted, fill_share) \
-				or not within(int(_totals.get("all|" + family, 0)), int(budget.get(family, 1 << 30)), start, counted, fill_share)):
+		if stands and not has_room(budget, key, int(counted_in.get(key, 0)), start, counted):
 			continue
 		if not by_mesh.has(key):
 			by_mesh[key] = []
-		by_mesh[key].append([made[CoverSettle.POSE], custom])
+		by_mesh[key].append([made[CoverSettle.POSE], custom, stands])
 		if stands:
 			counted_in[key] = int(counted_in.get(key, 0)) + 1
 			_totals["all|" + family] = int(_totals.get("all|" + family, 0)) + 1
@@ -408,18 +405,43 @@ func renew_stale(until: int) -> void:
 		if is_instance_valid(node) and chunks.get(chunk) == node:
 			rebatch(node as Node3D)
 
+func has_room(budget: Dictionary, key: String, pending: int, start: float, counted: bool) -> bool:
+	var family: String = family_of(key)
+	var fill_share: float = float(budget["fill_share"])
+	return within(int(_totals.get(key, 0)) + pending, int(budget.get(family + "_kind", 1 << 30)), start, counted, fill_share) \
+		and within(int(_totals.get("all|" + family, 0)), int(budget.get(family, 1 << 30)), start, counted, fill_share)
+
 func rebatch(node: Node3D) -> void:
-	var by_mesh: Dictionary = node.get_meta(POSES, {})
+	if not node.has_meta(POSES):
+		return
+	var by_mesh: Dictionary = node.get_meta(POSES)
+	var budget: Dictionary = budgets(dial_of(attached), _tier)
+	var old: Dictionary[String, MultiMeshInstance3D] = {}
 	for child: Node in node.get_children():
 		var batch := child as MultiMeshInstance3D
 		if batch != null:
-			_add(batch.get_meta("key", ""), -batch.multimesh.instance_count)
-			node.remove_child(batch)
-			batch.queue_free()
+			old[batch.get_meta("key", "")] = batch
 	for key: String in by_mesh:
-		var made: MultiMeshInstance3D = batch_of(key, by_mesh[key])
+		var on: bool = ranks_drawn(key, mesh_of(key))
+		var kept: Array = []
+		var admitted: int = 0
+		for entry: Array in by_mesh[key]:
+			if entry[2]:
+				if pose_drawn(on, entry[1]):
+					kept.append(entry)
+			elif on and has_room(budget, key, 0, (entry[1] as Color).r, false):
+				entry[2] = true
+				kept.append(entry)
+				admitted += 1
+				_add(key, 1)
+		var before: int = 0
+		if old.has(key):
+			before = old[key].multimesh.instance_count
+			node.remove_child(old[key])
+			old[key].queue_free()
+		var made: MultiMeshInstance3D = batch_of(key, kept)
 		node.add_child(made)
-		_add(key, made.multimesh.instance_count)
+		_add(key, made.multimesh.instance_count - before - admitted)
 	node.remove_meta(POSES)
 	_levels.drop(node)
 	_levels.take(node)
@@ -435,8 +457,11 @@ func _add(key: String, pieces: int) -> void:
 	_totals[key] = int(_totals.get(key, 0)) + pieces
 	_totals[family] = int(_totals.get(family, 0)) + pieces
 
+func mesh_of(key: String) -> Mesh:
+	return model_mesh(key.trim_prefix("model|")) if key.begins_with("model|") else _meshes[key]
+
 func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
-	var mesh: Mesh = model_mesh(key.trim_prefix("model|")) if key.begins_with("model|") else _meshes[key]
+	var mesh: Mesh = mesh_of(key)
 	var on: bool = ranks_drawn(key, mesh)
 	var kept: Array = poses.filter(func(e: Array) -> bool: return pose_drawn(on, e[1]))
 	kept.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as Color).r < (b[1] as Color).r)
