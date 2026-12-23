@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"judgement": "The user accepts each of the three close up, middle and far"}
+topic_plan: "self"
+fast_check: "tests/test_plant_levels.py"
+deep_check: "far_levels_smoke"
 ---
 
 # FEAT.736 — Find or make good blackthorn, hawthorn and wild rose models, with middle and far versions
