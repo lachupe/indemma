@@ -41,6 +41,9 @@ func run() -> void:
 			and (reach.get_shader_parameter("sea_color") as Color).is_equal_approx(GroundKinds.SEA_COLOUR)
 			and (reach.get_shader_parameter("deep_sea_color") as Color).is_equal_approx(GroundKinds.DEEP_SEA_COLOUR),
 			"water_reach preserves parameters across shader swap")
+		for material: ShaderMaterial in [surface, reach]:
+			check(material.get_shader_parameter("wave_tile") == WaterShaders.WAVES,
+				"%s reads the prepared waves with ssr=%s" % [material.shader.resource_path.get_file(), ssr])
 	surface_mesh.queue_free()
 	reach_node.queue_free()
 	check(GraphicsSettings.water_ssr_steps("high", "gl_compatibility") == 0,

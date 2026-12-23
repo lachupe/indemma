@@ -31,7 +31,7 @@ reported. The client invents detail inside a state, never a state.
 | `src/runtime/world/horizon_view.gd` | `HorizonView`: the relief of distant ranges and the landmark meshes, built once per map |
 | `src/runtime/map/horizon_landmarks.gd` | `HorizonLandmarks`: `data/landmarks.json` resolved to cells; which parts a room sees |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map batch, darkened with `set_darkness()` and `set_tint()` (residency is in the world-streaming doc) |
-| `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet over a room under water, shared ripples, the reaches' levels for the land shader |
+| `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water_waves.gdshaderinc`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet over a room under water, the waves of reaches and sheets read from `assets/noise/wave_tile.png` (`tools/fbm_tile.py`; `WaterShaders` binds it), the ripples a room's water floor works out, the reaches' levels for the land shader |
 | `src/runtime/world/shaders/sky.gdshader`, `sky_dome.gdshaderinc` | the dome and its body; colours authored in sRGB, converted once on Forward+ and Mobile |
 | `src/runtime/world/shaders/horizon_relief.gdshader`, `horizon.gdshader` | the horizon's relief and landmarks; the distant map's tiles (`sky_tint`) |
 | `data/landmarks.json` | the horizon's landmarks (`ered_luin`, `fornost`) |
