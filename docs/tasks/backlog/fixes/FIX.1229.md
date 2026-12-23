@@ -10,11 +10,12 @@ verification: {"scenario": "No lambda connect inside a static func in src/ witho
 topic_plan: "self"
 fast_check: "the new check"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1229-1315-checks-1223"
 worktree: "mume3d-bf-small"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-small", "branch": "fix/1229-1315-checks-1223", "started": "2026-12-23T19:07:10Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "DeepSeek worker; small follow-up edits by the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "cf0d82c5c428", "verdict": "land", "check": ["test_static_lambda_connect.py"], "source": "<storage>/topics/bugfixing-1223/review-small.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1229 — Signal handlers made as lambdas in static functions: one owner node per connection, the rest forbidden (FIX.846 class)
@@ -59,3 +60,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-23
 
 Census 2026-12-23 (independent review, by reading): 27 lambda connects in static funcs of src/. Two in room_exits.gd (the hidden hatch) were unsafe and are now the node FoundHatch. The other 25 are safe and listed in tests/test_static_lambda_connect.py: window_frame.gd 5, hud_style.gd 3, settings_window.gd 3, dialog_stack.gd, ui_scale.gd, editor_panel.gd 1 each (source is the captured control, its child or sibling, they die together); explorer_root.gd 5 (parts of the one explorer, built once); room_occupants_departure.gd 3 and later.gd 1 (weak references); collector_pill.gd 1 (the registry belongs to the HUD that holds the pill; the weakest); combat_group.gd 1 (both live as long as the app).
+
+## Independent review 2026-12-23 · cf0d82c5c428 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: cf0d82c5c428
+- verdict: land
+- check: test_static_lambda_connect.py
+- source: <storage>/topics/bugfixing-1223/review-small.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
