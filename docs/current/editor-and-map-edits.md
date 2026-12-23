@@ -21,7 +21,7 @@ What the overlay's sections mean is in `docs/current/map-layout.md`.
 | `tools/edit/ops_*.gd` | The verbs by family: rooms, occupancy, space fields, membership, groups, macros, relax, lift, clashes, where, heights |
 | `src/runtime/features/edit/mapedit_request.gd` | `#createticket` (was `mrequest`): a request's context captured and queued for the Worker |
 | `src/runtime/features/drawn_place.gd` | `DrawnPlace`: where a room is drawn (its space, group, storey) for the room panel and the dossier |
-| `src/runtime/app/overlay_document.gd` | `OverlayDocument`: load, save, watch on disk; the Overlay menu's actions |
+| `src/runtime/app/overlay_document.gd` | `OverlayDocument`: load, save, watch on disk; the Map overlay group's actions |
 | `src/runtime/app/navigator.gd` | `#goto ID` (was `mgoto`) |
 | `tools/found_gd/layout/overlay_positions.gd` | `OverlayPositions.dead_positions()` |
 | `tools/found_gd/layout/room_positions.gd` | Why a hand position is not applied (`frame_reason()`, `stale_entry()`) |
@@ -39,15 +39,15 @@ What the overlay's sections mean is in `docs/current/map-layout.md`.
 ## Opening the editor
 
 The editor is a developer's (FEAT.77): its panel and pointer are there only in developer mode, which is
-**Settings › Profiles & Data › Developer menu** (`MenuRegistry.developer`). A game run by `run.sh` on a machine whose
+**Settings › Developer › Developer options** (`MenuRegistry.developer`). A game run by `run.sh` on a machine whose
 `machine.conf` says `DEV_MODE=1` starts in it whatever the settings say (`MenuRegistry.machine_developer()`, from
 `INDEMMA_DEV_MODE`; docs/setup.md); an exported release never does, and a `--script` run (a test, a tool) is never given
 it, so every test sets it itself. Turning it off shuts the editor. `#createticket` (any player's ticket) and `#goto` (the
 view only) are client commands of every player's, not the editor's.
 
-Tick **Settings › Profiles & Data › Developer menu**, then **Developer › Edit the overlay** in the game menu, or
-Ctrl+Shift+E (`#dev editor`; developer commands answer only while that menu is on). The panel
-stands down the left side. **Developer › Overlay** holds Load overlay…, Save overlay as…, Default overlay,
+Tick **Settings › Developer › Developer options**, then **Edit the overlay** under Map overlay on the same page, or press
+Ctrl+Shift+E (`#dev editor`; developer commands answer only while the options are on). The panel
+stands down the left side. The Map overlay group also holds Load overlay…, Save overlay as…, Default overlay,
 Indoor / outdoor, Keep room props and Props in this room… (`src/runtime/app/main_menu.gd`).
 The panel has no mode selector: it is the prop editor alone (the Rooms and Spaces modes went with FEAT.364).
 

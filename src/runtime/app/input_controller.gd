@@ -267,10 +267,9 @@ func turn(args: String) -> String:
 		_: return "left or right"
 	return ""
 
-## #dev editor|mobs|collector: a developer's window, only while the Developer menu is on.
 func developer_window(args: String) -> String:
 	if not bindings().developer:
-		return "the Developer menu is off (Settings › Profiles & Data › Developer menu)"
+		return "the developer options are off (%s)" % MenuRegistry.DEVELOPER_PLACE
 	match args.strip_edges().to_lower():
 		"editor": document.toggle_editor()
 		"mobs": mob_panel.toggle()
