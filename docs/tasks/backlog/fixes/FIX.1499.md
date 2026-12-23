@@ -71,3 +71,7 @@ Blockers / unverified: whether any kind on today's map is affected (see evidence
 - remaining: both smokes not run in Godot yet
 - source: storage/topics/shaders-1221/batch-1223-review.md
 - recorded_by: a0f3e61f-8aa3-52d3-afe6-f36ffda03312
+
+## Note 2026-12-23
+
+2026-12-23: the branch's tip is 3ea01dc6e8, one rename (a local variable) after the reviewed 349491be1e. Acceptance line 2 now reads: totals()[key] and all|family equal the pieces in their batches plus the admitted pieces of chunks still being built (review round 3): the key total moves at admission like the family's, so both caps see an unfinished chunk.
