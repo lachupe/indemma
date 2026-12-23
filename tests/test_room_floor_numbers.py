@@ -17,7 +17,7 @@ DATA = "data/world/bake.json=" + "d" * 16
 
 
 def entry(digest, asks=(), others=()):
-    return {"digest": digest, "raw": b"\x01\x02", "floor": "", "asks": [list(a) for a in asks]}
+    return {"digest": digest, "raw": b"\x01\x02", "asks": [list(a) for a in asks]}
 
 
 def room(id_, numbers=None):

@@ -36,6 +36,8 @@ from bake.shared.mapxml import read_map
 from bake.shared.paths import ROOT
 
 FILE = "room_floors.json"
+KIND = "room_floor"
+BY = "land.room_floor"
 KINDS_FILE = os.path.join(ROOT, "data", "floor_kinds.json")
 MATERIALS = os.path.join(ROOT, "data", "overlays", "readings_materials.json")
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
@@ -159,3 +161,13 @@ def write(map_path, shell_rooms, out, say=print):
         ", ".join("%s %d" % kv for kv in sorted(document["census"].get("left", {}).items())) or "none"))
     return document
 
+
+def put(store, document):
+    names = {str(room): str(name) for room, name in document.get("rooms", {}).items()}
+    with store.tx() as tx:
+        for room, name in names.items():
+            tx.put(KIND, room, name, BY)
+        for room in tx.keys(KIND):
+            if room not in names:
+                tx.remove(KIND, room, BY)
+        return dict(tx.puts)
