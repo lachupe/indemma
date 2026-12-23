@@ -50,3 +50,7 @@ Implemented: nothing
 Validation: none
 Next action: any bake or tests worker; small
 Blockers / unverified: none
+
+## Note 2026-12-23
+
+Read at 240a21927b on 2026-12-23 (nothing run): step() in bake/release.sh prints only tail -n 25 of the failed step's step.log; the whole log is kept, so only the printing has to change.
