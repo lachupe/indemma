@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-22 (Big Stabilization)
 
 The words say marsh or wet ground, the water plan gives an open river. From FIX.1347's advice; owner: marshiness in the water plan. Rooms dry by their words are FIX.1347's.
+
+## Note 2026-12-23
+
+Decided by the Bugfixing session, 2026-12-23: 1057 Stream Bank is marsh; a stream-named room whose water neighbours are all marsh keeps a short line to the marsh's edge, so 1058 Small Stream does not lose its stream. 12585 Bushes loses its only link and stays without a line.
