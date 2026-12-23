@@ -165,3 +165,7 @@ HANDOFF 2026-12-23, checkpoint by Claude fixer PERF.206 (job outgrew a small 'te
 ## Note 2026-12-23
 
 Next merge of main (Performance, 5a17bd545181): FIX.1498 (30c69bac44) lands first and adds MapWindow.replace_view(), used in resting_pool.gd wake(); this branch's pool and step paths that replace a view must use it too; one conflict in run() of tests/room_ladder_smoke.gd, keep both calls. PERF.212 also before this one.
+
+## Note 2026-12-23
+
+2026-12-23 typed-run count on the rented machine, A B B A twice, 2 ms (probe/206-tip 461f44d28e, probe/206-main a5f736e3a0): BAR NOT MET. 8778: 9 of 12 pairs kept, median paired difference +65 late rooms, allowed 40.5 (10 % of main median 405), median nearest 5 and 5. 6321: 12 of 12 kept, +36.5, allowed 71, nearest 4 and 4; three tip runs of one call (load 31 to 45) had nearest 1. Logs: <storage>/tmp/claude/Claude-fixer-PERF.206/PERF.206/typed. Nothing tuned. Now timing what the branch does during a typed line, tip against main on arch.
