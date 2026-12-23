@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "5110 has an arm east that a figure stands on"}
+topic_plan: "self"
+fast_check: "deck_one_owner_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1325 — Bridge deck 5110 (arched model) has no arm to its exit east: DrawnGround.deck_lift only knows the position along the span
