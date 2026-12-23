@@ -60,3 +60,7 @@ Found in the review of the plant colours (FIX.1554). 1156 of 30057 rooms have no
 ## Built 2026-12-23
 
 5ff1540251 on fix/rooms-without-region-1602-1223: 78 region entries and tests/test_rooms_without_region.py; 21 of the 99 rooms left out because their words say otherwise. Not baked, not gated, not handed over: the bake is asked of the user. Details, picture places and the tree check: storage/topics/bree-finish/1223/rooms-without-region.md.
+
+## State 2026-12-24
+
+Built, reviewed LAND, gate passed: fix/rooms-without-region-1602-1223 @ 5ff1540251. Waits for the user's yes (it changes what is seen in 78 rooms: canopy, gloom, trees, rock); missed the bake of the night for that. Before its bake: the found refresh. After it: pictures of 111352, 112361 (doubtful canopy), 120168, 3290.
