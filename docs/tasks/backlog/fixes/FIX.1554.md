@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Goal, cause and proposal 2026-12-23
+
+The user, 2026-12-23, on Vegetation's plant sheets: 'every colour change on your screenshots seems incorrect. Why is "game colour" like this?' and 'Align with graphics session first. This seems to be some thinking-error'. First part of idea 4 of FEAT.624 (materials that match), which the user agreed to the same day. Cause, read in code on main: Palette.shade() keeps SATURATION 0.2 of a texture's own colour and multiplies by the room tint, COUNTRY b0ac98 (0.69/0.67/0.60 in sRGB, the space the shader multiplies in). toned() divides by COUNTRY for the flat Nature Kit tones; textured models get no such division, so they are greyed and darkened. Example, computed: leaf 72,100,50 becomes 60,62,49. Palette.SATURATION_META has no writer left: b132139516 (FEAT.113, 2026-12-21) removed it from nature_meshes.gd; before, a bush could keep more of its own colour. Proposal: models with natural textures carry their own colour share, and the region tint works relative to COUNTRY for them, as for the flat tones. Mirkwood, Lorien and other regions keep their lean. Toy packs, rock and walls stay as they are. The light of FEAT.712 is not changed to make up for it. Owner: Graphics for the rule in Palette; Vegetation names the plants it applies to and their right colours. The user sees before and after game pictures before it lands.
