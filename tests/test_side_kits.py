@@ -498,6 +498,15 @@ class Buildings(unittest.TestCase):
         self.assertNotIn("front", sk.record(pw.make_world(rooms), inner))
         self.assertTrue(sk.record(pw.make_world(rooms), edges[0])["front"])
 
+    def test_a_kit_with_no_share_of_details_lays_them_only_on_a_front(self):
+        rooms, edges = house_map("elven_house")
+        detail = wall_kits.kit_file(KIT_TABLE["elven_house"]["files"]["wall_detail"])
+        for share, some in ((0.0, False), (0.35, True)):
+            table = dict(KIT_TABLE, elven_house=dict(KIT_TABLE["elven_house"], front=[], share=share))
+            sk.use({"edges": [], "kit_table": table})
+            _, result = self.flat((rooms, edges))
+            self.assertEqual(any(p.mesh[4:].partition(":")[0] == detail for ps in result["pieces"].values() for p in ps), some, share)
+
     def test_a_stone_side_between_open_rooms_is_a_field_wall(self):
         rooms = {"f": room(0, 0), "g": room(1, 0)}
         edges = [closed("f", "east", "g", "west", kit_a=stone(), kit_b=stone())] + [closed(r, s) for r in rooms for s in ("north", "south")]

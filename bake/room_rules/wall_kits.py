@@ -227,6 +227,21 @@ def under_roof(kit):
     return str(part("roofed").get(kit, kit))
 
 
+def placed_kits(spaces):
+    places = part("places")
+    return next((places[space] for space in spaces if space in places), {})
+
+
+def people_kit(kit):
+    outer = outer_kit(kit) or kit
+    return next((str(people) for stands in part("places").values() for people, placed in stands.items() if placed == outer), outer)
+
+
+def placed_rail(placed, kit):
+    instead = placed.get(under_roof(kit), "")
+    return str(row(instead).get("rail", "")) if instead else ""
+
+
 def face_kit(own, across_roofed):
     instead = str(row(own).get("beside_roof", ""))
     return instead if across_roofed and instead else own

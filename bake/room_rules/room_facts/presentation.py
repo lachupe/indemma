@@ -2,12 +2,15 @@
 facts read). Each function reads a World (world.py)."""
 from __future__ import annotations
 
+import re
+
 from bake.shared import keyed_table, vocab
 from bake.shared import words as shared_words
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.room_rules.room_facts import look, sky as sky_mod, words
 from bake.room_rules.room_facts.world import is_span, kind_of, prop_rules
 
+SENTENCE = re.compile(r"(?<=[.!?])\s")
 SIDES = ("west", "north", "east", "south")
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
 WATERY = sky_mod.WATER_TERRAIN
@@ -28,6 +31,8 @@ GUILD_HINTS = (("scout", "GUILD_SCOUT"), ("mage", "GUILD_MAGE"), ("ranger", "GUI
 WALL_TOP_WORDS = ("city wall", "town wall", "battlement", "battlements", "rampart", "ramparts", "parapet", "parapets", "wall walk", "wall-walk")
 EARTH_WALL_REGIONS = ("lorien",)
 EARTH_WALL_WORDS = ("wall", "walls", "bulwark", "bulwarks")
+RAIL_WORDS = ("balcony", "balconies", "balustrade", "balustrades", "railing", "railings")
+RAIL_OWN_WORDS = ("iron", "steel", "bronze", "wood", "wooden", "oak")
 WATCH_WORDS = ("outlook", "lookout", "look-out", "watchtower", "watch-tower", "watch post", "watchpost")
 WATCH_TIMBER = ("timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch", "thatched", "poles", "hides")
 WATCH_CLOSED = ("window", "windows", "crenellations", "crenellated", "battlement", "battlements", "stone walls", "walls of stone", "enclosed",
@@ -286,6 +291,13 @@ def earth_wall_top(w, rid):
     if not place or w.overlay.region_of(w.catalogue, place) not in EARTH_WALL_REGIONS:
         return False
     return not is_indoor(w, rid) and not w.encloses(rid)
+
+
+def railed(w, rid):
+    if is_indoor(w, rid) or w.encloses(rid):
+        return False
+    said = [part for part in SENTENCE.split(text(w, rid).lower()) if words.names_word(part, RAIL_WORDS)]
+    return bool(said) and not any(words.names_word(part, RAIL_OWN_WORDS) for part in said)
 
 
 def watch_platform(w, rid):

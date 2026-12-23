@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import re
 
+from bake.room_rules import wall_kits
 from bake.shared import vocab
 
 RUN, KERB = "run", "kerb"
@@ -100,7 +101,7 @@ def side_of(world, e, k):
 
 def piece_of(kit, ruined):
     """(file, height, depth share) of the run on a face of wall kit `kit` (the face's, its ruined variant chosen: side_kits.ruined_of())."""
-    kit = str(kit or "")
+    kit = wall_kits.people_kit(str(kit or ""))
     if kit in PIECES:
         return PIECES[kit]
     if ruined or kit.endswith("_ruined"):
