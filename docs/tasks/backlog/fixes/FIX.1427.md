@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-9f"
 verification: {"test": "A room named Bridge Street laid on another room warns, and the shipped layout has no warning"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_layout_spaces.py SharedPlace"
 deep_check: "tests/big_places_smoke.gd on the shipped map"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
+stage: "in-progress"
+branch: "fix/1427-bridge-name-1223"
+worktree: "mume3d-bf-1427"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1427", "branch": "fix/1427-bridge-name-1223", "started": "2026-12-23T22:23:04Z"}
 ---
 
 # FIX.1427 — The shared-cell warning stops excusing rooms by the word bridge in their names
