@@ -93,6 +93,27 @@ func drawn() -> Dictionary[String, bool]:
 			found[id] = true
 	return found
 
+func view_modes_under_the_deck(window: MapWindow) -> void:
+	var regimes: Array[StringName] = []
+	for mode: StringName in [CameraController.HIGH_VIEW, CameraController.FIRST_PERSON, CameraController.THIRD_PERSON, CameraController.FIRST_PERSON, CameraController.HIGH_VIEW]:
+		app.camera_controller.set_view_mode(mode, true)
+		await settle_scene()
+		var eyes: bool = mode == CameraController.FIRST_PERSON
+		regimes.append(window.view_regime())
+		check((window.view_regime() == ViewRegime.EYES) == eyes, "%s has its own view: %s" % [mode, window.view_regime()])
+		check(window.current == "t-R2" and drawn().has("t-B"), "%s: the body stays in the water and the deck over it is drawn" % mode)
+		check(deck_faded("t-B") == not eyes, "%s: the deck overhead is %s" % [mode, "solid" if eyes else "seen through"])
+		check(see_through_pieces("t-B").is_empty() == eyes, "%s: its pieces are drawn %s: %s" % [mode, "solid" if eyes else "seen through", see_through_pieces("t-B")])
+		check(window.wall_fade.over_rooms.has("t-B") == not eyes, "%s: the roofs and walls of the storey overhead follow it" % mode)
+	print("  regimes under the deck: %s" % [regimes])
+
+func see_through_pieces(id: String) -> Array[String]:
+	var found: Array[String] = []
+	for node: Node in (app.window.views[id] as Node).find_children("*", "MeshInstance3D", true, false):
+		if node.has_meta("solid_materials"):
+			found.append(str(node.name))
+	return found
+
 ## Whether the room's view is seen through as a deck over the body (WallFade.update_bridge()).
 func deck_faded(id: String) -> bool:
 	var view: Node3D = app.window.views.get(id) as Node3D
@@ -208,6 +229,7 @@ func run() -> void:
 		"On the deck it is solid: nothing is over the body there")
 	await go("t-R2")
 	check(deck_faded("t-B"), "Back in the water under it, seen through again")
+	await view_modes_under_the_deck(window)
 	await go("t-R1")
 	check(not deck_faded("t-B"), "In the water beside it, solid again")
 	await go("t-C")
