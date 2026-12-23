@@ -1,7 +1,7 @@
 ---
 id: "FIX.1339"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"test": "tests/test_godot_slot.py and tests/test_scratch_layout.p
 topic_plan: "self"
 fast_check: "tests.test_godot_slot and tests.test_scratch_layout pass"
 deep_check: "The same two with an agent's environment and without one"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "43dd80cfeb61 2026-12-22"
 landed_work: "1565c3f21482"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_godot_slot.py", "test_scratch_layout.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "43dd80cfeb61 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1339 — test_godot_slot is red on main and the whole verifier never runs it: the session scratch folders changed what machine_export answers
@@ -53,3 +53,14 @@ Done on fix/1310-slot-memory-1221@27d564f09c, own commit, not gated. The tool ch
 ## Correction of the handoff, 2026-12-21
 
 The tool change of 27d564f09c is taken back on the branch, tip 41785ea947; machine.sh equals main. Only tests changed. tests.test_godot_slot and tests.test_scratch_layout exit 0 with an agent's environment and without. The Changelog trailer of 27d564f09c is wrong and must not be published. Waits for quick_gate.sh --landing.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_godot_slot.py, test_scratch_layout.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
