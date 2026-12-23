@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — New sounds: items, coins, eating, drinking, doors, locks and thunder are heard, and more places, creatures and weather have their own sound.
+
+## 2026-12-23 — Twenty of Bree's larger houses, the Bazaar and the Armour Shop among them, stand with their planned walls and roofs again.
+
 ## 2026-12-23 — The shader warm-up is no longer cut off after five minutes while it is still compiling.
 
 ## 2026-12-23 — The shader warm-up always runs before play. Only the launcher can turn it off, and a start that was stopped in it no longer switches it off for good.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — Cave walls are cheaper to draw: moss, crust, crystal and the other coats are worked out only where they show, with the same pictures.
 
 ## 2026-12-23 — Cave walls where two kinds of stone meet are read the same way on every graphics chip, so no thin lines can show there; the grain of the stone shifts very slightly.
-
-## 2026-12-23 — Water is cheaper to draw: waves are worked out only where they reach the picture, with the same look.
-
-## 2026-12-23 — The inventory and shop windows never sell, drop, give or wield another thing of the same word after your inventory changed: such things wait until the list is read again, everything else works on.
