@@ -194,7 +194,8 @@ wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot
 The walls below are the kit `elven_house` of `data/props/wall_kits.json`. `front` names the piece of each 4 m bay of a side that looks at the open, counted from
 both corners inward and begun again when the list ends; a wall between two roofed rooms keeps the kit's ordinary mix (plain bays in a joined house). `corner` is the carved pier where two sides meet.
 A windowed bay left beside a way stays a half panel, and a room under the rock keeps its solid wall. A wall the room's words
-fill whole with art (`solid_for_art`) is solid inside and shows blind windows outside; any smaller picture hangs between two windows (`windows`). Any kit can state both. They need a bake.
+fill whole with art (`solid_for_art`) is solid inside and shows blind windows outside; any smaller picture hangs between two windows (`windows`). Any kit can state both. They need a bake. The plain bay (`wall-plain`) wears the plaster of the windowed
+bay (`wall`), laid by `tools/meshy/shared_plaster.py`, so the joint between the two falls on one tone.
 
 ## Ceilings
 

@@ -8985,7 +8985,7 @@
 						"elven/walls/ref-house-wall-installed"
 					],
 					"prompt": "Keep this exact elven house wall panel: the same smooth pale plaster, the same low base of pale stone blocks, the same thin moulding under the top edge, the same size and three-quarter view, the same colours and flat matte low-poly style; both ends cut flat and vertical. Change only one thing: remove the window completely and fill its place with the same smooth pale plaster as the rest of the wall, so the wall has no window, no door, no niche and no carving. Plain light grey background, one object only, no text.",
-					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then tools/blender/fit_box.py --box=-2,2,0,4.15,-0.6,0"
+					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then tools/blender/fit_box.py --box=-2,2,0,4.15,-0.6,0, then tools/meshy/shared_plaster.py --donor assets/wallkits/elven_house/wall.glb (2026-12-23: the plaster of the windowed panel; the flat one kept as installed-flat-plaster.glb beside the source)"
 				},
 				{
 					"path": "assets/wallkits/elven_house/wall-plain_Image_0.jpg",

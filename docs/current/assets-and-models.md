@@ -28,6 +28,7 @@ make new models (Meshy, Tripo, the picture library, Meshy kits) with the things 
 | `src/runtime/bodies/weapon_props.gd`, `src/runtime/data/weapon_kinds.gd`, `data/weapons.json` | Weapons, shields and held things in a figure's hands |
 | `tools/meshy/meshy.py`, `prompt.py`, `family.json`, `zones.json` | Meshy's API; prompt making; the house style's one source |
 | `tools/meshy/cut_sheet.py`, `texture_variants.py`, `character_tiers.py` | Pieces cut from a kit-sheet picture; texture tiers; character bodies' 1K/2K/4K tiers (FEAT.102) |
+| `tools/meshy/shared_plaster.py` | A plain wall panel given the plaster of its kit's windowed panel (UVs of the large faces and the picture only) |
 | `tools/meshy_kit/split.py`, `install.py`, `stamp_sources.py`, `drop_floaters.py`, `preview.sh` | A Meshy kit split, installed, its sources stamped, strays dropped, previewed |
 | `data/props/meshy_kits/*.json` | Kit catalogues: what each split item is and which prop kinds draw it |
 | `tools/tripo/tripo.py` | Tripo3D's API |
