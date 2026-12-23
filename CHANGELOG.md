@@ -6,6 +6,22 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — The first start prepares the room floors in much less time and memory.
+
+## 2026-12-23 — New sounds: items, coins, eating, drinking, doors, locks and thunder are heard, and more places, creatures and weather have their own sound.
+
+## 2026-12-23 — Twenty of Bree's larger houses, the Bazaar and the Armour Shop among them, stand with their planned walls and roofs again.
+
+## 2026-12-23 — The shader warm-up is no longer cut off after five minutes while it is still compiling.
+
+## 2026-12-23 — The shader warm-up always runs before play. Only the launcher can turn it off, and a start that was stopped in it no longer switches it off for good.
+
+## 2026-12-23 — Another text client on the same computer can connect to the running game (Settings, Connection & Proxy, off as shipped), and MMapper commands such as _open north and _timer countdown can be switched on there.
+
+## 2026-12-23 — Updating a development checkout no longer skips its native libraries after a large update, and does not move the code under a running game.
+
+## 2026-12-23 — The Mobile renderer no longer fails a draw every frame of the shader warm-up when the render scale is below 100 %.
+
 ## 2026-12-23 — Coming to a room with a wall painting no longer has to prepare its drawing during play.
 
 ## 2026-12-23 — A camera left far out over the open world comes back just as far out at the next start.
@@ -281,19 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — Switching the developer options off also ends a sky, weather or ground preview chosen on the Developer page.
 
 ## 2026-12-23 — Cave walls are cheaper to draw: moss, crust, crystal and the other coats are worked out only where they show, with the same pictures.
-
-## 2026-12-23 — Cave walls where two kinds of stone meet are read the same way on every graphics chip, so no thin lines can show there; the grain of the stone shifts very slightly.
-
-## 2026-12-23 — Water is cheaper to draw: waves are worked out only where they reach the picture, with the same look.
-
-## 2026-12-23 — The inventory and shop windows never sell, drop, give or wield another thing of the same word after your inventory changed: such things wait until the list is read again, everything else works on.
-
-## 2026-12-23 — With two waterskins, each Fill at a well fills its own.
-
-## 2026-12-23 — No button acts on the wrong one of two things that share a word: they wait a moment while the window says it reads your inventory again, and a thing with a word of its own keeps working, in a fight too.
-
-## 2026-12-23 — In a shop's Yours tab, Offer and Sell always act on the same item, and the Sell button names it with the keeper's price.
-
-## 2026-12-23 — Editing a rule in Edit Line Fate never loses it: a failed save leaves the old rule working, and an edit keeps the rule's label, its on or off state, a mark's part and the file it stands in.
-
-## 2026-12-23 — Reset bindings says whose keys go and which files it kept, and editing a switched-off reaction leaves it off.

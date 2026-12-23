@@ -77,7 +77,6 @@ func _init(contexts: Contexts, reader: Inspector) -> void:
 func _ready() -> void:
 	var registry: MenuRegistry = ports.ui.hud.menu.registry
 	registry.developer_changed.connect(developer_set)
-	commands.scripts.visited = func() -> bool: return server != null and not own_client
 	notice = Label.new()
 	notice.name = "AttachedNotice"
 	notice.text = "A session is attached and may act"
@@ -86,6 +85,9 @@ func _ready() -> void:
 	notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	ports.ui.hud.add_overlay(notice)
 	developer_set(registry.developer)
+
+func visiting() -> bool:
+	return server != null and not own_client
 
 func allowed() -> bool:
 	return own_client or ports.ui.hud.menu.registry.developer

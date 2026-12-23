@@ -254,7 +254,8 @@ class SpecReports(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write(text)
         os.chmod(os.path.join(root, "tools", "py_tests.sh"), 0o755)
-        shutil.copy(os.path.join(ROOT, "tools", "preflight.sh"), os.path.join(root, "tools", "preflight.sh"))
+        for name in ("preflight.sh", "part_cache.py", "test_cache.py"):
+            shutil.copy(os.path.join(ROOT, "tools", name), os.path.join(root, "tools", name))
         done = subprocess.run([os.path.join(root, "tools", "preflight.sh"), "--out=" + os.path.join(root, "out"), *("%s.json" % name for name in reports)],
                               cwd=root, capture_output=True, text=True, timeout=60)
         return done.returncode, done.stdout + done.stderr

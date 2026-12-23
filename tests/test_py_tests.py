@@ -19,7 +19,7 @@ class PythonTestTimeout(unittest.TestCase):
         scratch = self.enterContext(tempfile.TemporaryDirectory())
         self.repo = Path(scratch)
         for name in ("tools/py_tests.sh", "tools/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
-                     "tools/status_store.py", "tools/status_harnesses.py"):
+                     "tools/status_store.py", "tools/status_harnesses.py", "tools/part_cache.py", "tools/test_cache.py"):
             path = self.repo / name
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, path)
