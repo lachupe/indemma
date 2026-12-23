@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "no frame land as drawn stands over a room's floor as drawn, on every frame with a land"}
+topic_plan: "self"
+fast_check: "instance_floors_smoke"
+deep_check: "frame_land_made_up_smoke"
 ---
 
 # FIX.1567 — Instance rooms larger than one cell: the frame's land stands above the room's relief floor and cuts it in smooth curves (Bree 117669, 117090, 117663, 117660, 117077)
