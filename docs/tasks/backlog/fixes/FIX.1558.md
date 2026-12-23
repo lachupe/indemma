@@ -1,22 +1,20 @@
 ---
 id: "FIX.1558"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"scenario": "With thousands of moved files the landing decides the same as with ten"}
 topic_plan: "self"
 fast_check: "a test of the predicates over a large list"
 deep_check: "none"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "ae9d46233230", "verdict": "land", "check": ["test_pipe_into_grep_quiet.py"], "source": "<storage>/topics/bugfixing-1223/review-land.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a worker led by the Bugfixing session", "mume-9f"]
-stage: "handed-over"
-branch: "fix/1558-1516-landing-1223@ae9d462332"
-worktree: "mume3d-bf-land"
-stage_note: "gate and handover_check green; review LAND (Opus)"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-land", "branch": "fix/1558-1516-landing-1223@ae9d462332", "started": "2026-12-23T17:23:23Z"}
+landed: "ae9d46233230 2026-12-23"
+landed_work: "ae9d46233230"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "ae9d46233230", "verdict": "land", "check": ["test_pipe_into_grep_quiet.py"], "source": "<storage>/topics/bugfixing-1223/review-land.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "ae9d46233230 2026-12-23"}
+closed: "2026-12-23"
 ---
 
 # FIX.1558 — land.sh: printf or git piped into grep -q under pipefail reads a found match as none on large lists; a retest can be skipped
