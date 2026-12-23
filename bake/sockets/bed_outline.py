@@ -72,7 +72,7 @@ def in_notch(notches, x, y):
 def keep(row, inside, ex, ey, cell):
     """`inside` less the row's notches; `ex`, `ey` the points east and north of the gem's own frame (bed_points(), verify.under_bed())."""
     if row.get("waterway"):
-        from bake.sockets.waterway import nearest
+        from bake.shared.channel import nearest
         spec = row["waterway"]
         distance, _ = nearest(spec, ex, ey)
         inside = inside & (distance > spec["width"] / 2)
@@ -97,7 +97,7 @@ def with_notches(plate, row):
 def carve(p, dx, dy, sd, cell):
     """The signed distance `sd` of a socket plate with its notches cut out; the plate unchanged without any. `dx`, `dy` units from its middle."""
     if p.get("waterway"):
-        from bake.sockets.waterway import nearest
+        from bake.shared.channel import nearest
         distance, _ = nearest(p["waterway"], np.asarray(dx), np.asarray(dy))
         sd = np.maximum(sd, p["waterway"]["width"] / 2 - distance)
     notches = p.get("notches")

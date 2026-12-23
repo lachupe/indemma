@@ -232,7 +232,7 @@ func check_outlines() -> void:
 		check(ys.size() > 4, "and no rectangle: its edges wander (%d heights)" % ys.size())
 
 func check_signposts() -> void:
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var post: Dictionary = kinds.get("signpost", {})
 	check(str(JSON.stringify(post.get("pieces", []))).contains("\"procedural\":\"fingerpost\""), "The signpost kind is SignKit's fingerpost: %s" % [post.get("pieces")])
 	var old: Array[String] = []
@@ -278,7 +278,7 @@ func check_signposts() -> void:
 ## Every emblem a rule names is one SignKit paints; each trade sign is the installed hanging board on its post
 ## and paints the emblem on both faces in brush strokes; a name it does not know paints none.
 func check_trade_signs() -> void:
-	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PropNames.RULES_PATH))
+	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/props/rules.json"))
 	for rule: Dictionary in rules["rules"]:
 		for prop: Variant in rule.get("props", []):
 			var name: String = str(prop).get_slice("@", 0)
@@ -293,7 +293,7 @@ func check_trade_signs() -> void:
 	root.add_child(plain)
 	plain.build("trade_sign", "no such trade")
 	var border: int = strokes_of.call(plain)
-	var trade: Dictionary = PropNames.kinds()["sign_trade"]
+	var trade: Dictionary = PropNames.kind_row("sign_trade")
 	for emblem: String in SignKit.EMBLEMS:
 		var group := Node3D.new()
 		root.add_child(group)

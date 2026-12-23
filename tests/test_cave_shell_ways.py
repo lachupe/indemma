@@ -226,7 +226,7 @@ class Cut(unittest.TestCase):
             box = ways.shaft_boxes(p, 0)[0][1]
             chains = ways.rim_loops(whole, ways.cut_shafts(whole, [box]), ways.RIMMED["down"], [box])[0]
             self.assertTrue(any(not closed for _points, closed in chains), "at %s the opening reaches the void" % x)
-            self.assertEqual(len(mesh.loose_edges(f, step.storey_parts(StoreyField(p, 0), p, 0), folds=False)), 0, "at %s" % x)
+            self.assertEqual(len(mesh.loose_edges(f, step.storey_parts(StoreyField(p, 0), p, 0))[0]), 0, "at %s" % x)
 
     def test_a_point_two_parts_share_moves_as_one(self):
         """The cut draws an opening's edge onto its outline: a point the floor shares with another part moves in both, so the cut never

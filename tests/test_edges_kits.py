@@ -11,7 +11,7 @@ from bake.room_rules.room_facts.catalogue import SIDES  # noqa: E402
 from tests.test_edges_doors import PAIR, way, world  # noqa: E402
 
 KITS = {
-    "schema": 1, "roofed": {"hall": "hall_roofed"}, "varied_share": 0.5, "whole_files": "../whole/", "leaves": {}, "look_leaves": {},
+    "schema": 1, "roofed": {"hall": "hall_roofed"}, "varied_share": 0.5, "windows": {}, "solid_for_art": [], "whole_files": "../whole/", "leaves": {}, "look_leaves": {},
     "packs": {"natural": "rockpack", "worked": "hallpack"},
     "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
     "look_gates": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {}},
@@ -76,6 +76,15 @@ class OneWallASide(MadeUpKits):
         self.assertEqual((got["owned_by"], self.worn_by(got)), ({"room": "2", "by": "building"}, [("", "timber"), ("", "timber")]))
         self.assertEqual(got["kit_a"]["of"], "2")
         self.assertNotIn("of", got["kit_b"])
+
+    def test_a_buildings_wall_stays_whole_beside_a_place_with_a_parapet(self):
+        for low in ({"low": kit_face.PARAPET_LOW}, {"low": kit_face.CREST_LOW, "crest": kit_face.EARTH_CREST}):
+            for terrace, house in (("1", "2"), ("2", "1")):
+                got = self.worn(side(), {terrace: face(kit="hall", **low), house: face(kit="hall", roofed=True, **stands(walled=True))})
+                self.assertEqual((got["owned_by"]["by"], got["owned_by"]["room"]), ("building", house))
+                self.assertFalse([name for name in low if name in got["kit_a"] or name in got["kit_b"]])
+                street = self.worn(side(), {terrace: face(kit="hall", **low), house: face(kit="delve")})
+                self.assertEqual({name: street["kit_a" if terrace == "1" else "kit_b"][name] for name in low}, low)
 
     def test_the_street_sees_the_outside_of_the_buildings_kit_and_never_its_look(self):
         got = self.worn(side(), {"1": face(), "2": face(family="natural", kit="delve", look="timber", **stands(walled=True))})

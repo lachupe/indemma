@@ -259,7 +259,7 @@ def gem_pieces(path=PIECES):
     """{piece: its `gem` block} of the installed pieces (data/props/imported_pieces.json; tools/meshy_kit/install.py writes the block from
     the kit's item): the bake's only knowledge of a gem model."""
     try:
-        pieces = keyed_table.load(path)
+        pieces = keyed_table.load(path)["pieces"]
     except OSError:
         return {}
     return {name: dict(gem, model_height=float(pieces[name].get("height") or 0.0))

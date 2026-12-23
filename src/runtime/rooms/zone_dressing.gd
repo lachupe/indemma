@@ -35,7 +35,7 @@ static func kept(catalogue: MapCatalogue, id: String, items: Array[Dictionary], 
 	if dressed(catalogue, id):
 		return items
 	return PropFates.lose(items, fates, "the room's play zone has no dressing: the place's model is the room (FEAT.268)",
-		func(item: Dictionary) -> bool: return str(PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {}).get("place", "")) != "span")
+		func(item: Dictionary) -> bool: return not MapOverlay.is_span(PropNames.kind_of(str(item["prop"]))))
 
 ## Draws `view`'s dressing at its play zone's scale (nothing in a room with none, or BARE). Once, after MapProps.build().
 static func lay(view: MapRoomView) -> void:

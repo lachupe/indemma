@@ -81,8 +81,8 @@ def load(name):
         return json.load(handle)
 
 
-def floors(space, grade):
-    frames = load("data/world/edges.json.gz")["frames"]
+def floors(space, grade, world):
+    frames = load(os.path.join(world, "edges.json.gz"))["frames"]
     rows = dict(frames[space]["rooms"])
     rows.update(frames.get("space:bree-taphouse", {}).get("rooms", {}))
     if grade:
@@ -104,8 +104,8 @@ class Town:
             home = facts[rid]["home"] and r[8] == "roofed"
             kind = "home" if home else "house" if rid in owned else "open" if r[8] == "open" else ""
             if kind and r[4] == 0:
-                found.append({"id": rid, "kind": kind, "floor": r[5], "x0": (r[0] - r[2] / 2) * CELL, "x1": (r[0] + r[2] / 2) * CELL,
-                              "z0": (-r[1] - r[3] / 2) * CELL, "z1": (-r[1] + r[3] / 2) * CELL, "terrain": facts[rid]["floor_terrain"]})
+                found.append({"id": rid, "kind": kind, "floor": r[5], "x0": r[0] * CELL, "x1": (r[0] + r[2]) * CELL,
+                              "z0": -(r[1] + r[3]) * CELL, "z1": -r[1] * CELL, "terrain": facts[rid]["floor_terrain"]})
         for plot in sorted(found, key=lambda each: (each["floor"], int(each["id"]))):
             if not any(min(plot["x1"], o["x1"]) - max(plot["x0"], o["x0"]) > 0.1 and min(plot["z1"], o["z1"]) - max(plot["z0"], o["z0"]) > 0.1 for o in self.plots):
                 self.plots.append(plot)
@@ -283,23 +283,18 @@ class Town:
         for anchor, crown in self.crowns.items():
             if any(self.by.get(room, {}).get("kind") != "house" for room in crown["rooms"]):
                 continue
-            held, cells = [self.by[room] for room in crown["rooms"]], crown["offsets"]
-            x0, z0 = min(p["x0"] for p in held), min(p["z0"] for p in held)
-            low, top = min(c[0] for c in cells) - 0.5, max(c[1] for c in cells) + 0.5
-            sx = (max(p["x1"] for p in held) - x0) / ((max(c[0] for c in cells) + 0.5 - low) * CELL)
-            sz = (max(p["z1"] for p in held) - z0) / ((top - min(c[1] for c in cells) + 0.5) * CELL)
-            x, z = x0 - low * CELL * sx, z0 + top * CELL * sz
+            x, z = self.middle(self.by[anchor])
             floor, tall = self.stand(self.by[anchor]["floor"]), self.k * STEEP
             shade = 1.0
             form = crown["small"]
             tones = [[v * shade for v in tone(doc, *paint)] for paint in form["paints"]]
             for face in form["faces"]:
-                corners = [self.at(x + face[i] * sx, floor + face[i + 1] * tall, z + face[i + 2] * sz) for i in range(1, len(face), 3)]
+                corners = [self.at(x + face[i], floor + face[i + 1] * tall, z + face[i + 2]) for i in range(1, len(face), 3)]
                 out.append((tones[face[0]], corners))
                 self.owners.append(anchor)
             for px, py, pz, w, h, yaw in form["panes"]:
                 c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-                panes.append(((0.16, 0.2, 0.24), [self.at(x + (px + c * a) * sx, floor + (py + b) * tall, z + (pz - s * a) * sz) for a, b in ((0, 0), (w, 0), (w, h), (0, h))]))
+                panes.append(((0.16, 0.2, 0.24), [self.at(x + px + c * a, floor + (py + b) * tall, z + pz - s * a) for a, b in ((0, 0), (w, 0), (w, h), (0, h))]))
         return out, panes
 
     def homes(self):
@@ -466,6 +461,7 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--row", help="a baked socket row (JSON) in place of the one the hand layer gives now")
     parser.add_argument("--baked-only", action="store_true", help="leave out the hand's grade that the bake at hand may not hold yet")
+    parser.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the bake to take the rooms' rectangles from")
     parser.add_argument("--views", default="above,west,east,near")
     parser.add_argument("--size", default="1500x900")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -478,7 +474,7 @@ def main():
     kits = (load(f"data/house_kit/{name}.json") for name in ("bree_crowns", "fornost_crowns"))
     crowns = next(kit["crowns"] for kit in kits if kit.get("space") == row["space"])
     facts = load("data/world/rooms.json.gz")["rooms"]
-    rows = floors(row["space"], not args.baked_only)
+    rows = floors(row["space"], not args.baked_only, os.path.abspath(args.world))
     town = Town(row, rows, facts, {rid: facts[rid]["exits"] for rid in rows}, crowns)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene

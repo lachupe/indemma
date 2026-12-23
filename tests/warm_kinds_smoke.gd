@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const Census = preload("res://tools/warm_kinds_census.gd")
-const FIXTURE: String = "user://warm_kinds_fixture"
+var fixture: String = ""
 
 var failed: bool = false
 
@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 
 func run() -> void:
+	fixture = test_path("warm_kinds_fixture")
 	var census := Census.new()
 	var text: String = census.held_set(root, Census.shipped_of(Census.WALK), Census.walks_shipped())
 	check(FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) == text,
@@ -112,27 +113,27 @@ func owned_piece(shader: String, format: int) -> MeshInstance3D:
 
 
 func gate_on_a_tree() -> void:
-	var deep: String = FIXTURE.path_join("new_folder/deeper")
+	var deep: String = fixture.path_join("new_folder/deeper")
 	DirAccess.make_dir_recursive_absolute(deep)
 	var plant: String = deep.path_join("plant.gdshader")
-	var sky: String = FIXTURE.path_join("plant_sky.gdshader")
+	var sky: String = fixture.path_join("plant_sky.gdshader")
 	for written: Array in [[plant, "shader_type spatial;\nvoid fragment() { ALBEDO = vec3(1.0); }\n"], [sky, "shader_type sky;\nvoid sky() { COLOR = vec3(0.5); }\n"]]:
 		var file := FileAccess.open(str(written[0]), FileAccess.WRITE)
 		file.store_string(str(written[1]))
 		file.close()
 	var census := Census.new()
 	var both: Array[String] = [plant, sky]
-	check(ShaderCatalogue.files(FIXTURE) == both, "the catalogue finds every shader file under a tree, nested folders too: %s" % [ShaderCatalogue.files(FIXTURE)])
-	check(census.shader_files_unheld(FIXTURE) == PackedStringArray([plant]), "a spatial shader in a new folder that nobody draws is named: %s" % census.shader_files_unheld(FIXTURE))
-	check(census.shader_files_unwarmed(FIXTURE) == PackedStringArray([sky]), "a sky shader no owner declares is named: %s" % census.shader_files_unwarmed(FIXTURE))
+	check(ShaderCatalogue.files(fixture) == both, "the catalogue finds every shader file under a tree, nested folders too: %s" % [ShaderCatalogue.files(fixture)])
+	check(census.shader_files_unheld(fixture) == PackedStringArray([plant]), "a spatial shader in a new folder that nobody draws is named: %s" % census.shader_files_unheld(fixture))
+	check(census.shader_files_unwarmed(fixture) == PackedStringArray([sky]), "a sky shader no owner declares is named: %s" % census.shader_files_unwarmed(fixture))
 	census.warmed_by(get_script(), {"shader": plant, "warmed": "said"})
 	census.warmed_by(get_script(), {"shader": sky})
 	check(census.unread.size() == 2 and census.warmed.is_empty(), "a spatial file cannot be declared warmed, nor a file without saying how: %s" % census.unread)
 	census.found["plant"] = {"m": plant, "f": Mesh.ARRAY_FORMAT_VERTEX, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": Census.CATALOGUE}
 	census.warmed_by(get_script(), {"shader": sky, "warmed": "drawn as the sky"})
-	check(census.shader_files_unheld(FIXTURE).is_empty() and census.shader_files_unwarmed(FIXTURE).is_empty(),
+	check(census.shader_files_unheld(fixture).is_empty() and census.shader_files_unwarmed(fixture).is_empty(),
 		"held on a format and declared warmed, neither is named")
 	for path: String in [plant, sky]:
 		DirAccess.remove_absolute(path)
-	for folder: String in [deep, deep.get_base_dir(), FIXTURE]:
+	for folder: String in [deep, deep.get_base_dir(), fixture]:
 		DirAccess.remove_absolute(folder)

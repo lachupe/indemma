@@ -1,5 +1,5 @@
 """Nothing hangs (FIX.792): count the side pieces of a bake folder that stand neither on the support surface (bake/side_pieces/support.py: the drawn land)
-nor on a piece of their side that does. Read from the files alone, so it holds any bake (tests/test_pieces_on_support.py).
+nor on a piece of their side that does. Read from the files alone, so it holds any bake (the check `support` of release step 7sy).
 
   python3 -m tools.pieces_hang --world=DIR [--over=0.05]     the pieces of DIR/side_pieces.bin that hang (frame 0, storey 0, no canopy)
 """
@@ -41,7 +41,7 @@ def hanging(world_dir, over=SLACK):
     """(counted, hanging indices, columns, air): the pieces of DIR/side_pieces.bin of the world frame's storey 0, not a canopy, that stand neither on
     the support (pieces_over(): within `over` of it under all of their footprint) nor on a piece of their side that does, their footprints
     overlapping and its top within STACK_GAP of their base (a wall's upper course on its lower one, a block over the joint of two). Nothing hangs: the one rule the files can be held to without the
-    bake's own records (FIX.792; tests/test_pieces_on_support.py)."""
+    bake's own records (FIX.792)."""
     counted, bad, c, air = pieces_over(world_dir, over)
     keep = np.nonzero((c["frame"] == 0) & (c["storey"] == 0) & ~c["canopy"])[0]
     supported = np.zeros(len(c["x"]), bool)

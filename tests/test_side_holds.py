@@ -31,6 +31,23 @@ class HoldProofs(unittest.TestCase):
         self.assertTrue(hold_proofs.header_proof("unstated", {"kind": "closed", "closure_a": {"open_by": "waterfront"}}))
         self.assertFalse(hold_proofs.header_proof("unstated", {"kind": "closed", "closure_a": {}}))
 
+    def test_a_closed_side_a_gate_tower_stands_in_says_so_and_its_way_does_not(self):
+        import numpy as np
+
+        from bake.side_pieces import side_frames as sf
+        from bake.tools import taken_walls_census
+        kit = {"kit": "numenorean"}
+        shut = {"key": "1:east|", "a": "1", "dir_a": "east", "kind": "closed", "kit_a": kit}
+        gate = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "kind": "drawn", "exit_a": True, "exit_b": True}
+        result = {"held": {}, "pieces": {}}
+        head, rec = {"edges": [], "held": result["held"]}, {"edge": np.zeros(0, np.int64)}
+        self.assertEqual(taken_walls_census.unanswered({"edges": [shut, gate]}, head, rec), ["1:east|"])
+        for e in (shut, gate):
+            sf.state_tower(result, e["key"], e)
+        self.assertEqual(result["held"], {"1:east|": "gate_tower"})
+        self.assertEqual(taken_walls_census.unanswered({"edges": [shut, gate]}, head, rec), [])
+        self.assertEqual(sf.unproven_holds({}, [{"result": result}], [shut, gate]), {})
+
     def test_the_stages_and_the_census_proofs_are_theirs(self):
         for reason in ("mouth", "bridge", "model", "twin", "stretch", "miniature"):
             self.assertIsNone(hold_proofs.header_proof(reason, {"kind": "closed"}), reason)

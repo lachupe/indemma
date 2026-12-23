@@ -1,11 +1,11 @@
 """Which rooms' ways a run of the ways step decides again (ADR 0328: "all steps support per-edit processing"): the store's one per-piece
-mechanism, as the rooms and edges steps run it (bake/rooms/transform_rooms.py, bake/edges/per_room.py). Each room's records, ledge course
-parts and heights are decided inside one reads unit (bake/room_rules/room_facts/reads.py); its `way_reads` piece keeps the tokens read and,
-for what no piece holds yet (stage 1's land files, slices of the layout's whole-map fields, the front stairs, the streets), the digest of
+mechanism, as the rooms and edges steps run it (bake/rooms/transform_rooms.py, bake/edges/per_room.py). Each room's records and heights are
+decided inside one reads unit (bake/room_rules/room_facts/reads.py); its `way_reads` piece keeps the tokens read and, for what no piece
+holds yet (the land's files, slices of the layout's whole-map fields, the front stairs, the streets), the digest of
 each value read (reads.Checked). A run wakes a room when a piece it read changed since the step's cursor, a checked value it read moved,
 a room whose end it read was decided other than before, it has no reads kept, or the step's code moved; every other room keeps its pieces.
 
-    traced(tx, ways, stage, decide) -> Traced(ends, courses, woken)"""
+    traced(tx, ways, stage, whole) -> Traced(ends, woken, held)"""
 from __future__ import annotations
 
 import copy
@@ -13,7 +13,7 @@ import copy
 from bake.layout import baked_layout, land_layout
 from bake.room_rules import wall_kits
 from bake.room_rules.room_facts import reads
-from bake.ways import ledge_courses, placed_ways, way_heights, way_pieces
+from bake.ways import placed_ways, way_heights, way_pieces
 
 END = "end:"
 ROOM = "room:"
@@ -31,8 +31,8 @@ class ReadsHole(ValueError):
 
 
 class Traced:
-    def __init__(self, ends, courses, woken, held, gone=(), whole=True):
-        self.ends, self.courses, self.woken, self.held = ends, courses, woken, held
+    def __init__(self, ends, woken, held, gone=(), whole=True):
+        self.ends, self.woken, self.held = ends, woken, held
         self.gone, self.whole = set(gone), whole
 
 
@@ -123,10 +123,9 @@ def unit(ways, rid):
     reads.begin()
     try:
         records = ways.records(rid)
-        parts = ledge_courses.parts_of(ways, rid)
     finally:
         found = reads.end()
-    return records, parts, found
+    return records, found
 
 
 def heights_of(ways, rid, ends):
@@ -161,15 +160,14 @@ def traced(tx, ways, stage, whole):
     gone = set() if is_whole else set(kept) - set(catalogue.keys)
     decide = woken(tx, catalogue, checked, kept, stage, state, is_whole)
     if not is_whole and not decide and not gone:
-        return Traced({}, None, set(), {}, set(), False)
+        return Traced({}, set(), {}, set(), False)
     records = {rid: held["records"] for rid, held in kept.items() if rid in catalogue.keys}
-    parts = {rid: held["courses"] for rid, held in kept.items() if rid in catalogue.keys}
     found = {}
     done = set()
     while decide - done:
         for rid in placed_ways.ordered(list(decide - done)):
             before = kept.get(rid, {}).get("records")
-            records[rid], parts[rid], found[rid] = unit(ways, rid)
+            records[rid], found[rid] = unit(ways, rid)
             done.add(rid)
             if before != records[rid]:
                 decide |= {other for other, held in kept.items() if END + rid in held["read"] and other in catalogue.keys}
@@ -185,6 +183,5 @@ def traced(tx, ways, stage, whole):
         if rid in raw:
             ends[rid] = raw[rid]
             way_heights.put({rid: raw[rid]}, {rid: rows[rid]} if rows[rid] else {})
-    held = {rid: dict(kept_reads(catalogue, found[rid], checked, prefixes), records=records[rid], courses=parts[rid]) for rid in done}
-    courses = ledge_courses.joined([made for rid in placed_ways.ordered(list(catalogue.keys)) for made in parts.get(rid) or []])
-    return Traced(ends, courses, done, held, gone, is_whole)
+    held = {rid: dict(kept_reads(catalogue, found[rid], checked, prefixes), records=records[rid]) for rid in done}
+    return Traced(ends, done, held, gone, is_whole)

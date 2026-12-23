@@ -6,9 +6,8 @@ The user (2026-12-05): "Transformers shall be allowed to read inputs they need a
 start clean, from clean inputs."
 
 StepPieces(step) is surface_pieces.Pieces' interface (kept, live_key, put, done) for any step, its kinds `<step>.<name>`:
-  - the coarse land stage (bake.land.land_stage): step `land.<stage>.<pass>` (stage: --tile-pieces; pass `real`, or `trial-a` /
-    `trial-b` for the story's trial passes without and with the shifts of one before, so the passes never take each other's pieces
-    away), kind `<step>.area`, key the relief area's name (relief_land.relief_land_kept()). The stage itself is computed in every
+  - the coarse land stage (bake.land.land_stage): step `land.land.<pass>` (pass `real`, or `trial-a` / `trial-b` for the story's trial passes
+    without and with the shifts of one before, so the passes never take each other's pieces away), kind `<step>.area`, key the relief area's name (relief_land.relief_land_kept()). The stage itself is computed in every
     pass and keeps no result (ADR 0289).
   - water_verdict.sheet_beds(pieces=StepPieces(...)): its tiles as kind `<step>.sheet` (a step of its own, as the planes join's).
 """
@@ -18,6 +17,8 @@ import sys
 
 import numpy as np
 import PIL
+
+from bake.shared import tile_keep
 
 
 def libraries():
@@ -34,8 +35,7 @@ def pass_of(args):
 
 def step_of(args):
     """The coarse land stage's step for this pass, or None (no --tile-pieces: every part computed)."""
-    stage = getattr(args, "tile_pieces", None)
-    return "land.%s.%s" % (stage, pass_of(args)) if stage else None
+    return "land.%s.%s" % (tile_keep.STAGE, pass_of(args)) if getattr(args, "tile_pieces", False) else None
 
 
 class StepPieces:

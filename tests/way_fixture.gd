@@ -44,9 +44,9 @@ static func row_between(room_id: String, side: int, other: String, leaf: Diction
 	plain.merge(leaf, true)
 	return {"key": "%s:%s|%s:%s" % [room_id, Grid.SIDES[side], other, Grid.SIDES[back]], "kind": "door", "states": ["open", "closed"],
 		"drawer": WayObject.DRAWER, "frame": {"kind": "none", "file": "", "piece": ""}, "leaf": plain, "faces": {
-			"a": {"room": room_id, "frame": "world", "dir": Grid.SIDES[side], "exit": true, "secret": secret, "cover": cover, "wall": "kit",
+			"a": {"room": room_id, "frame": "world", "dir": Grid.SIDES[side], "exit": true, "secret": secret, "covered": secret, "cover": cover, "wall": "kit",
 				"window": {"at": [out.x * 2.0, -out.z * 2.0], "width": width, "height": height, "depth": depth}},
-			"b": {"room": other, "frame": "world", "dir": Grid.SIDES[back], "exit": true, "secret": secret and both, "cover": cover if both else null, "wall": "kit",
+			"b": {"room": other, "frame": "world", "dir": Grid.SIDES[back], "exit": true, "secret": secret and both, "covered": secret and both, "cover": cover if both else null, "wall": "kit",
 				"window": {"at": [-out.x * 2.0, out.z * 2.0], "width": width, "height": height, "depth": depth}}}}
 
 ## Hangs face a of `row` under `view` as hang_all() does (holder, ground, label, follow) and returns it. The look reads the row alone.

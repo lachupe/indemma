@@ -27,7 +27,7 @@ def godot_hash(text):
 def records(path=PIECES):
     """{piece: its imported_pieces.json record} as a keyed table (bake/shared/keyed_table.py), {} where the file is missing or no JSON."""
     try:
-        return keyed_table.load(path)
+        return keyed_table.load(path)["pieces"]
     except (OSError, ValueError):
         return {}
 

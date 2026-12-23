@@ -1,5 +1,5 @@
 {
- "_comment": "The prop-kind registry (FEAT.126 stage 0-1): one row for every kind the stored readings can name -- a prop's kind, `row:<category>.<sub>` for the prop-naming feature rows, `exit:<kind>` for exit kinds -- and for every client kind of rules.json. decision: draw (a builder draws it: props = MapProps, opening, frontage, rug; `kind` or `kinds` names client kinds), alias (`to` a draw row), system (another system owns it: `owner`), crowd (a creature or person: the live mobs), loose (a portable item), skip (not drawn, `why`), reread (a catch-all: stage 4 re-kinds each), none (clearly worth drawing, NO builder yet: to build, with sort and queue; the models list), undecided (the ratchet: tests/test_props_registry.py). Nothing reads this file at run time yet. Generated once from readings_props.classify() and decided by hand; edit by hand now. top (a draw row): a thing the words put on it stands on its top (`on`, tools/props_bake.py stand_on(), FIX.786). words_fill (client kinds only): in a read room the word rules may still place this kind when the reading does not name it. FEAT.126 Q1 was answered: reading only plus features, so false for every kind. grows (a draw row): what it names grows; where the reread answers it with a kind marked goods (produce) in a room that neither stores (a roof) nor sells it (a flag set that brings it), the plant is drawn and the count, amount, size and state, which are the fruit's, go (FIX.1386). by_word: {client kind: pattern}, the kind instead of `kind` where the words name it. flag_sets: the furniture set tools/props_bake.py adds (origin flag) for a game flag of MMapper's (mob:FLAG, load:FLAG).",
+ "_comment": "The prop-kind registry (FEAT.126 stage 0-1): one row for every kind the stored readings can name -- a prop's kind, `row:<category>.<sub>` for the prop-naming feature rows, `exit:<kind>` for exit kinds -- and for every client kind of rules.json. decision: draw (a builder draws it: props = MapProps, opening, frontage, rug; `kind` or `kinds` names client kinds), alias (`to` a draw row), system (another system owns it: `owner`), crowd (a creature or person: the live mobs), loose (a portable item), skip (not drawn, `why`), reread (a catch-all: stage 4 re-kinds each), none (clearly worth drawing, NO builder yet: to build, with sort and queue; the models list), undecided (the ratchet: tests/test_props_registry.py). Nothing reads this file at run time yet. Generated once from readings_props.classify() and decided by hand; edit by hand now. top (a draw row): a thing the words put on it stands on its top (`on`, tools/props_bake.py stand_on(), FIX.786). words_fill (client kinds only): in a read room the word rules may still place this kind when the reading does not name it. FEAT.126 Q1 was answered: reading only plus features, so false for every kind but roof_timbers (the user, 2026-12-23: \"Yes, add timber\"). words_fill_unless: the client kinds beside which the word rules place none of this kind. grows (a draw row): what it names grows; where the reread answers it with a kind marked goods (produce) in a room that neither stores (a roof) nor sells it (a flag set that brings it), the plant is drawn and the count, amount, size and state, which are the fruit's, go (FIX.1386). by_word: {client kind: pattern}, the kind instead of `kind` where the words name it. flag_sets: the furniture set tools/props_bake.py adds (origin flag) for a game flag of MMapper's (mob:FLAG, load:FLAG).",
  "kinds": {
   "acorns": {
    "decision": "loose",
@@ -3978,6 +3978,20 @@
    "queue": "models",
    "props": 4,
    "rooms": 4
+  },
+  "roof_timbers": {
+   "decision": "draw",
+   "kind": "roof_timbers",
+   "builder": "props",
+   "words_fill": true,
+   "words_fill_why": "the user, 2026-12-23, asked whether broken roofs should also leave fallen timber on the floor inside, as an exception to reading only: \"Yes, add timber\"",
+   "words_fill_unless": [
+    "lumber",
+    "rubble",
+    "ruins",
+    "stone_blocks",
+    "timber_supports"
+   ]
   },
   "rubble": {
    "decision": "draw",

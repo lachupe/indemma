@@ -65,7 +65,7 @@ class CrossingLine(unittest.TestCase):
     end, not where their shadow on the side's line does: boulders staggered in depth leave a way between them."""
 
     def boulder(self, g, u, v, r):
-        return sp.Piece(g, "rock", "core", u, v, r * 0.5, r, 1.4, 0.0, 0x8c8679, 0.2, 0.5, "boulder_field", wr=r)
+        return sp.Piece(g, "rock", "core", u, v, r * 0.5, r, gap_rule.CLOSE_H + 0.2, 0.0, 0x8c8679, 0.2, 0.5, "boulder_field", wr=r)
 
     def test_a_staggered_scatter_is_open_and_a_line_is_closed(self):
         g = side_geo(8.0)
