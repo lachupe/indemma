@@ -57,3 +57,7 @@ Correction, 2026-12-22 22:25: the red of capture_console_smoke is not older than
 ## Note 2026-12-23
 
 CONFIRMED 2026-12-23 by the probe, run at ca0eda53cd (camera_controller.gd is the same as on main 1f05d372e1): the rig's max_zoom is 12000; a high view set to 300 is saved and restored as 300; one set to 1200 is saved as 1200 and restored as 400. So a zoom past 400 is lost when a profile is loaded again. Cause: the fixed 400.0 in CameraController.restore_view(), while the rig's own limit is max_zoom: two limits for one fact. The repair: restore_view asks the rig for its limit. The probe set the camera's size directly, it did not turn the wheel. It touches the same path as FIX.1474 (reverted after it turned capture_console_smoke red): look at both together. The user is asked whether a profile shall keep a far zoom.
+
+## Note 2026-12-23
+
+Not begun here; the UX & UI track's landings are done (main 53801977dd), so nothing is in flight that touches the camera.
