@@ -42,7 +42,7 @@ Read: `place()` in `bake/layout_py/layout_placement.py` and `column_reach()` at 
 
 ## Validation
 
-A rule test on the made-up case above; the rooms on pictures after the bake.
+Rule test: tests/test_legend_home_far_edge.py (test_legend_home_far_edge) on the made-up case above; the rooms on pictures after the bake.
 Capture lines:
 
 ```
