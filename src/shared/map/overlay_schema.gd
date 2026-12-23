@@ -708,7 +708,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			return valid_materials(value)
 		"waterfall":
 			if not value is Dictionary or not value.get("side", "") in ["", "west", "north", "east", "south"] \
-					or not value.get("partner", "across") in ["across", "down", "up"] \
+					or not value.get("partner", "across") in ["across", "down", "up", "wall"] \
 					or not value.get("role", "") in ["", "top", "foot"]:
 				return false
 			if value.get("partner", "across") != "across" and str(value.get("side", "")).is_empty():

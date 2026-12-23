@@ -241,8 +241,6 @@ static func stones(st: SurfaceTool, points: PackedVector3Array, first: int, last
 		var jitter: float = 0.12 * sin(float(k) * 2.3 + a.x)
 		box(st, at + Vector3(along.z, 0.0, -along.x) * jitter + Vector3.UP * (STONE_SIZE.y * 0.5 - 0.05), along, STONE_SIZE, STONE.darkened(0.06 * (k % 3)))
 
-## Treads up the whole profile, each level, its top on the profile at its middle and its body down into the ground.
-## `faceted`: into the rock's surface (build()'s "Rock"), in facets lit as the face's rock (facet()).
 static func steps(st: SurfaceTool, points: PackedVector3Array, width: float, colour: Color = TREAD, faceted: bool = false) -> void:
 	var a: Vector3 = points[0]
 	var b: Vector3 = points[points.size() - 1]
@@ -257,7 +255,7 @@ static func steps(st: SurfaceTool, points: PackedVector3Array, width: float, col
 	for k: int in range(count):
 		var from: float = k * depth
 		var to: float = (k + 1) * depth
-		var top: float = height_at(points, (from + to) * 0.5)
+		var top: float = height_at(points, (from + to) * 0.5) + SurfaceRank.offset(SurfaceRank.Layer.TRACK)
 		var low: float = minf(height_at(points, from), height_at(points, to))
 		var bottom: float = minf(low, top) - SINK
 		var middle: Vector3 = a + along * ((from + to) * 0.5)

@@ -46,6 +46,13 @@ class Rule(unittest.TestCase):
         world, edges = fort()
         self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.KERB, bl.RUN])
 
+    def test_a_tower_whose_words_say_you_lean_on_the_battlement_is_one(self):
+        world, edges = fort(name="Gate Tower")
+        world["rooms"]["w"]["text"] = "You proceed with caution as you lean\non the battlement."
+        self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.RUN, bl.RUN])
+        world["rooms"]["w"]["text"] = "The battlements rise above you."
+        self.assertEqual([bl.side_of(world, e, "a") for e in edges], [None, None])
+
     def test_a_room_the_rule_does_not_name_is_read_as_it_is(self):
         for world, edges in (fort(name="Old Road"), fort(storey=0), fort(sky="roofed")):
             for e in edges:
