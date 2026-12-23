@@ -27,8 +27,7 @@ extends RefCounted
 #                of MUME's that matches runs the commands, $0 the line and $1..$9 what the pattern took. `#gag PATTERN` is
 #                an action that keeps the line out of the Log (fate_of_entry()); the Transcript keeps every line. An action
 #                may send to MUME (ADR 0156: the player's own; keeping within MUME's rules is the player's call). It never
-#                hears the player's own commands echoed, nor a line heard while a command runs (what that command
-#                produced); one that fires more than FIRE_LIMIT times in FIRE_WINDOW_S is switched off for the session.
+#                hears a line heard while a command runs (what that command produced); one that fires more than FIRE_LIMIT times in FIRE_WINDOW_S is switched off for the session.
 #
 # Values are substituted as data, after the line is split: a variable holding `;` adds no Command. Expansion is
 # bounded by MAX_DEPTH, MAX_COMMANDS and MAX_TEXT per invocation. Rules typed with #alias/#bind/#var go to the Core

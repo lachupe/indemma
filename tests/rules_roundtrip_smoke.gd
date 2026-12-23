@@ -64,6 +64,7 @@ func read_rules(file: String) -> String:
 	return FileAccess.get_file_as_string(ConfigTree.folder(ROOT).path_join(file))
 
 func round_trip() -> void:
+	commands.load_rules("tester")
 	DirAccess.make_dir_recursive_absolute(ConfigTree.own_include_path(ROOT, "extra").get_base_dir())
 	AtomicFile.write_text(ConfigTree.own_include_path(ROOT, "extra"), "#alias fromextra=look\n")
 	write_rules("import.txt", "\n".join(IMPORTED) + "\n")
@@ -97,6 +98,13 @@ func half_line() -> void:
 	check(link.sent.is_empty(), "a half line does not outlive the link: %s" % [link.sent])
 	engine.hear_output("The door is closed.\n")
 	check(link.sent == ["say glued"], "and the first whole line after it is heard as it is: %s" % [link.sent])
+	engine.hear_output("The door is clo")
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "disconnected", "game": "playing", "echo": true}]])
+	state("playing")
+	await settle(3)
+	link.sent.clear()
+	engine.hear_output("sed.\n")
+	check(link.sent.is_empty(), "a half line does not outlive MUME's side of the session: %s" % [link.sent])
 
 func capped() -> void:
 	seconds += 20.0
