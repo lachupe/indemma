@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"scenario": "A made-up front on water with another room's land behind it is seated in its own water room"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "fix/me1223-piers"
+worktree: "mume3d-me1223-piers"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-piers", "branch": "fix/me1223-piers", "started": "2026-12-23T16:04:48Z"}
 ---
 
 # FIX.1368 — A house over the water stands on its side line and over the lawn behind, not inside its water room
