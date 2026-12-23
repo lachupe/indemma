@@ -17,7 +17,6 @@ review: {"reviewer": "fresh reviewer agent of the Shaders track (round 2)", "day
 proven: "5ac364e77a0f 2026-12-23 capture_console_smoke"
 proof_landing: "67258947f9f6 2026-12-23"
 stage: "live"
-stage_note: "Missing to close: the rest of the work: capture_console_smoke not run in Godot yet; a review of what landed (2 commit(s) with changes after the judged 67258947f9f6)"
 ---
 
 # FIX.1507 — A capture's shaders_ready waits for neither FeatureWarm nor a held Graphics choice, so a #shot after a #graphics change can show the old look
