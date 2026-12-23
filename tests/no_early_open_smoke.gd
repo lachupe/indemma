@@ -258,9 +258,10 @@ func check_quit() -> void:
 	warmup.sentinel_key = "test|device"
 	warmup.pipeline_cache_file = cache
 	warmup.seal.settle_ms = 0
+	var save := func() -> void: FileAccess.open(cache, FileAccess.WRITE).store_string("compiled so far")
 	warmup.seal.trigger = func() -> void:
 		saves[0] += 1
-		FileAccess.open(cache, FileAccess.WRITE).store_string("compiled so far")
+		process_frame.connect(save, CONNECT_ONE_SHOT)
 	for frame: int in range(8):
 		await process_frame
 	check(warmup.holding_load(), "the pass still runs")
@@ -277,6 +278,7 @@ func check_quit() -> void:
 	check(not idle.keeps_compiled(), "a quit with no pass running waits for nothing")
 	idle.free()
 	DirAccess.remove_absolute(cache)
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
 	DirAccess.remove_absolute(folder)
 
 

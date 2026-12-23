@@ -8129,12 +8129,13 @@
    "sees": "whether a start holds the world back for the shader warm-up (a start proven warm by its stamp does not; ADR 0242)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:warm_by",
-   "record": "user://warm_up_stamp.json (stamp_now(), by device key; with one hash of every shipped shader's text and the settings that enter generated code, ShaderCatalogue.text_hash(), and the features compiled; written only after PipelineCacheSeal saw the pipeline cache saved after a pass that compiled, with its size, FIX.1009, PERF.18)",
+   "record": "user://warm_up_stamp.json (stamp_now(), by device key; with one hash of every shipped shader's text and the settings that enter generated code, ShaderCatalogue.text_hash(), and the features compiled; written only after PipelineCacheSeal saw the pipeline cache saved after a pass that compiled, with its size, FIX.1009, PERF.18); user://warm_up_stamp_note.json (WarmNote: the kinds a start that was cut short had compiled, under the same fields; only those whose pipelines are proven to be in the saved pipeline cache are not held for again)",
    "readers": [
     "src/runtime/app/startup_watch.gd",
     "src/runtime/core/startup_monitor.gd",
     "src/runtime/render/pipeline_cache_seal.gd",
-    "src/runtime/render/shader_catalogue.gd"
+    "src/runtime/render/shader_catalogue.gd",
+    "src/runtime/render/warm_note.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -8153,7 +8154,7 @@
    "guards": [
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/shader_warmup_smoke.gd (a pass begun on a matching stamp: holding_load() false once the shaders' text is read, all kinds in the tail; a stamp with one field changed, another shader text, a feature not compiled, fewer cache files, a missing or shorter pipeline cache, a stamp without the saved size or no stamp: the load is held; no stamp before the cache is saved after the pass, none from a start that ends first; a warm start whose tail compiled takes its stamp away and writes a true one, one that compiled nothing leaves it; two starts after a changed shader text: the first held, the second warm)",
+   "drawn_check": "tests/shader_warmup_smoke.gd (a pass begun on a matching stamp: holding_load() false once the shaders' text is read, all kinds in the tail; a stamp with one field changed, another shader text, a feature not compiled, fewer cache files, a missing or shorter pipeline cache, a stamp without the saved size or no stamp: the load is held; no stamp before the cache is saved after the pass, none from a start that ends first; a warm start whose tail compiled takes its stamp away and writes a true one, one that compiled nothing leaves it; two starts after a changed shader text: the first held, the second warm; a start closed after a batch: the next holds for the rest only, another shader text or a broken note: for all, a batch whose wait was given up is not noted)",
    "ticket": "FEAT.422",
    "state": "settled"
   },

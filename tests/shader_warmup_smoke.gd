@@ -55,6 +55,26 @@ const PACE: int = 6
 var failed: bool = false
 var app: MapExplorer
 
+
+class PlantedClock extends WorkerClock:
+	var stuck: bool = false
+
+	func readable() -> bool:
+		return true
+
+	func restart() -> void:
+		pass
+
+	func working() -> bool:
+		return false
+
+	func compiled() -> bool:
+		return not stuck
+
+	func through() -> bool:
+		return not stuck
+
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -368,6 +388,9 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	warm.queue_free()
 	await two_starts(make, stamp, text, files, wanted)
 	await cut_short(make, stamp, files)
+	note_of_saves(folder)
+	await noted_starts(make, stamp, text, wanted)
+	await batch_timed_out(make, stamp)
 	ShaderWarmup.write_stamp(stamp, "test|device", {"engine": "other"})
 	var changed_build: ShaderWarmup = make.call()
 	changed_build.begin(true)
@@ -390,6 +413,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	DirAccess.remove_absolute(cache)
 	DirAccess.remove_absolute(pipes)
 	DirAccess.remove_absolute(stamp)
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
 
 func verdict(pass_of: ShaderWarmup) -> void:
 	var frames: int = 0
@@ -459,6 +483,125 @@ func cut_short(make: Callable, stamp: String, files: Array[int]) -> void:
 	check(busy.warm_start and busy.keeps_compiled() and not ShaderWarmup.read_stamps(stamp).has("test|device"),
 		"a quit in a warm tail that compiled saves the pipelines and takes the untrue stamp away")
 	busy.queue_free()
+	await process_frame
+
+func bytes_to(path: String, bytes: PackedByteArray) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_buffer(bytes)
+	file.close()
+
+func note_of_saves(folder: String) -> void:
+	var cache: String = folder + "/one.cache"
+	var whole: PackedByteArray = []
+	whole.resize(PipelineCacheSeal.VULKAN_HEADER_BYTES + 4)
+	whole.encode_u32(0, PipelineCacheSeal.VULKAN_MAGIC)
+	whole.encode_u32(4, 4)
+	check(not PipelineCacheSeal.cut_off(cache), "a pipeline cache that is not there is not cut short")
+	bytes_to(cache, whole)
+	check(not PipelineCacheSeal.cut_off(cache) and ShaderWarmup.pipeline_cache_state(cache) == "present", "a whole one is present")
+	bytes_to(cache, whole.slice(0, whole.size() - 2))
+	check(PipelineCacheSeal.cut_off(cache) and ShaderWarmup.pipeline_cache_state(cache) == "missing",
+		"one cut short by a kill, which the engine throws away, counts as missing")
+	var count := func() -> int: return 7
+	var kept := WarmNote.new()
+	kept.path = folder + "/one_note.json"
+	bytes_to(cache, "x".repeat(64).to_utf8_buffer())
+	kept.add(PackedStringArray(["a"]), {}, cache, count)
+	bytes_to(cache, "x".repeat(65).to_utf8_buffer())
+	kept.add(PackedStringArray(["b"]), {}, cache, count)
+	check(kept.sealed.is_empty(), "one save after a batch may have begun before it and proves nothing")
+	bytes_to(cache, "x".repeat(66).to_utf8_buffer())
+	kept.add(PackedStringArray(["c"]), {}, cache, count)
+	var noted: Dictionary = WarmNote.read(kept.path)
+	check(TypedRead.strings(noted, "sealed") == PackedStringArray(["a"]) and TypedRead.strings(noted, "waiting") == PackedStringArray(["b", "c"])
+		and TypedRead.int_of(noted, "pipeline_cache_bytes") == 66 and TypedRead.int_of(noted, "shader_cache_files") == 7,
+		"the second save proves its pipelines are in the file: %s" % [noted])
+	kept.seal({}, 70, count)
+	noted = WarmNote.read(kept.path)
+	check(TypedRead.strings(noted, "sealed") == PackedStringArray(["a", "b", "c"]) and TypedRead.strings(noted, "waiting").is_empty(),
+		"a proven save at the quit takes them all")
+	kept.drop()
+	check(not FileAccess.file_exists(kept.path) and kept.sealed.is_empty(), "a note dropped is gone")
+	DirAccess.remove_absolute(cache)
+
+func closed_after_batch(make: Callable, note: String) -> int:
+	var cut: ShaderWarmup = make.call()
+	cut.begin(true)
+	await verdict(cut)
+	var frames: int = 0
+	while WarmNote.read(note).is_empty() and cut.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	var noted: Dictionary = WarmNote.read(note)
+	check(cut.holding_load() and TypedRead.strings(noted, "sealed").is_empty() and TypedRead.strings(noted, "waiting").size() >= ShaderWarmup.BATCH_LEAST,
+		"a batch that went through is noted before the pass is over, not yet as saved: %s" % [noted])
+	frames = 0
+	while cut.keeps_compiled() and frames < 4000:
+		await process_frame
+		frames += 1
+	var sealed_ids: PackedStringArray = TypedRead.strings(WarmNote.read(note), "sealed")
+	check(sealed_ids.size() >= ShaderWarmup.BATCH_LEAST and TypedRead.strings(WarmNote.read(note), "waiting").is_empty(),
+		"closing the game saves the pipelines and notes them as saved (%d)" % sealed_ids.size())
+	cut.queue_free()
+	await process_frame
+	return sealed_ids.size()
+
+func noted_starts(make: Callable, stamp: String, text: Array[String], wanted: int) -> void:
+	var note: String = WarmNote.path_of(stamp)
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	text[0] = "t3"
+	await closed_after_batch(make, note)
+	text[0] = "t4"
+	var changed: ShaderWarmup = make.call()
+	changed.begin(true)
+	await verdict(changed)
+	check(not changed.resumed and changed.holding_load() and not FileAccess.file_exists(note), "a changed shader text discards the note")
+	changed.queue_free()
+	await process_frame
+	bytes_to(note, "{\"sealed\": [\"".to_utf8_buffer())
+	var broken: ShaderWarmup = make.call()
+	broken.begin(true)
+	await verdict(broken)
+	check(not broken.resumed and broken.holding_load() and int(broken.progress()["left"]) == wanted, "a broken note is ignored: every kind is held for")
+	broken.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(note)
+	var saved: int = await closed_after_batch(make, note)
+	var again: ShaderWarmup = make.call()
+	again.begin(true)
+	await verdict(again)
+	check(again.resumed and not again.warm_start and again.holding_load() and again.holds_play(), "the next start goes on from the note and still holds the world")
+	var frames: int = 0
+	while again.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	check(again.shown + again.skipped == wanted - saved and int(again.progress()["left"]) == saved,
+		"it holds for the rest only: %d of %d, %d left for after the view" % [again.shown + again.skipped, wanted, saved])
+	await run_through(again)
+	check(again.tail_done and again.tail_kinds == saved and int(again.progress()["left"]) == 0, "the noted ones are drawn after the view")
+	check(ShaderWarmup.read_stamps(stamp).has("test|device") and not FileAccess.file_exists(note), "and the stamp takes the note's place")
+	again.queue_free()
+	await process_frame
+
+func batch_timed_out(make: Callable, stamp: String) -> void:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	var skew: Array[int] = [0]
+	var clock := PlantedClock.new()
+	var stuck: ShaderWarmup = make.call()
+	stuck.threads = clock
+	stuck.clock_ms = func() -> int: return Time.get_ticks_msec() + skew[0]
+	stuck.begin(true)
+	var frames: int = 0
+	while stuck.shown == 0 and frames < 2000:
+		await process_frame
+		frames += 1
+	clock.stuck = true
+	while stuck.holding_load() and frames < 6000:
+		skew[0] += 1000
+		await process_frame
+		frames += 1
+	check(stuck.shown > 0 and stuck.capped and not FileAccess.file_exists(WarmNote.path_of(stamp)), "a batch whose wait was given up is not noted")
+	stuck.queue_free()
 	await process_frame
 
 func fade_steps(stage: Node, shown_frames: Dictionary[Node, int], faded: float) -> Array[String]:

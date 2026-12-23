@@ -453,6 +453,12 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
   the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
   at that moment is lost. A crash or a kill keeps what the engine saved by itself, every chunk.
+- A start cut short leaves a note (`WarmNote`, `user://warm_up_stamp_note.json`, written on the IO thread by a rename):
+  after each batch whose wait went through, its kinds, under the fields of the stamp. A batch given up is not noted.
+  A noted kind is `waiting` until its pipelines are proven to be in the engine's saved cache (two saves seen after the
+  batch, or the save at the quit), then `sealed`. The next start with matching fields (`stamp_reason()`) sends the
+  sealed kinds to the tail and holds for all others; other fields or an unreadable note hold for every kind. The stamp
+  replaces the note. A pipeline cache file shorter than its own header says counts as missing: the engine discards it.
 - A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 - Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
