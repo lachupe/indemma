@@ -50,6 +50,13 @@ func still(label: String) -> void:
 	await settle(2)
 	check(app.rig.focus.distance_to(before) < MOVED, "%s: a motion with no button down does not move the camera" % label)
 
+func stale(label: String, held: int) -> void:
+	var before: Vector3 = app.rig.focus
+	motion(Vector2(300, 300), Vector2(40, 25), held)
+	motion(Vector2(340, 330), Vector2(40, 30), held, true)
+	await settle(2)
+	check(app.rig.focus.distance_to(before) < MOVED, "%s: a button the system still reports as down does not move the camera" % label)
+
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -79,6 +86,17 @@ func run() -> void:
 	await still("Shift+Left, first person, release, back")
 	point = aim("5")
 
+	button(point, MOUSE_BUTTON_LEFT, true, held_left, true)
+	await walk(point, held_left, true)
+	app.camera_controller.set_first_person(true)
+	await settle(3)
+	app.camera_controller.set_first_person(false)
+	await settle(3)
+	await stale("Shift+Left, first person and back, no release seen", held_left)
+	button(point, MOUSE_BUTTON_LEFT, false, 0)
+	await process_frame
+	point = aim("5")
+
 	button(point, MOUSE_BUTTON_LEFT, true, held_left)
 	await walk(point, held_left)
 	var panel := Panel.new()
@@ -98,7 +116,7 @@ func run() -> void:
 	await walk(point, held_left)
 	app.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await process_frame
-	await still("focus lost with the button down")
+	await stale("focus lost with the button down", held_left)
 	button(point, MOUSE_BUTTON_LEFT, false, 0)
 	await process_frame
 
