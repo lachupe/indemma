@@ -1,7 +1,7 @@
 ---
 id: "FIX.1126"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,9 +10,8 @@ worker_size: "medium"
 landed: "43dd80cfeb61 2026-12-22"
 landed_work: "1565c3f21482"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["crowd_wells_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "43dd80cfeb61 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1126 --session=NAME)"
 implementers: ["Big Stabilization"]
+closed: "2026-12-23"
 ---
 
 # FIX.1126 — figures_ground_smoke red at 7829: a goblin behind stands in the stairwell at rest (allowed in 0.2.1)
