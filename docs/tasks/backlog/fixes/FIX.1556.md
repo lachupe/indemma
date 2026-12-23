@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "space_shell_smoke green on main's map"}
+topic_plan: "self"
+fast_check: "tests/space_shell_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FIX.1556 — One of the guard tower's own walls draws from outside, at the East Gate (space_shell_smoke)
