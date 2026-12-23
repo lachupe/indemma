@@ -96,3 +96,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FEAT.206 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Cause: nothing draws it. A waterfall was only drawn between two rooms with a ground drop, and 17396's only exit is east; the FEAT.206 'on main' stage note is wrong (commit 4fd965d679 only wrote the ticket). Change: new waterfall partner 'wall' (a fall down a side with no exit, rock face behind, spray and pool) and one hand line for 17396, on its WEST side (the words end the cave opposite its east exit and the stream leaves south through rocks; the one-way stream passage from 95233 comes out there). FEAT.206 said south. Branch claude/mapedit-517-b22053 @ ecb5e45ddc. Not run in Godot: tests waterfalls_smoke, waterfall_addons_smoke; views m517:17396:side:west, m517e:17396:eyes:270.
