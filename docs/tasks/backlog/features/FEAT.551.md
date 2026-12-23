@@ -113,3 +113,7 @@ The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-conte
 ## Creature and arrow triggers, 2026-12-23
 
 feat/sound-mob-arrow-1223 @ 2a4e1e1af6, handed over, no bake. Done: mob notice and idle cries, a missile's flight sound (fixed point halfway, no real flight data). Reviewed: LAND, storage/sounds-1222/review-mob-arrow.md. The ticket stays open. Left: FEAT.551 special attacks, and recordings for the kinds whose takes the user dropped; FEAT.584 the arrow's landing.
+
+## Landed in part, 2026-12-23
+
+The triggers of 2a4e1e1af6 are on main. Reopened: the work named under 'Left' above is still to do.
