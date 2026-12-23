@@ -22,6 +22,7 @@ func run() -> void:
 	name_the_cottage(catalogue.layout)
 	built_ahead(catalogue, overlay)
 	half_built_ahead(catalogue, overlay)
+	measured_on_arrival()
 	end_test(0)
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
@@ -143,5 +144,26 @@ func half_built_ahead(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	cottage = window.space_root(COTTAGE)
 	check(cottage != null and cottage.lids_waiting.is_empty(), "and no lid of it waits once the street is whole")
 	lid_sits(window, cottage, "finished in the street,")
+	root.remove_child(window)
+	window.free()
+
+func measured_on_arrival() -> void:
+	var catalogue := made_up_map()
+	var overlay := MapOverlay.new()
+	bake_made_up(catalogue, overlay)
+	var window := window_in(catalogue, overlay, HALL)
+	var street: FrameCache.Entry = reach_the_street(window)
+	while window.local_spaces.build_space_ahead(true):
+		pass
+	var cottage: LocalSpaceRoot = street.state.space_roots.get(COTTAGE)
+	check(cottage != null and cottage.roofs.size() == 1, "the plain cottage has its lid built ahead")
+	window.refresh(DOOR)
+	cottage = window.space_root(COTTAGE)
+	var lid: MapRoof = cottage.roofs.values()[0] if cottage != null and cottage.roofs.size() == 1 else null
+	check(lid != null and not lid.measured.is_empty(), "on arrival the lid built ahead has measured its rooms' walls")
+	if lid != null:
+		for room: String in lid.rooms:
+			var view: MapRoomView = window.views.get(room) as MapRoomView
+			check(view == null or view.wall_shells.size() < 4 or lid.measured.has(str(view.get_instance_id())), "room %s of the lid is measured once on arrival" % room)
 	root.remove_child(window)
 	window.free()

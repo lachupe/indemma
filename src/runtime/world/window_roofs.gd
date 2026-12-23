@@ -427,6 +427,15 @@ func fit_space_lids(ids: Array[String]) -> void:
 			if is_instance_valid(lid) and ids.any(func(id: String) -> bool: return id in lid.rooms):
 				lid.fit(window.views, window.catalogue)
 
+## Fits every lid of the miniatures in the shown frame once its rooms are the window's views: a lid stood while its frame was
+## built ahead (add_lid_for()) found none of its rooms there, and no room of it changes on the arrival.
+func fit_arrived_lids() -> void:
+	for root: LocalSpaceRoot in local_spaces.space_roots.values():
+		if is_instance_valid(root):
+			for lid: MapRoof in root.roofs.values():
+				if is_instance_valid(lid):
+					lid.fit(window.views, window.catalogue)
+
 ## What colour a building's lid comes out, in its region's own palette.
 ##
 ## `tint` and `saturation` are what the pack's own roof pieces are drawn through; `roof` and
