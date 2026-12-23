@@ -22,7 +22,7 @@ from bake.shared.paths import ROOT
 from bake.side_pieces.ruined_kits import RUINED_KITS
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-from bake.shared import call_cache, code_ran, hand_layer_files, keyed_table, world_io
+from bake.shared import call_cache, code_ran, grid, hand_layer_files, keyed_table, world_io
 
 
 @dataclass(frozen=True)
@@ -68,7 +68,7 @@ def folk_of(name, area):
 FINISHES = ("natural", "rough", "finished")
 CAVE_TERRAINS = vocab.terrain("indoor")
 STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
-TOUCH = 1e-3          # cells: two rectangles this close share a side
+TOUCH = 1e-3
 SHARED_LEAST = 0.2    # cells: the least length of a shared side
 
 
@@ -350,10 +350,10 @@ def shared_side(a: Room, b: Room):
     ax0, ay0, ax1, ay1 = a.west, a.south, a.west + a.width, a.south + a.height
     bx0, by0, bx1, by1 = b.west, b.south, b.west + b.width, b.south + b.height
     over_x, over_y = min(ax1, bx1) - max(ax0, bx0), min(ay1, by1) - max(ay0, by0)
-    if abs(over_x) < TOUCH and over_y > SHARED_LEAST:
+    if grid.on_one_line(over_x, 0.0) and over_y > SHARED_LEAST:
         x = max(ax0, bx0)
         return (x * CELL, max(ay0, by0) * CELL, x * CELL, min(ay1, by1) * CELL)
-    if abs(over_y) < TOUCH and over_x > SHARED_LEAST:
+    if grid.on_one_line(over_y, 0.0) and over_x > SHARED_LEAST:
         y = max(ay0, by0)
         return (max(ax0, bx0) * CELL, y * CELL, min(ax1, bx1) * CELL, y * CELL)
     return None

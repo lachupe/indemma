@@ -32,7 +32,7 @@ from bake.shared import exit_rule  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
 from bake.land import face_line
 from bake.shared import land_codecs  # noqa: E402
-from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
+from bake.shared.grid import FINE, UNIT, east_cells, north_cells, shared_side  # noqa: E402
 from bake.shared.common import env  # noqa: E402
 from bake.water import fall_cliff
 from bake.side_plan import side_record
@@ -149,24 +149,6 @@ def stash(states, res):
             if rid in g["planes"] and (rid not in st.planes or rid in g["reg_ids"]):
                 st.planes[rid] = tuple(float(v) for v in g["planes"][rid])
                 st.info[rid] = r
-
-
-def shared_side(ra, rb):
-    """The side of rect ra that rect rb lies across ("n", "e", "s", "w"), or None (as planes_faces.shared_side(), letter only)."""
-    ax0, ay0, aw, ah = ra
-    bx0, by0, bw, bh = rb
-    ov_x = min(ax0 + aw, bx0 + bw) - max(ax0, bx0)
-    ov_y = min(ay0 + ah, by0 + bh) - max(ay0, by0)
-    e = 1e-6
-    if ov_y > e and abs(ax0 + aw - bx0) < e:
-        return "e"
-    if ov_y > e and abs(bx0 + bw - ax0) < e:
-        return "w"
-    if ov_x > e and abs(ay0 + ah - by0) < e:
-        return "n"
-    if ov_x > e and abs(by0 + bh - ay0) < e:
-        return "s"
-    return None
 
 
 def walked(info, a, b):

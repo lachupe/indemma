@@ -21,9 +21,10 @@ import collections
 import math
 
 from bake.shared import vocab
+from bake.shared.grid import on_one_line
 
 LETTER = vocab.letters(4)       # {"north": "n", ...}: directions.json's (bake/shared/vocab.py)
-TOUCH = 0.07        # cells: two rectangles whose facing sides lie this close touch (the client rounds a narrow room's edge to 1/16 cell)
+SHARED_LEAST = 0.07
 EPS = 1e-6
 
 
@@ -109,7 +110,7 @@ class DrawnLayout:
                     face = os_ if letter == "n" else os_ + ohh
                     shared = min(w + ww, ow + oww) - max(w, ow)
                     beyond = (os_ + ohh / 2.0 - line) * (1 if letter == "n" else -1)
-                if abs(face - line) <= TOUCH and shared > TOUCH and beyond > 0:
+                if on_one_line(face, line) and shared > SHARED_LEAST and beyond > 0:
                     found.append((-round(shared, 6), str(j), j))
         return [j for _a, _b, j in sorted(found)]
 
