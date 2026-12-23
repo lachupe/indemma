@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 - check: house_parts_smoke
 - source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-FIXES.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Review notes 2026-12-23 (REVIEW-GROUP.md)
+
+Independent review at 032b62bd6f: LAND, check house_parts_smoke (recorded). Met by construction, not seen run; needs the gate. No Python check goes red without the fix (test_tiers_declared stays consistent). Source: checks/morning/REVIEW-FIXES.md.
