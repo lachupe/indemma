@@ -6,8 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "ns per pixel before and after on the weak stand-in and the RTX (the audit's glbench) for props, a rock mass and a cave wall; before/after pictures of a prop close and at play distance, one cave and one cliff near, for the user's look"}
 topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
+deep_check: "glbench and the before/after pictures"
 ---
 
 # PERF.186 — Props and rocks pay for noise they do not need: gloss noise at any distance, and the old rock noise laid over the scanned rock
