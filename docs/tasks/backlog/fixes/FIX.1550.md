@@ -43,3 +43,7 @@ A smoke comparing prepared and live face rows; tests/instance_cache_smoke.gd.
 Updated: 2026-12-23
 Next action: own branch from origin/main; find the differing input.
 Blockers / unverified: which input differs; how many faces differ on the whole map.
+
+## Note 2026-12-23
+
+2026-12-23: cause found: RoomFill's FaceInput.of_room took the baked tile floor; MapTerrain draws rooms by a building on RoomFloor.produce(). Fixed on fix/1550-face-rows @ ab578446b5 (RoomTiles.ground_row). face_rows_smoke: 27/370 faces differ on main's src, 0/415 fixed. A first version of the test showed 3 more in room 60846 that were its own fault (a finished view holds no catalogue). Gate and Sonnet review running. Cause is in RoomFill, not the bake's data (bake.needs: fresh).
