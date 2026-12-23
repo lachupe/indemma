@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"visual": "Before and after pictures at 117711, 117097, 8778, 117778 and 6552: plants show their own muted colours, Mirkwood still leans dark blue-green, rock, walls and ground are unchanged, and the user agrees"}
 topic_plan: "self"
 fast_check: "tests/test_plant_colours.py, plant_colour_smoke"
 deep_check: "cover_plan_smoke, side_draw_smoke, gem_stand_smoke, props_smoke, variance_smoke"
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "in-progress"
+branch: "fix/plant-colours-1554-1223"
+worktree: "mume3d-plants1554"
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-plants1554", "branch": "fix/plant-colours-1554-1223", "started": "2026-12-23T12:28:19Z"}
 ---
 
 # FIX.1554 — Realistic plant textures are greyed and browned by a filter made for toy-coloured packs
