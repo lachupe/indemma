@@ -1,5 +1,5 @@
 # tier: fast
-# guards: tools/fbm_tile.py assets/noise/wave_tile.png assets/noise/wave_tile.png.import src/runtime/world/shaders/wave_tile.gdshaderinc src/runtime/world/shaders/water_waves.gdshaderinc src/shared/world/shaders/water.gdshaderinc
+# guards: tools/fbm_tile.py assets/noise/wave_tile.png assets/noise/wave_tile.png.import src/runtime/world/shaders/wave_tile.gdshaderinc
 """The water's prepared wave tile (PERF.194, tools/fbm_tile.py): the committed picture and include are what the tool builds, the
 tile repeats with no seam, its slope channels are the slope of its height, it is as high, as steep and as coarse as ripples()
 (water.gdshaderinc), which the water floors still work out, and the game reads it lossless with mipmaps.

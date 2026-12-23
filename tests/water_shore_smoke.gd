@@ -44,6 +44,8 @@ func run() -> void:
 		for material: ShaderMaterial in [surface, reach]:
 			check(material.get_shader_parameter("wave_tile") == WaterShaders.WAVES,
 				"%s reads the prepared waves with ssr=%s" % [material.shader.resource_path.get_file(), ssr])
+			check(material.shader.get_shader_uniform_list().any(func(each: Dictionary) -> bool: return each["name"] == "wave_tile"),
+				"%s has the prepared waves' picture with ssr=%s" % [material.shader.resource_path.get_file(), ssr])
 	surface_mesh.queue_free()
 	reach_node.queue_free()
 	check(GraphicsSettings.water_ssr_steps("high", "gl_compatibility") == 0,
