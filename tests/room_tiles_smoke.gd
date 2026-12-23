@@ -383,7 +383,7 @@ func some_walls(kind: String, across: String) -> RoomWalls:
 
 func columns_hold_changed_rooms() -> void:
 	var columns := WallColumns.new()
-	columns.lay_out({"30": {}, "4": {}, "200": {}})
+	columns.lay_out(["30", "4", "200"])
 	for id: String in ["200", "4", "30"]:
 		check(not columns.has(id) and columns.walls(id) == null, "%s: no answer before it is made" % id)
 		columns.keep(id, some_walls("stone", id))
