@@ -53,3 +53,7 @@ Implemented: the bank loop's exception, the test, one line in docs/current/bake-
 Validation: focused tests pass; the harness on the landed inputs gives the numbers above. No bake, no gate.
 Next action: land, then look after the next bake.
 Blockers / unverified: no bake and no picture: how the falls at 266 and its north bank 715 look; the steps after step 5 with the cure.
+
+## Beside this ticket, not cured here
+
+Hill face 542 to 539 presses the trail: 542 is held at 18.59, so 539 is pressed to 16.64 (story 25.42) and pulls 540, 97, 95 down; the landed steep 96 (3.06) comes from it; whether 542 or the face is wrong is not studied. 7627-7628 grows from 3.04 to 4.81 over the 4.6 cap under the new limit, and 7624-7625 from 2.44 to 3.56; both untouched by this cure.
