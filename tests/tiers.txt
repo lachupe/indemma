@@ -841,5 +841,8 @@ round_segments_smoke fast
 broken_roof_board_smoke fast
 face_rows_smoke map
 link_waits_smoke fast
+filler_idle_smoke fast
+wall_idle_smoke fast
+land_idle_smoke fast
 thing_sounds_smoke fast
 figure_states_smoke fast
