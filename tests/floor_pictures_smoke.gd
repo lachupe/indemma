@@ -380,7 +380,7 @@ func numbers_cost() -> void:
 	for pass_no: int in 40:
 		for ground: RoomFloor in grounds:
 			var at: int = Time.get_ticks_usec()
-			var held: Dictionary = FloorPictureJob.numbers_of(ground)
+			var held: Dictionary = FloorPictureJob.numbers_of(map, ground)
 			spent.append(Time.get_ticks_usec() - at)
 			needing += 1 if FloorNumbers.needs_picture(held) else 0
 	spent.sort()

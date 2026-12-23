@@ -17,7 +17,7 @@ var _done: bool = false
 static func begin(plans: RoomPlans, deferred: bool, catalogue: MapCatalogue, ground: RoomFloor) -> FloorPicture:
 	if plans == null:
 		return null
-	var held: Dictionary = numbers_of(ground)
+	var held: Dictionary = numbers_of(catalogue, ground)
 	if not FloorNumbers.needs_picture(held):
 		return null
 	var job := FloorPictureJob.new(held, FloorPictureShelf.of(catalogue), FloorPicture.new())
@@ -27,8 +27,8 @@ static func begin(plans: RoomPlans, deferred: bool, catalogue: MapCatalogue, gro
 		plans.late_picture(job)
 	return job.picture
 
-static func numbers_of(ground: RoomFloor) -> Dictionary:
-	return FloorNumbers.numbers_as_drawn(ground)
+static func numbers_of(catalogue: MapCatalogue, ground: RoomFloor) -> Dictionary:
+	return FloorNumbers.numbers_as_drawn(ground, RoomFloors.of(catalogue, ground.id) if catalogue != null else "")
 
 func _init(held: Dictionary = {}, held_shelf: FloorPictureShelf = null, made: FloorPicture = null) -> void:
 	numbers = held
