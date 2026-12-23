@@ -323,7 +323,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut", "most", "deep")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut", "most", "deep", "held_up")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -335,6 +335,7 @@ class Piece:
         self.k, self.shut = 1.0, False
         self.most = rise.most_of(g, kind, mesh, role)
         self.deep = 1.0
+        self.held_up = False
 
 
 def piece_height(kind, w, scale=1.0):
@@ -2023,6 +2024,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
     through = through or {}
     pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home, shown = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}, {}
     tower_gate = {k for r in passes for k in (r.get("ring") or {}).get("tower_gate") or ()}
+    course_face, ring_recs, ring_depth, ring_info = {}, {}, {}, {}
     for r in passes:
         for k, rooms in (r.get("inside") or {}).items():
             shown.setdefault(k, set()).update(str(x) for x in rooms)
@@ -2043,11 +2045,31 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         by_city.update(gate_cuts, **((r.get("ring") or {}).get("apart") or {}))
         land.update(r.get("land") or ())
         city.update(r.get("interface") or ())
+        ring = r.get("ring") or {}
+        apart, plan = ring.get("apart") or {}, ring.get("plan") or {}
+        for k, ring_key in sorted(apart.items()):
+            crow = plan.get(k) or {}
+            if not crow.get("course") or not crow.get("gate"):
+                continue
+            info = {"key": ring_key, "row": crow}
+            course_face[k] = info
+            ring_info[ring_key] = info
+            ring_depth[ring_key] = float((crow.get("ring_wall") or ("", "", 0.0, 0.6))[3])
+            if crow.get("ring_kit"):
+                ring_recs[ring_key] = {"blocker": sk.KIT, "family": "worked",
+                                       "faces": {f: {"kit": crow["ring_kit"], "family": "worked"} for f in ("a", "b")}}
+
+    def ring_answer(info):
+        if info["row"].get("ring_kit"):
+            return "kit", "worked", info["key"]
+        return "course:palisade", "worked", info["key"]
 
     def wall_of(row, f, other):
         face = (row.get("faces") or {}).get(f) or {}
         fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
         keys = [row["key"], fk] if not row["key"].endswith("|") else [row["key"]]
+        if fk in course_face:
+            return ring_answer(course_face[fk])
         if fk in through:
             far = ((row.get("faces") or {}).get(other) or {}).get("frame") or face.get("frame") or "world"
             return "model:" + str(far), "worked", None
@@ -2087,6 +2109,12 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         walls, fams, own = {}, {}, {}
         for f in faces:
             walls[f], fams[f], own[f] = wall_of(row, f, "b" if f == "a" else "a")
+        ring_faces = [f for f in faces if own[f] in ring_info]
+        if ring_faces:
+            first = ring_faces[0]
+            for f in faces:
+                if walls[f] == "none":
+                    walls[f], fams[f], own[f] = walls[first], fams[first], own[first]
         hinge = None
         if leaf_row(row):
             word = ((edges_by_key.get(key) or {}).get("door") or {}).get("face")
@@ -2110,16 +2138,26 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         stands = {}
         for f in faces:
             rec, g = recs.get(own[f] or "") or {}, ((home.get(own[f] or "") or {}).get("geos") or {}).get(own[f])
-            if walls[f] == "kit" and rec.get("blocker") == sk.KIT and g is not None:
+            if (own[f] or "") in ring_depth:
+                depth = ring_depth[own[f]]
+                stands[f] = {"depth": depth, "reach": [depth / 2.0] * 2, "through": depth}
+            elif walls[f] == "kit" and rec.get("blocker") == sk.KIT and g is not None:
                 stands[f] = kit_across(rec, own[f], g, faces[f]["dir"])
             else:
                 depth = way_records.depth_of(walls[f], fams[f])
                 stands[f] = {"depth": depth, "reach": [depth / 2.0] * 2, "through": depth}
         spans = {f: covered_span(row, faces[f], own[f] or key, pieces, recs, home) for f in faces}
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": stands[f]["depth"], **({"near": stands[f]["near"]} if "near" in stands[f] else {}),
-                                      "cover": cover_of(faces[f], f, walls[f], fams[f], recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
+                                      "cover": cover_of(faces[f], f, walls[f], fams[f], ring_recs.get(own[f] or "") or recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
                                                         max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f), spans.get(f))} for f in faces},
                         "hinge": hinge}
+        if ring_faces:
+            view_frame = str(faces[ring_faces[0]].get("frame") or "")
+            if view_frame:
+                for f in faces:
+                    answers[key]["faces"][f]["frame"] = view_frame
+        if ring_faces and str(((row.get("frame") or {}).get("kind")) or "") == "gate_towers":
+            answers[key]["frame"] = {"kind": "none", "file": "", "piece": ""}
         for f, flanks in flanked.items():
             answers[key]["faces"][f]["flanks"] = flanks
             answers[key]["framed"] = framed
@@ -2127,7 +2165,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             got = model_faces.of(key, faces[f]) if model_faces is not None and walls[f].startswith("model:") else None
             if got:
                 answers[key]["faces"][f]["model"] = got
-        if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")):
+        keys = [key] + ["%s:%s|" % (face.get("room", ""), face.get("dir", "")) for face in faces.values()]
+        if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")) or any(k in gate_cuts for k in keys):
             cut = cut_of(row, entrances, pieces, max(a["through"] for a in stands.values()), gate_cuts)
             if cut:
                 answers[key]["opening"] = cut

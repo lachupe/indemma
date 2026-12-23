@@ -495,6 +495,8 @@ def set_walls(doc, answers):
                 raise ValueError("%s face %s: cover %r is not face.cover's shape" % (key, f, cover))
             face["wall"] = wall
             face["cover"] = dict(cover) if cover else None
+            if got.get("frame") is not None:
+                face["frame"] = str(got["frame"])
             window = face.setdefault("window", {})
             window["depth"] = round(depth, 3)
             window.pop("near", None)
@@ -531,6 +533,9 @@ def set_walls(doc, answers):
             yard_face_gates(row, faces, leaf)
         if isinstance(leaf, dict) and leaf.get("kind", "none") not in ("none", "") and row.get("drawer", "way_object") == "way_object":
             free_frame(row, leaf, bool(ans.get("framed")))
+        frame = ans.get("frame")
+        if isinstance(frame, dict):
+            row["frame"] = {"kind": str(frame.get("kind", "none")), "file": str(frame.get("file", "")), "piece": str(frame.get("piece", ""))}
         if hinge is not None and isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
             if hinge not in HINGES or hinge not in faces:
                 raise ValueError("%s: hinge %r is no face of the row" % (key, hinge))

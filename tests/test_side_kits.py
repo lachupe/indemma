@@ -581,6 +581,24 @@ class Drops(unittest.TestCase):
             beside, = [p for p in pieces["k"] if p.u == 2.0]
             self.assertAlmostEqual(beside.z + beside.h, 9.0)
 
+    def test_only_a_course_closure_above_its_opening_keeps_its_foot_over_the_ground(self):
+        from types import SimpleNamespace
+
+        class Flat:
+            def at(self, X, Y):
+                return np.full(np.shape(X), 5.0)
+
+        def module(z, h, lift, held, u=6.0):
+            p = SimpleNamespace(role=sk.KIT, u=u, x=u, y=0.0, yaw=0.0, wr=0.9, r=0.01, z=z, h=h, lift=lift)
+            p.held_up = held
+            return p
+
+        grounded, closure = module(6.5, 2.0, 0.01, False, u=3.0), module(7.6, 4.3, 0.01, True, u=9.0)
+        pieces = {"k": [grounded, closure]}
+        sk.seat(pieces, Flat())
+        self.assertEqual((round(grounded.z, 2), round(grounded.h, 2)), (5.0, 3.5))
+        self.assertEqual((round(closure.z, 2), round(closure.h, 2)), (7.6, 4.3))
+
     def test_a_cave_up_a_cliff_lays_and_holds_t1(self):
         ground = ground_of(lambda X, Y: np.where(X > 16.0 * 0.5, 22.0, 10.0))     # the cave's cell, east of the line x = 8, stands 12 higher
         composed, result = laid(*cave_map(cave_floor=22.0), ground)

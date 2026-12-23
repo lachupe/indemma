@@ -104,6 +104,8 @@ BED = 1.5
 SEA_DROP = 1.2
 SEA_LOOK = 3
 BANK = PER
+COURSE_WALL_DEPTH = 0.5
+COURSE_BANK = 0.5
 FRAME_ON_MAP = 0.5
 MARGIN_MOST = 16
 OPEN, ROOM, ROCK, WATER, SHELL = range(5)
@@ -534,8 +536,9 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
 
 
 def course_ground(course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py):
-    """Fill the stated ring course's interior in the frame's land: level ground at the town's storey-0 floor, open, dry, no rock or
-    shell, owned by a storey-0 room so it shows there. Returns (mask, representative room index) or None without a storey-0 room."""
+    """Level the stated ring course's interior and the wall and tower depth outside it at the town's storey-0 floor, leaving rock and
+    shell cells as they are and dropping a short bank outside the walls to the land. Returns (mask, representative room index) or None
+    without a storey-0 room."""
     from bake.inputs import ring_course
     ground_rooms = [rid for rid in footing if int(rows[rid][4]) == 0]
     if not ground_rooms:
@@ -543,29 +546,56 @@ def course_ground(course, rows, order, footing, rects, spreads, owner, water, ki
     rep = order.index(sorted(ground_rooms, key=str)[0])
     levels = sorted(spreads[rid] for rid in ground_rooms)
     level = levels[len(levels) // 2]
-    poly = ring_course.lattice_points(ring_course.outline(course))
     x, y = np.meshgrid(px, py)
+    poly = ring_course.lattice_points(ring_course.outline(course))
     inside = course_mask(poly, x, y)
-    mask = inside & (owner < 0) & (water == 0)
+    wall_band, bank, bank_t = course_outer(course, x, y, ring_course)
+    free = (owner < 0) & (water == 0) & (kind != ROCK) & (kind != SHELL)
+    mask = (inside | wall_band) & free
+    if bank is not None:
+        bank_mask = bank & free & ~inside & ~wall_band
+        old = height[bank_mask].copy()
+        t = bank_t[bank_mask]
+        if bank_mask.any():
+            height[bank_mask] = (level * (1.0 - t) + old * t).astype(height.dtype)
+            kind[bank_mask] = OPEN
+            water[bank_mask] = 0
+            source[bank_mask] = rep
+    else:
+        bank_mask = np.zeros(np.shape(x), bool)
     if mask.any():
-        height[mask] = level + surface_rank.offset("frame_land")
+        height[mask] = level
         kind[mask] = OPEN
         water[mask] = 0
         source[mask] = rep
-    return mask, rep
+    return mask | bank_mask, rep
+
+
+def course_outer(course, x, y, ring_course):
+    wall_band = np.zeros(np.shape(x), bool)
+    bank = np.zeros(np.shape(x), bool)
+    bank_t = np.full(np.shape(x), np.inf)
+    for seg in ring_course.wall_segments(course):
+        a, b = ring_course.lattice(seg["a"]), ring_course.lattice(seg["b"])
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        if length <= 1e-9:
+            continue
+        n = ring_course.outward(course, seg["a"], seg["b"])
+        dx, dy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+        u = (x - a[0]) * dx + (y - a[1]) * dy
+        v = (x - a[0]) * n[0] + (y - a[1]) * n[1]
+        along = (u >= -COURSE_WALL_DEPTH - COURSE_BANK) & (u <= length + COURSE_WALL_DEPTH + COURSE_BANK)
+        wall_band |= along & (v >= -1e-6) & (v <= COURSE_WALL_DEPTH)
+        beyond = along & (v > COURSE_WALL_DEPTH) & (v <= COURSE_WALL_DEPTH + COURSE_BANK)
+        bank |= beyond
+        t = np.clip((v - COURSE_WALL_DEPTH) / COURSE_BANK, 0.0, 1.0)
+        bank_t = np.where(beyond, np.minimum(bank_t, t), bank_t)
+    return wall_band, bank if bank.any() else None, bank_t
 
 
 def course_mask(poly, x, y):
-    inside = np.zeros(np.shape(x), bool)
-    n = len(poly)
-    for i in range(n):
-        ax, ay = poly[i]
-        bx, by = poly[(i + 1) % n]
-        if abs(ay - by) <= 1e-9:
-            continue
-        crosses = ((ay > y) != (by > y)) & (x < ax + (y - ay) * (bx - ax) / (by - ay))
-        inside ^= crosses
-    return inside
+    from bake.inputs import ring_course
+    return ring_course.inside(poly, x, y)
 
 
 def cover_ground(cover, mask, px, py):

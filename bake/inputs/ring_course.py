@@ -10,6 +10,8 @@ import math
 import os
 from itertools import pairwise
 
+import numpy as np
+
 from bake.shared import hand_layer_files
 
 KINDS = ("stone", "palisade", "open")
@@ -174,6 +176,20 @@ def _unique(seq):
 
 def inside(points_, x, y):
     """Whether (x, y) lies inside the polygon `points_` (even-odd) or on its boundary."""
+    xs, ys = np.asarray(x, float), np.asarray(y, float)
+    if xs.ndim or ys.ndim:
+        shape = np.broadcast_shapes(xs.shape, ys.shape)
+        xs, ys = np.broadcast_to(xs, shape), np.broadcast_to(ys, shape)
+        hit = np.zeros(shape, bool)
+        edge = np.zeros(shape, bool)
+        n = len(points_)
+        for i in range(n):
+            ax, ay = points_[i]
+            bx, by = points_[(i + 1) % n]
+            edge |= _on_segment_arrays(ax, ay, bx, by, xs, ys)
+            if abs(ay - by) > AXIS_EPS:
+                hit ^= ((ay > ys) != (by > ys)) & (xs < ax + (ys - ay) * (bx - ax) / (by - ay))
+        return hit | edge
     n = len(points_)
     hit = False
     for i in range(n):
@@ -184,6 +200,14 @@ def inside(points_, x, y):
         if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
             hit = not hit
     return hit
+
+
+def _on_segment_arrays(ax, ay, bx, by, x, y):
+    if abs(ax - bx) <= AXIS_EPS:
+        return (np.abs(x - ax) <= AXIS_EPS) & (y >= min(ay, by) - AXIS_EPS) & (y <= max(ay, by) + AXIS_EPS)
+    if abs(ay - by) <= AXIS_EPS:
+        return (np.abs(y - ay) <= AXIS_EPS) & (x >= min(ax, bx) - AXIS_EPS) & (x <= max(ax, bx) + AXIS_EPS)
+    return np.zeros(np.shape(x), bool)
 
 
 def _on_segment(a, b, p):

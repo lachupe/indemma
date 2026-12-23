@@ -10,7 +10,7 @@
 	"look_leaves": {"timber": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}},
 	"look_gates": {"clear_half": 1.35, "clear_top": 3.41, "depth": 1.12, "models": {"timber": "wallkits/timber/gate", "rough": "wallkits/rough/gate"}},
 	"ring_gates": {"plain": "town", "cultures": {"dunlending": "dunland", "orcish": "dunland"}, "named": {"bronze": "bronze"}, "models": {
-		"town": {"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb", "width": 5.6, "depth": 2.8, "height": 4.2, "name": "PalisadeGate"},
+		"town": {"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb", "width": 5.6, "depth": 2.8, "height": 4.2, "name": "PalisadeGate", "opening": 4.2},
 		"dunland": {"path": "res://assets/props/meshy-next/Dunland_Palisade_Gate.glb", "width": 5.9, "depth": 1.36, "height": 3.2, "name": "PalisadeGateDunland", "opening": 2.8},
 		"bronze": {"path": "res://assets/props/meshy-p1/Dunland_Bronze_Gate.glb", "width": 5.9, "depth": 1.24, "height": 3.2, "name": "PalisadeGateBronze", "opening": 3.8}}},
 	"windows": {"elven_house/wall": 0.4, "elven_house_ruined/wall-window-empty": 0.65},
@@ -41,6 +41,20 @@
 			"kept": ["numenorean/wall-pilaster", "numenorean/wall-arch-blind"],
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
 			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+		},
+		"numenorean-ashlar": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "none",
+			"files": {"wall": "../props/meshy-p1/Wall_Ashlar_Straight", "wall_half": "../props/meshy-p1/Wall_Ashlar_Straight", "wall_detail": "../props/meshy-p1/Wall_Ashlar_Straight", "gate": "../props/meshy-p1/Gate_Arch", "corner": "../props/meshy-p1/Wall_Ashlar_Corner"}
+		},
+		"grey-castle": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "none",
+			"files": {"wall": "../props/meshy-urgent/Town_Wall_Stone_Module", "wall_half": "../props/meshy-urgent/Town_Wall_Stone_Module", "wall_detail": "../props/meshy-urgent/Town_Wall_Stone_Module", "gate": "../props/meshy-urgent/Town_Wall_Stone_Module", "corner": "../props/meshy-urgent/Town_Wall_Corner_Tower"}
 		},
 		"dwarven_ruined": {
 			"dir": "dwarven",

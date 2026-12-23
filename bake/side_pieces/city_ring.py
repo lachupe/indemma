@@ -82,10 +82,11 @@ SLOT = 4.0
 MODULE_OVERLAP = 1.08
 from bake.shared.grid import ROOF_EAVE as EAVE  # noqa: E402
 from bake.shared import code_ran, gate_tower
-from bake.shared.grid import CITY_WALL_HEIGHT
+from bake.shared.grid import city_wall_scale
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9}
 MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
           "ruin": ("props/meshy-urgent/Ruin_Wall_Run_Mannish", 4.0, 2.03, 0.49)}
+WALL_WALK = {"props/meshy-p1/Wall_Ashlar_Straight": 3.83, "props/meshy-urgent/Town_Wall_Stone_Module": 5.0}
 TOWER = ("props/meshy-urgent/Town_Wall_Corner_Tower", 9.0)
 GATEHOUSE = "props/meshy-mapedits-c/Tharbad_Gate_Tower"
 OUTSIDE_MOST = 1.3
@@ -405,8 +406,11 @@ def curtain_gate(spec):
 
 def palisade_gate_model():
     model = wall_kits.ring_gates()["models"]["town"]
-    return {"path": mesh_path({"path": model["path"]}), "width": float(model["width"]), "height": float(model["height"]),
-            "depth": float(model["depth"])}
+    out = {"path": mesh_path({"path": model["path"]}), "width": float(model["width"]), "height": float(model["height"]),
+           "depth": float(model["depth"])}
+    if model.get("opening"):
+        out["opening"] = float(model["opening"])
+    return out
 
 
 def module_of(row, which):
@@ -604,8 +608,8 @@ def course_wall(spec, kind):
     if base is None:
         base = MODULE[STONE]
     file, length, tall, thick = base
-    scale = CITY_WALL_HEIGHT / tall
-    return (file, length * scale, CITY_WALL_HEIGHT, thick * scale)
+    scale = city_wall_scale(WALL_WALK.get(file, tall))
+    return (file, length * scale, tall * scale, thick * scale)
 
 
 def course_tower(spec):
@@ -613,10 +617,10 @@ def course_tower(spec):
         outer_wall = curtain_wall(spec)
         outer_tower = curtain_tower(spec)
         if outer_tower:
-            base_tall = outer_wall[2] if outer_wall else MODULE[STONE][2]
-            return (outer_tower[0], outer_tower[1] * (CITY_WALL_HEIGHT / base_tall))
+            file, tall = (outer_wall[0], outer_wall[2]) if outer_wall else (MODULE[STONE][0], MODULE[STONE][2])
+            return (outer_tower[0], outer_tower[1] * city_wall_scale(WALL_WALK.get(file, tall)))
     file, tall = TOWER
-    return (file, tall * (CITY_WALL_HEIGHT / MODULE[STONE][2]))
+    return (file, tall * city_wall_scale(WALL_WALK.get(MODULE[STONE][0], MODULE[STONE][2])))
 
 
 def way_stretch_world(P, world, e):
@@ -670,13 +674,12 @@ def nearest_anchor(anchors, X, Y):
 
 
 def course_way_faces(world, e, place_rooms):
-    """The faces of way edge `e` whose room belongs to the town's frame, with the edge bake's per-face cover answer."""
+    """The faces of way edge `e` with the edge bake's per-face cover answer."""
     key = e.get("edge") or e.get("key")
     row = (world.get("way_sides") or {}).get(key) or {}
     out = []
     for face in (row.get("faces") or {}).values():
-        if str(face.get("room") or "") in place_rooms:
-            out.append((str(face.get("room") or ""), str(face.get("dir") or ""), bool(face.get("covered"))))
+        out.append((str(face.get("room") or ""), str(face.get("dir") or ""), bool(face.get("covered"))))
     if out:
         return out
     disc = e.get("discovery") or {}
@@ -706,12 +709,46 @@ def room_roofed(world, rid):
     return str(((world.get("rooms") or {}).get(rid) or {}).get("sky") or "") == "roofed"
 
 
+def secret_way(e):
+    return bool((e.get("discovery") or {}).get("secret") or (e.get("door") or {}).get("secret"))
+
+
+def course_reachable(edges, place_rooms):
+    place = set(place_rooms)
+    beside = {}
+    outside = set()
+    for e in edges:
+        if e.get("kind") not in WAY_KINDS or secret_way(e):
+            continue
+        a, b = str(e.get("a") or ""), str(e.get("b") or "")
+        if a in place and b in place:
+            beside.setdefault(a, set()).add(b)
+            beside.setdefault(b, set()).add(a)
+        elif a in place:
+            outside.add(a)
+        elif b in place:
+            outside.add(b)
+    roots = set(outside)
+    if not roots:
+        roots = {r for r, near in beside.items() if near} or set(place)
+    reached, walk = set(roots), list(roots)
+    while walk:
+        room = walk.pop()
+        for other in beside.get(room, ()):
+            if other not in reached:
+                reached.add(other)
+                walk.append(other)
+    return reached
+
+
 def course_shown_with(world, edges, place_rooms):
     from collections import defaultdict
     ring = world.get("ring") or {}
     kinds, town, streets = ring.get("kind") or {}, ring.get("town") or {}, ring.get("open") or ()
+    every = list(edges or ()) + list(world.get("storey_edges") or ())
+    reachable = course_reachable(every, place_rooms)
     beside = defaultdict(set)
-    for e in list(edges or ()) + list(world.get("storey_edges") or ()):
+    for e in every:
         a, b = e.get("a"), e.get("b")
         if a and b and a in place_rooms and b in place_rooms:
             beside[a].add(b)
@@ -723,14 +760,14 @@ def course_shown_with(world, edges, place_rooms):
         while walk:
             nxt = []
             for r in walk:
-                near = sorted(o for o in beside.get(r, ()) if o in kinds and o not in roofed and (o in world["rooms"] or o in streets))
+                near = sorted(o for o in beside.get(r, ()) if o in kinds and o in reachable and o not in roofed and (o in world["rooms"] or o in streets))
                 if near:
                     return near[0]
-                nxt += [o for o in sorted(beside.get(r, ())) if o not in seen and town.get(o) == town.get(room)]
+                nxt += [o for o in sorted(beside.get(r, ())) if o not in seen and o in reachable and town.get(o) == town.get(room)]
                 seen.update(nxt)
             walk = nxt
         return room
-    return shown_with, roofed
+    return shown_with, roofed, reachable
 
 
 def tower_normals(course, pt, ring_course):
@@ -773,7 +810,8 @@ def lay_course_ring(P, world, edges, ground, index, counts):
             anchors.append((rid, cx, cy))
         if not anchors:
             continue
-        shown_with, roofed = course_shown_with(world, edges, place_set)
+        shown_with, roofed, reachable = course_shown_with(world, edges, place_set)
+        anchors = [a for a in anchors if a[0] in reachable] or anchors
 
         def anchor_for(X, Y, anchors=anchors, shown_with=shown_with, roofed=roofed):
             room = nearest_anchor(anchors, X, Y)
@@ -818,7 +856,6 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                     continue
                 if any(covered for _room, _side, covered in faces):
                     hidden_spans.append((lo, hi))
-                    continue
                 gaps.append((lo, hi))
                 edge_room = e.get("a") if e.get("a") in place_set else e.get("b")
                 edge_side = e.get("dir_a") if edge_room == e.get("a") else (e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a") or "", ""))
@@ -831,6 +868,9 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                     sk.PROPS[str(gate_model["path"])] = round(depth / max(sk.box(str(gate_model["path"]))[1][2] - sk.box(str(gate_model["path"]))[0][2], 0.01), 4)
                     gate_ps.append(place(P, run_geo, str(gate_model["path"]), "kit_door", X, Y, outward, (wide, float(gate_model["height"]), depth), foot))
                     opening_h = min(tall, float(gate_model["height"]))
+                    if gate_model.get("opening"):
+                        height = way_face_height(world, e, edge_room, edge_side)
+                        opening_h = min(tall, height) if height > 0.0 else opening_h
                 else:
                     height = way_face_height(world, e, edge_room, edge_side)
                     opening_h = min(tall, height) if height > 0.0 else tall
@@ -838,9 +878,14 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                     X, Y = run_geo.xy(at, thick / 2.0)
                     foot = float(np.min(ground.at(*zip(*[run_geo.xy(at + t * wide, thick / 2.0) for t in (-0.4, 0.0, 0.4)], strict=False)))) - SINK
                     closures.append(place(P, run_geo, file, "kit_wall", X, Y, outward, (wide, tall - opening_h, thick), foot + opening_h, lifted=True))
+                cut_width = float(gate_model["opening"]) if gate_model and gate_model.get("opening") else wide
+                cut_height = way_face_height(world, e, edge_room, edge_side) if gate_model and gate_model.get("opening") else opening_h
+                cut_height = cut_height if cut_height > 0.0 else opening_h
                 row = {"room": edge_room, "side": edge_side or "", "kind": STONE if kind == STONE else PALISADE, "why": "", "gate": True,
-                       "into": False, "ruined": False, "roofed": False,
-                       "cut": None if gate_ps else {"width": round(wide, 2), "height": round(opening_h, 2), "shape": "open"}}
+                       "into": False, "ruined": False, "roofed": False, "course": True,
+                       "ring_wall": course_wall(spec, kind), "ring_kit": str((spec or {}).get("kit") or "grey-castle") if kind == STONE else "",
+                       "cut": {"width": round(cut_width, 2), "height": round(cut_height, 2), "shape": "open"}
+                              if (not gate_ps or (gate_model and gate_model.get("opening"))) else None}
                 if (e.get("door") or {}).get("leaf") == "palisade_gate":
                     row["pal_gate"] = True
                 if (e.get("portal") or {}).get("piece") == "gate":
@@ -1118,6 +1163,7 @@ def place(P, g, file, role, X, Y, out, size, foot, lifted=False):
     mz = -mid[0] * math.sin(turn) + mid[2] * math.cos(turn)
     u, v = g.uv(X, Y)
     p = sk.piece(P, g, sk.mesh_name(file), role, u, v, size[0], size[1], turn, sk.look_of(LOOK), SHADE, foot + mid[1], lifted, scale[2])
+    p.held_up = lifted
     p.x, p.y = X + mx, Y - mz
     return p
 
@@ -1324,7 +1370,7 @@ def clear(pieces, ways, ground):
     from bake.side_pieces import way_clear
     keep = []
     for p in pieces:
-        hit = p.role != "kit_door" and any(len(way_clear.corridor_hits(np.array([p.x]), np.array([p.y]), np.array([p.wr]), np.array([p.h]), np.array([p.z]), ground.at,
+        hit = p.role != "kit_door" and not getattr(p, "held_up", False) and any(len(way_clear.corridor_hits(np.array([p.x]), np.array([p.y]), np.array([p.wr]), np.array([p.h]), np.array([p.z]), ground.at,
                                                                   w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], w.get("h", way_clear.CLEAR_H))) for w in ways)
         if not hit:
             keep.append(p)

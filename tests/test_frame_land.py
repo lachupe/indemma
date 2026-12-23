@@ -868,3 +868,42 @@ class CourseGround(unittest.TestCase):
         self.assertTrue(seen & {cc.LAYERS.index("stony"), cc.LAYERS.index("scree")})
         ox, oy = int(np.argmin(abs(px - 4.0))), int(np.argmin(abs(py - 0.5)))
         self.assertLess(float(land.height[oy, ox]), -5.0)
+
+    def test_the_wall_band_is_level_and_a_short_bank_falls_to_the_land_outside(self):
+        course = {"parts": [{"kind": "stone", "points": [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5], [-2.5, -2.5]],
+                             "reason": "quoted"}]}
+        rows = {"a": row(0, 0, 0, sky="open", terrain="CITY"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
+        land = fl.make(rows, town_course=course)
+        px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+
+        def at(x, y):
+            return float(land.height[int(np.argmin(abs(py - y))), int(np.argmin(abs(px - x)))])
+
+        self.assertAlmostEqual(at(-2.25, 0.0), 0.0, delta=0.05)
+        self.assertAlmostEqual(at(3.25, 0.0), 0.0, delta=0.05)
+        bank, far = at(-2.75, 0.0), at(-3.5, 0.0)
+        self.assertLess(bank, -0.05)
+        self.assertGreater(bank, far + 0.05)
+        self.assertLess(far, -1.0)
+
+    def test_rock_and_shell_cells_inside_the_course_stay_and_an_open_side_keeps_its_cliff(self):
+        stone = {"parts": [
+            {"kind": "stone", "points": [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5]], "reason": "quoted"},
+            {"kind": "open", "points": [[-2.5, 2.5], [-2.5, -2.5]], "reason": "quoted"}]}
+        rows = {"a": row(2, 0, 0, sky="open", terrain="CITY"), "u": row(0, 0, 0, sky="underground", terrain="INDOORS"),
+                "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
+        for shelled, kind in ((None, fl.ROCK), ({"u"}, fl.SHELL)):
+            plain, land = fl.make(rows, shelled=shelled), fl.make(rows, town_course=stone, shelled=shelled)
+            px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+            ix, iy = int(np.argmin(abs(px - 0.44))), int(np.argmin(abs(py - 0.44)))
+            pxs, pys = fl.point_axes(plain.west, plain.north, plain.wide, plain.deep)
+            jx, jy = int(np.argmin(abs(pxs - 0.44))), int(np.argmin(abs(pys - 0.44)))
+            self.assertEqual(int(land.kind[iy, ix]), kind)
+            self.assertEqual(int(plain.kind[jy, jx]), kind)
+            self.assertAlmostEqual(float(land.height[iy, ix]), float(plain.height[jy, jx]), delta=0.02)
+        land = fl.make(rows, town_course=stone)
+        px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+        ix_in, ix_out, iy = int(np.argmin(abs(px + 1.8))), int(np.argmin(abs(px + 2.3))), int(np.argmin(abs(py - 0.0)))
+        self.assertGreaterEqual(float(land.height[iy, ix_in] - land.height[iy, ix_out]), fl.FACE_DROP)
+        line = (px[None, :] >= -2.4) & (px[None, :] <= -1.6) & (py[:, None] >= -2.3) & (py[:, None] <= 2.3)
+        self.assertTrue(np.any(land.face[line] > 0), "no cliff face along the open side")
