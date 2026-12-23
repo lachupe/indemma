@@ -17,6 +17,7 @@ func run() -> void:
 	print("  (errors follow: every damaged or cut file is refused, said)")
 	damaged_files_are_refused()
 	cut_files_are_refused()
+	damage_past_the_first_share_is_refused()
 	every_reader_refuses()
 	end_test(1 if failed else 0)
 
@@ -43,6 +44,20 @@ func cut_files_are_refused() -> void:
 	for left: int in [0, 3, HEAD, HEAD + 6, floori(good.size() * 0.5), good.size() - BLOCK, good.size() - 1]:
 		store("cut.var", good.slice(0, left))
 		check(WorldPack.read(at("cut.json")) == null, "a file cut to %d of %d bytes is refused" % [left, good.size()])
+
+func damage_past_the_first_share_is_refused() -> void:
+	var value: Dictionary = {"cells": noise(CompressedFile.SHARE * 2 + BLOCK * 3 + 77)}
+	var good: PackedByteArray = pack(value)
+	var count: int = blocks_of(good)
+	var share: int = floori(float(CompressedFile.SHARE) / BLOCK)
+	store("long.var", good)
+	var read: CompressedFile = CompressedFile.read(at("long.var"))
+	check(read.error.is_empty() and read.value == value, "a good file of %d blocks reads as written (%s)" % [count, read.error])
+	for block: int in [share - 1, share, share * 2 - 1, share * 2 + 1, count - 1]:
+		store("long.var", damaged(good, block))
+		read = CompressedFile.read(at("long.var"))
+		check(read.value == null and read.error.contains("block %d of %d " % [block + 1, count]),
+			"damage in block %d of %d is refused and named (%s)" % [block + 1, count, read.error])
 
 func every_reader_refuses() -> void:
 	var rows: Dictionary = {"format": WorldRows.FORMAT, "version": WorldRows.VERSION, "head": {}, "defaults": {},

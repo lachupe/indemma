@@ -25,8 +25,9 @@ static func read(path: String) -> CompressedFile:
 		return made
 	made.error = made._take_head()
 	if made.error.is_empty():
-		made._take_value(made._inflated())
-	made._packed.clear()
+		var payload: PackedByteArray = made._inflated()
+		made._packed.clear()
+		made._take_value(payload)
 	return made
 
 
