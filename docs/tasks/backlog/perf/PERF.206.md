@@ -15,6 +15,7 @@ stage: "in-progress"
 branch: "perf/206-forest-standing"
 worktree: "mume3d-roomring"
 assignment: {"session": "worker-fixer-PERF.206-ed06f680", "name": "Claude fixer PERF.206", "machine": "archalpha", "worktree": "mume3d-roomring", "branch": "perf/206-forest-standing", "started": "2026-12-23T08:19:17Z"}
+worker_size: "large"
 ---
 
 # PERF.206 — The forest's standing frame: 26 to 37 ms while the graphics card needs 7 to 10
