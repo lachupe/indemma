@@ -27,6 +27,8 @@ Measured on main a7fb8319e3: across the wall's line each kit gate stands clear o
 
 Pictures of 96472 and 37879, north side, straight on and along the wall. A cure needs a bake; its test is chosen with the cure.
 
+Unit tests of the cure's rule: test_side_kits.py (decided by the session Bake, 2026-12-23: test first, unit tests only, no bake).
+
 ## Decisions and evidence
 
 - Before/after list of all 2851 judged arch keys: `<storage>/topics/bake-house-workers/1563-before-after-strict.txt` on the test machine.
