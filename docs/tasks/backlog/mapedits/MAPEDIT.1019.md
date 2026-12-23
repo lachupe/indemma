@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1019"
+owner: "unassigned"
 request_id: "acc070f17580a3870d5c908fc4c00aed"
 requested_at: "2026-11-18T23:46:05Z"
 implementers: ["d168e386-1efa-4b99-888d-e750baee4f8e", "mapedit-1019"]
-stage: "in-progress"
-branch: "claude/mapedit-1019-a535ba"
-worktree: "mapedit-1019-a535ba"
-assignment: {"session": "d168e386-1efa-4b99-888d-e750baee4f8e", "name": "mapedit-1019", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1019-a535ba", "branch": "claude/mapedit-1019-a535ba", "started": "2026-12-23T18:58:08Z"}
 ---
 
 # MAPEDIT.1019 — mmm, landmarks, this needds to be much, much higher and special
