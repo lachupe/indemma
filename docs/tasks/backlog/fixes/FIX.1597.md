@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+From the review of FIX.1498, by reading, not seen in play; older than FIX.1498. wants_build() in src/runtime/world/map_window.gd (about lines 1575-1578 at 30c69bac44): when _side_stale holds the room and the side is no longer wanted, it erases both _side_stale and _stale. _stale may stand for another reason as well, and that rebuild is then lost: the room keeps an old look until something else marks it. Needs: which writers of _stale can meet a side mark, a failing test, then erase _stale only when the side was its only reason.
