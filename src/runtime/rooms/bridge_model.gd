@@ -93,8 +93,11 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 	var road: Vector3 = drawn.transform.basis * (box.get_center() + across_axis * TypedRead.num(walk, "across"))
 	drawn.position = Vector3(-road.x, -seat - SINK, -road.z)
 	var width: float = TypedRead.num(walk, "width") * grown
-	if not openings.is_empty():
-		drawn.mesh = clip_openings(mesh, drawn.transform, DeckSpans.edge_openings(openings, width), width, profile)
+	for arms: bool in [false, true]:
+		var mouths: Array = openings.filter(func(row: Vector3) -> bool: return DeckSpans.is_arm(row) == arms)
+		if not mouths.is_empty():
+			drawn.mesh = clip_openings(drawn.mesh, drawn.transform, DeckSpans.edge_openings(mouths, width), width,
+				profile if arms else PackedFloat32Array())
 	deck.name = NODE
 	deck.add_child(drawn)
 	DeckSpans.build_arms(deck, str(DeckArms.MODEL_LOOKS.get(piece, "stone")), openings, width)
