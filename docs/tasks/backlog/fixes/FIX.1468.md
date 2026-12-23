@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "After an overlay edit, its undo and redo the kept wall facts equal ShellFacts.of"}
+topic_plan: "self"
+fast_check: "room_tiles_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1468 — An overlay edit in the editor leaves the room's kept wall facts as they were
