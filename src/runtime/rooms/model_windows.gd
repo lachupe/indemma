@@ -83,10 +83,10 @@ static func specs_for(path: String) -> Array:
 	var file: String = path.get_file().to_lower()
 	return SPECS.get(file, [])
 
-static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictionary) -> void:
+static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictionary) -> MultiMeshInstance3D:
 	if icon == null or path.is_empty():
-		return
-	dress(icon, path, seat * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), str(record.get("id", path.get_file())),
+		return null
+	return dress(icon, path, seat * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), str(record.get("id", path.get_file())),
 		str(record.get("name", "")))
 
 static func lively(title: String, path: String) -> bool:

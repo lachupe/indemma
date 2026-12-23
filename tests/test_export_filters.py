@@ -74,6 +74,19 @@ class ExportFilters(unittest.TestCase):
                 if "data/world/world.json" in exclude:
                     self.assertTrue(any(fnmatch.fnmatchcase(path, p) for p in exclude), "%s: %s" % (preset, path))
 
+    def test_nothing_of_the_native_library_folder_is_packed(self):
+        packed = [f"{name}: {path}" for name, _, exclude in presets()
+                  for path in ("native/bin/libmumecore_godot.so.key", "native/bin/libband_body.so.key", "native/bin/libband_body.so")
+                  if not any(fnmatch.fnmatchcase(path, p) for p in exclude)]
+        self.assertEqual(packed, [], "Godot takes a .key file for a crypto key and fails to parse a stamp; the libraries "
+                         "ship through native/*.gdextension, not through the filters")
+
+    def test_the_extensions_themselves_stay_in_the_desktop_presets(self):
+        lost = [f"{name}: {path}" for name, _, exclude in presets() if name != "Web"
+                for path in ("native/mumecore_godot.gdextension", "native/band_body.gdextension")
+                if any(fnmatch.fnmatchcase(path, p) for p in exclude)]
+        self.assertEqual(lost, [])
+
 
 if __name__ == "__main__":
     unittest.main()
