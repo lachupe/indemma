@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the four ways in look as the ticket's table"}
+topic_plan: "self"
+fast_check: "a unit test: a front with an arch model and no built wall is refused"
+deep_check: "census over every front after the bake"
 ---
 
 # FIX.1615 — Four places' way in stands a lone arch model in the open
