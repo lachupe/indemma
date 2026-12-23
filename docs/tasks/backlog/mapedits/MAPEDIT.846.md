@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.846"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, keep it", "day": "2026-12-23", "source": "chat with the Mapedits session", "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+closed: "2026-12-23"
 ---
 
 # MAPEDIT.846 — 119318 east: Before a Crevasse, its level may belong to the same instance as the rest
@@ -72,3 +74,9 @@ Waits on the user: keep the place as it is, or make the 13-room broken-road leve
 ## Answer 2026-12-23
 
 The user, 2026-12-23, on whether the ice cave behind the entrance at 119318 east stays its own instance: "3 Ok, keep it". No change to the map.
+
+## Closed by the user, 2026-12-23
+
+> Ok, keep it
+
+Source: chat with the Mapedits session. Recorded by 920c6d17-8ad0-4929-8bcc-6df922eaad44.
