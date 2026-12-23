@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a room's face is the same mesh whether built before or after RoomFill is ready: a smoke compares prepared and live face rows of every room, red on main"}
+topic_plan: "self"
+fast_check: "a smoke comparing RoomFill's prepared face rows with the live ones"
+deep_check: "tests/instance_cache_smoke.gd"
 ---
 
 # FIX.1550 — A room's face is drawn from rows prepared by RoomFill or worked out live, and the two disagree (room 117616, 6 mm)
