@@ -89,3 +89,7 @@ Pictures of 81b788b1ad taken: no dot grid in the 13 looked at, the character sta
 - remaining: Not looked at: a climb, Mobile. Trunks, walls and props keep the old pattern: FIX.1489.
 - source: <storage>/topics/bree-finish/crown-review.md; merge look by a fresh reader, 2026-12-22
 - recorded_by: 20fc4e28-ddee-4260-b159-8c08b483f308
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NEEDS-TEST fix: 81b788b1ad, 8029ebd071 (shader only); why: the named smokes (shader_compile, foliage_clear_rules, closer_sight) got no case for it and would pass with the 4x4 pattern. Test: render an opened crown at share 0.45 and fail if the holes repeat on a 4x4 screen grid (needs Godot with a renderer). Review also left: climb, Mobile not looked at; trunks/walls are FIX.1489.
