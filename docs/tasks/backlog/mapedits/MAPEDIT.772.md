@@ -5,10 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "65c2a302a9992a79481d4a787c77c92b"
 requested_at: "2026-11-14T18:49:11Z"
-implementers: ["4b0ba05b-a3a2-46b7-b932-d955ed75fcac", "mapedit-772"]
+implementers: ["4b0ba05b-a3a2-46b7-b932-d955ed75fcac", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-772"]
+stage: "in-progress"
+branch: "mapedit/me1223-all"
+worktree: "mume3d-me1223-opens"
+stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:09:26Z"}
 ---
 
 # MAPEDIT.772 — the up / down ledge here is however completelly broken. Part of it is in the upper room, part lies i

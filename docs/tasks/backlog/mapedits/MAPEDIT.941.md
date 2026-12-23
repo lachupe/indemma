@@ -5,9 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "7f36a6f490f92594eb09b1fed1530bf2"
 requested_at: "2026-11-17T20:20:08Z"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "mapedit/me1223-all"
+worktree: "mume3d-me1223-opens"
+stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:09:32Z"}
 ---
 
 # MAPEDIT.941 — make this rooms floor more even and if possible, as description suggests "enclosed ingranite"

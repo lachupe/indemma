@@ -5,14 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-981"
+owner: "Mapedits"
 request_id: "b96575265296ae67ab3d9abb8281cf59"
 requested_at: "2026-11-18T21:18:54Z"
-implementers: ["37f7f222-2881-44e8-99bb-5bc440550733", "mapedit-981"]
+implementers: ["37f7f222-2881-44e8-99bb-5bc440550733", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-981"]
 stage: "in-progress"
-branch: "claude/mapedit-981-4be63e"
-worktree: "mapedit-981-4be63e"
-assignment: {"session": "37f7f222-2881-44e8-99bb-5bc440550733", "name": "mapedit-981", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-981-4be63e", "branch": "claude/mapedit-981-4be63e", "started": "2026-12-23T18:57:52Z"}
+branch: "mapedit/me1223-all"
+worktree: "mume3d-me1223-opens"
+stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:09:48Z"}
 ---
 
 # MAPEDIT.981 — there should be no second entrance, this house entrance may go

@@ -5,9 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "edfc30362227235aef5a13821fc2ab7d"
 requested_at: "2026-11-12T22:41:34Z"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "mapedit/me1223-all"
+worktree: "mume3d-me1223-opens"
+stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:09:20Z"}
 ---
 
 # MAPEDIT.595 — is that shallow ditch that curves to the north and blocks the travel or is it a row of rocks?
