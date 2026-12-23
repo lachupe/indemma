@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "The dike runs unbroken round Bree at full depth, the bridge 117068 spans it, every road exit still meets, the hedge stands on the dike's inner lip and is open at the bridge"}
 topic_plan: "self"
 fast_check: "tests/test_town_hedge.py, test_gate_assembly.py, test_gate_tower.py, test_overlay_check.py, test_specs_apply.py"
 deep_check: "offline lay of every frame before and after: only space:bree differs; ring_view pictures on the rented machine"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/bree-outer-line-1223"
+worktree: "mume3d-bree-line-1223"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-bree-line-1223", "branch": "feat/bree-outer-line-1223", "started": "2026-12-23T21:19:19Z"}
 ---
 
 # FEAT.739 — Bree's outer line: the living hedge about 5 m high, a stone wall at the east gate, a timber wall at the west gate
