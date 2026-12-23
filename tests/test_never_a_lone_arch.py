@@ -83,7 +83,7 @@ def arch_judgements(head, rec):
     course = np.flatnonzero([role not in fr.OPENING_ROLES for role in roles])
     cells = defaultdict(list)
     for i, frame, storey, x, y in zip(course.tolist(), at['frame'][course].tolist(), at['storey'][course].tolist(),
-                                      (at['x'][course] // COURSE_CELL).tolist(), (at['y'][course] // COURSE_CELL).tolist()):
+                                      (at['x'][course] // COURSE_CELL).tolist(), (at['y'][course] // COURSE_CELL).tolist(), strict=False):
         cells[frame, storey, x, y].append(i)
     course_reach = float(np.hypot(rec['w'][course] / 100.0, depths[course]).max(initial=0.0)) / 2.0
     framed = {k for k, row in (head.get('entrances') or {}).items() if arch_framed(row)}
