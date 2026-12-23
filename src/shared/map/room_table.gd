@@ -199,18 +199,6 @@ func column(key: String, fallback: String = "") -> PackedStringArray:
 	return out
 
 
-func holding(key: String, value: String) -> PackedByteArray:
-	assert(not key in LONG_KEYS)
-	var held: PackedByteArray = []
-	for record: Dictionary in _records:
-		held.append(1 if value in (record.get(key, NO_VALUES) as Array) else 0)
-	var out: PackedByteArray = []
-	out.resize(_ids.size())
-	for number: int in _ids.size():
-		out[number] = held[_record_of[number]]
-	return out
-
-
 func fingerprint_of(id: String) -> String:
 	var number: int = _numbers.get(id, NONE)
 	var text: int = _text_of[number * TEXT_COLUMNS + FINGERPRINT] if number >= 0 else NONE
