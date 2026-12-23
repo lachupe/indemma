@@ -133,3 +133,7 @@ Double frame gone in baked data (no side piece on 116749 E). Leaf swings by code
 ## Independent review 2026-12-23 (Opus)
 
 8453a60587 moves where cave-mouth leaves stand (22 doors), nothing else. It does not touch whether the leaf swings: that path is the same before and after; the likely cure of 'doorleaf does not move' is 98a0cb2ff7 and 96791e3334 (9 December, after the report), inferred. By code the leaf at 116749 east opens 80 degrees into the room, clear of the arch. Keep open until a picture shows it shut and open. The 'Fixes: FIX.1352' line overclaims and is to be removed; floating rocks (MAPEDIT.1355) are not addressed by it.
+
+## Session 2026-12-23, after review
+
+Branch claude/mapedit-1352-266b59 is now @ 167fec6c30 (replaces 8453a60587). It changes where a cave-mouth leaf stands (22 doors), not whether it swings, and does not close this ticket: the movement complaint was not reproduced and floating rocks were not seen. New test not run.
