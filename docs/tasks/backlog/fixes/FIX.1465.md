@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A closed ticket reopened to needs-verification stands at the stage its missing part asks for"}
+topic_plan: "self"
+fast_check: "tests/test_closing_rule.py"
+deep_check: "none"
 ---
 
 # FIX.1465 — Reopening a closed ticket leaves it without a stage, so no picture run or landing list finds it
