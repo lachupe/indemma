@@ -62,6 +62,7 @@ RING = "r"
 KIT = "k"
 ALOFT = "a"
 DROP = "drop"
+GATE_TOWER = "gate_tower"
 DIKE_SAMPLES = 32
 LAID = (COURSE, ALOFT)
 FULL = 0.999
@@ -435,6 +436,12 @@ def over_dike(here, e, land):
     return bool((land.dug[rows[inside], cols[inside]] > 0.0).sum() > DIKE_SAMPLES / 2)
 
 
+def state_tower(result, key, edge):
+    if not hold_proofs.is_way(edge):
+        result["held"].setdefault(key, GATE_TOWER)
+        result.setdefault("open_by", {})[key] = GATE_TOWER
+
+
 def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None, land=None):
     """The course keys of a storey that are the drop's (DROP): a composed course (its record has a blocker, no plate) whose edge is over_drop() or, in the
     frame's `land`, over_dike(), not a city's or interface side nor a model's room. Decided from the map alone, before and whatever the laying: no piece is kept on such a
@@ -586,6 +593,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         if result["pieces"].get(key) or (twin and result["pieces"].get(twin)) or key in listed or result["held"].get(key) in ("model", sp.stretches.HELD):
             continue
         if key in ((result.get("ring") or {}).get("tower_sides") or ()):
+            state_tower(result, key, edge_of.get(key))
             continue
         if rec.get("reason") == sc.UNSTATED:
             result["held"][key] = sc.UNSTATED
@@ -1268,7 +1276,6 @@ def encode(result, framed=(), memo=None):
                        "edges": edges, "side_index": index, "interface": interface, "land": land, "held": held, "room_drawn": list(hold_proofs.ROOM_DRAWN), "listing": result.get("listing") or {},
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),
                        "arches": sorted({k for _, _, r in parts for k in r.get("arches") or () if k in drawn}),
-                       "tower_ways": sorted({k for _, _, r in parts for k in ((r.get("ring") or {}).get("tower_ways") or ())}),
                        "ring_houses": {k: v["house"] for _, _, r in parts for k, v in (r.get("ring") or {}).get("plan", {}).items()
                                        if v.get("house") and k in drawn},
                        "ring_towns": dict(sorted((k, v) for _, _, r in parts for k, v in ((r.get("ring") or {}).get("towns") or {}).items())),
@@ -1276,10 +1283,12 @@ def encode(result, framed=(), memo=None):
                        "twin_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("twin_ways") or {}).items()))),
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
                        "bodies": result.get("bodies") or {}, "entrances": entrances,
-                       "inside_only": inside, "tiles": tiles,
+                       "inside_only": inside, "concealed_frames": result.get("concealed_frames") or {}, "tiles": tiles,
                        "rests": {k: line_spans[k][:2] for k in sorted(line_spans) if side_key.is_rest(k)},
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),
+                       "line_owners": sorted({k for _, _, r in parts for k in r.get("line_owners") or () if k in drawn}),
+                       "unoffered": sorted({k for k, v in held.items() if v == sp.stretches.HELD}.difference(*(r.get("offered") or () for _, _, r in parts))),
                        "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),
                        "open_world_kits": "model_inside",
                        "count": n,

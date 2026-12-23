@@ -3,6 +3,7 @@ extends RefCounted
 
 const META: StringName = &"prop_fates"
 const ASKED: StringName = &"prop_asked"
+const MOVED: StringName = &"prop_moved"
 
 static func lose(items: Array[Dictionary], fates: Dictionary, why: String, gone: Callable) -> Array[Dictionary]:
 	var kept: Array[Dictionary] = []

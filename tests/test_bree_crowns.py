@@ -9,6 +9,7 @@ import random
 import unittest
 from unittest import mock
 
+from bake.edges import plots_beside
 from tools.house_lab import bree, bree_crowns, checks, laid_town, part_mesh, plan, plan_audit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -53,10 +54,10 @@ class BreeCrownsTest(unittest.TestCase):
         for near in itertools.product((-1, 1), repeat=2):
             rows = {"a": house(0, 0), "b": house(*near), "far": house(5 * near[0], 0)}
             found = bree_crowns.standing(rows, [["a"], ["b"], ["far"]])
-            self.assertFalse(bree_crowns._met(*(bree_crowns._spread(rows, [room], room, found[room]) for room in "ab")))
+            self.assertFalse(plots_beside._met(*(plots_beside._spread(rows, [room], room, found[room]) for room in "ab")))
             self.assertEqual([sum(side["out"] for side in found[room].values()) for room in ("a", "b", "far")], [3, 3, 4])
             alone = bree_crowns.standing(rows, [["a"]])["a"]
-            self.assertFalse(bree_crowns._met(bree_crowns._spread(rows, ["a"], "a", alone), dict(zip(("west", "east", "south", "north"), (
+            self.assertFalse(plots_beside._met(plots_beside._spread(rows, ["a"], "a", alone), dict(zip(("west", "east", "south", "north"), (
                 near[0], near[0] + 1, near[1], near[1] + 1), strict=True))))
 
     def test_every_house_is_planned_for_the_room_the_layout_gives_it(self):
@@ -333,7 +334,7 @@ class HousesOfAnySize(unittest.TestCase):
                 row = rows.get(side)
                 if row is None or row[8] == "open":
                     continue
-                low, high = bree_crowns._held(rows["house"], row, side)
+                low, high = plots_beside.held_by(rows["house"], row, side)
                 if high - low > bree_crowns.side_length(crown["size"], side) - 0.01:
                     continue
                 parted += 1

@@ -436,6 +436,11 @@
 			"name": "Tree_Dead_Spreading",
 			"piece": "dead_spreading",
 			"what": "a dead oak, 11 m: grey peeled trunk, five or six heavy crooked bare limbs spreading wide",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD2.glb"
+			],
+			"lod_made_with": "tools/blender/tree_reduced_levels.py --leaves none none --count 0 0 --voxel 0.05 0.09 --fill 0 0.3 --wood 1300 126 --thin 0.12 --twigs 200 30 --thick 1.35 1.9 --band 0.5 0.9 --fit 0.15 0.2 --true-bark",
 			"source_file": {"path": "models1121-024-dead-tree-spreading/model.glb", "name": "model.glb", "md5": "d85949eead99844c3208f6006b9a7840", "time": "2026-11-21T10:31:25Z", "bytes": 3909784},
 			"height": 11,
 			"metallic": 0,
@@ -453,6 +458,11 @@
 			"name": "Tree_Dead_Tall_Bare",
 			"piece": "dead_tall",
 			"what": "a tall gnarled dead tree, 15 m, a narrow crown of thin crooked leafless branches",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD2.glb"
+			],
+			"lod_made_with": "tools/blender/tree_reduced_levels.py --leaves none none --count 0 0 --voxel 0.05 0.09 --fill 0 0.2 --wood 1000 160 --thin 0.15 --twigs 190 31 --thick 1.1 1.4 --band 0.4 0.9 --fit 0.15 0.2 --true-bark",
 			"source_file": {"path": "models1121-025-dead-tree-tall-bare/model.glb", "name": "model.glb", "md5": "c0eb3ad5a46d65c001cba8aaee7d1e1b", "time": "2026-11-21T11:09:50Z", "bytes": 3643628},
 			"height": 15,
 			"metallic": 0,
@@ -470,6 +480,11 @@
 			"name": "Tree_Dead_Leaning",
 			"piece": "dead_leaning",
 			"what": "an old dead tree leaning thirty degrees, 9 m long",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Dead_Leaning_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Dead_Leaning_LOD2.glb"
+			],
+			"lod_made_with": "tools/blender/tree_reduced_levels.py --leaves none none --count 0 0 --voxel 0 0.08 --fill 0 0.45 --wood 1200 296 --fit 0.1 0.2 --true-bark",
 			"source_file": {"path": "models1121-026-dead-tree-leaning/model.glb", "name": "model.glb", "md5": "3a7abd9319b2a89fc78a41d801ff1c5f", "time": "2026-11-21T11:12:59Z", "bytes": 3365536},
 			"height": 7.8,
 			"metallic": 0,
@@ -487,6 +502,11 @@
 			"name": "Tree_Dead_Snag",
 			"piece": "dead_snag",
 			"what": "a standing dead snag, 5 m, a jagged splintered top",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Dead_Snag_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Dead_Snag_LOD2.glb"
+			],
+			"lod_made_with": "tools/blender/tree_reduced_levels.py --leaves none none --count 0 0 --voxel 0 0.04 --fill 0 0.45 --wood 900 296 --fit 0.1 0.2 --true-bark",
 			"source_file": {"path": "models1121-027-dead-snag-broken/model.glb", "name": "model.glb", "md5": "38ff655666224d65b4d0e50fdc5dfad2", "time": "2026-11-21T11:16:10Z", "bytes": 3846060},
 			"height": 5,
 			"metallic": 0,
@@ -515,6 +535,11 @@
 			"name": "Tree_Young_Broadleaf",
 			"piece": "young_broadleaf",
 			"what": "a young broadleaf tree, 4 m, a small open crown",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Young_Broadleaf_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Young_Broadleaf_LOD2.glb"
+			],
+			"lod_made_with": "tools/blender/tree_levels.py --plates 0 60 --limbs 40 6 --sides 14 5 --limb-sides 4 3 --steep 1.5 1.1 --fit 0.1 0.3 --patch 40 20 --closer 2 6 --limb-width 0.5 0.6 --cell 0.0045",
 			"source_file": {"path": "models1121-029-young-broadleaf-sapling/model.glb", "name": "model.glb", "md5": "fef1f922a1d9e896bbc47cfa7d343aeb", "time": "2026-11-21T10:31:25Z", "bytes": 2666328},
 			"height": 4,
 			"metallic": 0,
@@ -532,6 +557,11 @@
 			"name": "Tree_Young_Fir",
 			"piece": "young_fir",
 			"what": "a young fir, 3 m, a narrow cone of five or six tiers",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Young_Fir_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Young_Fir_LOD2.glb"
+			],
+			"lod_made_with": "tools/blender/tree_reduced_levels.py --voxel 0 0.04 --wood 300 44 --leaves plates plates --count 0 64 --steep 1.1 1.2 --fit 0.15 0.3 --times 1 3 --shade 1 0.97",
 			"source_file": {"path": "models1121-030-young-conifer-small-fir/model.glb", "name": "model.glb", "md5": "dfc425de720eb197173227645a0073f2", "time": "2026-11-21T11:09:50Z", "bytes": 2330964},
 			"height": 3,
 			"metallic": 0,
@@ -549,6 +579,11 @@
 			"name": "Tree_Slender_Poplar",
 			"piece": "poplar",
 			"what": "a tall slender poplar, 15 m, a narrow upright column of crown",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Slender_Poplar_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Slender_Poplar_LOD2.glb"
+			],
+			"lod_made_with": "tools/blender/tree_levels.py --plates 420 61 --limbs 24 5 --sides 14 5 --limb-sides 4 3 --steep 1.8 1.2 --fit 0.1 0.3 --patch 40 20 --closer 1 4",
 			"source_file": {"path": "models1121-031-slender-poplar/model.glb", "name": "model.glb", "md5": "c8ecc8ebbeb008e973044c85016072bc", "time": "2026-11-21T11:18:59Z", "bytes": 2770748},
 			"height": 15,
 			"metallic": 0,
@@ -566,6 +601,11 @@
 			"name": "Tree_Yew",
 			"piece": "yew",
 			"what": "an old yew, 8 m, a broad dense rounded dome of very dark needles",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Yew_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Yew_LOD2.glb"
+			],
+			"lod_made_with": "tools/blender/tree_reduced_levels.py --limb-parts 1 --voxel 0.05 0.1 --wood 650 95 --leaves shells plates --count 1300 50 --steep 1 1.2 --fit 0.15 0.3 --times 1 3",
 			"source_file": {"path": "models1121-032-yew-round-conifer/model.glb", "name": "model.glb", "md5": "d64ad1b2a35db1f838ad0dd70545de1b", "time": "2026-11-21T11:19:15Z", "bytes": 2685584},
 			"height": 8,
 			"metallic": 0,
@@ -583,6 +623,11 @@
 			"name": "Tree_Mirkwood_Oak",
 			"piece": "mirkwood_oak",
 			"what": "a dark forest oak, 16 m, ivy and lichen, a high dense dark crown",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Mirkwood_Oak_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Mirkwood_Oak_LOD2.glb"
+			],
+			"lod_made_with": "tools/blender/tree_levels.py --plates 0 54 --limbs 100 14 --sides 8 3 --limb-sides 4 3 --steep 1.5 1.1 --fit 0.1 0.3 --patch 40 20 --closer 2 5 --leafy-wood --limb-width 1.1 1.3 --bark 32 20 --true-bark",
 			"source_file": {"path": "models1121-033-mirkwood-dark-oak/model.glb", "name": "model.glb", "md5": "c588b909795c10cad422781d4d42e3e9", "time": "2026-11-21T11:19:15Z", "bytes": 2824708},
 			"height": 16,
 			"metallic": 0,
@@ -600,6 +645,11 @@
 			"name": "Tree_Ash",
 			"piece": "ash",
 			"what": "an ash tree, 14 m, a light airy crown of five or six feathery masses",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Ash_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Ash_LOD2.glb"
+			],
+			"lod_made_with": "tools/blender/tree_levels.py --plates 0 58 --limbs 70 7 --sides 14 5 --limb-sides 4 3 --steep 1.4 1.1 --fit 0.1 0.3 --patch 40 20 --closer 3 5 --own-leaves --limb-width 0.55 0.8 --bark 40 24 --true-bark",
 			"source_file": {"path": "models1121-034-ash-tree/model.glb", "name": "model.glb", "md5": "b6ecbbd299e08f646b27753bc71a0a60", "time": "2026-11-21T11:19:00Z", "bytes": 3075784},
 			"height": 14,
 			"metallic": 0,

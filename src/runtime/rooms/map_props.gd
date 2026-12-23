@@ -37,7 +37,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if not items.has(gone):
 			fates[str(gone["id"])] = "the room's wall art replaces it (settle_wall_art)"
 			art_dropped.append(gone)
-	items = PropAmounts.expand(items, key, PropAmounts.cells_of(room, catalogue))
+	var stand := TreeStand.new(room, catalogue, overlay)
+	var moved: Dictionary = {}
+	room.set_meta(PropFates.MOVED, moved)
+	items = PropFates.lose(items, fates, "its words name no tree", NamedTrees.names_none.bind(stand.read))
+	items = PropAmounts.expand(NamedTrees.told(items, stand.read, stand.wooded), key, PropAmounts.cells_of(room, catalogue))
 	room.set_meta(PropFates.ASKED, PropFates.asked_of(exact, items, art_dropped))
 	items = ZoneDressing.kept(catalogue, room.id, items, fates)
 	if TerrainPlacing.words_rock_is_a_top(catalogue, room.id):
@@ -53,6 +57,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var sides: Array[Dictionary] = []
 	for side: int in range(4):
 		sides.append(BakedEdges.closure_on(catalogue, room.id, side))
+	stand.sides = sides
 	var group := Node3D.new()
 	group.name = "Props"
 	room.add_child(group)
@@ -96,19 +101,28 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	for index: int in range(items.size()):
 		if not items[index].has("at") and not items[index].has("art") and PropNames.kind_of(str(items[index]["prop"])) == PropWallArt.MURAL:
 			order.append(index)
+	var pinned: Array[int] = []
+	var leaders: Array[int] = []
 	var hosts_first: Array[int] = []
 	var guests: Array[int] = []
+	var flanks: Array[int] = []
 	var spares: Array[int] = []
 	for index: int in order:
 		if PropAmounts.spare(items[index]):
 			spares.append(index)
-		elif items[index].has("on") and not items[index].has("at"):
+		elif items[index].has("at"):
+			pinned.append(index)
+		elif items[index].has("flank"):
+			flanks.append(index)
+		elif NamedTrees.leads(items[index], stand.read):
+			leaders.append(index)
+		elif items[index].has("on"):
 			guests.append(index)
 		else:
 			hosts_first.append(index)
-	hosts_first.append_array(guests)
-	hosts_first.append_array(spares)
-	order = hosts_first
+	order = pinned
+	for next: Array[int] in [leaders, hosts_first, guests, flanks, spares]:
+		order.append_array(next)
 	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
@@ -144,7 +158,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			continue
 		if not seeded:
 			spec = PropSlots.under_roof(spec, room.sky, PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture))
-			spec = NatureKit.trial_spec(kind, spec, room.id)
+			spec = stand.spec_of(NatureKit.trial_spec(kind, spec, room.id), item)
 		if not is_equal_approx(size, 1.0):
 			spec = spec.duplicate()
 			spec["footprint"] = float(spec.get("footprint", 0.5)) * size
@@ -194,6 +208,14 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		elif kind == PropWallArt.MURAL:
 			slot = PropWallArt.fresco_slot(room, sides, taken, toward)
 		FrameBudget.begin(&"props.slot", room.id)
+		var tree: bool = spec.has(NamedTrees.STATE)
+		var asked_at: Dictionary = spec
+		var centred: bool = tree and place_kind == NamedTrees.MIDDLE
+		if slot.is_empty() and item.has("flank") and spec.has(TreeStand.TRUNK):
+			slot = stand.beside(int(item["flank"]))
+			if not slot.is_empty():
+				spec = NamedTrees.standing_at(spec, TreeStand.PAIR)
+				PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
 		if slot.is_empty():
 			var rng := RandomNumberGenerator.new()
 			rng.seed = PropPlan.slot_seed(key, item)
@@ -201,14 +223,27 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				slot = PropSlots.water_slot(room, catalogue, spec, taken, rng)
 			elif item.has("strewn"):
 				slot = PropAmounts.strewn_slot(room, spec, taken, item, key, spaced_memo)
+			elif centred:
+				slot = stand.searched(spec, firm, rng, toward)
 			else:
-				slot = PropSlots.spaced_slot(room.id, catalogue, overlay, room, sides, kind, spec, taken, rng, PropPlan.slot_seed(key, item), side, toward, spaced_memo)
+				slot = PropSlots.spaced_slot(room.id, catalogue, overlay, room, sides, kind, spec, stand.around(taken, spec), rng, PropPlan.slot_seed(key, item), side, toward, spaced_memo)
+			if centred and not slot.is_empty():
+				PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
+			if tree and slot.is_empty():
+				var other: Dictionary = stand.otherwise(spec, firm, PropPlan.slot_seed(key, item), toward)
+				if not other.is_empty():
+					slot = other["slot"]
+					spec = other["spec"]
+					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
 			var crowded_out: bool = slot.is_empty() and not seeded and place_kind != "water" and not PropAmounts.spare(item)
 			if (bool(spec.get("clears", false)) and (slot.is_empty() or not PropSlots.on_named_side(slot, toward))) or crowded_out:
 				var cleared: Dictionary = PropAmounts.room_for(room, sides, spec, firm, rng, side, toward, item, key, spaced_memo)
 				if not cleared.is_empty() and (slot.is_empty() or PropSlots.on_named_side(cleared, toward)):
 					slot = cleared
 					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
+		var flank: Dictionary = stand.awaited(items, item) if on_host.is_empty() and place_kind in PropAmounts.STREWN_PLACES else {}
+		if not flank.is_empty():
+			slot = stand.between(slot, spec, toward, flank, taken, firm)
 		if on_host.is_empty():
 			slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, PropPlan.slot_seed(key, item))
 		if kind == "fence" and not slot.is_empty() and not bool(item.get("by_hand", false)) and item["origin"] != "hand" \
@@ -242,6 +277,12 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot["yaw"] = snappedf(float(slot["yaw"]), PI / 2.0)
 		if place_kind == "span" and not room.deck_front.is_empty():
 			slot["deck_level"] = deck_level(catalogue, room.id)
+		if tree:
+			place_kind = str(spec["place"])
+			var why: String = stand.moved_from(asked_at, spec, slot, toward, item.has("flank")) if not fixed else ""
+			if not why.is_empty():
+				moved[str(item["id"])] = why
+			spec = stand.fitted(spec, slot, size, not item.has("facing") and not fixed)
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		if slot.has("fresco"):
 			PropWallArt.lay_fresco(holder, float(slot["fresco"]))
@@ -287,6 +328,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		holder.scale = Vector3.ONE * size
 		if not ceiling_roots and ((spec.get("arranged") is bool and bool(spec["arranged"])) or bool(spec.get("to_ceiling", false))):
 			reach_ceiling(holder, room, catalogue, overlay)
+		if tree:
+			stand.stood(holder, spec, slot)
 		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 			seat(holder, room)
 		if stable and kind == "hay":
@@ -521,7 +564,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 	elif maxf(grow.x, grow.z) > 1.0:
 		most = mini(roundi(most * maxf(grow.x, grow.z)), PropArrangement.MOST)
 	var radius: float = float(spec.get("footprint", 0.5))
-	var hung: bool = PropSlots.hangs(spec)
+	var backs: Array[float] = PropSlots.room_backs(room, spec)
 	var appearance: String = PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 	var by_side: Array[Array] = []
 	for side: int in range(4):
@@ -541,7 +584,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 				if str(spec.get("place", "edge")) != "wall":
 					inset = maxf(inset, radius + 0.3)
 					keep = maxf(keep, radius + 0.3)
-				var slot: Dictionary = PropSlots.wall_slot(room, normal, offset, inset / absf(normal.dot(grow)), {"side": side, "lane_ok": true}, keep)
+				var slot: Dictionary = PropSlots.wall_slot(room, normal, offset, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
 				if not slot.is_empty():
 					slots.append(slot)
 		by_side.append(slots)
@@ -556,8 +599,6 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 			if round >= by_side[side].size() or stood >= most:
 				continue
 			var slot: Dictionary = by_side[side][round]
-			if not hung and spec.get("place") == "wall":
-				slot["position"] = PropSlots.furniture_position(room, slot, radius)
 			if not PropSlots.clear_of_opening(room, [], slot, radius) or PropSlots.way_through(room, side) or PropSlots.in_stairwell(room, slot["position"], radius) \
 					or not unoccupied_by(PropSlots.footprints(spec, slot), taken):
 				continue
@@ -1057,6 +1098,9 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		for surface: int in range(mesh.get_surface_count()):
 			if of_walls:
 				node.set_surface_override_material(surface, room.wall_rock_material(mesh, surface, room.masonry))
+				continue
+			if piece.has("crown"):
+				node.set_surface_override_material(surface, TreeStand.crown_material(room.kit_surface_material(mesh, surface), str(piece["crown"]), mesh, surface))
 				continue
 			node.set_surface_override_material(surface, room.kit_surface_material(mesh, surface) if tint == room.kit_tint and saturation == room.kit_saturation
 				else Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, tint, saturation))

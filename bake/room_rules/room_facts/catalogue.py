@@ -87,6 +87,9 @@ class Catalogue:
             self._resolvers[own] = keys_mod.resolver(self._room_servers, own=own)
         return self._resolvers[own](key) or ""
 
+    def lineage(self):
+        return keys_mod.lineage(self._room_servers)[0]
+
     def streets(self):
         if self._streets is None:
             self._streets = unread(self._make_streets)

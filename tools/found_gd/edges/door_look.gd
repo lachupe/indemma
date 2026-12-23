@@ -30,6 +30,9 @@ const BARS_WORDS: String = "iron|bars|barred|grate|grating|grille|portcullis"
 
 const OPEN_KINDS: Array[String] = ["door", "gate", "gate_in_fence", "wicket", "grate", "portcullis"]
 
+const NAMED_OPENINGS: Array[String] = ["doorway", "curtain"]
+const CLOTH_OPENING_WORDS: String = "curtain|drape|flap"
+
 const CITY_PIECES: Array[String] = ["town", "village"]
 
 static func of(facts: Dictionary) -> Dictionary:
@@ -65,7 +68,7 @@ static func of(facts: Dictionary) -> Dictionary:
 	look["secret"] = secret_of(facts, by)
 	look["hidden"] = hidden_of(facts, by)
 	look["described"] = described_openly(facts, by)
-	var found: Dictionary = found_of(facts, by, str(look["leaf"]))
+	var found: Dictionary = found_of(facts, by, str(look["leaf"])) if opening_leaf(facts).is_empty() else {}
 	look["found_leaf"] = str(found.get("leaf", ""))
 	look["found_material"] = str(found.get("material", ""))
 	look["palisade"] = int(facts.get("palisade", 0))
@@ -123,7 +126,7 @@ static func leaf_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 	var walled: bool = kit_walled(facts)
 	var kind: String = str(facts.get("side_kind", ""))
 	if bool(facts.get("city_gate", false)):
-		by["leaf"] = "a way into a town or village drawn as its model: the city draws its own gate (bake/planes/building_fronts.py), no leaf of the side's"
+		by["leaf"] = "a way into a town or village drawn as its model: the model has a gate in its own wall, no leaf of the side's"
 		return {"leaf": "none"}
 	if bool(facts.get("stated_open", false)):
 		by["leaf"] = "a hand states the hidden door's side open (`boundaries` none): no leaf, the way is walked through"
@@ -131,6 +134,10 @@ static func leaf_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 	if str(door.get("leaf_said", "")) == "plank":
 		by["leaf"] = "a hand's door_leaves: plank (MapPresentation.stated_leaf())"
 		return {"leaf": "plank"}
+	var opening: String = opening_leaf(facts)
+	if not opening.is_empty():
+		by["leaf"] = "the room's own words name the opening: %s, no door (named_opening())" % ("a hanging" if opening == "cloth" else "a doorway")
+		return {"leaf": opening}
 	if made in OverlaySchema.INLAID_LOOKS:
 		by["leaf"] = "the look %s: a hidden door in a smooth rock face (MAPEDIT.77 c)" % made
 		return {"leaf": made}
@@ -418,7 +425,7 @@ static func walled_of(facts: Dictionary, by: Dictionary) -> bool:
 
 static func cover_of(facts: Dictionary, by: Dictionary) -> String:
 	var cover: String = str((facts.get("door", {}) as Dictionary).get("cover", ""))
-	if cover.is_empty() or bool(facts.get("city_gate", false)):
+	if cover.is_empty() or bool(facts.get("city_gate", false)) or not opening_leaf(facts).is_empty():
 		return ""
 	by["cover"] = "EdgeRules.cover_of() of the hidden door's look and name%s" % ("; in a kit wall the wall's own leaf stands" if kit_walled(facts) else "")
 	return cover
@@ -432,6 +439,29 @@ static func hidden_of(facts: Dictionary, by: Dictionary) -> bool:
 	by["hidden"] = "HIDDEN in the door's flags"
 	return "HIDDEN" in flags
 
+static func stated(row: Dictionary, kinds: Array[String]) -> bool:
+	return str(row.get("kind", "")) in kinds and str(row.get("said", "")) == "stated"
+
+static func named_opening(facts: Dictionary) -> Dictionary:
+	var door: Dictionary = facts.get("door", {})
+	var rows: Array = facts.get("words", [])
+	var own: Dictionary = rows[0] if not rows.is_empty() else {}
+	if not bool(door.get("secret", false)) or not str(facts.get("vertical", "")).is_empty() or not str(door.get("named", "")).is_empty() \
+			or not stated(own, NAMED_OPENINGS):
+		return {}
+	return own
+
+static func opening_leaf(facts: Dictionary) -> String:
+	var own: Dictionary = named_opening(facts)
+	if own.is_empty() or bool(facts.get("far_door", false)):
+		return ""
+	for row: Dictionary in facts.get("words", []):
+		if stated(row, OPEN_KINDS):
+			return ""
+	if str(own["kind"]) == "curtain" or WordLists.compiled(CLOTH_OPENING_WORDS).search(str(own.get("look", "")).to_lower()) != null:
+		return "cloth"
+	return "none"
+
 static func described_openly(facts: Dictionary, by: Dictionary = {}) -> bool:
 	if not bool((facts.get("door", {}) as Dictionary).get("secret", false)) or not str(facts.get("vertical", "")).is_empty():
 		return false
@@ -439,8 +469,8 @@ static func described_openly(facts: Dictionary, by: Dictionary = {}) -> bool:
 		by["described"] = "ADR 0145: a hand says the gate is in plain sight (MapPresentation.seen_gate())"
 		return true
 	var rows: Array = facts.get("words", [])
-	var row: Dictionary = rows[0] if not rows.is_empty() and rows[0] is Dictionary else {}
-	if str(row.get("kind", "")) in OPEN_KINDS and str(row.get("said", "")) == "stated":
+	var row: Dictionary = rows[0] if not rows.is_empty() else {}
+	if stated(row, OPEN_KINDS) or not named_opening(facts).is_empty():
 		by["described"] = "ADR 0145: the room's words state a %s there (%s)" % [str(row["kind"]), str(row.get("look", "")).strip_edges()]
 		return true
 	return false

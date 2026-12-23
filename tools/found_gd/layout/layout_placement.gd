@@ -112,14 +112,6 @@ static func hand_footprint(stated: Dictionary, found: Dictionary) -> Dictionary:
 	result["by_hand"] = not stated.is_empty()
 	return result
 
-static func far_cells(layout: MapLayout, room: String, normal: Vector3i) -> int:
-	var centre: Vector2 = layout.centre_of(room)
-	var cell: Vector3i = layout.cell_of(room)
-	var extent: float = layout.dims_of(room).x if normal.y == 0 else layout.dims_of(room).y
-	var edge: float = centre.x * normal.x + centre.y * normal.y + extent * 0.5
-	var first_beyond: int = ceili(edge + 0.5 - 0.0001)
-	return maxi(0, first_beyond - 1 - (cell.x * normal.x + cell.y * normal.y))
-
 static func face_taken(layout: MapLayout, front_room: String, side: int, at: Vector2, size: Vector2, round_middle: bool) -> bool:
 	if side < 0 or size.x <= 0.0 or size.y <= 0.0:
 		return false
@@ -701,14 +693,12 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	var deepest: int = mini(RuleSettings.of(layout).fit_reach, ceili(depth - 0.0001))
 	var widest: int = mini(RuleSettings.of(layout).fit_reach, ceili(along - 0.0001))
 	var reach: Dictionary[int, int] = {}
-	var legend: bool = SpaceSchema.door_only(record)
-	var beyond: int = far_cells(layout, front_room, normal) if legend else 0
-	var edge_cell: Vector3i = front_cell + normal * beyond
-	reach[0] = Storeys.column_reach(layout, parent, edge_cell, normal, tangent, 0, deepest)
+	reach[0] = Storeys.column_reach(layout, parent, front_cell, normal, tangent, 0, deepest)
 	var best_scale: float = 0.0
 	var best: Array[int] = []
 	var best_area: int = 0
 	var best_free: int = 0
+	var legend: bool = SpaceSchema.door_only(record)
 	var shallow_left: int = RuleSettings.of(layout).fit_reach
 	for left: int in range(0 if legend else widest + 1):
 		if not reach.has(-left):
@@ -770,7 +760,7 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 		by = "inside"
 	record.erase("legend_house")
 	if SpaceSchema.door_only(record):
-		var house: Vector2 = Vector2(normal.x, normal.y) * (Grid.SIZE * (0.5 + LEGEND_HOUSE * 0.5 + beyond))
+		var house: Vector2 = Vector2(normal.x, normal.y) * (Grid.SIZE * (0.5 + LEGEND_HOUSE * 0.5))
 		var house_size: Vector2 = Vector2.ONE * (Grid.SIZE * LEGEND_HOUSE)
 		var in_miniature: bool = parent != MapLayout.WORLD and str((layout.frames.spaces.get(parent, {}) as Dictionary).get("display", "")) == "miniature"
 		if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) and not face_taken(layout, front_room, side, house, house_size, false):

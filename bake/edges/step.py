@@ -169,8 +169,11 @@ def emitted(held, edge):
         held.portals.lay(edge)
         held.doors.lay_looks(edge)
         kept = records.compact(edge)
+        covers = held.doors.covers(edge)
+        if covers:
+            kept["discovery"] = dict(edge["discovery"], **covers)
         if edge["door"] and edge["passage"] != "vertical":
-            kept["door"] = held.doors.looked(edge)
+            kept["door"] = held.doors.looked(edge, covers)
             held.portals.course(edge, str(kept["door"].get("leaf", "")))
         kit_face.annotate(held.step, kept)
         kept["runs_a"] = runs.segments(held.step, held.doors, edge["a"], edge["dir_a"])

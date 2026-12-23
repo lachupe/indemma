@@ -45,7 +45,8 @@ def base_table():
              "unplaced": [{"room": "3", "dir": "unknown", "to": ["1"]}], "kit_table": {"cut_rock": {"wall": "res://x.glb"}},
              "frames": {"space:hall": {"kind": "space", "rooms": {"1": [0.5, 1.5], "2": [1.5, 1.5]}, "models": {}}},
              "world": {"4": [62.5, -67.5, 1.0, 1.0, 0, 1.0]}, "models": {"3": "res://hut.glb"}, "models_inside": ["3"],
-             "houses": [{"rooms": ["3"], "model": "res://hut.glb", "front": {"room": "3", "dir": "east", "to": "", "door": False}}],
+             "houses": [{"rooms": ["3"], "plots": [], "model": "res://hut.glb", "front": {"room": "3", "dir": "east", "to": "", "door": False}}],
+             "plots": [{"rooms": ["3"], "design": "hut"}],
              "shells": {"space:inn": {"model": "res://inn.glb", "rooms": ["1", "2"]}},
              "sides": {"schema": 2, "rows": {}}, "land_if": {}}
     for record in edges[:3]:
@@ -186,7 +187,7 @@ def crossed_table():
              "exit_doors": {face: {"secret": True, "label": "\u25c7 slab"} for face in faces}, "unplaced": [], "kit_table": {"rock": {"wall": "w", "arch": "a"}},
              "frames": {"space:%s" % name: {"kind": "space", "rooms": {"9": [0.5, 1], "10": [1.5, 1]}} for name in "ba"},
              "world": {room: [1.0, 2, 1.0] for room in ("9", "2", "10")}, "models": {room: "hut" for room in ("9", "2", "10")}, "models_inside": ["9", "10"],
-             "houses": [{"rooms": ["9"], "model": "hut"}], "shells": {"space:b": {"rooms": ["9"], "model": "inn"}},
+             "houses": [{"rooms": ["9"], "model": "hut"}], "plots": [{"rooms": ["9"], "design": "hut"}], "shells": {"space:b": {"rooms": ["9"], "model": "inn"}},
              "sides": {"schema": 2, "rows": {record["key"]: row(record) for record in edges}},
              "land_if": {record["key"]: {"questions": ["sea|2|0|1,1"], "if": [], "base": []} for record in edges}}
     return recount(table)
