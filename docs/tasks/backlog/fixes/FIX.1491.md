@@ -25,7 +25,7 @@ Outcome: A miniature's roof lid is measured against its rooms' walls whenever th
 Depends on: none
 Constraints: none beyond AGENTS.md
 
-Fact and owner: client.roofs: see `src/runtime/world/window_roofs.gd` (`fit_space_lids()`)
+Fact and owner: roof.seat, `src/runtime/rooms/map_roof.gd` (`fit`)
 
 ## Acceptance
 
