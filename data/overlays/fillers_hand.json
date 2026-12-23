@@ -1,6 +1,6 @@
 {
  "_comment": [
-  "Buildings in cells of a city block that hold no room (FEAT.278; bake/side_pieces/city_fillers.py reads it). No room, exit or door: walls only.",
+  "Buildings in cells of a city block that hold no room (FEAT.278; bake/side_pieces/city_fillers.py reads it). No room or exit: walls, with one open doorway toward the street beside.",
   "fillers: [{\"anchor\": the room the cells are counted from, \"cells\": [[east, north] cells], \"like\": the drawn house whose walls they take, \"evidence\": who asked, when, their words}]"
  ],
  "fillers": [
