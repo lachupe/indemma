@@ -216,6 +216,7 @@ func _notification(what: int) -> void:
 			sub.unlink()
 
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
+	RoomFill.end_on(catalogue)
 	catalogue = map_data
 	overlay = visual_data
 	house_fronts.clear()
@@ -748,6 +749,7 @@ func _exit_tree() -> void:
 	KitLoad.history().save()
 	KitLoad.settle(false)
 	if not QuitExit.planned():
+		RoomFill.end_on(catalogue)
 		plans.queue.drain(false)
 		QuitClock.mark("the window's plans drained")
 	budget.unshare()
@@ -1709,6 +1711,7 @@ func rebuild_rooms(ids: Array[String]) -> void:
 		update_boundaries_near(ids)
 
 func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_frames: Array[StringName] = ALL_FRAMES) -> void:
+	RoomFill.halt_on(catalogue)
 	revision += 1
 	house_fronts.clear()
 	_side_stale.clear()
@@ -1760,6 +1763,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		remove_child(mass)
 		mass.queue_free()
 	masses.clear()
+	RoomFill.halt_on(catalogue)
 	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts)
 	surround.key = ""
 	aim_far()

@@ -852,3 +852,4 @@ rules_roundtrip_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
+fill_facts_wait_smoke fast
