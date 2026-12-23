@@ -25,6 +25,7 @@ from bake.surface import land_patch  # noqa: E402
 from bake.surface import land_sides  # noqa: E402
 from bake.surface import land_trench  # noqa: E402
 from bake.surface import land_world  # noqa: E402
+from bake.shared import dry_ground  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 INPUTS = {'readings': land_world.READINGS, 'ceilings': land_world.CEILINGS, 'places': land_world.PLACES,
@@ -77,6 +78,11 @@ def surface_of(settle):
     return {str(i) for i in settle.get('surface_ids') or ()}
 
 
+def dry_laid(rooms, settle):
+    record = dry_ground.of_settle(settle, lambda rid: rooms[int(rid)].terrain if int(rid) in rooms else None)
+    return {**rooms, **{int(rid): rooms[int(rid)]._replace(terrain=row['terrain']) for rid, row in record.items()}}, record
+
+
 def compile_into(map_path, out, settle, found):
     """The bake's call (bake/land/heights_step.py, at the start of step 5h): the objects for the map into OUT/landform_groups.json and
     OUT/room_land.json.gz, which bake/land/landform_field.py reads in every stage after (step 5 takes them as
@@ -85,10 +91,11 @@ def compile_into(map_path, out, settle, found):
     from bake.land import landform_field
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
-    rooms = land_world.load(map_path)
+    rooms, dry = dry_laid(land_world.load(map_path), settle)
     layout = land_world.read_drawn(map_path, None, found, False)
     doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides(map_path)[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout)
+    doc[dry_ground.RECORD] = dry
     os.makedirs(out, exist_ok=True)
     dump(os.path.join(out, landform_field.GROUPS), doc)
     dump(os.path.join(out, landform_field.ROOMS), {'status': 'computed', 'rooms': land_sides.room_rows(rooms, doc, layout)})

@@ -110,7 +110,7 @@ SMALL_READS = (("store", "fact"),) + tuple(("store", kind) for kind in settle_in
 EDGE_READS = tuple(("store", kind) for kind in edge_pieces.KINDS)
 ROOM_IDS = (("store", room_ids.KIND),)
 EDGE_LAND_READS = EDGE_READS + (("store", "land_answer"), ("store", "land_asked"))
-ROOM_HAND = tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT) for layer in hand_receipts.ROOM_LAYERS)
+ROOM_HAND = tuple(os.path.relpath(os.path.join(hand_layer_files.OVERLAYS, name), PROJECT) for name in hand_receipts.ROOM_FILES)
 FACTS_HAND = os.path.relpath(hand_layer_files.path_of("facts"), PROJECT)
 LAND_FILES = ("classes.bin", "cuts.bin", "faces.bin", "far_rivers.bin", "height.bin", "height_fine.bin", "heights.json", "heights.var",
         "land_cells.bin", "landform_groups.json", "masses.json", "massifs.json", "massifs.var", "mouth_seats.json", "mouth_seats.var",
@@ -189,7 +189,7 @@ TRANSFORMERS = {
 }
 MAP = ("map",)
 PLACEMENT = MAP + (os.path.relpath(hand_layer_files.path_of("layout"), PROJECT),)
-HEIGHTS_SOURCES = PLACEMENT + (found_layer.REL,) + tuple("data/overlays/%s.json" % layer for layer in ("readings", "readings_ceilings", "readings_places"))
+HEIGHTS_SOURCES = PLACEMENT + (found_layer.REL,) + tuple("data/overlays/%s.json" % layer for layer in ("readings", "readings_ceilings", "readings_places", "readings_water"))
 MASONRY = MAP + (found_layer.REL,)
 
 

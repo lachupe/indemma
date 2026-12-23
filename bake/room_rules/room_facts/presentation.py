@@ -58,6 +58,10 @@ def terrain(w, rid, fallback=""):
     return w.catalogue.field(rid, "terrain", fallback)
 
 
+def water_terrain(w, rid):
+    return w.floors.water_terrain(rid)
+
+
 def text(w, rid):
     return words.joined(w.catalogue, rid)
 
@@ -150,13 +154,13 @@ def over_lava(w, rid):
 
 
 def over_water(w, rid):
-    if terrain(w, rid) in WATERY:
+    if water_terrain(w, rid) in WATERY:
         return True
-    return any(terrain(w, n) in WATERY for side in range(4) for n in w.layout.beside(rid, side))
+    return any(water_terrain(w, n) in WATERY for side in range(4) for n in w.layout.beside(rid, side))
 
 
 def water_kind(w, rid):
-    t = terrain(w, rid)
+    t = water_terrain(w, rid)
     return "swim" if t in vocab.terrain("open_water") else "dive" if t == "UNDERWATER" else ""
 
 
@@ -164,7 +168,7 @@ def water_kinds(w, rid):
     result = [0.0, 0.0, 0.0, 0.0]
     for side in range(4):
         for n in w.layout.beside(rid, side):
-            kind = {"SHALLOW": 1.0, "WATER": 2.0, "RAPIDS": 2.0, "UNDERWATER": 3.0}.get(terrain(w, n), 0.0)
+            kind = {"SHALLOW": 1.0, "WATER": 2.0, "RAPIDS": 2.0, "UNDERWATER": 3.0}.get(water_terrain(w, n), 0.0)
             if kind == 2.0 or (kind > 0.0 and result[side] == 0.0):
                 result[side] = kind
     return result
@@ -196,10 +200,10 @@ def inlaid_door(patch, side):
 
 def water_edges(w, rid, with_overlay=True):
     result = [0.0, 0.0, 0.0, 0.0]
-    wet = with_overlay and (terrain(w, rid) in WATER_STILL or bool(waterfront_deck(w, rid)))
+    wet = with_overlay and (water_terrain(w, rid) in WATER_STILL or bool(waterfront_deck(w, rid)))
     for side in range(4):
         beside = w.layout.beside(rid, side)
-        if any(terrain(w, n) in WATER_AND_UNDER for n in beside):
+        if any(water_terrain(w, n) in WATER_AND_UNDER for n in beside):
             result[side] = 1.0
         if wet and result[side] == 0.0 and not beside and (sea_edge(w, rid, side) or side_kind(w.resolve(rid), side) == OPEN_WATER):
             result[side] = 1.0
@@ -220,13 +224,13 @@ def waterfront_deck(w, rid):
 
 def wharf(w, rid):
     front = waterfront(w, rid)
-    return str(front.get("kind", "")) == "quay" and str(front.get("deck", "")) == "planks" and terrain(w, rid) not in WATERY \
+    return str(front.get("kind", "")) == "quay" and str(front.get("deck", "")) == "planks" and water_terrain(w, rid) not in WATERY \
         and not is_indoor(w, rid)
 
 
 def inside_landing(w, rid):
     front = waterfront(w, rid)
-    if not front or terrain(w, rid) in WATERY or not is_indoor(w, rid):
+    if not front or water_terrain(w, rid) in WATERY or not is_indoor(w, rid):
         return {}
     water = front.get("water_sides", [])
     side = -1
@@ -236,7 +240,7 @@ def inside_landing(w, rid):
         if side < 0:
             side = at
         for target in w.catalogue.targets(rid, SIDES[at]):
-            if terrain(w, target) in WATERY:
+            if water_terrain(w, target) in WATERY:
                 return {"side": at, "deck": str(front.get("deck", "planks"))}
     return {} if side < 0 else {"side": side, "deck": str(front.get("deck", "planks"))}
 
@@ -635,7 +639,7 @@ def sea_sides(resolved):
 
 
 def open_water(w, rid):
-    if terrain(w, rid) not in WATER_STILL:
+    if water_terrain(w, rid) not in WATER_STILL:
         return False
     if w.sky.sky(rid) != sky_mod.OPEN:
         return False
@@ -725,7 +729,7 @@ def water_under(w, rid):
     river = str(w.layout.land(rid)["river_under"])
     if river:
         return river
-    return next((other for other in w.layout.under(rid) if terrain(w, other) in WATER_AND_UNDER), "")
+    return next((other for other in w.layout.under(rid) if water_terrain(w, other) in WATER_AND_UNDER), "")
 
 
 def canopy(w, rid):

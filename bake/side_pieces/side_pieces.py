@@ -2202,7 +2202,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     sk.use(table)
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], world_io.surface_of(folder))
-    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), landform_field.hill_of(out_dir))
+    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
     world["plates"] = sc.load_plates(map_path, world)
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)

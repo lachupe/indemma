@@ -377,6 +377,7 @@ water_sheet_smoke fast
 sea_beyond_smoke fast
 place_floor_smoke fast
 way_style_smoke fast
+dry_ground_smoke fast
 arrangement_size_smoke fast
 big_places_smoke map
 building_fronts_smoke map
@@ -831,6 +832,8 @@ kit_stair_smoke fast
 covered_side_leaf_smoke fast
 ledge_points_smoke fast
 inspector_smoke fast
+client_port_smoke fast
+mmapper_commands_smoke fast
 body_ties_worker_smoke fast
 round_segments_smoke fast
 broken_roof_board_smoke fast

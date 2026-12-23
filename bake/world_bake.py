@@ -54,7 +54,7 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
-from bake.shared import reads  # noqa: E402
+from bake.shared import dry_ground, reads  # noqa: E402
 if __name__ == "__main__":
     reads.start_process()
 from bake.land import house_solve
@@ -409,8 +409,9 @@ def fine_field_stage(ctx):
         realised, levels = spaces_source.get("realised") or {}, spaces_source.get("levels") or {}
         off_storey = miniature_levels.off_storey_rows(realised, levels, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, realised))
         side_rows = house_solve.without(story_rows(fine_rooms, story, finished, off_storey, land_kept(spaces_source)), solve["house_rooms"])
+        hill, dry = landform_field.hill_and_dry(args.out)
         ctx.side_ground = side_ground.ground_of(drawn_floors(side_rows, spaces_source.get("levels"), fine_extra["fixed"]), {k: v["landform"] for k, v in solve["landform"].items()},
-                                                landform_field.hill_of(args.out), off_land(side_rows, spaces_source.get("levels")))
+                                                hill, off_land(side_rows, spaces_source.get("levels")), dry)
         log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", side_compose.side_plan, args.map, os.path.join(args.out, "edges.json.gz"),
                                                       ctx.side_ground, hand_layer_files.OVERLAYS, args.out).splitlines()[2])
     height_report["story"]["checked"] = finished["summary"]
@@ -473,6 +474,7 @@ def write_stage(ctx):
                    "fixed": dict(sorted(fine_extra["fixed"].items(), key=lambda kv: int(kv[0]))),
                    "hand_floors": fine_extra.get("hand_floors") or [],
                    "deck_ends": fine_extra.get("deck_ends") or {"pairs": [], "unmet": []},
+                   dry_ground.RECORD: dry_ground.record_of(rooms),
                    "vacated": [list(c) for c in sorted(vacated_cells(rooms, ctx.spaces, spaces_source.get("realised", {})))],
                    **house_solve.record(solve["house_rooms"], rooms, ctx.all_spaces, spaces_source.get("realised", {})), "report": fine_report, "overlaps": fine_overlaps,
                    "rooms": {**{k: dict({"floor": v["floor"], "sides": v["sides"], "core": v["core"], "inset": v["inset"]}, **({"land": True} if k in land_of else {}), **solve["landform"].get(k, {}))

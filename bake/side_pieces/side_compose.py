@@ -1287,7 +1287,7 @@ def land_world(map_path, ground, overlays_dir, table):
     from bake.inputs.spaces import land_floors
     floors, off = {rid: row["floor"] for rid, row in ground.items()}, off_of(ground)
     world = pw.load_world(map_path, land_floors(floors, table.get("frames"), off), overlays_dir, table.get("world"),
-                          {rid for rid, row in ground.items() if row.get("hill")})
+                          {rid for rid, row in ground.items() if row.get("hill")}, {rid: row["dry"] for rid, row in ground.items() if row.get("dry")})
     world["landforms"] = {rid: row["landform"] for rid, row in ground.items() if row.get("landform")}
     world["way_sides"] = way_records.sides(table)
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)
@@ -1339,8 +1339,9 @@ def main(argv=None):
         heights = json.load(handle)
     rooms = heights["rooms"]
     table = pw.read_edges(args.edges)
+    hill, dry = landform_field.hill_and_dry(os.path.dirname(os.path.abspath(args.edges)))
     ground = side_ground.ground_of(drawn_floors(rooms, fixed=heights.get("fixed")), {rid: r["landform"] for rid, r in rooms.items() if r.get("landform")},
-                                   landform_field.hill_of(os.path.dirname(os.path.abspath(args.edges))), off_land(rooms))
+                                   hill, off_land(rooms), dry)
     result = planned(args.map, table, ground, args.overlays)
     print(report_text(result, table["edges"]))
     if args.out:

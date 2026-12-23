@@ -195,6 +195,22 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
 - **Shift+PageUp** and **Shift+PageDown** scroll the Log.
 - `socials on|quiet|off` and `collect on|off|developer|careful|status` are the client's own.
 
+### MMapper commands
+
+Settings › Connection & Proxy › MMapper commands (off as shipped) lets lines from MMapper run here, typed, on keys and in
+aliases: `_open north`, `_close n`, `_lock`, `_unlock`, `_pick`, `_rock`, `_bash`, `_break`, `_block`, `_knock`,
+`_timer countdown NAME SECONDS`, `_map goto ID`. A door is called by the name the client knows; without a direction it is the
+current door. `_help` lists them. The rest of MMapper's commands are answered with where the client has it, and never go to MUME.
+The first character can be changed beside the setting or with `_set prefix`.
+
+### Another client
+
+Settings › Connection & Proxy › Let another client connect (off as shipped) opens a port on this computer, 4242 unless you change
+it. Point a text client such as Powwow or TinTin++ at `localhost 4242`: it shows what the terminal shows, and what you type there
+runs as if typed in the game, `#` commands and aliases included. One client at a time. A password is never shown there. Any
+program of this computer may connect while it is on and play your character; with Player scripts on as well it can run scripts,
+which can do anything on this computer. MMapper uses the same number, so choose another while MMapper runs.
+
 ### Keys and aliases
 
 Press **Shift+/** to see the keymap. To change a key, open **Client Settings…** from the game menu or press
@@ -221,7 +237,7 @@ Indemma. **Settings** has these pages:
 | Gameplay & Discovery | Discovery mode, automatic examining, lightning flashes, ground mist, spell effects, spiders as ladybirds |
 | Mouse & Controls | Mouse and movement options |
 | Client Settings | Keys, aliases, actions, gags, variables and buttons |
-| Connection & Proxy | The connection to MUME or MMapper |
+| Connection & Proxy | The connection to MUME or MMapper; whether another client may connect to the game; MMapper commands |
 | Profiles & Data | Session logs, map requests, the data collection program, run reports, Player scripts (off as shipped) |
 | Log & Transcript | What the Log and the transcript show |
 | Developer | One switch, Developer options, off as shipped; the page's other rows show once it is ticked |

@@ -13,7 +13,7 @@ from bake.shared.grid import (BAND_OF_KIND, CLIFF_WORDS_FROM, FINE, FLAT_UNDER, 
 from bake.inputs import core_claims
 from bake.shared.noise import value_noise
 from bake.inputs.rect_points import rect_of
-from bake.shared import vocab
+from bake.shared import dry_ground, vocab
 from bake.inputs.miniature_levels import on_ground
 
 
@@ -346,16 +346,21 @@ def natural_places(rooms):
 
 
 def attach_natural(rooms, settle):
-    """Put the client's natural places (settle_input.py's `natural`) on `rooms` as each room's `natural`. Returns how many; 0
-    without a settle input (the bake then lays every room as its map terrain)."""
+    """Put the client's natural places (settle_input.py's `natural`) on `rooms` as each room's `natural`; a room MUME calls water
+    whose natural place is land is land to the whole bake: its `terrain` is that land, its `dry_ground` "land" or "bed" (`dry_beds`: a
+    river's dry bed). Returns how many; 0 without a settle input (the bake then lays every room as its map terrain). A settle input made
+    before `dry_beds` stops the bake (ValueError)."""
     if not settle:
         return 0
     natural = settle.get("natural") or {}
+    dry = dry_ground.of_settle(settle, lambda room_id: (rooms.get(room_id) or {}).get("terrain"))
     count = 0
     for room_id, terrain in natural.items():
         if str(room_id) in rooms:
             rooms[str(room_id)]["natural"] = str(terrain)
             count += 1
+    for room_id, row in dry.items():
+        rooms[room_id].update(terrain=row["terrain"], dry_ground=row["ground"])
     return count
 
 

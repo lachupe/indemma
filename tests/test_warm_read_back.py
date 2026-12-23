@@ -99,7 +99,7 @@ class Fixture:
         cls.overlays = os.path.join(home, "overlays")
         cls.readings = {"rooms": {}}
         cls.found = found_layer()
-        cls.settle = {"natural": {}, "house_floors": [], "deck_fronts": {}}
+        cls.settle = {"natural": {}, "dry_beds": [], "house_floors": [], "deck_fronts": {}}
         write_json(os.path.join(cls.overlays, "readings.json"), cls.readings)
         cls.layout = {"rooms": {}, "spaces": {}}
         write_json(os.path.join(cls.overlays, "layout_hand.json"), cls.layout)

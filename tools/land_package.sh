@@ -254,6 +254,13 @@ fail() {
   rm -f "$log_dir/no-slot"
   keep_for_resume failed
   step "FAILED: $*"; say "coordinator: package $name ENDED, FAILED at $* ($(date +%H:%M))."; next_package; exit 1; }
+faults=()
+fail_all() {
+  (( ${#faults[@]} )) || return 0
+  local all="${faults[0]}" fault
+  for fault in "${faults[@]:1}"; do all+="; $fault"; done
+  fail "$all"
+}
 merge_one() {
   local ref="$1" conflicted remaining f resolved=1
   resolved_by="" conflict_list=""
@@ -358,10 +365,12 @@ if (( ! continuing )); then
   fi
   premerge="$(git rev-parse HEAD)"
   phase=merge
+  faults=()
   for b in "${branches[@]}"; do
     git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null \
-      || fail "branch origin/$b does not exist (check the branch name or push it first)"
+      || faults+=("branch origin/$b does not exist (check the branch name or push it first)")
   done
+  fail_all
   if (( resume )) && ! git merge-base --is-ancestor origin/main HEAD; then
     merge_one origin/main && rc=0 || rc=$?
     case "$rc" in
@@ -372,23 +381,28 @@ if (( ! continuing )); then
     esac
   fi
   branchbase="$(git rev-parse HEAD)"
+  rm -f "$log_dir/merge-failed.log"
   for b in "${branches[@]}"; do
     untrailed="$(python3 tools/land_stages.py untrailed --base=origin/main "--head=origin/$b" "--branch=$b" 2>> "$log_dir/trailers.log")" && untrailed_rc=0 || untrailed_rc=$?
     if (( untrailed_rc == 3 )); then
       step "DROPPED $b: $untrailed"
       echo "$b" >> "$log_dir/dropped"; continue
     elif (( untrailed_rc != 0 )); then
-      fail "$b: untrailed check failed (exit $untrailed_rc, trailers.log)"
+      faults+=("$b: untrailed check failed (exit $untrailed_rc, trailers.log)"); continue
     fi
     merge_one "origin/$b" && rc=0 || rc=$?
     if (( rc == 0 )); then echo "$b" >> "$log_dir/merged"; step "merged $b${resolved_by:+ (resolved by script: $resolved_by)}"; continue; fi
-    (( rc == 1 )) || fail "merge of origin/$b failed without conflicts (merge.log)"
+    if (( rc != 1 )); then
+      { echo "== origin/$b"; cat "$log_dir/merge.log"; } >> "$log_dir/merge-failed.log"
+      faults+=("merge of origin/$b failed without conflicts (merge-failed.log)"); continue
+    fi
     if (( resume )); then
-      fail "resume branch $b has unresolved conflicts in $conflict_list"
+      faults+=("resume branch $b has unresolved conflicts in $conflict_list"); continue
     fi
     step "DROPPED $b: conflicts in $conflict_list"
     echo "$b" >> "$log_dir/dropped"
   done
+  fail_all
   [[ -s "$log_dir/merged" ]] || (( resume )) || fail "no branch merged"
   [[ -z "$(git diff --name-only --diff-filter=U)" ]] || fail "unmerged paths"
   regenerate_lists
@@ -446,14 +460,19 @@ phase_publish() {
   while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
 }
 phase_sync() {
-  tools/sync_checkout.sh "--from=$sync_base" > "$log_dir/sync.log" 2>&1 || fail_or_no_slot "$?" "sync_checkout (sync.log)"
-  [[ ! -f tools/hand_ids.py ]] || python3 tools/hand_ids.py check > "$log_dir/hand_ids.log" 2>&1 || fail "an id twice (hand_ids.log)"
+  local code=0
+  faults=()
+  tools/sync_checkout.sh "--from=$sync_base" > "$log_dir/sync.log" 2>&1 || code=$?
+  [[ ! -f tools/hand_ids.py ]] || python3 tools/hand_ids.py check > "$log_dir/hand_ids.log" 2>&1 || faults+=("an id twice (hand_ids.log)")
+  (( code != 75 || ${#faults[@]} )) || no_slot "sync_checkout (sync.log)"
+  (( code == 0 || code == 75 )) || faults+=("sync_checkout (sync.log)")
+  fail_all
 }
 phase_specs() {
   local specs=()
   python3 tools/place_by_hand.py changed "$specs_base" HEAD > "$log_dir/specs-changed.txt" 2>> "$log_dir/apply.log" \
     || fail "which specs changed (place_by_hand.py changed, apply.log)"
-  local really order kept apply_from
+  local really order kept apply_from refused
   mapfile -t really < "$log_dir/specs-changed.txt"
   step "specs changed in content: ${#really[@]}"
   for order in "${orders[@]+"${orders[@]}"}"; do while read -r s; do
@@ -465,8 +484,10 @@ phase_specs() {
   (( ${#specs[@]} )) || return 0
   step "apply ${#specs[@]} specs --force"
   apply_from=$(( $(wc -l < "$log_dir/apply.log" 2>/dev/null || echo 0) + 1 ))
-  python3 tools/place_by_hand.py apply --force "${specs[@]}" >> "$log_dir/apply.log" 2>&1 \
-    || fail "apply $(tail -n "+$apply_from" "$log_dir/apply.log" | grep -oE '^[^ ]+: applying' | tail -n 1 | sed 's/: applying$//') (apply.log)"
+  if ! python3 tools/place_by_hand.py apply --force "${specs[@]}" >> "$log_dir/apply.log" 2>&1; then
+    refused="$(tail -n "+$apply_from" "$log_dir/apply.log" | sed -n 's/^\([^ ]*\): FAILED: .*/\1/p' | paste -sd' ')"
+    fail "apply ${refused:-stopped before it named a spec} (apply.log)"
+  fi
   step "specs held already: $(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c ': held already$' || true), applied: $(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c ': applied$' || true) (apply.log)"
   kept="$(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c '(newer: ' || true)"
   (( kept == 0 )) || step "kept $kept newer hand lines an older spec would have taken (apply.log, '(newer: ')"
@@ -511,7 +532,7 @@ phase_preflight() {
   fi
   tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "${sides_flag[@]+"${sides_flag[@]}"}" "${rehearsal_flag[@]+"${rehearsal_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
   code=$?
-  grep '^preflight: ' "$log_dir/preflight.log" | tail -n 12 >> "$log_dir/steps.log"
+  grep '^preflight: ' "$log_dir/preflight.log" >> "$log_dir/steps.log"
   if grep -q 'SIDES PROBE NOT RUN' "$log_dir/preflight.log"; then
     say "coordinator: package $name: $(grep -m 1 '^preflight: SIDES PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
   fi

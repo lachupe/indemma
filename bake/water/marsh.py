@@ -18,7 +18,7 @@ import re
 
 import numpy as np
 
-from bake.shared import paths as store_paths, vocab, words
+from bake.shared import dry_ground, paths as store_paths, vocab, words
 from bake.shared.noise import smoothstep, value_noise
 from bake.shared import code_ran
 
@@ -111,10 +111,10 @@ MARSH_LAND_TERRAINS = ("FIELD", "FOREST", "BRUSH", "HILLS")
 def marsh_rooms(rooms):
     """{room id (str)} of the marshes of `rooms` (mapxml rooms: terrain, name, desc, x, y, z), the one marsh rule for what grows and lies there
     (FIX.547, the user 2026-11-16: "rocks in the marshes"): a SHALLOW room whose marshiness() is MARSH_FROM or more, and a room of the open
-    land (MARSH_LAND_TERRAINS) whose own name is a marsh's (words.MARSH_ROOM, not one naming a neighbour by its direction)."""
+    land (MARSH_LAND_TERRAINS), none stated dry, whose own name is a marsh's (words.MARSH_ROOM, not one naming a neighbour by its direction)."""
     out = {rid for rid, value in marshiness(rooms).items() if value >= MARSH_FROM}
     for rid, room in rooms.items():
-        if room["terrain"] in MARSH_LAND_TERRAINS and words.MARSH_ROOM.search(words.MARSH_BY_DIRECTION.sub(" ", room.get("name") or "")):
+        if room["terrain"] in MARSH_LAND_TERRAINS and not room.get("dry_ground") and words.MARSH_ROOM.search(words.MARSH_BY_DIRECTION.sub(" ", room.get("name") or "")):
             out.add(str(rid))
     return out
 
@@ -129,7 +129,7 @@ def with_marshiness(hdoc, map_path):
     """`hdoc` (heights.json) with `marshiness`: marshiness() of every SHALLOW room of the map, and `marsh_land` (marsh_land()), which the
     client reads."""
     from bake.shared import mapxml
-    rooms = mapxml.read_map(map_path)
+    rooms = dry_ground.laid(mapxml.read_map(map_path), hdoc.get(dry_ground.RECORD))
     hdoc["marshiness"] = marshiness(rooms)
     hdoc["marsh_land"] = marsh_land(rooms)
     return hdoc
