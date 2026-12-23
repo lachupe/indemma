@@ -172,3 +172,7 @@ the request the intake held for this ticket, and the four hidden doors its reque
 ## Request link 2026-12-22
 
 FIX.1192 is only the refinement that split this ticket off (requests 5f6d1301c6de5ccdc1522e4ee6f7df4a, MAPEDIT.1385, MAPEDIT.1391, MAPEDIT.1410, MAPEDIT.1429. dropped FIX.1192, which held camera in room 117087 at 3533:1.69:1216:8.4:-0.3; camera in room 5615 at 4832.44:13.88:499.13:7.6:34.3; camera in room 3029 at 2534.28:27.7:729.55:14.7:42.1; camera in room 6859 at 5347.01:16.34:99.39:354:37; camera in room 110713 at 421.75:8.39:815:232.5:8; camera in room 106590 at 8000:6.15:909:112.3:-0.5; camera in room 5617 at 4864:1.14:483:297.7:-7.1; camera in room 104838 at 7664.85:1.55:846.77:44.1:21.9; camera in room 6859 at 5342.7:20.16:99.3:6:43.3; camera in room 102652 at 2544.98:6.3:716.04:342.1:25.2)
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NOT-FIXED fix: 926ecf006f, ece4ca4536; check: tests/test_face_cover.py why: only course covers were changed; record: "6859, 106590 and 5617 are untouched (shell and kit covers)", and the user's last word on 106590 was "Still exactly the same". Stored cameras too. not checked: whether another ticket has since changed those covers; a picture of 106590 east would settle it.
