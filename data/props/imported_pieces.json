@@ -14553,19 +14553,19 @@
 		},
 		"bree_hedge_a": {
 			"path": "res://assets/house_parts/bree_line/hedge-a.glb",
-			"width": 4.2389,
-			"depth": 3.8653,
-			"height": 6.1682,
+			"width": 4.4788,
+			"depth": 3.9009,
+			"height": 6.17,
 			"centre": false,
 			"kit": "bree-line-1223",
 			"item": 1,
-			"what": "4 m of Bree's great clipped hedge, 5 m high, 3.8 m thick, old trunks and a closed dark heart at the foot; ends flat so runs tile"
+			"what": "4 m of Bree's great hedge, 5 m high, 3.8 m thick, old trunks and a closed dark heart at the foot; its ends are the same on every length and its leaves reach over the next"
 		},
 		"bree_hedge_b": {
 			"path": "res://assets/house_parts/bree_line/hedge-b.glb",
-			"width": 4.3506,
-			"depth": 3.9493,
-			"height": 6.1897,
+			"width": 4.4944,
+			"depth": 3.9,
+			"height": 6.1718,
 			"centre": false,
 			"kit": "bree-line-1223",
 			"item": 2,
@@ -14573,9 +14573,9 @@
 		},
 		"bree_hedge_c": {
 			"path": "res://assets/house_parts/bree_line/hedge-c.glb",
-			"width": 4.2891,
-			"depth": 3.9821,
-			"height": 6.1962,
+			"width": 4.4683,
+			"depth": 3.9021,
+			"height": 6.1708,
 			"centre": false,
 			"kit": "bree-line-1223",
 			"item": 3,
@@ -14583,16 +14583,16 @@
 		},
 		"bree_hedge_d": {
 			"path": "res://assets/house_parts/bree_line/hedge-d.glb",
-			"width": 4.2678,
-			"depth": 3.8905,
-			"height": 6.1982,
+			"width": 4.4897,
+			"depth": 3.9,
+			"height": 6.17,
 			"centre": false,
 			"kit": "bree-line-1223",
 			"item": 4,
 			"what": "a fourth stretch of the great hedge"
 		},
 		"bree_wall": {
-			"path": "res://assets/house_parts/bree_line/wall.glb",
+			"path": "res://assets/house_parts/bree_line/wall-a.glb",
 			"width": 4.0,
 			"depth": 1.6,
 			"height": 6.0,
@@ -14601,6 +14601,26 @@
 			"item": 5,
 			"what": "4 m of Bree's town wall, 6 m high, 1.6 m thick at its coping, in the stone and courses of the round gate tower"
 		},
+		"bree_wall_b": {
+			"path": "res://assets/house_parts/bree_line/wall-b.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 6.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 6,
+			"what": "a second 4 m of Bree's town wall, its courses meeting the first's at both ends"
+		},
+		"bree_wall_c": {
+			"path": "res://assets/house_parts/bree_line/wall-c.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 6.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 7,
+			"what": "a third 4 m of Bree's town wall"
+		},
 		"bree_wall_pier": {
 			"path": "res://assets/house_parts/bree_line/wall-pier.glb",
 			"width": 2.24,
@@ -14608,27 +14628,27 @@
 			"height": 6.97,
 			"centre": false,
 			"kit": "bree-line-1223",
-			"item": 6,
+			"item": 8,
 			"what": "the square pier at a corner and an end of Bree's town wall, 7 m high"
 		},
 		"bree_wall_gate": {
 			"path": "res://assets/house_parts/bree_line/wall-gate.glb",
-			"width": 8.576,
+			"width": 8.56,
 			"depth": 2.1,
 			"height": 7.1,
 			"centre": false,
 			"kit": "bree-line-1223",
-			"item": 7,
+			"item": 9,
 			"what": "the arch of Bree's east gate with its two piers, the opening 4.4 m wide and 4.5 m high"
 		},
 		"bree_iron_leaf": {
 			"path": "res://assets/house_parts/bree_line/iron-leaf.glb",
 			"width": 2.16,
-			"depth": 0.11,
-			"height": 4.4197,
+			"depth": 0.156,
+			"height": 4.4193,
 			"centre": false,
 			"kit": "bree-line-1223",
-			"item": 8,
+			"item": 10,
 			"what": "the left leaf of Bree's iron gate, barred over a riveted plate, its hinge on its -X edge; the right leaf is this model mirrored"
 		},
 		"bree_timber_post": {
@@ -14638,8 +14658,48 @@
 			"height": 6.1,
 			"centre": false,
 			"kit": "bree-line-1223",
-			"item": 9,
+			"item": 11,
 			"what": "the squared iron-bound oak post between Bree's west gate and its log wall, 6.1 m high"
+		},
+		"bree_palisade": {
+			"path": "res://assets/house_parts/bree_line/palisade-a.glb",
+			"width": 7.9305,
+			"depth": 0.966,
+			"height": 5.0002,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 12,
+			"what": "7.93 m of the log wall at Bree's west gate: round pointed oak stakes behind two bolted rails on a stone footing, 5 m high"
+		},
+		"bree_palisade_b": {
+			"path": "res://assets/house_parts/bree_line/palisade-b.glb",
+			"width": 7.9305,
+			"depth": 0.966,
+			"height": 5.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 13,
+			"what": "a second 7.93 m of the log wall, its stakes of other heights"
+		},
+		"bree_gate_frame": {
+			"path": "res://assets/house_parts/bree_line/gate-frame.glb",
+			"width": 6.8,
+			"depth": 0.576,
+			"height": 5.3999,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 14,
+			"what": "the two iron-strapped posts and the lintel of Bree's west gate, 6.8 m wide, 5.4 m high"
+		},
+		"bree_gate_leaf": {
+			"path": "res://assets/house_parts/bree_line/gate-leaf.glb",
+			"width": 2.7289,
+			"depth": 0.2667,
+			"height": 4.8,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 15,
+			"what": "the left leaf of Bree's west gate: oak boards, ledges and braces behind, three strap hinges, its hinge on its -X edge; the right leaf is this model mirrored"
 		}
 	}
 }

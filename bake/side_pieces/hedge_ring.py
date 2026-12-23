@@ -16,7 +16,7 @@ from bake.side_pieces import side_kits as sk
 CELL = town_hedge.CELL
 OF = "hedge"
 GROUP = 4
-LAP = 0.03
+LAP = 0.125
 TALL, WIDE = (0.94, 1.07), (0.96, 1.08)
 SINK = 0.06
 REACH, EDGE = 2.5, 0.01

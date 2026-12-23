@@ -17,6 +17,7 @@ const BOARDS: Dictionary[String, Texture2D] = {"prancing_pony": preload("res://a
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
+const PIECE_SLOTS: Array[String] = ["base", "outer", "frame"]
 const PROUD: float = 0.46
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
@@ -25,6 +26,7 @@ const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
 ]
+static var _pieces: Dictionary[String, ShaderMaterial] = {}
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -219,6 +221,38 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 		return MaterialLibrary.textured(kind, BOARDS[kind])
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
 	return MaterialLibrary.standard(Color(col_str), _as_float(entry.get("rough", 1.0), 1.0), 0, _as_float(entry.get("metal", 0.0)))
+
+
+static func piece_finish(mesh: Mesh) -> Dictionary:
+	var said: Material = mesh.surface_get_material(0) if mesh != null and mesh.get_surface_count() > 0 else null
+	return TypedRead.dict(TypedRead.dict(_spec_doc(), "pieces"), said.resource_name) if said != null else {}
+
+
+static func piece_material(mesh: Mesh, turns: bool = false) -> ShaderMaterial:
+	var finish := piece_finish(mesh)
+	if finish.is_empty():
+		return null
+	var key := "%s|%s" % [mesh.surface_get_material(0).resource_name, turns]
+	if _pieces.has(key):
+		return _pieces[key]
+	var made: ShaderMaterial = null
+	for slot: String in PIECE_SLOTS:
+		var worn := TypedRead.dict(finish, slot)
+		if worn.is_empty():
+			continue
+		var scan := material_for(TypedRead.text(worn, "material"), TypedRead.text(worn, "colour"), Palette.HOUSE_WALL) as ShaderMaterial
+		if scan == null:
+			return null
+		if made == null:
+			made = scan
+			continue
+		for field: String in ["layer", "metres", "bump", "rough", "tint"]:
+			made.set_shader_parameter("%s_%s" % [slot, field], scan.get_shader_parameter(field))
+		made.set_shader_parameter(slot + "_paint", scan.get_shader_parameter("painted_coat"))
+	made.set_shader_parameter("piece", true)
+	made.set_shader_parameter("piece_turns", turns)
+	_pieces[key] = made
+	return made
 
 
 static func mean_tone(kind: String, painted: String = "") -> Color:

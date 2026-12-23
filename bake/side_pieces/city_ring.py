@@ -688,6 +688,9 @@ def assembly_wall(assembly):
     length, tall, thick = box_size(assembly.wall)
     if abs(length - assembly.wall_length) > RUN_TOL:
         raise ValueError("gate_assembly %s: its wall is %.3f m long, the model %s %.3f m" % (assembly.name, assembly.wall_length, assembly.wall, length))
+    for other in assembly.others:
+        if any(abs(a - b) > RUN_TOL for a, b in zip(box_size(other), (length, tall, thick), strict=True)):
+            raise ValueError("gate_assembly %s: %s has not the size of its wall %s" % (assembly.name, other, assembly.wall))
     return (assembly.wall, assembly.wall_length, tall, thick)
 
 
@@ -704,6 +707,12 @@ def turned_run(assembly, at, walked, gates):
     if assembly.handed == "from_gate" and gates:
         return walked < min(gates, key=lambda gate: abs(gate - walked))
     return False
+
+
+def run_file(assembly, at, side):
+    """The model of the run whose middle is `at` along its side: the wall's and its others' in turn, begun anew by each side's own lot, so no two neighbours are alike."""
+    files = (assembly.wall, *assembly.others)
+    return files[(int(at / assembly.wall_length + EPS) + zlib.crc32(side.encode())) % len(files)]
 
 
 def whole_sides(space, segment, assembly, length):
@@ -1081,7 +1090,8 @@ def lay_course_ring(P, world, edges, ground, index, counts):
             ring_wall = assembly_wall(assembly) if assembly else course_wall(spec)
             file, module_len, tall, thick = ring_wall
             foot = land_foot if assembly else town_foot
-            register_file(file, thick)
+            for each in (file, *(assembly.others if assembly else ())):
+                register_file(each, thick)
             p, q = P.plan_to_world(ring_course.lattice(seg["b"])), P.plan_to_world(ring_course.lattice(seg["a"]))
             outward = ring_course.outward(seg["a"], seg["b"])
             band = thick
@@ -1182,7 +1192,7 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                 X, Y = g.xy(u, thick / 2.0)
                 mirror = bool(assembly) and turned_run(assembly, u, run["end"] - u, gates_walked)
                 laid.append((u, along))
-                run["records"].append((room_beside_piece(X, Y), wall_piece(P, g, file, X, Y, run["out"], tall, along, 0.0, run["foot"], mirror=mirror)))
+                run["records"].append((room_beside_piece(X, Y), wall_piece(P, g, run_file(assembly, u, g.key) if assembly else file, X, Y, run["out"], tall, along, 0.0, run["foot"], mirror=mirror)))
             run["records"] += [(room_beside_piece(piece.x, piece.y), piece) for piece in run["closures"]]
             for u in joints_of(assembly, laid, run["gaps"]) if assembly else ():
                 X, Y = g.xy(u, thick / 2.0 + assembly.joint.forward)

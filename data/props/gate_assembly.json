@@ -1,5 +1,5 @@
 {
- "_comment": "The gate assemblies of the town rings, by name, as numbers (FEAT.633). A palisade part of a town's ring_course (data/overlays/layout_hand.json) names one row as its `assembly`; bake/inputs/gate_assembly.py reads this file, the side stage lays `wall` along that part and `parts` where a way crosses it, and hangs `leaves` in the way. Metres, in the gate's own frame (Y up): x across, y up, z toward the front (+Z, away from the town); the origin is the middle of the opening on the ground and on the wall's middle line. Every piece is the installed model (data/props/imported_pieces.json), whose origin is the bottom centre of its bounds, at its own size, so every position is a place only. `wall`: its piece, the length of one run, and how runs are turned (plain: all alike; alternate: every other run mirrored; from_gate: unmirrored left of the gate, mirrored right of it). `joint`: the piece that stands at every `every`-th joint of two runs, `forward` metres in front of the wall's middle line. `tower`: the piece at an end or a corner of the wall. `corners`: outer (the default) or all. The leaf's model is the LEFT leaf: its hinge line lies `offset` to the left of its middle (what the model has beyond that line is in the jamb), so `offset` sets that line on the hinge; `right` is the same model mirrored. A positive open angle turns the free edge of both leaves toward -Z, into the town. The Fornost row's guard cabin (fg1223_cabin) is no part of the gate: 3903 is a room with a house of its own on that ground.",
+ "_comment": "The gate assemblies of the town rings, by name, as numbers (FEAT.633). A palisade part of a town's ring_course (data/overlays/layout_hand.json) names one row as its `assembly`; bake/inputs/gate_assembly.py reads this file, the side stage lays `wall` along that part and `parts` where a way crosses it, and hangs `leaves` in the way. Metres, in the gate's own frame (Y up): x across, y up, z toward the front (+Z, away from the town); the origin is the middle of the opening on the ground and on the wall's middle line. Every piece is the installed model (data/props/imported_pieces.json), whose origin is the bottom centre of its bounds, at its own size, so every position is a place only. `wall`: its piece, `others` of the same size laid in turn with it so that no two neighbours are alike, the length of one run, and how runs are turned (plain: all alike; alternate: every other run mirrored; from_gate: unmirrored left of the gate, mirrored right of it). `joint`: the piece that stands at every `every`-th joint of two runs, `forward` metres in front of the wall's middle line. `tower`: the piece at an end or a corner of the wall. `corners`: outer (the default) or all. The leaf's model is the LEFT leaf: its hinge line lies `offset` to the left of its middle (what the model has beyond that line is in the jamb), so `offset` sets that line on the hinge; `right` is the same model mirrored. A positive open angle turns the free edge of both leaves toward -Z, into the town. The Fornost row's guard cabin (fg1223_cabin) is no part of the gate: 3903 is a room with a house of its own on that ground.",
  "assemblies": {
   "fornost-gate-1223": {
    "opening": {"width": 5.56, "height": 4.9},
@@ -26,7 +26,7 @@
   },
   "bree-east": {
    "opening": {"width": 4.4, "height": 4.48},
-   "wall": {"piece": "bree_wall", "length": 4.0, "handed": "alternate"},
+   "wall": {"piece": "bree_wall", "others": ["bree_wall_b", "bree_wall_c"], "length": 4.0, "handed": "alternate"},
    "tower": {"piece": "bree_wall_pier"},
    "corners": "outer",
    "parts": {"arch": {"piece": "bree_wall_gate", "position": [0.0, 0.0, 0.0]}},
@@ -34,9 +34,9 @@
   },
   "bree-west": {
    "opening": {"width": 5.56, "height": 4.9},
-   "wall": {"piece": "fg1223_palisade", "length": 7.9305, "handed": "plain"},
-   "parts": {"frame": {"piece": "fg1223_frame", "position": [0.0, 0.0, 0.3]}, "post_left": {"piece": "bree_timber_post", "position": [-3.85, 0.0, 0.0]}, "post_right": {"piece": "bree_timber_post", "position": [3.85, 0.0, 0.0]}},
-   "leaves": {"piece": "fg1223_leaf", "offset": [1.308, 0.0, 0.0], "left": {"hinge": [-2.698, 0.0, 0.3], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.698, 0.0, 0.3], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
+   "wall": {"piece": "bree_palisade", "others": ["bree_palisade_b"], "length": 7.93, "handed": "plain"},
+   "parts": {"frame": {"piece": "bree_gate_frame", "position": [0.0, 0.0, 0.3]}, "post_left": {"piece": "bree_timber_post", "position": [-3.85, 0.0, 0.0]}, "post_right": {"piece": "bree_timber_post", "position": [3.85, 0.0, 0.0]}},
+   "leaves": {"piece": "bree_gate_leaf", "offset": [1.342, 0.0, 0.0], "left": {"hinge": [-2.698, 0.0, 0.3], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.698, 0.0, 0.3], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
   }
  }
 }
