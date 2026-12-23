@@ -77,3 +77,7 @@ PERF.179, then PERF.191 (hand-over for the 22:00 bake, 76d710a063), then this br
 ## Merge, wall search and review 2026-12-23
 
 feat/bree-ground-716 @ bde0b4452b: PERF.179 and PERF.191 merged, the wall search reads each side once. Fresh review at high effort: run the tests, no fault found in the ground, the search or the secrets (<storage>/topics/bree-finish/1223/ground-merge-review.md). Nothing has run in Godot yet and the gain in time is not measured. Decided by the Graphics session: a way secret on either face never gets a worn entry, also with Discovery off, by this ticket's line 'A secret door gives no outward sign'. tests/hidden_house_side_smoke.gd in package bake2 expects an entry when only the inner face is secret and Discovery is off; it changes with the merge. Next: the test batch after bake2, merge main with the prepared resolution, one picture for the user before landing.
+
+## Ready for the user's look 2026-12-23
+
+feat/bree-ground-716 @ c2543c16f0, main be9342e04f merged. room_materials_smoke, hidden_house_side_smoke, ground_field_smoke, architecture_smoke, scripts_compile_smoke and shader_compile_smoke on three renderers passed (the last four on fab165dcb1). Wall search per room: median 0.18 ms, worst 0.6 to 0.9 ms (0.25 and 0.8 to 0.9 before the cheaper search, 0.09 and 0.2 before the ticket). Reviews: <storage>/topics/bree-finish/1223/ground-merge-review.md, ground-last-review.md. Pictures ordered (shots/ground-atlas-order.txt). Owed before landing: the user's look, GPU time, merge of the newer main, landing gate.
