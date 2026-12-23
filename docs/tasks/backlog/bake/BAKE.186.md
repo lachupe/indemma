@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"scenario": "Secondary roads are whole lines and marsh water reads as marsh while rivers, lakes and sea stay blue, on every far level"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_far_roads tests.test_atlas_wood_cue"
 deep_check: "rented Godot far level smokes"
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "in-progress"
+branch: "bake/atlas-water-roads-186-1223"
+worktree: "mume3d-atlas626"
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-atlas626", "branch": "bake/atlas-water-roads-186-1223", "started": "2026-12-23T22:18:17Z"}
 ---
 
 # BAKE.186 — Atlas look: secondary roads break into dots, and shallow marsh is counted as open water: the baked far levels need whole roads and an open-water share
