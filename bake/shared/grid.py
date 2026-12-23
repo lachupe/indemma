@@ -117,16 +117,39 @@ def north_units(box, j):
     return north_cells(box, np.asarray(j)) * CELL_UNITS
 
 
-# Rectangles (west, south, width, height) in cells: the bake's predicates, each a different question with its own tolerance (they are not
-# one function: a change of a tolerance moves a room), written once here on the one overlap arithmetic.
+RECT_EPSILON = 0.001
+FLOAT_NOISE = 1e-9
+MEET_WITHIN = RECT_EPSILON + FLOAT_NOISE
+
+
+def on_one_line(a, b):
+    """Whether two rooms' sides at `a` and `b` (cells) lie on one line: at most the game's RECT_EPSILON apart. Whether two rooms meet is asked
+    here and in the predicates below, never with a limit of the asker's own (docs/contracts/facts.json, rooms.meet)."""
+    return abs(a - b) <= MEET_WITHIN
+
+
+def line_of_each(places):
+    """{place: the lowest place of its line} of sides at `places`: those on_one_line() with the lowest are one line."""
+    out, line = {}, None
+    for place in sorted(places):
+        if line is None or not on_one_line(place, line):
+            line = place
+        out[place] = line
+    return out
+
+
+def sized(corners):
+    """The rect (west, south, width, height) of the corners (west, south, east, north)."""
+    return corners[0], corners[1], corners[2] - corners[0], corners[3] - corners[1]
+
+
 def rect_overlaps(a, b):
-    """The overlap of two rects along each axis: (east-west, north-south), negative where there is a gap."""
+    """The overlap of two rects (west, south, width, height) along each axis: (east-west, north-south), negative where there is a gap."""
     return min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]), min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
 
 
-def rects_overlap(a, b, touch=1e-6):
-    """Whether two rects share area: more than `touch` along each axis (an overlap under it is an edge or a corner they only touch; the
-    layout's float32 edges need a wider one, bake/inputs/core_claims.py TOUCH)."""
+def rects_overlap(a, b, touch=MEET_WITHIN):
+    """Whether two rects share area: more than `touch` along each axis (under it they only meet along an edge or at a corner)."""
     ox, oy = rect_overlaps(a, b)
     return ox > touch and oy > touch
 
@@ -134,7 +157,7 @@ def rects_overlap(a, b, touch=1e-6):
 def rects_meet(a, b):
     """Whether two rects share area, an edge or a corner."""
     ox, oy = rect_overlaps(a, b)
-    return ox > -1e-6 and oy > -1e-6
+    return ox >= -MEET_WITHIN and oy >= -MEET_WITHIN
 
 
 def rects_touch(a, b):
@@ -142,17 +165,34 @@ def rects_touch(a, b):
     return not rects_overlap(a, b) and rects_meet(a, b)
 
 
-def sides_touch(a, b):
-    """Whether two rects share a stretch of a side, flush (no gap): the drawn rects of rooms side by side."""
+def shared_side(a, b):
+    """The side of rect `a` ("e", "w", "n", "s") on one line with the facing side of rect `b`, over a stretch both share; None where they
+    share none. The game's RectIndex.stretch_between()."""
     ox, oy = rect_overlaps(a, b)
-    return (ox > 1e-6 and abs(oy) < 1e-6) or (oy > 1e-6 and abs(ox) < 1e-6)
+    if oy > MEET_WITHIN:
+        if on_one_line(a[0] + a[2], b[0]):
+            return "e"
+        if on_one_line(a[0], b[0] + b[2]):
+            return "w"
+    if ox > MEET_WITHIN:
+        if on_one_line(a[1] + a[3], b[1]):
+            return "n"
+        if on_one_line(a[1], b[1] + b[3]):
+            return "s"
+    return None
+
+
+def sides_touch(a, b):
+    """Whether two rects share a stretch of a side: the drawn rects of rooms side by side."""
+    return shared_side(a, b) is not None
 
 
 def side_touch(a, b, gap=0.0):
     """Whether two rects share a stretch of a side (0.1 cell at least, not only a corner), or face each other along one at most `gap`
     apart (water's and a bridge's reach over a gap)."""
     ox, oy = rect_overlaps(a, b)
-    return (ox > 0.1 and oy > -gap - 1e-6) or (oy > 0.1 and ox > -gap - 1e-6)
+    reach = max(gap + 1e-6, MEET_WITHIN)
+    return (ox > 0.1 and oy > -reach) or (oy > 0.1 and ox > -reach)
 
 
 def fine_dims(box):

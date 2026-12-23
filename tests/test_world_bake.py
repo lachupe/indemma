@@ -1185,6 +1185,7 @@ class BakeConstantsOnce(unittest.TestCase):
         # FIX.800 step 7a: the ring's roof clearance and sink are the game's numbers, imported by bake/side_pieces/city_ring.py
         self.assertEqual(constant("src/runtime/rooms/map_roof.gd", "EAVE"), grid.ROOF_EAVE)
         self.assertEqual(constant("src/runtime/rooms/palisade_ring.gd", "SINK"), grid.RING_SINK)
+        self.assertEqual(constant("src/shared/map/map_layout.gd", "RECT_EPSILON"), grid.RECT_EPSILON)
         # FIX.366: how far a miniature's room may stand off its ground and still be on it, the game's and the bake's one number
         self.assertEqual(constant("src/shared/map/height/ground_height.gd", "LIFT_OFF_LAND"), grid.LIFT_OFF_LAND)
 
@@ -1198,7 +1199,7 @@ class BakeConstantsOnce(unittest.TestCase):
                   (re.compile(r"^\s*def _?shift\(", re.M), "a second shift()"),
                   (re.compile(r"^\s*def root\(", re.M), "a union-find root()"),
                   (re.compile(r"^\s*WATER_TERRAINS\s*=", re.M), "a copy of WATER_TERRAINS"),
-                  (re.compile(r"^\s*(?:def _side_touch|def sides_touch|def rects_touch|def rects_overlap|class Upsampler|class FineLand\(\)|def _extreme)\b", re.M), "a copy of a grid helper"),
+                  (re.compile(r"^\s*(?:def _side_touch|def sides_touch|def rects_touch|def rects_meet|def rects_overlap|class Upsampler|class FineLand\(\)|def _extreme)\b", re.M), "a copy of a grid helper"),
                   (re.compile(r'\["west"\] - 0\.5 \+ \([^\n]*\+ 0\.5\) /|\["north"\] \+ 0\.5 - \([^\n]*\+ 0\.5\) /'), "the inline box-to-point formula (grid.east_cells / north_cells)")]
         files = []
         for folder in ("tools", "bake", "bake/tools"):
@@ -1259,6 +1260,25 @@ class BakeConstantsOnce(unittest.TestCase):
         self.assertEqual([sides_touch(a, b) for b in (over, side, corner, gap)], [False, True, False, False])
         self.assertEqual([side_touch(a, b) for b in (over, side, corner, gap)], [True, True, False, False])
         self.assertEqual([side_touch(a, b, 0.4) for b in (side, near, gap)], [True, True, False])
+
+    def test_rooms_a_hair_apart_meet_and_rooms_apart_do_not(self):
+        from bake.shared.grid import line_of_each, rects_meet, rects_overlap, shared_side, sides_touch
+        a = (0.0, 0.0, 1.0, 1.0)
+        for off in (0.0002, 0.001, 0.0, -0.0002, -0.001):
+            for letter, b in (("e", (1.0 + off, 0.25, 1.0, 0.5)), ("w", (-1.0 - off, 0.25, 1.0, 0.5)), ("n", (0.25, 1.0 + off, 0.5, 1.0)), ("s", (0.25, -1.0 - off, 0.5, 1.0))):
+                self.assertEqual((shared_side(a, b), sides_touch(a, b), rects_meet(a, b), rects_overlap(a, b)), (letter, True, True, False), (letter, off))
+        for off in (0.0011, 0.01, 0.1):
+            b = (1.0 + off, 0.25, 1.0, 0.5)
+            self.assertEqual((shared_side(a, b), sides_touch(a, b), rects_meet(a, b)), (None, False, False), off)
+            self.assertTrue(rects_overlap(a, (1.0 - off, 0.25, 1.0, 0.5)), off)
+        self.assertIsNone(shared_side(a, (1.0002, 1.0, 1.0, 1.0)))
+        self.assertEqual(line_of_each([2.0, 1.0002, 1.0, 1.0009, 1.0012]), {1.0: 1.0, 1.0002: 1.0, 1.0009: 1.0, 1.0012: 1.0012, 2.0: 2.0})
+
+    def test_the_layouts_own_limits_are_the_same(self):
+        from bake.layout import land_layout
+        from bake.layout_py import map_layout
+        from bake.shared import grid, ground_reach
+        self.assertEqual({grid.RECT_EPSILON}, {land_layout.RECT_EPSILON, map_layout.RECT_EPSILON, ground_reach.TOUCH})
 
     def test_the_point_formula_and_the_upsampler(self):
         import numpy as np

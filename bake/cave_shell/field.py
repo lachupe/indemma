@@ -28,6 +28,7 @@ from bake.cave_shell import outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell.ways import SEAT_CLEAR
+from bake.shared.grid import MEET_WITHIN
 from bake.shared.noise import value_noise
 
 STEP = 0.5
@@ -587,7 +588,7 @@ def prepared_side(r, side):
     return (x, cy - hy * PREPARED_SPAN, x, cy + hy * PREPARED_SPAN)
 
 
-LEDGE_EPS = 0.01
+LEDGE_EPS = MEET_WITHIN * CELL
 LEDGE_LAP = 1.0
 
 

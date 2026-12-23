@@ -41,7 +41,7 @@ def laid(value):
 
 def laid_rect(x, y, w, h):
     """The row's west, south, width and depth of a rectangle of the layout: its corners are rounded and its size is what lies between them, so
-    two rooms that touch in the layout's float32 numbers meet on one line here, within the 1e-6 their readers ask."""
+    two rooms that touch in the layout's float32 numbers lie on one line here; a gap the layout leaves stays (grid.on_one_line() says who meets)."""
     low, high = ([round(float(v), CORNER_DIGITS) for v in corner] for corner in ((x, y), (float(x) + float(w), float(y) + float(h))))
     return [*low, *(kit_face.written(round(b - a, CORNER_DIGITS)) for a, b in zip(low, high, strict=True))]
 

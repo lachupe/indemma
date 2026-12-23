@@ -9,7 +9,7 @@ import collections
 import numpy as np
 
 from bake.shared.grid import (BAND_OF_KIND, CLIFF_WORDS_FROM, FINE, FLAT_UNDER, SIDE_DIRS, SIDE_LETTERS, STEEP_MIN, STEP_MAX, Upsampler, east_cells,
-                       fine_dims, fine_points, north_cells)
+                       fine_dims, fine_points, north_cells, rects_overlap)
 from bake.inputs import core_claims
 from bake.shared.noise import value_noise
 from bake.inputs.rect_points import rect_of
@@ -404,6 +404,6 @@ def realised_over_cellars(realised):
     for i, r in realised.items():
         if int(r[4]) != 0:
             continue
-        if any(min(r[0] + r[2], q[0] + q[2]) - max(r[0], q[0]) > 1e-6 and min(r[1] + r[3], q[1] + q[3]) - max(r[1], q[1]) > 1e-6 for q in low):
+        if any(rects_overlap(r, q) for q in low):
             out.append(i)
     return sorted(out, key=int)

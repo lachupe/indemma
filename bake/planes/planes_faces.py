@@ -49,7 +49,7 @@ from bake.water import wade  # noqa: E402
 from bake.land.water_links import gap_touch, water_links
 from bake.water import water_model
 from bake.shared import lexicon, vocab, words
-from bake.shared import sea_cells
+from bake.shared import grid, sea_cells
 from bake.shared.common import WATER_TERRAINS, UnionFind  # noqa: E402,F401
 from bake.shared.grid import FINE, STEP_MAX, TUNING, rects_meet, shift  # noqa: E402
 from bake.shared.common import env  # noqa: E402
@@ -150,13 +150,11 @@ def load_rock_edges(path):
 ABUT_UNDER = 2.2
 
 
-def decks_continue(rect_a, rect_b, tol=1e-6):
+def decks_continue(rect_a, rect_b):
     """True when two bridge rooms' rects (west, south, width, height, cells) touch: the deck goes on into the next deck, so there is no bank
     to abut (MAPEDIT.833, the user, 2026-11-15, at the Debris Pile 95761 under the Great Causeway: the abutment strip held at deck height
     at every junction of two spans stood as an earth pyramid in the room under the deck). A deck that meets land keeps its abutment."""
-    ov_x = min(rect_a[0] + rect_a[2], rect_b[0] + rect_b[2]) - max(rect_a[0], rect_b[0])
-    ov_y = min(rect_a[1] + rect_a[3], rect_b[1] + rect_b[3]) - max(rect_a[1], rect_b[1])
-    return ov_x > -tol and ov_y > -tol
+    return rects_meet(rect_a, rect_b)
 W_TOP = 2.0
 W_BAND = 6.0
 DIRW = re.compile(r"\b(north|south|east|west)(east|west)?(?:wards?|ern)?\b", re.I)
@@ -518,20 +516,14 @@ from bake.shared import code_ran
 
 def shared_side(ra, rb):
     """(letter of a's side toward b, midpoint (x, y) in cells, length in cells) if the rects share a side, else None."""
-    aw, as_, aww, ahh = ra
-    bw, bs, bww, bhh = rb
-    e = 1e-6
-    oy = min(as_ + ahh, bs + bhh) - max(as_, bs)
-    ox = min(aw + aww, bw + bww) - max(aw, bw)
-    if abs((aw + aww) - bw) < e and oy > e:
-        return "e", (aw + aww, max(as_, bs) + oy / 2), oy
-    if abs(aw - (bw + bww)) < e and oy > e:
-        return "w", (aw, max(as_, bs) + oy / 2), oy
-    if abs((as_ + ahh) - bs) < e and ox > e:
-        return "n", (max(aw, bw) + ox / 2, as_ + ahh), ox
-    if abs(as_ - (bs + bhh)) < e and ox > e:
-        return "s", (max(aw, bw) + ox / 2, as_), ox
-    return None
+    letter = grid.shared_side(ra, rb)
+    if letter is None:
+        return None
+    ox, oy = grid.rect_overlaps(ra, rb)
+    west, south = max(ra[0], rb[0]), max(ra[1], rb[1])
+    if letter in "ew":
+        return letter, (ra[0] + (ra[2] if letter == "e" else 0.0), south + oy / 2), oy
+    return letter, (west + ox / 2, ra[1] + (ra[3] if letter == "n" else 0.0)), ox
 
 
 def dilate(mask, k):

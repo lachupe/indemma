@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from bake.shared import exit_rule
 from bake.inputs import hand_layers
-from bake.shared.grid import rect_overlaps
+from bake.shared.grid import on_one_line, rect_overlaps
 from bake.inputs.rect_points import rect_of
 
 SET_IN_SIDES = ("north", "east", "south", "west")
@@ -36,7 +36,7 @@ def set_in_across(rooms, room, side, rects=None):
             continue
         ox, oy = rect_overlaps(a, b)
         along, gap, ahead = (ox, oy, (by - cy) * vy) if vy else (oy, ox, (bx - cx) * vx)
-        if along < SET_IN_LEAST or abs(gap) > 1e-6 or ahead <= 0.0:
+        if along < SET_IN_LEAST or not on_one_line(gap, 0.0) or ahead <= 0.0:
             continue
         walked = any(direction in SET_IN_VEC and exit_rule.is_exit(flags) and "CLIMB" not in flags and other in targets
                      for one, other in ((room, j), (j, room)) for direction, targets, flags in rooms[one].get("exits") or ())

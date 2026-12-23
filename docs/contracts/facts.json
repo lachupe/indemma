@@ -679,6 +679,79 @@
    "state": "settled"
   },
   {
+   "id": "rooms.meet",
+   "sees": "whether two rooms meet: two sides are on one line, and two rooms share a stretch of a side, an edge or a corner, where their rectangles are at most 0.001 of a cell (1.6 cm) apart, so what stands on the line is one wall, one opening or one rest",
+   "stage": "shared numbers",
+   "owner": "bake/shared/grid.py:on_one_line",
+   "record": "",
+   "readers": [
+    "bake/coarse_plan/plan_world.py",
+    "bake/side_pieces/side_frames.py",
+    "bake/side_pieces/side_houses.py",
+    "bake/side_pieces/city_ring.py",
+    "bake/side_pieces/frame_land.py",
+    "bake/side_pieces/frame_earthworks.py",
+    "bake/side_pieces/battlements.py",
+    "bake/edges/plots_beside.py",
+    "bake/cave_shell/rooms.py",
+    "bake/cave_shell/field.py",
+    "bake/planes/planes_faces.py",
+    "bake/planes/massifs.py",
+    "bake/planes/land_features.py",
+    "bake/surface/surface_corridors.py",
+    "bake/land/set_in.py",
+    "bake/land/fine.py",
+    "bake/rooms/trail_rooms.py",
+    "bake/rooms/drawn_sides.py",
+    "bake/inputs/rect_points.py",
+    "bake/inputs/core_claims.py",
+    "bake/water/dock_water.py"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/map/rect_index.gd:stretch_between",
+     "of": "bake/shared/grid.py:shared_side",
+     "parity": "tests/room_windows_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "min\\([^\\n]*- max\\([^\\n]*[<>]=?\\s*-?(1e-\\d|EPS\\b|TOUCH\\b|SEAM\\b)",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py"
+     ],
+     "allow": [
+      "bake/side_pieces/side_stretches.py",
+      "bake/side_pieces/side_frames.py",
+      "bake/side_pieces/city_ring.py",
+      "bake/layout_py/storey_rule.py"
+     ],
+     "known": [],
+     "removed_by": "BAKE.153"
+    },
+    {
+     "pattern": "^\\s*def (rects_meet|rects_touch|sides_touch|on_one_line)\\(",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py"
+     ],
+     "allow": [
+      "bake/shared/grid.py"
+     ],
+     "known": [],
+     "removed_by": "BAKE.153"
+    }
+   ],
+   "guards": [
+    "tests/test_world_bake.py",
+    "tests/test_side_frames.py"
+   ],
+   "drawn_check": "tests/room_windows_smoke.gd (each baked wall of a frame fills the stretch the game reads from the two rectangles)",
+   "ticket": "BAKE.153",
+   "state": "settled"
+  },
+  {
    "id": "edge.stretch",
    "sees": "the part of a room's side one edge covers, so where its wall, its windows, its posts and its fence begin and end: what the two rooms' rectangles share, the whole side where nothing stands against it, a smaller miniature's side where the two are not on one line",
    "stage": "3 bake Python",
