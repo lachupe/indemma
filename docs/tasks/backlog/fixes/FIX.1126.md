@@ -9,8 +9,9 @@ owner: "unassigned"
 worker_size: "medium"
 landed: "43dd80cfeb61 2026-12-22"
 landed_work: "1565c3f21482"
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["crowd_wells_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "43dd80cfeb61 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1126 --session=NAME)"
 ---
 
 # FIX.1126 — figures_ground_smoke red at 7829: a goblin behind stands in the stairwell at rest (allowed in 0.2.1)
@@ -55,3 +56,14 @@ Capture rooms: 7829. Capture set-up: #mobs theory. Look from the south at the st
 ## Handoff 2026-12-21, after review
 
 Branch now @ f468357443 (test only). Review's risk was real for small wells, by another cause than the depth score: the first figure goes to the free place nearest FIRST_DEPTH, the well's middle, but walker.doors_of() counts the way's mouth as a door, whose 1.5 clearance can cover a ladder's, trapdoor's or climb's whole well. Each room of crowd_wells_smoke now also keeps a 5 x 5 well in its middle; 'someone stands in a well' is asked only there (12 set-ups), 'nobody after dressing' at all 30. A Python copy of the placement found no miss at the middle well for 3, 10 and 30 figures, map and eyes, with the up and down mouths anywhere within 4.5 of the middle. In the red run the 12 middle set-ups must fail 'once the room is dressed nobody stands in a well'; the others may. The rest of the earlier hand-off note stands. No Godot check has run.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: crowd_wells_smoke
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
