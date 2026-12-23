@@ -11,6 +11,7 @@ landed: "ff12fe9c4933 2026-12-23"
 review: {"reviewer": "independent review agent of Laptop Stabilization", "model": "opus", "day": "2026-12-23", "sha": "83a012ad1dc2", "verdict": "land", "check": ["test_readings_skies.py"], "source": "fresh read-only review 2026-12-23 on origin/main 4b883223d7; named test passes there and fails without the fix", "landed": "ff12fe9c4933 2026-12-23", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1448 --session=NAME)"
+implementers: ["Laptop Stabilization"]
 ---
 
 # FIX.1448 — tools/readings_skies.py without --dry-run drops the skies of about 200 rooms
