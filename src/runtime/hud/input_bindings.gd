@@ -411,6 +411,14 @@ class Pointer extends RefCounted:
 	var bindings: InputBindings
 	var held: Dictionary[MouseButton, MouseButton] = {}
 
+	func prune(mask: int) -> void:
+		for physical: MouseButton in held.keys():
+			if mask & (1 << (physical - 1)) == 0:
+				held.erase(physical)
+
+	func clear() -> void:
+		held.clear()
+
 	func mapped(event: InputEvent, preview: bool = false) -> InputEvent:
 		if bindings == null:
 			return event

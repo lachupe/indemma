@@ -472,7 +472,7 @@ func setup() -> void:
 	refresh_window_help()
 	ports.ui.hud.bindings.group_of = engine.group_of
 	camera_pointer.bindings = bindings()
-	ports.body.rig.map_pointer = camera_pointer.mapped
+	ports.body.rig.pointer = camera_pointer
 	ports.ui.hud.minimap.pointer.bindings = bindings()
 	join_known()
 	for cells: ActionButtons in cell_rows():
