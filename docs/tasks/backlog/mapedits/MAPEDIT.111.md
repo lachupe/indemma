@@ -1,14 +1,13 @@
 ---
 id: "MAPEDIT.111"
 kind: "mapedit"
-status: "needs-decision"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.111"
 owner: "unassigned"
 request_id: "ba00796d2625f3605791d7ea725f6baa"
 requested_at: "2026-10-25T21:23:09Z"
-blocked_on: "user"
 ---
 
 # MAPEDIT.111 — In this room exits east and south are blocked, but this is totally invisible. Also the water is sqau
