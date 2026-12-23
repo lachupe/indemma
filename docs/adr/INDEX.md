@@ -74,6 +74,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0190 — One hall has one floor and one ceiling; a painted ceiling is a smooth vault between stone ribs](0190-one-hall-has-one-floor-and-one-ceiling-a-painted-ceiling-is-a-smooth-v.md) · accepted · rooms, floors, ceilings, dwarven
 - [0192 — The project is named Indemma](0192-the-project-is-named-indemma.md) · accepted · project, naming
 - [0475 — A release is a checked main commit on a v tag: one base, at most one delta, under MUME's wing](0475-a-release-is-a-checked-main-commit-on-a-v-tag-one-base-at-most-one-del.md) · accepted · release, distribution, tooling
+- [0537 — A delta is published per platform; the legacy manifest keeps old launchers safe](0537-a-delta-is-published-per-platform-the-legacy-manifest-keeps-old-launch.md) · proposed · release, launcher, distribution, tooling
 - [0200 — One coordinator session leads and lands; either machine can host it](0200-one-coordinator-session-leads-and-lands-either-machine-can-host-it.md) · accepted · process, landing
 - [0201 — A yes the user gave, passed on by another session of theirs, counts](0201-a-yes-the-user-gave-passed-on-by-another-session-of-theirs-counts.md) · accepted, revised in part by 0366 · process, channel
 - [0203 — Outdoor up/down rooms that are truly stacked may sit on a storey](0203-outdoor-up-down-rooms-that-are-truly-stacked-may-sit-on-a-storey.md) · accepted · heights, layout
@@ -311,7 +312,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **directions**: 0500
 - **discovery**: 0011, 0481, 0504
 - **distance**: 0215
-- **distribution**: 0475
+- **distribution**: 0475, 0537
 - **docs**: 0514
 - **documentation**: 0367
 - **doors**: 0083, 0129, 0380, 0396, 0439, 0481, 0493, 0504
@@ -348,7 +349,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523
 - **land-cover**: 0076, 0498, 0503
 - **landing**: 0051, 0139, 0200, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524
-- **launcher**: 0209, 0221, 0296, 0465, 0468
+- **launcher**: 0209, 0221, 0296, 0465, 0468, 0537
 - **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506
 - **link**: 0463
 - **log**: 0125, 0213, 0433, 0481
@@ -381,7 +382,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ratchets**: 0518
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
-- **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477
+- **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477, 0537
 - **render**: 0271, 0465, 0477, 0478, 0527, 0536
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
 - **repositories**: 0470, 0514
@@ -418,7 +419,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **tests**: 0173, 0212, 0223, 0450, 0471, 0490, 0513, 0518
 - **theme**: 0489
 - **tickets**: 0222, 0296, 0365, 0448, 0509, 0511, 0519, 0521, 0522
-- **tooling**: 0022, 0173, 0437, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522
+- **tooling**: 0022, 0173, 0437, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522, 0537
 - **tools**: 0220
 - **transcript**: 0433
 - **trees**: 0432, 0440, 0503
