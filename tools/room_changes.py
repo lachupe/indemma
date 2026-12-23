@@ -27,7 +27,9 @@ and words name), on main as it stands before the merges; tools/room_fingerprint.
 {"landed": SHA, "changed": true|false, "rooms": {"8467": true, ...}} (a room is changed when its print differs, or it is
 in one print and not the other), for the tickets the landed commits' trailers name (plan's base..HEAD): a branch the
 package dropped judges nothing. tools/verify_tickets.py capture shows it to the verifier; apply refuses a pass on a
-ticket whose rooms did not change ("unchanged room: cannot pass"). A ticket with no room, or none printed, gets no file:
+ticket whose rooms did not change ("unchanged room: cannot pass"). Unchanged counts only against work the bake can show:
+a landing without a new bake, or a ticket whose branch changed nothing the bake reads (windows, log, light, shaders), gets
+no word (land_stages.not_baked(), FIX.1571). A ticket with no room, or none printed, gets no file:
 its pass is the pictures' alone. On 2026-12-01, 32 tickets reached the user as fixed whose rooms nothing had touched.
 """
 from __future__ import annotations
@@ -294,8 +296,9 @@ def add_sides(print_file: Path, side_bin: Path) -> int:
 
 
 def judge(planned: dict[str, list[str]], before: dict, after: dict, sha: str, out: Path,
-          landed: set[str] | None = None) -> dict[str, bool]:
-    """Write out/<ID>.json per ticket (of `landed`, when given) whose rooms were printed; ticket -> changed."""
+          landed: set[str] | None = None, unjudged=None) -> dict[str, bool]:
+    """Write out/<ID>.json per ticket (of `landed`, when given) whose rooms were printed; ticket -> changed. An unchanged one
+    gets no word where `unjudged(ID)` gives a reason (land_stages.not_baked())."""
     out.mkdir(parents=True, exist_ok=True)
     result = {}
     if not comparable(before, after):
@@ -308,6 +311,11 @@ def judge(planned: dict[str, list[str]], before: dict, after: dict, sha: str, ou
         if not printed:
             continue
         per_room = {room: before.get(room) != after.get(room) for room in printed}
+        reason = unjudged(ident) if unjudged and not any(per_room.values()) else ""
+        if reason:
+            forget(out, [ident])
+            print(f"{ident}: unchanged, no word: {reason}")
+            continue
         result[ident] = any(per_room.values())
         (out / f"{ident}.json").write_text(json.dumps({"landed": sha, "changed": result[ident], "rooms": per_room}) + "\n")
     return result
@@ -399,11 +407,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "judge":
         read = [json.loads(p.read_text()) if p.is_file() else {} for p in (args.plan, args.before, args.after)]
         head = git(ROOT, "rev-parse", args.head).stdout.strip()
-        landed = set(land_stages.fixes(ROOT, read[0]["base"], head)) if read[0].get("base") else set()
+        base = read[0].get("base")
+        landed = land_stages.fixes(ROOT, base, head) if base else {}
         if not comparable(read[1], read[2]):
             print("room prints: the two prints are of different formats (%s, %s): no word for any ticket"
                   % (read[1].get(FORMAT_KEY, "none"), read[2].get(FORMAT_KEY, "none")))
-        result = judge(read[0].get("tickets", {}), read[1], read[2], head[:12], changes_dir(), landed)
+        result = judge(read[0].get("tickets", {}), read[1], read[2], head[:12], changes_dir(), set(landed),
+                       lambda ident: land_stages.not_baked(ROOT, base, head, landed[ident]))
         for ident, value in sorted(result.items()):
             print(f"{ident}: {'changed' if value else 'UNCHANGED'}")
         tips = {e["tip"] for e in read[0].get("tied", {}).values()

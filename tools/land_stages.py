@@ -200,6 +200,21 @@ def branch_files(root: Path, base: str, sha: str) -> set[str]:
     return {line for line in out.stdout.split("\n") if line.strip()}
 
 
+BAKED_WORLD = "data/world/manifest.json"
+
+
+def not_baked(root: Path, base: str, head: str, sha: str, bake_kind=None) -> str:
+    """Why the package's room prints say nothing against the ticket that `sha` fixes, "" when they do. An unchanged print is a
+    failed fix only where the landing base..head carries a new bake and the branch of `sha` changed something the bake reads."""
+    if not git(root, "diff", "--name-only", base, head, "--", BAKED_WORLD).strip():
+        return "the landing baked nothing"
+    import landing_kind  # noqa: PLC0415
+    rows = [(path, False) for path in sorted(branch_files(root, base, sha))]
+    if landing_kind.decide(rows, bake_kind=bake_kind or landing_kind.bake_kinds(root), rule_files=landing_kind.rules(root))["bake"]:
+        return ""
+    return "its work changes nothing the bake reads"
+
+
 def test_only(root: Path, row: dict, base: str, sha: str) -> list[str]:
     if row.get("kind") == "mapedit":
         return []
@@ -341,7 +356,7 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
 
 def hold_unchanged(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool = False) -> list[str]:
     """The landing's own `Fixes:` tickets whose rooms the package printed unchanged (tools/room_changes.py judge --feed:
-    id -> {"changed", "prints"}) go back to the pool with a `## Verification DAY: failed` section, so none waits for
+    id -> {"changed", "prints"}; a ticket the prints cannot judge, not_baked(), is not in it) go back to the pool with a `## Verification DAY: failed` section, so none waits for
     pictures that apply must refuse. A record at user, one proven by its tests (prove_by) or a closed one is left, and so
     is one whose `landed:` commit is not in `sha`: a newer landing staged it, and a replayed feed never undoes that."""
     day = day or datetime.date.today().isoformat()
