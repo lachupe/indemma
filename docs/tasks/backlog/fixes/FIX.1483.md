@@ -10,11 +10,12 @@ verification: {"test": "waterfront_smoke is red with water_sides taken out of th
 topic_plan: "self"
 fast_check: "waterfront_smoke"
 deep_check: "none: test code only, the planted faults are the proof"
-implementers: ["831f49c8-e68b-4b24-ac67-fa1bd734af9f", "Fix 1483 1462 tests"]
 stage: "in-progress"
 branch: "fix/1483-1462-tests-1223"
 worktree: "strange-mirzakhani-3ffbf4"
 assignment: {"session": "831f49c8-e68b-4b24-ac67-fa1bd734af9f", "name": "Fix 1483 1462 tests", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "strange-mirzakhani-3ffbf4", "branch": "fix/1483-1462-tests-1223", "started": "2026-12-23T16:22:49Z"}
+implementers: ["831f49c8-e68b-4b24-ac67-fa1bd734af9f", "Fix 1483 1462 tests"]
+review: {"reviewer": "Fresh Opus reviewer for FIX.1483 and FIX.1462", "model": "opus", "day": "2026-12-23", "sha": "63cdd82a6712", "verdict": "land", "check": ["waterfront_smoke", "world_readonly_smoke"], "source": "reviewer's two reports to the session Fix 1483 1462 tests, 2026-12-23 (first a hold at 4bc7da4bfa, met)", "topic": {}, "recorded_by": "831f49c8-e68b-4b24-ac67-fa1bd734af9f"}
 ---
 
 # FIX.1483 — Three gaps in tests: the bulwarks' expected sides, a ship's lower storeys, and the made-up world's folder after a failed bake
@@ -52,3 +53,14 @@ Implemented: nothing
 Validation: none
 Next action: any worker, about three small edits and one Godot run
 Blockers / unverified: none
+
+## Independent review 2026-12-23 · 63cdd82a6712 · Fresh Opus reviewer for FIX.1483 and FIX.1462
+
+- reviewer: Fresh Opus reviewer for FIX.1483 and FIX.1462
+- model: opus
+- day: 2026-12-23
+- sha: 63cdd82a6712
+- verdict: land
+- check: waterfront_smoke, world_readonly_smoke
+- source: reviewer's two reports to the session Fix 1483 1462 tests, 2026-12-23 (first a hold at 4bc7da4bfa, met)
+- recorded_by: 831f49c8-e68b-4b24-ac67-fa1bd734af9f
