@@ -12,36 +12,45 @@ verification: {}
 # FIX.1596 — A hidden or sneaking figure compiles a shader in play: the veil's depth pass is held on no skinned format; close the gap for every state of a figure
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "find a way to pre-compile all shader before normal player logs into the game" and "We have to make sure issues like
+todays test do not happen anymore, when I had to recompile shaders during play" (the user, 2026-12-23).
+Outcome: every kind a figure draws in any of its states (hidden, sneaking, a spirit, a shell, a tint, a pulse, hovered,
+with a prop, a light or a weapon) is in the held set, by rule: the plain figure and worn kinds times what the states'
+owners declare. No look changes. Excluded: how long the warm-up may take (PERF.18), kinds that are no figure's.
+Depends on: PERF.18 (the branch stands on its connection gate)
+Constraints: ADR 0271 (the held set is written by `tools/warm_kinds.sh` and checked), ADR 0478; no hand-kept list of formats.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: start.warm_kinds, `tools/warm_kinds_census.gd:held_set`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- For each distinct kind signature among the player bodies and the creatures, dressed, every state draws held kinds only.
+- A new `set_*` of a figure or of its parts under `src/runtime/bodies/` that the test has no value for fails by name.
+- A new weapon model in `data/weapons.json` or a new prop kind is held without a list being edited.
+- `data/render/warm_kinds.json` is what `tools/warm_kinds.sh` writes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `figure_states_smoke` (fast): the states above on real figures; made to be red on the code before this ticket.
+- `warm_kinds_smoke`: a look and an over reach a worn piece and not an unworn one; the held set is not stale.
+- `tools/warm_kinds.sh --check`: the rows of the json.
+- Regression: `figure_stage_smoke body_view_smoke weapons_smoke weapon_assets_smoke carried_light_smoke socials_smoke
+  group_figures_smoke shader_warmup_smoke architecture_smoke`.
+- In play: hide and sneak on a warmed client, the pipeline counter stays still.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The rule is the census's (`put_over`): `{"look": F, "on": [ON_FIGURES]}` for a state that turns one material into
+  another (the veil), `"worn": true` for a piece that hangs on a figure. Rejected: a list of formats.
+- Held before for the veil's depth pass: cull 2 on primitive meshes and one kit format, nothing for cull 0, no skinned
+  format. Also not held: the tint and pulse overlay, a glowing prop, the dots of a social's trail.
+- 249 kinds before, 268 after, by an emulation of the census, not by a run.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-23
+Commit: the head of `perf/18-figure-kinds-1223`
+Implemented: the rule, the owners' declarations, the test, 19 rows
+Validation: Python tests, gdlint and the facts check only; no Godot run
+Next action: run the smokes above and `tools/warm_kinds.sh --check` on the branch
+Blockers / unverified: the json's text, the new smoke green here and red on the old code, the counter in play
