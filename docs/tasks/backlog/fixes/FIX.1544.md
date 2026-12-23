@@ -12,36 +12,31 @@ verification: {}
 # FIX.1544 — Take the poor blackthorn, hawthorn and wild rose bushes out; hazel, juniper and bilberry stand there
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23, "Yes, drop them", to the question whether to drop blackthorn, hawthorn and rose and let hazel, juniper and bilberry stand in their places.
+Outcome: the game no longer draws the three. Bilberry stands for the wild rose, also as the flowering bush, juniper for the blackthorn, hazel for the hawthorn. Every other bush stays as it is. The thorn hedge barrier and the ground cover's thorn and rose tufts, drawn in code, are not part of it.
+Depends on: FIX.1413 and FEAT.321 (feat/321-plants-next-bake-1223, handed over for the next bake).
+Constraints: the model files stay in the pool, out of the release. Good models are FEAT.736.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `model.replacement`, data/props/rules.json:model_set
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No rule names m1121_wild_rose, m1121_blackthorn, m1121_hawthorn or their light stand-in.
+- A place that had another bush before keeps it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_asset_names.py, tests/test_plant_levels.py. Deep: `props_smoke`, `meshy_looks_smoke`, `graphics_settings_smoke`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Which finished bush stands for which of the three: decided by Vegetation. The user named the three replacements as a group.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-23
+Commit: branch fix/1544-three-bushes-out-1223
+Implemented: see the branch
+Validation: not run yet
+Next action: gate, review, hand over for the next bake
+Blockers / unverified: none

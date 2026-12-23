@@ -12,36 +12,35 @@ verification: {}
 # FEAT.736 — Find or make good blackthorn, hawthorn and wild rose models, with middle and far versions
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23, after agreeing to drop our blackthorn, hawthorn and wild rose ("Yes, drop them"): "Add a ticket to find or create good models for them".
+Outcome: three bushes that read as blackthorn, hawthorn and wild rose close up, each with a middle and a far version, standing again where they stood before FIX.1544. Other bushes and the ground cover are not part of it.
+Depends on: FIX.1544 (takes the present three out).
+Constraints: look for a free model first and make one only where none is good. Paid generation (Tripo, Meshy) needs the user's yes on the list and the price. Generated models are not cut or remeshed by machine; the middle and far versions are made as for the trees of FEAT.321. Each plant gets its own height (FEAT.113: the bush rule draws every plant 1.4 m high).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `model.replacement`, data/props/rules.json:model_set
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The user has seen each of the three close up and at the middle and far distance, and accepts it.
+- Hawthorn and blackthorn can be told apart from hazel and juniper at play height; the wild rose has flowers.
+- Each has a middle and a far version of at most 2,000 and 300 triangles, without a visible jump in brightness or outline at the switch.
+- Source, licence and prompt (if made) are recorded, and the rows in docs/model-requests.md are up to date.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_plant_levels.py. Deep: `far_levels_smoke` and a line-up with tools/bush_lineup.gd --levels, which draws the mesh the game builds.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The free Tevy index (keep/tevy/shrubs-2026-12-21/models.json, CC0) has no blackthorn, hawthorn or wild rose. Nearest, by description only, not looked at: red-rose-bush (a garden rose with deep red blooms, 0.9 m), spreading-thornbush, savanna-thornbush and dead-thornbush (African thornbushes with tiny dusty olive leaves).
+- Other free sources have not been searched yet.
+- The models of 2026-11-21 (PERF.35) are the ones dropped: the blackthorn is a plain dark dome, the hawthorn lost its blossom.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-23
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: search other free sources, then show the user candidates beside the Tevy ones
+Blockers / unverified: none
