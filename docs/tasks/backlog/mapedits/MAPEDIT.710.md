@@ -81,3 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Triage 2026-11-14 (arch): put back, game code: the body sinking into the ground on the Threshold of Moria 16350 when it comes down the marble stair from The Great Gates 17903 is the footing of the miniature's rooms against the land, FIX.366 (miniature rooms stand off the land; the east gate of Moria is one of its five spaces); no hand data sets where a body stands on arrival. Status open.
+
+## Session 2026-12-23
+
+Cause: not the footing (FIX.366 is fine here: 16350 floor 60.35, marble stair foot 60.34 in the baked data). The baked way end of 16350 up carries no arriving spot, so the game took a built stair's spot, which for a way over the ground's lower end lies ON the stair: 0.74 under the treads. StandClear (12-01) probably shoves the body aside since, not seen. Changed: WayRecords.decode() puts the spot past the route's end; client only, no bake. 647 of 1356 ground way ends move (624 lower ends turned round). Branch claude/mapedit-710-585493 @ 69aba54695. Not run in Godot. MAPEDIT.924 (17756) and MAPEDIT.772 (12353): their own way ends move too, but neither is shown to be this cause. Views: walk down 17903 to 16350; 10167, 102050, 110598 arriving from above.
