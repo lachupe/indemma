@@ -15,7 +15,8 @@ const SAME_SUBJECT: String = PLACE_ALONE + "|^(?:and )?(?:\\w+ly )?(?:\\w+ing|" 
 const WHERE: String = "^(?:where|(?:in|on|at|around|along) which)\\b"
 const CLAUSE_EDGE: String = " ,;:!?()-"
 
-const STORED_WALLS: String = "\\b(?:walls|(?:each|every) wall)\\b"
+const WORD_EDGE: String = CLAUSE_EDGE + ".'\""
+const EACH_WORDS: Array[String] = ["each", "every"]
 
 static var _number_rx: Dictionary[String, RegEx] = _number_regexes()
 
@@ -50,7 +51,14 @@ static func clauses(sentence: String, at: int) -> Array[String]:
 	return [parts[own], ", ".join(parts.slice(first, last))]
 
 static func _names_walls(said: String) -> bool:
-	return WordLists.compiled(STORED_WALLS).search(said) != null and WordLists.rx("prop_arrangement.SIDE_WORDS").search(said) == null
+	if WordLists.rx("prop_arrangement.SIDE_WORDS").search(said) != null:
+		return false
+	var words: PackedStringArray = said.to_lower().replace("-", " ").split(" ", false)
+	for index: int in range(words.size()):
+		var word: String = words[index].lstrip(WORD_EDGE).rstrip(WORD_EDGE)
+		if word == "walls" or (word == "wall" and index > 0 and words[index - 1].lstrip(WORD_EDGE).rstrip(WORD_EDGE) in EACH_WORDS):
+			return true
+	return false
 
 static func place_of(said: String, stored: bool = false) -> Dictionary:
 	var kinds: Array[RegEx] = kind_rules()
