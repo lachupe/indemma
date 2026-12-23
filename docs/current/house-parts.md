@@ -186,14 +186,14 @@ ridge would then join it, the house ends in gables there (8056 without 8051). `w
 look outward into the kit's `front` bays. When one of the rooms becomes known, roof and wall are built again in the same refresh. A file without these fields draws as before. The map's loader thread reads the file
 (`StartupWatch.prepared`), so the main thread never does.
 What still shows: a corner of an eave cut by an unknown room round the corner stays cut; Rivendell's great block keeps the shape rooms further off give it; a room under another house's upper room keeps its ordinary
-wall; where the unknown room's side is finished in timber (8055|8056) the front bays outside are timber; and from inside the wall has a window in every bay or in none, where an open side has one in each bay.
+wall; where the unknown room's side is finished in timber (8055|8056) the front bays outside are timber; and from inside the wall keeps its ordinary mix of windows, where an open side has one in each bay.
 
 The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between
 wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot, spire and gable window.
 
 The walls below are the kit `elven_house` of `data/props/wall_kits.json`. `front` names the piece of each 4 m bay of a side that looks at the open, counted from
-both corners inward and begun again when the list ends; a wall between two roofed rooms has one look from corner to corner, all windowed bays or all plain ones, drawn once for the side (plain bays in a joined house). `corner` is the carved pier where two sides meet.
-A windowed bay left beside a way stays a half panel, the half beside a way in a plain wall is the plain wall at half its width, and a room under the rock keeps its solid wall. A wall the room's words
+both corners inward and begun again when the list ends; a wall between two roofed rooms keeps the kit's ordinary mix (plain bays in a joined house). `corner` is the carved pier where two sides meet.
+A windowed bay left beside a way stays a half panel, and a room under the rock keeps its solid wall. A wall the room's words
 fill whole with art (`solid_for_art`) is solid inside and shows blind windows outside; any smaller picture hangs between two windows (`windows`). Any kit can state both. They need a bake.
 
 ## Ceilings

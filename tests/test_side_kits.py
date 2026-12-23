@@ -498,26 +498,6 @@ class Buildings(unittest.TestCase):
         self.assertNotIn("front", sk.record(pw.make_world(rooms), inner))
         self.assertTrue(sk.record(pw.make_world(rooms), edges[0])["front"])
 
-    def test_a_wall_with_a_way_between_two_rooms_has_one_look(self):
-        files = dict(KIT_TABLE["elven_house"]["files"], wall_half="elven_house/wall-half")
-        solid, windowed = wall_kits.kit_file(files["wall"]), {wall_kits.kit_file(files[piece]) for piece in ("wall_detail", "wall_half")}
-        table = dict(KIT_TABLE, elven_house=dict(KIT_TABLE["elven_house"], front=["wall_detail"], files=files))
-        sk.use({"edges": [], "kit_table": table})
-        rooms, edges = house_map("elven_house")
-        inner = dict(edges[0], kit_a=edges[0]["kit_b"])
-        rec = sk.record(pw.make_world(rooms), inner)
-        seen = set()
-        for at in range(40):
-            g = sp.Geo("%d:east|%d:west" % (at, at + 100), (0.0, 0.0), (0.0, 16.0), (1.0, 0.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0})
-            ps = sk.modules(sp, g, rec, ground_of(lambda X, Y: np.full(X.shape, 10.0)), [(8.0, 2.0)])
-            laid_files = {p.mesh[4:].partition(":")[0] for p in ps if p.role in (sk.KIT, sk.LINING)}
-            self.assertIn(laid_files, ({solid}, windowed), g.key)
-            seen |= laid_files
-            for role in (sk.KIT, sk.LINING):
-                halves = [p for p in ps if p.role == role and p.ar < 1.5]
-                self.assertEqual([round(p.ar, 2) for p in halves], [1.02, 1.02], (g.key, role))
-        self.assertEqual(seen, windowed | {solid})
-
     def test_a_stone_side_between_open_rooms_is_a_field_wall(self):
         rooms = {"f": room(0, 0), "g": room(1, 0)}
         edges = [closed("f", "east", "g", "west", kit_a=stone(), kit_b=stone())] + [closed(r, s) for r in rooms for s in ("north", "south")]

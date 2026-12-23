@@ -13,7 +13,7 @@
 		"town": {"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb", "width": 5.6, "depth": 2.8, "height": 4.2, "name": "PalisadeGate"},
 		"dunland": {"path": "res://assets/props/meshy-next/Dunland_Palisade_Gate.glb", "width": 5.9, "depth": 1.36, "height": 3.2, "name": "PalisadeGateDunland", "opening": 2.8},
 		"bronze": {"path": "res://assets/props/meshy-p1/Dunland_Bronze_Gate.glb", "width": 5.9, "depth": 1.24, "height": 3.2, "name": "PalisadeGateBronze", "opening": 3.8}}},
-	"windows": {"elven_house/wall": 0.4, "elven_house/wall-half": 0.25, "elven_house_ruined/wall-window-empty": 0.65},
+	"windows": {"elven_house/wall": 0.4, "elven_house_ruined/wall-window-empty": 0.65},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
 	"wide_open_ways": false,

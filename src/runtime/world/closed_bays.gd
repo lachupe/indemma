@@ -87,9 +87,6 @@ func half_of(whole_name: String) -> String:
 	for kit: String in kits + WallKits.kits().keys():
 		var files := TypedRead.dict(WallKits.row(kit), "files")
 		var held := files.values() + WallKits.variants_of(kit, "wall_detail")
-		var glazed := WallKits.windows().has(TypedRead.text(files, "wall_half"))
-		if glazed and not WallKits.windows().has(TypedRead.text(files, "wall")) and WallKits.kit_file(TypedRead.text(files, "wall")) == file:
-			return whole_name
 		if half_file.is_empty() and files.has("wall_half") and held.any(func(own: Variant) -> bool: return WallKits.kit_file(str(own)) == file):
 			half_file = WallKits.kit_file(TypedRead.text(files, "wall_half"))
 	return made_as(half_file, whole_name)

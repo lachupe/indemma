@@ -34,8 +34,6 @@ func over(groups: Dictionary) -> Dictionary:
 		var laid: Dictionary[String, Array] = {}
 		for pose: Transform3D in SideKitDraw.poses_of(row[4]):
 			var shown := front_of(mesh_name, bay_of(pose)) if looks_out(pose) else mesh_name
-			if shown != mesh_name and bays.width_of(mesh_name) * pose.basis.x.length() / ClosedBays.LAPPED < ClosedBays.WIDE:
-				shown = bays.half_of(shown)
 			if not laid.has(shown):
 				laid[shown] = []
 			laid[shown].append(pose if shown == mesh_name else bays.refitted(pose, mesh_name, shown))
