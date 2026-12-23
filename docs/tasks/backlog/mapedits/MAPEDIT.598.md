@@ -94,3 +94,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 A cause outside the map data is filed as FIX.1385 (A room whose name only mentions a hill is lifted as the hill itself).
 
 One part belongs to FIX.798; see its note of 2026-12-21.
+
+## Fix ready, 2026-12-23
+
+The rooms at 120824 are mended by FIX.1385 (fix/1385-beside-a-hill-1223 @ dde5120e61), which needs the bake after tonight's. Solved heights: 120824 22.3 to 14.6 with no hill lift, east 120823 14.3, south 120825 13.5, the valley north 18.0. The hand's wall lines for this request in data/overlays/sides_hand.json are untouched. Check after the bake: the path falls gently to the east and south, and what stands on 120824's north and west sides (its text has steep banks there).
