@@ -204,7 +204,7 @@ drop, put, give, receive, light, eat or shop deal changes the list at once and p
 word only while nothing else carried answers to it, or only its equals among potions and scrolls by those words, food and herbs ("sword",
 three red potions, never "2.helm", two flasks or two letters), and everything else has none: its command is not sent, and the window says "Reading your inventory again…". While a get is under way nothing has a word. Any prompt ends a
 command for MMapper, in a fight often before its answer; a get without its line is waited for until the line comes, at most
-8 s (the slowest recorded answer took 5.5 s). MUME names what a get brings but for a dozen gems and cranks pulled out of a
+8 s (the slowest recorded answer took 5.5 s). A quaff is answered "Ok." and names no potion, so the list is read again; a draw says "You remove X." of what was in hand, which is carried from then on (FIX.1520). MUME names what a get brings but for a dozen gems and cranks pulled out of a
 wall in 364 logs (FIX.1512), so without a line nothing came; the doubt stays until the listing. `carried_doubt_changed` tells the windows when such a
 command starts and ends, since they keep the word of a drawn row; MMapper ends an unanswered command after 15 seconds. A scroll goes from the list when
 the `cast` event says it dissolved. A deal without a clear answer, and butcher, scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
