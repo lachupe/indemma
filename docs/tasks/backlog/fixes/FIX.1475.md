@@ -14,7 +14,6 @@ implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track"
 landed: "044298aaec36 2026-12-23"
 landed_work: "18281949d3a7"
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 two captures of one list on one commit with far land and sea in view after a camera move: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"
 ---
 
 # FIX.1475 — The far land's shader clock runs on real time: captures of far land and sea differ between runs
