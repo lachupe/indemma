@@ -15,13 +15,6 @@ class PlantedRise extends WarmPlayCount:
 		return {"draw": 1, "surface": 0, "canvas": 0}
 
 
-class PlantedMeshes extends SurfaceRises:
-	var asked: int = 0
-
-	func mesh_pipelines() -> int:
-		return asked
-
-
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -186,17 +179,20 @@ func surface_rises_read_apart() -> void:
 	root.add_child(stage)
 	var empty := MeshInstance3D.new()
 	stage.add_child(empty)
-	warm._last_usec = 1000000
+	var now: Array[int] = [1000000]
 	var rises := SurfaceRises.new()
+	rises.clock_usec = func() -> int: return now[0]
 	rises.begin(root, warm, "smoke")
-	warm._last_usec = 1010000
 	rises.before_draw()
+	now[0] = 1010000
+	rises.frame_began()
 	stage.add_child(boxed(plain(BaseMaterial3D.CULL_FRONT, BaseMaterial3D.SHADING_MODE_UNSHADED)))
 	rises.before_draw()
 	empty.mesh = BoxMesh.new()
 	empty.material_override = plain(BaseMaterial3D.CULL_DISABLED, BaseMaterial3D.SHADING_MODE_UNSHADED)
 	warm.count_play(rise(0, 2, 0), LONG_MS)
-	warm._last_usec = 1050000
+	now[0] = 1050000
+	rises.frame_began()
 	rises.before_draw()
 	check(rises.frames["both"] == 1 and rises.frames["late"] == 0 and rises.frames["added"] == 0,
 		"a rise with an added and a late kind is laid on both, not on the late one alone: %s" % rises.words())
@@ -204,7 +200,8 @@ func surface_rises_read_apart() -> void:
 	check(rises.line.contains("after_look=0") and rises.line.contains("frame_ms=40.0") and rises.line.contains("frame=%d " % Engine.get_frames_drawn()),
 		"a rise after a frame without a look can be judged by its frame's milliseconds: %s" % rises.line)
 	warm.count_play(rise(0, 1, 0), LONG_MS)
-	warm._last_usec = 1110000
+	now[0] = 1110000
+	rises.frame_began()
 	rises.before_draw()
 	check(rises.line.contains("cause=other") and rises.line.contains("after_look=1") and rises.line.contains("frame_ms=60.0"),
 		"the frame that held the look says so, its length is not a compile's alone: %s" % rises.line)
@@ -222,10 +219,15 @@ func a_quiet_kind_is_told() -> void:
 	var warm := started()
 	var stage := Node3D.new()
 	root.add_child(stage)
-	var rises := PlantedMeshes.new()
+	var asked: Array[int] = [0]
+	var rises := SurfaceRises.new()
+	rises.mesh_asked = func() -> int: return asked[0]
 	rises.begin(root, warm, "smoke")
 	rises.before_draw()
-	rises.asked = 3
+	warm.count_play(rise(0, 1, 0), LONG_MS)
+	rises.before_draw()
+	check(rises.line.contains("after_look=1"), "the walk's first frame held the first look over the tree: %s" % rises.line)
+	asked[0] = 3
 	stage.add_child(boxed(plain(BaseMaterial3D.CULL_FRONT, BaseMaterial3D.SHADING_MODE_UNSHADED)))
 	rises.before_draw()
 	rises.before_draw()

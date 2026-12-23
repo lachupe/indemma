@@ -8,6 +8,8 @@ var frames: Dictionary[String, int] = {"added": 0, "late": 0, "both": 0, "other"
 var before: int = 0
 var look_usec: int = 0
 var line: String = ""
+var clock_usec: Callable = func() -> int: return Time.get_ticks_usec()
+var mesh_asked: Callable = func() -> int: return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH)
 var _root: Node = null
 var _warm: ShaderWarmup = null
 var _met: Dictionary[String, bool] = {}
@@ -20,9 +22,11 @@ var _mesh_before: int = 0
 var _mesh: int = 0
 var _mesh_rose: int = 0
 var _drawn: int = 0
-var _process_usec: int = 0
+var _tick_usec: int = 0
+var _frame_usec: int = 0
 var _looked: bool = false
 var _own_usec: int = 0
+var _begin_usec: int = 0
 
 
 static func waiting_for(warm: ShaderWarmup, starting: bool) -> String:
@@ -38,10 +42,6 @@ static func start_words(warm: ShaderWarmup, settled_ms: int) -> String:
 		warm.shown, warm.total, warm.skipped, int(warm.capped), int(warm.warm_start), settled_ms]
 
 
-func mesh_pipelines() -> int:
-	return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH)
-
-
 func begin(root: Node, warm: ShaderWarmup, run_label: String) -> void:
 	_root = root
 	_warm = warm
@@ -53,28 +53,36 @@ func begin(root: Node, warm: ShaderWarmup, run_label: String) -> void:
 	for id: String in warm.known:
 		_met[id] = true
 	unmet_standing()
-	_mesh_before = mesh_pipelines()
+	_mesh_before = int(mesh_asked.call())
 	_mesh = _mesh_before
 	_drawn = Engine.get_frames_drawn()
-	_process_usec = warm._last_usec
+	_tick_usec = int(clock_usec.call())
 	_looked = true
-	_own_usec = Time.get_ticks_usec() - began
+	_begin_usec = Time.get_ticks_usec() - began
+	root.get_tree().process_frame.connect(frame_began)
 	root.get_tree().node_added.connect(_node_added)
 	RenderingServer.frame_pre_draw.connect(before_draw)
 
 
 func end() -> void:
+	_root.get_tree().process_frame.disconnect(frame_began)
 	_root.get_tree().node_added.disconnect(_node_added)
 	RenderingServer.frame_pre_draw.disconnect(before_draw)
+
+
+func frame_began() -> void:
+	var now: int = int(clock_usec.call())
+	_frame_usec = now - _tick_usec
+	_tick_usec = now
 
 
 func before_draw() -> void:
 	var began: int = Time.get_ticks_usec()
 	line = ""
-	var mesh: int = mesh_pipelines()
+	var mesh: int = int(mesh_asked.call())
 	var mesh_rose: int = mesh - _mesh
 	var judged: String = "frame=%d after_look=%d look_ms=%.1f frame_ms=%.1f mesh=%d" % [_drawn, int(_looked), _own_usec / 1000.0,
-		(_warm._last_usec - _process_usec) / 1000.0, _mesh_rose + mesh_rose]
+		_frame_usec / 1000.0, _mesh_rose + mesh_rose]
 	var surface: int = _warm.play.counts["surface"]
 	var surface_long: int = _warm.play.counts["surface_long"]
 	_looked = surface > _surface
@@ -97,8 +105,9 @@ func before_draw() -> void:
 	_mesh = mesh
 	_mesh_rose = mesh_rose
 	_drawn = Engine.get_frames_drawn()
-	_process_usec = _warm._last_usec
-	_own_usec = Time.get_ticks_usec() - began
+	_looked = _looked or _begin_usec > 0
+	_own_usec = Time.get_ticks_usec() - began + _begin_usec
+	_begin_usec = 0
 	look_usec += _own_usec
 
 
@@ -148,7 +157,7 @@ func words() -> String:
 	var said: PackedStringArray = ["rise_before=%d" % before]
 	for word: String in frames:
 		said.append("rise_%s=%d" % [word, frames[word]])
-	said.append("rise_mesh=%d" % (mesh_pipelines() - _mesh_before))
+	said.append("rise_mesh=%d" % (int(mesh_asked.call()) - _mesh_before))
 	said.append("rise_look_ms=%.0f" % (look_usec / 1000.0))
 	return " ".join(said)
 
