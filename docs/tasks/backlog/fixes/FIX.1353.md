@@ -85,3 +85,7 @@ Implemented on fix/1353-pier-over-water-1222 (af03311e9c, tip 5be167571e). One r
 ## Verification 2026-12-22: failed
 
 The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (110713) printed the same before and after the package (tools/room_changes.py show FIX.1353): an unchanged room cannot pass, so it is open again.
+
+## Note 2026-12-23
+
+The fix (401875d6f2) is on main. It changes a layout warning and the editor's clash list, never a room, so the unchanged print of 110713 says nothing about it; bake1300 did bake, so the print rule alone cannot tell (FIX.1571). Checks: test_layout_spaces.py passed on 2026-12-23; layout_order_smoke, clashes_smoke. No review is on the record. That 110713 and 110704 share the cell comes with MAPEDIT.1460 (branch mapedit/1222-pier-cavern-1222).
