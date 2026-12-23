@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-728"
+owner: "unassigned"
 request_id: "e055d4646007873d381736d86211b8ea"
 requested_at: "2026-11-14T16:03:15Z"
 implementers: ["c0c31201-2451-4d52-9b47-d9b1917d38ce", "mapedit-728"]
-stage: "in-progress"
-branch: "claude/mapedit-728-2b5eb6"
-worktree: "mapedit-728-2b5eb6"
-assignment: {"session": "c0c31201-2451-4d52-9b47-d9b1917d38ce", "name": "mapedit-728", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-728-2b5eb6", "branch": "claude/mapedit-728-2b5eb6", "started": "2026-12-23T19:00:16Z"}
 ---
 
 # MAPEDIT.728 — the openings somehow stopped working properly. There is an archway - a great one! But there is no wa
