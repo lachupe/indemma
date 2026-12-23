@@ -12,39 +12,32 @@ verification: {}
 # FIX.1585 — Dwarven kit walls hang over a lower floor: a slit under the wall shows the void or the lava behind (37879 north, 96472 north)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user's words and the pictures below.
+Outcome: a built floor is level over its room; the lower room of a pair carries the height in a straight ramp before the way; a wall's foot stands on the floor drawn under it. Natural ground keeps its soft shape. Not here: treads in the opening (FIX.1590), the gates' height (FIX.1566).
+Constraints: ADR 0499 (an exit is walkable), ADR 0190 (one hall, one floor).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: floor.built, bake/layout_py/built_floor.py:built
+
+Capture rooms: 96472, 37879
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A built room's floor stands at its own height up to the foot of its walls, whatever its neighbours' and corners' heights.
+- The lower built room rises in a straight ramp of at most 5 units before a joined way.
+- Two rooms give one height at each point of the line they share, one of them built or both.
+- Land, streets under the sky and natural caves keep their curve among themselves.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_built_floor.py, built_floor_smoke, terrain_smoke, drawn_height_smoke, native_bands_smoke. Pictures of the capture rooms after a bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause, rule, counts and the chosen steepness: storage/topics/feat-633/review-43/claude-1221/fix-1585-1589.md. The steepness (1 in 2 to a gap of 2.5, at most 5 units long) is the worker's choice; no ADR states one.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: bake, then pictures of the capture rooms.
 
 ## Pictures of 2026-12-23
 
