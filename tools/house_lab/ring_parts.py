@@ -422,7 +422,8 @@ def bark_wave(rng, sides):
 
 
 def oak(rng):
-    return muted(rng, 0.8, 0.17, 0.05)
+    red, green, blue = muted(rng, 0.84, 0.15, 0.04)
+    return red * 0.66, green * 0.9, blue
 
 
 def palisade(name):
@@ -434,7 +435,7 @@ def palisade(name):
     tops[rng.randrange(STAKES)] = PALISADE_HIGH
     for i in range(STAKES):
         x = -half + pitch * (i + 0.5)
-        radius = pitch * 0.5 * rng.uniform(0.9, 0.985)
+        radius = pitch * 0.5 * rng.uniform(1.05, 1.16)
         z, tone, wave, seed = rng.uniform(-0.03, 0.03), oak(rng), bark_wave(rng, 10), rng.uniform(0.0, 8.0)
         lean, top = rng.uniform(-0.02, 0.02), tops[i]
         rows, tones = [], []

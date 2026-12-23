@@ -26,6 +26,7 @@ class Hedge(Part):
         self.tones = [(rng.uniform(0.6, 1.9), rng.uniform(0.5, 1.4), rng.uniform(0, math.tau)) for _ in range(4)]
         self.skin()
         self.sprays()
+        self.ends()
         self.skirt()
         self.twigs()
         self.heart()
@@ -111,6 +112,16 @@ class Hedge(Part):
             proud = rng.random() ** 1.5
             aim = unit(fall if np.linalg.norm(fall) > 0.05 else np.array((0.0, -1.0, 0.0))) + out * rng.uniform(0.25, 0.85)
             self.spray(root + out * (0.02 + 0.13 * proud), aim, out, rng.uniform(0.5, 0.82), self.tone(root) * (0.74 + 0.36 * proud))
+
+    def ends(self):
+        rng = self.rng
+        for way in (-1.0, 1.0):
+            for i in range(20):
+                y = 1.05 + 3.7 * (i + rng.random()) / 20
+                half = float(np.interp(y, [p[0] for p in SKIN], [p[1] for p in SKIN]))
+                root = np.array((way * (LONG / 2 + 0.13), y, rng.uniform(-0.88, 0.88) * half))
+                aim = unit((0.0, rng.uniform(-0.9, 0.6), rng.uniform(-0.8, 0.8)))
+                self.spray(root, aim + np.array((way * 0.08, 0.0, 0.0)), (way, 0.15, 0.0), rng.uniform(0.6, 0.9), self.tone(root) * rng.uniform(0.7, 1.0))
 
     def skirt(self):
         rng = self.rng

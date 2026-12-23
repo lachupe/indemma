@@ -215,9 +215,9 @@ void fragment() {
 		float streak = hs_noise(vec2((at_grain.x + at_grain.z) * 5.3, at_grain.y * 0.55)) * 0.65 + micro * 0.35;
 		float wet = clamp(soil * 1.35 - 0.62 * streak, 0.0, 1.0);
 		colour *= mix(vec3(1.0), vec3(0.40, 0.385, 0.34), wet);
-		float moss = smoothstep(0.42, 0.72, hs_noise(at_grain.xz * 2.1 + at_grain.y * 1.7) * 0.55 + micro * 0.45);
+		float moss = smoothstep(0.42, 0.72, hs_noise(vec2(at_grain.x + at_grain.z, at_grain.y * 1.3) * 2.6) * 0.55 + micro * 0.45);
 		moss *= clamp(soil * 1.5 - 0.25, 0.0, 1.0) * (UV2.x > 0.5 && !turned ? 0.0 : 1.0);
-		colour = mix(colour, vec3(0.085, 0.105, 0.042) * (0.6 + 0.8 * micro), moss * 0.62);
+		colour = mix(colour, vec3(0.085, 0.105, 0.042) * (0.6 + 0.8 * micro), moss * 0.55);
 		roughness += 0.05 * moss - 0.12 * wet;
 	}
 	if (exterior && facing > 0.5) {
