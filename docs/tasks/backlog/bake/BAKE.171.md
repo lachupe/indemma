@@ -57,3 +57,7 @@ Blockers / unverified: the 80 seconds of BAKE.158 on the real map
 ## The user's words
 
 2026-12-22, relayed by the coordinator (927ad807) about 18:20: 'WHAT DO YOU MEAN IN PREFLIGHT' and 'Restart from the same test'.
+
+## Note 2026-12-23
+
+2026-12-23, the user: 'I think an important piece was to allow resuming tests. Not redoing all tests, including pre-bake etc every time we fix one test in post bake or so.' and: 'an early failure should name all faults at once, not just the first. For tests I agree.' Measured on bake2: 13 finished preflights 3799 s, the gate before the bake 9 times 1498 s, the gate after it 3 times 1737 s; the last one (575 s) only because one test was parked.
