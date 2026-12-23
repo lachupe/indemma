@@ -110,3 +110,7 @@ Waits on model: building:carrock-great-rock (docs/model-requests.md: made, not i
 ## Map-edit package 2026-12-21
 
 It waits for a model. 9606. The model is made. `gem_fit.py` stops with a KeyError for 22617 on a bed of several cells, so the bed must be settled before it is installed.
+
+## Session 2026-12-23
+
+Cause (baked data): 9606 stood 1.25 over its foot 9601 (floors 10.16 and 8.91), the plain storey of a miniature's room; the great-rock model is made, not installed (bed of several cells, gem_fit KeyError 22617). Changed: hand top HS.1107 raises 9606 to about 24 over the foot (23.6 over 9600); branch claude/mapedit-1019-a535ba @ b38613dde8, not baked, not pictured. Missing: the 'special' part, which is the model (user's option 1); drop HS.1107 when the model carries the summit. Views: carrock:9606:orbit:45:0.35:40, carrock-east:9601:side:west:east, carrock-top:9606:eyes:90
