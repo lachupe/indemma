@@ -254,9 +254,10 @@ def issues(board: dict, now, live: bool = False) -> str:
 
 
 STATE_RANK = {"waits on the user": 0, "baking": 1, "waiting for a gate": 2, "testing": 3, "waiting to land": 4,
-              "being coded": 5}
+              "being coded": 5, "waiting for a slot": 6, "waiting for a worker": 7, "waiting for review": 8}
 STATE_CLASS = {"waits on the user": "blocked", "baking": "working", "waiting for a gate": "working",
-               "testing": "working", "waiting to land": "queued", "being coded": "working"}
+               "testing": "working", "waiting to land": "queued", "being coded": "working",
+               "waiting for a slot": "queued", "waiting for a worker": "queued", "waiting for review": "queued"}
 
 
 def work_names(board: dict) -> dict[str, str]:
@@ -319,22 +320,34 @@ def ticket_work(board: dict, now) -> dict[str, dict]:
         return "session " + names_map.get(raw, raw[:8])
 
     queued = status_board.queue(board, now)
-    for part in ("waiting", status_board.BAKE_PART, "job queue"):
+    for part in ("waiting", status_board.BAKE_PART):
         for item in queued.get(part, []) or []:
             since = now - datetime.timedelta(hours=float(item.get("hours", 0)))
             detail = session_detail(item.get("session_id") or item.get("session"), names)
             for ident in item.get("tickets", []) or []:
                 add(ident, "waiting to land", since, detail)
+    for item in queued.get("job queue", []) or []:
+        state = "waiting to land" if item.get("kind") == "landing" else "waiting for a slot"
+        since = now - datetime.timedelta(hours=float(item.get("hours", 0)))
+        detail = session_detail(item.get("session_id") or item.get("session"), names)
+        for ident in item.get("tickets", []) or []:
+            add(ident, state, since, detail)
     for item in queued.get("in progress", []) or []:
         kind, activity = item.get("kind", ""), item.get("activity", "")
-        if kind == "bake" or activity == "Baking":
+        if activity == "Waiting":
+            state = "waiting to land" if kind == "landing" else "waiting for a slot"
+        elif activity == "Baking":
             state = "baking"
+        elif activity in ("Testing", "Taking screenshots"):
+            state = "testing"
         elif kind == "landing":
+            state = "waiting to land"
+        elif kind == "bake":
             state = "baking"
         elif kind in ("tests", "screenshots"):
             state = "testing"
         else:
-            state = "being coded"
+            continue
         since = now - datetime.timedelta(hours=float(item.get("hours", 0)))
         detail = session_detail(item.get("session_id") or item.get("session"), names)
         for ident in item.get("tickets", []) or []:
@@ -385,9 +398,14 @@ def ticket_work(board: dict, now) -> dict[str, dict]:
 
     waits = status_board.waits_on_user(records)
     waiting = {row["id"]: row["id"] for rows in waits.values() for row in rows}
+    question_since = {}
     for question in status_messages.Messages(events).open_questions():
-        if status_messages.waits_on_user(question) and question.get("about") in rows:
-            waiting.setdefault(question["about"], question.get("about"))
+        ident = question.get("about")
+        if status_messages.waits_on_user(question) and ident in rows and question.get("at"):
+            waiting.setdefault(ident, ident)
+            at = status_store.moment(question["at"])
+            if ident not in question_since or at < question_since[ident]:
+                question_since[ident] = at
     for row in records:
         ident = row["id"]
         if row.get("status") in status_board.task_index.FINAL:
@@ -406,14 +424,27 @@ def ticket_work(board: dict, now) -> dict[str, dict]:
             state = "waits on the user"
         else:
             continue
-        add(ident, state, record_since(board, row, stage, now))
+        add(ident, state, question_since.get(ident) or record_since(board, row, stage, now))
 
-    worker_states = {"queued": "worker queued", "review": "worker review"}
+    worker_states = {"queued": ("waiting for a worker", "worker queued"),
+                     "review": ("waiting for review", "worker review")}
     for job in (board.get("workers") or {}).get("jobs", []) or []:
         state = job.get("state")
-        label = worker_states.get(state, "worker running" if state in ("starting", "running") else "")
-        if label and job.get("ticket") in found:
-            add(job["ticket"], found[job["ticket"]]["state"], found[job["ticket"]]["since"], label)
+        base, label = worker_states.get(state, ("being coded", "worker running" if state in ("starting", "running") else ""))
+        ident = job.get("ticket")
+        if not label or ident not in rows:
+            continue
+        if ident in found:
+            add(ident, found[ident]["state"], found[ident]["since"], label)
+            continue
+        stamp = job.get({"queued": "queued", "review": "finished"}.get(state, "started")) or job.get("queued") or job.get("started")
+        since = None
+        if stamp is not None:
+            try:
+                since = datetime.datetime.fromtimestamp(float(stamp), datetime.timezone.utc)
+            except (TypeError, ValueError):
+                since = None
+        add(ident, base, since, label)
     for one in status_board.current_sessions(status_board.sessions_of(board, now)):
         linked = set()
         last = one.get("last") or {}
@@ -424,8 +455,8 @@ def ticket_work(board: dict, now) -> dict[str, dict]:
             linked.update(ident for ident in status_board.branch_tickets(board, found_slices, [last["branch"]])
                           if ident in found)
         current = str(one.get("current", ""))
-        for ident in found:
-            if current.startswith(ident):
+        for ident in status_board.TICKET.findall(current):
+            if ident in found:
                 linked.add(ident)
         linked.update(ticket["id"] for ticket in one.get("backlog", []) if ticket.get("id") in found)
         detail = "session " + status_board.session_name(one)

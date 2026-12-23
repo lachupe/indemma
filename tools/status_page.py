@@ -9,12 +9,14 @@ import datetime
 import status_post
 import hashlib
 import html
+import http.client
 import http.server
 import ipaddress
 import json
 import re
 import secrets
 import threading
+import time
 import urllib.parse
 
 import status_accept
@@ -48,6 +50,9 @@ OLDER_PAGE = 30
 MAX_TEXT = 4000
 MAX_BODY = 20000
 MAX_IDS = 500
+LAYOUT_EDITOR_PORT = 8765
+LAYOUT_EDITOR_START_SECONDS = 5.0
+LAYOUT_EDITOR_LOCK = threading.Lock()
 IDENT = re.compile(r"[A-Za-z0-9._?-]{1,64}")
 NAME = re.compile(r"[^\x00-\x1f\x7f]{1,80}")
 STAGES = status_board.COLUMNS[1:-1]
@@ -158,6 +163,9 @@ h3 { font-size: .92rem; }
 .tabs a { flex: none; padding: .45rem .8rem; font-weight: 600; text-decoration: none; color: var(--muted);
   border-bottom: 3px solid transparent; white-space: nowrap; }
 .tabs a:hover { color: var(--ink); }
+.tabs button { flex: none; padding: .45rem .8rem; font-weight: 600; color: var(--muted);
+  border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; white-space: nowrap; }
+.tabs button:hover { color: var(--ink); }
 .tabs a[aria-selected="true"] { color: var(--action); border-bottom-color: var(--action); }
 .count { display: inline-block; min-width: 1.3rem; padding: 0 .35rem; border-radius: 999px; background: var(--urgent-bg);
   color: var(--urgent); font-size: .75rem; text-align: center; }
@@ -450,6 +458,22 @@ document.addEventListener("click", async (event) => {
     finally { control.disabled = false; }
     return;
   }
+  const layout = event.target.closest("[data-layout-editor]");
+  if (layout) {
+    const note = layout.parentElement.querySelector("[data-layout-status]");
+    const tab = window.open("about:blank", "_blank");
+    layout.disabled = true;
+    note.textContent = "Starting…";
+    try {
+      const reply = await boardFetch("/layout-editor", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({token:token()})});
+      const said = await reply.text();
+      if (reply.ok) { note.textContent = ""; if (tab) tab.location = said; else window.location = said; }
+      else { if (tab) tab.close(); note.textContent = said; }
+    } catch { if (tab) tab.close(); note.textContent = "Connection lost. Check the board."; }
+    finally { layout.disabled = false; }
+    return;
+  }
   const button = event.target.closest("[data-resolve]");
   if (!button) return;
   button.disabled = true;
@@ -605,8 +629,8 @@ def ticket_split_row(kind: str, row: dict, open_count: int, aside_count: int | N
 def tickets_widget(board: dict) -> str:
     counted = status_board.counts(board["records"])
     starts = status_board.not_started(board["records"])
-    out = ['<section id="tickets-summary"><div class="section-head"><h2>Tickets</h2></div>'
-           '<div class="table-wrap"><table aria-label="Ticket summary"><thead><tr><th scope="col">Type</th>'
+    out = ['<section id="tickets-summary"><div class="section-head"><h2>Ticket types</h2></div>'
+           '<div class="table-wrap"><table aria-label="Ticket types"><thead><tr><th scope="col">Type</th>'
            '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
            '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
            '<th scope="col" class="number">Verify</th><th scope="col" class="number">Closed</th></tr></thead><tbody>']
@@ -1350,7 +1374,8 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
         badge = f' <span class="count">{counts[name]}</span>' if counts.get(name) else ""
         out.append(f'<a role="tab" href="#{name}" data-tab="{name}">{e(label)}{badge}</a>')
     if token:
-        out.append('<a href="/play">Play tests</a><a href="/layout-editor" target="_blank" rel="noopener">Layout editor</a>')
+        out.append('<a href="/play">Play tests</a><button type="button" data-layout-editor>Layout editor</button>'
+                   '<span class="dim" role="status" data-layout-status></span>')
     out.append('</nav></div></header><main class="shell">')
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
     out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)), *notes,
@@ -1361,8 +1386,8 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     bodies = {
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
-        "landed": [tickets_widget(board), resources(board, now), '<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", branch_activity(board, now), run_history(board)],
-        "topics": [tickets(board, now, live), status_overview.topics(board, now, live=live),
+        "landed": [resources(board, now), '<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", branch_activity(board, now), run_history(board)],
+        "topics": [tickets(board, now, live), tickets_widget(board), status_overview.topics(board, now, live=live),
                    '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>',
                    status_topic.details(board, now, live)]}
     out.extend(panel(name, bodies[name]) for name, _ in TABS[1:])
@@ -1439,21 +1464,73 @@ def same_event(event: dict) -> str:
     return json.dumps(event, sort_keys=True)
 
 
-def launch_layout_editor(layout=None) -> str:
-    import socket
+class LayoutEditorError(RuntimeError):
+    pass
+
+
+def layout_editor_answers(port: int) -> bool | None:
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=0.5)
+    try:
+        connection.request("GET", "/health")
+        reply = connection.getresponse()
+        body = reply.read()
+    except ConnectionRefusedError:
+        return None
+    except TimeoutError:
+        return False
+    except OSError:
+        return None
+    except http.client.HTTPException:
+        return False
+    finally:
+        connection.close()
+    if reply.status != 200:
+        return False
+    try:
+        data = json.loads(body)
+    except ValueError:
+        return False
+    return isinstance(data, dict) and data.get("editor") == "layout-editor"
+
+
+def launch_layout_editor(layout=None, port: int = LAYOUT_EDITOR_PORT, timeout: float = LAYOUT_EDITOR_START_SECONDS) -> str:
     import subprocess
     import sys
     from pathlib import Path
 
-    port = 8765
-    try:
-        socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
-    except OSError:
+    url = f"http://127.0.0.1:{port}/"
+    with LAYOUT_EDITOR_LOCK:
+        answering = layout_editor_answers(port)
+        if answering is True:
+            return url
+        if answering is False:
+            raise LayoutEditorError(f"Port {port} is already used by something other than the layout editor.")
         layout_path = layout or status_store.storage() / "layout-editor/layout-all.json"
-        subprocess.Popen([sys.executable, str(Path(__file__).resolve().parent / "layout_editor/server.py"),
-                          f"--layout={layout_path}"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True)
-    return f"http://127.0.0.1:{port}/"
+        try:
+            process = subprocess.Popen(
+                [sys.executable, str(Path(__file__).resolve().parent / "layout_editor/server.py"),
+                 f"--layout={layout_path}", f"--port={port}"],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError as error:
+            raise LayoutEditorError(f"Layout editor did not start on port {port}: {error}") from error
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if process.poll() is not None:
+                break
+            answering = layout_editor_answers(port)
+            if answering is True:
+                return url
+            if answering is False:
+                break
+            time.sleep(0.05)
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        raise LayoutEditorError(f"Layout editor did not start on port {port}.")
 
 
 class Source:
@@ -1579,6 +1656,12 @@ class Source:
         self.refresh()
         return result
 
+    def start_layout_editor(self, data: dict | None = None) -> tuple[int, str]:
+        try:
+            return 200, (self.layout_editor or launch_layout_editor)()
+        except LayoutEditorError as error:
+            return 503, str(error)
+
     def work(self, data: dict) -> tuple[int, str]:
         return status_work.apply(self.current(status_store.now()), data, self.write)
 
@@ -1615,15 +1698,8 @@ def handler(source: Source) -> type:
 
         def do_GET(self):
             path, _, query = self.path.partition("?")
-            if path == "/layout-editor" and source.token:
-                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
-                    self.send_error(403)
-                    return
-                target = (source.layout_editor or launch_layout_editor)()
-                self.send_response(303)
-                self.send_header("Location", target)
-                self.send_header("Content-Length", "0")
-                self.end_headers()
+            if path == "/layout-editor":
+                self.send_error(405)
                 return
             if (path == "/play" or path.startswith("/play/")) and source.token:
                 if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
@@ -1705,7 +1781,7 @@ def handler(source: Source) -> type:
                     and kind == "application/json" and size is not None and 0 < size <= MAX_BODY)
 
         def do_POST(self):
-            done = {"/workers": source.say if source.run_folder else None, "/work": source.say, "/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize}.get(self.path)
+            done = {"/workers": source.say if source.run_folder else None, "/work": source.say, "/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize, "/layout-editor": source.start_layout_editor}.get(self.path)
             size = self.size()
             if not done or not source.token or not self.own(size):
                 self.reply(403, b"Not saved. Open the board using its local address and port, then try again.", "text/plain")
@@ -1728,6 +1804,8 @@ def handler(source: Source) -> type:
                 code, said = source.act(data, source.accepted(), source.write)
             elif self.path == "/priority":
                 code, said = source.prioritize(data, source.records(), source.events(), source.write)
+            elif self.path == "/layout-editor":
+                code, said = source.start_layout_editor(data)
             else:
                 code, said = source.say(data, source.write, source.unread(), board=source.collected())
             if code == 200:

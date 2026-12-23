@@ -2,11 +2,14 @@
 server answering with the page, and a message the user sends from it reaching the receiver's inbox."""
 import datetime
 import http.client
+import http.server
 import io
 import json
 import re
+import socket
 import sys
 import threading
+import time
 import unittest
 import urllib.parse
 from contextlib import closing
@@ -18,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import status_board  # noqa: E402
 import status_messages  # noqa: E402
+import status_overview  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
 
@@ -225,9 +229,11 @@ class Page(unittest.TestCase):
         for gone in ("5h", "weekly", "Codex", "CLI", "capacity"):
             self.assertNotIn(gone, text)
 
-    def test_the_layout_editor_is_a_served_link_that_starts_it(self):
-        self.assertNotIn("/layout-editor", status_page.page(board(), NOW))
-        self.assertIn('href="/layout-editor"', status_page.page(board(), NOW, token="t"))
+    def test_the_layout_editor_is_a_served_button_that_starts_it_only_by_post(self):
+        self.assertNotIn('<button type="button" data-layout-editor>', status_page.page(board(), NOW))
+        live = status_page.page(board(), NOW, token="t")
+        self.assertIn('<button type="button" data-layout-editor>', live)
+        self.assertNotIn('href="/layout-editor"', live)
         with mock.patch.object(status_page, "launch_layout_editor", return_value="http://127.0.0.1:8765/") as launch:
             source = status_page.Source(collect=board, say=lambda: None)
             served = status_page.server(source, "127.0.0.1", 0)
@@ -239,9 +245,45 @@ class Page(unittest.TestCase):
             with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=2)) as connection:
                 connection.request("GET", "/layout-editor", headers={"Host": f"127.0.0.1:{port}"})
                 reply = connection.getresponse()
-                self.assertEqual(reply.status, 303)
-                self.assertEqual(reply.getheader("Location"), "http://127.0.0.1:8765/")
+                self.assertEqual(reply.status, 405)
+                reply.read()
+            launch.assert_not_called()
+            def post(token, headers=None):
+                body = json.dumps({"token": token})
+                head = {"Content-Type": "application/json", "Host": f"127.0.0.1:{port}", **(headers or {})}
+                with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=2)) as connection:
+                    connection.request("POST", "/layout-editor", body, head)
+                    reply = connection.getresponse()
+                    return reply.status, reply.getheader("Location"), reply.read().decode()
+            self.assertEqual(post("wrong")[0], 403)
+            self.assertEqual(post(source.token, headers={"Origin": "http://evil.example"})[0], 403)
+            self.assertEqual(post(source.token, headers={"Sec-Fetch-Site": "cross-site"})[0], 403)
+            self.assertEqual(post(source.token, headers={"Host": "evil.example"})[0], 403)
+            launch.assert_not_called()
+            self.assertEqual(post(source.token, headers={"Origin": f"http://127.0.0.1:{port}", "Sec-Fetch-Site": "same-origin"}),
+                             (200, None, "http://127.0.0.1:8765/"))
             launch.assert_called_once_with()
+
+    def test_a_failed_layout_editor_start_is_a_plain_error_not_a_redirect(self):
+        with mock.patch.object(status_page, "launch_layout_editor",
+                               side_effect=status_page.LayoutEditorError("Layout editor did not start on port 8765.")):
+            source = status_page.Source(collect=board, say=lambda: None)
+            served = status_page.server(source, "127.0.0.1", 0)
+            thread = threading.Thread(target=served.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
+            thread.start()
+            self.addCleanup(served.server_close)
+            self.addCleanup(served.shutdown)
+            port = served.server_address[1]
+            body = json.dumps({"token": source.token})
+            with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=2)) as connection:
+                connection.request("POST", "/layout-editor", body,
+                                   {"Content-Type": "application/json", "Host": f"127.0.0.1:{port}"})
+                reply = connection.getresponse()
+                said = reply.read().decode()
+                self.assertEqual(reply.status, 503)
+                self.assertIsNone(reply.getheader("Location"))
+                self.assertTrue(reply.getheader("Content-Type").startswith("text/plain"))
+                self.assertEqual(said, "Layout editor did not start on port 8765.")
 
     def test_legacy_multi_recipient_messages_have_unique_disclosure_ids(self):
         event = {"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "legacy", "text": "Long message " * 100}
@@ -295,6 +337,73 @@ class Page(unittest.TestCase):
         self.assertIn("A question for the user?", waiting)
         self.assertNotIn("A question from the user?", waiting)
         self.assertIn("A question from the user?", communications)
+
+
+class WorkOverview(unittest.TestCase):
+    def test_machine_jobs_waiting_for_a_slot_are_not_waiting_to_land(self):
+        records = [{"id": f"FIX.{n}", "kind": "fix", "title": f"FIX.{n} — title", "status": "open", "priority": "P2"}
+                   for n in range(1, 5)]
+        events = [
+            {"at": "2026-12-09T11:00:00Z", "machine": "one", "kind": "queue", "package": "p", "branches": ["fix/a"],
+             "name": "Caves", "session": "s1"},
+            {"at": "2026-12-09T11:00:00Z", "machine": "one", "kind": "stage", "ticket": "FIX.1", "branch": "fix/a",
+             "stage": "handed-over"},
+            {"at": "2026-12-09T11:00:00Z", "machine": "one", "kind": "stage", "ticket": "FIX.2", "branch": "fix/b",
+             "stage": "gate"},
+            {"at": "2026-12-09T11:00:00Z", "machine": "one", "kind": "stage", "ticket": "FIX.3", "branch": "fix/c",
+             "stage": "gate"},
+            {"at": "2026-12-09T11:00:00Z", "machine": "one", "kind": "stage", "ticket": "FIX.4", "branch": "feat/d",
+             "stage": "package"},
+        ]
+        machine = {"machine": "one", "at": "2026-12-09T11:59:00Z", "queue": ["p fix/a"], "sessions": [],
+                   "jobs": [
+                       {"name": "gate-b", "what": "tools/quick_gate.sh", "minutes": 5, "branch": "fix/b", "session": "s1",
+                        "waiting": True, "wait_seconds": 300},
+                       {"name": "bake-c", "what": "bake/release.sh", "minutes": 2, "branch": "fix/c", "session": "s1"},
+                       {"name": "package-p", "what": "tools/land_package.sh p feat/d", "phase": "Testing · Godot checks",
+                        "minutes": 1, "branch": "feat/d", "session": "s1"},
+                   ]}
+        data = {**board(), "records": records, "events": events, "machines": [machine]}
+        found = status_overview.ticket_work(data, NOW)
+        self.assertEqual(found["FIX.1"]["state"], "waiting to land")
+        self.assertEqual(found["FIX.2"]["state"], "waiting for a slot")
+        self.assertEqual(found["FIX.3"]["state"], "baking")
+        self.assertEqual(found["FIX.4"]["state"], "testing")
+
+    def test_a_ticket_queued_for_a_managed_worker_is_listed_as_work(self):
+        records = [{"id": "FIX.1", "kind": "fix", "title": "FIX.1 — title", "status": "open", "priority": "P2"}]
+        workers = {"jobs": [{"ticket": "FIX.1", "state": "queued", "topic": "Doors", "queued": NOW.timestamp() - 600}]}
+        data = {**board(), "records": records, "workers": workers}
+        found = status_overview.ticket_work(data, NOW)
+        self.assertIn("FIX.1", found)
+        self.assertEqual(found["FIX.1"]["state"], "waiting for a worker")
+        self.assertIn("worker queued", found["FIX.1"]["details"])
+        self.assertEqual(found["FIX.1"]["since"], NOW - datetime.timedelta(seconds=600))
+        text = status_page.page(data, NOW)
+        work = text.split('<section id="work"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("FIX.1", work)
+        self.assertIn("worker queued", work)
+
+    def test_a_session_mentions_only_whole_ticket_ids(self):
+        records = [{"id": "FIX.1", "kind": "fix", "title": "FIX.1 — title", "status": "open",
+                    "stage": "in-progress", "priority": "P2"}]
+        machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z",
+                     "sessions": [{"id": "s1", "name": "Worker", "status": "working", "updated": NOW.timestamp(),
+                                   "doing": "FIX.12 — another ticket"}]}]
+        data = {**board(), "records": records, "machines": machines}
+        found = status_overview.ticket_work(data, NOW)
+        self.assertNotIn("session Worker", found["FIX.1"]["details"])
+
+    def test_a_ticket_waiting_on_an_open_question_is_since_that_question(self):
+        records = [{"id": "FIX.1", "kind": "fix", "title": "FIX.1 — title", "status": "open", "priority": "P2"}]
+        question = {"kind": "message", "machine": "one", "at": "2026-12-09T10:00:00Z", "id": "q1",
+                    "type": "question", "to": "user", "session": "s1", "name": "Caves", "text": "Which door?",
+                    "about": "FIX.1"}
+        data = {**board(), "records": records, "events": [question],
+                "created": {"FIX.1": status_store.moment("2026-12-09T08:00:00Z").timestamp()}}
+        found = status_overview.ticket_work(data, NOW)
+        self.assertEqual(found["FIX.1"]["state"], "waits on the user")
+        self.assertEqual(found["FIX.1"]["since"], status_store.moment("2026-12-09T10:00:00Z"))
 
 
 class TicketsAndSessions(unittest.TestCase):
@@ -393,12 +502,21 @@ class Tabs(unittest.TestCase):
         for name in found:
             self.assertIn(f'href="#{name}"', text)
         where = {"overview": ("waits-on-you", "work", "machines", "sessions", "issues"), "acceptance": ("accept",), "communication": ("comms",),
-                 "landed": ("tickets-summary", "landings", "landing"), "topics": ("tickets", "tracks", "topics-reports")}
+                 "landed": ("landings", "landing"), "topics": ("tickets", "tickets-summary", "tracks", "topics-reports")}
         self.assertNotIn("operations", found)
         for name, sections in where.items():
             for section in sections:
                 self.assertIn(f'<section id="{section}"', found[name]["text"])
         self.assertEqual(len(re.findall(r' id="([^"]+)"', text)), len(set(re.findall(r' id="([^"]+)"', text))))
+
+    def test_the_ticket_types_dashboard_sits_beside_the_tickets_overview_on_topics(self):
+        found = panels(status_page.page(board(), NOW))
+        self.assertNotIn('<section id="tickets-summary"', found["landed"]["text"])
+        topics = found["topics"]["text"]
+        self.assertIn('<section id="tickets-summary"', topics)
+        self.assertIn("<h2>Ticket types</h2>", topics)
+        self.assertLess(topics.index('id="tickets"'), topics.index('id="tickets-summary"'))
+        self.assertLess(topics.index('id="tickets-summary"'), topics.index('id="tracks"'))
 
     def test_topics_show_only_the_current_handoff_and_escape_its_words(self):
         data = board()
@@ -782,6 +900,93 @@ class WorkLines(unittest.TestCase):
         for expected in ("FIX.9 — doors", "P1", "handed-over", "Assigned", "Caves", "wt-caves", "fix/9", "gated", "# FIX.9 &lt;body&gt;"):
             self.assertIn(expected, page)
         self.assertIsNone(status_page.ticket_page({"records": records, "events": []}, "FIX.10"))
+
+
+class LayoutEditorLaunch(unittest.TestCase):
+    def free_port(self):
+        with closing(socket.socket()) as listener:
+            listener.bind(("127.0.0.1", 0))
+            return listener.getsockname()[1]
+
+    def handler(self, payload):
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = json.dumps(payload).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+        return Handler
+
+    def serve(self, port, payload):
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", port), self.handler(payload))
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return server
+
+    def test_an_existing_layout_editor_is_reused(self):
+        port = self.free_port()
+        self.serve(port, {"editor": "layout-editor"})
+        with mock.patch("subprocess.Popen") as spawn:
+            self.assertEqual(status_page.launch_layout_editor(port=port, timeout=0.2), f"http://127.0.0.1:{port}/")
+        spawn.assert_not_called()
+
+    def test_an_unrelated_listener_is_not_taken_for_the_layout_editor(self):
+        port = self.free_port()
+        self.serve(port, {"editor": "other"})
+        with mock.patch("subprocess.Popen") as spawn:
+            with self.assertRaisesRegex(status_page.LayoutEditorError, "something other than the layout editor"):
+                status_page.launch_layout_editor(layout=ROOT / "layout.json", port=port, timeout=0.2)
+        spawn.assert_not_called()
+
+    def test_launch_waits_until_the_started_editor_answers(self):
+        port = self.free_port()
+        holder = {}
+        class FakeProcess:
+            def poll(self):
+                return None
+        def spawn(argv, **kwargs):
+            self.assertIn(f"--port={port}", argv)
+            handler = self.handler({"editor": "layout-editor"})
+            def run():
+                time.sleep(0.1)
+                server = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
+                holder["server"] = server
+                server.serve_forever(poll_interval=0.01)
+            threading.Thread(target=run, daemon=True).start()
+            return FakeProcess()
+        with mock.patch("subprocess.Popen", side_effect=spawn):
+            started = time.monotonic()
+            self.assertEqual(status_page.launch_layout_editor(layout=ROOT / "layout.json", port=port, timeout=2),
+                             f"http://127.0.0.1:{port}/")
+            self.assertGreaterEqual(time.monotonic() - started, 0.09)
+        server = holder["server"]
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+
+    def test_a_start_that_never_listens_is_a_plain_error(self):
+        port = self.free_port()
+        class FakeProcess:
+            terminated = False
+            killed = False
+            def poll(self):
+                return None
+            def terminate(self):
+                self.terminated = True
+            def wait(self, timeout=None):
+                return 0
+            def kill(self):
+                self.killed = True
+        process = FakeProcess()
+        with mock.patch("subprocess.Popen", return_value=process):
+            with self.assertRaisesRegex(status_page.LayoutEditorError, f"did not start on port {port}"):
+                status_page.launch_layout_editor(layout=ROOT / "layout.json", port=port, timeout=0.15)
+        self.assertTrue(process.terminated)
 
 
 class Connection:

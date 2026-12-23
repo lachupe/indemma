@@ -64,8 +64,6 @@ Use `INDEMMA_SESSION_ID` for a generic harness; supported harness IDs are detect
 `INDEMMA_SESSION_NAME` is a stable readable name. At entry register with `hello --role=ROLE --topics=NAME` and
 report `session --state=working --doing="…" --next="…" --blocked="…"`. States are working, waiting, blocked,
 idle, closed and unknown. Report on changes and before pausing; `beat` refreshes activity without inventing work.
-Current session names show the agent and, when available, the model from that session’s provider metadata.
-The label can change on refresh. Missing model information leaves the agent name alone.
 Discovery reads provider metadata only. An open Codex chat has unknown activity until a report or job confirms it.
 Unconfirmed reports age after 30 minutes. A job can confirm activity; registration never grants landing authority.
 
@@ -83,8 +81,7 @@ The overview starts with what waits on you, then what is being worked on grouped
 machines. Each ticket in work appears once with its title, state (being coded, testing, waiting for a gate, waiting to
 land, baking, waits on the user) and since when; a session or worker is a small detail on its line. Sessions with no
 ticket stay as one short line at the end. **Blockers** lists five new ones; the rest and those marked seen are folded,
-and one returns to the top when its follow-up is blocked. Topics includes active tickets and Done / Archive; hover over
-a ticket in work for its worktree, branch and note.
+and one returns to the top when its follow-up is blocked. Topics includes active tickets and Done / Archive.
 
 **Messages** holds the 15 latest conversations with their last two replies, and every conversation with an unread
 message. **Search and older messages** fetches the rest 30 at a time (`GET /messages?q=TEXT&show=N`); the page itself
@@ -212,7 +209,7 @@ Which sessions are listed: `beat` writes only the sessions whose working folder 
 `mume3d*` or `indemma*` (`status_store.ours`), on every machine; the edit machine's other work stays off the board.
 Session and topic counts include working, waiting, blocked and idle sessions. A report expires after 30 minutes.
 A running job can confirm activity. A live provider process reporting idle remains idle on a fresh machine snapshot.
-Unconfirmed chats appear under Unconfirmed sessions and stay reachable from the message form.
+Unconfirmed chats stay reachable from the message form.
 An offline session whose last sign of life (its session file's last update, or its latest event on the board) is more than 36
 hours old (`status_board.OFFLINE_HOURS`; the user: "Remove offline sessions or rather sessions offline for over 1.5 - 2
 days") is left out of the ticket details, the text board and the send form's receivers; its messages stay in the threads.
@@ -259,10 +256,10 @@ Run history is local to that checkout. Static snapshots and standalone preview s
 it in the default browser; the server keeps running after the command ends (its log is `<storage>/status-page.log`).
 
 The page is in tabs; the address keeps the tab (`/#communication`), and a reload stays on it.
-The live page also links **Layout editor**, which starts `tools/layout_editor/server.py` on demand; nothing of the
-editor sits on the board page itself.
+The live page also has a **Layout editor** button that starts `tools/layout_editor/server.py` on demand; nothing of
+the editor sits on the board page itself.
 
-Wherever a ticket is listed (Acceptance, the ticket rows of waits on you, the session backlogs, the tickets of a track)
+Wherever a ticket is listed (Acceptance, the ticket rows of waits on you, the tickets of a track)
 it shows a `#goto ROOM` chip for each room it names, the first 3 and a count (a click copies the command for the game;
 the rooms are `tools/verify_tickets.py` `rooms_of`'s: the captured request's room, then the rooms of the title), and
 the ticket's pictures as thumbnails that open the same enlarged view (the request picture and the latest passed
@@ -276,7 +273,7 @@ sent reads **you**.
 | Acceptance | each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk |
 | Communication | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; the form that sends as the user |
 | Landings | branches landed per day and the last landings with their changelog lines, beside the queue (waiting, in progress, landed) |
-| Topics | the tracks and topics of docs/plan/goals.md, each opening into active tickets on a 60-day line, a collapsible Done / Archive folder for finished tickets, and the ticket priorities |
+| Topics | the tickets overview and **Ticket types** dashboard, the tracks and topics of docs/plan/goals.md, each opening into active tickets on a 60-day line, a collapsible Done / Archive folder for finished tickets, and the ticket priorities |
 
 Every track and topic has a Done / Archive folder, including when empty. Tickets whose record on main is `done` or
 `superseded` appear there automatically; reopening a record returns it to the active list. The totals and progress bar
@@ -301,9 +298,9 @@ with `tools/status.py inbox`. A click on the For you tab is an event (`answered`
 addressed to the ticket's owner (the coordinator when it has none), read with `tools/status.py answers`; Accept and Not
 yet also write a results file for `tools/accept.py apply`, the one path that changes a record.
 
-### A session's output
+### A session's transcript
 
-**Output** on a session card opens, in a new tab, `/session/<id>` (`tools/status_transcript.py`): the recent part of
+The **transcript** link beside a job in Landings opens, in a new tab, `/session/<id>` (`tools/status_transcript.py`): the recent part of
 that Claude Code session's transcript, the last 200 entries, newest at the bottom: your prompts, Claude's replies, a
 message another session sent it, and each tool call as one folded line (name and a short input; a click shows the
 result, cut at 800 characters). Thinking, signatures, hooks, system reminders and subagent work are not shown. The view

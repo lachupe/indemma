@@ -58,6 +58,19 @@ class Providers(unittest.TestCase):
             self.assertEqual(providers.available(name, account, 20, self.now, running=1), "")
         self.assertEqual(providers.available("claude", dict(installed=True, windows={}), 20, self.now), "Usage unknown")
 
+    def test_malformed_windows_are_not_a_reading(self):
+        for used in (200, -2, None, "0", False, float("nan")):
+            self.assertEqual(providers.reading([{"window_minutes": 300, "used_percent": used, "resets_at": 100}], 1), {})
+        for window in ({"window_minutes": 60, "used_percent": 10, "resets_at": 100},
+                       {"window_minutes": 300, "used_percent": 10, "resets_at": True},
+                       {"window_minutes": True, "used_percent": 10, "resets_at": 100},
+                       {"window_minutes": 300, "used_percent": 10, "resets_at": 0},
+                       {"window_minutes": 300, "used_percent": 10, "resets_at": 2 ** 34},
+                       None, "x"):
+            self.assertEqual(providers.reading([window], 1), {})
+        self.assertEqual(providers.reading([{"window_minutes": 300, "used_percent": 10, "resets_at": 100}], 1),
+                         {"5h": {"used": 10, "reset": 100, "at": 1}})
+
     def test_antigravity_separates_pools_and_ignores_disabled_buckets(self):
         groups = [dict(buckets=[dict(id=name+"-weekly", window="weekly", remaining_fraction=value,
                                      reset_time="2026-12-18T23:17:47Z"), dict(disabled=True)])
