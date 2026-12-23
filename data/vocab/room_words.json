@@ -75,6 +75,7 @@
 	"map_presentation.BUILDINGS": "\\b(?:houses|buildings|shops|cottages|dwellings|homes|storefronts|rooftops|roofs|huts|inns|taverns|smials|stalls|towers)\\b",
 	"map_presentation.BUILT_CITY_WORDS": "(?i)\\b(?:walls?|walled|gates?|buildings?|houses?|homes?|streets?|lanes?|paved|cobble\\w*|masonry|built|towers?|halls?|quays?|piers?|docks?|stairs?|steps)\\b",
 	"map_presentation.BUILT_WAY_WORDS": "\\b(?:gates?|doors?|doorway|portcullis|fences?|fenced|palisades?|stockade|wicket|stile)\\b",
+	"map_presentation.CART_TRACK_WORDS": "\\b(?:ruts?|rutted)\\b|\\b(?:carts?|wagons?|wheel\\w*|carriages?|coaches)\\b[^.;]{0,40}\\btracks?\\b|\\btracks?\\b[^.;]{0,60}\\b(?:carts?|wagons?|wheel\\w*|carriages?|coaches)\\b",
 	"map_presentation.CLOTH_DOOR": "tapestr|curtain|drape|carpet|rug(?!ged)|hanging|banner|veil|cloth|blanket|picture|painting|(?:^|straw)mats?$|hide$|fur$|web",
 	"map_presentation.FENCE_WORDS": "\\b(?:gates?|fences?|fence-?posts?|wickets?|stiles?|hurdles?|palisades?|stockades?|palings?|pickets?)\\b",
 	"map_presentation.FURNITURE_DOOR": "bookcase|bookshel|shel(?:f|ves)|cabinet|cupboard|wardrobe|closet|dresser|(?:^|wine|weapon)racks?$|barrel|cask|firkin|keg$|crate|chest$|coffin|sarcophag|tomb|altar|desk|table$|statu|sculpt|idol|effigy|pillar|column|fireplace|hearth",

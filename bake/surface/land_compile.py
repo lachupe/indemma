@@ -93,7 +93,7 @@ def compile_into(map_path, out, settle, found):
     from bake.land import landform_field
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
-    rooms, dry = dry_laid(land_world.load(map_path), settle)
+    rooms, dry = dry_laid(land_world.load(map_path, found_path=found), settle)
     layout = land_world.read_drawn(map_path, None, found, False)
     doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides(map_path)[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout, not_hill=read_land_extras()['not_hill'])
