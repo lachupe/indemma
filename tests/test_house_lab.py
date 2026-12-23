@@ -1,9 +1,12 @@
 # tier: fast
+import ast
 import json
 import math
 import unittest
-from dataclasses import replace
+import unittest.mock
+from dataclasses import fields, replace
 from fractions import Fraction
+from pathlib import Path
 
 from tests import house_lab_support
 from tools.house_lab import checks, footprint, plan, roof, town
@@ -177,7 +180,7 @@ class WallFit(unittest.TestCase):
                 clears = [p for p in doc["placements"] if p["role"] == "clear"]
                 self.assertTrue(clears)
                 for c in clears:
-                    self.assertAlmostEqual(c["size"][2], float(P.WALL_DEPTH))
+                    self.assertAlmostEqual(c["size"][2], float(P.MEASURES[doc["inputs"]["family"]].wall_depth))
 
     def test_a_piece_in_the_opening_is_seen(self):
         doc = plan.build(plan.fixtures()["wall16-centred"])
@@ -853,3 +856,58 @@ class DwarvenStairs(unittest.TestCase):
         self.assertIn("stair_too_long", _codes(replace(f, stairs=(plan.Stair("t-00", "t-10", width=Fraction(15)),))))
         self.assertIn("stair_too_long", _codes(replace(f, stairs=(plan.Stair("t-00", "t-10", "wall", width=Fraction(15)),))))
         self.assertIn("stair_too_long", _codes(_terraced_hall("wall", drop=8)))
+
+
+class FamilyWallDepth(unittest.TestCase):
+    def test_no_module_aliases_for_wall_depth_or_post_size_in_house_lab(self):
+        for name in ("WALL_DEPTH", "CORNER", "PROUD"):
+            self.assertFalse(hasattr(P, name), f"parts.{name} must not exist")
+        self.assertNotIn("proud", {f.name for f in fields(P.Measures)})
+        for key, m in P.MEASURES.items():
+            self.assertEqual(m.proud, max(P.q(0), m.corner - m.wall_depth), key)
+        root = Path(P.__file__).resolve().parent
+        forbidden = {"WALL_DEPTH", "CORNER", "PROUD"}
+        hits = []
+        for path in sorted(root.glob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Name) and node.id in forbidden:
+                    hits.append(f"{path.name}:{node.lineno}:{node.id}")
+                elif isinstance(node, ast.Attribute) and node.attr in forbidden:
+                    hits.append(f"{path.name}:{node.lineno}:.{node.attr}")
+        self.assertEqual(hits, [])
+
+    def test_family_wall_depth_drives_walls_posts_and_joint_faults(self):
+        base = P.MEASURES[P.DEFAULT_FAMILY]
+        for corner, want_proud, face in ((P.q("1.5"), P.q(0), None), (P.q("1.8"), P.q("0.3"), base.face)):
+            custom = replace(base, wall_depth=P.q("1.5"), corner=corner, column=corner, face=face)
+            self.assertEqual(custom.proud, want_proud)
+            with unittest.mock.patch.dict(P.MEASURES, {P.DEFAULT_FAMILY: custom}):
+                for key in ("cottage", "rooms-partition"):
+                    doc = plan.build(FIXTURES[key], 0)
+                    self.assertEqual(doc["diagnostics"], [], f"{key} {corner}")
+                    self.assertAlmostEqual(doc["inputs"]["wall_depth"], 1.5)
+                    self.assertAlmostEqual(doc["inputs"]["proud"], float(want_proud))
+                    clears = [p for p in doc["placements"] if p["role"] == "clear"]
+                    self.assertTrue(clears, key)
+                    for c in clears:
+                        self.assertAlmostEqual(c["size"][2], 1.5, msg=f"{key} {c['key']}")
+                    verts = [v for v in doc["vertices"] if v["kind"] in ("outside", "inside") and v["box"] is not None]
+                    self.assertTrue(verts, key)
+                    for v in verts:
+                        b = v["box"]
+                        self.assertAlmostEqual(b[2] - b[0], float(corner), msg=f"{key} {v['key']}")
+                        self.assertAlmostEqual(b[3] - b[1], float(corner), msg=f"{key} {v['key']}")
+                    posts = [p for p in doc["placements"] if p["part"] in ("post_outside", "post_inside")]
+                    self.assertTrue(posts, key)
+                    if face is None:
+                        for post in posts:
+                            self.assertAlmostEqual(post["size"][0], float(corner), msg=f"{key} {post['key']}")
+                            self.assertAlmostEqual(post["size"][2], float(corner), msg=f"{key} {post['key']}")
+                    self.assertEqual(checks.joint_faults(doc), [], f"{key} {corner}")
+                    self.assertEqual(checks.vertex_faults(doc), [], f"{key} {corner}")
+                    self.assertEqual(checks.wall_faults(doc), [], f"{key} {corner}")
+                    if doc["roof"] is not None:
+                        self.assertEqual(checks.roof_form_faults(doc), [], f"{key} {corner}")
+                    posts[0]["size"] = [float(corner) + 0.5, posts[0]["size"][1], float(corner) + 0.5]
+                    self.assertTrue(checks.joint_faults(doc), f"{key} {corner}")
