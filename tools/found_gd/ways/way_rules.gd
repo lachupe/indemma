@@ -96,7 +96,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			if not deck.is_empty():
 				var river: String = far if deck == id else id
 				how = RoomWays.deck_mode(catalogue, overlay, river, deck)
-				if how != "through" and LandRead.under_bridge(layout, river) != deck:
+				if how != "through" and not spans(layout, deck, river):
 					bank = run_out(catalogue, overlay, deck, point)
 				elif how != "through":
 					bank = LayoutLand.bank_side(layout, river)
@@ -475,6 +475,9 @@ static func pair_text(catalogue: MapCatalogue, id: String, far: String) -> Strin
 			said.append(str((catalogue.rooms[room] as Dictionary).get("name", "")))
 			said.append(catalogue.field(room, "description", ""))
 	return " ".join(said)
+
+static func spans(layout: MapLayout, deck: String, under: String) -> bool:
+	return not deck.is_empty() and LandRead.under_bridge(layout, under) == deck
 
 static func bridged(layout: MapLayout, id: String, far: String) -> String:
 	if layout == null or far.is_empty():
