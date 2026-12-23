@@ -391,6 +391,8 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	note_of_saves(folder)
 	await noted_starts(make, stamp, text, wanted)
 	await batch_timed_out(make, stamp)
+	await pass_undrawn(make, stamp, wanted)
+	await pass_hidden(make, stamp, wanted)
 	ShaderWarmup.write_stamp(stamp, "test|device", {"engine": "other"})
 	var changed_build: ShaderWarmup = make.call()
 	changed_build.begin(true)
@@ -602,6 +604,94 @@ func batch_timed_out(make: Callable, stamp: String) -> void:
 		frames += 1
 	check(stuck.shown > 0 and stuck.capped and not FileAccess.file_exists(WarmNote.path_of(stamp)), "a batch whose wait was given up is not noted")
 	stuck.queue_free()
+	await process_frame
+
+func frames_with(count: Array[int], frames: int) -> void:
+	for frame: int in range(frames):
+		if RenderingServer.render_loop_enabled:
+			count[0] += 1
+		await process_frame
+
+func undrawn(make: Callable, count: Array[int]) -> ShaderWarmup:
+	var pass_of: ShaderWarmup = make.call()
+	pass_of.hold = ShaderWarmup.Hold.BLIND
+	pass_of.draws = func() -> bool: return RenderingServer.render_loop_enabled
+	pass_of.draw_count = func() -> int: return count[0]
+	pass_of.begin(true)
+	var frames: int = 0
+	while pass_of.shown == 0 and frames < 2000:
+		await frames_with(count, 1)
+		frames += 1
+	return pass_of
+
+func pass_undrawn(make: Callable, stamp: String, wanted: int) -> void:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	var loop_before: bool = RenderingServer.render_loop_enabled
+	RenderingServer.render_loop_enabled = true
+	var count: Array[int] = [1]
+	var asked: Array[int] = [0]
+	var covered: ShaderWarmup = await undrawn(make, count)
+	covered.draw_hidden = func() -> void: asked[0] += 1
+	RenderingServer.render_loop_enabled = false
+	await frames_with(count, 2)
+	var shown_before: int = covered.shown
+	await await_until(func() -> bool: return asked[0] > 0, 20.0, "a hidden frame asked for")
+	await frames_with(count, 60)
+	check(shown_before > 0 and shown_before < wanted - 1 and covered.shown == shown_before
+		and covered.shown + covered.skipped + int(covered.progress()["left"]) == wanted,
+		"with nothing drawn in the middle of the pass no kind is ticked off: %d of %d shown, %d left" % [covered.shown, wanted, left_before])
+	check(asked[0] > 0 and covered.holding_load() and not covered.capped and not ShaderWarmup.read_stamps(stamp).has("test|device"),
+		"the pass asks for a hidden frame, holds on, gives up on nothing and writes no stamp")
+	RenderingServer.render_loop_enabled = true
+	var frames: int = 0
+	while covered.holding_load() and frames < 2000:
+		await frames_with(count, 1)
+		frames += 1
+	check(covered.shown + covered.skipped == wanted and int(covered.progress()["left"]) == 0, "drawn again, every kind is shown: %d" % covered.shown)
+	check(not ShaderWarmup.read_stamps(stamp).has("test|device"), "no stamp before the view")
+	covered.view_opening(root)
+	covered.view_built(true)
+	while covered.progress()["active"] and frames < 6000:
+		await frames_with(count, 1)
+		frames += 1
+	await sealed(covered)
+	check(not covered.capped and ShaderWarmup.read_stamps(stamp).has("test|device"), "and only then the stamp is written")
+	covered.queue_free()
+	root.disable_3d = false
+	RenderingServer.render_loop_enabled = loop_before
+	await process_frame
+
+func pass_hidden(make: Callable, stamp: String, wanted: int) -> void:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	var loop_before: bool = RenderingServer.render_loop_enabled
+	RenderingServer.render_loop_enabled = true
+	var count: Array[int] = [1]
+	var covered: ShaderWarmup = await undrawn(make, count)
+	covered.draw_hidden = func() -> void: count[0] += 1
+	RenderingServer.render_loop_enabled = false
+	var frames: int = 0
+	while covered.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	check(covered.shown + covered.skipped == wanted and int(covered.progress()["left"]) == 0 and not covered.capped,
+		"with hidden frames the pass goes on to its end behind a window that is not drawn: %d of %d" % [covered.shown, wanted])
+	covered.view_opening(root)
+	covered.view_built(true)
+	await await_until(func() -> bool: return covered.stage == ShaderWarmup.Stage.OPEN, 20.0, "the view ready to open")
+	for frame: int in range(30):
+		await process_frame
+	check(covered.holding_view() and root.disable_3d and not covered.capped, "the world does not open while nobody can see it")
+	RenderingServer.render_loop_enabled = true
+	frames = 0
+	while covered.holding_view() and frames < 600:
+		await frames_with(count, 1)
+		frames += 1
+	check(not covered.holding_view() and not root.disable_3d and frames < 10, "it opens at once when the window is back (%d frames)" % frames)
+	covered.queue_free()
+	root.disable_3d = false
+	RenderingServer.render_loop_enabled = loop_before
 	await process_frame
 
 func fade_steps(stage: Node, shown_frames: Dictionary[Node, int], faded: float) -> Array[String]:

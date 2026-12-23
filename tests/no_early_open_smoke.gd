@@ -305,18 +305,24 @@ func check_minimised_reveal() -> void:
 	var warmup: Probe = planted(clock)
 	await until_loaded(warmup)
 	var drawing: Array[bool] = [false]
+	var count: Array[int] = [1]
 	warmup.draws = func() -> bool: return drawing[0]
+	warmup.draw_count = func() -> int: return count[0]
+	warmup.draw_hidden = func() -> void: pass
 	var piece := MeshInstance3D.new()
 	piece.set_meta(&"warm_kind", {"m": "no_early_open_kind"})
 	piece.visible = false
 	root.add_child(piece)
+	var shown_before: int = warmup.shown
+	let_pass(warmup, 1)
 	warmup.reveal(piece)
 	let_pass(warmup, COMPILE_S)
-	check(warmup.stage == ShaderWarmup.Stage.REVEAL and warmup.shown == 0 and not piece.visible and not warmup.capped,
-		"a kind is not shown, nor counted as shown, while the window is not drawn")
+	check(warmup.stage == ShaderWarmup.Stage.REVEAL and warmup.shown == shown_before and int(warmup.progress()["left"]) == 1 and not warmup.capped,
+		"a kind is not counted as shown while no frame is drawn")
 	drawing[0] = true
+	count[0] += 1
 	let_pass(warmup, 1)
-	check(warmup.shown == 1 and piece.visible and not warmup.capped, "it is, once it draws again")
+	check(warmup.shown == shown_before + 1 and not warmup.capped, "it is, once a frame was drawn")
 	root.remove_child(piece)
 	piece.free()
 	await let_go(warmup)

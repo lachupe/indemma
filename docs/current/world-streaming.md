@@ -446,8 +446,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   no worker thread in a long run (`WorkerClock.working()`), no pipeline asked for and no room built (the set's wait: no
   marker or round through), for `MOST_MS` = 300 s counted at most 1 s a look; `UNREAD_MOST_MS` = 30 min where the
   threads' clocks cannot be read (off Linux). Time while the window is not drawn (minimised, or the render loop off:
-  `CompileStall.window_draws()`) never counts, and nothing is shown, revealed or opened in it; when drawing comes back
-  the count goes on, a gap between two looks adding at most 1 s. Headless always counts as drawing. A land whose bake is not made yet is waited for
+  `CompileStall.window_draws()`) never counts, and the world is not opened in it; when drawing comes back
+  the count goes on, a gap between two looks adding at most 1 s. Headless always counts as drawing. The pass itself goes
+  on behind such a window: where it needs a drawn frame and none came, it draws one that is not presented
+  (`CompileStall.draw_hidden()`, never measured by `UnseenWindow`). A kind counts as shown, for the progress, the note and
+  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`). A land whose bake is not made yet is waited for
   (`LandBake.compiled_for()`) until it is made, or decided against. Then the log says "gave up", the kinds waited for, and no stamp is written; a land whose
   variants never came draws live. From 10 s on the loading line says what is waited for, or that nothing moves.
 - A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,

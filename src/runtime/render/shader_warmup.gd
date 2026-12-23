@@ -181,7 +181,7 @@ const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the 
 	Stage.HOLD: "the first view's rooms being built", Stage.OPEN: "showing the first view",
 	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown",
 	Stage.JUDGE: "reading the shaders' text"}
-const UNDRAWN_HELD: Array[Stage] = [Stage.ATTACH, Stage.REVEAL, Stage.PLAIN, Stage.HOLD, Stage.OPEN, Stage.STEP]
+const UNDRAWN_HELD: Array[Stage] = [Stage.OPEN, Stage.STEP]
 
 var record_all: bool = false
 ## `--warm-trace`: the pass says what each long frame followed.
@@ -308,7 +308,11 @@ var _settle: bool = false
 var _wait: CompileWait = null
 var threads: WorkerClock = null
 var draws: Callable = CompileStall.window_draws
+var draw_count: Callable = CompileStall.frames_drawn
+var draw_hidden: Callable = CompileStall.draw_hidden
 var _drawing: bool = true
+var _drawn_seen: int = -1
+var _drawn_now: bool = false
 var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
 var _hold_stall: CompileStall = CompileStall.new()
 var _view_made: int = 0
@@ -636,7 +640,7 @@ static func graphics_context() -> String:
 
 func report_kind(phase: String, kind: Dictionary, index: int) -> void:
 	var need := need_of(kind, needs)
-	var left := _queue.size() + _batch.size() + _showing.size() + _later.size()
+	var left := _queue.size() + _batch.size() + _showing.size() + _unfade.size() + _later.size()
 	if phase in ["bind", "show"]:
 		left += 1
 	report_shader(phase, "pass=%s index=%d shown=%d left=%d feature=%s heavy=%s kind=%s" % [
@@ -1199,6 +1203,7 @@ func _free_view() -> void:
 	_building = true
 	_batch.clear()
 	_showing.clear()
+	_unfade.clear()
 	_plain_piece = null
 	if _view != null:
 		_view.free()
@@ -1350,7 +1355,7 @@ func _say_step(word: String, far: float, frame_ms: float) -> void:
 
 func progress() -> Dictionary:
 	var waiting: bool = stage in [Stage.MARK, Stage.HOLD, Stage.OPEN, Stage.STEP]
-	return {"active": stage != Stage.OFF, "left": _queue.size() + _batch.size() + _showing.size() + _later.size(), "warmed": begun, "wanted": true,
+	return {"active": stage != Stage.OFF, "left": _queue.size() + _batch.size() + _showing.size() + _unfade.size() + _later.size(), "warmed": begun, "wanted": true,
 		"piece": _piece, "piece_ms": int(clock_ms.call()) - _wait_since_ms if waiting else 0, "capped": capped, "hung": capped,
 		"counted": false, "pipelines": pipelines_all(), "cold": cold or _cold_so_far(), "holding": holding_view(),
 		"building": stage == Stage.HOLD, "beside": maxi(_batch.size() - 1, 0) if stage == Stage.MARK else 0,
@@ -1370,7 +1375,34 @@ func _process(_delta: float) -> void:
 	process_frame_work(_delta)
 	FrameBudget.end(&"render.shader_warmup")
 
+func _wants_drawn() -> bool:
+	return not _unfade.is_empty() or _plain_piece != null or (stage == Stage.MARK and _marker_wait > 0)
+
+func _see_drawn() -> void:
+	var count: int = draw_count.call()
+	if count == _drawn_seen and _wants_drawn():
+		draw_hidden.call()
+		count = draw_count.call()
+	_drawn_now = count != _drawn_seen
+	_drawn_seen = count
+
+func _count_drawn() -> bool:
+	for piece: Node3D in _unfade:
+		var kind: Dictionary = piece.get_meta(&"warm_kind")
+		_note_shown(kind)
+		_shown_ids.append(kind_id(kind))
+		shown += 1
+	return WarmMaterials.unfade(_unfade)
+
+func _reveal(piece: Node3D) -> void:
+	var kind: Dictionary = piece.get_meta(&"warm_kind")
+	report_kind("show", kind, shown + _unfade.size() + 1)
+	piece.visible = true
+	_unfade.append(piece)
+
 func process_frame_work(_delta: float) -> void:
+	if not leaving():
+		_see_drawn()
 	var began: int = Time.get_ticks_usec()
 	var frame_ms: float = (began - _last_usec) / 1000.0
 	_last_usec = began
@@ -1417,7 +1449,7 @@ func _give_up(before: String) -> void:
 
 func _advance(frame_ms: float) -> void:
 	var now: int = clock_ms.call()
-	WarmMaterials.unfade(_unfade)
+	var again: bool = _drawn_now and _count_drawn()
 	if not _drawing and stage in UNDRAWN_HELD:
 		return
 	match stage:
@@ -1445,12 +1477,12 @@ func _advance(frame_ms: float) -> void:
 			if let_in_pressed and _after_mark == Stage.OPEN:
 				stage = Stage.OPEN
 				return
-			if _after_mark == Stage.REVEAL and _drawing:
+			if _after_mark == Stage.REVEAL and _drawn_now:
 				_bind_ms = maxf(_bind_ms, frame_ms)
 				if _marker_wait > 0:
 					_paced("bound", int(frame_ms))
 			if _marker_wait > 0:
-				if _drawing:
+				if _drawn_now:
 					_marker_wait -= 1
 			elif _overlaps():
 				stage = _after_mark
@@ -1500,6 +1532,17 @@ func _advance(frame_ms: float) -> void:
 					break
 			_mark(Stage.REVEAL, 2, _queue.is_empty())
 		Stage.REVEAL:
+			if not _unfade.is_empty():
+				return
+			if _showing.is_empty():
+				if _batch.is_empty() and _queue.is_empty():
+					_end_set()
+					return
+				_showing = _batch
+				_batch = []
+				if not _queue.is_empty():
+					stage = Stage.ATTACH
+					return
 			if _showed and frame_ms > SLOW_MS:
 				_show = 1
 				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
@@ -1510,30 +1553,13 @@ func _advance(frame_ms: float) -> void:
 			if now < _pause_until_ms:
 				return
 			for index: int in range(mini(_show, _showing.size())):
-				var piece := _showing.pop_front() as Node3D
-				var kind: Dictionary = piece.get_meta(&"warm_kind")
-				report_kind("show", kind, shown + 1)
-				_note_shown(kind)
-				_shown_ids.append(kind_id(kind))
-				piece.visible = true
-				_unfade.append(piece)
-				shown += 1
+				_reveal(_showing.pop_front() as Node3D)
 				_showed = true
 			if _showed:
 				_step_name = "showing %d of a batch" % mini(_show, STEP_MOST)
-			if _showing.is_empty():
-				if not _batch.is_empty() and _queue.is_empty():
-					_showing = _batch
-					_batch = []
-				elif not _queue.is_empty():
-					_showing = _batch
-					_batch = []
-					stage = Stage.ATTACH
-				else:
-					_end_set()
 		Stage.PLAIN:
 			if _plain_piece != null:
-				if not WarmMaterials.compile_only(_plain_piece as GeometryInstance3D, true):
+				if _drawn_now and not again:
 					_plain_piece.visible = false
 					_plain_piece = null
 			elif _queue.is_empty():
@@ -1544,11 +1570,8 @@ func _advance(frame_ms: float) -> void:
 				_stage_root.global_transform = _plain_place()
 				_plain_piece = _make_piece(kind)
 				if _plain_piece != null:
-					report_kind("show", kind, shown + 1)
-					_note_shown(kind)
 					_plain_piece.position = Vector3.ZERO
-					_plain_piece.visible = true
-					shown += 1
+					_reveal(_plain_piece)
 					_step_name = "making and showing one kind in the main view"
 		Stage.CLEAR:
 			_wait_frames += 1
@@ -1709,6 +1732,9 @@ func _end_set() -> void:
 
 func _close() -> void:
 	_building = true
+	_unfade.clear()
+	_batch.clear()
+	_showing.clear()
 	if _view != null:
 		_view.queue_free()
 		_view = null
@@ -1877,12 +1903,15 @@ func let_in() -> void:
 		_wait.finish()
 	if not set_done:
 		var rest: Array[Dictionary] = []
-		for piece: Node3D in _batch + _showing:
+		for piece: Node3D in _unfade + _batch + _showing:
 			if is_instance_valid(piece) and piece.has_meta(&"warm_kind"):
 				rest.append(piece.get_meta(&"warm_kind"))
 		rest.append_array(_queue)
 		rest.append_array(_later)
 		_later = rest
+		_unfade.clear()
+		_batch.clear()
+		_showing.clear()
 		_queue.clear()
 		_kick.clear()
 		print("Shader warm-up: LET ME IN; %d kinds go to the tail after the view." % _later.size())

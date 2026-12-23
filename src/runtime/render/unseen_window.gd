@@ -118,6 +118,8 @@ func pointer_in(inside: bool) -> void:
 
 
 func _on_pre_draw() -> void:
+	if CompileStall.drawing_hidden:
+		return
 	_pre_draw_at = Time.get_ticks_usec()
 
 
