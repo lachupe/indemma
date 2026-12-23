@@ -9,7 +9,7 @@ from bake.layout_py import rect_index as rx
 from bake.layout_py import rule_settings, space_nesting, space_schema
 from bake.layout_py.godot_values import Vector3i
 from bake.room_rules import model_doors
-from bake.room_rules.room_facts import presentation, words
+from bake.room_rules.room_facts import look, presentation, words
 from bake.room_rules.side_records import boundary, door_models, kit_house
 from bake.shared import exit_rule
 
@@ -267,6 +267,8 @@ class MapBuildings:
             and rx.rects_overlap(ml.rect_of(layout, room), ml.rect_of(layout, other))
 
     def housed(self, rid):
+        if self.w.up_a_tree(rid) and look.hollow_room(self.w, rid) and not self.w.resolve(rid).get("building"):
+            return False
         if self.encloses(rid):
             return True
         return kit_house.named_ruin(self.w, [rid]) and asked(self.w, [rid])

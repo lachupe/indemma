@@ -343,7 +343,7 @@ def unstaged(row, cut=None, shells=(), free=None):
     for face in (out.get("faces") or {}).values():
         for field in ("wall", "cover", "flanks", "model"):
             face.pop(field, None)
-        for field in ("depth",) + (("width", "height") if cut else ()):
+        for field in ("depth", "near") + (("width", "height") if cut else ()):
             (face.get("window") or {}).pop(field, None)
         if face.get("frame") in shells and (face.get("window") or {}).get("at"):
             along = 1 if face.get("dir") in ("east", "west") else 0

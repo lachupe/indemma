@@ -552,6 +552,12 @@ func centre_on(view_id: String, body_id: String) -> void:
 			redraw_tile_of(source.cell(id))
 	place_tiles()
 
+func kept_clear() -> Array[Rect2]:
+	var words: Array[Rect2] = []
+	if not large:
+		words.append(get_global_rect())
+	return words
+
 func place(rect: Rect2, open_large: bool, cell: float = 0.0) -> void:
 	var mode_changed: bool = open_large != large or not is_equal_approx(cell, large_cell)
 	var resized: bool = not size.is_equal_approx(rect.size)

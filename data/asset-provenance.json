@@ -28218,7 +28218,8 @@
 			"added": "2026-11-19",
 			"notes": [
 				"150 credits (10 x 15), jobs trees1119-001..010, raw models kept in keep/meshy/trees-1119/; never decimated, smoothing angle 35.",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json."
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json.",
+				"Tree_Broad_Oak_LOD1.glb and _LOD2.glb: made from Tree_Broad_Oak.glb with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of its own sheet."
 			],
 			"imported": "assets/props/meshy-trees-1119",
 			"files": [
@@ -28256,6 +28257,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak.glb",
 					"bytes": 790216,
 					"sha256": "2061a53e861697f59fd85e6ce16f812767a91d8e148671e6513e5714e34b4c43"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD1.glb",
+					"bytes": 142128,
+					"sha256": "3af26d6ecf2ca098e5333764f794049d574106a5cbb3500711b75742c30399b7"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD2.glb",
+					"bytes": 22332,
+					"sha256": "058392019c6b13a900195d46317eabc29454a5b5aa79e4a91c99837e2a6db3e6"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_Image_0.jpg",
@@ -33005,6 +33016,41 @@
 			"notes": [
 				"Geometry, coordinates and vertex shade only, no picture. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/house_parts.py -- --out assets/house_parts",
 				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
+		},
+		{
+			"id": "house-parts-dwarven",
+			"name": "House kit parts of the dwarven family",
+			"author": "modelled by the project with tools/blender/dwarven_gates.py and dwarven_stairs.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/dwarven",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"The stone is cut out of the pictures of wall.glb, gate.glb and gate-ruined.glb of the same kit, the knotwork is drawn from them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/dwarven_gates.py -- --out assets/house_parts/dwarven ; the stair parts the same way with dwarven_stairs.py",
+				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
+		},
+		{
+			"id": "house-parts-elven",
+			"name": "House kit parts of the elven family",
+			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/elven",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_parts.py -- --out assets/house_parts/elven"
 			]
 		},
 		{

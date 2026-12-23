@@ -5,6 +5,7 @@ extends "res://tests/test_support.gd"
 
 const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const SideFillFixture = preload("res://tests/side_fill_fixture.gd")
 
 const BANK_ROOM: String = "12641"
@@ -463,8 +464,9 @@ func check_road(loaded: BakedMapLoad.Loaded) -> void:
 	check(cell == catalogue.coordinate(BANK_ROOM), "The road stays in its map cell")
 	var land := WorldTerrain.new()
 	land.build_rings()
-	check(not land.materials.is_empty() and land.materials[0].shader == WorldTerrain.SHADER,
-		"The terrain's near mesh uses the land shader")
+	var placer: Shader = LandBakeScript.variant("LAND_SAMPLED", GraphicsSettings.effective_land_light() == "natural")
+	check(not land.materials.is_empty() and land.materials.all(func(each: ShaderMaterial) -> bool: return each.shader == placer),
+		"The terrain's rings are built with the land shader of the effective terrain lighting")
 	land.free()
 	check_road_paint(loaded.surface, cell)
 	var leaf: Mesh = NatureMeshes.mesh("tree_broadleaf")

@@ -3,16 +3,19 @@ extends PanelContainer
 
 signal closed
 signal saved(lines: PackedStringArray)
+signal failed(text: String)
 
 const LEVEL_KEEP: int = -1
 
 var fates_source: Callable
-var save_rule: Callable
+var rule_source: Callable
+var save_rules: Callable
 var sample: String = ""
 var ansi: String = ""
 var given: Dictionary = {}
 var editing: Dictionary = {}
-var drop_rule: Callable
+var saving: bool = false
+var _attempt: int = 0
 
 var title := HudStyle.label("Edit Line Fate", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
@@ -92,6 +95,7 @@ func _init() -> void:
 
 func open_for(entry_or_text: Variant, gag: bool = false) -> void:
 	editing = {}
+	_attempt += 1
 	var entry: Dictionary = entry_or_text if entry_or_text is Dictionary else {}
 	var plain: String = str(entry.get("plain", AnsiText.strip(str(entry.get("text", ""))))) if entry_or_text is Dictionary else str(entry_or_text)
 	var fates: LineFates = fates_source.call() if fates_source.is_valid() else null
@@ -111,12 +115,14 @@ func open_for(entry_or_text: Variant, gag: bool = false) -> void:
 	var shown: Dictionary = fates.explain_line(sample, ansi, false, given) if fates != null else {}
 	winner_label.text = winner_words(shown)
 	show_error("")
+	if saving:
+		show_saving()
 	refresh()
 	visible = true
 
 func open_rule(action: Dictionary) -> void:
 	open_for("")
-	editing = action
+	editing = action.duplicate()
 	sample = ""
 	line_label.text = "Editing: %s" % InputProfile.action_line(action)
 	winner_label.text = ""
@@ -174,7 +180,20 @@ func rule_lines() -> Array[Array]:
 	if marks():
 		var rule: Dictionary = {"rule": "mark", "colour": colour_choice(), "bold": bold_box.button_pressed,
 			"attention": attention_button.selected + 1}
+		var slot: int = TypedRead.int_of(editing, "part_slot")
+		rule["part_slot"] = slot if slot in LineFates.slots_of(pattern) else 0
+		rule["part_text"] = TypedRead.text(editing, "part_text")
 		lines.append(["mark", "%s=%s" % [pattern.replace("=", "\\="), InputProfile.mark_words(rule)]])
+	return lines if editing.is_empty() else headed(lines)
+
+func headed(lines: Array[Array]) -> Array[Array]:
+	var label: String = TypedRead.text(editing, "label")
+	var off: String = "" if TypedRead.flag(editing, "on", true) else "-"
+	var labelled: int = maxi(0, lines.find_custom(func(line: Array) -> bool: return str(line[0]) == InputProfile.rule_of(editing)))
+	for at: int in range(lines.size()):
+		var head: String = off + (label if at == labelled else "")
+		if not head.is_empty():
+			lines[at][1] = ">%s %s" % [head, lines[at][1]]
 	return lines
 
 func refresh() -> void:
@@ -189,31 +208,47 @@ func refresh() -> void:
 		match_label.text = "Pattern valid"
 	else:
 		match_label.text = "Matches this line" if fates != null and fates.matches_in(pattern, sample) else "Does not match this line"
-	save_button.disabled = not why.is_empty() or rule_lines().is_empty()
+	save_button.disabled = saving or not why.is_empty() or rule_lines().is_empty()
 
 func show_error(text: String) -> void:
+	HudStyle.tint(error_label, &"warning")
 	error_label.text = text
 	error_label.visible = not text.is_empty()
 
+func show_saving() -> void:
+	show_error("Saving…")
+	HudStyle.tint(error_label, &"text_dim")
+
 func save() -> void:
-	if not save_rule.is_valid():
+	if saving:
+		return
+	if not save_rules.is_valid():
 		show_error("No rules to save to.")
 		return
+	if not editing.is_empty() and rule_source.is_valid():
+		var now: Dictionary = rule_source.call(InputProfile.action_key(editing))
+		editing["on"] = TypedRead.flag(now, "on", TypedRead.flag(editing, "on", true))
 	var lines: Array[Array] = rule_lines()
-	for line: Array in lines:
-		var parsed: Dictionary = InputProfile.parse_rule(str(line[0]), str(line[1]))
-		if parsed.has("error"):
-			show_error("Not saved: %s" % parsed["error"])
-			return
-	if not editing.is_empty() and drop_rule.is_valid():
-		drop_rule.call(editing)
-		editing = {}
+	saving = true
+	save_button.disabled = true
+	show_saving()
+	save_rules.call(lines, editing, answered.bind(lines, _attempt, not editing.is_empty()))
+
+func answered(error: String, lines: Array[Array], attempt: int, edited: bool) -> void:
+	saving = false
+	show_error("")
+	refresh()
+	var here: bool = visible and attempt == _attempt
+	if not error.is_empty():
+		var why: String = "Not saved: %s.%s" % [error, " The old rule stands." if edited else ""]
+		if here:
+			show_error(why)
+		else:
+			failed.emit(why)
+		return
 	var written: PackedStringArray = []
 	for line: Array in lines:
-		var why: String = str(save_rule.call(str(line[0]), str(line[1])))
-		if not why.is_empty():
-			show_error("Not saved: %s" % why)
-			return
 		written.append("#%s %s" % [line[0], line[1]])
 	saved.emit(written)
-	close()
+	if here:
+		close()

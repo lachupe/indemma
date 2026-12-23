@@ -112,7 +112,8 @@ func run() -> void:
 	typed("#quick -pri 12 High=look")
 	typed("#quick -for soon Late=look")
 	typed("#quick -room 5 Lever=pull lever")
-	check(quick.labels().is_empty(), "a line that is no LABEL=COMMAND, a priority off 0 to 9, a time that is no number and the saved forms put no button")
+	typed("#quick -char Lever=pull lever")
+	check(quick.labels().is_empty(), "a line that is no LABEL=COMMAND, a priority off 0 to 9, a time that is no number, a room of no map and a layer with no place put no button")
 
 	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
 	typed("#quick Aa=look a")
@@ -125,6 +126,10 @@ func run() -> void:
 	await settle()
 	check(text_of("Bb") == "F9 · Bb", "a rebound key shows on the button at once: %s" % text_of("Bb"))
 	rebind({"play|F9": "", "play|Alt+2": "#quick 2"})
+	rebind({"play|F9": "look b"})
+	await settle()
+	check(text_of("Bb") == "F9 · Bb" and text_of("Aa") == "Alt+1 · Aa", "a key bound to the command itself comes before the number's: %s / %s" % [text_of("Bb"), text_of("Aa")])
+	rebind({"play|F9": ""})
 	typed("#unquick Aa")
 	check(typed("#quick 2") == ["look b"], "a button keeps its number when another leaves")
 	typed("#quick Cc=look c")
@@ -147,6 +152,7 @@ func run() -> void:
 	typed("#unquick Gg")
 	typed("#quick Hh=look gg")
 	check(typed("#quick 1") == ["look gg"], "another name for the same command answers at once")
+	check_eq(quick.entry_of("Hh").number, 1, "and has the number the command had")
 	quick.put("Ii", "look ii", QuickButtons.PRIORITY_USUAL, INF, {}, "Hh")
 	check(quick.entry_of("Hh") == null and quick.entry_of("Ii").number == 1 and typed("#quick 1").is_empty(),
 		"a button put instead of another has its number, and rests when its command is another")

@@ -15,15 +15,14 @@ const VERBS: Dictionary[String, String] = {
 	MessagePlaces.GOT: "gained", MessagePlaces.REFRESHED: "refreshed", MessagePlaces.LOST: "lost"}
 const COMBAT_NAMES: Dictionary[String, String] = {"poisoned": "poison", "blind": "blindness"}
 
-signal alerted
-
 var affects: CharAffects
 var icons: HudIcons
 var needs: CharNeeds
 var moments: CharMoments
 var combat: CombatFeed
 var gate: SessionGate
-var alert: Callable = Callable()
+var elsewhere: Callable = Callable()
+var reactions: Reactions = ReactionRules.shipped()
 var lines: Array[Dictionary] = []
 var _seen: Dictionary[String, Dictionary] = {}
 var _live_effects: Dictionary[String, bool] = {}
@@ -42,7 +41,7 @@ func _init() -> void:
 	set_process(false)
 
 func bind(source: CharAffects, library: HudIcons, need_source: CharNeeds = null, session_gate: SessionGate = null,
-		alert_to: Callable = Callable()) -> void:
+		shown_elsewhere: Callable = Callable()) -> void:
 	if affects != null and affects.changed.is_connected(on_changed):
 		affects.changed.disconnect(on_changed)
 	if needs != null and needs.changed_need.is_connected(on_need):
@@ -52,7 +51,7 @@ func bind(source: CharAffects, library: HudIcons, need_source: CharNeeds = null,
 	icons = library
 	needs = need_source
 	gate = session_gate
-	alert = alert_to
+	elsewhere = shown_elsewhere
 	if needs != null:
 		needs.changed_need.connect(on_need)
 	_primed = false
@@ -203,18 +202,24 @@ func tell(key: String, phase: String, words: String = "", at: float = -1.0) -> v
 	var places: MessagePlaces = affects.places if affects != null else null
 	if places == null:
 		return
-	var place: String = places.place_of(key, phase)
-	if place == MessagePlaces.ALERT and alert.is_valid():
-		alert.call(words_of({"name": key, "verb": VERBS.get(phase, phase), "count": 1, "words": words}))
-	elif place == MessagePlaces.CHANGE or place == MessagePlaces.ALERT:
-		add(key, VERBS.get(phase, phase), places.critical(key, phase), words, at)
+	var answer: Reactions.Answer = reactions.answer(places.reaction_id(key, phase))
+	reactions.ring(answer)
+	if answer.zone == Reactions.NONE:
+		return
+	var verb: String = VERBS.get(phase, phase)
+	if answer.zone == Reactions.CHANGE or not elsewhere.is_valid():
+		add(key, verb, places.critical(key, phase), words, at, answer.colour)
+	else:
+		elsewhere.call(answer.zone, words_of({"name": key, "verb": verb, "count": 1, "words": words}), answer.colour)
+
+func add_words(words: String, colour: String = "") -> void:
+	add(words, "", false, words, -1.0, colour)
 
 func in_fight() -> bool:
 	return gate != null and gate.fight_in_room()
 
-func add(key: String, verb: String, critical: bool = false, words: String = "", at: float = -1.0) -> void:
-	if critical:
-		alerted.emit()
+func add(key: String, verb: String, critical: bool = false, words: String = "", at: float = -1.0,
+		colour: String = "") -> void:
 	var fighting: bool = in_fight()
 	for index: int in lines.size():
 		var line: Dictionary = lines[index]
@@ -225,13 +230,15 @@ func add(key: String, verb: String, critical: bool = false, words: String = "", 
 			line["born"] = _clock
 			line["words"] = words
 			line["at"] = at
+			line["colour"] = colour
 			if index < lines.size() - 1:
 				lines.remove_at(index)
 				lines.append(line)
 			queue_redraw()
 			set_process(true)
 			return
-	lines.append({"name": key, "verb": verb, "critical": critical, "born": _clock, "count": 1, "words": words, "at": at})
+	lines.append({"name": key, "verb": verb, "critical": critical, "born": _clock, "count": 1, "words": words, "at": at,
+		"colour": colour})
 	if lines.size() == 1:
 		_drift = 0.0
 	elif _drift <= 0.0:
@@ -281,6 +288,12 @@ func line_rect(index: int) -> Rect2:
 			return Rect2(0.0, bottom, size.x, height)
 	return Rect2()
 
+func kept_clear() -> Array[Rect2]:
+	var rows: Array[Rect2] = []
+	for index: int in range(lines.size()):
+		rows.append(get_global_transform() * line_rect(index))
+	return rows
+
 func _draw() -> void:
 	var font: Font = get_theme_default_font()
 	for index: int in range(lines.size() - 1, -1, -1):
@@ -296,6 +309,7 @@ func _draw() -> void:
 		var colour: Color = HudStyle.ink(self, token)
 		if critical:
 			colour = HudStyle.ink(self, &"warning").lightened(0.1)
+		colour = HudStyle.told(str(line["colour"]), colour)
 		colour.a *= alpha
 		var picture: Texture2D = icons.texture(str(line["name"]), "spell") if icons != null else null
 		var icon_box := Rect2(size.x - icon, top + (row - icon) * 0.5, icon, icon)
@@ -327,6 +341,8 @@ func _get_tooltip(at_position: Vector2) -> String:
 	if affects == null:
 		return ""
 	var name_of: String = str(lines[index]["name"])
+	if name_of == str(lines[index]["words"]):
+		return name_of
 	var entry: Dictionary = {}
 	for each: Dictionary in affects.list():
 		if str(each["name"]) == name_of:

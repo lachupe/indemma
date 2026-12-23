@@ -332,7 +332,7 @@ static func _finish(laid: Laid, row: Dictionary) -> void:
 
 
 static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary) -> void:
-	if TypedRead.text(row, "shape") not in ["box", "anchor"]:
+	if TypedRead.text(row, "shape") not in ["box", "anchor", "profile"]:
 		return
 	var spec := piece_for(row, kit)
 	if spec.is_empty() or TypedRead.flag(spec, "hung"):
@@ -382,6 +382,15 @@ static func hang_sign(post: Node3D, emblem: String) -> MeshInstance3D:
 	board.position = Vector3(0, SignKit.INN_POST_HEIGHT - 0.3, SignKit.POST_WIDTH * 0.5)
 	post.add_child(board)
 	return board
+
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for emblem: String in SignKit.PAINTED:
+		var holder := Node3D.new()
+		hang_sign(holder, emblem)
+		drawn.append({"piece": holder})
+	return drawn
 
 
 static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:

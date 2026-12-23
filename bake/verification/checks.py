@@ -60,7 +60,7 @@ STAGES = {
         "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
         "way_in_words", "water_spikes", "places", "storey_seats")),
-    SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "side_rows", "support")),
+    SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "art_walls", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
     PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
     RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "manifest")),
@@ -770,6 +770,14 @@ def verify_door_parts(w, expect):
         expect.note("door_parts", told(part, rows))
 
 
+def verify_art_walls(w, expect):
+    from bake.room_rules import wall_kits
+    from bake.verification import world_rules
+    header, pieces = w.side_pieces()
+    faults = world_rules.art_window_faults(w.edges()["edges"], header, pieces, {wall_kits.kit_file(file) for file in wall_kits.windows()})
+    expect(not faults, told("a wall its words fill with art has no window", faults), "art_walls", len(faults))
+
+
 def verify_masonry(w, expect):
     """Every room the cave shell draws wears its owner's form (bake/cave_shell/masonry.py) or the hand's (data/cave_shell_pilot.json)."""
     from bake.cave_shell import masonry
@@ -807,6 +815,7 @@ SHIPPED = (
     ("footprint_levels", ("heights.json", "planes_faces.json"), verify_footprint_levels), ("frame_water", ("frame_land.bin", EDGE_FILE), verify_frame_water),
     ("hand_receipts", (hand_receipts.FILE,), verify_hand_receipts), ("secret_faces", ("side_pieces.bin", EDGE_FILE), verify_secret_faces),
     ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
+    ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls),
     ("masonry", ("cave_shell.bin",), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
     ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes))
 

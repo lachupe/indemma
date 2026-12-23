@@ -77,7 +77,7 @@ static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var way: Dictionary = map.layout.front_way(id)
 	var front: Dictionary = BuildingFront.of(map, way)
 	var wanted: Array[String] = [PortalIcon.named_model(record), str(record.get("stairwell_model", "")),
-		NatureKit.path_of(str(front.get("model", ""))), NatureKit.path_of(str(front.get("gate", ""))),
+		NatureKit.path_of(str(front.get("model", ""))),
 		NatureKit.path_of(BuildingFront.entrance_of(map, EntranceModels.way_of(map, record, way)))]
 	for path: String in wanted:
 		if path.begins_with("res://") and not path in files and ResourceLoader.exists(path):
@@ -874,7 +874,7 @@ func fit_lid(roof: MapRoof, cluster: Dictionary) -> void:
 	var anchor: String = str(cluster["anchor"])
 	if window == null or not catalogue.layout.realised(anchor) or catalogue.layout.frame_of(anchor) != window.active_frame:
 		return
-	var placed: Transform3D = LidPlacement.lid_transform(catalogue.layout, cluster, window.active_frame, window.origin)
+	var placed: Transform3D = LidPlacement.of_house(catalogue, cluster, window.active_frame, window.origin)
 	placed.origin.y = RectIndex.room_transform(catalogue.layout, anchor, window.active_frame, window.origin).origin.y
 	roof.transform = transform.affine_inverse() * placed
 

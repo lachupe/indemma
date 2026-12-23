@@ -230,7 +230,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	ports.ui.ground_cover.body_room = id
 	ports.ui.lighting.stepped()
 	ports.body.set_came_from(walker.arrival_side(from, id) if crossed else walker.came_in_by(from, id, way))
-	var duration: float = ports.body.timing.observe(Time.get_ticks_msec() if received_ms < 0 else received_ms)
+	var duration: float = ports.body.timing.observe(Time.get_ticks_msec() if received_ms < 0 else received_ms,
+		ports.body.actor.sneaking)
 	if not ports.body_view.peeking:
 		view_room(id, relocate)
 	ports.body.actor.visible = true
@@ -401,7 +402,7 @@ func request_direction(direction: String) -> void:
 	if not target.is_empty() and not door_shut(direction):
 		request_room(target)
 
-## Whether offline a shut door stops a step (Developer › Offline doors stop steps). Off by default: every offline movement goes
+## Whether offline a shut door stops a step (Settings › Gameplay & Discovery › Offline doors stop steps). Off by default: every offline movement goes
 ## through doors (the user, 2026-11-09: "Default - ignore doors for movement", FIX.421); `open` and `close` still turn the leaf.
 var doors_block: bool = false
 

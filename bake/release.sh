@@ -31,7 +31,8 @@
 # After a red step the look-ahead starts (bake/look_ahead.py): the later steps in a throwaway copy, for the list of what else is wrong. The run
 # kept here is not touched by it and resumes as ever; the next --run or landing stops it as soon as its turn comes. A trial (--out) has none.
 #
-# Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage, 75 refused beside a landing package, 143 stopped.
+# Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage or the worktree is not ready, 75 refused beside a landing package or a step's
+# Godot got no slot (the kept run goes on with --resume), 143 stopped.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONHASHSEED=0
@@ -180,6 +181,8 @@ step() {
   if (( code != 0 )); then
     echo "    FAILED (exit $code after $wall s); the end of its log $work/$tag/step.log:" >&2
     tail -n 25 "$work/$tag/step.log" 2>/dev/null | sed 's/^/      /' >&2
+    local refused; refused="$(tools/godot_slot.sh "--refusal=$start" 2>/dev/null)"
+    [[ -z "$refused" ]] || { echo "release.sh: NO SLOT for step $tag: ${refused#*$'\t'}" >&2; exit 75; }
     exit 1
   fi
 }

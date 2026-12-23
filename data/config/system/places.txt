@@ -1,0 +1,19 @@
+# Quick buttons of single rooms: what the room itself shows that can be worked (a lever, a handle, a chain).
+# Each command is the one players noted on the shipped map. Each stands on the quick action bar only in its room.
+# Switch one off in your own file with an empty command, #quick -room ID LABEL=, or by #unquick -room LABEL there.
+
+# A Dark Corridor (the Lhun Valley)
+#quick -room mume:2596294 Pull handle=pull handle
+# Granite Chamber (the Old East Road)
+#quick -room mume:14805821 Pull crank=pull crank
+# Entrance to a Dreadful Cave (the Old East Road)
+#quick -room mume:2569576 Climb hole=climb hole
+# Morbid Throne Hall (the Central Anduin Vale)
+#quick -room mume:16754503 Pull chain=pull chain
+# Cramped Alcove in a Dusty Cellar
+#quick -room mm:113780 Pull lever=pull lever
+# The Ancient Broken Road
+#quick -room mume:6578299 Pull lever=pull lever
+#quick -room mume:10723594 Pull lever=pull lever
+#quick -room mume:14774662 Pull lever=pull lever
+#quick -room mume:15697953 Pull lever=pull lever

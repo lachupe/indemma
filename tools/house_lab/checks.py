@@ -220,7 +220,7 @@ def vertex_faults(doc: dict) -> list[str]:
                 out.append(f"{r['key']} end is marked {kind} but {k} is {v['kind']}")
             if v["part"] is None and margin > 0 and not v["through"]:
                 out.append(f"{r['key']} stops short of {k}, which has no post")
-            out.extend(_stop_faults(r, k, v, at_end=bool(i), margin=margin))
+            out.extend(_stop_faults(r, k, v, at_end=bool(i), margin=margin, depth=doc["inputs"]["wall_depth"]))
             if r["kind"] == "exterior":
                 legs.setdefault(k, set()).add(margin)
     for k, margins in legs.items():
@@ -233,12 +233,11 @@ UNIT = {0: (1, 0), 90: (0, -1), 180: (-1, 0), 270: (0, 1)}
 NORMAL = {0: (0, 1), 90: (1, 0), 180: (0, -1), 270: (-1, 0)}
 
 
-def _band(r: dict, t0: float, t1: float) -> list[float]:
+def _band(r: dict, t0: float, t1: float, depth: float) -> list[float]:
     sx, sz = r["local"]["start"]
     yaw = r["local"]["yaw"]
     ux, uz = UNIT[yaw]
     nx, nz = NORMAL[yaw]
-    depth = P.WALL_DEPTH
     pts = [(sx + ux * t - nx * d, sz + uz * t - nz * d) for t in (t0, t1) for d in (0.0, float(depth))]
     return [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
 
@@ -247,7 +246,7 @@ JOINT_KINDS = ("outside", "inside", "tee")
 
 
 def _grown(r: dict, proud: float, depth: float) -> list[float]:
-    x0, z0, x1, z1 = _band(r, -depth - proud, r["length"] + depth + proud)
+    x0, z0, x1, z1 = _band(r, -depth - proud, r["length"] + depth + proud, depth)
     nx, nz = NORMAL[r["local"]["yaw"]]
     gx, gz = abs(nx) * proud, abs(nz) * proud
     return [x0 - gx, z0 - gz, x1 + gx, z1 + gz]
@@ -278,18 +277,18 @@ def joint_faults(doc: dict) -> list[str]:
     return out
 
 
-def _stop_faults(r: dict, key: str, v: dict, at_end: bool, margin: float) -> list[str]:
+def _stop_faults(r: dict, key: str, v: dict, at_end: bool, margin: float, depth: float) -> list[str]:
     along = "x" if r["local"]["yaw"] % 180 == 0 else "z"
     blocks = ([v["box"]] if v["box"] is not None else []) + [g["box"] for g in v["legs"] if g["axis"] != along]
     length = r["length"]
     lo, hi = (margin, length) if not at_end else (0.0, length - margin)
     out = []
-    solid = _band(r, lo, hi)
+    solid = _band(r, lo, hi, depth)
     for b in blocks:
         if min(solid[2], b[2]) - max(solid[0], b[0]) > 1e-6 and min(solid[3], b[3]) - max(solid[1], b[1]) > 1e-6:
             out.append(f"{r['key']} runs into the post of {key}")
     if margin > 1e-6:
-        reach = _band(r, lo - 0.01, hi) if not at_end else _band(r, lo, hi + 0.01)
+        reach = _band(r, lo - 0.01, hi, depth) if not at_end else _band(r, lo, hi + 0.01, depth)
         if not any(min(reach[2], b[2]) - max(reach[0], b[0]) > 1e-6 and min(reach[3], b[3]) - max(reach[1], b[1]) > 1e-6
                    for b in blocks):
             out.append(f"{r['key']} stops short of the post of {key}")
@@ -622,7 +621,7 @@ def colonnade_faults(doc: dict) -> list[str]:
             return any(abs(a - u) <= GRID and abs(b - v) <= GRID for _, (a, b) in points)
 
         def on_wall(u: float, v: float) -> bool:
-            return any(abs(a - u) <= GRID and abs(b - v) <= float(P.WALL_DEPTH) + 1.0 for _, (a, b) in pilasters)
+            return any(abs(a - u) <= GRID and abs(b - v) <= doc["inputs"]["wall_depth"] + 1.0 for _, (a, b) in pilasters)
 
         every = sorted(c["stations"] + [d["at"] for d in c["dropped"] if d["kind"] == "station"])
         if any(abs(a - b - c["spacing"]) > GRID for a, b in zip(every[1:], every)):
@@ -639,7 +638,7 @@ def colonnade_faults(doc: dict) -> list[str]:
             for wall in (u0, u1):
                 if (round(v, 3), round(wall, 3)) in ends_dropped:
                     continue
-                if not any(abs(b - v) <= GRID and abs(a - wall) <= float(P.WALL_DEPTH) + 1.0 for _, (a, b) in pilasters):
+                if not any(abs(b - v) <= GRID and abs(a - wall) <= doc["inputs"]["wall_depth"] + 1.0 for _, (a, b) in pilasters):
                     out.append(f"{hall}: no pilaster ends the row at {v:g} on the wall at {wall:g}")
         for p, (u, v) in columns:
             if not any(abs(u - s) <= GRID for s in c["stations"]) or not any(abs(v - r) <= GRID for r in c["rows"]):
@@ -1178,7 +1177,7 @@ def floor_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
 def coverage(fixture) -> list[str]:
     out = []
     lines, _, _ = plan_mod.lone_or_rooms(fixture)
-    for result in plan_mod._fits(lines, fixture.family).values():
+    for result in plan_mod._fits(lines, fixture).values():
         if result.ok:
             out.extend(coverage_faults(result))
     return out
@@ -1541,7 +1540,7 @@ def roof_form_faults(doc: dict) -> list[str]:
     covering = P.COVERINGS[roof["covering"]]
     form, axis = roof["form"], roof["axis"]
     ranges = {r["key"]: r for r in roof["ranges"]}
-    depth = float(P.WALL_DEPTH)
+    depth = doc["inputs"]["wall_depth"]
     for f in roof["fields"]:
         rng = ranges[f["range"]]
         deg = math.degrees(math.atan(f["tan"]))

@@ -92,6 +92,7 @@ var anchor_id: String = ""
 var base: float = BASE
 var bearings: Dictionary[String, PackedFloat32Array] = {}
 var bearing: MeshInstance3D
+var wall_head: Dictionary = {}
 var fits_wall_top: bool = false
 var framed: bool = false
 var map_catalogue: MapCatalogue
@@ -645,14 +646,15 @@ func fit_bearings() -> void:
 			bearing.queue_free()
 			bearing = null
 	elif bearing == null:
-		var timber := HouseKitCrown.material_for("timber")
-		add_mesh(mesh, timber, "WallHead")
+		var finish := HouseKitCrown.material_for(TypedRead.text(wall_head, "material", "timber"), TypedRead.text(wall_head, "colour"))
+		add_mesh(mesh, finish, "WallHead")
 		bearing = pieces.back()
+		bearing.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(anchor_id))
 		if faded:
-			if timber is ShaderMaterial and (timber as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
+			if finish is ShaderMaterial and (finish as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
 				bearing.set_instance_shader_parameter("house_cutaway", true)
 			else:
-				bearing.material_override = Chamber.translucent_copy(timber)
+				bearing.material_override = Chamber.translucent_copy(finish)
 	else:
 		bearing.mesh = mesh
 

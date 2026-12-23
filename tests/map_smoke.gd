@@ -189,7 +189,7 @@ func run() -> void:
 	check(app.body_view.current == "90" and app.catalogue.rooms.size() == loaded_rooms, "Failed map load preserves active world")
 	app.contexts.ui.tell("Full map loaded · separate overlay · offline exploration")
 	await settle_scene()
-	check(app.lighting.settings_changed.is_connected(app.remember_settings), "A flashes setting chosen from the Sky menu is remembered")
+	check(app.lighting.settings_changed.is_connected(app.remember_settings), "A flashes setting chosen in Settings is remembered")
 	await pile_checks()
 	await fight_zoom_checks()
 	await moving_wheel_checks()

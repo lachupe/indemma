@@ -72,11 +72,58 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 | Vertex colour | rgb is baked shade and wear, 1 = none, alpha 0 a fine piece the middle level drops. The game writes alpha 0 on authored parts and 1 on boxes, the flag for a shader branch that reads UV0 |
 | Mesh | one untransformed node, closed, no edge open, chamfered by 1 to 2.5 cm with weighted normals |
 | Triangles | beam 48, shutter 200, post 150, window 900, door frame or leaf 600, chimney part 700. One 16 m room of a house 16,000 |
-| Distance | Three levels in the house's own mesh. Near: the parts. Middle, from an error of 2 cm: windows, doors and shutters without their fine pieces (vertex alpha 0 in the file marks them), relief beams as three faces, the rest as the plan's boxes. Far, from 4.5 cm: the plan's boxes, relief beams as one face. A material without fine pieces keeps its whole form at the middle level. A miniature never takes a near mesh: its rows are under every slot's size |
+| Distance | Three levels in the house's own mesh. Near: the parts. Middle, from an error of 2 cm: windows, doors and shutters without their fine pieces (vertex alpha 0 in the file marks them), relief beams as three faces, the rest as the plan's boxes. Far, from 4.5 cm: the plan's boxes, relief beams as one face. A material without fine pieces keeps its whole form at the middle level; a level no smaller than the one before is left out. A miniature never takes a near mesh: its rows are under every slot's size |
 | Memory | A crown and a ground frame are only shown: indexed as the files are, with no copy kept on the CPU (`GpuReadback.add_shown`). Leaves and way-in houses keep theirs, their seats read it |
 | Loading | A house poured while a part is still read carries the files it waits for (`ModelMeshes.mark`), so `StandInRenew` and the side tiles pour it again |
 
 `tests/test_house_parts.py` measures each file against this table.
+
+## Dwarven doorways
+
+A way's opening is a fact of the way. It neither shrinks nor grows because its wall gets another family. The kits `dwarven` and `dwarven_ruined` (`data/props/wall_kits.json`)
+keep their own `gate`, 1.5 m wide, for halls that were always walled. A second piece, `gate_hewn`, stands where the room that owns the wall is cut in living rock, so a hall keeps the
+width of its rock doorways when it gets carved walls. A room is cut in rock when its masonry is `hewn`, or when its reading says so and its place is dressed: `tools/readings_places.py`
+then writes `dressed` beside `worked`. `dressed` changes no wall, ceiling, pillar or stair, only `cut_in_rock()` in `bake/edges/kit_face.py` reads it.
+`wide_open_ways` in the same file gives the wide arch to every open way without a door as well. It is off.
+
+`assets/house_parts/dwarven/gate-wide.glb` and `gate-wide-ruined.glb` are the wide pieces. They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave. Their joints stand at the
+heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
+
+## Dwarven stairs
+
+`assets/house_parts/dwarven/stair-*.glb` (`tools/blender/dwarven_stairs.py`, the stone of the kit's walls): step 2.0 wide, 0.20 x 0.30, its pivot in the middle of the tread's
+top; broken step; cheek 1.0 along the flight; newel; landing 2 x 2. `data/house_kit/dwarven_stairs.json` holds the step, the widths (1.6 narrow, 4.0 ordinary, 0 = the whole side)
+and the words that ask for one. `tools/house_lab/flight.py` lays a flight from rise, width and run: even steps, joints that alternate, and a landing with a turn where the run
+is longer than the room, never a steeper stair. No room draws them yet: the way's record has to carry the flight first.
+
+## Elven roofs
+
+One roof lies over all elven houses that touch, not one lid over each 16 m cell. `data/house_kit/elven_looks.json` names the places, the
+shapes and the covering and paint of each look: grey slate, and white tile where the place reads `white_tile`. A shape is a profile (rise per metre of half width, sag, lift at
+the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `curved` (low and swept, with knobs on the ridge and curled verge
+feet; ADR 0174 keeps this form). `slender` stands ready beside it (steep and straight, plain verge boards, a triple window in the gable, a tall spire). To change, put its name
+in `shape` and run `python3 -m tools.house_lab.elven_roofs`; to compare first, add `--shape slender --out FILE`.
+`tools/house_lab/block_roof.py` plans a block of any outline: the longest runs of cells carry the ridges, a run that ends on another joins it, runs side by side share a
+gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most.
+Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.
+Only rooms with nothing above them get a roof; a room under another storey has none. A house whose planned tiles would come
+up through the floor of any room over or beside it, whatever space that room belongs to, gets no plan as a whole and keeps the older lid (`through_floors`); its neighbours are planned
+without it and close their own side. A lower roof whose gable would stand in an upper storey's wall ends there.
+The roof sits on the highest wall under it. Where a side stands lower (the next room is smaller, the ground falls), the gap is closed in the plan's `wall_head`, the plaster of the gables;
+a plan without one is timber framed and gets a beam. A building's wall keeps its full height beside a terrace: the parapet belongs to the terrace's open sides (`LOWERED` in `bake/edges/kit_face.py`).
+An eave is a `profile` row: the model near by, and from about 30 m its own outline (`points`, `faces`), which stays under the tiles.
+`python3 -m tools.house_lab.elven_roofs` writes `elven_roofs.json`, one row list a room with the rooms its ridge runs on to. Run it after a bake that moves
+those houses: `test_house_drawers_ratchet` plans them anew and names every room whose rows are older than the map or the looks.
+`HouseKitRoofs.over()` draws a lid from it when every open room of the building stands in the plan's `frame`, with the plan's size and neighbours, and leaves the older lid otherwise. Each building draws its own
+share of the block, so entering one house opens only its part.
+
+The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between
+wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot, spire and gable window.
+
+The walls below are the kit `elven_house` of `data/props/wall_kits.json`. `front` names the piece of each 4 m bay of a side that looks at the open, counted from
+both corners inward and begun again when the list ends; a wall between two roofed rooms keeps the kit's ordinary mix. `corner` is the carved pier where two sides meet.
+A windowed bay left beside a way stays a half panel, and a room under the rock keeps its solid wall. A wall the room's words
+fill whole with art (`solid_for_art`) is solid inside and shows blind windows outside; any smaller picture hangs between two windows (`windows`). Any kit can state both. They need a bake.
 
 ## Ceilings
 
@@ -113,7 +160,7 @@ A hand row of `gems_hand.json` with `settlement: true` draws its space from outs
 
 | Part | Rule |
 |---|---|
-| House | `small` of its crown: the coarse form of the crown's own rows, written by the same export (`tools/house_lab/small_form.py`). It stretches to its rooms' rectangles and stands on its room's floor |
+| House | `small` of its crown: the coarse form of the crown's own rows, written by the same export (`tools/house_lab/small_form.py`). It stands on its anchor room's middle and floor, at one scale; the crown is already as large as its room |
 | Colour | one vertex colour a face: the mean of the material's picture (`mean` in `materials.json`) under the house's tint or paint |
 | Ground | the floors of the rooms, with turf relaxed between them down to the hedge. No plinth |
 | Hillside home | a room the bake marks `home`, as in the street: turf over it, a round door on its way's side |
@@ -138,7 +185,16 @@ through the parts table on its wall. When the way's opening is no longer the exp
 exporter (`stood_out`) builds the whole plan that much larger on every side of the building that no roofed room touches, and a frame says how far it stands
 out (`out`). Where two houses meet at a corner only, `standing` lets both step out along one axis and neither along the other, so that no wall enters another
 house's space; it gives up the sides without a street first. On a side with a street before it a house of two storeys or more also gets a jetty of 0.3 m, when wall, jetty and eave of two such houses leave
-the lane open to the sky. The plan's own depths alone say how proud a timber stands. A single house is planned at its room's own size (`size`, in cells).
+the lane open to the sky. The plan's own depths alone say how proud a timber stands.
+
+**A house is planned at the size its room has, and nothing stretches it.** `size` in a crown is the room's size in cells, and every reader takes it from there: `BuildingIndex.fits`
+(a room of another size gets no plan), `LidPlacement.of_house` (a planned lid stands on the middle of its anchor room, unscaled), `SideKitDraw`
+(one ground frame for a side, on the whole side) and `tools/house_lab/plan_audit.py`. A house without a plan keeps `LidPlacement.lid_transform`. A longer wall gets more
+bays: `bay_axes` lays the windows 4.5 to 9 m apart, on the same axes in every storey, with the door on the axis its way has; a side without a street keeps every second one. A house deeper than one roof can span (`WIDEST_RANGE`) carries equal parallel
+ranges. Where a neighbour touches only a part of a side (`held`, `Fixture.party`) that part is bare wall. The live
+ground wall of the free rest still stands 0.46 m outside, so `grounded` plans the ground floor once more on that outline and only the storeys above keep the room's own line; the frame
+stops where the neighbour's wall and jetty begin (`BESIDE_NEIGHBOUR`), and a free strip shorter than a bay stays bare.
+Export again with every change that moves or resizes a room of Bree, in the same commit: `python3 -m tools.house_lab.bree_crowns`. It solves the layout itself (`tools/house_lab/laid_town.py`), so the plans are right before the bake; `python3 -m tools.house_lab.plan_audit` checks them.
 
 ## Named, not modelled yet
 
@@ -146,16 +202,9 @@ Each is a piece slot unless said otherwise, and draws nothing until its row and 
 
 | Slot | Size, pivot | Who writes its row |
 |---|---|---|
-| `eave_run`, `ridge_run` 4.0, `verge_run`, `valley_run`, `hip_run` 2.0 | a run along X, middle at the covering's line, up = the roof's outward normal | the roof plan |
-| `eave_corner`, `spire` | their own size, at the corner of two eaves, at a ridge's end | the roof plan |
 | `aperture` (dwarven 2.4 x 1.2), `window` of a family | a bay, as today's window | the wall plan |
 | `porch` 4.0 x 2.0, `bracket` | the door bay's foot, face line | the wall plan |
 | `ceiling_bay` 4.0 x 4.0, `beam_head`, `skylight` | the middle of the board plane | the room's ceiling |
 | `rib` 1.0 along the arc, `springer` | as a run | the room's ceiling |
-| `stair_step`, `stair_cheek` 1.0, `landing` 2.0 x 2.0, `rail` 2.0 | the middle of the tread, of the flight's line | the way's record, one per way |
+| `rail` 2.0 of a stair | the flight's line | the way's record, one per way |
 | `arch_front` (hobbit), `quoin`, `parapet` | the way record's radius, a stone corner, a battlement run | the wall plan |
-
-**Roofs are planned per joined block, not per cell.** The plan takes the block's outline and gives fields, ridges, valleys and hips, each with one
-profile: `pitch`, `sag`, `lift` at the eave. Flat roofs are `sag` 0. Every edge is written as runs of at most 2 m, each row with the
-pitch and roll of its own chord, so a straight mesh follows the curve: with a sag of 0.6 over 8 m a chord misses it by 4 cm. A
-corner cell therefore owns a valley and a hip and never a pyramid.

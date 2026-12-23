@@ -15,6 +15,7 @@ const BOARDS: Dictionary[String, Texture2D] = {"prancing_pony": preload("res://a
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
+const PROUD: float = 0.46
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
@@ -176,6 +177,7 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 			mat.set_shader_parameter("metres", _as_float(entry.get("metres", 2.0), 2.0))
 			var base_tint := Color(str(entry.get("tint", "ffffff")))
 			var tint: Color = Color(painted) if not painted.is_empty() else base_tint
+			tint *= TypedRead.num(entry, "gain", 1.0)
 			mat.set_shader_parameter("tint", tint)
 			mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
 			mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
@@ -311,6 +313,7 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
 	var any := false
+	var plot := BuildingIndex.plot_of(TypedRead.dict(BuildingIndex.resolved(roof.map_catalogue, "crowns"), roof.anchor_id)) * Grid.SIZE
 	for i: int in roof.rooms.size():
 		var heights: PackedFloat32Array = roof.bearings.get(roof.rooms[i], PackedFloat32Array())
 		for side: int in heights.size():
@@ -323,8 +326,8 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 			var out := MapRoof.offset(step).normalized()
 			var middle := MapRoof.offset(roof.cells[i] - anchor)
 			middle.y = (roof.base + foot) * 0.5
-			middle += out * (Grid.SIZE * 0.5 - 0.18)
-			var size := Vector3(0.32, roof.base - foot, Grid.SIZE) if step.x else Vector3(Grid.SIZE, roof.base - foot, 0.32)
+			middle += out * ((plot.x if step.x else plot.y) * 0.5 - 0.18)
+			var size := Vector3(0.32, roof.base - foot, plot.y) if step.x else Vector3(plot.x, roof.base - foot, 0.32)
 			_append_box(tool, size, Transform3D(Basis.IDENTITY, middle))
 			any = true
 	return GpuReadback.made(tool) if any else null
@@ -531,7 +534,7 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 			_append_shaded(tool, sz, xform, TypedRead.arr(shades, part))
 		else:
 			_append_box(tool, sz, xform)
-	elif kind == "hull":
+	elif kind in ["hull", "profile"]:
 		_append_hull(tool, p.get("points"), p.get("faces"), xform)
 	else:
 		_append_primitive(tool, _primitive_mesh(p, sz), xform)
@@ -664,7 +667,13 @@ class Sheet:
 		arrays[Mesh.ARRAY_COLOR] = tones
 		arrays[Mesh.ARRAY_INDEX] = drawable(near)
 		var mesh := ArrayMesh.new()
-		var levels := {MIDDLE_ERROR: drawable(middle), FAR_ERROR: drawable(far)}
+		var levels := {}
+		var under := drawable(near).size()
+		for level: Array in [[MIDDLE_ERROR, drawable(middle)], [FAR_ERROR, drawable(far)]]:
+			var index: PackedInt32Array = level[1]
+			if index.size() < under:
+				levels[level[0]] = index
+				under = index.size()
 		if pour.only_shown:
 			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
 		else:
@@ -925,6 +934,13 @@ static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB
 static func build(roof: MapRoof, anchor_id: String) -> bool:
 	var crowns := BuildingIndex.resolved(roof.map_catalogue, "crowns")
 	var targets: Array[Dictionary] = []
+	var over: Array[Dictionary] = []
+	if not crowns.has(anchor_id):
+		over = HouseKitRoofs.over(roof)
+	if not over.is_empty():
+		var drawn := draw_plans(roof, HouseKitRoofs.block_of(over, anchor_id), over)
+		HouseKitRoofs.keep_true(roof, over)
+		return drawn
 	if crowns.has(anchor_id):
 		targets.append({"crown": crowns[anchor_id], "shift": Vector3.ZERO})
 	else:
@@ -986,6 +1002,46 @@ static func _vertical_span(p: Dictionary, origin: Vector3) -> Vector2:
 	return Vector2(origin.y - size.y * 0.5, origin.y + size.y * 0.5)
 
 
+static func warm_drawn() -> Array[Dictionary]:
+	var doc: Dictionary = JsonFile.fixed(PATH)
+	var crowns := TypedRead.dict(doc, "crowns")
+	var designs: Dictionary = JsonFile.fixed(RING_PATH)
+	var drawn: Array[Dictionary] = []
+	for faded: bool in [false, true]:
+		var holder := Node3D.new()
+		for anchor: String in crowns:
+			var roof := MapRoof.new()
+			holder.add_child(roof)
+			draw_plans(roof, anchor, [{"crown": TypedRead.dict(crowns, anchor), "shift": Vector3.ZERO}])
+		for design: String in designs:
+			stand_house(holder, design, Vector3.ZERO, design)
+		for node: Node in holder.find_children("*", "Node3D", true, false):
+			if node is MapRoof:
+				(node as MapRoof).set_faded(faded)
+		drawn.append({"piece": holder, "bare": true})
+	var leaves := Node3D.new()
+	for file: String in DirAccess.get_files_at(PLAIN_FOLDER):
+		if file.get_extension() != "json":
+			continue
+		var plan: Dictionary = JsonFile.fixed(PLAIN_FOLDER + file)
+		for part: Array in plan_parts(plan, Panes.new("", false)):
+			if str(part[3]).is_empty():
+				continue
+			var mesh: Mesh = part[0]
+			var material: Material = part[2]
+			var leaf := MeshInstance3D.new()
+			leaf.mesh = mesh
+			leaf.material_override = material
+			leaves.add_child(leaf)
+	drawn.append({"piece": leaves})
+	var portal := PortalIcon.new()
+	for space_id: String in _outer_spaces():
+		build_portal(portal, space_id)
+	portal.set_faded(true)
+	drawn.append({"piece": portal})
+	return drawn
+
+
 static func frame_of(finish: Dictionary, room: String, side: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(TypedRead.dict(TypedRead.dict(finish, "plan"), "frames"), room), side)
 
@@ -1030,6 +1086,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	for entry: Dictionary in targets:
 		var src: Dictionary = entry["crown"]
 		wall_top = maxf(wall_top, _as_float(src.get("wall_top", 0.0)))
+		roof.wall_head = TypedRead.dict(src, "wall_head")
 		var shift: Vector3 = entry["shift"]
 		if src.get("old", false) == true:
 			is_old = true

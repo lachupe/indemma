@@ -59,7 +59,7 @@ need to merge main before its world can be restored. Keep the tracked recipe, ha
   import cache must hold 90% of the main checkout's `.godot/imported` files, each pack 95% of its recorded files, and
   every `native/bin/*.so` of the main checkout must be there. A worktree whose first Godot run made its own nearly
   empty `.godot` is mended by running `tools/worktree_setup.sh` again (it fills, never overwrites). The quick gate and
-  `land.sh` do both steps themselves and stop with exit 75 if the worktree is still not ready.
+  `land.sh` do both steps themselves and stop with exit 5 if the worktree is still not ready.
 - **The native libraries** (`native/bin/lib*.so`) are not in git either: `tools/native_libs.py` (run by
   `tools/worktree_setup.sh`; in the main checkout run it yourself) puts the build for the current sources in place from
   a cache in the git common dir (`.git/indemma-native/`, keyed by the sha256 of `native/<src>/` and the godot-cpp tag),
@@ -89,7 +89,7 @@ Python tools call `store_paths.machine(KEY)`. An environment variable of the sam
 | `SCRATCH` | base folder for temporary files (`TMPDIR` is set to `<base>/<agent>/<session>/<ticket>`); never `/tmp`, a RAM tmpfs that fills | `<storage>/tmp/<agent>/<session>/<ticket>` beside the checkout |
 | `BAKE_WORKERS` | surface-bake processes (`bake/baseline.sh` keeps its own fixed 8) | all cores |
 | `BAKE_JOBS` | the bake's one-core passes side by side: the planes stage's tiles (FEAT.107; the same bytes for any count) | all cores (a laptop that runs hot: fewer); every bake pool takes at most what memory allows beside it (`bake/shared/pool_size.py`: MemAvailable less the pool's reserve (3 GB; the cave shell `GODOT_SLOT_GB`) and less the growth still owed in the Godot slot ledger, where running Godots and live pools both write their promises, over the step's charge or, where larger, its worker peak a release bake measured in `<git common dir>/bake-pools/worker-peaks.json`, PERF.2) |
-| `DEV_MODE` | 1: a game started by `run.sh` starts in developer mode (the Developer menu and the map editor's commands, FEAT.77); never passed to a `--script` run, never read by an exported release | 0 |
+| `DEV_MODE` | 1: a game started by `run.sh` starts with the developer options on (the Settings window's Developer page and the map editor's commands, FEAT.77); never passed to a `--script` run, never read by an exported release | 0 |
 
 The desktop: `GODOT_SLOTS=12`, `NICE=0`, `STAGGER=0`, `SCRATCH=<storage>/tmp`. The thermal and power-profile guards of
 `godot_slot.sh` stay whatever the file says.

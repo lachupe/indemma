@@ -59,7 +59,9 @@ func bind_contexts(contexts: Contexts) -> void:
 func _ready() -> void:
 	if ctx != null and ctx.ui.hud != null:
 		registry = ctx.ui.hud.menu.registry
-		registry.add(&"help.guide", "Game", MENU_WORDS, open_menu, 32)
+		ctx.ui.hud.menu.windows.add("guide", "Guide", open_menu, close, func() -> bool: return mode == MENU) \
+			.when(func() -> bool: return not walking(), "the Guide is on its first walk")
+		registry.add(&"help.guide", "Game", MENU_WORDS, ctx.ui.hud.menu.windows.open.bind("guide"), 32)
 		if not save.is_valid():
 			save = ctx.ui.remember_settings
 		if opens_by_itself:

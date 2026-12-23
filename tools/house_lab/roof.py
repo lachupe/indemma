@@ -139,6 +139,7 @@ class RoofBuilder:
                  pitch: float, eave: Fraction, covering: P.Covering):
         self.b = None
         self.fixture = fixture
+        self.m = m
         self.rooms = rooms
         self.form = form
         self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else None, list(fixture.rooms), fixture.roof_bands)
@@ -212,7 +213,7 @@ class RoofBuilder:
     def extent(self, r: Range) -> tuple[float, float]:
         return float(r.u0) - self.outreach(r, 0), float(r.u1) + self.outreach(r, 1)
 
-    def hip_fits(self, r: Range, idx: int) -> bool:
+    def hip_fits(self, r: Range, idx: int, twins_too: bool = False) -> bool:
         at = r.u0 if idx == 0 else r.u1
         if (r.kind != "gable" or self.form not in ("gable", "low") or r.ends[idx] != "free" or self.flush("u", idx, at)
                 or self.stepped(r, idx)):
@@ -221,15 +222,20 @@ class RoofBuilder:
         if length < half or ((r.key, 1 - idx) in self.ends and length < 2 * half):
             return False
         zone = sorted((float(at), float(at) + (1 if idx == 0 else -1) * half))
-        return not any(kind != "eave" and a < zone[1] - 1e-9 and c > zone[0] + 1e-9
+        return not any(kind != "eave" and not ((twin := self.twin(r, side)) and (twins_too or (twin.key, idx) in self.ends)) and a < zone[1] - 1e-9 and c > zone[0] + 1e-9
                        for side in (-1, 1) for a, c, kind in self.pieces(r, side))
+
+    def twin(self, r: Range, side: int) -> Range | None:
+        edge = r.v1 if side > 0 else r.v0
+        return next((n for n in self.ranges if n is not r and n.height == r.height and n.kind == "gable" and (n.u0, n.u1) == (r.u0, r.u1)
+                     and n.v1 - n.v0 == r.v1 - r.v0 and (n.v0 if side > 0 else n.v1) == edge), None)
 
     def choose_ends(self, word: str) -> None:
         if word not in P.ROOF_ENDS[1:]:
             return
         for r in self.ranges:
             for idx in (0, 1):
-                if self.hip_fits(r, idx):
+                if self.hip_fits(r, idx, True):
                     self.ends[(r.key, idx)] = word
         changed = True
         while changed:
@@ -376,7 +382,8 @@ class RoofBuilder:
             inward, at = (1 if idx == 0 else -1), float(r.u0 if idx == 0 else r.u1)
             plane = planes[("end", idx)]
             knee = self.knee(r, idx, hr)
-            poly = H.lowest(self.poly(lo, hi, float(r.v0) - eaves[-1], float(r.v1) + eaves[1]), plane,
+            wide = [0.0 if self.twin(r, side) else eaves[side] for side in (-1, 1)]
+            poly = H.lowest(self.poly(lo, hi, float(r.v0) - wide[0], float(r.v1) + wide[1]), plane,
                             [p for k, p in planes.items() if k != ("end", idx)])
             if not poly:
                 continue
@@ -432,7 +439,7 @@ class RoofBuilder:
                 key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
                 step = self.gable_step(r, idx)
                 outer = u - inward * step
-                band = sorted((outer, outer + inward * float(P.WALL_DEPTH)))
+                band = sorted((outer, outer + inward * float(self.m.wall_depth)))
                 window = self.gable_window(r, idx, hr)
                 v0, v1 = float(r.v0), float(r.v1)
                 parts = [("", v0, v1, r.top, None)] if window is None else [
@@ -547,7 +554,7 @@ class RoofBuilder:
         else:
             spans = self.spans(r, r.high, lambda h: h == r.height)
         vr = float(r.v0 if r.high < 0 else r.v1)
-        depth = float(P.WALL_DEPTH)
+        depth = float(self.m.wall_depth)
         inner = hr - depth * tan
         v = vr - r.high * depth / 2
         for a, c in spans:
@@ -564,7 +571,7 @@ class RoofBuilder:
     def parapet_ring(self, r: Range, hr: float, theta: float, storey: int) -> None:
         surface = hr + self.thick / math.cos(theta)
         top = surface + float(P.ROOF_PARAPET)
-        depth = float(P.WALL_DEPTH)
+        depth = float(self.m.wall_depth)
         edges = []
         for side in (-1, 1):
             for a, c in self.spans(r, side, lambda h: h < r.height):
@@ -666,7 +673,7 @@ class RoofBuilder:
         face = self.gable_face(outer, vr, inward)
         key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
         side = self.frame.name(("u", idx))
-        alone = bool(self.gable_step(r, idx)) or F.sill_top(self.b, r.top - float(P.STOREY), r.top) is None or any(word == side for word, _, _ in self.fixture.touch)
+        alone = bool(self.gable_step(r, idx)) or F.sill_top(self.b, r.top - float(P.STOREY), r.top) is None or any(word == side for word, _, _ in (*self.fixture.touch, *(self.fixture.party if r.height == 1 else ())))
         members = F.gable(half, r.top, hr, r.top + knee if knee else hr, window, alone, self.fixture.face.pattern)
         F.lay(self.b, face, key, members, {"rule": "timber framing on the gable end", "range": r.key}, storey, "roof", "lid")
         if window is None:

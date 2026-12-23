@@ -23,6 +23,7 @@ room's side.
 from __future__ import annotations
 
 from bake.coarse_plan import plan_world as pw
+from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL
 
 EPS = 1e-6
@@ -540,14 +541,10 @@ def edges_of(by_key, pieces):
 
 def faces_of(key):
     """The faces [(room, side)] a side's key names ("a:north|b:south", a lone face "a:north|"), or None for any other key. One rule instead of
-    a list of pseudo-key prefixes: a pseudo side the run lays beside a real one ("dress:<key>:top", "steps:<key>", "ring:...", "lip:...",
-    "rest:...") names no face of its own, so it is no second key on its side's line (exits3's release bake, 2026-12-03: 90 T10 were sides
+    a list of pseudo-key prefixes: a pseudo side the run lays beside a real one ("dress:<key>:top", "steps:<key>", "ring:...", "lip:..."
+    or a rest) names no face of its own, so it is no second key on its side's line (exits3's release bake, 2026-12-03: 90 T10 were sides
     read against their own canyon dress and bank steps)."""
-    parts = [f for f in key.split("|") if f]
-    faces = [f.split(":") for f in parts]
-    if not faces or len(faces) > 2 or any(len(f) != 2 or not f[0] or f[1] not in pw.SIDES for f in faces):
-        return None
-    return faces
+    return None if side_key.is_rest(key) else side_key.sides_of(key) or None
 
 
 TWIN = "twin"
