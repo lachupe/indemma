@@ -8,9 +8,9 @@ const ABOUT: String = "#inspect WHAT [ARGS]: what the client knows and shows, re
 const ROWS_MOST: int = 200
 const ROW_LONGEST: int = 1000
 
-static func text_of(told: Dictionary) -> String:
+static func text_of(told: Dictionary, asked: String = "#inspect") -> String:
 	if told.has("error"):
-		return "#inspect: %s" % told["error"]
+		return "%s: %s" % [asked, told["error"]]
 	var rows: PackedStringArray = []
 	for key: Variant in told:
 		var held: Variant = told[key]

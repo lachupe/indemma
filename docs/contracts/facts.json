@@ -1150,6 +1150,24 @@
    "state": "open"
   },
   {
+   "id": "bridge.pier_face",
+   "sees": "how far in from its bank the solid end of a bridge stands at the water of the room under it, so that a way out of that room drawn in the bridge's end (the bake's abutment_opening) stands on that face and is never buried in the pier: measured on the meshes of the deck as drawn, BridgeAbutment.DEPTH at the least (FIX.1533)",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/bridge_face.gd:over",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/cave_mouth.gd:build_cave"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cave_mouths_smoke.gd"
+   ],
+   "drawn_check": "tests/cave_mouths_smoke.gd (under every bridge look the opening's dark is in sight from the middle of the room below)",
+   "ticket": "FIX.1533",
+   "state": "settled"
+  },
+  {
    "id": "bridge.arch",
    "sees": "how far a held bridge's deck over a river rises in its middle (its bank cannot rise to it): toward BRIDGE_CLEARANCE over the water's surface (its reach's level), a low arc of its span at most, and at least to bridge.passage's floor; a deck its banks rise to does not arch (it stands level at its passage)",
    "stage": "3 bake Python",
@@ -5749,14 +5767,15 @@
   },
   {
    "id": "client.inspector",
-   "sees": "whether another session may look into and drive the running game: only with the developer options on (off as shipped), only from this machine; the sign on screen while it is attached and a line in the terminal for everything it does; what passed between MUME, the core and the screen in the last ten minutes, pass phrase and account name masked (FEAT.720)",
+   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737)",
    "stage": "game runtime",
-   "owner": "src/runtime/app/inspector_attach.gd:InspectorAttach",
+   "owner": "src/runtime/app/game_hands.gd:GameHands",
    "record": "",
    "readers": [
-    "src/runtime/app/inspector.gd",
+    "src/runtime/app/command_runner.gd",
     "src/runtime/app/map_explorer.gd",
-    "tools/play_driver.gd"
+    "tools/play_driver.gd",
+    "tools/play_server/way_in.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -5764,8 +5783,8 @@
     "tests/inspector_smoke.gd",
     "tests/test_play_server.py"
    ],
-   "drawn_check": "tests/inspector_smoke.gd (the sign, the terminal's lines, nothing while the options are off)",
-   "ticket": "FEAT.720",
+   "drawn_check": "tests/inspector_smoke.gd (the answers, the terminal's lines, what is refused)",
+   "ticket": "FEAT.737",
    "state": "settled"
   },
   {
@@ -5921,6 +5940,37 @@
    "state": "settled"
   },
   {
+   "id": "placed.word",
+   "sees": "the word a thing in a container or a worn thing is named by in a command (\"helm\", \"2.ring\"), and whether there is one: after a put or a wear a word the moved thing shares with another is not sent until that container or the equipment is listed again",
+   "stage": "game runtime",
+   "owner": "src/runtime/data/item_classifier.gd:sure_in",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory_model.gd",
+    "src/runtime/hud/subject_verbs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "target_in\\((model\\.|char_items\\.)?equipment\\b",
+     "allow": [
+      "src/runtime/hud/inventory_model.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1518",
+     "sample": [
+      "classifier.target_in(model.equipment, index)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/inventory_model_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_model_smoke.gd check_contained_order(), check_worn_order() (every word given after recorded puts and wears, against the list MUME gave next)",
+   "ticket": "FIX.1518",
+   "state": "settled"
+  },
+  {
    "id": "carried.word",
    "sees": "the word a carried thing is named by in every command the client sends (\"helm\", \"2.helm\"), and whether there is one: after any change MUME counts anew, so until the inventory is listed again only a thing whose word no other carried thing answers to keeps it, and the inventory and shop windows say \"Reading your inventory again…\" for the rest",
    "stage": "game runtime",
@@ -6006,8 +6056,7 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "src/runtime/session/link_thread.gd",
-      "src/runtime/app/inspector_attach.gd"
+      "src/runtime/session/link_thread.gd"
      ],
      "known": [],
      "removed_by": "PERF.90"
@@ -11049,7 +11098,7 @@
   },
   {
    "id": "sound.world_source",
-   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
+   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a missile blow also as its flight, halfway between shooter and target where both have a figure, for the same time; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
    "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.*; data/config/system/reactions.txt (the sound of each event); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
@@ -11262,7 +11311,7 @@
   },
   {
    "id": "sound.mob_voice",
-   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never), except that a blow at the hard-blow threshold always cries as mob.hurt.<voice>.heavy (the hurt cry louder and lower where the voice has no heavy take); played at the mob by FightSounds (sound.world_source)",
+   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never), except that a blow at the hard-blow threshold always cries as mob.hurt.<voice>.heavy (the hurt cry louder and lower where the voice has no heavy take); two more moments only for a voice with a reactions line of its own, never its kind's: notice, once when a known creature of the room turns on the player (again after it left or fought someone else or nobody for 60 s; not on entering, never with its attack cry within 4 s), and idle, one creature of the room at random, awake and in no fight, first 10 to 40 s after the room fills and then every 30 to 90 s, while the player is in no fight and at most four voices sound; played at the mob by FightSounds (sound.world_source)",
    "stage": "game runtime",
    "owner": "src/runtime/audio/mob_voices.gd:voice_of",
    "record": "data/audio/mob_cries.json",
@@ -11281,9 +11330,10 @@
     }
    ],
    "guards": [
-    "tests/mob_voices_smoke.gd"
+    "tests/mob_voices_smoke.gd",
+    "tests/fight_sounds_smoke.gd"
    ],
-   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; FightSounds makes the shot and drops others' cries in a busy fight)",
+   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; FightSounds makes the shot and drops others' cries in a busy fight); tests/fight_sounds_smoke.gd (notice, idle and the missile's flight, from the room's own packages)",
    "ticket": "FEAT.551",
    "state": "open"
   },
