@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_leaf_seat.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.907 — A door stands in a wall that was never laid: one owner for a face's wall, and the door's seat (475 of 1893 leaf ways)
@@ -125,3 +126,14 @@ extras() at every bake; `python3 -m pytest tests/test_leaf_seat.py` on main: 29 
 Wanted before closing: development pictures of today's main for the three ticket examples, from each way's two rooms at eye height in
 daylight: 8044 east (8044:east|97059:west, rivendell-2 / dwarven-council), 96845 north and 113317 north. Pass: the leaf stands in a laid
 wall or course on its seat face, not alone in open land.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_leaf_seat.py
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
