@@ -41,17 +41,18 @@ A bake (8f, then 9 to 12) and a look at the pictures.
 
 ## Decisions and evidence
 
-- Roads: only the shader's limits change, 0.3 to 0.6 becomes 0.1 to 0.35, both times sqrt(8 / texel) past 8 units; `arda.py` stays, as an edit there wakes step 5 and most of the bake.
-- Open water: designed and modelled, not built. Design and numbers: storage/topics/bree-finish/1223/bake-186.md.
+- Roads: the near levels keep their limits (0.3 to 0.6). Where a texel is over 1 unit the shader compares a point's road share with the highest one round it. `arda.py` stays, as an edit there wakes step 5 and most of the bake.
+- Open water: a shallow's marshiness goes over its kind in the 8g grounds raster; the cover pass's alpha is the open-water share. A river's room counts double, three times at 32 units a texel: rivers win over marsh, so 102 of 339 marsh rooms read as marsh there (75 before).
+- Numbers: storage/topics/bree-finish/1223/bake-186.md.
 
 ## Handoff / resume
 
-Updated: 2026-12-23 CET
-Commit: the roads part is on `bake/atlas-water-roads-186-1223`
-Implemented: whole roads
-Validation: Python tests; no bake and no picture yet
-Next action: build the open-water share for the bake after
-Blockers / unverified: the look of the roads near and far
+Updated: 2026-12-24 CET
+Commit: 81df7a977b on `bake/atlas-water-roads-186-1223`, both parts
+Implemented: whole narrow far roads; the baked open-water share
+Validation: Python tests, red without the change; Godot tests on the rented machine: see the numbers file
+Next action: land it together with the next bake (8g, 8f, 9 to 12), then look at the pictures
+Blockers / unverified: must not land without the bake (far marshes would read as open water); the look of roads and marshes
 
 ## Found, 2026-12-23
 
