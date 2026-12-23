@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1290"
+owner: "unassigned"
 request_id: "33e2862a2c446348af3bce4e478a6e7b"
 requested_at: "2026-11-28T01:07:12Z"
 implementers: ["432b166b-41e1-4a6d-b3e7-1eeddedad4ea", "mapedit-1290"]
-stage: "in-progress"
-branch: "claude/mapedit-1290-0f63ab"
-worktree: "mapedit-1290-0f63ab"
-assignment: {"session": "432b166b-41e1-4a6d-b3e7-1eeddedad4ea", "name": "mapedit-1290", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1290-0f63ab", "branch": "claude/mapedit-1290-0f63ab", "started": "2026-12-23T18:57:50Z"}
 ---
 
 # MAPEDIT.1290 — this room in the room w s w is strange. why do we have it?
