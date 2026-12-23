@@ -16,6 +16,8 @@ One start that stopped in the warm-up stored it off for good, so every later sta
    Compatibility, with the warm-up on.
 4. The setting is `shader_warm_up`; the old `warm_up` is not read, so an off stored by an older version no longer counts.
 5. `--warm-up=on|off` still decides for one run.
+6. The load waits for the whole pass, however long it takes. It is let go only when no kind was shown and no pipeline asked for 300 s
+   (this session's, from the same words: the flat 300 s cut the laptop's first start at 144 of 287 kinds while it was compiling).
 
 ## Why
 Without it the shaders compile under the player's feet.

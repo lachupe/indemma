@@ -37,3 +37,6 @@ Deep: one start on the laptop that logs warm-up=on.
 - The user's words say "only": the Radeon Pro 5300M row (FIX.996) and the processor rows lose their `off` too. FIX.996's logs put the crash
   in the land bake's first draw, after the compiling, but the tester's working combination had the warm-up off among three changes; not tried since.
 - The retry before safer graphics is this session's: without it one killed start would drop the player to Minimum.
+- 2026-12-23, laptop, 13:29 start at 0206afb274: warm-up on, 0 errors (FIX.1555 holds at render scale 0.7), cut by the flat cap at 144 of 287 kinds.
+  One batch with the terrain and terrain_land kinds ran into the 120 s wait and memory rose from 6.4 to 15.4 GB; why those compile so slowly is not looked at.
+- Remaining: `tools/lib/surface_rises.gd` WAIT_MOST_MS still counts a flat 420 s, so `perf_tour.sh --rises` can end red on a cold laptop.
