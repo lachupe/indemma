@@ -137,7 +137,9 @@ static func submerge(root: LocalSpaceRoot, origin: Vector3i) -> void:
 		held += inward * back
 	icon.scale *= minf((surface - bed - SUBMERGED_CLEAR) / (box.end.y * icon.scale.y), 1.0)
 	icon.position += held - icon.transform * front
-	icon.position.y = (root.transform.affine_inverse() * Vector3(0.0, bed, 0.0)).y
+	var where: Placement.Spot = Placement.spot(Callable())
+	where.level = (root.transform.affine_inverse() * Vector3(0.0, bed, 0.0)).y
+	Placement.place(icon, where, Placement.Footing.WALL)
 
 ## How far in from the room's side line bank_to_shore() looks for the bank's foot, and its step.
 const SHORE_REACH: float = 8.0
