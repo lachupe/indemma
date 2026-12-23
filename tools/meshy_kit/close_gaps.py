@@ -11,7 +11,11 @@ pieces to it.
 
   tools/meshy_kit/close_gaps.py IN.glb OUT.glb
 """
-import argparse, json, os, sys
+import argparse
+import json
+import os
+import sys
+
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -130,7 +134,7 @@ def close(points, normals, uvs, faces, views=VIEWS):
         if not hole.any(): continue
         for k, (moved, winding) in enumerate(copies):
             found, near, _ = first_hits(moved, winding, view_of(*at), fronts_only=True, centre=points)
-            for t, much in zip(*np.unique(found[~hole & (depth > -np.inf) & (near > depth + proud)], return_counts=True)):
+            for t, much in zip(*np.unique(found[~hole & (depth > -np.inf) & (near > depth + proud)], return_counts=True), strict=True):
                 hides[(k, int(t))] = hides.get((k, int(t)), 0) + int(much)
             hit = np.where(near[hole] > depth[hole] + deep, found[hole], -1)
             for t in np.unique(hit[hit >= 0]):

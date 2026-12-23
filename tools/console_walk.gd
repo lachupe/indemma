@@ -10,7 +10,7 @@ extends SceneTree
 # The unpair line is printed only where the scene is drawn: under --headless nothing is paired with a light, so run it
 # off screen in a virtual display for that line, and headless for the leaks alone:
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --script tools/console_walk.gd -- --map=$(tools/store_paths.py map) [--route=NAME,...] [--limit=600] [--frames=6] [--orphans]
 #   ./run.sh --headless --script tools/console_walk.gd -- --map=...
 #

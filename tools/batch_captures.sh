@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The off-screen capture set of TODO P.1 (docs/current/world-streaming.md, "Batching"): the poses every batching landing is
-# compared on, with batching on and off, in both renderers. Off screen only: the capture console (tools/capture_console.gd, FEAT.355) under xvfb-run,
+# compared on, with batching on and off, in both renderers. Off screen only: the capture console (tools/capture_console.gd, FEAT.355) under tools/xvfb.sh,
 # through tools/godot_slot.sh (NICE, a timeout, one machine-wide slot). Nothing opens on the screen.
 #
 #   tools/batch_captures.sh OUT_DIR [fp|gl] [--map=/path/adra.xml] [--views=p1-bree,p1-bree-eyes] ['#console line' ...]
@@ -56,6 +56,6 @@ engine=()
 mkdir -p "$out"
 abs="$(cd "$out" && pwd)"
 { printf '%s\n' "${rest[@]}" "${poses[@]}"; } | grep -v '^$' > "$abs/capture-script.txt"
-GODOT_SLOT_TIMEOUT="${GODOT_SLOT_TIMEOUT:-1500}" xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY \
+GODOT_SLOT_TIMEOUT="${GODOT_SLOT_TIMEOUT:-1500}" tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY \
   tools/godot_slot.sh ./run.sh --display-driver x11 "${engine[@]}" --fixed-fps "${CAPTURE_FPS:-30}" --script tools/capture_console.gd -- \
   --map="$map" --out="$abs" --size=1280x800 --capture-script="$abs/capture-script.txt"

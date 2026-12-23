@@ -1214,7 +1214,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             etype, state, family, by, flank = said_wall[0], "none", CATALOGUE[said_wall[1]][0] if said_wall[1] in CATALOGUE else "wall", "words", None
         kind = hand[0] if hand else said_wall[1] if said_wall else sm.kind(world, faces_of(world, e), family, FAMILY_KIND)
         holed = dug_front(e) and family in WALL_COURSE_FAMILIES and by != "words"
-        bare = walled != "lay" and not said_wall and not hand and not secret and (holed or not door and side_miniature.open_out(world, e) and not is_land(kind))
+        bare = walled != "lay" and not said_wall and not hand and not secret and (holed or (not door and side_miniature.open_out(world, e) and not is_land(kind)))
         if bare:
             flank, free = None, True
         width = small.front_width(world, e, width, length)

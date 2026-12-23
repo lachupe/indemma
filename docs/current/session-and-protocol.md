@@ -212,6 +212,14 @@ ends the doubt; the answer to a quiet read asked before the latest change is pas
 without an open window: 3 s after the change, once the gate for automatic commands is open, as a quiet read (`quiet` >= 1)
 or a plain `inventory`; after two listings cut short it stops, and the window says to type `inventory`.
 
+**What a container holds and what is worn, and their words (FIX.1518).** `examine` lists a container's newest thing first
+(44 of 45 puts in 1,088 recorded logs) and keeps the order of the rest; `look in` groups and sorts, so there a word several
+things answer to is never sent. A worn thing takes the first free place of its slot, right hand before left, and which place
+is free the list does not say. So `InventoryModel` keeps the names whose place is not known (`unplaced`, `unplaced_worn`) from
+the put, wear, wield, hold or light until that container's or the equipment's next list; a get or remove of one of several things of
+one name counts too where the copies stand apart (a room's container keeps the same in `RoomContents.looked`). A bag that moves takes what its namesakes' tabs held with it. `ItemClassifier.sure_in()` then gives a word only where none of those names answers to it, or the one thing
+that does is the one moved; every other thing keeps its number. The window lists again by itself what has a thing without a word.
+
 ## Gags and Highlights
 
 The Log is MMapper's ranked feed (`ImportantLog`, `MMapper.Log.Line`, [spec §37](../specs/mmapper_frontend_protocol_spec.md#37-the-prioritised-log-mmapperlog));

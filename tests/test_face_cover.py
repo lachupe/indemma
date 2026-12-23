@@ -251,7 +251,7 @@ class TheWallAcrossTheWay(unittest.TestCase):
             for way in ({}, {"doorway": {"file": "dungeonkit/gate", "opening": {"width": 2.7, "height": 3.4, "depth": 1.1}}}):
                 rec = self.rec(owner, **way)
                 span = side_kits.wall_span(rec, self.KEY)
-                own, other = (side_pieces.kit_across(rec, self.KEY, self.side(), d) for d in (deep, thin))
+                own, other = (side_pieces.kit_across(rec, self.KEY, self.side(), d, 0.0) for d in (deep, thin))
                 self.assertGreater(span[owner], side_kits.LINING_DEPTH)
                 self.assertEqual((own["depth"], other["depth"]), (side_kits.LINING_DEPTH, span[owner]))
                 self.assertEqual(own["reach"], other["reach"][::-1])

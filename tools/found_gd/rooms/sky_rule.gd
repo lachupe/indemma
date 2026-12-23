@@ -84,6 +84,15 @@ func every_way(_room: Variant) -> Array:
 func sunlit(room: Variant) -> bool:
 	return reads_sun and sundeath(room) == "SUNDEATH"
 
+static func open_rooms() -> Dictionary:
+	var doc: Variant = JsonFile.fixed(HOUSE_TYPES)
+	return TypedRead.dict(TypedRead.dict_of(doc), "open") if doc is Dictionary else {}
+
+static func open_keys() -> String:
+	var keys: Array = open_rooms().keys()
+	keys.sort()
+	return ",".join(PackedStringArray(keys))
+
 func open_by_hand(_room: Variant) -> bool:
 	return false
 
@@ -392,9 +401,7 @@ class OnLayout extends SkyRule:
 	func open_by_hand(room: Variant) -> bool:
 		if catalogue == null or not catalogue.rooms.has(str(room)):
 			return false
-		var doc: Variant = JsonFile.fixed(HOUSE_TYPES)
-		var open: Dictionary = TypedRead.dict(TypedRead.dict_of(doc), "open") if doc is Dictionary else {}
-		return open.has(catalogue.stable_key(str(room)))
+		return open_rooms().has(catalogue.stable_key(str(room)))
 
 	func beside_moved() -> bool:
 		var on: MapLayout = layout if layout != null else catalogue.layout if catalogue != null else null

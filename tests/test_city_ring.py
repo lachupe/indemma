@@ -1240,7 +1240,7 @@ class TownCourse(unittest.TestCase):
 
     def floors(self, **floors):
         from bake.edges import doorway_openings
-        return mock.patch.object(doorway_openings, "document", lambda: {"floors": floors})
+        return mock.patch.object(doorway_openings, "document", return_value={"floors": floors})
 
     def test_an_assembly_with_its_own_floor_goes_down_whole_and_its_wall_stays(self):
         from bake.side_pieces import model_floor
@@ -1436,7 +1436,7 @@ class TownCourse(unittest.TestCase):
         self.assertEqual([faces[f]["cover"]["of"] for f in "ab"], ["ring", "ring"])
         bay = faces["b"]["cover"]["bay"]
         self.assertEqual((bay["of"], bay["family"], bay["kit"], bay["width"], bay["height"]), ("kit", "worked", "numenorean", 8.0, 4.15))
-        self.assertEqual(bay["reach"], sp.kit_across(rec, "r:south|", g, "south")["reach"])
+        self.assertEqual(bay["reach"], sp.kit_across(rec, "r:south|", g, "south", 0.0)["reach"])
         self.assertEqual(faces["b"]["cover"]["span"][0], 0.0, "the ring's wall stands outside the bay")
         self.assertNotIn("bay", faces["a"]["cover"], "the ring's own depth fills the outer face's half")
         rows = json.loads(json.dumps(dict(world["way_sides"]["outside:north|r:south"], leaf={"kind": "none"})))

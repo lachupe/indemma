@@ -16,8 +16,8 @@ extends "res://tests/test_support.gd"
 # under xvfb-run on this machine's NVIDIA card both get the GPU (Vulkan and OpenGL 3.3), not a software renderer.
 #
 #   ./run.sh --headless --script tests/shader_compile_smoke.gd -- --map=<map>      (the language only)
-#   env -u WAYLAND_DISPLAY xvfb-run -a ./run.sh --script tests/shader_compile_smoke.gd -- --map=<map>
-#   env -u WAYLAND_DISPLAY xvfb-run -a ./run.sh --rendering-method gl_compatibility \
+#   env -u WAYLAND_DISPLAY tools/xvfb.sh ./run.sh --script tests/shader_compile_smoke.gd -- --map=<map>
+#   env -u WAYLAND_DISPLAY tools/xvfb.sh ./run.sh --rendering-method gl_compatibility \
 #       --rendering-driver opengl3 --script tests/shader_compile_smoke.gd -- --map=<map>
 #
 # `tests/run_all.sh --tier=capture` makes the three xvfb runs (tests/tiers.txt: shader_compile_smoke@forward_plus,
@@ -92,8 +92,8 @@ func run() -> void:
 	var method := RenderingServer.get_current_rendering_method()
 	print("Shader compile smoke: display %s, rendering method %s, driver %s, adapter %s" % [DisplayServer.get_name(),
 			method, RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name()])
-	if not headless and not "xvfb-run" in OS.get_environment("XAUTHORITY") and not "--allow-window" in OS.get_cmdline_user_args():
-		check(false, "Not under xvfb-run: this test would open a window on the screen; run it under xvfb-run -a (or pass --allow-window)")
+	if not headless and OS.get_environment("INDEMMA_XVFB").is_empty() and not "xvfb-run" in OS.get_environment("XAUTHORITY") and not "--allow-window" in OS.get_cmdline_user_args():
+		check(false, "Not on a virtual display: this test would open a window on the screen; run it under tools/xvfb.sh (or pass --allow-window)")
 		finish()
 		return
 	var wanted := option("renderer")

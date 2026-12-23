@@ -410,7 +410,7 @@ class RoomTilesTables(unittest.TestCase):
         self.doors = {("10", "11"): "closed", ("12", "13"): "closed"}
         self.code = "ab" * 32
         self.declared = {"data/vocab/words.json": "1" * 64}
-        self.stop_after = None
+        self.stop_after, self.written = None, 0
         paths.scratch()
         for target, name, value in ((produce.subprocess, "Popen", self.shard), (kinds, "code_stamp", lambda: {"src/x.gd": self.code}),
                                     (produce.manifest, "step_data", lambda _step: dict(self.declared)), (keyed_table, "path_of", self.table_path),
@@ -430,6 +430,8 @@ class RoomTilesTables(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             fresh = path.with_suffix(".new")
             fresh.write_text(json.dumps(doc))
+            self.written += 1
+            os.utime(fresh, ns=(self.written, self.written))
             fresh.replace(path)
         (self.world / "edges.var").write_text(repr(sorted(self.doors.items())))
         (self.world / "heights.var").write_text(repr(sorted(self.heights.items())))

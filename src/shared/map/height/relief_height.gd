@@ -10,6 +10,8 @@ static func relief_height(relief: PackedFloat32Array, local: Vector2) -> float:
 static func lift_height(relief: PackedFloat32Array, local: Vector2) -> float:
 	if relief.size() < ReliefMaths.LIFT_AT + 9:
 		return 0.0
+	if ReliefMaths.built_floor(relief):
+		return ReliefMaths.built_lift(relief, ReliefMaths.LIFT_AT, local)
 	var lift: float = ReliefMaths.lift_lie(relief, local)
 	var ways: int = ReliefMaths.way_bits(relief)
 	if ways == 0 or relief[2] < 0.0:
