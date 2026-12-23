@@ -39,3 +39,7 @@ Drawn run of 2026-12-22 (PERF.206): explorer.dial 0.9 to 2.3 ms in every settled
 ## Handoff / resume
 
 Built on perf/208-dial-dirty-1223 @ 9276a8129a (pushed, not handed over): words are laid and held sizes worked out only when an input changes; the review's F1 (small-prop detail) and F2 (hidden plate that stopped processing) are fixed. Smoke tests/dial_settled_smoke.gd: red on the old code, on a camera-key-only design and without the landmark sizing. Rank counts were already skipped in a settled view; per-room counting in DialRanks.keep() is not built. Not verified: the settled explorer.dial of a drawn run at 8778 and 6321, before and after.
+
+## Note 2026-12-23
+
+Landed: 9276a8129a is on main through the merge 40d1367f30 (2026-12-23 18:32). Still open: the ms saved in a drawn run, whether the skip really happens in play, and mounted riders. To be measured together with PERF.212.
