@@ -61,3 +61,7 @@ The user asked (2026-12-12): "Landmark ticket present? Model request present?" S
 ## Note 2026-12-22
 
 2026-12-22: the stand-in gate arch at 18516 is taken out again (89250b8e59): it stood loose on open ground, against the user's rule of 2026-12-17 'Never put a single archway anywhere. Never' (ADR 0427). Open: the gates of Isengard in a ring wall and Orthanc behind them, both waiting for the models of FEAT.72. The guard tower's entrance stays in the package. Visual acceptance: pending.
+
+## Aligned with House kit 2026-12-24
+
+House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
