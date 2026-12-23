@@ -36,7 +36,8 @@ static func load_rules() -> bool:
 	for row: Variant in _rules.get("kinds", []):
 		var pattern := RegEx.create_from_string("(?:%s)(?!%s)" % [row["words"], _rules["not_before"]])
 		if pattern != null and pattern.is_valid():
-			_kind_rules.append({"kind": str(row["kind"]), "words": pattern, "sided": bool((row as Dictionary).get("sided", false))})
+			_kind_rules.append({"kind": str(row["kind"]), "words": pattern, "sided": bool((row as Dictionary).get("sided", false)),
+				"built": bool((row as Dictionary).get("built", false))})
 	_up_words = RegEx.create_from_string(str(_rules.get("up", "\\bup\\b")))
 	_down_words = RegEx.create_from_string(str(_rules.get("down", "\\bdown\\b")))
 	_door_rules.clear()
@@ -170,9 +171,12 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 			gather(catalogue, other, opposite, candidates)
 	var door: bool = "DOOR" in flags
 	var result: Dictionary = {"door": door}
-	if not candidates.is_empty():
-		var best: Dictionary = candidates[0]
-		for candidate: Dictionary in candidates:
+	var spoken: Array[Dictionary] = candidates.filter(func(candidate: Dictionary) -> bool: return not bool(candidate["aside"]))
+	if spoken.is_empty() and not (door or "CLIMB" in flags or not deck.is_empty()):
+		spoken = candidates
+	if not spoken.is_empty():
+		var best: Dictionary = spoken[0]
+		for candidate: Dictionary in spoken:
 			if better(candidate, best):
 				best = candidate
 		var sentence: String = str(best["sentence"])
@@ -248,13 +252,16 @@ static func gather(catalogue: MapCatalogue, id: String, direction: String, into:
 			var score: int = 2 if mine and not theirs else (1 if mine == theirs else 0)
 			if score == 0 and other_way:
 				continue
+			var level: bool = not says_up and not says_down and RoomProps.directions_in(said).any(
+				func(side: String) -> bool: return MapPresentation.visible_exit(room["exits"].get(side, {})))
 			if where == "name" and score > 0:
 				score += 1
 			for priority: int in range(_kind_rules.size()):
 				var found: RegExMatch = (_kind_rules[priority]["words"] as RegEx).search(said)
 				if found != null and not (score == 0 and bool(_kind_rules[priority]["sided"])):
 					into.append({"score": score, "priority": priority, "kind": _kind_rules[priority]["kind"],
-						"room": id, "where": where, "match": found.get_string(), "sentence": sentence.strip_edges()})
+						"room": id, "where": where, "match": found.get_string(), "sentence": sentence.strip_edges(),
+						"aside": level and not bool(_kind_rules[priority]["built"])})
 
 static func sentences(text: String) -> PackedStringArray:
 	var result: PackedStringArray = []
