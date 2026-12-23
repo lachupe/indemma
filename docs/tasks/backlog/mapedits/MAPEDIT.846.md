@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+blocked_on: "user"
 ---
 
 # MAPEDIT.846 — 119318 east: Before a Crevasse, its level may belong to the same instance as the rest
@@ -64,3 +65,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-834 gone (2026-12-01)
 ## Status 2026-12-23
 
 Waits on the user: keep the place as it is, or make the 13-room broken-road level an instance too.
+
+## Question for the user
+
+- Keep the place as it is, with the entrance you called proper, or make the 13-room broken road below an instance too? Recommended: keep it.
