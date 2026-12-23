@@ -117,3 +117,7 @@ Final tip 84fd77540f, solved again after the review's two corrections (113593 st
 ## Hand-over withdrawn, 2026-12-23
 
 The lead withdrew the PLEASE LAND of dde5120e61. Bake (message 24af108cce26): the base 240a21927b is dead, it stops at step 5h and bends the whole map (17054 floors). So every before/after floor noted above (120824 14.6, the 684 moves, the odd steps of FIX.1584) was solved on a bent base and is not reliable as a number. The rule, the hand rows, the list of 51 and the code review do not depend on the base. Next: when FIX.1347's cured tip merge/water-1347-on-bake153-1223 (4350ccc8f3 or its successor) has a green gate and a review, merge it in, solve before and after once on it, check 120824 and 113593, 118185, 120279, 101725/101726, 21636, have the new table reviewed, gate, hand over again.
+
+## Solved again on the cured base, 2026-12-23
+
+Now fix/1385-beside-a-hill-1223 @ ede953d5e6, with FIX.1347's cured tip 4350ccc8f3 merged in. Before 4350ccc8f3, after ede953d5e6: 120824 22.3 to 14.6, no lift; 120823 14.3; 120825 13.5; 684 of 27604 rooms move more than 0.3 (392 up, 292 down), none unexplained. The before equals FIX.1347's own whole-map floors on that tip in all 20609 comparable rooms (to 0.0005). The withdrawn floors were not bent after all: their inputs were older than the seven dry rooms, so nothing was dried; the numbers noted above, and FIX.1584 and MAPEDIT.598, stand. Room 7658 needs no workaround any more.
