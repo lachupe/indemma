@@ -748,6 +748,7 @@
   {
    "model": "res://assets/creatures/tripo/Dunland_Chieftain_Tripo.glb",
    "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
    "mobs": [
     "orkish chieftain"
    ],
