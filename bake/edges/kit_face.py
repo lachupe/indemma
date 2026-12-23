@@ -12,7 +12,7 @@ from bake.room_rules.room_facts import look, wear as room_wear
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
-from bake.room_rules.side_records import boundary
+from bake.room_rules.side_records import boundary, geometry, split_way
 
 PARAPET_LOW = 1.6
 CREST_LOW = 1.2
@@ -641,13 +641,44 @@ def tower_leaf():
     return doorway_openings.leaves()[model_file(wall_kits.leaf_path(wall_kits.leaf_from({"leaf": gate_tower.LEAF})))]
 
 
+def of_rock(file):
+    return file.startswith(str(wall_kits.packs()["natural"]) + "/")
+
+
+def built_face(face):
+    return bool(face) and face.get("family", "") != "natural" and wall_kits.base(str(face.get("kit", ""))) != "natural"
+
+
+def wall_gates(record, wall):
+    stands = way_piece({**record, "kit_a": wall, "kit_b": {}, "owned_by": None, "side_kit": ""}, str(wall.get("family", "")), "gate")
+    wide = []
+    if stands["own"] and wall_kits.has_piece(stands["kit"], "gate_hewn"):
+        wide = [{**stands, "piece": "gate_hewn", "file": model_file(wall_kits.path_of(stands["kit"], "gate_hewn"))}]
+    return [made for made in [stands, *wide] if made["file"] and not of_rock(made["file"])]
+
+
+def from_its_wall(record, way):
+    faces = {"a": record.get("kit_a") or {}, "b": record.get("kit_b") or {}}
+    wall = faces[wall_kits.standing_face(faces)]
+    one_arch_for_a_rock_face = record.get("laid_apart") and not all(built_face(face) for face in faces.values() if face)
+    if not of_rock(way.get("file", "")) or not built_face(wall) or one_arch_for_a_rock_face:
+        return way
+    for stands in wall_gates(record, wall):
+        file = worn_file(record, stands)
+        opening = doorway_openings.of(file)
+        if opening and opening["width"] >= width_of(way):
+            return {**way, "piece": "gate", "file": file, "family": str(wall.get("family", "")), "kit": stands["kit"], "arch": file,
+                    "of": stands["piece"], "opening": opening, "drawn": doorway_openings.drawn_file(file)}
+    return way
+
+
 def doorway(record):
     if record.get("holds"):
         leaf = tower_leaf()
         return {"piece": gate_tower.KIND, "holds": record["holds"], "file": "", "family": family_of(record), "kit": "", "arch": "", "of": "", "drawn": "",
                 "opening": {"width": 2.0 * leaf["width"], "height": leaf["height"], "depth": leaf["depth"], "shape": leaf["shape"]}}
     ways = [doorway_in(record, family) for family in [family_of(record)] + [face["across"] for face in owner_first(record) if face.get("across")]]
-    return max(ways, key=width_of)
+    return from_its_wall(record, max(ways, key=width_of))
 
 
 def doorway_in(record, family):
@@ -741,15 +772,25 @@ def wear(step, record, narrowing):
     return True
 
 
-def stand(record, narrowing, holds=""):
+def laid_apart(step, record):
+    from bake.edges import frames
+    rooms = [rid for rid in (str(record.get(face, "")) for face in ("a", "b")) if rid in step.catalogue.rooms]
+    if len(rooms) < 2:
+        return False
+    layout = step.layout
+    rows = {rid: [*frames.laid_rect(*geometry.piece_rect(layout, rid)), layout.storey_of(rid)] for rid in rooms}
+    return split_way.apart(record, {rid: layout.frame_of(rid) for rid in rooms}, rows, {})
+
+
+def stand(record, narrowing, holds="", apart=False):
     if record["kind"] not in ("closed", "void"):
-        record["doorway"] = doorway({**record, "narrows": narrowing, "holds": holds})
+        record["doorway"] = doorway({**record, "narrows": narrowing, "holds": holds, "laid_apart": apart})
     elif void_way(record):
         record["doorway"] = doorway({**record, "kind": "opening", "narrows": narrowing})
     blind_arch = blind(record)
     if blind_arch:
         record["blind"] = blind_arch
-    record["climb_doorway"] = climb_doorway(record)
+    record["climb_doorway"] = climb_doorway({**record, "laid_apart": apart})
 
 
 def annotate(step, record):
@@ -757,4 +798,4 @@ def annotate(step, record):
         return
     narrowing = narrows(step, record)
     if wear(step, record, narrowing):
-        stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys))
+        stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys), laid_apart(step, record))
