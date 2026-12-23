@@ -10,12 +10,13 @@ verification: {"test": "Rock words or no floor words give a road room no ruts, t
 topic_plan: "self"
 fast_check: "test_road_ruts.py"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/1451-road-ruts-1223"
-worktree: "mume3d-bf-1451"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1451", "branch": "fix/1451-road-ruts-1223", "started": "2026-12-23T22:25:55Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "10679a01e50d", "verdict": "land", "check": ["test_road_ruts.py"], "source": "<storage>/topics/bugfixing-1223/review-1451.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5"
+worktree: "mume3d-bf-1451"
+stage_note: "In the Bugfixing group for the next bake, handed to Bake. Reviewed LAND."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1451", "branch": "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5", "started": "2026-12-23T23:56:49Z"}
 ---
 
 # FIX.1451 — 68 Moria road rooms whose words name rock or no floor keep cart ruts
