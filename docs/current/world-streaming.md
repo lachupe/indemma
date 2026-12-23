@@ -436,15 +436,23 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   refuses a run with a DRAW compile, with `surface_long` or `unheld` under `--caches=warm`, and a GPU tour on Forward+
   or Mobile whose counter never ran ("unmeasured"); on Compatibility or headless it only says so.
 - Why a SURFACE compile came in play: `tools/perf_tour.sh --rises` (`tools/lib/surface_rises.gd`; it runs in the tour
-  only and writes no table row, because its looks lengthen frames). Before each draw it reads the pieces added since the
-  last one. When the counter rises it prints a `SURFACE_RISE` line with the kinds the warm-up lacks and their scripts,
-  and tells them to the owner of "drawn but not held". The cause is `added` (a piece came complete with such a kind),
-  `late` (a standing piece got one after it was added) or `other` (no such kind: a held kind asked for another
-  pipeline, or a piece `kinds_of()` cannot read). `TOUR_WARM` then also carries, in frames, `rise_added`, `rise_late`,
-  `rise_other`, `rise_with_new` and `rise_without_new` (whether any piece was added in that frame), with `rise_before`
-  (pipelines before the walk) and `rise_look_ms`. The walk begins only once the warm-up, the pipeline cache's save after
-  it and the start are over; `RISES_START` says so (`ended`, `kinds`, `capped`, `settled_ms`). After `SET_CAP_MS` +
-  `VIEW_CAP_MS` of waiting the tour ends red instead. A skipped warm-up is not waited for.
+  only and writes no table row, because its looks lengthen frames).
+  - The walk begins only once the warm-up, the pipeline cache's save after it and the start are over; `RISES_START`
+    says so (`ended`, `kinds`, `capped`, `settled_ms`). After `SET_CAP_MS` + `VIEW_CAP_MS` of waiting the tour ends red
+    instead. A skipped warm-up is not waited for.
+  - Before each draw it reads the pieces added since the last one. When the counter rises it looks over the whole tree,
+    prints a `SURFACE_RISE` line with the kinds the warm-up lacks and their scripts, and tells them to the owner of
+    "drawn but not held".
+  - The cause is `added` (a piece came complete with such a kind), `late` (a standing piece got one after it was
+    added), `both`, or `other` (no such kind: a held kind asked for another pipeline, or a piece `kinds_of()` cannot
+    read). A cause is a suspect found by kinds and timing, not something the engine says.
+  - `SURFACE_QUIET` is a frame whose added pieces brought such a kind without a SURFACE rise: a mesh made from surfaces
+    asks for its pipelines at creation, which the engine counts as MESH (`mesh`, from the frame before to the next).
+  - Each line judges the frame `frame`, `frame_ms` long. `after_look=1`: that frame held a look over the tree, so its
+    length says nothing of a compile. `look_ms` is all the tool's own time in it.
+  - `TOUR_WARM` then also carries `rise_` words: frames by cause (`added`, `late`, `both`, `other`), `quiet`, `with_new`
+    and `without_new` (rises with or without any new piece), pipelines `before` the walk, `mesh` pipelines in it, and
+    `look_ms` over the run.
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never

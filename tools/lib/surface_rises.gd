@@ -4,9 +4,10 @@ const NAMED_MOST: int = 8
 const WAIT_MOST_MS: int = ShaderWarmup.SET_CAP_MS + ShaderWarmup.VIEW_CAP_MS
 
 var label: String = ""
-var frames: Dictionary[String, int] = {"added": 0, "late": 0, "other": 0, "with_new": 0, "without_new": 0}
+var frames: Dictionary[String, int] = {"added": 0, "late": 0, "both": 0, "other": 0, "quiet": 0, "with_new": 0, "without_new": 0}
 var before: int = 0
 var look_usec: int = 0
+var line: String = ""
 var _root: Node = null
 var _warm: ShaderWarmup = null
 var _met: Dictionary[String, bool] = {}
@@ -15,6 +16,13 @@ var _added: Array[Dictionary] = []
 var _new: int = 0
 var _surface: int = 0
 var _surface_long: int = 0
+var _mesh_before: int = 0
+var _mesh: int = 0
+var _mesh_rose: int = 0
+var _drawn: int = 0
+var _process_usec: int = 0
+var _looked: bool = false
+var _own_usec: int = 0
 
 
 static func waiting_for(warm: ShaderWarmup, starting: bool) -> String:
@@ -30,16 +38,27 @@ static func start_words(warm: ShaderWarmup, settled_ms: int) -> String:
 		warm.shown, warm.total, warm.skipped, int(warm.capped), int(warm.warm_start), settled_ms]
 
 
+func mesh_pipelines() -> int:
+	return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH)
+
+
 func begin(root: Node, warm: ShaderWarmup, run_label: String) -> void:
 	_root = root
 	_warm = warm
 	label = run_label
+	var began: int = Time.get_ticks_usec()
 	before = warm.play.counts["surface"]
 	_surface = before
 	_surface_long = warm.play.counts["surface_long"]
 	for id: String in warm.known:
 		_met[id] = true
 	unmet_standing()
+	_mesh_before = mesh_pipelines()
+	_mesh = _mesh_before
+	_drawn = Engine.get_frames_drawn()
+	_process_usec = warm._last_usec
+	_looked = true
+	_own_usec = Time.get_ticks_usec() - began
 	root.get_tree().node_added.connect(_node_added)
 	RenderingServer.frame_pre_draw.connect(before_draw)
 
@@ -50,10 +69,21 @@ func end() -> void:
 
 
 func before_draw() -> void:
+	var began: int = Time.get_ticks_usec()
+	line = ""
+	var mesh: int = mesh_pipelines()
+	var mesh_rose: int = mesh - _mesh
+	var judged: String = "frame=%d after_look=%d look_ms=%.1f frame_ms=%.1f mesh=%d" % [_drawn, int(_looked), _own_usec / 1000.0,
+		(_warm._last_usec - _process_usec) / 1000.0, _mesh_rose + mesh_rose]
 	var surface: int = _warm.play.counts["surface"]
 	var surface_long: int = _warm.play.counts["surface_long"]
-	if surface > _surface:
-		_tell(surface - _surface, surface_long > _surface_long)
+	_looked = surface > _surface
+	if _looked:
+		_tell(judged, surface - _surface, surface_long > _surface_long)
+	elif not _added.is_empty():
+		frames["quiet"] += 1
+		line = "SURFACE_QUIET %s %s new=%d added_kinds=%d %s" % [label, judged, _new, _added.size(), names_of(_added)]
+		print(line)
 	_surface = surface
 	_surface_long = surface_long
 	_added.clear()
@@ -64,6 +94,12 @@ func before_draw() -> void:
 			_new += 1
 			_added.append_array(unmet_of(piece))
 	_arrived.clear()
+	_mesh = mesh
+	_mesh_rose = mesh_rose
+	_drawn = Engine.get_frames_drawn()
+	_process_usec = _warm._last_usec
+	_own_usec = Time.get_ticks_usec() - began
+	look_usec += _own_usec
 
 
 func unmet_of(piece: GeometryInstance3D) -> Array[Dictionary]:
@@ -96,14 +132,23 @@ static func script_of(node: Node) -> String:
 
 static func cause_of(added: int, late: int) -> String:
 	if late > 0:
-		return "late"
+		return "both" if added > 0 else "late"
 	return "added" if added > 0 else "other"
+
+
+static func names_of(found: Array[Dictionary]) -> String:
+	var named: PackedStringArray = []
+	for each: Dictionary in found.slice(0, NAMED_MOST):
+		var kind: Dictionary = each["kind"]
+		named.append("%s by %s" % [ShaderWarmup.kind_id(kind), each["by"]])
+	return "; ".join(named) if not named.is_empty() else "no kind the warm-up lacks"
 
 
 func words() -> String:
 	var said: PackedStringArray = ["rise_before=%d" % before]
 	for word: String in frames:
 		said.append("rise_%s=%d" % [word, frames[word]])
+	said.append("rise_mesh=%d" % (mesh_pipelines() - _mesh_before))
 	said.append("rise_look_ms=%.0f" % (look_usec / 1000.0))
 	return " ".join(said)
 
@@ -113,18 +158,16 @@ func _node_added(node: Node) -> void:
 		_arrived[node.get_instance_id()] = true
 
 
-func _tell(pipelines: int, long: bool) -> void:
-	var began: int = Time.get_ticks_usec()
+func _tell(judged: String, pipelines: int, long: bool) -> void:
 	var late: Array[Dictionary] = unmet_standing()
 	var cause: String = cause_of(_added.size(), late.size())
 	frames[cause] += 1
 	frames["with_new" if _new > 0 else "without_new"] += 1
-	var named: PackedStringArray = []
-	for found: Dictionary in late + _added:
-		var kind: Dictionary = found["kind"]
+	var late_kinds: int = late.size()
+	late.append_array(_added)
+	for each: Dictionary in late:
+		var kind: Dictionary = each["kind"]
 		_warm.note(kind)
-		if named.size() < NAMED_MOST:
-			named.append("%s by %s" % [ShaderWarmup.kind_id(kind), found["by"]])
-	look_usec += Time.get_ticks_usec() - began
-	print("SURFACE_RISE %s cause=%s pipelines=%d long=%d new=%d late_kinds=%d added_kinds=%d %s" % [label, cause, pipelines, int(long),
-		_new, late.size(), _added.size(), "; ".join(named) if not named.is_empty() else "no kind the warm-up lacks"])
+	line = "SURFACE_RISE %s cause=%s %s pipelines=%d long=%d new=%d late_kinds=%d added_kinds=%d %s" % [label, cause, judged, pipelines,
+		int(long), _new, late_kinds, _added.size(), names_of(late)]
+	print(line)

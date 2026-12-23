@@ -15,6 +15,13 @@ class PlantedRise extends WarmPlayCount:
 		return {"draw": 1, "surface": 0, "canvas": 0}
 
 
+class PlantedMeshes extends SurfaceRises:
+	var asked: int = 0
+
+	func mesh_pipelines() -> int:
+		return asked
+
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -32,6 +39,8 @@ func run() -> void:
 	surface_inside_and_after_the_warm_up(budget)
 	canvas_counted_not_red()
 	surface_rises_by_cause()
+	surface_rises_read_apart()
+	a_quiet_kind_is_told()
 	the_walk_waits_for_the_start()
 	budget.unshare()
 	if shared_before != null:
@@ -166,6 +175,70 @@ func surface_rises_by_cause() -> void:
 	rises.before_draw()
 	check(rises.frames["other"] == 1 and rises.frames["with_new"] == 2,
 		"a rise beside a new piece of a known kind is not laid on that piece: %s" % rises.words())
+	rises.end()
+	stage.free()
+	warm.free()
+
+
+func surface_rises_read_apart() -> void:
+	var warm := started()
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var empty := MeshInstance3D.new()
+	stage.add_child(empty)
+	warm._last_usec = 1000000
+	var rises := SurfaceRises.new()
+	rises.begin(root, warm, "smoke")
+	warm._last_usec = 1010000
+	rises.before_draw()
+	stage.add_child(boxed(plain(BaseMaterial3D.CULL_FRONT, BaseMaterial3D.SHADING_MODE_UNSHADED)))
+	rises.before_draw()
+	empty.mesh = BoxMesh.new()
+	empty.material_override = plain(BaseMaterial3D.CULL_DISABLED, BaseMaterial3D.SHADING_MODE_UNSHADED)
+	warm.count_play(rise(0, 2, 0), LONG_MS)
+	warm._last_usec = 1050000
+	rises.before_draw()
+	check(rises.frames["both"] == 1 and rises.frames["late"] == 0 and rises.frames["added"] == 0,
+		"a rise with an added and a late kind is laid on both, not on the late one alone: %s" % rises.words())
+	check(rises.line.contains("cause=both") and rises.line.contains("late_kinds=1 added_kinds=1"), "its line counts both: %s" % rises.line)
+	check(rises.line.contains("after_look=0") and rises.line.contains("frame_ms=40.0") and rises.line.contains("frame=%d " % Engine.get_frames_drawn()),
+		"a rise after a frame without a look can be judged by its frame's milliseconds: %s" % rises.line)
+	warm.count_play(rise(0, 1, 0), LONG_MS)
+	warm._last_usec = 1110000
+	rises.before_draw()
+	check(rises.line.contains("cause=other") and rises.line.contains("after_look=1") and rises.line.contains("frame_ms=60.0"),
+		"the frame that held the look says so, its length is not a compile's alone: %s" % rises.line)
+	rises.before_draw()
+	check(rises.line.is_empty(), "a frame with no rise and no unforeseen kind prints nothing")
+	warm.count_play(rise(0, 1, 0), LONG_MS)
+	rises.before_draw()
+	check(rises.line.contains("after_look=0"), "a frame after one without a look can be judged again: %s" % rises.line)
+	rises.end()
+	stage.free()
+	warm.free()
+
+
+func a_quiet_kind_is_told() -> void:
+	var warm := started()
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var rises := PlantedMeshes.new()
+	rises.begin(root, warm, "smoke")
+	rises.before_draw()
+	rises.asked = 3
+	stage.add_child(boxed(plain(BaseMaterial3D.CULL_FRONT, BaseMaterial3D.SHADING_MODE_UNSHADED)))
+	rises.before_draw()
+	rises.before_draw()
+	check(rises.frames["quiet"] == 1 and rises.frames["added"] == 0 and rises.frames["with_new"] == 0,
+		"an unforeseen kind that came without a SURFACE rise is counted as quiet, not as a rise: %s" % rises.words())
+	check(rises.line.begins_with("SURFACE_QUIET") and rises.line.contains("mesh=3") and rises.line.contains("added_kinds=1"),
+		"its line names it beside the pipelines asked for by the mesh: %s" % rises.line)
+	check(rises.words().contains("rise_mesh=3"), "the tour's words carry the MESH rise: %s" % rises.words())
+	check_eq(warm.unheld, 0, "whether a quiet kind was drawn but not held stays the warm-up's own finding")
+	stage.add_child(boxed(plain(BaseMaterial3D.CULL_FRONT, BaseMaterial3D.SHADING_MODE_UNSHADED)))
+	rises.before_draw()
+	rises.before_draw()
+	check(rises.frames["quiet"] == 1 and rises.line.is_empty(), "a second piece of the same kind is not told again")
 	rises.end()
 	stage.free()
 	warm.free()
