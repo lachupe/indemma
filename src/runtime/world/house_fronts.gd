@@ -34,7 +34,9 @@ static func ways_shown(catalogue: MapCatalogue, room: String) -> PackedStringArr
 	return open_ways(catalogue, doors_of(catalogue, room))
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"house_fronts")
 	step()
+	FrameBudget.end(&"house_fronts")
 
 func look_again() -> void:
 	_stale = true
