@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-9f"
 verification: {"test": "Rock words or no floor words give a road room no ruts, track words keep them"}
 topic_plan: "self"
 fast_check: "test_road_ruts.py"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
+stage: "in-progress"
+branch: "fix/1451-road-ruts-1223"
+worktree: "mume3d-bf-1451"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1451", "branch": "fix/1451-road-ruts-1223", "started": "2026-12-23T22:25:55Z"}
 ---
 
 # FIX.1451 — 68 Moria road rooms whose words name rock or no floor keep cart ruts
