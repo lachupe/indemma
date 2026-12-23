@@ -396,7 +396,7 @@ def state_of(entry, uses):
     if entry["files"]:
         return "installed"
     rows = [row for _tid, row in entry["rows"]]
-    if "/rejected/" in entry["source"] or entry["models"] == 0 or (rows and all(r.get("verdict") == "rejected" for r in rows)):
+    if "/rejected/" in entry["source"] or entry["models"] == 0 or (rows and all(r.get("verdict") in ("rejected", "deleted") for r in rows)):
         return "rejected"
     if any(r.get("take_of") for r in rows) or entry["replaced"]:
         return "earlier"
@@ -411,6 +411,7 @@ def described(entry, links):
         entry["record"] = entry["record"] or tid
         for key in ("shows", "names", "picture", "why"):
             entry[key] = entry[key] or row.get(key) or entry[key]
+        entry["why"] = entry["why"] or row.get("deleted", "")
     whats = list(dict.fromkeys(str(p.get("what", "")) for p in pieces if p.get("what")))
     whats += [links.weapons[a] for a in entry["files"] if links.weapons.get(a)]
     entry["shows"] = entry["shows"] or "; ".join(whats)
@@ -440,7 +441,7 @@ def model_entries(root, keep, uses):
         out.append(described(entry, links))
     for tid, record in links.records.items():
         for row in record.get("models", []):
-            if row.get("deleted"):
+            if row.get("verdict") == "deleted" and row.get("was"):
                 entry = {**entry_of(row["was"], row["was"].split("/")[0]), "rows": [(tid, row)], "state": "deleted"}
                 out.append(described(entry, links))
     by_source = {e["source"]: e for e in out}
