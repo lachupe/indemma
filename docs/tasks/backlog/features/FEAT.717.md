@@ -130,3 +130,7 @@ Reworked after the HOLD: feat/named-trees-717 @ e9cbe6f699. Four smokes pass on 
 - remaining: Judges the merges with House V cb358e8e31 and Vegetation cb1609414a only, by reading; the feature was reviewed on 1dc369037b. No picture taken: 21988, 21462. Not checked: warm-up of the crown materials. bake/props/decide.py turns a row none into a tree (6972, 99113).
 - source: <storage>/topics/bree-finish/trees-bake2v-review.md
 - recorded_by: 20fc4e28-ddee-4260-b159-8c08b483f308
+
+## Landed 2026-12-23
+
+On main with bake2, be9342e04f. No picture yet; the user allowed one small Bree set on 2026-12-23 (street, square, oak crossing, by day and at dusk). Open faults: FIX.1546. The worktree on the test machine is removed.
