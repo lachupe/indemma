@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-1581-instance-cache"
 verification: {"scenario": "instance_cache_smoke green on arch and on the rented machine, node count the same after each full drop"}
 topic_plan: "self"
 fast_check: "instance_cache_smoke"
 deep_check: "landing gate"
+implementers: ["65796ba6-f995-4fdd-8b11-f0c03eff6f91", "fix-1581-instance-cache"]
+stage: "in-progress"
+branch: "fix/1581-instance-cache-1223"
+worktree: "fix-1581-b41af4"
+assignment: {"session": "65796ba6-f995-4fdd-8b11-f0c03eff6f91", "name": "fix-1581-instance-cache", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1581-b41af4", "branch": "fix/1581-instance-cache-1223", "started": "2026-12-23T20:16:37Z"}
 ---
 
 # FIX.1581 — Instance cache build differs: node count 11366 against 9861, and a null material (instance_cache_smoke red on main)
