@@ -4,7 +4,7 @@ plain twins of the other JSON files are bake/shared/godot_variant.py's, which ne
 twin-writing step. Both share bake/shared/godot_bytes.py (the walk, the kinds JSON gives, the compressed file).
 
 Native kinds: an int is an INT (64 bits past 32), Name a StringName, Int an int a dictionary keeps as its key, the Fixed kinds
-(Vector2/2i/3/3i/4, Rect2, Transform3D, Color) their numbers, the Flat kinds (PackedVector2/3Array, PackedColorArray) and Strings
+(Vector2/2i/3/3i/4, Rect2, Transform3D, Color) their numbers, the Flat kinds (PackedVector2/3/4Array, PackedColorArray) and Strings
 (PackedStringArray) their items, bytes a PackedByteArray, array.array of i/q/f/d a PackedInt32/Int64/Float32/Float64Array. A
 dictionary key that is a native kind stays itself; any other becomes its string.
 
@@ -106,6 +106,10 @@ class Colours(Flat):
     KIND, WIDTH = 37, 4
 
 
+class Vec4s(Flat):
+    KIND, WIDTH = 38, 4
+
+
 class Strings(tuple):
     KIND = 34
 
@@ -123,7 +127,7 @@ class TypedDict(dict):
 
 
 FIXED = {kind.KIND: kind for kind in (Vec2, Vec2i, Rect, Vec3, Vec3i, Vec4, Transform, Colour)}
-FLAT = {kind.KIND: kind for kind in (Vec2s, Vec3s, Colours)}
+FLAT = {kind.KIND: kind for kind in (Vec2s, Vec3s, Colours, Vec4s)}
 NATIVE = (Name, Int, Fixed, Flat, Strings)
 
 
