@@ -459,7 +459,8 @@ def plate_share(C, p, r, X, Y, x0, y0, noise):
 def wall_share(land, i, j, across_i, across_j):
     """How far the land at the global points (i, j) is a wall beside a way: 0 where its slope across the way is under PATH_WALL[0], 1 from
     PATH_WALL[1] on (rise over run). `land`: the box's fine grid; (across_i, across_j): the unit normal of the way's line there, so a way
-    that climbs along its own line is on no wall."""
+    that climbs along its own line is on no wall. The slope spans two points each way, so paint_tile() holds a way's own middle (the points
+    within half a point of its line) off any wall: a flat way at a wall's foot would otherwise lose it."""
     rows, columns = land.shape
     east = (land[j, np.minimum(i + 1, columns - 1)].astype(np.float64) - land[j, np.maximum(i - 1, 0)]) / (2.0 * UNIT)
     south = (land[np.minimum(j + 1, rows - 1), i].astype(np.float64) - land[np.maximum(j - 1, 0), i]) / (2.0 * UNIT)
@@ -569,6 +570,7 @@ def paint_tile(job):
     path = np.clip(dist / PATH_RANGE, 0.0, 1.0)
     path = np.where(np.isfinite(dist), path, 1.0)
     wall = wall_share(C.paint_land, I, J, across[..., 0], across[..., 1])
+    wall = np.where(geo <= UNIT / 2.0, 0.0, wall)
     path = path + (1.0 - path) * wall
     wet_line = wet_sd + (value_noise(ux / 4.3 + 7.7, uy / 4.3 + 1.1) - 0.5) * 2.0 * WET_NOISE
     wet = 1.0 - smoothstep(WET_NEAR, WET_FAR, wet_line)
