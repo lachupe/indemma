@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"test": "test_task_index.py, test_agent_skills.py and test_agent_types.py pass"}
 topic_plan: "self"
 fast_check: "test_task_index: a looked-into ticket never falls back to open"
 deep_check: "A fresh worker reads only the skill and leaves seven sample tickets in the right state"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "feat/take-ticket-skill"
+worktree: "mume3d-take-ticket"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "feat/take-ticket-skill", "started": "2026-12-23T20:18:37Z"}
 ---
 
 # FIX.1603 — A ticket somebody worked on still says open: one skill takes it, tags it and leaves it in its true state
