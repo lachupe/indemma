@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Store = preload("res://src/runtime/profile/profile_store.gd")
+
 const IMPORTED: PackedStringArray = [
 	"#include extra",
 	"#alias mylook=look",
@@ -44,6 +46,7 @@ func play() -> void:
 	await connect_and_play()
 
 func connect_and_play() -> void:
+	link.attached = true
 	link.set_state("connected")
 	state("playing")
 	link.feed([[Protocol.CHAR_NAME, {"name": "Tester"}]])
@@ -63,8 +66,14 @@ func write_rules(file: String, text: String) -> void:
 func read_rules(file: String) -> String:
 	return FileAccess.get_file_as_string(ConfigTree.folder(ROOT).path_join(file))
 
+func saved() -> void:
+	await await_until(func() -> bool: return not engine.tree.saving(), 5.0, "the rules saved")
+	await settle()
+
 func round_trip() -> void:
-	commands.load_rules("tester")
+	app.profiles = Store.new(ROOT.path_join("profiles"), true)
+	app.profiles_controller.apply_profile(app.profiles.create({"name": "Tester", "side": "free", "race": "man", "class": "mage"}))
+	await settle()
 	DirAccess.make_dir_recursive_absolute(ConfigTree.own_include_path(ROOT, "extra").get_base_dir())
 	AtomicFile.write_text(ConfigTree.own_include_path(ROOT, "extra"), "#alias fromextra=look\n")
 	write_rules("import.txt", "\n".join(IMPORTED) + "\n")
@@ -73,7 +82,9 @@ func round_trip() -> void:
 	var first: PackedStringArray = read_rules("first.txt").split("\n")
 	for line: String in IMPORTED:
 		check(first.has(line), "#export holds what #import read: %s" % line)
+	await saved()
 	typed("#reload")
+	await saved()
 	typed("#export second.txt")
 	check_eq(read_rules("second.txt"), read_rules("first.txt"), "and the same text again after the rules are read again")
 
@@ -101,10 +112,15 @@ func half_line() -> void:
 	engine.hear_output("The door is clo")
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "disconnected", "game": "playing", "echo": true}]])
 	state("playing")
+	link.feed([[Protocol.CHAR_NAME, {"name": "Tester"}]])
+	link.feed([[Protocol.CHAR_VITALS, {"hp": 90, "maxhp": 100, "position": "standing"}]])
 	await settle(3)
+	check(engine.listening.call(), "playing again, rules run")
 	link.sent.clear()
 	engine.hear_output("sed.\n")
 	check(link.sent.is_empty(), "a half line does not outlive MUME's side of the session: %s" % [link.sent])
+	engine.hear_output("The door is closed.\n")
+	check(link.sent == ["say glued"], "and a whole line after it is heard: %s" % [link.sent])
 
 func capped() -> void:
 	seconds += 20.0
@@ -114,7 +130,7 @@ func capped() -> void:
 
 func run() -> void:
 	await play()
-	round_trip()
+	await round_trip()
 	echo_like_line()
 	await half_line()
 	capped()
