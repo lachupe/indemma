@@ -577,6 +577,7 @@ LAYER_EDITS = (
     ("regions.json", ("regions", "r", "land"), {"regions"}), ("regions.json", ("rooms", "k1", "region"), {"regions"}), ("regions.json", ("rooms", "k1", "land"), {"regions"}),
     ("regions.json", ("terrain", "FIELD", "ground_color"), {"regions"}), ("regions.json", ("areas", "A", "note"), set()), ("regions.json", ("regions", "r", "note"), set()),
     *(("readings_materials.json", (*MATERIALS, *fields), {"materials"}) for fields in (("state",), ("culture",), ("floor",), ("how", "floor"))),
+    ("readings.json", ("rooms", "k1", "materials"), {"materials"}), ("layout_hand.json", ("rooms", "k1", "materials"), {"materials"}),
     ("readings_materials.json", (*MATERIALS, "wall"), set()), ("readings_materials.json", (*MATERIALS, "how", "wall"), set()), ("readings_materials.json", ("rooms", "k2", "quote"), set()),
     ("readings_ceilings.json", ("rooms", "k1", "ceiling_unseen"), {"ceilings"}), ("readings_ceilings.json", ("rooms", "k1", "ceiling_rise"), {"ceilings"}),
     ("readings_ceilings.json", ("rooms", "k1", "quote"), set()), ("places_envelopes.json", ("rooms", "k1", "envelope"), {"envelopes"}),
@@ -604,7 +605,7 @@ class LayerReaders(Folder):
             self.addCleanup(patch.stop)
         self.readers = {
             "sea cliffs": lambda: side_hand.sea_cliffs("map", self.overlays), "town edges": lambda: side_city.town_edges("map", self.overlays), "coarse plan": self.coarse_plan,
-            "materials": lambda: road_surfaces.load_materials(self.at("readings_materials.json")), "ceilings": space.read_ceilings, "envelopes": space.read_envelopes,
+            "materials": lambda: road_surfaces.load_materials(self.overlays), "ceilings": space.read_ceilings, "envelopes": space.read_envelopes,
             "shafts": cave_rooms.open_shafts, "regions": lambda: regions.land_of_room("A", "k1", regions.load(self.at("regions.json")))}
         self.addCleanup(regions.load.cache_clear)
 
