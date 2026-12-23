@@ -170,7 +170,7 @@ func arrives_over_walls(grid: String) -> void:
 	var ahead: LocalSpaceRoot = street.state.space_roots.get(COTTAGE)
 	check(ahead != null and ahead.roofs.size() == 1, "%s: the plain cottage has its lid built ahead" % when)
 	for room: String in [KITCHEN, BEDROOM]:
-		var view: MapRoomView = street.state.views.get(room)
+		var view: MapRoomView = street.state.resting.get(room)
 		check(view != null and view.wall_shells.size() >= 4, "%s: room %s is built ahead with its four sides" % [when, room])
 		if view != null:
 			give_walls(view)
