@@ -16077,6 +16077,37 @@
    "drawn_check": "bake/verification/checks.py surface_floors(): every plate's floor is the land at its centre unless waterway.on_slab(); bake/verification/place_checks.py standing_house_faults(): no way down over the river",
    "ticket": "MAPEDIT.1505",
    "state": "settled"
+  },
+  {
+   "id": "land.producer_clock",
+   "sees": "the clock the land producer draws the sea, surf and mottle of the land's tiles with: the far harness's pin (LandTable.FAR_GLOBALS land_clock), the same in the bake's far tiles (bake/steps/far_tiles.gd) and the game's LandBake (LandBake.setup); no live clock, as each tile is drawn once and kept",
+   "stage": "world rendering",
+   "owner": "bake/surface/land_table.py:FAR_GLOBALS",
+   "record": "",
+   "readers": [
+    "src/shared/map/land_table.gd",
+    "src/shared/map/land_bind.gd",
+    "src/runtime/world/land_bake.gd",
+    "bake/steps/far_tiles.gd",
+    "src/shared/world/shaders/world_terrain_body.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "global_shader_parameter_set\\w*\\(\\s*[&^]?[\"']land_clock[\"']",
+     "allow": [
+      "src/shared/map/land_bind.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1475 (LandBind.clock the one writer; tests/test_land_bind.py test_the_land_clock_is_only_ever_the_far_pin holds what it is given)"
+    }
+   ],
+   "guards": [
+    "tests/test_land_bind.py"
+   ],
+   "drawn_check": "tests/test_land_bind.py (test_the_land_clock_is_only_ever_the_far_pin: in src and tools no .gd names land_clock, LandBind.clock or land_bind.gd beside LandBind.clock(LandTable.FAR_GLOBALS' pin), none sets a shader global by a name not written out or through the project settings, and land_bind.gd names clock and land_clock once each, so the game's tiles are drawn on the clock the far tiles are baked with; test_the_producer_reads_no_clock_of_its_own: the producer reads no TIME)",
+   "ticket": "FIX.1475",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
