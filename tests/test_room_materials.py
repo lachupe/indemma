@@ -10,6 +10,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.inputs import folk, pandora_survey  # noqa: E402
+from bake.room_rules.room_facts import overlay  # noqa: E402
 from bake.rooms import room_floors  # noqa: E402
 from bake.shared import keys, overlay_defaults, room_materials  # noqa: E402
 from bake.surface import road_surfaces  # noqa: E402
@@ -33,20 +34,34 @@ class Layers(unittest.TestCase):
         said = room_materials.said(folder=self.folder)
         return said, road_surfaces.load_materials(self.folder)
 
-    def test_every_hand_layer_replaces_the_reading_whole(self):
+    def test_a_hand_layer_wins_only_for_what_it_names(self):
         for hand in ("readings.json", "layout_hand.json"):
             with self.subTest(hand):
                 self.put("readings_materials.json", {"k1": {"materials": READING}})
                 self.put(hand, {"k1": {"materials": {"state": "abandoned"}}})
                 for said in self.readers():
-                    self.assertEqual(said["k1"], {"state": "abandoned"})
+                    self.assertEqual(said["k1"], dict(READING, state="abandoned"))
                 self.put(hand, {})
 
-    def test_the_later_hand_layer_wins(self):
-        self.put("readings.json", {"k1": {"materials": {"floor": "rock"}}})
+    def test_a_part_the_hand_names_drops_the_readings_ground_for_it(self):
+        self.put("readings_materials.json", {"k1": {"materials": READING}})
         self.put("layout_hand.json", {"k1": {"materials": {"floor": "planks"}}})
         for said in self.readers():
-            self.assertEqual(said["k1"], {"floor": "planks"})
+            self.assertEqual(said["k1"], {"state": "ruined", "culture": "elven", "floor": "planks"})
+
+    def test_the_later_hand_layer_wins(self):
+        self.put("readings.json", {"k1": {"materials": {"floor": "rock", "state": "kept"}}})
+        self.put("layout_hand.json", {"k1": {"materials": {"floor": "planks"}}})
+        for said in self.readers():
+            self.assertEqual(said["k1"], {"floor": "planks", "state": "kept"})
+
+    def test_the_overlays_merge_reads_a_hand_layer_the_same_way(self):
+        data = overlay.empty()
+        overlay.layer(data, {"rooms": {"k1": {"materials": READING}}})
+        overlay.layer(data, {"rooms": {"k1": {"materials": {"floor": "planks"}}}}, hand=True)
+        self.assertEqual(data["rooms"]["k1"]["materials"], {"state": "ruined", "culture": "elven", "floor": "planks"})
+        overlay.layer(data, {"rooms": {"k1": {"materials": {"state": "kept"}}}})
+        self.assertEqual(data["rooms"]["k1"]["materials"], {"state": "kept"})
 
     def test_a_hand_line_of_other_fields_keeps_the_reading(self):
         self.put("readings_materials.json", {"k1": {"materials": READING}})

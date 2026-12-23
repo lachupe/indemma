@@ -13,3 +13,18 @@ DEFAULTS = (FOUND, "data/overlays/regions.json", "data/overlays/pandora_seed.jso
             "data/overlays/places_envelopes.json", "data/overlays/readings_climbs.json", "data/overlays/readings.json",
             "data/overlays/house_census.json", "data/overlays/layout_hand.json", "data/overlays/readings_places_over.json")
 GROUPS = ("terrain", "regions", "areas", "rooms")
+HAND_LAYERS = ("data/overlays/readings.json", HAND)
+
+
+def hand_layer(rel):
+    return rel in HAND_LAYERS or rel not in DEFAULTS
+
+
+def lay_materials(under, over):
+    laid = {**(under or {}), **over}
+    how = {part: base for part, base in ((under or {}).get("how") or {}).items() if part not in over}
+    how.update(over.get("how") or {})
+    laid.pop("how", None)
+    if how:
+        laid["how"] = how
+    return laid

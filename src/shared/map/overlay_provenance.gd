@@ -15,7 +15,7 @@ extends RefCounted
 # The merge rules being described, as MapOverlay.layer() and merge_patch() apply them -- nothing here changes them:
 #   - Layers are merged in load order (MapOverlay.DEFAULTS, then the edited file, which is last). The found layer is
 #     read with them but never merged (MapOverlay.found), so it is never a source here.
-#   - A plain field (`note`, `masonry`, `materials`, `add`, `position`, ...) is REPLACED whole by a later layer that
+#   - A plain field (`note`, `masonry`, `add`, `position`, ...) is REPLACED whole by a later layer that
 #     states it: lists are not appended and dictionaries are not deep-merged. One layer wins; the others are listed
 #     as overridden.
 #   - The keyed fields (OverlaySchema.KEYED_FIELDS: boundaries, door_leaves, side_kinds, place, fingerprints, anchor,
@@ -105,7 +105,7 @@ static func layer_patches(overlay: MapOverlay, group: String, key: String, files
 	var quick: Array[Dictionary] = _patches(overlay, group, key, files, true)
 	var merged: Dictionary = {}
 	for found: Dictionary in quick:
-		MapOverlay.merge_patch(merged, found["patch"])
+		MapOverlay.merge_patch(merged, found["patch"], hand_source(overlay, found))
 	if OverlayIO.same(merged, (overlay.data.get(group, {}) as Dictionary).get(key, {})):
 		return quick
 	return _patches(overlay, group, key, files, false)
@@ -228,12 +228,13 @@ static func resolved_sources(overlay: MapOverlay, catalogue: MapCatalogue, id: S
 		var from_files: Array[Dictionary] = layer_patches(overlay, group, name, files)
 		for found: Dictionary in from_files:
 			found["stage"] = stage
+			found["hand"] = hand_source(overlay, found)
 			found["layer"] = "%s (%s) from %s" % [STAGES[stage], name, found["layer"]]
 			stages.append(found)
 		# What memory holds of the terrain's or region's entry beyond its files.
 		var merged: Dictionary = {}
 		for found: Dictionary in from_files:
-			MapOverlay.merge_patch(merged, found["patch"])
+			MapOverlay.merge_patch(merged, found["patch"], found["hand"])
 		var held: Variant = (overlay.data[group] as Dictionary).get(name)
 		if held is Dictionary and not OverlayIO.same(merged, held):
 			stages.append({"layer": "%s (%s): %s" % [STAGES[stage], name, UNSAVED], "order": 1 << 20, "stage": stage,
@@ -243,7 +244,7 @@ static func resolved_sources(overlay: MapOverlay, catalogue: MapCatalogue, id: S
 	for found: Dictionary in room_files:
 		found["stage"] = 3
 		stages.append(found)
-		MapOverlay.merge_patch(room_merged, found["patch"])
+		MapOverlay.merge_patch(room_merged, found["patch"], hand_source(overlay, found))
 	var room_held: Variant = (overlay.rooms() as Dictionary).get(id)
 	if room_held is Dictionary and not OverlayIO.same(room_merged, room_held):
 		stages.append({"layer": UNSAVED, "order": 1 << 20, "stage": 3, "patch": OverlayIO.difference(room_held, room_merged)})
@@ -262,7 +263,7 @@ static func stack(overlay: MapOverlay, stages: Array[Dictionary], staged: bool) 
 				for sub: Variant in patch[field]:
 					_add(result, "%s.%s" % [field, sub], source, patch[field][sub])
 			else:
-				_add(result, field, source, patch[field])
+				_add(result, field, source, _laid(overlay, result, field, source, patch[field]))
 	var count: int = overlay.sources.size()
 	var edited: String = overlay.sources[count - 1].get_file() if count > 0 and not overlay.sources[count - 1] in MapOverlay.DEFAULTS else ""
 	for field: String in result:
@@ -290,6 +291,19 @@ static func stack(overlay: MapOverlay, stages: Array[Dictionary], staged: bool) 
 			entry.erase("order")
 			entry.erase("stage")
 	return result
+
+static func hand_source(overlay: MapOverlay, source: Dictionary) -> bool:
+	if source.has("hand"):
+		return source["hand"]
+	var order: int = source["order"]
+	return order >= overlay.sources.size() or MapOverlay.hand_layer(overlay.sources[order])
+
+static func _laid(overlay: MapOverlay, result: Dictionary, field: String, source: Dictionary, value: Variant) -> Variant:
+	var before: Array = result.get(field, [])
+	if field != "materials" or before.is_empty() or not value is Dictionary or not before[-1]["value"] is Dictionary \
+			or before[-1]["stage"] != source.get("stage", 0) or not hand_source(overlay, source):
+		return value
+	return MapOverlay.lay_materials(before[-1]["value"], value)
 
 ## Adds a winner for what `final` (the value the game uses) holds that the stacked sources do not say, or say
 ## otherwise: an unsaved edit for an entry, a rule for resolve(). A field the sources say and `final` lacks is marked

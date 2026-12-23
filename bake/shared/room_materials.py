@@ -7,7 +7,7 @@ from bake.shared.common import PROJECT
 
 OVERLAYS = os.path.join(PROJECT, "data", "overlays")
 READINGS = "data/overlays/readings_materials.json"
-HANDS = ("data/overlays/readings.json", overlay_defaults.HAND)
+HANDS = overlay_defaults.HAND_LAYERS
 SPREAD = "data/overlays/place_culture.json"
 LAYERS = tuple(rel for rel in overlay_defaults.DEFAULTS if rel == READINGS or rel in HANDS)
 
@@ -24,7 +24,8 @@ def said(fields=None, folder=OVERLAYS):
             taken = keyed_table.columns(rows, *(("materials",) + field for field in fields))
             merged.update({key: row["materials"] for key, row in taken.items()})
         else:
-            merged.update(_only(keyed_table.column(rows, "materials"), fields))
+            held = keyed_table.column(rows, "materials")
+            merged.update(_only({key: overlay_defaults.lay_materials(merged.get(key), value) for key, value in held.items()}, fields))
     return merged
 
 

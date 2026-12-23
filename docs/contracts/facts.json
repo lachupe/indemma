@@ -14292,7 +14292,7 @@
   },
   {
    "id": "room.materials_stated",
-   "sees": "the materials a bake reader takes for a room: the readings' row, replaced whole by a hand's `materials` (readings.json, then layout_hand.json), in the overlay's layer order",
+   "sees": "the materials a bake reader takes for a room: the readings' row, with the parts a hand's `materials` names laid over it (readings.json, then layout_hand.json; bake/shared/overlay_defaults.py:lay_materials, MapOverlay.lay_materials in the game)",
    "stage": "3 bake Python",
    "owner": "bake/shared/room_materials.py:said",
    "record": "none: read from the overlay layers",
