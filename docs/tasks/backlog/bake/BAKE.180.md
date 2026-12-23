@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and acceptance
+
+Cause: tools/landing_queue.py:68-69 RECORDED: the TERM/INT/HUP trap kills the child ('kill $child') and runs job_end 143 and exit 143 at once, so the hold job's shell ends before its child has stopped writing. Fix: after the kill the trap waits for the child ('wait $child') before job_end. Acceptance: a test that starts a RECORDED job whose child writes a file in a loop, sends TERM, and finds no writes after the job's end is recorded (red on today's trap). Source: request of the Bake session 2026-12-23 (no report file).
