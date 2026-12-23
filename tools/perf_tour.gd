@@ -30,16 +30,19 @@ var _leg: Dictionary = {}
 var _total: Dictionary = {}
 var _step_at: int = -1
 var _quiet_run: int = 0
-var _leg_name: String = "start"
+var _leg_name: String = SurfaceRises.BETWEEN
+var _quiet_reached: bool = true
+var _limit: float = 1200.0
 var _console: CaptureConsole = null
 var _rises: SurfaceRises = null
 
 func run() -> void:
 	label = HeadlessWorld.argument("label", "run")
-	var limit: float = float(HeadlessWorld.argument("limit", "1200"))
-	create_timer(limit).timeout.connect(func() -> void:
-		push_error("perf_tour: out of time after %.0f s" % limit)
-		quit(2))
+	_limit = float(HeadlessWorld.argument("limit", "1200"))
+	var every_place: bool = HeadlessWorld.flag("every-place")
+	var timed_after_start: bool = HeadlessWorld.flag("rises") or every_place
+	if not timed_after_start:
+		arm_limit()
 	var text: String = FileAccess.get_file_as_string(HeadlessWorld.argument("tour", "res://tools/perf_tour.json"))
 	var parsed: Variant = JSON.parse_string(text)
 	if not parsed is Dictionary or not (parsed as Dictionary).has("legs"):
@@ -49,8 +52,10 @@ func run() -> void:
 	tour = parsed
 	var legs: Array = tour["legs"]
 	var only: PackedStringArray = HeadlessWorld.list("legs")
-	# Without --legs the tour is the road legs; the "extra" legs (the old wanders in towns) run only when named.
-	var every_place: bool = HeadlessWorld.flag("every-place")
+	if every_place and not only.is_empty():
+		push_error("perf_tour: --legs cannot be combined with --every-place: the proof is all of its legs or nothing")
+		quit(1)
+		return
 	legs = legs.filter(func(leg: Dictionary) -> bool:
 		if every_place:
 			return bool(leg.get("proof", false))
@@ -63,8 +68,6 @@ func run() -> void:
 	if not await load_world(str(legs[0]["start"])):
 		return
 	Engine.max_fps = 0
-	# --display=window: full screen on the desktop, whatever the saved window or the compositor chose (on the ThinkPad's
-	# Hyprland --fullscreen alone left a tiled 760x922 window, 2026-11-21); the size is logged to check.
 	if OS.get_environment("INDEMMA_TOUR_FULLSCREEN") == "1":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		for frame: int in 30:
@@ -73,16 +76,19 @@ func run() -> void:
 		get_root().get_visible_rect().size])
 	var warmup: ShaderWarmup = app.startup_watch.warmup
 	var rises: SurfaceRises = null
-	if HeadlessWorld.flag("rises") or every_place:
-		if not await start_ended(warmup):
-			return
+	if timed_after_start:
 		rises = SurfaceRises.new()
+		if not await start_ended(warmup, rises):
+			return
+		arm_limit()
 		rises.place = place_of
 		rises.begin(root, warmup, label)
 		_rises = rises
 	_total = new_stats()
 	for index: int in range(legs.size()):
-		await run_leg(legs[index], index == 0)
+		var failed: String = await run_leg(legs[index], index == 0)
+		if not failed.is_empty() and bool(legs[index].get("proof", false)):
+			print("PROOF_FAIL %s leg=%s reason=%s" % [label, legs[index]["name"], failed.replace(" ", "_")])
 	print_leg("total", "-", _total)
 	var by_cause: String = ""
 	if rises != null:
@@ -95,11 +101,17 @@ func run() -> void:
 	var late: int = int(KitLoad.counts()["after_ready"])
 	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, not KitLoad.models_awaited()])
 	stamp("end")
-	if late > 0:
+	if late > 0 and not every_place:
 		push_error("perf_tour: %d model files were read after Play opened; the Loading step's list misses them (ADR 0404)" % late)
 		quit(1)
 		return
 	quit(0)
+
+func arm_limit() -> void:
+	create_timer(_limit).timeout.connect(func() -> void:
+		push_error("perf_tour: out of time after %.0f s" % _limit)
+		quit(2))
+
 
 func place_of() -> String:
 	return "%s:%s" % [_leg_name, app.body_view.body_room if app.body_view != null else "-"]
@@ -115,30 +127,59 @@ func leg_seconds(leg: Dictionary, key: String, fallback: float) -> float:
 	return float(row.get(key, fallback))
 
 
-func apply_states(leg: Dictionary, lines: Array) -> void:
+func apply_states(leg: Dictionary, lines: Array) -> String:
 	if lines.is_empty():
-		return
+		return ""
 	if _console == null:
 		_console = CaptureConsole.new(app, self, "")
+	var leg_name: String = str(leg["name"])
+	var failure: String = ""
 	for variant: Variant in lines:
 		var commands: Array = variant if variant is Array else [variant]
 		for command: Variant in commands:
-			var reply: Dictionary = await _console.run(str(command))
+			var text: String = str(command)
+			_leg_name = "%s/%s" % [leg_name, text.replace(" ", "_")]
+			var reply: Dictionary = await _console.run(text)
+			await until_quiet(leg_seconds(leg, "settle_s", 15.0), "")
+			var unmet: String = ""
 			if not bool(reply.get("ok", true)):
-				print("TOUR_STATE %s leg=%s refused %s: %s" % [label, leg["name"], command, reply.get("error", "")])
-		await until_quiet(leg_seconds(leg, "settle_s", 15.0), "")
+				unmet = "refused"
+				print("TOUR_STATE %s leg=%s refused %s: %s" % [label, leg_name, text.replace(" ", "_"), str(reply.get("error", "")).replace(" ", "_")])
+			else:
+				unmet = _console.unmet(text)
+				if not unmet.is_empty():
+					print("TOUR_STATE %s leg=%s did_not_take %s: %s" % [label, leg_name, text.replace(" ", "_"), unmet.replace(" ", "_")])
+			if failure.is_empty() and not unmet.is_empty():
+				failure = "state %s %s" % [text, unmet]
+	_leg_name = leg_name
+	return failure
 
 
-func start_ended(warmup: ShaderWarmup) -> bool:
+func restore(leg: Dictionary) -> String:
+	if (leg.get("states", []) as Array).is_empty():
+		return ""
+	return await apply_states(leg, [tour.get("reset", [])])
+
+
+func until_there(room: String, most: float) -> bool:
+	var began: int = Time.get_ticks_usec()
+	while app.body_view.body_room != room and Time.get_ticks_usec() - began < int(most * 1000000.0):
+		await sample("")
+	return app.body_view.body_room == room
+
+
+func start_ended(warmup: ShaderWarmup, rises: SurfaceRises) -> bool:
 	var began: int = Time.get_ticks_msec()
 	var reason: String = SurfaceRises.waiting_for(warmup, app.startup.is_active())
-	while not reason.is_empty() and Time.get_ticks_msec() - began < SurfaceRises.WAIT_MOST_MS:
+	var still: int = 0
+	while not reason.is_empty() and still < SurfaceRises.STILL_MOST_MS:
 		await process_frame
 		reason = SurfaceRises.waiting_for(warmup, app.startup.is_active())
+		still = rises.still_ms(warmup, app.startup.is_active(), Time.get_ticks_msec())
 	print("RISES_START %s ended=%d waited_ms=%d %s" % [label, int(reason.is_empty()), Time.get_ticks_msec() - began,
 		SurfaceRises.start_words(warmup, int(app.startup.snapshot()["settled_ms"]))])
 	if not reason.is_empty():
-		push_error("perf_tour: --rises walks only once the start is over; still waiting for %s after %d s" % [reason, SurfaceRises.WAIT_MOST_MS / 1000])
+		push_error("perf_tour: --rises walks only once the start is over; still waiting for %s, nothing moved for %d s" % [reason, SurfaceRises.STILL_MOST_MS / 1000])
 		quit(1)
 	return reason.is_empty()
 
@@ -166,24 +207,28 @@ func land_words(before: Dictionary) -> String:
 		words.append("%s=%d" % [key, int(now[key]) - int(before[key]) if known else -1])
 	return " ".join(words)
 
-func run_leg(leg: Dictionary, first: bool) -> void:
+func run_leg(leg: Dictionary, first: bool) -> String:
 	var start: String = str(leg["start"])
+	var proof: bool = bool(leg.get("proof", false))
 	if not app.catalogue.rooms.has(start):
 		start = app.navigator.resolve_reference(start)
 	if not app.catalogue.rooms.has(start):
 		print("TOUR %s leg=%s: no room %s" % [label, leg["name"], leg["start"]])
-		return
+		return "no room %s" % leg["start"]
 	_leg = new_stats()
 	_leg_name = str(leg["name"])
 	var reached_before: int = _rises.reached.size() if _rises != null else 0
 	app.window.budget.delays.clear()
-	# Arrive: the first leg is the spawn (the game opened there); the others are relocations, as a recall.
+	var arrive_most: float = leg_seconds(leg, "arrive_s", 30.0)
 	if not first:
 		go(start, true)
-	_leg["arrive_s"] = await until_quiet(leg_seconds(leg, "arrive_s", 30.0), "")
-	await apply_states(leg, leg.get("states", []) as Array)
-	# Walk: one step every step_s by the clock. A leg with "to" walks the shortest way there (a road from A to B, the
-	# user 2026-11-21: the wander stayed inside miniatures); without it, the next room is the one walked least.
+	var there: bool = await until_there(start, arrive_most)
+	_leg["arrive_s"] = await until_quiet(arrive_most, "")
+	if not there and app.body_view.body_room != start:
+		return "never arrived: the body is in %s, not %s" % [app.body_view.body_room, start]
+	if proof and not _quiet_reached:
+		return "not built in time: the window was not quiet in %.0f s" % arrive_most
+	var failure: String = await apply_states(leg, leg.get("states", []) as Array)
 	var visits: Dictionary[String, int] = {start: 1}
 	var step_s: float = float(tour.get("step_s", 1.0))
 	var way: PackedStringArray = []
@@ -191,7 +236,8 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 		way = shortest_way(start, str(leg["to"]))
 		if way.is_empty():
 			print("TOUR %s leg=%s: no way from %s to %s" % [label, leg["name"], start, leg["to"]])
-			return
+			await restore(leg)
+			return "no way from %s to %s" % [start, leg["to"]]
 	var steps: int = way.size() if leg.has("to") else int(leg.get("rooms", 20))
 	var began: int = Time.get_ticks_usec()
 	for index: int in range(steps):
@@ -211,7 +257,6 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 			await sample("walk")
 	_leg["walk_s"] = (Time.get_ticks_usec() - began) / 1000000.0
 	_leg["rooms"] = visits.size()
-	# Settle, then stay: the steady picture starts when the window is quiet (Fable, 2026-11-21).
 	_leg["settle_s"] = await until_quiet(leg_seconds(leg, "settle_s", 15.0), "walk")
 	close_step(false)
 	began = Time.get_ticks_usec()
@@ -219,13 +264,14 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 	while Time.get_ticks_usec() - began < stay_usec:
 		await sample("stay")
 	_leg["stay_s"] = (Time.get_ticks_usec() - began) / 1000000.0
-	if _rises != null and bool(leg.get("proof", false)):
+	if _rises != null and proof and failure.is_empty():
 		_rises.reach_standing()
 		print("PROOF_LEG %s leg=%s start=%s kinds=%s reached_new=%d reached=%d/%d" % [label, leg["name"], start,
 			",".join(PackedStringArray(leg.get("kinds", []) as Array)).replace(" ", "_"), _rises.reached.size() - reached_before,
 			_rises.reached.size(), _rises.held.size()])
-	if not (leg.get("states", []) as Array).is_empty():
-		await apply_states(leg, [tour.get("reset", [])])
+	var restored: String = await restore(leg)
+	if failure.is_empty():
+		failure = restored
 	var delays: DelayMeter = app.window.budget.delays
 	for path: String in DelayMeter.PATHS:
 		_leg[path] = delays.ms_of(path)
@@ -233,14 +279,16 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 	_leg["heartbeat_gap_worst"] = delays.gap_worst_usec / 1000.0
 	print_leg(str(leg["name"]), start, _leg)
 	merge_total(_leg)
+	return failure
 
-## Frames until the window is quiet (busy() false QUIET_FRAMES running) or `most` seconds; the seconds taken.
+
 func until_quiet(most: float, part: String) -> float:
 	var began: int = Time.get_ticks_usec()
 	var quiet: int = 0
 	while quiet < QUIET_FRAMES and Time.get_ticks_usec() - began < int(most * 1000000.0):
 		await sample(part)
 		quiet = 0 if HeadlessWorld.busy(app) else quiet + 1
+	_quiet_reached = quiet >= QUIET_FRAMES
 	return (Time.get_ticks_usec() - began) / 1000000.0
 
 ## The step under way ends: its latency where it came to quiet, else it is late (`by_next`: the next step came first).

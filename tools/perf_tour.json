@@ -1,7 +1,7 @@
 {
 	"about": "PERF.1, the load test tour's route: map room ids (tools/store_paths.py map). The first leg is the spawn; each later leg starts with a relocation. A leg with \"to\" walks the shortest way from start to there (a road from A to B), otherwise \"rooms\" steps to the least-walked neighbour. Times in seconds. Without --legs the tour runs the road legs; the \"extra\" legs (town wanders) only when named. A step every 0.25 s, as a player spamming moves (the user, 2026-11-21). The legs with \"proof\" (extra, run only by --every-place) are the every-place proof (PERF.18): short walks after a jump to one kind of place, \"kinds\" naming what the place stands for in the report, \"states\" the capture console's lines (tools/lib/capture_console.gd) applied one after the other, then the \"reset\" lines; the \"proof\" row holds their shorter times.",
 	"proof": {"arrive_s": 20, "settle_s": 5, "stay_s": 3},
-	"reset": ["#weather clear", "#hour 10", "#season default", "#cam high", "#mobs off"],
+	"reset": ["#live", "#season default", "#cam high", "#mobs off"],
 	"arrive_s": 30,
 	"step_s": 0.25,
 	"settle_s": 15,

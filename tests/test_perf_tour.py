@@ -44,21 +44,25 @@ DRAW_RISE = "DRAW_RISE run place=p_views:117089 frame=9 after_look=1 look_ms=1.0
 
 
 class PerfTourProof(unittest.TestCase):
-    def prove(self, body: str, warm: str = PROOF_WARM, mode: str = "gpu", legs: str = PROOF_LEGS) -> tuple[int, str, str]:
+    def prove(self, body: str, warm: str = PROOF_WARM, mode: str = "gpu", legs: str = PROOF_LEGS,
+              asked: tuple[str, ...] = ("p_kizdin", "p_lava")) -> tuple[int, str, str]:
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "tour.txt")
+            tour = os.path.join(folder, "tour.json")
+            with open(tour, "w") as file:
+                json.dump({"legs": [{"name": "road", "start": "1"}] + [{"name": name, "start": "1", "proof": True} for name in asked]}, file)
             with open(path, "w") as file:
                 file.write("RISES_START run ended=1\n" + legs + PROOF_LEFT + body + "TOUR_WARM run %s\n" % warm)
             out, err = io.StringIO(), io.StringIO()
             with redirect_stdout(out), contextlib.redirect_stderr(err):
-                code = perf_tour.proof(SimpleNamespace(run=path, mode=mode, method="forward_plus"))
+                code = perf_tour.proof(SimpleNamespace(run=path, mode=mode, method="forward_plus", tour=tour))
             return code, out.getvalue(), err.getvalue()
 
     def test_a_quiet_tour_is_green_and_names_what_it_did_not_draw(self) -> None:
         code, out, err = self.prove("")
         self.assertEqual((code, err), (0, ""))
         self.assertIn("240 of 249", out)
-        self.assertIn("unproven hover_rim.gdshader: 2", out)
+        self.assertIn("not seen hover_rim.gdshader: 2", out)
         self.assertIn("leg p_lava", out)
 
     def test_a_surface_compile_is_red_and_listed_with_place_kind_and_cause(self) -> None:
@@ -86,6 +90,81 @@ class PerfTourProof(unittest.TestCase):
         self.assertEqual(self.prove("", PROOF_WARM.replace("unheld=0", "unheld=1"))[0], 1)
         self.assertEqual(self.prove("", PROOF_WARM.replace("rise_before=0", "rise_before=3"))[0], 1)
 
+    def test_a_tour_that_finished_fewer_legs_than_asked_is_red_and_names_them(self) -> None:
+        code, _, err = self.prove("", asked=("p_kizdin", "p_lava", "p_bridge", "p_mine"))
+        self.assertEqual(code, 1)
+        self.assertIn("2 of 4 proof legs finished; missing: p_bridge, p_mine", err)
+
+    def test_a_leg_the_tour_does_not_ask_for_is_red(self) -> None:
+        code, _, err = self.prove("", asked=("p_kizdin",))
+        self.assertEqual(code, 1)
+        self.assertIn("p_lava", err)
+
+    def test_a_failed_leg_is_red_with_its_name_and_reason(self) -> None:
+        code, _, err = self.prove("PROOF_FAIL run leg=p_lava reason=never_arrived:_the_body_is_in_5,_not_1\n")
+        self.assertEqual(code, 1)
+        self.assertIn("leg failed: leg=p_lava reason=never_arrived", err)
+
+    def test_no_room_and_no_way_are_red(self) -> None:
+        self.assertEqual(self.prove("TOUR run leg=p_lava: no room 99\n")[0], 1)
+        self.assertEqual(self.prove("TOUR run leg=p_lava: no way from 1 to 2\n")[0], 1)
+
+    def test_a_refused_or_untaken_state_is_red(self) -> None:
+        code, _, err = self.prove("TOUR_STATE run leg=p_lava refused #hour_99: no_hour\n")
+        self.assertEqual(code, 1)
+        self.assertIn("state not applied", err)
+        self.assertEqual(self.prove("TOUR_STATE run leg=p_lava did_not_take #cam_first: the_camera_is_high\n")[0], 1)
+
+    def test_a_script_error_in_the_log_is_red(self) -> None:
+        code, _, err = self.prove("SCRIPT ERROR: Invalid call. Nonexistent function 'x' in base 'Nil'.\n")
+        self.assertEqual(code, 1)
+        self.assertIn("script error", err)
+
+    def test_the_classes_it_cannot_prove_are_named(self) -> None:
+        out = self.prove("")[1]
+        for word in ("fx_beam", "cast_ring", "body_shell", "hover_rim", "3D previews", "world_terrain_bake", "stand_in",
+                     "canvas", "figure and equipment", "corpses", "open doors", "secret ways", "moons and stars"):
+            self.assertIn(word, out)
+
+    def test_the_result_says_only_what_it_proves(self) -> None:
+        out = self.prove("")[1]
+        self.assertIn("visible, with something to draw, in the camera's view", out)
+        self.assertIn("not observed", out)
+
+    def test_mesh_canvas_and_specialization_rises_are_shown_not_red(self) -> None:
+        rise = "OTHER_RISE run place=p_lava:96690 mesh=2 canvas=1 specialization=3\n"
+        code, out, err = self.prove(rise + "OTHER_RISE run place=between_start_and_first_leg:1 mesh=1 canvas=0 specialization=0\n",
+                                    PROOF_WARM + " rise_mesh=3 rise_canvas=1 rise_specialization=3")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("rise place=p_lava:96690 mesh=2 canvas=1 specialization=3", out)
+        self.assertIn("rise_specialization=3", out)
+        self.assertIn("rise place=between start and first leg:1", out)
+
+    def test_a_compile_between_start_and_first_leg_is_named_so(self) -> None:
+        rise = SURFACE_RISE.replace("p_lava:96690", "between_start_and_first_leg:1")
+        out = self.prove(rise, PROOF_WARM.replace("surface=0", "surface=2"))[1]
+        self.assertIn("place=between start and first leg:1", out)
+
+    def test_a_late_model_read_is_said_not_red_in_the_proof(self) -> None:
+        code, out, _ = self.prove("MODELS_LATE run read_after_play=2 ready=True\n")
+        self.assertEqual(code, 0)
+        self.assertIn("read after Play opened: 2", out)
+
+    def test_the_proof_lines_reach_the_extract_whole(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            log, out = os.path.join(folder, "godot.log"), os.path.join(folder, "tour.txt")
+            with open(log, "w") as file:
+                file.write("PROOF_FAIL run leg=a reason=x\nOTHER_RISE run place=a:1 mesh=1 canvas=0 specialization=0\nSCRIPT ERROR: bad\nnoise\n")
+            perf_tour.extract(SimpleNamespace(log=log, out=out))
+            with open(out) as file:
+                self.assertEqual(len(file.read().splitlines()), 3)
+
+    def test_the_script_refuses_legs_with_every_place(self) -> None:
+        done = subprocess.run(["bash", os.path.join(ROOT, "tools", "perf_tour.sh"), "--mode=gpu", "--every-place", "--legs=p_lava"],
+                              capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("--legs cannot be combined with --every-place", done.stderr)
+
     def test_the_run_lines_reach_the_extract(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             log, out = os.path.join(folder, "godot.log"), os.path.join(folder, "tour.txt")
@@ -96,6 +175,15 @@ class PerfTourProof(unittest.TestCase):
                 kept = file.read()
         self.assertEqual(len(kept.splitlines()), 6)
         self.assertEqual(len(perf_tour.compiles_of(kept.splitlines())), 2)
+
+    def test_an_unreadable_tour_is_red(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "tour.txt")
+            with open(path, "w") as file:
+                file.write("RISES_START run ended=1\n" + PROOF_LEGS + "TOUR_WARM run %s\n" % PROOF_WARM)
+            with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = perf_tour.proof(SimpleNamespace(run=path, mode="gpu", method="forward_plus", tour=os.path.join(folder, "none.json")))
+        self.assertEqual(code, 1)
 
     def test_the_script_is_red_for_a_headless_proof(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -166,6 +254,16 @@ class PerfTourLegs(unittest.TestCase):
         self.assertEqual(terrains - {self.rooms[each]["terrain"] for each in near if "terrain" in self.rooms[each]}, set())
         floors = set(self.floors.values())
         self.assertEqual(floors - {self.floors[each] for each in near if each in self.floors}, set())
+
+    def test_the_reset_starts_from_the_live_clock_and_weather(self) -> None:
+        reset = self.tour["reset"]
+        self.assertEqual(reset[0], "#live")
+        self.assertFalse([line for line in reset if line.startswith(("#hour", "#weather"))])
+
+    def test_the_proof_legs_are_those_the_result_asks_for(self) -> None:
+        asked = perf_tour.proof_legs(perf_tour.TOUR_JSON)
+        self.assertEqual(asked, [leg["name"] for leg in self.legs])
+        self.assertGreater(len(asked), 30)
 
     def test_the_states_are_lines_the_capture_console_knows(self) -> None:
         with open(os.path.join(ROOT, "tools", "lib", "capture_console.gd")) as file:

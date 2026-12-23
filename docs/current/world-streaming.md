@@ -464,11 +464,20 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   DARKNESS`, `#season`, `#cam`, `#mobs theory`) applied one after the other and the `reset` lines after it. Its shorter
   times are the `proof` row. A leg's `kinds` name what the place stands for in the result.
   - Exit 1 on any `surface` or `draw` in `TOUR_WARM`, any kind drawn but not held, a counter that never ran, a start that
-    never ended or a run that is not GPU; the result lists each compile (`SURFACE_RISE`/`DRAW_RISE`: `place=LEG:ROOM`, the
-    kinds and scripts, the cause), each leg with the held kinds it drew first (`PROOF_LEG`), and the held kinds no leg drew
-    (`PROOF_UNREACHED`, by shader): unproven, not red. Not reachable with the console: spells, fights and body shells
-    (`fx_*`, `cast_ring`, `body_shell`), the mouse's hover rim, the 3D previews of the character, roster and equipment doll
-    windows, the device-only shaders.
+    never ended or a run that is not GPU; on a count of finished `PROOF_LEG` lines that differs from the proof legs of
+    `perf_tour.json` (the missing legs are named), on `PROOF_FAIL` (a leg with no room, a body that never arrived, a leg not
+    built in time, a refused or unmet `TOUR_STATE`), and on a GDScript error in the log. After a leg with a changed hour,
+    sky or weather the clock is live again and the weather preview is off (`#live`). `--legs` with `--every-place` is
+    refused.
+  - The result lists each compile (`SURFACE_RISE`/`DRAW_RISE`: `place=LEG:ROOM`, the kinds and scripts, the cause; a rise
+    before the first leg is labelled `between_start_and_first_leg`), each leg with the held kinds it saw first
+    (`PROOF_LEG`), and the held kinds no leg saw (`PROOF_UNREACHED`, by shader): not red. A kind is seen when a node
+    bearing it is visible in the tree, has something to draw and is inside the camera's view; a kind seen at the start is not
+    credited to a later leg. It also prints the mesh, canvas and specialization rises by place (`OTHER_RISE`, not red) and
+    the classes it cannot prove: spells, fights and body shells (`fx_*`, `cast_ring`, `body_shell`), the mouse's hover rim,
+    the 3D previews of the character, roster and equipment doll windows, the world terrain bake, stand-ins, UI and canvas
+    items, the player figure and equipment, corpses and items, open doors, secret ways, moons and stars, the device-only
+    shaders. Model files read late are printed as a note, not red, in this proof.
   - About 12 to 15 minutes on the laptop with warm caches after the start (arrive median 7.5 s and 90th percentile 20 s on the
     ThinkPad's laptop-preset rows of docs/perf/tour-results.md, settle 1.5 s, plus the jump's walk and a 3 s stay: 15 to 20 s a leg
     over 38 legs, plus the state steps); a cold start adds the warm-up (up to `SET_CAP_MS`).

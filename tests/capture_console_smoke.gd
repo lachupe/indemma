@@ -108,6 +108,7 @@ func run() -> void:
 	await check_discovery(console)
 	await check_settle(console)
 	await check_features(console)
+	await check_live(console)
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])
@@ -296,6 +297,22 @@ func check_features(console: CaptureConsole) -> void:
 	app.lighting.refresh_lighting()
 	await settle_features(console)
 	check(restored and console.events.features_idle() and str(FeatureGroups.live_words()[key]) == before, "The choice is put back to %s and nothing is held" % before)
+
+func check_live(console: CaptureConsole) -> void:
+	var hour: Dictionary = await console.run("#hour 22")
+	var rain: Dictionary = await console.run("#weather rain")
+	check(bool(hour["ok"]) and bool(rain["ok"]), "#hour and #weather end ok before #live")
+	check_eq(console.unmet("#hour 22"), "", "A preview that took is not unmet")
+	check_eq(console.unmet("#weather rain"), "", "and neither is a weather that took")
+	check(console.unmet("#hour 3") != "", "An hour the clock does not read is unmet")
+	check(console.unmet("#weather snow") != "", "and a weather the sky does not show")
+	check(app.world_clock.previewing() and app.weather.previewing(), "The clock and the weather are on their previews")
+	var live: Dictionary = await console.run("#live")
+	check(bool(live["ok"]), "#live ends ok")
+	check(not app.world_clock.previewing() and not app.weather.previewing(), "#live ends both previews")
+	check(app.world_clock.is_processing(), "and the clock runs again")
+	check_eq(console.unmet("#live"), "", "and nothing is left on a preview")
+	check(console.unmet("#season nonsense") != "", "A season the clock does not hold is unmet")
 
 func settle_features(console: CaptureConsole) -> void:
 	var until: int = Time.get_ticks_msec() + 130000

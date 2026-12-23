@@ -19,6 +19,7 @@ extends RefCounted
 #   #cam high / third / first             the view modes; #cam cut on|off (the land's cut along the sight line)
 #   #hour H [MOON 0-1], #season NAME|default, #weather NAME [FOG none|light|dense [DARKNESS none|grow]],
 #   #graphics ROW VALUE (a Lighting row, this run only)  the sky and the ground (the ground cover worked through to the new state)
+#   #live                                 the game's own clock and weather again (the previews of #hour and #weather off)
 #   #size WxH                             the picture's size
 #   #shot NAME [ui] [png|jpg [QUALITY]] [crop X Y W H]   waits for settled (`ui`: only for the interface's laid-out
 #                                         frame, ui_settled), then saves under the output folder
@@ -120,6 +121,7 @@ func _run_one(line: String) -> Dictionary:
 		"hour": error = _hour(args)
 		"season": error = _season(args)
 		"weather": error = _weather(args)
+		"live": error = _live()
 		"graphics": error = _graphics(args)
 		"size": error = _size(args)
 		"shot": error = await _shot(args, reply)
@@ -328,6 +330,53 @@ func _hour(args: PackedStringArray) -> String:
 	for step: int in range(3):
 		app.lighting.advance(30.0)
 	events.mark()
+	return ""
+
+func _live() -> String:
+	app.world_clock.stop_preview()
+	app.world_clock.set_process(true)
+	app.weather.stop_preview()
+	for step: int in range(3):
+		app.lighting.advance(30.0)
+	_ground()
+	return ""
+
+func unmet(line: String) -> String:
+	var words: PackedStringArray = line.strip_edges().split(" ", false)
+	var verb: String = words[0].trim_prefix("#") if not words.is_empty() else ""
+	var args: PackedStringArray = words.slice(1)
+	if args.is_empty() and verb != "live":
+		return ""
+	match verb:
+		"hour":
+			if not app.world_clock.previewing():
+				return "the clock is not on the preview"
+			if absf(angle_difference(deg_to_rad(app.world_clock.hour * 15.0), deg_to_rad(float(args[0]) * 15.0))) > deg_to_rad(0.5):
+				return "the clock reads %.2f, not %s" % [app.world_clock.hour, args[0]]
+		"weather":
+			var wanted: String = "snow" if args[0] == "blizzard" else args[0]
+			if not app.weather.previewing() or app.weather.sky != wanted:
+				return "the weather is %s (previewing %s), not %s" % [app.weather.sky, str(app.weather.previewing()), wanted]
+		"season":
+			var season: String = "" if args[0] == "default" else args[0]
+			if app.world_clock.season != season:
+				return "the season is '%s', not '%s'" % [app.world_clock.season, season]
+		"live":
+			if app.world_clock.previewing() or app.weather.previewing():
+				return "the clock or the weather is still on a preview"
+		"cam":
+			var first: bool = app.first_person
+			var mode: StringName = app.camera_controller.mode()
+			match args[0]:
+				"high", "third":
+					if first or mode != StringName(args[0]):
+						return "the camera is %s, not %s" % [str(mode), args[0]]
+				"orbit", "pose":
+					if first:
+						return "the camera is still in first person"
+				"first", "eyes", "side", "outside", "prop", "look", "way":
+					if not first:
+						return "the camera is not in first person"
 	return ""
 
 func _season(args: PackedStringArray) -> String:

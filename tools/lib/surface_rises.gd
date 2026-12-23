@@ -1,7 +1,8 @@
 extends RefCounted
 
 const NAMED_MOST: int = 8
-const WAIT_MOST_MS: int = ShaderWarmup.SET_CAP_MS + ShaderWarmup.VIEW_CAP_MS
+const STILL_MOST_MS: int = ShaderWarmup.SET_CAP_MS + ShaderWarmup.VIEW_CAP_MS
+const BETWEEN: String = "between_start_and_first_leg"
 
 var label: String = ""
 var frames: Dictionary[String, int] = {"added": 0, "late": 0, "both": 0, "other": 0, "draw": 0, "quiet": 0, "with_new": 0, "without_new": 0}
@@ -13,6 +14,8 @@ var reached: Dictionary[String, String] = {}
 var held: Dictionary[String, bool] = {}
 var clock_usec: Callable = func() -> int: return Time.get_ticks_usec()
 var mesh_asked: Callable = func() -> int: return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH)
+var special_asked: Callable = func() -> int: return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
+var others: Dictionary[String, Vector3i] = {}
 var _root: Node = null
 var _warm: ShaderWarmup = null
 var _met: Dictionary[String, bool] = {}
@@ -25,6 +28,12 @@ var _draw: int = 0
 var _mesh_before: int = 0
 var _mesh: int = 0
 var _mesh_rose: int = 0
+var _canvas_before: int = 0
+var _canvas: int = 0
+var _special_before: int = 0
+var _special: int = 0
+var _still_mark: Vector3i = Vector3i(-1, -1, -1)
+var _still_since_ms: int = 0
 var _drawn: int = 0
 var _tick_usec: int = 0
 var _frame_usec: int = 0
@@ -39,6 +48,41 @@ static func waiting_for(warm: ShaderWarmup, starting: bool) -> String:
 	if warm.seal.running():
 		return "the pipeline cache's save"
 	return "the start to settle" if starting else ""
+
+
+func still_ms(warm: ShaderWarmup, starting: bool, now_ms: int) -> int:
+	var mark := Vector3i(warm.shown, ShaderWarmup.pipelines_all(), int(warm.stage) * 4 + int(warm.seal.running()) * 2 + int(starting))
+	if mark != _still_mark:
+		_still_mark = mark
+		_still_since_ms = now_ms
+	return now_ms - _still_since_ms
+
+
+static func draws(node: GeometryInstance3D) -> bool:
+	if not node.is_visible_in_tree() or node.transparency >= 1.0:
+		return false
+	var multi := node as MultiMeshInstance3D
+	if multi != null:
+		return multi.multimesh != null and multi.multimesh.instance_count > 0 and multi.multimesh.visible_instance_count != 0
+	var single := node as MeshInstance3D
+	if single != null:
+		return single.mesh != null
+	return true
+
+
+static func in_view(node: GeometryInstance3D) -> bool:
+	var camera: Camera3D = node.get_viewport().get_camera_3d() if node.is_inside_tree() else null
+	if camera == null:
+		return false
+	var box: AABB = node.global_transform * node.get_aabb()
+	for plane: Plane in camera.get_frustum():
+		if plane.is_point_over(box.get_support(-plane.normal)):
+			return false
+	return true
+
+
+static func seen(node: GeometryInstance3D) -> bool:
+	return draws(node) and in_view(node)
 
 
 static func start_words(warm: ShaderWarmup, settled_ms: int) -> String:
@@ -58,7 +102,11 @@ func begin(root: Node, warm: ShaderWarmup, run_label: String) -> void:
 	for id: String in warm.known:
 		_met[id] = true
 		held[id] = true
-	unmet_standing()
+	_canvas_before = warm.play.counts["canvas"]
+	_canvas = _canvas_before
+	_special_before = int(special_asked.call())
+	_special = _special_before
+	unmet_standing(false)
 	_mesh_before = int(mesh_asked.call())
 	_mesh = _mesh_before
 	_drawn = Engine.get_frames_drawn()
@@ -92,6 +140,15 @@ func before_draw() -> void:
 	var surface: int = _warm.play.counts["surface"]
 	var surface_long: int = _warm.play.counts["surface_long"]
 	var draw: int = _warm.play.counts["draw"]
+	var canvas: int = _warm.play.counts["canvas"]
+	var special: int = int(special_asked.call())
+	if mesh_rose > 0 or canvas > _canvas or special > _special:
+		var where: String = str(place.call())
+		var sum: Vector3i = others.get(where, Vector3i.ZERO)
+		others[where] = sum + Vector3i(mesh_rose, canvas - _canvas, special - _special)
+		print("OTHER_RISE %s place=%s mesh=%d canvas=%d specialization=%d" % [label, where, mesh_rose, canvas - _canvas, special - _special])
+	_canvas = canvas
+	_special = special
 	if draw > _draw:
 		frames["draw"] += 1
 		line = "DRAW_RISE %s place=%s %s pipelines=%d new=%d %s" % [label, str(place.call()), judged, draw - _draw, _new, names_of(_added)]
@@ -123,11 +180,12 @@ func before_draw() -> void:
 	look_usec += _own_usec
 
 
-func unmet_of(piece: GeometryInstance3D) -> Array[Dictionary]:
+func unmet_of(piece: GeometryInstance3D, credit: bool = true) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
+	var shown: bool = credit and seen(piece)
 	for kind: Dictionary in _warm.kinds_of(piece):
 		var id: String = ShaderWarmup.kind_id(kind)
-		if held.has(id) and not reached.has(id):
+		if shown and held.has(id) and not reached.has(id):
 			reached[id] = str(place.call())
 		if not _met.has(id):
 			_met[id] = true
@@ -137,17 +195,19 @@ func unmet_of(piece: GeometryInstance3D) -> Array[Dictionary]:
 
 func reach_standing() -> void:
 	for node: Node in _root.find_children("*", "GeometryInstance3D", true, false):
+		if not seen(node as GeometryInstance3D):
+			continue
 		for kind: Dictionary in _warm.kinds_of(node as GeometryInstance3D):
 			var id: String = ShaderWarmup.kind_id(kind)
 			if held.has(id) and not reached.has(id):
 				reached[id] = str(place.call())
 
 
-func unmet_standing() -> Array[Dictionary]:
+func unmet_standing(credit: bool = true) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for node: Node in _root.find_children("*", "GeometryInstance3D", true, false):
 		if not _arrived.has(node.get_instance_id()):
-			found.append_array(unmet_of(node as GeometryInstance3D))
+			found.append_array(unmet_of(node as GeometryInstance3D, credit))
 	return found
 
 
@@ -198,6 +258,8 @@ func words() -> String:
 	for word: String in frames:
 		said.append("rise_%s=%d" % [word, frames[word]])
 	said.append("rise_mesh=%d" % (int(mesh_asked.call()) - _mesh_before))
+	said.append("rise_canvas=%d" % (_warm.play.counts["canvas"] - _canvas_before))
+	said.append("rise_specialization=%d" % (int(special_asked.call()) - _special_before))
 	said.append("rise_look_ms=%.0f" % (look_usec / 1000.0))
 	return " ".join(said)
 
@@ -208,7 +270,7 @@ func _node_added(node: Node) -> void:
 
 
 func _tell(judged: String, pipelines: int, long: bool) -> void:
-	var late: Array[Dictionary] = unmet_standing()
+	var late: Array[Dictionary] = unmet_standing(false)
 	var cause: String = cause_of(_added.size(), late.size())
 	frames[cause] += 1
 	frames["with_new" if _new > 0 else "without_new"] += 1

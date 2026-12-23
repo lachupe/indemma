@@ -36,6 +36,9 @@ func run() -> void:
 	surface_rises_read_apart()
 	a_quiet_kind_is_told()
 	the_walk_waits_for_the_start()
+	only_what_is_seen_is_reached()
+	still_time_restarts_with_the_mark()
+	other_rises_are_told()
 	budget.unshare()
 	if shared_before != null:
 		shared_before.share()
@@ -264,6 +267,90 @@ func the_walk_waits_for_the_start() -> void:
 	warm.capped = true
 	check(SurfaceRises.start_words(warm, 0).contains("kinds=5/7") and SurfaceRises.start_words(warm, 0).contains("capped=1"),
 		"the start line shows a pass its time cap ended: %s" % SurfaceRises.start_words(warm, 0))
+	warm.free()
+
+
+func reached_by(rises: SurfaceRises, warm: ShaderWarmup, piece: GeometryInstance3D) -> int:
+	for kind: Dictionary in warm.kinds_of(piece):
+		rises.held[ShaderWarmup.kind_id(kind)] = true
+	rises.reached.clear()
+	rises.reach_standing()
+	return rises.reached.size()
+
+
+func only_what_is_seen_is_reached() -> void:
+	var warm := started()
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.current = true
+	var rises := SurfaceRises.new()
+	rises.begin(root, warm, "smoke")
+	var piece := boxed(plain(BaseMaterial3D.CULL_BACK, BaseMaterial3D.SHADING_MODE_UNSHADED))
+	stage.add_child(piece)
+	piece.position = Vector3(0.0, 0.0, -5.0)
+	check(reached_by(rises, warm, piece) > 0, "a piece in the camera's view with a mesh is credited")
+	piece.visible = false
+	check_eq(reached_by(rises, warm, piece), 0, "a hidden piece is not credited")
+	piece.visible = true
+	piece.position = Vector3(0.0, 0.0, 5.0)
+	check_eq(reached_by(rises, warm, piece), 0, "a piece behind the camera is not credited")
+	piece.position = Vector3(0.0, 0.0, -5.0)
+	piece.transparency = 1.0
+	check_eq(reached_by(rises, warm, piece), 0, "a fully transparent piece is not credited")
+	piece.transparency = 0.0
+	var batch := MultiMeshInstance3D.new()
+	batch.multimesh = MultiMesh.new()
+	batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	batch.multimesh.mesh = BoxMesh.new()
+	batch.multimesh.instance_count = 2
+	batch.multimesh.visible_instance_count = 0
+	batch.material_override = plain(BaseMaterial3D.CULL_FRONT, BaseMaterial3D.SHADING_MODE_UNSHADED)
+	stage.add_child(batch)
+	batch.position = Vector3(0.0, 0.0, -5.0)
+	piece.visible = false
+	check_eq(reached_by(rises, warm, batch), 0, "a batch with no instance shown is not credited")
+	batch.multimesh.visible_instance_count = -1
+	check(reached_by(rises, warm, batch) > 0, "a batch with instances shown in view is credited")
+	rises.reached.clear()
+	var leftover := rises.unmet_standing(false)
+	check(leftover.is_empty() and rises.reached.is_empty(), "a piece standing at the start credits nothing")
+	rises.end()
+	stage.free()
+	warm.free()
+
+
+func still_time_restarts_with_the_mark() -> void:
+	var warm := ShaderWarmup.new()
+	warm.stage = ShaderWarmup.Stage.OFF
+	var rises := SurfaceRises.new()
+	check_eq(rises.still_ms(warm, true, 1000), 0, "a first look starts the time still")
+	check_eq(rises.still_ms(warm, true, 4000), 3000, "an unchanged start is still for as long as it stands")
+	warm.shown = 3
+	check_eq(rises.still_ms(warm, true, 5000), 0, "a kind warmed restarts the time")
+	check_eq(rises.still_ms(warm, false, 6000), 0, "a start that settled restarts the time")
+	warm.free()
+
+
+func other_rises_are_told() -> void:
+	var warm := started()
+	var asked: Array[int] = [0]
+	var special: Array[int] = [0]
+	var rises := SurfaceRises.new()
+	rises.mesh_asked = func() -> int: return asked[0]
+	rises.special_asked = func() -> int: return special[0]
+	rises.place = func() -> String: return "p_test"
+	rises.begin(root, warm, "smoke")
+	rises.before_draw()
+	asked[0] = 2
+	special[0] = 4
+	warm.count_play(rise(0, 0, 3), SHORT_MS)
+	rises.before_draw()
+	check_eq(rises.others.get("p_test", Vector3i.ZERO), Vector3i(2, 3, 4), "mesh, canvas and specialization rises are added up by place")
+	check(rises.words().contains("rise_canvas=3") and rises.words().contains("rise_specialization=4"),
+		"the tour's words carry the canvas and specialization rises: %s" % rises.words())
+	rises.end()
 	warm.free()
 
 
