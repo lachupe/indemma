@@ -10,13 +10,14 @@ verification: {"scenario": "3028 east has no arch in the side plan and exits who
 topic_plan: "self"
 fast_check: "test_side_compose"
 deep_check: "old and new side plan of the whole map compared"
-stage: "in-progress"
-branch: "fix/1600-fence-arch-1223"
-worktree: "fix-1579-1600-43ced8"
-assignment: {"session": "5c706dba-8892-4335-afe1-17812ce98dea", "name": "FIX.1579 1600 ladder and fence arch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1579-1600-43ced8", "branch": "fix/1600-fence-arch-1223", "started": "2026-12-23T20:24:00Z"}
 requests: ["MAPEDIT.1384"]
-implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and fence arch"]
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "e218f31a205a", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "a bake, then a look in the game at the five ways", "source": "reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23", "topic": {}, "recorded_by": "5c706dba-8892-4335-afe1-17812ce98dea"}
+implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and fence arch"]
+stage: "handed-over"
+branch: "fix/1600-fence-arch-1223@e218f31a205a53835408055c26517dab80a8d01e"
+worktree: "fix-1579-1600-43ced8"
+stage_note: "PLEASE LAND sent"
+assignment: {"session": "5c706dba-8892-4335-afe1-17812ce98dea", "name": "FIX.1579 1600 ladder and fence arch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1579-1600-43ced8", "branch": "fix/1600-fence-arch-1223@e218f31a205a53835408055c26517dab80a8d01e", "started": "2026-12-23T20:38:42Z"}
 ---
 
 # FIX.1600 — An exit through a fence gets the jambs of an arch nobody named (3028 east)
