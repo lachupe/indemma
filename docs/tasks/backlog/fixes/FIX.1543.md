@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+Fresh review 12-23 (Opus): LAND once warm_kinds_smoke is green; no defects. Branch fix/warm-paintings-1223 @ 69621fd2db on land/bake2; rebase on main after bake2. If the smoke is red on other lines, those predate the branch: run tools/warm_kinds.sh.
