@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-924"
 request_id: "e0c8fcb72d6d42372c5156fcb7e532bb"
 requested_at: "2026-11-17T14:23:49Z"
+implementers: ["75445278-6c3c-41e9-bb69-b3ba2dc3a467", "mapedit-924"]
+stage: "in-progress"
+branch: "claude/mapedit-924-481f1d"
+worktree: "mapedit-924-481f1d"
+assignment: {"session": "75445278-6c3c-41e9-bb69-b3ba2dc3a467", "name": "mapedit-924", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-924-481f1d", "branch": "claude/mapedit-924-481f1d", "started": "2026-12-23T19:09:31Z"}
 ---
 
 # MAPEDIT.924 — when going down in this room, the char goes into the lower room, but from its SOUTHERN exit leading 
