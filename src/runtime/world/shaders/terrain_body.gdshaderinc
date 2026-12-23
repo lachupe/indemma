@@ -587,19 +587,21 @@ void worn_fields(vec2 p, float pixel, out vec4 broad, out vec4 tufts) {
 vec3 worn_ground(vec3 ground, int kind, vec4 broad, vec4 tufts, float wear) {
 	vec3 fresh = ground;
 	float fine = tufts.a;
+	float crumb = 0.88 + fine * 0.24;
+	if (kind == 0) {
+		float straw = smoothstep(0.30, 0.66, tufts.g * 0.5 + tufts.r * 0.3 + fine * 0.2);
+		float scuffed = smoothstep(0.56, 0.72, tufts.b * 0.55 + fine * 0.45);
+		ground *= mix(vec3(0.94, 0.965, 0.82), vec3(1.075, 1.035, 0.90), straw);
+		ground = mix(ground, vec3(0.41, 0.365, 0.285) * crumb, scuffed * 0.3);
+		return mix(fresh, ground * (0.935 + fine * 0.13), wear);
+	}
 	float dryness = broad.r * 0.62 + tufts.r * 0.38 + (fine - 0.5) * 0.10;
 	float tread = tufts.r * 0.45 + (1.0 - broad.r) * 0.25 + broad.a * 0.12 + fine * 0.18;
 	float dry = smoothstep(0.46, 0.72, dryness);
 	float damp = 1.0 - smoothstep(0.28, 0.52, dryness);
 	float worn = smoothstep(0.55, 0.70, tread);
-	float crumb = 0.88 + fine * 0.24;
-	if (kind == 0) {
-		ground *= mix(vec3(1.01, 1.0, 0.955), vec3(1.10, 1.05, 0.89), dry) * mix(vec3(1.0), vec3(0.87, 0.915, 0.80), damp);
-		ground = mix(ground, vec3(0.41, 0.365, 0.285) * crumb, worn * 0.62);
-	} else {
-		ground *= mix(vec3(1.0), vec3(1.10, 1.09, 1.06), dry) * mix(vec3(1.0), vec3(0.80, 0.785, 0.76), damp);
-		ground = mix(ground, vec3(0.385, 0.385, 0.29) * crumb, worn * 0.5);
-	}
+	ground *= mix(vec3(1.0), vec3(1.10, 1.09, 1.06), dry) * mix(vec3(1.0), vec3(0.80, 0.785, 0.76), damp);
+	ground = mix(ground, vec3(0.385, 0.385, 0.29) * crumb, worn * 0.5);
 	return mix(fresh, ground * (0.935 + fine * 0.13), wear);
 }
 vec3 land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, out vec3 stones_out) {
@@ -1582,22 +1584,30 @@ float kerb_foot(int side, float along, vec2 extent) {
 	float edge = end > 0.0 ? mix(street_widths.y, end, t) * 0.5 : mix(street_widths.y * 0.5, open_end, smoothstep(0.0, 1.0, t));
 	return foot - (edge - street_widths.y * 0.5);
 }
-vec2 trodden(vec2 point, vec4 broad, vec4 tufts) {
+vec3 trodden(vec2 point, vec4 broad, vec4 tufts) {
 	vec2 extent = 8.0 * room_scale;
 	vec4 depths = vec4(extent + point, extent - point);
 	float fine = tufts.a - 0.5;
 	float drift = tufts.r - 0.5;
 	float reach = 0.5 + 2.6 * smoothstep(0.28, 0.68, broad.a * 0.3 + tufts.r * 0.7);
+	float apron_reach = 1.4 + 3.6 * smoothstep(0.30, 0.66, broad.r * 0.45 + tufts.r * 0.55);
 	float dirt = 0.0;
 	float trail = 0.0;
+	float apron = 0.0;
 	for (int side = 0; side < 4; side++) {
 		vec4 runs = wall_runs[side];
 		float depth = body_pick4(depths, side);
-		if (runs.y <= runs.x || depth > 8.5) continue;
+		float width = body_pick4(entry_half_widths, side);
+		bool stands = runs.y > runs.x;
+		if (depth > 8.5 || !(stands || width > 0.0)) continue;
 		float along = side % 2 == 0 ? point.y : point.x;
 		float outside = min(max(runs.x - along, along - runs.y), runs.w > runs.z ? max(runs.z - along, along - runs.w) : 1e4);
-		float foot = 1.0 - smoothstep(-0.9, 0.3, outside + drift * 2.4);
-		float width = body_pick4(entry_half_widths, side);
+		float foot = stands ? 1.0 - smoothstep(-0.9, 0.3, outside + drift * 2.4) : 0.0;
+		float kerb = kerb_foot(side, along, extent);
+		if (stands) {
+			float beside = 1.0 - smoothstep(-1.8, 0.8, outside + drift * 2.0);
+			apron = max(apron, beside * (1.0 - smoothstep(0.0, 1.0, (depth - kerb + fine * 1.6) / apron_reach)));
+		}
 		float inside = (side % 2 == 0 ? extent.y : extent.x) - abs(along);
 		if (width != 0.0) {
 			float across = abs(along - body_pick4(entry_centres, side));
@@ -1607,9 +1617,9 @@ vec2 trodden(vec2 point, vec4 broad, vec4 tufts) {
 				trail = max(trail, smoothstep(0.12, 0.75, fan) * (1.0 - smoothstep(5.5, 8.5, depth)) * smoothstep(0.0, 1.2, inside - tufts.r));
 			}
 		}
-		dirt = max(dirt, foot * (1.0 - smoothstep(0.0, 1.0, (depth - kerb_foot(side, along, extent) + fine * 0.6) / reach)));
+		dirt = max(dirt, foot * (1.0 - smoothstep(0.0, 1.0, (depth - kerb + fine * 0.6) / reach)));
 	}
-	return vec2(dirt, trail);
+	return vec3(dirt, trail, apron);
 }
 #endif
 
@@ -2304,6 +2314,19 @@ void fragment() {
 	}
 	vec3 weights = mix(bed_weights, lane, road);
 	float stone_height = mix(street_relief.z, road_relief.z, road);
+#ifdef LAND_FLOOR
+	vec3 tread = has_frontage && weathered ? trodden(real, broad, tufts) : vec3(0.0);
+	float earth = 0.0;
+	if (weathered && terrain_type == 0) {
+		float used = max(tread.y, tread.z);
+		used = max(used, 0.7 * smoothstep(0.0, 0.5, bed_weights.y + bed_weights.z));
+		used = max(used, 0.7 * (1.0 - smoothstep(0.0, 2.2, nearest + (tufts.r - 0.5) * 2.5)));
+		used *= (1.0 - road) * (1.0 - rocky) * (1.0 - water_cover) * wear;
+		earth = smoothstep(0.42, 0.90, used + (tufts.r - 0.5) * 0.5 + (tufts.a - 0.5) * 0.4) * smoothstep(0.0, 0.2, used);
+		albedo *= mix(vec3(1.0), vec3(1.08, 1.0, 0.84), used);
+		albedo = mix(albedo, vec3(0.43, 0.375, 0.285) * (0.88 + tufts.a * 0.24), earth * 0.6);
+	}
+#endif
 #ifdef ROOM_GRAIN
 	vec2 floor_slope = vec2(0.0);
 	if (ground_fine && floor_grain_on) {
@@ -2315,9 +2338,7 @@ void fragment() {
 			vec2 inward = 8.0 * room_scale - abs(real);
 			float border = smoothstep(0.0, 1.2, min(inward.x, inward.y) - tufts.r * 1.8);
 			float yard_dry = (1.0 - water_cover) * (1.0 - road_water) * (1.0 - road) * (1.0 - rocky);
-			float earth = smoothstep(0.27, 0.74, broad.r * 0.3 + tufts.r * 0.7);
 			float yard = border * yard_dry * (1.0 - smoothstep(0.075, 0.21, pixel));
-			albedo *= mix(vec3(1.0), mix(vec3(0.81, 0.85, 0.72), vec3(1.04, 0.95, 0.86), earth), yard);
 			floor_picture(p, grain_dx, grain_dy, yard_sample, 4.2, yard * (1.0 - earth), albedo, floor_slope);
 			grains.x += yard * earth;
 		}
@@ -2385,7 +2406,6 @@ void fragment() {
 	float caked = 0.0;
 #ifdef LAND_FLOOR
 	if (has_frontage && weathered) {
-		vec2 tread = trodden(real, broad, tufts);
 		float bare = (1.0 - water_cover) * (1.0 - road_water) * (1.0 - rocky);
 		float grit = smoothstep(-0.3, 0.3, tread.x * 1.3 - stone_height * 0.8) * smoothstep(0.0, 0.12, tread.x) * mix(0.56, 0.78, weights.z) * bare;
 		float mud = smoothstep(-0.25, 0.3, tread.y * 1.15 - stone_height * 0.8) * smoothstep(0.0, 0.1, tread.y) * 0.75 * bare;

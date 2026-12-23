@@ -44,6 +44,10 @@ class WallSearch:
 		return owners.has(room) \
 			or (BakedRooms.sky(catalogue, room) == BakedRooms.ROOFED and catalogue.layout.terrain_of(room) in ["CITY", "INDOORS"])
 
+	func meets_lane(side: int) -> bool:
+		return beside[side].any(func(other: String) -> bool:
+			return HouseKitCrown.street_widths(other).y > 0.0 and RoomAttach.open_sky(catalogue, other))
+
 	func shut(room: String, side: int) -> bool:
 		return KnownExits.closure_on(catalogue, room, side)[ShellFacts.KIND] != "none"
 
@@ -207,7 +211,7 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 		var here: Array = search.houses[side].duplicate()
 		for wall: Dictionary in walls:
 			here.append(wall["span"])
-		if here.is_empty() and street.y == 0.0:
+		if here.is_empty() and street.y == 0.0 and not search.meets_lane(side):
 			continue
 		if paths.is_empty():
 			paths = paved(search.catalogue, search.id)
@@ -224,6 +228,7 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 		spans[side] = runs
 		found = found or not runs.is_empty()
 		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2]) * search.scale
+	found = found or widths != Vector4.ZERO
 	if not found and street.y == 0.0:
 		return {}
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}

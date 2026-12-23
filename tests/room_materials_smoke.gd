@@ -352,7 +352,7 @@ func check_feet() -> void:
 	check(is_equal_approx(StreetDressing.lane_edge(Vector4(0, 7.5, 0, 1), StreetDressing.HALF), 6.21), "The land shader's kerb at an open lane end is the drawn one")
 
 func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0, "owned": 0, "kerbs": 0, "small kerbs": 0, "lane kerbs": 0, "lane ends": 0, "bare doors": 0}
+	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0, "owned": 0, "kerbs": 0, "small kerbs": 0, "lane kerbs": 0, "lane ends": 0, "bare doors": 0, "passages": 0}
 	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
 	var secret: Array[String] = []
 	var far: Array[String] = []
@@ -405,6 +405,7 @@ func wear_of(map: MapCatalogue, overlay: MapOverlay, id: String, seen: Dictionar
 		if not seen.is_empty():
 			check_wear_of(view, map, search.houses, site, seen)
 			check_openings(view, map, search, site, seen)
+			check_passages(map, overlay, search, site, seen)
 			check_kerbs(view, map, search, site, seen)
 			for side: int in range(4):
 				if search.beside[side].any(func(other: String) -> bool: return search.owners.has(other)):
@@ -453,6 +454,25 @@ func check_openings(view: MapRoomView, map: MapCatalogue, search: RoomAttach.Wal
 			var door := TypedRead.num(TypedRead.dict(face, "window"), "width") * 0.5 * search.scale
 			check(absf(half - door) < KERB_SLACK, "Room %s side %d wears its ground as wide as the door drawn there: %.3f, %.3f" % [view.id, side, half, door])
 			seen["bare doors"] += 1
+
+func check_passages(map: MapCatalogue, overlay: MapOverlay, search: RoomAttach.WallSearch, site: Dictionary, seen: Dictionary) -> void:
+	if site.is_empty() or HouseKitCrown.street_widths(search.id).y <= 0.0:
+		return
+	for side: int in range(4):
+		var far := TypedRead.text(HouseDoor.known_face(map, search.id, Grid.SIDES[side]), "far")
+		if (site["entry_half_widths"] as Vector4)[side] <= 0.0 or not search.beside[side].has(far) or not RoomAttach.open_sky(map, far):
+			continue
+		var back := (side + 2) % 4
+		var lane := HouseKitCrown.street_widths(far)
+		var across := RoomAttach.WallSearch.new(map, far)
+		var opening := RoomAttach.face_opening(StreetDressing.way_on(map, far, back), back, across.rect.size, across.scale)
+		if lane.y > 0.0 and back % 2 != int(lane.w) \
+				and absf(opening.x) - opening.y >= StreetDressing.open_edge(lane, back, across.units[1 - back % 2]) * across.scale:
+			continue
+		var beyond := wear_of(map, overlay, far, {})
+		check(not beyond.is_empty() and (beyond["entry_half_widths"] as Vector4)[back] > 0.0,
+			"The worn ground of room %s side %d goes on in room %s" % [search.id, side, far])
+		seen["passages"] += 1
 
 func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSearch, site: Dictionary, seen: Dictionary) -> void:
 	var curbs := view.get_node_or_null(^"StreetDressing/Curbs") as MeshInstance3D
