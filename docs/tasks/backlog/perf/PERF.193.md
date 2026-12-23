@@ -39,3 +39,7 @@ Deep: the views on the laptop (pictures only) and glbench.
 Updated: 2026-12-22
 Next action: wait for the user's answer on PERF.181.
 Blockers / unverified: the audit's numbers come from its own test versions, not from a branch.
+
+## Note 2026-12-23
+
+The user, 2026-12-23, to the session Shader: "The ground shader is far too big, and almost everything it calculates could be prepared offline. Well, do it then, this is prio 0", and "Land ALL of improvements this kind!" (so no look before landing). Widened to every calculated floor material: setts, flags, cobbles, dwarven tiles and marble, broken paving, planks, rushes, gravel, earth. Part 1 of PERF.214.
