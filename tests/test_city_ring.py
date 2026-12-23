@@ -387,6 +387,14 @@ class GateTower(unittest.TestCase):
         self.assertAlmostEqual(tower.y, y - self.tower.SEAT, places=3)
         self.assertLess(self.tower.SEAT, hi[2], "the gate's line lies inside the passage")
 
+    def test_the_towers_own_floor_lies_under_every_layer_of_the_rooms_floor(self):
+        from bake.shared import surface_rank
+        from bake.side_pieces import model_floor
+        _, _, laid, _ = self.lay()
+        tower = next(p for ps in laid["pieces"].values() for p in ps if ring.GATEHOUSE in p.mesh)
+        top = tower.z + model_floor.own_floor(ring.GATEHOUSE)[1] - 10.0
+        self.assertAlmostEqual(top, surface_rank.offset(model_floor.LAYER), places=3)
+
     def test_the_towns_wall_meets_the_stubs_and_ends_in_the_body(self):
         _, R, laid, _ = self.lay()
         (X, Y, *_), _ = R["towers"][0]
@@ -1176,6 +1184,47 @@ class TownCourse(unittest.TestCase):
                      for name in ("Frame", "Tower", "Bridge")}
             self.assertEqual(stood, {"Frame": [(151.3, 160.0, 0.0)], "Tower": [(151.5, 162.5, 0.0), (151.5, 157.5, 0.0)], "Bridge": [(151.5, 160.0, 4.7)]}, room)
             self.assertFalse([p.mesh for p in self.wall(pieces, "Log_Leaf")], "a leaf is hung by the way, never laid")
+
+    def floors(self, **floors):
+        from bake.edges import doorway_openings
+        return mock.patch.object(doorway_openings, "document", lambda: {"floors": floors})
+
+    def test_an_assembly_with_its_own_floor_goes_down_whole_and_its_wall_stays(self):
+        from bake.side_pieces import model_floor
+        stood = {}
+        for name, floors in (("none", {}), ("own", {"props/logs/Log_Frame": [0.0, 0.05]}), ("bridge", {"props/logs/Log_Bridge": [0.0, 0.05]})):
+            with self.floors(**floors):
+                _, _, laid, answer = self.both_sides()
+            stood[name] = ({(room, part): [round(p.z, 3) for p in self.wall(pieces, "Log_" + part)] for room, pieces in laid.items() for part in ("Frame", "Tower", "Bridge", "Run")},
+                           [answer["hung"]["stands"][f]["foot"] for f in "ab"], [answer["faces"][f]["cover"]["foot"] for f in "ab"])
+        self.assertEqual(stood["none"], stood["bridge"], "a floor high over the ground moves nothing")
+        (parts, leaves, covers), (low_parts, low_leaves, low_covers) = stood["none"], stood["own"]
+        down = 10.0 + surface_rank.offset(model_floor.LAYER) - 0.05 - self.LAND
+        self.assertLess(down, 0.0)
+        for (room, part), heights in parts.items():
+            self.assertTrue(heights, (room, part))
+            for before, after in zip(heights, low_parts[room, part], strict=True):
+                self.assertAlmostEqual(after - before, 0.0 if part == "Run" else down, delta=0.002, msg=(room, part))
+        for before, after in zip(leaves, low_leaves, strict=True):
+            self.assertAlmostEqual(after - before, down, delta=0.002)
+        self.assertEqual(low_covers, covers)
+
+    def test_an_arch_with_its_own_floor_goes_under_the_street_and_the_wall_closes_over_it(self):
+        from bake.shared.grid import RING_SINK
+        from bake.side_pieces import model_floor
+        laid = {}
+        for name, floors in (("none", {}), ("own", {"props/meshy-p1/Gate_Arch": [0.2, 0.3]})):
+            world, edges = self.world(course=self.course(self.square(10, 10, 11, 11)))
+            next(e for e in edges if e["key"] == "r:south|").update(kind="drawn", portal={"piece": "gate", "look": "model"})
+            with self.floors(**floors):
+                _, pieces, _, _ = self.lay(world, edges)
+            arch, = self.wall(pieces, "Gate_Arch")
+            over, = [p for p in self.wall(pieces) if p.lift > 0 and abs(p.x - 160.0) < 0.1 and abs(p.y - self.south_wall_center()) < 1e-3]
+            self.assertAlmostEqual(over.z, arch.z + arch.h, places=2)
+            laid[name] = (arch.z, over.z + over.h)
+        self.assertAlmostEqual(laid["none"][0], 10.0 - RING_SINK, places=3)
+        self.assertAlmostEqual(laid["own"][0] + 0.3, 10.0 + surface_rank.offset(model_floor.LAYER), places=3)
+        self.assertAlmostEqual(laid["own"][1], laid["none"][1], places=2, msg="the top of the wall stays")
 
     def test_the_way_hangs_the_assemblys_leaves_in_its_opening_from_both_rooms(self):
         from bake.ways import way_records

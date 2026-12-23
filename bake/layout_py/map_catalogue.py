@@ -8,7 +8,7 @@ import math
 import os
 
 from bake.shared.keys import SERVER_PREFIX, LINEAGE_PREFIX
-from bake.layout_py import edge_doors, godot_math as gm, map_layout
+from bake.layout_py import godot_math as gm, map_layout
 from bake.layout_py.godot_values import GodotObject, PackedStringArray, Vector3, Vector3i, load_json, native
 from bake.shared import exit_rule, keys, map_seed, vec32
 
@@ -291,14 +291,13 @@ class Catalogue:
     def field(self, rid, key, fallback=""):
         return str(self.rooms[rid]["fields"].get(key, [fallback])[0])
 
-    def godot(self, people, edge_table=None):
-        """The MapCatalogue object as LayoutPipeline.load() leaves it after the parse (EdgeDoors.install() of `edge_table` when given,
-        MapCatalogue.sibling()'s fields, the layout made for it, WayRecords.mark_laid()); `people` the people step's record (PlacePeople's
-        held record)."""
+    def godot(self, people):
+        """The MapCatalogue object as LayoutPipeline.load() leaves it after the parse (MapCatalogue.sibling()'s fields,
+        the layout made for it, WayRecords.mark_laid()); `people` the people step's record (PlacePeople's held record)."""
         made = GodotObject("MapCatalogue", {
             "rooms": self.rooms, "server_ids": self.server_ids, "cells": self.cells, "source_path": self.source_path,
             "bake_folder": "", "xml_version": self.xml_version, "error": "", "warnings": self.warnings,
-            "load_ms": 0, "place_floors": None, "open_skies": {}, "house_floors": {}, "rock_floors": {}, "laid_floors": {},
+            "load_ms": 0, "place_floors": None, "open_skies": {}, "house_floors": {}, "rock_floors": {}, "laid_floors": {}, "dry_rooms": {},
             "place_floor_lock": native("Mutex"), "_city_streets": None, "_city_lock": native("Mutex"), "markers": self.markers,
             "mob_marks": self.mob_marks, "layout": None, "discovery": None, "discovery_lock": native("Mutex"), "maze": None,
             "lineage_state": self.lineage_state, "lineage_why": self.lineage_why, "unresolved_keys": self.unresolved_keys,
@@ -307,8 +306,6 @@ class Catalogue:
             "_by_fingerprint_for": -1, "_fingerprint_lock": native("Mutex"), "_derived": {}, "_memo_lock": native("Mutex"),
             "rule_settings": None})
         made.props["layout"] = map_layout.new(made)
-        if edge_table:
-            edge_doors.install(made, edge_table)
         for meta in LAID_METAS:
             made.meta[meta] = True
         made.meta["place_people"] = people

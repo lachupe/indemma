@@ -153,7 +153,7 @@ func run() -> void:
 	LayoutPlacement.legend_garden(layout, parlour_record)
 	check(not parlour_record.has("legend_garden"), "and leaves a house-look home unmarked")
 	var garden_root := Node3D.new()
-	var garden := LegendHouse.build(garden_root, map, overlay, garden_record, Transform3D.IDENTITY)
+	var garden := LegendHouse.build(garden_root, map, overlay, garden_record)
 	var garden_lids: Array = garden_root.get_children().filter(func(child: Node) -> bool: return child is MapRoof)
 	var garden_plane: float = 0.0
 	if garden != null:

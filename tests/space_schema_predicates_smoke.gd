@@ -84,11 +84,11 @@ func check_ring_course() -> void:
 	var stone: Dictionary = {"kind": "stone", "points": [[1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], "reason": "quoted"}
 	var logs: Dictionary = {"kind": "palisade", "points": [[0.0, 1.0], [1.0, 1.0]], "reason": "quoted", "assembly": "log-gate", "beyond": "space:ruins"}
 	var cliff: Dictionary = {"kind": "open", "points": [[0.0, 0.0], [0.0, 1.0]], "reason": "quoted", "rise": 91.0}
-	check(OverlaySchema.valid_ring_course({"parts": [stone, logs, cliff]}), "a course with a palisade's gate and a cliff's rise is valid")
+	check(OverlaySchema.valid_ring_course({"parts": [stone, cliff, logs]}), "a course with a palisade's gate and a cliff's rise is valid")
 	for wrong: Array in [[logs, "assembly", null], [logs, "assembly", ""], [logs, "beyond", "ruins"], [cliff, "rise", 0.0], [cliff, "beyond", "space:ruins"]]:
 		var part: Dictionary = (wrong[0] as Dictionary).duplicate()
 		part[wrong[1]] = wrong[2]
-		check(not OverlaySchema.valid_ring_course({"parts": [stone, part if wrong[0] == logs else logs, part if wrong[0] == cliff else cliff]}),
+		check(not OverlaySchema.valid_ring_course({"parts": [stone, part if wrong[0] == cliff else cliff, part if wrong[0] == logs else logs]}),
 				"a course part with %s %s is refused" % [wrong[1], wrong[2]])
 	for bad: Variant in [
 		null, [],

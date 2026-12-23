@@ -686,7 +686,7 @@ class Doors:
         kit = wall_kits.side_kit(str(kits[0].get("kit", "")), bool(kits[0].get("roofed", False)),
                                  str(kits[1].get("kit", "")), bool(kits[1].get("roofed", False)))
         city = any(c.field(rid, "terrain", "") == "CITY" for rid, _, _ in faces)
-        rooms = [{"wet": c.field(rid, "terrain", "") in vocab.terrain("water_and_under"), "text": c.field(rid, "description", ""), "side": direction}
+        rooms = [{"wet": step.floors.water_terrain(rid) in vocab.terrain("water_and_under"), "text": c.field(rid, "description", ""), "side": direction}
                  for rid, direction, _ in faces]
         for index, (rid, direction, closure) in enumerate(faces):
             found = door_look.elven_open({"kit": kit, "family": str(kits[index].get("family", "")), "door": bool(closure.get("door", False)),

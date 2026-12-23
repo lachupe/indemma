@@ -61,6 +61,7 @@ var space: StringName = &""
 var origin: String = ""
 var pieces: Array[MeshInstance3D] = []
 var faded: bool = false
+var shell_panes: MultiMeshInstance3D = null
 var extent := AABB()
 var earthen: bool = false
 var model_path: String = ""
@@ -284,10 +285,11 @@ func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 		DrawReach.cast(piece)
 		piece.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(str(space)))
 	if not house.panes.poses.is_empty():
-		var panes := house.panes.node()
-		panes.transform = turn
-		add_child(panes)
+		shell_panes = house.panes.node()
+		shell_panes.transform = turn
+		add_child(shell_panes)
 	set_meta(HouseKitCrown.DOOR_FOOT_META, turn * HouseKitCrown.plan_foot(plan))
+	set_meta(HouseKitCrown.DOOR_SIDE_META, "north")
 	set_meta("model", path)
 	return true
 
@@ -1282,6 +1284,8 @@ func set_faded(value: bool) -> void:
 	if value == faded:
 		return
 	faded = value
+	if shell_panes != null:
+		shell_panes.visible = not value
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
 		if value and piece.has_meta("faded_material"):

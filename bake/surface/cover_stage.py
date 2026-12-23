@@ -58,7 +58,7 @@ import zlib
 
 import numpy as np
 
-from bake.shared import vocab
+from bake.shared import dry_ground, vocab
 from bake.shared import cover_codecs as cc
 from bake.surface import cover_field
 from bake.surface import desolation
@@ -94,6 +94,7 @@ TERRAIN_DEFAULT = {
     "SHALLOW": ([("marsh_grass", 1.0)], []),
     "ROAD": ([("grass", 1.0)], []),
 }
+DRY_BED = ([("gravel", 1.0)], [("stones", "patches")])
 EDGE_ACROSS = {"FIELD": "open", "HILLS": "open", "ROAD": "road", "BRUSH": "brush", "WATER": "water", "SHALLOW": "water", "RAPIDS": "water"}
 EDGE_PAIRS = {"FOREST": ("open", "road", "brush", "water"), "FIELD": ("water",)}
 SHORES = ("WATER", "RAPIDS")
@@ -271,7 +272,8 @@ def accents_of(cover):
 
 def fill(rooms, own):
     """Rule 2. `rooms` {id: {"terrain", "area", "exits": [ids]}} (the open rooms), `own` {id: own_cover() or None}. Returns {id: record} for
-    every room of `rooms`: its own cover with basis "reading", or the filled base with basis "neighbours", "area" or "terrain" and only the room's own read accents."""
+    every room of `rooms`: its own cover with basis "reading", or the filled base with basis "neighbours", "area" or "terrain" and only the room's own read accents.
+    A river's dry bed (`dry_ground` "bed") whose words name no ground is gravel and stones, never its neighbours' grass."""
     by_area = collections.defaultdict(collections.Counter)
     for rid, c in own.items():
         if c is None or rid not in rooms:
@@ -285,6 +287,9 @@ def fill(rooms, own):
         c = own.get(rid)
         if c is not None and c["base"]:
             out[rid] = dict(c, basis="reading")
+            continue
+        if room.get("dry_ground") == dry_ground.BED:
+            out[rid] = _filled(DRY_BED, "terrain", c)
             continue
         votes = collections.Counter()
         seen, frontier = {rid}, [rid]
@@ -311,9 +316,14 @@ def fill(rooms, own):
         if not base:
             base, accents = TERRAIN_DEFAULT.get(room["terrain"], ([("grass", 1.0)], []))
             basis = "terrain"
-        out[rid] = {"base": list(base), "accents": list(c["accents"] if c else accents), "state": "unknown", "variant": cc.VARIANT_PLAIN,
-                    "conf": 0.0, "basis": basis, **({"littered": c["littered"]} if c else {})}
+        out[rid] = _filled((base, accents), basis, c)
     return out
+
+
+def _filled(ground, basis, own):
+    base, accents = ground
+    return {"base": list(base), "accents": list(own["accents"] if own else accents), "state": "unknown", "variant": cc.VARIANT_PLAIN,
+            "conf": 0.0, "basis": basis, **({"littered": own["littered"]} if own else {})}
 
 
 def apply_desolation(records, desol, census):
@@ -634,7 +644,7 @@ def map_rooms(mm, keys, heights, readings, box, elf, shores_out=None):
         if not core or m is None or m["terrain"] not in OPEN or (rr.deathtrap(m) and is_fall(m.get("name"), m.get("desc"))):
             continue
         area = rr.area_of(mm, int(rid))
-        rooms[rid] = {"terrain": m["terrain"], "area": area, "name": m.get("name") or "", "core": list(core),
+        rooms[rid] = {"terrain": m["terrain"], "area": area, "name": m.get("name") or "", "core": list(core), "dry_ground": m.get("dry_ground", ""),
                       "exits": [str(t) for d in rr.exit_dirs(m) for t in m["exs"][d]]}
         lines = []
         for there in rooms[rid]["exits"]:
@@ -666,7 +676,9 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     mm = rr.load(map_path)
     keys, ids = rr.by_key(mm)
     shores = {}
-    heights = world.load("heights.json")["rooms"]
+    heights_document = world.load("heights.json")
+    heights = heights_document["rooms"]
+    mm = dry_ground.laid(mm, heights_document.get(dry_ground.RECORD))
     readings = load_readings(readings_path)
     rooms, own, placed, bloom, census = map_rooms(mm, keys, heights, readings, box, load_areas(areas_path), shores_out=shores)
     from bake.inputs import hand_layers

@@ -163,7 +163,7 @@ func run_command(args: String) -> void:
 
 func switch(on: bool) -> void:
 	if on and visited.is_valid() and visited.call():
-		say("Player scripts are switched on in the game itself, never by a session or a client that connected to it.", true)
+		say("Player scripts stay as they are while another client is connected: switch them on before it connects.", true)
 		return
 	allowed = on
 	if remember.is_valid():

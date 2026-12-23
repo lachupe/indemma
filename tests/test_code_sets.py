@@ -89,13 +89,15 @@ class Declared(unittest.TestCase):
         self.assertIn("bake/tools/verify.py", code_sets.declared("verify.sheet"))
 
     def test_every_dotted_name_of_a_step_finds_its_row(self):
-        self.assertEqual(code_sets.row_name("solve_regions.land.real"), "solve_regions")
+        self.assertEqual(code_sets.row_name("solve_regions.heights.real"), "solve_regions")
         self.assertEqual(code_sets.row_name("planes.land.join.banks"), "planes")
 
     def test_the_kernels_native_py_compiles_are_declared_with_it(self):
-        held = code_sets.declared("solve_regions.land.real")
-        self.assertIn("bake/shared/native.py", held)
-        self.assertTrue({"bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp", "bake/shared/surface_kernels.cpp"} <= held)
+        solved = {"bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp"}
+        for step, kernels in (("solve_regions.heights.real", solved), ("surface", solved | {"bake/shared/plate_fit.c", "bake/shared/surface_kernels.cpp"})):
+            held = code_sets.declared(step)
+            self.assertIn("bake/shared/native.py", held, step)
+            self.assertEqual({name for name in held if name.endswith((".c", ".cpp"))}, kernels, step)
 
     def test_the_callers_and_the_entry_of_a_step_handed_on_are_declared(self):
         self.assertIn("bake/world_bake.py", code_sets.declared("frame_land"))
@@ -109,16 +111,16 @@ class Declared(unittest.TestCase):
 
 class CaveShellStaysOut(Fixture):
     def test_a_set_of_heights_water_planes_or_paint_holding_a_cave_shell_file_fails(self):
-        for step in ("solve_regions.land.1", "water", "planes.land.join", "paint"):
+        for step in ("solve_regions.heights.1", "water", "planes.land.join", "paint"):
             self.keep(step, ["bake/cave_shell/field.py", "bake/shared/dirty.py"])
         sets = code_sets.kept_sets(self.store.db)
         with unittest.mock.patch.object(code_sets, "declared", side_effect=lambda step: {"bake/cave_shell/field.py", "bake/shared/dirty.py"}):
             found = [item for item in code_sets.problems(sets) if "never hold" in item[2]]
-        self.assertEqual(sorted(item[0] for item in found), ["paint", "planes.land.join", "solve_regions.land.1", "water"])
+        self.assertEqual(sorted(item[0] for item in found), ["paint", "planes.land.join", "solve_regions.heights.1", "water"])
         self.assertTrue(all(item[3] == ["bake/cave_shell/field.py"] for item in found))
 
     def test_the_same_sets_without_a_cave_shell_file_pass(self):
-        for step in ("solve_regions.land.1", "water", "planes.land.join", "paint"):
+        for step in ("solve_regions.heights.1", "water", "planes.land.join", "paint"):
             self.keep(step, ["bake/land/story.py", "bake/shared/dirty.py"])
         sets = code_sets.kept_sets(self.store.db)
         with unittest.mock.patch.object(code_sets, "declared", side_effect=lambda step: {"bake/land/story.py", "bake/shared/dirty.py"}):

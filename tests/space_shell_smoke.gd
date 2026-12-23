@@ -5,6 +5,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const TOWER_ROOM: String = "117641"
 const GATE: String = "120219"
+const EAVES: float = 1.3
 
 var failed: bool = false
 var app: MapExplorer
@@ -97,10 +98,10 @@ func tower_checks(layout: MapLayout) -> void:
 	tower.update_lids(camera, gate.global_position, true, GATE)
 	var box: AABB = tower.shell.global_transform * tower.shell.extent
 	var half: Vector3 = (gate.global_transform.basis * Vector3(Grid.SIZE * 0.5, 0.0, Grid.SIZE * 0.5)).abs()
-	var gate_box := AABB(gate.global_position - half + Vector3(0.05, 0.0, 0.05), half * 2.0 - Vector3(0.1, -20.0, 0.1))
+	var gate_box := AABB(gate.global_position - half + Vector3(EAVES, 0.0, EAVES), half * 2.0 - Vector3(EAVES * 2.0, -20.0, EAVES * 2.0))
 	print("The gate tower: %s, the gate's cell %s" % [box, gate_box])
 	check(tower.shell.visible and box.end.y > gate.global_position.y + 13.8 and box.end.y < gate.global_position.y + 16.0 and not box.intersects(gate_box),
-		"It stands its three storeys and its railing tall, clear of the gate's own cell: %s, gate %s" % [box, gate_box])
+		"It stands its three storeys and its railing tall, its eaves at most over the edge of the gate's own cell: %s, gate %s" % [box, gate_box])
 	check(tower.shell.find_children("ShellGround", "", true, false).is_empty(), "The model lays no ground of its own")
 	var parent_frame: StringName = layout.parent_of(tower_id)
 	var claims: Dictionary = SpaceRead.footprints(layout, parent_frame)

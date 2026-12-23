@@ -1,11 +1,10 @@
 # preflight: change-only
-"""A bake of unchanged inputs reads its height windows back: world_bake.main() run twice on a small made-up map, each run in a scratch
-folder of its own as bake/release.sh makes one, the three story passes in one process. The run is the bake's own up to the windows
-(land_compile, hold_people, read_stage, fit_stage with arda_cache.prepared, solve_stage, window_regions, Regions,
-the store, the forked workers, the process's reads), on a found layer of the test's own (--found) and a readings layer in a folder of
-its own (hand_layer_files.OVERLAYS). Two things are small stand-ins: what an Arda entry holds (arda_cache.make and make_pictures need the
-ME-DEM heightmap and the ME-GIS shapefiles) and a window's solve (it reads the prior through the real warp): the stand-in reads the
-hand's readings through the solve's own three readers and returns what they give the rooms of its window."""
+"""A bake solves again only the height windows whose problem, solving code or files moved: heights_step.main() run on a small made-up map, each run in
+a scratch folder of its own as bake/release.sh makes one, the two trial passes and the real one in one process. The run is the bake's own up to the windows and
+through them (land_compile, read_stage, fit_stage with arda_cache.prepared, solve_stage, solve_prepare, window_solve, window_pieces,
+Regions, the store, the forked workers, the process's reads), on a found layer of the test's own and hand layers in a folder of its own
+(hand_layer_files.OVERLAYS). One thing is a small stand-in: what an Arda entry holds (arda_cache.make and make_pictures need the ME-DEM heightmap and
+the ME-GIS shapefiles) is a slope."""
 import copy
 import json
 import os
@@ -13,6 +12,7 @@ import pickle
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 from contextlib import closing
 from functools import partial
@@ -25,33 +25,39 @@ ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
 from bake.surface import land_world
-from bake.inputs import sky
-from bake.land import house_solve, water_falls
-from bake.land import story
+from bake.inputs import sky, spaces
 from bake.room_rules import settle_input
-from bake.land import settle_rows, solve_regions
+from bake.land import solve_regions
 from bake.land import arda_cache
-from bake.land import fit_stage, land_stage, read_stage, solve_stage, window_regions as window_regions_module
-from bake.side_plan import side_hand
+from bake.land import fit_stage, heights_step, land_stage, read_stage, solve_prepare, solve_stage
+from bake.land.land_lay import SMALL_METRES
+from bake.land.warp import DEM_LEFT, DEM_TOP
+from bake.land.window_pieces import value_bytes
+from bake.sockets import gem_nodes, socket_bed
 from bake.shared import hand_layer_files
-from bake.shared import code_ran, reads  # noqa: E402
+from bake.shared import code_ran, common, piece_runner, reads  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV, Store  # noqa: E402
-from bake import world_bake  # noqa: E402
 
 ROOMS = 60
 PASSES = ("trial-a", "trial-b", "real")
+WORD_LISTS, RECIPE = "checkout/data/vocab/", "checkout/data/world/bake.json"
+PREPARING = ("bake/sockets/", "bake/side_plan/", "bake/world_bake.py", "bake/land/heights_step.py", "bake/land/solve_prepare.py", "bake/land/solve_stage.py",
+             "bake/land/solve_regions.py", "bake/land/window_pieces.py", "bake/inputs/spaces.py", "bake/shared/found_layer.py")
 
 
 class WindowsBegun(Exception):
     pass
 
 
-class FlatGrid:
+class Slope:
     def folds(self):
         return 0
 
     def scale(self, x, y):
         return 1.0
+
+    def __call__(self, x, y):
+        return (DEM_LEFT + (1000 + x) * SMALL_METRES) / 1000.0, (DEM_TOP - (1000 + y) * SMALL_METRES) / 1000.0
 
 
 def make_pictures(recipe, dem_path, gis_root):
@@ -59,31 +65,8 @@ def make_pictures(recipe, dem_path, gis_root):
 
 
 def make(rooms, recipe, dem_path, gis_root, margin, pictures):
-    return {"fit_report": {"named": [], "curve_points": 0}, "grid": FlatGrid(), "small": Image.new("L", (4, 4))}
-
-
-def solve_window(ctx, region):
-    inside = {i for i, room in ctx.rooms.items() if solve_regions.in_window(room, region)}
-    ids = world_bake.overlay_ids(ctx.rooms, ctx.args.map)
-    overlays = hand_layer_files.OVERLAYS
-    return {"block": list(region), "shifts": ctx.story_shifts, "rooms": sorted(inside),
-            "spots": {i: [ctx.rooms[i]["x"], ctx.rooms[i]["y"]] for i in sorted(inside)},
-            "elevation": [row for row in story.read_elevation_entries(overlays) if ids.get(row[1]) in inside],
-            "story": story_of(ctx, region),
-            "houses": sorted(house_solve.held(ctx.spaces or {}, set().union(*[s["rooms"] for s in (ctx.spaces or {}).values()]), set(),
-                                              rooms=copy.deepcopy(ctx.rooms), ids=ids)[0] & inside),
-            "falls": [f for f in water_falls.hand_falls(ctx.rooms, ids, path=os.path.join(overlays, "readings.json")) if f["top"] in inside],
-            "cliffs": sorted(c for c in side_hand.sea_cliffs(ctx.args.map, overlays) if c[0] in inside)}
-
-
-def story_of(ctx, region):
-    settled = settle_rows.solve_part(getattr(ctx, "settle", None))
-    told = story.story_begin(ctx.rooms, solve_regions.window_body(ctx.rooms, set(ctx.rooms), region), set(), ctx.args.statements,
-                             decided=settled.get("decided"), fall_cells=settled.get("fall_cells") or [],
-                             under_rivers=settled.get("under_rivers") or set())
-    return {"statements": [[row["id"], row["held"], row["why"]] for row in told["statements"]], "unions": told["unions"],
-            "falls": [group["cells"] for ids, group in settle_rows.fall_rows(settled, ctx.rooms)
-                      if ids & {i for i in ctx.rooms if solve_regions.in_window(ctx.rooms[i], region)}]}
+    small = Image.linear_gradient("L").resize((2000, 2000)).transpose(Image.Transpose.ROTATE_90)
+    return {"fit_report": {"named": [], "curve_points": 0}, "grid": Slope(), "small": small}
 
 
 def write_json(path, value):
@@ -92,9 +75,9 @@ def write_json(path, value):
         json.dump(value, handle)
 
 
-def found_layer(placements="P1", made="2026-12-01", room_one=(5, 0, 0)):
+def found_layer(placements="P1", made="2026-12-01", room_one=(5, 0, 0), spaces=None):
     return {"found": {"rules": "R1", "made": made, "layers": {"layout_inputs": "L1", "rule_inputs": "R1", "placements": placements}},
-            "bake": {"layers": "L1", "spaces": {}, "positions": {"1": list(room_one)}, "rects": {}, "paths": {}}}
+            "bake": {"layers": "L1", "spaces": spaces or {}, "positions": {"1": list(room_one)}, "rects": {}, "paths": {}}}
 
 
 class Fixture:
@@ -116,13 +99,17 @@ class Fixture:
         cls.overlays = os.path.join(home, "overlays")
         cls.readings = {"rooms": {}}
         cls.found = found_layer()
-        cls.settle = {"natural": {}, "house_floors": [], "deck_fronts": {}}
+        cls.settle = {"natural": {}, "dry_beds": [], "house_floors": [], "deck_fronts": {}}
         write_json(os.path.join(cls.overlays, "readings.json"), cls.readings)
         cls.layout = {"rooms": {}, "spaces": {}}
         write_json(os.path.join(cls.overlays, "layout_hand.json"), cls.layout)
+        cls.statements, cls.gems = [], []
+        areas = os.path.join(home, "areas.json")
+        write_json(areas, {"areas": []})
+        write_json(os.path.join(cls.overlays, "heights_hand.json"), {"statements": cls.statements})
         shutil.copy(hand_layer_files.path_of("land"), os.path.join(cls.overlays, "land_hand.json"))
         reading_land = os.path.join(cls.overlays, "readings_land.json.gz")
-        cls.real_window_regions, cls.real_main = window_regions_module.window_regions, world_bake.main
+        cls.real_begun, cls.real_main = staticmethod(solve_regions.begun), staticmethod(heights_step.main)
         for patch in (mock.patch.dict(os.environ, {"MUME_CACHE": os.path.join(home, "cache"), STORE_ENV: os.path.join(home, "pieces.sqlite"),
                                                    "SCRATCH": cls.scratch, "MUME_BAKE_ARDA_CACHE": "on"}),
                       mock.patch.object(land_world, "load", partial(land_world.load, readings_dir=cls.overlays)),
@@ -130,53 +117,63 @@ class Fixture:
                       mock.patch.object(land_world, "CEILINGS", os.path.join(cls.overlays, "readings_ceilings.json")),
                       mock.patch.object(land_world, "PLACES", os.path.join(cls.overlays, "readings_places.json")),
                       mock.patch.object(arda_cache, "make", make), mock.patch.object(arda_cache, "make_pictures", make_pictures),
-                      mock.patch.object(solve_stage, "window_regions", cls.window_regions), mock.patch.object(world_bake, "main", cls.main),
-                      mock.patch.object(world_bake, "log", lambda *a: None), mock.patch.object(arda_cache, "log", lambda *a: None),
-                      *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, land_stage)),
+                      mock.patch.object(solve_regions, "begun", cls.begun), mock.patch.object(heights_step, "trial", cls.trial),
+                      mock.patch.object(heights_step, "log", lambda *a: None), mock.patch.object(solve_prepare, "_readings", lambda *a: None), mock.patch.object(solve_prepare, "PANDORA_AREAS", areas),
+                      mock.patch.object(arda_cache, "log", return_value=None),
+                      *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, solve_prepare, land_stage, common)),
                       mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays),
+                      mock.patch.object(gem_nodes, "socket_bed", types.SimpleNamespace(
+                          bed_id=socket_bed.bed_id, gem_pieces=lambda: {}, resolve=lambda *a, **k: (copy.deepcopy(cls.gems), []))),
                       mock.patch.object(settle_input, "document", lambda *a, **k: copy.deepcopy(cls.settle))):
             patch.start()
             cls.addClassCleanup(patch.stop)
 
 
     @classmethod
-    def write_map(cls, terrain):
+    def write_map(cls, terrain, ways=()):
+        """The rooms 1 to ROOMS on a line, 5 cells apart; `terrain` {room: terrain}, `ways` [(room, direction, room it leads to)] beside the line's own."""
         os.makedirs(os.path.join(cls.map, "rooms"), exist_ok=True)
         with open(os.path.join(cls.map, "map.txt"), "w") as handle:
             handle.write("type mmapper2xml\nversion 1.0.0\nposition 0 0 0\n")
         rooms = []
         for n in range(1, ROOMS + 1):
-            exits = "".join("exit %s\n  to %d\n" % (way, to) for way, to in (("east", n + 1), ("west", n - 1)) if 1 <= to <= ROOMS)
+            exits = "".join("exit %s\n  to %d\n" % (way, to) for way, to in [("east", n + 1), ("west", n - 1), *((way, to) for one, way, to in ways if one == n)] if 1 <= to <= ROOMS)
             rooms.append("room mm:%d\nid %d\nname A field\narea the Fields\nterrain %s\ncoord %d 0 0\n%s"
                          % (n, n, terrain.get(n, "FIELD"), n * 5, exits))
         with open(os.path.join(cls.map, "rooms", "000.txt"), "w") as handle:
             handle.write("\n".join(rooms))
 
     @classmethod
-    def window_regions(cls, ctx, rooms, body, solve):
-        regions = cls.real_window_regions(ctx, rooms, body, solve_window)
-        cls.recording_after_windows.append(ctx.reads in reads._ACTIVE)
+    def begun(cls, ctx, rooms, body, prepare, completed):
+        regions = cls.real_begun(ctx, rooms, body, prepare, completed)
         results = regions.take()
         regions.store.close()
-        if ctx.args.story_shifts_out:
-            write_json(ctx.args.story_shifts_out, {"shifts": {"1": 0.25 * (1 + len(cls.seen))}})
-        cls.seen.append((solve_regions.step_of(ctx.args), regions, results))
+        cls.seen.append((solve_regions.step_of(ctx.pass_name), regions, results))
         raise WindowsBegun()
 
     @classmethod
-    def main(cls, argv=None):
+    def trial(cls, args, objects, settle, pass_name, shifts):
+        try:
+            heights_step.solved(args, objects, settle, pass_name, shifts)
+        except WindowsBegun:
+            return {"1": 0.25 * len(cls.seen)}
+        raise AssertionError("the pass %s ended without its windows" % pass_name)
+
+    @classmethod
+    def main(cls, argv):
         try:
             return cls.real_main(argv)
         except WindowsBegun:
             return 0
 
     @classmethod
-    def bake(cls, story_cache="off", passes=PASSES):
+    def bake(cls, call_cache="off", passes=PASSES):
         """One bake as a process of its own would run it: a new scratch folder, nothing held in memory, the reads from the start."""
         work = tempfile.mkdtemp(prefix="release-bake.", dir=cls.scratch)
         found = os.path.join(work, "found.json")
         from bake.edges import edge_pieces
         from bake.people import transform_people
+        from bake.shared import room_ids
         from bake.shared.store import Store, store_path
         store = Store(store_path())
         try:
@@ -184,25 +181,23 @@ class Fixture:
                 for key, val in (("order", []), ("kit_table", {}), ("models_inside", {}), ("houses", []), ("unplaced", []),
                                  ("meta", {"schema": 1, "rooms": 0, "sides_schema": 1})):
                     tx.put(edge_pieces.TABLE, key, val, "edges")
+                tx.put(room_ids.KIND, "mm:1", {"map_id": 1}, "ingest")
                 tx.set_step(transform_people.NAME, "ran")
         finally:
             store.close()
         write_json(found, cls.found)
-        argv = ["--map", cls.map, "--arda", cls.arda, "--found", found, "--story-passes", str(len(PASSES)),
-                "--tile-pieces",
-                "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land")]
+        argv = ["--map", cls.map, "--arda", cls.arda, "--out", os.path.join(work, "land")]
         arda_cache._MEMORY.clear()
         cls.seen = []
-        cls.recording_after_windows = []
         process_reads = reads.start()
         try:
-            with (mock.patch.object(world_bake, "PROCESS_READS", process_reads),
-                  mock.patch.object(sky, "stamp", partial(sky.stamp, found_path=found))):
-                code = world_bake.main(argv)
+            with mock.patch.object(sky, "stamp", partial(sky.stamp, found_path=found)), mock.patch.object(read_stage, "FOUND_PATH", found), \
+                    mock.patch.object(spaces, "FOUND_PATH", found), mock.patch.dict(os.environ, {"MUME_BAKE_CALL_CACHE": call_cache}):
+                code = cls.main(argv)
         finally:
             reads.stop(process_reads)
             shutil.rmtree(work)
-        if code or [step for step, _, _ in cls.seen] != ["solve_regions.land." + name for name in passes]:
+        if code or [step for step, _, _ in cls.seen] != ["solve_regions.heights." + name for name in passes]:
             raise AssertionError("the bake ended with %r after the passes %r" % (code, [step for step, _, _ in cls.seen]))
         return {step.rsplit(".", 1)[1]: (regions, results) for step, regions, results in cls.seen}
 
@@ -213,15 +208,62 @@ class Fixture:
 
     @classmethod
     def pieces(cls):
+        """{pass: {window: (its piece, the code set it names)}} of the store."""
         store, out = Store(os.environ[STORE_ENV]), {}
         try:
-            with store.tx() as tx:
-                for name in PASSES:
-                    kind = solve_regions.kind_of("solve_regions.land." + name)
-                    out[name] = [pickle.loads(tx.get_bytes(kind, key)) for key in tx.keys(kind)]
+            tx = store.reader()
+            for name in PASSES:
+                step = "solve_regions.heights." + name
+                kind = solve_regions.kind_of(step)
+                held = {key: pickle.loads(tx.get_bytes(kind, key)) for key in tx.keys(kind)}
+                out[name] = {key: (piece, code_ran.load(tx, step, piece["code_set"])) for key, piece in held.items()}
         finally:
             store.close()
         return out
+
+    @classmethod
+    def piece_bytes(cls):
+        store = Store(os.environ[STORE_ENV])
+        try:
+            tx = store.reader()
+            kinds = [kind for name in PASSES for kind in (solve_regions.kind_of("solve_regions.heights." + name), "solve_regions.heights.%s.code" % name)]
+            return {(kind, key): tx.get_bytes(kind, key) for kind in kinds for key in tx.keys(kind)}
+        finally:
+            store.close()
+
+    @classmethod
+    def holding(cls, *rooms):
+        blocks = cls.warm["real"][0].blocks
+        return sorted({b for b in blocks for n in rooms if solve_regions.in_window({"x": 5 * n, "y": 0}, b)})
+
+    @classmethod
+    def holding_all(cls, *rooms):
+        return sorted(set.intersection(*(set(cls.holding(room)) for room in rooms)))
+
+    @classmethod
+    def edited(cls, kept=True, **layers):
+        """One bake with `layers` (found, layout, readings, statements, settle, gems) in place of the fixture's, on a copy of the kept store or an
+        empty one: (its passes, its pieces' bytes)."""
+        files = {"readings": "readings.json", "layout": "layout_hand.json", "statements": "heights_hand.json"}
+        before = {name: getattr(cls, name) for name in layers}
+        said = {name: {"statements": value} if name == "statements" else value for name, value in layers.items()}
+        try:
+            for name, value in layers.items():
+                setattr(cls, name, value)
+                if name in files:
+                    write_json(os.path.join(cls.overlays, files[name]), said[name])
+            with tempfile.TemporaryDirectory(dir=cls.home.name) as work:
+                store = os.path.join(work, "pieces.sqlite")
+                if kept:
+                    with closing(Store(os.environ[STORE_ENV], create=False)) as baseline, closing(Store(store)) as snapshot:
+                        baseline.db.backup(snapshot.db)
+                with mock.patch.dict(os.environ, {STORE_ENV: store}):
+                    return cls.bake(), cls.piece_bytes()
+        finally:
+            for name, value in before.items():
+                setattr(cls, name, value)
+                if name in files:
+                    write_json(os.path.join(cls.overlays, files[name]), {"statements": value} if name == "statements" else value)
 
 
 class WarmReadBack(Fixture, unittest.TestCase):
@@ -229,46 +271,57 @@ class WarmReadBack(Fixture, unittest.TestCase):
     def setUpClass(cls):
         cls.start()
         cls.cold = cls.bake()
-        cls.cold_pieces = cls.pieces()
-        cls.first = cls.bake()
-        cls.first_pieces = cls.pieces()
-        cls.first_entries = cls.arda_entries()
-        cls.second = cls.bake()
+        cls.cold_bytes, cls.cold_pieces = cls.piece_bytes(), cls.pieces()
+        cls.entries = cls.arda_entries()
+        cls.warm = cls.bake()
 
-    def test_a_second_bake_of_the_same_inputs_reads_every_window_back(self):
+    def test_the_first_bake_solves_every_window_and_the_second_none(self):
         for name in PASSES:
-            first, second = self.first[name], self.second[name]
-            self.assertEqual(second[0].solving, [], name)
-            self.assertEqual(sorted(second[0].reused), second[0].blocks, name)
-            self.assertEqual(second[1], first[1], name)
-        self.assertNotEqual(self.first["trial-b"][1], self.first["real"][1])
+            cold, warm = self.cold[name], self.warm[name]
+            self.assertGreater(len(cold[0].blocks), 2, name)
+            self.assertEqual(cold[0].solving, cold[0].blocks, name)
+            self.assertEqual((warm[0].solving, warm[0].reused), ([], cold[0].blocks), name)
 
-    def test_the_process_recording_runs_on_after_the_windows(self):
-        self.bake()
-        self.assertEqual(self.recording_after_windows, [True] * len(PASSES))
+    def test_a_window_read_back_gives_what_its_solve_gave(self):
+        for name in PASSES:
+            for block, payload in self.cold[name][1].items():
+                self.assertEqual(value_bytes(self.warm[name][1][block]), value_bytes(payload), (name, block))
+
+    def test_a_bake_that_solves_nothing_moves_no_piece(self):
+        self.assertEqual(self.piece_bytes(), self.cold_bytes)
 
     def test_a_read_of_arda_from_its_cache_leaves_the_entry_as_it_was(self):
-        self.assertEqual(len(self.first_entries), 2)
-        self.assertEqual(self.arda_entries(), self.first_entries)
+        self.assertEqual(len(self.entries), 2)
+        self.assertEqual(self.arda_entries(), self.entries)
 
-    def test_no_kept_read_is_of_the_runs_scratch_of_ardas_cache_or_of_a_file_the_run_wrote_again(self):
-        gone = (self.scratch, arda_cache.cache_dir())
+    def test_the_files_of_a_solve_are_word_lists_and_the_recipe(self):
         for name in PASSES:
-            for pieces in (self.cold_pieces[name], self.first_pieces[name]):
-                self.assertEqual(len(pieces), len(self.first[name][0].blocks), name)
-                for piece in pieces:
-                    self.assertTrue(piece["reads"], name)
-                    self.assertEqual([read for read in piece["reads"] if read[1].startswith(gone) or read[2] == reads.REWRITTEN], [], name)
+            for window, (piece, _code) in self.cold_pieces[name].items():
+                named = {row[1] for row in piece["reads"]}
+                self.assertIn(WORD_LISTS + "terrain_kinds.json", named, (name, window))
+                self.assertEqual([one for one in named if not one.startswith(WORD_LISTS) and one != RECIPE], [], (name, window))
+                self.assertNotIn(reads.REWRITTEN, [row[2] for row in piece["reads"]], (name, window))
+
+    def test_the_code_of_a_solve_is_what_ran_inside_it(self):
+        for name in PASSES:
+            for window, (_piece, code) in self.cold_pieces[name].items():
+                self.assertLessEqual({"bake/land/window_solve.py", "bake/land/room_heights.py", "bake/land/story.py"}, code.keys(), (name, window))
+                self.assertEqual([path for path in code if path.startswith(PREPARING)], [], (name, window))
 
     def test_an_edited_room_solves_its_windows_again_and_no_other(self):
         self.addCleanup(self.write_map, {})
         self.write_map({1: "HILLS"})
-        edited = self.bake()
+        edited, _pieces = self.edited()
         for name in PASSES:
-            solving, blocks = edited[name][0].solving, edited[name][0].blocks
-            self.assertEqual(blocks, self.first[name][0].blocks, name)
-            self.assertIn(blocks[0], solving, name)
-            self.assertNotIn(blocks[-1], solving, name)
+            self.assertEqual(edited[name][0].solving, self.holding(1), name)
+            self.assertTrue(all("rooms" in why.split(", ") for why in edited[name][0].why.values()), edited[name][0].why)
+
+    def test_other_code_of_the_solve_solves_every_window(self):
+        with mock.patch.object(code_ran, "changed_files", lambda recorded, *a, **k: ["bake/land/story.py"] if "bake/land/story.py" in recorded else []):
+            edited, _pieces = self.edited()
+        for name in PASSES:
+            self.assertEqual(edited[name][0].solving, edited[name][0].blocks, name)
+            self.assertEqual(set(edited[name][0].why.values()), {"code bake/land/story.py"}, name)
 
 
 class Replay(Fixture, unittest.TestCase):
@@ -278,36 +331,20 @@ class Replay(Fixture, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.start()
-        cls.cold = cls.bake(story_cache="")
-        cls.warm = cls.bake(story_cache="", passes=("real",))
+        cls.cold = cls.bake(call_cache="on")
+        cls.warm = cls.bake(call_cache="on", passes=("real",))
 
     def test_the_cold_bake_solves_and_the_replay_solves_nothing(self):
         self.assertEqual(self.cold["real"][0].solving, self.cold["real"][0].blocks)
         regions, results = self.warm["real"]
-        self.assertEqual((regions.solving, sorted(regions.reused)), ([], regions.blocks))
-        self.assertEqual(results, self.cold["real"][1])
-
-    def test_a_window_piece_names_the_code_set_its_solve_ran(self):
-        held = self.pieces()
-        store = Store(os.environ[STORE_ENV])
-        try:
-            with store.tx() as tx:
-                for name in ("trial-a", "trial-b"):
-                    step = "solve_regions.land." + name
-                    for piece in held[name]:
-                        recorded = code_ran.load(tx, step, piece["code_set"])
-                        self.assertTrue(recorded, name)
-                        self.assertTrue([f for f in recorded if f.endswith("solve_regions.py")], name)
-        finally:
-            store.close()
+        self.assertEqual((regions.solving, regions.reused), ([], regions.blocks))
+        self.assertEqual(value_bytes(list(results.values())), value_bytes(list(self.cold["real"][1].values())))
 
 
 class KeyedByValue(Fixture, unittest.TestCase):
-    """A window is solved again only when a value its solve takes changed: a hand entry that moves no height (a room's `materials`, a
-    layout's `wall_kit`) and a found refresh that rewrites only found.json's header read every window back; an `elevation` (the readings' or
-    the layout's), a hand `waterfall`, a sea cliff's `side_kinds` or a room's position in found.json's `bake` solves the windows holding that
-    room, and no other, as does a settle row of one room (its storey, a settle floor), a second room moved in found.json's `bake` and a space
-    (the windows holding its rooms or a room with a way into them). The house lines: HouseLines."""
+    """A window is solved again only where a value its solve takes changed: a hand entry that moves no height (a room's `materials`, a layout's
+    `wall_kit`) and a found refresh that rewrites only found.json's header read every window back; a statement, a settle floor, a sea cliff, a
+    room moved in found.json's `bake`, a space and a gem's bed solve the windows that hold them and no other."""
 
     @classmethod
     def setUpClass(cls):
@@ -315,213 +352,191 @@ class KeyedByValue(Fixture, unittest.TestCase):
         cls.bake()
         cls.warm = cls.bake()
 
-    def holding(self, *rooms):
-        blocks = self.warm["real"][0].blocks
-        return sorted({b for b in blocks for n in rooms if solve_regions.in_window({"x": 5 * n, "y": 0}, b)})
-
-    def solving_after(self, readings=None, found=None, layout=None, settle=None):
-        kept_readings, kept_found, kept_layout, kept_settle = (copy.deepcopy(type(self).readings), copy.deepcopy(type(self).found),
-                                                               copy.deepcopy(type(self).layout), copy.deepcopy(type(self).settle))
-        if settle is not None:
-            type(self).settle = settle
-        if readings is not None:
-            write_json(os.path.join(self.overlays, "readings.json"), readings)
-        if layout is not None:
-            write_json(os.path.join(self.overlays, "layout_hand.json"), layout)
-        if found is not None:
-            type(self).found = found
-        try:
-            with tempfile.TemporaryDirectory(dir=self.home.name) as work:
-                store = os.path.join(work, "pieces.sqlite")
-                with closing(Store(os.environ[STORE_ENV], create=False)) as baseline, closing(Store(store)) as snapshot:
-                    baseline.db.backup(snapshot.db)
-                with mock.patch.dict(os.environ, {STORE_ENV: store}):
-                    edited = self.bake()
-        finally:
-            write_json(os.path.join(self.overlays, "readings.json"), kept_readings)
-            write_json(os.path.join(self.overlays, "layout_hand.json"), kept_layout)
-            type(self).found = kept_found
-            type(self).settle = kept_settle
-        for name in PASSES:
-            self.assertEqual(edited[name][0].blocks, self.warm[name][0].blocks, name)
-        return edited
-
-    def entry(self, room, **fields):
+    @staticmethod
+    def entry(room, **fields):
         return {"rooms": {"mm:%d" % room: dict(fields, curated=True, note="test")}}
 
-    def assert_solving(self, edited, expected):
+    @staticmethod
+    def space(*rooms, front="19 east"):
+        return {"space:test": {"rooms": list(rooms), "front": front, "footprint": [], "portals": []}}
+
+    def assert_solving(self, edited, expected, moved=None):
         self.assertGreater(len(self.warm["real"][0].blocks), len(expected))
         for name in PASSES:
-            self.assertEqual(edited[name][0].solving, expected, name)
-            self.assertEqual(sorted(edited[name][0].reused), sorted(set(edited[name][0].blocks) - set(expected)), name)
+            regions = edited[0][name][0]
+            self.assertEqual(regions.blocks, self.warm[name][0].blocks, name)
+            self.assertEqual(regions.solving, expected, name)
+            self.assertEqual(regions.reused, [b for b in regions.blocks if b not in expected], name)
+            for why in regions.why.values():
+                self.assertTrue(why, name)
+                if moved is not None:
+                    self.assertIn(moved, why.split(", "), name)
 
     def test_nothing_changed_reads_every_window_back(self):
-        self.assert_solving(self.solving_after(), [])
+        self.assert_solving(self.edited(), [])
 
     def test_a_materials_entry_reads_every_window_back(self):
-        edited = self.solving_after(readings=self.entry(38, materials={"floor": "cobbles", "evidence": "test"}))
-        self.assert_solving(edited, [])
-        for name in PASSES:
-            self.assertEqual(edited[name][1], self.warm[name][1], name)
+        self.assert_solving(self.edited(readings=self.entry(38, materials={"floor": "cobbles", "evidence": "test"})), [])
 
     def test_a_found_refresh_of_the_header_only_reads_every_window_back(self):
-        self.assert_solving(self.solving_after(found=found_layer(placements="P2", made="2026-12-07")), [])
-
-    def test_an_elevation_entry_solves_the_windows_holding_its_room(self):
-        self.assertEqual(len(self.holding(38)), 2)
-        edited = self.solving_after(readings=self.entry(38, elevation=2))
-        self.assert_solving(edited, self.holding(38))
-        self.assertIn(["readings.json", "mm:38", 2.0], [list(row) for row in edited["real"][1][self.holding(38)[0]]["elevation"]])
-
-    def test_a_layout_elevation_solves_the_windows_holding_its_room(self):
-        edited = self.solving_after(layout=dict(self.entry(38, elevation=2), spaces={}))
-        self.assert_solving(edited, self.holding(38))
-        self.assertIn(["layout_hand.json", "mm:38", 2.0], [list(row) for row in edited["real"][1][self.holding(38)[0]]["elevation"]])
+        self.assert_solving(self.edited(found=found_layer(placements="P2", made="2026-12-07")), [])
 
     def test_a_layout_entry_that_moves_no_height_reads_every_window_back(self):
-        edited = self.solving_after(layout=dict(self.entry(38, wall_kit="timber"), spaces={}))
-        self.assert_solving(edited, [])
+        self.assert_solving(self.edited(layout=dict(self.entry(38, wall_kit="timber"), spaces={})), [])
+
+    @staticmethod
+    def above(upper, lower):
+        return {"id": "HS.1", "kind": "above", "rooms": [upper, lower], "by_at_least": 3.0, "reason": "test", "author": "test", "made": "2026-12-22"}
+
+    def test_a_statement_solves_the_windows_that_stand_its_rooms(self):
+        self.assertEqual(self.holding(39), self.holding(40))
+        self.assert_solving(self.edited(statements=[self.above("39", "40")]), self.holding(39), "story.statement_edges")
+
+    def test_a_statement_over_a_windows_edge_solves_the_window_that_stands_both_rooms(self):
+        both = self.holding_all(38, 39)
+        self.assertEqual(len(both), 1)
+        self.assert_solving(self.edited(statements=[self.above("38", "39")]), both, "story.statement_edges")
+
+    def test_a_statement_no_solve_can_keep_reads_every_window_back(self):
+        self.assert_solving(self.edited(statements=[self.above("39", "999")]), [])
 
     def test_a_settle_floor_of_one_room_solves_the_windows_holding_it(self):
-        edited = self.solving_after(settle=dict(self.settle, bridges=["38"]))
-        self.assert_solving(edited, self.holding(38))
-
-    def test_a_storey_decision_of_one_room_solves_the_windows_holding_it(self):
-        decided = {"storeys": {"38": {"storey": 1, "was": 0}}, "dropped": [], "squeezed": [], "occupied": []}
-        edited = self.solving_after(settle=dict(self.settle, storeys=decided))
-        self.assert_solving(edited, self.holding(38))
-
-    def test_a_second_room_moved_in_founds_bake_solves_only_its_windows(self):
-        found = found_layer()
-        found["bake"]["positions"]["60"] = [301, 0, 0]
-        edited = self.solving_after(found=found)
-        self.assert_solving(edited, self.holding(60))
-
-    def test_a_space_solves_the_windows_holding_its_rooms_or_a_way_into_them(self):
-        found = found_layer()
-        found["bake"]["spaces"] = {"space:test": {"rooms": ["20"], "front": "19 east", "footprint": [], "portals": []}}
-        edited = self.solving_after(found=found)
-        self.assert_solving(edited, self.holding(19, 20, 21))
-
-    def test_a_hand_waterfall_solves_the_windows_holding_its_top_and_the_rooms_beside_it(self):
-        edited = self.solving_after(readings=self.entry(1, waterfall={"origin": "hand", "role": "top", "side": "east"}))
-        self.assert_solving(edited, self.holding(1, 2))
-        self.assertEqual(edited["real"][1][self.holding(1)[0]]["falls"], [{"top": "1", "foot": "2", "side": "east"}])
-
-    def test_a_waterfall_foot_outside_a_window_solves_the_window_holding_its_top(self):
-        top = self.entry(38, waterfall={"origin": "hand", "role": "top", "side": "north"})
-        both = {"rooms": dict(top["rooms"], **self.entry(39, waterfall={"origin": "hand", "role": "foot"})["rooms"])}
-        self.addCleanup(self.with_readings, copy.deepcopy(type(self).readings))
-        self.with_readings(top)
-        window = self.holding(38)[0]
-        self.assertNotIn(window, self.holding(39))
-        edited = self.solving_after(readings=both)
-        for name in PASSES:
-            self.assertIn(window, edited[name][0].solving, name)
-        self.assertEqual(edited["real"][1][window]["falls"], [{"top": "38", "foot": "39", "side": "north"}])
-
-    def with_readings(self, readings):
-        type(self).readings = readings
-        write_json(os.path.join(self.overlays, "readings.json"), readings)
-        self.bake()
+        self.assert_solving(self.edited(settle=dict(self.settle, bridges=["38"])), self.holding(38), "story.settle_floors")
 
     def test_a_sea_cliff_solves_the_windows_holding_its_room(self):
-        edited = self.solving_after(readings=self.entry(60, side_kinds={"north": {"kind": "sea_edge", "cliff": True}}))
-        self.assert_solving(edited, self.holding(60))
-        self.assertEqual(edited["real"][1][self.holding(60)[-1]]["cliffs"], [("60", "north")])
+        self.assert_solving(self.edited(readings=self.entry(60, side_kinds={"north": {"kind": "sea_edge", "cliff": True}})), self.holding(60), "sea_cliffs")
 
     def test_a_room_moved_in_founds_bake_solves_the_windows_holding_it(self):
-        edited = self.solving_after(found=found_layer(room_one=(7, 0, 0)))
-        self.assert_solving(edited, self.holding(1))
-        self.assertEqual(edited["real"][1][self.holding(1)[0]]["spots"]["1"], [7, 0])
+        self.assert_solving(self.edited(found=found_layer(room_one=(7, 0, 0))), self.holding(1), "rooms")
+
+    def test_a_space_solves_the_windows_holding_its_rooms(self):
+        self.assert_solving(self.edited(found=found_layer(spaces=self.space("20"))), self.holding(20), "stood")
+
+    def test_an_edit_on_the_kept_store_leaves_the_cold_bakes_windows_and_pieces(self):
+        moved = found_layer()
+        moved["bake"]["positions"]["60"] = [301, 0, 0]
+        kept, cold = self.edited(found=moved), self.edited(kept=False, found=moved)
+        self.assert_solving(kept, self.holding(60), "rooms")
+        for name in PASSES:
+            self.assertEqual(cold[0][name][0].reused, [], name)
+            for block, payload in cold[0][name][1].items():
+                self.assertEqual(value_bytes(kept[0][name][1][block]), value_bytes(payload), (name, block))
+        self.assertEqual(kept[1], cold[1])
 
 
-class HouseLines(Fixture, unittest.TestCase):
-    """The layout's house lines reach every window whole (house_solve.lines()): a mill space of rooms 20 and 21, its line naming 20; an edit
-    of `rooms`, `house_join` or `house_apart` changes the rooms the solve holds and solves every window, one of `house_under` solves every window."""
+class MovedBed(Fixture, unittest.TestCase):
+    """A gem whose space is entered from room 19: its bed is a room of the solve in the windows that hold 19."""
 
     @classmethod
     def setUpClass(cls):
         cls.start()
-        cls.found["bake"]["spaces"] = {"space:mill": {"rooms": ["20", "21"], "front": "19 east", "footprint": [], "portals": []}}
+        cls.found = found_layer(spaces=KeyedByValue.space("20"))
+        cls.gems = [cls.gem(96, 0)]
+        cls.bake()
+        cls.warm = cls.bake()
+
+    assert_solving = KeyedByValue.assert_solving
+
+    @staticmethod
+    def gem(x, y):
+        return {"id": "gem.test", "gem": "instance_front", "piece": None, "space": "space:test", "rooms": {"19": "away"}, "cells": [(x, y)],
+                "exits": [{"room": "19", "direction": "east", "main": True}]}
+
+    def test_a_moved_bed_solves_the_windows_that_hold_it_and_no_other(self):
+        bed = socket_bed.bed_id("gem.test")
+        for block, payload in self.warm["real"][1].items():
+            self.assertEqual(bed in payload["neighbours"], block in self.holding(19), block)
+        kept, cold = self.edited(gems=[self.gem(96, 1)]), self.edited(kept=False, gems=[self.gem(96, 1)])
+        self.assert_solving(kept, self.holding(19), "rooms")
+        self.assertEqual(kept[1], cold[1])
+
+    def test_one_worker_for_all_windows_gives_what_a_worker_for_each_gives(self):
+        bed, runs = socket_bed.bed_id("gem.test"), []
+        for workers in (1, len(self.warm["real"][0].blocks)):
+            with mock.patch.object(piece_runner, "workers_for", mock.Mock(return_value=workers)):
+                runs.append(self.edited(kept=False))
+        one, each = runs
+        for name in PASSES:
+            for block, payload in one[0][name][1].items():
+                self.assertEqual(bed in payload["rh_height"], block in self.holding(19), (name, block))
+                self.assertEqual(value_bytes(payload), value_bytes(each[0][name][1][block]), (name, block))
+        self.assertEqual(one[1], each[1])
+
+
+class StoryAcrossWindows(Fixture, unittest.TestCase):
+    """What the hand and the settle say of two rooms reaches the windows that stand both: rooms 38 and 39 lie on either side of the first window's edge,
+    joined here by a way up as well. A level statement joins room 5 to room 50, which the first window does not stand."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start()
+        cls.write_map({}, ways=((38, "up", 39), (39, "down", 38)))
+        cls.statements = [{"id": "HS.1", "kind": "level", "rooms": ["5", "50"], "anchor": "5", "reason": "test", "author": "test", "made": "2026-12-22"}]
+        write_json(os.path.join(cls.overlays, "heights_hand.json"), {"statements": cls.statements})
+        cls.bake()
+        cls.warm = cls.bake()
+
+    assert_solving = KeyedByValue.assert_solving
+    entry = staticmethod(KeyedByValue.entry)
+
+    def story(self, edited, block):
+        return edited[0]["real"][1][block]["story"]
+
+    def test_a_hand_waterfall_solves_the_windows_that_stand_its_top_and_its_foot(self):
+        for top, side, foot in ((1, "east", 2), (39, "west", 38)):
+            windows = self.holding_all(top, foot)
+            edited = self.edited(readings=self.entry(top, waterfall={"origin": "hand", "role": "top", "side": side}))
+            self.assert_solving(edited, windows, "story.water_fall_edges")
+            for block in windows:
+                self.assertIn(["fall", str(top), str(foot)], [row[:3] for row in self.story(edited, block)["guarantees"]])
+
+    def test_a_river_under_a_deck_solves_the_window_its_statement_reaches(self):
+        self.assertTrue(set(self.holding(5)).isdisjoint(self.holding(50)))
+        edited = self.edited(settle=dict(self.settle, under=[["50", "49", "48", "51"]]))
+        self.assert_solving(edited, self.holding(5), "story.unions")
+        self.assertEqual(self.story(edited, self.holding(5)[0])["held_why"].get("5"), "anchor")
+
+    def test_an_elevation_step_solves_the_window_that_stands_its_way(self):
+        windows = self.holding_all(38, 39)
+        edited = self.edited(readings=self.entry(39, elevation=8))
+        self.assert_solving(edited, windows, "story.needs")
+        for block in windows:
+            before, after = (run["real"][1][block]["height"] for run in (self.warm, edited[0]))
+            self.assertGreater(after["39"] - after["38"], before["39"] - before["38"])
+
+
+class HouseLines(Fixture, unittest.TestCase):
+    """The layout's house lines reach a window as the rooms its solve stands: a mill space of rooms 20 and 21, its line naming 20. An edit of `rooms`,
+    `house_join` or `house_apart` solves the windows holding those rooms; `house_under` moves neither room here and solves none."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start()
+        cls.found = found_layer(spaces={"space:mill": {"rooms": ["20", "21"], "front": "19 east", "footprint": [], "portals": []}})
         cls.layout = {"rooms": {}, "spaces": {"space:mill": {"house_model": "mill", "rooms": ["mm:20"]}}}
         write_json(os.path.join(cls.overlays, "layout_hand.json"), cls.layout)
         cls.bake()
         cls.warm = cls.bake()
 
-    solving_after = KeyedByValue.solving_after
+    assert_solving = KeyedByValue.assert_solving
 
     def line(self, **fields):
         return {"rooms": {}, "spaces": {"space:mill": dict(self.layout["spaces"]["space:mill"], **fields)}}
 
     def houses(self, edited):
-        return sorted({room for result in edited["real"][1].values() for room in result["houses"]})
-
-    def assert_every_window(self, edited):
-        for name in PASSES:
-            self.assertEqual(edited[name][0].solving, edited[name][0].blocks, name)
+        return sorted({room for payload in edited["real"][1].values() for room in ("20", "21") if room in payload["neighbours"]})
 
     def test_the_line_holds_its_room(self):
         self.assertEqual(self.houses(self.warm), ["20"])
 
-    def test_an_edit_of_the_lines_rooms(self):
-        edited = self.solving_after(layout=self.line(rooms=["mm:21"]))
-        self.assert_every_window(edited)
-        self.assertEqual(self.houses(edited), ["21"])
+    def test_an_edit_of_what_the_line_holds(self):
+        for fields, houses in (({"rooms": ["mm:21"]}, ["21"]), ({"house_join": ["mm:21"]}, ["20", "21"]), ({"house_apart": True}, [])):
+            edited = self.edited(layout=self.line(**fields))
+            self.assert_solving(edited, self.holding(20, 21), "stood")
+            self.assertEqual(self.houses(edited[0]), houses, fields)
 
-    def test_an_edit_of_house_join(self):
-        edited = self.solving_after(layout=self.line(house_join=["mm:21"]))
-        self.assert_every_window(edited)
-        self.assertEqual(self.houses(edited), ["20", "21"])
-
-    def test_an_edit_of_house_apart(self):
-        edited = self.solving_after(layout=self.line(house_apart=True))
-        self.assert_every_window(edited)
-        self.assertEqual(self.houses(edited), [])
-
-    def test_an_edit_of_house_under(self):
-        edited = self.solving_after(layout=self.line(house_under=True))
-        self.assert_every_window(edited)
-        self.assertEqual(self.houses(edited), ["20"])
-
-
-class SettleAcrossWindows(Fixture, unittest.TestCase):
-    """The settle a window's story takes beyond its own rooms: a hand statement joining room 5 (the first window's alone) to room 50 (not in
-    it) is the keeper's in the first window only while 50 is a river under a deck (story.river_under_kept()); a chasm at room 39, outside
-    the first window, names room 38 inside it."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.start()
-        write_json(os.path.join(cls.overlays, "heights_hand.json"), {"statements": [
-            {"id": "HS.1", "kind": "level", "rooms": ["5", "50"], "anchor": "5", "reason": "test", "author": "test", "made": "2026-12-14"}]})
-        cls.bake()
-        cls.warm = cls.bake()
-
-    solving_after = KeyedByValue.solving_after
-
-    def first(self, edited):
-        block = self.warm["real"][0].blocks[0]
-        self.assertFalse(solve_regions.in_window({"x": 250, "y": 0}, block))
-        self.assertFalse(solve_regions.in_window({"x": 195, "y": 0}, block))
-        return block, edited["real"][1][block]["story"]
-
-    def test_a_river_under_a_deck_outside_the_window_solves_the_window_its_statement_reaches(self):
-        block, before = self.first(self.warm)
-        edited = self.solving_after(settle=dict(self.settle, under=[["50", "49", "48", "51"]]))
-        for name in PASSES:
-            self.assertIn(block, edited[name][0].solving, name)
-        _block, after = self.first(edited)
-        self.assertEqual(before["statements"], [["HS.1", False, "not on the land of the world frame"]])
-        self.assertEqual(after["statements"], [["HS.1", True, story.RIVER_UNDER_KEPT]])
-        self.assertEqual(after["unions"], [["5", "50"]])
-
-    def test_a_chasm_outside_the_window_solves_the_window_holding_a_room_it_names(self):
-        block, before = self.first(self.warm)
-        edited = self.solving_after(settle=dict(self.settle, fall_cells=["39"]))
-        for name in PASSES:
-            self.assertIn(block, edited[name][0].solving, name)
-        self.assertEqual((before["falls"], self.first(edited)[1]["falls"]), ([], [["39"]]))
+    def test_an_edit_that_moves_no_room(self):
+        self.assert_solving(self.edited(layout=self.line(house_under=True)), [])
 
 
 class HandedNames(unittest.TestCase):

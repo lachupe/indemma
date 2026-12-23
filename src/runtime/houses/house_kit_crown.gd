@@ -548,7 +548,7 @@ static func owns_room(room_id: String) -> bool:
 
 
 static func stone_crown(room_id: String) -> bool:
-	var crowns := TypedRead.dict(JsonFile.fixed(FORNOST_PATH), "crowns")
+	var crowns := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(FORNOST_PATH)), "crowns")
 	for member: Variant in TypedRead.arr(_room_groups(), room_id):
 		if TypedRead.text(TypedRead.dict(crowns, str(member)), "family") == "castle":
 			return true
@@ -1274,7 +1274,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 			is_old = true
 		var rows := TypedRead.arr(src, "placements")
 		var ground_crown: bool = rows.any(func(item: Variant) -> bool:
-			return item is Dictionary and TypedRead.flag(item as Dictionary, "ground"))
+			return TypedRead.flag(TypedRead.dict_of(item), "ground"))
 		for item: Variant in rows:
 			if not item is Dictionary:
 				continue

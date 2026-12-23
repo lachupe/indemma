@@ -288,7 +288,7 @@ func build_space_ahead(at_once: bool = false) -> bool:
 		var key: StringName = next[0]
 		if not at_once and not window.warmer.shell_ready(key):
 			spaces_ahead.append(next)
-			return true
+			return false
 		var frame: StringName = next[1]
 		var storey: int = next[2]
 		var layout: MapLayout = window.catalogue.layout

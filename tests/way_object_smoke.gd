@@ -414,17 +414,29 @@ func ring_row(secret_both: bool, wide: float, high: float, spans: Array, scale_t
 			"turned": i == 0, "shade": 2}
 	return row
 
+func depth_under(wall: Mesh, height: float) -> float:
+	var bounds: AABB = wall.get_aabb()
+	var far: float = bounds.position.z
+	for surface: int in range(wall.get_surface_count()):
+		var points: PackedVector3Array = GpuReadback.arrays(wall, surface)[Mesh.ARRAY_VERTEX]
+		for point: Vector3 in points:
+			if point.y - bounds.position.y <= height:
+				far = maxf(far, point.z)
+	return far - bounds.position.z
+
 func check_ring_covers() -> void:
 	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
 	const SCALE_TO: float = 2.4
+	const HIGH: float = 6.5
 	var wall: Mesh = CaveKit.loaded(CaveKit.DRAWN_KEY + PATH.trim_prefix("res://assets/").trim_suffix(".glb"), PATH)
 	check(wall != null, "the ring wall's model is there to cut a cover from")
 	if wall == null:
 		return
 	var deep: float = wall.get_aabb().size.z * SCALE_TO
+	var standing: float = depth_under(wall, HIGH / SCALE_TO) * SCALE_TO
 	for wide: float in [2.0, 7.4, 13.0]:
 		for secret_both: bool in [false, true]:
-			var row: Dictionary = ring_row(secret_both, wide, 6.5, [[-deep, 0.0], [0.0, deep]], SCALE_TO, PATH)
+			var row: Dictionary = ring_row(secret_both, wide, HIGH, [[-deep, 0.0], [0.0, deep]], SCALE_TO, PATH)
 			for i: int in 2:
 				var f: String = ["a", "b"][i]
 				var said: String = "ring cover %.1f wide, both secret %s, face %s" % [wide, secret_both, f]
@@ -441,7 +453,8 @@ func check_ring_covers() -> void:
 					var box: AABB = piece.transform * piece.mesh.get_aabb()
 					check(absf(box.size.x - wide) < 0.02 and absf(box.position.y + 0.25) < 0.02 and box.end.y > 5.5 and box.end.y < 6.27,
 							"%s: as wide as asked, from its foot to the wall's height: %s" % [said, box])
-					check(absf(box.position.z - (-deep if i == 0 else 0.0)) < 0.03 and absf(box.size.z - deep) < 0.03, "%s: the wall's whole depth, flush: %s" % [said, box])
+					check(absf(box.position.z - (-standing if i == 0 else 0.0)) < 0.03 and absf(box.size.z - standing) < 0.03,
+							"%s: as deep as the wall is at that height, %.2f, flush: %s" % [said, standing, box])
 				way.free()
 	var bounds_of: AABB = wall.get_aabb()
 	var across := Vector2(bounds_of.position.z, bounds_of.end.z)

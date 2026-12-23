@@ -14622,6 +14622,7 @@
 			"what": "a third 4 m of Bree's town wall"
 		},
 		"bree_wall_pier": {
+			"stand_in": "wall",
 			"path": "res://assets/house_parts/bree_line/wall-pier.glb",
 			"width": 2.24,
 			"depth": 2.24,
@@ -14642,6 +14643,7 @@
 			"what": "the arch of Bree's east gate with its two piers, the opening 4.4 m wide and 4.5 m high"
 		},
 		"bree_iron_leaf": {
+			"stand_in": "door_leaf",
 			"path": "res://assets/house_parts/bree_line/iron-leaf.glb",
 			"width": 2.16,
 			"depth": 0.156,
@@ -14682,6 +14684,7 @@
 			"what": "a second 7.93 m of the log wall, its stakes of other heights"
 		},
 		"bree_gate_frame": {
+			"stand_in": "arch",
 			"path": "res://assets/house_parts/bree_line/gate-frame.glb",
 			"width": 6.8,
 			"depth": 0.576,
@@ -14692,6 +14695,7 @@
 			"what": "the two iron-strapped posts and the lintel of Bree's west gate, 6.8 m wide, 5.4 m high"
 		},
 		"bree_gate_leaf": {
+			"stand_in": "door_leaf",
 			"path": "res://assets/house_parts/bree_line/gate-leaf.glb",
 			"width": 2.7589,
 			"depth": 0.2667,

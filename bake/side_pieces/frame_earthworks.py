@@ -14,7 +14,7 @@ from itertools import pairwise
 import numpy as np
 
 from bake.inputs import earthworks_spec, town_hedge
-from bake.shared import grid
+from bake.shared import grid, meet
 from bake.shared.noise import value_noise
 from bake.side_pieces.shell_rock import OUT_SIDES, outside_box
 
@@ -26,7 +26,6 @@ BUILDING_CLEAR = 3.6
 LIP_WANDER = 1.2
 LIP_LENGTH = 11.0
 CUT_SHARE = 0.5
-TOUCH = 1e-6
 BANK_SLOPE = 1.6
 ROOFED = "roofed"
 
@@ -62,8 +61,8 @@ def room_left(rooms, rects, gx, gy):
 
 def beside(a, b):
     """Whether two boxes touch along a stretch of a side, not at a corner alone."""
-    over = [min(a[k + 2], b[k + 2]) - max(a[k], b[k]) for k in (0, 1)]
-    return min(over) >= -TOUCH and max(over) > TOUCH
+    over = grid.rect_overlaps(grid.sized(a), grid.sized(b))
+    return grid.rects_meet(grid.sized(a), grid.sized(b)) and max(over) > meet.MEET_WITHIN
 
 
 def causeways(rects, ways):
@@ -73,7 +72,7 @@ def causeways(rects, ways):
 def approach_levels(works, rects, tops, footing):
     """{bridge: the level its ground spreads at past it}, the lowest floor beside it: the deck stands over its approaches, the open land does not."""
     spans = [rid for rid in works.get("spans", ()) if rid in rects]
-    beside = {rid: [tops[other] for other in footing if other not in spans and box_apart(rects[rid], rects[other]) <= 1e-6] for rid in spans}
+    beside = {rid: [tops[other] for other in footing if other not in spans and grid.rects_meet(grid.sized(rects[rid]), grid.sized(rects[other]))] for rid in spans}
     return {rid: min([tops[rid], *levels]) for rid, levels in beside.items()}
 
 
@@ -114,10 +113,6 @@ def bank_of(hedge, gx, gy):
         for x, y in line:
             near = np.minimum(near, np.hypot(gx - x, gy - y) * CELL)
     return float(hedge["bank"]) * np.clip(1.0 + (float(hedge["width"]) / 2.0 - near) / BANK_SLOPE, 0.0, 1.0)
-
-
-def box_apart(a, b):
-    return math.hypot(max(a[0] - b[2], b[0] - a[2], 0.0), max(a[1] - b[3], b[1] - a[3], 0.0))
 
 
 def breaks(works, drop, rects, ways, px, py):
