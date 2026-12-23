@@ -5,17 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Stabilize FIX.1518: container and worn order"
+owner: "FIX.1518: right names for things in a container"
 verification: {"scenario": "After a put and before the next look, and after a wear and before the next equipment list, every word the model gives for a contained or worn thing names that thing in the list MUME gave next in recorded play (tests/inventory_model_smoke.gd)"}
 topic_plan: "self"
 fast_check: "tests/inventory_model_smoke.gd"
 deep_check: "tests/inventory_actions_smoke.gd, tests/inventory_smoke.gd"
-stage: "in-progress"
-branch: "fix/1518-container-order-1223"
-worktree: "quizzical-newton-b58eff"
-assignment: {"session": "137e9d59-3819-4ca7-a168-646c1e31175e", "name": "Stabilize FIX.1518: container and worn order", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "quizzical-newton-b58eff", "branch": "fix/1518-container-order-1223", "started": "2026-12-23T16:20:55Z"}
-implementers: ["137e9d59-3819-4ca7-a168-646c1e31175e", "Stabilize FIX.1518: container and worn order"]
 review: {"reviewer": "fresh Opus reviewer a0950995", "model": "opus", "day": "2026-12-23", "sha": "c4a62ca40b9e", "verdict": "land", "check": ["inventory_model_smoke", "inventory_actions_smoke", "room_contents_smoke"], "source": "side-session notes, FIX.1518-review.md", "topic": {}, "recorded_by": "137e9d59-3819-4ca7-a168-646c1e31175e"}
+implementers: ["137e9d59-3819-4ca7-a168-646c1e31175e", "FIX.1518: right names for things in a container", "Stabilize FIX.1518: container and worn order"]
+stage: "handed-over"
+branch: "fix/1518-container-order-1223@c4a62ca40b"
+worktree: "quizzical-newton-b58eff"
+stage_note: "ready for coordinator: landing gate 6 of 6 and 16 Python modules passed, review LAND, no bake"
+assignment: {"session": "137e9d59-3819-4ca7-a168-646c1e31175e", "name": "FIX.1518: right names for things in a container", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "quizzical-newton-b58eff", "branch": "fix/1518-container-order-1223@c4a62ca40b", "started": "2026-12-23T19:03:36Z"}
 ---
 
 # FIX.1518 — Things inside a container under old numbers after a put, where item commands are not confirmed
