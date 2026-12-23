@@ -1,7 +1,7 @@
 ---
 id: "FIX.1436"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,6 @@ fast_check: "shader_compile_smoke on the three renderers; the GPU kit's FIX-agai
 deep_check: "the look pairs and the bench (textureGrad cost on the weak chip)"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "bfc44c6163c6 2026-12-23"
-landed_work: "bfc44c6163c6"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1436 — The cave shell reads its second stone with texture() inside a per-pixel branch: an undefined mip level, thin seams possible
@@ -64,3 +61,7 @@ Fresh review r1 (storage topics/shaders-1221/192-review-r1.md): LAND AFTER FIXES
 ## The user said yes, 2026-12-23
 
 Shown the before/after pairs of 109506, 109641 and 773 (c60d6d465b against PERF.192): almost the same, grain shifts slightly, no seam on either side on the RTX. The user: "Yes, land it". Branch land/cave-stone-1223, on land/shader-cheap-1223.
+
+## Verification 2026-12-23: failed
+
+The landing 5e8290b9a6e2 names it in a `Fixes:` trailer, but its rooms (109506 109507 34296) printed the same before and after the package (tools/room_changes.py show FIX.1436): an unchanged room cannot pass, so it is open again.

@@ -1,7 +1,7 @@
 ---
 id: "PERF.185"
 kind: "perf"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -12,9 +12,6 @@ fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare
 deep_check: "the pixel-difference views and glbench"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "71c6da012e96 2026-12-23"
-landed_work: "c27b3b0e4b41"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 ns per pixel before and after on the weak stand-in and the RTX (the audit's glbench); pixel difference 0 at the water views the worker names; instruction counts by count_ref.py"
 ---
 
 # PERF.185 — Water works out its waves where they are faded to nothing: far water and the shore's broken line
@@ -69,3 +66,7 @@ Fix round @ 0433c405c9 (one commit on 3841e59e88): F1 applied exactly as the rev
 ## Note 2026-12-22
 
 2026-12-22 05:43, lead: count_ref, main bce1b9c746 -> 0433c405c9. Instructions left after spirv-opt: water_reach 3,831 -> 3,847, water_reach_ssr 4,072 -> 4,089, water_surface 1,660 -> 1,675, water_surface_ssr 1,899 -> 1,914 (+0.4-0.9 %, the branches). No texture read added; the other 56 shaders are unchanged. The compile cost is the same: the gated code is still compiled and only skipped at draw. File: <storage>/topics/shaders-1221/185/counts.md.
+
+## Verification 2026-12-23: failed
+
+The landing 5e8290b9a6e2 names it in a `Fixes:` trailer, but its rooms (110683) printed the same before and after the package (tools/room_changes.py show PERF.185): an unchanged room cannot pass, so it is open again.
