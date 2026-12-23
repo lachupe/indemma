@@ -65,3 +65,7 @@ Known limits, accepted: where a sub-branch was merged into a feature branch and 
 - check: test_reopen_rule.py
 - source: agent report to session FIX.1465, 1466, 2026-12-23; holds at c2564559ee and 2b13774f1b mended
 - recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
+
+## Note 2026-12-23
+
+From the review, not blocking: a client commit made on the landing itself right before the package's own map edits shares their run and still counts as bake work; and a commit in that run is also looked up in later merges that took the landing in, which can add foreign files. Neither closes a ticket; both can only judge too strictly.
