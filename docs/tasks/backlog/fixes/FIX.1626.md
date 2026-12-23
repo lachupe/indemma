@@ -12,36 +12,20 @@ verification: {}
 # FIX.1626 — The hollow trunk beside On a Branch has no doorway at the platform
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: none from the user. Found by the review of FIX.1367, 2026-12-24.
+Outcome: from the platform 109989 one sees a doorway in the trunk that leads into the hideout 109988. Since FIX.1367 the trunk stands on the ground and the way in is at the platform's height, but the model's own opening is at its foot, so the player walks into bark.
+Depends on: FIX.1367
+Constraints: the trunk model is a hand's pick, do not swap it. Look at the picture after the bake with the user first.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 109989 looking north a doorway stands in the trunk at the platform's height, and the way in goes through it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- building_fronts_smoke; picture of 109989 north, near and zoomed out.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The reviewer's proposal: stand the existing timber gate doorway (wallkits/timber/gate) on the bark at the deck, by one rule for every front with a way in above its model's own opening.
+Seen in the same review: BuildingFront.sized() shrinks a far building about its base, so a way in at a deck drops below it when zoomed out.
