@@ -48,3 +48,7 @@ Implemented: none
 Validation: none
 Next action: measure whether a tile is drawn before the first publish at a start, then fix or close.
 Blockers / unverified: everything above is read, not run.
+
+## Note 2026-12-23
+
+2026-12-23 (Shaders track, reading; storage/topics/shaders-1221/1481-findings.md). The first publication at a start is harmless: follow_near calls land_changed() in the same frame. The fault is one step later: WaterReaches.follow publishes flat levels first and the sloping sheets when the last chunk is built, up to 49 frames later, and the second publication queues no tile. Tiles drawn between keep a flat river: after a far goto near a sloping river, at a start by timing, not while walking. By reading, not seen in a run. The same fault: water_detail and ground_fine_on after a settings change, world_on on the way back from an instance. Decision of the track lead: the redraw goes through land_changed_in for the chunks whose sheet differs from the flat level (existing path, no pause); not the one-frame read of up to 14,135 points, which risks a main-thread pause. The settings and the instance case use the same path. Order: after FIX.1475 is on main (same file, land_bake.gd). Proof: the headless test in the findings, part 5, and one goto beside a sloping river with the held tiles older than the last publication counted: 0.
