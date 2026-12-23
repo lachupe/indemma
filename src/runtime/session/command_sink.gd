@@ -12,10 +12,13 @@ var notice: Callable
 var remote_echo: Callable
 var taps: Array[Callable] = []
 var on_unechoed: Callable
+var on_private: Callable = Callable()
 var auto_commands: AutoCommands
 var auto_wait: Callable
 var player_sent: Callable
+var rule_source: Callable
 var world_wait: Callable
+var withheld: Callable
 var _sending_auto: bool = false
 
 static func over(link: MumeLink) -> CommandSink:
@@ -44,23 +47,31 @@ func refusal() -> String:
 		return NOT_CONNECTED
 	if not current.is_driving():
 		return OBSERVING
-	return ""
+	return str(withheld.call()) if withheld.is_valid() else ""
 
 func driving() -> bool:
 	return refusal().is_empty()
 
 func send(text: String, echo_line: bool = true) -> bool:
 	var went: bool = _send(text, echo_line)
-	if went and player_sent.is_valid() and not _sending_auto:
+	if went and player_sent.is_valid() and not _sending_auto and sending_rule().is_empty():
 		player_sent.call(text)
 	return went
 
-func _send(text: String, echo_line: bool) -> bool:
+func sending_rule() -> String:
+	return str(rule_source.call()) if rule_source.is_valid() else ""
+
+static func one_line(text: String) -> String:
+	return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+
+func _send(given: String, echo_line: bool) -> bool:
 	if not guard():
 		return false
+	var text: String = one_line(given)
 	var echoing: bool = remote_echo.is_valid() and bool(remote_echo.call())
 	if echoing and echo_line and echo.is_valid():
-		echo.call("> " + text)
+		var source: String = sending_rule()
+		echo.call("> " + text + (" (%s)" % source if not source.is_empty() else ""))
 	if echoing:
 		for tap: Callable in taps:
 			tap.call(text)
@@ -93,6 +104,8 @@ func _send_login(text: String, secret: bool) -> bool:
 		echo.call("> " + text)
 	if on_unechoed.is_valid():
 		on_unechoed.call("" if secret else text)
+	if on_private.is_valid():
+		on_private.call(text, secret)
 	var went: bool = link().send_command(text)
 	DelayMeter.note_sent()
 	if went and player_sent.is_valid():

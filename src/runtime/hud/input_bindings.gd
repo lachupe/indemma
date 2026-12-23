@@ -172,7 +172,7 @@ static func normal(command: String) -> String:
 
 ## Says which group a command is in, from its first word: Callable(command: String) -> String ("" for a plain one).
 var group_of: Callable = Callable()
-## Whether developer commands answer: off while the Developer menu is off the bar.
+## Whether developer commands answer: only while the developer options are on.
 var developer: bool = true
 var laid: int = 0
 ## key ("context|Input") -> {"command", "source", "spec"}, in the order the layers gave them.
@@ -186,6 +186,7 @@ var _taken: Array[Dictionary] = []
 ## The lists `#cycle` steps through and the cycle being held (FEAT.478 slice 2): their options are laid here from the
 ## `#list` lines, a later layer's list taking the name; their owners register on it (KeyCycles.own()).
 var cycles := KeyCycles.new()
+var shipped: Array[InputProfile] = []
 static func as_shipped() -> InputBindings:
 	var made := InputBindings.new()
 	made.lay([])
@@ -198,7 +199,9 @@ func lay(own: Array) -> PackedStringArray:
 	_refused = []
 	_taken.clear()
 	cycles.lists.clear()
-	for layer: InputProfile in ConfigTree.system():
+	if shipped.is_empty():
+		shipped = ConfigTree.read_system()
+	for layer: InputProfile in shipped:
 		lay_one(layer)
 	for layer: Variant in own:
 		if layer is InputProfile:
@@ -313,9 +316,12 @@ func command_for(context: String, event: InputEventKey) -> String:
 			return command if live(command) else ""
 	return ""
 
-## Whether a play key press is bound exactly to `command` (a window closing on its own key, `#window inventory`).
+## Whether a play key press is bound exactly to `command`.
 func is_bound_to(event: InputEventKey, command: String) -> bool:
 	return normal(command_for(PLAY, event)) == normal(command)
+
+func opens_a_window(event: InputEventKey) -> bool:
+	return first_word(normal(command_for(PLAY, event))) == WindowRegistry.COMMAND
 
 ## Whether a context binds a key press at all (an unbound entry counts: it hides what is under it).
 func binds(context: String, event: InputEventKey) -> bool:

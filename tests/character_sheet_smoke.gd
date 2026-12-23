@@ -337,7 +337,7 @@ func run() -> void:
 	app.hud.menu.popup_of("Character").id_pressed.emit(game_menu.get_item_id(entry))
 	await settle()
 	check(window.visible, "Character > Character sheet opens it")
-	feature.toggle()
+	app.hud.menu.windows.toggle("sheet")
 	check(not window.visible, "and toggles it")
 
 	# -- In the first-person view Escape frees the pointer first --

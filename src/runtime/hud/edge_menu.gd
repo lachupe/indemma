@@ -4,7 +4,7 @@ extends HBoxContainer
 # The game menu (FEAT.59; the user, 2026-10-17: no menu bar in normal play). Two small muted buttons in the minimap's
 # upper row, at the top-right corner of the window, right of the game's time: a magnifier that starts the room search
 # in the prompt field (Find a room…) and the game-menu button in the very corner, which opens the Game menu: Settings…,
-# Keys and mouse…, Log off…, Quit, and the Developer submenu while Developer is on. The corner was chosen because it
+# Keys and mouse…, Log off…, Quit. The corner was chosen because it
 # covers neither the room info panel (under the player's frame, top left) nor the minimap (under this row), stays
 # whether the HUD panels are shown or not, and is the one corner the large map leaves free. Left of them stand the room
 # grid's toggle and the report flag (FEAT.463), which files a map request as `#createticket` does.
@@ -25,8 +25,8 @@ extends HBoxContainer
 const GAME: String = "Game"
 const SIDE: float = 14.0
 
-## What the menus hold: features register their entries there (MenuRegistry), and the drop-downs are drawn from it.
 var registry := MenuRegistry.new()
+var windows := WindowRegistry.new()
 ## Whose keys the entries show (Hud gives its own); none shows none.
 var bindings: InputBindings = null
 ## The game-menu button in the corner, and the magnifier and the room grid's toggle left of it.
@@ -49,7 +49,6 @@ signal report_pressed
 
 ## Per top-level path: its drop-down, kept between redraws (the Game menu's is the corner button's).
 var _menus: Dictionary[String, PopupMenu] = {}
-## Per path ("Game", "Developer/Sky"): its drop-down, and the entries behind its item ids.
 var _popups: Dictionary[String, PopupMenu] = {}
 var _items: Dictionary[String, Array] = {}
 ## Per path of a list that follows the room: the entry that provides it.
@@ -83,12 +82,10 @@ func _init() -> void:
 	menu_button.pressed.connect(open_game_menu)
 	add_child(menu_button)
 
-## The entries go with the menu: a lambda registered with a feature's local `var registry := menu.registry` holds the
-## registry, a cycle that left the whole tree alive at exit (112 objects, 2026-10-01). On deletion, not _exit_tree(),
-## which a reparent also sends.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		registry.clear()
+		windows.clear()
 
 # -- Drawn from the registry ------------------------------------------------------------------------
 
@@ -101,23 +98,17 @@ func ensure_built() -> void:
 	if _dirty:
 		rebuild()
 
-## Every top-level path's drop-down from the registry, kept between redraws and filled anew with its submenus. The
-## Developer menu is a submenu of the Game menu, there only while the registry's `developer` is on; it has no
-## drop-down of its own otherwise.
 func rebuild() -> void:
 	_dirty = false
 	_popups.clear()
 	_items.clear()
 	_providers.clear()
 	var titles: Array[String] = registry.menus()
-	var hung: Array[String] = []
-	for gate: String in [MenuRegistry.WORLD, MenuRegistry.DEVELOPER]:
-		if gate in titles and registry.gate_open(gate):
-			hung.append(gate)
-	if not hung.is_empty() and not GAME in titles:
+	var world_shown: bool = registry.offline and MenuRegistry.WORLD in titles
+	if world_shown and not GAME in titles:
 		titles.push_front(GAME)
 	for title: String in titles:
-		if registry.gated(title):
+		if title == MenuRegistry.WORLD:
 			continue
 		if not _menus.has(title):
 			var popup := PopupMenu.new()
@@ -127,15 +118,14 @@ func rebuild() -> void:
 			_menus[title] = popup
 		fill(_menus[title], title)
 	var game: PopupMenu = _menus.get(GAME)
-	if game == null:
+	if game == null or not world_shown:
 		return
-	for gate: String in hung:
-		var sub := PopupMenu.new()
-		sub.name = gate + "Menu"
-		wire(sub, gate)
-		game.add_separator()
-		game.add_submenu_node_item(gate, sub, -1)
-		fill(sub, gate)
+	var world := PopupMenu.new()
+	world.name = MenuRegistry.WORLD + "Menu"
+	wire(world, MenuRegistry.WORLD)
+	game.add_separator()
+	game.add_submenu_node_item(MenuRegistry.WORLD, world, -1)
+	fill(world, MenuRegistry.WORLD)
 
 ## A drop-down's signals, connected once for as long as it lives: none of them reaches a parent menu.
 func wire(popup: PopupMenu, path: String) -> void:
@@ -210,7 +200,6 @@ func text_of(entry: MenuRegistry.Entry) -> String:
 	var hint: String = bindings.hint(entry.key) if bindings != null and not entry.key.is_empty() else ""
 	return entry.label + ("   [" + hint + "]" if not hint.is_empty() else "")
 
-## A drop-down by its path: "Game", "Developer/Sky/Weather", "Minimap/Map/Go through".
 func popup_of(path: String) -> PopupMenu:
 	ensure_built()
 	if _providers.has(path):

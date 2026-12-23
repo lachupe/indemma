@@ -207,13 +207,15 @@ static func ring_mesh(index: int, sub: int) -> ArrayMesh:
 
 static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
-	var looks: Array[ShaderMaterial] = [MaterialLibrary.shaded(SHADER), LandBakeScript.VARIANT_MATERIALS["LAND_SAMPLED LAND_LIT"]]
+	var looks: Dictionary[ShaderMaterial, Dictionary] = {
+		MaterialLibrary.shaded(SHADER): {"heavy": true, "feature": FeatureGroups.LAND_MAP},
+		LandBakeScript.VARIANT_MATERIALS["LAND_SAMPLED LAND_LIT"]: {"heavy": true, "device": true, "feature": FeatureGroups.LAND_NATURAL}}
 	for material: ShaderMaterial in looks:
 		for index: int in [0, LandRingsScript.LEVELS - 1]:
 			var ring := MeshInstance3D.new()
 			ring.mesh = ring_mesh(index, RING0_SUB)
 			ring.material_override = material
-			drawn.append({"piece": ring, "needs": {"heavy": true}})
+			drawn.append({"piece": ring, "needs": looks[material]})
 	return drawn
 
 static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Array:
@@ -283,12 +285,14 @@ func build_rings() -> void:
 	var vertices: int = 0
 	_ground_maps = ground_surface_maps()
 	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
+	_land_lit = GraphicsSettings.effective_land_light() == "natural"
+	var placer: Shader = LandBakeScript.variant("LAND_SAMPLED", _land_lit)
 	for index: int in range(LandRingsScript.LEVELS):
 		var spacing: float = LandRingsScript.spacing(index)
 		var mesh: ArrayMesh = ring_mesh(index, _ring0_sub)
 		var extent: float = spacing * LandRingsScript.grid(index)
 		var material := ShaderMaterial.new()
-		material.shader = SHADER
+		material.shader = placer
 		material.set_shader_parameter("atlas_amount", atlas_amount)
 		LandBind.ring(material, spacing, LandRingsScript.coarse(index), extent / 2.0,
 			SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST), index == 0)
