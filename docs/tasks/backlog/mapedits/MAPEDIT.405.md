@@ -104,3 +104,7 @@ Moved misfiled `owner: FIX.379` (status `open`) to `covered_by` and reset `owner
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.379 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Not met, needs code (FIX.379). No bridge: 11252 is the cell east of the dam. Baked today: pool 11250 -2.68, dam 11251 0.35, 11252 0.35 (unmet down, need 3.6, got 0, why water); 11251+11252 are one river reach, and the stretch 11244-11250 sits sunk at -2.68 (source not found). A hand fall 11251->11252 is no fix: it would let the Greyflood below (11253.., 23 rooms) down to -3.25 and leave the pool 3 under the dam. No commit; branch claude/mapedit-405-ca8e5e @ 240a21927b. Views: dam:11251:orbit:270:0.5:50, dam-below:11252:eyes:270.
