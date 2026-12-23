@@ -12,6 +12,7 @@ fast_check: "shader_compile_smoke on the three renderers; the GPU kit's FIX-agai
 deep_check: "the look pairs and the bench (textureGrad cost on the weak chip)"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "bfc44c6163c6 2026-12-23"
+stage: "live"
 ---
 
 # FIX.1436 — The cave shell reads its second stone with texture() inside a per-pixel branch: an undefined mip level, thin seams possible
