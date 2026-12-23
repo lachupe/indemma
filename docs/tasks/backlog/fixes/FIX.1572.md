@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The white tile slopes of the hipped roofs round 8015 show even tile courses from every side, with no dark wedge.
 
 ## Validation
 
@@ -45,7 +44,3 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
-
-## Acceptance
-
-- The white tile slopes of the hipped roofs round 8015 show even tile courses from every side, with no dark wedge.

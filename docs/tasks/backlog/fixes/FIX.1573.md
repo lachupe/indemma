@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seen from 117087 looking north, the front wall of 117659 is whole: no turf hangs before it from corner to corner. - The hill over and beside the house has the grass grain and colour of the ground before it.
 
 ## Validation
 
@@ -45,7 +44,3 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
-
-## Acceptance
-
-- Seen from 117087 looking north, the front wall of 117659 is whole: no turf hangs before it from corner to corner. - The hill over and beside the house has the grass grain and colour of the ground before it.
