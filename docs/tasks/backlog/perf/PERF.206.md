@@ -132,3 +132,7 @@ These replace points 2 to 4 and 7 above.
 - `reach_settled()` includes rest (tests and the probe stay honest); `frame_mode` counts only near work as FILLING, so the frame is not held in filling for minutes; the probe reports "frame settled" (near done) apart from "list done". Smoke waits are re-read for the longer list.
 - Smoke: standing rest work stops at the constant (counted in pieces per frame, not time), a near job queued behind a pending rest job is built and laid first, no room queued twice.
 - Added rows for the table: stand 20 s and 40 s after arriving, then walk and typed run. A sixth of the rate means these can show more late rooms than main; that is the one known way the bar may be missed, reported as measured before anything is landed.
+
+## Note 2026-12-23
+
+Bar for the stand-20-to-60-s-then-run case (Performance 6e7da545c979): nothing late nearer than 6 cells, count reported beside main's; more far late rooms allowed only there. Measure the constant at 2 and 4 ms in the same smoke; 2 stays if both pass. Rest list order: nearest first and the last walked direction first only if main has that already; no new order.
