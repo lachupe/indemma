@@ -14464,6 +14464,55 @@
    "state": "settled"
   },
   {
+   "id": "water.waves",
+   "sees": "the ripples of rivers, lakes, shore foam and the water in rooms: their height and slope, and how the current carries them",
+   "stage": "world rendering",
+   "owner": "src/runtime/world/shaders/water_waves.gdshaderinc:carried_waves",
+   "record": "assets/noise/wave_tile.png (built by tools/fbm_tile.py), bound as the material uniform wave_tile by src/runtime/render/water_shaders.gd:bind_surface and bind_reach; the water floor of a room still works its ripples out with water.gdshaderinc:flowing, an input of the world bake",
+   "readers": [
+    "src/runtime/world/shaders/water_reach_body.gdshaderinc",
+    "src/runtime/world/shaders/water_surface_body.gdshaderinc",
+    "src/runtime/render/water_shaders.gd:bind_surface",
+    "src/runtime/render/water_shaders.gd:bind_reach"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(flowing|ripples)\\s*\\(\\s*\\w",
+     "files": [
+      "src/runtime/world/shaders/water_*.gdshader",
+      "src/runtime/world/shaders/water_*.gdshaderinc"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "\t\tswell = flowing(p * 0.4, way * 0.4, 0.25, 3.1, TIME);"
+     ],
+     "removed_by": "PERF.194"
+    },
+    {
+     "pattern": "set_shader_parameter\\s*\\(\\s*&?\"wave_tile\"",
+     "paths": [
+      "src/*/*.gd",
+      "src/*/*/*.gd",
+      "src/*/*/*/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/water_shaders.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.194"
+    }
+   ],
+   "guards": [
+    "tests/test_wave_tile.py",
+    "tests/water_shore_smoke.gd"
+   ],
+   "drawn_check": "tests/water_shore_smoke.gd (a water surface and a water reach hold the wave tile through every swap of the shader variant)",
+   "ticket": "PERF.194",
+   "state": "settled"
+  },
+  {
    "id": "water.shader_variant",
    "sees": "every water surface and water reach material uses the plain shader variant without hint_screen_texture when Graphics > Water is plain or on Compatibility, and swaps to the SSR variant when reflections are enabled",
    "stage": "world rendering",

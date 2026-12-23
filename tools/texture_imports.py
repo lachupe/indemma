@@ -50,6 +50,7 @@ KEPT_LOSSLESS = {
     "*/Textures/colormap.png": "a kit's palette atlas of flat colour cells: mipmaps and 4x4 blocks bleed neighbouring cells; 1 MB each",
     "props/quaternius-pirate-kit/Ship_*_Atlas_Pirate.png": "a 32x32 palette atlas: nothing to save, blocks would mix its cells",
     "noise/fbm_tile.png": "the floors' noise tile with its gradient (PERF.181, tools/fbm_tile.py): blocks would break the slope; 1.4 MB",
+    "noise/wave_tile.png": "the water's wave tile with its slope (PERF.194, tools/fbm_tile.py): blocks would break the slope; 1 MB",
 }
 LOSSY = (("compress/mode", "1"), ("compress/lossy_quality", "0.9"))
 PAINTED = ("murals/*.jpg", "murals/*.png")
