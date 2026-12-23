@@ -49,23 +49,33 @@ def as_before(record):
         return kit_face.doorway({**record, "narrows": True})
 
 
-class ASplitWayHasOneArchForBothHalves(unittest.TestCase):
+class EachHalfOfASplitWayWearsItsOwnWallsGate(unittest.TestCase):
     cut = hall("dwarven", cause="cave", inner=True, across="natural")
+    elf = hall("elven", cause="cave", inner=True, across="natural")
     rock = hall("", family="natural", cause="building", built=False, across="worked")
 
     def halves(self, faces, cells):
         record = towards_rock(faces[0], key="1:east|2:west", b="2", dir_b="west", kit_b=faces[1])
         annotated(two_rooms(cells), record)
-        return record, [side_portals.one_face(record, side) for side in ("a", "b")]
+        return record, {side: side_portals.one_face(record, side)["doorway"] for side in ("a", "b")}
 
-    def test_rock_against_built_leaves_both_halves_the_arch_they_had(self):
-        for faces in ((self.cut, self.rock), (self.rock, self.cut)):
-            record, halves = self.halves(faces, {"1": 0.0, "2": 2.0})
+    def apart(self, *faces):
+        return self.halves(faces, {"1": 0.0, "2": 2.0})
+
+    def per_face(self, record):
+        return sorted(name for name in record if name.startswith("doorway_") and name != "doorway_prop")
+
+    def test_towards_rock_the_built_half_has_its_gate_and_the_rock_half_the_rocks_arch(self):
+        for faces, built, other in (((self.cut, self.rock), "a", "b"), ((self.rock, self.cut), "b", "a")):
+            record, halves = self.apart(*faces)
             before = as_before(record)
-            self.assertNotIn(before["file"], own_files("dwarven"))
-            for half in halves:
-                with self.subTest(a=faces[0]["kit"], half=half["key"]):
-                    self.assertEqual(half["doorway"], before)
+            with self.subTest(built=built):
+                self.assertNotIn(before["file"], own_files("dwarven"))
+                self.assertEqual(halves[other], before)
+                self.assertIn(halves[built]["file"], own_files("dwarven"))
+                self.assertGreaterEqual(kit_face.width_of(halves[built]), kit_face.width_of(before))
+                self.assertEqual(record["doorway"], before)
+                self.assertEqual(self.per_face(record), ["doorway_" + built])
 
     def test_rooms_of_two_frames_or_two_storeys_are_split_though_they_share_a_line(self):
         for frames, storeys in ((("space:x", ""), (0, 0)), (("space:x", "space:x"), (0, -1))):
@@ -73,16 +83,46 @@ class ASplitWayHasOneArchForBothHalves(unittest.TestCase):
             annotated(two_rooms({"1": 0.0, "2": 1.0}, frames, storeys), record)
             with self.subTest(frames=frames, storeys=storeys):
                 self.assertEqual(record["doorway"], as_before(record))
+                self.assertEqual(self.per_face(record), ["doorway_a"])
 
-    def test_a_way_that_is_not_split_wears_the_built_walls_gate(self):
-        for faces in ((self.cut, self.rock), (self.rock, self.cut)):
-            record, _ = self.halves(faces, {"1": 0.0, "2": 1.0})
+    def test_two_built_walls_of_two_kits_each_wear_their_own_and_the_way_is_the_narrower(self):
+        for faces in ((self.cut, self.elf), (self.elf, self.cut)):
+            record, halves = self.apart(*faces)
             with self.subTest(a=faces[0]["kit"]):
-                self.assertIn(record["doorway"]["file"], own_files("dwarven"))
+                for side, face in zip(("a", "b"), faces, strict=True):
+                    self.assertIn(halves[side]["file"], own_files(face["kit"]))
+                self.assertEqual(kit_face.width_of(record["doorway"]), min(map(kit_face.width_of, halves.values())))
+                self.assertIn(record["doorway"], halves.values())
 
-    def test_a_split_way_between_two_built_walls_wears_the_standing_walls_gate(self):
-        record, _ = self.halves((self.cut, hall("dwarven", cause="cave", across="worked")), {"1": 0.0, "2": 2.0})
-        self.assertIn(record["doorway"]["file"], own_files("dwarven"))
+    def test_the_standing_wall_is_asked_first_so_it_wins_between_halves_equally_wide(self):
+        for faces in ((self.cut, self.rock), (self.rock, self.cut), (self.cut, self.elf), (self.elf, self.cut)):
+            record = towards_rock(faces[0], key="1:east|2:west", b="2", dir_b="west", kit_b=faces[1])
+            asked = list(kit_face.half_ways(record, as_before(record)))
+            with self.subTest(a=faces[0]["kit"], b=faces[1]["kit"]):
+                self.assertEqual(asked[0], wall_kits.standing_face({"a": faces[0], "b": faces[1]}))
+                self.assertEqual(sorted(asked), ["a", "b"])
+
+    def test_halves_that_agree_add_nothing_to_the_record(self):
+        for faces in ((self.cut, self.cut), (self.rock, self.rock)):
+            record, halves = self.apart(*faces)
+            with self.subTest(a=faces[0]["kit"]):
+                self.assertEqual(self.per_face(record), [])
+                self.assertEqual(halves["a"], halves["b"])
+
+    def test_a_way_that_is_not_split_has_one_arch_and_no_per_face_field(self):
+        for faces in ((self.cut, self.rock), (self.rock, self.cut), (self.cut, self.elf)):
+            record, _ = self.halves(faces, {"1": 0.0, "2": 1.0})
+            with self.subTest(a=faces[0]["kit"], b=faces[1]["kit"]):
+                self.assertIn(record["doorway"]["file"], own_files("dwarven"))
+                self.assertEqual(self.per_face(record), [])
+
+    def test_a_half_never_carries_the_other_faces_arch_nor_a_landing_any(self):
+        record, _ = self.apart(self.cut, self.elf)
+        for side in ("a", "b"):
+            self.assertEqual(self.per_face(side_portals.one_face(record, side)), [])
+        landing = side_portals.one_face({**record, "exit_a": True, "exit_b": False}, "b", landing=True)
+        self.assertNotIn("doorway", landing)
+        self.assertEqual(self.per_face(landing), [])
 
 
 class AGateInABuiltWallIsItsWalls(unittest.TestCase):
