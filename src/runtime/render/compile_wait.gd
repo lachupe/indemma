@@ -84,13 +84,13 @@ func _reset() -> void:
 	_begun = true
 
 
-func through(now: int = Time.get_ticks_msec()) -> bool:
+func through(now: int = Time.get_ticks_msec(), drawing: bool = true) -> bool:
 	Workers.collect_let_go()
 	if not _begun:
 		return true
 	if _marker >= 0:
 		if not (WorkerThreadPool.is_task_completed(_marker) and (_marker_low < 0 or WorkerThreadPool.is_task_completed(_marker_low))):
-			return _gave_up(now)
+			return _gave_up(now, drawing)
 		_let_go_markers()
 		_marker_done_ms = now
 		marker_ms = now - _waited_since_ms
@@ -102,7 +102,7 @@ func through(now: int = Time.get_ticks_msec()) -> bool:
 	if now < _settle_until_ms:
 		return false
 	if not _compiled():
-		return _gave_up(now)
+		return _gave_up(now, drawing)
 	quiet_ms = now - _marker_done_ms
 	rounds_done += 1
 	if rounds_done < _rounds:
@@ -112,9 +112,9 @@ func through(now: int = Time.get_ticks_msec()) -> bool:
 	return true
 
 
-func _gave_up(now: int) -> bool:
+func _gave_up(now: int, drawing: bool) -> bool:
 	var pipelines: int = asked.call()
-	if not stall.hung(now, Vector2i(pipelines, rounds_done * 2 + int(_marker < 0)), _clock):
+	if not stall.hung(now, Vector2i(pipelines, rounds_done * 2 + int(_marker < 0)), _clock, drawing):
 		return false
 	_let_go_markers()
 	timed_out = true

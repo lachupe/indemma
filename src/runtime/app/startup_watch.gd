@@ -383,8 +383,7 @@ func watch_startup() -> void:
 	startup.poll()
 
 func land_compiled() -> bool:
-	var bake: LandBakeScript = ports.map.terrain.land_bake as LandBakeScript if ports.map.terrain != null else null
-	return bake == null or bake.compiled()
+	return LandBakeScript.compiled_for(ports.map.terrain)
 
 func mask_skipped() -> String:
 	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not MapBake.fits(ports.map.world_surface(), ports.map.catalogue()):

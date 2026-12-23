@@ -172,6 +172,7 @@ const PASS_NAMES: Dictionary[String, Pass] = {"background": Pass.BACKGROUND, "pl
 
 enum Stage { OFF, PUMP, KICK, MARK, ATTACH, REVEAL, PLAIN, CLEAR, AWAIT_VIEW, HOLD, OPEN, STEP, CLOSE }
 ## What each stage does in a frame, for the log's line (the longest frame's stage).
+const UNDRAWN_HELD: Array[Stage] = [Stage.ATTACH, Stage.REVEAL, Stage.PLAIN, Stage.HOLD, Stage.OPEN, Stage.STEP]
 const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the view's first frames",
 	Stage.KICK: "making the materials", Stage.MARK: "waiting for the compiler", Stage.ATTACH: "putting a batch on the stage",
 	Stage.REVEAL: "showing a batch", Stage.PLAIN: "resting between two kinds",
@@ -291,6 +292,8 @@ var _asked_since: int = 0
 var _settle: bool = false
 var _wait: CompileWait = null
 var threads: WorkerClock = null
+var draws: Callable = CompileStall.window_draws
+var _drawing: bool = true
 var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
 var _hold_stall: CompileStall = CompileStall.new()
 var _view_made: int = 0
@@ -1293,6 +1296,7 @@ func process_frame_work(_delta: float) -> void:
 	var frame_ms: float = (began - _last_usec) / 1000.0
 	_last_usec = began
 	_frame += 1
+	_drawing = bool(draws.call())
 	_examine()
 	if play.running:
 		count_play(play.read(), frame_ms)
@@ -1334,6 +1338,10 @@ func _give_up(before: String) -> void:
 func _advance(frame_ms: float) -> void:
 	var now: int = clock_ms.call()
 	WarmMaterials.unfade(_unfade)
+	if not _drawing:
+		_hold_stall.restart()
+		if stage in UNDRAWN_HELD:
+			return
 	match stage:
 		Stage.PUMP:
 			_wait_frames += 1
@@ -1355,18 +1363,19 @@ func _advance(frame_ms: float) -> void:
 			if let_in_pressed and _after_mark == Stage.OPEN:
 				stage = Stage.OPEN
 				return
-			if _after_mark == Stage.REVEAL:
+			if _after_mark == Stage.REVEAL and _drawing:
 				_bind_ms = maxf(_bind_ms, frame_ms)
 				if _marker_wait > 0:
 					_paced("bound", int(frame_ms))
 			if _marker_wait > 0:
-				_marker_wait -= 1
+				if _drawing:
+					_marker_wait -= 1
 			elif _overlaps():
 				stage = _after_mark
 			elif not _wait.begun():
 				_paced("marks", 1)
 				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, warm_start)
-			elif _wait.through(now):
+			elif _wait.through(now, _drawing):
 				report_shader("wait_timeout" if _wait.timed_out else "wait_end", "next=%s marker_ms=%d quiet_ms=%d shown=%d" % [
 					STAGE_NAMES[_after_mark], _wait.marker_ms, _wait.quiet_ms, shown])
 				if _wait.timed_out:
@@ -1468,7 +1477,7 @@ func _advance(frame_ms: float) -> void:
 				stage = Stage.OPEN
 			elif _view_built:
 				_mark(Stage.OPEN, 2, true)
-			elif _hold_stall.hung(now, Vector2i(CompileWait.pipelines_asked(), _view_made), _wait.clock()):
+			elif _hold_stall.hung(now, Vector2i(CompileWait.pipelines_asked(), _view_made), _wait.clock(), _drawing):
 				_give_up(STAGE_NAMES[Stage.OPEN])
 				stage = Stage.OPEN
 		Stage.OPEN:

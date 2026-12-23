@@ -34,6 +34,12 @@ class UnreadClock extends WorkerClock:
 	func through() -> bool:
 		return true
 
+class PlantedTerrain extends Node3D:
+	var rings: Array = []
+	var land_bake: Node = null
+	var land_detail: String = ""
+
+
 func run() -> void:
 	var bake: Node = LandBakeScript.new()
 	var level: LandBakeScript.Level = LandBakeScript.Level.new()
@@ -191,6 +197,26 @@ func check_rounds(bake_path: String, sampled_path: String) -> void:
 		Workers.collect_let_go()
 		return Workers.let_go_out() == 0, 10.0, "the markers let go before")
 	await check_gives_up()
+	check_compiled_for()
+
+func check_compiled_for() -> void:
+	var terrain := PlantedTerrain.new()
+	check(LandBakeScript.compiled_for(null) and LandBakeScript.compiled_for(terrain), "no terrain, or one with no land, has nothing to wait for")
+	terrain.rings = [Node3D.new()]
+	check(LandBakeScript.compiled_for(terrain) == (not LandBakeScript.available()), "a land whose bake is not made yet is waited for where one will be made")
+	terrain.land_detail = "low"
+	check(LandBakeScript.compiled_for(terrain), "one decided against (off, not allowed, stopped) is not")
+	terrain.land_detail = ""
+	var bake: Node = LandBakeScript.new()
+	terrain.land_bake = bake
+	check(not LandBakeScript.compiled_for(terrain), "a bake not through its variants is waited for")
+	bake.warm_stage = 2
+	check(LandBakeScript.compiled_for(terrain), "and not once they are")
+	bake.free()
+	for ring: Node in terrain.rings:
+		ring.free()
+	terrain.free()
+
 
 func check_gives_up() -> void:
 	var record := FeatureWarm.new()
@@ -215,6 +241,15 @@ func check_gives_up() -> void:
 	now[0] += 1000
 	bake.warm_step()
 	check(not bake.compiled(), "a pool that stands still is waited for too")
+	bake.draws = func() -> bool: return false
+	bake.wait.stall.still_ms = CompileStall.MOST_MS
+	now[0] += 1000
+	bake.warm_step()
+	check(not bake.compiled() and bake.wait.stall.still_ms == 0, "a window that is not drawn never counts towards the limit")
+	bake.draws = func() -> bool: return true
+	now[0] += 1000
+	bake.warm_step()
+	check(not bake.compiled(), "and drawing again starts the count afresh")
 	bake.wait.stall.still_ms = CompileStall.MOST_MS
 	now[0] += 1000
 	bake.warm_step()

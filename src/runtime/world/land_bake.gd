@@ -82,6 +82,7 @@ var wait := CompileWait.new()
 var materials_unseen: Callable
 var frames_drawn: Callable = func() -> int: return Engine.get_frames_drawn()
 var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
+var draws: Callable = CompileStall.window_draws
 var _wait_asked: bool = false
 var _ring_mesh: Mesh
 var _warm_pieces: Array[MeshInstance3D] = []
@@ -188,6 +189,14 @@ static func drop(terrain: Node3D) -> void:
 	terrain.land_bake.release()
 	terrain.land_bake.queue_free()
 	terrain.land_bake = null
+
+static func compiled_for(terrain: Node3D) -> bool:
+	if terrain == null or terrain.rings.is_empty():
+		return true
+	var bake: Node = terrain.land_bake
+	if bake != null:
+		return bake.compiled()
+	return terrain.land_detail != "" or not available()
 
 static func available() -> bool:
 	return RenderingServer.get_rendering_device() != null
@@ -321,13 +330,16 @@ func warm_step() -> void:
 		drop_pieces()
 		warm_done("ahead")
 		return
+	var drawing: bool = bool(draws.call())
+	if not drawing:
+		wait.stall.restart()
 	if int(frames_drawn.call()) - _pieces_frame < PIECES_FRAMES:
 		return
 	if not _wait_asked:
 		_wait_asked = true
 		wait.begin_rounds(WARM_ROUNDS, _warm_began_ms, WARM_LEAST_MS)
 		return
-	if not wait.through(int(clock_ms.call())):
+	if not wait.through(int(clock_ms.call()), drawing):
 		return
 	drop_pieces()
 	if wait.timed_out:

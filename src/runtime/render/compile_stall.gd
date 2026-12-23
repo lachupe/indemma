@@ -15,7 +15,10 @@ func restart() -> void:
 	_looked_ms = -1
 
 
-func hung(now: int, mark: Vector2i, clock: WorkerClock) -> bool:
+func hung(now: int, mark: Vector2i, clock: WorkerClock, drawing: bool = true) -> bool:
+	if not drawing:
+		restart()
+		return false
 	var first: bool = _looked_ms < 0
 	var passed: int = 0 if first else clampi(now - _looked_ms, 0, LOOK_MOST_MS)
 	_looked_ms = now
@@ -30,3 +33,9 @@ func hung(now: int, mark: Vector2i, clock: WorkerClock) -> bool:
 
 static func most_ms(readable: bool) -> int:
 	return MOST_MS if readable else UNREAD_MOST_MS
+
+
+static func window_draws() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return true
+	return DisplayServer.window_can_draw() and RenderingServer.render_loop_enabled

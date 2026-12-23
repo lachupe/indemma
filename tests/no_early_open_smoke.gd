@@ -42,6 +42,9 @@ func run() -> void:
 	await check_view_that_never_comes()
 	await check_batch_gives_up()
 	await check_quit()
+	await check_minimised_hold()
+	await check_minimised_reveal()
+	await check_minimised_wait()
 	check_words()
 	print("no_early_open_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
@@ -250,6 +253,62 @@ func check_quit() -> void:
 	idle.free()
 	DirAccess.remove_absolute(cache)
 	DirAccess.remove_absolute(folder)
+
+
+func check_minimised_hold() -> void:
+	var clock := PlantedClock.new()
+	var warmup: ShaderWarmup = planted(clock)
+	await until_loaded(warmup)
+	var drawing: Array[bool] = [false]
+	warmup.draws = func() -> bool: return drawing[0]
+	warmup.view_opening(root)
+	warmup.view_built(false, 3)
+	let_pass(warmup, COMPILE_S)
+	check(warmup.holding_view() and not warmup.capped, "a window that is not drawn holds the view for twenty minutes and gives up on nothing")
+	drawing[0] = true
+	let_pass(warmup, CompileStall.MOST_MS / 1000 - 1)
+	check(warmup.holding_view() and not warmup.capped, "drawing again starts the count afresh")
+	let_pass(warmup, 5)
+	check(not warmup.holding_view() and warmup.capped, "and a true hang while drawing still ends past the limit")
+	await let_go(warmup)
+
+
+func check_minimised_reveal() -> void:
+	var clock := PlantedClock.new()
+	var warmup: ShaderWarmup = planted(clock)
+	await until_loaded(warmup)
+	var drawing: Array[bool] = [false]
+	warmup.draws = func() -> bool: return drawing[0]
+	warmup.stage = ShaderWarmup.Stage.REVEAL
+	let_pass(warmup, COMPILE_S)
+	check(warmup.stage == ShaderWarmup.Stage.REVEAL and warmup.shown == 0 and not warmup.capped, "nothing is revealed while the window is not drawn")
+	drawing[0] = true
+	let_pass(warmup, 1)
+	check(warmup.stage != ShaderWarmup.Stage.REVEAL and not warmup.capped, "it goes on, normally, once it draws again")
+	await let_go(warmup)
+
+
+func check_minimised_wait() -> void:
+	var clock := PlantedClock.new()
+	var most: int = CompileStall.MOST_MS / 1000
+	var stall := CompileStall.new()
+	var hung: bool = false
+	for second: int in range(1, COMPILE_S + 1):
+		hung = hung or stall.hung(second * 1000, Vector2i.ZERO, clock, false)
+	check(not hung and stall.still_ms == 0, "time without drawing never counts towards the limit")
+	var from: int = (COMPILE_S + 1) * 1000
+	check(not stood(stall, from, most, Vector2i.ZERO, clock), "the limit is counted from the first drawn look")
+	check(stood(stall, from + most * 1000, 2, Vector2i.ZERO, clock), "and a hang while drawing ends it")
+	var idle := PlantedClock.new()
+	var wait := CompileWait.new(idle)
+	wait.begin(0, CompileWait.pipelines_asked(), 0, true, false, false)
+	await await_until(wait.marker_ran, 10.0, "the wait's marker")
+	idle.busy = true
+	var open: bool = false
+	for second: int in range(1, COMPILE_S + 1):
+		open = open or wait.through(second * 1000, false)
+	check(not open and not wait.timed_out, "a compile wait is not given up while nothing is drawn")
+	wait.finish()
 
 
 func check_words() -> void:
