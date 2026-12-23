@@ -7,6 +7,7 @@ that the ring has ONE owner: no other file of the bake or the game lays a town's
 import os
 import re
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 from bake.side_pieces import city_ring as ring
@@ -306,7 +307,7 @@ class Gap(unittest.TestCase):
 
 
 class GateTower(unittest.TestCase):
-    CELLS = {"in": (1, 1), "out": (1, 2), "back": (1, 0), "west": (0, 0), "east": (2, 0)}
+    CELLS: ClassVar[dict] = {"in": (1, 1), "out": (1, 2), "back": (1, 0), "west": (0, 0), "east": (2, 0)}
     BODY = ([-15.415, 0.0, -11.97], [15.415, 17.5, 11.97])
     GATE = "in:north|out:south"
 
@@ -314,7 +315,6 @@ class GateTower(unittest.TestCase):
         from bake.shared import gate_tower
         from bake.side_pieces import side_kits
         self.tower = gate_tower
-        box = side_kits.box
         for held in (mock.patch.object(side_kits, "box", lambda file: self.BODY if file == ring.GATEHOUSE else ([-2.0, 0.0, -0.7], [2.0, 6.0, 0.7])),
                      mock.patch.dict(side_kits.PROPS)):
             held.start()
@@ -322,7 +322,9 @@ class GateTower(unittest.TestCase):
 
     def lay(self, kind="drawn", names=None):
         from collections import Counter
+
         import numpy as np
+
         from bake.side_pieces import side_pieces as sp
         names = names or {"in": "Inside the North Gate of Town", "out": "Outside the North Gate of Town"}
         rows = {r: [x, y, 1, 1, 0, 0.0, 1.0, "cccc", "open"] for r, (x, y) in self.CELLS.items()}

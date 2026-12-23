@@ -159,7 +159,7 @@ def gate_problems(catalogue, made, records):
             gates[(room, side)] = key
         else:
             lines.append("%s:%s: the gate tower's room is not on the map" % (key, side))
-    for edge, record in zip(made, records):
+    for edge, record in zip(made, records, strict=False):
         for face in faces_of(edge):
             if face in gates and gate_tower.held_by(record) != face[0]:
                 lines.append("%s: the gate tower of %s stands over no gate" % (edge["key"], gates[face]))

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 from typing import NamedTuple
 
 from bake.edges import plots
@@ -56,9 +57,9 @@ class Gap(NamedTuple):
 
 def straw(shape: list[tuple[float, float]]) -> list[tuple[tuple[float, float], tuple[float, float]]]:
     lines = [tuple(0.5 * v for v in shape[0])]
-    lines += [tuple(1.3 * (a + b) / 2 for a, b in zip(over, under, strict=True)) for over, under in zip(shape, shape[1:], strict=False)]
+    lines += [tuple(1.3 * (a + b) / 2 for a, b in zip(over, under, strict=True)) for over, under in pairwise(shape)]
     lines.append(tuple(0.5 * v for v in shape[-1]))
-    return [((over[0], under[0]), (over[1], under[1])) for over, under in zip(lines, lines[1:], strict=False)]
+    return [((over[0], under[0]), (over[1], under[1])) for over, under in pairwise(lines)]
 
 
 def shingled(shape: list[tuple[float, float]]) -> list[tuple[tuple[float, float], tuple[float, float]]]:
@@ -165,8 +166,8 @@ class BrokenRoof:
         ridge = sum(line[0] for line in lines.values()) / 2
         gaps = []
         for side, line in lines.items():
-            joints = [ridge, *((a + b) / 2 for a, b in zip(line, line[1:], strict=False)), line[-1]]
-            edges = list(zip(joints, joints[1:], strict=False)) if self.straw else [(at, at) for at in line]
+            joints = [ridge, *((a + b) / 2 for a, b in pairwise(line)), line[-1]]
+            edges = list(pairwise(joints)) if self.straw else [(at, at) for at in line]
             bands = [Band(reach * i / count, reach * (i + 1) / count, *((edge, (gone, gone)) if end else ((gone, gone), edge))) for i, edge in enumerate(edges)]
             gaps.append(Gap(side, tuple(bands)))
         return gaps

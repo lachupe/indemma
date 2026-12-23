@@ -4,11 +4,10 @@ import math
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from tools.house_lab import broken_roof
+from tools.house_lab import broken_roof, past_walls
 from tools.house_lab import framing as F
 from tools.house_lab import hull as H
 from tools.house_lab import parts as P
-from tools.house_lab import past_walls
 from tools.house_lab.footprint import EPS, Room
 from tools.house_lab.wall_fit import Diagnostic
 

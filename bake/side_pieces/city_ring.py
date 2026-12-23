@@ -451,7 +451,7 @@ def fit_ring_houses(world, rows, segs, plots=RING_HOUSES):
             if normal != segs[back][2] or not math.isclose(math.dist(p, q), CELL):
                 continue
             shifted = tuple((x + CELL * normal[0], y + CELL * normal[1]) for x, y in (p, q))
-            if not any({a, b} == set(segs[turn][:2]) and b in segs[back][:2] for a, b in zip((p, q), shifted)):
+            if not any({a, b} == set(segs[turn][:2]) and b in segs[back][:2] for a, b in zip((p, q), shifted, strict=True)):
                 continue
             rect = pw.drawn_rect(world["rooms"][rows[street]["room"]])
             lot = tuple(v + normal[i % 2] for i, v in enumerate(rect))
@@ -493,7 +493,7 @@ def ends_of(segs):
 def place(P, g, file, role, X, Y, out, size, foot):
     """One model as a Piece of side `g` at world (X, Y), its back turned to `out` (the way out of the town), `size` (along, height, depth)."""
     lo, hi = sk.box(file)
-    native = [max(h - l, 0.01) for l, h in zip(lo, hi)]
+    native = [max(h - l, 0.01) for l, h in zip(lo, hi, strict=True)]
     scale = [size[i] / native[i] for i in range(3)]
     ox, oz = out[0], -out[1]
     turn = math.atan2(ox, oz)
@@ -538,10 +538,10 @@ def stand_tower(P, world, e, row, g, ways, ground):
     middle = -gate_tower.SEAT * row["out"]
     X, Y = g.xy(at, middle)
     lo, hi = sk.box(GATEHOUSE)
-    foot = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)])))) - SINK
+    foot = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)], strict=True)))) - SINK
     out = (g.nx * row["out"], g.ny * row["out"])
     row["tower"] = (X, Y, g.dx, g.dy, *out)
-    return place(P, g, GATEHOUSE, "kit_door", X, Y, out, [h - l for l, h in zip(lo, hi)], foot)
+    return place(P, g, GATEHOUSE, "kit_door", X, Y, out, [h - l for l, h in zip(lo, hi, strict=True)], foot)
 
 
 def towerless(plans, edges):
@@ -591,7 +591,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
         if gate_model and gate_model.get("path"):
             X, Y = g.xy(at, off)
-            foot = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)])))) - SINK * k
+            foot = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)], strict=True)))) - SINK * k
             sk.PROPS[str(gate_model["path"])] = round(float(gate_model["depth"]) / max(sk.box(str(gate_model["path"]))[1][2] - sk.box(str(gate_model["path"]))[0][2], 0.01), 4)
             pieces.append(place(P, g, str(gate_model["path"]), "kit_door", X, Y, out, (wide, float(gate_model["height"]) * k, float(gate_model["depth"])), foot))
     others = stretches.merged([(lo if a <= 1e-6 else a, hi if b >= g.L - 1e-6 else b) for a, b in ceded])
@@ -664,7 +664,7 @@ def shared_ways(world, row, edges):
     if here is None:
         return []
     rect = pw.drawn_rect(here)
-    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[r]), rect)) for r in rooms_near_rect(rooms, rect)):
+    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[r]), rect, strict=True)) for r in rooms_near_rect(rooms, rect)):
         return []
     out = []
     for e in list(world.get("storey_edges") or ()) + list(edges):
@@ -697,8 +697,9 @@ def clear(pieces, ways, ground):
     """`pieces` without those that stand in a way's corridor (verify()'s T3; a gate's own piece is the way's), each way at its own clear height:
     a bridge's deck and approaches at BRIDGE_CLEAR_H (T9, side_pieces.bridges_of()), as side_pieces.clear_ways() and verify() read them. Before
     2026-12-05 every way was cleared at CLEAR_H, so a course's tuft stood on a bridge's approach (bridge:2434, the FIX.922 slice 5 trial)."""
-    from bake.side_pieces import way_clear
     import numpy as np
+
+    from bake.side_pieces import way_clear
     keep = []
     for p in pieces:
         hit = p.role != "kit_door" and any(len(way_clear.corridor_hits(np.array([p.x]), np.array([p.y]), np.array([p.wr]), np.array([p.h]), np.array([p.z]), ground.at,
