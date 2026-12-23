@@ -12,9 +12,10 @@ topic_plan: "self"
 fast_check: "prop_prefabs_smoke"
 deep_check: "PropsAhead over the full map"
 implementers: ["1f10acee-1e61-4d44-8c73-c32b8deb5c17", "Laptops mume3d main sync"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bree-houses-1223"
 worktree: "mume3d"
+stage_note: "package nb031f"
 assignment: {"session": "1f10acee-1e61-4d44-8c73-c32b8deb5c17", "name": "Laptops mume3d main sync", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bree-houses-1223", "started": "2026-12-23T14:12:50Z"}
 ---
 
