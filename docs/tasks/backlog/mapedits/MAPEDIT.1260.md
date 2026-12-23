@@ -144,3 +144,7 @@ The linked work is closed. Recheck this room against the original feedback befor
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1381 (A cave's pit always goes in the corner, where its arrow is lost under the wall's rock), and this ticket waits for it.
+
+## Session 2026-12-23
+
+No change from this session: FIX.1381 covers this room (it quotes this ticket and 118893) and is held by Big Stabilization. Its 2026-12-22 correction and state: not reproduced on main bce1b9c746, the arrow is seen from all 24 camera turns (rays through cave_shell.bin), likely cured by 62a98e8a9e or 5d222460cd, not proven which. Left there: four pictures after a bake, then close. Not re-checked here; no branch, no commit. View: pit:118893:orbit:0:0.8:18
