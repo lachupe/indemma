@@ -395,7 +395,7 @@ class Rows:
             for i, (t0, t1) in enumerate(pairwise(self.breaks)):
                 spots = self.spots(fall, t0, t1)
                 self.wall(f"gable/{side}-{fall}-{i}", side, (spots[0][0], spots[1][0]), (spots[0][1], spots[1][1]))
-            if side in self.cover.gables and fall in self.cover.over:
+            if side in self.cover.gables and fall in self.cover.over and fall not in self.cover.gables:
                 self.past_end(f"gable/{side}-{fall}-{len(self.breaks) - 1}", side, fall, (fall, side) in self.cover.short)
 
     def spots(self, fall: str, t0: float, t1: float) -> list[tuple[float, float]]:

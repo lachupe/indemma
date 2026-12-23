@@ -20,7 +20,7 @@ was written: a room may leave that set and never join it, unless it is new to th
 | `roof_older` | `map_roof.gd` lids over wall-kit rooms | the roof of any other building | a plan and the parts below |
 | `hobbit_hill`, `icon_hobbit` | `smial.gd`, `smial_model.gd` | a hobbit home in place, or at its way in | the generated hill with an authored `arch_front` |
 | `icon_code` | `portal_icon.gd` build_house, build_hut, build_cabin, `town_model.gd` | a place seen from outside that has no model | the place's own plan, or a sealed design |
-| `legend_home` | `legend_house.gd` | a named player's home by its street; in a town with a `towns` look its solo stored plot house, its hidden door open once known; a legend garden there (fact `house.legend_garden`, one record in the layout's space read by bake and game) takes no plot and stands as walls and gate under the open sky inside and out with no lid, its walls on the closed-side line; elsewhere its roofed kit house | a sealed design |
+| `legend_home` | `legend_house.gd` | a named player's home by its street; in a town with a `towns` look its solo stored plot house, its hidden door open once known; a legend garden there (fact `house.legend_garden`, one record in the layout's space read by bake and game) takes no plot and stands as walls and gate under the open sky inside and out with no lid, its walls on the closed-side line; in Rivendell and the Grey Havens its kit house under the planned elven roof (counted as `kit_portal`); elsewhere its roofed kit house | a sealed design |
 | `rooms_small` | the rooms themselves, small | a building's rooms in place, without a roof | a plan at the frame's scale |
 | `roof_model`, `icon_model`, `row_model` | whole named models | a house, a way in, a row beside the way | nothing until the parts beat the model side by side |
 | `roof_stays`, `icon_stays` | as above | orcish and troll places, forts, crypts, tree homes, tents, hives | nothing: not houses |
@@ -177,6 +177,13 @@ An eave is a `profile` row: the model near by, and from about 30 m its own outli
 those houses: `test_house_drawers_ratchet` plans them anew and names every room whose rows are older than the map or the looks.
 `HouseKitRoofs.over()` draws a lid from it when every open room of the building stands in the plan's `frame`, with the plan's size and neighbours, and leaves the older lid otherwise. Each building draws its own
 share of the block, so entering one house opens only its part.
+
+**Players' homes.** `tools/house_lab/elven_homes.py` plans them with the place whose street they stand on: each home is a cell of that place at its own stand (`front_fit`), so its roof
+joins its neighbours', closes at a shared wall, and stops at higher rooms by the rules above. A home whose ridge meets no other takes one of the `homes.forms` of `elven_looks.json` (ridge along the street, gable to the
+street, a wing over the door, hipped) and one of its `rises`; the room's stable key orders them and the one least like the homes beside it wins, so a row never repeats a form and a new bake moves none. A home that
+is hidden, or stands over another house, keeps to itself. A home under another room, and a garden or a path under the open sky, is planned with no rows: walls and no roof. Two eaves that would cross
+where houses touch at a corner end there. The rows lie in `homes`, and `HouseKitRoofs.planned` reads them for `LegendHouse`; its lid fades like every other. The house of a home whose way in is
+known stands in the reach of whoever is beside it, as other houses do (`HouseReach.house_place`).
 
 **Rooms of one elven house.** A row of `joined` in `plot_houses.json` joins rooms of an elven town too, by the same rules (a town, two cells, one rectangle, one floor, a source and a reason; `plot_house.rooms_of_join` checks both). They stand under one roof: the
 rectangle as one range, its ridge along the longer side and, in a square, from room to room; curve, eave and height are those of a whole cell. `elven_roofs` writes each room's share of it as `joined` on its roof row, beside
@@ -339,7 +346,7 @@ under an ordinary lid or in one whole model. A house here is a building of which
 owner of which houses there are and from where each is seen: from its own rooms, from a room that touches it by a side or a corner, and from a room across one open room, two cells at most. A neighbour on the same level counts, and so does one that lies lower than the house, however far lower (a house on the slope above a street is seen from the street); a room on a higher level than the house, and one on another storey, never does. It
 stands as soon as one of those rooms is drawn: `BuildingIndex.outside_stands`. One kind is itself a secret: where every way in is hidden, no room outside names one openly and each leads from a room under a
 roof (a cache behind a map on the wall), the whole house is away, with roof and outer walls, until a way is found or the player was inside (`HouseReach.stands`). An elven roof beside one is then
-the roof it has without that house: `alone` in `elven_roofs.json`. A house whose hidden way leads from under the open sky stands, that way closed. It takes its plan whatever rooms are known. A house that is a small place of its own (a miniature or a model entered by a
+the roof it has without that house: `alone` in `elven_roofs.json`, one entry for each mix of unknown houses that matters to it, the most unknown first (a player's home nobody found counts as one). A house whose hidden way leads from under the open sky stands, that way closed. It takes its plan whatever rooms are known. A house that is a small place of its own (a miniature or a model entered by a
 front way) is seen from the same reach round its footprint, once such a room is visited (`HouseReach.places`, `DiscoveryPolicy.way_in_known`); while its front way is hidden and not found it stays away, unless it is a model that
 shows a shut door to the open sky. The loader's thread asks all of this once for a layout (`HouseReach.read_ahead`); a room just learnt only looks it up. Then its outer walls, roof, upper
 storey, foundations and front doors are those of Discovery off, and nothing outside moves when its rooms become known. The rooms themselves are not built: no floor, name, light,
