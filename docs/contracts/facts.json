@@ -9422,15 +9422,20 @@
   },
   {
    "id": "town.dike",
-   "sees": "where a town's dike runs, how deep, and which bridge spans it: the one line its space states, dug in the town's own land clear of its rooms and whole under a road out, and on the sides of its picture from outside that the line closes, the hedge there on its inner lip; its hedges stand no green ditch mounds of their own, and a side whose line it takes keeps no fence",
+   "sees": "where a town's dike runs, how deep, and which bridge spans it: the one line its space states, dug in the town's own land clear of its rooms and whole under a road out and on the `landings` it states where a bridge's deck ends past its road, and on the sides of its picture from outside that the line closes, the hedge there on its inner lip; its hedges stand no green ditch mounds of their own, and a side whose line it takes keeps no fence; the `hedge` stated with it: the town's own great hedge as models on a turf bank along the lines it states, cut where a way crosses (bake/inputs/town_hedge.py, laid by bake/side_pieces/hedge_ring.py), and every side it closes stands open to it",
    "stage": "1 the hand",
    "owner": "bake/inputs/earthworks_spec.py",
    "record": "data/overlays/layout_hand.json#spaces.earthworks",
    "readers": [
+    "bake/inputs/town_hedge.py:read",
+    "bake/layout_py/overlay_check.py:valid_earthworks",
+    "bake/side_pieces/city_ring.py:course_open_ground",
     "bake/side_pieces/city_ring.py:lay_side",
     "bake/side_pieces/frame_earthworks.py:lay",
     "bake/side_pieces/frame_land.py:dike_faults",
     "bake/side_pieces/frame_land.py:make",
+    "bake/side_pieces/hedge_ring.py:closes",
+    "bake/side_pieces/hedge_ring.py:lay",
     "bake/side_pieces/side_frames.py:flat_ground",
     "bake/side_pieces/side_frames.py:lay_storey",
     "bake/side_pieces/side_frames.py:over_dike",
@@ -9446,7 +9451,8 @@
    "forbid": [],
    "guards": [
     "tests/test_city_ring.py",
-    "tests/test_earthworks.py"
+    "tests/test_earthworks.py",
+    "tests/test_town_hedge.py"
    ],
    "drawn_check": "tools/bree_houses_probe.gd (the bridge's bed lies in the drawn dike)",
    "ticket": "MAPEDIT.1493 (the wall and fosse of a space that states a bank too are still src/runtime's SurroundMesh, which no frame with a land draws)",

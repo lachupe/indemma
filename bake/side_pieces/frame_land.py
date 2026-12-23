@@ -524,12 +524,12 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     grounds = lay_streams(coast, described, rects, source, order, px, py, kind, water, height) if coast else []
     lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height)
     lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, height, tops)
-    dug = frame_earthworks.lay(works, rows, rects, tops, footing, ways, kind, height, water, px, py, (ROCK, SHELL)) if works else None
     caves = np.any(list(storey_rock(rows, rects, shell, order, px, py).values()), axis=0) if town_courses and shell else np.zeros(shape, bool)
     filled = [grounded for grounded in (course_ground(course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py, caves, ways)
                                         for course in town_courses) if grounded is not None]
     beyond = [banded for banded in (beyond_ground(segments, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py)
                                     for segments in courses_beyond) if banded is not None]
+    dug = frame_earthworks.lay(works, rows, rects, tops, footing, ways, kind, height, water, px, py, (ROCK, SHELL)) if works else None
     lay_faces(faces or {}, rows, rects, tops, kind, height, px, py)
     fam = faces_of(height, water, source, order, facts, rows, described)
     cliffs = np.zeros(shape, bool)
@@ -541,10 +541,10 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     cover = layers[source]
     for here, terrain in grounds:
         cover[here] = ground_layer(terrain)
-    if dug is not None:
-        cover[dug > 0.0] = ground_layer("")
     for laid, _ in filled:
         cover_ground(cover, laid, px, py)
+    if dug is not None:
+        cover[dug > 0.0] = ground_layer("")
     cover[cliffs] = cover_codecs.LAYERS.index("rock")
     for banded in beyond:
         cover_ground(cover, banded, px, py)

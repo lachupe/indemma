@@ -204,6 +204,9 @@ func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: 
 
 func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> ShaderMaterial:
 	KitLoad.note_stand_ins(KitLoad.paths_of(mesh))
+	var scanned := HouseKitCrown.piece_material(mesh)
+	if scanned != null:
+		return scanned
 	var patch: Dictionary = {}
 	if look.size() > 0 and not str(look[0]).is_empty():
 		patch["palette"] = str(look[0])

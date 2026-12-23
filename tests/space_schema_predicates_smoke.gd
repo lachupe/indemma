@@ -111,9 +111,9 @@ func check_open_ring_course(closed: Dictionary) -> void:
 	check(OverlaySchema.valid_ring_courses([closed, open]), "a town may state several courses")
 	for bad: Variant in [null, [], closed, [closed, null]]:
 		check(not OverlaySchema.valid_ring_courses(bad), "a bad list of courses is refused: %s" % [bad])
-	var back: Dictionary = reach.duplicate()
-	back["points"] = [[1.0, 1.0], [0.0, 1.0], [0.0, 0.0]]
+	var back: Dictionary = {"kind": "palisade", "assembly": "log-gate", "points": [[1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "quoted"}
+	check(OverlaySchema.valid_ring_course({"open": true, "parts": [back]}), "an open course of logs alone may bend out from its town")
 	var round_about: Dictionary = {"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "quoted"}
 	for bad: Dictionary in [{"parts": [reach]}, {"open": false, "parts": [reach]}, {"open": true, "parts": closed["parts"]},
-			{"open": true, "parts": [back]}, {"parts": [round_about]}]:
+			{"parts": [round_about]}]:
 		check(not OverlaySchema.valid_ring_course(bad), "a course that does not close as it says, or is walked the wrong way round, is refused: %s" % [bad])

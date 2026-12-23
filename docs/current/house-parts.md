@@ -233,7 +233,14 @@ A miniature whose shape its rooms' square walls cannot make is a **shell plan** 
 outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The one plan is Bree's East Gate tower:
 `tools/house_lab/bree_crowns.py` writes it with the crowns, `gate_tower.py` lays the round tower (stones, iron bands, slits, sacks, open top with a
 railing at 117647's floor) and `guardhouse()` the low house of 117641, 117642 and 117643. The tower stands in the south-west corner of its cell, set into
-both house walls, and leaves the cell's east side free for the town wall.
+both house walls; a spur of its own stone, 6 m high, runs from it to the town wall on the cell's east side.
+
+Bree's outer line is made of the parts in `assets/house_parts/bree_line/`. `python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line` makes
+the stone wall (three lengths), pier, arch, iron leaf, the stone slabs in and before the arch, palisade (two lengths), timber gate and post; `tools.house_lab.hedge_parts` makes the four hedge
+lengths, whose leaves reach over each joint; `blender -b -P tools/blender/bree_line.py` draws the hedge's leaf picture and its normals. The stones have the
+courses and tones of `gate_tower.py`. All but the hedge carry no picture: they wear the scans of the houses (Materials, below).
+`tools/house_lab/ring_view.gd` stands the parts beside Bree's houses in the game's light and ground and takes pictures; `bree_ring_view.json` holds the places.
+
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
 tower cell 3863 included and no gap beside gate passage 3855, with a wall walk to its outer edges and its pale stone; the tower
@@ -364,6 +371,11 @@ A roof has a cap over its ridge. Thatch has cut straw blocks there, scalloped al
 the straw of its field. A thatched ridge never sags. The city seen small keeps plain rolls (`outer_crowns.json`).
 
 A wall kit's part has one material and its own picture; `SideKitDraw` shades that picture by its kit's colour and the room's tone, never by the names of its surfaces.
+
+A part of a wall, gate or fence can wear the houses' scans instead: its first surface has a material named in `materials.json` under `pieces`, which says the
+scan of its body, its iron (`outer`) and its foot (`frame`). `HouseKitCrown.piece_material()` makes the material with the houses' own shader, for the wall runs and the
+hung leaves alike. The model carries the rest a corner at a time: colour is the stone's or beam's tone, alpha is 1 less the damp, the second UV is the scan (0 body, 1 iron,
+-1 foot, 2 body with the grain turned) and a shift that gives each stone another part of the picture. It needs no picture of its own.
 
 ## The town from outside
 

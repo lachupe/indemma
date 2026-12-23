@@ -3,10 +3,11 @@ import json
 import os
 import tempfile
 import unittest
+from itertools import pairwise
 from unittest import mock
 
 from bake import step_folders
-from bake.inputs import gate_assembly, ring_course
+from bake.inputs import gate_assembly, ring_course, town_hedge
 from bake.shared import manifest
 from bake.side_pieces import city_ring, frame_land, side_keys, side_kits
 
@@ -159,7 +160,7 @@ class Installed(unittest.TestCase):
     def test_whichever_storey_asks_for_the_ring_files_first_each_records_the_same_models(self):
         with mock.patch.object(city_ring, "_ASSEMBLY_FILES", None):
             first, second = (side_keys.isolated(city_ring.assembly_files) for _ in range(2))
-        self.assertEqual(first[0], gate_assembly.laid_files(self.table))
+        self.assertEqual(first[0], sorted({*gate_assembly.laid_files(self.table), *town_hedge.files()}))
         self.assertEqual(first[3], second[3])
 
     def test_each_row_is_named_by_its_key_and_its_runs_close_the_opening(self):
@@ -174,6 +175,13 @@ class Installed(unittest.TestCase):
             self.assertEqual(city_ring.assembly_wall(gate)[:2], (gate.wall, gate.wall_length))
             with self.assertRaisesRegex(ValueError, "gate_assembly %s" % name):
                 city_ring.assembly_wall(gate._replace(wall_length=gate.wall_length + 0.01))
+
+    def test_two_runs_side_by_side_are_never_one_model(self):
+        for name, gate in self.table.items():
+            files = [city_ring.run_file(gate, (at + 0.5) * gate.wall_length, side) for side in ("1:west", "2:east") for at in range(6)]
+            self.assertEqual(set(files), {gate.wall, *gate.others}, name)
+            if gate.others:
+                self.assertTrue(all(a != b for a, b in pairwise(files[:6])), name)
 
     def test_the_shut_leaves_fill_the_opening_and_meet_in_its_middle(self):
         for name, gate in self.table.items():

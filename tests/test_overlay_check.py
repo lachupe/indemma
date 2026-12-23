@@ -127,6 +127,12 @@ SPACE_VALUES = {
 
 
 class PatchChecks(unittest.TestCase):
+    def test_a_dikes_landings_are_boxes(self):
+        works = {"fosse": {"line": [[0.0, 0.0], [1.0, 1.0]], "depth": 2.0}}
+        self.assertTrue(oc.valid_earthworks(dict(works, landings=[[0.0, 0.0, 0.5, 0.25]])))
+        for wrong in ([0.0, 0.0, 0.5, 0.25], [[0.0, 0.0, 0.5]], [[0.5, 0.0, 0.0, 0.25]], {}):
+            self.assertFalse(oc.valid_earthworks(dict(works, landings=wrong)), wrong)
+
     def test_every_patch_kind_takes_a_good_value_and_refuses_a_bad_one(self):
         self.assertEqual(set(PATCH_VALUES), set(oc.FIELDS.values()))
         for kind, (good, bad) in PATCH_VALUES.items():
@@ -255,7 +261,7 @@ class RingCourseFault(unittest.TestCase):
             ("not an object", []),
             ("key other than", {"parts": [], "other": 1}),
             ("parts is not", {}),
-            ("no stone wall", {"parts": [{"kind": "open", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]}),
+            ("no wall part", {"parts": [{"kind": "open", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]}),
             ("part is not", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r", "note": "x"}]}),
             ("not a height over 0", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"},
                                                {"kind": "open", "points": [[1.0, 0.0], [0.0, 0.0]], "reason": "r", "rise": -1.0}]}),
@@ -290,7 +296,7 @@ class RingCourseFault(unittest.TestCase):
         self.assertEqual(ring_course.fault([course(square)]), "")
         self.assertIn("wrong way round", ring_course.fault([course(square[::-1])]))
         self.assertEqual(ring_course.fault([course(square[1:4], open=True)]), "")
-        self.assertIn("wrong way round", ring_course.fault([course(square[1:4][::-1], open=True)]))
+        self.assertEqual(ring_course.fault([course(square[1:4][::-1], open=True)]), "", "an open course may bend out from its town")
         self.assertEqual(ring_course.fault([course([[0.0, 0.0], [3.0, 0.0]], open=True)]), "")
         self.assertIn("not chained", ring_course.fault([course(square[1:4])]))
         self.assertIn("said open and closes", ring_course.fault([course(square, open=True)]))
