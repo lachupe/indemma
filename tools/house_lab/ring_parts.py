@@ -14,7 +14,7 @@ from tools.house_lab import gate_tower
 
 BASE, OUTER, FRAME, TURNED = 0.0, 1.0, -1.0, 2.0
 WALL_LONG, WALL_HIGH, WALL_HALF = 4.0, 6.0, 0.62
-COPING, PROUD = 0.34, 0.08
+COPING, STANDS_OUT = 0.34, 0.08
 ARCH_HALF, GATE_HALF, SPRING, RISE, ARCH_HIGH, ARCH_DEEP = 4.25, 2.2, 3.7, 0.85, 7.1, 0.95
 VOUSSOIRS, VOUSSOIR = 13, 0.62
 PALISADE_LONG, PALISADE_HIGH, PALISADE_HALF = 7.9305, 5.0, 0.483
@@ -50,7 +50,7 @@ class Part:
         flat = np.cross(p[1] - p[0], p[2] - p[0]) + np.cross(p[2] - p[0], p[-1] - p[0])
         self.fan([self.vertex(q, flat if normals is None else normals[i], tone, slot, seed, soil) for i, q in enumerate(p)])
 
-    def stone(self, ring, put, tone, seed, bevel=0.045, proud=PROUD, slot=BASE, rough=0.012):
+    def stone(self, ring, put, tone, seed, bevel=0.045, proud=STANDS_OUT, slot=BASE, rough=0.012):
         """A dressed stone over the outline `ring` [(u, v)], counter-clockwise as `put(u, v, d)` shows it: an uneven face `proud` of the wall, its edges worn round."""
         rng = self.rng
         flat = np.array(ring, float)
@@ -248,9 +248,9 @@ def laid(made, low, high, top, put, tail=False, start=0):
             tone, seed = muted(lot), lot.uniform(0.0, 8.0)
             ends = [0.0 if first and shared else JOINT, 0.0 if last and shared else JOINT]
             if not tail and (i + start) % 2 == 0:
-                ends = [-PROUD if k == 0 else JOINT, -PROUD if k == len(cuts) - 2 else JOINT]
+                ends = [-STANDS_OUT if k == 0 else JOINT, -STANDS_OUT if k == len(cuts) - 2 else JOINT]
             ring = rect(a + ends[0], y0 + JOINT, b - ends[1], y1 - JOINT, None if shared else rng)
-            proud = PROUD if shared else PROUD + rng.uniform(-0.045, 0.012)
+            proud = STANDS_OUT if shared else STANDS_OUT + rng.uniform(-0.045, 0.012)
             made.stone(ring, put, tone, seed, proud=proud, rough=0.0 if shared else 0.012)
 
 
@@ -279,7 +279,7 @@ def wall(name):
     back_wall(made, -half, half, WALL_HALF, top)
     for way in (1, -1):
         laid(made, -half, half, top, front(WALL_HALF, way), tail=True)
-    coping(made, -half, half, WALL_HALF + PROUD + 0.1, top, WALL_HIGH, 4)
+    coping(made, -half, half, WALL_HALF + STANDS_OUT + 0.1, top, WALL_HIGH, 4)
     return made
 
 
@@ -291,7 +291,7 @@ def pier(name):
         made.quad([(half * way, 0.0, half * way), (half * way, 0.0, -half * way), (half * way, top, -half * way), (half * way, top, half * way)], MORTAR, BASE, 0.0)
         laid(made, -half, half, top, front(half, way), start=0)
         laid(made, -half, half, top, flank(half, way), start=1)
-    out, tone, seed = half + PROUD + 0.12, muted(made.rng, 0.8), 3.3
+    out, tone, seed = half + STANDS_OUT + 0.12, muted(made.rng, 0.8), 3.3
     made.box((-out, top, -out), (out, top + 0.24, out), tone, BASE, seed, 0.035)
     low, cap, tip = out - 0.03, top + 0.2, 0.17
     made.hexa([(-low, cap, low), (low, cap, low), (low, cap, -low), (-low, cap, -low), (-tip, top + 0.62, tip), (tip, top + 0.62, tip), (tip, top + 0.62, -tip), (-tip, top + 0.62, -tip)], tone, BASE, seed, 0.04, 0.3, skip=("under",))
@@ -312,16 +312,16 @@ def outer_bow(k):
 
 
 def arch(name):
-    made, deep, top = Part(name), ARCH_DEEP - PROUD, ARCH_HIGH - COPING
+    made, deep, top = Part(name), ARCH_DEEP - STANDS_OUT, ARCH_HIGH - COPING
     made.dirt = masonry_dirt(top)
-    rng, body = made.rng, ARCH_HALF - PROUD
+    rng, body = made.rng, ARCH_HALF - STANDS_OUT
     crown = [p[1] for p in (outer_bow(k) for k in range(VOUSSOIRS + 1))]
     over = lambda x: float(np.interp(x, [p[0] for p in crown], [p[1] for p in crown])) if crown[0][0] < x < crown[-1][0] else SPRING
     xs = [GATE_HALF * math.cos(math.pi * (1 - k / 16)) for k in range(17)]
     for way in (1, -1):
         z = deep * way
         put = front(deep, way)
-        for low, high in ((-body, -GATE_HALF - PROUD), (GATE_HALF + PROUD, body)):
+        for low, high in ((-body, -GATE_HALF - STANDS_OUT), (GATE_HALF + STANDS_OUT, body)):
             made.quad([put(low, 0.0, 0.0), put(high, 0.0, 0.0), put(high, SPRING, 0.0), put(low, SPRING, 0.0)], MORTAR, BASE, 0.0, soil=0.25)
             laid(made, low, high, SPRING, put, start=0 if low < 0 else 1)
         made.quad([put(-body, SPRING, 0.0), put(-GATE_HALF, SPRING, 0.0), put(-GATE_HALF, top, 0.0), put(-body, top, 0.0)], MORTAR, BASE, 0.0)
@@ -337,7 +337,7 @@ def arch(name):
             if key:
                 ring[2][1] += 0.12
                 ring[3][1] += 0.12
-            made.stone([tuple(p) for p in ring], put, muted(rng, 0.9), rng.uniform(0, 8), proud=PROUD + (0.07 if key else 0.035))
+            made.stone([tuple(p) for p in ring], put, muted(rng, 0.9), rng.uniform(0, 8), proud=STANDS_OUT + (0.07 if key else 0.035))
         edges = np.linspace(SPRING, top, 6)
         for i, (low, high) in enumerate(pairwise(edges)):
             for a, b in pairwise(seams(rng, -body, body, i, 1.1)):
@@ -349,12 +349,12 @@ def arch(name):
                 if all(p[1] <= low + JOINT + 1e-6 for p in keep):
                     keep = [keep[0], keep[-1]]
                 ring = [*keep, (keep[-1][0], high - JOINT), (keep[0][0], high - JOINT)]
-                made.stone(ring, put, muted(rng), rng.uniform(0, 8), proud=PROUD + rng.uniform(-0.04, 0.01), bevel=0.03)
+                made.stone(ring, put, muted(rng), rng.uniform(0, 8), proud=STANDS_OUT + rng.uniform(-0.04, 0.01), bevel=0.03)
     for way in (1, -1):
         side = flank(body, way)
         made.quad([side(-deep, 0.0, 0.0), side(deep, 0.0, 0.0), side(deep, top, 0.0), side(-deep, top, 0.0)], MORTAR, BASE, 0.0)
         laid(made, -deep, deep, top, side)
-        inner = lambda u, v, d, way=way: ((GATE_HALF + PROUD - d) * way, v, u * way)
+        inner = lambda u, v, d, way=way: ((GATE_HALF + STANDS_OUT - d) * way, v, u * way)
         made.quad([inner(-deep, 0.0, 0.0), inner(deep, 0.0, 0.0), inner(deep, SPRING, 0.0), inner(-deep, SPRING, 0.0)], MORTAR, BASE, 0.0)
         laid(made, -deep, deep, SPRING, inner, start=1)
         for y in (0.75, 2.6):
