@@ -413,7 +413,7 @@ class Served(unittest.TestCase):
             connection.close()
             self.assertEqual(reply.status, status, path)
             if status == 200:
-                self.assertEqual("immutable" in reply.getheader("Cache-Control"), kept, path)
+                self.assertEqual("max-age" in reply.getheader("Cache-Control"), kept, path)
 
     def test_the_server_listens_on_the_loopback_alone_by_default(self):
         self.assertEqual(status_page.BIND, "127.0.0.1")

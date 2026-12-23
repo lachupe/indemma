@@ -15,6 +15,7 @@ import io
 import re
 import shlex
 import subprocess
+import threading
 from pathlib import Path
 
 import accept
@@ -246,25 +247,31 @@ def thumbs(ident: str, pictures: list[dict], small: bool = False) -> str:
 THUMB_PIXELS = 480
 THUMBS_KEPT = 400
 _thumbs: dict[str, tuple[bytes, str]] = {}
+_thumbs_lock = threading.Lock()
 
 
 def thumbnail(found: tuple[bytes, str]) -> tuple[bytes, str]:
     data, kind = found
     digest = hashlib.sha256(data).hexdigest()
-    if digest in _thumbs:
-        return _thumbs[digest]
+    with _thumbs_lock:
+        if digest in _thumbs:
+            return _thumbs[digest]
     try:
         from PIL import Image
         with Image.open(io.BytesIO(data)) as image:
             image.thumbnail((THUMB_PIXELS, THUMB_PIXELS))
+            flat = Image.new("RGB", image.size, (255, 255, 255))
+            shown = image.convert("RGBA")
+            flat.paste(shown, mask=shown.getchannel("A"))
             out = io.BytesIO()
-            image.convert("RGB").save(out, "JPEG", quality=82)
+            flat.save(out, "JPEG", quality=82)
         made = (out.getvalue(), "image/jpeg")
-    except (ImportError, OSError, ValueError):
+    except Exception:
         made = found
-    if len(_thumbs) >= THUMBS_KEPT:
-        _thumbs.pop(next(iter(_thumbs)))
-    _thumbs[digest] = made
+    with _thumbs_lock:
+        if len(_thumbs) >= THUMBS_KEPT:
+            _thumbs.pop(next(iter(_thumbs)))
+        _thumbs[digest] = made
     return made
 
 

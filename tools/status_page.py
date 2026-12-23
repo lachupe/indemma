@@ -389,6 +389,7 @@ const forYou = async () => {
     const data = await reply.json();
     const panel = document.getElementById("panel-acceptance"), y = window.scrollY;
     panel.innerHTML = data.html; reopen(panel);
+    parts(panel).forEach((el, id) => served.set(id, el.outerHTML));
     const tab = document.querySelector('[data-tab="acceptance"]');
     tab.querySelector(".count")?.remove();
     if (data.count) tab.insertAdjacentHTML("beforeend", ' <span class="count">' + data.count + '</span>');
@@ -1734,7 +1735,7 @@ def handler(source: Source) -> type:
                 self.send_header("X-Board-Error", "expired-page")
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "private, max-age=604800, immutable" if kept else "no-store")
+            self.send_header("Cache-Control", "private, max-age=3600" if kept else "no-store")
             self.end_headers()
             self.wfile.write(body)
 
@@ -1760,7 +1761,7 @@ def handler(source: Source) -> type:
                         '<title>Agent efficiency · Indemma</title>'
                         '<style>body{font:1rem/1.6 system-ui;max-width:54rem;margin:2rem auto;padding:0 1rem}'
                         'pre{font:inherit;white-space:pre-wrap}</style>'
-                        '<a href="/#operations">Machines and tickets</a><h1>Agent efficiency</h1>'
+                        '<a href="/#overview">Overview</a><h1>Agent efficiency</h1>'
                         f'<pre>{e(text)}</pre>')
                 self.reply(200, body.encode())
                 return

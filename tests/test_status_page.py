@@ -136,6 +136,17 @@ class Page(unittest.TestCase):
         self.assertLess(text.index('id="landing"'), text.index('id="machine-board"'))
         self.assertLess(text.index('id="machine-board"'), text.index('id="landings"'))
 
+    def test_the_send_dialog_sits_outside_the_swapped_main(self):
+        text = status_page.page(board(), NOW, token="t")
+        self.assertLess(text.index("</main>"), text.index('<dialog class="send-dialog"'))
+        self.assertNotIn('<dialog class="send-dialog"', status_page.page(board(), NOW))
+
+    def test_for_you_part_is_the_acceptance_panel_alone(self):
+        part = json.loads(status_page.for_you_part(board(), NOW, "t"))
+        self.assertEqual({"html", "count"}, set(part))
+        self.assertNotIn("<main", part["html"])
+        self.assertIsInstance(part["count"], int)
+
     def test_the_send_route_remains_the_session_id(self):
         title = "Provider prompt " * 40
         machines = [{"machine": "one", "place": "the test machine", "at": "2026-12-09T11:59:00Z",

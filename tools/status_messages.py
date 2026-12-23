@@ -3,13 +3,11 @@ import datetime
 import getpass
 import re
 import sys
+import threading
 import uuid
 
 import status_store
 
-if str(status_store.ROOT) not in sys.path:
-    sys.path.insert(0, str(status_store.ROOT))
-from bake.shared import code_ran  # noqa: E402
 
 EVERYONE = "all"
 USER = "user"
@@ -301,9 +299,18 @@ def user(machine: str | None = None) -> dict:
     return me([], {"session": "", "name": ""}, machine)
 
 
-@code_ran.memo(4, key=lambda events: (id(events), len(events)))
+_threads: dict = {"events": None, "size": -1, "made": None}
+_threads_lock = threading.Lock()
+
+
 def threads_of(events: list[dict]) -> Messages:
-    return Messages(events)
+    with _threads_lock:
+        if _threads["events"] is events and _threads["size"] == len(events):
+            return _threads["made"]
+    made = Messages(events)
+    with _threads_lock:
+        _threads.update(events=events, size=len(events), made=made)
+    return made
 
 
 def unread_for_user(events: list[dict], now: datetime.datetime) -> list[dict]:
