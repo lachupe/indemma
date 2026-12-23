@@ -291,6 +291,26 @@ class Closing(Ground):
         row = self.get("MAPEDIT.1")
         self.assertEqual((row["status"], row.get("stage")), ("needs-verification", "shots"))
 
+    def test_a_closed_ticket_with_nothing_missing_is_not_reopened_to_wait_for_nothing(self):
+        self.ticket()
+        self.work()
+        self.review()
+        row = self.move()
+        self.assertEqual(row["status"], "done")
+        before = (self.root / row["path"]).read_text()
+        with self.assertRaises(task_index.StageRefused):
+            task_index.set_status(self.root, row, "needs-verification")
+        self.assertEqual((self.root / row["path"]).read_text(), before)
+        task_index.set_status(self.root, row, "open")
+        self.assertEqual(self.get()["status"], "open")
+
+    def test_a_closed_ticket_that_never_landed_reopens_without_a_stage(self):
+        self.ticket()
+        task_index.close_by_user(self.root, self.get(), "close it", "2026-12-21", "chat")
+        task_index.set_status(self.root, self.get(), "needs-verification")
+        row = self.get()
+        self.assertEqual((row["status"], row.get("stage")), ("needs-verification", None))
+
     def test_the_users_word_is_no_standing_permission(self):
         self.ticket()
         task_index.close_by_user(self.root, self.get(), "close it", "2026-12-21", "chat")

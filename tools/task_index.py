@@ -569,11 +569,17 @@ def set_status(root: Path, row: dict, status: str, word: dict | None = None) -> 
     """Write the frontmatter status; a finished record (done, superseded, needs-verification) loses its owner, and
     done/superseded also drop all pipeline stage fields and gain the day they closed (`closed`; a reopened record
     loses it). `done` asks routes.missing(), the one closing rule, and is
-    StageRefused with what is missing, unless the caller hands over the user's `word` it was just given."""
+    StageRefused with what is missing, unless the caller hands over the user's `word` it was just given. A landed
+    record reopened to needs-verification stands at the stage of its missing part, and is refused when none is missing."""
     if status == "done" and not routes.user_word({"user_word": word}):
         gaps = routes.missing(root, fresh(root, row))
         if gaps:
             raise StageRefused(f"{row['id']} may not close, missing: {'; '.join(gaps)}")
+    held = fresh(root, row)
+    settles = status == "needs-verification" and held["status"] in FINAL and landed_problem(root, held) is None
+    if settles and not routes.missing(root, {k: v for k, v in held.items() if k != "user_word"}):
+        raise StageRefused(f"{row['id']} is {held['status']} and nothing is missing to close it: "
+                           "set it open and note what is wrong")
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     lines = front.split("\n")
@@ -590,10 +596,8 @@ def set_status(root: Path, row: dict, status: str, word: dict | None = None) -> 
         if status in DONE_LIKE and line.startswith("owner:"):
             lines[i] = 'owner: "unassigned"'
     path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
-    if was_final and status == "needs-verification":
-        reopened = fresh(root, row)
-        if landed_problem(root, reopened) is None:
-            settle(root, reopened)
+    if settles:
+        settle(root, row)
 
 
 def set_priority(root: Path, row: dict, priority: str) -> None:
