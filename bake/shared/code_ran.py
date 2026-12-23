@@ -344,7 +344,8 @@ class Run:
     """One record. `files`: every file it holds (absolute paths); `ran`: those whose code ran in this process while it was open, or that were
     calling when it began, `codes` those functions' code objects (the import rule closes them by these, close()); the rest were handed over
     already closed (saw(), a forked worker's spool). `stamps`: each file's identity and timestamps when it joined. `begun`: the stack's frames when it began,
-    held while it runs: a function started under it while an import runs is import time."""
+    held while it runs: a function started under it while an import runs is import time. `sets`: the code sets of kept entries compared while it was
+    the innermost record (hit()), each with its files, None where one differs."""
 
     def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True, data=False, release=False, calculation=None):
         self.name = name
@@ -361,6 +362,7 @@ class Run:
         self.codes = {}
         self.handed = set()
         self.stamps = {}
+        self.sets = {}
         self.spooled = spooled
         self.spool = None
         self.joined = 0
@@ -492,6 +494,12 @@ class Run:
         self.hand_up()
         return {path: sha if holds(path, sha) else CHANGED for path, sha in sorted(self.data.items())}
 
+    def handed_data(self):
+        """{path: sum at the reading} of every data file the record holds: opened while it ran, read when a module it ran was imported, or handed on
+        by a memo or a kept result. A kept result names them beside its recording (bake/shared/surface_resume.py making())."""
+        self.hand_up()
+        return dict(self.data)
+
     def tables(self):
         """The project data a step keys beside code, excluding per-room inputs."""
         from bake.shared import manifest
@@ -586,10 +594,19 @@ def saw_set(recorded, root=ROOTS):
 
 def hit(recorded, root=ROOTS):
     """Whether a kept entry whose making recorded the code set `recorded` may be read back: it has a set (an entry without one is redone), every
-    file of it has its sum now, and the code of its making joins the records running (saw_set()). The one check of a cache hit."""
-    if not recorded or not unchanged(recorded, root):
+    file of it has its sum, and the code of its making joins the records running, at every hit. The one check of a cache hit. A set is compared
+    once a record: the innermost record running holds the answer and ends with it, and with no record running every call compares. A file that
+    changes while the record runs stays CHANGED in it (Run.code()), because it joined with its stamp when the set was compared."""
+    if not recorded:
         return False
-    saw_set(recorded, root)
+    running = receivers()
+    held = running[0].sets if running else {}
+    key = frozenset(recorded.items()), roots(root)
+    if key not in held:
+        held[key] = [os.path.realpath(path_of(name, root)) for name in recorded] if unchanged(recorded, root) else None
+    if held[key] is None:
+        return False
+    saw(held[key])
     return True
 
 

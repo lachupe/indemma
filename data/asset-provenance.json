@@ -28218,7 +28218,10 @@
 			"added": "2026-11-19",
 			"notes": [
 				"150 credits (10 x 15), jobs trees1119-001..010, raw models kept in keep/meshy/trees-1119/; never decimated, smoothing angle 35.",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json."
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json.",
+				"Tree_Broad_Oak_LOD1.glb and _LOD2.glb: made from Tree_Broad_Oak.glb with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of its own sheet.",
+				"The distance levels (_LOD1.glb, _LOD2.glb) of Tree_Beech, Tree_Birch, Tree_Elm, Tree_Holly, Tree_Mallorn: made from the full models with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of their own sheets.",
+				"The distance levels (_LOD1.glb, _LOD2.glb) of Tree_Fir, Tree_Pine, Tree_Willow: made from the full models with tools/blender/tree_reduced_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of their own sheets."
 			],
 			"imported": "assets/props/meshy-trees-1119",
 			"files": [
@@ -28238,6 +28241,16 @@
 					"sha256": "90d9174bf73deb33bd3b49e80a6eec9fe3af0a50442b78f5cf40dcbc5f71a5ac"
 				},
 				{
+					"path": "assets/props/meshy-trees-1119/Tree_Beech_LOD1.glb",
+					"bytes": 140300,
+					"sha256": "5d6812e2a47e454bca9c57f99719ad5e76e677947b265baffc3886462f20032e"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Beech_LOD2.glb",
+					"bytes": 22112,
+					"sha256": "5837926d0f8aff40458799e0b2ae74a08e74ddcc56a9f39fdc4165b0844ca8ac"
+				},
+				{
 					"path": "assets/props/meshy-trees-1119/Tree_Beech_Image_0.jpg",
 					"bytes": 112370,
 					"sha256": "683f6e7369b574f48580afc372e0056753ace5de80c79a54caafc9152def0045"
@@ -28246,6 +28259,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Birch.glb",
 					"bytes": 904960,
 					"sha256": "0197ca041ece4dac81997d828ee636ad5fd9c255dfc3aa7b87d529e8622c7c73"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Birch_LOD1.glb",
+					"bytes": 144296,
+					"sha256": "3eba7598c01a0168aef6f2433e6d8f17901fa5a1f8d6da4310743cb5b98ad515"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Birch_LOD2.glb",
+					"bytes": 22144,
+					"sha256": "dd2a20077b104f25890b72828b9d0cbf1bd9a6cb464162effba4c005549d6ca1"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Birch_Image_0.jpg",
@@ -28258,6 +28281,16 @@
 					"sha256": "2061a53e861697f59fd85e6ce16f812767a91d8e148671e6513e5714e34b4c43"
 				},
 				{
+					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD1.glb",
+					"bytes": 142128,
+					"sha256": "3af26d6ecf2ca098e5333764f794049d574106a5cbb3500711b75742c30399b7"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD2.glb",
+					"bytes": 22332,
+					"sha256": "058392019c6b13a900195d46317eabc29454a5b5aa79e4a91c99837e2a6db3e6"
+				},
+				{
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_Image_0.jpg",
 					"bytes": 82579,
 					"sha256": "7326d2bc655dad026ba842b1a126f31f9575d298d0b86d966e4ad690d1bf03d5"
@@ -28266,6 +28299,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Elm.glb",
 					"bytes": 811792,
 					"sha256": "a2517cabcbbd9d2297fb8bd4413886f759c7c2fefdd478926889895d713d099f"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Elm_LOD1.glb",
+					"bytes": 142200,
+					"sha256": "4546c7e2f06ad1cc604bc612923c5c7184e45c2669e1078028826b445b87c4f1"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Elm_LOD2.glb",
+					"bytes": 22648,
+					"sha256": "05adc67f16bc33028707c7adf67b0346cc403756a2e661970644abf2825ea2e9"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Elm_Image_0.jpg",
@@ -28278,6 +28321,16 @@
 					"sha256": "7c53b5a3348c409c4ad0c29a9cc3bbe6b8a067594222456f779c5522574d01f9"
 				},
 				{
+					"path": "assets/props/meshy-trees-1119/Tree_Fir_LOD1.glb",
+					"bytes": 199028,
+					"sha256": "ff9ba255b6efb85afe1667b7f32ee7292adba73a71071daa94e1653cf00e70d8"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Fir_LOD2.glb",
+					"bytes": 22476,
+					"sha256": "532afff198cfa268d935e6c335ec6052308aeea34f3c6642a86ed9d05c6fd618"
+				},
+				{
 					"path": "assets/props/meshy-trees-1119/Tree_Fir_Image_0.jpg",
 					"bytes": 98114,
 					"sha256": "d8b1a1a7a967d782e34b01212eb8a49361bfd14d32ae37911f1ed30f15813219"
@@ -28286,6 +28339,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Holly.glb",
 					"bytes": 604700,
 					"sha256": "6e291816a397a78e13fa0d3b8248c8c28d892f5f1890c7d842d15f7fdb30add8"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Holly_LOD1.glb",
+					"bytes": 139392,
+					"sha256": "296a8e193bf9e442072f0081d4e55ed7b4b0bd42bbcdf328f35cb2fa09d58b59"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Holly_LOD2.glb",
+					"bytes": 21836,
+					"sha256": "1e1ed9f2f468b353fbb9251a8f370a603e01399c7954dca781c0898337acea03"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Holly_Image_0.jpg",
@@ -28298,6 +28361,16 @@
 					"sha256": "8a6bca1d104f314fd351644086dff7e6d94dde609216651d1f195c9731959b1d"
 				},
 				{
+					"path": "assets/props/meshy-trees-1119/Tree_Mallorn_LOD1.glb",
+					"bytes": 135108,
+					"sha256": "ae3d97605f1d8041134db12fe3eb4984b4d6b03c1e73f4fedf10870157fcb56c"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Mallorn_LOD2.glb",
+					"bytes": 21924,
+					"sha256": "bc81e5bd3d396e1c526b3768b3a7d675b44f04287049965e161698fe971eadd0"
+				},
+				{
 					"path": "assets/props/meshy-trees-1119/Tree_Mallorn_Image_0.jpg",
 					"bytes": 133552,
 					"sha256": "d1f781f330612a0d5c0dcf4f6815c48a4228bd9443d1d39caab83b00b2ca81e8"
@@ -28308,6 +28381,16 @@
 					"sha256": "f9e72d1c2cce2e6aebb5151ac26882e96cc37549cc8bd0e88df0ea571f8a8b63"
 				},
 				{
+					"path": "assets/props/meshy-trees-1119/Tree_Pine_LOD1.glb",
+					"bytes": 153644,
+					"sha256": "7abe233d315da39589194bea5b88334359c7d32fe6730b042cfe06f0a9c34e38"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Pine_LOD2.glb",
+					"bytes": 23652,
+					"sha256": "c03836f5c3184a9ff4f438a1722b001eabb9dd485c4eb80bc75a3eb8d7fb8e36"
+				},
+				{
 					"path": "assets/props/meshy-trees-1119/Tree_Pine_Image_0.jpg",
 					"bytes": 96913,
 					"sha256": "601e1a7d1c2a4e2041ec015f43934e288b7ee401f94261789f9700b3212e977b"
@@ -28316,6 +28399,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Willow.glb",
 					"bytes": 830076,
 					"sha256": "77555da0b957f444e2cb639ed8dbe432259ab75387f982fc09e442be2ecd65b1"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Willow_LOD1.glb",
+					"bytes": 154680,
+					"sha256": "a27c477e2b19d8cfdcb76e8852eff50c281d8082581a837d53059934be33a765"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Willow_LOD2.glb",
+					"bytes": 31536,
+					"sha256": "efcf82704db507200b5af307d0b30c21f934464dc509621dbb9d2bb28595f9b7"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Willow_Image_0.jpg",
@@ -28593,7 +28686,9 @@
 			"added": "2026-11-21",
 			"notes": [
 				"About 1,245 credits of the user's Meshy balance on 2026-11-21 for the whole set (full, light, redos); jobs keep/meshy/models1121-<NNN-slug>; rejected takes kept there, not installed (PERF.35).",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/models-1121.json."
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/models-1121.json.",
+				"The distance levels (_LOD1.glb, _LOD2.glb) of Tree_Ash, Tree_Mirkwood_Oak, Tree_Slender_Poplar, Tree_Young_Broadleaf: made from the full models with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of their own sheets.",
+				"The distance levels (_LOD1.glb, _LOD2.glb) of Tree_Dead_Leaning, Tree_Dead_Snag, Tree_Dead_Spreading, Tree_Dead_Tall_Bare, Tree_Yew, Tree_Young_Fir: made from the full models with tools/blender/tree_reduced_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of their own sheets."
 			],
 			"imported": "assets/props/meshy-models-1121",
 			"files": [
@@ -28863,6 +28958,16 @@
 					"sha256": "dbcd903a3f3a48705dd40d68670d2d2bb3bb2ec02cb1c8a5758087a995655540"
 				},
 				{
+					"path": "assets/props/meshy-models-1121/Tree_Ash_LOD1.glb",
+					"bytes": 122156,
+					"sha256": "f5889c2717947d552aca9d8201ce6c7cd3e30c1eae9870635d0ee8c32ac44082"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Ash_LOD2.glb",
+					"bytes": 21700,
+					"sha256": "529c1896438e18ba818ea28e4944b448dc32b366daee8d07150766821bc724a1"
+				},
+				{
 					"path": "assets/props/meshy-models-1121/Tree_Ash_Image_0.jpg",
 					"bytes": 108592,
 					"sha256": "8b98fa1bca373fab8d8a05acc94d87bc48c699659bb3150d33716621f8021380"
@@ -28871,6 +28976,16 @@
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning.glb",
 					"bytes": 506868,
 					"sha256": "fbf5c6a5b4b44938681419dfa399df5b075c8427c6ce44c3134383226f3e1345"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning_LOD1.glb",
+					"bytes": 123560,
+					"sha256": "de54a5872baf311e6e822e1391b925085021543129f29057992f4c242827081f"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning_LOD2.glb",
+					"bytes": 30944,
+					"sha256": "697fbb28701dfee43d866d47bb60c32256571dcd8b912527f714b58d737043e9"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning_Image_0.jpg",
@@ -28883,6 +28998,16 @@
 					"sha256": "3f346862f7eb857f3085181b42bdcfadf33e6512ce10194cf8dd46d900f41667"
 				},
 				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Snag_LOD1.glb",
+					"bytes": 92844,
+					"sha256": "9af04ec5d4e2e03b333b6c5347232242c512b315da22ce56f35c48f6773eb489"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Snag_LOD2.glb",
+					"bytes": 31356,
+					"sha256": "68901ceef1160c068a3254dd76fc50a6e4f4508a0cd568b225cb45bac2bde589"
+				},
+				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Snag_Image_0.jpg",
 					"bytes": 190826,
 					"sha256": "b137f2266a93925bdcb22e2eb80e30365fd827005eada4b7a1b16571d38e6135"
@@ -28891,6 +29016,16 @@
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading.glb",
 					"bytes": 546760,
 					"sha256": "e98320f4bf0ce5d4dcb30f676c1191313eb2763fa4c3ab537f33d2add6e51129"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD1.glb",
+					"bytes": 161600,
+					"sha256": "86646c86b18727caf4a2bf8097d5c3de48518e5e7bb0ff0f4e8dfa94ea4c1ec3"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD2.glb",
+					"bytes": 28056,
+					"sha256": "99d4b42c481bb0943434c1ade7f0526b2aa4d8bcc38d349a5c1be112c49c0c93"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_Image_0.jpg",
@@ -28903,6 +29038,16 @@
 					"sha256": "9035b568e4f9ab887449dd00e561ae8d31d5cc5cf138dc1aa6fa00f21e0f2585"
 				},
 				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD1.glb",
+					"bytes": 138552,
+					"sha256": "8532c93666de50360a3864b7bb6efdf7a18306e22953ee5e4f575974879755dc"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD2.glb",
+					"bytes": 28948,
+					"sha256": "affb6d08f23852f3864424969db329892ef8a353486e751bbe12f38db67633e6"
+				},
+				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_Image_0.jpg",
 					"bytes": 171197,
 					"sha256": "28f14860cfeb6690d8a6b665e6f742ba02067bd180413c38ab9313910e77ee90"
@@ -28911,6 +29056,16 @@
 					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak.glb",
 					"bytes": 639536,
 					"sha256": "61f16aaaf8f876f49a99b24f762589d5544f72c5f883c08b4b0200e84a9338ce"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak_LOD1.glb",
+					"bytes": 115188,
+					"sha256": "afd744b9a42456b52f25025b73b1c784b4baae152b1f5547f59b868e10141a1c"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak_LOD2.glb",
+					"bytes": 21452,
+					"sha256": "c65ed38eb2c5f258141a437c2a9eb13af1488ff887cbb9e80376ba28fb8bfc15"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak_Image_0.jpg",
@@ -28923,6 +29078,16 @@
 					"sha256": "c635ad6c4f1eaf9348747001ae44d78593b5f6fd5dbaebb6944552a1e090c623"
 				},
 				{
+					"path": "assets/props/meshy-models-1121/Tree_Slender_Poplar_LOD1.glb",
+					"bytes": 138872,
+					"sha256": "e819bef1b7acbe053ebe88755559a4f751ac6ca6e8bcab82db470c7730717d00"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Slender_Poplar_LOD2.glb",
+					"bytes": 22120,
+					"sha256": "6a63859979a37e423239a740a54b96a0e3fed935dc27fc450d205eb8ca7c813b"
+				},
+				{
 					"path": "assets/props/meshy-models-1121/Tree_Slender_Poplar_Image_0.jpg",
 					"bytes": 83521,
 					"sha256": "36ae699f261a82ca333feeaf76e1d21cb442507911048b4c0a2992fbcc5d8d75"
@@ -28931,6 +29096,16 @@
 					"path": "assets/props/meshy-models-1121/Tree_Yew.glb",
 					"bytes": 620620,
 					"sha256": "e92738ebef92f9afe1f62aeb6725dffb418f9c3b5f6764047ee3147213709c11"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Yew_LOD1.glb",
+					"bytes": 200064,
+					"sha256": "d2093c9b971e7b2d29d8eaa4b354cbd079772e798133bcae5f32520a1ba902c7"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Yew_LOD2.glb",
+					"bytes": 24728,
+					"sha256": "660db4055655c1343e4372e9716896e357a520f50ee395d49172da0e72da88c7"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Yew_Image_0.jpg",
@@ -28943,6 +29118,16 @@
 					"sha256": "bb0236eacdf116bf3cf388cb5926dfd6d9faefc866c3aa60d3bae289ec545988"
 				},
 				{
+					"path": "assets/props/meshy-models-1121/Tree_Young_Broadleaf_LOD1.glb",
+					"bytes": 94348,
+					"sha256": "eb50e4ef30db19c57ae6f00deec0075ba002cc9a35ab9deb16403758ef19adb3"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Young_Broadleaf_LOD2.glb",
+					"bytes": 21992,
+					"sha256": "027f03b1bff4b5e134e89ca78f9140ab9aecef77566e9100c3a00fda37d93279"
+				},
+				{
 					"path": "assets/props/meshy-models-1121/Tree_Young_Broadleaf_Image_0.jpg",
 					"bytes": 79576,
 					"sha256": "271cba9e93000e230cae8345ddfe4abe070f2b87ad2c97b4e2dc5e5fd18fc742"
@@ -28951,6 +29136,16 @@
 					"path": "assets/props/meshy-models-1121/Tree_Young_Fir.glb",
 					"bytes": 385416,
 					"sha256": "9654ef8fb5b506b4486f6901a26437bd21c742eef4dce89b025f2e880ae1d94d"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Young_Fir_LOD1.glb",
+					"bytes": 133556,
+					"sha256": "fc1b32e496c9c8fdc35cd1c0d49ff615bcf77996f64d1b8fe1e8498ffba2ed67"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Young_Fir_LOD2.glb",
+					"bytes": 23416,
+					"sha256": "6db5df8dd0a0541686c34b77f7ebcb3ab06eebb0377e41a906adccb387a26bbe"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Young_Fir_Image_0.jpg",
@@ -32413,24 +32608,30 @@
 			"added": "2026-12-21",
 			"notes": [
 				"Tevy models.json entry 'hazel-shrub' version 1 (2026-10-26), CC0-1.0: /models/hazel-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
-				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21.",
+				"The last level (LOD3) is made for Indemma (FIX.1413): single leaf cards with pictures drawn from this model's own full level."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
-					"bytes": 1663024,
-					"sha256": "394502c195302615edc65ee4cacb309b900c1d5b028318a616553cda0fb2313c"
+					"bytes": 1924932,
+					"sha256": "5454b3c16a3862dc2cc168aee645c580a9f0445c0795329f827b1d51f5b90791"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1.glb",
 					"bytes": 226756,
-					"sha256": "6cd61e112c43958c11d7bec0d817420c6392070aa4fa08111dd2e9e00eed5c9c"
+					"sha256": "bc6366d09d1157d38c44734fc9dfb94fee75b7e0d152ee57327acd286f1b8f58"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2.glb",
 					"bytes": 103664,
-					"sha256": "1157dee27dcf55b57d092fdeea9abd1d37cc804e227c764d2b906a6bbe0157b1"
+					"sha256": "6c12de8b9e6392fabf0aec7adfa162e9ecdf640e5a5f3389a63108f3b12ff9d4"
+				},
+				{
+					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD3.glb",
+					"bytes": 18388,
+					"sha256": "1d0baf37af776ebb22c856607f94e191105f48bb5a28eccf0643ebdd18772067"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_bark_color_64.png",
@@ -32443,14 +32644,14 @@
 					"sha256": "2b3c310902af55fcb5a72159b672345b39abdf1911a3da34e411e09b0915a15d"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_color_1024.png",
-					"bytes": 540591,
-					"sha256": "d80b78341a1c7b366a562da58fd2caf81883d214f70cc327bb842a6e17afc282"
+					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_levels_color.png",
+					"bytes": 723398,
+					"sha256": "688910f99f372a6f57d753b05612ff349f9fa83b50864c3cea9368816eeb3747"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_normal_512.png",
-					"bytes": 189264,
-					"sha256": "f569f48812f80622ecc82597ffb4f33d827cfc37b9035423db1962e2a83ce51a"
+					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_levels_normal.png",
+					"bytes": 268360,
+					"sha256": "8f94d6fd86d7d65afc5b3b9581420881b733aa4b93846901556f033fc4bbe613"
 				}
 			]
 		},
@@ -32468,24 +32669,30 @@
 			"added": "2026-12-21",
 			"notes": [
 				"Tevy models.json entry 'juniper-shrub' version 1 (2026-10-26), CC0-1.0: /models/juniper-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
-				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21.",
+				"The last level (LOD3) is made for Indemma (FIX.1413): single leaf cards with pictures drawn from this model's own full level."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
-					"bytes": 2386128,
-					"sha256": "51ecd2d8e306226030de502725812c4fdb0a0f81083a5c3ef1380c87cb8d2332"
+					"bytes": 2640064,
+					"sha256": "5677f1c4aa0e50cb4d16a4245bf3a678e7c63d7f518a4ba12fb26e7c5bfb2b90"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1.glb",
 					"bytes": 327296,
-					"sha256": "e271ff5b813208d91e50a3226c9ae239aca8b28f3ab169611d218e4f238adfee"
+					"sha256": "62a868a4226e162275a594e539f60f2766336c7612c1f34fee00dc12afb630bd"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2.glb",
 					"bytes": 144452,
-					"sha256": "cf197811737f39afbeedf94e53b370ae8eb760c16b4b0786460199082232c0cc"
+					"sha256": "e6604c123ed0226cb4e4f21fbcbf6ee4f82d4706d317e0890933eefd99916272"
+				},
+				{
+					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD3.glb",
+					"bytes": 18396,
+					"sha256": "8ce4624bc2cb73869a6176b87e75b8181aff0b705175766ce71303c42c1af9f7"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_bark_color_64.png",
@@ -32498,14 +32705,14 @@
 					"sha256": "9629c14d7a88075605846b3ef879baecb93efb2cc83972877de245ec859a2cab"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_needles_color_1024.png",
-					"bytes": 798045,
-					"sha256": "249a470864715de2aa4301e202e47d11dd7d83e873814edc0f11411d75605676"
+					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_needles_levels_color.png",
+					"bytes": 979033,
+					"sha256": "2377652fd79c8ce1da02b514df1707a538e68061b06f142492ed96b92ff828b1"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_needles_normal_512.png",
-					"bytes": 264840,
-					"sha256": "f5682dd9433609ad8f8ca9f215b35056e8e5debc67c3de43a478997ddf12dcd9"
+					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_needles_levels_normal.png",
+					"bytes": 337783,
+					"sha256": "294d104dfc3fb2c31f8cea746e3b68ea27e8d0c30033ce3e1d4a6e029b386527"
 				}
 			]
 		},
@@ -32523,14 +32730,15 @@
 			"added": "2026-12-21",
 			"notes": [
 				"Tevy models.json entry 'bilberry-bush' version 1 (2026-10-26), CC0-1.0: /models/bilberry-bush/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
-				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21.",
+				"The last level (LOD2) is made for Indemma (FIX.1413): single leaf cards with pictures drawn from this model's own full level. Tevy's own last level is not used."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
-					"bytes": 1504448,
-					"sha256": "b5933d690bf669e80e42dcdaaf6c32a193a417a19b7672f96fd9606beca99d04"
+					"bytes": 1527440,
+					"sha256": "cec1f72ed08c10e8569ba8554bce6c52a87469d633dd915e75f47f56d0bc7942"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD1.glb",
@@ -32539,18 +32747,18 @@
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD2.glb",
-					"bytes": 8416,
-					"sha256": "efa16bfdb9b3b56761869de6ae99107866c50c62d4f7331491b9c273b352901b"
+					"bytes": 18388,
+					"sha256": "6c3d742b9e484fd607a8b218534ee6148b4c8d00f51ffe643fa224af7b911939"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_bilberry_levels_color.png",
-					"bytes": 359333,
-					"sha256": "a0183163d37b167ec63bd9e14d51794d36da10942332bbb4684cd7d5462a7e3f"
+					"bytes": 431395,
+					"sha256": "a5eccfc7e6d05c668a319f925f382986c7e8231f4c4a0a776e12c9113e098983"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_bilberry_levels_normal.png",
-					"bytes": 242225,
-					"sha256": "4b6fe2a4ab5633c24be247498ca830297330a5ad08b73e1af48718d9f6f2ff09"
+					"bytes": 193158,
+					"sha256": "440fc78d98ae9b8291155aaceb8b3e64d64ed1f9bb106b074961fa536f81019b"
 				}
 			]
 		},
@@ -32568,14 +32776,15 @@
 			"added": "2026-12-21",
 			"notes": [
 				"Tevy models.json entry 'heather-clump' version 1 (2026-10-26), CC0-1.0: /models/heather-clump/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
-				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21.",
+				"The last level (LOD2) is made for Indemma (FIX.1413): single leaf cards with pictures drawn from this model's own full level. Tevy's own last level is not used."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump.glb",
-					"bytes": 1800280,
-					"sha256": "fadf64051ee893eb1d8ed02f8405a79fec91aaa48f57bef202ac66c0a061068b"
+					"bytes": 1760860,
+					"sha256": "38123c0ab9980c048e94f5a091b6b1138fd8ec64392e276662e4c320f5921d14"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1.glb",
@@ -32584,18 +32793,18 @@
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2.glb",
-					"bytes": 8408,
-					"sha256": "4b6e40b012a0c151567181379dbcb9f7d0ec6dfa308a4f43a8b1cfe901271f11"
+					"bytes": 18384,
+					"sha256": "531f5d2bc234ac3d57b2ace0fa6bf5bad80744552b39213be1ef402f30f47bf3"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_color.png",
-					"bytes": 474307,
-					"sha256": "ad7bcb62e098e2b8f07eac87c5b5cba5ec395b6b1328cd6358c5f43a09ffa07c"
+					"bytes": 484110,
+					"sha256": "25f54d70a9defbeeb2182942756f317b805449b7445dcf4589913e055ae9f5c2"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_normal.png",
-					"bytes": 466928,
-					"sha256": "0cbaf0ba528c548c8ed54267df5dfa7a3b77f9bac3a81a158d77e326d2218ad9"
+					"bytes": 417703,
+					"sha256": "9e35b9de70cad38cf1a6d89b9d48926776cdd9d3ea8144b54b2834d5337a8e9b"
 				}
 			]
 		},
@@ -33005,6 +33214,95 @@
 			"notes": [
 				"Geometry, coordinates and vertex shade only, no picture. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/house_parts.py -- --out assets/house_parts",
 				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
+		},
+		{
+			"id": "house-parts-dwarven",
+			"name": "House kit parts of the dwarven family",
+			"author": "modelled by the project with tools/blender/dwarven_gates.py and dwarven_stairs.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/dwarven",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"The stone is cut out of the pictures of wall.glb, gate.glb and gate-ruined.glb of the same kit, the knotwork is drawn from them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/dwarven_gates.py -- --out assets/house_parts/dwarven ; the stair parts the same way with dwarven_stairs.py",
+				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
+		},
+		{
+			"id": "house-parts-elven-gate",
+			"name": "The elven family's wide doorway and its door leaf",
+			"author": "modelled by the project with tools/blender/elven_gates.py and elven_leaves.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/elven/gate-wide*",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"The ashlar, the frieze and the vine are laid out of the picture of gate-open.glb; gate-wide_stone.jpg and gate-wide-leaf_stone.jpg are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_gates.py -- --out assets/house_parts/elven ; the leaf the same way with elven_leaves.py"
+			]
+		},
+		{
+			"id": "house-parts-rivendell",
+			"name": "House kit parts of Rivendell's great house",
+			"author": "modelled by the project with tools/blender/rivendell_parts.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the stone's clouds and all wood are drawn by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell"
+			]
+		},
+		{
+			"id": "house-parts-rivendell-green",
+			"name": "The living green of Rivendell's great house: ivy, climbing roses, hanging vines, bed and box",
+			"author": "modelled and drawn by the project with tools/blender/rivendell_green.py and drawn_leaves.py (Blender)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_green",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Every leaf and flower is drawn by the script, no picture of another pack. leaves.png is the one picture of all pieces, named by each GLB. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_green.py -- --out assets/house_parts/rivendell_green"
+			]
+		},
+		{
+			"id": "house-parts-elven",
+			"name": "House kit parts of the elven family",
+			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/elven",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_parts.py -- --out assets/house_parts/elven"
 			]
 		},
 		{

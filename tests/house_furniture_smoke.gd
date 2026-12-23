@@ -64,7 +64,7 @@ func run() -> void:
 	end_test()
 
 func writing_tables() -> void:
-	var bench: Dictionary = PropNames.kinds()["workbench"]
+	var bench: Dictionary = PropNames.kind_row("workbench")
 	var looks: Dictionary = bench["appearances"]
 	var facets: Dictionary = bench["facets"]
 	var reading := "Most of the people in the room are sitting at special writing-tables, copying the works of long dead masters."
@@ -77,7 +77,7 @@ func writing_tables() -> void:
 	check(pieces.size() == 1 and pieces[0]["piece"] == "bmh_drafting_desk", "Replace the bench without adding another prop")
 
 func bath_floor() -> void:
-	var rug: Dictionary = PropNames.kinds()["rug"]
+	var rug: Dictionary = PropNames.kind_row("rug")
 	var looks: Dictionary = rug["appearances"]
 	var facets: Dictionary = rug["facets"]
 	var reading := "A mosaic picture of Ulmo, lord of the waters, covers the floor."

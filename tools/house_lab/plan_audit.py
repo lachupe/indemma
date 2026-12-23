@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import argparse
-import gzip
 import json
 import sys
 from collections import Counter, defaultdict
@@ -10,9 +8,7 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from bake.ways import way_records
-
-from tools.house_lab import bree_crowns, parts
+from tools.house_lab import bree_crowns, laid_town, parts
 
 
 def inspect_plans(doc, plots, sides, rooms):
@@ -32,8 +28,8 @@ def inspect_plans(doc, plots, sides, rooms):
             owners[room] = anchor
             if room not in plots or plots[room][8] != "roofed":
                 issues.append(f"{anchor}: {room} lacks a roofed plot")
-            elif plots[room][2:4] != [1, 1]:
-                issues.append(f"{anchor}: {room} covers {plots[room][2:4]} cells, needs a fitted plan")
+            elif plots[room][2:4] != plan["size"]:
+                issues.append(f"{anchor}: {room} covers {plots[room][2:4]} cells, its plan {plan['size']}: export the plans again")
             elif anchor in plots:
                 offset = [plots[room][j] - plots[anchor][j] for j in (0, 1)]
                 if i >= len(plan["offsets"]) or plan["offsets"][i] != offset or plots[room][4:6] != plots[anchor][4:6]:
@@ -111,17 +107,10 @@ def inspect_plans(doc, plots, sides, rooms):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--world", type=Path, default=bree_crowns.EDGES_PATH.parent)
-    world = parser.parse_args().world
-    with gzip.open(world / "edges.json.gz", "rt", encoding="utf-8") as handle:
-        edges = json.load(handle)
-    with gzip.open(world / "rooms.json.gz", "rt", encoding="utf-8") as handle:
-        rooms = json.load(handle)["rooms"]
+    rooms = laid_town.baked("rooms.json.gz")["rooms"]
     doc = json.loads(bree_crowns.OUT_PATH.read_text(encoding="utf-8"))
-    plots = bree_crowns.plan_plots(edges["frames"])
-    sides = way_records.read_sides(way_records.path_in(world))
-    counts, issues, skipped = inspect_plans(doc, plots, sides, rooms)
+    towns, sides = laid_town.laid_out(bree_crowns.TOWN_FRAMES)
+    counts, issues, skipped = inspect_plans(doc, bree_crowns.plan_plots(towns), sides, rooms)
     print(json.dumps({"counts": counts, "issues": issues, "unmeasured": skipped,
                       "scope": "Plan and opening records only. Verify placed support, wall spans, clearance and return in the scene."}, indent=2))
     return bool(issues)

@@ -337,6 +337,7 @@ MATERIALS: dict[str, str] = {
     "stud": "timber", "top_rail": "timber", "mid_rail": "timber", "brace": "timber", "shutter": "shutter", "mullion": "timber", "window_board": "plank", "window_pane": "glass",
     "dormer_wall": "plaster", "dormer_roof": "shingle", "dormer_window": "glass", "gable_beam": "timber", "gable_post": "timber", "bargeboard": "timber",
     "window_sill": "stone", "window_hood": "timber", "portcullis": "iron", "chimney_pot": "red_brick", "thatch_eave": "thatch_comb", "thatch_ridge": "thatch_comb", "ridge_spar": "timber",
+    "bare_rafter": "timber", "bare_batten": "timber", "bare_ridge": "timber", "dark_board": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",

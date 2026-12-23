@@ -10,6 +10,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import edges_parity  # noqa: E402
 from bake.edges import step as edges  # noqa: E402
 from bake.edges import checks, kinds, records as records_mod  # noqa: E402
+from bake.shared import gate_tower  # noqa: E402
 from tests.test_edges_land_if import MAPS, NOWHERE, ONE_WAY, ROAD, made_up  # noqa: E402
 
 CROSSED = {"1": {"cell": [1, 0, 0], "exits": {"west": "3"}}, "2": {"cell": [0, 0, 0], "exits": {"east": "1"}}, "3": {"cell": [5, 5, 0]}}
@@ -50,6 +51,26 @@ def found_on(rooms, change, elevation=True):
 
 def lines_of(found, words):
     return [line for line in found if words in line]
+
+
+class GateTowers(unittest.TestCase):
+    def found(self, lineage="same", rooms=("1",), doorway=None):
+        named = mock.Mock(lineage=lambda: lineage, room_of_key=lambda key: "1" if "1" in rooms else "")
+        with mock.patch.object(gate_tower, "GATES", {"mume:9": "east"}):
+            made = [edge("1:east|2:west"), edge("2:north|")]
+            return checks.gate_problems(named, made, [dict(made[0], **({"doorway": doorway} if doorway else {})), made[1]])
+
+    def test_a_named_gate_with_its_tower_is_no_problem(self):
+        self.assertEqual(self.found(doorway={"piece": gate_tower.KIND, "holds": "1"}), [])
+
+    def test_the_games_map_without_the_room_or_the_gate_stops_the_bake(self):
+        self.assertIn("not on the map", self.found(rooms=())[0])
+        self.assertIn("no gate", self.found()[0])
+        self.assertIn("no gate", self.found(doorway={"piece": "gate"})[0])
+
+    def test_a_map_of_another_lineage_is_not_asked(self):
+        for lineage in ("other", "unchecked"):
+            self.assertEqual(self.found(lineage, rooms=()), [])
 
 
 class CorrectMaps(unittest.TestCase):

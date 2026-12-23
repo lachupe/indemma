@@ -6,7 +6,7 @@ the game only reads it (CaveMouth.look_of()). Before, seven yes/no tests in the 
 Rules any map satisfies: every way into a place (an edge of kind `drawn` with its portal row) has exactly one word of DRAWN; `none` only
 with a reason of the closed list WHY_NONE, and no other word carries one; the rules on made-up rows (a seated mouth a pocket, an unlaid
 one the rock, at the water the water's rock, in a place's own frame the whole rock unless a town's, behind a waterfall its opening, a gem's
-front or a hand's outside none nothing, a building's row its front, any other look a model). The verify's check `way_in_words` (step 10) holds
+front or a hand's outside none nothing, a building's row its front, any other look a model). The verify's check `way_in_words` (step 7y) holds
 the shipped file to the first two.
 
     python3 -m unittest tests/test_wayin_drawn.py

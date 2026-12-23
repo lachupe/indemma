@@ -90,7 +90,7 @@ class Declared(unittest.TestCase):
 
     def test_every_dotted_name_of_a_step_finds_its_row(self):
         self.assertEqual(code_sets.row_name("solve_regions.land.real"), "solve_regions")
-        self.assertEqual(code_sets.row_name("planes.world.join.banks"), "planes")
+        self.assertEqual(code_sets.row_name("planes.land.join.banks"), "planes")
 
     def test_the_kernels_native_py_compiles_are_declared_with_it(self):
         held = code_sets.declared("solve_regions.land.real")

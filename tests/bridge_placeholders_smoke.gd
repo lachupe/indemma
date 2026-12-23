@@ -172,7 +172,7 @@ func armed_sides(given: Dictionary) -> Array:
 		var target: String = str(given.get("west_room", "2")) if side == 0 else str(side + 2)
 		known.append({"targets": [] if target.is_empty() else [target], "toward": RectIndex.side_normal(side) * Grid.SIZE * 0.5})
 	var armed: Array = []
-	var ways: Array[Vector3] = DeckArms.ways_of(map, overlay, "1", known)
+	var ways: PackedVector3Array = DeckArms.ways_of(map, overlay, "1", known)
 	for side: int in range(4):
 		if ways[side].y > 0.0:
 			armed.append(side)

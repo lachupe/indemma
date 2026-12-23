@@ -36,7 +36,7 @@ import os
 import re
 
 from bake.shared import cover_codecs as cc
-from bake.shared import found_layer
+from bake.shared import found_layer, keyed_table
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORDS = os.path.join(PROJECT, "data", "vocab", "road_words.json")
@@ -312,13 +312,14 @@ def cells(placed, roads, shape, spread=SPREAD):
 
 
 def load_materials(path=MATERIALS):
-    """{reading key: materials} of the readings' materials layer. A missing layer is refused, never read as no materials: the desolation record
+    """{reading key: its materials' state, culture, floor and how.floor} of the readings' materials layer. A missing layer is refused, never read as no materials: the desolation record
     and the roads keep what they make by their inputs, and a record made without the layer is not the record."""
-    if not os.path.isfile(path):
-        raise FileNotFoundError("the readings' materials layer is missing: %s" % path)
-    with open(path, encoding="utf-8") as handle:
-        rooms = json.load(handle).get("rooms", {})
-    return {k: v.get("materials") or {} for k, v in rooms.items() if isinstance(v, dict)}
+    try:
+        rooms = keyed_table.load(path)["rooms"]
+    except FileNotFoundError as error:
+        raise FileNotFoundError("the readings' materials layer is missing: %s" % path) from error
+    taken = keyed_table.columns(rooms, ("materials", "state"), ("materials", "culture"), ("materials", "floor"), ("materials", "how", "floor"))
+    return {key: row["materials"] for key, row in taken.items()}
 
 
 def load_stored(path=STORED):

@@ -837,9 +837,8 @@ def apply_steps(steps, fine, cuts, rock, heights, say=print):
 
 def apply(states, world, say=print, steps=(), steps_report=None):
     """Every up/down step (prepare_steps()) and every massif on the world folder's land, in place: height_fine.bin, cuts.bin,
-    rock.bin, heights.json, massifs.json, steps.json. `world`: its path or a WorldFolder (bake/shared/world_io.py; the planes stage's, held)."""
-    from bake.shared.world_io import as_folder, read_raster
-    world = as_folder(world)
+    rock.bin, heights.json, massifs.json, steps.json. `world`: the planes stage's folder (bake/planes/stage_folder.py StageFolder)."""
+    from bake.shared.world_io import read_raster
     if not states and not steps:
         for name in ("massifs.json", "steps.json"):
             world.remove(name)                                 # the world's own copy of what was drawn: none now
@@ -895,7 +894,7 @@ def apply(states, world, say=print, steps=(), steps_report=None):
         report["massifs"].append(row)
         say("massifs: %s (%s) %d rooms, %d cut edges, %d points moved (most %.1f), walked pairs %d" % (
             e["id"], e["style"], len(st.rooms), rep["edges"], rep["moved_points"], rep["moved_most"], len(rep["walked_pairs"])))
-    world.put_fine(fine, meta)
+    world.keep_fine(fine)
     world.put_raster(cspec["file"], cuts, 6)
     world.put_raster(rspec["file"], rock, 6)
     world.dump("heights.json", heights)

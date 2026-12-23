@@ -1,4 +1,4 @@
-"""The rule of the verify's check `masonry` (step 10), the drawn check of room.masonry (FIX.816): a room of the baked cave shell wears its owner's form
+"""The rule of the verify's check `masonry` (step 7ky), the drawn check of room.masonry (FIX.816): a room of the baked cave shell wears its owner's form
 (bake/cave_shell/masonry.py) or the hand's (data/cave_shell_pilot.json `finish`)."""
 import os
 import sys

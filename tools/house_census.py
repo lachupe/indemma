@@ -45,7 +45,7 @@ sys.path[:0] = [os.path.dirname(HERE), HERE]
 import numpy as np  # noqa: E402
 
 from bake.tools import place_walls_census as walls  # noqa: E402
-from bake.shared import found_layer, land_samples, mapxml  # noqa: E402
+from bake.shared import found_layer, land_samples, mapxml, side_key  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 from bake.shared.paths import ROOT  # noqa: E402
 
@@ -254,9 +254,8 @@ def run(world, map_path, found_path):
         groups.append(sorted(members, key=int))
     edge_room = collections.defaultdict(set)
     for i, key in enumerate(head["edges"]):
-        for half in key.split("|"):
-            if half:
-                edge_room[half.split(":")[0]].add(i)
+        for room in side_key.rooms_of(key):
+            edge_room[room].add(i)
     out = []
     left = collections.Counter()
     for members in groups:
