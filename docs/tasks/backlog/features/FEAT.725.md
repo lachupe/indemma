@@ -112,3 +112,7 @@ The user was asked 'may the Developer page land with the look in its two picture
 ## Note 2026-12-23
 
 The user, 2026-12-23, relayed by the session Wrapping up, to the question whether the Developer page may land with the look in its two pictures: "Land, but move developer option down in the menu left, last point". Read as: in the list on the left of the Settings window, Developer is the very last entry, below everything else. No new picture round needed.
+
+## Note 2026-12-23
+
+room_moves_smoke explained, 2026-12-23: the one red check ('Through the eyes rooms are built 5 rooms out in the open and 5 under a roof') fails the same way on origin/main 76c289aa26, twice. The test is parked (tests/tiers.txt) and runs on a made-up map that never went through the bake, so the room is not known as roofed. The Developer page is not the cause; nothing of the page changes for it.
