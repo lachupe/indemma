@@ -11,19 +11,23 @@ var map: MapCatalogue
 
 func _initialize() -> void: call_deferred("run")
 
-func add_room(id: String, name: String, cell: Vector3i, exits: Dictionary, secret: Array[String] = []) -> void:
+func add_room(id: String, name: String, cell: Vector3i, exits: Dictionary, secret: Array[String] = [], loadflag: Array[String] = []) -> void:
 	var built: Dictionary = {}
 	for direction: String in exits:
 		var hidden: bool = direction in secret
 		built[direction] = {"flags": ["EXIT", "DOOR"] if hidden else ["EXIT"], "door_flags": ["HIDDEN"] if hidden else [],
 			"door_name": "crack" if hidden else "", "outgoing": [str(exits[direction])], "fields": {}}
 	map.index_room({"room_id": id, "server_id": str(700 + int(id)), "name": name,
-		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": ["INDOORS"]}, "exits": built})
+		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": ["INDOORS"], "loadflag": loadflag}, "exits": built})
 
 func made_up_overlay() -> MapOverlay:
 	add_room("1", "A Hidden Trail", Vector3i(0, 0, 0), {"east": "60"})
-	add_room("60", "Deep Hall", Vector3i(1, 0, 0), {"west": "1", "east": "61", "up": "5"})
-	add_room("61", "Far Hall", Vector3i(2, 0, 0), {"west": "60", "east": "3", "north": "4", "down": "70"}, ["north"])
+	add_room("60", "Deep Hall", Vector3i(1, 0, 0), {"west": "1", "east": "61", "up": "5", "south": "6"})
+	add_room("61", "Far Hall", Vector3i(2, 0, 0), {"west": "60", "east": "3", "north": "4", "down": "70", "south": "7", "up": "80"}, ["north"])
+	add_room("6", "The Deep Shaft", Vector3i(1, -1, 0), {"north": "60"}, [], ["DEATHTRAP"])
+	add_room("7", "", Vector3i(2, -1, 0), {"north": "61"})
+	add_room("80", "The Den", Vector3i(2, 0, 1), {"down": "61", "east": "8"})
+	add_room("8", "The Moor", Vector3i(3, 0, 1), {"west": "80"})
 	add_room("70", "The Pit", Vector3i(2, 0, -1), {"up": "61"})
 	add_room("3", "The Far Field", Vector3i(3, 0, 0), {"west": "61"})
 	add_room("4", "The Back Lane", Vector3i(2, 1, 0), {"south": "61"}, ["south"])
@@ -31,6 +35,7 @@ func made_up_overlay() -> MapOverlay:
 	var path: String = "user://way-out-labels-%d.json" % OS.get_process_id()
 	check(AtomicFile.write_text(path, OverlayIO.layout(SpaceFixture.file({
 		"cave:test": {"rooms": ["60", "61"], "front": "1 east", "origin": "hand", "display": "instance"},
+		"den:test": {"rooms": ["80"], "front": "8 west", "origin": "hand", "display": "instance"},
 		"pit:test": {"rooms": ["70"], "front": "61 down", "origin": "hand", "display": "instance"}}))) == OK, "the overlay is written")
 	var overlay := MapOverlay.new()
 	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(path), map), "the overlay loads: " + overlay.error)
@@ -59,12 +64,36 @@ func standing(id: String, wanted: Array[String], what: String) -> void:
 	await go(id)
 	check_eq(said(), wanted, what)
 
+func exit_label(view: MapRoomView, holder: String) -> SteadyLabel:
+	for label: Label3D in view.exit_labels:
+		if String(label.get_parent().name) == holder:
+			return label as SteadyLabel
+	return null
+
+func warning_outranks(id: String, direction: String) -> void:
+	var view: MapRoomView = app.window.views[id]
+	var warning: SteadyLabel = exit_label(view, "ExitWarning_" + direction)
+	var named: SteadyLabel = exit_label(view, HOLDER + direction)
+	check(warning != null and named != null, "the deathtrap's side has its warning and its name")
+	if warning == null or named == null:
+		return
+	LabelKinds.live.focus = named.global_position
+	warning.global_position = named.global_position + Vector3(0.01, 0.0, 0.0)
+	warning.steady()
+	named.steady()
+	LabelKinds.words_changed()
+	LabelKinds.declutter(app.get_viewport().get_camera_3d(), 1.0)
+	check(LabelKinds.room(warning) == 1.0 and LabelKinds.room(named) == 0.0,
+		"where they crowd the warning stays and the name gives way (%.2f, %.2f)" % [LabelKinds.room(warning), LabelKinds.room(named)])
+
 func run() -> void:
 	map = MapCatalogue.new()
 	var overlay: MapOverlay = made_up_overlay()
 	bake_made_up(map, overlay)
 	check(map.layout.frame_of("60") != MapLayout.WORLD and map.layout.frame_of("1") == MapLayout.WORLD, "rooms 60 and 61 are an instance")
 	check(map.layout.parent_of(map.layout.frame_of("70")) == map.layout.frame_of("61"), "and room 70 an instance inside it")
+	check(map.layout.frame_of("80") != map.layout.frame_of("61") and map.layout.parent_of(map.layout.frame_of("80")) == MapLayout.WORLD,
+		"and room 80 an instance beside it")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.link.free()
@@ -77,19 +106,22 @@ func run() -> void:
 	app.window.configure(map, overlay, "60")
 	app.body_view.place_synced(MapMatch.CONFIRMED)
 
-	var hall: Array[String] = ["60 up → An Open Hill", "60 west → A Hidden Trail"]
-	var far: Array[String] = ["61 east → The Far Field", "61 north → The Back Lane"]
+	var hall: Array[String] = ["60 south → The Deep Shaft", "60 up → An Open Hill", "60 west → A Hidden Trail"]
+	var far: Array[String] = ["61 east → The Far Field", "61 north → The Back Lane", "61 up → The Den"]
 	var nothing: Array[String] = []
 	await standing("60", hall, "Discovery off: each way out of the room stood in names what is outside, and no other room's")
+	await go("60")
+	warning_outranks("60", "south")
 	await standing("61", far, "walked on, the next room's ways out are named and the first's are gone")
 	await standing("70", ["70 up → Far Hall"] as Array[String], "an instance inside another names its way out to the outer place")
+	await standing("80", ["80 down → Far Hall", "80 east → The Moor"] as Array[String], "an instance beside another names its way straight into it")
 	await standing("1", nothing, "a room of the world names no way out")
 
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
-	for id: String in ["1", "60", "61", "70"]:
+	for id: String in ["1", "60", "61", "70", "80"]:
 		policy.visit(id)
-	app.window.rebuild_rooms(["60", "61", "70"])
+	app.window.rebuild_rooms(["60", "61", "70", "80"])
 	await standing("60", ["60 west → A Hidden Trail"] as Array[String], "Discovery on: an unvisited place outside is not named")
 	await standing("61", nothing, "nor is any of the far room's")
 	policy.visit("3")
