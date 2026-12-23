@@ -95,3 +95,7 @@ Measured with the committed inside_only() on the real per-storey results of the 
 - remaining: space_shell_smoke is green only after a bake with this change
 - source: storage/topics/stabilize-1223/review-FIX.1556.md
 - recorded_by: 4bda539e-949c-4e9a-bdae-ecdf05800a6b
+
+## Hand-over asked 2026-12-23
+
+fix/1556-tower-wall-1223 ＠ f0d2a81af70cf0b9a33449beff13bab0e09c4f23 for the bake AFTER tonight's. NOT passed by handover_check: gate red on space_shell_smoke alone, seven walls that only a bake brings back; green on a corrected map copy; main has no stored map-tier result at this base (newest 12-21). Review LAND (judged at 8cd6f1330b; only a generated docs page changed since). The coordinator was asked to decide: take it into that package as it is, or record main's map tier after tonight's bake, then merge and gate again.
