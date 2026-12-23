@@ -139,12 +139,14 @@ def maker():
     return status_tool("status_store").session().get("session", "")
 
 
-def live_makers():
-    """The ids of the sessions that still live (tools/status.py sessions_here()), None when the board cannot be read."""
+def board():
+    """What the board says of the sessions of this machine (tools/status.py sessions_here()): the ids it calls closed and the ids that have a live
+    process; None when it cannot be read."""
     try:
-        return {row["id"] for row in status_tool("status").sessions_here() if row["status"] not in ("closed", "unknown")}
+        rows = status_tool("status").sessions_here()
     except Exception:
         return None
+    return {"closed": {row["id"] for row in rows if row["status"] == "closed"}, "process": {row["id"] for row in rows if row.get("folder")}}
 
 
 def own(folder, **said):
@@ -168,7 +170,7 @@ def new_folder(root):
         if not said.get("kept") and paths._start_time(said["pid"]) != said["start"]:
             world.remove(folder)
     folder = tempfile.mkdtemp(prefix=PREFIX, dir=root)
-    own(folder, pid=os.getpid(), start=paths._start_time(os.getpid()), maker=maker())
+    own(folder, pid=os.getpid(), start=paths._start_time(os.getpid()), maker=maker(), machine=status_tool("status_store").machine())
     return folder
 
 
@@ -181,10 +183,19 @@ def kept_folders(root, besides=None):
     return [(older, said) for older, said in rehearsals(root) if said.get("kept") and older != besides]
 
 
-def ended(folder, said, live):
-    if live is None:
+def ended(folder, said, seen):
+    """Whether the session that made `folder` is over: the board says closed, or it has no live process and the folder is older than ENDED_AFTER.
+    What is unclear, and a folder of another machine, counts as living."""
+    if said.get("machine", status_tool("status_store").machine()) != status_tool("status_store").machine():
+        return False
+    if seen is not None and said["maker"] in seen["closed"]:
+        return True
+    if seen is not None and said["maker"] in seen["process"]:
+        return False
+    try:
         return time.time() - os.path.getmtime(folder) > ENDED_AFTER
-    return said["maker"] not in live
+    except OSError:
+        return False
 
 
 def room_for_one_more(root, mine, besides=None):
@@ -198,9 +209,8 @@ def room_for_one_more(root, mine, besides=None):
         return own_green, [], []
     clearing = [older for older, said in staying if not said.get("maker")]
     if len(clearing) < over:
-        live = live_makers()
-        live = None if live is None else live | {mine}
-        clearing += [older for older, said in staying if said.get("maker") and ended(older, said, live)]
+        seen = board()
+        clearing += [older for older, said in staying if said.get("maker") and said["maker"] != mine and ended(older, said, seen)]
     clearing = clearing[:over]
     blocked = [(older, said) for older, said in staying if older not in clearing]
     return own_green, clearing, blocked if len(clearing) < over else []
@@ -607,12 +617,20 @@ def remember(summed, said):
         os.remove(older)
 
 
-def outcome_of(folder, beside, fresh):
-    """The rehearsal in the new folder `folder`, its last line said; PASSED, FAILED or DIFFERS."""
+def refusal(blocked):
+    print("rehearsal: NOT RUN: %d kept folders would pass REHEARSAL_KEEPS=%d and none of them may give way:" % (len(blocked) + 1, kept_limit()))
+    print("\n".join(clearing_words(blocked)))
+    return NOT_RUN
+
+
+def outcome_of(folder, beside, fresh, blocked=(), keeping=False):
+    """The rehearsal in the new folder `folder`, its last line said; PASSED, FAILED, DIFFERS or, when a folder to keep has no room, NOT_RUN."""
     began = time.time()
     lay(folder)
     summed = sums(folder)
     before = "" if fresh else passed_before(summed)
+    if blocked and (keeping or not before):
+        return refusal(blocked)
     if before:
         since = time.strftime("%H:%M", time.localtime(os.path.getmtime(os.path.join(passes(), summed))))
         print("rehearsal: passed before, held from %s, nothing it copies or runs has changed since: %s" % (since, before))
@@ -632,22 +650,17 @@ def whole(a):
     from bake.shared import paths
     from tools import rehearsal_world as world
     root = os.path.abspath(a.out or os.path.join(paths.storage(), "rehearsal"))
-    if os.path.isdir(root):
-        blocked = room_for_one_more(root, maker())[2]
-        if blocked:
-            print("rehearsal: NOT RUN: %d kept folders would pass REHEARSAL_KEEPS=%d and none of them may give way:" % (len(blocked) + 1, kept_limit()))
-            print("\n".join(clearing_words(blocked)))
-            return NOT_RUN
+    blocked = room_for_one_more(root, maker())[2] if os.path.isdir(root) else []
     folder, outcome = new_folder(root), None
     try:
-        outcome = outcome_of(folder, a.beside, a.fresh)
+        outcome = outcome_of(folder, a.beside, a.fresh, blocked, a.keep)
     except Exception as error:
         outcome = FAILED
         if not isinstance(error, Failed):
             traceback.print_exc(file=sys.stdout)
         print("rehearsal: FAILED: %s" % (error or type(error).__name__))
     finally:
-        if outcome in (FAILED, DIFFERS) or (a.keep and outcome is not None):
+        if outcome in (FAILED, DIFFERS) or (a.keep and outcome not in (None, NOT_RUN)):
             own(folder, **{**owner(folder), "green": outcome == PASSED})
             keep(folder)
         else:

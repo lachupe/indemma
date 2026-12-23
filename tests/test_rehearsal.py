@@ -3,12 +3,14 @@ that no table names is told apart from a failure, and a run neither meets nor to
 # preflight: change-only
 import contextlib
 import io
+import json
 import os
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -288,7 +290,7 @@ class Folder(OneStep):
         nobody = self.kept_by("1", "")
         ended = self.kept_by("2", "gone")
         alive = self.kept_by("3", "alive")
-        with mock.patch.object(rehearsal, "kept_limit", return_value=3), mock.patch.object(rehearsal, "live_makers", return_value={"alive"}):
+        with mock.patch.object(rehearsal, "kept_limit", return_value=3), mock.patch.object(rehearsal, "board", return_value={"closed": {"gone"}, "process": {"alive"}}):
             code, said = self.run_as("session-a", "--fresh")
         mine = self.met[-1][0]
         self.assertEqual(code, rehearsal.FAILED)
@@ -300,7 +302,7 @@ class Folder(OneStep):
         self.more = {"cold": {"code": 1}}
         ended = self.kept_by("2", "gone")
         alive = self.kept_by("3", "alive")
-        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "live_makers", return_value={"alive"}):
+        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "board", return_value={"closed": {"gone"}, "process": {"alive"}}):
             code, said = self.run_as("session-a", "--fresh")
         self.assertEqual(sorted(os.listdir(self.out)), sorted([os.path.basename(alive), os.path.basename(self.met[-1][0])]))
         self.assertIn("rehearsal: removed: " + ended, said)
@@ -310,24 +312,112 @@ class Folder(OneStep):
         old = self.kept_by("2", "gone")
         os.utime(old, (0, 0))
         young = self.kept_by("3", "young")
-        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "live_makers", return_value=None):
+        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "board", return_value=None):
             self.run_as("session-a", "--fresh")
         self.assertEqual(sorted(os.listdir(self.out)), sorted([os.path.basename(young), os.path.basename(self.met[-1][0])]))
 
     def test_when_nothing_may_give_way_the_rehearsal_is_refused_before_it_starts(self):
         first = self.kept_by("1", "alive")
         second = self.kept_by("2", "alive-too")
-        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "live_makers", return_value={"alive", "alive-too"}):
+        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "board", return_value={"closed": set(), "process": {"alive", "alive-too"}}):
             code, said = self.run_as("session-a", "--fresh")
         self.assertEqual((code, self.met), (rehearsal.NOT_RUN, []))
         self.assertEqual(sorted(os.listdir(self.out)), sorted(os.path.basename(folder) for folder in (first, second)))
         for name in (first, second, "alive-too", "rm -r", "REHEARSAL_KEEPS=2"):
             self.assertIn(name, said)
 
+    def test_a_held_pass_is_reported_though_no_kept_folder_may_give_way_but_keeping_it_is_refused(self):
+        self.kept_by("1", "alive")
+        self.kept_by("2", "alive-too")
+        os.makedirs(os.path.join(self.root, "passes"))
+        with open(os.path.join(self.root, "passes", "sum"), "w", encoding="utf-8") as handle:
+            handle.write("held")
+        limit = mock.patch.object(rehearsal, "kept_limit", return_value=2)
+        full = mock.patch.object(rehearsal, "board", return_value={"closed": set(), "process": {"alive", "alive-too"}})
+        with limit, full:
+            code, said = self.run_as("session-a")
+            self.assertEqual((code, self.met), (rehearsal.PASSED, []))
+            self.assertIn("passed before", said)
+            code, said = self.run_as("session-a", "--keep")
+        self.assertEqual((code, self.met), (rehearsal.NOT_RUN, []))
+        self.assertIn("NOT RUN", said)
+        self.assertEqual(len(os.listdir(self.out)), 2)
+
     def test_the_session_is_the_one_the_status_store_names(self):
         with mock.patch.object(rehearsal, "maker", wraps=rehearsal.maker), mock.patch.object(rehearsal.status_tool("status_store"), "session", return_value={"session": "from-the-store"}), \
                 mock.patch.dict(os.environ, {"INDEMMA_SESSION_NAME": "a name"}):
             self.assertEqual(rehearsal.maker(), "from-the-store")
+
+
+class Ended(unittest.TestCase):
+    """Which session is over, asked of the real board (tools/status.py sessions_here()) on made-up stores and session folders."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(rehearsal_world.remove, self.root)
+        self.store = os.path.join(self.root, "store")
+        self.sessions = os.path.join(self.root, "sessions")
+        self.folder = os.path.join(self.root, "kept")
+        os.mkdir(self.folder)
+        env = mock.patch.dict(os.environ, {"INDEMMA_STATUS_REPO": self.store, "INDEMMA_SESSIONS_DIR": self.sessions, "CODEX_HOME": os.path.join(self.root, "codex"),
+                                           "INDEMMA_MACHINE": "here"})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def process(self, name, status="busy", pid=None):
+        os.makedirs(self.sessions, exist_ok=True)
+        with open(os.path.join(self.sessions, name + ".json"), "w", encoding="utf-8") as handle:
+            json.dump({"pid": pid or os.getpid(), "cwd": "/somewhere/mume3d-worker", "sessionId": name, "status": status, "updatedAt": 1000}, handle)
+
+    def event(self, session, state):
+        status_store = rehearsal.status_tool("status_store")
+        day = os.path.join(self.store, "events", "here")
+        os.makedirs(day, exist_ok=True)
+        with open(os.path.join(day, status_store.now().strftime("%Y-%m-%d") + ".jsonl"), "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"at": status_store.stamp(), "machine": "here", "session": session, "kind": "session", "state": state}) + "\n")
+
+    def old(self, days=3):
+        os.utime(self.folder, (time.time() - days * 24 * 3600, time.time() - days * 24 * 3600))
+
+    def ended(self, maker, **said):
+        return rehearsal.ended(self.folder, {"maker": maker, **said}, rehearsal.board())
+
+    def test_a_session_the_board_calls_unknown_but_with_a_live_process_is_living_however_old_its_folder(self):
+        self.process("worker")
+        self.old()
+        self.assertEqual(next(row["status"] for row in rehearsal.status_tool("status").sessions_here() if row["id"] == "worker"), "unknown")
+        self.assertFalse(self.ended("worker"))
+
+    def test_a_session_the_board_calls_closed_is_ended_whatever_its_folder(self):
+        self.event("done", "closed")
+        self.assertTrue(self.ended("done"))
+
+    def test_a_session_without_a_process_is_ended_once_its_folder_is_old_and_not_before(self):
+        self.process("worker", pid=2 ** 22 + 1)
+        self.assertFalse(self.ended("worker"))
+        self.old()
+        self.assertTrue(self.ended("worker"))
+
+    def test_a_missing_or_empty_store_or_sessions_folder_does_not_make_a_living_session_look_ended(self):
+        self.assertFalse(self.ended("worker"))
+        os.makedirs(os.path.join(self.store, "events"))
+        os.makedirs(self.sessions)
+        self.assertFalse(self.ended("worker"))
+        self.old()
+        self.assertTrue(self.ended("worker"))
+
+    def test_a_folder_of_another_machine_is_living(self):
+        self.old()
+        self.assertTrue(self.ended("worker"))
+        self.assertFalse(self.ended("worker", machine="elsewhere"))
+
+    def test_a_folder_gone_while_asking_is_not_ended(self):
+        rehearsal_world.remove(self.folder)
+        self.assertFalse(self.ended("worker"))
+
+    def test_a_new_folder_names_its_machine(self):
+        folder = rehearsal.new_folder(os.path.join(self.root, "out"))
+        self.assertEqual(rehearsal.owner(folder)["machine"], "here")
 
 
 class Models(unittest.TestCase):
