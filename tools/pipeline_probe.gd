@@ -10,7 +10,7 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 # the camera (--show=main: the root's; view: a 128 x 128 SubViewport's sharing the world, then the root's), all at
 # once. --unseen=none shows them in the frame they are made in, which is what a first sight is.
 #
-#   XDG_DATA_HOME=$(mktemp -d) XDG_CACHE_HOME=$(mktemp -d) xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY \
+#   XDG_DATA_HOME=$(mktemp -d) XDG_CACHE_HOME=$(mktemp -d) tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY \
 #       ./run.sh --display-driver x11 --rendering-method mobile --script tools/pipeline_probe.gd -- \
 #       [--unseen=far|hidden|layer|off3d|none] [--show=main|view] [--wait=600] [--hold=0] [--first=plain] [--label=run]
 #
