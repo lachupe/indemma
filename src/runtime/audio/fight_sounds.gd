@@ -82,6 +82,7 @@ func bind(combat: CombatDirector, char_vitals: CharVitals) -> void:
 	if combat != null and combat != director:
 		director = combat
 		director.blow_swung.connect(on_swung)
+		director.blow_timed.connect(on_timed)
 		director.blow_contact.connect(on_contact)
 		director.slain.connect(on_slain)
 		if director.feed != null:
@@ -123,11 +124,13 @@ func on_swung(event: Dictionary, attacker: EntityView, defender: EntityView, lan
 	var arrow: ShotVoices.Shot = fly_shot(event, attacker, defender, lands, catching_up, shots.sounding())
 	if arrow != null:
 		shots.play(arrow)
-	var strike: ShotVoices.Shot = land_shot(event, attacker, defender, lands, catching_up)
-	if strike != null and shots.play(strike):
-		landing.append(Landing.new(event, strike))
 	if not catching_up:
 		speak(MobVoices.ATTACK, TypedRead.text(event, "actor"), attacker, involvement(event, attacker, defender))
+
+func on_timed(event: Dictionary, attacker: EntityView, defender: EntityView, wait: float, catching_up: bool) -> void:
+	var strike: ShotVoices.Shot = land_shot(event, attacker, defender, wait, catching_up)
+	if strike != null and shots.play(strike):
+		landing.append(Landing.new(event, strike))
 
 func swing_shot(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching_up: bool,
 		sounding: int) -> ShotVoices.Shot:
@@ -160,8 +163,8 @@ func fly_shot(event: Dictionary, attacker: EntityView, defender: EntityView, lan
 	shot.place = SoundPlace.point(from.at.lerp(to.at, 0.5))
 	return shot
 
-func land_shot(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching_up: bool) -> ShotVoices.Shot:
-	if catching_up or TypedRead.text(event, "outcome") != "hit" or TypedRead.text(event, "phase") == "attempt":
+func land_shot(event: Dictionary, attacker: EntityView, defender: EntityView, wait: float, catching_up: bool) -> ShotVoices.Shot:
+	if catching_up or TypedRead.text(event, "outcome") != "hit":
 		return null
 	var struck: bool = on_you(event, defender)
 	if not struck and not SoundPlace.figure(defender).placed:
@@ -170,13 +173,16 @@ func land_shot(event: Dictionary, attacker: EntityView, defender: EntityView, la
 	if shot == null:
 		return null
 	weigh(shot, event)
-	shot.delay = maxf(0.0, lands - LAND_FLIGHT)
+	shot.delay = maxf(0.0, wait - LAND_FLIGHT)
 	shot.place = SoundPlace.of_contact(ear(), struck, SoundPlace.figure(attacker), SoundPlace.figure(defender))
 	return shot
 
 func landed(event: Dictionary) -> bool:
-	landing.assign(landing.filter(func(one: Landing) -> bool: return shots.holds(one.shot)))
-	return landing.any(func(one: Landing) -> bool: return is_same(one.event, event))
+	for one: Landing in landing:
+		if is_same(one.event, event):
+			landing.erase(one)
+			return one.shot.begun or shots.holds(one.shot)
+	return false
 
 static func weigh(shot: ShotVoices.Shot, event: Dictionary) -> void:
 	var weight: float = CombatBlows.blow_weight(event)

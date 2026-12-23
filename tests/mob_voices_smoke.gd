@@ -96,8 +96,9 @@ func shipped_checks() -> void:
 	var wanted: Dictionary[String, Array] = {"troll": ["mob.troll.notice", "mob.troll.idle"], "wolf": ["mob.wolf.notice", "mob.wolf.idle"],
 		"undead": ["mob.undead.notice", "mob.undead.idle"]}
 	for race: String in ["cat", "badger", "animal"]:
-		wanted[race] = ["mob.beast.notice", "mob.beast.idle"]
-	for race: String in ["bear", "boar", "rat", "bat", "bird"]:
+		wanted[race] = ["mob.beast.notice", ""]
+	wanted["bear"] = ["", "mob.beast.idle"]
+	for race: String in ["boar", "rat", "bat", "bird"]:
 		wanted[race] = ["", ""]
 	for race: String in wanted:
 		check(table.has(race), "the table has the race %s" % race)

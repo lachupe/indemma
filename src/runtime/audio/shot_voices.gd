@@ -16,6 +16,7 @@ class Shot:
 	var rank: int = 0
 	var span: float = 0.0
 	var delay: float = 0.0
+	var begun: bool = false
 	var pitch: float = 1.0
 	var urgent: bool = false
 	var notification: bool = false
@@ -256,6 +257,7 @@ func play(shot: Shot) -> bool:
 	return true
 
 func begin(voice: Voice) -> void:
+	voice.shot.begun = true
 	if not voice.shot.notification:
 		last[voice.playing] = voice.starts_at
 	voice.begin(pitched(voice.playing, voice.shot))

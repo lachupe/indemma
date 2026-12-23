@@ -5128,7 +5128,7 @@
    "max_distance": 40.0
   },
   "mob.beast.idle": {
-   "what": "beast: near you, now and then",
+   "what": "bear: near you, now and then",
    "loop": false,
    "status": "chosen",
    "files": [

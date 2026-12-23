@@ -289,8 +289,8 @@ func voice_checks() -> void:
 
 func voiced(room: Dictionary, time: Array[float]) -> SoundEngine:
 	var engine: SoundEngine = bound(room)
-	var races: Dictionary = {"burly orc": "orc", "grim orc": "orc", "old troll": "troll", "grey wolf": "wolf", "brown bear": "bear"}
-	engine.fights.mobs = MobVoices.new({"races": {"orc": "orc", "troll": "troll", "wolf": "beast.wolf", "bear": "beast.bear"}},
+	var races: Dictionary = {"burly orc": "orc", "grim orc": "orc", "old troll": "troll", "grey wolf": "wolf", "brown bear": "bear", "tusky boar": "boar"}
+	engine.fights.mobs = MobVoices.new({"races": {"orc": "orc", "troll": "troll", "wolf": "beast.wolf", "bear": "beast.bear", "boar": "beast.boar"}},
 		func(mob: String) -> String: return str(races.get(MobDatabase.key_of(mob), "")))
 	engine.fights.set_process(false)
 	engine.fights.clock = func() -> float: return time[0]
@@ -371,7 +371,7 @@ func idle_heard(engine: SoundEngine, time: Array[float], rounds: int = 1) -> Pac
 	return heard
 
 func idle_checks() -> void:
-	var room: Dictionary = await fight_room(["a burly orc", "a grim orc", "a grey wolf", "an old troll", "a brown bear"])
+	var room: Dictionary = await fight_room(["a burly orc", "a grim orc", "a grey wolf", "an old troll", "a tusky boar"])
 	var chars: RoomChars = room["chars"]
 	var time: Array[float] = [1000.0]
 	var engine: SoundEngine = voiced(room, time)
@@ -387,7 +387,7 @@ func idle_checks() -> void:
 	var all: PackedStringArray = idle_heard(engine, time, 40)
 	check(all.size() == 40 and all.has("mob.orc.idle") and all.has("mob.wolf.idle") and all.has("mob.troll.idle"),
 		"one at a time, now one creature, now another")
-	check(not all.has("mob.beast.idle"), "and the bear never with the plain beast's")
+	check(not all.has("mob.beast.idle"), "and the boar, a kind with no idle take, never with the bear's")
 	(room["vitals"] as CharVitals).receive("Char.Vitals", {"opponent": "a wild boar"})
 	check((room["vitals"] as CharVitals).engaged() and idle_heard(engine, time).is_empty(), "nobody idles while you have an opponent")
 	(room["vitals"] as CharVitals).receive("Char.Vitals", {"opponent": null})
@@ -460,7 +460,7 @@ func landing_checks() -> void:
 	var plain: String = "fight.hit.pierce"
 	var contact: Callable = func(event: Dictionary, attacker: EntityView, defender: EntityView, catching_up: bool) -> PackedStringArray:
 		engine.shots.stop_all()
-		director.blow_swung.emit(event, attacker, defender, 0.5, catching_up)
+		director.blow_timed.emit(event, attacker, defender, 0.5, catching_up)
 		director.blow_contact.emit(event, attacker, defender, catching_up)
 		return ids_of(sounding(engine))
 	for pair: Array in [["you", room["actor"]], ["a tall man", man]]:
@@ -470,10 +470,36 @@ func landing_checks() -> void:
 		check(struck.size() == 1 and struck[0].place.placed and struck[0].place.at.is_equal_approx(SoundPlace.figure(orc).at), "at the one it hits")
 		check(is_equal_approx(struck[0].delay, 0.5 - FightSounds.LAND_FLIGHT), "begun so that its strike meets the blow: %.2f" % struck[0].delay)
 	var shot_at: Dictionary = {"outcome": "hit", "actor": "you", "target": "a burly orc", "verb": "shoot"}
-	director.blow_swung.emit(shot_at, room["actor"], orc, 0.5, false)
+	director.blow_timed.emit(shot_at, room["actor"], orc, 0.5, false)
 	engine.shots.stop_all()
 	director.blow_contact.emit(shot_at, room["actor"], orc, false)
 	check(ids_of(sounding(engine)).has(plain), "an arrow whose own sound was cut off still has the plain hit")
+	director.blow_timed.emit(shot_at, room["actor"], orc, 0.5, false)
+	engine.shots.tick(0.25)
+	engine.shots.stop_all()
+	director.blow_contact.emit(shot_at, room["actor"], orc, false)
+	check(not ids_of(sounding(engine)).has(plain) and engine.fights.landing.is_empty(), "one already heard has no plain hit after it")
+	engine.shots.stop_all()
+	var begun: Array[Dictionary] = []
+	var timed: Callable = func(_event: Dictionary, _attacker: EntityView, _defender: EntityView, wait: float, _catching_up: bool) -> void:
+		begun.append({"at": Time.get_ticks_msec() / 1000.0 + wait})
+	var met: Callable = func(_event: Dictionary, _attacker: EntityView, _defender: EntityView, _catching_up: bool) -> void:
+		begun.append({"met": Time.get_ticks_msec() / 1000.0})
+	director.blow_timed.connect(timed)
+	director.blow_contact.connect(met)
+	for shooter: String in ["you", "a tall man"]:
+		(room["feed"] as CombatFeed).receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": shooter,
+			"target": "a burly orc", "verb": "shoot"})
+	var until: float = Time.get_ticks_msec() / 1000.0 + 5.0
+	while begun.size() < 4 and Time.get_ticks_msec() / 1000.0 < until:
+		await process_frame
+	var due: Array = begun.filter(func(row: Dictionary) -> bool: return row.has("at"))
+	var meets: Array = begun.filter(func(row: Dictionary) -> bool: return row.has("met"))
+	check(due.size() == 2 and meets.size() == 2, "two arrows at one target are each told their time and each land: %s" % [begun])
+	for index: int in mini(due.size(), meets.size()):
+		check(absf(float(due[index]["at"]) - float(meets[index]["met"])) < 0.15, "arrow %d meets at the time it was told: %s" % [index, begun])
+	director.blow_timed.disconnect(timed)
+	director.blow_contact.disconnect(met)
 	var on_you: PackedStringArray = contact.call({"outcome": "hit", "actor": "a burly orc", "target": "you", "verb": "shoot"}, orc, room["actor"], false)
 	check(on_you.has(land) and on_you.has("fight.hurt") and not on_you.has(plain), "one that hits you strikes and hurts: %s" % [on_you])
 	for outcome: String in ["miss", "dodge", "parry"]:

@@ -182,7 +182,7 @@
 #reaction mob.hurt.person sound=mob.person.hurt
 #reaction mob.hurt.troll sound=mob.troll.hurt
 #reaction mob.hurt.undead sound=mob.undead.hurt
-#reaction mob.idle.beast sound=mob.beast.idle
+#reaction mob.idle.beast.bear sound=mob.beast.idle
 #reaction mob.idle.beast.wolf sound=mob.wolf.idle
 #reaction mob.idle.insect sound=mob.insect.idle
 #reaction mob.idle.orc sound=mob.orc.idle

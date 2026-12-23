@@ -495,7 +495,7 @@
   "mob.idle.beast.wolf": "mob.wolf.idle",
   "mob.idle.insect": "mob.insect.idle",
   "mob.idle.orc": "mob.orc.idle",
-  "mob.idle.beast": "mob.beast.idle",
+  "mob.idle.beast.bear": "mob.beast.idle",
   "mob.idle.troll": "mob.troll.idle",
   "mob.idle.undead": "mob.undead.idle",
   "mob.notice.beast": "mob.beast.notice",
