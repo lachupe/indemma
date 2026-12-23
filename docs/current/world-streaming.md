@@ -435,6 +435,15 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   `running`, `unheld`; `*_ms` is the longest frame with such a compile); `tools/perf_tour.py add`
   refuses a run with a DRAW compile, with `surface_long` or `unheld` under `--caches=warm`, and a GPU tour on Forward+
   or Mobile whose counter never ran ("unmeasured"); on Compatibility or headless it only says so.
+- Why a SURFACE compile came in play: `tools/perf_tour.sh --rises` (`tools/lib/surface_rises.gd`; it runs in the tour
+  only and writes no table row, because its looks lengthen frames). Before each draw it reads the pieces added since the
+  last one. When the counter rises it prints a `SURFACE_RISE` line with the kinds the warm-up lacks and their scripts,
+  and tells them to the owner of "drawn but not held". The cause is `added` (a piece came complete with such a kind),
+  `late` (a standing piece got one after it was added) or `other` (no such kind: a held kind asked for another
+  pipeline, or a piece `kinds_of()` cannot read). `TOUR_WARM` then also carries, in frames, `rise_added`, `rise_late`,
+  `rise_other`, `rise_with_new` and `rise_without_new` (whether any piece was added in that frame) and `rise_warming`
+  (frames in which the warm-up still ran; its rises are not counted), with `rise_before` (pipelines before the walk) and
+  `rise_look_ms`.
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never

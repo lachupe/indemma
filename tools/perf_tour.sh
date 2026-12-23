@@ -3,7 +3,7 @@
 # off screen, then tools/perf_tour.py adds its rows to docs/perf/tour-results.md (--no-table: not).
 #
 #   tools/perf_tour.sh --mode=gpu|headless [--preset=laptop|balanced|full] [--cold] [--label=PERF.7-before] \
-#       [--legs=shire,mirkwood] [--no-table] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window] [--dynamic=on|off]
+#       [--legs=shire,mirkwood] [--no-table] [--rises] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window] [--dynamic=on|off]
 #
 # --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh --gpu=auto, which picks
 #   the GPU and the display (cage where installed); the table's display column says which ran. --display=window instead: a
