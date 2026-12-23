@@ -1,0 +1,26 @@
+{
+ "_comment": "The palisade gate of Fornost (room 3902, FEAT.633) as numbers, from the trial assembly keep/meshy/fornost-gate-1223/repair/gateall.py (Blender Z-up, front -Y) turned to Godot (Y up, front +Z). Metres, in the gate's own frame: x across, y up, z toward the front; the origin is the middle of the opening on the ground. Every piece is the installed model (data/props/imported_pieces.json, kit fornost-gate-1223), whose origin is the bottom centre of its bounds and whose size is already the trial's, so every scale is 1. Nothing here is placed yet; a placing reads this and repeats none of it.",
+ "kit": "fornost-gate-1223",
+ "frame_of_reference": {"front": "+Z", "up": "+Y", "origin": "the middle of the opening, on the ground"},
+ "opening": {"width": 5.56, "height": 4.9, "between": "the leaves' outer edges shut, x -2.779 .. 2.779", "post_clear": 6.8},
+ "parts": {
+  "frame": {"piece": "fg1223_frame", "position": [0.0, 0.0, 0.3], "yaw_degrees": 0.0, "mirrored": false},
+  "tower_left": {"piece": "fg1223_tower", "position": [-4.8, 0.0, 0.0], "yaw_degrees": 0.0, "mirrored": false},
+  "tower_right": {"piece": "fg1223_tower", "position": [4.8, 0.0, 0.0], "yaw_degrees": 0.0, "mirrored": false},
+  "walkway": {"piece": "fg1223_walkway", "position": [0.0, 5.37, 0.0], "yaw_degrees": 0.0, "mirrored": false},
+  "palisade_left_1": {"piece": "fg1223_palisade", "position": [-10.07, 0.0, 0.0], "yaw_degrees": 0.0, "mirrored": false},
+  "palisade_left_2": {"piece": "fg1223_palisade", "position": [-18.0, 0.0, 0.0], "yaw_degrees": 0.0, "mirrored": false},
+  "palisade_right_1": {"piece": "fg1223_palisade", "position": [10.07, 0.0, 0.0], "yaw_degrees": 0.0, "mirrored": false},
+  "palisade_right_2": {"piece": "fg1223_palisade", "position": [18.0, 0.0, 0.0], "yaw_degrees": 0.0, "mirrored": false},
+  "cabin": {"piece": "fg1223_cabin", "position": [9.6, 0.0, 3.0], "yaw_degrees": -90.0, "mirrored": false}
+ },
+ "leaves": {
+  "piece": "fg1223_leaf",
+  "model": "the LEFT leaf: hinge sleeves on its -X edge, its model's hinge axis at x -1.308 from the model's centre, z 0",
+  "hang": "Door.hinge / axis / stretch / offset of src/runtime/rooms/door.gd, hung by WayLid.hang_leaf()",
+  "offset": [1.308, 0.0, 0.0],
+  "left": {"centre": [-1.39, 0.0, 0.3], "hinge": [-2.698, 0.0, 0.3], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]},
+  "right": {"centre": [1.39, 0.0, 0.3], "hinge": [2.698, 0.0, 0.3], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]},
+  "swing": "a positive open angle turns the free edge of each leaf toward -Z (the model's back); the left leaf about UP, the right about DOWN"
+ }
+}

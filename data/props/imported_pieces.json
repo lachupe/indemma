@@ -14356,6 +14356,66 @@
 			"what": "cave: a faint decorative carving almost faded to nothing: traces of figures and borders barely visible",
 			"picture": "cave/murals/worn-frieze-faint-carving",
 			"on_rock": "res://assets/murals/worn-frieze-faint-carving_rock.png"
+		},
+		"fg1223_cabin": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Guard_Cabin.glb",
+			"width": 3.6255,
+			"depth": 3.2287,
+			"height": 3.399,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 5,
+			"what": "the guard cabin beside the gate, rough timber with a roof and a door on its +X side (3.4 m tall, about 3.6 wide, 3.2 deep)"
+		},
+		"fg1223_frame": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Frame.glb",
+			"width": 6.8,
+			"depth": 0.5222,
+			"height": 5.39,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 6,
+			"what": "the gate's frame: two posts, a head beam, a stop strip behind each hinge gap and iron plates, made in Blender from the leaf's own timber and hinge plates (6.8 m wide, 5.4 m tall); origin the middle of the opening at ground level"
+		},
+		"fg1223_leaf": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Leaf.glb",
+			"width": 2.7766,
+			"depth": 0.5222,
+			"height": 4.898,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 3,
+			"what": "the left leaf of the double gate: heavy dark planks with iron bands, hinge sleeves on its -X edge, a dark board set inside to close the gaps (2.8 m wide, 4.9 m tall); the right leaf is this model mirrored"
+		},
+		"fg1223_palisade": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Palisade.glb",
+			"width": 7.9305,
+			"depth": 0.9661,
+			"height": 5,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 4,
+			"what": "one run of the heavy sharpened log palisade wall beside the gate (about 7.9 m long, 5 m tall, 1 m thick)"
+		},
+		"fg1223_tower": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Tower.glb",
+			"width": 4.0156,
+			"depth": 3.9555,
+			"height": 8.997,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 1,
+			"what": "a tall square timber watch tower of dark logs with a roofed platform, one of the pair that flank Fornost's palisade gate (9 m tall, about 2.9 m square)"
+		},
+		"fg1223_walkway": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Walkway.glb",
+			"width": 6.5006,
+			"depth": 2.3386,
+			"height": 1.333,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 2,
+			"what": "a timber walkway beam with a plank deck and a rail that spans the gate between its two towers (6.5 m long, 2.3 m deep); one stray spike cut, repaired"
 		}
 	}
 }
