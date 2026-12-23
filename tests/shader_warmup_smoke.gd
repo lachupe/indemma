@@ -202,6 +202,46 @@ func clock_through() -> void:
 		frames += 1
 	check(clock.through(), "once the runs end, through() is true (%d frames)" % frames)
 
+func clock_accounts() -> void:
+	const TASKS: String = "user://worker_clock_tasks"
+	const THREAD: String = TASKS + "/7"
+	DirAccess.make_dir_recursive_absolute(THREAD)
+	write_line(THREAD + "/comm", "WorkerThread 0")
+	var steps: Dictionary[String, Array] = {
+		"a worker that waits for a processor, its wait not yet in its account": [["R", 0.0, 0.0], ["R", 0.0, 0.0], ["R", 0.0, 0.0]],
+		"a worker whose wait enters its account once it runs": [["R", 0.0, 0.0], ["R", 0.1, 1.9], ["R", 1.0, 0.0]],
+		"a worker that runs on": [["R", 1.0, 0.0], ["R", 1.0, 0.0]],
+		"a worker that slept and then ran on": [["R", 0.0, 0.0], ["R", 1.0, 0.0]],
+		"a worker asleep": [["S", 0.0, 0.0]],
+	}
+	var breaks: Array[String] = ["a worker that slept and then ran on", "a worker asleep"]
+	for name: String in steps:
+		var account := Vector2.ZERO
+		write_line(THREAD + "/stat", "7 (WorkerThread 0) R 1 1")
+		write_line(THREAD + "/schedstat", "0 0 1")
+		var clock := WorkerClock.new(TASKS)
+		clock.restart()
+		var read: int = Time.get_ticks_usec()
+		var through: bool = false
+		for step: Array in steps[name]:
+			await create_timer(0.05).timeout
+			var now: int = Time.get_ticks_usec()
+			account += Vector2(float(step[1]), float(step[2])) * float(now - read) * 1000.0
+			read = now
+			write_line(THREAD + "/stat", "7 (WorkerThread 0) %s 1 1" % [step[0]])
+			write_line(THREAD + "/schedstat", "%d %d 1" % [int(account.x), int(account.y)])
+			through = clock.through()
+		check(through == (name in breaks), "%s: through() is %s" % [name, through])
+	for file: String in ["comm", "stat", "schedstat"]:
+		DirAccess.remove_absolute(THREAD + "/" + file)
+	DirAccess.remove_absolute(THREAD)
+	DirAccess.remove_absolute(TASKS)
+
+func write_line(path: String, line: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_line(line)
+	file.close()
+
 func stamp_across_scales(make: Callable) -> void:
 	var probe: ShaderWarmup = make.call()
 	var own: float = root.scaling_3d_scale
@@ -451,10 +491,10 @@ func pass_spreads() -> void:
 	if warmup.worst_script_usec / 1000.0 > 2.0 * SCRIPT_MS:
 		print("WARNING: a warm-up frame's own script took %.1f ms, over twice %.0f ms" % [warmup.worst_script_usec / 1000.0, SCRIPT_MS])
 	check(warmup.progress()["active"] and not warmup.holding_load(), "it stays up for the view, holding the load no longer")
-	# Not cold (as headless, where nothing compiles; said so here for a run that draws): the view is not hidden.
 	warmup.cold = false
 	warmup.view_opening(root)
-	check(not warmup.holding_view() and not root.disable_3d, "a view opened after a pass that was not cold is not hidden")
+	check(warmup.holding_view() and root.disable_3d, "a start not proven warm by its stamp holds its first view, whatever the set's time said")
+	warmup.view_built(true)
 	frames = 0
 	var tail_seen: bool = false
 	while warmup.progress()["active"] and frames < 2000:
@@ -473,6 +513,7 @@ func pass_spreads() -> void:
 		"a set is cold with no stamp or where the shader cache grew, warm otherwise")
 	await warm_stamp(list, folder, wanted)
 	await clock_through()
+	await clock_accounts()
 	warmup.queue_free()
 	await modes(list)
 

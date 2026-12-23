@@ -8242,7 +8242,7 @@
   },
   {
    "id": "start.play_ready",
-   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase typed on the command line is not held): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
+   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase or `play NAME` typed on the command line is not held by this gate but by start.link_wait): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
    "stage": "game runtime",
    "owner": "src/runtime/features/contexts.gd:world_ready",
    "record": "",
@@ -8263,6 +8263,26 @@
    ],
    "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
    "ticket": "FIX.821",
+   "state": "settled"
+  },
+  {
+   "id": "start.link_wait",
+   "sees": "whether the connection to MUME waits for the shaders (one gate, SessionController.open_link(); the condition is ShaderWarmup.holds_play(), and before the load has begun whether a pass is going to come): a connect asked for meanwhile is remembered and made by itself; on a link already open nothing typed goes out. Never after a character has been in the game, and offline play never waits",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/startup_watch.gd:holds_link",
+   "record": "",
+   "readers": [
+    "src/runtime/features/contexts.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/link_waits_smoke.gd",
+    "tests/test_entry_gate_contract.py"
+   ],
+   "drawn_check": "tests/link_waits_smoke.gd (the start window's words while the connection waits, and the line in the text output)",
+   "ticket": "PERF.18",
    "state": "settled"
   },
   {
@@ -8403,7 +8423,7 @@
   },
   {
    "id": "start.batch_through",
-   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, the land may bake behind its hidden pieces (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read",
+   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, the land may bake behind its hidden pieces (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read; and when such a wait, or the held first view, gives up: never while a worker compiles, only by CompileStall.hung",
    "stage": "game runtime",
    "owner": "src/runtime/render/compile_wait.gd:through",
    "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
@@ -8417,6 +8437,7 @@
    "guards": [
     "tests/shader_warmup_smoke.gd",
     "tests/figure_stage_smoke.gd",
+    "tests/no_early_open_smoke.gd",
     "tests/land_bake_held_smoke.gd"
    ],
    "drawn_check": "tests/shader_warmup_smoke.gd (WorkerClock.through(): an idle pool is through within looks; a held worker keeps it false; true once the run ends)",

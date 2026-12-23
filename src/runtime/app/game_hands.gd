@@ -240,6 +240,8 @@ func wait_for(rest: String) -> Dictionary:
 func connect_again(_rest: String) -> Dictionary:
 	if ports.session.link_now().state != "connected":
 		session_controller.open_link()
+	if not await until(func() -> bool: return not session_controller.connect_held(), COMMAND_S - PROMPT_S):
+		return failed(session_controller.link_wait_words())
 	if not await until(func() -> bool: return ports.session.link_now().state == "connected" and ports.ui.login_dialog().kind == LoginDialog.KIND_NAME, PROMPT_S):
 		return failed("no name prompt: the link is %s %s" % [ports.session.link_now().state, ports.session.link_now().last_error])
 	return {"link": ports.session.link_now().state}

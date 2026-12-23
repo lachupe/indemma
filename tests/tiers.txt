@@ -224,6 +224,7 @@ found_equivalence_smoke nightly
 found_fresh_smoke map
 block_batch_smoke fast
 warmup_default_smoke fast
+no_early_open_smoke fast
 land_signatures_smoke fast
 relief_scale_smoke fast own
 quick_strip_smoke fast
@@ -840,9 +841,11 @@ body_ties_worker_smoke fast
 round_segments_smoke fast
 broken_roof_board_smoke fast
 face_rows_smoke map
+link_waits_smoke fast
 filler_idle_smoke fast
 wall_idle_smoke fast
 land_idle_smoke fast
 thing_sounds_smoke fast
 room_around_smoke fast
 rules_roundtrip_smoke fast
+figure_states_smoke fast

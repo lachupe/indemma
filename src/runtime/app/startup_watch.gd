@@ -40,12 +40,32 @@ var models_ahead := ModelPreload.new()
 
 var _distant_note: String = ""
 var _load_held: bool = false
+var warm_wanted: Callable = ShaderWarmup.wanted
+var _load_decided: bool = false
+var _play_begun: bool = false
+
+func holds_link() -> bool:
+	return not _play_begun and (warmup.holds_play() or pass_coming(ports.start.auto_load(), _load_decided, warm_wanted))
+
+static func pass_coming(loads_by_itself: bool, decided: bool, wanted: Callable) -> bool:
+	if not loads_by_itself or decided:
+		return false
+	var comes: bool = wanted.call()
+	return comes
+
+func no_load() -> void:
+	_load_decided = true
+
+func note_session(payload: Dictionary) -> void:
+	if SessionState.of(payload).in_game:
+		_play_begun = true
 
 func begin_load(path: String, visual_path: String = "") -> void:
 	if ports.map.loading(): return
 	room_menu.close()
 	ports.map.set_loading(true)
 	begin_warmup()
+	_load_decided = true
 	ports.ui.tell("Loading map and overlay…")
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
@@ -313,11 +333,13 @@ func settling() -> bool:
 
 func watch_startup() -> void:
 	startup.view_held = ports.map.loading() and warmup.holding_load()
+	startup.world_held = warmup.holding_view()
 	if ports.map.window() != null:
 		ports.map.window().hold_reach(warmup.holding_view())
 		ports.map.window().starting = startup.is_active()
 	if warmup.holding_view():
-		warmup.view_built(ports.map.window() != null and ports.map.window().drawn_whole())
+		var window: MapWindow = ports.map.window()
+		warmup.view_built(first_view_built(window != null and window.drawn_whole(), land_compiled()), window.created_count if window != null else 0)
 	if startup.is_active():
 		watch_graphics(startup.note_frame())
 		var meshes_ready: bool = true
@@ -379,6 +401,12 @@ func watch_startup() -> void:
 			Watchdog.done(&"load")
 		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
 	startup.poll()
+
+static func first_view_built(rooms_whole: bool, land_done: bool) -> bool:
+	return rooms_whole and land_done
+
+func land_compiled() -> bool:
+	return LandBakeScript.compiled_for(ports.map.terrain)
 
 func mask_skipped() -> String:
 	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not MapBake.fits(ports.map.world_surface(), ports.map.catalogue()):
