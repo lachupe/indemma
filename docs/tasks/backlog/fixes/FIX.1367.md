@@ -108,3 +108,7 @@ House kit, 2026-12-24 (55d8243e5fdd): no conflict; land after feat/house-kit-all
 - check: test_building_fronts.py
 - source: <storage>/topics/bugfixing-1223/review-1367.md; review started by the Bugfixing session, which led the builder
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Reviewed LAND at b2e4ce73c2. Before the final gate: merge main with House kit's package, write the code ledger in rules_hash.gd again, and tie OWN_WAY_LEAST (aloft_fronts.py) to the one in tools/building_fronts_census.gd by a test. After its bake: b5-1367-floors.py, seat_under at most 11, pictures 109989, 11725, 17882 west, 107060-107061, 111335, 106097; look for side pieces standing in the two models.
