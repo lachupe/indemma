@@ -55,7 +55,7 @@ same day. A visible store listing is the risk for a fan client of a tolerated fa
 - What a changed pack looks like inside a delta: [0221](0221-a-delta-carries-each-changed-pack-as-unpacking-instructions-the-launch.md).
 - The zone music's licence goes back to the user before any release beyond alpha testing:
   [0274](0274-the-zone-music-ships-under-cc-by-sa-4-0-in-the-base-release-while-alph.md).
-- The game repository going public waits for the user's decision on the history scan. (from 0217)
+- The game repository `lachupe/indemma` is public (the user, 2026-12-23: "lachupe/indemma is public").
 - What a release holds and how it is built: ADR 0474, ADR 0457.
 
 ## Replaces
