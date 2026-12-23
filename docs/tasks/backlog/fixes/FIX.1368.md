@@ -10,12 +10,11 @@ verification: {"scenario": "A made-up front on water with another room's land be
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-stage: "in-progress"
-branch: "fix/me1223-piers"
-worktree: "mume3d-me1223-piers"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-piers", "branch": "fix/me1223-piers", "started": "2026-12-23T16:04:48Z"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-review: {"reviewer": "independent Opus review, two rounds", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "79881bbbedd5", "verdict": "land", "check": ["test_building_fronts.py"], "remaining": "bake, pictures of 21446 east and 21725 west", "source": "<storage>/mapedit-batch/1223/reports/review-1368.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+stage: "in-progress"
+branch: "mapedit/hythe-boathouse-1223"
+worktree: "mume3d-hythe"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-hythe", "branch": "mapedit/hythe-boathouse-1223", "started": "2026-12-23T22:08:31Z"}
 ---
 
 # FIX.1368 — A house over the water stands on its side line and over the lawn behind, not inside its water room
