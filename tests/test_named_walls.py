@@ -30,8 +30,8 @@ class NamedWalls(unittest.TestCase):
         said = look.named_walls({"floor": "boards", "how": {"floor": "stated"}}, "Old Barn", "INDOORS")
         self.assertEqual((said["floor"], said["how"]), ("boards", {"floor": "stated", "walls": "name"}))
 
-    def test_a_barn_seen_from_outside_or_a_street_of_stables_is_not_touched(self):
-        for name, terrain in (("Beside an Old Barn", "FIELD"), ("At the Ruins of an Old Barn", "HILLS"), ("A Muddy Lane", "INDOORS")):
+    def test_a_barn_or_stable_in_the_open_or_a_room_with_no_such_name_is_not_touched(self):
+        for name, terrain in (("Beside an Old Barn", "FIELD"), ("At the Ruins of an Old Barn", "HILLS"), ("The Stables", "FIELD"), ("A Muddy Lane", "INDOORS")):
             self.assertIsNone(look.named_walls(None, name, terrain), name)
             self.assertEqual(look.wall_look(look.named_walls(None, name, terrain)), "", name)
 
