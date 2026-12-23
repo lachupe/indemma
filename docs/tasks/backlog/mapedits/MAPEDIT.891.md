@@ -137,3 +137,7 @@ Pictures:
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FEAT.657 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+No code change. Data of the 12-23 12:30 bake (read, not pictured): (1) the icon is there: the way north of 121458 draws Tree_Trunk_Giant_Chamber (space:inside-a-rotten-tree, front 12.8 m; the model is 10.3 x 8 x 10.3 m). (2) Inside 121459 nothing shows a trunk: FEAT.657 slice 2 gives 121459/121460 a lying log (Hollow_Oak_Trunk_Fallen_Span, 32 x 6 x 7.9 m against its own 36 x 6.6 x 8.6, running north-south), but the game hides it while the figure is in either room (WallFade.update_trunk). The hollow inside is the FEAT.657 shell slice, which the user asked to wait for (12-17). No hand line: a model put in the room would replace that decision, and the trunk models are outsides, inside pictures unchecked. For FEAT.657: it reads this trunk as lying (level exits only), 121458 words say a decayed tree that "stands out". Branch claude/mapedit-891-accfd5 @ 112ba7227f (no commit). View: inside-a-tree:121459:orbit:0:0.7:25
