@@ -281,6 +281,8 @@ def valid_portal_field(field, given, said, across):
         return isinstance(given, bool)
     if field == "claim":
         return given is True and "size" in said
+    if field == "over_line":
+        return across and finite_number(given) and 0.0 < float(given) <= FOOTPRINT_REACH and "size" in said
     if field == "look":
         return among(given, PORTAL_LOOKS)
     if field == "stands":

@@ -121,6 +121,13 @@ static func water_front_rect(front: Dictionary, placed: Transform3D, side: int) 
 	var moved: AABB = placed * AABB(Vector3(local.position.x, 0.0, local.position.y), Vector3(local.size.x, 0.0, local.size.y))
 	return Rect2(moved.position.x, moved.position.z, moved.size.x, moved.size.z)
 
+static func sides_about(cell: Vector3i) -> Array[Array]:
+	var found: Array[Array] = []
+	for side: int in range(4):
+		found.append([cell, side])
+		found.append([cell + Grid.OFFSETS[side], (side + 2) % 4])
+	return found
+
 static func water_fronts_over(layout: MapLayout, cell: Vector3i) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	if layout.catalogue() == null:
@@ -129,13 +136,13 @@ static func water_fronts_over(layout: MapLayout, cell: Vector3i) -> Array[Rect2]
 	if not seats is Dictionary:
 		return found
 	var buildings: Dictionary = (seats as Dictionary).get("buildings", {})
-	for side: int in range(4):
-		var back: int = (side + 2) % 4
-		for id: Variant in layout.rooms_at(MapLayout.WORLD, cell + Grid.OFFSETS[side]):
-			var front: Variant = buildings.get("%s:%s" % [id, Grid.SIDES[back]])
+	for about: Array in sides_about(cell):
+		var side: int = about[1]
+		for id: Variant in layout.rooms_at(MapLayout.WORLD, about[0]):
+			var front: Variant = buildings.get("%s:%s" % [id, Grid.SIDES[side]])
 			if not front is Dictionary:
 				continue
-			var rect: Rect2 = water_front_rect(front as Dictionary, RectIndex.room_transform(layout, str(id), MapLayout.WORLD), back)
+			var rect: Rect2 = water_front_rect(front as Dictionary, RectIndex.room_transform(layout, str(id), MapLayout.WORLD), side)
 			if rect.has_area():
 				found.append(rect)
 	return found

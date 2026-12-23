@@ -102,7 +102,7 @@ def drawn_look(layout, record, portal, hand):
     return "none"
 
 
-def hand_front(direction, at, size):
+def hand_front(direction, at, size, over_line=None):
     side = _find(ml.HORIZONTAL, direction)
     out = {}
     if side < 0:
@@ -117,6 +117,8 @@ def hand_front(direction, at, size):
         if width > 0.0 and depth > 0.0 and width < grid.CELL_UNITS and depth < grid.CELL_UNITS:
             out["width"] = gm.snappedf(width, 0.01)
             out["depth"] = gm.snappedf(depth, 0.01)
+    if over_line is not None:
+        out["over_line"] = float(over_line)
     return out
 
 
@@ -272,7 +274,7 @@ def list_portals(layout, only=()):
                         said_at = gm.mul2(gm.sub2(fit["at"], ml.centre_of(layout, outside)), grid.CELL_UNITS)
                     if "size" in stated and not bool(stated.get("claim", False)):
                         said_size = gm.mul2(fit["size"], grid.CELL_UNITS)
-                    said_front = hand_front(direction, said_at, said_size)
+                    said_front = hand_front(direction, said_at, said_size, stated.get("over_line"))
                     if said_front:
                         portal["hand_front"] = said_front
             elif door and str(door["space"]) == space:

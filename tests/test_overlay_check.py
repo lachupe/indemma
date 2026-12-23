@@ -115,12 +115,17 @@ SPACE_VALUES = {
     "space_walls": ("dungeon", "stone"),
     "space_land": ("seat", "land"),
     "way": ("12 north", "12 inside"),
-    "portals": ({"front": {"at": [1.0, 2.0], "icon": "gate", "sized": 4.0, "sink": 1.0}, "4 up": {"look": "door"}},
+    "portals": ({"front": {"at": [1.0, 2.0], "icon": "gate", "sized": 4.0, "sink": 1.0, "size": [0.5, 0.25], "over_line": 4.0},
+                 "4 up": {"look": "door"}},
                 {"4 up": {"icon": "gate"}}),
 }
 
 
 class PatchChecks(unittest.TestCase):
+    def test_a_front_stands_over_its_line_only_by_a_sized_front_and_a_real_distance(self):
+        for said in ({"over_line": 4.0}, {"size": [0.5, 0.25], "over_line": 0.0}, {"size": [0.5, 0.25], "over_line": "4"}):
+            self.assertFalse(oc.valid_portals({"front": said}), said)
+
     def test_every_patch_kind_takes_a_good_value_and_refuses_a_bad_one(self):
         self.assertEqual(set(PATCH_VALUES), set(oc.FIELDS.values()))
         for kind, (good, bad) in PATCH_VALUES.items():

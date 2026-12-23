@@ -19,5 +19,12 @@ func run() -> void:
 			front.merged({"no_ground": "none"})]
 		for other: Dictionary in others:
 			check(not KeptClear.water_front_rect(other, Transform3D.IDENTITY, side).has_area(), "side %d: no box for %s" % [side, other])
+	var past: Dictionary = {"on_water": true, "width": 6.0, "depth": 7.0, "gap": -4.0}
+	var over: Rect2 = KeptClear.water_front_rect(past, Transform3D.IDENTITY, 2)
+	check(is_equal_approx(over.position.x, line - 4.0) and is_equal_approx(over.end.x, line + 3.0), "a house over its line is kept clear both sides")
+	var about: Array[Array] = KeptClear.sides_about(Vector3i.ZERO)
+	for side: int in range(4):
+		check([Vector3i.ZERO, side] in about, "side %d: the room's own front reaches back into its cell" % side)
+		check([Grid.OFFSETS[side], (side + 2) % 4] in about, "side %d: the neighbour's front reaches over into the cell" % side)
 	print("Water front cover smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

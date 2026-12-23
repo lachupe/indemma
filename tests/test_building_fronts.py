@@ -484,6 +484,43 @@ class Fronts(unittest.TestCase):
         self.assertEqual(text.count("SIZES["), 1)
 
 
+class OverTheLine(unittest.TestCase):
+    HAND = {"width": 8.0, "depth": 10.0, "over_line": 4.0}
+
+    def lay(self, on_water=True, held_at=None):
+        ground = lambda ex, ny: np.where(ex > 5.5, 17.0, 13.0)
+        return lay("e", land_at=ground, wet_at=lambda ex, ny: ex < 5.5, piece="house", hand=self.HAND, on_water=on_water, held_at=held_at)
+
+    def test_a_house_from_the_water_stands_partly_over_its_own_room(self):
+        before, new, row, laid, out, along = self.lay()
+        self.assertEqual((row["gap"], row["width"], row["depth"]), (-4.0, 8.0, 10.0))
+        self.assertTrue(row["on_water"])
+        for key in ("inside", "moved", "unlaid", "no_ground"):
+            self.assertNotIn(key, row)
+        under = (out >= -4.0) & (out <= 6.0) & (np.abs(along) <= 4.0) & (before > 15.0)
+        self.assertTrue(under.any())
+        self.assertTrue((laid == under).all())
+        self.assertTrue((new[under] == 15.0).all())
+        self.assertTrue((new[~under] == before[~under]).all())
+
+    def test_held_land_under_it_is_not_cut(self):
+        walk = lambda ex, ny: ex > 5.5 + 3.0 / 16.0
+        before, new, _row, laid, _o, _a = self.lay(held_at=walk)
+        jj = walk(*_grid("e"))
+        self.assertTrue(laid.any())
+        self.assertFalse((laid & jj).any())
+        self.assertTrue((new[jj] == before[jj]).all())
+
+    def test_the_line_is_refused_for_a_house_that_does_not_stand_from_the_water(self):
+        with self.assertRaises(ValueError):
+            self.lay(on_water=False)
+
+    def test_the_line_is_a_hand_key_and_no_house_stands_wholly_behind_it(self):
+        self.assertIn("over_line", bf.HAND_KEYS)
+        with self.assertRaises(ValueError):
+            lay("e", piece="house", hand=dict(self.HAND, over_line=10.0), on_water=True)
+
+
 class FrontRow(unittest.TestCase):
     """Every key of a front row the game reads reaches it (written(); facts.json `building.front_row` `game_reads`, the game's
     BuildingFront.ROW_KEYS). A whitelist of the written keys dropped `on_water`: the boathouse of 21446 E stood under the river."""

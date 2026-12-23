@@ -99,6 +99,12 @@ class SpaceDoorsTest(unittest.TestCase):
         stated = layout_placement.hand_footprint(space_schema.said_fit(entry), {})
         self.assertEqual(space_doors.hand_front("east", None, stated["size"]), {"width": 4.0, "depth": 8.0})
 
+    def test_how_far_a_front_stands_over_its_line_reaches_the_hand_front(self):
+        entry = {"front": "out east", "portals": {"out east": {"size": [0.5, 0.25], "over_line": 4}}}
+        stated = layout_placement.hand_footprint(space_schema.said_fit(entry), {})
+        self.assertEqual(space_doors.hand_front("east", None, stated["size"], space_schema.said_fit(entry)["over_line"]),
+                         {"width": 4.0, "depth": 8.0, "over_line": 4.0})
+
 
 if __name__ == "__main__":
     unittest.main()
