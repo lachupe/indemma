@@ -45,3 +45,7 @@ test_reopen_rule.py
 ## Handoff / resume
 
 Branch fix/reopen-rule-1223. No bake.
+
+## Note 2026-12-23
+
+Named by FIX.1465 and FIX.1466's task; those two stay with session Bugfixing.
