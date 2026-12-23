@@ -283,14 +283,10 @@ func _show_bond() -> void:
 	if bond_ring == null:
 		bond_ring = MeshInstance3D.new()
 		bond_ring.name = "Bond"
-		bond_ring.mesh = TorusMesh.new()
 		bond_ring.position.y = 0.045
 		view.add_child(bond_ring)
 	var ring: Vector2 = EntityView.BOND_RING_PICKED if view.bond == EntityView.Bond.PICKED or view.peril else EntityView.BOND_RING
-	var disc: TorusMesh = bond_ring.mesh
-	disc.inner_radius = ring.x
-	disc.outer_radius = ring.y
-	disc.rings = 24
+	bond_ring.mesh = MaterialLibrary.shapes().torus(ring.x, ring.y, 24)
 	bond_ring.material_override = MaterialLibrary.standard(bond_colour(), 1.0, MaterialLibrary.UNSHADED)
 	bond_ring.visible = true
 

@@ -401,7 +401,8 @@ func _prepare_trail() -> void:
 			_trail.visible = false
 		return
 	if _trail == null:
-		_trail = MultiMeshInstance3D.new()
+		var dots := MultiMesh.new()
+		_trail = DrawReach.batch(dots, 1.0)
 		_trail.name = "Trail"
 		_trail.top_level = true
 		DrawReach.none(_trail)
@@ -415,12 +416,10 @@ func _prepare_trail() -> void:
 		material.no_depth_test = true
 		material.render_priority = 2
 		dot.material = material
-		var dots := MultiMesh.new()
 		dots.transform_format = MultiMesh.TRANSFORM_3D
 		dots.use_colors = true
 		dots.mesh = dot
 		dots.instance_count = TRAIL_DOTS
-		_trail.multimesh = dots
 		add_child(_trail)
 	_trail.visible = true
 

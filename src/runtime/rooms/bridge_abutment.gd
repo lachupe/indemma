@@ -73,9 +73,8 @@ static func support_span(model: Node3D, drop: float) -> void:
 	for i: int in 2:
 		var x := (1.0 if i else -1.0) * (ObjectBridges.DECK_LENGTH - DEPTH) * 0.5
 		piers.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(x, foot.size.y * 0.5 - drop - FOOT, 0)))
-	var node := MultiMeshInstance3D.new()
+	var node: MultiMeshInstance3D = DrawReach.batch(piers, 1.0)
 	node.name = NODE_NAME
-	node.multimesh = piers
 	node.material_override = Palette.shade(null, colour_for("stone"), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 	model.add_child(node)
 

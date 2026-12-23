@@ -87,6 +87,12 @@ seconds (7200): exit 75. Code: `tools/lib/gate_tokens.sh`.
 Likewise ruff on the changed `.py` files against `tools/ruff_baseline.json`, with `ruff format` as a report:
 [profiling.md](profiling.md#ruff-in-the-quick-gate).
 
+**Quick text check** (FEAT.727, no Godot): `tools/text_check.py [--base=REV]` runs before the gate and does not replace
+it. It checks the working tree against its merge base with origin/main, as last fetched: ruff, gdlint, uid, tiers, the
+fact registry, machine paths, and the layer map and text counts of `tests/architecture_smoke.gd`. Every fault is named as
+`FAULT check: file:line`; what it cannot check is a `SKIP` line, never a pass. Exit 0 no fault, 1 faults, 2 no base,
+3 a whole check could not run. `tools/handover_check.sh` does not call it: it already asks for a passed gate record.
+
 **Traps**: run it once per hand-over (a batch gets one); it leaves a record for HEAD that `tools/handover_check.sh`
 reads, so commit first. Offline: `--no-fetch`. A test unknown to you: `ls tests/*_smoke.gd`. Text-only changes skip the gate and handover check (ADR 0057).
 

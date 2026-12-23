@@ -4,12 +4,13 @@
     python3 tools/project_audit.py [--json] [--top=10]
 
 Counts physical lines, exact whole-file duplicates and effective smoke tiers, and lists
-local Markdown links whose target is missing (docs/history is not read), and `docs/….md` citations in src, tools
+local Markdown links whose target is missing (UNREAD_AREAS, docs/history and docs/tasks, are not read: ticket records live
+on the ledger branch and change all day, so no check here reads them), and `docs/….md` citations in src, tools
 and tests whose file is missing (stale_citations), and whether docs/current/code-map.md equals a fresh
 tools/code_map.py run (code_map_current: a WARN line, never a failure; the map is generated on demand and not committed).
 Reference docs are held to the tree too (AGT.4, FEAT.135): a backticked `src/`, `tools/`, `tests/`, `data/` or `docs/`
 path in the reference set (REFERENCE_DOCS) must exist or be git-ignored (generated or per machine; named_paths), a
-`/home/` path in any tracked file under docs/ is a hit (home_hits), and the reference set carries `status:` and
+`/home/` path in any tracked file under docs/ outside the ticket records (TICKET_AREA) is a hit (home_hits), and the reference set carries `status:` and
 `checked:` front matter (front_matter_problems). The first two are a ratchet, tools/doc_paths_ratchet.json: today's count
 per file is the most it may be, a file not in it may have none, and the audit exits 1 when a count rises (run with
 --lower-ratchet after fixing to write the lower counts). Rule citations (AGT.3): `X.md §Section`, `X.md "Heading"` and `(X.md, Heading)` must name an existing heading of a
@@ -46,7 +47,8 @@ def git(*args: str) -> bytes:
 LINK = re.compile(r'''(?<!\\)\[[^\]\n]*\]\(\s*<?([^)\s>]+)>?(?:\s+["'][^)\n]*["'])?\s*\)''')
 FENCE = re.compile(r"^\s*(```|~~~)")
 INLINE_CODE = re.compile(r"`[^`\n]*`")
-LINK_EXEMPT = ("docs/history/",)
+TICKET_AREA = "docs/tasks/"
+UNREAD_AREAS = ("docs/history/", TICKET_AREA)
 
 
 def broken_links(root: Path, md_files: list[str]) -> list[dict]:
@@ -54,11 +56,11 @@ def broken_links(root: Path, md_files: list[str]) -> list[dict]:
 
     Checks `[text](target)` in the given repo-relative .md files; skips code fences and inline code,
     URLs, mail links, pure `#anchors` and `archive:` pointers; ignores any #anchor or ?query of a
-    target (headings are not checked). Files under LINK_EXEMPT are not read.
+    target (headings are not checked). Files under UNREAD_AREAS are not read.
     """
     missing = []
     for rel in md_files:
-        if not rel.endswith(".md") or rel.startswith(LINK_EXEMPT):
+        if not rel.endswith(".md") or rel.startswith(UNREAD_AREAS):
             continue
         file = root / rel
         if not file.is_file():
@@ -335,10 +337,10 @@ def _text(file: Path) -> str | None:
 
 
 def home_hits(root: Path, files: list[str]) -> dict[str, int]:
-    """`/home/` occurrences per tracked text file under docs/ (and AGENTS.md); files with none are left out."""
+    """`/home/` occurrences per tracked text file under docs/ (and AGENTS.md); files with none and the ticket records are left out."""
     counts = {}
     for rel in files:
-        if not (rel.startswith("docs/") or rel == "AGENTS.md"):
+        if not (rel.startswith("docs/") or rel == "AGENTS.md") or rel.startswith(TICKET_AREA):
             continue
         text = _text(root / rel)
         if text is None:
