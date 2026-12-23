@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "A made-up glade beside a temple is under the open sky"}
+topic_plan: "self"
+fast_check: "test_sky_rule.py"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1506 — The Dreary Glade beside Fornost's Circular Temple (116183) stands under a roof
