@@ -82,3 +82,7 @@ owner stands it by one rule for every stacked outdoor room whose words put it on
 MAPEDIT.1334, 22650. The user, 2026-12-01: "just render an actual huge rock and place it in the north east corner of the room 9108 and the place this room on top of it, as special object?" That is a place for the rock as well as a shape: the north-east corner of 9108.
 
 Capture lines: `rock:9108:orbit:50:0.4:26`
+
+## Finding 2026-12-23 (Mapedits)
+
+No land part to do: the decisions of 2026-12-11 and 2026-12-12 are a rock model, no change to the land. Waits on model prop:outcrop-tor.
