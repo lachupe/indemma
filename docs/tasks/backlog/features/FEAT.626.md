@@ -52,3 +52,7 @@ Implemented the frame and effective zoom checks, persistent opt-in switch and sh
 ## The user's verdict, 2026-12-23
 
 The user tried Atlas on Auto: 'i tested it, but did not notice much effect, to be honest. Shall we ramp it up a big? Distance where it starts to apply lower and effect stronger?' Next: start the blend closer than view size 460, reach full strength earlier than 1500, and make the treatment plainly stronger. Off stays the default until the user has seen it.
+
+## Nearby gets a light touch, 2026-12-23
+
+The acceptance line that Auto leaves Nearby untouched is replaced by the user's newer wish ('Distance where it starts to apply lower and effect stronger'): the blend runs from view size 250 to 800, so Nearby (340) gets about 17 %. Instances, first person and changing frames stay untouched. docs/plan/living-atlas.md still names 340 as plain and 460 to 1500; it follows when the user has accepted the look.
