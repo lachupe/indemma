@@ -3,9 +3,13 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import time
 
 FROM_MUME, TO_MUME = "mume", "sent"
+PLACEHOLDERS = re.compile(rb"<account>|<pass phrase>")
+SECRET_MOST = 64
+UNSEEN_MOST = 200
 
 
 class Exact:
@@ -48,33 +52,49 @@ def read(path, way):
             size = int(entry.get("size", len(data)))
             if at < end:
                 pieces = []
-            pieces.append((at, size, None if entry.get("masked") else data))
+            pieces.append((at, size, data, bool(entry.get("masked"))))
             end = at + size
     return pieces
 
 
 def laid_out(pieces):
     known, hidden, end = bytearray(), bytearray(), 0
-    for at, size, data in pieces:
+    for at, size, data, masked in pieces:
         if at > end:
-            return known, hidden, end
-        known += bytes(size) if data is None else data
-        hidden += (b"\x01" if data is None else b"\x00") * size
+            break
+        known += bytes(size) if masked else data
+        hidden += (b"\x01" if masked else b"\x00") * size
         end = at + size
     return known, hidden, end
+
+
+def fits(shown, true):
+    pattern = (b".{1,%d}" % SECRET_MOST).join(re.escape(part) for part in PLACEHOLDERS.split(shown))
+    return re.fullmatch(pattern, true, re.DOTALL) is not None
 
 
 def compare(ours, games):
     told, wrong = {}, ""
     for way in (FROM_MUME, TO_MUME):
-        (one, hidden, end), (other, also_hidden, reached) = laid_out(read(ours, way)), laid_out(read(games, way))
-        same = min(end, reached)
+        our_pieces, game_pieces = read(ours, way), read(games, way)
+        (one, hidden, end), (other, also_hidden, reached) = laid_out(our_pieces), laid_out(game_pieces)
+        same, unseen = min(end, reached), 0
         differs = next((at for at in range(same) if one[at] != other[at] and not hidden[at] and not also_hidden[at]), None)
-        told[way] = {"bytes": end, "game": reached, "masked": sum(1 for at in range(same) if hidden[at] or also_hidden[at])}
+        for at, size, data, masked in game_pieces:
+            if not masked or at + size > same:
+                continue
+            if any(hidden[at:at + size]):
+                unseen += size
+            elif differs is None and not fits(data, bytes(one[at:at + size])):
+                differs = at
+        unseen += sum(1 for at in range(same) if hidden[at] and not also_hidden[at])
+        told[way] = {"bytes": end, "game": reached, "masked": sum(also_hidden[:same]), "not_compared": unseen}
         if differs is not None:
             wrong = wrong or "%s differs at byte %d: %r here, %r in the game" % (way, differs, bytes(one[differs:differs + 20]), bytes(other[differs:differs + 20]))
         elif end != reached:
             wrong = wrong or "%s: %d bytes here, %d in the game" % (way, end, reached)
         elif not end:
             wrong = wrong or "%s: nothing passed yet" % way
+        elif unseen > UNSEEN_MOST:
+            wrong = wrong or "%s: %d bytes were masked on both sides, too many to call it the same" % (way, unseen)
     return told, wrong

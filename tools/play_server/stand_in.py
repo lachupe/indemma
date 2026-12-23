@@ -394,6 +394,7 @@ class StandIn:
         session = Session(self, _Recorded(writer, record))
         self.session = session
         inbound = wire.Splitter()
+        record.connected()
         session.greet()
         try:
             while session.state != "gone":

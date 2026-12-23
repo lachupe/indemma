@@ -124,8 +124,12 @@ class PlayServer:
         way = told["from"]
         if told["at"] == 0 or way not in self.splits:
             self.splits[way] = wire.Splitter()
-        for kind, value in self.splits[way].feed(base64.b64decode(told["bytes"])):
-            self.record.add("mume" if way == exact.FROM_MUME else "client", wire.describe(kind, value))
+        try:
+            for kind, value in self.splits[way].feed(base64.b64decode(told["bytes"])):
+                self.record.add("mume" if way == exact.FROM_MUME else "client", wire.describe(kind, value))
+        except wire.WireError as error:
+            del self.splits[way]
+            self.record.add("server", {"unreadable": "%s; the bytes are in %s" % (error, os.path.basename(self.in_game.path))})
 
     async def same_bytes(self):
         if self.world != "stand-in":
@@ -186,7 +190,6 @@ class PlayServer:
 
     async def on_game(self, reader, writer):
         self.record.add("server", {"client": "connected"})
-        self.record.exact.connected()
         try:
             await self.upstream.serve(reader, writer, self.record)
         except (OSError, TimeoutError, ValueError) as error:
@@ -231,6 +234,8 @@ class PlayServer:
                 future.set_result(message)
         elif package == way_in.ANSWER and joining and "version" in message:
             self.let_in({"problem": "", "about": message})
+        elif package == way_in.ANSWER and joining and message.get("no_wire"):
+            self.record.add("server", {"no_bytes": message["no_wire"]})
 
     def let_in(self, message):
         self.record.add("server", {"ready": message})

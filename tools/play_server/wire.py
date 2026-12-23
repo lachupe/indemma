@@ -156,6 +156,10 @@ class Record:
             self.listener(entry)
         return entry
 
+    def connected(self):
+        if self.exact:
+            self.exact.connected()
+
     def passed(self, way, data, shown=None):
         if self.exact:
             self.exact.add(way, data, shown)

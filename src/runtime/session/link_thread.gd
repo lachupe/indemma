@@ -274,13 +274,13 @@ func _write_to_mud() -> void:
 	var out: PackedByteArray = _core.call(&"take_to_mud")
 	if out.is_empty() or not _mud_open:
 		return
-	if _keeps_wire:
-		_note_wire(MumeLink.TO_MUME, out)
 	var peer: StreamPeer = _peer()
 	if peer == null:
 		_tell([Told.WRITTEN, _generation, out])
 	elif _write_error == OK:
 		_write_error = peer.put_data(out)
+	if _keeps_wire and _write_error == OK:
+		_note_wire(MumeLink.TO_MUME, out)
 
 func _ended(why: String) -> void:
 	if _mud_open:

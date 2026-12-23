@@ -28,6 +28,7 @@ ENDING = {"rent", "quit", "yes"}
 BARE_ONLY = {"practice", "prac", "who"}
 CLIENT_LINES = {"change viewer external"}
 MENU_WORDS = {"list", "li", "menu", "quit"}
+ACCOUNT, PASS_PHRASE = "<account>", "<pass phrase>"
 ONE_LINE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 IN_THE_GAME = ("char.", "room.")
 QUIET_PACKAGES = ("core.hello", "core.supports.", "core.keepalive", "core.ping", "mume.client.xml", "external.discord.")
@@ -56,17 +57,25 @@ class Guard:
         elif last.endswith("account>") and (self.phase != "playing" or last.rpartition("\n")[2].strip() == "account>"):
             self.phase = "menu"
 
+    def hidden(self):
+        return {word: instead for word, instead in self.private.items() if self.phase != "playing" or instead == PASS_PHRASE}
+
     def recorded(self, shown):
-        if self.phase != "playing" and "text" in shown:
-            for word, instead in self.private.items():
-                shown["text"] = re.sub(r"(?i)(?<!\w)%s(?!\w)" % re.escape(word), instead, shown["text"])
+        for word, instead in self.hidden().items() if "text" in shown else ():
+            shown["text"] = re.sub(r"(?i)(?:(?<!\w)|(?P<colour>\x1b\[[0-9;]*m))%s(?!\w)" % re.escape(word),
+                                   lambda found, put=instead: (found["colour"] or "") + put, shown["text"])
         return shown
 
     def recorded_bytes(self, data):
-        if self.phase != "playing":
-            for word, instead in self.private.items():
-                data = re.sub(rb"(?i)(?<!\w)%s(?!\w)" % re.escape(word.encode("utf-8")), instead.encode("utf-8"), data)
+        for word, instead in self.hidden().items():
+            data = re.sub(rb"(?i)(?:(?<!\w)|(?P<colour>\x1b\[[0-9;]*m))%s(?!\w)" % re.escape(word.encode("utf-8")),
+                          lambda found, put=instead.encode("utf-8"): (found["colour"] or b"") + put, data)
         return data
+
+    def begun(self, data):
+        ends = data.lower()
+        words = [word.encode("utf-8").lower() for word in self.hidden()]
+        return max((size for word in words for size in range(1, len(word) + 1) if ends.endswith(word[:size])), default=0)
 
     def sent(self, line):
         if self.shown(line) != line and line.strip():
@@ -78,7 +87,7 @@ class Guard:
             self.phase, self.tail = after, ""
 
     def shown(self, line):
-        return {"greeting": "<account>", "name": "<account>", "password": "<pass phrase>", "checking": "<pass phrase>"}.get(self.phase, line)
+        return {"greeting": ACCOUNT, "name": ACCOUNT, "password": PASS_PHRASE, "checking": PASS_PHRASE}.get(self.phase, line)
 
     def look(self):
         present = self.attended()
@@ -172,6 +181,7 @@ class Relay:
             self.opening = False
         for option, value, level in DEAD_LINK:
             self.upstream.get_extra_info("socket").setsockopt(level, option, value)
+        self.record.connected()
         self.heard_at = time.monotonic()
         listening = asyncio.create_task(self.hear(mume))
         watching = asyncio.create_task(self.watch_attendance())
@@ -203,14 +213,14 @@ class Relay:
             await asyncio.sleep(ATTENDANCE_EVERY_S)
 
     async def hear(self, mume):
-        inbound = wire.Splitter()
+        inbound, held = wire.Splitter(), b""
         try:
             while True:
                 data = await mume.read(65536)
                 if not data:
                     break
                 self.heard_at = time.monotonic()
-                self.record.passed(FROM_MUME, data, self.guard.recorded_bytes(data))
+                held = self.keep_bytes(held + data)
                 for kind, value in inbound.feed(data):
                     self.record.add("mume", self.guard.recorded(wire.describe(kind, value)))
                     self.guard.heard(kind, value)
@@ -222,11 +232,17 @@ class Relay:
         except (OSError, ssl.SSLError) as error:
             self.record.add("guard", {"closed": str(error)})
         finally:
+            self.record.passed(FROM_MUME, held, self.guard.recorded_bytes(held))
             self.record.add("guard", {"closed": "mume.org closed the connection"})
             self.upstream = None
             self.guard.phase = "closed"
             if self.client is not None:
                 self.client.close()
+
+    def keep_bytes(self, data):
+        whole = len(data) - self.guard.begun(data)
+        self.record.passed(FROM_MUME, data[:whole], self.guard.recorded_bytes(data[:whole]))
+        return data[whole:]
 
     def from_client(self, kind, value):
         if kind == "text":

@@ -5,7 +5,7 @@ const SECRET: String = "correct\"horse\\battery"
 
 var failed: bool = false
 var app: MapExplorer
-var link: OfflineLink
+var link: TellingLink
 var number: int = 0
 var visitor: StreamPeerTCP = null
 var heard: Array[Dictionary] = []
@@ -83,7 +83,7 @@ func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
-	link = OfflineLink.new()
+	link = TellingLink.new()
 	app.link.free()
 	app.link = link
 	root.add_child(app)
@@ -196,6 +196,7 @@ func run() -> void:
 			var row: Variant = JSON.parse_string(line) if line.contains("\"bytes\"") and file == "wire.jsonl" else null
 			if row is Dictionary and row.has("bytes"):
 				kept += WireBytes.spelled(Marshalls.base64_to_raw(str(row["bytes"])))
+		check(file != "wire.jsonl" or places_hold(folder.path_join(file)), "a piece masked twice keeps its place and size")
 		check(file != "wire.jsonl" or kept.contains("Seen before its name was known: <account>"), "%s: a name learnt later is masked in the bytes too" % file)
 		for secret: String in ["horse", "Zanzibar,", "Quillon", "swordfish"]:
 			check(not kept.contains(secret), "%s does not hold %s" % [file, secret])
@@ -254,6 +255,12 @@ func changed_with_scripts() -> void:
 	app.commands.scripts.allowed = false
 	app.hud.hints.hold_seconds = was
 
+class TellingLink extends OfflineLink:
+	var tells: bool = false
+
+	func no_wire() -> String:
+		return "" if tells else super()
+
 func wired(way: String) -> PackedByteArray:
 	var bytes: PackedByteArray = []
 	for message: Dictionary in heard:
@@ -270,15 +277,16 @@ func bytes_pass() -> void:
 	link.wire_passed.emit(MumeLink.FROM_MUME, odd.size(), "Zanzi".to_utf8_buffer())
 	await settle(2)
 	check(wired(MumeLink.FROM_MUME) == PackedByteArray() or not wired(MumeLink.FROM_MUME).get_string_from_ascii().contains("Zanz"), "half a name waits for its rest")
-	link.wire_passed.emit(MumeLink.FROM_MUME, odd.size() + 5, "bar, ZANZIBAR, Zanzibars x".to_utf8_buffer())
+	link.wire_passed.emit(MumeLink.FROM_MUME, odd.size() + 5, "bar, zanZIBAR, Zanzibars x".to_utf8_buffer())
 	check(await wait_until(func() -> bool: return wired(MumeLink.FROM_MUME) == odd + "<account>, <account>, Zanzibars x".to_utf8_buffer(), 3.0),
 		"MUME's bytes are told exact but for the account's name: %s" % WireBytes.spelled(wired(MumeLink.FROM_MUME)))
 	var pieces: Array[Dictionary] = heard.filter(func(message: Dictionary) -> bool: return message.has("wire"))
 	check(pieces.size() == 2 and int(pieces[0]["wire"]["at"]) == 0 and not pieces[0]["wire"].has("masked")
 		and int(pieces[1]["wire"]["at"]) == odd.size() and int(pieces[1]["wire"]["size"]) == 31 and pieces[1]["wire"]["masked"], "a masked piece keeps its place and size: %s" % [pieces])
 	link.wire_passed.emit(MumeLink.FROM_MUME, 100, "ends with a Z".to_utf8_buffer())
-	check(await wait_until(func() -> bool: return wired(MumeLink.FROM_MUME).get_string_from_utf8().ends_with("ends with a Z"), 3.0) or wired(MumeLink.FROM_MUME).slice(-13) == "ends with a Z".to_utf8_buffer(),
-		"what only began like a name is told by itself")
+	check(await wait_until(func() -> bool: return wired(MumeLink.FROM_MUME).slice(-12) == "ends with a ".to_utf8_buffer(), 3.0), "the start of a name waits as long as MUME may go on")
+	link.wire_passed.emit(MumeLink.FROM_MUME, 113, "oo.".to_utf8_buffer())
+	check(await wait_until(func() -> bool: return wired(MumeLink.FROM_MUME).slice(-16) == "ends with a Zoo.".to_utf8_buffer(), 3.0), "and is told exact when it was none")
 	var login: PackedByteArray = TelnetLines.message("Char.Login", {"name": "someone", "password": "never typed here"})
 	link.wire_passed.emit(MumeLink.TO_MUME, 0, "look\r\n".to_utf8_buffer() + login + "say correct\"horse\\battery\r\n".to_utf8_buffer())
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": false, "trade": 1}]])
@@ -290,8 +298,23 @@ func bytes_pass() -> void:
 	var story: String = JSON.stringify(await ask("story"))
 	check(story.contains("[SB GMCP Char.Login") and not story.contains("never typed") and not story.contains("\"bytes\""), "the story spells the bytes out")
 	check(bool((await ask("flow", "on")).get("ok", false)) and not app.inspector.wired.is_connected(app.game_hands.pass_wire), "the bytes stop when they are not asked for")
-	link.wire_passed.emit(MumeLink.FROM_MUME, 300, "Seen before its name was known: Quillon".to_utf8_buffer())
+	link.tells = true
+	check(JSON.stringify(await ask("wire")).contains("Char.Login <pass phrase>") and bool((await ask("flow", "mume")).get("ok", false)), "asked for, the bytes are spelled out and told")
+	link.tells = false
+	link.wire_passed.emit(MumeLink.FROM_MUME, 300, "Zanzibar. Seen before its name was known: Quillon, qui".to_utf8_buffer())
+	link.wire_passed.emit(MumeLink.FROM_MUME, 354, "LLON.".to_utf8_buffer())
 	await settle()
+
+func places_hold(path: String) -> bool:
+	var end: int = 300
+	for line: String in FileAccess.get_file_as_string(path).split("\n", false):
+		var row: Dictionary = JSON.parse_string(line)
+		if not row.has("bytes") or row["from"] != MumeLink.FROM_MUME or int(row["at"]) < 300:
+			continue
+		if int(row["at"]) != end:
+			return false
+		end += int(row.get("size", Marshalls.base64_to_raw(str(row["bytes"])).size()))
+	return end == 359
 
 func commands_typed() -> void:
 	app.commands.run_typed("#drive buttons")

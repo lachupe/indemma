@@ -16,17 +16,30 @@ static func cleaned(bytes: PackedByteArray, secrets: Array[PackedStringArray]) -
 
 static func spellings(pair: PackedStringArray) -> Array[PackedByteArray]:
 	var words: PackedStringArray = [pair[0]]
-	if pair[1] == Inspector.ACCOUNT:
-		words.append_array([pair[0].to_lower(), pair[0].to_upper(), pair[0].left(1).to_upper() + pair[0].substr(1).to_lower()])
-	else:
-		var quoted: String = JSON.stringify(pair[0])
-		words.append(quoted.substr(1, quoted.length() - 2))
+	if pair[1] == Inspector.PASS_PHRASE:
+		words.append(pair[0].xml_escape())
 	var found: Array[PackedByteArray] = []
 	for word: String in words:
-		var spelling: PackedByteArray = word.to_utf8_buffer()
-		if not found.has(spelling):
+		var written: String = word
+		for depth: int in Inspector.QUOTED_DEEP + 1:
+			var spelling: PackedByteArray = written.to_utf8_buffer()
+			for at: int in spelling.size():
+				spelling[at] = folded(spelling[at])
+			if found.has(spelling):
+				break
 			found.append(spelling)
+			var quoted: String = JSON.stringify(written)
+			written = quoted.substr(1, quoted.length() - 2)
 	return found
+
+static func folded(byte: int) -> int:
+	return byte + 32 if byte >= 65 and byte <= 90 else byte
+
+static func same(bytes: PackedByteArray, at: int, wanted: PackedByteArray, from: int, count: int) -> bool:
+	for index: int in count:
+		if folded(bytes[at + index]) != wanted[from + index]:
+			return false
+	return true
 
 static func without(bytes: PackedByteArray, secret: PackedByteArray, instead: String) -> PackedByteArray:
 	var clean: PackedByteArray = []
@@ -44,12 +57,21 @@ static func without(bytes: PackedByteArray, secret: PackedByteArray, instead: St
 	return clean + bytes.slice(from) if from > 0 else bytes
 
 static func place_of(bytes: PackedByteArray, wanted: PackedByteArray, from: int) -> int:
-	var at: int = bytes.find(wanted[0], from) if from < bytes.size() else -1
-	while at >= 0 and at + wanted.size() <= bytes.size():
-		if bytes.slice(at, at + wanted.size()) == wanted:
+	var small: int = next_of(bytes, wanted[0], from)
+	var capital: int = next_of(bytes, wanted[0] - 32, from) if wanted[0] >= 97 and wanted[0] <= 122 else bytes.size()
+	while mini(small, capital) + wanted.size() <= bytes.size():
+		var at: int = mini(small, capital)
+		if same(bytes, at, wanted, 0, wanted.size()):
 			return at
-		at = bytes.find(wanted[0], at + 1) if at + 1 < bytes.size() else -1
+		if at == small:
+			small = next_of(bytes, wanted[0], at + 1)
+		else:
+			capital = next_of(bytes, bytes[at], at + 1)
 	return -1
+
+static func next_of(bytes: PackedByteArray, letter: int, from: int) -> int:
+	var at: int = bytes.find(letter, from) if from < bytes.size() else -1
+	return at if at >= 0 else bytes.size()
 
 static func stands_alone(bytes: PackedByteArray, at: int, end: int) -> bool:
 	var before: String = ""
@@ -62,10 +84,57 @@ static func begun(bytes: PackedByteArray, secrets: Array[PackedStringArray]) -> 
 	for pair: PackedStringArray in secrets:
 		for spelling: PackedByteArray in spellings(pair):
 			for length: int in range(mini(spelling.size() - 1, bytes.size()), most, -1):
-				if bytes.slice(bytes.size() - length) == spelling.slice(0, length):
+				if same(bytes, bytes.size() - length, spelling, 0, length):
 					most = length
 					break
 	return most
+
+static func cleaned_entries(entries: Array, secrets: Array[PackedStringArray]) -> Array:
+	var clean: Array = []
+	var before: Dictionary[String, int] = {}
+	for entry: Dictionary in entries:
+		clean.append(entry)
+		if not entry.has("bytes"):
+			continue
+		var way: String = str(entry["from"])
+		var bytes: PackedByteArray = Marshalls.base64_to_raw(str(entry["bytes"]))
+		if before.has(way):
+			var last: Dictionary = clean[before[way]]
+			var tail: PackedByteArray = Marshalls.base64_to_raw(str(last["bytes"]))
+			var began: int = last["at"]
+			var size: int = last.get("size", tail.size())
+			var at: int = entry["at"]
+			if began + size == at:
+				var cut: Array[PackedByteArray] = across(tail, bytes, secrets)
+				if not cut.is_empty():
+					clean[before[way]] = masked_entry(last, cut[0])
+					bytes = cut[1]
+		bytes = cleaned(bytes, secrets)
+		clean[-1] = masked_entry(entry, bytes)
+		before[way] = clean.size() - 1
+	return clean
+
+static func masked_entry(entry: Dictionary, bytes: PackedByteArray) -> Dictionary:
+	var was: PackedByteArray = Marshalls.base64_to_raw(str(entry["bytes"]))
+	if bytes == was:
+		return entry
+	var told: Dictionary = {"size": was.size()}
+	told.merge(entry, true)
+	told["bytes"] = Marshalls.raw_to_base64(bytes)
+	told["masked"] = true
+	return told
+
+static func across(tail: PackedByteArray, head: PackedByteArray, secrets: Array[PackedStringArray]) -> Array[PackedByteArray]:
+	for pair: PackedStringArray in secrets:
+		for spelling: PackedByteArray in spellings(pair):
+			for length: int in range(mini(spelling.size() - 1, tail.size()), 0, -1):
+				var left: int = spelling.size() - length
+				if left > head.size() or not same(tail, tail.size() - length, spelling, 0, length) or not same(head, 0, spelling, length, left):
+					continue
+				if pair[1] == Inspector.ACCOUNT and not stands_alone(tail + head, tail.size() - length, tail.size() + left):
+					continue
+				return [tail.slice(0, tail.size() - length) + pair[1].to_utf8_buffer(), head.slice(left)]
+	return []
 
 static func without_login(bytes: PackedByteArray) -> PackedByteArray:
 	var opening: PackedByteArray = PackedByteArray([TelnetLines.IAC, TelnetLines.SB, TelnetLines.GMCP]) + LOGIN.to_utf8_buffer()

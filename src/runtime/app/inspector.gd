@@ -13,7 +13,6 @@ const NODES_A_FRAME: int = 2000
 const PHRASE_LEAST: int = 4
 const NAME_LEAST: int = 3
 const QUOTED_DEEP: int = 4
-const REST_MOST_MSEC: int = 500
 const FOLDER: String = "user://inspector"
 const NAME_LETTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_-"
 const NAME_MOST: int = 40
@@ -44,7 +43,6 @@ var _all_frames: int = 0
 var _slow_frame: int = -1
 var _rest: PackedByteArray = []
 var _rest_at: int = 0
-var _rest_since: int = 0
 
 func _init(contexts: Contexts) -> void:
 	ports = contexts
@@ -132,7 +130,7 @@ func _process(_delta: float) -> void:
 	FrameBudget.begin(&"session.inspector")
 	var from: int = Time.get_ticks_usec()
 	settle()
-	if not _rest.is_empty() and Time.get_ticks_msec() - _rest_since > REST_MOST_MSEC:
+	if not _rest.is_empty() and not ports.session.link_now().is_open():
 		tell_rest()
 	note_slow_frame()
 	_frame_usec += Time.get_ticks_usec() - from
@@ -186,7 +184,6 @@ func pass_wire(way: String, at: int, bytes: PackedByteArray) -> void:
 		var held: int = WireBytes.begun(bytes, hidden())
 		_rest = bytes.slice(bytes.size() - held)
 		_rest_at = at + bytes.size() - held
-		_rest_since = Time.get_ticks_msec()
 		bytes = bytes.slice(0, bytes.size() - held)
 	tell_wire(way, at, bytes)
 	_frame_usec += Time.get_ticks_usec() - from
@@ -420,23 +417,12 @@ func save(label: String) -> Dictionary:
 
 static func write_moment(folder: String, kept: Array, told: Dictionary[String, Dictionary], secrets: Array[PackedStringArray]) -> bool:
 	var lines: PackedStringArray = []
-	for entry: Dictionary in kept:
-		lines.append(JSON.stringify(cleaned_again(entry, secrets)) if entry.has("bytes") else without(JSON.stringify(entry), secrets))
+	for entry: Dictionary in WireBytes.cleaned_entries(kept, secrets):
+		lines.append(JSON.stringify(entry) if entry.has("bytes") else without(JSON.stringify(entry), secrets))
 	var written: bool = IoQueue.write_replace(folder.path_join("wire.jsonl"), "\n".join(lines) + "\n")
 	for word: String in told:
 		written = written and IoQueue.write_replace(folder.path_join(word + ".json"), JsonFile.text(told[word], JsonFile.Style.TAB, false))
 	return written
-
-static func cleaned_again(entry: Dictionary, secrets: Array[PackedStringArray]) -> Dictionary:
-	var bytes: PackedByteArray = Marshalls.base64_to_raw(str(entry["bytes"]))
-	var clean: PackedByteArray = WireBytes.cleaned(bytes, secrets)
-	if clean == bytes:
-		return entry
-	var told: Dictionary = {"size": bytes.size()}
-	told.merge(entry)
-	told["bytes"] = Marshalls.raw_to_base64(clean)
-	told["masked"] = true
-	return told
 
 func state() -> Dictionary:
 	var readers: SessionReaders = ports.session.readers
