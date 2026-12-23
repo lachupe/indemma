@@ -142,6 +142,7 @@ func run() -> void:
 	check_own_bay()
 	check_cuts_of_stand_ins()
 	check_own_gate()
+	check_town_face_gate()
 	check_leaf_by_the_jamb()
 	check_both_secret()
 	check_course_halves()
@@ -526,7 +527,7 @@ func check_own_gate() -> void:
 	var town: Array[float] = [-1.0, 1.0]
 	for secret: bool in [false, true]:
 		var row: Dictionary = own_gate_row(LEAF, WALL, secret)
-		check(WayRecords.hangs_own_gate(row) and WayObject.seats(row) == ["a", "b"], "a gate between two spaces hangs in both")
+		check(WayRecords.hangs_own_gate(row, "a") and WayRecords.hangs_own_gate(row, "b") and WayObject.seats(row) == ["a", "b"], "a gate between two spaces hangs in both")
 		var places: Array[Transform3D] = []
 		for i: int in 2:
 			var f: String = ["a", "b"][i]
@@ -566,6 +567,29 @@ func check_own_gate() -> void:
 			way.free()
 		var across := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 		check(places.size() == 4 and (across * places[2]).is_equal_approx(places[0]) and (across * places[3]).is_equal_approx(places[1]), "both rooms see the leaves in one place")
+
+func check_town_face_gate() -> void:
+	const LEAF: String = "res://assets/props/meshy-fornost-gate/Gate_Leaf.glb"
+	var row: Dictionary = own_gate_row(LEAF, "", false)
+	row["drawer"] = "model:space:ruins"
+	row["frame"] = {"kind": "none", "file": "", "piece": ""}
+	row["leaf"].erase("hinge")
+	row["leaf"]["hung"]["stands"].erase("a")
+	row["faces"]["a"].merge({"frame": "world", "wall": "none", "leafless": true, "secret": true}, true)
+	row["faces"]["b"]["secret"] = true
+	check(WayObject.seats(row) == ["b"] and not WayRecords.hangs_own_gate(row, "a") and WayRecords.hangs_own_gate(row, "b"), "a town shown as its model outside hangs its gate on its own face alone")
+	check(WayObject.make(row, "a") == null, "the face that shows the model has no leaf, no cover and no shape of the way's")
+	check(WayObject.filling(row, "b", false, false) == WayObject.LEAF, "a gate the room's words name stands shut before anyone finds it")
+	var way: WayObject = WayObject.make(row, "b")
+	root.add_child(way)
+	way.draw_state(false, false)
+	var shut: Array[AABB] = hung_boxes(way)
+	check(shut.size() == 2 and shut_shapes(way).size() == 1, "town face: shut both leaves hang and one box bars the way")
+	way.draw_state(true, false)
+	check(shut_shapes(way).is_empty(), "town face: open nothing bars the way")
+	for box: AABB in hung_boxes(way):
+		check(absf(box.get_center().x) > 1.9 and box.get_center().z > 0.4, "town face: open each leaf stands at its post, turned into the town: %s" % box)
+	way.free()
 
 func check_leaf_by_the_jamb() -> void:
 	check(is_equal_approx(WayLooks.seat_depth({"near": -0.1, "opening": {"depth": 1.3}}), -0.2) and is_equal_approx(WayLooks.seat_depth({"opening": {"depth": 1.3}}), 1.3),

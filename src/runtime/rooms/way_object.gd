@@ -1111,7 +1111,7 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 			cover_cut(row_in, f, bay, bay_size(bay))
 	var leaf: Dictionary = seated_leaf(row_in, f)
 	var kind: String = str(leaf.get("kind", ""))
-	if WayRecords.hangs_own_gate(row_in):
+	if WayRecords.hangs_own_gate(row_in, f):
 		own_gate_mesh(TypedRead.dict(leaf, "hung"))
 		return
 	if not str(leaf.get("file", "")).is_empty():
@@ -1322,7 +1322,7 @@ func leaf_node() -> Node3D:
 	node.name = LEAF_NODE
 	node.set_meta(LEAF_KIND, kind)
 	add_child(node)
-	if WayRecords.hangs_own_gate(row):
+	if WayRecords.hangs_own_gate(row, face):
 		hang_own_gate(node, TypedRead.dict(leaf, "hung"))
 		return node
 	var pivot: String = str(leaf.get("pivot", "left"))

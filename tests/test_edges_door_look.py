@@ -109,6 +109,12 @@ class TheLeafOfASideDoor(unittest.TestCase):
         look = door_look.of(facts({"named": "gate", "cover": "rocks", "secret": True}, side_kind="stone", kit=KIT, city_gate=True))
         self.assertEqual((look["leaf"], look["material"], look["cover"], look["found_leaf"]), ("none", "", "", ""))
 
+    def test_a_gate_of_the_towns_own_ring_hangs_its_leaves_whatever_the_wall_and_stays_itself_once_found(self):
+        for side in ({"side_kind": "stone", "kit": KIT}, {"side_kind": "fence"}, {"side_kind": "rock"}):
+            look = door_look.of(facts({"named": "gate", "secret": True}, own_gate=True, **side))
+            self.assertEqual((look["leaf"], look["material"], look["found_leaf"]), ("timber_gate", "timber", ""))
+        self.assertEqual(leaf(facts({"named": "gate"}, own_gate=True, hand_open=True)), "none")
+
     def test_a_hand_stated_plank_wins_over_the_kit(self):
         self.assertEqual(leaf(facts({"leaf_said": "plank"}, side_kind="stone", kit=KIT)), "plank")
 

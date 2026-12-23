@@ -2165,7 +2165,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             continue
         own_gates = {f: course_face.get("%s:%s|" % (face.get("room", ""), face.get("dir", ""))) or course_face.get(key) for f, face in faces.items()}
         gate = next((info for info in own_gates.values() if info), None)
-        gates = {f: info or gate for f, info in own_gates.items()} if gate else {}
+        gates = {f: info or gate for f, info in own_gates.items() if not faces[f].get("leafless")} if gate else {}
         ways_through = {info["gate"] for info in gates.values()} - {""}
         frame_ways.update(dict.fromkeys(ways_through, key))
         concealed = concealing(faces)
@@ -2181,7 +2181,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         if ring_faces:
             first = ring_faces[0]
             for f in faces:
-                if walls[f] == "none":
+                if walls[f] == "none" and not faces[f].get("leafless"):
                     walls[f], fams[f], own[f] = walls[first], fams[first], own[first]
         hinge = None
         if leaf_row(row):
@@ -2222,12 +2222,12 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         if ring_faces:
             view_frame = str(faces[ring_faces[0]].get("frame") or "")
             for f in faces if view_frame else ():
-                if f not in ring_faces:
+                if f not in ring_faces and not faces[f].get("leafless"):
                     answers[key]["faces"][f]["frame"] = view_frame
         if ring_faces and str(((row.get("frame") or {}).get("kind")) or "") == "gate_towers":
             answers[key]["frame"] = {"kind": "none", "file": "", "piece": ""}
         ring_covers(faces, answers[key]["faces"], gates, own_bays(key, faces, pieces, recs, home, entrances) if gates else {})
-        hung = ring_gate(faces, gates) if gates and leaf_row(row) else None
+        hung = ring_gate(faces, gates) if gates and (row.get("leaf") or {}).get("kind", "none") not in ("none", "") else None
         if hung:
             answers[key]["hung"] = hung
         for f, flanks in flanked.items():
