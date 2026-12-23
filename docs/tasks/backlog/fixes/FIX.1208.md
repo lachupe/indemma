@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "The found tool's deck_pair() and lean() give the bake's answers from one owner or a parity fixture"}
+topic_plan: "self"
+fast_check: "test_bridge_one_owner.py"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1208 — The found tool's GDScript way rules keep their own bridge-only deck_pair() and lean(), apart from the bake's deck_of()
