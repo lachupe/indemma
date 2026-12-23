@@ -1,8 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-#   ./run.sh --headless --script tests/way_out_labels_smoke.gd
-
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 
 const HOLDER: String = "ExitWayOut_"
