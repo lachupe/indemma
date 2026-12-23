@@ -14,6 +14,9 @@ const PASSAGE_WIDTH: float = 2.2
 const PASSAGE_FROM: float = 3.6
 const PASSAGE_TO: float = 0.9
 const PASSAGE_RISE: float = 1.5
+const PASSAGE_TUCK: float = 0.05
+const PASSAGE_SUNK: float = 0.4
+const TREAD_TOP: float = 0.06
 const STEP_STONE := Color(0.47, 0.46, 0.43)
 const STEP_DARK := Color(0.08, 0.09, 0.09)
 const SETTINGS: String = "user://exit-lines.cfg"
@@ -29,6 +32,7 @@ var lines_inside: bool = false
 var persist: bool = true
 
 var _boxes: Dictionary[Vector3, BoxMesh] = {}
+var _laid: Dictionary[String, ArrayMesh] = {}
 var _window: MapWindow = null
 var _version: int = -1
 var _current: String = ""
@@ -211,7 +215,11 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 				BakedRooms.flag(window.catalogue, id, "bridge") and layout.rect_of(id).intersects(layout.rect_of(to))
 				and FrameLandFile.sheet_room(layout, to)))
 		if storeys != 0 and not river_drop:
-			build_passage(node, door, normal, along, storeys > 0)
+			var view: MapRoomView = window.views.get(id)
+			if built(view):
+				build_flight(node, view, side, door, storeys > 0)
+			else:
+				build_passage(node, door, normal, along, storeys > 0)
 	else:
 		var anchor: Dictionary = window.places(id).get("exit:" + direction, {})
 		if anchor.is_empty():
@@ -262,6 +270,94 @@ func build_passage(node: Node3D, door: Vector3, normal: Vector3, along: Vector3,
 		else:
 			DrawReach.none(tread)
 		flight.add_child(tread)
+
+static func built(view: MapRoomView) -> bool:
+	return view != null and WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock()) == WayShape.FINISHED
+
+static func opening(view: MapRoomView, side: int, door: Vector3) -> Vector2:
+	var at: float = -door.dot(Vector3.UP.cross(RectIndex.side_normal(side)))
+	var found := Vector2(at - PASSAGE_WIDTH * 0.5, at + PASSAGE_WIDTH * 0.5)
+	var nearest: float = INF
+	for span: Dictionary in TypedRead.arr(RoomBuild.side(view, side), "stretches"):
+		if not TypedRead.text(span, "kind") in ["gate", "gap"]:
+			continue
+		var run := Vector2(TypedRead.num(span, "from"), TypedRead.num(span, "to"))
+		var off: float = absf((run.x + run.y) * 0.5 - at)
+		if off < nearest:
+			nearest = off
+			found = run
+	return found
+
+func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, rising: bool) -> void:
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var across: Vector3 = Vector3.UP.cross(normal)
+	var hole: Vector2 = opening(view, side, door)
+	var wide: float = hole.y - hole.x + PASSAGE_TUCK * 2.0
+	var flight := Node3D.new()
+	flight.name = "Passage"
+	flight.set_meta("rising", rising)
+	flight.transform = Transform3D(Basis(across, Vector3.UP, normal), normal * door.dot(normal) - across * (hole.x + hole.y) * 0.5)
+	node.add_child(flight)
+	var stone: Color = view.wall_rock(view.masonry if WallKits.packs().has(view.masonry) else "worked")
+	if rising:
+		lay_rising(flight, view, wide, stone)
+	else:
+		lay_falling(flight, view, wide, stone)
+
+func lay_rising(flight: Node3D, view: MapRoomView, wide: float, stone: Color) -> void:
+	var size := Vector2(wide, PASSAGE_FROM - PASSAGE_TO)
+	var foot: float = floor_span(flight, view, wide, -PASSAGE_FROM, -PASSAGE_FROM).y
+	var bottom: float = floor_span(flight, view, wide, -PASSAGE_FROM, 0.0).x - PASSAGE_SUNK
+	var of_kit: bool = KitStair.draws(view.wall_kit, "stairs", "stone", WayShape.FINISHED, PASSAGE_RISE, size, true)
+	var count: int = KitStair.steps(PASSAGE_RISE, size.y)
+	var tread: float = size.y / count
+	var rise: float = PASSAGE_RISE / count
+	var under: float = rise * 0.1 if of_kit else 0.0
+	for step: int in range(count):
+		var from: float = -PASSAGE_FROM + tread * step
+		lay_block(flight, wide, Vector2(from, from + tread), Vector2(bottom, foot + rise * (step + 1) - under), stone)
+	lay_block(flight, wide, Vector2(-PASSAGE_TO, 0.0), Vector2(bottom, foot + PASSAGE_RISE), stone)
+	if not of_kit:
+		return
+	var key: String = "%s|%.3f" % [view.wall_kit, wide]
+	if not _laid.has(key):
+		_laid[key] = KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size)
+	var parts := MeshInstance3D.new()
+	parts.name = "StairParts"
+	parts.mesh = _laid[key]
+	parts.position = Vector3(0.0, foot, -(PASSAGE_FROM + PASSAGE_TO) * 0.5)
+	parts.material_override = view.kit_material(KitStair.parts_of(view.wall_kit)[0])
+	DrawReach.cast(parts)
+	flight.add_child(parts)
+
+func lay_falling(flight: Node3D, view: MapRoomView, wide: float, stone: Color) -> void:
+	var tread: float = PASSAGE_FROM / PASSAGE_STEPS
+	for step: int in range(PASSAGE_STEPS):
+		var from: float = -PASSAGE_FROM + tread * step
+		var level: Vector2 = floor_span(flight, view, wide, from, from + tread)
+		var share: float = float(step + 1) / PASSAGE_STEPS
+		DrawReach.none(lay_block(flight, wide, Vector2(from, from + tread), Vector2(level.x - PASSAGE_SUNK, level.y + TREAD_TOP), stone.lerp(STEP_DARK, share)))
+
+static func floor_span(flight: Node3D, view: MapRoomView, wide: float, from: float, to: float) -> Vector2:
+	var found := Vector2(INF, -INF)
+	for along: float in [from, (from + to) * 0.5, to]:
+		for aside: float in [-wide * 0.5, 0.0, wide * 0.5]:
+			var height: float = DrawnGround.in_room(view, flight.transform * Vector3(aside, 0.0, along))
+			if is_finite(height):
+				found = Vector2(minf(found.x, height), maxf(found.y, height))
+	return found if is_finite(found.x) else Vector2.ZERO
+
+func lay_block(flight: Node3D, wide: float, along: Vector2, heights: Vector2, colour: Color) -> MeshInstance3D:
+	var size := Vector3(wide, heights.y - heights.x, along.y - along.x)
+	if not _boxes.has(size):
+		_boxes[size] = ShapeLibrary.make_box(size)
+	var block := MeshInstance3D.new()
+	block.mesh = _boxes[size]
+	block.position = Vector3(0.0, (heights.x + heights.y) * 0.5, (along.x + along.y) * 0.5)
+	block.material_override = WayMaterial.over(Palette.shade(null, colour, 0.0, 0.0, Palette.DETAIL_ROCK), WayMaterial.STONE)
+	DrawReach.cast(block)
+	flight.add_child(block)
+	return block
 
 func assert_targets(window: MapWindow) -> void:
 	var wanted: Array[Node3D] = []

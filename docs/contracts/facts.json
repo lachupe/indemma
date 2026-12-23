@@ -6731,6 +6731,7 @@
    "record": "data/house_kit/dwarven_stairs.json",
    "readers": [
     "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/features/far_ways.gd",
     "src/runtime/rooms/cave_kit.gd"
    ],
    "mirrors": [],
@@ -6740,6 +6741,22 @@
    ],
    "drawn_check": "tests/kit_stair_smoke.gd lays the parts for every footprint and climb the dwarven rooms have and measures them against the way",
    "ticket": "FEAT.729",
+   "state": "settled"
+  },
+  {
+   "id": "way.far_flight",
+   "sees": "how wide the flight in a side's doorway to a room on another storey is, and what it is made of: in a finished room (WayShape.finish()) the opening of the room's own wall on that side (RoomBuild.side(), the gate or gap stretch nearest the way), jamb to jamb and through the wall to the side's line, solid to under the drawn floor, in the stone of the room's wall kit, with the dwarven kits' step, cheek and newel where they lay a stair (way.kit_stair); a natural or hewn room keeps the plain steps",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/features/far_ways.gd:build_flight",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/far_ways_smoke.gd"
+   ],
+   "drawn_check": "tests/far_ways_smoke.gd flight_checks() measures the drawn flight against the opening for four kits, four sides, both ways",
+   "ticket": "FIX.1590",
    "state": "settled"
   },
   {
