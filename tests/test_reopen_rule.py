@@ -45,7 +45,7 @@ class ReopenRule(unittest.TestCase):
         self.git("commit", "-qm", message)
         return self.git("rev-parse", "HEAD")
 
-    def branch(self, name, ident, files, later=None):
+    def branch(self, name, ident, files, later=None, merge="--no-ff"):
         self.git("checkout", "-q", "-b", name, self.base)
         self.commit("work", files)
         self.git("commit", "-q", "--allow-empty", "-m", f"names\n\nFixes: {ident}")
@@ -53,7 +53,7 @@ class ReopenRule(unittest.TestCase):
             self.commit("more", later)
         tip = self.git("rev-parse", "HEAD")
         self.git("checkout", "-q", "main")
-        self.git("merge", "-q", "--no-ff", "-m", f"Merge {name}", name)
+        self.git("merge", "-q", merge, "-m", f"Merge {name}", name)
         return tip
 
     def judge(self, rooms_after, tied=None):
@@ -97,6 +97,22 @@ class ReopenRule(unittest.TestCase):
         self.branch("fix/second", "FIX.1", {WINDOW: "1"})
         self.commit("bake", {land_stages.BAKED_WORLD: "1"})
         self.assertEqual(self.judge({"11": ["a"], "22": ["b"]}), {"FIX.1": False})
+
+    def test_a_fast_forwarded_branch_is_judged_by_its_own_work(self):
+        for ident, files, word in (("FIX.1", {WINDOW: "1"}, {}), ("FIX.1", {LAYOUT: "1"}, {"FIX.1": False})):
+            with self.subTest(files=files):
+                self.git("reset", "-q", "--hard", self.base)
+                name = f"fix/first-{len(word)}"
+                self.branch(name, ident, files, merge="--ff")
+                self.branch(f"fix/beside-{len(word)}", "FIX.9", {LAYOUT + ".more": "1", "bake/x.py": "1"})
+                self.commit("bake", {land_stages.BAKED_WORLD: "1"})
+                self.assertEqual(self.judge({"11": ["a"], "22": ["b"]}), word)
+
+    def test_a_commit_on_the_landing_is_judged_by_its_own_work(self):
+        self.branch("fix/layout", "FIX.2", {LAYOUT: "1"})
+        self.commit("window\n\nFixes: FIX.1", {WINDOW: "1"})
+        self.commit("bake", {land_stages.BAKED_WORLD: "1"})
+        self.assertEqual(self.judge({"11": ["a"], "22": ["b"]}), {"FIX.2": False})
 
     def test_a_tied_ticket_follows_the_work_of_its_root(self):
         window = self.branch("fix/window", "FIX.1", {WINDOW: "1"})

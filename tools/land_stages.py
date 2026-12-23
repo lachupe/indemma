@@ -203,32 +203,41 @@ def branch_files(root: Path, base: str, sha: str) -> set[str]:
     return {line for line in git(root, "log", "--format=", "--name-only", f"{base}..{sha}").split("\n") if line.strip()}
 
 
-def merged_tips(root: Path, base: str, head: str, shas: list[str]) -> list[str]:
-    """Per commit of `shas`: the tip of the branch that brought it into base..head (the innermost merge whose merged side holds
-    it), so work committed after the trailer counts; `head` where no merge brought it."""
-    merges = [line.split() for line in git(root, "rev-list", "--topo-order", "--reverse", "--merges", "--parents", f"{base}..{head}").splitlines()]
-    tips = []
-    for sha in shas:
-        for _, into, *sides in merges:
-            side = next((s for s in sides if task_index.is_ancestor(root, sha, s)), "")
-            if side and not task_index.is_ancestor(root, sha, into):
-                tips.append(side)
-                break
+def work_files(root: Path, base: str, head: str, shas: list[str]) -> set[str]:
+    """The files of the branches that brought the commits `shas` into base..head. A branch is the merged side of the innermost
+    merge that brought the commit, up to its tip, so work committed after a trailer counts; a commit no merge brought (a
+    fast-forward, a commit on the landing) belongs to the unbroken run of plain commits around it."""
+    def parents(*order: str) -> list[list[str]]:
+        return [line.split() for line in git(root, "rev-list", "--reverse", "--parents", *order, f"{base}..{head}").splitlines()]
+
+    merges, runs = parents("--topo-order", "--merges"), [[]]
+    for sha, *before in parents("--first-parent"):
+        if len(before) == 1:
+            runs[-1].append((sha, before[0]))
         else:
-            tips.append(head)
-    return tips
+            runs.append([])
+    files: set[str] = set()
+    for sha in shas:
+        side = next((s for _, into, *sides in merges for s in sides
+                     if task_index.is_ancestor(root, sha, s) and not task_index.is_ancestor(root, sha, into)), "")
+        if side:
+            files |= branch_files(root, base, side)
+        for run in runs:
+            if sha in {one for one, _ in run}:
+                files |= branch_files(root, run[0][1], run[-1][0])
+    return files
 
 
 BAKED_WORLD = "data/world/manifest.json"
 
 
-def not_baked(root: Path, base: str, head: str, tips: list[str]) -> str:
-    """Why the package's room prints say nothing against the ticket whose work stands at `tips`, "" when they do. An unchanged
+def not_baked(root: Path, base: str, head: str, files: set[str]) -> str:
+    """Why the package's room prints say nothing against the ticket whose work changed `files`, "" when they do. An unchanged
     print is a failed fix only where the landing base..head carries a new bake and that work changed something the bake reads."""
     if not git(root, "diff", "--name-only", base, head, "--", BAKED_WORLD).strip():
         return "the landing baked nothing"
     import landing_kind  # noqa: PLC0415
-    rows = [(path, False) for path in sorted(set().union(*(branch_files(root, base, tip) for tip in tips)))]
+    rows = [(path, False) for path in sorted(files)]
     if landing_kind.decide(rows, bake_kind=landing_kind.bake_kinds(root), rule_files=landing_kind.rules(root))["bake"]:
         return ""
     return "its work changes nothing the bake reads"

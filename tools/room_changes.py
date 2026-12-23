@@ -420,14 +420,14 @@ def main(argv: list[str] | None = None) -> int:
             print("room prints: the two prints are of different formats (%s, %s): no word for any ticket"
                   % (read[1].get(FORMAT_KEY, "none"), read[2].get(FORMAT_KEY, "none")))
         result = judge(read[0].get("tickets", {}), read[1], read[2], head[:12], changes_dir(), set(landed),
-                       lambda ident: land_stages.not_baked(ROOT, base, head, land_stages.merged_tips(ROOT, base, head, landed[ident])))
+                       lambda ident: land_stages.not_baked(ROOT, base, head, land_stages.work_files(ROOT, base, head, landed[ident])))
         for ident, value in sorted(result.items()):
             print(f"{ident}: {'changed' if value else 'UNCHANGED'}")
         tips = {e["tip"] for e in read[0].get("tied", {}).values()
                 if git(ROOT, "merge-base", "--is-ancestor", e["tip"], head, check=False).returncode == 0}
         planned_tied = read[0].get("tied", {})
         tied = judge_tied(planned_tied, read[1], read[2], head[:12], changes_dir(), args.package, tips,
-                          lambda ident: land_stages.not_baked(ROOT, base, head, [planned_tied[ident]["tip"]]))
+                          lambda ident: land_stages.not_baked(ROOT, base, head, land_stages.branch_files(ROOT, base, planned_tied[ident]["tip"])))
         for ident, doc in sorted(tied.items()):
             print(f"{ident}: tied to {doc['root']}: {'changed' if doc['changed'] else 'UNCHANGED'}")
         if args.feed:
