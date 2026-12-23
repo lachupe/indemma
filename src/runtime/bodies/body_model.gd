@@ -116,6 +116,7 @@ static func surrender(view: EntityView) -> void:
 	view.saddle.forget_body()
 	# What lies on the body's meshes is the figure's: the spirit's material and the overlay come off.
 	view.marks.set_spirit(false)
+	view.fader.lift_veil()
 	view.marks.lift_overlay()
 	var body: Node3D = view.model
 	view.remove_child(body)

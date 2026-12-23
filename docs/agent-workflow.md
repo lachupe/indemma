@@ -6,6 +6,30 @@ checked: 2026-12-22
 
 [Standing rules](../AGENTS.md) · [Refinement and closure](agents/issue-tracker.md) · [Manual](manual/README.md)
 
+## Keeping a track on course
+
+The topic lead keeps one discussion open for questions, design and steering. The linked ledger plan holds
+the outcome, constraints, order, open dependencies and next proof. The board points to the current step.
+Each ticket owns the detail and evidence of its ask. Update a stale plan before dispatching from it.
+
+**At start, resume, a change of direction, dispatch, landing or verdict**, use the
+[track check](../skills/session/indemma-track-check/SKILL.md). The lead performs this coordination in the
+current session. It needs no new daemon, second queue or additional authority over releases.
+
+| Responsibility | What to hand on |
+|---|---|
+| Discussion lead | Capture the user's exact decision, what it changes, and what to resume. Questions can be answered without changing priorities. |
+| Track check | Compare the agreed outcome with what shipped and what was actually observed. Select the next ready dependency, owner and proof. Keep blocked work visible. |
+| Worker | Take one bounded ticket with original words, dependencies, owned paths, things to preserve and a short acceptance check. Return the change, evidence and gaps. |
+| Fresh reviewer | Compare the result with the original ask and the track outcome. For a settlement also check the relationships its study names (ADR 0449). Pictures follow the closing rule (ADR 0521). |
+| Release coordinator | Schedule shared resources, integrate gated work and identify the build available for verification. |
+
+Independent ready work can proceed within existing worker limits. A discussion about a future family
+does not interrupt a gate repair. A direction to preserve the gate's exterior changes the repair's
+acceptance immediately. On return from a tangent, state the next action briefly and continue.
+A small change can have one observable success condition and one thing to preserve. Keep required
+review, verification and user decisions. Add checks in proportion to impact and uncertainty.
+
 ## Resume and delegate
 
 - A session in the parent workspace needs `docs/agents/workspace-AGENTS.example.md` installed there as `AGENTS.md`; it

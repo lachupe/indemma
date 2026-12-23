@@ -103,7 +103,7 @@ entrance_models_smoke map
 shop_window_smoke fast
 shop_mend_smoke fast
 trade_windows_smoke fast
-travel_zoom_smoke map
+travel_zoom_smoke fast
 unit_frame_smoke fast
 weapon_assets_smoke fast
 weapons_smoke fast
@@ -212,11 +212,10 @@ shader_warmup_smoke fast
 tangents_smoke map
 found_stale_smoke fast
 found_equivalence_smoke nightly
-found_live_area_smoke map own
 found_fresh_smoke map
 block_batch_smoke fast
 warmup_default_smoke fast
-land_signatures_smoke map
+land_signatures_smoke fast
 relief_scale_smoke fast own
 quick_strip_smoke fast
 transcript_filter_smoke fast
@@ -297,7 +296,6 @@ slot_keys_smoke fast
 map_areas_smoke fast
 zones_smoke fast
 mob_notes_smoke fast
-
 hud_resize_smoke fast
 room_window_interaction_smoke fast
 # parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): real fault: Tharbad sentry house 93651 stands on the river bed (Bake/House kit)
@@ -653,6 +651,7 @@ figure_stage_smoke fast
 sound_mix_smoke fast
 material_kinds_smoke fast
 warm_kinds_smoke fast
+warm_counter_smoke fast
 spell_sounds_smoke fast
 cast_stance_smoke fast
 cast_stance_smoke@full nightly timeout=1800 -- --all

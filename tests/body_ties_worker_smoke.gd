@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-const DIRECT: String = "res://assets/creatures/quaternius/people/Medieval_Woman.gltf"
+const DIRECT: String = "res://assets/creatures/meshy/players/Beorning_Warrior_Female_Meshy.glb"
 const POOLED: Array[String] = [
 	"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb",
 	"res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb",

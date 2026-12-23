@@ -152,6 +152,7 @@ func _ready() -> void:
 	feature_warm.name = "FeatureWarm"
 	feature_warm.through.connect(func(_groups: PackedStringArray) -> void: refresh_lighting())
 	add_child(feature_warm)
+	_shown_words = FeatureGroups.live_words(false)
 	_apply_lighting(GraphicsSettings.live_lighting())
 	add_child(world)
 	sun.name = "Sun"
