@@ -426,7 +426,17 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
   died in it is tried once more, then on safer graphics, always with the warm-up on.
-- Caps: the load is let go only when no kind was shown and no pipeline asked for `SET_CAP_MS` = 300 s (`stalled()`), however long the whole pass takes (ADR 0536); the first view is held at most `VIEW_CAP_MS` = 120 s. A pass is cold with no
+- What opens play: the set through, then the first view's rooms standing (`drawn_whole()`), the land's variants through
+  (`LandBake.compiled()`) and their pipelines through. Every start not proven warm by its stamp holds its first view.
+  No clock ends a wait while anything compiles (ADR 0536). `CompileStall.hung()` alone gives up, for the set, the view and the land:
+  no worker thread in a long run (`WorkerClock.working()`), no pipeline asked for, no marker or round through and no
+  room built, for `MOST_MS` = 300 s counted at most 1 s a look; `UNREAD_MOST_MS` = 30 min where the threads' clocks
+  cannot be read (off Linux). Then the log says "gave up", the kinds waited for, and no stamp is written; a land whose
+  variants never came draws live. From 10 s on the loading line says what is waited for, or that nothing moves.
+- A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
+  the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
+  at that moment is lost. A crash or a kill keeps what the engine saved by itself, every chunk.
+- A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 - Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
@@ -441,7 +451,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - Why a SURFACE compile came in play: `tools/perf_tour.sh --rises` (`tools/lib/surface_rises.gd`; it runs in the tour
   only and writes no table row, because its looks lengthen frames).
   - The walk begins only once the warm-up, the pipeline cache's save after it and the start are over; `RISES_START`
-    says so (`ended`, `kinds`, `capped`, `settled_ms`). After `SET_CAP_MS` + `VIEW_CAP_MS` of waiting the tour ends red
+    says so (`ended`, `kinds`, `capped`, `settled_ms`). After 30 min of waiting the tour ends red
     instead. A skipped warm-up is not waited for.
   - Before each draw it reads the pieces added since the last one. When the counter rises it looks over the whole tree,
     prints a `SURFACE_RISE` line with the kinds the warm-up lacks and their scripts, and tells them to the owner of

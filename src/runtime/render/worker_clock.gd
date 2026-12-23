@@ -55,21 +55,9 @@ func compiled() -> bool:
 	if _thread_ran.size() != _stats.size():
 		restart()
 		return false
-	var now: int = Time.get_ticks_msec()
-	var at: int = Time.get_ticks_usec()
-	var span: int = at - _looked_usec
-	if span >= LOOK_USEC:
-		for index: int in range(_stats.size()):
-			var ran: int = _runnable_usec(index)
-			if ran < 0:
-				return true
-			if float(ran - _thread_ran[index]) / float(span) < RUN_SHARE:
-				_thread_since[index] = now
-			_thread_ran[index] = ran
-			if now - _thread_since[index] >= LONG_MS:
-				_long_ms = now
-		_looked_usec = at
-	return now - _long_ms >= CLEAR_MS
+	if not _look():
+		return true
+	return Time.get_ticks_msec() - _long_ms >= CLEAR_MS
 
 func through() -> bool:
 	if _stats.is_empty():
@@ -77,22 +65,34 @@ func through() -> bool:
 	if _thread_ran.size() != _stats.size():
 		restart()
 		return false
-	if _broke.size() != _stats.size():
-		_broke.resize(_stats.size())
-		_broke.fill(0)
+	return not _look() or not _broke.has(0)
+
+func working() -> bool:
+	if _stats.is_empty():
+		return false
+	if _thread_ran.size() != _stats.size():
+		restart()
+		return false
+	return _look() and in_long_runs() > 0
+
+func _look() -> bool:
+	var now: int = Time.get_ticks_msec()
 	var at: int = Time.get_ticks_usec()
 	var span: int = at - _looked_usec
-	if span >= LOOK_USEC:
-		for index: int in range(_stats.size()):
-			var ran: int = _runnable_usec(index)
-			if ran < 0:
-				return true
-			if float(ran - _thread_ran[index]) / float(span) < RUN_SHARE:
-				_broke[index] = 1
-				_thread_since[index] = Time.get_ticks_msec()
-			_thread_ran[index] = ran
-		_looked_usec = at
-	return not _broke.has(0)
+	if span < LOOK_USEC:
+		return true
+	for index: int in range(_stats.size()):
+		var ran: int = _runnable_usec(index)
+		if ran < 0:
+			return false
+		if float(ran - _thread_ran[index]) / float(span) < RUN_SHARE:
+			_broke[index] = 1
+			_thread_since[index] = now
+		_thread_ran[index] = ran
+		if now - _thread_since[index] >= LONG_MS:
+			_long_ms = now
+	_looked_usec = at
+	return true
 
 func unbroken() -> int:
 	return _broke.count(0)

@@ -263,7 +263,7 @@ func the_walk_waits_for_the_start() -> void:
 	warm.total = 7
 	warm.capped = true
 	check(SurfaceRises.start_words(warm, 0).contains("kinds=5/7") and SurfaceRises.start_words(warm, 0).contains("capped=1"),
-		"the start line shows a pass its time cap ended: %s" % SurfaceRises.start_words(warm, 0))
+		"the start line shows a pass that gave up: %s" % SurfaceRises.start_words(warm, 0))
 	warm.free()
 
 

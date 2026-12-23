@@ -1,7 +1,7 @@
 extends RefCounted
 
 const NAMED_MOST: int = 8
-const WAIT_MOST_MS: int = ShaderWarmup.SET_CAP_MS + ShaderWarmup.VIEW_CAP_MS
+const WAIT_MOST_MS: int = 1800000
 
 var label: String = ""
 var frames: Dictionary[String, int] = {"added": 0, "late": 0, "both": 0, "other": 0, "quiet": 0, "with_new": 0, "without_new": 0}

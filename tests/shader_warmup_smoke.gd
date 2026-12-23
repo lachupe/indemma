@@ -451,10 +451,10 @@ func pass_spreads() -> void:
 	if warmup.worst_script_usec / 1000.0 > 2.0 * SCRIPT_MS:
 		print("WARNING: a warm-up frame's own script took %.1f ms, over twice %.0f ms" % [warmup.worst_script_usec / 1000.0, SCRIPT_MS])
 	check(warmup.progress()["active"] and not warmup.holding_load(), "it stays up for the view, holding the load no longer")
-	# Not cold (as headless, where nothing compiles; said so here for a run that draws): the view is not hidden.
 	warmup.cold = false
 	warmup.view_opening(root)
-	check(not warmup.holding_view() and not root.disable_3d, "a view opened after a pass that was not cold is not hidden")
+	check(warmup.holding_view() and root.disable_3d, "a start not proven warm by its stamp holds its first view, whatever the set's time said")
+	warmup.view_built(true)
 	frames = 0
 	var tail_seen: bool = false
 	while warmup.progress()["active"] and frames < 2000:

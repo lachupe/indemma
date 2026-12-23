@@ -38,7 +38,7 @@ const SLOW_STEP_MS: int = 20000
 const TICK: float = 0.25
 ## The title's widest words, for its fixed width (guide 5.6: nothing on the line changes width while it shows).
 const TITLES: PackedStringArray = ["Starting Indemma · 100 %", "Loading the map · 100 %", "Settling · 100 % · you can move",
-	"The map did not load"]
+	"Preparing the view · 100 %", "The map did not load"]
 ## Where the steps are read from (bind()).
 var monitor: StartupMonitor
 ## What the line stands above in play: the action bar's row, Target and Door lines included (set by MapExplorer). While
@@ -296,7 +296,9 @@ func refresh() -> void:
 		_since_settled = -1.0
 		HudStyle.tint(line, &"text_dim")
 		var percent: int = int(floor(_shown * 100.0))
-		if loaded:
+		if loaded and TypedRead.flag(shot, "world_held", false):
+			title.text = "Preparing the view · %d %%" % percent
+		elif loaded:
 			title.text = "Settling · %d %% · you can move" % percent
 		else:
 			title.text = ("Starting Indemma · %d %%" if booted else "Loading the map · %d %%") % percent
@@ -329,8 +331,6 @@ func refresh() -> void:
 	set_process(visible)
 	place()
 
-## The line's words for the step `id` (L1, L2): its name and its count where it has one, no developer's figures (those
-## stay in Details); after SLOW_STEP_MS, "· first start only".
 static func bar_words(shot: Dictionary, id: String) -> String:
 	for step: Dictionary in shot.get("stages", []):
 		if str(step.get("id", "")) != id:
@@ -342,7 +342,10 @@ static func bar_words(shot: Dictionary, id: String) -> String:
 			words += " · %s / %s" % [StartupMonitor.grouped(done), StartupMonitor.grouped(total)]
 		elif done > 0:
 			words += " · %s" % StartupMonitor.grouped(done)
-		if TypedRead.int_of(step, "elapsed_ms", 0) >= SLOW_STEP_MS:
+		var waits: String = TypedRead.text(step, "waits")
+		if not waits.is_empty():
+			words += " · " + waits
+		elif TypedRead.int_of(step, "elapsed_ms", 0) >= SLOW_STEP_MS:
 			words += " · first start only"
 		return words
 	return ""

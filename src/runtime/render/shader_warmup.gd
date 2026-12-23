@@ -75,8 +75,8 @@ const WALK: String = "user://warm_walk.json"
 ## Where the stage stands: far under and far beside everything a window draws, so that no camera of the game sees it
 ## and the rooms are not in its sun's shadow passes.
 const STAGE_AT := Vector3(-90000.0, -3000.0, -90000.0)
-const SET_CAP_MS: int = 300000
-const VIEW_CAP_MS: int = 120000
+const LEAVE_MOST_MS: int = 30000
+const LEAVE_QUIET_MS: int = 10000
 ## A pass is cold (cold_by()) where no stamp of a pass gone through exists for this device (a first start, a new
 ## driver), or where the engine's shader cache (rendering/shader_compiler/shader_cache/enabled) gained a file during
 ## the set (some shader was compiled from its source: a new Godot, a changed shader). The time a pipeline took is no
@@ -290,6 +290,11 @@ var _since_ms: int = 0
 var _asked_since: int = 0
 var _settle: bool = false
 var _wait: CompileWait = null
+var threads: WorkerClock = null
+var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
+var _hold_stall: CompileStall = CompileStall.new()
+var _view_made: int = 0
+var _leaving_since_ms: int = -1
 var _marker_wait: int = 0
 var _after_mark: Stage = Stage.OFF
 var _wait_since_ms: int = 0
@@ -300,8 +305,6 @@ var _materials: Dictionary[String, Material] = {}
 var _held: Array[Resource] = []
 var _meshes: Dictionary[String, Mesh] = {}
 var _started_ms: int = 0
-var _moved_ms: int = 0
-var _moved_mark: Vector2i = Vector2i.ZERO
 var _made: int = 0
 var _pipelines0: int = 0
 var _last_usec: int = 0
@@ -966,8 +969,7 @@ func begin(force: bool = false) -> void:
 	_kick.append_array(unlisted(_kick))
 	if pass_mode == Pass.PLAIN:
 		_kick.clear()
-	_wait = CompileWait.new()
-	_wait.cap_ms = VIEW_CAP_MS
+	_wait = CompileWait.new(threads)
 	var observed: Dictionary = stamp_now()
 	report_shader("plan", "kinds=%d excluded=%d view=%s cache_files=%d" % [total, dropped, observed["view"], observed["shader_cache_files"]])
 	_cache_files0 = int(observed["shader_cache_files"])
@@ -1130,9 +1132,6 @@ func _free_view() -> void:
 func holding_load() -> bool:
 	return stage != Stage.OFF and (not set_done or stage == Stage.CLEAR)
 
-## The view is being opened (the frame that builds the window's first rooms): on a cold start the root's 3D goes off
-## until they are compiled (see the header), or with Hold.HIDDEN its camera sees nothing of them; with Hold.NONE, and
-## after the plain pass, it opens as after a warm one. `viewport` is the root's.
 func view_opening(viewport: Viewport, device: bool = RenderingServer.get_rendering_device() != null) -> void:
 	report_shader("view_open", "stage=%s cold=%s" % [Stage.keys()[stage], cold])
 	_view_opened = true
@@ -1140,7 +1139,7 @@ func view_opening(viewport: Viewport, device: bool = RenderingServer.get_renderi
 		play.start()
 	if stage != Stage.AWAIT_VIEW:
 		return
-	if cold and not let_in_pressed and viewport != null and hold != Hold.NONE and pass_mode == Pass.BACKGROUND:
+	if holds_first_view() and viewport != null:
 		_hidden = viewport
 		if hold == Hold.HIDDEN:
 			_stepping = false
@@ -1150,7 +1149,9 @@ func view_opening(viewport: Viewport, device: bool = RenderingServer.get_renderi
 		else:
 			_hidden.disable_3d = true
 		_view_built = false
-		_hold_started_ms = Time.get_ticks_msec()
+		_view_made = 0
+		_hold_stall.restart()
+		_hold_started_ms = int(clock_ms.call())
 		_since_ms = _hold_started_ms
 		_asked_since = CompileWait.pipelines_asked()
 		_wait_since_ms = _hold_started_ms
@@ -1161,9 +1162,12 @@ func view_opening(viewport: Viewport, device: bool = RenderingServer.get_renderi
 		_wait_frames = 0
 		stage = Stage.CLOSE
 
-## Told once a frame while the first view is held: whether its rooms are all built.
-func view_built(built: bool) -> void:
+func holds_first_view() -> bool:
+	return not warm_start and not let_in_pressed and hold != Hold.NONE and pass_mode == Pass.BACKGROUND
+
+func view_built(built: bool, made: int = 0) -> void:
 	_view_built = built
+	_view_made = made
 
 ## Whether the first view is held: drawn with the root's 3D off, or to a camera that sees none or only the nearest
 ## of it yet.
@@ -1262,14 +1266,21 @@ func _say_step(word: String, far: float, frame_ms: float) -> void:
 		seen[0], seen[1], seen[2], frame_ms, Time.get_ticks_msec() - _started_ms, pipelines_all()])
 	say_now(step_lines[step_lines.size() - 1])
 
-## How the pass stands, in the shape of MapLighting.warm_progress() for StartupMonitor.follow_graphics(): `left` the
-## kinds not shown yet; `piece` what is waited for and since when; `cold` whether its pipelines were compiled (true)
-## or came from the caches; `holding` whether the first view is held (the world not drawn yet).
 func progress() -> Dictionary:
 	var waiting: bool = stage in [Stage.MARK, Stage.HOLD, Stage.OPEN, Stage.STEP]
 	return {"active": stage != Stage.OFF, "left": _queue.size() + _batch.size() + _showing.size() + _later.size(), "warmed": begun, "wanted": true,
-		"piece": _piece, "piece_ms": Time.get_ticks_msec() - _wait_since_ms if waiting else 0, "capped": capped,
-		"counted": false, "pipelines": pipelines_all(), "cold": cold or _cold_so_far(), "holding": holding_view()}
+		"piece": _piece, "piece_ms": int(clock_ms.call()) - _wait_since_ms if waiting else 0, "capped": capped, "hung": capped,
+		"counted": false, "pipelines": pipelines_all(), "cold": cold or _cold_so_far(), "holding": holding_view(),
+		"building": stage == Stage.HOLD, "beside": maxi(_batch.size() - 1, 0) if stage == Stage.MARK else 0,
+		"still_ms": still_ms(), "still_most_ms": CompileStall.most_ms(_wait == null or _wait.clock().readable())}
+
+func still_ms() -> int:
+	match stage:
+		Stage.MARK:
+			return _wait.stall.still_ms if _wait.begun() else 0
+		Stage.HOLD:
+			return _hold_stall.still_ms
+	return 0
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
@@ -1287,11 +1298,12 @@ func process_frame_work(_delta: float) -> void:
 		count_play(play.read(), frame_ms)
 	if seal.running():
 		_tick_seal()
+	if leaving():
+		return
 	if _released_frames >= 0:
 		_after_release(frame_ms)
 	if stage != Stage.OFF:
 		frames += 1
-		# The frame that has just ended was the last step's.
 		if frame_ms > worst_frame_ms and frames > 1:
 			worst_frame_ms = frame_ms
 			worst_frame_in = _step_name
@@ -1300,8 +1312,6 @@ func process_frame_work(_delta: float) -> void:
 			if frame_ms >= OUT_OF_SIGHT_MS.x and frame_ms <= OUT_OF_SIGHT_MS.y:
 				out_of_sight_frames += 1
 		if trace and (frame_ms > 50.0 or _step_name != _traced):
-			# `--warm-trace`: a line for every frame over 50 ms and every change of step, the frame's length being the
-			# last step's.
 			print("WARM t=%d frame_ms=%.0f after=[%s] shown=%d/%d left=%d asked=%d all=%d piece=%s" % [Time.get_ticks_msec() - _started_ms,
 				frame_ms, _step_name, shown, total, _queue.size(), CompileWait.pipelines_asked(), pipelines_all(), _piece])
 			_traced = _step_name
@@ -1312,26 +1322,20 @@ func process_frame_work(_delta: float) -> void:
 		_mask()
 		worst_script_usec = maxi(worst_script_usec, Time.get_ticks_usec() - began)
 
-func stalled(now: int, mark: Vector2i) -> bool:
-	if mark != _moved_mark or _moved_ms < _started_ms:
-		_moved_mark = mark
-		_moved_ms = now
-	return now - _moved_ms > SET_CAP_MS
+func _give_up(before: String) -> void:
+	capped = true
+	var waited: PackedStringArray = []
+	for piece: Node3D in _batch:
+		waited.append(kind_id(piece.get_meta(&"warm_kind")))
+	say_now("Shader warm-up: gave up before %s: for %d s no worker thread compiled, no pipeline was asked for and none came through; %d kinds left out; waited for: %s." % [
+		before, CompileStall.most_ms(_wait.clock().readable()) / 1000, _queue.size() + _batch.size() + _showing.size(),
+		", ".join(waited) if not waited.is_empty() else _piece])
 
 func _advance(frame_ms: float) -> void:
-	var now: int = Time.get_ticks_msec()
-	if not set_done and stalled(now, Vector2i(shown, pipelines_all())):
-		capped = true
-		_kick.clear()
-		_queue.clear()
-		_end_set()
-		return
+	var now: int = clock_ms.call()
 	WarmMaterials.unfade(_unfade)
 	match stage:
 		Stage.PUMP:
-			# The view, two frames after the pass began (the program's first frame is long by itself), then two empty
-			# frames of it: the sky and the tone mapping are made, and what the scene's lights ask of every pipeline is
-			# known before the first surface.
 			_wait_frames += 1
 			if _wait_frames == 2 and pass_mode == Pass.PLAIN:
 				_make_plain_stage()
@@ -1365,6 +1369,15 @@ func _advance(frame_ms: float) -> void:
 			elif _wait.through(now):
 				report_shader("wait_timeout" if _wait.timed_out else "wait_end", "next=%s marker_ms=%d quiet_ms=%d shown=%d" % [
 					STAGE_NAMES[_after_mark], _wait.marker_ms, _wait.quiet_ms, shown])
+				if _wait.timed_out:
+					_give_up(STAGE_NAMES[_after_mark])
+					if _after_mark == Stage.OPEN:
+						stage = Stage.OPEN
+						return
+					_kick.clear()
+					_queue.clear()
+					_end_set()
+					return
 				_paced("marker", _wait.marker_ms)
 				_paced("quiet", _wait.quiet_ms)
 				stage = _after_mark
@@ -1415,7 +1428,6 @@ func _advance(frame_ms: float) -> void:
 				_step_name = "showing %d of a batch" % mini(_show, STEP_MOST)
 			if _showing.is_empty():
 				if not _batch.is_empty() and _queue.is_empty():
-					# The last batch, which has had its own wait: shown next.
 					_showing = _batch
 					_batch = []
 				elif not _queue.is_empty():
@@ -1444,8 +1456,6 @@ func _advance(frame_ms: float) -> void:
 					shown += 1
 					_step_name = "making and showing one kind in the main view"
 		Stage.CLEAR:
-			# Hold.HIDDEN: the last pieces shown get their frames of the pass's view, as before the view goes late; then it
-			# and the stage are freed, and only then is the load let on to build the first view.
 			_wait_frames += 1
 			if _wait_frames == 4:
 				_free_view()
@@ -1456,9 +1466,11 @@ func _advance(frame_ms: float) -> void:
 		Stage.HOLD:
 			if let_in_pressed:
 				stage = Stage.OPEN
-			elif _view_built or now - _hold_started_ms > VIEW_CAP_MS:
-				capped = capped or not _view_built
+			elif _view_built:
 				_mark(Stage.OPEN, 2, true)
+			elif _hold_stall.hung(now, Vector2i(CompileWait.pipelines_asked(), _view_made), _wait.clock()):
+				_give_up(STAGE_NAMES[Stage.OPEN])
+				stage = Stage.OPEN
 		Stage.OPEN:
 			held_ms = now - _hold_started_ms
 			if hold == Hold.HIDDEN:
@@ -1477,9 +1489,6 @@ func _advance(frame_ms: float) -> void:
 			_wait_frames = 0
 			stage = Stage.CLOSE
 		Stage.STEP:
-			# Hold.HIDDEN: the world let in, the camera's far plane out by doubling up to its own. Paced as the batches
-			# are shown: the next step in the frame after a step, a wait after a frame that was long. The line before
-			# each step is in the log before the step is drawn.
 			if _showed and frame_ms > SLOW_MS:
 				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
 			_showed = false
@@ -1501,7 +1510,6 @@ func _advance(frame_ms: float) -> void:
 			_showed = true
 			_step_name = "step %d of the first view" % _step_number
 		Stage.CLOSE:
-			# A few frames more of the view, for the pieces shown last; then it goes, and what was made stays held.
 			_wait_frames += 1
 			if _wait_frames >= 4:
 				_close()
@@ -1517,7 +1525,7 @@ func _mark(next: Stage, wait: int, settle: bool = false) -> void:
 	_after_mark = next
 	_marker_wait = wait
 	_settle = settle
-	_wait_since_ms = Time.get_ticks_msec()
+	_wait_since_ms = clock_ms.call()
 	stage = Stage.MARK
 
 ## Whether a batch goes on to the next without waiting for the marker (FIX.821 P2): on a start proven warm by its
@@ -1607,9 +1615,28 @@ func _begin_seal() -> void:
 	if pipeline_cache_state(cache_file()) == "off":
 		write_stamp(stamp_path, sentinel_key, stamp_now())
 		return
+	_save_cache()
+
+func _save_cache() -> void:
 	_chunk_before_seal = ProjectSettings.get_setting(CHUNK_SETTING)
 	ProjectSettings.set_setting(CHUNK_SETTING, PipelineCacheSeal.CHUNK_MB)
 	seal.begin(cache_file())
+
+func leaving() -> bool:
+	return _leaving_since_ms >= 0
+
+func keeps_compiled() -> bool:
+	var now: int = clock_ms.call()
+	if not leaving():
+		if warm_start or (stage == Stage.OFF and not seal.running()) or pipeline_cache_state(cache_file()) == "off":
+			return false
+		_leaving_since_ms = now
+		if seal.running():
+			_end_seal_chunk()
+		seal.in_flight_ms = 0
+		seal.quiet_ms = LEAVE_QUIET_MS
+		_save_cache()
+	return seal.running() and now - _leaving_since_ms <= LEAVE_MOST_MS
 
 func _end_seal_chunk() -> void:
 	ProjectSettings.set_setting(CHUNK_SETTING, chunk_mb if _chunk_raised else (_chunk_own if _chunk_own != null else _chunk_before_seal))
@@ -1618,6 +1645,10 @@ func _tick_seal() -> void:
 	if not seal.tick():
 		return
 	_end_seal_chunk()
+	if leaving():
+		print("Shader warm-up: cut short by the quit after %d of %d kinds; the pipeline cache holds %.1f MB of them for the next start." % [
+			shown, total, maxi(seal.bytes, 0) / 1048576.0])
+		return
 	if seal.bytes < 0:
 		print("Shader warm-up: no pipeline cache was saved after the pass; no stamp, the next start holds the world.")
 		return
@@ -1792,7 +1823,7 @@ func summary() -> String:
 	if dropped > 0:
 		said += "; %d kinds left out with their feature off" % dropped
 	if capped:
-		said += "; stopped by its time cap, the rest compiles when first seen"
+		said += "; given up where nothing compiled any more, the rest compiles when first seen"
 	if held_ms > 0:
 		said += "; the first view held %.1f s for its own" % (held_ms / 1000.0)
 	if steps > 0:

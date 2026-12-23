@@ -313,11 +313,13 @@ func settling() -> bool:
 
 func watch_startup() -> void:
 	startup.view_held = ports.map.loading() and warmup.holding_load()
+	startup.world_held = warmup.holding_view()
 	if ports.map.window() != null:
 		ports.map.window().hold_reach(warmup.holding_view())
 		ports.map.window().starting = startup.is_active()
 	if warmup.holding_view():
-		warmup.view_built(ports.map.window() != null and ports.map.window().drawn_whole())
+		var window: MapWindow = ports.map.window()
+		warmup.view_built(window != null and window.drawn_whole() and land_compiled(), window.created_count if window != null else 0)
 	if startup.is_active():
 		watch_graphics(startup.note_frame())
 		var meshes_ready: bool = true
@@ -379,6 +381,10 @@ func watch_startup() -> void:
 			Watchdog.done(&"load")
 		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
 	startup.poll()
+
+func land_compiled() -> bool:
+	var bake: LandBakeScript = ports.map.terrain.land_bake as LandBakeScript if ports.map.terrain != null else null
+	return bake == null or bake.compiled()
 
 func mask_skipped() -> String:
 	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not MapBake.fits(ports.map.world_surface(), ports.map.catalogue()):

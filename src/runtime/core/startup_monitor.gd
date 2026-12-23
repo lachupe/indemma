@@ -72,8 +72,9 @@ const STAGES: Array[Dictionary] = [
 			+ " it Forward+ compiles as the view first shows things, and these are counted until no more come. Slow on"
 			+ " the first run and after a driver or shader change; later it comes from the cache.",
 		"why": "Compiling shaders for your graphics card: the first start after an update or a shader change, which can"
-			+ " take a few minutes on an integrated one; later starts reuse them. Where they are compiled ahead, the"
-			+ " view opens when they are ready."},
+			+ " take several minutes on an integrated one; later starts reuse them. Where they are compiled ahead, the"
+			+ " view opens when they are ready, however long that takes. If you quit meanwhile, the finished ones are"
+			+ " kept and the next start goes on from there."},
 	{"id": "horizon", "name": "Drawing the horizon", "part": SETTLING,
 		"short": "Far mountains and landmarks · background",
 		"explain": "The mountains and landmarks the eyes see far off, built once per map on a worker thread."},
@@ -92,6 +93,7 @@ const SOURCES: Dictionary[String, String] = {
 	"warm": "from the shader cache",
 	"stopped": "stopped with the load; the rest compile when first seen",
 	"capped": "stopped after its time; the rest compile when first seen",
+	"hung": "given up, because nothing was compiling any more; the rest compile when first seen",
 }
 const DEFAULT_MS: Dictionary[String, int] = {"boot": 2000, "map": 1400, "overlay": 50, "land": 100, "layout": 1000,
 	"ground": 150, "edges": 3000, "view": 1500, "minimap": 3000, "rooms": 3000, "tiles": 8000, "models": 30000, "distant": 3000,
@@ -100,6 +102,7 @@ const TYPICAL_RUNS: int = 20
 const SLOW_MS: int = 1500
 const MOST_GUESSED: float = 0.95
 const FRAME_SLOW_MS: float = 100.0
+const LONG_PIECE_MS: int = 10000
 const QUIET_MS: float = 1500.0
 const COUNT_CAP_MS: float = 300000.0
 const COLD_MS_EACH: float = 40.0
@@ -209,6 +212,7 @@ func tell(id: String, text: String) -> void:
 	_lock.unlock()
 
 var view_held: bool = false
+var world_held: bool = false
 
 var graphics_extra: Dictionary = {}
 
@@ -489,7 +493,7 @@ func snapshot() -> Dictionary:
 		stages.append(row)
 	var shot: Dictionary = {"run": _run, "active": _active, "elapsed_ms": now if not _settled else _settled_ms,
 		"loaded": _loaded, "loaded_ms": _loaded_ms, "settled": _settled, "settled_ms": _settled_ms, "error": _error,
-		"slow_frames": _slow_frames, "worst_ms": _worst_ms, "first_frame_ms": _first_frame_ms, "stages": stages}
+		"world_held": world_held, "slow_frames": _slow_frames, "worst_ms": _worst_ms, "first_frame_ms": _first_frame_ms, "stages": stages}
 	_lock.unlock()
 	return shot
 
@@ -686,21 +690,49 @@ func follow_graphics(warm: Dictionary, frame_ms: float, loading: bool) -> void:
 				var said: PackedStringArray = []
 				if pipelines >= 0:
 					said.append("%s pipelines" % grouped(_pipe_count))
-				if TypedRead.flag(warm, "holding", false):
-					said.append("the world appears once its shaders are ready · %.1f s" % (piece_ms / 1000.0))
-				elif not str(warm.get("piece", "")).is_empty() and piece_ms >= 500:
-					said.append("last: %s %.1f s" % [warm["piece"], piece_ms / 1000.0])
+				var waits: String = waiting_words(warm)
+				if not waits.is_empty():
+					said.append(waits)
 				tell("graphics", " · ".join(said))
+				_note_waiting("graphics", waits if piece_ms >= LONG_PIECE_MS else "")
 			else:
 				var stopped: bool = _warm_left > 0
 				var source: String = "cold" if _warm_cold else "warm"
 				if stopped:
 					source = "capped" if TypedRead.flag(warm, "capped", false) else "stopped"
+					if TypedRead.flag(warm, "hung", false):
+						source = "hung"
 				var extra: Dictionary = {"done": _warm_total - _warm_left, "total": _warm_total, "source": source,
 					"cold_frames": _warm_cold}
 				if pipelines >= 0:
 					extra["pipelines"] = _pipe_count
 				end("graphics", extra)
+
+static func waiting_words(warm: Dictionary) -> String:
+	var piece: String = TypedRead.text(warm, "piece")
+	var piece_ms: int = TypedRead.int_of(warm, "piece_ms", 0)
+	var still: int = TypedRead.int_of(warm, "still_ms", 0)
+	if still >= LONG_PIECE_MS:
+		return "no shader has moved on for %d s; if none does for %d s, the game opens without the rest" % [
+			still / 1000, TypedRead.int_of(warm, "still_most_ms", 0) / 1000]
+	if TypedRead.flag(warm, "building", false):
+		return "the world appears once its rooms are built and their shaders are ready · %.1f s" % (piece_ms / 1000.0)
+	if TypedRead.flag(warm, "holding", false):
+		return "the world appears once its shaders are ready · %.1f s" % (piece_ms / 1000.0)
+	if piece.is_empty() or piece_ms < 500:
+		return ""
+	if piece_ms < LONG_PIECE_MS:
+		return "last: %s %.1f s" % [piece, piece_ms / 1000.0]
+	var beside: int = TypedRead.int_of(warm, "beside", 0)
+	return "still compiling %s%s, %d s so far; the game opens when it is done" % [piece,
+		" and %d more" % beside if beside > 0 else "", piece_ms / 1000]
+
+func _note_waiting(id: String, words: String) -> void:
+	_lock.lock()
+	if _stages.has(id) and str(_stages[id].get("waits", "")) != words:
+		_stages[id]["waits"] = words
+		_dirty = true
+	_lock.unlock()
 
 func _follow_pipelines(state: String, rose: int, frame_ms: float, loading: bool) -> void:
 	if rose > 0 or loading or not _pipe_open:

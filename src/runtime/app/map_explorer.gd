@@ -1082,6 +1082,9 @@ func _notification(what: int) -> void:
 			while KitLoad.reading():
 				await get_tree().process_frame
 			QuitClock.mark("the model reader stopped")
+			while QuitExit.planned() and startup_watch.warmup.keeps_compiled():
+				await get_tree().process_frame
+			QuitClock.mark("the shader warm-up's pipelines are kept")
 			get_tree().quit()
 		editor.confirm_discard(leave, "quit")
 	elif what == NOTIFICATION_PREDELETE:

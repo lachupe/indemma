@@ -15,6 +15,18 @@ class ThroughClock extends WorkerClock:
 	func through() -> bool:
 		return true
 
+class PlantedClock extends WorkerClock:
+	var busy: bool = false
+
+	func readable() -> bool:
+		return true
+
+	func working() -> bool:
+		return busy
+
+	func through() -> bool:
+		return not busy
+
 class UnreadClock extends WorkerClock:
 	func readable() -> bool:
 		return false
@@ -178,20 +190,44 @@ func check_rounds(bake_path: String, sampled_path: String) -> void:
 	await await_until(func() -> bool:
 		Workers.collect_let_go()
 		return Workers.let_go_out() == 0, 10.0, "the markers let go before")
-	var capped := CompileWait.new()
-	capped.cap_ms = 0
+	await check_gives_up()
+
+func check_gives_up() -> void:
+	var record := FeatureWarm.new()
+	var frame: Array[int] = [0]
+	var now: Array[int] = [1000]
+	var threads := PlantedClock.new()
+	threads.busy = true
+	var bake: Node = warm_bake(record, frame)
+	bake.clock_ms = func() -> int: return now[0]
+	bake.wait = CompileWait.new(threads)
 	var gate := Semaphore.new()
 	var blockers: Array[int] = []
 	for index: int in range(OS.get_processor_count() * 2):
 		blockers.append(WorkerThreadPool.add_task(gate.wait, true, "land_bake_held_smoke blocker"))
-	capped.begin_rounds(2, Time.get_ticks_msec() - 1, 0)
-	check(capped.through(), "the cap holds while a round's marker is still queued")
-	check(capped.timed_out and not capped.begun(), "and the wait ends timed out")
-	check_eq(capped.markers_out(), 1, "the queued marker is let go to Workers, not waited on")
+	bake.warm_step()
+	pieces_drawn(bake, frame, "a full pool")
+	for minute: int in range(20):
+		now[0] += 60000
+		bake.warm_step()
+	check(not bake.compiled() and bake.wait.begun(), "twenty minutes of compiling: the land still waits, and so does play")
+	threads.busy = false
+	now[0] += 1000
+	bake.warm_step()
+	check(not bake.compiled(), "a pool that stands still is waited for too")
+	bake.wait.stall.still_ms = CompileStall.MOST_MS
+	now[0] += 1000
+	bake.warm_step()
+	check(bake.compiled() and bake.stopped and str(bake.stats["warm_way"]) == "hung",
+		"past it the land draws live: it never draws with a variant that has not come through")
+	check(bake.wait.timed_out and not bake.wait.begun(), "and the wait ends timed out")
+	check_eq(int(bake.wait.markers_out()), 1, "the queued marker is let go to Workers, not waited on")
 	gate.post(blockers.size())
 	for task: int in blockers:
 		WorkerThreadPool.wait_for_task_completion(task)
 	await await_until(func() -> bool:
 		Workers.collect_let_go()
-		return capped.markers_out() == 0, 10.0, "the let-go marker")
-	check_eq(capped.markers_out(), 0, "a marker let go is collected by Workers once it has run")
+		return int(bake.wait.markers_out()) == 0, 10.0, "the let-go marker")
+	check_eq(int(bake.wait.markers_out()), 0, "a marker let go is collected by Workers once it has run")
+	bake.free()
+	record.free()
