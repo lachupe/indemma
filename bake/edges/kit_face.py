@@ -121,7 +121,7 @@ def cut_in_rock(patch):
 def model_face(step, rid):
     patch = step.resolve(rid)
     wears = room_wear.of(step, rid, patch, MODEL_FAMILY)
-    tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))
+    tint = tint_of(step.resolve(wears["from"]).get("materials"), look.read_culture(step.catalogue, step.overlay, step.people, step.sky, wears["from"]))
     face = {"cause": "building", "family": MODEL_FAMILY, "hewn": cut_in_rock(patch),
             "plain": not wears["kit"] and not wears["look"] and tuple(tint) == look.WHITE, "built": True, "kit": wears["kit"],
             "roofed": wears["roofed"], "look": wears["look"], "tint": rgb(tint), "palette": str(patch.get("palette", "")),
@@ -198,7 +198,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     wears = room_wear.of(step, rid, patch, family)
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return model_face(step, rid) if taken_off(step, rid) else {}
-    tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))
+    tint = tint_of(step.resolve(wears["from"]).get("materials"), look.read_culture(step.catalogue, step.overlay, step.people, step.sky, wears["from"]))
     face = {"cause": cause, "family": family, "hewn": cut_in_rock(patch),
             "plain": not wears["kit"] and not wears["look"] and tuple(tint) == look.WHITE, "built": built, "kit": wears["kit"],
             "roofed": wears["roofed"], "look": wears["look"], "tint": rgb(tint), "palette": str(patch.get("palette", "")),
