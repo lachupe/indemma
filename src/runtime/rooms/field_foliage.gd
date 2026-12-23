@@ -1,6 +1,7 @@
 extends RefCounted
 
 const MATERIAL: String = "field_material"
+const SHARE: String = "field_share"
 const TUSSOCK_FILE: String = "Tussock.glb"
 const LARGE_TUFT_FILE: String = "Rustic_Grass_Tuft_Large.glb"
 const THICKET_FILE: String = "Thicket_Forest_Edge_Dense.glb"
@@ -37,8 +38,6 @@ const MAIN_ANCHORS_FAR: Array[float] = [0.26, 0.50, 0.74, 0.96]
 const SIDE_ANCHORS_NEAR: Array[float] = [0.30, 0.68]
 const SIDE_ANCHORS_MID: Array[float] = [0.34, 0.74]
 
-static var _materials: Dictionary[String, StandardMaterial3D] = {}
-
 class Geometry:
 	extends RefCounted
 	var points: PackedVector3Array = PackedVector3Array()
@@ -67,41 +66,45 @@ static func levels(basename: String, source: Mesh, entry: Dictionary) -> Diction
 	var material: StandardMaterial3D = entry[MATERIAL] as StandardMaterial3D if entry.has(MATERIAL) else material_of(entry)
 	var dry: bool = _dry(entry)
 	var leaf: Color = leaf_colour(entry)
+	var share: float = float(entry[SHARE]) if entry.has(SHARE) else bush_share()
 	var reduced: bool = bool(entry.get("reduced", false)) or bool(entry.get("light", false))
 	var near: Array = []
 	var mid: Array = []
 	var far: Array = []
 	if basename == TUSSOCK_FILE:
 		if not reduced:
-			near = _fit(_grass(frame, seed, 5, 48, 3, 3, 2, 1.8, 0.035, dry, leaf), frame)
-		mid = _fit(_grass(frame, seed, 5, 18, 2, 2, 2, 2.70, 0.035, dry, leaf), frame)
-		far = _fit(_grass(frame, seed, 5, 10, 1, 2, 1, 5.15, 0.035, dry, leaf), frame)
+			near = _fit(_grass(frame, seed, 5, 48, 3, 3, 2, 1.8, 0.035, dry, leaf, share), frame)
+		mid = _fit(_grass(frame, seed, 5, 18, 2, 2, 2, 2.70, 0.035, dry, leaf, share), frame)
+		far = _fit(_grass(frame, seed, 5, 10, 1, 2, 1, 5.15, 0.035, dry, leaf, share), frame)
 	elif basename == LARGE_TUFT_FILE:
 		if not reduced:
-			near = _fit(_grass(frame, seed, 7, 88, 3, 4, 2, 1.55, 0.030, dry, leaf), frame)
-		mid = _fit(_grass(frame, seed, 7, 26, 2, 2, 2, 3.24, 0.030, dry, leaf), frame)
-		far = _fit(_grass(frame, seed, 7, 18, 1, 2, 1, 6.85, 0.030, dry, leaf), frame)
+			near = _fit(_grass(frame, seed, 7, 88, 3, 4, 2, 1.55, 0.030, dry, leaf, share), frame)
+		mid = _fit(_grass(frame, seed, 7, 26, 2, 2, 2, 3.24, 0.030, dry, leaf, share), frame)
+		far = _fit(_grass(frame, seed, 7, 18, 1, 2, 1, 6.85, 0.030, dry, leaf, share), frame)
 	elif basename == THICKET_FILE:
 		var core: Array = _crown_core(frame, seed)
 		if not reduced:
-			near = _fit(_with_core(_crown_wrap(core, frame, seed, 267, true, 0.40, 0.64, dry, leaf, 601), core), frame)
-		mid = _fit(_with_core(_crown_wrap(core, frame, seed, 120, false, 0.52, 0.60, dry, leaf, 709), core), frame)
-		far = _fit(_with_core(_crown_wrap(core, frame, seed, 17, false, 0.66, 0.62, dry, leaf, 811), core), frame)
+			near = _fit(_with_core(_crown_wrap(core, frame, seed, 267, true, 0.40, 0.64, dry, leaf, share, 601), core), frame)
+		mid = _fit(_with_core(_crown_wrap(core, frame, seed, 120, false, 0.52, 0.60, dry, leaf, share, 709), core), frame)
+		far = _fit(_with_core(_crown_wrap(core, frame, seed, 17, false, 0.66, 0.62, dry, leaf, share, 811), core), frame)
 	elif basename == THICKET_OPEN_FILE:
 		if not reduced:
-			near = _fit(_brush(frame, seed, 7, false, 3, 3, 240, 0.274, 0.64, 1.0, dry, leaf, true, 0.232), frame)
-		mid = _fit(_brush(frame, seed, 7, false, 2, 2, 78, 0.46, 0.60, 1.3, dry, leaf, false, 0.46), frame)
-		far = _fit(_brush(frame, seed, 7, false, 1, 0, 18, 0.85, 0.62, 1.7, dry, leaf, false, 0.85), frame)
+			near = _fit(_brush(frame, seed, 7, false, 3, 3, 240, 0.274, 0.64, 1.0, dry, leaf, share, true, 0.232), frame)
+		mid = _fit(_brush(frame, seed, 7, false, 2, 2, 78, 0.46, 0.60, 1.3, dry, leaf, share, false, 0.46), frame)
+		far = _fit(_brush(frame, seed, 7, false, 1, 0, 18, 0.85, 0.62, 1.7, dry, leaf, share, false, 0.85), frame)
 	elif basename in BUSH_FILES:
 		var double_lobes: bool = basename == "Rustic_Bush_Double.glb"
 		var fans: int = 8 if double_lobes else 5
 		if not reduced:
-			near = _fit(_brush(frame, seed, fans, double_lobes, 2, 3, 290 if double_lobes else 300, 0.222, 0.60, 1.0, dry, leaf, true, 0.21), frame)
+			near = _fit(_brush(frame, seed, fans, double_lobes, 2, 3, 290 if double_lobes else 300, 0.222, 0.60, 1.0, dry, leaf, share, true, 0.21), frame)
 		mid = _fit(_brush(frame, seed, fans, double_lobes, 2, 2, 86 if double_lobes else 90,
-			0.42 if double_lobes else 0.43, 0.66 if double_lobes else 0.63, 1.3, dry, leaf, false, 0.42 if double_lobes else 0.43), frame)
+			0.42 if double_lobes else 0.43, 0.66 if double_lobes else 0.63, 1.3, dry, leaf, share, false, 0.42 if double_lobes else 0.43), frame)
 		far = _fit(_brush(frame, seed, fans, double_lobes, 1, 0, 22 if double_lobes else 24,
-			0.79 if double_lobes else 0.78, 0.70 if double_lobes else 0.42, 1.7, dry, leaf, false, 0.79 if double_lobes else 0.78), frame)
+			0.79 if double_lobes else 0.78, 0.70 if double_lobes else 0.42, 1.7, dry, leaf, share, false, 0.79 if double_lobes else 0.78), frame)
 	return {"near": near, "mid": mid, "far": far, "material": material, "height": frame.size.y}
+
+static func bush_share() -> float:
+	return PlantColours.share_at(BUSH_MODEL)
 
 static func _dry(entry: Dictionary) -> bool:
 	return entry.has("albedo")
@@ -116,15 +119,17 @@ static func leaf_colour(entry: Dictionary) -> Color:
 static func material_of(entry: Dictionary) -> StandardMaterial3D:
 	var colour: Color = leaf_colour(entry)
 	var model: String = PlantColours.key_of(str(entry.get("path", "")))
-	var key: String = "%s|%s" % [model, colour.to_html()]
-	if not _materials.has(key):
-		var made := MaterialLibrary.standard(colour, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE).duplicate() as StandardMaterial3D
-		made.resource_name = model
-		_materials[key] = made
-	return _materials[key]
+	var key: String = "field_leaves|%s|%s" % [model, colour.to_html()]
+	var held := MaterialLibrary.held(key) as StandardMaterial3D
+	if held != null:
+		return held
+	var made := MaterialLibrary.standard(colour, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE).duplicate() as StandardMaterial3D
+	made.resource_name = model
+	MaterialLibrary.hold(key, made)
+	return made
 
 static func _grass(frame: AABB, seed: int, clusters: int, blades: int, segments: int, stalks: int,
-		stalk_segments: int, width_mult: float, width_frac: float, dry: bool, leaf: Color) -> Array:
+		stalk_segments: int, width_mult: float, width_frac: float, dry: bool, leaf: Color, share: float) -> Array:
 	var g := Geometry.new()
 	var rx: float = frame.size.x * 0.5
 	var rz: float = frame.size.z * 0.5
@@ -132,10 +137,10 @@ static func _grass(frame: AABB, seed: int, clusters: int, blades: int, segments:
 	var base: float = frame.position.y
 	var cx: float = frame.get_center().x
 	var cz: float = frame.get_center().z
-	var grass_root: Color = _tone_on(STRAW_ROOT, leaf) if dry else GRASS_ROOT
-	var grass_mid: Color = _tone_on(STRAW_MID, leaf) if dry else GRASS_MID
-	var grass_tip: Color = _tone_on(STRAW_TIP, leaf) if dry else GRASS_TIP
-	var grass_warm: Color = _tone_on(STRAW_WARM, leaf) if dry else GRASS_WARM
+	var grass_root: Color = _tone_on(STRAW_ROOT, leaf, share) if dry else GRASS_ROOT
+	var grass_mid: Color = _tone_on(STRAW_MID, leaf, share) if dry else GRASS_MID
+	var grass_tip: Color = _tone_on(STRAW_TIP, leaf, share) if dry else GRASS_TIP
+	var grass_warm: Color = _tone_on(STRAW_WARM, leaf, share) if dry else GRASS_WARM
 	var centers: Array[Vector2] = []
 	var scales: Array[float] = []
 	for c: int in range(clusters):
@@ -187,9 +192,9 @@ static func _grass(frame: AABB, seed: int, clusters: int, blades: int, segments:
 		var normal_base: Vector3 = Vector3(out_dir.x * 0.30 + side.x * lateral * 0.25, 0.88,
 			out_dir.z * 0.30 + side.z * lateral * 0.25).normalized()
 		var tone: float = 0.84 + 0.28 * _unit(seed, 800 + s, 91)
-		var root_col: Color = _shade(_tone_on(STRAW_ROOT, leaf), tone)
-		var mid_col: Color = _shade(_tone_on(STRAW_MID, leaf), tone)
-		var tip_col: Color = _shade(_tone_on(STRAW_TIP, leaf), tone)
+		var root_col: Color = _shade(_tone_on(STRAW_ROOT, leaf, share), tone)
+		var mid_col: Color = _shade(_tone_on(STRAW_MID, leaf, share), tone)
+		var tip_col: Color = _shade(_tone_on(STRAW_TIP, leaf, share), tone)
 		_add_ribbon(g, root, out_dir, side, length, width, rise, reach, curl, stalk_segments, normal_base,
 			root_col, mid_col, tip_col)
 		var head_root: Vector3 = _ribbon_spine(root, out_dir, side, length, rise, reach, curl, 0.78)
@@ -202,7 +207,7 @@ static func _grass(frame: AABB, seed: int, clusters: int, blades: int, segments:
 
 static func _brush(frame: AABB, seed: int, fan_count: int, double_lobes: bool, main_segments: int,
 		side_count: int, leaf_count: int, leaf_len_mul: float, leaf_width_mul: float, twig_width_mul: float,
-		dry: bool, leaf: Color, rounded: bool, inset_len_mul: float) -> Array:
+		dry: bool, leaf: Color, share: float, rounded: bool, inset_len_mul: float) -> Array:
 	var g: Geometry = Geometry.new()
 	var rx: float = frame.size.x * 0.5
 	var rz: float = frame.size.z * 0.5
@@ -210,10 +215,10 @@ static func _brush(frame: AABB, seed: int, fan_count: int, double_lobes: bool, m
 	var base: float = frame.position.y
 	var cx: float = frame.get_center().x
 	var cz: float = frame.get_center().z
-	var leaf_dark: Color = _tone_on(STRAW_ROOT, leaf) if dry else LEAF_DARK
-	var leaf_mid: Color = _tone_on(STRAW_MID, leaf) if dry else LEAF_MID
-	var leaf_highlight: Color = _tone_on(STRAW_TIP, leaf) if dry else LEAF_HIGHLIGHT
-	var leaf_warm: Color = _tone_on(STRAW_WARM, leaf) if dry else LEAF_WARM
+	var leaf_dark: Color = _tone_on(STRAW_ROOT, leaf, share) if dry else LEAF_DARK
+	var leaf_mid: Color = _tone_on(STRAW_MID, leaf, share) if dry else LEAF_MID
+	var leaf_highlight: Color = _tone_on(STRAW_TIP, leaf, share) if dry else LEAF_HIGHLIGHT
+	var leaf_warm: Color = _tone_on(STRAW_WARM, leaf, share) if dry else LEAF_WARM
 	var leaf_shares: PackedInt32Array = _shares(leaf_count, fan_count, seed, 301)
 	var fan_paths: Array = []
 	var fan_sides: Array = []
@@ -285,8 +290,8 @@ static func _brush(frame: AABB, seed: int, fan_count: int, double_lobes: bool, m
 		var twig_root: float = h * 0.0095 * twig_width_mul * (0.85 + 0.30 * _unit(seed, f, 113))
 		var twig_tip: float = twig_root * 0.45
 		var root_tone: float = 0.86 + 0.28 * _unit(seed, f, 127)
-		var root_col: Color = _shade(_tone_on(TWIG_ROOT, leaf), root_tone)
-		var tip_col: Color = _shade(_tone_on(TWIG_TIP, leaf), root_tone)
+		var root_col: Color = _shade(_tone_on(TWIG_ROOT, leaf, share), root_tone)
+		var tip_col: Color = _shade(_tone_on(TWIG_TIP, leaf, share), root_tone)
 		_add_twig(g, path, twig_root, twig_tip, normal_bias, root_col, tip_col)
 		for k: int in range(side_count):
 			var key: int = f * 97 + k
@@ -524,7 +529,7 @@ static func _crown_core(frame: AABB, seed: int) -> Array:
 	return g.arrays()
 
 static func _crown_wrap(core: Array, frame: AABB, seed: int, leaf_count: int, rounded: bool,
-		leaf_len_mul: float, leaf_width_mul: float, dry: bool, leaf: Color, salt: int) -> Array:
+		leaf_len_mul: float, leaf_width_mul: float, dry: bool, leaf: Color, share: float, salt: int) -> Array:
 	var g: Geometry = Geometry.new()
 	var core_points: PackedVector3Array = core[Mesh.ARRAY_VERTEX] as PackedVector3Array
 	var core_normals: PackedVector3Array = core[Mesh.ARRAY_NORMAL] as PackedVector3Array
@@ -535,10 +540,10 @@ static func _crown_wrap(core: Array, frame: AABB, seed: int, leaf_count: int, ro
 	var base: float = frame.position.y
 	var cx: float = frame.get_center().x
 	var cz: float = frame.get_center().z
-	var leaf_dark: Color = _tone_on(STRAW_ROOT, leaf) if dry else LEAF_DARK
-	var leaf_mid: Color = _tone_on(STRAW_MID, leaf) if dry else LEAF_MID
-	var leaf_highlight: Color = _tone_on(STRAW_TIP, leaf) if dry else LEAF_HIGHLIGHT
-	var leaf_warm: Color = _tone_on(STRAW_WARM, leaf) if dry else LEAF_WARM
+	var leaf_dark: Color = _tone_on(STRAW_ROOT, leaf, share) if dry else LEAF_DARK
+	var leaf_mid: Color = _tone_on(STRAW_MID, leaf, share) if dry else LEAF_MID
+	var leaf_highlight: Color = _tone_on(STRAW_TIP, leaf, share) if dry else LEAF_HIGHLIGHT
+	var leaf_warm: Color = _tone_on(STRAW_WARM, leaf, share) if dry else LEAF_WARM
 	var triangle_count: int = core_indices.size() / 3
 	if triangle_count <= 0 or leaf_count <= 0:
 		return g.arrays()
@@ -1055,8 +1060,7 @@ static func _shade(colour: Color, amount: float) -> Color:
 	return Color(clampf(colour.r * amount, 0.0, 1.0), clampf(colour.g * amount, 0.0, 1.0),
 		clampf(colour.b * amount, 0.0, 1.0), 1.0)
 
-static func _tone_on(colour: Color, leaf: Color) -> Color:
-	var share: float = PlantColours.share_at(BUSH_MODEL)
+static func _tone_on(colour: Color, leaf: Color, share: float) -> Color:
 	var own: Color = Palette.drawn(colour.linear_to_srgb(), Color.WHITE, share)
 	var base: Color = Palette.drawn(leaf, Color.WHITE, share)
 	var bright: float = Palette.drawn(leaf, Color.WHITE, 0.0).r

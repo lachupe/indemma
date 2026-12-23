@@ -111,7 +111,10 @@ static func shade(source: StandardMaterial3D, tint: Color,
 	var share: float = PlantColours.share_of(source)
 	if share <= 0.0:
 		return _shaded(source, tint, saturation, lift, detail)
-	return _shaded(source, relative(tint), clampf(share * kept_at(saturation), 0.0, 1.0), lift, detail)
+	var dimmed: Color = relative(tint)
+	var light: float = PlantColours.light_of(source)
+	dimmed = Color(dimmed.r * light, dimmed.g * light, dimmed.b * light, dimmed.a)
+	return _shaded(source, dimmed, clampf(share * kept_at(saturation), 0.0, 1.0), lift, detail)
 
 static func kept_at(saturation: float) -> float:
 	return clampf(saturation / SATURATION, 0.0, 1.25)

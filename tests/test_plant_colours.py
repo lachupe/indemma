@@ -3,7 +3,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TABLE = json.loads((ROOT / "data/render/plant_colours.json").read_text(encoding="utf-8"))["groups"]
+DATA = json.loads((ROOT / "data/render/plant_colours.json").read_text(encoding="utf-8"))
+TABLE = DATA["groups"]
+MODELS = DATA["models"]
+IMAGES = (".png", ".jpg", ".jpeg", ".webp")
 PIECES = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
 TRIAL = json.loads((ROOT / "data/props/tree_trial.json").read_text(encoding="utf-8"))
 
@@ -36,27 +39,42 @@ def words(value):
 
 class PlantColours(unittest.TestCase):
     def setUp(self):
-        self.names = [name for group in TABLE.values() for name in group["pieces"]]
-        self.listed = {key_of(PIECES[name]["path"]) for name in self.names if name in PIECES}
+        self.listed = set(MODELS)
+        self.keys = {key_of(row["path"]): name for name, row in PIECES.items() if row.get("path")}
 
-    def test_a_piece_is_known_and_in_one_group(self):
-        self.assertEqual([name for name in self.names if name not in PIECES], [])
-        self.assertEqual(len(self.names), len(set(self.names)))
+    def test_a_listed_model_is_an_installed_piece_in_a_known_group(self):
+        self.assertEqual([key for key in MODELS if key not in self.keys], [])
+        self.assertEqual([key for key, group in MODELS.items() if group not in TABLE], [])
 
     def test_a_share_is_a_part_of_the_own_colour(self):
         for name, group in TABLE.items():
             self.assertTrue(0.0 < group["share"] <= 1.0, name)
 
+    def test_a_light_only_dims(self):
+        for name, group in TABLE.items():
+            self.assertTrue(0.0 < group.get("light", 1.0) <= 1.0, name)
+
+    def test_every_group_holds_a_model(self):
+        self.assertEqual(sorted(set(TABLE) - set(MODELS.values())), [])
+
+    def test_every_listed_model_and_texture_is_on_disk(self):
+        missing = []
+        for key in MODELS:
+            model = ROOT / PIECES[self.keys[key]]["path"].removeprefix("res://")
+            pictures = [file for file in model.parent.glob(model.stem + "_*") if file.suffix.lower() in IMAGES]
+            if not model.is_file() or not pictures:
+                missing.append(key)
+        self.assertEqual(missing, [])
+
     def test_no_other_model_is_taken_for_a_plant(self):
-        plants = set(self.names)
-        taken = [name for name, row in PIECES.items() if name not in plants and row.get("path") and model_in(row["path"], self.listed)
+        taken = [name for name, row in PIECES.items() if row.get("path") and model_in(row["path"], self.listed)
                  and key_of(row["path"]) not in self.listed]
         self.assertEqual(taken, [])
 
     def test_every_tree_of_the_woods_is_a_plant(self):
         trees = {word for word in words(TRIAL) if word in PIECES}
         self.assertTrue(trees)
-        self.assertEqual(sorted(trees - set(self.names)), [])
+        self.assertEqual(sorted(name for name in trees if key_of(PIECES[name]["path"]) not in self.listed), [])
 
 
 if __name__ == "__main__":
