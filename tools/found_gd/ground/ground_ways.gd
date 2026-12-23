@@ -16,7 +16,7 @@ const HAND_PIECES: Dictionary = {"stairs": "steps", "winding": "steps", "slope":
 const KIND_OF: Dictionary = {"path": "slope", "steps": "stairs", "ladder": "ladder", "rope": "rope_ladder", "arrow": "slope",
 	"model": "stairs", "ledge": "slope"}
 
-static func applies(layout: MapLayout, id: String, far: String, laid: bool = false) -> bool:
+static func applies(layout: MapLayout, id: String, far: String, laid: bool = false, deck: String = "") -> bool:
 	if layout == null or far.is_empty() or far == id or not layout.rooms.has(far) or not layout.rooms.has(id):
 		return false
 	if layout.frame_of(id) != layout.frame_of(far):
@@ -28,7 +28,7 @@ static func applies(layout: MapLayout, id: String, far: String, laid: bool = fal
 	var b: Rect2 = layout.rect_of(far)
 	if a.intersects(b) and not (a.end.x <= b.position.x + 0.001 or b.end.x <= a.position.x + 0.001
 			or a.end.y <= b.position.y + 0.001 or b.end.y <= a.position.y + 0.001):
-		return layout.ground.is_fixed(id) or layout.ground.is_fixed(far)
+		return layout.ground.is_fixed(id) or layout.ground.is_fixed(far) or (not deck.is_empty() and deck in [id, far])
 	var apart: Vector2 = b.get_center() - a.get_center()
 	return maxf(absf(apart.x), absf(apart.y)) <= REACH_CELLS and not crosses_room(layout, id, far)
 
@@ -76,8 +76,8 @@ static func on_land(layout: MapLayout, a: String, b: String) -> bool:
 	return ground.has_land() and layout.frame_of(a) == MapLayout.WORLD and ground.land_holds(a) and ground.land_holds(b)
 
 static func plan(layout: MapLayout, id: String, far: String, hand: String = "", model: String = "", beside: int = -1,
-		words: String = "", text: String = "", fall_aside: float = 0.0, deck: String = "", deck_edge: float = 0.0) -> Dictionary:
-	if not applies(layout, id, far, not model.is_empty()):
+		words: String = "", text: String = "", fall_aside: float = 0.0, deck: String = "", deck_edge: float = 0.0, deck_room: String = "") -> Dictionary:
+	if not applies(layout, id, far, not model.is_empty(), deck_room):
 		return {}
 	var lo: String = id if id < far else far
 	var hi: String = far if lo == id else id
@@ -94,8 +94,8 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 		way["builder"] = drawer(layout, lo if lower else hi, hi if lower else lo)
 		return way
 	var ladder: Dictionary = {}
-	if layout.rect_of(lo).intersects(layout.rect_of(hi)) and (ground.is_fixed(lo) or ground.is_fixed(hi)):
-		var deck_id: String = lo if ground.is_fixed(lo) else hi
+	if layout.rect_of(lo).intersects(layout.rect_of(hi)) and (ground.is_fixed(lo) or ground.is_fixed(hi) or not deck_room.is_empty()):
+		var deck_id: String = deck_room if not deck_room.is_empty() else (lo if ground.is_fixed(lo) else hi)
 		var under: String = hi if deck_id == lo else lo
 		var edge: Vector3 = way_end(layout, deck_id, under)
 		var foot := Vector3(edge.x, ground.at(edge.x, edge.z) if ground.land_holds(under) else ground.stand_height(under), edge.z)

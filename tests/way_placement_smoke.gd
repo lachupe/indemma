@@ -175,9 +175,9 @@ func lean_checks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			and is_zero_approx(wrapf(float(cellar["facing"]) - RoomWays.facing_to("up", side), -180.0, 180.0)),
 			"and its back is against it, facing away from it: back %s, the wall at %s" % [back, spot])
 	var meadow: Dictionary = RoomLayout.resolve(catalogue, overlay, "100", ["up"])["exit:up"]
-	check(not str(meadow["way"]) in WayRules.CLIMBS and str(meadow.get("branch", "")) == "no support"
-		and str((meadow.get("support", {}) as Dictionary).get("kind", "")) == "none" and str(meadow.get("climbed", "")) != "",
-		"A climb with nothing in its room to lean on stands free, a walked kind: %s %s (%s)" % [meadow["way"], meadow.get("branch", ""), meadow.get("climbed", "")])
+	check(str(meadow["way"]) in WayRules.CLIMBS and str(meadow.get("branch", "")) == "free"
+		and str((meadow.get("support", {}) as Dictionary).get("kind", "")) == "none" and not meadow.has("climbed"),
+		"A climb with nothing in its room to lean on stands free as its own climbed kind, as the bake's way_lean.stand_free(): %s %s" % [meadow["way"], meadow.get("branch", "")])
 
 func side_passage_checks() -> void:
 	var catalogue := MapCatalogue.new()

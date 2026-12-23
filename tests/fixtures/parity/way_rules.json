@@ -1,0 +1,752 @@
+{
+ "decks": [
+  {
+   "bridged": "span",
+   "deck": "span",
+   "direction": "down",
+   "far": "river",
+   "name": "bridge over river, asked from the deck",
+   "rid": "span",
+   "rooms": {
+    "river": {
+     "exits": {
+      "up": "span"
+     },
+     "terrain": "WATER"
+    },
+    "span": {
+     "exits": {
+      "down": "river"
+     },
+     "terrain": "FIELD"
+    }
+   },
+   "under": {
+    "river": [
+     "span",
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "bridged": "span",
+   "deck": "span",
+   "direction": "up",
+   "far": "span",
+   "name": "bridge over river, asked from the river",
+   "rid": "river",
+   "rooms": {
+    "river": {
+     "exits": {
+      "up": "span"
+     },
+     "terrain": "WATER"
+    },
+    "span": {
+     "exits": {
+      "down": "river"
+     },
+     "terrain": "FIELD"
+    }
+   },
+   "under": {
+    "river": [
+     "span",
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "bridged": "",
+   "deck": "pier",
+   "direction": "down",
+   "far": "sea",
+   "name": "pier over water, asked from the pier",
+   "rid": "pier",
+   "rooms": {
+    "pier": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "pier"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "pier",
+   "direction": "up",
+   "far": "pier",
+   "name": "pier over water, asked from the water",
+   "rid": "sea",
+   "rooms": {
+    "pier": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "pier"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "dock",
+   "direction": "down",
+   "far": "shoal",
+   "name": "dock on a road over shallow water",
+   "rid": "dock",
+   "rooms": {
+    "dock": {
+     "exits": {
+      "down": "shoal"
+     },
+     "terrain": "ROAD",
+     "waterfront": {
+      "kind": "dock",
+      "water_sides": [
+       "east"
+      ]
+     }
+    },
+    "shoal": {
+     "exits": {
+      "up": "dock"
+     },
+     "terrain": "SHALLOW"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "quay",
+   "direction": "down",
+   "far": "sea",
+   "name": "quay with planks over water",
+   "rid": "quay",
+   "rooms": {
+    "quay": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "deck": "planks",
+      "kind": "quay",
+      "water_sides": [
+       "west"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "quay"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "sea",
+   "name": "quay of stone is no deck",
+   "rid": "quay",
+   "rooms": {
+    "quay": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "deck": "stone",
+      "kind": "quay",
+      "water_sides": [
+       "west"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "quay"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "low",
+   "name": "plain land pair has no deck",
+   "rid": "high",
+   "rooms": {
+    "high": {
+     "exits": {
+      "down": "low"
+     },
+     "terrain": "FIELD"
+    },
+    "low": {
+     "exits": {
+      "up": "high"
+     },
+     "terrain": "FIELD"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "grass",
+   "name": "pier over land has no deck",
+   "rid": "pier",
+   "rooms": {
+    "grass": {
+     "exits": {
+      "up": "pier"
+     },
+     "terrain": "FIELD"
+    },
+    "pier": {
+     "exits": {
+      "down": "grass"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "sea",
+   "name": "water room without a front has no deck",
+   "rid": "bank",
+   "rooms": {
+    "bank": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "FIELD"
+    },
+    "sea": {
+     "exits": {
+      "up": "bank"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "sea",
+   "name": "indoor pier is no deck",
+   "rid": "pier",
+   "rooms": {
+    "pier": {
+     "exits": {
+      "down": "sea"
+     },
+     "indoor": true,
+     "terrain": "FIELD",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "pier"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "sea",
+   "name": "a pier on water is no deck",
+   "rid": "pier",
+   "rooms": {
+    "pier": {
+     "exits": {
+      "down": "sea"
+     },
+     "terrain": "WATER",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    },
+    "sea": {
+     "exits": {
+      "up": "pier"
+     },
+     "terrain": "WATER"
+    }
+   },
+   "under": {}
+  },
+  {
+   "bridged": "span",
+   "deck": "span",
+   "direction": "down",
+   "far": "river",
+   "name": "a bridge wins over a pier",
+   "rid": "span",
+   "rooms": {
+    "river": {
+     "exits": {
+      "up": "span"
+     },
+     "terrain": "WATER"
+    },
+    "span": {
+     "exits": {
+      "down": "river"
+     },
+     "terrain": "FIELD",
+     "waterfront": {
+      "kind": "pier",
+      "water_sides": [
+       "north"
+      ]
+     }
+    }
+   },
+   "under": {
+    "river": [
+     "span",
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "bridged": "",
+   "deck": "",
+   "direction": "down",
+   "far": "low",
+   "name": "a bridge over another room is not this pair",
+   "rid": "high",
+   "rooms": {
+    "high": {
+     "exits": {
+      "down": "low"
+     },
+     "terrain": "FIELD"
+    },
+    "low": {
+     "exits": {
+      "up": "high"
+     },
+     "terrain": "FIELD"
+    }
+   },
+   "under": {
+    "low": [
+     "elsewhere",
+     "a",
+     "b"
+    ]
+   }
+  }
+ ],
+ "run_out": [
+  {
+   "name": "one water side",
+   "point": null,
+   "side": 1,
+   "water_sides": [
+    "north"
+   ]
+  },
+  {
+   "name": "opposite of a land side",
+   "point": null,
+   "side": 2,
+   "water_sides": [
+    "east",
+    "north"
+   ]
+  },
+  {
+   "name": "first water side when all are water",
+   "point": null,
+   "side": 0,
+   "water_sides": [
+    "west",
+    "north",
+    "east",
+    "south"
+   ]
+  },
+  {
+   "name": "nearest water side to the point",
+   "point": [
+    3.0,
+    0.0
+   ],
+   "side": 2,
+   "water_sides": [
+    "west",
+    "east"
+   ]
+  },
+  {
+   "name": "nearest water side, other way",
+   "point": [
+    -3.0,
+    0.0
+   ],
+   "side": 0,
+   "water_sides": [
+    "west",
+    "east"
+   ]
+  },
+  {
+   "name": "no water side",
+   "point": null,
+   "side": -1,
+   "water_sides": []
+  },
+  {
+   "name": "no water side with a point",
+   "point": [
+    1.0,
+    1.0
+   ],
+   "side": -1,
+   "water_sides": []
+  }
+ ],
+ "stand_free": [
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "way": "climb"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "climb"
+   },
+   "name": "free climb"
+  },
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "way": "ladder"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "ladder"
+   },
+   "name": "free ladder"
+  },
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "linked",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "way": "climb"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "linked",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "climb"
+   },
+   "name": "linked partner"
+  },
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "well",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "way": "ladder"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "well",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "ladder"
+   },
+   "name": "well partner"
+  },
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "shell_linked",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "way": "climb"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "shell_linked",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "climb"
+   },
+   "name": "shell partner"
+  },
+  {
+   "anchor": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "ladder"
+   },
+   "free": {
+    "at": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "branch": "free",
+    "facing": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "fit_plate": true,
+    "placed_by": "ground",
+    "size": [
+     0.6,
+     2.0
+    ],
+    "support": {
+     "kind": "none"
+    },
+    "way": "ladder"
+   },
+   "name": "an anchor that already stood free"
+  }
+ ]
+}

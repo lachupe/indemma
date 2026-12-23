@@ -18,11 +18,16 @@ import json
 import os
 import re
 import unittest
+from types import SimpleNamespace
+
+from bake.ways import deck_ends, way_lean
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 BRIDGE = re.compile(r"\bbridge\b", re.I)
 # The rope deck's model, which RopeBridgeModel stands as the built rope deck's look (MapProps.place()).
 DECK_LOOKS = {"single_rope_bridge_long"}
+RULES_FIXTURE = "tests/fixtures/parity/way_rules.json"
+RULES_GD = "tools/found_gd/ways/way_rules.gd"
 
 
 def load(path):
@@ -139,6 +144,81 @@ class BridgeOneOwnerTest(unittest.TestCase):
                         listed.setdefault(key, []).append("%s %s" % (os.path.basename(path), prop))
         two = ["%s: %s" % (key, ", ".join(props)) for key, props in sorted(listed.items()) if len(props) > 1]
         self.assertEqual(two, [], "rooms listing two decks: %d" % len(two))
+
+
+class Catalogue:
+    def __init__(self, rooms):
+        self.rooms = rooms
+
+    def field(self, rid, name, fallback=""):
+        return self.rooms.get(rid, {}).get(name, fallback)
+
+    def exits_of(self, rid):
+        return {d: {"to": t} for d, t in self.rooms.get(rid, {}).get("exits", {}).items()}
+
+    def entry_targets(self, entry):
+        return [entry["to"]] if entry.get("to") else []
+
+    def targets(self, rid, direction):
+        found = self.rooms.get(rid, {}).get("exits", {}).get(direction)
+        return [found] if found else []
+
+
+class Laid:
+    def __init__(self, under):
+        self.under = under
+
+    def under_bridge(self, rid):
+        return str(self.under[rid][0]) if rid in self.under else ""
+
+
+def world_of(rooms):
+    return SimpleNamespace(catalogue=Catalogue(rooms), overlay=object(), sky=SimpleNamespace(indoor=lambda rid: bool(rooms[rid].get("indoor"))),
+                           resolve=lambda rid: {"waterfront": rooms[rid].get("waterfront", {})})
+
+
+class WayRulesParity(unittest.TestCase):
+    """The found tool's way rules (WayRules, tools/found_gd/ways/way_rules.gd) answer what the bake answers: the same file is read by
+    tests/way_rules_smoke.gd. The bake owns the answer (ADR 0408)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = load(RULES_FIXTURE)
+
+    def test_the_deck_of_a_pair(self):
+        for case in self.cases["decks"]:
+            with self.subTest(case["name"]):
+                world = world_of(case["rooms"])
+                laid = Laid(case["under"])
+                self.assertEqual(deck_ends.deck_of(world, laid, case["rid"], case["far"], case["direction"]), case["deck"])
+                self.assertEqual(deck_ends.bridged(laid, case["rid"], case["far"]), case["bridged"])
+
+    def test_the_fixture_holds_a_bridge_a_waterfront_deck_and_pairs_without_one(self):
+        decks = {case["name"]: case for case in self.cases["decks"]}
+        self.assertTrue(any(case["bridged"] for case in decks.values()))
+        self.assertTrue(any(case["deck"] and not case["bridged"] for case in decks.values()))
+        self.assertTrue(any(not case["deck"] for case in decks.values()))
+
+    def test_the_side_a_waterfront_deck_runs_out_to(self):
+        for case in self.cases["run_out"]:
+            with self.subTest(case["name"]):
+                world = world_of({"d": {"waterfront": {"kind": "pier", "water_sides": case["water_sides"]}}})
+                point = tuple(case["point"]) if case["point"] else None
+                self.assertEqual(deck_ends.run_out(world, "d", point), case["side"])
+
+    def test_a_climb_with_nothing_to_lean_on_stands_free(self):
+        for case in self.cases["stand_free"]:
+            with self.subTest(case["name"]):
+                self.assertEqual(way_lean.stand_free(case["anchor"]), case["free"])
+                self.assertNotIn("climbed", case["free"])
+                self.assertEqual(case["free"]["way"], case["anchor"]["way"])
+
+    def test_the_gdscript_rules_keep_no_rule_of_their_own(self):
+        with open(os.path.join(ROOT, RULES_GD), encoding="utf-8") as handle:
+            source = handle.read()
+        self.assertNotRegex(source, r"\bdeck_pair\(", "the deck of a pair is bridged() or deck_of(), as the bake's deck_ends")
+        self.assertNotRegex(source, r"\bfree\[[\"']way[\"']\]\s*=", "a way with nothing to lean on keeps its kind (way_lean.stand_free)")
+        self.assertNotRegex(source, r"\.has\([\"']climbed[\"']\)", "the column branch keeps no `climbed` of a free partner")
 
 
 if __name__ == "__main__":

@@ -2046,10 +2046,11 @@
       "tools/found_gd/**/*.gd"
      ],
      "allow": [],
-     "known": [
-      "tools/found_gd/ways/way_rules.gd"
-     ],
-     "removed_by": "FIX.1200 (a deck is a bridge or a waterfront's deck over its water, told by bake/ways/deck_ends.py deck_of() and passed to ground_plan.plan(); the bridge-only deck_pair() deleted: a pier was taken for a column and its ladder freed to stairs through the deck)"
+     "known": [],
+     "removed_by": "FIX.1200 and FIX.1208 (a deck is a bridge or a waterfront's deck over its water, told by bake/ways/deck_ends.py deck_of() and WayRules.deck_of(), and passed to ground_plan.plan() and GroundWays.plan(); the bridge-only deck_pair() deleted from both: a pier was taken for a column and its ladder freed to stairs through the deck)",
+     "sample": [
+      "deck_pair(layout, id, far)"
+     ]
     },
     {
      "pattern": "\\bfree\\[[\"']way[\"']\\]\\s*=",
@@ -2058,15 +2059,17 @@
       "tools/found_gd/**/*.gd"
      ],
      "allow": [],
-     "known": [
-      "tools/found_gd/ways/way_rules.gd"
-     ],
-     "removed_by": "FIX.1207 (ADR 0408: a climbed way with no support stands free as its own kind, bake/ways/way_lean.py stand_free(); the turn of a free climb into stairs or a slope, and of a way down into its free column's kind, deleted; the found tool's GDScript copy is FIX.1208's)"
+     "known": [],
+     "removed_by": "FIX.1207 and FIX.1208 (ADR 0408: a climbed way with no support stands free as its own kind, bake/ways/way_lean.py stand_free() and WayRules.stand_free(); the turn of a free climb into stairs or a slope, and of a way down into its free column's kind, deleted from both)",
+     "sample": [
+      "free[\"way\"] = kind"
+     ]
     }
    ],
    "guards": [
     "tests/test_way_records_contract.py",
     "tests/way_records_smoke.gd",
+    "tests/way_rules_smoke.gd",
     "tests/opening_record_smoke.gd",
     "tests/test_cave_shell_ways.py",
     "tests/test_way_supports.py",
@@ -2076,7 +2079,7 @@
     "tests/test_way_placement.py"
    ],
    "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py); bake/verification/checks.py verify_way_records() (in every bake, the records: every climbed end leans on a support or stands free as its climbed kind, branch \"free\"; the game draws a record's kind at its spot, src/runtime/rooms/room_ways_builder.gd, with no support read)",
-   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open; FIX.1200 (a waterfront deck's way down is its ladder beside the deck, deck_ends.deck_of()); FIX.1207 (ADR 0408: a climbed way with no support stands free as its own kind, branch \"free\"); FIX.1249 (ADR 0081: an open-land or off-plate vertical exit into a deathtrap is arrow-only, never a floating solid piece or ground way)",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open; FIX.1200 (a waterfront deck's way down is its ladder beside the deck, deck_ends.deck_of()); FIX.1207 (ADR 0408: a climbed way with no support stands free as its own kind, branch \"free\"; FIX.1208: the found tool's WayRules says the same, tests/fixtures/parity/way_rules.json); FIX.1249 (ADR 0081: an open-land or off-plate vertical exit into a deathtrap is arrow-only, never a floating solid piece or ground way)",
    "state": "settled"
   },
   {
