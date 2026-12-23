@@ -10,7 +10,7 @@ from bake.floor_pictures import kinds, materials
 
 LEVEL = 3
 HEAD = struct.Struct("<I")
-WHERE, SHADE, GROUNDS, LAND = 1, 2, 4, 8
+WHERE, SHADE, GROUNDS, LAND_A, LAND_B = 1, 2, 4, 8, 16
 SLOT_COUNT = 4
 NO_KIND = -1
 
@@ -57,14 +57,14 @@ def slot_rows(quality, grounds):
     return rows
 
 
-def pack(where, shade, quality, land, mesa):
+def pack(where, shade, quality, land_flag, mesa):
     least = kinds.layout()["mip_least_side"]
     wants_where, wants_shade = says_something(where, shade)
     grounds = bool(quality["more"][0] or quality["more"][1])
-    wants_where = wants_where or grounds or land
+    wants_where = wants_where or grounds or bool(land_flag)
     flags = (WHERE if wants_where else 0) | (SHADE if wants_shade else 0)
     if flags:
-        flags |= (GROUNDS if grounds else 0) | (LAND if land else 0)
+        flags |= (GROUNDS if grounds else 0) | land_flag
     height, width = where.shape[:2]
     count = len(levels_of(width, height, least))
     frame = b""

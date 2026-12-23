@@ -10,7 +10,7 @@ PICTURE = "floor_picture"
 EXPORT = "floor_pictures.export"
 OUT = "floor_pictures.bin"
 LAYOUT = os.path.join("data", "floor_pictures_layout.json")
-MATERIALS = os.path.join("tools", "floor_tiles.json")
+MATERIALS = os.path.join("data", "render", "floor_tiles.json")
 
 
 def layout():

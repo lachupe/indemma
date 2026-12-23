@@ -5,12 +5,12 @@ import re
 
 import numpy as np
 
-from bake.floor_pictures import materials, noise_picture
+from bake.floor_pictures import materials, noise_picture, picture
 from bake.floor_pictures.renderer import Renderer
 from bake.shared import common
 
 GLSL = os.path.join("bake", "floor_pictures")
-SHADERS = {"land": "land", "water": "water", "bottom": "bottom"}
+SHADERS = {"land": "land", "water": "water"}
 NEUTRAL = 128
 SUPERSAMPLE = 4
 SIGMA = 0.45
@@ -21,7 +21,7 @@ AREA_BOX = (-8, -8, 8, 8)
 
 
 def which(p):
-    return "bottom" if p["terrain_type"] == 7 else "water" if p["terrain_type"] >= 4 else "land"
+    return "water" if p["terrain_type"] >= 4 else "land"
 
 
 def defaults_of(source):
@@ -82,7 +82,7 @@ class Pictures:
         return self.start().mesa
 
     def grounds(self, p):
-        own = (p["terrain_type"], *np.round(p["ground_color"][:3], 3))
+        own = (p["terrain_type"], *np.round(materials.encode(p["ground_color"][:3]), 3))
         rects = p.get("rect_count", 0)
         by_rects = rects > 0
         g = np.zeros((SLOTS, 4))
@@ -94,7 +94,9 @@ class Pictures:
             g[:9] = 0
         else:
             g[9:25] = 0
-        ids = [own if own[0] in (0, 1, 2, 3) else (materials.MARSH_KIND, *materials.MARSH) if own[0] == 5 else None]
+        water = which(p) == "water"
+        bed_kind = materials.MARSH_KIND if own[0] == 5 else materials.BED_KIND
+        ids = [self.bed(bed_kind)] if water else [own if own[0] in (0, 1, 2, 3) else None]
         slot = np.full(SLOTS, -99)
         flat = np.zeros((SLOTS, 3))
         for i, x in enumerate(g):
@@ -103,19 +105,23 @@ class Pictures:
             k = int(x[3] + 0.5) - 1
             if k in (4, 6, 7):
                 continue
-            flat[i] = materials.flat_ground(self.table, k, x[:3])
+            srgb = np.round(materials.encode(x[:3]), 3)
+            flat[i] = self.table.flat_ground(k, srgb)
             if i == (9 if by_rects else 4) and own[0] < 4:
                 slot[i] = 0
                 continue
-            q = (k, *np.round(x[:3], 3))
+            q = self.bed(k) if self.table.fixed(k) else (k, *srgb)
             if q not in ids:
                 ids.append(q)
             slot[i] = ids.index(q)
-        if which(p) == "water":
-            flat[BED_SLOT] = materials.BED
-            ids.append((materials.BED_KIND, *materials.BED))
-            slot[BED_SLOT] = len(ids) - 1
+        if water:
+            flat[BED_SLOT] = self.table.flat_ground(bed_kind, (0.0, 0.0, 0.0))
+            slot[BED_SLOT] = 0
         return ids, slot, flat
+
+    def bed(self, kind):
+        colour = self.table.flat_ground(kind, (0.0, 0.0, 0.0))
+        return (kind, *np.round(colour, 3))
 
     def run(self, p, width, height, rect, mode, grounds, flat, styles, group=0, more=(0, 0), cut_mode=0):
         gl = self.start()
@@ -134,11 +140,10 @@ class Pictures:
         n = len(ids)
         area = np.zeros(max(n, 1))
         base = np.full((4, 3), 0.3)
-        if which(p) != "bottom":
-            for g in range((n + 3) // 4):
-                a = self.run(p, AREA_TEXELS, AREA_TEXELS, AREA_BOX, 1, (ids, slot, fl), base, (0, 0), g)[0]
-                m = a.reshape(-1, 4).mean(0)
-                area[4 * g:4 * g + 4] += m[:len(area[4 * g:4 * g + 4])]
+        for g in range((n + 3) // 4):
+            a = self.run(p, AREA_TEXELS, AREA_TEXELS, AREA_BOX, 1, (ids, slot, fl), base, (0, 0), g)[0]
+            m = a.reshape(-1, 4).mean(0)
+            area[4 * g:4 * g + 4] += m[:len(area[4 * g:4 * g + 4])]
         order = list(np.argsort(-area, kind="stable"))
         if ids[0] is not None:
             order.remove(0)
@@ -154,9 +159,11 @@ class Pictures:
         partners = [x for x in p.get("road_partner_styles", [-1] * 4) if x >= 0]
         first = max(sorted(set(styles)), key=styles.count) if styles else None
         second = next((x for x in [*partners, *styles] if x != first), None) if styles else None
-        grounds = [ids[i] for i in order]
-        free = 2 if first is None else 1 if second is None else 0
+        grounds = [None if ids[i] is None else (int(ids[i][0]), *[float(x) for x in ids[i][1:]]) for i in order]
+        free = 2 if first is None else 0
         more = (len(grounds) > 2 and free > 0, len(grounds) > 3 and free > 1)
+        if which(p) == "water" and np.any(np.asarray(p.get("land_sides", [0])) != 0):
+            more = (False, False)
         return {"ids": grounds, "area": area[order], "slot": new, "flat": fl, "C": first, "D": second, "more": more}
 
     def room(self, p, texels=128, quality=None):
@@ -169,9 +176,9 @@ class Pictures:
         nx, nz = count(sx), count(sz)
         flat = np.full((4, 3), 0.3)
         for i, c in enumerate(q["ids"][:2]):
-            flat[i] = materials.flat_ground(self.table, c[0], c[1:])
-        flat[2] = materials.flat_road(self.table, q["C"])
-        flat[3] = materials.flat_road(self.table, q["D"])
+            flat[i] = self.table.flat_ground(c[0], c[1:])
+        flat[2] = self.table.flat_road(q["C"])
+        flat[3] = self.table.flat_road(q["D"])
         k = SUPERSAMPLE
         mx, mz = (nx - 1) * k + 1, (nz - 1) * k + 1
         hx, hz = 8 + 8 / (mx - 1), 8 + 8 / (mz - 1)
@@ -186,10 +193,14 @@ class Pictures:
                 land = None
         a, b = a.copy(), b.copy()
         a[..., 2] *= a[..., 1]
-        a[..., 3] = land if land is not None else np.clip((a[..., 3] + 2) / 10, 0, 1)
+        water = which(p) == "water"
+        a[..., 3] = land if land is not None and not water else np.clip((a[..., 3] + 2) / 10, 0, 1)
+        if land is not None and water:
+            a[..., 2] = land
         w = low(a, k, nz, nx, SIGMA)
-        w[..., 2] /= np.maximum(w[..., 1], 1e-3)
+        if not (land is not None and water):
+            w[..., 2] /= np.maximum(w[..., 1], 1e-3)
         f = low(b, k, nz, nx, SIGMA)
         where = (np.clip(w, 0, 1) * 255 + 0.5).astype(np.uint8)
         shade = (np.clip(np.concatenate([f[..., :3] * NEUTRAL, f[..., 3:] * 255], -1), 0, 255) + 0.5).astype(np.uint8)
-        return where, shade, q, land is not None
+        return where, shade, q, 0 if land is None else picture.LAND_B if water else picture.LAND_A

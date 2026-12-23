@@ -67,7 +67,7 @@ class TheLayout(unittest.TestCase):
         self.assertEqual(LAYOUT["slot_size"], 12)
         self.assertEqual(LAYOUT["slot_count"], 4)
         self.assertEqual(LAYOUT["kind_none"], -1)
-        self.assertEqual(LAYOUT["flags"], {"where": 1, "shade": 2, "where_gb_are_grounds": 4, "where_a_is_land_share": 8})
+        self.assertEqual(LAYOUT["flags"], {"where": 1, "shade": 2, "where_gb_are_grounds": 4, "where_a_is_land_share": 8, "where_b_is_land_share": 16})
 
     def test_the_fields_fill_a_row_without_overlap(self):
         at = LAYOUT["row"]

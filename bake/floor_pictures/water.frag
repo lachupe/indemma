@@ -1351,6 +1351,7 @@ void fragment() {
    water_slope += flowing(p, flow, 1.3, 1.8, TIME).yz * 0.05 * (1.0 - open) * pooled * (1.0 - icing);
   }
  } else if ((terrain_type == 5)) {
+  mar_ = (own_wet - 0.5) * 1.667 - 0.05;
   foam = smoothstep(0.6, 0.7, lines) * (1.0 - marsh) * 0.25 * own_wet;
   water_slope = ripple.yz * 0.05 * own_wet * (1.0 - icing);
  }
