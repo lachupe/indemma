@@ -660,8 +660,7 @@ def wall_gates(record, wall):
 def from_its_wall(record, way):
     faces = {"a": record.get("kit_a") or {}, "b": record.get("kit_b") or {}}
     wall = faces[wall_kits.standing_face(faces)]
-    one_arch_for_a_rock_face = record.get("laid_apart") and not all(built_face(face) for face in faces.values() if face)
-    if not of_rock(way.get("file", "")) or not built_face(wall) or one_arch_for_a_rock_face:
+    if not of_rock(way.get("file", "")) or not built_face(wall):
         return way
     for stands in wall_gates(record, wall):
         file = worn_file(record, stands)
@@ -672,13 +671,29 @@ def from_its_wall(record, way):
     return way
 
 
+def half_ways(record, way):
+    faces = {"a": record.get("kit_a") or {}, "b": record.get("kit_b") or {}}
+    standing = wall_kits.standing_face(faces)
+    order = (standing, "b" if standing == "a" else "a")
+    return {face: from_its_wall({**record, "kit_a": faces[face], "kit_b": {}}, way) for face in order if faces[face]}
+
+
 def doorway(record):
+    return doorways(record)["doorway"]
+
+
+def doorways(record):
     if record.get("holds"):
         leaf = tower_leaf()
-        return {"piece": gate_tower.KIND, "holds": record["holds"], "file": "", "family": family_of(record), "kit": "", "arch": "", "of": "", "drawn": "",
-                "opening": {"width": 2.0 * leaf["width"], "height": leaf["height"], "depth": leaf["depth"], "shape": leaf["shape"]}}
+        return {"doorway": {"piece": gate_tower.KIND, "holds": record["holds"], "file": "", "family": family_of(record), "kit": "", "arch": "", "of": "", "drawn": "",
+                            "opening": {"width": 2.0 * leaf["width"], "height": leaf["height"], "depth": leaf["depth"], "shape": leaf["shape"]}}}
     ways = [doorway_in(record, family) for family in [family_of(record)] + [face["across"] for face in owner_first(record) if face.get("across")]]
-    return from_its_wall(record, max(ways, key=width_of))
+    way = max(ways, key=width_of)
+    if not record.get("laid_apart"):
+        return {"doorway": from_its_wall(record, way)}
+    halves = half_ways(record, way)
+    narrowest = min(halves.values(), key=width_of, default=way)
+    return {"doorway": narrowest, **{"doorway_" + face: own for face, own in halves.items() if own != narrowest}}
 
 
 def doorway_in(record, family):
@@ -785,7 +800,7 @@ def laid_apart(step, record):
 
 def stand(record, narrowing, holds="", apart=False):
     if record["kind"] not in ("closed", "void"):
-        record["doorway"] = doorway({**record, "narrows": narrowing, "holds": holds, "laid_apart": apart})
+        record.update(doorways({**record, "narrows": narrowing, "holds": holds, "laid_apart": apart}))
     elif void_way(record):
         record["doorway"] = doorway({**record, "kind": "opening", "narrows": narrowing})
     blind_arch = blind(record)

@@ -146,16 +146,8 @@ def frames_face(e, f):
 
 
 def one_face(e, k, doors=None, landing=False):
-    """Way `e` as a way of its face `k` ("a" or "b") alone: that face's room, side and facts as face a, no room across (`across` names it),
-    keyed by the face (face_key()); `edge` the table's key. Its `portal.face` names the face as the one face does: "a" where the portal's
-    face is this one (its model or front stands here), ACROSS where it is the other (batch D4, FIX.597: the pair's letter kept, a frame room's
-    inside face read as the land room's front of the model building, building_fronts.beyond(), and its way stood free with no course either
-    side: An Animal Paddock 101802 west, Blackened Outpost 111710 east). Its secrecy is the face's own (FIX.434, D4): `discovery.secret` the edge bake's
-    `secret_<k>` (a door hidden from the river is no secret from the warehouse inside, whose iron gates are in plain view), and its `door` the
-    face's own look (`doors`, the table's per-face door looks: leaf, frame, found_leaf of THIS face); a face whose way is no secret gets its
-    doorway and entrance row like any door, the whole wall only where the face itself hides it."""
     o = "b" if k == "a" else "a"
-    out = {n: v for n, v in e.items() if n != "b" and not any(n == p + "_a" or n == p + "_b" for p in PAIRED)}
+    out = {n: v for n, v in e.items() if n not in ("b", "doorway_a", "doorway_b") and not any(n == p + "_a" or n == p + "_b" for p in PAIRED)}
     for p in PAIRED:
         if (p + "_" + k) in e:
             out[p + "_a"] = e[p + "_" + k]
@@ -163,6 +155,8 @@ def one_face(e, k, doors=None, landing=False):
         from bake.side_pieces import side_compose
         out["dir_a"] = side_compose.opposite(e["dir_a"])
     out.update(a=e[k], key=face_key(e[k], out["dir_a"]), edge=e["key"], across=e[o])
+    if "doorway_" + k in e:
+        out["doorway"] = e["doorway_" + k]
     if e.get("exit_" + o):
         out["exit_across"] = True
     disc = e.get("discovery") or {}
