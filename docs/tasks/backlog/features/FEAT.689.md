@@ -72,3 +72,7 @@ Correction to the earlier grade. 117672 describes a rise east to the flat playgr
 ## Note 2026-12-21
 
 Bree-hill isolated on fix/bree-hill-1221 @ da6d61699c. Dry run preserved local offsets for 76 graded rooms. Peak 8.7 to 11.8 m. Both home steps 0.3 m. 368 directed connections checked within the profile, max rise 2.3 m. 17 Python and 935 structure checks green. Pending actual bake, walk, screenshots and review. Separate from win1221r.
+
+## Striped fields beyond 117711, 2026-12-23
+
+Seen by the Graphics session in play-117711-h13.png: the fields beyond the houses show a regular striped tile pattern. Most likely frame_surface() in palette_opaque.gdshaderinc, which repeats the worn-ground picture every 4.2 units over whole fields (from 534bb18efc). Inferred from the measured period, not proved by switching it off. Details: storage/topics/bree-finish/1223/ground-look.md, item 4.
