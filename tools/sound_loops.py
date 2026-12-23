@@ -16,12 +16,12 @@ QUALITY = '3'
 RATE = '44100'
 LOUDNESS = {'beds': -32.0, 'points': -24.0, 'places': -32.0}
 PEAK = -1.0
-PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0, 'step': -12.0, 'ui': -18.0, 'mob': -8.0, 'skill': -9.0, 'call': -6.0}
+PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0, 'step': -12.0, 'ui': -18.0, 'mob': -8.0, 'skill': -9.0, 'call': -6.0, 'item': -14.0, 'door': -9.0, 'weather': -6.0}
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
 RPG = OGA + 'rpg-sound-pack/unpacked/RPG Sound Pack/'
 LEAD = 'silenceremove=start_periods=1:start_threshold=-45dB'
-TAIL = 'areverse,afade=t=in:d=0.08,areverse'
+TAIL = 'areverse,afade=t=in:d=%s,areverse'
 CRY_MOST = 0.6
 SCREAM_MOST = 1.0
 SPELL_MOST = 1.5
@@ -30,7 +30,10 @@ STROKE_MOST = 0.8
 UI_MOST = 0.6
 MOB_MOST = 1.0
 CALL_MOST = 2.2
-LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST, 'mob': MOB_MOST, 'skill': MOB_MOST, 'call': CALL_MOST}
+ITEM_MOST = 0.9
+LEAF_MOST = 3.0
+CLAP_MOST = 6.0
+LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST, 'mob': MOB_MOST, 'skill': MOB_MOST, 'call': CALL_MOST, 'item': ITEM_MOST, 'door': LEAF_MOST, 'weather': CLAP_MOST}
 ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Adventurer/'
 WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
 ORC = OGA + 'orc-voice/unpacked/'
@@ -53,12 +56,12 @@ def shots(folder, stem, files, length=None, filter=None):
     return made
 
 
-def cuts(folder, stem, takes, pitch=1.0, most=SPELL_MOST):
+def cuts(folder, stem, takes, pitch=1.0, most=SPELL_MOST, fade=0.08):
     made = {}
     tone = 'asetrate=%d,aresample=%s,' % (round(int(RATE) * pitch), RATE) if pitch != 1.0 else ''
     for i, take in enumerate(takes):
         name, start, end = take if isinstance(take, tuple) else (take, None, None)
-        recipe = {'from': name, 'whole': True, 'filter': tone + LEAD + ',atrim=0:%s,' % most + TAIL}
+        recipe = {'from': name, 'whole': True, 'filter': tone + LEAD + ',atrim=0:%s,' % most + TAIL % fade}
         if start is not None:
             recipe['start'] = start
             recipe['length'] = round(end - start, 3)
@@ -358,7 +361,6 @@ PLACES = {
     'kitchen': layered(20.0, [(HEARTH, None, 12.0, ''),
                               (OGA + 'boiling-water-loops/cooking_without_cover_01_0.ogg', None, 2.0, ''),
                               (RPG_AUDIO % 'metalPot2', 5.0, -22.0, ''), (RPG_AUDIO % 'knifeSlice', 12.0, -24.0, '')]),
-    'camp': layered(24.0, [(HEARTH, None, 14.0, '')]),
     'temple': {'from': OGA + 'windy-ambient-noise/windy_ambiance.ogg', 'start': 30.0, 'length': 40.0, 'blend': 4.0,
                'filter': 'lowpass=f=260'},
     'pen': layered(28.0, [(OGA + 'breathing-tired/breathing tired.wav', None, 6.0, 'lowpass=f=1500'),
@@ -368,7 +370,110 @@ PLACES = {
                           (DOG % 'snarl', 21.0, -22.0, '')]),
     'nest': layered(20.0, [(SWAMP % 'fly_2', None, 12.0, 'lowpass=f=3000'), (SWAMP % 'fly_3', None, 10.0, 'lowpass=f=3000')]),
 }
+PACK = RPG + 'inventory/%s.wav'
+LEAF = GROUNDS + 'leaves0%d.ogg'
+WIND = OGA + 'windy-ambient-noise/windy_ambiance.ogg'
+PLACES.update({
+    'docks': layered(30.0, [(OGA + 'sea-and-river-wave-sounds/VistulaShort.mp3', None, 0.0, 'lowpass=f=1100'),
+                            (OGA + 'tree-creaking/tree_creak.flac', 6.0, -20.0, 'lowpass=f=1500'),
+                            (GULL % 4, 18.0, -26.0, 'lowpass=f=2500')]),
+    'barracks': layered(28.0, [(HEARTH, None, 6.0, 'lowpass=f=2500'),
+                               (CROWD, None, -30.0, 'asetrate=37485,lowpass=f=500,highpass=f=120'),
+                               (PACK % 'chainmail1', 4.0, -20.0, ''), (SHOP % 'wood on wood 2', 11.0, -24.0, 'lowpass=f=1800'),
+                               (PACK % 'metal-small2', 18.0, -24.0, ''), (PACK % 'chainmail2', 24.0, -23.0, '')]),
+    'guild': layered(30.0, [(HEARTH, None, 3.0, 'lowpass=f=2000'), (RPG_AUDIO % 'bookFlip1', 5.0, -18.0, ''),
+                            (IMPACT % 'Plank_medium_001', 12.0, -28.0, 'lowpass=f=700'),
+                            (IMPACT % 'Plank_medium_003', 12.9, -29.0, 'lowpass=f=700'),
+                            (RPG_AUDIO % 'bookFlip3', 21.0, -19.0, ''), (RPG_AUDIO % 'cloth1', 26.0, -20.0, '')]),
+    'graveyard': layered(40.0, [(BIRD_AIR, None, -6.0, 'lowpass=f=3500'),
+                                (OGA + 'crow-caw/crow_caw.wav', 24.0, -34.0, 'lowpass=f=1600')]),
+})
 RECIPES.update({'places/%s.ogg' % kind: made for kind, made in PLACES.items()})
+ITEMS = {
+    'light': [RPG_AUDIO % 'handleSmallLeather', RPG_AUDIO % 'handleSmallLeather2'],
+    'light_drop': [PACK % 'wood-small'],
+    'metal': [PACK % 'metal-small2'],
+    'metal_drop': [PACK % 'metal-small3'],
+    'cloth': [RPG_AUDIO % 'cloth2', RPG_AUDIO % 'dropLeather'],
+    'coins': [PACK % 'coin'],
+    'wield': [MEDIEVAL % 'Seax Draw Fast'],
+    'sheathe': [MEDIEVAL % 'Sabre Draw Fast'],
+    'mail': [PACK % 'chainmail1', PACK % 'armor-light'],
+    'dress': [RPG_AUDIO % 'clothBelt', PACK % 'cloth-heavy'],
+    'eat': [CREATURE % 'eat_01'],
+    'drink': [PACK % 'bubble2'],
+}
+for _stem, _takes in ITEMS.items():
+    RECIPES.update(cuts('item', _stem, _takes, most=ITEM_MOST))
+DOORS = {
+    'wood_open': ([RPG_AUDIO % 'doorOpen_1'], 1.0, LEAF_MOST, 0.08),
+    'wood_close': ([RPG_AUDIO % 'doorClose_4'], 1.0, LEAF_MOST, 0.08),
+    'curtain': ([PACK % 'cloth'], 1.0, LEAF_MOST, 0.08),
+    'lock': ([SFX80 + 'lock_01.ogg', SFX80 + 'lock_02.ogg'], 1.0, LEAF_MOST, 0.08),
+    'gate_open': ([(SHOP % 'dragging metal', 3.75, 5.5)], 0.85, 1.7, 0.4),
+    'stone': ([(SHOP % 'quiet scrape', 0.25, 2.2)], 0.7, 2.0, 0.5),
+}
+for _stem, (_takes, _pitch, _most, _fade) in DOORS.items():
+    RECIPES.update(cuts('door', _stem, _takes, _pitch, _most, _fade))
+STEEL = KENNEY + 'music-jingles/Audio/Steel jingles/jingles_STEEL%s.ogg'
+RUMBLE = OGA + 'rumble-fx/rumble.wav'
+HUSH = OGA + '30-cc0-sfx-loops/unpacked/noise_0%d.ogg'
+LAUGHTER = OGA + 'do-you-remember-laughter/ogalaughter_2.ogg'
+
+
+def laugh(at, gain, start, end):
+    return LAUGHTER, at, gain, 'atrim=%s:%s,asetpts=PTS-STARTPTS,lowpass=f=1800,aecho=1:0.9:45|83:0.3|0.2' % (start, end)
+
+
+MARCHERS = 3
+MARCH = [[KENNEY + 'rpg-audio/Audio/footstep0%d.ogg' % ((_step + _man) % 4), round(_step * 0.6 + _man * 0.025, 3)]
+         for _step in range(16) for _man in range(MARCHERS)]
+RECIPES.update({
+    'fight/fall_1.ogg': point(beats=[[IMPACT % 'Punch_heavy_002', 0.0], [IMPACT % 'Soft_heavy_002', 0.2],
+                                     [PACK % 'chainmail2', 0.18]], length=1.0),
+    'skill/bash_3.ogg': point(beats=[[IMPACT % 'Soft_heavy_001', 0.0], [IMPACT % 'Soft_heavy_004', 0.16],
+                                     [PACK % 'armor-light', 0.12]], length=0.9),
+    'notify/level_up.ogg': point(**{'from': STEEL % '10', 'whole': True, 'filter': LEAD}),
+    'beds/indoors.ogg': layered(60.0, [(BIRD_AIR, None, 0.0, 'lowpass=f=2200')]),
+    'beds/indoors_night.ogg': {'from': OGA + 'crickets-ambient-noise-loopable/crickets-oneloop.mp3', 'whole': True,
+                               'filter': 'highpass=f=250,lowpass=f=2500'},
+    'beds/storm.ogg': {'from': THUNDER, 'start': 2.0, 'length': 16.0, 'blend': 3.0},
+    'beds/snowfall.ogg': layered(40.0, [(HUSH % 2, None, 0.0, 'highpass=f=500,lowpass=f=2600'),
+                                        (HUSH % 3, None, -3.0, 'highpass=f=500,lowpass=f=2600')]),
+    'points/fire.ogg': point(**{'from': HEARTH, 'whole': True}),
+    'points/voices.ogg': point(**{'from': CROWD, 'start': 1.0, 'length': 22.0, 'blend': 3.0,
+                                  'filter': 'asetrate=31752,aresample=44100,lowpass=f=420,highpass=f=110'}),
+    'points/tavern.ogg': point(**layered(48.0, [(CROWD, None, -14.0, 'asetrate=37485,lowpass=f=1100,highpass=f=150'),
+                                                laugh(6.0, 1.0, 9.6, 12.3)])),
+    'points/marching.ogg': point(beats=MARCH, length=9.6, filter='lowpass=f=900'),
+    'points/rumble.ogg': point(**{'from': RUMBLE, 'start': 1.0, 'length': 14.0, 'blend': 3.0, 'filter': 'lowpass=f=200'}),
+    'points/wind_howl.ogg': point(**{'from': WIND, 'start': 10.0, 'length': 30.0, 'blend': 4.0,
+                                     'filter': 'bandpass=f=520:width_type=q:w=4'}),
+    'points/lava.ogg': point(**{'from': OGA + 'boiling-water-loops/cooking_without_cover_01_0.ogg', 'start': 0.5,
+                                'length': 6.0, 'blend': 1.0, 'filter': 'asetrate=17640,aresample=44100,lowpass=f=900'}),
+})
+WORD_CALLS = {
+    'bats': ([OGA + 'bat-screeches/unpacked/ogg/bat_0%d.ogg' % i for i in (1, 2, 3)], 1.5, 0.08),
+    'squeaks': ([RAT % 'Attack', RAT % 'Pain'], 1.2, 0.08),
+    'screech': ([CREATURE % 'scream_01', CREATURE % 'scream_02'], 0.5, 0.2),
+    'rustling': ([LEAF % 1, LEAF % 2], 1.2, 0.2),
+    'hiss': ([(OGA + '30-cc0-sfx-loops/unpacked/noise_01.ogg', 0.0, 0.8)], 0.8, 0.5),
+}
+for _stem, (_takes, _most, _fade) in WORD_CALLS.items():
+    RECIPES.update(cuts('points', _stem, _takes, most=_most, fade=_fade))
+MOB_ALERTS = {
+    'orc_notice': ([ORC + 'ORC GROWL.wav', ORC + 'ORC GROWL 2.wav'], 0.7, 0.2),
+    'orc_idle': ([ORC + 'ORC GRUNT 4.wav', ORC + 'ORC GRUNT 5.wav'], 0.8, 0.2),
+    'undead_notice': ([OGA + 'undead-moans/unpacked/undead-2.ogg'], 0.9, 0.3),
+    'wolf_idle': ([DOG % 'grumble'], MOB_MOST, 0.08),
+    'beast_notice': ([CREATURE % 'roar_02'], MOB_MOST, 0.08),
+    'insect_notice': ([CREATURE % 'bug_03'], MOB_MOST, 0.08),
+    'insect_idle': ([OGA + 'insect-sounds/unpacked/insect1.ogg'], MOB_MOST, 0.08),
+}
+for _stem, (_takes, _most, _fade) in MOB_ALERTS.items():
+    RECIPES.update(cuts('mob', _stem, _takes, most=_most, fade=_fade))
+RECIPES.update(cuts('fight', 'arrow_fly', [MEDIEVAL % 'Crossbow Bolt Passby'], most=0.9))
+RECIPES.update(cuts('weather', 'thunder', [(THUNDER, 25.2, 31.0)], most=CLAP_MOST))
 
 
 def sources(recipe):

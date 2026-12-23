@@ -19,7 +19,7 @@ from bake.shared import manifest  # noqa: E402
 
 from tests.status_support import ROOT as STATUS_ROOT
 
-COPIED = ["tests/run_all.sh", "tests/shared_split.py", "run.sh", "map.conf", "tools/godot_slot.sh", "tools/machine.sh", "tools/lib/machine.sh", "bake/shared/slot_charge.py", "tools/lib/gate_phase.sh", "tools/lib/gate_tokens.sh", "tools/lib/log_guard.py", "tools/gate_json.py", "tools/test_cache.py",
+COPIED = ["tests/run_all.sh", "tests/shared_split.py", "run.sh", "map.conf", "tools/godot_slot.sh", "tools/machine.sh", "tools/lib/machine.sh", "bake/shared/slot_charge.py", "tools/lib/gate_phase.sh", "tools/lib/gate_tokens.sh", "tools/lib/log_guard.py", "tools/gate_json.py", "tools/test_cache.py", "tools/part_cache.py",
           "tools/pick_tests.py", "tools/gate_lists.py", "tests/quick_tests.txt", "tests/land_tests.txt", "tools/gate_auto.py", "bake/__init__.py", "bake/shared/__init__.py", "bake/shared/paths.py", "bake/inputs/__init__.py", "bake/bake_inputs.py", "bake/shared/hand_layer_files.py", "bake/inputs/bed_cells_fault.py", "bake/inputs/curtain_spec.py", "bake/inputs/ditch_spec.py", "bake/shared/manifest.py", "bake/shared/reads.py", "bake/shared/step_rows.py", "bake/folders.json", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/keyed_table.py", "bake/shared/data_sums.py", "bake/shared/overlay_defaults.py", "bake/shared/found_facts.json", "bake/shared/godot_bytes.py", "bake/inputs/hand_layers.py", "bake/shared/keys.py", "bake/shared/exit_rule.py", "bake/shared/common.py", "bake/shared/vocab.py", "bake/shared/code_ran.py", "data/vocab/terrain_kinds.json", "data/vocab/step_words.json", "data/vocab/directions.json", "tools/gate_results.py", "tools/quick_gate.sh", "tools/verifier.sh", "tools/worktree_setup.sh", "tools/py_tests.sh", "tools/uid_check.py", "tools/status.py", "tools/status_store.py", "tools/status_messages.py", "tools/status_wake.py", "tools/ticket_ids.py"]
 COPIED = list(dict.fromkeys(COPIED + [str(path.relative_to(STATUS_ROOT)) for folder, names in (("tools", "status*.py"), ("tools/lib", "*.sh"), ("bake/inputs", "*_spec.py"))
                                       for path in sorted((STATUS_ROOT / folder).glob(names))]))
@@ -97,7 +97,7 @@ class Scratch(unittest.TestCase):
         (self.tmp / "map.xml").write_text("<map/>\n")
         self.engine_log = self.tmp / "engine.log"
         self.env = status_store.scratch_env({k: v for k, v in os.environ.items()
-                    if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_", "NICE", "SCRATCH", "STAGGER", "LANDING_"))}, self.tmp)
+                    if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_", "NICE", "SCRATCH", "STAGGER", "LANDING_", "TEST_RECORD"))}, self.tmp)
         self.env.update(
             PATH=f"{profile}:{self.env['PATH']}", GODOT_BIN=str(engine), ENGINE_LOG=str(self.engine_log),
             MUME_MAP=str(self.tmp / "map.xml"), MUME_MACHINE_CONF=str(self.tmp / "machine.conf"), INDEMMA_TEST_DATA=str(self.tmp / "user"), TMPDIR=str(self.tmp),

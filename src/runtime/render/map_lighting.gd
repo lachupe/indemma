@@ -2,6 +2,7 @@ class_name MapLighting
 extends Node3D
 
 signal lightning(strength: float)
+signal thundered(far: bool)
 signal bolt_called(point: Vector3, strength: float)
 signal settings_changed
 signal said(text: String)
@@ -336,9 +337,10 @@ func on_weather_event(event: Dictionary) -> void:
 		return
 	var side: String = str(event.get("direction", ""))
 	if side.is_empty():
-		strike()
+		sky_strike()
 	else:
 		distant_strike(side)
+		thundered.emit(true)
 
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
@@ -564,7 +566,7 @@ static func lamp_built() -> void:
 func _skies() -> Array:
 	var key: Array = [informed(), hours["daylight"], hours["warmth"], hours["moon"], mix["cloud"], mix["rain"],
 		mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"], lantern_need(), sky, gloom, first_person,
-		in_instance, looking_out, mouth, over_void]
+		in_instance, looking_out, outside_seen, mouth, over_void]
 	if key != _skies_key or _skies_made.is_empty():
 		var open_now: Dictionary = outdoor()
 		_skies_key = key
@@ -767,8 +769,7 @@ func warm_piece(next: Array) -> void:
 	batch.instance_count = 2
 	batch.set_instance_transform(0, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.5)))
 	batch.set_instance_transform(1, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, 0.5)))
-	var many := MultiMeshInstance3D.new()
-	many.multimesh = batch
+	var many: MultiMeshInstance3D = DrawReach.batch(batch, 1.0)
 	many.material_override = next[0]
 	many.position = WARM_AT + Vector3(x, 0.0, z)
 	if rock:
@@ -844,7 +845,11 @@ func follow_flash(delta: float) -> void:
 	_next_strike -= delta
 	if _next_strike <= 0.0:
 		_next_strike = randf_range(STRIKE_INTERVAL.x, STRIKE_INTERVAL.y)
-		strike()
+		sky_strike()
+
+func sky_strike() -> void:
+	if strike():
+		thundered.emit(false)
 
 func distant_strike(side: String, strength: float = 0.8) -> void:
 	var shown_strength: float = clampf(strength, 0.0, 1.0) * flash_scale()

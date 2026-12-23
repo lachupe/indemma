@@ -679,9 +679,7 @@ func stand_model(height: float, at: Vector3 = Vector3.ZERO, tint: Color = Color.
 		for i: int in model.get_surface_count():
 			var own := model.surface_get_material(i) as StandardMaterial3D
 			if own != null:
-				var tinted := own.duplicate() as StandardMaterial3D
-				tinted.albedo_color = own.albedo_color * tint
-				drawn.set_surface_override_material(i, tinted)
+				drawn.set_surface_override_material(i, MaterialLibrary.darkened(own, tint))
 	add_child(drawn)
 	return drawn
 

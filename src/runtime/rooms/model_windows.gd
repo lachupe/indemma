@@ -123,9 +123,8 @@ static func dress(holder: Node3D, path: String, to_local: Transform3D, seed_key:
 		var lit: float = 1.0 if rng.randf() <= chance else 0.0
 		var warm: float = rng.randf()
 		batch.set_instance_custom_data(i, Color(lit, warm, round_flag, 0.0))
-	var view := MultiMeshInstance3D.new()
+	var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(panes))
 	view.name = "ModelWindowPanes"
-	view.multimesh = batch
 	view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 	DrawReach.none(view)
 	DrawReach.camera_end(view, REACH)

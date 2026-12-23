@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """PERF.1, the load test tour's results table (docs/perf/tour-results.md).
 
+    tools/perf_tour.py extract RUN/godot.log RUN/tour.txt
     tools/perf_tour.py add RUN/tour.txt --commit=SHA --machine=HOST --mode=gpu --preset=laptop --caches=warm --table=PATH
     tools/perf_tour.py compare BEFORE_LABEL AFTER_LABEL [--machine=HOST] [--noise=PCT] [--table=PATH]
 
+extract: the lines of KINDS from a run's godot.log into RUN/tour.txt, the one list of what the table reads.
 add: one row per leg of the run's TOUR lines and its total, appended under the table's header (made where missing).
 compare: the deciding numbers of two labels' total rows on one machine (the latest row of each), with the legs whose
 sign agrees. The rule (decided by Fable, 2026-11-21): a move counts when a deciding number changes by more than
@@ -40,6 +42,7 @@ the hottest CPU zone at the start and end in degrees, and AC power.
 
 """
 TABLE = "docs/perf/tour-results.md"
+KINDS = ("ENV", "START", "PRESET", "STAMP", "TOUR", "TOUR_LAND", "TOUR_WARM", "MODELS_LATE")
 
 
 def parse_line(line: str) -> dict[str, str]:
@@ -75,6 +78,12 @@ def warm_red(found: list[dict[str, str]], release: bool, counted: bool) -> tuple
         if release and unheld:
             red.append("kinds drawn but not held: %d" % unheld)
     return red, said
+
+
+def extract(args: argparse.Namespace) -> int:
+    kept = [line for line in Path(args.log).read_text(errors="replace").splitlines() if line.split(" ", 1)[0] in KINDS]
+    Path(args.out).write_text("".join(line + "\n" for line in kept))
+    return 0
 
 
 def add(args: argparse.Namespace) -> int:
@@ -178,6 +187,9 @@ def compare(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
+    three = sub.add_parser("extract")
+    three.add_argument("log")
+    three.add_argument("out")
     one = sub.add_parser("add")
     one.add_argument("run")
     for name in ["commit", "machine", "mode", "preset", "caches", "method", "display"]:
@@ -190,7 +202,7 @@ def main() -> int:
     two.add_argument("--noise", type=float, default=5.0)
     two.add_argument("--table", default=TABLE)
     args = parser.parse_args()
-    return add(args) if args.command == "add" else compare(args)
+    return {"add": add, "compare": compare, "extract": extract}[args.command](args)
 
 
 if __name__ == "__main__":

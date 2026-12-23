@@ -17,8 +17,8 @@ class WireError(ValueError):
 
 
 class Splitter:
-    def __init__(self):
-        self.pending = b""
+    def __init__(self, most=MAX_PENDING):
+        self.pending, self.most = b"", most
 
     def feed(self, data):
         buf = self.pending + data
@@ -63,8 +63,8 @@ class Splitter:
                 at += 2
         flush()
         self.pending = buf[at:]
-        if len(self.pending) > MAX_PENDING:
-            raise WireError("a telnet block of over %d bytes never ended" % MAX_PENDING)
+        if len(self.pending) > self.most:
+            raise WireError("a telnet block of over %d bytes never ended" % self.most)
         return out
 
 
