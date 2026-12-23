@@ -10,11 +10,12 @@ verification: {"test": "A made-up room up a tree beside a garden has the garden'
 topic_plan: "self"
 fast_check: "test_aloft_land.py"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mume-9f"]
 stage: "in-progress"
 branch: "fix/1367-aloft-land-1223"
 worktree: "mume3d-bf-1367"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1367", "branch": "fix/1367-aloft-land-1223", "started": "2026-12-23T22:22:57Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "Sonnet worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "b2e4ce73c243", "verdict": "land", "check": ["test_building_fronts.py"], "source": "<storage>/topics/bugfixing-1223/review-1367.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1367 — The land rises under a room up a tree, so a branch stands on a hill
@@ -96,3 +97,14 @@ Acceptance, corrected wording: land goes from under 26 of the 44 rooms; the othe
 ## Note 2026-12-24
 
 House kit, 2026-12-24 (55d8243e5fdd): no conflict; land after feat/house-kit-all-1223, and write the code ledger in tools/found_gd/layout/rules_hash.gd again after merging it.
+
+## Independent review 2026-12-23 · b2e4ce73c243 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: b2e4ce73c243
+- verdict: land
+- check: test_building_fronts.py
+- source: <storage>/topics/bugfixing-1223/review-1367.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
