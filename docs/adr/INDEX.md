@@ -81,8 +81,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0206 — The Fable adviser role of ADR 0160 stands; an older "no Fable" note is void](0206-the-fable-adviser-role-of-adr-0160-stands.md) · accepted · process, agents
 - [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted · start-up, release, ui, launcher
 - [0472 — Bake results live in one local piece store; a kept result is keyed by everything it read, and each kind has one writer](0472-bake-results-live-in-one-local-piece-store-a-kept-result-is-keyed-by-e.md) · accepted · bake, architecture, store, release
-- [0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp](0478-every-shader-kind-a-start-can-draw-compiles-before-the-player-enters-a.md) · accepted, revised in part by 0527 · start-up, render, shaders, perf, graphics
-- [0535 — The shader warm-up always runs before play; only the launcher turns it off](0535-the-shader-warm-up-always-runs-before-play-only-the-launcher-turns-it-off.md) · accepted
+- [0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp](0478-every-shader-kind-a-start-can-draw-compiles-before-the-player-enters-a.md) · accepted, revised in part by 0527 and 0536 · start-up, render, shaders, perf, graphics
+- [0536 — The shader warm-up always runs before play; only the launcher turns it off](0536-the-shader-warm-up-always-runs-before-play-only-the-launcher-turns-it.md) · accepted · start-up, render, shaders, graphics
 - [0527 — Volumetric sky clouds are retired; the sky draws one flat cloud layer](0527-volumetric-sky-clouds-are-retired-the-sky-draws-one-flat-cloud-layer.md) · accepted · render, shaders, sky, graphics, perf
 - [0469 — Models, rooms and the minimap are ready before Play, and stay in memory](0469-models-rooms-and-the-minimap-are-ready-before-play-and-stay-in-memory.md) · accepted · memory, perf, streaming, start-up, hud
 - [0463 — Commands and text come first in every frame; scenery takes what is left, and is judged by both](0463-commands-and-text-come-first-in-every-frame-scenery-takes-what-is-left.md) · accepted · perf, input, streaming, combat, link, architecture
@@ -282,7 +282,6 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 ## By tag
 
 - **acceptance**: 0509, 0511, 0521
-- **accepted**: 0535
 - **agents**: 0206, 0253, 0437, 0455, 0507, 0511, 0533
 - **alpha**: 0417
 - **animation**: 0208
@@ -330,7 +329,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **fonts**: 0489
 - **gems**: 0318
 - **goals**: 0417
-- **graphics**: 0478, 0527
+- **graphics**: 0478, 0527, 0536
 - **ground**: 0498
 - **growth**: 0498
 - **guide**: 0489
@@ -383,7 +382,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
 - **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477
-- **render**: 0271, 0465, 0477, 0478, 0527
+- **render**: 0271, 0465, 0477, 0478, 0527, 0536
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
 - **repositories**: 0470, 0514
 - **requests**: 0438
@@ -397,7 +396,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **security**: 0468
 - **sessions**: 0365, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519, 0533
 - **settings**: 0372, 0393, 0489, 0491
-- **shaders**: 0312, 0350, 0465, 0478, 0527
+- **shaders**: 0312, 0350, 0465, 0478, 0527, 0536
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531
 - **sight**: 0311
@@ -409,7 +408,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **special-places**: 0083, 0093, 0103, 0129, 0171, 0484, 0496, 0505
 - **spending**: 0484, 0485
 - **stabilize**: 0417
-- **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486
+- **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486, 0536
 - **store**: 0254, 0265, 0289, 0291, 0312, 0350, 0457, 0458, 0459, 0461, 0464, 0466, 0467, 0472, 0485
 - **streaming**: 0428, 0463, 0469, 0476, 0532
 - **studies**: 0204
