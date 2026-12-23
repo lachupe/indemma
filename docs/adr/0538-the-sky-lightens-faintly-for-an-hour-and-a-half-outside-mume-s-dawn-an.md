@@ -14,9 +14,10 @@ warm colour. The ticket's note of 2026-12-17 recommended leaving it so.
 ## Decision
 1. For 1.5 hours before the dawn hour and after the dusk hour the sky, the ambient light and the distant map lighten, by at most a
    quarter of the way from night to day. The share runs into the dawn and dusk hours without a dip.
-2. It only adds light. Midnight and noon stay as they were.
+2. It only adds light. The middle of the night and noon stay as they were. In the month with dusk at 22 the hour and a half
+   ends at half past midnight, so midnight itself is still a little lighter there.
 3. The hours stay MUME's: `phase()`, `ticks_to_night()` and `Event.Sun` do not change, and nothing that asks whether it is night does.
-4. The sun, the moon and the carried light do not follow the blue hour.
+4. The sun, the moon, the carried light and the glow of windows and lamps do not follow the blue hour.
 
 ## Why
 The user wants to see twilight. The carried light would have dimmed with a brighter hour, which would darken the view at play.
