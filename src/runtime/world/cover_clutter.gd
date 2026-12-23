@@ -211,8 +211,26 @@ func seek(_window: MapWindow) -> void:
 
 func release_admitted(counted_in: Dictionary) -> void:
 	for key: String in counted_in:
-		var family: String = "all|" + family_of(key)
-		_totals[family] = int(_totals.get(family, 0)) - int(counted_in[key])
+		_add(key, -int(counted_in[key]))
+
+func admit(key: String, counted_in: Dictionary) -> void:
+	counted_in[key] = int(counted_in.get(key, 0)) + 1
+	_add(key, 1)
+
+func standing_of(key: String, poses: Array, budget: Dictionary, counted_in: Dictionary) -> Array:
+	var on: bool = ranks_drawn(key, mesh_of(key))
+	var standing: Array = []
+	for entry: Array in poses:
+		var custom: Color = entry[1]
+		if not pose_drawn(on, custom):
+			entry[2] = false
+		elif entry[2]:
+			standing.append(entry)
+		elif has_room(budget, key, custom.r, false):
+			entry[2] = true
+			admit(key, counted_in)
+			standing.append(entry)
+	return standing
 
 func family_of(key: String) -> String:
 	if layer == "grass":
@@ -345,28 +363,29 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 				ranked[key] = true
 		if not drawn[key]:
 			continue
-		var family: String = family_of(key)
 		var start: float = made[CoverSettle.START]
 		var counted: bool = made[CoverSettle.COUNTED]
 		var custom: Color = made[CoverSettle.CUSTOM]
 		var stands: bool = pose_drawn(ranked[key], custom)
-		if stands and not has_room(budget, key, int(counted_in.get(key, 0)), start, counted):
+		if stands and not has_room(budget, key, start, counted):
 			continue
 		if not by_mesh.has(key):
 			by_mesh[key] = []
 		by_mesh[key].append([made[CoverSettle.POSE], custom, stands])
 		if stands:
-			counted_in[key] = int(counted_in.get(key, 0)) + 1
-			_totals["all|" + family] = int(_totals.get("all|" + family, 0)) + 1
+			admit(key, counted_in)
 	FrameBudget.end(&"cover.rows")
 	_progress.erase(chunk)
 	FrameBudget.begin(&"cover.batch")
+	var shown: Dictionary = {}
+	for key: String in by_mesh:
+		shown[key] = standing_of(key, by_mesh[key], budget, counted_in)
 	release_admitted(counted_in)
 	var node := Node3D.new()
 	node.name = "%s_%d_%d" % ["Grass" if layer == "grass" else "Cover", chunk.x, chunk.y]
 	node.position = base
-	for key: String in by_mesh:
-		var batch: MultiMeshInstance3D = batch_of(key, by_mesh[key])
+	for key: String in shown:
+		var batch: MultiMeshInstance3D = batch_of(key, shown[key])
 		node.add_child(batch)
 		_add(key, batch.multimesh.instance_count)
 	add_child(node)
@@ -405,10 +424,10 @@ func renew_stale(until: int) -> void:
 		if is_instance_valid(node) and chunks.get(chunk) == node:
 			rebatch(node as Node3D)
 
-func has_room(budget: Dictionary, key: String, pending: int, start: float, counted: bool) -> bool:
+func has_room(budget: Dictionary, key: String, start: float, counted: bool) -> bool:
 	var family: String = family_of(key)
 	var fill_share: float = float(budget["fill_share"])
-	return within(int(_totals.get(key, 0)) + pending, int(budget.get(family + "_kind", 1 << 30)), start, counted, fill_share) \
+	return within(int(_totals.get(key, 0)), int(budget.get(family + "_kind", 1 << 30)), start, counted, fill_share) \
 		and within(int(_totals.get("all|" + family, 0)), int(budget.get(family, 1 << 30)), start, counted, fill_share)
 
 func rebatch(node: Node3D) -> void:
@@ -421,27 +440,17 @@ func rebatch(node: Node3D) -> void:
 		var batch := child as MultiMeshInstance3D
 		if batch != null:
 			old[batch.get_meta("key", "")] = batch
+	var admitted: Dictionary = {}
 	for key: String in by_mesh:
-		var on: bool = ranks_drawn(key, mesh_of(key))
-		var kept: Array = []
-		var admitted: int = 0
-		for entry: Array in by_mesh[key]:
-			if entry[2]:
-				if pose_drawn(on, entry[1]):
-					kept.append(entry)
-			elif on and has_room(budget, key, 0, (entry[1] as Color).r, false):
-				entry[2] = true
-				kept.append(entry)
-				admitted += 1
-				_add(key, 1)
+		var standing: Array = standing_of(key, by_mesh[key], budget, admitted)
 		var before: int = 0
 		if old.has(key):
 			before = old[key].multimesh.instance_count
 			node.remove_child(old[key])
 			old[key].queue_free()
-		var made: MultiMeshInstance3D = batch_of(key, kept)
+		var made: MultiMeshInstance3D = batch_of(key, standing)
 		node.add_child(made)
-		_add(key, made.multimesh.instance_count - before - admitted)
+		_add(key, made.multimesh.instance_count - before - int(admitted.get(key, 0)))
 	node.remove_meta(POSES)
 	_levels.drop(node)
 	_levels.take(node)
@@ -463,7 +472,7 @@ func mesh_of(key: String) -> Mesh:
 func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 	var mesh: Mesh = mesh_of(key)
 	var on: bool = ranks_drawn(key, mesh)
-	var kept: Array = poses.filter(func(e: Array) -> bool: return pose_drawn(on, e[1]))
+	var kept: Array = poses.duplicate()
 	kept.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as Color).r < (b[1] as Color).r)
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
