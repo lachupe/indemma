@@ -12,6 +12,7 @@ func run() -> void:
 	check_frontage()
 	check_floor_shaders()
 	check_floor_maps()
+	check_floor_noise()
 	check_vocabulary()
 	check_rules()
 	await check_streets()
@@ -82,6 +83,16 @@ func check_floor_maps() -> void:
 	RoomAttach.bind_floor_maps(catalogue, maps)
 	plain = RoomAttach.ground_material(catalogue, params)
 	check(plain.get_shader_parameter("floor_grain_on") != true, "resetting the pack clears the floor treatment")
+
+func check_floor_noise() -> void:
+	for terrain_type: int in GroundKinds.TYPES.values():
+		var params: Dictionary = {"terrain_type": terrain_type, "floor_kind": 7}
+		var made := RoomAttach.ground_material(MapCatalogue.new(), params)
+		check(made.get_shader_parameter(RoomAttach.FLOOR_NOISE_PARAM) == RoomAttach.FLOOR_NOISE, "ground %d reads the prepared noise tile" % terrain_type)
+		check(made.shader.get_shader_uniform_list().any(func(each: Dictionary) -> bool: return each["name"] == String(RoomAttach.FLOOR_NOISE_PARAM)),
+			"the shader of ground %d has the noise tile" % terrain_type)
+		check(made.get_shader_parameter("floor_kind") == 7 and params == {"terrain_type": terrain_type, "floor_kind": 7},
+			"the floor maker keeps the facts of ground %d" % terrain_type)
 
 func check_vocabulary() -> void:
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_MATERIALS_LAYER))

@@ -10,6 +10,7 @@
 // Moving water (and the global sea_noise, which the streets' stones read too): included here, before the floors' patterns.
 #include "res://src/shared/world/shaders/water.gdshaderinc"
 #include "res://src/runtime/world/shaders/sea_noise.gdshaderinc"
+#include "res://src/runtime/world/shaders/fbm_tile.gdshaderinc"
 // A street's stones (FEAT.248 roads step 2): the land's own height field (road_stones.gdshaderinc), by the world's noise texture.
 vec4 stones_noise(vec2 uv) {
 	return textureLod(sea_noise, fract(uv), 0.0);
@@ -547,6 +548,11 @@ vec3 broken_paving(vec2 p, vec2 sp, vec3 colour, float pixel, out vec3 stones_ou
 	return mix(stone, mud, wet * 0.9);
 }
 #endif
+const mat2 ROCK_TURN_WARP = mat2(vec2(0.798636, 0.601815), vec2(-0.601815, 0.798636));
+const mat2 ROCK_TURN_BROAD = mat2(vec2(0.920505, -0.390731), vec2(0.390731, 0.920505));
+const mat2 ROCK_TURN_MEDIUM = mat2(vec2(0.484810, 0.874620), vec2(-0.874620, 0.484810));
+const mat2 ROCK_TURN_FINE = mat2(vec2(0.656059, -0.754710), vec2(0.754710, 0.656059));
+const mat2 ROCK_TURN_GRIT = mat2(vec2(0.974370, 0.224951), vec2(-0.224951, 0.974370));
 float rock_plates(vec2 q, out float tone) {
 	vec2 base = floor(q);
 	vec2 frac = fract(q);
@@ -571,31 +577,30 @@ float rock_plates(vec2 q, out float tone) {
 	tone = cell_hash(best + ivec2(53, 71));
 	return sqrt(d2) - sqrt(d1);
 }
-float rock_micro_height(vec2 p, float pixel) {
-	float medium = road_fbm(p * 3.6 + vec2(11.7, 2.9), pixel * 3.6);
-	float fine = road_fbm(p * 10.5 + vec2(1.3, 6.4), pixel * 10.5);
-	return medium * 0.65 + fine * 0.35;
-}
 vec3 rock_floor(vec2 p, vec3 ground, float pixel, out vec3 stones_out) {
 	float detail_fade = 1.0 - smoothstep(0.08, 0.28, pixel);
-	vec2 warp = vec2(road_fbm(p * 1.1 + vec2(2.1, 7.3), pixel * 1.1), road_fbm(p * 1.1 + vec2(9.4, 3.8), pixel * 1.1)) - 0.5;
+	float level = fbm_tile_level(pixel);
+	vec2 warp = fbm_tile_at(ROCK_TURN_WARP * (p * 1.1) + vec2(2.1, 7.3), 1.1, level).ra - 0.5;
 	vec2 q = p * 0.62 + warp * 0.32;
 	float plate_tone = 0.5;
 	float edge = rock_plates(q, plate_tone);
 	float seam = (1.0 - smoothstep(0.015, 0.055 + pixel * 0.9, edge)) * detail_fade;
 	float bevel = smoothstep(0.03, 0.14, edge);
-	float broad = road_fbm(p * 0.45 + vec2(4.1, 9.3), pixel * 0.45);
-	float strata = road_fbm(vec2(p.x * 1.3 + warp.x * 0.5, p.y * 2.4 + warp.y * 0.5) + vec2(3.7, 11.2), pixel * 1.8);
-	float micro = rock_micro_height(p, pixel);
-	float grit = road_fbm(p * 22.0 + vec2(6.2, 4.7), pixel * 22.0);
+	float broad = fbm_tile_at(ROCK_TURN_BROAD * (p * 0.45) + vec2(4.1, 9.3), 0.45, level).r;
+	float strata = fbm_tile_at(vec2(p.x * 1.3 + warp.x * 0.5, p.y * 2.4 + warp.y * 0.5) + vec2(3.7, 11.2), 1.8, level).a;
+	vec4 medium = fbm_tile_at(ROCK_TURN_MEDIUM * (p * 3.6) + vec2(11.7, 2.9), 3.6, level);
+	vec4 fine = fbm_tile_at(ROCK_TURN_FINE * (p * 10.5) + vec2(1.3, 6.4), 10.5, level);
+	float micro = medium.r * 0.65 + fine.r * 0.35;
+	float grit = 0.5;
+	vec2 rock_slope = vec2(0.0);
+	if (detail_fade > 0.0) {
+		grit = fbm_tile_at(ROCK_TURN_GRIT * (p * 22.0) + vec2(6.2, 4.7), 22.0, level).a;
+		rock_slope = -(fbm_tile_slope(medium, ROCK_TURN_MEDIUM, 3.6 * 0.65) + fbm_tile_slope(fine, ROCK_TURN_FINE, 10.5 * 0.35)) * (0.22 * detail_fade);
+	}
 	float shade = 0.80 + broad * 0.18 + (plate_tone - 0.5) * 0.18 + (strata - 0.5) * 0.22 + (micro - 0.5) * 0.30 * detail_fade + (grit - 0.5) * 0.16 * detail_fade;
 	vec3 tint = mix(vec3(0.95, 0.96, 0.99), vec3(1.06, 1.03, 0.98), plate_tone * 0.6 + strata * 0.4);
 	vec3 rock = ground * tint * shade;
 	rock = mix(rock, rock * 0.52, seam * 0.68);
-	float eps = max(0.04, pixel * 1.1);
-	float hx = rock_micro_height(p + vec2(eps, 0.0), pixel);
-	float hz = rock_micro_height(p + vec2(0.0, eps), pixel);
-	vec2 rock_slope = vec2(micro - hx, micro - hz) / eps * (0.22 * detail_fade);
 	stones_out = vec3(rock_slope, clamp(0.45 + bevel * 0.28 + (micro - 0.5) * 0.25 - seam * 0.32, 0.12, 0.92));
 	return rock;
 }

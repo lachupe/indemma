@@ -5,6 +5,8 @@ const GROUND_NODE: String = "TerrainSurface"
 const LAND_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_land.gdshader")
 const WATER_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_water.gdshader")
 const BOTTOM_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_bottom.gdshader")
+const FLOOR_NOISE: Texture2D = preload("res://assets/noise/fbm_tile.png")
+const FLOOR_NOISE_PARAM: StringName = &"fbm_tile"
 const WARM_FLOORS: Array[int] = [0, GroundKinds.TYPES["WATER"], GroundKinds.TYPES["UNDERWATER"]]
 
 const FLOOR_MAPS: StringName = &"room_floor_maps"
@@ -94,7 +96,9 @@ static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: b
 			params = params.merged(maps)
 			if yard and RenderPath.method() != "gl_compatibility":
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
-	return MaterialLibrary.of_shader(shader, params) as ShaderMaterial
+	var made := MaterialLibrary.of_shader(shader, params) as ShaderMaterial
+	made.set_shader_parameter(FLOOR_NOISE_PARAM, FLOOR_NOISE)
+	return made
 
 static func warm_drawn() -> Array[Dictionary]:
 	var lifted := PackedFloat32Array()
