@@ -3,7 +3,7 @@ extends Node3D
 
 signal room_context_requested(screen_position: Vector2)
 signal middle_clicked(point: Vector2)
-var pointer: InputBindings.Pointer
+var pointer: CameraPointer
 var room_context_enabled: bool = false
 var look: MouseLook = null
 var touchpad_gestures: bool = true
@@ -15,6 +15,7 @@ var _drag_ended: bool = false
 var _drag_dragged: bool = false
 var _drag_at := Vector2.ZERO
 var _drag_motion := Vector2.ZERO
+var _drag_path: float = 0.0
 const CONTEXT_DRAG_THRESHOLD: float = 6.0
 
 var camera := Camera3D.new()
@@ -835,7 +836,7 @@ func _input(event: InputEvent) -> void:
 		else:
 			_drag_ended = true
 	elif event is InputEventMouseMotion and pointer != null:
-		pointer.prune((event as InputEventMouseMotion).button_mask)
+		pointer.prune((event as InputEventMouseMotion).button_mask, _drag)
 
 func drop_drag() -> void:
 	_drag = MOUSE_BUTTON_NONE
@@ -843,6 +844,10 @@ func drop_drag() -> void:
 	_drag_ended = false
 	_drag_dragged = false
 	_drag_motion = Vector2.ZERO
+	_drag_path = 0.0
+
+func drags(role: MouseButton) -> bool:
+	return _drag == role and not _drag_ended
 
 func lose_pointer() -> void:
 	drop_drag()
@@ -855,12 +860,15 @@ func set_map_input(on: bool) -> void:
 		lose_pointer()
 
 func begin_drag(role: MouseButton, at: Vector2, alt: bool = false) -> void:
+	if _drag != MOUSE_BUTTON_NONE and _drag != role and not _drag_ended:
+		return
 	_drag = role
 	_drag_alt = alt
 	_drag_ended = false
 	_drag_dragged = false
 	_drag_at = at
 	_drag_motion = Vector2.ZERO
+	_drag_path = 0.0
 
 ## Whether the pointer stands over a panel or a window of the interface: the control under it stops the mouse, or
 ## stands inside one that does. Godot hands the wheel on through such a control unless it is taken
@@ -908,10 +916,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if is_inside_tree():
 				get_viewport().set_input_as_handled()
 			return
-		if _drag != MOUSE_BUTTON_NONE and (_drag_ended or (mouse.button_mask & (1 << (_drag - 1))) == 0):
-			drop_drag()
+		if _drag != MOUSE_BUTTON_NONE and (mouse.button_mask & (1 << (_drag - 1))) == 0:
+			_drag_ended = true
 		var left: bool = (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0
-		if alt_left_orbit and left and _drag == MOUSE_BUTTON_LEFT and _drag_alt:
+		if alt_left_orbit and left and drags(MOUSE_BUTTON_LEFT) and _drag_alt:
 			turn_by(mouse.relative)
 			update_camera()
 			if is_inside_tree():
@@ -921,7 +929,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			pan(mouse.relative)
 			update_camera()
 			return
-		if _drag == MOUSE_BUTTON_LEFT and not _drag_alt and left:
+		if drags(MOUSE_BUTTON_LEFT) and not _drag_alt and left:
 			_drag_motion += mouse.relative
 			if not _drag_dragged and _drag_motion.length() < CONTEXT_DRAG_THRESHOLD:
 				return
@@ -932,7 +940,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			update_camera()
 			return
-		if _drag == MOUSE_BUTTON_MIDDLE and (mouse.button_mask & MOUSE_BUTTON_MASK_MIDDLE) != 0:
+		if drags(MOUSE_BUTTON_MIDDLE) and (mouse.button_mask & MOUSE_BUTTON_MASK_MIDDLE) != 0:
 			if mouse.position.distance_to(_drag_at) > CONTEXT_DRAG_THRESHOLD:
 				_drag_dragged = true
 			pan(mouse.relative)
@@ -942,9 +950,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if (mouse.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0:
 			if room_context_enabled:
-				if _drag != MOUSE_BUTTON_RIGHT: return
-				_drag_motion += mouse.relative
-				if not _drag_dragged and _drag_motion.length() < CONTEXT_DRAG_THRESHOLD: return
+				if not drags(MOUSE_BUTTON_RIGHT): return
+				_drag_path += mouse.relative.length()
+				if not _drag_dragged and _drag_path < CONTEXT_DRAG_THRESHOLD: return
 				_drag_dragged = true
 			turn_by(mouse.relative)
 		update_camera()

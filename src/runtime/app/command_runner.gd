@@ -31,7 +31,7 @@ var start_controller: StartController
 var thing_card: ThingCard
 var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
-var camera_pointer := InputBindings.Pointer.new()
+var camera_pointer := CameraPointer.new()
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
 var tellers: PackedStringArray = []
@@ -471,9 +471,9 @@ func setup() -> void:
 	ports.ui.hud.menu.windows.changed.connect(refresh_window_help)
 	refresh_window_help()
 	ports.ui.hud.bindings.group_of = engine.group_of
-	camera_pointer.bindings = bindings()
+	camera_pointer.camera_button = bindings().camera_button
 	ports.body.rig.pointer = camera_pointer
-	ports.ui.hud.minimap.pointer.bindings = bindings()
+	ports.ui.hud.minimap.pointer.camera_button = bindings().camera_button
 	join_known()
 	for cells: ActionButtons in cell_rows():
 		cells.run = func(command: String) -> void: run(command)
