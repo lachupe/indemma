@@ -384,5 +384,8 @@ func numbers_cost() -> void:
 			var held: Dictionary = FloorPictureJob.numbers_of(map, ground)
 			spent.append(Time.get_ticks_usec() - at)
 			needing += 1 if FloorNumbers.needs_picture(held) else 0
+	var first: PackedInt64Array = spent.slice(0, grounds.size())
+	spent = spent.slice(grounds.size())
 	spent.sort()
+	print("floor_pictures_smoke: the first pass, room by room: %s usec" % str(first))
 	print("floor_pictures_smoke: numbers on the main thread over %d floors (%d of them need a picture): median %d usec, worst %d usec" % [spent.size(), needing, spent[spent.size() / 2], spent[spent.size() - 1]])
