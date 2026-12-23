@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Acceptance
 
 - After a bake the picture elf-arch.png shows one look from corner to corner on the wall with the arch. - A side open to the sky keeps a window in every bay.
+
+## Cause
+
+No texture is missing. The kit elven_house lays its whole bays with wall-plain (flat, windowless plaster) and draws a chance of the windowed panel bay by bay; the half panel beside a way was always wall-half, which has mottled plaster and a lancet window, whatever stood next to it. wall-half was also missing from the kit table's `windows`, so the rule that swaps a windowed panel for the solid one never saw it. Cure: on a side with no front the kit draws one look for the whole side; on a plain side the half beside a way is the plain wall at half its width; wall-half is listed as windowed. The game's own rewrites of a side (joined, painted and untold walls) keep the same rule.
