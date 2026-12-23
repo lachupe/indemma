@@ -5,14 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "House kit"
 request_id: "12661a4a83435e01caee4e79b7986144"
 requested_at: "2026-11-29T14:57:04Z"
-implementers: ["Mapedits", "db435289-2b2c-4487-84a3-18a69660c81f"]
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "Mapedits", "db435289-2b2c-4487-84a3-18a69660c81f"]
 stage: "in-progress"
-branch: "claude/me-793-walls-0939a7"
-worktree: "pb29-tusks-37d0ab"
-assignment: {"session": "db435289-2b2c-4487-84a3-18a69660c81f", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "pb29-tusks-37d0ab", "branch": "claude/me-793-walls-0939a7", "started": "2026-12-23T22:25:35Z"}
+branch: "feat/house-kit-all-1223"
+worktree: "mume3d-fornost-walls-1223"
+stage_note: "Reserved by House kit (agreed with Mapedits and Stabilize, 2026-12-24); work starts after the cities package has landed"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-walls-1223", "branch": "feat/house-kit-all-1223", "started": "2026-12-23T23:56:23Z"}
 ---
 
 # MAPEDIT.1318 — take a look at the wall to the north. It consists of two walls. souther, this rooms ruined wall and 
