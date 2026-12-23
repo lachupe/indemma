@@ -101,7 +101,7 @@ func looked(look: Material) -> Material:
 	var plain := look as BaseMaterial3D
 	if plain == null or (plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and drawn_step() >= 1.0):
 		return look
-	return MaterialLibrary.see_through(plain, _laid)
+	return MaterialLibrary.see_through(plain, _laid, false, _veiled and plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
 
 static func warm_drawn() -> Array[Dictionary]:
 	return [{"look": veiled_look, "on": [ShaderWarmup.ON_FIGURES]}]
