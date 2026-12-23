@@ -54,3 +54,7 @@ The user, 2026-12-20: "fix it everywhere, inclyding wizard and keyboard layouta"
 ## Left open by the review 2026-12-22
 
 The stuck view was never reproduced and transcript_key_smoke passed before the change, so it cannot catch the user's defect. Missing: the user's play check, or the cause. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NEEDS-TEST fix: 368b1e341b, 1afe53b156; check: tests/transcript_key_smoke.gd (read only) why: the stuck view was never reproduced (commit says cause not proven); the smoke proves the key migration, not the user's "got stuck in transcript". Write: a transcript_key_smoke case where the Ctrl+T taps arrive during multi-second frames (tap while Ctrl still held) and the view still returns. Else the user's play check. not checked: user's play check.
