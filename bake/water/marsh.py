@@ -65,7 +65,8 @@ def marshiness(rooms):
     """{room id (str): how much of a SHALLOW room is marsh rather than a stream, 0 to 1} for every SHALLOW room of `rooms` (a mapxml room dict:
     terrain, name, desc, x, y, z). The one marsh rule (BAKE.5 M1), the room's own words and nothing round it:
       0.0  a roofed or built place (its name says a cave, a house, a pier: the client's own built names), or open water (a beach or waves in its words, a lake, a tarn or a mere in its
-           name, or in the words of a room with no marsh word of its own), or a stream word alone;
+           name, or in the words of a room with no marsh word of its own), or a stream word alone in the name or the description, unless the name only places the room beside the water (a bank, brink, shore
+           or path to it: words.BESIDE_WATER), when the description is read on: its marsh word then gives 0.5, none gives 0.0;
       0.2  a lone pond (no water or shallows beside it: the land round its pool), and a room whose words say nothing of wetness;
       1.0  a marsh word and no stream word, in its name first, then its description; 0.5 both. A marsh word that names a neighbour by
            its direction ("the marsh to the south") is not the room's.
