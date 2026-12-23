@@ -37,3 +37,7 @@ Pictures of 96472 and 37879, north side, straight on and along the wall. A cure 
 Updated: 2026-12-23
 Next action: judge the four pictures (gate96472-*, gate37879-*), taken on the laptop with House kit's order.
 Blockers / unverified: whether the gap is visible in the game.
+
+## Pictures judged 2026-12-23 (House kit)
+
+The four pictures are in <storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/second (gate37879-*, gate96472-*). The half unit between gate and wall is not what the eye sees; the plain fault there is the slit under the wall, filed as FIX.1585. Cure that first, then look again.
