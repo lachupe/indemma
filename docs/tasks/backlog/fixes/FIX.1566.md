@@ -41,3 +41,7 @@ Blockers / unverified: whether the gap is visible in the game.
 ## Pictures judged 2026-12-23 (House kit)
 
 The four pictures are in <storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/second (gate37879-*, gate96472-*). The half unit between gate and wall is not what the eye sees; the plain fault there is the slit under the wall, filed as FIX.1585. Cure that first, then look again.
+
+## Note 2026-12-23
+
+Cause found 2026-12-23 (study <storage>/topics/bake-house-workers/1566-study.md, checked by the session Bake and house workers). Each side is a one-face side: the wall takes the higher of the two floors minus 0.35 and stands 1 unit into that room (side_kits.py tiers(), lifted_in()); the gate takes the lowest ground and stays on the line (way_piece()). So the gate sinks 3.1 to 10.9 under the wall's foot. By rule, 5 of 2834 gate records have it, exactly these five. In pictures 96472, 96684, 37879 and 102725 look broken; 37881 looks sound, its arch is stretched. Not new with the joint bake: a pack of 2026-12-21 has the same heights. Smallest cure, not built, waits for Bake: the gate takes foot and offset from the wall beside it; steps from 7s on. The slit under the walls is FIX.1585 and is not cured by it.
