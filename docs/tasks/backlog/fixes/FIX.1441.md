@@ -1,7 +1,7 @@
 ---
 id: "FIX.1441"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,10 +13,9 @@ deep_check: "The list of changed pairs, pictures after the bake"
 landed: "76766a4e4085 2026-12-22"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_way_kinds.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "76766a4e4085 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
-stage: "live"
-stage_note: "Missing to close: camera unclear: the text of FIX.1441 names FIX.1384, FIX.1387; say whose request it is with task_index.py set FIX.1441 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 Both ends of one way are the same kind"
 requests: []
 dropped_requests: ["FIX.1384", "FIX.1387"]
+closed: "2026-12-23"
 ---
 
 # FIX.1441 — The two ends of one way up or down can be different things, because each end reads its own door name first (93650 up a trapdoor, 93651 down a hole)
