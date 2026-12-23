@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "test_plant_levels.py: every installed level covers at least 80 % of the full model's outline"
 deep_check: "far_levels_smoke builds each piece with authored levels; the line-up in the game's renderer"
 implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
-stage: "in-progress"
-branch: "fix/1413-far-shrubs-1222"
+stage: "handed-over"
+branch: "feat/321-plants-next-bake-1223@cb1609414a"
 worktree: "mume3d-farshrub"
-assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-farshrub", "branch": "fix/1413-far-shrubs-1222", "started": "2026-12-22T02:26:05Z"}
+stage_note: "Hazel, juniper, bilberry and heather have far levels of small cards; seen in the game renderer (line-up), brightness within 6 of 255 across the switch. Rides one branch with the FEAT.321 trees; needs a bake. Landing gate passed."
+assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-farshrub", "branch": "feat/321-plants-next-bake-1223@cb1609414a", "started": "2026-12-23T01:40:00Z"}
 ---
 
 # FIX.1413 — Hazel and juniper shrubs fall apart into loose shards in the far distance: the automatic outline level draws a hull through a see-through leaf sheet
