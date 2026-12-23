@@ -173,7 +173,7 @@ func fade_twins() -> void:
 	var palette_mapped: ShaderMaterial = Palette.shade(bumped, Color.WHITE)
 	check(bool(palette_mapped.get_shader_parameter("use_normal_map")), "The made-up palette material carries a normal map")
 	var ground := ShaderMaterial.new()
-	ground.shader = MapTerrain.GROUND_SHADER
+	ground.shader = RoomAttach.LAND_FLOOR
 	var normal_mapped := StandardMaterial3D.new()
 	normal_mapped.normal_enabled = true
 	var opaque: Array[Material] = [Palette.shade(null, Color.WHITE), palette_mapped, ground, StandardMaterial3D.new(), normal_mapped]

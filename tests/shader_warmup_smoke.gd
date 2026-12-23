@@ -42,7 +42,7 @@ const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down
 const BREE_ROOM: String = "mume:5449420"
 const MORIA_ROOM: String = "mume:14605767"
 ## The shaders of the project's the shipped list must have.
-const SHADERS: Array[String] = ["terrain", "palette", "water_surface", "horizon"]
+const SHADERS: Array[String] = ["terrain_land", "terrain_water", "terrain_bottom", "palette", "water_surface", "horizon"]
 const FOLDER: String = "res://src/runtime/world/shaders"
 ## The most one frame of the pass may take its own script (ms), by the wall clock on a busy machine.
 const SCRIPT_MS: float = 250.0
@@ -420,7 +420,7 @@ func pass_spreads() -> void:
 	var lines_logged := log_text.split("\n")
 	for index: int in lines_logged.size():
 		var entry := lines_logged[index]
-		if entry.contains("kind=%s/terrain.gdshader#%d#" % [FOLDER, formats[0]]):
+		if entry.contains("kind=%s/terrain_land.gdshader#%d#" % [FOLDER, formats[0]]):
 			if entry.contains("SHADER phase=bind "):
 				first_bind = index
 			if entry.contains("SHADER phase=show "):

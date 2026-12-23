@@ -945,11 +945,8 @@ func build_barrow(across: float, deep: float, look: Dictionary, record: Dictiona
 	var door_wide: float = shape["door_wide"]
 	var face: float = shape["face"]
 	var cut: float = shape["cut"]
-	var material := ShaderMaterial.new()
-	material.shader = MapTerrain.GROUND_SHADER
-	material.set_shader_parameter("ground_color", ground["tint"])
-	material.set_shader_parameter("terrain_type", int(ground["type"]))
-	material.set_shader_parameter("map_origin", ground["origin"])
+	var material := RoomAttach.ground_material(null, {"ground_color": ground["tint"], "terrain_type": int(ground["type"]),
+		"map_origin": ground["origin"]})
 	var mound: MeshInstance3D = add_piece(mound_mesh(shape), Transform3D.IDENTITY, material, "Mound")
 	mound.set_meta("faded_material", Palette.faded(Palette.shade(null, ground["tint"], 1.0, 0.0, Palette.DETAIL_NONE)))
 	var tint: Color = look.get("tint", Palette.COUNTRY)

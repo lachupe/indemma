@@ -655,7 +655,7 @@ func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "Th
 	var window := MapWindow.new()
 	window.catalogue = catalogue
 	window.origin = Vector3i(2, 0, 0)
-	var shader: Shader = load("res://src/runtime/world/shaders/terrain.gdshader")
+	var shader: Shader = RoomAttach.LAND_FLOOR
 	for x: int in range(6):
 		var id: String = str(100 + x)
 		catalogue.index_room({"room_id": id, "server_id": str(9000 + x), "map_position_enu": [x, 0, 0], "fields": {"area": ["The Shire" if x < 5 else "Bree"], "terrain": ["FIELD"]}, "exits": {}})

@@ -75,7 +75,7 @@ func check_mound(icon: PortalIcon, size: float, low: float) -> void:
 	check(slope < 0.35, "and it goes into the ground at a gentle slope, %.3f, not at a rim" % slope)
 	check(icon.extent.position.x >= -size * 0.5 and icon.extent.end.x <= size * 0.5 and icon.extent.position.z >= -size * 0.5
 		and icon.extent.end.z <= size * 0.5, "All of it stands within its footprint: %s" % icon.extent)
-	check(mound.material_override is ShaderMaterial and (mound.material_override as ShaderMaterial).shader == MapTerrain.GROUND_SHADER,
+	check(mound.material_override is ShaderMaterial and (mound.material_override as ShaderMaterial).shader == RoomAttach.LAND_FLOOR,
 		"Its turf is the ground's own")
 	var arrays: Array = mound.mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]

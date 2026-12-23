@@ -188,7 +188,10 @@ Where two rooms side by side stand at different heights, the higher room builds 
 (`RoomCliffs`). From a bank's height up, a face no way crosses is a cliff of faceted
 rock (`build_cliff()`, `RoomFaces.face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
 units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `RELIEF_GAIN`), with waves and streaks
-along the row. Every floor uses `terrain.gdshader` (`RoomFloor.lay()`, `GroundProducer`). [ground-and-ways.md](ground-and-ways.md) has
+along the row. `RoomAttach.floor_shader()` picks a floor's shader by its
+`terrain_type`: `terrain_land.gdshader` for dry ground (0 to 3, with a barrow's mound and the ground under a building),
+`terrain_water.gdshader` for open water, shallows and rapids (4 to 6), `terrain_bottom.gdshader` for the sea bottom (7). All
+three share `terrain_body.gdshaderinc`. [ground-and-ways.md](ground-and-ways.md) has
 the edges between floors and land.
 
 ## Doors
