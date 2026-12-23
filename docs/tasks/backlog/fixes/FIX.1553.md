@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+2026-12-23: the shelf (baked slot, east side) follows its own room's data: 7991:east is closed, no exit. The fault: 7990's west exit leads to 95771 in another space, its timber wall with an open gate stands on the same line, and 7991:east lends the line and draws no wall of its own, so the bakery shows an open gate into 7990. Seen in <storage>/perf/sonnet-1223/pics-210/after/bread_shelf.png and in edges.json.gz. Census of wall props in front of a drawn gate: at least 33 in 31 rooms, 28 of them on lent lines (SHELF-7991.md; only 7991 checked by hand). Rule, count of such gates and cure: <storage>/bake-review-1221/checks/morning/PORTAL-BEHIND.md, being read.
