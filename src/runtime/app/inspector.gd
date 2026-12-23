@@ -510,7 +510,7 @@ func save(label: String) -> Dictionary:
 static func write_moment(folder: String, kept: Array, told: Dictionary[String, Dictionary], secrets: Array[PackedStringArray]) -> bool:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in WireBytes.cleaned_entries(kept, secrets):
-		lines.append(JsonFile.strict(JSON.stringify(entry) if entry.has("bytes") else without(JSON.stringify(entry), secrets)))
+		lines.append(TelnetLines.strict_json(JSON.stringify(entry) if entry.has("bytes") else without(JSON.stringify(entry), secrets)))
 	var written: bool = IoQueue.write_replace(folder.path_join("wire.jsonl"), "\n".join(lines) + "\n")
 	for word: String in told:
 		written = written and IoQueue.write_replace(folder.path_join(word + ".json"), JsonFile.text(told[word], JsonFile.Style.TAB, false))

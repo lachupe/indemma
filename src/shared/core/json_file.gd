@@ -49,15 +49,6 @@ static func text(data: Variant, style: Style = Style.SORTED, newline: bool = tru
 			return JSON.stringify(data, "", true, true) + end
 	return JSON.stringify(data) + end
 
-static func strict(words: String) -> String:
-	var pieces: PackedStringArray = words.split("\\\\")
-	for at: int in pieces.size():
-		pieces[at] = pieces[at].replace("\\v", "\\u000b")
-	var told: String = "\\\\".join(pieces)
-	for code: int in range(1, 32):
-		told = told.replace(char(code), "\\u%04x" % code)
-	return told
-
 ## Writes `data` to `path` as `style` lays it out, beside the file and renamed into place (AtomicFile), so a failed write
 ## leaves what was there; the folder must exist. Any thread. Returns the Error. A caller that keeps the bytes it wrote
 ## (the mob database) takes text() and hands it to AtomicFile.write_text() itself.
