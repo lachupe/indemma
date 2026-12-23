@@ -10,11 +10,12 @@ verification: {"scenario": "stairs_smoke passes with every rope ladder in a room
 topic_plan: "self"
 fast_check: "stairs_smoke"
 deep_check: "landing gate"
-implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and fence arch"]
 stage: "in-progress"
 branch: "fix/1579-ladder-tree-1223"
 worktree: "fix-1579-1600-43ced8"
 assignment: {"session": "5c706dba-8892-4335-afe1-17812ce98dea", "name": "FIX.1579 1600 ladder and fence arch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1579-1600-43ced8", "branch": "fix/1579-ladder-tree-1223", "started": "2026-12-23T20:23:42Z"}
+implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and fence arch"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "c17f8a416218", "verdict": "land", "check": ["stairs_smoke"], "source": "reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23; its condition, a green stairs_smoke at this SHA, met by the landing gate", "topic": {}, "recorded_by": "5c706dba-8892-4335-afe1-17812ce98dea"}
 ---
 
 # FIX.1579 — Rope ladder up in Golden Wood room 21570 runs into a tree (stairs_smoke red on main)
@@ -60,3 +61,14 @@ Test: tests/stairs_smoke.gd. Main c63e3ed04 (source A: full suite, rented machin
 ## Cause and change 2026-12-23
 
 By the words the ladder belongs on that tree: 21570 'a thin rope ladder can be seen, its colours merging with the grey bark of the tree', and 21951 above it 'The only entrance into this home is the rope ladder leading up the trunk of the great tree'. The check was wrong: it took the tree by the box of its whole crown, which reaches the room's corner. Change (test only): stairs_smoke takes a tree by TreeStand.solid_of(), as the game does, measures every rope or rope ladder up in a room that names a tree, and a made-up tree shows a way in the trunk still fails. Left as it is: the ladder hangs at its usual place in the room's corner, some units from the trunk, not on it.
+
+## Independent review 2026-12-23 · c17f8a416218 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: opus
+- day: 2026-12-23
+- sha: c17f8a416218
+- verdict: land
+- check: stairs_smoke
+- source: reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23; its condition, a green stairs_smoke at this SHA, met by the landing gate
+- recorded_by: 5c706dba-8892-4335-afe1-17812ce98dea
