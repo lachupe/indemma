@@ -95,7 +95,9 @@ class Window(unittest.TestCase):
 class LandShParity(unittest.TestCase):
     def test_land_sh_text_rule_is_the_module_rule(self):
         script = (ROOT / "tools/land.sh").read_text()
-        self.assertIn(f"grep -q -v -E '{landing_kind.TEXT.pattern}'", script)
+        lib = (ROOT / "tools/lib/path_lists.sh").read_text()
+        self.assertIn(f"text_paths_re='{landing_kind.TEXT.pattern}'", lib)
+        self.assertIn('grep -q -v -E "$text_paths_re"', script)
         self.assertIn(f'm[2] != "{landing_kind.LINK}"', script)
 
 
