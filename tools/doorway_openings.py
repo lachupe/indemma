@@ -201,7 +201,7 @@ def floor(path):
 def floors(root=HERE):
     names = {os.path.relpath(path, os.path.join(root, "assets"))[:-4] for pattern in patterns()
              for path in glob.glob(os.path.join(root, "assets", pattern)) if "leaf" not in os.path.basename(path)}
-    names |= {city_ring.GATEHOUSE} | {str(row["path"])[len("res://assets/"):-4] for row in wall_kits.ring_gates()["models"].values()}
+    names |= {city_ring.GATEHOUSE, *city_ring.kit_ring_files(), *city_ring.assembly_files()} | {str(row["path"])[len("res://assets/"):-4] for row in wall_kits.ring_gates()["models"].values()}
     found = {name: floor(os.path.join(root, "assets", name + ".glb")) for name in sorted(names)
              if os.path.exists(os.path.join(root, "assets", name + ".glb"))}
     return {name: heights for name, heights in found.items() if heights}
