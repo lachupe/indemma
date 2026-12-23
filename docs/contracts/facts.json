@@ -15154,6 +15154,26 @@
    "state": "settled"
   },
   {
+   "id": "render.hour_light",
+   "sees": "how light the open sky, the ambient light and the distant map are at each hour: night, a faint blue hour for an hour and a half before MUME's dawn hour and after its dusk hour (at most a quarter of the way to day, only adding light), MUME's own dawn and dusk hours, and day; MUME's word for the hour (phase) never follows it",
+   "stage": "runtime: lighting",
+   "owner": "src/runtime/session/world_clock.gd:twilight",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/render/sky_model.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/twilight_light_smoke.gd",
+    "tests/weather_smoke.gd"
+   ],
+   "drawn_check": "tests/twilight_light_smoke.gd (the environment's ambient light and the carried light at hours 0.0, 5.2, 6.5, 12.0 and 19.2, in both atmospheres)",
+   "ticket": "FIX.637",
+   "state": "settled"
+  },
+  {
    "id": "land.surface_pieces",
    "sees": "the land surface rasters and binary variant tables stored as pieces of the kind land_surface.land, decoded through godot_variant.whole_numbers so store and folder reads produce identical number types",
    "stage": "5 land",
