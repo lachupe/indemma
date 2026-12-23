@@ -199,6 +199,8 @@ const HEIGHTS: Array[String] = ["stated"]
 const FOOTINGS: Array[String] = ["cut", "draped"]
 const TOWN_GATES: Array[String] = ["great"]
 const RING_COURSE_KINDS: Array[String] = ["stone", "palisade", "open"]
+const RING_EPS: float = 0.000001
+const RING_COURSE_KEYS: Array[String] = ["parts", "towers", "open"]
 const RING_COURSE_FIELDS: Array[String] = ["kind", "points", "reason", "rise", "assembly", "beyond"]
 const ENVELOPE_PRESETS: Array[String] = ["cavern", "hall", "chasm"]
 const ENVELOPE_EDGES: Array[String] = ["dark", "rock", "drop"]
@@ -432,7 +434,7 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 		"earthworks":
 			return valid_earthworks(value)
 		"ring_course":
-			return valid_ring_course(value)
+			return valid_ring_courses(value)
 		"way":
 			return valid_way(value)
 		"portals":
@@ -1200,13 +1202,19 @@ static func valid_earthworks(value: Variant) -> bool:
 				return false
 	return true
 
+static func valid_ring_courses(value: Variant) -> bool:
+	return value is Array and not (value as Array).is_empty() and (value as Array).all(valid_ring_course)
+
 static func valid_ring_course(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
 	var course: Dictionary = value
 	for key: Variant in course:
-		if not str(key) in ["parts", "towers"]:
+		if not str(key) in RING_COURSE_KEYS:
 			return false
+	if course.has("open") and not is_same(course["open"], true):
+		return false
+	var closes: bool = not course.has("open")
 	if not course.get("parts") is Array or (course["parts"] as Array).is_empty():
 		return false
 	var parts: Array = course["parts"]
@@ -1225,7 +1233,7 @@ static func valid_ring_course(value: Variant) -> bool:
 			has_stone = true
 		if entry.has("rise") and (str(entry["kind"]) != "open" or not finite_number(entry["rise"]) or float(entry["rise"]) <= 0.0):
 			return false
-		if not valid_palisade_fields(entry):
+		if not valid_wall_fields(entry):
 			return false
 		if not entry.get("reason") is String or (entry["reason"] as String).strip_edges().is_empty():
 			return false
@@ -1243,11 +1251,14 @@ static func valid_ring_course(value: Variant) -> bool:
 		made.append(points)
 	if not has_stone:
 		return false
-	for index: int in range(made.size()):
-		var here: Array = made[index]
-		var nxt: Array = made[(index + 1) % made.size()]
-		if not ring_same_point(here[here.size() - 1], nxt[0]):
+	for index: int in range(made.size() - 1):
+		if not ring_same_point((made[index] as Array).back(), (made[index + 1] as Array).front()):
 			return false
+	if ring_same_point((made.back() as Array).back(), (made.front() as Array).front()) != closes:
+		return false
+	var around: float = ring_turning(made)
+	if around > RING_EPS or (closes and around > -RING_EPS):
+		return false
 	if course.has("towers"):
 		if not course["towers"] is Array:
 			return false
@@ -1264,18 +1275,30 @@ static func valid_ring_course(value: Variant) -> bool:
 				return false
 	return true
 
-static func valid_palisade_fields(entry: Dictionary) -> bool:
-	if str(entry["kind"]) != "palisade":
+static func ring_turning(chains: Array) -> float:
+	var walk: Array = []
+	for chain: Array in chains:
+		walk.append_array(chain)
+	var around: float = 0.0
+	for index: int in range(walk.size()):
+		var a: Array = walk[index]
+		var b: Array = walk[(index + 1) % walk.size()]
+		around += float(a[0]) * float(b[1]) - float(b[0]) * float(a[1])
+	return around
+
+static func valid_wall_fields(entry: Dictionary) -> bool:
+	var kind: String = str(entry["kind"])
+	if kind == "open" or (kind == "stone" and not entry.has("assembly")):
 		return not entry.has("assembly") and not entry.has("beyond")
 	if not entry.get("assembly") is String or (entry["assembly"] as String).is_empty():
 		return false
-	return not entry.has("beyond") or (entry["beyond"] is String and (entry["beyond"] as String).begins_with("space:"))
+	return not entry.has("beyond") or kind == "palisade" and (entry["beyond"] is String and (entry["beyond"] as String).begins_with("space:"))
 
 static func ring_same_point(a: Array, b: Array) -> bool:
-	return absf(float(a[0]) - float(b[0])) <= 0.000001 and absf(float(a[1]) - float(b[1])) <= 0.000001
+	return absf(float(a[0]) - float(b[0])) <= RING_EPS and absf(float(a[1]) - float(b[1])) <= RING_EPS
 
 static func ring_axis_side(a: Array, b: Array) -> bool:
-	return (absf(float(a[0]) - float(b[0])) <= 0.000001) != (absf(float(a[1]) - float(b[1])) <= 0.000001)
+	return (absf(float(a[0]) - float(b[0])) <= RING_EPS) != (absf(float(a[1]) - float(b[1])) <= RING_EPS)
 
 static func finite_number(value: Variant) -> bool:
 	return (value is float or value is int) and is_finite(float(value))

@@ -14473,8 +14473,8 @@
 		},
 		"hg1223_harlond_leaf": {
 			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Leaf.glb",
-			"width": 2.1269,
-			"depth": 0.4665,
+			"width": 2.3956,
+			"depth": 0.4809,
 			"height": 6.376,
 			"centre": true,
 			"kit": "havens-gate-1223",
@@ -14493,13 +14493,13 @@
 		},
 		"hg1223_harlond_wall": {
 			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Wall.glb",
-			"width": 4.566,
-			"depth": 1.5608,
-			"height": 5.998,
+			"width": 4,
+			"depth": 1.4515,
+			"height": 6,
 			"centre": true,
 			"kit": "havens-gate-1223",
 			"item": 4,
-			"what": "one run of Harlond's white wall: foot moulding, three shallow blind arches, a wave band, a flowing parapet, a narrow ledge behind the band at 5.1 m; flat plain ends so runs join (4.6 m long, 1.6 m deep, 6 m tall); the raised post at its -X end is cut off (tools/blender/cut_box.py), a neighbour run overlaps that end"
+			"what": "one run of Harlond's white wall: foot moulding, three shallow blind arches, a wave band, a flowing parapet, a narrow ledge behind the band at 5.1 m; exactly 4.000 m long with a clean closed stone cap at both ends so runs tile with no overlap, every other run mirrored so each joint meets its own mirror image (1.45 m deep, 6.000 m tall; tools/blender/cut_to_length.py)"
 		},
 		"hg1223_harlond_watchtower": {
 			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Watchtower.glb",
@@ -14533,13 +14533,13 @@
 		},
 		"hg1223_forlond_wall": {
 			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Wall.glb",
-			"width": 4.4916,
-			"depth": 1.4705,
-			"height": 5.959,
+			"width": 4,
+			"depth": 0.889,
+			"height": 6,
 			"centre": true,
 			"kit": "havens-gate-1223",
 			"item": 9,
-			"what": "one run of Forlond's wall: a dark sea-worn battered foot to about 1.9 m, white stone above with blind arches, a wave band and a low flat parapet at 5.9 m, no walk; flat plain ends so runs join (4.5 m long, 1.5 m deep, 6 m tall); the raised post at its -X end is cut off at the back (tools/blender/cut_box.py), a neighbour run overlaps that end"
+			"what": "one run of Forlond's wall: a dark sea-worn battered foot to about 1.9 m, white stone above with blind arches, a wave band and a low flat parapet at 5.9 m, no walk; exactly 4.000 m long with a clean closed stone cap at both ends so runs tile with no overlap, unmirrored left of the gate and mirrored right of it (0.89 m deep, 6.000 m tall; tools/blender/cut_to_length.py)"
 		},
 		"hg1223_forlond_watchtower": {
 			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Watchtower.glb",

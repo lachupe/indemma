@@ -47,12 +47,22 @@ class GateAssembly(NamedTuple):
     leaf_offset: tuple[float, float, float]
     leaves: tuple[GateLeaf, ...]
 
+    @property
+    def whole(self):
+        """Whether a side of its wall is whole runs only: a turned or jointed run has ends that must meet their neighbour's, so none is cut."""
+        return self.handed != "plain" or self.joint is not None
+
 
 def read(path=FILE, pieces=None, box=None):
     """Every assembly of the table, by name: {name: GateAssembly}."""
     with open(path, encoding="utf-8") as handle:
         doc = json.load(handle)
     return table_of(doc, keyed_table.load(keyed_table.path_of(keyed_table.PIECES))["pieces"] if pieces is None else pieces, box)
+
+
+def laid_files(table):
+    """The files the town ring lays of the assemblies of `table`, sorted: every piece but the leaves, which the way hangs."""
+    return sorted({file for a in table.values() for file in (a.wall, a.tower, a.joint and a.joint.file, *(part.file for part in a.parts)) if file})
 
 
 def table_of(doc, pieces, box=None):
@@ -103,11 +113,12 @@ def row_of(name, row, pieces, box=None):
 
 
 def closing_half(assembly, module, box=None):
-    """Half the gap the wall's whole runs leave round the opening; it raises when no run end of that gap lies in a piece of the gate outside the opening."""
+    """Half the gap the wall's whole runs leave round the opening: a wall cut at its sides' ends has a run's middle on the gate's, a wall of whole runs
+    only a joint. It raises when no run end of that gap lies in a piece of the gate outside the opening."""
     if box is None:
         from bake.side_pieces import side_kits
         box = side_kits.box
-    half = math.ceil(assembly.width / module - EPS) * module / 2.0
+    half = math.ceil(assembly.width / 2.0 / module - EPS) * module if assembly.whole else math.ceil(assembly.width / module - EPS) * module / 2.0
     spans = []
     for part in assembly.parts:
         if part.position[1] <= EPS:

@@ -5,11 +5,11 @@ import unittest
 from bake.inputs import gate_assembly, ring_course
 from bake.side_pieces import city_ring, side_kits
 
-PIECES = {name: {"path": "res://assets/props/logs/%s.glb" % name} for name in ("run", "tower", "leaf", "post", "buttress")}
-WIDTHS = {"props/logs/run": 4.0, "props/logs/tower": 1.6, "props/logs/leaf": 1.7, "props/logs/post": 1.0, "props/logs/buttress": 1.0}
+PIECES = {name: {"path": "res://assets/props/logs/%s.glb" % name} for name in ("run", "tower", "leaf", "post", "buttress", "arch")}
+WIDTHS = {"props/logs/run": 4.0, "props/logs/tower": 3.2, "props/logs/arch": 9.0, "props/logs/leaf": 1.7, "props/logs/post": 1.0, "props/logs/buttress": 1.0}
 ROW = {"opening": {"width": 3.4, "height": 4.2}, "wall": {"piece": "run", "length": 4.0, "handed": "alternate"},
        "joint": {"piece": "buttress", "every": 2, "forward": 0.3}, "tower": {"piece": "post"}, "corners": "all",
-       "parts": {"left": {"piece": "tower", "position": [-2.5, 0, 0.0]}, "right": {"piece": "tower", "position": [2.5, 0, 0.0]}},
+       "parts": {"left": {"piece": "tower", "position": [-3.5, 0, 0.0]}, "right": {"piece": "tower", "position": [3.5, 0, 0.0]}},
        "leaves": {"piece": "leaf", "offset": [0.85, 0.0, 0.0],
                   "left": {"hinge": [-1.7, 0.0, 0.2], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]},
                   "right": {"hinge": [1.7, 0.0, 0.2], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}}
@@ -42,7 +42,7 @@ class Reader(unittest.TestCase):
                          ("log-gate", 3.4, 4.2, "props/logs/run", 4.0, "alternate", "props/logs/leaf"))
         self.assertEqual(gate.joint, gate_assembly.GateJoint("props/logs/buttress", 2, 0.3))
         self.assertEqual((gate.tower, gate.corners), ("props/logs/post", "all"))
-        self.assertEqual([part.position for part in gate.parts], [(-2.5, 0.0, 0.0), (2.5, 0.0, 0.0)])
+        self.assertEqual([part.position for part in gate.parts], [(-3.5, 0.0, 0.0), (3.5, 0.0, 0.0)])
         self.assertEqual(gate.leaf_offset, (0.85, 0.0, 0.0))
         self.assertEqual([leaf.hinge[0] for leaf in gate.leaves], [-1.7, 1.7])
         self.assertEqual([leaf.stretch for leaf in gate.leaves], [(1.0, 1.0, 1.0), (-1.0, 1.0, 1.0)])
@@ -71,13 +71,25 @@ class Reader(unittest.TestCase):
         for length in (8.0, 10.0):
             with self.assertRaisesRegex(ValueError, "gate_assembly log-gate: a run of its wall ends"):
                 gate_assembly.table_of(changed("wall", "length", value=length), PIECES, box)
-        for position in (-4.0, -1.0, 0.0):
+        for position in (-6.0, -1.0, 0.0):
             with self.assertRaisesRegex(ValueError, "gate_assembly log-gate: a run of its wall ends"):
                 gate_assembly.table_of(changed("parts", "left", "position", value=[position, 0.0, 0.0]), PIECES, box)
 
     def test_a_part_that_spans_the_opening_may_close_the_gap(self):
-        arch = changed("parts", value={"arch": {"piece": "run", "position": [0.0, 0.0, 0.0]}})
+        arch = changed("parts", value={"arch": {"piece": "arch", "position": [0.0, 0.0, 0.0]}})
         self.assertIn("log-gate", gate_assembly.table_of(dict(arch), PIECES, box))
+
+    def test_a_wall_of_whole_runs_meets_its_gate_on_a_joint_and_a_cut_one_with_a_runs_middle(self):
+        whole = gate_assembly.table_of(DOC, PIECES, box)["log-gate"]
+        self.assertTrue(whole.whole)
+        self.assertEqual(gate_assembly.closing_half(whole, 4.0, box), 4.0)
+        cut = whole._replace(handed="plain", joint=None)
+        self.assertFalse(cut.whole)
+        self.assertEqual(gate_assembly.closing_half(cut, 4.0, box), 2.0)
+
+    def test_the_files_the_ring_lays_are_all_but_the_leaves(self):
+        self.assertEqual(gate_assembly.laid_files(gate_assembly.table_of(DOC, PIECES, box)),
+                         ["props/logs/buttress", "props/logs/post", "props/logs/run", "props/logs/tower"])
 
 
 class Installed(unittest.TestCase):
@@ -90,13 +102,22 @@ class Installed(unittest.TestCase):
 
     def test_the_table_holds_rows_and_every_course_names_one_of_them(self):
         self.assertTrue(self.table)
-        named = [part["assembly"] for course in ring_course.read().values() for part in ring_course.parts(course) if part["kind"] == "palisade"]
+        named = [part["assembly"] for courses in ring_course.read().values() for course in courses for part in ring_course.parts(course) if part.get("assembly")]
+        self.assertTrue(named)
         self.assertEqual(set(named) - set(self.table), set())
 
     def test_each_row_is_named_by_its_key_and_its_runs_close_the_opening(self):
         for name, gate in self.table.items():
             self.assertEqual(gate.name, name)
             self.assertGreater(gate_assembly.closing_half(gate, gate.wall_length), gate.width / 2.0, name)
+
+    def test_the_wall_model_is_as_long_as_its_row_says(self):
+        for name, gate in self.table.items():
+            lo, hi = side_kits.box(gate.wall)
+            self.assertAlmostEqual(float(hi[0] - lo[0]), gate.wall_length, delta=city_ring.RUN_TOL, msg=name)
+            self.assertEqual(city_ring.assembly_wall(gate)[:2], (gate.wall, gate.wall_length))
+            with self.assertRaisesRegex(ValueError, "gate_assembly %s" % name):
+                city_ring.assembly_wall(gate._replace(wall_length=gate.wall_length + 0.01))
 
     def test_the_shut_leaves_fill_the_opening_and_meet_in_its_middle(self):
         for name, gate in self.table.items():
@@ -107,9 +128,12 @@ class Installed(unittest.TestCase):
                 ends.append((min(at), max(at)))
                 self.assertEqual(leaf.hinge[1], 0.0, name)
             ends.sort()
-            self.assertAlmostEqual(ends[0][0], -gate.width / 2.0, delta=0.04, msg=name)
-            self.assertAlmostEqual(ends[1][1], gate.width / 2.0, delta=0.04, msg=name)
-            self.assertAlmostEqual(ends[0][1], ends[1][0], delta=0.04, msg=name)
+            jambs = [span for span, low, _ in map(self.spans, gate.parts) if low[0] <= 0.0]
+            for end, side in ((ends[0][0], -1.0), (ends[1][1], 1.0)):
+                self.assertGreater(end * side, gate.width / 2.0 - 0.04, "%s: a slit beside the hinges" % name)
+                self.assertTrue(any(lo < end < hi for lo, hi in jambs), "%s: a leaf stands through its jamb" % name)
+            self.assertGreater(ends[0][1] - ends[1][0], -0.01, "%s: a slit between the shut leaves" % name)
+            self.assertLess(ends[0][1] - ends[1][0], 0.1, "%s: the leaves stand in each other" % name)
             self.assertGreaterEqual(float(hi[1]) + 0.02, gate.height, name)
 
     def test_nothing_but_the_leaves_stands_in_the_opening(self):

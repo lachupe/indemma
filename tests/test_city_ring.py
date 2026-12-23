@@ -5,6 +5,7 @@ that the ring has ONE owner: no other file of the bake or the game lays a town's
     python3 -m unittest tests.test_city_ring
 """
 import json
+import math
 import os
 import re
 import struct
@@ -831,6 +832,7 @@ class TownCourse(unittest.TestCase):
     CURTAIN = {"kit": "numenorean-ashlar", "height": 4.5, "tower_height": 6.5, "gate": True, "gate_scale": 1.0}  # noqa: RUF012
     DIMS = {"Wall_Ashlar_Straight": (4.2349, 4.5, 1.2841), "Tower_Intact": (5.4261, 14.0, 5.232),  # noqa: RUF012
             "Log_Run": (4.0, 5.0, 1.0), "Log_Tower": (1.6, 9.0, 2.0), "Log_Frame": (3.6, 4.6, 0.4), "Log_Bridge": (3.4, 1.2, 1.4), "Log_Leaf": (1.7, 4.2, 0.3),
+            "Log_Arch": (9.0, 6.0, 1.4), "Log_Post": (2.0, 9.0, 2.0), "Log_Buttress": (1.0, 6.0, 1.0),
             "Gate_Arch": (7.3824, 6.5, 2.1103), "Town_Wall_Stone_Module": (4.0, 6.0, 1.4),
             "Town_Wall_Corner_Tower": (5.0, 14.0, 5.0), "Ruin_Wall_Run_Mannish": (4.0, 2.03, 0.49)}
 
@@ -857,7 +859,7 @@ class TownCourse(unittest.TestCase):
                 "leaves": {"piece": "leaf", "offset": [0.85, 0.0, 0.0],
                            "left": {"hinge": [-1.7, 0.0, 0.2], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]},
                            "right": {"hinge": [1.7, 0.0, 0.2], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}}
-    PIECES = {"run": "Log_Run", "tower": "Log_Tower", "frame": "Log_Frame", "bridge": "Log_Bridge", "leaf": "Log_Leaf"}  # noqa: RUF012
+    PIECES = {"run": "Log_Run", "tower": "Log_Tower", "frame": "Log_Frame", "bridge": "Log_Bridge", "leaf": "Log_Leaf", "arch": "Log_Arch", "post": "Log_Post", "buttress": "Log_Buttress"}  # noqa: RUF012
     LAND = 10.0 + surface_rank.offset("frame_land")
 
     def assembly(self, **changed):
@@ -867,15 +869,15 @@ class TownCourse(unittest.TestCase):
         return dict({"kind": "palisade", "points": [list(p) for p in points], "assembly": "log-gate", "reason": "quoted"}, **said)
 
     def logged(self, world, *parts):
-        world["ring_courses"] = {"space:town": {"parts": [
-            {"kind": "stone", "points": [[9.5, 9.5], [10.5, 9.5], [10.5, 10.5], [9.5, 10.5]], "reason": "quoted"}, *parts], "towers": []}}
+        world["ring_courses"] = {"space:town": [{"parts": [
+            {"kind": "stone", "points": [[9.5, 10.5], [10.5, 10.5], [10.5, 9.5], [9.5, 9.5]], "reason": "quoted"}, *parts], "towers": []}]}
         world["gate_assemblies"] = {"log-gate": self.assembly()}
 
     def log_gate(self, covered=("a", "b"), secret=True, **said):
         world, edges = town({"r": (10, 10)}, others={"other": (9, 10)})
         world["ring"]["frame"]["other"] = "space:other"
         world["gem_walls"] = {"space:town": dict(self.CURTAIN)}
-        self.logged(world, self.palisade([(9.5, 10.5), (9.5, 9.5)], beyond="space:other", **said))
+        self.logged(world, self.palisade([(9.5, 9.5), (9.5, 10.5)], beyond="space:other", **said))
         pair = next(e for e in edges if {e["a"], e.get("b")} == {"r", "other"})
         edges.remove(pair)
         key = "r:west|other:east"
@@ -908,12 +910,12 @@ class TownCourse(unittest.TestCase):
         return key, views, {room: got[1] for room, got in laid.items()}, answers[key]
 
     def square(self, x0, y0, x1, y1):
-        return [(x0 - 0.5, y0 - 0.5), (x1 - 0.5, y0 - 0.5), (x1 - 0.5, y1 - 0.5), (x0 - 0.5, y1 - 0.5), (x0 - 0.5, y0 - 0.5)]
+        return [(x0 - 0.5, y0 - 0.5), (x0 - 0.5, y1 - 0.5), (x1 - 0.5, y1 - 0.5), (x1 - 0.5, y0 - 0.5), (x0 - 0.5, y0 - 0.5)]
 
     def world(self, cells=None, course=None, curtain=True):
         world, edges = town(cells or {"r": (10, 10)})
         if course is not None:
-            world["ring_courses"] = {"space:town": course}
+            world["ring_courses"] = {"space:town": [course]}
         if curtain:
             world["gem_walls"] = {"space:town": dict(self.CURTAIN)}
         return world, edges
@@ -1008,7 +1010,7 @@ class TownCourse(unittest.TestCase):
                 e.update(kind="drawn", portal={"piece": "gate", "look": "model"})
             if e["key"] == "r:west|":
                 e.update(kind="drawn", door={"leaf": "palisade_gate"})
-        self.logged(world, self.palisade([(9.5, 10.5), (9.5, 9.5)]))
+        self.logged(world, self.palisade([(9.5, 9.5), (9.5, 10.5)]))
         world["way_sides"] = {"r:south|": {"faces": {"a": {"room": "r", "dir": "south", "secret": False, "covered": False,
                                                            "window": {"height": 2.6, "width": 1.1}}}}}
         R, pieces, _, _ = self.lay(world, edges)
@@ -1126,7 +1128,7 @@ class TownCourse(unittest.TestCase):
         world["frame_rows"] = {"hidden": [9.5, 9.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk", "roofed"],
                                "street": [10.5, 9.5, 1.0, 1.0, 0, 0.0, 1.0, "----", "open"]}
         world["ring"]["open"] = {"street"}
-        world["ring_courses"] = {"space:town": self.course([(9.5, 9.5), (11.5, 9.5), (11.5, 10.5), (9.5, 10.5), (9.5, 9.5)])}
+        world["ring_courses"] = {"space:town": [self.course(self.square(10, 10, 12, 11))]}
         world["gem_walls"] = {"space:town": dict(self.CURTAIN)}
         R, pieces, _, _ = self.lay(world, edges)
         self.assertTrue(pieces)
@@ -1145,7 +1147,7 @@ class TownCourse(unittest.TestCase):
             if e["key"] == "street:east|hidden:west":
                 e.update(kind="drawn", discovery={"secret": True, "secret_a": True, "secret_b": True},
                          door={"secret": True, "face": "a"})
-        world["ring_courses"] = {"space:town": self.course([(9.5, 9.5), (12.5, 9.5), (12.5, 10.5), (9.5, 10.5), (9.5, 9.5)])}
+        world["ring_courses"] = {"space:town": [self.course(self.square(10, 10, 13, 11))]}
         world["gem_walls"] = {"space:town": dict(self.CURTAIN)}
         R, pieces, _, _ = self.lay(world, edges)
         keys = sorted(k for k in pieces if k.startswith("ring:"))
@@ -1248,7 +1250,7 @@ class TownCourse(unittest.TestCase):
 
     def test_no_wall_piece_stands_on_the_open_side_and_the_palisade_reaches_its_end(self):
         world, edges = self.world(course=None)
-        self.logged(world, self.palisade([(9.5, 10.5), (9.5, 10.0)]), {"kind": "open", "points": [[9.5, 10.0], [9.5, 9.5]], "reason": "quoted"})
+        self.logged(world, {"kind": "open", "points": [[9.5, 9.5], [9.5, 10.0]], "reason": "quoted"}, self.palisade([(9.5, 10.0), (9.5, 10.5)]))
         _, pieces, _, _ = self.lay(world, edges)
         palisade = self.wall(pieces, "Log_Run")
         self.assertAlmostEqual(min(p.y - p.wr for p in palisade), 160.0, places=2)
@@ -1379,12 +1381,12 @@ class TownCourse(unittest.TestCase):
                 self.assertAlmostEqual(stated, float(walk), delta=0.02)
 
     def test_a_course_crossing_a_room_stops_the_plan(self):
-        world, edges = self.world(course=self.course([(10.0, 9.5), (11.5, 9.5), (11.5, 10.5), (10.0, 10.5), (10.0, 9.5)]))
+        world, edges = self.world(course=self.course([(10.0, 9.5), (10.0, 10.5), (11.5, 10.5), (11.5, 9.5), (10.0, 9.5)]))
         with self.assertRaisesRegex(ValueError, "crosses room r"):
             ring.plan(world, edges)
 
     def test_a_course_crossing_a_home_stops_the_plan(self):
-        world, edges = self.world(course=self.course([(9.5, 9.5), (11.0, 9.5), (11.0, 11.5), (9.5, 11.5), (9.5, 9.5)]))
+        world, edges = self.world(course=self.course([(9.5, 9.5), (9.5, 11.5), (11.0, 11.5), (11.0, 9.5), (9.5, 9.5)]))
         world["legend_homes"] = {"r": [(11, 10)]}
         with self.assertRaisesRegex(ValueError, "crosses a home"):
             ring.plan(world, edges)
@@ -1396,6 +1398,111 @@ class TownCourse(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "crosses way"):
             ring.plan(world, edges)
 
+    HOOK = ((9.5, 9.5), (9.5, 11.5), (10.5, 11.5), (10.5, 10.5), (12.5, 10.5))
+
+    def whole(self, handed="alternate", every=2, **changed):
+        return self.assembly(**{"wall": {"piece": "run", "length": 4.0, "handed": handed}, "parts": {"arch": {"piece": "arch", "position": [0.0, 0.0, 0.0]}},
+                                "tower": {"piece": "post"}, "joint": {"piece": "buttress", "every": every, "forward": 0.5}, **changed})
+
+    def hooked(self, assembly, points=HOOK, gate="b:north|", covered=False, cells=None, towers=()):
+        """An open course round two sides of a town of four rooms, a way through it, laid: (pieces, plan rows, counts)."""
+        world, edges = self.world(cells or {"a": (10, 10), "b": (11, 10), "c": (12, 10), "d": (10, 11)})
+        world["ring_courses"] = {"space:town": [dict(self.course(points, towers=towers), open=True)]}
+        world["ring_courses"]["space:town"][0]["parts"][0]["assembly"] = "log-gate"
+        world["gate_assemblies"] = {"log-gate": assembly}
+        for e in edges:
+            if e["key"] == gate:
+                e.update(kind="drawn", door={"leaf": "gate"})
+        world["way_sides"] = {gate: {"faces": {"a": {"room": gate.split(":")[0], "dir": "north", "secret": covered, "covered": covered, "window": {"height": 2.6, "width": 1.1}}}}}
+        R, pieces, counts, _ = self.lay(world, edges)
+        return pieces, R["result"]["plan"], counts, (world, edges)
+
+    def along(self, pieces, mesh):
+        return sorted((round(p.x, 2), round(p.y, 2)) for ps in pieces.values() for p in ps if p.mesh.startswith("kit:props/logs/%s" % mesh))
+
+    def test_whole_runs_fill_every_side_of_an_open_course_and_leave_the_gates_gap(self):
+        for handed in gate_assembly.HANDED:
+            with self.subTest(handed=handed):
+                pieces, plan, _, _ = self.hooked(self.whole(handed))
+                runs = self.along(pieces, "Log_Run")
+                west = [(151.5, 152.0 + 4.0 * i + 2.0) for i in range(8)]
+                north = [(152.0 + 4.0 * i + 2.0, 184.5) for i in range(4)]
+                notch = [(168.5, 168.0 + 4.0 * i + 2.0) for i in range(4)]
+                gated = [(168.0 + 4.0 * i + 2.0, 168.5) for i in range(8) if i not in (1, 2)]
+                self.assertEqual(runs, sorted(west + north + notch + gated))
+                self.assertFalse([p for ps in pieces.values() for p in ps if ":cut:" in p.mesh])
+                self.assertEqual((sorted(plan), len(self.along(pieces, "Log_Arch"))), (["b:north|"], 1))
+                self.assertFalse(self.wall(pieces, "Town_Wall_Stone_Module"))
+
+    def test_runs_are_turned_as_the_assembly_says_and_reach_the_game_mirrored(self):
+        from bake.side_pieces import side_kits
+        turned = {}
+        for handed in gate_assembly.HANDED:
+            pieces, _, _, _ = self.hooked(self.whole(handed))
+            turned[handed] = {(round(p.x, 1), round(p.y, 1)): p.mesh.endswith(":m") for ps in pieces.values() for p in ps if "Log_Run" in p.mesh}
+        self.assertFalse(any(turned["plain"].values()))
+        for at, mirrored in turned["alternate"].items():
+            for x, y in ((4.0, 0.0), (0.0, 4.0)):
+                beside = turned["alternate"].get((round(at[0] + x, 1), round(at[1] + y, 1)))
+                self.assertNotEqual(beside, mirrored, "a joint does not meet its own mirror image")
+        self.assertEqual({x: m for (x, y), m in turned["from_gate"].items() if y == 168.5}, {170.0: True, 182.0: False, 186.0: False, 190.0: False, 194.0: False, 198.0: False})
+        mesh = side_kits.mesh_name("props/logs/Log_Run", True)
+        side_kits.PROPS["props/logs/Log_Run"] = 0.0
+        rows = side_kits.table([mesh, side_kits.mesh_name("props/logs/Log_Run")])["meshes"]
+        self.assertEqual([rows[name]["mirror"] for name in sorted(rows)], [False, True])
+
+    def test_joint_pieces_stand_clear_of_towers_and_gates(self):
+        for every in (1, 2):
+            pieces, _, _, _ = self.hooked(self.whole(every=every))
+            joints, posts, arch = self.along(pieces, "Log_Buttress"), self.along(pieces, "Log_Post"), self.along(pieces, "Log_Arch")[0]
+            self.assertTrue(joints)
+            for x, y in joints:
+                self.assertGreaterEqual(min(math.dist((x, y), post) for post in posts), ring.JOINT_CLEAR)
+                self.assertGreater(abs(x - arch[0]) + abs(y - arch[1]), 4.0 + ring.JOINT_CLEAR)
+        self.assertEqual({p.role for ps in pieces.values() for p in ps if "Log_Buttress" in p.mesh}, {"kit_seam"}, "a joint's piece takes no run's place")
+
+    def test_towers_stand_at_corners_as_the_assembly_says_and_at_an_open_courses_free_ends(self):
+        outer, inner = [(151.5, 184.5), (168.5, 184.5)], [(168.5, 168.5)]
+        ends = [(151.5, 153.0), (199.0, 168.5)]
+        self.assertEqual(self.along(self.hooked(self.whole())[0], "Log_Post"), sorted(outer + ends))
+        self.assertEqual(self.along(self.hooked(self.whole(corners="all"))[0], "Log_Post"), sorted(outer + inner + ends))
+        housed = {"a": (10, 10), "b": (11, 10), "c": (12, 10), "d": (10, 11), "house": (9, 9)}
+        self.assertEqual(self.along(self.hooked(self.whole(), cells=housed)[0], "Log_Post"), sorted([*outer, ends[1]]), "a tower stands in the house the wall ends at")
+        self.assertIn((151.5, 168.0), self.along(self.hooked(self.whole(), towers=[(9.5, 10.5)])[0], "Log_Post"))
+        with self.assertRaisesRegex(ValueError, "stands on none of its walls"):
+            self.hooked(self.whole(), towers=[(11.5, 9.5)])
+
+    def test_a_side_or_a_gate_that_whole_runs_do_not_fit_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "runs of its wall"):
+            self.hooked(self.whole(), points=(*self.HOOK[:-1], (12.4, 10.5)))
+        self.hooked(self.assembly(), points=(*self.HOOK[:-1], (12.4, 10.5)))
+        with self.assertRaisesRegex(ValueError, "no joint of its"):
+            self.hooked(self.whole(), points=((9.5, 9.5), (9.5, 11.5), (10.625, 11.5), (10.625, 10.5), (12.625, 10.5)), cells={"a": (10, 10), "b": (11, 10), "c": (12, 10)})
+
+    def test_a_covered_gate_whose_gap_one_run_does_not_close_is_refused(self):
+        _, plan, _, _ = self.hooked(self.whole())
+        self.assertIsNone(plan["b:north|"]["cover_wall"])
+        with self.assertRaisesRegex(ValueError, "closes no gap of 8.00"):
+            self.hooked(self.whole(), covered=True)
+        _, plan, _, _ = self.hooked(self.assembly(), covered=True)
+        self.assertTrue(plan["b:north|"]["cover_wall"])
+
+    def test_a_room_of_the_town_outside_its_wall_stops_the_plan(self):
+        world, edges = self.world({"r": (10, 10), "lost": (10, 11)}, course=dict(self.course([(9.5, 9.5), (9.5, 10.5), (10.5, 10.5)]), open=True))
+        with self.assertRaisesRegex(ValueError, "room lost of the town on the outer side"):
+            ring.plan(world, edges)
+
+    def test_an_open_course_opens_only_the_sides_on_its_wall(self):
+        _, _, _, (world, _) = self.hooked(self.whole())
+        closed = {"b": "", "kind": "closed", "kit_a": {"roofed": False}}
+        self.assertTrue(ring.course_open_ground(world, dict(closed, key="a:west|", a="a", dir_a="west")))
+        self.assertFalse(ring.course_open_ground(world, dict(closed, key="a:south|", a="a", dir_a="south")))
+
+    def test_the_ring_is_laid_on_the_lowest_deck_only(self):
+        _, _, _, (world, edges) = self.hooked(self.whole())
+        self.assertFalse(self.lay(dict(world, deck=1), edges)[0].get("course"))
+        world["frame_rows"] = {"a": [9.5, 9.5, 1.0, 1.0, 0, 0.0], "b": [10.5, 9.5, 1.0, 1.0, 0, 4.6], "c": [11.5, 9.5, 1.0, 1.0, 1, 0.0]}
+        self.assertEqual([rid for rid in "abcd" if ring.course_storey(world, rid)], ["a", "d"])
 
 
 class FrameCourseSidePass(unittest.TestCase):
@@ -1433,8 +1540,8 @@ class FrameCourseSidePass(unittest.TestCase):
                                   "closure_a": {"kind": "none"}})
         table = {"frames": {self.FRAME: {"kind": "portal", "rooms": rooms}}, "edges": edges}
         world = pw.make_world(facts)
-        world["ring_courses"] = {self.FRAME: {"parts": [{"kind": "stone", "points": [[99.5, 49.5], [101.5, 49.5], [101.5, 51.5], [99.5, 51.5], [99.5, 49.5]],
-                                                           "reason": "quoted"}], "towers": []}}
+        world["ring_courses"] = {self.FRAME: [{"parts": [{"kind": "stone", "points": [[99.5, 49.5], [99.5, 51.5], [101.5, 51.5], [101.5, 49.5], [99.5, 49.5]],
+                                                            "reason": "quoted"}], "towers": []}]}
         world["gem_walls"] = {self.FRAME: dict(TownCourse.CURTAIN)}
         world["way_sides"] = {}
         world["ring"] = ring.towns(table, world["rooms"], None)
@@ -1466,18 +1573,18 @@ class FrameCourseSidePass(unittest.TestCase):
         rows = dict(rooms)
         rows["low"] = [99.5, 49.5, 1.0, 1.0, -1, 0.0, 1.0, "----"]
         facts["low"] = {"x": 100, "y": 50, "z": -1, "terrain": "CITY", "region": "r", "name": "A Cellar", "text": "", "sky": "roofed"}
-        course = {"parts": [{"kind": "stone", "points": [[94.5, 44.5], [104.5, 44.5], [104.5, 54.5], [94.5, 54.5], [94.5, 44.5]],
+        course = {"parts": [{"kind": "stone", "points": [[94.5, 44.5], [94.5, 54.5], [104.5, 54.5], [104.5, 44.5], [94.5, 44.5]],
                              "reason": "quoted"}], "towers": []}
         table = {"frames": {self.FRAME: {"kind": "portal", "rooms": rooms}}, "edges": edges}
         world = pw.make_world(facts)
-        world["ring_courses"] = {self.FRAME: course}
+        world["ring_courses"] = {self.FRAME: [course]}
         world["gem_walls"] = {self.FRAME: dict(TownCourse.CURTAIN)}
         world["way_sides"] = {}
         world["ring"] = ring.towns(table, world["rooms"], None)
         edges_of = defaultdict(list)
         for e in edges:
             edges_of[e["a"]].append(e)
-        land = fl.make(rows, facts=facts, town_course=course)
+        land = fl.make(rows, facts=facts, town_courses=[course])
         result = sf.lay_storey(world, rooms, sorted(rooms), edges_of, frozenset(), 0, (), land=land)
         self.assertIsNotNone(result)
         ring_ps = [p for k, ps in result["pieces"].items() if k.startswith("ring:") for p in ps]

@@ -8977,7 +8977,7 @@
   },
   {
    "id": "town.ring_course",
-   "sees": "a town's ring course and the ground inside it: the corner points, palisade line, open sides and extra towers its space states in ring_course (bake/inputs/ring_course.py: reason quoted from the rooms for every part), laid in straight runs with each wall's inner face on the course line and its thickness outward, towers outside the corners where wall runs meet and the stated towers, ways judged per face by the secret rule (door_look.described_openly, way_sides cover): a covered way gets its own cover while unknown, the ring wall's model at the wall's one scale cut to the opening (fact face.cover), with the wall above its opening closed by the same model at the same scale and no tower, height or stone mark, and the arch and opening show once found or Discovery is off; a stone course names its gate's face, hinge and opening with one frame (no gate_towers pair) so the leaf hangs in the city's gate; the ashlar wall and tower scaled evenly so the walk is at CITY_WALL_HEIGHT with sink and breastwork, gate arch at its kit size; a palisade part names its wall and gate as an `assembly` (fact town.gate_assembly) and, where its line is also the edge of another space, that space as `beyond`: the same wall, gate and level ground are laid on the line in both spaces, whole runs at the wall's own scale and the last cut to length; course pieces anchored by shown_with() only to rooms reachable without a secret way, the bake stopped when a course crosses a room, a home cell or a way; the ground inside the course and under walls and towers to their whole depth is level at the town's floor with a short bank outside down to the land, open, dry, grass and rubble, rock and shell cells kept, an open side with a rise raised as a cliff of that height along its whole length (frame_land.course_cliffs), its foot a wandering line, its ends run on past the course as falling rock and reach the ground before the first room beyond, whole over a cave the shell draws and on that cave's own storey the shell's rock (frame.land_rock), no walkable room; where a stone run stands along a house row's own edge the ring's wall owns the battlement and the row's walk runs on to it (tools/house_lab/city_crowns.py _ring_runs); a town with no row keeps today's ring byte for byte",
+   "sees": "a town's ring courses and the ground under and inside them: the corner points, palisade line, open sides and extra towers of each course of the list its space states in ring_course (bake/inputs/ring_course.py: reason quoted from the rooms for every part; walked with the town on the right, closed or said open at the water, where only the strip under its wall is levelled), laid in straight runs with each wall's inner face on the course line and its thickness outward, towers outside the corners where wall runs meet and the stated towers, ways judged per face by the secret rule (door_look.described_openly, way_sides cover): a covered way gets its own cover while unknown, the ring wall's model at the wall's one scale cut to the opening (fact face.cover), with the wall above its opening closed by the same model at the same scale and no tower, height or stone mark, and the arch and opening show once found or Discovery is off; a stone course names its gate's face, hinge and opening with one frame (no gate_towers pair) so the leaf hangs in the city's gate; the ashlar wall and tower scaled evenly so the walk is at CITY_WALL_HEIGHT with sink and breastwork, gate arch at its kit size; a palisade part names its wall and gate as an `assembly` (fact town.gate_assembly) and, where its line is also the edge of another space, that space as `beyond`: the same wall, gate and level ground are laid on the line in both spaces, whole runs at the wall's own scale and the last cut to length; course pieces anchored by shown_with() only to rooms reachable without a secret way, the bake stopped when a course crosses a room, a home cell or a way; the ground inside the course and under walls and towers to their whole depth is level at the town's floor with a short bank outside down to the land, open, dry, grass and rubble, rock and shell cells kept, an open side with a rise raised as a cliff of that height along its whole length (frame_land.course_cliffs), its foot a wandering line, its ends run on past the course as falling rock and reach the ground before the first room beyond, whole over a cave the shell draws and on that cave's own storey the shell's rock (frame.land_rock), no walkable room; where a stone run stands along a house row's own edge the ring's wall owns the battlement and the row's walk runs on to it (tools/house_lab/city_crowns.py _ring_runs); a town with no row keeps today's ring byte for byte",
    "stage": "1 the hand and 3 bake Python",
    "owner": "bake/side_pieces/city_ring.py:lay_course_ring",
    "record": "data/overlays/layout_hand.json#spaces.ring_course",
@@ -8997,11 +8997,13 @@
     "bake/side_pieces/side_frames.py:storey_world",
     "bake/side_pieces/side_frames.py:legend_home_cells",
     "bake/side_pieces/side_city.py:gem_walls",
+    "src/shared/map/overlay_schema.gd:valid_ring_courses",
     "tools/house_lab/city_crowns.py:build_fornost_crowns"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/space_schema_predicates_smoke.gd",
     "tests/test_city_crowns.py",
     "tests/test_city_ring.py",
     "tests/test_frame_land.py",
@@ -9014,17 +9016,23 @@
   },
   {
    "id": "town.gate_assembly",
-   "sees": "the gate in a town's palisade, the row of the assembly table its course names (read by name; each row states opening, wall, joint, tower, parts and leaves): the parts standing in the wall of the course, and both leaves hung as the way's own doors in both rooms (of a town shown outside as its model on the town's face alone, town.gate_face), turning into the town with the door's state, the opening (width, height) of the way with its collision; while the way is a secret not found, from both sides, one whole run of the same log wall in its place (fact face.cover) and none of the gate's pieces; no way marker stands in the opening",
+   "sees": "the wall and gate of a part of a town's ring course, the row of the assembly table that part names (read by name; each row states opening, wall, joint, tower, parts and leaves): the wall in runs of the stated length turned as `handed` says, whole ones only where they are turned or jointed, the joint pieces clear of towers and gates, the towers at corners and free ends, the parts standing in the wall where a way crosses, and both leaves hung as the way's own doors in both rooms (of a town shown outside as its model on the town's face alone, town.gate_face), turning into the town with the door's state, the opening (width, height) of the way with its collision; while the way is a secret not found, from both sides, one whole run of the same log wall in its place (fact face.cover) and none of the gate's pieces; no way marker stands in the opening",
    "stage": "1 the hand and 3 bake Python",
    "owner": "bake/inputs/gate_assembly.py:read",
    "record": "data/props/gate_assembly.json (a table of assemblies by name); its leaves in data/world/ways.json.gz#sides (leaf.hung: path, shade, size, offset, leaves, stands by face; written by bake/ways/way_records.py:set_walls)",
    "readers": [
+    "bake/side_pieces/city_ring.py:assembly_files",
     "bake/side_pieces/city_ring.py:assembly_of",
+    "bake/side_pieces/city_ring.py:assembly_wall",
     "bake/side_pieces/city_ring.py:course_gate_model",
     "bake/side_pieces/city_ring.py:gate_half",
     "bake/side_pieces/city_ring.py:gate_parts",
     "bake/side_pieces/city_ring.py:hung_gate",
+    "bake/side_pieces/city_ring.py:joints_of",
+    "bake/side_pieces/city_ring.py:tower_spots",
+    "bake/side_pieces/city_ring.py:turned_run",
     "bake/side_pieces/side_pieces.py:ring_gate",
+    "bake/tools/place_walls_census.py:ring_meshes",
     "src/shared/map/way_records.gd:hangs_own_gate",
     "src/runtime/rooms/way_object.gd:hang_own_gate",
     "src/runtime/world/local_space_root.gd:configure_portal"
@@ -11617,7 +11625,7 @@
   },
   {
    "id": "side.wall_top_crest",
-   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of()), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
+   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of()), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441). A room of an upper storey (or a deck over the ground) lays none of these on a side where a ring course's gate assembly wall (one with no walk of its own) tops out above its floor: the wall is its barricade, the side held `course_wall` (city_ring.rail_on_course_wall(), FEAT.633). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:parapet",
    "record": "data/world/side_pieces.bin (the side's kit pieces)",
@@ -11626,6 +11634,7 @@
     "bake/side_pieces/battlements.py",
     "bake/side_pieces/city_ring.py",
     "bake/side_pieces/side_compose.py",
+    "bake/side_pieces/side_frames.py",
     "bake/side_pieces/side_pieces.py"
    ],
    "mirrors": [],
