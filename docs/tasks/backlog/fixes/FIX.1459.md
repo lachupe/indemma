@@ -10,13 +10,13 @@ verification: {"scenario": "A run whose import got no slot is reported as not ru
 topic_plan: "self"
 fast_check: "test_land_package.py"
 deep_check: "landing gate"
-review: {"reviewer": "fresh review subagent of 2026-12-23, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "640fc192d9d1", "verdict": "hold", "source": "storage/topics/stabilize-1223/review-1459.md, started by the session that built it", "holders": ["fresh review subagent of 2026-12-23, wrote none of it"], "topic": {}, "recorded_by": "unregistered"}
-implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "Laptop Stabilization"]
 stage: "handed-over"
 branch: "fix/1459-no-slot-import-1223@eea6670e32c12dfb36868a6970fd5ee8f05779b0"
 worktree: "mume3d"
 stage_note: "PLEASE LAND sent, for the bake after tonight"
 assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1459-no-slot-import-1223@eea6670e32c12dfb36868a6970fd5ee8f05779b0", "started": "2026-12-23T23:05:09Z"}
+implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "Laptop Stabilization"]
+review: {"reviewer": "fresh review subagent of 2026-12-23, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "eea6670e32c1", "verdict": "land", "check": ["test_no_slot_outcome.py"], "source": "storage/topics/stabilize-1223/review-1459.md, started by the session that built it", "held_by": ["fresh review subagent of 2026-12-23, wrote none of it"], "answers": "All blocking findings cured in 5ed0b6210e and 251a43ca5e; the same reviewer confirmed each and the final SHA", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1459 — A Godot test whose own import gets no slot still shows as a red test
@@ -68,4 +68,17 @@ Left over from FIX.1345: run.sh's own import (test_step_folders_godot) and a pla
 - verdict: hold
 - source: storage/topics/stabilize-1223/review-1459.md, started by the session that built it
 - holders: fresh review subagent of 2026-12-23, wrote none of it
+- recorded_by: unregistered
+
+## Independent review 2026-12-24 · eea6670e32c1 · fresh review subagent of 2026-12-23, wrote none of it
+
+- reviewer: fresh review subagent of 2026-12-23, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: eea6670e32c1
+- verdict: land
+- check: test_no_slot_outcome.py
+- source: storage/topics/stabilize-1223/review-1459.md, started by the session that built it
+- held_by: fresh review subagent of 2026-12-23, wrote none of it
+- answers: All blocking findings cured in 5ed0b6210e and 251a43ca5e; the same reviewer confirmed each and the final SHA
 - recorded_by: unregistered
