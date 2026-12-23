@@ -26,9 +26,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- test_audio_no_game_text.py passes.
+- fight_sounds_smoke (idle_checks) passes: every sleeping, stunned, dying or dead word is silent.
 
 ## Decisions and evidence
 
@@ -49,7 +48,3 @@ Blockers / unverified: <explicit, or none>
 ## Cause and fix
 
 Landed with 2a4e1e1af6: fight_sounds.gd listed the words itself. It now asks AvatarState.of_word, the owner of those words. The landing gate did not pick test_audio_no_game_text for a change under src/runtime/audio, so the fault went through: the picker finds Python tests by the files they name, and this one reads a folder.
-
-## Validation
-
-test: tests/test_audio_no_game_text.py passes; tests/fight_sounds_smoke.gd (idle_checks) passes, every sleeping, stunned, dying or dead word silent.
