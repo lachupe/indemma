@@ -56,3 +56,7 @@ FIX.569 are done; redhorn_pass_smoke holds that the looserocks door is a door in
 from 15257 (no cave mouth). The latest picture found, storage/wide-1203/lane6/laptop/wide-15257.png (2026-12-03), still shows
 pale grey boulders round the slope, many small dark stones, one green bush and no firs. Pictures wanted: 15257 overview,
 play-north (the looserocks heap), side-east (the cliff face over the trail).
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NOT-FIXED fix: 16512f7ad8 (rockfall heap only); check: test_edges_door_look, barrier_rocks_smoke (not read in detail) why: of the four reported faults only the looserocks heap has a fix naming this ticket (pale rings are FIX.568, done). No commit addresses "walls on the wand" slabs on the cliff or the missing haggard firs; record 12-17 "Still open; four visual parts". The planned test_cliff_no_wall_pieces.py does not exist in the commits. not checked: current look of 15257.
