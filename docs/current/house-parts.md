@@ -222,11 +222,18 @@ Where the words mislead or say only "a building", its `decided` row names the ty
 A place that is open by its own whole text (a street, a garden) has an `open` row with its quote; `MapBuildings.under_no_lid` gives it no stone deck or lid. A canopy of a street corner waits for its model: it is listed in `docs/model-requests.md`, and none is drawn.
 A building seen from open ground takes one of two footings (`plot_house.py`):
 
+
 - **Plot**: rooms of a whole or half cell at full scale on one floor. The house is as large as its rooms and its walls are their walls, so on entering only
   the roof goes. The edge step names the design (`bake/edges/plots.py`), `python3 -m tools.house_lab.plot_houses NAME` builds its file in `data/house_kit/plots/`,
   and `HouseKitCrown.wall_plans()` stands it on its rooms like a house of Bree. A design nobody built stops the step with that command.
   A made model that has a doorway on every way out stands before it; where none has, the plot is asked before a kit house is fitted into the room.
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
+Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
+castle-kit wall walk at the shared city wall height (9 m, `FORNOST_CITY_WALL_HEIGHT`), battlements on its south edge and
+a low parapet on its north, its pale stone; the northern house is a two-storey castle-kit stone house with a slate gable
+roof, arrow-slit windows on its upper storey only, no opening for a hidden way, and its south wall omitted where it
+meets the wall row. The wall row's walk is 9 m and its north parapet 9.6 m, over the house's wall top at 8.75 m and
+eave top at 9.17 m, leaving no slit at the shared wall.
 
 The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks by people and wall, and `own_plans`: the towns that draw their houses from a plan
 of their own, each with its reason. A house such a plan leaves out stands in its `leaves`, by the room's stable key, and takes a plot like any other. `towns` says how a

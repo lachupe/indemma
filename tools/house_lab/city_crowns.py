@@ -8,6 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from bake.edges import plots
+from bake.shared.grid import FORNOST_CITY_WALL_HEIGHT
 from bake.shared.keys import room_key
 from bake.room_rules.side_records import kit_house, plot_house
 from tools.house_lab import bree, broken_roof, laid_town
@@ -28,7 +29,11 @@ CROWN_PARTS = frozenset((
     "roof_parapet", "roof_plane", "ridge",
 ))
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
-STONE_PARTS = frozenset(("base_course", "storey_course", "quoin", "gable", "roof_parapet", "window_hood", "window_sill"))
+STONE_PARTS = frozenset(("base_course", "storey_course", "quoin", "gable", "roof_parapet", "window_hood", "window_sill",
+                         "ashlar", "ashlar_half", "ashlar_end", "pier_corner", "pier_wall", "pier_inner",
+                         "parapet", "merlon", "roof_walk"))
+WALL_BODY_PARTS = frozenset(("wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
+                             "pier_corner", "pier_wall", "pier_inner"))
 DIR_DELTA = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 
 q = P.q
@@ -38,6 +43,13 @@ THARBAD_SKIP = frozenset(("11491", "11492", "116238", "11558", "11559"))
 
 FORNOST_STONE_TONES = ("", "b8b4aa", "a8a49c", "c4beb2", "9e9a92", "c8c4ba")
 FORNOST_SHUTTER_TONES = ("", "4c5e48", "4a5a68", "5a5248")
+FORNOST_WALL_TONE = "c9c6b9"
+FORNOST_HOUSE_TONE = "a8a49c"
+FORNOST_SHUTTER_TONE = "4a4640"
+WALL_WALK_THICKNESS = q("0.25")
+WALL_LOW_PARAPET = q("0.6")
+BUILDING_STOREYS = 2
+BUILDING_ROOF_PITCH = 45.0
 THARBAD_STONE_TONES = ("7c7872", "6e6a65", "86827a", "64605b", "76726c")
 THARBAD_ROOF_TONES = ("4a4038", "3e3731", "54493f", "443c35")
 
@@ -105,6 +117,197 @@ def _has_room_above(cell: tuple[int, int], frooms: dict) -> bool:
 def _roof_cells(comp: list[str], frooms: dict) -> list[tuple[int, int]]:
     cells = _whole_cells(comp, frooms) or []
     return [cell for cell in cells if not _has_room_above(cell, frooms)]
+
+
+def _split_bodies(comp: list[str], frooms: dict) -> list[tuple[str, list[str], list[tuple[int, int]]]]:
+    cells = _whole_cells(comp, frooms)
+    if cells is None:
+        return [("house", comp, [])]
+    capped_rows = {cell[1] for cell in cells if _has_room_above(cell, frooms)}
+    if not capped_rows:
+        return [("house", comp, cells)]
+    roofed = [rid for rid in comp if not _has_room_above(_room_cell(frooms[rid]), frooms)]
+    wall = sorted((rid for rid in roofed if _room_cell(frooms[rid])[1] in capped_rows), key=int)
+    building = sorted((rid for rid in roofed if _room_cell(frooms[rid])[1] not in capped_rows), key=int)
+    if not wall or not building:
+        return [("house", comp, cells)]
+    return [("wall", wall, sorted({_room_cell(frooms[rid]) for rid in wall})),
+            ("building", building, sorted({_room_cell(frooms[rid]) for rid in building}))]
+
+
+def _touch_span(building_cells: list[tuple[int, int]], wall_cells: list[tuple[int, int]]) -> tuple[tuple[str, object, object], ...]:
+    b_x0 = min(cell[0] for cell in building_cells)
+    b_x1 = max(cell[0] for cell in building_cells) + 1
+    b_y = min(cell[1] for cell in building_cells)
+    w_x0 = min(cell[0] for cell in wall_cells)
+    w_x1 = max(cell[0] for cell in wall_cells) + 1
+    w_y = min(cell[1] for cell in wall_cells)
+    lo = (max(b_x0, w_x0) - b_x0) * 16
+    hi = (min(b_x1, w_x1) - b_x0) * 16
+    if hi <= lo:
+        return ()
+    side = "south" if w_y < b_y else "north" if w_y > b_y else ""
+    return ((side, q(lo), q(hi)),) if side else ()
+
+
+def _on_fixture_touch(p: dict, fixture: plan.Fixture) -> bool:
+    if not fixture.touch or p.get("layer") == "roof":
+        return False
+    ox, oz = float(p["origin"][0]), float(p["origin"][2])
+    sx, sz = float(p["size"][0]), float(p["size"][2])
+    turned = round(float(p.get("yaw", 0.0))) % 180 == 90
+    wide, deep = (sz, sx) if turned else (sx, sz)
+    x0, x1, z0, z1 = ox - wide / 2, ox + wide / 2, oz - deep / 2, oz + deep / 2
+    w, d = float(fixture.size[0]), float(fixture.size[1])
+    for side, lo, hi in fixture.touch:
+        lo, hi = float(lo), float(hi)
+        if side in ("north", "south"):
+            near = oz > d - 1.6 if side == "south" else oz < 1.6
+            if near and x1 > lo + 1e-6 and x0 < hi - 1e-6:
+                return True
+        else:
+            near = ox > w - 1.6 if side == "east" else ox < 1.6
+            if near and z1 > lo + 1e-6 and z0 < hi - 1e-6:
+                return True
+    return False
+
+
+def _wall_fixture(cells: list[tuple[int, int]]) -> plan.Fixture:
+    min_x = min(cell[0] for cell in cells)
+    max_x = max(cell[0] for cell in cells)
+    min_y = min(cell[1] for cell in cells)
+    max_y = max(cell[1] for cell in cells)
+    width, depth = (max_x - min_x + 1) * 16, (max_y - min_y + 1) * 16
+    rooms = (plan.room("wall-row", 0, 0, width, depth, levels=2),)
+    return plan.Fixture(
+        "fornost-wall-row", "Fornost city wall walk over the garrison's southern rooms",
+        (), rooms, (), (), (q(width), q(depth)), plan.BATTLEMENTS,
+        family="castle", face=plan.Face(pattern="plain", infill="stone", windows=""),
+    )
+
+
+def _wall_placements(cells: list[tuple[int, int]], placements: list[dict]) -> list[dict]:
+    width = (max(cell[0] for cell in cells) - min(cell[0] for cell in cells) + 1) * 16
+    old_top = (2 - 1) * float(P.LEVEL) + float(P.STOREY)
+    height = float(FORNOST_CITY_WALL_HEIGHT)
+    breast, merlon_high = float(P.BREAST), float(P.MERLON_HIGH)
+    walk_top = height
+    out = []
+    for p in placements:
+        key, part = p["key"], p["part"]
+        if key.startswith(("battlement/east/", "battlement/west/", "battlement/north/")) or key in (
+                "battlement/vertex/0,0", f"battlement/vertex/{width:g},0"):
+            continue
+        if part in WALL_BODY_PARTS and p.get("layer") != "roof":
+            if abs(float(p["size"][1]) - old_top) < 1e-4 and abs(float(p["origin"][1]) - old_top / 2) < 1e-4:
+                p = dict(p, origin=[p["origin"][0], height / 2, p["origin"][2]],
+                         size=[p["size"][0], height, p["size"][2]])
+        elif part == "roof_walk":
+            thick = float(WALL_WALK_THICKNESS)
+            p = dict(p, layer="roof", material="stone", origin=[p["origin"][0], height - thick / 2, p["origin"][2]],
+                     size=[p["size"][0], thick, p["size"][2]])
+        elif key.startswith("battlement/south/parapet"):
+            p = dict(p, layer="roof", origin=[p["origin"][0], walk_top + breast / 2, p["origin"][2]],
+                     size=[p["size"][0], breast, p["size"][2]])
+        elif key.startswith("battlement/south/merlon"):
+            p = dict(p, layer="roof", origin=[p["origin"][0], walk_top + breast + merlon_high / 2, p["origin"][2]],
+                     size=[p["size"][0], merlon_high, p["size"][2]])
+        elif key.startswith("battlement/vertex/") and key.endswith(",16"):
+            total = breast + merlon_high
+            p = dict(p, layer="roof", origin=[p["origin"][0], walk_top + total / 2, p["origin"][2]],
+                     size=[p["size"][0], total, p["size"][2]])
+        out.append(p)
+    low = float(WALL_LOW_PARAPET)
+    out.append({
+        "key": "battlement/north/parapet", "part": "parapet", "shape": "box", "role": "solid", "layer": "roof",
+        "origin": [width / 2, height + low / 2, 0.5], "size": [float(width), low, 1.0],
+        "yaw": 0.0, "pitch": 0.0, "material": "stone",
+    })
+    return out
+
+
+def _building_openings(
+    key: str, cells: list[tuple[int, int]], storeys: int, hidden_sides: set[str], touch: tuple,
+) -> list:
+    cell_set = set(cells)
+    min_x = min(cell[0] for cell in cells)
+    max_x = max(cell[0] for cell in cells)
+    max_y = max(cell[1] for cell in cells)
+    wide = max_x - min_x + 1
+    deep = max(cell[1] for cell in cells) - min(cell[1] for cell in cells) + 1
+    long_sides = ("north", "south") if wide >= deep else ("east", "west")
+    by_side: dict[str, list[tuple[float, str]]] = {side: [] for side in ("north", "south", "east", "west")}
+    for st in range(storeys):
+        if st == 0:
+            continue
+        for idx, (cx, cy) in enumerate(cells):
+            x0, z0 = (cx - min_x) * 16, (max_y - cy) * 16
+            rk = f"{key}-s{st}-r{idx}"
+            for side, dx, dy, at in (
+                ("south", 0, -1, x0 + 8), ("north", 0, 1, x0 + 8),
+                ("east", 1, 0, z0 + 8), ("west", -1, 0, z0 + 8),
+            ):
+                if (cx + dx, cy + dy) in cell_set or side in hidden_sides:
+                    continue
+                if any(word == side and float(lo) - 1e-6 <= at <= float(hi) + 1e-6 for word, lo, hi in touch):
+                    continue
+                by_side[side].append((at, rk))
+    openings = []
+    for side in ("north", "south", "east", "west"):
+        row = sorted(by_side[side])
+        picked = row[0::2] if side in long_sides else row[:1]
+        for at, rk in picked:
+            openings.append(plan.Opening(rk, side, q(at), "window", q(4), f"window:{rk}-{side}-{at:g}",
+                                         opening=P.PARTS["arrow_slit"].opening))
+    return openings
+
+
+def _building_fixture(
+    key: str, about: str, cells: list[tuple[int, int]], hidden_sides: set[str] = frozenset(),
+    touch: tuple = (),
+) -> plan.Fixture:
+    min_x = min(cell[0] for cell in cells)
+    max_x = max(cell[0] for cell in cells)
+    min_y = min(cell[1] for cell in cells)
+    max_y = max(cell[1] for cell in cells)
+    wide, deep = max_x - min_x + 1, max_y - min_y + 1
+    rooms = []
+    shared = []
+    for st in range(BUILDING_STOREYS):
+        for idx, (cx, cy) in enumerate(cells):
+            x0, z0 = (cx - min_x) * 16, (max_y - cy) * 16
+            rooms.append(plan.room(f"{key}-s{st}-r{idx}", x0, z0, x0 + 16, z0 + 16, st, decorative=st > 0))
+        for i, (cx, cy) in enumerate(cells):
+            for j, (ox, oy) in enumerate(cells):
+                if j > i and abs(cx - ox) + abs(cy - oy) == 1:
+                    shared.append(plan.Shared(f"{key}-s{st}-r{i}", f"{key}-s{st}-r{j}", "open"))
+    openings = _building_openings(key, cells, BUILDING_STOREYS, set(hidden_sides), touch)
+    face = plan.Face(pattern="plain", infill="stone", paint="warm_grey", windows="plain")
+    axis = "x" if wide >= deep else "z"
+    return plan.Fixture(
+        key, about, (), tuple(rooms), tuple(shared), tuple(openings), (q(wide * 16), q(deep * 16)), axis,
+        roof_form="gable", look=plan.Look(pitch=BUILDING_ROOF_PITCH, covering="slate"),
+        chimney=None, old=False, family="castle", face=face, touch=touch,
+    )
+
+
+def _building_placements(placements: list[dict]) -> list[dict]:
+    return [dict(p, material="stone") if p["part"] == "gable" else p for p in placements]
+
+
+def _hidden_outer_sides(comp: list[str], ed: dict) -> set[str]:
+    members = set(comp)
+    sides: set[str] = set()
+    for edge in ed.get("edges") or ():
+        disc = edge.get("discovery") or {}
+        if not (disc.get("hidden") or disc.get("secret") or disc.get("secret_a") or disc.get("secret_b")):
+            continue
+        a, b = str(edge.get("a") or ""), str(edge.get("b") or "")
+        if (a in members) != (b in members):
+            room, side = (a, edge.get("dir_a")) if a in members else (b, edge.get("dir_b"))
+            if room in members and side:
+                sides.add(str(side))
+    return sides
 
 
 def _anchor_at(cells: list[tuple[int, int]], anchor_cell: tuple[int, int]) -> tuple[float, float]:
@@ -310,8 +513,10 @@ def _extract_crown(
     stone_colour: str = "",
     roof_colour: str = "",
     shutter_colour: str = "",
+    placements_of: object = None,
 ) -> dict:
     doc = plan.build(fixture, 0)
+    placements = placements_of(doc["placements"]) if placements_of is not None else doc["placements"]
     ox, oz = anchor_xz
     oy = float(P.LEVEL)
     w, d = float(fixture.size[0]), float(fixture.size[1])
@@ -322,8 +527,10 @@ def _extract_crown(
     win_hoods: dict[str, tuple[dict, bool]] = {}
     win_ledges: dict[str, dict] = {}
     has_built_glass: set[str] = set()
-    for p in doc["placements"]:
+    for p in placements:
         if p["role"] in ("reserve", "clear", "interior", "furnishing"):
+            continue
+        if _on_fixture_touch(p, fixture):
             continue
         is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
         st = int(p.get("storey", 0))
@@ -351,7 +558,7 @@ def _extract_crown(
                 win_hoods[key[:-5]] = (cp, True)
             elif p["part"] == "window_sill" and key.endswith("/sill-ledge"):
                 win_ledges[key[:-11]] = cp
-            if p["part"] in ("wall", "wall_half", "base_course") and p["role"] != "anchor":
+            if p["part"] in WALL_BODY_PARTS and p["role"] != "anchor":
                 kept.append({
                     "key": cp["key"] + "/plinth",
                     "part": "plinth",
@@ -609,7 +816,7 @@ def _tharbad_spec(anchor: str, idx: int, cells: list[tuple[int, int]], door_side
 
 def _wall_top(crown: dict) -> float:
     ground = [p for p in crown["placements"]
-              if p.get("ground") and p["part"] in ("wall", "wall_half", "base_course")]
+              if p.get("ground") and p["part"] in WALL_BODY_PARTS]
     return max(round(p["origin"][1] + p["size"][1] / 2 + float(P.LEVEL), 4) for p in ground)
 
 
@@ -621,19 +828,44 @@ def build_fornost_crowns() -> dict:
     frooms, components = _collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
     crowns = {}
     for idx, comp in enumerate(components):
-        anchor = comp[0]
-        if anchor in FORNOST_SKIP:
+        bodies = _split_bodies(comp, frooms)
+        if len(bodies) == 1:
+            anchor = comp[0]
+            if anchor in FORNOST_SKIP:
+                continue
+            cells = _roof_cells(comp, frooms) if _whole_cells(comp, frooms) is not None else _component_cells(comp, rooms)
+            if not cells:
+                continue
+            anchor_cell = _room_cell(frooms[anchor]) if anchor in frooms else cells[0]
+            door_side, door_cell = _open_door(comp, rooms, frooms)
+            fix, _axz, stone_tone, shutter_tone = _fornost_spec(anchor, idx, cells, door_side, door_cell=door_cell)
+            axz = _anchor_at(cells, anchor_cell)
+            fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz),
+                          broken=plots.roof_mark(kit_house.roof_over(world, comp), world.catalogue.keys[anchor]))
+            crowns[anchor] = _extract_crown(fix, axz, comp, stone_colour=stone_tone, shutter_colour=shutter_tone)
             continue
-        cells = _roof_cells(comp, frooms) if _whole_cells(comp, frooms) is not None else _component_cells(comp, rooms)
-        if not cells:
-            continue
-        anchor_cell = _room_cell(frooms[anchor]) if anchor in frooms else cells[0]
-        door_side, door_cell = _open_door(comp, rooms, frooms)
-        fix, _axz, stone_tone, shutter_tone = _fornost_spec(anchor, idx, cells, door_side, door_cell=door_cell)
-        axz = _anchor_at(cells, anchor_cell)
-        fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz),
-                      broken=plots.roof_mark(kit_house.roof_over(world, comp), world.catalogue.keys[anchor]))
-        crowns[anchor] = _extract_crown(fix, axz, comp, stone_colour=stone_tone, shutter_colour=shutter_tone)
+        wall_cells = next((body_cells for kind, _body, body_cells in bodies if kind == "wall"), [])
+        for kind, body, body_cells in bodies:
+            anchor = body[0]
+            if anchor in FORNOST_SKIP:
+                continue
+            cells = [cell for cell in body_cells if not _has_room_above(cell, frooms)]
+            if not cells:
+                continue
+            axz = _anchor_at(cells, _room_cell(frooms[anchor]))
+            if kind == "wall":
+                fix = _wall_fixture(cells)
+                stone_tone, shutter_tone = FORNOST_WALL_TONE, ""
+                extra = {"placements_of": lambda placements, cells=cells: _wall_placements(cells, placements)}
+            else:
+                touch = _touch_span(cells, wall_cells)
+                hidden = _hidden_outer_sides(body, ed)
+                fix = _building_fixture(f"fornost-house-{anchor}", f"Fornost stone house ({anchor})", cells, hidden, touch)
+                stone_tone, shutter_tone = FORNOST_HOUSE_TONE, FORNOST_SHUTTER_TONE
+                extra = {"placements_of": _building_placements}
+            fix = replace(fix, higher=higher_rooms(frooms, anchor, body, float(P.STOREY), axz),
+                          broken=plots.roof_mark(kit_house.roof_over(world, body), world.catalogue.keys[anchor]))
+            crowns[anchor] = _extract_crown(fix, axz, body, stone_colour=stone_tone, shutter_colour=shutter_tone, **extra)
     for crown in crowns.values():
         crown["wall_top"] = _wall_top(crown)
     room_groups = {}
