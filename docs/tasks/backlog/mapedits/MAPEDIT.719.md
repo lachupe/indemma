@@ -105,3 +105,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Importance: P2
 
 Waits on model: building:village-entrance-icon
+
+## Aligned with House kit 2026-12-24
+
+Mapedits may do it; keep off Bree's new hedge, dyke and gates.
