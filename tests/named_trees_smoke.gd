@@ -4,8 +4,6 @@ extends "res://tests/test_support.gd"
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const ROOMS_EACH: int = 6
 const EAVES: float = 4.55
-const CORNER: float = 5.6
-const CROWN_REACH: float = 4.0
 
 var failed: bool = false
 var catalogue: MapCatalogue
@@ -128,29 +126,12 @@ func check_lying(size: String, sides: Array[Dictionary], area: ActiveArea) -> vo
 		return
 	check(false, "A %s tree that lies finds a place where four roads cross" % size)
 
-func cutting_corner(view: MapRoomView) -> Vector3:
-	var stand := TreeStand.new(view, catalogue, overlay)
-	var worst: Vector3 = Vector3.ZERO
-	var least: float = INF
-	for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1)]:
-		var at: Vector3 = corner * CORNER
-		var room: float = stand.headroom(at, CROWN_REACH)
-		if room < least:
-			least = room
-			worst = at
-	return worst
-
-func trees_of(id: String, planned_under: bool = false) -> Array[Node3D]:
+func trees_of(id: String, planned_now: bool = false) -> Array[Node3D]:
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(catalogue, overlay, id)
-	if planned_under:
-		var cut: Vector3 = cutting_corner(view)
-		for key: Variant in view.prop_plan:
-			var pose: Dictionary = view.prop_plan[key]
-			if pose["place"] == "corner":
-				pose["slot"]["position"] = cut
-				pose.erase("blocked")
+	if planned_now:
+		view.prop_plan = RoomEmit.prop_plan(catalogue, overlay, id)
 	if not view.has_node("Props"):
 		MapProps.build(view, catalogue, overlay)
 	var found: Array[Node3D] = []
@@ -240,11 +221,11 @@ func check_hollows() -> void:
 		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING \
 			and NamedTrees.on_open_ground(catalogue, id) and rooms_over(id).any(is_flet)
 	for id: String in matched("a massive tree with a flet over it", over_flet, 100):
-		for planned_under: bool in [false, true]:
-			var stood: Array[Node3D] = trees_of(id, planned_under)
+		for planned_now: bool in [false, true]:
+			var stood: Array[Node3D] = trees_of(id, planned_now)
 			var heights: Array = stood.map(height_of)
 			check(not heights.is_empty() and float(heights.max()) > float(NamedTrees.size_row("large")["height"]),
-				"%s: a massive tree that holds a flet stands taller than a large one (the baked plan under the rooms above: %s): %s" % [id, planned_under, heights])
+				"%s: a massive tree that holds a flet stands taller than a large one (the plan the bake makes from the readings now: %s): %s" % [id, planned_now, heights])
 			if not stood.is_empty():
 				stood[0].get_parent().get_parent().queue_free()
 	var wrong: Array = []
