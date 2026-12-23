@@ -1,8 +1,8 @@
 import argparse
+import json
 import math
 import os
 import random
-import re
 import sys
 import tempfile
 from itertools import pairwise
@@ -21,7 +21,6 @@ SHEET = 1024
 LAYERS = os.path.join(ROOT, "assets", "house_materials")
 GREEN, STONE = "green.png", "stone.png"
 HEDGE_LONG, HEDGE_LAP = 4.0, 0.12
-HEDGE_HIGH, HEDGE_HALF = 5.0, 1.7
 SKIN = ((0.72, 1.12), (1.3, 1.42), (1.9, 1.6), (2.6, 1.7), (3.3, 1.66), (4.0, 1.56), (4.55, 1.34), (4.88, 0.95), (5.0, 0.42))
 SKIN_ROWS = 21
 LEAF_OUT, LEAF_TOP = 1.95, 5.3
@@ -29,7 +28,7 @@ LEAF = ((0.0, 0.0), (0.16, 0.2), (0.4, 0.29), (0.68, 0.22), (0.88, 0.09), (1.0, 
 GREENS = ((0.36, 0.44, 0.2), (0.3, 0.385, 0.17), (0.42, 0.47, 0.23), (0.25, 0.335, 0.155), (0.47, 0.475, 0.25))
 DRY = (0.45, 0.36, 0.2)
 WALL_LONG, WALL_HIGH, WALL_HALF = 4.0, 6.0, 0.62
-COPING, PROUD, STEP = 0.32, 0.08, 1e-4
+COPING, PROUD = 0.32, 0.08
 ARCH_HALF, GATE_HALF, SPRING, RISE, ARCH_HIGH, ARCH_DEEP = 4.25, 2.2, 3.7, 0.85, 7.1, 0.95
 IRON = (0.17, 0.165, 0.16)
 
@@ -83,7 +82,7 @@ def emitting(name, colour):
     return made
 
 
-def leaf_rows(rng, at, turn, size, tilt, roll, height):
+def leaf_rows(at, turn, size, tilt, roll, height):
     along = np.array((math.sin(turn) * math.cos(tilt), math.cos(turn) * math.cos(tilt), math.sin(tilt)))
     side = np.cross(along, (0.0, 0.0, 1.0))
     side /= np.linalg.norm(side)
@@ -162,7 +161,7 @@ def foliage(folder):
     for i in range(1500):
         x, y = rng.uniform(-1.0, 1.0), rng.uniform(-0.6, 0.6)
         turn = math.pi + rng.gauss(0.0, 0.75)
-        rows = leaf_rows(rng, (x, y), turn, rng.uniform(0.085, 0.13), rng.uniform(-0.15, 0.55), rng.uniform(-0.5, 0.5), -0.1 + 0.16 * i / 1500)
+        rows = leaf_rows((x, y), turn, rng.uniform(0.085, 0.13), rng.uniform(-0.15, 0.55), rng.uniform(-0.5, 0.5), -0.1 + 0.16 * i / 1500)
         tone = 5 if rng.random() < 0.02 else rng.choices(range(5), (5, 5, 3, 4, 1))[0]
         for shift in (-2.0, 0.0, 2.0):
             if abs(x + shift) < 1.2:
@@ -184,7 +183,7 @@ def spray(folder, number):
             x, y = math.sin(lean) * long * share, -0.37 + math.cos(lean) * long * share
             for hand in (-1, 1):
                 size = rng.uniform(0.1, 0.14)
-                rows = leaf_rows(rng, (x, y), lean + hand * rng.uniform(0.35, 1.0), size, rng.uniform(0.0, 0.5), rng.uniform(-0.4, 0.4), 0.02 * i + 0.01 * branch)
+                rows = leaf_rows((x, y), lean + hand * rng.uniform(0.35, 1.0), size, rng.uniform(0.0, 0.5), rng.uniform(-0.4, 0.4), 0.02 * i + 0.01 * branch)
                 placed.append((rows, 5 if rng.random() < 0.02 else rng.choices(range(5), (4, 4, 4, 3, 2))[0]))
         a, b = np.array((0.0, -0.4, 0.0)), np.array((math.sin(lean) * long, -0.37 + math.cos(lean) * long, 0.02))
         wide = np.array((math.cos(lean), -math.sin(lean), 0.0)) * 0.007
@@ -222,7 +221,7 @@ def green_sheet(folder, path):
 
 def layer(name):
     with open(os.path.join(LAYERS, "house_layers.json"), encoding="utf-8") as handle:
-        names = [row.split()[0] for row in __import__("json").load(handle)["made_of"]["layers"]]
+        names = [row.split()[0] for row in json.load(handle)["made_of"]["layers"]]
     sheet = pixels_of(os.path.join(LAYERS, "house_albedo_height.webp"))
     at = names.index(name)
     x, y = at % 3 * 1024, sheet.shape[0] - (at // 3 + 1) * 1024
@@ -699,7 +698,7 @@ def main():
     for name, (make, picture) in PARTS.items():
         made = make(name)
         write(made, os.path.join(args.out, picture), os.path.join(args.out, name + ".glb"))
-        print("bree_line: %s %d triangles" % (re.sub(r"\s", "", name), made.triangles()))
+        print("bree_line: %s %d triangles" % (name, made.triangles()))
 
 
 if __name__ == "__main__":

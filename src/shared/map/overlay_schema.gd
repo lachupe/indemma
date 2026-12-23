@@ -203,6 +203,12 @@ const RING_COURSE_KINDS: Array[String] = ["stone", "palisade", "open"]
 const RING_EPS: float = 0.000001
 const RING_COURSE_KEYS: Array[String] = ["parts", "towers", "open"]
 const RING_COURSE_FIELDS: Array[String] = ["kind", "points", "reason", "rise", "assembly", "beyond"]
+const TOWN_HEDGE_SIZES: Dictionary[String, Vector2] = {
+	"height": Vector2(1.0, 9.0),
+	"width": Vector2(0.5, 9.0),
+	"bank": Vector2(0.0, 2.0),
+	"gap": Vector2(2.0, 16.0),
+}
 const ENVELOPE_PRESETS: Array[String] = ["cavern", "hall", "chasm"]
 const ENVELOPE_EDGES: Array[String] = ["dark", "rock", "drop"]
 const ENVELOPE_DRESSING: Array[String] = ["stalagmite", "boulder", "rubble", "pillar_row", "water"]
