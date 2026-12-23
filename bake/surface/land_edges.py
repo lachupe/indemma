@@ -49,7 +49,7 @@ def bodies_of(doc):
 def word_label(room, facts, not_hill=()):
     """The land family the room's own words name (lexicon.family), or None: the name's form, else the land shape. A rim room
     named for its canyon ("Canyon Trail" on the cliff top) is the land above it: its shape wins over a canyon form of its name. A room of `not_hill`
-    (the hand's, land_hills.members_of()) has no label where its words would make it a hill."""
+    (the hand's, land_hills.members_of()) that its words would make a hill is the ground its reading says, else the hill's foot: low ground."""
     named = (facts.get(str(room.id)) or {}).get('forms')
     if named and form(room) in RIM_LANDFORMS and all(f in lexicon.CANYON_FORMS for f in named):
         named = None
@@ -57,7 +57,11 @@ def word_label(room, facts, not_hill=()):
         word = 'hill' if any(f in HILL_FORMS for f in named) else named[0]
     else:
         word = form(room)
-    if word is None or word in ('hill',) + HILL_LANDFORMS and str(room.id) in not_hill:
+    if str(room.id) in not_hill and word in ('hill',) + HILL_LANDFORMS:
+        word = form(room)
+        if lexicon.family(word) in (None, 'high'):
+            word = 'foot'
+    if word is None:
         return None
     return lexicon.family(word) or word, word
 

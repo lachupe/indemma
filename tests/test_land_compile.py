@@ -161,15 +161,24 @@ class Hills(unittest.TestCase):
         self.assertEqual([h['members'] for h in cut['hill']], [[2, 3]])
 
     def test_a_hill_stands_over_a_room_the_hand_lists_as_not_hill(self):
-        rooms = world({1: ('Goat Trail', 'hillside', [], None), 2: ('Switchbacks', 'hillside', [], None)}, [])
-        rooms = {i: r._replace(x=0, y=i, terrain='HILLS') for i, r in rooms.items()}
-        for not_hill, edge, lifted in (((), 'smooth', []), (('1',), 'face', ['2'])):
-            with self.subTest(not_hill=not_hill):
+        for terrain, not_hill, edge, lifted in (('HILLS', (), 'smooth', []), ('HILLS', ('1',), 'face', ['2']),
+                                                ('FOREST', (), 'smooth', []), ('FOREST', ('1',), 'face', ['2'])):
+            with self.subTest(terrain=terrain, not_hill=not_hill):
+                rooms = world({1: ('Goat Trail', 'hillside', [], None), 2: ('Switchbacks', 'hillside', [], None),
+                               3: ('Dark Woods', 'unknown', [], None)}, [(1, 'e', 3), (2, 'e', 3)])
+                at = {1: (0, 1), 2: (0, 2), 3: (1, 1)}
+                rooms = {i: r._replace(x=at[i][0], y=at[i][1], terrain=terrain) for i, r in rooms.items()}
                 doc = land_compile.compile_world(rooms, not_hill=not_hill)
                 rows = land_sides.room_rows(rooms, doc)
                 self.assertEqual(rows['2']['edges']['s']['edge'], edge)
                 lifts = landform_field.hill_lifts({'1': 0.0, '2': 0.0}, landform_field.from_docs(doc, {'rooms': rows}))
                 self.assertEqual(sorted(lifts), lifted)
+
+    def test_a_hill_name_the_hand_strikes_leaves_the_room_its_reading(self):
+        room = world({1: ('Pastures at a Steep Ridge', 'flat', [], None)}, [])[1]
+        facts = {'1': {'forms': ['ridge']}}
+        self.assertEqual(land_edges.word_label(room, facts), ('high', 'hill'))
+        self.assertEqual(land_edges.word_label(room, facts, ('1',)), ('low', 'flat'))
 
     def test_a_hill_can_have_no_summit(self):
         rooms = world({1: ('Before the Peak', 'hillside', [], None), 2: ('Windy Ridge', 'ridge', [], None),
