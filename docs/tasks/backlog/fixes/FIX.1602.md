@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-23
 
 Found in the review of the plant colours (FIX.1554). 1156 of 30057 rooms have no area line in the map, so MapOverlay.region_of() returns nothing and their trees, plants and ground take ordinary country colours. 70 of them lie beside a Mirkwood or Dol Guldur room; seen in the pictures from 116267, where the trees of rooms 111352, 112278, 112361 and 112375 stay yellow-green among dark Mirkwood trees. Wanted: each such room gets the region it stands in, by its own region entry in data/overlays or by a rule from its neighbours; rooms that belong to ordinary country keep it. Not looked at: whether the missing region also changes music, land or other region rules in these rooms, and whether a bake is needed. Details: storage/topics/bree-finish/1223/plant-review-3.md.
+
+## Built 2026-12-23
+
+5ff1540251 on fix/rooms-without-region-1602-1223: 78 region entries and tests/test_rooms_without_region.py; 21 of the 99 rooms left out because their words say otherwise. Not baked, not gated, not handed over: the bake is asked of the user. Details, picture places and the tree check: storage/topics/bree-finish/1223/rooms-without-region.md.
