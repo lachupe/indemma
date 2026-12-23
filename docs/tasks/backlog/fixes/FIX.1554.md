@@ -83,3 +83,7 @@ After fix/1552-water-lilies-1223 lands: add "tevy-plants/Tevy_Water_Lily_Pads": 
 ## When this lands
 
 Send Vegetation one message (they add the lily line on their branch if this lands before FIX.1552). feat/728-laptop-trees-1222 puts the middle and far levels of the Meshy trees near the camera on the Laptop setting: check that those levels take the same colour as their near models.
+
+## The user's first look, 2026-12-23
+
+The user, on the before/after pairs 8778 and 6552 sent by the Vegetation session with the caption 'The oaks are still too bright and yellow': 'Much better! Thanks!' Read as: the direction is right. Not yet answered: match the source pictures or stay more muted; final values not seen. A trial with the broad oak's light at 0.72 (was 0.9) is being photographed (shots/plants2-1223). Source picture's mean oak leaf 89 94 53; in game about 146 145 76.
