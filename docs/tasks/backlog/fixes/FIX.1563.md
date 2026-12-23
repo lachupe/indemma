@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Claude fixer FIX.1563"
 verification: {"test": "tests/test_lone_arches_baked.py passes on the world of the bake that carries the cure"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_lone_arches_baked"
 deep_check: "the landing bake's side pieces hold no lone arch piece"
-implementers: ["02d6b495-11ef-4133-9eae-d807571d85e8", "Claude fixer FIX.1563", "worker-fixer-FIX.1563-18f1c561"]
+implementers: ["02d6b495-11ef-4133-9eae-d807571d85e8", "Claude fixer FIX.1563", "c84f8c91-0ace-450b-80d1-db65db2cc2be", "worker-fixer-FIX.1563-18f1c561", "worker-fixer-FIX.1563-f353a885"]
+stage: "in-progress"
+branch: "fix/1563-lone-arch-1223"
+worktree: "mume3d-bhw-arch1563"
+assignment: {"session": "worker-fixer-FIX.1563-f353a885", "name": "Claude fixer FIX.1563", "machine": "archalpha", "worktree": "mume3d-bhw-arch1563", "branch": "fix/1563-lone-arch-1223", "started": "2026-12-23T13:40:01Z"}
 ---
 
 # FIX.1563 — One arch piece stands without wall beside it in the town ring at room 11543 (ring:town/11543#0; test_lone_arches_baked is red on main)
