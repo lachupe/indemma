@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "in the game with the baked world, rooms 111352, 112278, 112361 and 112375 have the look of the Mirkwood rooms beside them"}
+topic_plan: "self"
+fast_check: "python3 tests/test_rooms_without_region.py"
+deep_check: "bake with the entries, then before and after pictures"
 ---
 
 # FIX.1602 — Rooms of the map without an area have no region and are drawn in ordinary country colours
