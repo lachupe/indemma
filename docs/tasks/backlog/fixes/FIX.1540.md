@@ -53,3 +53,7 @@ CameraController.saved_view() writes the high view's zoom as it stands (seen: 16
 ## Note 2026-12-22
 
 Correction, 2026-12-22 22:25: the red of capture_console_smoke is not older than package h, as the note above suggests. The coordinator's bisect: green on main 89cca6448a, first bad e95d44c037, the merge of FIX.1474, reverted since on prep/afterbake3-1222. FIX.1474 makes the test wait 120 frames after a far #cam pose; CameraController.keep_view() saves a pose left for 1.5 s, so the 1661 is saved, and restore_view() clamps it to 400. Both rules stand in main's camera_controller.gd. Open: a probe on main (zoom 300 and 1200 left for 3 s, saved, restored) says whether a player loses a zoom past 400; only then this ticket is a fault of its own. Related: FIX.1474.
+
+## Note 2026-12-23
+
+CONFIRMED 2026-12-23 by the probe, run at ca0eda53cd (camera_controller.gd is the same as on main 1f05d372e1): the rig's max_zoom is 12000; a high view set to 300 is saved and restored as 300; one set to 1200 is saved as 1200 and restored as 400. So a zoom past 400 is lost when a profile is loaded again. Cause: the fixed 400.0 in CameraController.restore_view(), while the rig's own limit is max_zoom: two limits for one fact. The repair: restore_view asks the rig for its limit. The probe set the camera's size directly, it did not turn the wheel. It touches the same path as FIX.1474 (reverted after it turned capture_console_smoke red): look at both together. The user is asked whether a profile shall keep a far zoom.
