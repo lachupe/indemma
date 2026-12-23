@@ -1,14 +1,16 @@
 ---
 id: "FIX.1561"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 implementers: ["study agent ac80037c"]
-review: {"reviewer": "Bake session d869c508, read the diff and ran it on the landed world", "model": "Opus", "day": "2026-12-23", "sha": "8be2462e0f", "verdict": "land", "check": ["test_way_window_gates.py"], "source": "<storage>/bake-review-1221/checks/morning/LEAVES-1561.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+landed: "8be2462e0f19 2026-12-23"
+review: {"reviewer": "Bake session d869c508, read the diff and ran it on the landed world", "model": "Opus", "day": "2026-12-23", "sha": "8be2462e0f", "verdict": "land", "check": ["test_way_window_gates.py"], "source": "<storage>/bake-review-1221/checks/morning/LEAVES-1561.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04", "landed": "8be2462e0f19 2026-12-23"}
+closed: "2026-12-23"
 ---
 
 # FIX.1561 — Twenty door leaves on house models stand 4 to 18 cm beside their doorway on the world landed on 23 December (test_way_window_gates is red on main)
