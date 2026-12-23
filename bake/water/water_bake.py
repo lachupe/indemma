@@ -508,15 +508,12 @@ def plan(C, h, say):
         beside = [j for j in C.index.near(r["cx"], r["cy"], 1) if j in rooms and side_touch(r["rect"], rooms[j]["rect"])]
         if not beside:
             continue
-        j = dock_water.water_of({q: reaches[reach_of[q]]["level"] for q in beside}, float(C.plate_by_id[rid]["f"]))
-        if j is None:
+        waters = {q: (rooms[q]["rect"], reach_of[q], reaches[reach_of[q]]["level"]) for q in beside}
+        made = dock_water.dock_of(r["rect"], waters, float(C.plate_by_id[rid]["f"]), DOCK_OVER)
+        if made is None:
             continue
-        k = reach_of[j]
-        rects = dock_water.rects(r["rect"], [rooms[q]["rect"] for q in beside if reach_of[q] == k], own=not r.get("realised"))
-        level = reaches[k]["level"]
-        if not r.get("realised"):
-            deck = float(f16_up(level + DOCK_OVER))
-            docks[rid] = {"reach": k, "rect": tuple(r["rect"]), "floor": deck, "level": level, "water_room": j}
+        docks[rid], rects = made
+        k = docks[rid]["reach"]
         if k in body_of_reach:
             body_of_reach[k]["rects"].extend(rects)
         else:

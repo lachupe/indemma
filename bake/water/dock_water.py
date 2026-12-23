@@ -1,7 +1,6 @@
 """A dock's water (water_bake's docks and piers beside the water, by their words): the half of each room of water toward the dock it
-shares a side with, and the dock's own rect unless a miniature draws the dock (MAPEDIT.328: Hobbiton's 114593 Docks on the Bank of the
-Water stood in the user's space:road-to-the-hill, a miniature, and the dock rule skipped every miniature's room, so the Water stayed a
-half cell off its planks). Rects are (west, south, width, height) in cells."""
+shares a side with, and the dock's own rect, also a dock realised from a hand space (MAPEDIT.328: Hobbiton's 114593 stood dry).
+Rects are (west, south, width, height) in cells."""
 from __future__ import annotations
 
 import math
@@ -51,20 +50,26 @@ def water_reach(rect, water, gap=GAP_MOST):
     return None
 
 
-def rects(rect, waters, own=True):
-    """The rects the dock's reach's body takes: its own `rect` (`own`: not where a miniature draws the dock, its planks and ground the
-    miniature's) and the half of each room of water in `waters` toward it."""
-    out = [tuple(rect)] if own else []
-    out.extend(h for h in (toward(rect, q) for q in waters) if h is not None)
-    return out
-
-
 def water_of(levels, stand):
     """Which room of water beside a dock its water is: of `levels` ({room of water: its reach's level}), the highest under the dock's
     stand `stand`, never one over its ground (709 On a Dock: the river above a fall west of it, 24.47, flooded its stand at 23.39 while
     its words' pond, 23.28, lay north), the lower-numbered of equals; None where every water beside it stands over its ground."""
     under = [q for q, level in levels.items() if level < stand]
     return max(under, key=lambda q: (levels[q], -int(q))) if under else None
+
+
+def dock_of(rect, waters, stand, over):
+    """A dock's (record, body rects) from the rooms of water sharing a side with its `rect` (`waters`: {room: (rect, reach, level)}), its
+    stand's floor `stand` and the deck's height over the water `over`; None where every water beside it stands over its ground. The deck
+    and the water under its own rect are the same for a room a hand space realises as for one on its cell (FIX.388)."""
+    from bake.shared.common import f16_up
+    j = water_of({q: level for q, (_, _, level) in waters.items()}, stand)
+    if j is None:
+        return None
+    _, k, level = waters[j]
+    halves = (toward(rect, r) for r, reach, _ in waters.values() if reach == k)
+    record = {"reach": k, "rect": tuple(rect), "floor": float(f16_up(level + over)), "level": level, "water_room": j}
+    return record, [tuple(rect)] + [h for h in halves if h is not None]
 
 
 def under(heights, doc):
@@ -87,7 +92,7 @@ def pier_decks(C, final, levels, reach_of, docks, over):
     out = {}
     for rid in reach_of:
         r = C.rooms.get(rid)
-        if str(rid).startswith("b") or rid in docks or r is None or r.get("realised") or not is_deck_room(r):
+        if str(rid).startswith("b") or rid in docks or r is None or not is_deck_room(r):
             continue
         w, s_, ww, hh = r["rect"]
         i0, j1 = pt_of(w, s_)
