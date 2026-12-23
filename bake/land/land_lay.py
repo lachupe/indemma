@@ -39,6 +39,7 @@ class LandInputs:
     small: Any
     sea: Any
     curve: Any
+    aloft: Any = frozenset()
 
 
 def prior_at(grid, small, sea, curve, x, y):
@@ -60,6 +61,7 @@ def laid(inputs, height, height_report):
     rooms, body, solve_out, solve_spaces, spaces_source, paths, shaping, box, texels, width = (
         inputs.rooms, inputs.body, inputs.left_out, inputs.spaces, inputs.spaces_source, inputs.paths, inputs.shaping, inputs.box,
         inputs.texels, inputs.width)
+    aloft = inputs.aloft
 
     def texel_index(texel):
         return texel[1] * width + texel[0]
@@ -70,14 +72,14 @@ def laid(inputs, height, height_report):
     by_texel = collections.defaultdict(list)
     for room_id, value in sorted(height.items(), key=lambda row: str(row[0])):
         room = rooms[room_id]
-        if room_id not in body or room["terrain"] not in shaping or room_id in solve_out:
+        if room_id not in body or room["terrain"] not in shaping or room_id in solve_out or room_id in aloft:
             continue
         value = flat.get(room_id, value)
         for texel in rect_texels(rect_of(room), box, texels):
             by_texel[texel].append(value)
     room_cells, room_ids = collections.defaultdict(list), collections.defaultdict(set)
     for room_id, room in rooms.items():
-        if room_id in body and room_id not in solve_out and room["z"] == 0 and room_id in height and room["terrain"] in shaping:
+        if room_id in body and room_id not in solve_out and room_id not in aloft and room["z"] == 0 and room_id in height and room["terrain"] in shaping:
             west, south, wide, deep = rect_of(room)
             for y in range(math.floor(south + 0.5), math.ceil(south + deep + 0.5)):
                 for x in range(math.floor(west + 0.5), math.ceil(west + wide + 0.5)):

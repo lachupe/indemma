@@ -77,6 +77,7 @@ from bake.land.land_blend import blend, carve_coast, clear_footprint_classes, wa
 from bake.land import arda_rivers
 from bake.land import arda_cache
 from bake.inputs import miniature_levels
+from bake.room_rules import aloft_tree
 from bake.shared import land_codecs  # noqa: E402
 from bake.land import water_falls
 from bake.sockets import gem_fronts
@@ -393,7 +394,7 @@ def fine_field_stage(ctx):
               "steps": [(u, l, e["need"]) for (u, l), e in story["needs"].items()],
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, overlay_ids(rooms, args.map)),
-              "land_rooms": land_kept(spaces_source),
+              "land_rooms": land_kept(spaces_source), "aloft": sorted(aloft_tree.found_aloft()),
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}
     detail = float(heights.get("detail", 1.0))
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra, for_surface = fine_stage(

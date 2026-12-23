@@ -25,7 +25,7 @@ OPEN_WATER = vocab.terrain("open_water")
 # What fine_stamp() reads of `solved` (BAKE.4): the stamp's key holds these and no other key of it (a whitelist; the rest is the surface's
 # own settings and what fine_stage() writes), and tests/test_bake_speedups.py checks that fine_stamp() reads no other.
 STAMP_READS = ("house_rooms", "land_rooms", "hand", "statement_edges", "unions", "statements", "land_extras", "steps", "sea_rooms", "sea_level", "falls",
-               "entrances", "levels", "floors_only", "tile_keep")
+               "entrances", "levels", "floors_only", "tile_keep", "aloft")
 
 
 def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle=None, flows=None, solved=None):
@@ -40,6 +40,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     specs = []
     left_out_floor = 0
     land_ids = set((solved or {}).get("land_rooms") or {})
+    aloft = set((solved or {}).get("aloft") or ())
     perches = {t for i in land_ids if i in rooms for d, ts, fl in rooms[i]["exits"] if d in ("up", "down") for t in ts if t not in land_ids}
     for room_id, rect in stamped_rooms(rooms, in_spaces, realised).items():
         room = rooms[room_id]
@@ -58,13 +59,16 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
             left_out_floor += 1
         if room_id in perches:
             f = final_mean          # FEAT.118: a room of the world a land room's way up leads to (Hidden Perch) stands on the land it is drawn on
+        up_a_tree = room_id in aloft and room_id in height and room_id not in realised
+        if up_a_tree:
+            f = height[room_id]     # FIX.1367: a room up a tree keeps its solved floor; the land under it is the land round it (fine_field())
         exits = {}
         for direction, targets, flags in room["exits"]:
             if direction in ("north", "east", "south", "west"):
                 for target in targets:
                     exits.setdefault(direction, {})[target] = exits.get(direction, {}).get(target, True) and "CLIMB" in flags
         specs.append({"id": room_id, "rect": rect, "f": float(np.float16(f)),
-                      "words": bool(CLIFF_WORDS.search((room["desc"] + " " + room["name"]).lower())), "exits": exits})
+                      "words": bool(CLIFF_WORDS.search((room["desc"] + " " + room["name"]).lower())), "exits": exits, "aloft": up_a_tree})
     clock.lap("specs")
     extra = {"fixed": {}}
     settled = {}
@@ -289,7 +293,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     for_surface = None
     if solved and solved.get("mode") not in (None, "off"):
         solved["waded"] = waded
-        for_surface = {"specs": specs, "deathtraps": deathtraps, "coarse": coarse}
+        for_surface = {"specs": [spec for spec in specs if not spec.get("aloft")], "deathtraps": deathtraps, "coarse": coarse}
     log(clock.line("fine_stage"))
     kinds = collections.Counter(letter for entry in info.values() for letter in entry["sides"])
     report = {"rooms": len(specs), "mean_of_the_land_floor": left_out_floor, "overlaps": len(overlaps),
