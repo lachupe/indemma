@@ -54,3 +54,7 @@ Implemented: the notes only
 Validation: read on the shipped world, no bake
 Next action: a fixer
 Blockers / unverified: none
+
+## Note 2026-12-23
+
+Review of 8ca5fd1204: NO_EXIT and kinds cleared as hard rules, the lid check held. Decided: lid_faults judges only lids made from the land and stays a note for one bake; make it hard after a clean bake (step 8y). Owed after that bake: the pictures of 120220 and 8806.
