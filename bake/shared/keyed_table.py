@@ -454,13 +454,22 @@ def godot_parts(folder, runs):
     return sorted(found)
 
 
-def hand(names):
+def versions():
+    """The Document of each file of RECORDERS as it is now, to hand() later as the tables a computation began with."""
+    return {rel: _held(path_of(rel)) for rel in RECORDERS}
+
+
+def hand(names, begun=None):
     """Reads each part of `names` (godot_parts()) through load(), so every recording running keys it as its own read; a file gone or one the
-    read stops at is keyed by its state (load())."""
+    read stops at is keyed by its state (load()). With `begun` (versions()) a file is read as that version held it, so a table edited while the
+    computation ran is keyed by the sums it worked with."""
     for name in names:
         rel, selector = parted(name)
         try:
-            held = load(path_of(rel))
+            held = load(path_of(rel)) if begun is None else begun[rel]
+            if begun is not None and held.state:
+                held.read(NAMES)
+                continue
         except (OSError, ValueError):
             continue
         held.read(selector)

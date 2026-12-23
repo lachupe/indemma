@@ -203,9 +203,22 @@ def tables_token():
 
 
 def row_tokens(held, pending, data, whole):
-    known = {name for name in (held.get("token"), whole) if all(tables == whole for token, tables in pending if token == name)}
-    token = held["token"] if held.get("state") == data and held["token"] in known else whole
-    return token, known & {token, whole}
+    def usable(name):
+        return all(tables == whole for token, tables in pending if token == name)
+
+    token = held.get("token", "")
+    if held.get("state") == data and token and usable(token):
+        return token, {token}
+    token = hashlib.sha256((whole + token).encode()).hexdigest()
+    while not usable(token):
+        token = hashlib.sha256((whole + token).encode()).hexdigest()
+    return token, {token}
+
+
+def leave(store, pending, token, whole, scope):
+    if scope is None and tables_token() != whole:
+        with store.tx() as tx:
+            tx.put(kinds.HELD, "pending", sorted({*map(tuple, pending), (token, whole), (token, "")}), STEP)
 
 
 def parts_read(read, held, pending, scope, kept):
@@ -224,6 +237,7 @@ def run(world, map_path, shards, store, say=print):
         held_parts = held.get("parts", [])
         data, whole = step_data(held_parts), tables_token()
         token, tokens = row_tokens(held, pending, data, whole)
+        begun = keyed_table.versions()
         seq = tx.seq_now()
         files = world_sums(world)
         scope, reason = select(tx, STEP, proof(files, code, data))
@@ -267,18 +281,21 @@ def run(world, map_path, shards, store, say=print):
             with open(dial_path) as handle:
                 dial.add(handle.read().strip())
         if failed:
+            leave(store, pending, token, whole, scope)
             say("room_tiles: the incomplete run keeps its work queued\n" + "\n".join(failed))
             raise SystemExit(1)
         if len(dial) != 1:
+            leave(store, pending, token, whole, scope)
             raise SystemExit("room_tiles: the shards read different distance dials: %s" % sorted(dial))
         try:
             read_parts = keyed_table.godot_parts(parts_folder, shards)
         except keyed_table.PartsLost as lost:
+            leave(store, pending, token, whole, scope)
             say("room_tiles: the incomplete run keeps its work queued\n%s" % lost)
             raise SystemExit(1)
         parts_now = parts_read(read_parts, held_parts, pending, scope, kept)
         state = step_data(parts_now) if tables_token() == whole else None
-        keyed_table.hand(parts_now)
+        keyed_table.hand(parts_now, begun)
         with store.tx() as tx:
             produced += take_chunks(store, folder, code, seen, token, tx)
             gone = sweep(store, seen, scope, tx)

@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import recipe  # noqa: E402
 from bake.room_tiles import export, kinds, packed, produce  # noqa: E402
-from bake.shared import game_file, keyed_table, paths  # noqa: E402
+from bake.shared import code_ran, game_file, keyed_table, paths  # noqa: E402
 from bake.shared.store import Store, Tx  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 
@@ -551,6 +551,71 @@ class RoomTilesTables(unittest.TestCase):
             produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
         self.assertEqual(self.run_step(), 4)
         self.assertEqual(self.run_step(), 0)
+
+    def recorded_run(self):
+        with code_ran.step("room tiles test", root=os.path.join(self.folder, "tables")) as record:
+            made = self.run_step()
+            return made, record.tables()
+
+    def moved(self, tables):
+        return code_ran.tables_now(tables, root=os.path.join(self.folder, "tables")) != tables
+
+    def edit_while_running(self, name, value):
+        shard = self.shard
+
+        def edited(argv, **kwargs):
+            ended = shard(argv, **kwargs)
+            self.models[name] = value
+            self.write()
+            return ended
+
+        return patch.object(produce.subprocess, "Popen", edited)
+
+    def test_a_part_no_room_read_that_a_room_starts_to_read_and_goes_back_reaches_that_room(self):
+        self.run_step()
+        self.models["unused"] = 2.0
+        self.uses["13"] = "unused"
+        self.assertEqual(self.run_step(), 1)
+        self.models["unused"] = 1.0
+        self.run_step()
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_part_changed_while_a_run_reads_it_and_put_back_makes_those_rooms_again(self):
+        with self.edit_while_running("oak", 3.0):
+            produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+        self.models["oak"] = 1.0
+        self.assertEqual(self.run_step(), 4)
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_part_changed_while_a_run_that_stops_reads_it_and_put_back_makes_those_rooms_again(self):
+        self.stop(1)
+        with self.edit_while_running("oak", 3.0):
+            self.stop_after = 4
+            with self.assertRaises(SystemExit):
+                produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+            self.stop_after = None
+        self.models["oak"] = 1.0
+        self.assertEqual(self.run_step(), 4)
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_table_changed_while_the_run_reads_it_wakes_the_step(self):
+        with self.edit_while_running("oak", 3.0):
+            with code_ran.step("room tiles test", root=os.path.join(self.folder, "tables")) as record:
+                produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+                tables = record.tables()
+        self.assertTrue(tables)
+        self.assertTrue(self.moved(tables))
+
+    def test_a_changed_part_wakes_the_step_after_a_run_that_kept_rooms_and_made_some(self):
+        self.run_step()
+        self.heights["12"] = 2.5
+        made, tables = self.recorded_run()
+        self.assertEqual(made, 1)
+        self.assertTrue(tables)
+        self.assertFalse(self.moved(tables))
+        self.models["birch"] = 2.0
+        self.write()
+        self.assertTrue(self.moved(tables))
 
 
 if __name__ == "__main__":
