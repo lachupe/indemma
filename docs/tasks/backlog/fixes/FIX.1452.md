@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Marsh words beside a river give marsh, river words stay river"}
+topic_plan: "self"
+fast_check: "test_marsh_words.py"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1452 — Wet land beside 11897 is drawn as open river (11904, 11906, 11907, 11892, 12588, 1057, 101607, 118834)
