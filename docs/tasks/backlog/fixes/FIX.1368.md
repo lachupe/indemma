@@ -87,3 +87,7 @@ Taken on main 9622e3a4d8 (<storage>/mapedit-batch/1223/pictures/boathouse/pics):
 ## Answer 2026-12-23: smaller
 
 Asked which size the elven boathouse at 21446 should have (its own 8.49 x 9.56, recommended, or 11.37 x 12.8 as drawn), the user wrote: "It must be smaller, right? it's a squeezed in room on the western side of the room". Read as: smaller, standing at the western edge of 21725 Shining Lawn, between the river and the lawn.
+
+## Work 2026-12-23 evening
+
+Branch mapedit/hythe-boathouse-1223. The model's own size (9.56 deep) still covers the lawn's standing spot 8 past the line: decided shallower (about 7 deep), by the user's words "squeezed in room on the western side of the room". The gate and stones came from the lawn's own west side 21725: its course goes. The land under the house is lowered to its floor. 97 houses on dry land have a second way's course on their front line too (list: <storage>/mapedit-batch/1223/reports/boathouse-1368.md): not changed, not judged.
