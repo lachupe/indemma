@@ -12,9 +12,9 @@ fast_check: "room_windows_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
 stage: "in-progress"
-branch: "fix/1551-three-walls-1223"
+branch: "fix/1551-three-walls-test-1224"
 worktree: "mume3d-bf-1551"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1551", "branch": "fix/1551-three-walls-1223", "started": "2026-12-23T22:24:40Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1551", "branch": "fix/1551-three-walls-test-1224", "started": "2026-12-23T23:53:59Z"}
 ---
 
 # FIX.1551 — Three baked walls miss their stretch by 1.1 to 1.6 cm (117677, 117725, 1699 north); room_windows_smoke names them until the cure is baked
