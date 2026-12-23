@@ -343,6 +343,8 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 	for i: int in roof.rooms.size():
 		var ground := BuildingIndex.room_rect(plan, roof.rooms[i])
 		var planned := ground.has_area()
+		if planned and roof.rooms.find(roof.rooms[i]) != i:
+			continue
 		var plot := (ground.size if planned else BuildingIndex.plot_of(plan)) * Grid.SIZE
 		var heights: PackedFloat32Array = roof.bearings.get(roof.rooms[i], PackedFloat32Array())
 		for side: int in heights.size():
