@@ -88,7 +88,7 @@ Everything is one ordered record. Each line says who it is `from`:
   with its colour codes and line ending, every package the core made from those bytes, what the Log's rules and the actions did with it, and each
   place it reached (terminal tab and line number, notice, banner, floating message, sound). The same in fields: `reads`, `line`, `made`. A read is what the game took from
   the socket at once, about every millisecond; two network packets that came closer together are one read, and TLS hides where they were cut.
-  What a timer or the client itself caused says so instead of naming bytes. It needs the built-in core and only knows what the record still holds.
+  `told WORDS` checks in a plan that the last trace says something. What a timer or the client itself caused says so instead of naming bytes. It needs the built-in core and only knows what the record still holds.
   A saved moment is traced without the game: `./run.sh --headless --script tools/trace_moment.gd -- --record=FOLDER/wire.jsonl "--find=WORDS"`.
 - React: `react NAME from=core /PATTERN/ do COMMAND`, at most once a second and 50 times. On the real MUME a reaction only
   watches (note, state, look, picture, hold): a character that answers by itself is a robot.

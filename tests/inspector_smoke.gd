@@ -315,16 +315,23 @@ func line_is_traced() -> void:
 	var first: String = "\u001b[31m<<< BAS"
 	var rest: String = "HED >>>\u001b[0m, says Merriwag\r\n"
 	var whole: PackedByteArray = (first + rest).to_utf8_buffer()
+	var lamp: String = "The lamplighter lights the lamp.\r\n"
 	link.wire_read.emit(900, 1, 1, 1000.0)
 	link.wire_read.emit(0, first.length(), first.length(), 1000.25)
 	link.wire_passed.emit(MumeLink.FROM_MUME, 0, first.to_utf8_buffer())
 	link.wire_read.emit(first.length(), rest.length(), 21, 1000.2514)
 	link.wire_passed.emit(MumeLink.FROM_MUME, first.length(), rest.to_utf8_buffer())
-	app.commands.run_typed("#action BASHED={#show notice Get up!}")
+	for rule: String in ["#action BASHED={#show notice Get up!}", "#mark BASHED=red", "#gag lamplighter", "#reaction comm.tell zone=toast"]:
+		app.commands.run_typed(rule)
 	await settle()
 	link.origin = {"cause": "line", "from": 0, "to": whole.size(), "since": 0, "t": 1000.252}
 	link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": "<<< BASHED >>>, says Merriwag", "text": first + rest, "priority": 3, "route": "log", "seq": 90001, "tags": []}],
 		[Protocol.MMAPPER_TERMINAL_OUTPUT, {"text": first + rest, "source": "mud", "go_ahead": false}]])
+	link.origin = {"cause": "line", "from": whole.size(), "to": whole.size() + lamp.length(), "since": 0, "t": 1000.5}
+	link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": lamp.strip_edges(), "text": lamp, "priority": 2, "route": "log", "seq": 90002, "rule": null, "tags": ["text"]}]])
+	link.origin = {"cause": "line", "from": whole.size() + lamp.length(), "to": whole.size() + lamp.length() + 9, "since": 0, "t": 1000.6}
+	link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": "Gandalf tells you (moved) hello.", "text": "Gandalf tells you (moved) hello.\r\n", "about": "you", "priority": 10,
+		"route": "log", "seq": 90003, "rule": "d.tag.comm.tell", "tags": ["comm", "comm.tell"]}]])
 	link.origin = {"cause": "timer", "from": -1, "to": -1, "since": -1, "t": 1001.0}
 	link.feed([[Protocol.CHAR_VITALS, {"hp": 77}]])
 	link.origin = {}
@@ -342,6 +349,20 @@ func line_is_traced() -> void:
 	check(way.contains("judged: level 3, to log"), "the Log's verdict")
 	check(way.contains("on screen, tab main, line "), "the terminal's line")
 	check(way.contains("on screen, tab log, line "), "the Log's line")
+	check(way.contains("mark by #mark BASHED=red"), "the rule that marked it: %s" % way)
+	var gagged: String = "\n".join(PackedStringArray((await ask("trace", "lamplighter lights")).get("way", []) as Array))
+	check(gagged.contains("the Log leaves it out (level by #gag lamplighter)") and not gagged.contains("tab log") and not gagged.contains("<null>"), "a gagged line names its rule: %s" % gagged)
+	var moved: String = "\n".join(PackedStringArray((await ask("trace", "(moved)")).get("way", []) as Array))
+	check(moved.contains("to toast") and moved.contains("zone by #reaction comm.tell zone=toast"), "a line moved elsewhere names its rule: %s" % moved)
+	var folder: String = "user://trace-%d" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var none: Dictionary[String, Dictionary] = {}
+	var secrets: Array[PackedStringArray] = []
+	check(Inspector.write_moment(folder, app.inspector.record.entries.duplicate(), none, secrets), "the moment is written")
+	var saved_way: String = "\n".join(PackedStringArray(LineTrace.of(LineTrace.entries_in(folder.path_join("wire.jsonl")), "BASHED >>>").get("way", []) as Array))
+	check(saved_way == way, "a saved moment gives the same answer: %s\nlive: %s" % [saved_way, way])
+	DirAccess.remove_absolute(folder.path_join("wire.jsonl"))
+	DirAccess.remove_absolute(folder)
 	var by_byte: Dictionary = await ask("trace", "byte 3")
 	check(by_byte.get("made", []) == told.get("made", [1]), "from a byte forward the same things are found: %s" % [by_byte])
 	var place: Dictionary = await ask("trace", "\"hp\":77")
@@ -350,7 +371,25 @@ func line_is_traced() -> void:
 	app.inspector.keep_private("Merriwag", false)
 	var hidden: String = JSON.stringify(await ask("trace", "BASHED >>>"))
 	check(not hidden.contains("Merriwag") and hidden.contains("HED >>>"), "a name learnt later is masked in the trace, the rest stays: %s" % hidden.left(600))
-	app.commands.run_typed("#unaction BASHED")
+	for rule: String in ["#unaction BASHED", "#unmark BASHED", "#ungag lamplighter", "#unreaction comm.tell"]:
+		app.commands.run_typed(rule)
+	name_cut_over_two_reads()
+
+func name_cut_over_two_reads() -> void:
+	var entries: Array[Dictionary] = []
+	var pieces: PackedStringArray = ["You are Merr", "", "iwag here.\r\n"]
+	var at: int = 0
+	for piece: String in pieces:
+		entries.append({"n": entries.size() + 1, "t": 1.0, "from": Inspector.READ, "at": at, "size": piece.length(), "raw": 5, "came": 1.0})
+		if not piece.is_empty():
+			entries.append({"n": entries.size() + 1, "t": 1.0, "from": MumeLink.FROM_MUME, "at": at, "bytes": Marshalls.raw_to_base64(piece.to_utf8_buffer())})
+		at += piece.length()
+	entries.append({"n": entries.size() + 1, "t": 1.0, "from": "core", "package": "X", "payload": "", "shown": {"main": ["here."]}, "made": {"cause": "line", "from": 0, "to": at, "since": 0}})
+	var told: Dictionary = LineTrace.of(entries, "here.", [PackedStringArray(["Merriwag", Inspector.ACCOUNT])])
+	var line: Dictionary = told["line"]
+	check(str(line["original"]) == "You are <account> here.\\r\\n" and str(line["ending"]) == "\\r\\n" and not line.has("missing"), "a name cut over two reads is masked, what follows it stays: %s" % line)
+	var reads: Array = told["reads"]
+	check(reads.size() == 3 and str(reads[1]["part"]).is_empty(), "a read that unpacked to nothing belongs to the line and starts no new connection: %s" % [reads])
 
 func cuts_hide_nothing() -> void:
 	var secrets: Array[PackedStringArray] = [PackedStringArray(["natter-box", Inspector.PASS_PHRASE]), PackedStringArray(["Anna", Inspector.ACCOUNT])]

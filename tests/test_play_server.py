@@ -599,6 +599,7 @@ class Joining(unittest.IsolatedAsyncioTestCase):
         await one.answer({"command": "ready 5"})
         heard = b"A troll roars.\r\n\xe9\xff\xff" + wire.gmcp("Char.Vitals", {"hp": 7})
         for at in range(0, len(heard), 9):
+            game.writer.write(wire.gmcp("Indemma.Wire", {"n": 1, "t": 1.5, "from": "read", "at": at, "size": 9, "raw": 9, "came": 1.5}))
             game.writer.write(wire.gmcp("Indemma.Wire", {"n": 1, "t": 1.5, "from": "mume", "at": at, "bytes": base64.b64encode(heard[at:at + 9]).decode()}))
         game.writer.write(wire.gmcp("Indemma.Wire", {"n": 2, "t": 1.5, "from": "sent", "at": 0, "bytes": base64.b64encode(b"look\r\n").decode()}))
         self.assertTrue((await one.answer({"command": "expect 3s from=client look"}))["ok"])

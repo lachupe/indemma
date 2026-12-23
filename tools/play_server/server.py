@@ -28,7 +28,7 @@ FIRST = -1
 COMMAND_S = 240
 EXACT_S = 5
 LINE_LIMIT = 1 << 26
-READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow", "about", "errors", "frames", "dialogs", "story", "moment", "save", "rooms", "wire", "trace", "exact")
+READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow", "about", "errors", "frames", "dialogs", "story", "moment", "save", "rooms", "wire", "trace", "told", "exact")
 NOBODY = "nobody attends: the player types `tools/play_server.py attend --character=NAME` in their own terminal first"
 
 
@@ -51,6 +51,7 @@ class PlayServer:
         self.in_game = exact.Exact(os.path.join(folder, "bytes-game.jsonl"))
         self.splits = {}
         self.upstream = upstream or (Relay(session=name) if world == "mume" else joined.Joined() if world == JOINED else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
+        self.traced = []
         self.process, self.driver, self.waiting, self.number = None, None, {}, 0
         self.ready, self.stopped = asyncio.Event(), asyncio.Event()
         self.problem = ""
@@ -119,7 +120,7 @@ class PlayServer:
 
     def wired(self, told):
         self.in_game.keep({key: value for key, value in told.items() if key != "n"})
-        if self.world != JOINED:
+        if self.world != JOINED or "bytes" not in told:
             return
         way = told["from"]
         if told["at"] == 0 or way not in self.splits:
@@ -316,6 +317,10 @@ class PlayServer:
             return {}
         if word == "exact":
             return await self.same_bytes()
+        if word == "told":
+            if not any(rest in line for line in self.traced):
+                raise PlayError("the last trace does not say '%s': %s" % (rest, " | ".join(self.traced) or "none was asked for"))
+            return {}
         if word == "placed":
             return {"placed": self.placed(self.mark)}
         if word == "lands":
@@ -419,6 +424,8 @@ class PlayServer:
             raise PlayError("the client did not answer `%s` within %d s" % (word, COMMAND_S)) from None
         if not message.get("ok"):
             raise PlayError(str(message.get("error", "the client refused it")))
+        if word == "trace":
+            self.traced = message.get("way", [])
         return {k: v for k, v in message.items() if k not in ("id", "ok")}
 
     def status(self):

@@ -9,12 +9,7 @@ func _initialize() -> void:
 		push_error("trace_moment: --record=FOLDER/wire.jsonl --find=WORDS (or --find=#N, --find=\"byte N\")")
 		quit(2)
 		return
-	var entries: Array[Dictionary] = []
-	for line: String in FileAccess.get_file_as_string(path).split("\n", false):
-		var entry: Variant = JSON.parse_string(line)
-		if entry is Dictionary:
-			entries.append(entry)
-	var told: Dictionary = LineTrace.of(entries, wanted)
+	var told: Dictionary = LineTrace.of(LineTrace.entries_in(path), wanted)
 	var way: Array = told.get("way", [told.get("error", "")])
 	print("\n".join(PackedStringArray(way)))
 	quit(1 if told.has("error") else 0)

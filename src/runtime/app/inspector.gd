@@ -165,14 +165,11 @@ func note(what: String, fields: Dictionary) -> void:
 	var steps: Array = _open.get_or_add("did", [])
 	steps.append(done)
 
-static func words_or_none(fields: Dictionary, key: String) -> String:
-	return "" if fields.get(key) == null else str(fields[key])
-
 func line_judged(fields: Dictionary, verdict: Dictionary) -> void:
 	var decided: Array[Dictionary] = []
 	for decision: Dictionary in verdict.get("decisions", []):
-		decided.append({"field": decision["field"], "source": words_or_none(decision, "source"), "rule": words_or_none(decision, "rule_id")})
-	var told: Dictionary = {"line": TypedRead.text(fields, "plain"), "kind": words_or_none(verdict, "kind_id"), "level": TypedRead.int_of(verdict, "level"),
+		decided.append({"field": decision["field"], "source": TypedRead.text(decision, "source"), "rule": TypedRead.text(decision, "rule_id")})
+	var told: Dictionary = {"line": TypedRead.text(fields, "plain"), "kind": TypedRead.text(verdict, "kind_id"), "level": TypedRead.int_of(verdict, "level"),
 		"route": TypedRead.text(fields, "route", "log"), "zone": TypedRead.text(verdict, "zone"), "rules": decided}
 	var style: Dictionary = TypedRead.dict(verdict, "style")
 	if not style.is_empty():
@@ -233,11 +230,13 @@ func with_origin(told: Dictionary) -> Dictionary:
 	return told
 
 func pass_read(at: int, size: int, on_the_socket: int, came: float) -> void:
+	var from: int = Time.get_ticks_usec()
 	settle()
 	if at == 0:
 		tell_rest()
 	var told: Dictionary = {"at": at, "size": size, "raw": on_the_socket, "came": snappedf(came, 0.0001)}
 	wired.emit(record.add(READ, told, JSON.stringify(told).length()))
+	_frame_usec += Time.get_ticks_usec() - from
 
 func pass_wire(way: String, at: int, bytes: PackedByteArray) -> void:
 	var from: int = Time.get_ticks_usec()

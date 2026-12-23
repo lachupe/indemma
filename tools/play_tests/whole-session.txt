@@ -33,6 +33,26 @@ a line that came in two reads is traced from the screen to both, with the rule t
   world split 15 &lt;&lt;&lt; BASHED &gt;&gt;&gt; you are flat
   wait 1
   trace BASHED >>>
+  told read 1 of 2
+  told read 2 of 2
+  told ending \r\n
+  told ran action BASHED: #show notice Get up!
+  told a notice beside the player frame
+  told mark by #mark BASHED=red
+  told on screen, tab main
+a line the Log leaves out and a line moved elsewhere name their rule
+  typed #gag lamplighter
+  typed #reaction comm.tell zone=toast
+  world text The lamplighter lights the lamp.
+  world text <tell>Gandalf tells you (moved) hello.</tell>
+  wait 1
+  trace lamplighter lights
+  told the Log leaves it out (level by #gag lamplighter)
+  trace (moved)
+  told to toast
+  told zone by #reaction comm.tell zone=toast
+  typed #ungag lamplighter
+  typed #unreaction comm.tell
 a broken package is dropped at the edge and the game goes on
   world raw fffac9526f6f6d2e496e666f207b22fff0
   send score

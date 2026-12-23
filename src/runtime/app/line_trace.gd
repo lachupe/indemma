@@ -65,7 +65,6 @@ static func connections(entries: Array) -> PackedInt32Array:
 
 static func found_in(entries: Array, wanted: String) -> PackedInt32Array:
 	var on_screen: PackedInt32Array = []
-	var in_packages: PackedInt32Array = []
 	for index: int in range(entries.size() - 1, -1, -1):
 		var entry: Dictionary = entries[index]
 		if wanted.begins_with(ENTRY) and wanted.substr(1).is_valid_int():
@@ -74,13 +73,27 @@ static func found_in(entries: Array, wanted: String) -> PackedInt32Array:
 		elif wanted.begins_with(BYTE) and wanted.substr(BYTE.length()).is_valid_int():
 			var made: Dictionary = entry.get("made", {})
 			var place: int = wanted.substr(BYTE.length()).to_int()
-			if str(made.get("cause", "")) in PLACED and number_of(made, "from") <= place and place < number_of(made, "to"):
+			if str(made.get("cause", "")) in PLACED and number_of(made, "from") >= 0 and number_of(made, "from") <= place and place < number_of(made, "to"):
 				on_screen.append(index)
 		elif not wanted.is_empty() and says(screen_words(entry), wanted):
 			on_screen.append(index)
-		elif not wanted.is_empty() and says(package_words(entry), wanted):
-			in_packages.append(index)
-	return on_screen + in_packages
+	return on_screen if not on_screen.is_empty() or wanted.is_empty() else in_packages(entries, wanted)
+
+static func in_packages(entries: Array, wanted: String) -> PackedInt32Array:
+	var found: PackedInt32Array = []
+	for index: int in range(entries.size() - 1, -1, -1):
+		var entry: Dictionary = entries[index]
+		if says(package_words(entry), wanted):
+			found.append(index)
+	return found
+
+static func entries_in(path: String) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	for line: String in FileAccess.get_file_as_string(path).split("\n", false):
+		var entry: Variant = Inspector.parsed(line)
+		if entry is Dictionary:
+			entries.append(entry)
+	return entries
 
 static func says(words: PackedStringArray, wanted: String) -> bool:
 	for word: String in words:
@@ -104,7 +117,7 @@ static func package_words(entry: Dictionary) -> PackedStringArray:
 		return []
 	var payload: String = str(entry["payload"])
 	var words: PackedStringArray = [payload]
-	var fields: Variant = Inspector.parsed(payload)
+	var fields: Variant = Inspector.parsed(payload) if payload.contains("\"text\"") or payload.contains("\"plain\"") else null
 	if fields is Dictionary:
 		var read: Dictionary = fields
 		for key: String in ["text", "plain"]:
@@ -160,7 +173,7 @@ static func around_secrets(bytes: PackedByteArray, size: int, start: int, end: i
 			at = WireBytes.place_of(bytes, placeholder, at + placeholder.size())
 	var moved: int = bytes.size() - size
 	if last == 0:
-		return []
+		first = 0
 	var from: int = start if start <= first else start + moved if start + moved >= last else first
 	var to: int = end if end <= first else end + moved if end + moved >= last else last
 	return bytes.slice(from, to)
@@ -265,9 +278,10 @@ static func deed_words(done: Dictionary) -> String:
 			for rule: Dictionary in done.get("rules", []):
 				var by: String = str(rule["source"]) if not str(rule["source"]).is_empty() else str(rule["rule"])
 				rules.append("%s by %s" % [rule["field"], by if not by.is_empty() else "MMapper's ranking, no rule"])
-			var mark: String = ", marked %s" % JSON.stringify(done["mark"]) if done.has("mark") else ""
-			var hidden: String = ", so the Log leaves it out" if number_of(done, "level") == 0 else ""
-			return "judged%s: level %d%s, to %s%s (%s)" % ["" if str(done["kind"]).is_empty() else " as %s" % done["kind"], number_of(done, "level"), hidden, done["zone"] if not str(done["zone"]).is_empty() else done["route"], mark, ", ".join(rules)]
+			var style: Dictionary = done.get("mark", {})
+			var mark: String = "" if style.is_empty() else ", marked %s%s" % [style.get("colour", ""), " bold" if style.get("bold", false) else ""]
+			var place: String = "the Log leaves it out" if number_of(done, "level") == 0 else "to %s" % (done["zone"] if not str(done["zone"]).is_empty() else done["route"])
+			return "judged%s: level %d, %s%s (%s)" % ["" if str(done["kind"]).is_empty() else " as %s" % done["kind"], number_of(done, "level"), place, mark, ", ".join(rules)]
 		"matched":
 			var captures: Dictionary = done["captures"]
 			var found: Array = captures.keys().filter(func(key: Variant) -> bool: return not str(captures[key]).is_empty())

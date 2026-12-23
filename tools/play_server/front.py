@@ -22,7 +22,7 @@ Inside the engine: look [PATH] | set PATH VALUE | call PATH [ARGUMENTS] | engine
 The data flow: watch [since=N] [from=mume|core|engine|client|guard|server|test|note] [holds=WORD] [limit=N] | status
               wire [SECONDS] (the bytes as the game heard and sent them, spelled out) | exact (are they the stand-in's, byte for byte?)
               trace WORDS | trace #N | trace byte N (from what is on screen, an entry or a byte: the reads it came in, the original, the
-                  packages made from it, the rules and actions, and where it is on the screen)
+                  packages made from it, the rules and actions, and where it is on the screen) | told WORDS (does the last trace say so?)
               feed PACKAGE JSON (as if the core had made it) | hold | step [N] | go
 The screen: placed (each line of MUME's and the tabs it landed in) | lands [2s] TAB[,TAB] WORDS | lands nowhere WORDS
             read [WINDOW] (the words in the open windows) | reads [5s] WINDOW WORDS
