@@ -124,3 +124,7 @@ The plain mannish parapet runs on all sides of 17856 (mapedit/me1223-c-sessions)
 ## What is left 2026-12-23
 
 The plain mannish parapet runs on all sides of 17856 (mapedit/me1223-c-sessions). Still missing: the Numenorean battlement. Its crown and corner pieces are installed (m1123_battlement_crown_numenorean, corner_numenorean); no rule places them on a standing Numenorean top yet. Same for MAPEDIT.715.
+
+## Aligned with House kit 2026-12-24
+
+House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
