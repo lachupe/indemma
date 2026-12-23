@@ -9,10 +9,10 @@ extends PanelContainer
 #
 # Before a character is in, the line runs along the very bottom edge of the screen, full width less MARGIN either side,
 # LINE high, and reports its band to the windows (WindowPlace.set_bottom_band()). In play (the "Settling · you can move"
-# part, the action bar showing) it is a slim line, at most IN_PLAY_WIDTH wide, at the top centre right under the status
+# part, a character in) it is a slim line, at most IN_PLAY_WIDTH wide, at the top centre right under the status
 # strip and beside the minimap (Hud.loading_slot(); the user, 2026-12-22: "well, ok"); it takes no band at the bottom
 # then. Which of the two is in_play()'s one decision, taken again at every placing (each tick, each HUD layout, the
-# action block showing or hiding). Once the run has settled it says "Ready in ..." and goes LINGER seconds later,
+# gate going in or out). Once the run has settled it says "Ready in ..." and goes LINGER seconds later,
 # unless its details are open.
 #
 # Why a step is slow is never on the line: after SLOW_STEP_MS of one step its words gain "· first start only", the one
@@ -41,16 +41,9 @@ const TITLES: PackedStringArray = ["Starting Indemma · 100 %", "Loading the map
 	"The map did not load"]
 ## Where the steps are read from (bind()).
 var monitor: StartupMonitor
-## What the line stands above in play: the action bar's row, Target and Door lines included (set by MapExplorer). While
-## it shows, a character is in and the line stands over it; while not, the line runs along the bottom edge.
-var above_of: Control:
-	set(value):
-		if above_of != null and above_of.visibility_changed.is_connected(place):
-			above_of.visibility_changed.disconnect(place)
-		above_of = value
-		if above_of != null:
-			above_of.visibility_changed.connect(place)
-			place()
+## The HUD's map gate (set by MapExplorer): its `in_game` is the one fact that a character is in; in play the line is the slim one at the
+## top, before it the line runs along the bottom edge.
+var gate: MapGate
 ## How long the last line stays after the run settled; a test shortens it.
 var linger: float = LINGER
 var row := HBoxContainer.new()
@@ -355,9 +348,9 @@ func gone() -> bool:
 	var failed: bool = not str(monitor.snapshot().get("error", "")).is_empty()
 	return _since_settled >= (maxf(linger, LINGER_FAILED) if failed else linger)
 
-## Whether a character is in: the action block shows.
+## Whether a character is in: the gate says so.
 func in_play() -> bool:
-	return above_of != null and above_of.is_visible_in_tree()
+	return gate != null and gate.in_game
 
 func place() -> void:
 	if not is_inside_tree():
@@ -387,7 +380,6 @@ func place() -> void:
 		WindowPlace.set_bottom_band(band)
 		WindowPlace.set_top_band(top_edge)
 		if board != null:
-			board.windows.place_all.call_deferred()
 			board.queue_layout()
 	if details.visible:
 		details.reset_size()

@@ -270,8 +270,19 @@ func run() -> void:
 		var open_line: Rect2 = line_panel.get_global_rect()
 		var open_centre: float = clampf((hud.screen.x - open_line.size.x) * 0.5, open_slot.position.x, open_slot.end.x - open_line.size.x)
 		check(absf(open_line.position.x - open_centre) <= 1.0, "%s: with the minimap hidden the line is centred in its slot: %s, slot %s" % [window, open_line, open_slot])
+		check(not hud.menu_back.is_visible_in_tree() or not open_line.intersects(hud.menu_back.get_global_rect()),
+			"%s: with the minimap hidden the line covers no part of the menu's backing: %s over %s" % [window, open_line, hud.menu_back.get_global_rect()])
 		hud.gate.apply_minimap_option(true)
 		await settle(2)
+		hud.set_panels_shown(false)
+		await settle(3)
+		var bare_line: Rect2 = line_panel.get_global_rect()
+		check(line_panel.in_play() and WindowPlace.bottom_band() == 0.0 and bare_line.position.y < hud.screen.y * 0.25,
+			"%s: with the HUD panels off the line stays at the top: %s" % [window, bare_line])
+		check(not hud.menu_back.is_visible_in_tree() or not bare_line.intersects(hud.menu_back.get_global_rect()),
+			"%s: with the HUD panels off the line covers no part of the menu's backing: %s over %s" % [window, bare_line, hud.menu_back.get_global_rect()])
+		hud.set_panels_shown(true)
+		await settle(3)
 		var view_was: String = hud.view_mode
 		hud.set_view_mode("transcript", false)
 		await settle(3)
@@ -346,7 +357,9 @@ func run() -> void:
 		# menu's row (the review's recommendation for U4, pending the user's answer).
 		for count: int in [5, 12]:
 			await group_of(count)
+			line = line_panel.get_global_rect()
 			var roster: Rect2 = hud.group_rect()
+			check(not line.intersects(roster), "%s, group of %d: the line stands clear of the roster: %s over %s" % [window, count, line, roster])
 			check(hud.group.view.across() and roster.has_area(), "%s: a group of %d across the top: %s" % [window, count, roster])
 			var floor_y: float = hud.window_floor()
 			var menu_foot: float = hud.menu.get_global_rect().end.y

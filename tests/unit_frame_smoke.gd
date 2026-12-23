@@ -63,6 +63,7 @@ func health_scale_check() -> void:
 	root.add_child(bar)
 	bar.configure_token(&"hp", "")
 	bar.set_state(0.5, "Hurt", "", true, "")
+	bar.settle()
 	check(bar.fill_colour().is_equal_approx(HudStyle.ink(bar, &"hp")), "a bar nobody graded keeps its own ink: the opponent's stays red")
 	bar.grade("hurt", 5.0)
 	check(bar.fill_colour().is_equal_approx(HudStyle.ink(bar, &"hp")), "a bar without levels keeps the red scale at hurt")

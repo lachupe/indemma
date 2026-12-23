@@ -879,7 +879,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	art_corner.size = art_size
 	status_corner.place_upper(under_map() + MARGIN)
 	var notice_left: float = frame.get_rect().end.x + margin
-	highlight_notice.position = Vector2(notice_left, maxf(frame.position.y, GAME_TIME_HEIGHT + 6.0))
+	highlight_notice.position = Vector2(notice_left, below_line(maxf(frame.position.y, GAME_TIME_HEIGHT + 6.0)))
 	highlight_notice.size = Vector2(maxf(minf(460.0, map_corner.position.x - margin - notice_left), 0.0), HighlightNotice.height_for())
 	var corner_left: float = status_corner.left()
 	var corner_top: float = status_corner.top()
