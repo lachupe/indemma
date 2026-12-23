@@ -1,7 +1,7 @@
 ---
 id: "FIX.1287"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,9 +10,10 @@ verification: {"test": "stairs_smoke with the map passes on main"}
 topic_plan: "self"
 fast_check: "tools/quick_gate.sh stairs_smoke on the test machine"
 deep_check: "a picture of 113385 down its stair"
-implementers: ["2f38e15c-1f93-4e48-81cd-b178ea3db05b"]
 landed: "db056fd043 2026-12-19"
-stage: "live"
+implementers: ["2f38e15c-1f93-4e48-81cd-b178ea3db05b"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 01", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["stairs_smoke"], "source": "storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "db056fd043 2026-12-19", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1287 — stairs_smoke red on main: room 113385's winding stair down runs into the prop stone_blocks and looks into the void
@@ -60,3 +61,14 @@ Blockers / unverified: the picture
 ## Audit 2026-12-20
 
 Recorded verified ancestor `db056fd043` (`stone_blocks` footprint 3.0) and staged `live` for test proof/review.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 01
+
+- reviewer: Stabilize evidence review, Sonnet worker list 01
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: stairs_smoke
+- source: storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
