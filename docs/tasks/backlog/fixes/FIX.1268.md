@@ -13,6 +13,7 @@ deep_check: "quick_gate.sh"
 requests: ["369f64885e955f6e9b420192bdb87190", "851f8fdb845ef97698936dbf56345700"]
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
 landed: "329682fa9c20 2026-12-22"
+stage: "live"
 ---
 
 # FIX.1268 — Group tells do not appear in log or communications group tab
