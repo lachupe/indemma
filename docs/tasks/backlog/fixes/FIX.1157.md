@@ -11,6 +11,10 @@ stage: "in-progress"
 branch: "fix/1157-alternate-sky-1223"
 worktree: "mume3d-bf-1157"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1157", "branch": "fix/1157-alternate-sky-1223", "started": "2026-12-23T22:22:38Z"}
+verification: {"test": "Two found layers with different skies: compiling with either uses its own answer and reads nothing of the other"}
+topic_plan: "self"
+fast_check: "test_land_compile_found_layer_sky.py"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1157 — Use the selected found layer for sky when compiling land from an alternate map
