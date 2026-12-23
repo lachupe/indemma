@@ -311,7 +311,8 @@ func grouped_rooms_leave_world_lines() -> void:
 		for room: String in rooms:
 			select(world, [room])
 			step(world, "mset %d -6 0" % at, "mset puts %s where a world line holds it" % room)
-			check(overlay.room_entry(room).has("position"), "%s holds a world position line before %s" % [room, verb])
+			step(world, "msize 0.5 0.5", "msize sizes %s in the world" % room)
+			check(overlay.room_entry(room).has("position") and overlay.room_entry(room).has("size"), "%s holds a world position and size line before %s" % [room, verb])
 			at += 1
 		var group: Array = rooms.duplicate()
 		if verb == "sinto":
@@ -321,12 +322,18 @@ func grouped_rooms_leave_world_lines() -> void:
 			var home: StringName = step(world, "snew The Tunnel", "snew makes a space to add to").selection.space
 			world["sel"] = (world["ops"] as GeometryOps).run("sselect %s" % home, world["sel"]).selection
 		select(world, group)
-		step(world, verb, "%s groups them" % verb)
+		var before: Dictionary[String, Dictionary] = {}
+		for room: String in rooms:
+			before[room] = overlay.room_entry(room)
+		var grouped: GeometryOps.OpResult = step(world, verb, "%s groups them" % verb)
 		for room: String in rooms:
 			var entry: Dictionary = overlay.room_entry(room)
-			check(not entry.has("position"), "%s leaves no position line made in the world for %s: %s" % [verb, room, entry])
+			check(not entry.has("position") and not entry.has("size"), "%s leaves no position or size line made in the world for %s: %s" % [verb, room, entry])
 		var layout: MapLayout = (world["map"] as MapCatalogue).layout
 		check(layout.places.stale.is_empty(), "%s leaves no stale hand line: %s" % [verb, layout.places.stale])
+		(world["ops"] as GeometryOps).write(grouped.diff, true)
+		for room: String in rooms:
+			check(OverlayIO.same(overlay.room_entry(room), before[room]), "undoing %s gives %s its whole entry back: %s" % [verb, room, overlay.room_entry(room)])
 
 # --- sdraw, sreject, srestore, sreset, sdoor ---------------------------------------------------------------------------
 
