@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
+implementers: ["924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "Mapedits"]
+stage: "in-progress"
+branch: "claude/me-773-dike-da18d0"
+worktree: "me-773-dike-da18d0"
+assignment: {"session": "924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-773-dike-da18d0", "branch": "claude/me-773-dike-da18d0", "started": "2026-12-23T22:34:57Z"}
 ---
 
 # FIX.773 — Gem dike invisible: one drawn hedge-and-dike body for gem rings and room sides
