@@ -10,13 +10,14 @@ verification: {"test": "tests/test_perf_tour.py refuses a late model read passed
 topic_plan: "self"
 fast_check: "tests/test_perf_tour.py"
 deep_check: "one perf tour on the test machine whose log holds a late model read is refused"
-implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
 landed: "d74fa36f7196 2026-12-23"
 landed_work: "18281949d3a7"
-review: {"reviewer": "fresh reviewer agent of the Shaders track (round 2)", "day": "2026-12-23", "sha": "5507cb2b0055", "verdict": "land", "check": ["test_perf_tour.py"], "remaining": "one real perf tour on the test machine", "source": "storage/topics/shaders-1221/batch-1223-review.md", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "landed": "d74fa36f7196 2026-12-23"}
 proven: "5ac364e77a0f 2026-12-23 test_perf_tour.py"
 proof_landing: "d74fa36f7196 2026-12-23"
+implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
+review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["test_perf_tour.py"], "remaining": "one real perf tour on the test machine", "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "d74fa36f7196 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
 stage: "live"
+stage_note: "Missing to close: the rest of the work: one real perf tour on the test machine"
 ---
 
 # FIX.1523 — A model read after Play never fails a tour: perf_tour.sh keeps a hand list of line kinds that leaves out MODELS_LATE
@@ -70,4 +71,16 @@ Blockers / unverified: <explicit, or none>
 - check: test_perf_tour.py
 - remaining: one real perf tour on the test machine
 - source: storage/topics/shaders-1221/batch-1223-review.md
+- recorded_by: a0f3e61f-8aa3-52d3-afe6-f36ffda03312
+
+## Independent review 2026-12-23 · 18281949d3a7 · reviewer
+
+- reviewer: reviewer
+- model: claude-sonnet-5-5
+- day: 2026-12-23
+- sha: 18281949d3a7
+- verdict: land
+- check: test_perf_tour.py
+- remaining: one real perf tour on the test machine
+- source: /home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md
 - recorded_by: a0f3e61f-8aa3-52d3-afe6-f36ffda03312
