@@ -6,6 +6,7 @@ parent alone writing) are the same for one worker and for many; the workers read
 import hashlib
 import io
 import json
+import multiprocessing
 import os
 import sys
 import tempfile
@@ -304,38 +305,97 @@ class Runner(unittest.TestCase):
             pool_size.promised(step, workers).end()
             pool_size.note_peak(step, peak)
 
-    def test_an_entry_falls_after_full_runs_to_the_largest_of_them(self):
-        self._record({"y": 4000})
-        for peak, workers in ((1500, 1), (1700, 1), (1200, 4), (1100, 4), (1100, 6)):
-            self._ran("y", 4000, 4, peak)
-            self.assertEqual(pool_size.workers_for("y", 4000), workers, "after a run that took %d MB" % peak)
-        self.assertEqual(pool_size.worker_mb("y", 1000), 1380)
+    def test_a_step_without_a_run_starts_with_two_workers_where_two_fit_and_one_elsewhere(self):
+        for start in (None, {"rooms": 9000}):
+            for free, workers in ((9000, 2), (2 * pool_size.FLOOR_MB["rooms"], 2), (2 * pool_size.FLOOR_MB["rooms"] - 1, 1), (0, 1)):
+                with self.subTest(start=start, free=free):
+                    self._record(start, free)
+                    self.assertEqual([pool_size.workers_for("rooms", 4000), pool_size.workers_for("rooms", 4000, want=2)], [workers, workers])
 
-    def test_a_run_with_few_items_lowers_nothing(self):
-        self._record({"y": 4000})
+    def test_the_largest_of_the_last_three_full_runs_counts(self):
+        self._record({"rooms": 5000})
+        for peak, workers in ((3000, 2), (1500, 2), (1200, 2), (1100, 5), (1000, 6), (2000, 3)):
+            self._ran("rooms", 4000, 4, peak)
+            self.assertEqual(pool_size.workers_for("rooms", 4000), workers, "after a run that took %d MB" % peak)
+
+    def test_a_small_run_neither_lowers_the_number_nor_pushes_a_full_run_out(self):
+        self._record()
+        self._ran("rooms", 4000, 4, 1500)
         for _run in range(5):
-            self._ran("y", 9, 3, 20)
-        self.assertEqual(pool_size.workers_for("y", 4000), 1, "no full run is known: the old number counts")
-        for _run in range(3):
-            self._ran("y", 4000, 4, 1500)
-        self.assertEqual(pool_size.workers_for("y", 4000), 5)
-        for _run in range(5):
-            self._ran("y", 9, 3, 20)
-        self.assertEqual(pool_size.workers_for("y", 4000), 5)
+            self._ran("rooms", 1999, 12, 20)
+        self.assertEqual(pool_size.worker_mb("rooms"), 1725)
+        for _run in range(2):
+            self._ran("rooms", 2000, 12, 1000)
+        self.assertEqual(pool_size.worker_mb("rooms"), 1725)
+        self._ran("rooms", 2000, 12, 1000)
+        self.assertEqual(pool_size.worker_mb("rooms"), 1150)
 
     def test_a_small_run_that_took_more_counts(self):
-        self._record({"y": 4000})
+        self._record()
         for _run in range(3):
-            self._ran("y", 4000, 4, 1500)
-        self._ran("y", 9, 3, 2500)
-        self.assertEqual(pool_size.workers_for("y", 4000), 3)
+            self._ran("rooms", 4000, 4, 1500)
+        self._ran("rooms", 9, 3, 2500)
+        self.assertEqual(pool_size.workers_for("rooms", 4000), 3)
 
-    def test_a_worker_s_share_not_seen_yet_is_charged_the_most_ever_taken(self):
-        self._record({"y": 4000}, free=4000)
+    def test_a_pool_far_larger_than_any_known_run_gets_two_workers(self):
+        self._record()
         for _run in range(3):
-            self._ran("y", 4800, 12, 1100)
-        self.assertEqual(pool_size.workers_for("y", 1200), 3)
-        self.assertEqual(pool_size.workers_for("y", 4800), 1, "three workers would hold four times the items")
+            self._ran("rooms", 100, 4, 20)
+        self.assertEqual([pool_size.workers_for("rooms", count) for count in (200, 201, 4000)], [12, 2, 2])
+
+    def test_a_step_that_counts_parts_or_shares_its_name_never_falls(self):
+        for step in ("people", "pmap", "far_packed", "far_levels", "frame_storeys", "sheet_beds", "way_ends", "surface_keep", "side_batches"):
+            with self.subTest(step=step):
+                self._record({step: 4000})
+                self.assertEqual(pool_size.workers_for(step, 48), 1)
+                for _run in range(4):
+                    self._ran(step, 48, 4, 50)
+                self.assertEqual(pool_size.workers_for(step, 48), 1)
+                self._ran(step, 48, 4, 5000)
+                self.assertEqual(pool_size.worker_mb(step), 5750)
+
+    def test_edges_floor_is_what_a_worker_was_measured_to_take(self):
+        self.assertGreaterEqual(pool_size.FLOOR_MB["edges"], 3048)
+
+    def test_a_damaged_entry_counts_as_no_record_and_says_so_once(self):
+        for start in ({"runs": {"rooms": [["4000", 50]]}}, {"runs": {"rooms": [[4000]]}}, {"runs": {"rooms": 7}}, {"runs": 7}, {"rooms": "5000"},
+                      {"runs": {"rooms": [[4000, float("nan")]]}}, {"runs": {"rooms": [[4000, -5]]}}, [1]):
+            with self.subTest(start=start), mock.patch.object(pool_size, "_TOLD", set()):
+                self._record(start)
+                with mock.patch("builtins.print") as printed:
+                    self.assertEqual([pool_size.workers_for("rooms", 4000) for _ask in range(2)], [2, 2])
+                    self._ran("rooms", 4000, 4, 1500)
+                    self.assertEqual(pool_size.workers_for("rooms", 4000), 5)
+                self.assertEqual(sum("damaged" in call[0][0] for call in printed.call_args_list), 1)
+        with mock.patch.object(pool_size, "_TOLD", set()):
+            self._record({"people": "5000"})
+            self.assertEqual(pool_size.worker_mb("people"), pool_size.FLOOR_MB["people"])
+
+    def test_a_pool_promises_its_workers_at_the_number_it_was_sized_by(self):
+        from bake.shared import slot_charge
+        self._record({"rooms": 9000})
+        for _run in range(3):
+            self._ran("rooms", 4000, 4, 2000)
+        with mock.patch.object(slot_charge, "promise") as promise:
+            pool_size.promised("rooms", 3)
+        self.assertAlmostEqual(promise.call_args[0][3], 3 * 2300 / 1024.0)
+
+    def test_pools_that_end_at_once_lose_no_number(self):
+        record, load = self._record(), json.load
+
+        def slow(handle):
+            data = load(handle)
+            time.sleep(0.05)
+            return data
+        with open(record, "w", encoding="utf-8") as handle:
+            handle.write("{}")
+        with mock.patch.object(pool_size.json, "load", slow):
+            children = [multiprocessing.get_context("fork").Process(target=pool_size.note_peak, args=("pool_%d" % k, 100 + k)) for k in range(6)]
+            for child in children:
+                child.start()
+            for child in children:
+                child.join()
+        self.assertEqual(pool_size._peaks(record), {"pool_%d" % k: 100 + k for k in range(6)})
 
     def test_a_one_worker_pool_notes_nothing(self):
         record = self._record()
@@ -345,43 +405,13 @@ class Runner(unittest.TestCase):
         run.take()
         self.assertEqual(pool_size._peaks(record), {})
 
-    def test_an_entry_that_holds_its_pool_at_one_worker_is_tried_again(self):
-        record = self._record({"y": 5000}, free=8600)
-        for _run in range(pool_size.KEPT):
-            self.assertEqual(pool_size.workers_for("y", 4000), 1)
-        for _run in range(pool_size.KEPT):
-            self.assertEqual(pool_size.workers_for("y", 4000), 2)
-            self.assertEqual(pool_size.workers_for("y", 4000, want=2), 2, "the runner asks again for the same pool")
-            pool_size.promised("y", 2).end()
-            pool_size.note_peak("y", 2000)
-        self.assertEqual(pool_size.workers_for("y", 4000), 3)
-        self.assertEqual(pool_size._peaks(record)["y"], 5000)
-
-    def test_a_trial_that_never_ended_or_proved_the_entry_right_is_not_repeated_at_once(self):
-        self._record({"y": 5000}, free=8600)
-        for _run in range(pool_size.KEPT):
-            pool_size.workers_for("y", 4000)
-        self.assertEqual(pool_size.workers_for("y", 4000), 2)
-        pool_size._POOLS.clear()
-        for _run in range(pool_size.KEPT):
-            self.assertEqual(pool_size.workers_for("y", 4000), 1)
-        self.assertEqual(pool_size.workers_for("y", 4000), 2)
-        pool_size.promised("y", 2).end()
-        pool_size.note_peak("y", 5000)
-        self.assertEqual(pool_size.workers_for("y", 4000), 1)
-
-    def test_no_trial_where_the_entry_were_it_true_would_not_fit(self):
-        self._record({"y": 5000}, free=8400)
-        for _run in range(10):
-            self.assertEqual(pool_size.workers_for("y", 4000), 1)
-
     def test_an_older_checkout_reads_the_record_and_keeps_its_numbers(self):
-        record = self._record({"y": 4000, "z": 70})
+        record = self._record({"rooms": 4000, "z": 70})
         for _run in range(3):
-            self._ran("y", 4000, 4, 1500)
+            self._ran("rooms", 4000, 4, 1500)
         with open(record, encoding="utf-8") as handle:
             data = json.load(handle)
-        self.assertEqual({k: v for k, v in data.items() if isinstance(v, (int, float))}, {"y": 4000, "z": 70})
+        self.assertEqual({k: v for k, v in data.items() if isinstance(v, (int, float))}, {"rooms": 4000, "z": 70})
 
     def test_shared_pages_swapped_out_since_the_fork_are_no_worker_s_own(self):
         rows = {"/proc/self/smaps_rollup": "Shared_Clean: 0 kB\nShared_Dirty: 102400 kB\nSwap: 409600 kB\nSwapPss: 204800 kB\n",
@@ -390,17 +420,26 @@ class Runner(unittest.TestCase):
 
         def told(path, *args, **kwargs):
             return io.StringIO(rows[path]) if path in rows else opened(path, *args, **kwargs)
-        for before, own in ((0, 200), (51200, 250), (409600, 400), (None, 400)):
+        for before, own in ((0, 400), (51200, 450), (409600, 600), (None, 600)):
             swapped = {} if before is None else {os.getppid(): before}
             with self.subTest(swapped_before_the_fork=before), mock.patch("builtins.open", told), \
                     mock.patch.dict(pool_size._SHARED, clear=True), mock.patch.dict(pool_size._SWAPPED, swapped, clear=True):
                 self.assertEqual(pool_size.worker_peak_mb(), own)
 
+    def test_a_worker_s_own_pages_that_were_swapped_out_count(self):
+        rows = {"/proc/self/smaps_rollup": "Shared_Clean: 0 kB\nShared_Dirty: 10240 kB\nSwap: 256000 kB\nSwapPss: 256000 kB\n",
+                "/proc/self/status": "VmHWM: 61440 kB\nVmSwap: 256000 kB\n"}
+        opened = open
+        with mock.patch("builtins.open", lambda path, *args, **kwargs: io.StringIO(rows[path]) if path in rows else opened(path, *args, **kwargs)), \
+                mock.patch.dict(pool_size._SHARED, clear=True), mock.patch.dict(pool_size._SWAPPED, {os.getppid(): 0}, clear=True):
+            self.assertEqual(pool_size.worker_peak_mb(), 300)
+
     def test_a_pool_that_ended_prints_its_items_workers_seconds_and_peak(self):
         self._record()
         with mock.patch("builtins.print") as printed:
-            self._ran("y", 4000, 4, 1500)
-        self.assertRegex(printed.call_args[0][0], r"^bake pool y: 4000 items on 4 workers in \d+\.\d s, a worker's peak 1500 MB$")
+            for peak in (1500, 0):
+                self._ran("y", 4000, 4, peak)
+                self.assertRegex(printed.call_args[0][0], r"^bake pool y: 4000 items on 4 workers in \d+\.\d s, a worker's peak %d MB$" % peak)
 
     def test_a_worker_s_peak_counts_what_it_freed(self):
         def freed(_k):
@@ -440,8 +479,8 @@ class Runner(unittest.TestCase):
 
         def write_a_part(k):
             block[k << 20:(k + 1) << 20:4096] = b"y" * 256
-        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json")}), \
-                mock.patch.object(pool_size, "COUNT_SHARE", 1000.0):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(pool_size, "COUNT_SHARE", 1000.0), mock.patch.dict(
+                os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"), pool_size.ENV: "2"}):
             for _ in piece_runner.imap(write_a_part, range(parts), 2, "copied_case", chunk=1):
                 pass
             self.assertGreaterEqual(pool_size._peaks(pool_size.record_path())["copied_case"], 100, "the busier worker copied half of the block or more")
@@ -491,7 +530,8 @@ class Runner(unittest.TestCase):
         self.assertGreaterEqual(rule.call_count, 2)
 
     def test_a_pool_notes_its_workers_peak(self):
-        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json")}):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(
+                os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"), pool_size.ENV: "2"}):
             piece_runner.map_ordered(lambda k: k, list(range(20)), 2, "peak_case")
             self.assertGreater(pool_size.worker_mb("peak_case"), 0)
             self.assertIn("peak_case", pool_size._peaks(os.path.join(folder, "peaks.json")))

@@ -4,18 +4,17 @@ start, in_order), the planes tiles and the cave shell.
 workers_for(step): the processes wanted (BAKE_PIECE_WORKERS in the environment, else BAKE_JOBS of machine.conf, all cores by default),
 capped by memory: MemAvailable less the pool's reserve (RESERVE_MB; the cave shell keeps GODOT_SLOT_GB) and less the growth promised in
 godot_slot.sh's ledger (<git common dir>/godot-slots or GODOT_SLOT_DIR, bake/shared/slot_charge.py owed(live())): each running Godot's
-charge and each other live pool's promise less what it holds now, over the step's worker charge. The charge is the step's floor (FLOOR_MB:
-the charge it had before this rule, else DEFAULT_MB) or, where larger, what a worker of the step was measured to take, with MARGIN: the
-largest of its runs since the third last full one (KEPT, _measured()), and until three are known the most ever measured.
-A run is full when a worker's share of the items was at least half of the largest share among those runs, so a run with few items lowers
-nothing, nor does one on many workers after one on few (their shares and peaks are smaller). A pool whose workers would get more than one and a half
-times the largest share known is charged the most ever measured. A one-worker pool notes nothing: what its parent wrote since the fork
-would count as the worker's own. So a number that keeps its pool at one worker is tried: after KEPT such full runs the next gets two workers,
-if two fit at the floor with the reserve kept and at the number in all the memory that is free, and so does each run after it while
-they take less (_tried()). A pool that gives no item count
-(the cave shell, the planes tiles) only raises its number.
-Measurements are read and kept only where BAKE_POOL_PEAKS names the record (a release bake, bake/release.sh); a test, a trial or a single
-step sizes by the floors. A worker's peak is the high-water mark of its own pages (worker_peak_mb()). Where the record is named, a pool that forked prints its items, workers, seconds and peak as it ends.
+charge and each other live pool's promise less what it holds now, over the step's worker charge. The charge is the step's floor (FLOOR_MB,
+else DEFAULT_MB) or, where larger, what a worker of the step was measured to take, with MARGIN. The record holds two kinds of number:
+- the most a worker of the step ever took. It only rises. It counts for every step but those of FALLING: pools that share a name between
+  passes, count parts or batches (piece_runner.parts(), ctx.pmap()) or give no count, so that nobody can tell a small run from a full one.
+- for a step of FALLING, the runs since its third last full one (KEPT) as [items, peak]; the largest of these peaks counts, so it may fall.
+  A run is full when it had at least half the items of the largest kept run. A smaller one pushes none out and can only raise the number.
+  Where the record knows no run of at least half the items now asked, the pool gets at most two workers, and one where two do not fit at
+  the charge.
+A one-worker pool notes nothing: what its parent wrote since the fork would count as the worker's own. A damaged entry counts as none and
+prints a line. Measurements are read and kept only where BAKE_POOL_PEAKS names the record (a release bake, bake/release.sh); a test, a trial
+or a single step sizes by the floors. There a pool that forked prints its items, workers, seconds and peak (worker_peak_mb()) as it ends.
 
 A pool, once sized, promises its growth in the ledger (promised(): its workers times their charge) until it ends, so godot_slot.sh's admit
 counts it and no Godot is admitted into memory a pool was promised, and a pool sized beside it counts it too. A test run promises only into a
@@ -43,11 +42,13 @@ FLOOR_MB = {
     "rooms": 200,
     "far_levels": 200,
     "far_packed": 200,
-    "edges": 1700,
+    "edges": 3100,
     "cave_shell": 1024,
     "planes_tiles": 1700,
     "way_ends": 700,
 }
+FALLING = frozenset(("edges", "rooms", "side_first", "side_laid", "frame_land", "mountain", "mouth_land", "word_cliffs", "planes_records",
+                     "solve_regions", "cover_field", "paint_tiles", "surface_tiles"))
 DEFAULT_MB = 1000
 MARGIN = 1.15
 RESERVE_MB = 3000
@@ -61,6 +62,7 @@ RUNS = "runs"
 _SHARED = {}
 _SWAPPED = {}
 _POOLS = {}
+_TOLD = set()
 
 
 def mem_available_mb():
@@ -83,11 +85,12 @@ def _swapped_kb():
 
 
 def worker_peak_mb():
-    """The most this process held of its own pages, MB: its resident high-water mark less the pages it shares, its parent's above all, and less
-    the shared pages the kernel swapped out since the fork (what was out before it, promised() notes, is in no worker's mark). Of these the
-    kernel tells only Swap - SwapPss: with n workers up to one part in n + 1 of them still counts as the worker's own, never less. A pool's
-    worker asks after every task, however short, and counting the shared pages walks every page it holds: they are counted again only when
-    COUNT_SHARE of the time since the last count pays for it, and what the worker copied from its parent since then is missing until it is.
+    """The most this process held of its own pages, MB: its resident high-water mark and what it has swapped out, less the pages it shares, its
+    parent's above all, and less the shared pages the kernel swapped out since the fork (what was out before it, promised() notes, is in no
+    worker's mark). It errs high: the kernel tells shared swap only as Swap - SwapPss, so with n workers up to one part in n + 1 of it counts,
+    and a page of its own that was swapped out may count twice. A pool's worker asks after every task, however short, and counting the
+    shared pages walks every page it holds: they are counted again only when COUNT_SHARE of the time since the last count pays for it, and
+    what the worker copied from its parent or had swapped out since then is missing until it is.
     Never ask as a pool ends: a page the parent wrote since the fork is held by the workers alone, and the last of them alive would count it
     as its own."""
     pid, began = os.getpid(), time.monotonic()
@@ -96,8 +99,9 @@ def worker_peak_mb():
         if began >= due:
             with open("/proc/self/smaps_rollup") as f:
                 rows = {line.split()[0]: int(line.split()[1]) for line in f if line.startswith(("Shared_", "Swap"))}
-            out_kb = rows.get("Swap:", 0) - rows.get("SwapPss:", 0)
-            shared_kb = rows["Shared_Clean:"] + rows["Shared_Dirty:"] + max(0, out_kb - _SWAPPED.get(os.getppid(), out_kb))
+            own_kb = rows.get("SwapPss:", 0)
+            out_kb = rows.get("Swap:", 0) - own_kb
+            shared_kb = rows["Shared_Clean:"] + rows["Shared_Dirty:"] + max(0, out_kb - _SWAPPED.get(os.getppid(), out_kb)) - own_kb
             _SHARED[pid] = shared_kb, began + (time.monotonic() - began) / COUNT_SHARE
         with open("/proc/self/status") as f:
             most = next(int(line.split()[1]) for line in f if line.startswith("VmHWM:"))
@@ -144,37 +148,49 @@ def record_path():
     return os.environ.get(RECORD_ENV, "")
 
 
-def _record(record):
-    try:
-        with open(record, encoding="utf-8") as handle:
-            data = json.load(handle)
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
+def _damaged(name):
+    """Says once a process that `name` of the record cannot be read and counts as not there."""
+    if name not in _TOLD:
+        _TOLD.add(name)
+        print("bake pools: %s of worker-peaks.json is damaged and counts as no record" % name, flush=True)
 
 
 def _peaks(record):
-    """{step: the most a worker of it ever took, MB}: the numbers of the record, all that a checkout from before RUNS reads of it."""
-    return {k: int(v) for k, v in _record(record).items() if isinstance(v, (int, float))}
+    try:
+        with open(record, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except OSError:
+        return {}
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        return data
+    _damaged("the whole")
+    return {}
+
+
+def _number(value):
+    return isinstance(value, (int, float)) and 0 < value < math.inf
+
+
+def _most(data, step):
+    """The most a worker of `step` ever took, MB: all that a checkout from before RUNS reads; 0 when nothing is known."""
+    if step not in data:
+        return 0
+    if _number(data[step]):
+        return int(data[step])
+    _damaged(step)
+    return 0
 
 
 def _runs(data, step):
-    """(the kept runs of `step` as [items a worker, peak MB], oldest first; how many full runs in a row its number held at one worker)."""
-    runs = data.get(RUNS)
-    row = runs.get(step) if isinstance(runs, dict) else None
-    return (row["last"], row["held"]) if isinstance(row, dict) else ([], 0)
-
-
-def _full(last, share):
-    return share > 0 and 2 * share >= max([each for each, _peak in last], default=0)
-
-
-def _measured(data, step, share=None):
-    """What a worker of `step` that gets `share` items is measured to take, MB (module doc); 0 when nothing is known."""
-    most, (last, _held) = data.get(step, 0), _runs(data, step)
-    if share is None or sum(_full(last, each) for each, _peak in last) < KEPT or 2 * share > 3 * max(each for each, _peak in last):
-        return most
-    return max(peak for _share, peak in last)
+    """The kept runs of `step` as [items, peak MB], oldest first."""
+    runs = data.get(RUNS, {})
+    row = runs.get(step, []) if isinstance(runs, dict) else None
+    if isinstance(row, list) and all(isinstance(run, list) and len(run) == 2 and all(map(_number, run)) for run in row):
+        return row
+    _damaged("%s.%s" % (RUNS, step))
+    return []
 
 
 def _change(record, change):
@@ -183,7 +199,7 @@ def _change(record, change):
     os.makedirs(folder, exist_ok=True)
     with open(record + ".lock", "a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        data = _record(record)
+        data = _peaks(record)
         if not change(data):
             return
         handle, temporary = tempfile.mkstemp(dir=folder, prefix=".peaks.")
@@ -192,84 +208,45 @@ def _change(record, change):
         os.replace(temporary, record)
 
 
-def _keep(data, step, last, held):
-    if not isinstance(data.get(RUNS), dict):
-        data[RUNS] = {}
-    data[RUNS][step] = {"last": last, "held": held}
-
-
-def _charge(step, peak):
-    floor = FLOOR_MB.get(step, DEFAULT_MB)
-    return max(floor, int(math.ceil(peak * MARGIN))) if peak else floor
-
-
-def worker_mb(step, share=None):
-    """What one worker of `step` that gets `share` items is charged, MB: its floor, or what one was measured to take with MARGIN where that is
-    more. Without a share: by the most ever measured."""
-    record = record_path()
-    return _charge(step, _measured(_record(record), step, share) if record else 0)
+def worker_mb(step):
+    """What one worker of `step` is charged, MB: its floor, or what one was measured to take (module doc) with MARGIN where that is more."""
+    data = _peaks(record_path()) if record_path() else {}
+    peak = max((run[1] for run in _runs(data, step)), default=0) if step in FALLING else _most(data, step)
+    return max(FLOOR_MB.get(step, DEFAULT_MB), int(math.ceil(peak * MARGIN)))
 
 
 def note_peak(step, peak_mb):
     """Keeps a pool's measured worker peak for `step` (the pool's parent, after the pool) by the module's rule, in the named record only. The
-    items and workers are those the pool asked workers_for() and promised() with; without them the number can only rise."""
+    items and workers are those the pool asked workers_for() and promised() with."""
     record, pool = record_path(), _POOLS.get(step, {})
-    if not record or peak_mb <= 0:
+    if not record:
         return
     peak, count, n = int(peak_mb), pool.get("count"), pool.get("workers")
-    tried = pool.pop("trial", None) is not None
     if n:
         print("bake pool %s: %s items on %d workers in %.1f s, a worker's peak %d MB" % (
             step, "?" if count is None else count, n, time.monotonic() - pool["began"], peak), flush=True)
-    if n == 1:
+    if n == 1 or peak <= 0:
         return
-    share = count / n if count and n else 0
 
     def change(data):
-        last, held = _runs(data, step)
-        rises = data.get(step, 0) < peak
-        full = _full(last, share)
-        kept = full or (last and peak > max(each for _share, each in last))
-        if kept:
-            last = [*last, [share, peak]]
-            whole = [at for at, (each, _peak) in enumerate(last) if _full(last, each)]
-            _keep(data, step, last[whole[-KEPT]:] if len(whole) > KEPT else last, 0 if peak >= data.get(step, 0) else KEPT if tried else held)
+        rises = peak > _most(data, step)
         if rises:
             data[step] = peak
-        return rises or kept
-    _change(record, change)
-
-
-def _tried(step, count, room, reserve):
-    """Whether a pool that its measured number holds at one worker gets two, to measure it again (module doc). `room`: MB free with the
-    reserve kept. Counts the full runs held."""
-    record, pool = record_path(), _POOLS[step]
-    if not record or not count or count < 2 or room < 2 * _charge(step, 0):
-        return False
-    fits = room + reserve >= 2 * worker_mb(step)
-    if pool.get("trial") == count:
-        return fits
-    tried = []
-
-    def change(data):
-        last, held = _runs(data, step)
-        if not _full(last, count / 2):
-            return False
-        if held >= KEPT:
-            if not fits:
-                return False
-            tried.append(True)
-        _keep(data, step, last, 0 if tried else held + 1)
+        if step not in FALLING or not count:
+            return rises
+        last = [*_runs(data, step), [count, peak]]
+        full = [at for at, (items, _peak) in enumerate(last) if 2 * items >= max(run[0] for run in last)]
+        if not isinstance(data.get(RUNS), dict):
+            data[RUNS] = {}
+        data[RUNS][step] = last[full[-KEPT]:] if len(full) >= KEPT else last
         return True
     _change(record, change)
-    if tried:
-        pool["trial"] = count
-    return bool(tried)
 
 
 def workers_for(step, count=None, want=None, reserve=RESERVE_MB):
     """The processes of `step`'s pool with `count` keys: `want` (else jobs()), capped by the memory rule with `reserve` MB kept free and by
-    the keys (at least 1). BAKE_PIECE_WORKERS in the environment is taken as it is (the proofs: N=1, 4, 12)."""
+    the keys (at least 1), and to two while a named record knows no run of the step near this size (module doc). BAKE_PIECE_WORKERS in the
+    environment is taken as it is (the proofs: N=1, 4, 12)."""
     pool = _POOLS.setdefault(step, {})
     pool["count"] = count
     if os.environ.get(ENV, "").isdigit():
@@ -278,17 +255,12 @@ def workers_for(step, count=None, want=None, reserve=RESERVE_MB):
     n = want if want else jobs()
     if count is not None:
         n = max(1, min(n, count))
+    if step in FALLING and record_path() and not any(2 * items >= (count or math.inf) for items, _peak in _runs(_peaks(record_path()), step)):
+        n = min(n, 2)
     free = mem_available_mb()
     if free is None:
         return max(1, n)
-    room, record = free - reserve - owed_mb(), record_path()
-    data = _record(record) if record else {}
-    fit = max(1, min(n, room // _charge(step, _measured(data, step, 0))))
-    if count is not None and _measured(data, step, count / fit) != _measured(data, step, 0):
-        fit = max(1, min(n, room // _charge(step, _measured(data, step))))
-    if fit == 1 and n > 1 and _tried(step, count, room, reserve):
-        return 2
-    return fit
+    return max(1, min(n, (free - reserve - owed_mb()) // worker_mb(step)))
 
 
 _PROMISES = [0]
@@ -325,13 +297,12 @@ class promised:
         swapped = _swapped_kb()
         if swapped is not None:
             _SWAPPED[os.getpid()] = swapped
-        count = pool.get("count")
         self.folder, self.name = slot_dir(), ""
         if n > 1 and self.folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()):
             from bake.shared import slot_charge
             _PROMISES[0] += 1
             self.name = "pool.%d.%d" % (os.getpid(), _PROMISES[0])
-            slot_charge.promise(self.folder, self.name, os.getpid(), n * worker_mb(step, count / n if count else None) / 1024.0)
+            slot_charge.promise(self.folder, self.name, os.getpid(), n * worker_mb(step) / 1024.0)
 
     def end(self):
         if self.name:
