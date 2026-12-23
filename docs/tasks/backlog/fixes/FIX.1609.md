@@ -13,36 +13,36 @@ fast_check: "unit test of RoomFill.step with an unfinished batch"
 # FIX.1609 — The game freezes after the world opens: the main loop waits for the wall facts' worker group
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23: "Can we speed up loading of tiles? pack file, in memory. Use as pack from memory. whateverthe format" and "And now sometimes loading just freezes".
+Outcome: the room fill prepares the walls' facts without stopping the main loop. A pack in memory is not part of it: of 17.0 s
+of tile work in 123 slow frames, 15.2 s was waiting on worker threads and 0.02 s was the disk.
+Depends on: none. PERF.168 changes three other lines of the same file.
+Constraints: every room gets the same facts as before; nothing stale after a change of knowledge, layout, doors or buildings.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the row changed in docs/contracts/facts.json by the branch.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After the world opens on the laptop, `fill.room_tiles` holds no frame over 20 ms and the main thread waits on no worker group.
+- Preparing still finishes while the player keeps walking, with Discovery on and off.
+- The total preparing time does not grow noticeably.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/fill_facts_wait_smoke.gd`: a held batch does not block a step; the results equal the synchronous path; a change leaves nothing stale. It fails with the old wait put back.
+- Follow-up: the frames of the next play session on the laptop after the landing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Cause: `RoomFill.close_some` waited for its worker group in `FanOut.run`.
+- Independent review 2026-12-23: sound; its must-fix (no halt for a visit with Discovery off) is in.
+- 128 rooms a batch in framed steps, 512 for blocking callers.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-23, local time
+Commit: 8fe9f49858d7d287b4c06d1a877e8674235b3f7a (fix/wall-facts-wait-1223)
+Implemented: batches are started, polled and halted; the main loop never waits for one.
+Validation: `gate --landing` and five focused tests passed on this SHA on the rented machine.
+Next action: land, then measure in the next play session.
+Blockers / unverified: frame times and total preparing time in the game. The faces task has a similar older fault: FIX.1616.
