@@ -898,6 +898,8 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	var group_left: float = awareness_right + REGION_GAP
 	var group_width: float = maxf(map_corner.position.x - REGION_GAP - group_left, 0.0)
 	var group_top: float = top_status.get_rect().end.y + EDGE_PAD
+	if group.view.across():
+		group_top = below_line(group_top)
 	var band_bottom: float = minf(maxf(map_corner.end.y, frame.get_rect().end.y), bars_top - margin) if group.view.across() else bars_top - margin
 	group.place(Vector2(group_left, group_top), group_width, band_bottom)
 	group.visible = frame.visible and group_shown
@@ -1074,11 +1076,8 @@ func loading_slot() -> Rect2:
 	var left: float = maxf(room_panel_rect().end.x, frame.get_rect().end.x if base.visible and frame.is_visible_in_tree() else 0.0) + MARGIN
 	var right: float = (shown_map().position.x if shown_map().has_area() and not map_large else screen.x) - MARGIN
 	var members: Rect2 = group_rect()
-	if members.has_area():
-		if group.view.across():
-			top_y = maxf(top_y, members.end.y + GAP_BELOW_MENU)
-		else:
-			left = maxf(left, members.end.x + MARGIN)
+	if members.has_area() and not group.view.across():
+		left = maxf(left, members.end.x + MARGIN)
 	return Rect2(left, top_y, maxf(right - left, 0.0), 0.0)
 
 func roster_across() -> bool:

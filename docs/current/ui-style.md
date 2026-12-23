@@ -300,8 +300,8 @@ you can move") it is a slim line, at most 560 wide, at the top centre right unde
 minimap (`Hud.loading_slot()`; the user, 2026-12-22: "well, ok"), over nothing that can be clicked or read, gone 4 s
 after it is ready (ADR 0227); it takes no band at the bottom then and reports its foot at the top
 (`WindowPlace.set_top_band()`), and every window region, the unread banner and the transcript log start under it
-(`Hud.window_top()`, `Hud.below_line()`). Across the top the group roster comes first and the line stands under it, so an over-roster window
-places as a normal one while the line shows; a roster standing left moves the line's left edge right of it. Which form shows is
+(`Hud.window_top()`, `Hud.below_line()`). A group roster running across the top moves down under the
+line while it shows; a roster standing left moves the line's left edge right of it. Which form shows is
 `LoadingPanel.in_play()`, decided again at every placing; before play nothing moves. Window regions also keep clear of the
 minimap (`Hud.clear_of_map()`: left of it where the window fits, else from under its foot). Details opens the step list upward as its own
 Compact window in the middle, on request only. Why a step is slow is one dim line inside Details, not on the bar.

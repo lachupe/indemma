@@ -116,7 +116,7 @@ func run() -> void:
 		"a blow eases the member's bar, in the same frame")
 	group.receive("Group.Update", {"id": 10, "hp": 10, "hp-string": "bad"})
 	check(first.hp.danger, "and turns it red at bad, as the player's")
-	check(not first.hp.levels and first.hp.fill_colour().is_equal_approx(HudStyle.ink(first.hp, &"danger").darkened(0.2)) and first.hp._pulse_tween == null,
+	check(not first.hp.levels and first.hp.fill_colour().is_equal_approx(HudStyle.ink(first.hp, &"danger").darkened(0.2)) and not first.hp.pulsing(),
 		"the member's bar keeps the old look at bad: the darker danger red, no pulse, no level scale")
 	group.receive("Group.Update", {"id": 10, "hp": 30, "hp-string": "wounded"})
 	check(first.hp.fill_colour().is_equal_approx(HudStyle.ink(first.hp, &"hp")), "and the plain red at wounded")

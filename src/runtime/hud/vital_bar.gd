@@ -273,6 +273,9 @@ func stop_pulse() -> void:
 		_pulse_tween = null
 	pulse = 0.0
 
+func pulsing() -> bool:
+	return _pulse_tween != null and _pulse_tween.is_valid()
+
 func set_pulse(value: float) -> void:
 	pulse = value
 	queue_redraw()
