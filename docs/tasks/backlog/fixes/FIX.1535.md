@@ -73,3 +73,7 @@ Root cause: WallFade.update_bridge() (src/runtime/world/wall_fade.gd) makes ever
 ## Note 2026-12-23
 
 In first person WallFade.over_rooms is empty, so not only the deck but also the roofs, space lids, way-in models and kit walls of the storey overhead stay solid (their fade keys hold over_rooms.hash()). That is wanted: the user's picture shows the houses over the river as glass too. High view and third person are unchanged. Built on perf/idle-scans-1223; lands after or with it.
+
+## Note 2026-12-23
+
+Proof: bank_storey_smoke (view_modes_under_the_deck) passes at 94f266ac16 with under_bridge_smoke and first_person_smoke; with the old wall_fade.gd it fails only in first person (deck solid, its pieces drawn solid, roofs and walls follow). Not covered: the mountain shells of window_roofs.gd (Zirakzigil, Barazinbar, Bundushathur) are still cut open overhead in first person; a code comment records that cut as the user's choice, so it is his to say whether it should hold in first person.
