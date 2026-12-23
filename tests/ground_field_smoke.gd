@@ -304,8 +304,8 @@ func floor_facts_of_undrawn(walker: Walker) -> void:
 	check(not water_visit.is_empty() or not undrawn_views(false, 1).is_empty(), "a water room on painted land is found")
 	check(not cave_visit.is_empty() or not undrawn_views(true, 1).is_empty(), "a room under the baked cave shell is found")
 	var compared := Vector2i.ZERO
-	var by_class: Dictionary = {"water": 0, "cave": 0}
-	for entry: Array in [["water", water_visit, false], ["cave", cave_visit, true]]:
+	var by_class: Dictionary = {"world water": 0, "water": 0, "cave": 0}
+	for entry: Array in [["world water", "", false], ["water", water_visit, false], ["cave", cave_visit, true]]:
 		if not str(entry[1]).is_empty():
 			await visit(str(entry[1]))
 		var ids: Array[String] = undrawn_views(bool(entry[2]), 3)
@@ -327,7 +327,8 @@ func floor_facts_of_undrawn(walker: Walker) -> void:
 			by_class[entry[0]] = int(by_class[entry[0]]) + found.x + found.y
 			compared += found
 	check(compared.x >= 5 and compared.y >= 5, "undrawn floors are compared at %d heights and %d waters" % [compared.x, compared.y])
-	check(int(by_class["water"]) > 0 and int(by_class["cave"]) > 0, "both kinds are compared: water %d, cave %d" % [by_class["water"], by_class["cave"]])
+	for kind: String in by_class:
+		check(int(by_class[kind]) > 0, "undrawn floors of the kind %s are compared: %d" % [kind, by_class[kind]])
 
 func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, shell: TileStore) -> Vector2i:
 	var params: Dictionary = TypedRead.dict(record, "params")
