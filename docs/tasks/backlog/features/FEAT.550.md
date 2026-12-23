@@ -218,3 +218,7 @@ How to apply them (the session's reading, not the user's words):
 ## The whole mix, 2026-12-22
 
 Answered after the verdicts above: the user said "The whole mix was fine". FIX.1166 (mix balance) needs nothing more from the user. `task_index.py set FIX.1166 done` still refuses: it wants an independent review of the landed state (the recorded one judged the older 2cab3ae346) and a named check. Give both to the reviewer of feat/sound-takes-1222, then close it.
+
+## Sounds branch, 2026-12-23
+
+feat/sound-takes-1222 @ 94607363dc, no bake. Verdicts applied; page with the 24 changed sounds waits for the user's ear (https://claude.ai/artifact/QMHxbnpnBazSXj2R7SKth6). Independent review of d5fb87865b said HOLD (false lock sound, unguarded emitters, stale fact); fixed, re-check running. Eating and drinking now sound (Char.Command, status observed). Locking a door yourself is silent: MMapper.Room.Door sends the same state for a door only found locked, so the cause must come from MMapper first. Not triggered yet: fight.arrow.fly, mob.*.notice, mob.*.idle. Smokes passed: scripts_compile, reactions, architecture, thing_sounds, door_state, fight_sounds, weather. Before landing: the user's verdicts, push of the sounds pack and store.json, quick_gate --landing, handover_check. Open with the user: do dwarf halls count as a city. Second round: free recordings for the dropped sounds, listed in storage/sounds-1222/recordings-found.md.
