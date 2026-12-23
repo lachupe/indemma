@@ -28,6 +28,7 @@ WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3}
 HARD = np.cos(np.radians(40.0))
 WEAR = 0.045
 JOINT = 0.045
+NARROW = 0.35
 CARVED = 0.05
 SEAM, SEAM_DEPTH = 0.005, 0.02
 STONE_AREA, STONE_SPAN = 0.12, 0.28
@@ -284,7 +285,9 @@ def surface_map(entry, worn):
             shade = np.ones(len(which))
             if edges:
                 far, _ = nearest(place, [(s, e) for s, e, _ in edges])
-                shade -= worn["joint"] * np.exp(-(far / JOINT) ** 2)
+                span = np.sort(np.ptp(faces.at[faces.of == one].reshape(-1, 3), axis=0))[1]
+                share = min(span / NARROW, 1.0)
+                shade -= worn["joint"] * share * np.exp(-(far / (JOINT * share)) ** 2)
                 proud, way = nearest(place, [(s, e) for s, e, out in edges if out])
                 reach = WEAR * (0.35 + 1.3 * uneven(place))
                 lean += way * (worn["wear"] * np.clip(1.0 - proud / reach, 0.0, 1.0))[:, None]

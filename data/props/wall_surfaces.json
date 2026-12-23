@@ -12,10 +12,10 @@
   "materials": {
     "hewn": {"layer": "Rock004", "bump": 0.55, "grain": 1.0},
     "dressed": {"layer": "Rock054", "bump": 1.6, "grain": 0.9},
-    "plaster": {"layer": "Plaster001", "bump": 0.8, "grain": 0.8}
+    "plaster": {"layer": "Plaster001", "bump": 1.6, "grain": 1.4}
   },
   "wears": {
-    "dwarven": {"stone": "hewn", "dressed": "dressed", "field": "hewn", "joint": 0.5, "wear": 0.85},
+    "dwarven": {"stone": "hewn", "dressed": "dressed", "field": "hewn", "joint": 0.3, "wear": 0.85},
     "elven": {"stone": "dressed", "dressed": "dressed", "field": "plaster", "joint": 0.22, "wear": 0.5}
   },
   "maps": {
