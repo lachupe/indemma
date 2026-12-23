@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "clock_through holds with every slot busy"}
 topic_plan: "self"
 fast_check: "shader_warmup_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1183-1325-client-1223"
+worktree: "mume3d-bf-tasks"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tasks", "branch": "fix/1183-1325-client-1223", "started": "2026-12-23T20:02:57Z"}
 ---
 
 # FIX.1183 — shader_warmup_smoke clock_through: through() turned true while every worker was in one long run (gate red, intermittent)
