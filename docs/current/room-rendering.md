@@ -165,8 +165,9 @@ round the rooms: each wall stands with its inner face on the course line and its
 where two wall runs meet and at the stated towers, the ashlar pieces are scaled evenly so their walk stands at `CITY_WALL_HEIGHT`
 (bake/shared/grid.py) above the town floor, with the sink and the model's breastwork taken into account in `city_wall_scale()` and
 towers higher in proportion (a model's walk is measured in its glb, `WALL_WALK` in `city_ring.py`); the kit's gate arch stands at its
-kit size. A palisade part names its `assembly`: `data/props/gate_assembly.json`, read by `bake/inputs/gate_assembly.py` alone, states the
-log wall, the gate's frame, towers and walkway, its opening and its two hung leaves. The wall runs from both ends of the part to the
+kit size. A palisade part names its `assembly`, a row of the table `data/props/gate_assembly.json` (read by name by `bake/inputs/gate_assembly.py` alone, each row checked
+strictly), which states the
+wall (piece, run length, how runs are turned), joint and tower pieces, the gate's frame, towers and walkway, its opening and its two hung leaves. The wall runs from both ends of the part to the
 gate's towers in whole runs at its own scale, the last run cut to length; where no way crosses, it runs through. A part whose line is
 also the edge of another space names that space as `beyond`, and `city_ring.py` lays the same wall and gate in both spaces' own draws,
 since the game draws one space at a time. A way through

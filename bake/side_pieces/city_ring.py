@@ -632,21 +632,16 @@ def box_size(file):
 
 
 def assembly_of(world, space, segment):
-    assembly = world.get("gate_assembly")
-    if assembly is None or assembly.kit != segment["assembly"]:
-        raise ValueError("ring_course %s: its palisade names the assembly %r, data/props/gate_assembly.json holds %r"
-                         % (space, segment["assembly"], getattr(assembly, "kit", None)))
-    return assembly
+    table = world.get("gate_assemblies") or {}
+    if segment["assembly"] not in table:
+        raise ValueError("ring_course %s: its palisade names the assembly %r, data/props/gate_assembly.json holds %s"
+                         % (space, segment["assembly"], ", ".join(map(repr, sorted(table))) or "none"))
+    return table[segment["assembly"]]
 
 
 def gate_half(assembly):
-    module = box_size(assembly.wall)[0]
-    half = math.ceil(assembly.width / module - 1e-6) * module / 2.0
-    spans = [(part.position[0] + sk.box(part.file)[0][0], part.position[0] + sk.box(part.file)[1][0]) for part in assembly.parts if part.position[1] <= EPS]
-    for end in (-half, half):
-        if not any(lo <= end <= hi and not lo <= -end <= hi for lo, hi in spans):
-            raise ValueError("gate_assembly %s: a run of its wall ends %.2f from the gate's middle, inside none of its towers" % (assembly.kit, end))
-    return half
+    from bake.inputs import gate_assembly
+    return gate_assembly.closing_half(assembly, box_size(assembly.wall)[0], sk.box)
 
 
 def whole_runs(length, gaps, module):
@@ -702,7 +697,7 @@ def parts_apart(P, world, space, g, laid, assembly, room):
             x0, y0, x1, y1 = room_rect(world, other)
             low, high = P.plan_to_world((x0, y0)), P.plan_to_world((x1, y1))
             if min(p.x + half[0], high[0]) - max(p.x - half[0], low[0]) > EPS and min(p.y + half[1], high[1]) - max(p.y - half[1], low[1]) > EPS:
-                raise ValueError("ring_course %s: %s of the gate %s stands in room %s" % (space, part.file.rsplit("/", 1)[-1], assembly.kit, other))
+                raise ValueError("ring_course %s: %s of the gate %s stands in room %s" % (space, part.file.rsplit("/", 1)[-1], assembly.name, other))
 
 
 def hung_gate(assembly, foot):

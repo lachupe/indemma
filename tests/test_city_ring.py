@@ -851,7 +851,7 @@ class TownCourse(unittest.TestCase):
         return {"parts": [{"kind": kind, "points": [list(p) for p in points], "reason": "quoted from the rooms"}],
                 "towers": [{"at": list(p), "reason": "the user's plan"} for p in towers]}
 
-    ASSEMBLY = {"kit": "log-gate", "opening": {"width": 3.4, "height": 4.2}, "wall": {"piece": "run"},  # noqa: RUF012
+    ASSEMBLY = {"opening": {"width": 3.4, "height": 4.2}, "wall": {"piece": "run", "length": 4.0, "handed": "plain"},  # noqa: RUF012
                 "parts": {"frame": {"piece": "frame", "position": [0.0, 0.0, 0.2]}, "left": {"piece": "tower", "position": [-2.5, 0.0, 0.0]},
                           "right": {"piece": "tower", "position": [2.5, 0.0, 0.0]}, "bridge": {"piece": "bridge", "position": [0.0, 4.7, 0.0]}},
                 "leaves": {"piece": "leaf", "offset": [0.85, 0.0, 0.0],
@@ -861,7 +861,7 @@ class TownCourse(unittest.TestCase):
     LAND = 10.0 + surface_rank.offset("frame_land")
 
     def assembly(self, **changed):
-        return gate_assembly.assembly_of(dict(self.ASSEMBLY, **changed), {name: {"path": "res://assets/props/logs/%s.glb" % file} for name, file in self.PIECES.items()})
+        return gate_assembly.row_of(changed.pop("name", "log-gate"), dict(self.ASSEMBLY, **changed), {name: {"path": "res://assets/props/logs/%s.glb" % file} for name, file in self.PIECES.items()})
 
     def palisade(self, points, **said):
         return dict({"kind": "palisade", "points": [list(p) for p in points], "assembly": "log-gate", "reason": "quoted"}, **said)
@@ -869,7 +869,7 @@ class TownCourse(unittest.TestCase):
     def logged(self, world, *parts):
         world["ring_courses"] = {"space:town": {"parts": [
             {"kind": "stone", "points": [[9.5, 9.5], [10.5, 9.5], [10.5, 10.5], [9.5, 10.5]], "reason": "quoted"}, *parts], "towers": []}}
-        world["gate_assembly"] = self.assembly()
+        world["gate_assemblies"] = {"log-gate": self.assembly()}
 
     def log_gate(self, covered=("a", "b"), secret=True, **said):
         world, edges = town({"r": (10, 10)}, others={"other": (9, 10)})
@@ -1231,16 +1231,17 @@ class TownCourse(unittest.TestCase):
     def test_an_assembly_that_does_not_fit_its_course_is_refused(self):
         _, views, _ = self.log_gate()
         world, edges = views["r"]
-        self.assertAlmostEqual(ring.gate_half(world["gate_assembly"]), 2.0)
-        far = self.assembly(parts=dict(self.ASSEMBLY["parts"], left={"piece": "tower", "position": [-4.0, 0.0, 0.0]}))
-        for bad, why in ((None, "log-gate"), (self.assembly(kit="other-gate"), "other-gate"), (far, "inside none of its towers")):
-            with self.assertRaisesRegex(ValueError, why):
-                self.lay(dict(world, gate_assembly=bad), edges)
+        self.assertAlmostEqual(ring.gate_half(world["gate_assemblies"]["log-gate"]), 2.0)
+        with self.assertRaisesRegex(ValueError, "other-gate.*inside none of its towers"):
+            self.assembly(name="other-gate", parts=dict(self.ASSEMBLY["parts"], left={"piece": "tower", "position": [-4.0, 0.0, 0.0]}))
+        for bad in ({}, {"other-gate": world["gate_assemblies"]["log-gate"]}):
+            with self.assertRaisesRegex(ValueError, "log-gate"):
+                self.lay(dict(world, gate_assemblies=bad), edges)
         beside = dict(world["rooms"], next=dict(world["rooms"]["r"], y=9))
         broad = self.assembly(parts=dict(self.ASSEMBLY["parts"], left={"piece": "tower", "position": [-2.5, 0.0, -1.0]}, right={"piece": "tower", "position": [2.5, 0.0, -1.0]},
                                          house={"piece": "tower", "position": [8.0, 0.0, 0.0]}))
         with self.assertRaisesRegex(ValueError, "Log_Tower of the gate log-gate stands in room next"):
-            self.lay(dict(world, gate_assembly=broad, rooms=beside, ring=dict(world["ring"], town={"r": "space:town"})), edges)
+            self.lay(dict(world, gate_assemblies={"log-gate": broad}, rooms=beside, ring=dict(world["ring"], town={"r": "space:town"})), edges)
         away = dict(views["other"][0], rooms={"other": dict(world["rooms"].get("other") or {"y": 10, "z": 0, "terrain": "FIELD", "name": "", "text": ""}, x=5)})
         with self.assertRaisesRegex(ValueError, "no room beyond"):
             self.lay(away, [])
