@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1325"
 request_id: "d2712727d0391267492f5f1eab84793d"
 requested_at: "2026-12-01T22:43:50Z"
+implementers: ["7efc2913-f89c-4ce1-85a8-acf7a77cad71", "mapedit-1325"]
+stage: "in-progress"
+branch: "claude/mapedit-1325-8ac0aa"
+worktree: "mapedit-1325-8ac0aa"
+assignment: {"session": "7efc2913-f89c-4ce1-85a8-acf7a77cad71", "name": "mapedit-1325", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1325-8ac0aa", "branch": "claude/mapedit-1325-8ac0aa", "started": "2026-12-23T18:38:29Z"}
 ---
 
 # MAPEDIT.1325 — western room needs to block exitns north and south. This is an instance icon, it has to take care of
