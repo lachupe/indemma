@@ -9,7 +9,6 @@ var _lock := Mutex.new()
 var _live: Dictionary[String, WeakRef] = {}
 var _bytes: int = 0
 var _made: int = 0
-var _skipped: int = 0
 
 static func of(catalogue: Object) -> FloorPictureShelf:
 	if catalogue == null:
@@ -61,11 +60,6 @@ func release(gone: FloorTextures) -> void:
 	_bytes -= gone.bytes
 	_lock.unlock()
 
-func note_skipped() -> void:
-	_lock.lock()
-	_skipped += 1
-	_lock.unlock()
-
 func live_bytes() -> int:
 	_lock.lock()
 	var total: int = _bytes
@@ -84,11 +78,5 @@ func live_count() -> int:
 func made_count() -> int:
 	_lock.lock()
 	var total: int = _made
-	_lock.unlock()
-	return total
-
-func skipped() -> int:
-	_lock.lock()
-	var total: int = _skipped
 	_lock.unlock()
 	return total
