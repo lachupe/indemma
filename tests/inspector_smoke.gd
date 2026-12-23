@@ -174,8 +174,13 @@ func run() -> void:
 	await ask("send", "swordfish-99")
 	check(link.sent.has("swordfish-99") and not JSON.stringify(heard).contains("swordfish"), "a line sent while MUME hides it is told as a phrase")
 	check(not JSON.stringify(Array(app.console.all_lines())).contains("swordfish"), "nor shown in the terminal")
+	for acting: String in GameHands.ACTING:
+		check(app.game_hands.shown_as(acting, "plover-77 [\"plover-77\"]") == acting, "%s is shown by its word alone while MUME hides the line" % acting)
+	await ask("call", "link.send_command [\"plover-77\"]")
+	check(not JSON.stringify(Array(app.console.all_lines())).contains("plover-77"), "a call with a phrase is not shown in the terminal")
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
 	await settle()
+	check(app.game_hands.shown_as("call", "link.send_command") == "call link.send_command", "at an open prompt a call is shown as typed")
 	app.console.write_notice("Characters in account Quillon")
 	await settle()
 	check(JSON.stringify(app.inspector.record.entries).contains("Quillon"), "a name not known yet stands in the record")
