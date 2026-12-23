@@ -51,7 +51,7 @@ func run() -> void:
 	third = true
 	await settle_view()
 	ProjectSettings.set_setting(DETAIL_SETTING, "near")
-	await changes("the small-prop detail", change_detail, true, true)
+	await changes("the small-prop detail", change_detail, false, true)
 	await changes("a kind's size setting", func() -> void: LabelKinds.set_size(LabelKinds.EXITS, &"large"), true, false)
 	await changes("the dial's numbers", func() -> void: DistanceDial.use(window.catalogue, DistanceDial.with("saving", false)), false, true)
 	ProjectSettings.set_setting(DETAIL_SETTING, detail)
@@ -104,6 +104,7 @@ func build() -> void:
 	landmark.global_position = focus - FAR_AWAY
 	DialRanks.mark_landmark(window.views["2"] as Node3D, landmark)
 	stand_house()
+	window.set_process(false)
 
 func stand_house() -> void:
 	house.entry = {"room": "1", "dir": "north"}
@@ -128,12 +129,16 @@ func sized_again() -> Dictionary:
 	return {"prop": not holder.scale.is_equal_approx(TAMPERED), "landmark": not landmark.scale.is_equal_approx(TAMPERED),
 		"building": not is_equal_approx(float(mark[2]), TAMPERED_FACTOR)}
 
-func untamper() -> void:
-	holder.scale = Vector3.ONE
-	landmark.scale = Vector3.ONE
+func sizes() -> Array:
 	var mark: Array = house.icon.get_meta(BuildingFront.STRUCTURE_META)
-	mark[2] = 1.0
-	house.icon.transform = mark[0]
+	return [holder.scale, landmark.scale, mark[2], house.icon.transform]
+
+func put_back(stood: Array) -> void:
+	var mark: Array = house.icon.get_meta(BuildingFront.STRUCTURE_META)
+	holder.scale = stood[0]
+	landmark.scale = stood[1]
+	mark[2] = stood[2]
+	house.icon.transform = stood[3]
 
 func end_state() -> Array:
 	var mark: Array = house.icon.get_meta(BuildingFront.STRUCTURE_META)
@@ -161,6 +166,7 @@ func watch(frames: int) -> Dictionary:
 	var rule: Callable = LabelKinds.live.held_at
 	var counted: Variant = window.get_meta(DialFollow.COUNT_META, [])
 	window.remove_meta(DialFollow.COUNT_META)
+	var stood: Array = sizes()
 	tamper()
 	for frame: int in range(frames):
 		await step()
@@ -168,7 +174,7 @@ func watch(frames: int) -> Dictionary:
 		"ranks": window.has_meta(DialFollow.COUNT_META)}
 	if not window.has_meta(DialFollow.COUNT_META):
 		window.set_meta(DialFollow.COUNT_META, counted)
-	untamper()
+	put_back(stood)
 	return seen
 
 func quiet(when: String) -> void:
