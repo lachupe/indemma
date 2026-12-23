@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "way_object_rows_smoke green in a landing gate, the portcullis of 3373 north and 3855 south counted"}
+topic_plan: "self"
+fast_check: "tests/way_object_rows_smoke.gd"
+deep_check: "the landing gate; a change of the test alone needs no more"
 ---
 
 # FIX.1528 — way_object_rows_smoke reads a gate's row without the portcullis the game hangs there (3373 north, 3855 south)
