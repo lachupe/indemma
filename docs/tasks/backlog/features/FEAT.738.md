@@ -73,3 +73,7 @@ Fact and owner: new: input.mmapper_commands, `src/runtime/session/mmapper_comman
 - check: mmapper_commands_smoke
 - source: review.md of 2026-12-23, second look at e09a0b82de
 - recorded_by: 930ca363-2328-486c-9f19-35345df82498
+
+## Note 2026-12-23
+
+2026-12-23: _timer list and the typed confirmation show the timer's command with $0 in place of the text (RuleTimers.line_of); cosmetic, open.
