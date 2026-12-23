@@ -504,7 +504,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   whose stamp differs from their `room_tiles.in` piece are produced (`kept_stamps()`, `:23`).
 - **8t floor numbers** (`room_tiles.floor_numbers`, one row per room): for each drawn room, land or water, whose floor needs a
   picture (road, border, shore or a water floor), the numbers `FloorNumbers` (`src/shared/rooms/floor_numbers.gd`) takes from
-  the ground record before any dressing (`numbers_of_ground_record_before_dressing`), their SHA-256 digest (the game computes
+  the ground record before any dressing, with the kind the floor is drawn with (`numbers_as_drawn`: a floor the room's words name makes land CITY, `RoomFloors.drawn_kind()`, the rule `RoomMaterials.dress_floor()` uses too; the step reads `room_floors.json` and a changed name wakes that room alone), their SHA-256 digest (the game computes
   it by the same code), the ground's own asks of the player's knowledge, and one more entry per single other answer that
   changes the numbers. Relief is not in the numbers: its light stays in the shader. No step reads the kind yet: `8u` reads it
   next (rule 1.5 of [the rules of the bake](../contracts/bake-rules.md) lists the gap).

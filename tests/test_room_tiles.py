@@ -355,6 +355,27 @@ class RoomTilesStore(unittest.TestCase):
             moved = produce.proof(read, self.folder, CODE, DATA)
             self.assertNotEqual(after.partition(":")[0], moved.partition(":")[0])
 
+    def test_a_changed_floor_name_wakes_that_room_alone(self):
+        files = {"layout.var": "abc", "rooms.var": "room", "room_floors.json": "one", "room_floors.var": "one", "data/world/features.json.gz": "data"}
+        read = self.store.reader()
+        with patch.object(produce.step_record, "input_sums", return_value=files):
+            before = produce.proof(read, self.folder, CODE, DATA)
+            files["room_floors.json"] = "two"
+            files["room_floors.var"] = "two"
+            after = produce.proof(read, self.folder, CODE, DATA)
+        self.assertEqual(before.partition(":")[0], after.partition(":")[0])
+        self.assertNotEqual(before, after)
+        with self.store.tx() as tx:
+            for room, name in (("11", "planks"), ("12", "earth"), ("13", "")):
+                tx.put(kinds.NUMBERS, room, {"floor": name}, produce.STEP)
+            produce.finish(tx, produce.STEP, before, tx.seq_now(), True)
+        names = {"11": "planks", "12": "earth"}
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, before, names)[0], set())
+            self.assertEqual(produce.select(tx, produce.STEP, after, dict(names, **{"12": "gravel"}))[0], {"12"})
+            self.assertEqual(produce.select(tx, produce.STEP, after, dict(names, **{"13": "planks"}))[0], {"13"})
+            self.assertIsNone(produce.select(tx, produce.STEP, after)[0])
+
     def test_encoded_room_without_a_queued_fact_requires_rebuild(self):
         with self.store.tx() as tx:
             produce.finish(tx, produce.STEP, "initial:file", tx.seq_now(), True)

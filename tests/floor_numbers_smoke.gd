@@ -5,7 +5,7 @@ const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const SECRET_WEST: String = "21"
 const SECRET_MIDDLE: String = "22"
 const SECRET_EAST: String = "23"
-const ROOMS: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "4": "INDOORS", "5": "SHALLOW", "6": "CAVERN", "7": "FOREST", "8": "HILLS"}
+const ROOMS: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "4": "INDOORS", "5": "SHALLOW", "6": "CAVERN", "7": "FOREST", "8": "HILLS", "9": "CITY"}
 
 var failed: bool = false
 var catalogue: MapCatalogue
@@ -25,6 +25,7 @@ func run() -> void:
 	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(catalogue, overlay), "", "the fixture has baked edges and ways")
 	baked_equals_live()
+	await floor_names_decide_the_kind()
 	kinds_need_pictures()
 	numbers_decide_the_digest()
 	another_answer_can_change_the_numbers()
@@ -57,7 +58,7 @@ func with(extra: Dictionary) -> Dictionary:
 func baked_equals_live() -> void:
 	for id: String in ROOMS:
 		var floor_now: RoomFloor = RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())
-		var live: Dictionary = FloorNumbers.numbers_of_ground_record_before_dressing(floor_now)
+		var live: Dictionary = FloorNumbers.numbers_as_drawn(floor_now)
 		var baked: Variant = bytes_to_var(var_to_bytes(live))
 		check(baked is Dictionary, "%s: the numbers survive the file" % id)
 		check_eq(FloorNumbers.digest(baked as Dictionary), FloorNumbers.digest(live), "%s: the baked digest is the live digest" % id)
@@ -65,6 +66,46 @@ func baked_equals_live() -> void:
 		if not made.is_empty():
 			var held: Variant = bytes_to_var(made["raw"])
 			check_eq(FloorNumbers.digest(held as Dictionary), str(made["digest"]), "%s: the stored digest matches its stored numbers" % id)
+
+func seed_floors(name: String, records: Dictionary) -> String:
+	var folder: String = ProjectSettings.globalize_path(test_path("floor_numbers_smoke_" + name))
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open(folder.path_join(RoomFloors.FILE), FileAccess.WRITE)
+	file.store_string(JSON.stringify({"rooms": records}))
+	file.close()
+	BakedFixture.twin(folder.path_join(RoomFloors.FILE))
+	return folder
+
+func numbers_named(folder: String, id: String) -> Dictionary:
+	catalogue.bake_folder = folder
+	return await BakedFixture.within(folder, func() -> Dictionary:
+		return FloorNumbers.numbers_as_drawn(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
+
+func floor_names_decide_the_kind() -> void:
+	var city: int = GroundKinds.TYPES["CITY"]
+	var unnamed: String = seed_floors("unnamed", {})
+	var planks: String = seed_floors("planks", {"1": "planks", "3": "planks", "9": "planks"})
+	var earth: String = seed_floors("earth", {"1": "earth", "3": "planks", "9": "earth"})
+	var field_own: Dictionary = await numbers_named(unnamed, "1")
+	var field_planks: Dictionary = await numbers_named(planks, "1")
+	var field_earth: Dictionary = await numbers_named(earth, "1")
+	check(int(field_own["terrain_type"]) != city, "a land room with no name keeps its own kind")
+	check_eq(int(field_planks["terrain_type"]), city, "a named land room is CITY in its numbers")
+	check_eq(int(field_earth["terrain_type"]), city, "a land room named another floor is CITY too")
+	check(FloorNumbers.digest(field_own) != FloorNumbers.digest(field_planks), "a name on a land room changes the digest")
+	check_eq(FloorNumbers.digest(field_planks), FloorNumbers.digest(field_earth), "another name on the same land room keeps the digest: the kind is what is drawn")
+	var water_own: Dictionary = await numbers_named(unnamed, "3")
+	var water_planks: Dictionary = await numbers_named(planks, "3")
+	check_eq(int(water_planks["terrain_type"]), int(water_own["terrain_type"]), "a named water room keeps its kind")
+	check_eq(FloorNumbers.digest(water_planks), FloorNumbers.digest(water_own), "a name on a water room keeps the digest")
+	var town_own: Dictionary = await numbers_named(unnamed, "9")
+	var town_planks: Dictionary = await numbers_named(planks, "9")
+	check_eq(int(town_own["terrain_type"]), city, "a CITY room is CITY")
+	check_eq(FloorNumbers.digest(town_planks), FloorNumbers.digest(town_own), "a name on a room that is CITY already keeps the digest")
+	check_eq(RoomFloors.drawn_kind(GroundKinds.TYPES["HILLS"], "planks"), city, "the shared rule: named land is CITY")
+	check_eq(RoomFloors.drawn_kind(GroundKinds.TYPES["HILLS"], ""), GroundKinds.TYPES["HILLS"], "the shared rule: no name keeps the kind")
+	for water: String in ["UNDERWATER", "WATER", "SHALLOW", "RAPIDS"]:
+		check_eq(RoomFloors.drawn_kind(GroundKinds.TYPES[water], "planks"), GroundKinds.TYPES[water], "the shared rule: %s keeps its water" % water)
 
 func kinds_need_pictures() -> void:
 	check(not FloorNumbers.needs_picture(base()), "a plain floor needs no picture")
@@ -113,9 +154,9 @@ func props_moved(id: String) -> Dictionary:
 	var rule_was: Callable = overlay.look_rule
 	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, room: String) -> Dictionary:
 		return looks.duplicate(true) if room == id else {}
-	var before: String = FloorNumbers.digest(FloorNumbers.numbers_of_ground_record_before_dressing(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
+	var before: String = FloorNumbers.digest(FloorNumbers.numbers_as_drawn(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
 	looks["props"] = [{"prop": "lamp", "at": [-2.0, -3.0, 0.5]}]
-	var after: String = FloorNumbers.digest(FloorNumbers.numbers_of_ground_record_before_dressing(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
+	var after: String = FloorNumbers.digest(FloorNumbers.numbers_as_drawn(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
 	overlay.look_rule = rule_was
 	return {"before": before, "after": after}
 

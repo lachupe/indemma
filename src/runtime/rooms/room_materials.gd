@@ -74,7 +74,6 @@ const WEARS: String = "_wall_kit"
 const ROOFED: String = "_roofed"
 const LOOK: String = "_look"
 const FLOOR_KINDS_PATH: String = "res://data/floor_kinds.json"
-const KEEPS_ITS_WATER: Array[int] = [GroundKinds.TYPES["UNDERWATER"], GroundKinds.TYPES["WATER"], GroundKinds.TYPES["SHALLOW"], GroundKinds.TYPES["RAPIDS"]]
 const TINT: String = "_tint"
 const BY_CULTURE: String = "_by_culture"
 
@@ -107,8 +106,10 @@ static func dress_floor(view: MapRoomView, floor: String) -> bool:
 	if floor.is_empty() or not view.floor_laid:
 		return false
 	var kind: int = kind_of_floor(floor)
-	if not int(view.floor_inputs.get("terrain_type", 0)) in KEEPS_ITS_WATER:
-		RoomAttach.set_floor_fact(view, "terrain_type", GroundKinds.TYPES["CITY"])
+	var held: int = int(view.floor_inputs.get("terrain_type", 0))
+	var drawn: int = RoomFloors.drawn_kind(held, floor)
+	if drawn != held:
+		RoomAttach.set_floor_fact(view, "terrain_type", drawn)
 	RoomAttach.set_floor_fact(view, "floor_kind", kind)
 	view.set_meta("floor_kind", kind)
 	return true

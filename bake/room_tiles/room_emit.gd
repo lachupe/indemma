@@ -48,6 +48,7 @@ static func floor_numbers(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 	if held.is_empty():
 		return {}
 	held["asks"] = ground_asks
+	held["floor"] = RoomFloors.of(catalogue, id)
 	var others: Array = []
 	var told: Dictionary = {held["digest"]: true}
 	for ask: Array in ground_asks:
