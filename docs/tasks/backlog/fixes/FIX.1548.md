@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-23 (Stabilize, comparison after bake1300)
+
+Never laid (MAPEDIT.728): side_city.interface_keys() keeps the doorless way side, side_pieces.py treats it as the city's. Done when a side a hand line names is no interface side and 5047 north lays its ruined flanks beside the arch. No picture taken.
