@@ -11,6 +11,7 @@ landed: "b591a30a281f 2026-12-22"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_land_package.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "b591a30a281f 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1479 --session=NAME)"
+implementers: ["session of commit b591a30a28, name not recorded"]
 ---
 
 # FIX.1479 — A landing package applies again the hand specs its branch already carries applied
