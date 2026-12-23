@@ -1707,6 +1707,8 @@ class GodotReads(unittest.TestCase):
                 "    elif mode == 'link':\n"
                 "        os.makedirs(os.path.dirname(target), exist_ok=True)\n"
                 "        os.symlink(sys.argv[3], target)\n"
+                "    elif mode == 'prune':\n"
+                "        assert tasks.prune() == 1\n"
             )
         self.steps["b"] = recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",),
                                       files=(recipe.GODOT_RUN,), entry="foldtest.cold_cache")
@@ -1731,6 +1733,7 @@ class GodotReads(unittest.TestCase):
             ("file", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "people.json")),
             ("dir", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "nested")),
             ("link", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "fake.pkl")),
+            ("file", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "half.pkl.%d.part" % (2 ** 22 + 7))),
         )
         for mode, target in cases:
             step_folders.remove(self.work, "b")
@@ -1742,6 +1745,13 @@ class GodotReads(unittest.TestCase):
                 os.remove(target)
             elif os.path.isdir(target):
                 shutil.rmtree(target)
+        leftover = os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "half.pkl.%d.part" % (2 ** 22 + 7))
+        open(leftover, "w").close()
+        step_folders.remove(self.work, "b")
+        with mock.patch.dict(os.environ, {"PYTHONPATH": py_path, "MUME_BAKE_CALL_CACHE": "on"}):
+            code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.cold_cache", src, own_out, own_in, "prune", leftover])
+        self.assertEqual(code, 0, self.log("b"))
+        self.assertFalse(os.path.exists(leftover))
 
     def test_symlinked_cache_dir_under_parent_works_inside_bwrap(self):
         real_cache = os.path.join(self.tmp, "real-cache")

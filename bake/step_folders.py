@@ -76,6 +76,8 @@ GODOT_CACHE_FILES = frozenset((
 GODOT_CACHE_DIRS = frozenset(("editor", "imported", "shader_cache"))
 GODOT_IMPORTED_FILE = re.compile(r"^.+-[0-9a-f]{32}\.[A-Za-z0-9_.]+$")
 CACHE_KINDS = ("native", "bake-calls", "bake-tasks")
+CALL_CACHES = CACHE_KINDS[1:]
+CACHE_LEFTOVER = re.compile(r"^.+\.pkl\.[0-9]+\.part$")
 
 
 class Broke(RuntimeError):
@@ -392,10 +394,16 @@ def _cache_listing(cache_dirs):
             for name in files:
                 full = os.path.join(base, name)
                 allowed = (kind == "native" and depth == 0 and name.endswith(".so")) or (
-                    kind in ("bake-calls", "bake-tasks") and depth == 1 and name.endswith(".pkl"))
+                    kind in CALL_CACHES and depth == 1 and name.endswith(".pkl"))
                 if os.path.islink(full) or not allowed:
                     out[full] = _entry(full)
     return out
+
+
+def _swept(path, now, cache_dirs):
+    """Whether `path` is a killed run's half-written cache entry that the step's own prune removed (call_cache.TaskStore.prune()): gone, never new."""
+    base, name = os.path.split(path)
+    return path not in now and bool(CACHE_LEFTOVER.match(name)) and any(kind in CALL_CACHES and os.path.dirname(base) == at for kind, at in cache_dirs)
 
 
 def prepare(work, tag, argv=()):
@@ -521,8 +529,9 @@ def _outside_problems(work, tag, record=None):
     if before.get("store"):
         now.update(_store_listing(before["store"], skip=base))
     now.update(_godot_listing(before.get("godot"), strict=before.get("godot_strict", False)))
-    now.update(_cache_listing(before.get("caches", ())))
-    problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
+    cache_dirs = before.get("caches", ())
+    now.update(_cache_listing(cache_dirs))
+    problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now) if not _swept(path, now, cache_dirs)]
     written = _kinds_since(before["seq"])
     wrote = set(written) | set((record or {}).get("written", ()))
     problems += ["wrote piece kind %s, which it does not declare" % kind for kind in sorted(wrote) if kind not in kind_writes(tag)]
