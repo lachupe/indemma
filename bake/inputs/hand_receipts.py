@@ -44,7 +44,7 @@ ROOM_FIELD_ANSWERS = {
     "fingerprints": ("words", "names the room: applies nothing"),
     **{field: ("open", HOUSES) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building", "elven_roof",
                                              "complex")},
-    **{field: ("open", DOORS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials")},
+    **{field: ("open", DOORS) for field in ("door_looks", "door_sizes", "door_leaves", "doorway_kits", "one_sided_doors", "masonry", "materials")},
     "dressed": ("held", "tests/test_dressed_rooms_baked.py"),
     "roof_state": ("held", "tests/test_hand_roofs.py"),
     "climb": ("open", SPACES),
