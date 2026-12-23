@@ -6,11 +6,12 @@ priority: "P1"
 area: "perf"
 renamed_from: ["PERF.76"]
 owner: "Bake workers"
-implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers"]
 stage: "in-progress"
 branch: "perf/bake-108-tiles-laid-once-1222"
 worktree: "mume3d-bake108"
 assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake108", "branch": "perf/bake-108-tiles-laid-once-1222", "started": "2026-12-22T12:15:26Z"}
+implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers", "Bake workers (1708b84f)"]
+review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus or Sonnet (report does not say which)", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_planes_tile_keys.py", "test_tile_laying.py"], "remaining": "pieces touched by a one-room edit in a real bake not measured", "source": "/home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # BAKE.108 — Planes and faces follow the 8-cell tile decision (ADR 0261): stage 2 redoes what the ledges touch, not 59 of 62 tiles
@@ -94,3 +95,15 @@ was given and its pickle none. A visible change (the land between rooms): the pr
 ## Refresh 2026-12-22
 
 Measured in the release bake of 2026-12-21 16:53 (<storage>/bake-logs/20261221-165322-world, step5.log and step7.log): nine changed rooms made 14 of 196 planes tiles dirty, 182 were kept, in stage 1 and in stage 2. On three bakes with new code the same day stage 2 redid 0 of 196. So the "59 of 62" is gone and the count is in the log. Left: the cold comparison with compare.py, and the figure for one edited room.
+
+## Independent review 2026-12-23 · 1fcabf728c · fresh reviewer started by Bake session d869c508
+
+- reviewer: fresh reviewer started by Bake session d869c508
+- model: Opus or Sonnet (report does not say which)
+- day: 2026-12-23
+- sha: 1fcabf728c
+- verdict: land
+- check: test_planes_tile_keys.py, test_tile_laying.py
+- remaining: pieces touched by a one-room edit in a real bake not measured
+- source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md
+- recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
