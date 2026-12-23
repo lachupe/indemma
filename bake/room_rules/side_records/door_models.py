@@ -42,7 +42,7 @@ def exists(path, project=PROJECT):
 
 
 def pieces(project=PROJECT):
-    return keyed_table.load(os.path.join(project, PIECES))
+    return keyed_table.load(os.path.join(project, PIECES))["pieces"]
 
 
 def said(key, text):

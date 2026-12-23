@@ -41,8 +41,8 @@ func run() -> void:
 	check(PropSlots.clear_lane(area, Vector3(0, 0, -7.0), 0.25, false), "The swing follows the displaced opening")
 	check(not PropSlots.clear_lane(area, Vector3(1.9, 0, -7.0), 0.25, false), "The footprint must clear the whole door")
 	var checked := 0
-	for kind: String in PropNames.kinds():
-		var spec: Dictionary = PropNames.kinds()[kind]
+	for kind: String in PropNames.kind_rows():
+		var spec: Dictionary = PropNames.kind_row(kind)
 		if spec.get("place") != "edge" or not spec.has("length"):
 			continue
 		var group := Node3D.new()

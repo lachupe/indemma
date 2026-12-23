@@ -309,8 +309,7 @@ zones_smoke fast
 mob_notes_smoke fast
 hud_resize_smoke fast
 room_window_interaction_smoke fast
-# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): real fault: Tharbad sentry house 93651 stands on the river bed (Bake/House kit)
-height_invariants_smoke parked
+height_invariants_smoke map
 ways_ends_smoke map
 float_smoke map own timeout=600 -- --quads=1000
 float_smoke@full nightly timeout=1800
@@ -607,8 +606,7 @@ sky_parity_smoke fast
 map_seed_smoke fast
 folk_sizes_smoke fast
 building_front_row_smoke fast
-# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): test fault: secret gate 3373|3855 now carries House kit's portcullis (Bake)
-way_object_rows_smoke parked
+way_object_rows_smoke map
 launcher_chunks_smoke fast
 course_heights_smoke fast
 tree_heights_smoke fast
@@ -827,5 +825,6 @@ lids_ahead_smoke fast
 covered_house_lids_smoke map
 kit_stair_smoke fast
 covered_side_leaf_smoke fast
+ledge_points_smoke fast
 body_ties_worker_smoke fast
 broken_roof_board_smoke fast

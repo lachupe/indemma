@@ -687,7 +687,7 @@ def climb_doorway(record):
 
 
 def filled_with_art(step, rid, side):
-    walls = keyed_table.load(os.path.join(step.project, keyed_table.WALL_ART))
+    walls = keyed_table.load(os.path.join(step.project, keyed_table.WALL_ART))["walls"]
     solid = wall_kits.part("solid_for_art")
     return any(art.get("picture") and art.get("medium") != "framed_painting" and art.get("cover") in solid and not {"all", side}.isdisjoint(art.get("sides", ()))
                for art in keyed_table.value(walls, step.catalogue.keys[rid], "pieces", default=()))

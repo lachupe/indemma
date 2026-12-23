@@ -136,7 +136,7 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 			if item.has("at") != fixed:
 				continue
 			var name: String = item["prop"]
-			var spec: Dictionary = under_roof(PropNames.kinds().get(kind, {}), sky, PropNames.appearance_of(name))
+			var spec: Dictionary = under_roof(PropNames.kind_row(kind), sky, PropNames.appearance_of(name))
 			if fixed:
 				var pinned: Vector3 = pinned_slot(item["at"])["position"]
 				result.append(Vector2(pinned.x, pinned.z))

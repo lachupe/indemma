@@ -68,7 +68,8 @@ SPECS = (
     '    open(os.environ["CALLS"], "a").write("specs\\n")\n'
     '    print(subprocess.run(["git", "diff", "--name-only", a[1], a[2], "--", "tools/place_by_hand"], capture_output=True, text=True).stdout, end="")\n'
     'elif a[:1] == ["apply"]:\n'
-    '    open(os.environ["CALLS"], "a").write("apply:" + a[-1] + "\\n")\n'
+    '    names = [word for word in a[1:] if not word.startswith("--")]\n'
+    '    open(os.environ["CALLS"], "a").write("apply:" + ",".join(names) + "\\n")\n'
 )
 GATE_RED_LAND = (
     '#!/usr/bin/env bash\necho land >> "$CALLS"\n'
@@ -577,6 +578,10 @@ class LandPackage(unittest.TestCase):
         done, calls = self.run_package("--resume", "pkg")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual([c for c in calls if c.startswith("apply:")], [])
+        self.assertEqual(self.specs_checked(), ["tools/place_by_hand/own.json"], "a resume checks all specs of the package, not only the new ones")
+
+    def specs_checked(self):
+        return [a for a in (self.tmp / "preflight-args").read_text().splitlines() if a.startswith("tools/place_by_hand/")]
 
     def spec_package(self, *names):
         self.put(self.home, "tools/place_by_hand.py", SPECS)
@@ -584,76 +589,16 @@ class LandPackage(unittest.TestCase):
         git(self.home, "push", "-q", "origin", "main")
         self.branch("feat/a", **{f"tools/place_by_hand/{n}.json": "{}\n" for n in names})
 
-    def stated(self, text, name="stated.txt"):
-        path = self.tmp / name
-        path.write_text(text)
-        return f"--specs-applied={path}"
-
-    def applied(self, calls):
-        return [c.removeprefix("apply:tools/place_by_hand/") for c in calls if c.startswith("apply:")]
-
-    def test_specs_stated_as_applied_are_left_out_of_the_apply_and_still_checked(self):
+    def test_the_changed_specs_go_to_one_apply_call_and_the_preflight_in_order(self):
         self.spec_package("one", "two", "garden")
         order = self.tmp / "order.txt"
         order.write_text("two.json\ngarden.json\n")
-        done, calls = self.run_package("pkg", "--alone", f"--spec-order={order}", self.stated(" one.json\n\ntwo.json"), "feat/a")
+        done, calls = self.run_package("pkg", "--alone", f"--spec-order={order}", "feat/a")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.applied(calls), ["garden.json"])
-        checked = [a for a in (self.tmp / "preflight-args").read_text().splitlines() if a.startswith("tools/place_by_hand/")]
-        self.assertEqual(sorted(checked), [f"tools/place_by_hand/{n}.json" for n in ("garden", "one", "two")])
-        steps = (self.storage / "packages/pkg/steps.log").read_text()
-        self.assertRegex(steps, r"stated as applied by their owner \(\S+stated\.txt\): 2;")
-
-    def test_a_stated_spec_no_branch_touches_is_refused_before_the_merge(self):
-        self.spec_package("one")
-        seat = git(self.wt, "rev-parse", "--abbrev-ref", "HEAD")
-        done, calls = self.run_package("pkg", "--alone", self.stated("one.json\ngone.json\n"), "feat/a")
-        self.assertEqual((done.returncode, calls), (5, []), done.stdout + done.stderr)
-        self.assertIn("REFUSED: --specs-applied names gone.json", done.stdout)
-        self.assertEqual(git(self.wt, "rev-parse", "--abbrev-ref", "HEAD"), seat)
-
-    def test_a_stated_spec_whose_content_did_not_change_is_refused_before_anything_is_applied(self):
-        self.spec_package("one", "same")
-        self.put(self.home, "tools/place_by_hand.py",
-                 SPECS.replace(".stdout, end", '.stdout.replace("tools/place_by_hand/same.json\\n", ""), end'))
-        self.commit(self.home, "same.json is only reformatted")
-        git(self.home, "push", "-q", "origin", "main")
-        done, calls = self.run_package("pkg", "--alone", self.stated("same.json\n"), "feat/a")
-        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
-        self.assertIn("--specs-applied names same.json", (self.storage / "packages/pkg/steps.log").read_text())
-        self.assertEqual(self.applied(calls), [])
-        self.assertNotIn("land", calls)
-
-    def test_an_empty_or_missing_list_of_applied_specs_is_refused(self):
-        self.spec_package("one")
-        for given in (self.stated(""), self.stated(" \n\n", "blank.txt"), f"--specs-applied={self.tmp / 'nowhere.txt'}"):
-            with self.subTest(given):
-                done, calls = self.run_package("pkg", "--alone", given, "feat/a")
-                self.assertEqual((done.returncode, calls), (5, []), done.stdout + done.stderr)
-                self.assertIn("missing or names no spec", done.stderr)
-
-    def test_a_resume_holds_the_stated_specs_with_and_without_the_option(self):
-        self.spec_package("one", "garden")
-        flag = self.stated("one.json\n")
-        for again in ((), (flag,)):
-            with self.subTest(again):
-                (self.tmp / "preflight-red").touch()
-                self.branch("feat/a", **{"data/overlays/a.json": f"{len(again)}\n"})
-                done, calls = self.run_package("pkg", "--alone", flag, "feat/a")
-                self.assertEqual((done.returncode, self.applied(calls)), (1, ["garden.json"]), done.stdout + done.stderr)
-                (self.tmp / "preflight-red").unlink()
-                (self.storage / "packages/pkg/phases").unlink()
-                done, calls = self.run_package("--resume", "pkg", *again)
-                self.assertEqual((done.returncode, self.applied(calls)), (0, ["garden.json"]), done.stdout + done.stderr)
-                self.assertIn("tools/place_by_hand/one.json", (self.tmp / "preflight-args").read_text())
-
-    def test_a_new_package_of_the_same_name_forgets_the_list(self):
-        self.spec_package("one")
-        (self.tmp / "preflight-red").touch()
-        self.run_package("pkg", "--alone", self.stated("one.json\n"), "feat/a")
-        (self.tmp / "preflight-red").unlink()
-        done, calls = self.run_package("pkg", "--alone", "feat/a")
-        self.assertEqual((done.returncode, self.applied(calls)), (0, ["one.json"]), done.stdout + done.stderr)
+        expected = [f"tools/place_by_hand/{name}.json" for name in ("two", "garden", "one")]
+        self.assertEqual([call for call in calls if call.startswith("apply:")], ["apply:" + ",".join(expected)])
+        self.assertEqual((self.storage / "packages/pkg/specs-applied").read_text().splitlines(), expected)
+        self.assertEqual(self.specs_checked(), expected)
 
     def test_the_lists_are_regenerated_after_a_gate_red_branch_is_dropped_and_the_rest_merged_again(self):
         self.seed_lists()

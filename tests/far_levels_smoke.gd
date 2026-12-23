@@ -7,6 +7,7 @@ var failed: bool = false
 func run() -> void:
 	check_levels_rule()
 	check_bias()
+	check_full_points()
 	var checked: int = 0
 	var missing: Array[String] = []
 	for kit: String in DirAccess.get_directories_at("res://assets/wallkits"):
@@ -20,7 +21,7 @@ func run() -> void:
 			checked += check_mesh(path, mesh, missing)
 			checked += check_mesh(path + " mirrored", SideKitDraw.new().mesh_of("kit:far_levels_smoke/%s:m" % path, {"path": path, "mirror": true}), missing)
 	var pieces: Dictionary = {}
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	for kind: String in kinds:
 		for piece: Variant in (kinds[kind] as Dictionary).get("pieces", []):
 			if piece is Dictionary and (piece as Dictionary).has("piece"):
@@ -130,6 +131,18 @@ func check_levels_rule() -> void:
 	check(FarLevels.with_levels(made) == made, "a mesh with levels is kept as it is")
 	var small := BoxMesh.new()
 	check(FarLevels.with_levels(small) == small, "a light mesh (a box) is kept as it is")
+
+func check_full_points() -> void:
+	var near: Array = []
+	near.resize(Mesh.ARRAY_MAX)
+	near[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	near[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	near[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	var far: Array = near.duplicate(true)
+	far[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT * 9.0, Vector3.UP * 9.0])
+	var made: ArrayMesh = NatureMeshes.with_lod_blocks([near], [[far]], [null], [Mesh.PRIMITIVE_TRIANGLES], [0.5], ["leaf"])
+	var points: PackedVector3Array = NatureMeshes.full_points(made.surface_get_arrays(0))
+	check(points == near[Mesh.ARRAY_VERTEX], "a trunk is found from the full model's points, not from its levels' (%d points)" % points.size())
 
 func check_bias() -> void:
 	var poses: Array = [Transform3D(Basis.from_scale(Vector3(0.5, 0.5, 0.5)), Vector3.ZERO), Transform3D(Basis.from_scale(Vector3(1.0, 2.5, 1.0)), Vector3.ONE)]

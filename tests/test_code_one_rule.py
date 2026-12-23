@@ -154,14 +154,13 @@ class FixtureStep(StepStore, unittest.TestCase):
         self.assertTrue(self.run_step())
 
 
-class BaseCopy(StepStore, unittest.TestCase):
-    """Stage 2 copies stage 1's piece into its own kind (bake/planes/join_pieces.py, bake/shared/tile_pieces.py): the copy brings the code
-    that made it."""
+class PatchCode(StepStore, unittest.TestCase):
+    """A kept patch (bake/planes/join_pieces.py) is laid again only under the code and the tables that made it."""
 
-    def solve(self, step, base=None):
+    def solve(self, step):
         from bake.planes import join_pieces
         from bake.shared.piece_digest import DIGEST
-        pieces = join_pieces.Patches(step, "solve", base=base, store=self.store)
+        pieces = join_pieces.Patches(step, "solve", store=self.store)
         got = pieces.get("all", b"d" * DIGEST)
         if got is None:
             got = self.a.make("k")
@@ -169,29 +168,12 @@ class BaseCopy(StepStore, unittest.TestCase):
         pieces.done()
         return got
 
-    def test_a_solver_edit_resolves_stage_one_and_stage_two_does_not_lay_the_old_solve(self):
-        with codes({"stage1.solve": "", "stage2.solve": ""}):
-            self.assertEqual((self.solve("stage1"), self.solve("stage2", "stage1")), ("kk", "kk"))
+    def test_a_solver_edit_solves_again(self):
+        with codes({"land.solve": ""}):
+            self.assertEqual((self.solve("land"), self.solve("land")), ("kk", "kk"))
             self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
             importlib.reload(self.a)
-            self.assertEqual(self.solve("stage1"), "kkk")
-            self.assertEqual(self.solve("stage2", "stage1"), "kkk")
-
-    def test_tiles_taken_from_the_base_step_bring_its_code(self):
-        from bake.shared import tile_pieces
-        with codes({"stage1": "", "stage2": ""}):
-            first = tile_pieces.TileRecords("stage1", store=self.store)
-            self.a.make("k")
-            first.d.done()
-            first.d.close()
-            second = tile_pieces.TileRecords("stage2", base="stage1", store=self.store)
-            self.assertEqual(second.source, "stage1")
-            second.d.done()
-            second.d.close()
-            self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
-            third = tile_pieces.TileRecords("stage2", base="stage1", store=self.store)
-            self.addCleanup(third.d.close)
-            self.assertIsNone(third.source)
+            self.assertEqual(self.solve("land"), "kkk")
 
     def table_reader(self):
         self.write("table.json", '"original"')
@@ -200,43 +182,24 @@ class BaseCopy(StepStore, unittest.TestCase):
                    "        return json.load(handle)\n")
         importlib.reload(self.a)
 
-    def test_a_recorded_base_table_change_prevents_patch_reuse(self):
+    def test_a_recorded_table_change_solves_again(self):
         self.table_reader()
-        with codes({"stage1.solve": "", "stage2.solve": ""}):
-            self.assertEqual(self.solve("stage1"), "original")
+        with codes({"land.solve": ""}):
+            self.assertEqual(self.solve("land"), "original")
             self.write("table.json", '"changed"')
-            self.assertEqual(self.solve("stage2", "stage1"), "changed")
+            self.assertEqual(self.solve("land"), "changed")
 
-    def test_a_recorded_base_table_change_prevents_tile_reuse_and_copies_the_data_channel(self):
-        from bake.shared import tile_pieces
-        self.table_reader()
-        with codes({"stage1": "", "stage2": "", "stage3": ""}):
-            first = tile_pieces.TileRecords("stage1", store=self.store)
-            self.a.make("k")
-            first.d.done()
-            first.d.close()
-            second = tile_pieces.TileRecords("stage2", base="stage1", store=self.store)
-            self.assertEqual(second.source, "stage1")
-            second.d.done()
-            second.d.close()
-            self.write("table.json", '"changed"')
-            for base in ("stage1", "stage2"):
-                with self.subTest(base=base):
-                    third = tile_pieces.TileRecords("stage3", base=base, store=self.store)
-                    self.addCleanup(third.d.close)
-                    self.assertIsNone(third.source)
-
-    def test_a_declared_base_table_change_prevents_patch_reuse(self):
-        from bake.shared import manifest
+    def test_a_declared_table_change_solves_again(self):
         from bake.planes import join_pieces
+        from bake.shared import manifest
+        from bake.shared.piece_digest import DIGEST
         table = {"data/table.json": "old"}
-        with codes({"stage1.solve": "", "stage2.solve": ""}), \
-                unittest.mock.patch.object(manifest, "step_data", side_effect=lambda step: table if step == "stage1.solve" else {}):
-            self.solve("stage1")
+        with codes({"land.solve": ""}), unittest.mock.patch.object(manifest, "step_data", side_effect=lambda _step: table):
+            self.solve("land")
             table["data/table.json"] = "new"
-            pieces = join_pieces.Patches("stage2", "solve", base="stage1", store=self.store)
+            pieces = join_pieces.Patches("land", "solve", store=self.store)
             self.addCleanup(pieces.d.close)
-            self.assertFalse(pieces.base_ok)
+            self.assertIsNone(pieces.find("all", b"d" * DIGEST))
 
 
 class CacheHit(unittest.TestCase):
@@ -265,6 +228,48 @@ class CacheHit(unittest.TestCase):
         with code_ran.step("hit") as record:
             self.assertTrue(code_ran.hit(recorded))
         self.assertIn(os.path.realpath(path), record.files)
+
+    def recorded_module(self):
+        folder = scratch_tree.folder("cache_hit_")
+        self.addCleanup(shutil.rmtree, folder, True)
+        path = os.path.join(folder, "m.py")
+        with open(path, "w") as handle:
+            handle.write("def f():\n    return 1\n")
+        return path, code_ran.sums([path])
+
+    def test_a_set_is_compared_once_a_record_and_its_files_join_at_every_hit(self):
+        path, recorded = self.recorded_module()
+        with unittest.mock.patch.object(code_ran, "unchanged", side_effect=code_ran.unchanged) as compared:
+            with code_ran.step("outer") as outer:
+                for _ in range(3):
+                    self.assertTrue(code_ran.hit(dict(recorded)))
+                self.assertEqual(compared.call_count, 1)
+                outer.files.clear()
+                self.assertTrue(code_ran.hit(dict(recorded)))
+                self.assertIn(os.path.realpath(path), outer.files)
+                with code_ran.step("inner") as inner:
+                    self.assertTrue(code_ran.hit(dict(recorded)))
+                self.assertIn(os.path.realpath(path), inner.files)
+            self.assertEqual(compared.call_count, 2)
+            for _ in range(2):
+                self.assertTrue(code_ran.hit(dict(recorded)))
+            self.assertEqual(compared.call_count, 4)
+
+    def test_an_answer_ends_with_its_record_and_a_file_changed_under_it_is_held_as_changed(self):
+        path, recorded = self.recorded_module()
+        with code_ran.step("first") as first:
+            self.assertTrue(code_ran.hit(recorded))
+            with open(path, "w") as handle:
+                handle.write("def f():\n    return 1000\n")
+            self.assertTrue(code_ran.hit(recorded))
+            with code_ran.step("inner"):
+                self.assertFalse(code_ran.hit(recorded))
+        name, = recorded
+        self.assertEqual(first.code()[name], code_ran.CHANGED)
+        self.assertFalse(code_ran.hit(recorded))
+        with code_ran.step("second"):
+            self.assertFalse(code_ran.hit(recorded))
+            self.assertFalse(code_ran.hit(recorded))
 
 
 if __name__ == "__main__":

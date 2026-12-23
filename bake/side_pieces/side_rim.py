@@ -8,6 +8,7 @@ from bake.shared import vocab
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import gap_rule, piece_footing
 from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_rise as rise
 from bake.side_pieces import side_small as small
 from bake.side_plan import side_hand
 
@@ -165,7 +166,8 @@ def reached(P, g, ground, rim):
 
 
 def tallest(P, kind):
-    return TALLEST * P.SPEC[kind][2]
+    closer = P.sparse.closer_of(kind)
+    return min(max(TALLEST * P.SPEC[closer][2], gap_rule.CLOSE_H + rise.FALL), rise.limit(rise.on_rim({}, closer), closer))
 
 
 def lowest(P, kind):
@@ -240,11 +242,16 @@ def grown(P, g, ps, ground):
         spec = P.SPEC.get(p.kind)
         if spec is None or p.role in ("small", "join") or p.mesh in P.sparse.MESHES:
             continue
+        tall = tallest(P, p.kind)
+        if p.mesh == "block" and p.cap > 0.0:
+            here, low = under(ground, p)
+            top = min(max(g.floor, here) + P.FILL_H, here + tall)
+            p.cap = max(p.cap, top - p.h - min(here - p.blo * p.h, low + SINK))
         round_ = p.mesh in P.ROUND_MESHES
         need = 0.0
         for _ in range(2 if p.mesh != "block" else 0):
             here, low = under(ground, p)
-            top = min(g.floor + P.FILL_H, max(here + TALLEST * spec[2], here + (1.0 - p.blo) * p.h))
+            top = min(max(g.floor, here) + P.FILL_H, max(here + tall, here + (1.0 - p.blo) * p.h), here + p.most)
             need = max((top - here) / (1.0 - p.blo), top - low - SINK)
             p.h = max(p.h, need)
             if round_:

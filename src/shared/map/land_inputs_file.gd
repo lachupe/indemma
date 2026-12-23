@@ -71,6 +71,15 @@ func country() -> Image:
 func has_rock() -> bool:
 	return not _rock.is_empty()
 
+## The land's own rock at a cell; clear past the land's box.
+func rock_at(cell: Vector3i) -> Color:
+	var column: int = cell.x - west
+	var row: int = north - cell.y
+	if _rock.is_empty() or column < 0 or row < 0 or column >= width or row >= height:
+		return Color.TRANSPARENT
+	var at: int = (row * width + column) * 4
+	return Color8(_rock[at], _rock[at + 1], _rock[at + 2])
+
 func region_rock() -> Image:
 	return null if _rock.is_empty() else Image.create_from_data(width, height, false, Image.FORMAT_RGBA8, _rock)
 

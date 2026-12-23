@@ -103,7 +103,7 @@ class Stage:
         pc = PlanesContext(world=self.world, world_out=None, out=self.folder, mapxml="", keep=WorldKeep(self.world))
         pc.global_planes.update({r: (1.0, 0.0, 0.0) for r in ROOMS})
         whole = {"up_land": types.SimpleNamespace(coarse=np.zeros(((BOX["north"] + 1) * 2, (BOX["east"] + 1) * 2), np.float32))}
-        kept = planes_keep.PieceKeep("planes.land", None, os.path.join(self.folder, "s%d" % self.n), cells, BOX, lambda m: None, pc,
+        kept = planes_keep.PieceKeep("planes.land", os.path.join(self.folder, "s%d" % self.n), cells, BOX, lambda m: None, pc,
                                      inputs, {}, self.world, whole, store=self.store)
         land, solved = base_land(), []
         for k, c in enumerate(cells):

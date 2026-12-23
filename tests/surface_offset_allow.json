@@ -22,6 +22,7 @@
  "src/runtime/rooms/bridge_abutment.gd UNDER_DECK": "an abutment's reach under a deck: a body, not a walked surface",
  "src/runtime/rooms/cave_formations.gd FOOT_LIFT": "colour: how far toward white a formation's foot is painted",
  "src/runtime/rooms/cave_mouth.gd ABUT_SILL_UNDER": "the dark fan's sill under an opening: a wall's shape, not a walked surface",
+ "src/runtime/rooms/ground_way_builder.gd LEDGE_UNDER": "how deep a rock ledge's body reaches under its treads: a body, not a walked surface",
  "src/runtime/rooms/lava_pool.gd UNDER_DECK": "the lava's depth under a deck: a body, not a walked surface",
  "src/runtime/rooms/map_roof.gd BARGE_LIFT": "a roof's barge board over the roof: no walked height",
  "src/shared/rooms/ground_producer.gd LIFT_SHADE": "colour: shade by height",
@@ -55,5 +56,6 @@
  "src/runtime/world/window_guides.gd LIFT": "marker: the window's guide dashes",
  "src/runtime/world/window_roofs.gd BASE_UNDER": "a cut height for an opened shell's base (a clip plane), not a drawn surface",
  "src/shared/map/height/ground_height.gd LIFT_OFF_LAND": "a tolerance: how far a miniature room may stand off its ground and still be on it",
+ "src/shared/map/ledge_shelf.gd LIFT": "the step a walker takes over a ledge's rock: a height test and a cap on that rock, not a drawn surface",
  "src/shared/map/height/surface_rank.gd LAND_UNDER": "the owner"
 }

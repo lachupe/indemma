@@ -108,9 +108,8 @@ class Recipe(unittest.TestCase):
     def test_the_steps_declare_their_folders(self):
         self.assertIn(("store", "people"), recipe.RELEASE_STEPS["3l"].reads)
         self.assertNotIn(("2p", "people.json"), recipe.RELEASE_STEPS["3l"].reads)
-        for tag in ("5", "7"):
-            self.assertIn(("store", "layout_room"), recipe.RELEASE_STEPS[tag].reads, tag)
-            self.assertIn(("store", "room_fact"), recipe.RELEASE_STEPS[tag].reads, tag)
+        self.assertIn(("store", "layout_room"), recipe.RELEASE_STEPS[recipe.LAND_STEP].reads)
+        self.assertIn(("store", "room_fact"), recipe.RELEASE_STEPS[recipe.LAND_STEP].reads)
         self.assertIn("rooms.var", recipe.RELEASE_STEPS["3r"].writes)
         self.assertIn("front_stairs.var", recipe.RELEASE_STEPS["3l"].writes)
 

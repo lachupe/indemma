@@ -445,6 +445,7 @@ def main(argv=None):
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--store", default=None)
     args = parser.parse_args(argv)
+    from bake.shared import fault
     from bake.shared.store import NoStore, Store, store_path
     try:
         store = Store(args.store or store_path(), create=False)
@@ -462,9 +463,9 @@ def main(argv=None):
     finally:
         store.close()
     broken = faults(record)
-    for fault in broken[:20]:
-        print("ground_owners: FAULT %s" % fault, file=sys.stderr)
-    if broken:
+    for line in broken[:20]:
+        print("ground_owners: FAULT %s" % line, file=sys.stderr)
+    if broken and not fault.tell(broken):
         print("ground_owners: %d faults; nothing written" % len(broken), file=sys.stderr)
         return 1
     print("ground_owners: %s" % json.dumps(record["counts"], sort_keys=True))
