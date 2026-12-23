@@ -12,36 +12,28 @@ verification: {}
 # FIX.1571 — A landed client fix is reopened because its rooms printed the same, though the landing baked nothing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: session "Laptop Stabilization", 2026-12-23, for the goal Stabilize: landed fixes of windows, log, light and shaders were set back to open because their rooms "printed the same before and after the package".
+Outcome: an unchanged room print counts against a landed ticket only where the print can show its work. A real no-change of a bake is still caught.
+Constraints: ADR 0521 (what closes a ticket is unchanged); FIX.791 step 5 (a pass needs its room changed).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: landing.ticket_landed names the landed tickets; the print's word is `judge()` in tools/room_changes.py, the rule `not_baked()` in tools/land_stages.py.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A landing without a new bake (data/world/manifest.json as before) judges no ticket by unchanged rooms.
+- In a landing with a new bake, a ticket whose branch changed nothing the bake reads gets no word; one whose branch did, and whose rooms print unchanged, is open again.
+- No word also removes an older word, so a passed picture check is not refused for it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_reopen_rule.py
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Cause: `room_changes.judge()` gave every `Fixes:` ticket with a printed room a word, whatever the package was. `land_stages.hold_unchanged()` reopened on it and `verify_tickets.py apply` refused a pass on it.
+- Measured on the seven packages that reopened tickets: afterbake3, nb7, nb031, nb4 and nobake1220-2 baked nothing (FIX.1000, 1266, 1268, 1377, 1378, 1379, 1436, 1502, PERF.18, PERF.185: wrongly judged). bake1300 and win2200-1220 baked, and their reopened tickets changed bake inputs (FIX.1131, 1353, 1355, MAPEDIT.206, 1023, 1472, 1495, 1497, 1500: judged as before).
+- Limit: where one commit names the tickets of a whole package, the files of that package count as the ticket's work, so the rule stays strict there.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Branch fix/reopen-rule-1223. No bake.
