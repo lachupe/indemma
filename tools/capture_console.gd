@@ -102,16 +102,24 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, booted:
 	app.render_scale.set_dynamic(RenderScale.dynamic_from(OS.get_cmdline_user_args()) == "on")
 	print("Capture console: ready in %d ms" % (Time.get_ticks_msec() - booted))
 	for line: String in ["#hud hide", "#hour 12.5", "#weather clear"]:
-		await console.run(line)
+		var reply: Dictionary = await console.run(line)
+		if _refused_setup(line, reply):
+			return
 	if not script_path.is_empty():
 		var file := FileAccess.open(script_path, FileAccess.READ)
 		if file == null:
 			push_error("Capture console: no script %s" % script_path)
 			quit(1)
 			return
+		var first_view_seen: bool = false
 		for line: String in file.get_as_text().split("\n"):
-			if CaptureConsole.is_command(line):
-				await console.run(line)
+			var text: String = line.strip_edges()
+			if CaptureConsole.is_command(text):
+				if text.get_slice(" ", 0) == "#view":
+					first_view_seen = true
+				var reply: Dictionary = await console.run(text)
+				if not first_view_seen and _refused_setup(text, reply):
+					return
 			if console.quit_asked:
 				break
 	if not inbox.is_empty() and not console.quit_asked:
@@ -119,3 +127,10 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, booted:
 		await CaptureInbox.new(console, inbox).serve(self)
 	print("Capture console: done, pictures in %s" % ProjectSettings.globalize_path(out))
 	quit(0)
+
+func _refused_setup(line: String, reply: Dictionary) -> bool:
+	if bool(reply.get("ok", false)):
+		return false
+	push_error("Capture console: refused set-up line %s: %s" % [line, str(reply.get("error", ""))])
+	quit(1)
+	return true

@@ -58,6 +58,7 @@ for run in "${runs[@]}"; do
   part=$?
   (( ${#runs[@]} == 1 )) || [[ ! -f "$out/run/godot.log" ]] || mv -f "$out/run/godot.log" "$out/run/godot.$n.log"
   (( code != 0 )) || code="$part"
+  (( part == 0 )) || break
 done
 taken="$(find "$out" -maxdepth 1 -name '*.png' | wc -l)"
 report "Capture ended with rc=$code, $taken of $count pictures"

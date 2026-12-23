@@ -21,6 +21,10 @@ for a in "$@"; do
 done
 { echo "RUN"; cat "$script"; } >> "$STUB_LOG"
 mkdir -p "$out/run"; echo log > "$out/run/godot.log"
+if [[ -n "${STUB_REFUSE:-}" ]] && grep -qxF "$STUB_REFUSE" "$script"; then
+  echo "Capture console: refused set-up line $STUB_REFUSE: no layer figurez" >> "$out/run/godot.log"
+  exit 1
+fi
 sed -n 's/^#view \([^:]*\):.*/\1/p' "$script" | grep -v '^warmup$' | while read -r name; do echo x > "$out/$name.png"; done
 exit 0
 '''
@@ -89,6 +93,19 @@ class CaptureRuns(unittest.TestCase):
         done, _out, runs = self.capture(GODOT_SLOT_UNCAPPED="1")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(len(runs), 1)
+
+    def test_a_refused_set_up_line_fails_the_run_before_its_views(self):
+        lines = self.views.read_text().splitlines()
+        lines.insert(1, "@hide figurez")
+        self.views.write_text("\n".join(lines) + "\n")
+        done, out, runs = self.capture(STUB_REFUSE="#hide figurez")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(len(runs), 1, "no later split run starts after a failed run")
+        self.assertIn("#hide figurez", runs[0])
+        self.assertIn("#view ", runs[0])
+        self.assertEqual(list(out.glob("*.png")), [])
+        self.assertIn("refused set-up line #hide figurez", (out / "run" / "godot.1.log").read_text())
+        self.assertIn("Capture ended with rc=1, 0 of 34 pictures", done.stdout)
 
 
 if __name__ == "__main__":

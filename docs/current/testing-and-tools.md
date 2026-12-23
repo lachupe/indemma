@@ -394,8 +394,9 @@ requested, and is named as off-screen in the report.
   it), `#` lines for comments, and set-up lines `@hour`, `@season`, `@weather`, `@hud`, `@open`, `@close`, `@mobs`,
   `@ground`, `@discovery`, `@doors`, `@grid` and `@hide`, each with its words. A set-up line becomes its `#` command
   where it stands and is replayed at the top of each later run where the list is split; any other `@` line stops the
-  script. A list shot twice to compare pictures carries `@hide figure,particles,boats`. A layer `#hide` does not know is
-  an error reply in the run's log, not a stop.
+  script. A list shot twice to compare pictures carries `@hide figure,particles,boats`. A set-up line before the first
+  `#view` that answers `ok: false` stops the run with the refused line named, and `verify_capture.sh` exits non-zero;
+  after the first `#view`, a refused command is an error reply in the run's log and the run goes on.
 - `tools/batch_captures.sh OUT [fp|gl] [--views=...]`: the fixed batching poses (`p1-*`) through the slots.
   `tools/capture_diff.py` compares two sets, and `tools/render_capture_set.sh` takes a renderer set.
 - `#wait` and `#shot` read tools/lib/capture_events.gd, never a clock: `settled` is every part at once: the body in
