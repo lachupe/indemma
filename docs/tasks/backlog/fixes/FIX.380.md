@@ -7,7 +7,9 @@ area: "layout"
 renamed_from: []
 owner: "unassigned"
 landed: "6e81028e0f 2026-12-17"
-stage: "shots"
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_auto_display.py", "auto_display_smoke"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "6e81028e0f 2026-12-17", "topic": {}, "recorded_by": "unregistered"}
+stage: "live"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.380 --session=NAME)"
 ---
 
 # FIX.380 — Down/up exits default to miniatures: make instance the auto default for vertical spaces, miniature only when rooms fit in place at full size
@@ -124,3 +126,14 @@ Recorded verified merge ancestor `6e81028e0f` (on `origin/main` in `bake1218b`) 
 ## Independent review
 
 Reviewer: an independent Opus reviewer, 2026-12-16. Handed over at d580f45ea6; the message names no separate SHA for the review. That is older than what landed: the landed commit 6e81028e0f was made on top of it. Verdict: LAND twice (the two findings of the second review fixed in d580f45ea6). Original: status board, message af5b4fd9f2b8, from mume-bf.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_auto_display.py, auto_display_smoke
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
