@@ -573,7 +573,7 @@ def stem_points(points, stem, start, height, reach):
     middle, radius = stem
     near = points[abs(points[:, 2] - height) < reach]
     near = near[np.linalg.norm(near[:, :2] - middle[:2], axis=1) < radius * 1.35]
-    if height - start < reach or len(near) and np.linalg.norm((near.min(0) + near.max(0))[:2] / 2 - middle[:2]) < radius / 2:
+    if height - start < reach or (len(near) and np.linalg.norm((near.min(0) + near.max(0))[:2] / 2 - middle[:2]) < radius / 2):
         return near if len(near) else np.append(middle[:2] + np.array([[radius, 0], [0, radius], [-radius, 0], [0, -radius]]), np.full((4, 1), height), 1)
     halfway = (start + height) / 2
     return stem_points(points, stem_of(stem_points(points, stem, start, halfway, reach)), halfway, height, reach)
@@ -585,7 +585,7 @@ def stem_of(near):
 
 
 def stem_line(line, height):
-    x, y, radius = (np.interp(height, *zip(*((node[0], node[k]) for node in line))) for k in (1, 2, 3))
+    x, y, radius = (np.interp(height, *zip(*((node[0], node[k]) for node in line), strict=True)) for k in (1, 2, 3))
     return np.array([x, y, height]), radius
 
 
