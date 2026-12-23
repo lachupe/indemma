@@ -114,6 +114,22 @@ def uncut_masonry(materials, description, masonry):
     return UNCUT_SAID_WALLS[str(materials["walls"])]
 
 
+def named_walls(materials, name, terrain):
+    said = materials if isinstance(materials, dict) else {}
+    if str(said.get("walls", "")):
+        return materials
+    walls = ""
+    if words.rx("material_rule.LIVING_WOOD_NAMES").search(name):
+        walls = "living_wood"
+    elif terrain == "INDOORS" and words.rx("material_rule.TIMBER_NAMES").search(name):
+        walls = "timber"
+    if not walls:
+        return materials
+    how = dict(said.get("how")) if isinstance(said.get("how"), dict) else {}
+    how["walls"] = "name"
+    return dict(said, walls=walls, how=how)
+
+
 def wall_look(materials):
     if not isinstance(materials, dict):
         return ""
@@ -409,7 +425,9 @@ def resolve(catalogue, overlay, people, floors, rid):
         result.pop("culture", None)
     else:
         result["culture"] = builders
-    said = result.get("materials")
+    said = named_walls(result.get("materials"), name, terrain)
+    if said is not result.get("materials"):
+        result["materials"] = said
     kit = kit_for(str(result.get("culture", "")), str(said.get("state", "")) if isinstance(said, dict) else "",
                   str(result.get("masonry", default_family(terrain, str(result.get("look_sky", result.get("sky", ""))),
                                                            cave(terrain) and trees.up_a_tree(catalogue, overlay, rid)))),

@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — #inspect shows what the client knows (#inspect state, #inspect errors), and scripts can read it and listen to it.
+
+## 2026-12-23 — The stone arch that stood alone in front of Forlond, Harlond and Ost-in-Edhil is gone; the city's own gate shows.
+
+## 2026-12-23 — Settings has a Developer page: one switch, Developer options, opens the map overlay, sky preview and tools there instead of in the game menu.
+
+## 2026-12-23 — Switching the developer options off also ends a sky, weather or ground preview chosen on the Developer page.
+
+## 2026-12-23 — Cave walls are cheaper to draw: moss, crust, crystal and the other coats are worked out only where they show, with the same pictures.
+
+## 2026-12-23 — Cave walls where two kinds of stone meet are read the same way on every graphics chip, so no thin lines can show there; the grain of the stone shifts very slightly.
+
+## 2026-12-23 — Water is cheaper to draw: waves are worked out only where they reach the picture, with the same look.
+
 ## 2026-12-23 — The inventory and shop windows never sell, drop, give or wield another thing of the same word after your inventory changed: such things wait until the list is read again, everything else works on.
 
 ## 2026-12-23 — With two waterskins, each Fill at a well fills its own.
@@ -283,17 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-22 — Dungeons, castles and towers keep their stone ceilings.
 
 ## 2026-12-22 — The key window shows a key as bound only when it does something without a modifier; the guide's slot picture shows no fixed keys.
-
-## 2026-12-22 — Rooms deep in castles and dungeons keep their stone ceilings.
-
-## 2026-12-22 — The Greyflood runs unbroken through Tharbad.
-
-## 2026-12-22 — Rooms in ordinary stone houses have a boarded ceiling; halls, temples and towers keep their vaults.
-
-## 2026-12-22 — Bree's houses wear lime plaster and weathered boards; bright walls only where the rooms describe them.
-
-## 2026-12-22 — Places whose house has no walls yet are lit as open ground.
-
-## 2026-12-22 — Bree climbs higher on its hill, and the hobbit homes at the top stand in one hillside.
-
-## 2026-12-22 — Timber houses have whole frames: posts, rails, braces and framed gables with a window.

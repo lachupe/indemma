@@ -172,7 +172,7 @@ static func normal(command: String) -> String:
 
 ## Says which group a command is in, from its first word: Callable(command: String) -> String ("" for a plain one).
 var group_of: Callable = Callable()
-## Whether developer commands answer: off while the Developer menu is off the bar.
+## Whether developer commands answer: only while the developer options are on.
 var developer: bool = true
 var laid: int = 0
 ## key ("context|Input") -> {"command", "source", "spec"}, in the order the layers gave them.

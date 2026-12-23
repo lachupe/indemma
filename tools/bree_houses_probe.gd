@@ -8,6 +8,7 @@ const VISITS := [
 	["117081", "117613", "north"],
 	["117672", "117696", "north"], ["117696", "117696", "south"], ["117672", "117696", "north"],
 	["117673", "117697", "north"], ["117697", "117697", "south"], ["117673", "117697", "north"],
+	["117087", "117659", "north"], ["117659", "117659", "south"], ["117087", "117659", "north"],
 	["117710", "119462", "east"], ["119462", "119462", "west"], ["117710", "119462", "east"],
 	["117661"], ["117660"], ["117661"], ["120219"], ["117068"],
 ]
@@ -87,7 +88,7 @@ func check_hill_route() -> void:
 		var next_y := SpaceRead.floor_in_frame(layout, room, layout.frame_of(room))
 		check(is_finite(next_y) and next_y > floor_y, room + " must continue the climb toward the playground")
 		floor_y = next_y
-	for pair: Array in [["117672", "117696"], ["117673", "117697"]]:
+	for pair: Array in [["117672", "117696"], ["117673", "117697"], ["117087", "117659"]]:
 		var frame := layout.frame_of(pair[0])
 		var step := SpaceRead.floor_in_frame(layout, pair[1], frame) - SpaceRead.floor_in_frame(layout, pair[0], frame)
 		check(step > 0.0 and step < 0.4, str(pair[1]) + " has an uphill doorstep within one step")
@@ -95,7 +96,7 @@ func check_hill_route() -> void:
 func check_plans() -> void:
 	var index := app.window.buildings
 	var layout := index.catalogue.layout
-	var plans := HouseKitCrown.wall_plans()
+	var plans := HouseKitCrown.wall_plans(index.catalogue)
 	var finishes := BuildingIndex.resolved(index.catalogue, "finishes")
 	var accepted := BuildingIndex.resolved(index.catalogue, "crowns")
 	check(accepted.size() == plans.size(), "All plans must fit the loaded layout")
@@ -212,6 +213,7 @@ func check_panels(view: MapRoomView, side: int, height: float) -> void:
 	var label := SideKitDraw.EDGE_PREFIX + key.replace(":", "_").replace("|", "__")
 	var count := 0
 	var frames := 0
+	var foot := SideKitDraw.foundation_top(0.0)
 	var normal := view.normals[side]
 	for holder: Node in app.window.find_children(label, "Node3D", true, false):
 		for child: Node in holder.get_children():
@@ -228,7 +230,7 @@ func check_panels(view: MapRoomView, side: int, height: float) -> void:
 					continue
 				check(absf(reach + (0.25 if int(layer.get_meta("house_panels")) == 2 else 0.0)) < 0.01, key + " panel off plot " + str(box))
 				count += 1
-				check(absf(box.position.y) < 0.01 and absf(box.end.y - height) < 0.01, key + " panel misses storey " + str(box))
+				check(absf(box.position.y - foot) < 0.01 and absf(box.end.y - height) < 0.01, key + " panel misses storey " + str(box))
 	var facts := RoomBuild.side(view, side)
 	if RoomFaces.full_wall(facts, true) and not RoomFaces.full_wall(facts, false):
 		check(frames == 1, key + " planned gate frames " + str(frames))

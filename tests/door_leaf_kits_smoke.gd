@@ -254,6 +254,21 @@ func check_leaves() -> void:
 	check(warnings.said.is_empty(), "A pair that fits is hung without a warning: %s" % [warnings.said])
 
 	unhang(way)
+	var bronze: Array = [0.5, 0.4, 0.3]
+	var tints: Array[Color] = []
+	for hung: Array in [[false, bronze], [true, bronze], [true, []], [false, []]]:
+		WayLid.hang_own_leaf(hall, surface, turn, hung[0], archway, elven, half, hung[1])
+		var worn: Array[MeshInstance3D] = leaves_of(way)
+		check(worn.size() == 2 and worn[0].material_override == worn[1].material_override, "both leaves of a pair wear one finish")
+		tints.append((worn[0].material_override as ShaderMaterial).get_shader_parameter("tint") if not worn.is_empty() else Color.BLACK)
+		unhang(way)
+	check(tints[0].is_equal_approx(Color(0.5, 0.4, 0.3)), "a leaf with a finish wears it: %s" % tints[0])
+	check(tints[1].is_equal_approx(tints[0]), "a secret door with a finish wears it as any door does, so it is not told by its colour: %s" % tints[1])
+	check(not tints[2].is_equal_approx(tints[0]) and not tints[2].is_equal_approx(tints[3]), "a secret door with none stays greyed: %s" % tints[2])
+	var told: Dictionary = {"kind": "kit", "model": {"kit": "elven", "finish": bronze}}
+	check(not TypedRead.dict(WayObject.unfinished(told), "model").has("finish") and TypedRead.dict(told, "model").has("finish"),
+		"a leaf that covers an unfound door shows no finish, and the way's own row keeps it")
+
 	var big := BoxMesh.new()
 	big.size = Vector3(3.0, 3.6, 0.8)
 	var too_big := WallKits.leaf_from({"file": "dwarven/door-leaf", "size": [3.0, 3.6, 0.8], "pair": false})

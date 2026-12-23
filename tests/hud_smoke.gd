@@ -248,7 +248,7 @@ func room_panel_checks(hud: Hud) -> void:
 	check(shown.find("east") < shown.find("up"), "in compass order")
 	hud.menu.registry.set_developer(true)
 	shown = hud.info.exits_text()
-	check("n: door" in shown and "hidden:n" in shown, "with the Developer menu on a secret one is flagged hidden: %s" % shown)
+	check("n: door" in shown and "hidden:n" in shown, "with the developer options on a secret one is flagged hidden: %s" % shown)
 	hud.info.show_exits([{"direction": "north"}, {"direction": "east", "door": true, "door_name": "gate"},
 		{"direction": "west", "door": true, "door_name": "stone", "flags": PackedStringArray(["hidden", "nobreak"])},
 		{"direction": "south", "flags": PackedStringArray(["climb"])},
@@ -350,7 +350,7 @@ func room_id_checks(hud: Hud) -> void:
 	hud.menu.registry.set_developer(true)
 	await settle(2)
 	check(info.place_column.visible and info.place_text().begins_with("Type  ") and not info.place_column.is_inside_tree(),
-		"with the Developer menu on the place column is the details window's, not the card's: %s" % info.place_text())
+		"with the developer options on the place column is the details window's, not the card's: %s" % info.place_text())
 	app.navigator.confirm_room("7", true)
 	await settle(3)
 	check(id_label.text == "#7", "a move shows the new room's number: %s" % id_label.text)

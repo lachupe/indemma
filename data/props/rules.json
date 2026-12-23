@@ -5420,6 +5420,17 @@
 				}
 			]
 		},
+		"roof_timbers": {
+			"_comment": "What came down through a broken roof: rafters and rotten thatch in one heap (the Meshy kit desolation-models-1119's timber debris heap, 2026-12-22), one a room, in a corner, clear of the ways and at its own size. A roof of stone leaves `rubble`.",
+			"place": "corner",
+			"footprint": 2.2,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "desolation_models_timber_debris_heap"
+				}
+			]
+		},
 		"stone_blocks": {
 			"_comment": "A quarry or a mason's yard: squared blocks stacked and the chips of the work, a pile of stone beside. Also the Meshy kit arcane-workshop's (six piles of cut blocks) By hand (2026-10-16, the Meshy singles of 2026-10-11): a wagon heaped with rough stone stands behind the blocks, its length across the slot. The blocks are the Meshy kit ruins-props-1219's stone block pile in place of the built boxes, ruined and broken ones the fallen masonry (state tags, 2026-12-19); the piles and the hand's wagon stay.",
 			"scatter_max": 8,
@@ -5823,6 +5834,19 @@
 		}
 	},
 	"rules": [
+		{
+			"id": "roof-timbers",
+			"_comment": "What came down through the room's own roof, by the state the house rule reads (`roof`: bake/room_rules/side_records/kit_house.py roof_told()), never by words of its own. Not in a ruin (its model stands whole round the player), nor where the roof was built with gaps, is patched or only threatens to come down, nor where what fell is stone. First of the rules, so that max_props never cuts it. The user, 2026-12-23: \"Yes, add timber\".",
+			"indoor": true,
+			"props": [
+				"roof_timbers"
+			],
+			"roof": [
+				"holed",
+				"half"
+			],
+			"not": "\\broof\\b[^.;:!?]*\\bcomposed of\\b|\\bpatching of holes\\b|\\bcollapsing roof\\b|\\b(?:stones?|blocks|rubble)\\b[^.;:!?]*\\b(?:roof|ceiling)\\b|\\b(?:roof|ceiling)\\b[^.;:!?]*\\b(?:stones?|blocks|rubble)\\b"
+		},
 		{
 			"id": "well-name",
 			"props": [

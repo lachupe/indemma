@@ -281,15 +281,16 @@ static func wall_clearance(point: Vector3, normal: Vector3, spans: Array, radius
 			limit = minf(limit, float(span["face"]) - radius)
 	return point + normal * (limit - reach)
 
-static func furniture_position(room: MapRoomView, slot: Dictionary, radius: float) -> Vector3:
-	var side := int(slot.get("side", -1))
-	var point: Vector3 = slot["position"]
-	if room == null or side < 0 or side >= room.normals.size() or room.cave or room.normals != ActiveArea.SIDE_NORMALS:
-		return point
-	var facts := RoomBuild.side(room, side)
-	if not TypedRead.flag(facts, "walled") or TypedRead.flag(facts, "outside_model"):
-		return point
-	return wall_clearance(point, room.normals[side], TypedRead.arr(facts, "stretches"), radius)
+static func room_faces(room: MapRoomView) -> Array[float]:
+	var catalogue: MapCatalogue = room.catalogue_of()
+	if catalogue == null or catalogue.layout == null or not catalogue.layout.rooms.has(room.id):
+		return UNIT_FACES
+	return wall_faces(catalogue.layout, room.id)
+
+static func room_backs(room: MapRoomView, spec: Dictionary) -> Array[float]:
+	if room == null or str(spec.get("place", "edge")) != "wall" or room.cave or CaveRoomField.of(room) != null:
+		return NO_BACKS
+	return wall_backs(spec, room_faces(room))
 
 static func matches_pose(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, place: String,
 		radius: float, taken: Array[Vector3], saved: Dictionary) -> bool:
@@ -309,9 +310,10 @@ static func matches_pose(room: MapRoomView, sides: Array[Dictionary], spec: Dict
 		for material: String in room.cave_sides:
 			if not material.is_empty():
 				return false
-		if not hangs(spec) and not furniture_position(room, slot, radius).is_equal_approx(slot["position"]):
+		var side: int = int(slot["side"])
+		if sides[side]["kind"] == "stone" and Grid.SIZE / 2 - (slot["position"] as Vector3).dot(room.normals[side]) < room_backs(room, spec)[side] - 0.001:
 			return false
-		if way_through(room, int(slot["side"])) or not clear_of_opening(room, sides, slot, radius):
+		if way_through(room, side) or not clear_of_opening(room, sides, slot, radius):
 			return false
 	if saved.has("area") and saved["area"] != area_key(RoomArea.dressing_of(room)):
 		return false
@@ -344,7 +346,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	var unchecked: bool = place == NamedTrees.MIDDLE and toward_direction(toward).is_zero_approx()
 	match place:
 		"wall":
-			candidates = wall_slots(room, sides, rng, bool(spec.get("closed_only", false)))
+			candidates = wall_slots(room, sides, rng, bool(spec.get("closed_only", false)), room_backs(room, spec))
 		"middle":
 			candidates = PropMiddle.slots(room, sides, radius, place, rng)
 		NamedTrees.MIDDLE, NamedTrees.ROWS, NamedTrees.FRONT, NamedTrees.FALLEN:
@@ -352,17 +354,14 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 		_:
 			candidates = floor_order(place, spec, radius, sides, room.anchors if room != null else {}, rng)
 	if not toward_direction(toward).is_zero_approx():
-		var preferred: Array[Dictionary] = toward_slots(room, sides, toward, place, radius, rng)
+		var preferred: Array[Dictionary] = toward_slots(room, sides, toward, place, radius, rng, room_backs(room, spec))
 		preferred.append_array(nearest_first(candidates, toward_direction(toward)))
 		candidates = preferred
-	var hung: bool = hangs(spec)
 	var deck: Dictionary = span_slot(room) if room != null and room.bridge and room.deck_front.is_empty() else {}
 	for candidate: Dictionary in candidates:
 		if unchecked and not NamedTrees.stands_clear(RoomArea.dressing_of(room), sides, candidate["position"], radius):
 			continue
-		if place == "wall" and not hung:
-			candidate["position"] = furniture_position(room, candidate, radius)
-		if (hung or place == "wall") and not clear_of_opening(room, sides, candidate, radius):
+		if place == "wall" and not clear_of_opening(room, sides, candidate, radius):
 			continue
 		if not deck.is_empty() and not on_deck(room, deck, candidate, radius):
 			continue
@@ -388,21 +387,9 @@ static func way_through(room: MapRoomView, side: int) -> bool:
 
 const HANG_HIGHEST: float = 3.6
 const HEAD_HEIGHT: float = 1.9
-const OPENING_HALF: float = 2.2
 const WIDE_OPENING_HALF: float = 4.2
 const HANG_GAP: float = 0.05
 const MOUNT_IRON := Color(0.2, 0.23, 0.25)
-
-static func hangs(spec: Dictionary) -> bool:
-	if str(spec.get("place", "edge")) != "wall":
-		return false
-	for piece: Variant in spec.get("pieces", []):
-		if piece is Dictionary and (piece as Dictionary).has("hang"):
-			return true
-	for look: Variant in (spec.get("appearances", {}) as Dictionary).values():
-		if look is Dictionary and (look as Dictionary).has("hang"):
-			return true
-	return false
 
 static func model_hangs(model: String) -> bool:
 	return bool(NatureKit.entry_of(model).get("hangs", false))
@@ -420,10 +407,8 @@ static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: 
 	if TypedRead.flag(facts, "walled") and not TypedRead.flag(facts, "outside_model") and not TypedRead.arr(facts, "stretches").is_empty():
 		var along := (slot["position"] as Vector3).dot(tangent)
 		return RoomBuild.wall_run(facts, along - radius, along + radius)
-	if side >= sides.size() or not bool(sides[side]["opening"]):
-		return true
 	var wide: bool = room != null and side < room.wide_sides.size() and room.wide_sides[side]
-	return absf((slot["position"] as Vector3).dot(tangent)) - radius >= (WIDE_OPENING_HALF if wide else OPENING_HALF)
+	return beside_opening(sides, slot, normal, radius, WIDE_OPENING_HALF if wide else OPENING_HALF)
 
 static func add_mount(parent: Node3D, mount: String, top: Vector3) -> void:
 	if not mount in ["plate", "arm"]:
@@ -457,7 +442,7 @@ static func toward_direction(toward: String) -> Vector3:
 	return direction.normalized()
 
 static func toward_slots(room: MapRoomView, sides: Array[Dictionary], toward: String, place: String, radius: float,
-		rng: RandomNumberGenerator) -> Array[Dictionary]:
+		rng: RandomNumberGenerator, backs: Array[float] = NO_BACKS) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var direction: Vector3 = toward_direction(toward)
 	var half: float = Grid.SIZE / 2
@@ -487,7 +472,7 @@ static func toward_slots(room: MapRoomView, sides: Array[Dictionary], toward: St
 		var boundary: Dictionary = sides[index] if index >= 0 and index < sides.size() else {"kind": "none", "opening": false}
 		var rough: bool = boundary["kind"] != "stone" or (index < room.cave_sides.size() and not room.cave_sides[index].is_empty()) \
 			or room.cave
-		var inset: float = ROUGH_INSET if rough or place != "wall" else WALL_INSET
+		var inset: float = ROUGH_INSET if rough or place != "wall" else maxf(WALL_INSET, backs[index])
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
 		var offsets: Array[float] = []
 		if corner:
@@ -606,13 +591,13 @@ static func portal_slot(room: MapRoomView, side: int) -> Dictionary:
 	return {"position": normal * (Grid.SIZE / 2), "yaw": facing(-normal), "side": side, "lane_ok": true, "portal": true}
 
 static func wall_slots(room: MapRoomView, sides: Array[Dictionary], rng: RandomNumberGenerator,
-		closed_only: bool = false) -> Array[Dictionary]:
+		closed_only: bool = false, backs: Array[float] = NO_BACKS) -> Array[Dictionary]:
 	var rough: int = 0
 	for side: int in range(4):
 		if room.cave or (side < room.cave_sides.size() and not room.cave_sides[side].is_empty()):
 			rough |= 1 << side
 	if CaveRoomField.of(room) == null:
-		return wall_order(room.normals, rough, sides, rng, closed_only)
+		return wall_order(room.normals, rough, sides, rng, closed_only, Callable(), backs)
 	var surface := func(normal: Vector3, offset: float, inset: float, more: Dictionary) -> Dictionary:
 		return wall_slot(room, normal, offset, inset, more)
 	return wall_order(room.normals, rough, sides, rng, closed_only, surface)

@@ -564,7 +564,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 	elif maxf(grow.x, grow.z) > 1.0:
 		most = mini(roundi(most * maxf(grow.x, grow.z)), PropArrangement.MOST)
 	var radius: float = float(spec.get("footprint", 0.5))
-	var hung: bool = PropSlots.hangs(spec)
+	var backs: Array[float] = PropSlots.room_backs(room, spec)
 	var appearance: String = PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 	var by_side: Array[Array] = []
 	for side: int in range(4):
@@ -584,7 +584,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 				if str(spec.get("place", "edge")) != "wall":
 					inset = maxf(inset, radius + 0.3)
 					keep = maxf(keep, radius + 0.3)
-				var slot: Dictionary = PropSlots.wall_slot(room, normal, offset, inset / absf(normal.dot(grow)), {"side": side, "lane_ok": true}, keep)
+				var slot: Dictionary = PropSlots.wall_slot(room, normal, offset, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
 				if not slot.is_empty():
 					slots.append(slot)
 		by_side.append(slots)
@@ -599,8 +599,6 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 			if round >= by_side[side].size() or stood >= most:
 				continue
 			var slot: Dictionary = by_side[side][round]
-			if not hung and spec.get("place") == "wall":
-				slot["position"] = PropSlots.furniture_position(room, slot, radius)
 			if not PropSlots.clear_of_opening(room, [], slot, radius) or PropSlots.way_through(room, side) or PropSlots.in_stairwell(room, slot["position"], radius) \
 					or not unoccupied_by(PropSlots.footprints(spec, slot), taken):
 				continue

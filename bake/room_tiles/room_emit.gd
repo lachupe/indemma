@@ -109,7 +109,7 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 		var rng := RandomNumberGenerator.new()
 		rng.seed = PropPlan.slot_seed(key, item)
 		var start: int = rng.state
-		var pose: Dictionary = PropPlan.placement(spec, sides, area, taken, rng)
+		var pose: Dictionary = PropPlan.placement(spec, sides, area, taken, rng, PropPlan.wall_faces(catalogue.layout, id))
 		if not pose.is_empty():
 			plan[start] = pose
 			taken.append_array(PropPlan.footprints(spec, pose["slot"]))

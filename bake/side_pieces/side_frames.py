@@ -329,6 +329,16 @@ def uncovered(low, high, spans):
     return left
 
 
+def keep_own_inside(rest):
+    """A built wall back to back with a cave's rock is the inner surface of the room that built it, as on an edge the two share (kit_face.one_wall()):
+    the edge step gave each its wall on an edge of its own, so neither knows of the other until the stretch joins them."""
+    rock = {to: rest["kit_" + to].get("family") == "natural" for to in "ab" if rest.get("kit_" + to)}
+    if sorted(rock.values()) == [False, True]:
+        built = "a" if rock["b"] else "b"
+        if rest["kit_" + built].get("built"):
+            rest["kit_" + built] = dict(rest["kit_" + built], inner=True)
+
+
 def rest_edge(key, line, low, high, faces_left):
     """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
     faces a and b."""
@@ -340,6 +350,7 @@ def rest_edge(key, line, low, high, faces_left):
         for name in ("kit", "closure", "outdoors"):
             if face.get(name + "_" + f) is not None:
                 rest[name + "_" + to] = face[name + "_" + f]
+    keep_own_inside(rest)
     kit = rest.get("kit_a") or rest.get("kit_b")
     if kit:
         rest["side_kit"] = kit.get("face_kit")
@@ -1257,7 +1268,6 @@ def encode(result, framed=(), memo=None):
                        "edges": edges, "side_index": index, "interface": interface, "land": land, "held": held, "room_drawn": list(hold_proofs.ROOM_DRAWN), "listing": result.get("listing") or {},
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),
                        "arches": sorted({k for _, _, r in parts for k in r.get("arches") or () if k in drawn}),
-                       "tower_ways": sorted({k for _, _, r in parts for k in ((r.get("ring") or {}).get("tower_ways") or ())}),
                        "ring_houses": {k: v["house"] for _, _, r in parts for k, v in (r.get("ring") or {}).get("plan", {}).items()
                                        if v.get("house") and k in drawn},
                        "ring_towns": dict(sorted((k, v) for _, _, r in parts for k, v in ((r.get("ring") or {}).get("towns") or {}).items())),
@@ -1265,10 +1275,12 @@ def encode(result, framed=(), memo=None):
                        "twin_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("twin_ways") or {}).items()))),
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
                        "bodies": result.get("bodies") or {}, "entrances": entrances,
-                       "inside_only": inside, "tiles": tiles,
+                       "inside_only": inside, "concealed_frames": result.get("concealed_frames") or {}, "tiles": tiles,
                        "rests": {k: line_spans[k][:2] for k in sorted(line_spans) if side_key.is_rest(k)},
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),
+                       "line_owners": sorted({k for _, _, r in parts for k in r.get("line_owners") or () if k in drawn}),
+                       "unoffered": sorted({k for k, v in held.items() if v == sp.stretches.HELD}.difference(*(r.get("offered") or () for _, _, r in parts))),
                        "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),
                        "open_world_kits": "model_inside",
                        "count": n,

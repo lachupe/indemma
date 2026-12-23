@@ -167,7 +167,7 @@ def one_face(e, k, doors=None, landing=False):
         out["exit_across"] = True
     disc = e.get("discovery") or {}
     if ("secret_" + k) in disc:
-        out["discovery"] = dict(disc, secret=bool(disc["secret_" + k]))
+        out["discovery"] = dict(disc, secret=bool(disc["secret_" + k]), covered_a=covered_on(e, k), covered_b=False)
     own = (doors or {}).get("%s:%s" % (e[k], out["dir_a"])) if e.get("door") else None
     if own:
         out["door"] = own
@@ -191,40 +191,46 @@ def one_hidden(e):
     return bool(e.get("b")) and e.get("dir_a") in pw.SIDES and "secret_a" in disc and bool(disc["secret_a"]) != bool(disc.get("secret_b"))
 
 
-def described(e, doors=None):
-    """Way `e` with its door's `described` (ADR 0145, DoorLook.described_openly(): a secret its room's own words describe openly is drawn as the
-    door it is) for the side both faces share: true only where every face that hides the door describes it (`doors`, the table's per-face
-    records), so a door seen from inside never shows on the face that keeps it concealed (0039). `e` itself where it has no secret door."""
-    door = e.get("door") or {}
+def covered_on(e, k):
     disc = e.get("discovery") or {}
-    if not door.get("secret") or doors is None or not e.get("b"):
+    return bool(disc.get("covered_" + k, disc.get("secret_" + k, disc.get("secret"))))
+
+
+def half_covered(e):
+    return bool(e.get("b")) and e.get("dir_a") in pw.SIDES and covered_on(e, "a") != covered_on(e, "b")
+
+
+def described(e):
+    door = e.get("door") or {}
+    if not door.get("secret") or not e.get("b"):
         return e
-    hiding = [f for k, f in zip(("a", "b"), faces(e)) if disc.get("secret_" + k, disc.get("secret"))]
-    shown = bool(hiding) and all((doors.get("%s:%s" % f) or {}).get("described") for f in hiding)
+    shown = not covered_on(e, "a") and not covered_on(e, "b")
     return e if bool(door.get("described")) == shown else dict(e, door=dict(door, described=shown))
 
 
 def shared(e, doors=None):
     """Way `e` as the side passes lay it by its pair's key (FIX.434, D4: secrecy is per face). A door hidden from one face only (one_hidden(): 11594's
-    river face hides what 11601's warehouse shows as iron gates) is no secret's whole wall: the side is laid as the face that sees it holds the door
-    (that face's own look from `doors`, the table's per-face door looks, EdgeWays.own_door()), its doorway and entrance row, and `secret_faces`
-    names each face's secrecy for the client, which shows the cover toward the hidden face until it is found: {"room:dir": {room, secret, cover,
-    found_leaf, found_material}}, `cover` the wall the cover takes (the door's cover word, rocks or curtain; else the face's kit, whose wall
-    stands; else the face's course kind). `e` itself for any other way, and where `doors` holds no door of the seen face (FIX.632: the client
-    hangs the seen face's record, so with none it hung nothing and logged "no baked leaf"; the way is a secret of both faces then)."""
-    if not one_hidden(e):
-        return described(e, doors)
+    river face hides what 11601's warehouse shows as iron gates), or hidden from both and named openly by the words of one room alone
+    (half_covered(), FIX.1508), is no secret's whole wall: the side is laid as the face that shows it holds the door (that face's own look from
+    `doors`, the table's per-face door looks, EdgeWays.own_door()), its doorway and entrance row, and `secret_faces` names each face's secrecy:
+    {"room:dir": {room, secret, cover, found_leaf, found_material}}, `cover` the wall a covered face takes (the door's cover word, rocks or
+    curtain; else the face's kit, whose wall stands; else the face's course kind). The game draws the cover from the way row (fact face.cover).
+    `e` itself for any other way, and where `doors` holds no door of the seen face (FIX.632: the client hangs the seen face's record, so with
+    none it hung nothing and logged "no baked leaf"; the way is a secret of both faces then)."""
+    one = one_hidden(e)
+    if not one and not half_covered(e):
+        return described(e)
     disc = e["discovery"]
-    seen = "b" if disc["secret_a"] else "a"
+    seen = "b" if (disc["secret_a"] if one else covered_on(e, "a")) else "a"
     if doors is not None and not doors.get("%s:%s" % faces(e)[0 if seen == "a" else 1]):
-        return e
+        return described(e)
     doors = doors or {}
     out = dict(e, discovery=dict(disc, secret=False))
     secret_faces = {}
     for k, (room, side) in zip(("a", "b"), faces(e)):
         door = doors.get("%s:%s" % (room, side)) or e.get("door") or {}
         hidden = bool(disc.get("secret_" + k))
-        cover = str(door.get("cover") or (e.get("kit_" + k) or {}).get("kit") or (e.get("closure_" + k) or {}).get("kind") or "") if hidden else ""
+        cover = str(door.get("cover") or (e.get("kit_" + k) or {}).get("kit") or (e.get("closure_" + k) or {}).get("kind") or "") if covered_on(e, k) else ""
         secret_faces["%s:%s" % (room, side)] = {"room": room, "secret": hidden, "cover": cover,
                                                 "found_leaf": str(door.get("found_leaf") or "") if hidden else "",
                                                 "found_material": str(door.get("found_material") or "") if hidden else ""}

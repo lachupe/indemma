@@ -165,6 +165,14 @@ func run() -> void:
 		and not bool(BuildingIndex.on_level(covered, covered_level)["capped"][0]),
 		"MAPEDIT.33: with only its own storey drawn, nothing covers the house and it gets its lid")
 	check(bool(covered["capped"][0]), "MAPEDIT.33: and the building's own record is left as it was")
+	var beneath := covered.duplicate()
+	beneath["over"] = [["4"]]
+	var over_level: int = catalogue.layout.storey_of("4")
+	check(bool(BuildingIndex.on_level(beneath, covered_level, covered_level, catalogue.layout, BuildingIndex.Seen.new(over_level, "4"))["capped"][0]),
+		"FIX.1496: a room of another place drawn over the house is its cover while that room's storey is shown")
+	check(not bool(BuildingIndex.on_level(beneath, covered_level, covered_level, catalogue.layout, BuildingIndex.Seen.new(over_level - 1, "4"))["capped"][0])
+		and not bool(BuildingIndex.on_level(beneath, covered_level, covered_level + 1, catalogue.layout)["capped"][0]),
+		"FIX.1496: seen from under that room, the house has its lid")
 	var climbing: Dictionary = index.building("23")
 	check(not bool(climbing["eaves"][0][1]), "No eave reaches over ground that rises a storey")
 	var hidden := MapRoof.new()
@@ -387,7 +395,8 @@ func lid_fit_checks(map_path: String) -> void:
 			var anchor: String = str(cluster["anchor"])
 			var frame: StringName = layout.frame_of(anchor)
 			var placed: Transform3D = LidPlacement.of_house(laid.catalogue, cluster, frame, Vector3i.ZERO)
-			var plot := BuildingIndex.plot_of(TypedRead.dict(BuildingIndex.resolved(laid.catalogue, "crowns"), anchor))
+			var plan := TypedRead.dict(BuildingIndex.resolved(laid.catalogue, "crowns"), anchor)
+			var plot := BuildingIndex.plot_of(plan)
 			var anchor_cell: Vector3i = cluster["cells"][maxi((cluster["rooms"] as Array).find(anchor), 0)]
 			var base: Vector3 = RectIndex.cell_origin(layout, anchor, anchor_cell, frame)
 			var cells := Rect2()
@@ -396,6 +405,9 @@ func lid_fit_checks(map_path: String) -> void:
 			for i: int in range((cluster["cells"] as Array).size()):
 				var cell: Vector3i = cluster["cells"][i]
 				var square := Rect2(Vector2(cell.x, cell.y) - plot * 0.5, plot)
+				var planned := BuildingIndex.room_rect(plan, str(cluster["rooms"][i]))
+				if planned.has_area():
+					square = Rect2(planned.position + Vector2(anchor_cell.x, anchor_cell.y), planned.size)
 				cells = square if i == 0 else cells.merge(square)
 				var rect: Rect2 = layout.rect_of(str(cluster["rooms"][i]))
 				drawn = rect if i == 0 else drawn.merge(rect)
@@ -435,6 +447,7 @@ func lid_fit_checks(map_path: String) -> void:
 	print("Terraces: %d open rooms stand on a slab over a building; the Post Office's platform's is %.2f over %s" % [terraces, post, under])
 	check(post > 0.0 and under == ["1751"], "The platform over the Post Office stands on a slab over it: %.2f, %s" % [post, under])
 	check(terraces > 0, "Open rooms over buildings have slabs: %d" % terraces)
+	check_storey_slots(laid.catalogue, laid.overlay)
 	var slab: MeshInstance3D = RoomPlinths.terrace_slab(0.45, Color.WHITE)
 	var box: AABB = slab.transform * slab.mesh.get_aabb()
 	check(absf(box.position.y + 0.45) < 0.01 and absf(box.end.y - RoomPlinths.TERRACE_TOP) < 0.01,
@@ -703,3 +716,40 @@ func farm_checks(index: MapBuildings, holder: Node3D) -> void:
 			"and the stone under the turf's edge comes off with it")
 		farm_roof.queue_free()
 
+func check_storey_slots(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var layout: MapLayout = catalogue.layout
+	var build := RoomBuild.new(catalogue, overlay)
+	var slots: int = 0
+	var open: Array[String] = []
+	var sunk: Array[String] = []
+	for id: String in catalogue.rooms:
+		if not catalogue.drawn(id) or not RoomPlinths.walled_storey(catalogue, id):
+			continue
+		var frame: StringName = layout.frame_of(id)
+		var floor_: float = SpaceRead.floor_in_frame(layout, id, frame)
+		var head: float = -INF
+		var foot: float = INF
+		var candidates: Array[String] = layout.taken_by(layout.rect_of(id), frame, layout.storey_of(id) - 1)
+		candidates.append_array(layout.taken_by(layout.rect_of(id), frame, layout.storey_of(id), [id]))
+		for other: String in candidates:
+			if not RoomPlinths.walled_storey(catalogue, other):
+				continue
+			var below: float = SpaceRead.floor_in_frame(layout, other, frame)
+			var top: float = 0.0
+			for side: int in Grid.SIDES.size():
+				top = maxf(top, build.wall_top_by_bake(other, side))
+			if top > 0.0 and below + top < floor_ - 0.03 and below + top > head:
+				head = below + top
+				foot = below + RoomPlinths.storey_walls(catalogue, other)
+		if floor_ - head >= Grid.LEVEL_HEIGHT:
+			continue
+		slots += 1
+		var slab: float = floor_ - RoomPlinths.terrace_gap(catalogue, id)
+		if slab > head + 0.01:
+			open.append("%s %.2f" % [id, slab - head])
+		if slab < minf(head, foot) - 0.01:
+			sunk.append("%s %.2f" % [id, slab])
+	print("Storey slots: %d, open %d" % [slots, open.size()])
+	check(slots > 0, "Storeys of buildings stand over each other: %d" % slots)
+	check(open.is_empty(), "No slot stands open between two storeys: %s" % [open])
+	check(sunk.is_empty(), "No storey's slab hangs into the room below: %s" % [sunk])

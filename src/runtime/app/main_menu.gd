@@ -133,22 +133,9 @@ func build_menu() -> void:
 	entries.add(&"map.find", "Minimap/Map", "Find a room…", focus_search, 10)
 	entries.add_provider(&"map.exits", "Minimap/Map", "Go through", func() -> Array: return exit_entries, 20)
 	entries.add_check(&"DiscoveryPolicy.of(map)", "Minimap/Map", "Discovery mode", discovery.toggle_discovery, discovery.discovery_enabled, 40)
-	entries.add_check(&"developer.editor", "Developer", "Edit the overlay", document.toggle_editor, func() -> bool: return editor.enabled, 10, "#dev editor")
-	entries.add_submenu("Developer", "Overlay", 20)
-	entries.add(&"developer.overlay.load", "Developer/Overlay", "Load overlay…", func() -> void: ports.ui.overlay_picker.popup_centered_ratio(0.7), 10)
-	entries.add(&"developer.overlay.save", "Developer/Overlay", "Save overlay as…", func() -> void: ports.ui.save_picker.popup_centered_ratio(0.7), 20)
-	entries.add(&"developer.overlay.default", "Developer/Overlay", "Default overlay", func() -> void:
-		editor.confirm_discard(document.reset_overlay, "go back to the default overlay"), 30)
-	entries.add_separator("Developer/Overlay", 40)
-	entries.add(&"developer.overlay.environment", "Developer/Overlay", "Indoor / outdoor", document.cycle_environment, 50)
-	entries.add(&"developer.overlay.keep", "Developer/Overlay", "Keep room props", document.keep_room_props, 70)
-	entries.add(&"developer.overlay.report", "Developer/Overlay", "Props in this room…", document.show_props_report, 80)
-	SkyPreview.build(menu, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.lighting, ports.ui.ground_cover)
+	build_developer_entries(menu)
 	if ports.ui.hud != null and ports.ui.ground_cover != null:
 		OfflineWorld.build(ports.ui.hud, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.ground_cover)
-	entries.add_separator("Developer", 300)
-	entries.add_check(&"developer.mobs", "Developer", "Mobs", mob_panel.toggle, func() -> bool: return mob_panel.visible, 320, "#dev mobs")
-	entries.add_separator("Developer", 890)
 	build_places(menu)
 	menu.popup_key.connect(input_controller.popup_input)
 	ports.ui.console.completion_words = completion_words
@@ -159,12 +146,35 @@ func build_menu() -> void:
 		if graphics != null:
 			graphics.set_developer(on)
 		if not on and editor.enabled:
-			editor.toggle())
+			editor.toggle()
+		if not on and not ports.ui.hud.menu.registry.offline:
+			SkyPreview.end_choices(ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.ground_cover))
 	ports.ui.hud.minimap.take_presses = func() -> bool: return input_controller.flee_held()
 	ports.ui.hud.minimap.room_pressed.connect(input_controller.escape_towards)
 	ports.ui.hud.orders.door = input_controller.door_word
 	ports.ui.hud.doors.read_explicit = func() -> String: return commands.engine.vars.get("door", "")
 	ports.ui.hud.doors.write_explicit = func(words: String) -> void: commands.engine.set_var("door", words)
+
+const DEVELOPER_NOTE: String = "Opens the map overlay, the sky and weather preview and the tools on this page, with their keys and commands. " \
+	+ "While it is on, a session on this computer can look into the game and act in it."
+
+func build_developer_entries(menu: EdgeMenu) -> void:
+	var entries: MenuRegistry = menu.registry
+	var page: String = MenuRegistry.DEVELOPER
+	entries.add_check(MenuRegistry.DEVELOPER_SWITCH, page, MenuRegistry.DEVELOPER_OPTIONS, func() -> void: set_developer(not entries.developer),
+		func() -> bool: return entries.developer, 0).noted(DEVELOPER_NOTE)
+	entries.add_separator(page, 100, "Map overlay")
+	entries.add_check(&"developer.editor", page, "Edit the overlay", document.toggle_editor, func() -> bool: return editor.enabled, 110, "#dev editor")
+	entries.add(&"developer.overlay.load", page, "Load overlay…", func() -> void: ports.ui.overlay_picker.popup_centered_ratio(0.7), 120)
+	entries.add(&"developer.overlay.save", page, "Save overlay as…", func() -> void: ports.ui.save_picker.popup_centered_ratio(0.7), 130)
+	entries.add(&"developer.overlay.default", page, "Default overlay", func() -> void:
+		editor.confirm_discard(document.reset_overlay, "go back to the default overlay"), 140)
+	entries.add(&"developer.overlay.environment", page, "Indoor / outdoor", document.cycle_environment, 150)
+	entries.add(&"developer.overlay.keep", page, "Keep room props", document.keep_room_props, 160)
+	entries.add(&"developer.overlay.report", page, "Props in this room…", document.show_props_report, 170)
+	SkyPreview.build(menu, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.lighting, ports.ui.ground_cover)
+	entries.add_separator(page, 300, "Tools")
+	entries.add_check(&"developer.mobs", page, "Mobs", mob_panel.toggle, func() -> bool: return mob_panel.visible, 310, "#dev mobs")
 
 func register_windows(windows: WindowRegistry) -> void:
 	windows.add("map", "Large map", camera_controller.set_large_map.bind(true), camera_controller.set_large_map.bind(false),
@@ -253,7 +263,7 @@ func build_collector_entries(entries: MenuRegistry) -> void:
 		var entry: MenuRegistry.Entry = entries.add_radio(StringName("game.collect." + chosen), path, Collector.MODE_NAMES[chosen],
 			func() -> void: collector.set_mode(chosen), func() -> bool: return collector.mode == chosen, 10 + index)
 		if chosen == Collector.DEVELOPER:
-			entry.when(func() -> bool: return entries.developer, "Needs Developer menu on.")
+			entry.when(func() -> bool: return entries.developer, "Needs %s on." % MenuRegistry.DEVELOPER_OPTIONS)
 	entries.add_separator(path, 20)
 	for index: int in Collector.KINDS.size():
 		var kind: String = Collector.KINDS[index]
@@ -446,9 +456,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
 	entries.add_separator(data, 5, "Local recording")
 	entries.add_separator(data, 14, "Shared data")
-	entries.add_separator(data, 30, "Developer tools")
-	entries.add_check(&"game.developer", data, "Developer menu", func() -> void: set_developer(not ports.ui.hud.menu.registry.developer),
-		func() -> bool: return ports.ui.hud.menu.registry.developer, 80)
+	entries.add_separator(data, 80, "Scripts")
 	entries.add_check(&"game.player_scripts", data, "Player scripts", func() -> void: commands.scripts.switch(not commands.scripts.allowed),
 		func() -> bool: return commands.scripts.allowed, 81)
 

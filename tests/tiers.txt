@@ -28,6 +28,14 @@ demo_looks_smoke fast
 demo_studio_smoke fast
 doors_smoke fast
 doorway_openings_smoke fast
+hidden_house_side_smoke fast
+unknown_house_smoke fast
+house_ways_smoke fast
+closed_bays_smoke fast
+painted_arch_smoke fast
+joined_walls_smoke fast
+untold_sides_smoke fast
+known_house_smoke fast
 outdoor_doors_smoke fast
 exit_marks_smoke fast
 death_post_smoke fast
@@ -226,6 +234,7 @@ line_assembly_smoke fast
 client_actions_smoke fast
 client_events_smoke fast
 client_effects_smoke fast
+client_inspect_smoke fast
 line_fates_smoke fast
 reactions_smoke fast
 room_card_smoke fast
@@ -311,6 +320,7 @@ path_marker_drape_smoke fast
 inside_front_smoke fast
 opening_record_smoke fast
 mouth_approach_smoke fast
+gate_tower_smoke fast
 placement_contract_smoke map own timeout=2400 -- --random=10
 placement_contract_smoke@full nightly timeout=2400 -- --random=300
 borders_smoke map timeout=1200
@@ -329,6 +339,7 @@ selection_target_smoke fast
 group_asks_smoke fast
 height_story_smoke fast
 storey_rule_smoke fast
+storey_slot_smoke fast
 vocab_parity_smoke fast
 bake_folder_smoke fast own
 fall_rule_smoke fast
@@ -808,7 +819,14 @@ small_town_smoke map
 overlay_disk_guard_smoke fast
 client_scripts_smoke fast
 crowd_wells_smoke fast
-inspector_smoke fast
 fight_wells_smoke fast
+plot_house_smoke fast
+village_lids_smoke fast
+lids_ahead_smoke fast
+covered_house_lids_smoke map
+kit_stair_smoke fast
+covered_side_leaf_smoke fast
 ledge_points_smoke fast
+inspector_smoke fast
 body_ties_worker_smoke fast
+broken_roof_board_smoke fast
