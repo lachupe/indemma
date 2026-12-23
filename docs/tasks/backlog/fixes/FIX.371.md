@@ -97,3 +97,7 @@ Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 348d222f43. That is older th
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NOT-FIXED fix: 624ae509c1; check: test_long_climb_ramp (read) why: the named case is still there: shipped ways.json.gz has 8551 down = `ladder` (support face). Record 2026-12-21: ground_ends.wide_enough() (room width) still picks the ladder for this face; the planned follow-up is not on main. not checked: the other long faces; fins.
+
+## Traced 2026-12-23 (Stabilize): not finished, back to open
+
+8551 down stays a ladder on main and on bake2. ground_ends.wide_enough() refuses the ledge (half width, MAPEDIT.54: 0.73 under 0.75), and without that rule bake2's ledge planner (FIX.1305) still finds no course on this jagged 23-unit face, while main's older planner does; so the 'Next' step written above is not enough. Dropping the width rule for tall faces would give ledge courses to 111687|112026, 8216|8235 and 8538|8540 on bake2, not to 8551. What remains is what the user asked for on 2026-11-04 ('A rule for all long climbs, not this pair'): the land eased under long climbs, no fins on their cells. Large; plan it on the land of bake2 once that has landed. Nothing built.
