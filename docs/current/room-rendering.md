@@ -191,7 +191,8 @@ units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `R
 along the row. `RoomAttach.floor_shader()` picks a floor's shader by its
 `terrain_type`: `terrain_land.gdshader` for dry ground (0 to 3, with a barrow's mound and the ground under a building),
 `terrain_water.gdshader` for open water, shallows and rapids (4 to 6), `terrain_bottom.gdshader` for the sea bottom (7). All
-three share `terrain_body.gdshaderinc`. [ground-and-ways.md](ground-and-ways.md) has
+three share `terrain_body.gdshaderinc`. `RoomAttach.ground_material()` makes the material and binds the noise tile the rock is
+drawn from (`assets/noise/fbm_tile.png`, built by `tools/fbm_tile.py`). [ground-and-ways.md](ground-and-ways.md) has
 the edges between floors and land.
 
 ## Doors

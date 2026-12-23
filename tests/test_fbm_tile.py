@@ -1,8 +1,8 @@
 # tier: fast
-# guards: tools/fbm_tile.py assets/noise/fbm_tile.png assets/noise/fbm_tile.png.import src/runtime/world/shaders/fbm_tile.gdshaderinc src/*.gd tests/*.gd tools/*.gd
+# guards: tools/fbm_tile.py assets/noise/fbm_tile.png assets/noise/fbm_tile.png.import src/runtime/world/shaders/fbm_tile.gdshaderinc src/runtime/world/shaders/terrain_body.gdshaderinc src/*.gd tests/*.gd tools/*.gd
 """The floors' prepared noise tile (PERF.181, tools/fbm_tile.py): the committed picture and include are what the tool builds,
 the tile repeats with no seam, its slope channels are the slope of its noise, its noise stands on the shared cell_hash, and the
-game reads it lossless with mipmaps. No script but RoomAttach makes a floor material, so none is made without the tile
+game reads it lossless with mipmaps. Each of the three floor shaders draws its rock from it. No script but RoomAttach makes a floor material, so none is made without the tile
 (RoomAttach.ground_material binds it).
 
     python3 -m unittest tests.test_fbm_tile
@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
 import fbm_tile  # noqa: E402
 import numpy as np  # noqa: E402
+import shader_inputs  # noqa: E402
 
 from bake.shared import noise  # noqa: E402
 
@@ -103,6 +104,20 @@ class Parity(unittest.TestCase):
         iy = np.array([0.0, 11.0, 2.0, 15.0])
         value, _, _ = fbm_tile.octave(ix, iy, np.eye(2, dtype=np.int64), (0, 0))
         np.testing.assert_allclose(value, noise.cell_hash(ix.astype(np.int64), iy.astype(np.int64)), atol=1e-12)
+
+
+class FloorShaders(unittest.TestCase):
+    def test_every_floor_shader_draws_its_rock_from_the_tile_and_no_other_noise(self):
+        for path in FLOOR_SHADERS:
+            for family in shader_inputs.FAMILIES:
+                with self.subTest(shader=path, family=family):
+                    code = shader_inputs.preprocess(os.path.join(ROOT, path), {}, family)
+                    self.assertEqual(len(re.findall(r"\buniform\s+sampler2D\s+fbm_tile\b", code)), 1)
+                    found = shader_inputs.functions_of(code)
+                    self.assertIn("rock_floor", shader_inputs.reachable(found, ("fragment",)))
+                    rock = shader_inputs.reachable(found, ("rock_floor",))
+                    self.assertIn("fbm_tile_at", rock)
+                    self.assertEqual(sorted(name for name in rock if "noise" in name or name == "road_fbm"), [])
 
 
 class FloorMaterials(unittest.TestCase):
