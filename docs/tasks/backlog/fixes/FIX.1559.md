@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "the floors solve on the landed inputs gives forest 17534-17538 at 31.85, room 96 at 28.80, river 266 at 31.75", "judgement": "a look after the next bake at the falls 265-266 and 266-267, the north bank 715, steps 96-95 and 96-97"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_shores"
 deep_check: "the next bake's step 5 and a look at room 266 and its neighbours"
+implementers: ["Bake", "d869c508-761f-535d-9205-e0d6efccbc04"]
+stage: "in-progress"
+branch: "fix/bank-under-walked-way-1223"
+worktree: "mume3d-bakefaults"
+assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakefaults", "branch": "fix/bank-under-walked-way-1223", "started": "2026-12-23T12:12:08Z"}
 ---
 
 # FIX.1559 — A river lifts the forest beside room 96 by almost 4 units: a bank must not raise land that a walked way places
