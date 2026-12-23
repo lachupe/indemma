@@ -1,7 +1,7 @@
 ---
 id: "FIX.1345"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "A package whose gate got no slot says so, keeps its 
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms in play or a real package"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "356831ce0f36 2026-12-23"
 landed_work: "356831ce0f36"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A package whose gate got no slot says so, keeps its branches and holds the queue"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_land_package.py", "test_landing.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "356831ce0f36 2026-12-23", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1345 — land.sh reports a gate that found no slot (exit 75) as failed tests, so a package can drop good branches for lack of memory
@@ -70,3 +70,14 @@ Implemented on fix/1345-no-slot-package-1222 @ 1f95239c9c, two commits; not land
 ## Handoff after REVIEW-19, 2026-12-22
 
 On fix/1345-no-slot-package-1222 @ 2ddbf22da4. REVIEW-19 mended, origin/main merged. Not landed. (1) A held or waiting line is taken out by a start by hand only when that start names every branch and option of it (`landing_queue.py began -- LINE...`). A line without --alone is left to absorb; any other stays queued and steps.log says what was not named. The put-back and `resume` follow the same rule, so a waiting `--resume NAME FIXBRANCH` is never dropped. Options of an absorbed line that a start cannot take over are said too. (2) A hold job of another pid namespace is left alone while the hold's record shows it still asks (its time is renewed at every look; silent for 10 minutes counts as gone). A held queue whose job is gone gets one notice, from whoever looks next: any call of the queue tool or the machine's beat (tools/status.py). With no beat and no call nobody is told. (3) The held line lies in landing-queue.hold and no longer in landing-queue.txt, so an older landing_queue.py in another worktree cannot start it without its options. Such a copy still knows no hold and starts the lines BEHIND it into the same shortage: queue only from the shared checkout until old worktrees are gone (docs/manual/landing.md, The hold). (4) `hold` cleans the spaces of --sides-probe= and of --rehearsal= alike. Merging with origin/prep/bake1300-1222 (seen at ee8a384855): two conflicts, neither solved by taking a side. - tools/land_package.sh, the attempt record and the `carry=` block: keep THIS branch's side (the printf with `drops %s`, then `carried_options`), and add to the function carried_options, after its --sides-probe line: [[ -z "$rehearsal_warn" ]] || carry+=("--rehearsal=warn:$rehearsal_warn"). Their variable, its two argument cases and phase_preflight merge by themselves. Without that line the reason is lost at the exec of the merged tool and at the put-back. - tests/test_land_package.py, STUBS: keep this branch's godot_slot.sh, run.sh and land.sh lines and THEIR preflight.sh line (it writes $STUB_PREFLIGHT_ARGS). setUp's STUB_PREFLIGHT_ARGS and their new test merge by themselves. - Then run tests.test_land_package and tests.test_landing_queue, and check by hand: `grep -n rehearsal_warn tools/land_package.sh` shows it in carried_options.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_land_package.py, test_landing.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
