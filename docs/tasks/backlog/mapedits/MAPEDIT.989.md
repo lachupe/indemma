@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-989"
 request_id: "4bb6f7bd736a9b84f37bc830f1b4457e"
 requested_at: "2026-11-18T21:42:15Z"
+implementers: ["733d13b3-8928-472e-b467-214d2d491928", "mapedit-989"]
+stage: "in-progress"
+branch: "claude/mapedit-989-b531b4"
+worktree: "mapedit-989-b531b4"
+assignment: {"session": "733d13b3-8928-472e-b467-214d2d491928", "name": "mapedit-989", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-989-b531b4", "branch": "claude/mapedit-989-b531b4", "started": "2026-12-23T18:57:37Z"}
 ---
 
 # MAPEDIT.989 — remove the fence to the south!
