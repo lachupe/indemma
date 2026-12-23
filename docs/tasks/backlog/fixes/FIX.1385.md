@@ -15,7 +15,7 @@ branch: "fix/1385-beside-a-hill-1223"
 worktree: "happy-chaum-46033a"
 assignment: {"session": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf", "name": "FIX.1385: rooms beside a hill", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "happy-chaum-46033a", "branch": "fix/1385-beside-a-hill-1223", "started": "2026-12-23T16:34:45Z"}
 implementers: ["FIX.1385: rooms beside a hill", "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"]
-review: {"reviewer": "Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)", "model": "opus", "day": "2026-12-23", "sha": "84fd77540f97", "verdict": "land", "check": ["test_land_compile.py"], "remaining": "pictures after the bake; odd steps FIX.1584; side pieces FIX.1576", "source": "subagent report to session FIX.1385, 2026-12-23: LAND for 84fd77540f; proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground", "topic": {}, "recorded_by": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"}
+review: {"reviewer": "Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)", "model": "opus", "day": "2026-12-23", "sha": "84fd77540f97", "verdict": "land", "check": ["test_land_compile.py"], "source": "subagent report to session FIX.1385, 2026-12-23: LAND for 84fd77540f; proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground; follow-ups are tickets of their own, FIX.1584 and FIX.1576", "topic": {}, "recorded_by": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"}
 ---
 
 # FIX.1385 — A room whose name only mentions a hill is lifted as the hill itself
@@ -90,4 +90,15 @@ Final tip 84fd77540f, solved again after the review's two corrections (113593 st
 - check: test_land_compile.py
 - remaining: pictures after the bake; odd steps FIX.1584; side pieces FIX.1576
 - source: subagent report to session FIX.1385, 2026-12-23: LAND for 84fd77540f; proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground
+- recorded_by: d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf
+
+## Independent review 2026-12-23 · 84fd77540f97 · Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)
+
+- reviewer: Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)
+- model: opus
+- day: 2026-12-23
+- sha: 84fd77540f97
+- verdict: land
+- check: test_land_compile.py
+- source: subagent report to session FIX.1385, 2026-12-23: LAND for 84fd77540f; proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground; follow-ups are tickets of their own, FIX.1584 and FIX.1576
 - recorded_by: d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf
