@@ -159,7 +159,8 @@ def stand_faults(ends):
 
 
 def lid_faults(ends, floors, rects, land_at):
-    """A way down through the land whose lid is off the lowest land of its opening; `floors` {room: floor} of the rooms the land carries."""
+    """A way down through the land whose lid is off the lowest land of its opening by more than the spot slack and half a step of the land
+    file's half floats; `floors` {room: floor} of the rooms the land carries."""
     held = [(room, end) for room, direction, end in rows(ends) if direction == "down" and end.get("foot_by") == BY_LAND and room in floors]
     if not held:
         return []
@@ -168,8 +169,9 @@ def lid_faults(ends, floors, rects, land_at):
         spots = [frame_of(rects[room]).in_plan((p[0], -p[2])) for p in samples("down", decode(end, "down"))]
         points += [(x, 0.0, -y) for x, y in spots]
     land = np.asarray(land_at(np.asarray(points, np.float64))).reshape(len(held), -1).min(axis=1)
+    slack = SPOT_SLACK + np.spacing(np.abs(land).astype(np.float16)).astype(np.float64) / 2.0
     return ["%s down: its %s's lid at %.2f, the land at %.2f" % (room, end.get("way"), floors[room] + float(end["floor_rise"]), low)
-            for (room, end), low in zip(held, land, strict=True) if abs(floors[room] + float(end["floor_rise"]) - low) > SPOT_SLACK]
+            for (room, end), low, most in zip(held, land, slack, strict=True) if abs(floors[room] + float(end["floor_rise"]) - low) > most]
 
 
 def _inside(box, spot):

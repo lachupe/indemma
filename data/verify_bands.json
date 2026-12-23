@@ -10,7 +10,7 @@
   "way_records": "an exit up or down of the map with no way record, whose record leads to another room, or a way record where the map holds no exit (NO_EXIT) is a defect",
   "way_kinds": "a way, at either of its two ends, whose record holds another kind than its edge's is a defect",
   "ways_on_ground": "a way over the ground that ends off its two rooms or off the drawn land is a defect",
-  "ways_stand": "a way drawn past its room's line, or with no foot and reach on a storey, is a defect",
+  "ways_stand": "a way drawn past its room's line, with no foot and reach on a storey, or a way down whose lid lies off the lowest land of its opening is a defect",
   "ways_arrive": "a traveller arriving off the floor, in a way or far from the mouth is a defect",
   "way_columns": "a way down off the column of the way up it is linked to is a defect",
   "ways_lean": "a climbed way with nothing to lean on that does not stand free is a defect",

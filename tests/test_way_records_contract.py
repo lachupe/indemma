@@ -330,6 +330,15 @@ class ShippedRecords(unittest.TestCase):
         self.assertEqual(lids(10.5, 10.0), [])
         self.assertEqual(lids(12.0, 10.0), ["1 down: its hole's lid at 10.50, the land at 12.00"])
 
+    def test_a_lid_may_differ_from_the_land_by_half_a_step_of_the_lands_half_floats(self):
+        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole", "foot_by": "land", "floor_rise": 0.5,
+               "place": way_encode.gd_native({"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole"})}
+        lids = lambda land, floor: way_rules.lid_faults({"1": {"down": end}}, {"1": floor}, self.RECTS, lambda points: np.full(len(points), land))  # noqa: E731
+        self.assertEqual(lids(133.6, 133.13), [])
+        self.assertEqual(len(lids(133.6, 133.0)), 1)
+        self.assertEqual(lids(10.52, 10.0), [])
+        self.assertEqual(len(lids(10.6, 10.0)), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
