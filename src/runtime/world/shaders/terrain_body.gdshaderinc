@@ -1461,6 +1461,12 @@ void vertex() {
 bool floor_is_street() {
 	return terrain_type == 3 && (culture_floor != 0 || floor_kind == 0 || floor_kind == 4 || floor_kind == 5 || floor_kind == 6 || floor_kind == 9);
 }
+bool floor_is_laid_by_hand() {
+	return terrain_type == 3 && (floor_kind == 1 || floor_kind == 3);
+}
+bool floor_takes_no_setts() {
+	return floor_is_street() || floor_is_laid_by_hand();
+}
 int street_lay(out float scale, out vec3 wear) {
 	scale = 1.0;
 	wear = STREET_WEAR;
@@ -1478,11 +1484,11 @@ int street_lay(out float scale, out vec3 wear) {
 			return ROAD_STONES_STREET_FLAGS;
 		}
 	}
-	return !floor_is_street() && any(greaterThan(road_styles, vec4(2.5))) && road_widths != vec4(0.0) ? road_cobbles_lay() : ROAD_STONES_NONE;
+	return !floor_takes_no_setts() && any(greaterThan(road_styles, vec4(2.5))) && road_widths != vec4(0.0) ? road_cobbles_lay() : ROAD_STONES_NONE;
 }
 vec3 road_material_weights(float style, vec3 bed) {
 	if (style > 2.5) {
-		return floor_is_street() ? bed : vec3(0.0, 0.0, 1.0);
+		return floor_takes_no_setts() ? bed : vec3(0.0, 0.0, 1.0);
 	}
 	return style > 1.5 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
 }
@@ -2196,8 +2202,7 @@ void fragment() {
 			float pass_style = pass == 0 ? style : partner_style;
 			float pass_water = 0.0;
 			vec3 pass_relief = vec3(0.0, 0.0, 0.6);
-			// a paved road over a street laid in stone is that street (floor_is_street()): its floor, its stones' relief
-			bool on_street = pass_style > 2.5 && floor_is_street();
+			bool on_street = pass_style > 2.5 && floor_takes_no_setts();
 			if (on_street) {
 				pass_relief = street_relief;
 			}

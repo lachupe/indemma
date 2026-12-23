@@ -102,7 +102,9 @@ def drawn(shader, style, floor_kind, terrain_type=CITY_GROUND):
     scope = {"terrain_type": terrain_type, "culture_floor": 0, "floor_kind": floor_kind, "pass_style": style, "ground": "the floor",
              **{name: None for name in ("p", "street_at", "SETT_COLOUR", "pixel", "pass_relief", "arm_width", "across", "nearest", "ruts", "pass_water")},
              "road_cobbles_lay": lambda: None, "cobbles": lambda *_given: "setts", "track": lambda *_given: "a track"}
-    scope["floor_is_street"] = lambda: eval(expression(returned(shader, "floor_is_street")), {}, scope)
+    for question in ("floor_is_street", "floor_is_laid_by_hand", "floor_takes_no_setts"):
+        if re.search(r"bool %s\(\)" % question, shader):
+            scope[question] = lambda question=question: eval(expression(returned(shader, question)), {}, scope)
     scope["on_street"] = eval(expression(assigned(shader, "bool on_street")), {}, scope)
     return eval(expression(assigned(shader, "vec3 pass_surface")), {}, scope)
 
@@ -117,6 +119,17 @@ class DrawnFloor(unittest.TestCase):
         for floor in presentation.LAID_STONE:
             with self.subTest(floor):
                 self.assertEqual(drawn(self.shader, self.styles["paved"], self.kinds[floor]), "the floor")
+
+    def test_a_paved_way_over_a_floor_laid_by_hand_draws_the_floor(self):
+        for floor in ("planks", "rushes"):
+            with self.subTest(floor):
+                self.assertEqual(drawn(self.shader, self.styles["paved"], self.kinds[floor]), "the floor")
+
+    def test_a_floor_laid_by_hand_is_not_a_stone_street(self):
+        for floor in ("planks", "rushes"):
+            with self.subTest(floor):
+                scope = {"terrain_type": CITY_GROUND, "culture_floor": 0, "floor_kind": self.kinds[floor]}
+                self.assertFalse(eval(expression(returned(self.shader, "floor_is_street")), {}, scope))
 
     def test_the_check_tells_a_track_and_setts_from_the_floor(self):
         for style in ("trail", "dirt", "gravel"):
