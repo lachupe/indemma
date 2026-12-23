@@ -530,7 +530,9 @@ func player_spot(id: String, came_from: String) -> Vector3:
 
 func cleared_spot(id: String, came_from: String, point: Vector3) -> Vector3:
 	var view: MapRoomView = ports.map.window().view_of(id) if ports.map.window() != null else null
-	return StandClear.clear(view, point, came_from != "up" and came_from != "down")
+	if came_from == "up" or came_from == "down" or view == null:
+		return StandClear.clear(view, point)
+	return StandClear.clear(view, point, func(local: Vector3) -> bool: return FigureFloor.allows(view, local, RoomOccupantsFloor.FEET_RADIUS, [], []))
 
 func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 	if ports.map.catalogue() == null or ports.map.window() == null:

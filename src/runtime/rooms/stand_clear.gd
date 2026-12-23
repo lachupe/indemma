@@ -26,20 +26,20 @@ const META: StringName = &"stand_solids"
 
 ## `point` (the world) where it is clear, else the nearest clear point round it on the room's floor plane; as it is where the room is
 ## not built (a room the body walks into before it streams in), and on a bridge, whose floor is its deck alone: a point moved off the
-## spot there stood beside the deck, over the river. With `off_wells` a spot in the well of a way up or down (RoomExits.in_stairwell())
-## is not clear either, and the point it is moved to is one a figure may stand at (FigureFloor.allows(): in the active area, off the wells).
-static func clear(view: MapRoomView, point: Vector3, off_wells: bool = false) -> Vector3:
+## spot there stood beside the deck, over the river. With `stands_at` (a Callable of a point in the room's own units, true where
+## the body may stand) a spot it refuses is not clear either, and the point it is moved to is one it accepts.
+static func clear(view: MapRoomView, point: Vector3, stands_at: Callable = Callable()) -> Vector3:
 	if view == null or not view.is_inside_tree() or view.bridge:
 		return point
 	var boxes: Array[AABB] = solids(view)
-	if is_free(boxes, point) and not (off_wells and RoomExits.in_stairwell(view, view.to_local(point), RoomOccupantsFloor.FEET_RADIUS)):
+	if is_free(boxes, point) and (stands_at.is_null() or stands_at.call(view.to_local(point))):
 		return point
 	for ring: int in range(1, RINGS + 1):
 		for k: int in range(16):
 			var at: Vector3 = point + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 16.0) * STEP * ring
 			var local: Vector3 = view.to_local(at)
 			if is_free(boxes, at) and absf(local.x) <= IN_ROOM and absf(local.z) <= IN_ROOM \
-					and (not off_wells or FigureFloor.allows(view, local, RoomOccupantsFloor.FEET_RADIUS, [], [])):
+					and (stands_at.is_null() or stands_at.call(local)):
 				return at
 	return point
 
