@@ -6,42 +6,39 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A client that asks gets MUME's bytes both ways, equal to what the stand-in sent, with no pass phrase in them"}
+topic_plan: "self"
+fast_check: "tests/inspector_smoke.gd"
+deep_check: "tools/play_server.py check"
 ---
 
 # FEAT.744 — MUME's bytes as they come, over the connection to the running game and in test sessions
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-23: "you need some access to the direct mume link data, as it comes and without client interference. And sometimes with
+client interference. How did you solve this?" and "How would you add the additional flow? Clients connect using telnet, would it go over gmcp
+for example? Would it be byte exact?" Then, on the plan answered to it (GMCP `Indemma.Wire`, base64, exact but for masked secrets, copied after
+decompression, the same form in test sessions): "Build it".
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+A client connected to the running game can ask for MUME's bytes in both directions as they pass, before the client reads them, and test
+sessions keep the same exact form, so the two can be compared. FEAT.737 gives the packages after MMapper's core and the terminal's text.
+
+Not included: a game connected to a separate MMapper (its bytes are that program's; the client says so); sending raw bytes to MUME.
+Decision: ADR 0534, amended. Two repositories: indemma-libs first (`MumeCore::keepFromMud`, `takeFromMud`), then Indemma.
+
+Fact and owner: client.inspector, `src/runtime/app/game_hands.gd:GameHands`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `flow mume` tells MUME's bytes both ways as GMCP `Indemma.Wire`, `flow all` with the client's packages in order; a client that asks for neither gets neither.
+- Put together by their `at`, the pieces are what MUME sent, byte for byte: telnet, GMCP, broken UTF-8 and NUL included, compression undone.
+- No pass phrase and no account name is in a piece, the login the core sends by itself included; such a piece is marked and keeps its place and size.
+- `#inspect story`, `#inspect wire` and a saved moment hold them.
+- A test session keeps its own exact bytes, and the stand-in's equal those the game reports, with compression on.
+- Nothing is copied while nothing records.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- `tests/inspector_smoke.gd`, `tests/mumecore_godot_smoke.gd`, `tests/client_port_smoke.gd`, `tests/architecture_smoke.gd`, `tests/test_play_server.py`
+- indemma-libs: `TestMumeCore`, `TestNetRobust`
+- Deep: `tools/play_server.py check` (whole-session, its step `exact`) on the test machine. Never on the edit machine.
