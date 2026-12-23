@@ -78,7 +78,7 @@ func check_floor_maps() -> void:
 		var layer: int = int(profile.w)
 		check(layer >= 0 and layer < CoverCodecs.LAYER_COUNT and minf(profile.x, minf(profile.y, profile.z)) > 0.0,
 			"valid layer and nonzero colour reference for %s" % key)
-	check(params == {"floor_kind": 2} and street.get_shader_parameter("floor_kind") == 2, "drawing preserves room floor facts")
+	check(params == {"floor_kind": 2}, "drawing preserves room floor facts")
 	maps.clear()
 	RoomAttach.bind_floor_maps(catalogue, maps)
 	plain = RoomAttach.ground_material(catalogue, params)
@@ -88,9 +88,15 @@ func check_floor_noise() -> void:
 	for terrain_type: int in GroundKinds.TYPES.values():
 		var params: Dictionary = {"terrain_type": terrain_type, "floor_kind": 7}
 		var made := RoomAttach.ground_material(MapCatalogue.new(), params)
+		var names: Array = made.shader.get_shader_uniform_list().map(func(each: Dictionary) -> String: return each["name"])
+		if RoomAttach.is_land_floor(made.shader):
+			check(not String(RoomAttach.FLOOR_NOISE_PARAM) in names and "floor_look" in names, "the dry ground %d reads the prepared pictures, no noise tile" % terrain_type)
+			for key: StringName in FloorSlots.arrays():
+				check(made.get_shader_parameter(key) == FloorSlots.arrays()[key], "ground %d binds %s" % [terrain_type, key])
+			check(params == {"terrain_type": terrain_type, "floor_kind": 7}, "the floor maker keeps the facts of ground %d" % terrain_type)
+			continue
 		check(made.get_shader_parameter(RoomAttach.FLOOR_NOISE_PARAM) == RoomAttach.FLOOR_NOISE, "ground %d reads the prepared noise tile" % terrain_type)
-		check(made.shader.get_shader_uniform_list().any(func(each: Dictionary) -> bool: return each["name"] == String(RoomAttach.FLOOR_NOISE_PARAM)),
-			"the shader of ground %d has the noise tile" % terrain_type)
+		check(String(RoomAttach.FLOOR_NOISE_PARAM) in names, "the shader of ground %d has the noise tile" % terrain_type)
 		check(made.get_shader_parameter("floor_kind") == 7 and params == {"terrain_type": terrain_type, "floor_kind": 7},
 			"the floor maker keeps the facts of ground %d" % terrain_type)
 
