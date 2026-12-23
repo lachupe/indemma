@@ -16,11 +16,8 @@ CODE = "c" * 64
 DATA = "data/world/bake.json=" + "d" * 16
 
 
-def entry(digest, relief=False, asks=(), others=()):
-    out = {"digest": digest, "raw": b"\x01\x02", "asks": [list(a) for a in asks]}
-    if relief:
-        out["relief"] = {"columns": 3, "heights": b"\x00\x00\x80\x3f", "shades": b""}
-    return out
+def entry(digest, asks=(), others=()):
+    return {"digest": digest, "raw": b"\x01\x02", "asks": [list(a) for a in asks]}
 
 
 def room(id_, numbers=None):
@@ -41,11 +38,10 @@ class FloorNumbersKind(unittest.TestCase):
         return numbers_seen
 
     def test_a_room_with_numbers_is_written_by_room(self):
-        held = {**entry("aa", True, [[1, False, "north", "5", ""]]), "others": [entry("bb", asks=[[1, True, "north", "5", ""]])]}
+        held = {**entry("aa", [[1, False, "north", "5", ""]]), "others": [entry("bb", asks=[[1, True, "north", "5", ""]])]}
         self.assertEqual(self.put([room("5", held), room("6")]), {"5"})
         row = self.store.reader().get(kinds.NUMBERS, "5")
         self.assertEqual(row["digest"], "aa")
-        self.assertEqual(row["relief"]["heights"], "0000803f")
         self.assertEqual([other["digest"] for other in row["others"]], ["bb"])
         self.assertIsNone(self.store.reader().get(kinds.NUMBERS, "6"))
 

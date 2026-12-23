@@ -502,11 +502,12 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **8t** (`bake/room_tiles/produce.py`): headless Godot shards run the game's own producers (`RoomFloor`, `GroundProducer`,
   `DressingSite`) over the baked world and hand each room's ground and trees back as Variant bytes, in chunks. Only rooms
   whose stamp differs from their `room_tiles.in` piece are produced (`kept_stamps()`, `:23`).
-- **8t floor numbers** (`room_tiles.floor_numbers`, one row per room): for each drawn land room whose floor needs a picture
-  (road, border, shore or relief), the numbers `FloorNumbers` (`src/shared/rooms/floor_numbers.gd`) takes from the floor
-  record, their SHA-256 digest (the game computes it by the same code), the relief mesh heights, the ground's own asks of the
-  player's knowledge, and one more entry per single other answer that changes the numbers. No step reads the kind yet: `8u`
-  reads it next (rule 1.5 of [the rules of the bake](../contracts/bake-rules.md) lists the gap).
+- **8t floor numbers** (`room_tiles.floor_numbers`, one row per room): for each drawn room, land or water, whose floor needs a
+  picture (road, border, shore or a water floor), the numbers `FloorNumbers` (`src/shared/rooms/floor_numbers.gd`) takes from
+  the ground record before any dressing (`numbers_of_ground_record_before_dressing`), their SHA-256 digest (the game computes
+  it by the same code), the ground's own asks of the player's knowledge, and one more entry per single other answer that
+  changes the numbers. Relief is not in the numbers: its light stays in the shader. No step reads the kind yet: `8u` reads it
+  next (rule 1.5 of [the rules of the bake](../contracts/bake-rules.md) lists the gap).
 - **8tp** (`bake/room_tiles/packed.py`): packs only the tiles that hold a changed room.
 - **8te** (`bake/room_tiles/export.py`): `room_tiles.bin`, written only when the pieces' digest changed.
 - **Traps**: 8t reads the props only inside 8's `overlay.var` (no bridge). It is to become Python (FEAT.586, rule 1.6 of

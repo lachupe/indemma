@@ -134,12 +134,8 @@ def kept_stamps(store, code, data, rooms=None):
 
 def numbers_row(room, held, code, data):
     def shown(entry):
-        row = {"digest": str(entry["digest"]), "raw": bytes(entry["raw"]).hex(),
-               "asks": [[int(a[0]), bool(a[1]), str(a[2]), str(a[3]), str(a[4])] for a in entry["asks"]]}
-        if "relief" in entry:
-            relief = entry["relief"]
-            row["relief"] = {"columns": int(relief["columns"]), "heights": bytes(relief["heights"]).hex(), "shades": bytes(relief["shades"]).hex()}
-        return row
+        return {"digest": str(entry["digest"]), "raw": bytes(entry["raw"]).hex(),
+                "asks": [[int(a[0]), bool(a[1]), str(a[2]), str(a[3]), str(a[4])] for a in entry["asks"]]}
     row = shown(held)
     row["others"] = [shown(other) for other in held["others"]]
     row.update({"code": code, "data": data, "frame": room["frame"], "storey": int(room["storey"]), "cell": [int(c) for c in room["cell"]]})

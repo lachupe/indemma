@@ -2,6 +2,9 @@
 extends "res://tests/test_support.gd"
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const SECRET_WEST: String = "21"
+const SECRET_MIDDLE: String = "22"
+const SECRET_EAST: String = "23"
 const ROOMS: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "4": "INDOORS", "5": "SHALLOW", "6": "CAVERN", "7": "FOREST", "8": "HILLS"}
 
 var failed: bool = false
@@ -16,6 +19,7 @@ func run() -> void:
 	for id: String in ROOMS:
 		LayoutOrder.add_room(catalogue, id, Vector3i(x, 0, 0), ROOMS[id])
 		x += 2
+	add_secret_road(Vector3i(40, 0, 0))
 	overlay = LayoutOrder.empty_overlay()
 	LayoutSpaces.apply_spaces(catalogue.layout, {}, null, {})
 	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up map's layout is baked")
@@ -26,6 +30,20 @@ func run() -> void:
 	another_answer_can_change_the_numbers()
 	print("floor_numbers_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func add_way(id: String, cell: Vector3i, exits: Dictionary) -> void:
+	var built: Dictionary = {}
+	for direction: String in exits:
+		var hidden: bool = str(exits[direction]).begins_with("*")
+		built[direction] = {"flags": ["DOOR", "EXIT"] if hidden else ["EXIT"], "outgoing": [str(exits[direction]).trim_prefix("*")],
+			"door_name": "", "door_flags": ["HIDDEN"] if hidden else [], "fields": {}}
+	catalogue.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
+		"fields": {"terrain": ["ROAD"]}, "exits": built})
+
+func add_secret_road(at: Vector3i) -> void:
+	add_way(SECRET_WEST, at, {"east": SECRET_MIDDLE})
+	add_way(SECRET_MIDDLE, at + Vector3i(1, 0, 0), {"west": SECRET_WEST, "east": "*" + SECRET_EAST})
+	add_way(SECRET_EAST, at + Vector3i(2, 0, 0), {"west": "*" + SECRET_MIDDLE})
 
 func base() -> Dictionary:
 	return {"key": GroundProducer.LAND, "hidden": false, "lift": 0.0, "ground_color": Color(0.3, 0.4, 0.2), "terrain_type": 2,
@@ -39,7 +57,7 @@ func with(extra: Dictionary) -> Dictionary:
 func baked_equals_live() -> void:
 	for id: String in ROOMS:
 		var floor_now: RoomFloor = RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())
-		var live: Dictionary = FloorNumbers.numbers(floor_now)
+		var live: Dictionary = FloorNumbers.numbers_of_ground_record_before_dressing(floor_now)
 		var baked: Variant = bytes_to_var(var_to_bytes(live))
 		check(baked is Dictionary, "%s: the numbers survive the file" % id)
 		check_eq(FloorNumbers.digest(baked as Dictionary), FloorNumbers.digest(live), "%s: the baked digest is the live digest" % id)
@@ -60,10 +78,12 @@ func kinds_need_pictures() -> void:
 	check(FloorNumbers.needs_picture(with({"cell_grounds": cells})), "a different neighbour ground draws a border")
 	check(FloorNumbers.needs_picture(with({"water_near": true})), "a shore needs a picture")
 	check(FloorNumbers.needs_picture(with({"water_edges": Vector4(1.0, 0.0, 0.0, 0.0)})), "a water edge needs a picture")
-	check(FloorNumbers.needs_picture(with({"relief": PackedFloat32Array([0.0, 1.0])})), "a relief floor needs a picture")
+	check(not FloorNumbers.needs_picture(with({"relief": PackedFloat32Array([0.0, 1.0]), "holes": [] as Array[Rect2]})), "a floor with relief alone needs no picture")
+	check(FloorNumbers.needs_picture(with({"key": GroundProducer.WATER, "water_edges": Vector4(1.0, 0.0, 0.0, 0.0)})), "a water floor with a shore needs a picture")
+	check(FloorNumbers.needs_picture(with({"key": GroundProducer.WATER, "bank_lit": true})), "a water floor with a bank needs a picture")
 	check(FloorNumbers.needs_picture(with({"room_scale": Vector2(2.0, 1.0), "road_widths": Vector4(1.0, 0.0, 0.0, 0.0)})), "a stretched room with a road needs a picture")
 	check(not FloorNumbers.needs_picture(with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0), "hidden": true})), "a hidden floor needs none")
-	check(not FloorNumbers.needs_picture(with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0), "key": GroundProducer.WATER})), "a water floor needs none")
+	check(not FloorNumbers.needs_picture(with({"key": GroundProducer.WATER, "hidden": true})), "a hidden water floor needs none")
 
 func numbers_decide_the_digest() -> void:
 	var road: Dictionary = with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0)})
@@ -79,9 +99,11 @@ func numbers_decide_the_digest() -> void:
 	var secret: Dictionary = with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0), "road_offsets": PackedFloat32Array([0.5, 0.0])})
 	check(FloorNumbers.digest(secret) != FloorNumbers.digest(road), "a road offset changes the digest")
 	var relief: Dictionary = with({"relief": PackedFloat32Array([0.0, 1.0, 0.5, 0.2]), "holes": [] as Array[Rect2]})
-	var higher: Dictionary = relief.duplicate()
-	higher["relief"] = PackedFloat32Array([0.0, 1.0, 0.5, 0.9])
-	check(FloorNumbers.digest(relief) != FloorNumbers.digest(higher), "a changed relief changes the digest")
+	check_eq(FloorNumbers.digest(relief), FloorNumbers.digest(base()), "relief is not part of the digest")
+	var wet: Dictionary = with({"key": GroundProducer.WATER, "water_edges": Vector4(1.0, 0.0, 0.0, 0.0), "marsh": 0.2})
+	var wetter: Dictionary = wet.duplicate()
+	wetter["marsh"] = 0.8
+	check(FloorNumbers.digest(wet) != FloorNumbers.digest(wetter), "the marsh of a water floor changes the digest")
 	var propped: Dictionary = props_moved("2")
 	check_eq(propped["after"], propped["before"], "a moved prop keeps the floor's digest")
 
@@ -91,21 +113,29 @@ func props_moved(id: String) -> Dictionary:
 	var rule_was: Callable = overlay.look_rule
 	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, room: String) -> Dictionary:
 		return looks.duplicate(true) if room == id else {}
-	var before: String = FloorNumbers.digest(FloorNumbers.numbers(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
+	var before: String = FloorNumbers.digest(FloorNumbers.numbers_of_ground_record_before_dressing(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
 	looks["props"] = [{"prop": "lamp", "at": [-2.0, -3.0, 0.5]}]
-	var after: String = FloorNumbers.digest(FloorNumbers.numbers(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
+	var after: String = FloorNumbers.digest(FloorNumbers.numbers_of_ground_record_before_dressing(RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())))
 	overlay.look_rule = rule_was
 	return {"before": before, "after": after}
 
 func another_answer_can_change_the_numbers() -> void:
-	var asked: int = 0
-	for id: String in ROOMS:
-		var knowledge := RecordingKnowledge.new()
-		var made: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, id, knowledge))
-		var asks: Array = knowledge.peek()
-		check_eq(knowledge.peek(), asks, "%s: peek keeps the asks" % id)
-		asked += asks.size()
-		for ask: Array in asks:
-			var flipped: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, id, FlippedKnowledge.of(ask)))
-			check(made.is_empty() or flipped.is_empty() or str(flipped["digest"]).length() == 64, "%s: a flipped answer still gives a digest" % id)
-	print("floor_numbers_smoke: %d asks flipped" % asked)
+	var knowledge := RecordingKnowledge.new()
+	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, knowledge)
+	var made: Dictionary = FloorNumbers.entry(ground)
+	var asks: Array = knowledge.peek()
+	check(not made.is_empty(), "the room on a secret road needs a picture")
+	check(asks.size() >= 1, "the room on a secret road asks the player's knowledge")
+	check_eq(knowledge.peek(), asks, "peek keeps the asks")
+	var held: Dictionary = RoomEmit.floor_numbers(catalogue, overlay, SECRET_MIDDLE, ground, asks)
+	var others: Array = held.get("others", [])
+	var changed: int = 0
+	for ask: Array in asks:
+		var flipped: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, FlippedKnowledge.of(ask)))
+		if flipped.is_empty() or str(flipped["digest"]) == str(made["digest"]):
+			continue
+		changed += 1
+		check(others.any(func(other: Dictionary) -> bool: return str(other["digest"]) == str(flipped["digest"])), "a flipped answer's digest is written to others")
+	check(changed >= 1, "a flipped answer gives another digest")
+	check(not others.is_empty(), "others holds the other digests")
+	print("floor_numbers_smoke: %d asks, %d change the numbers" % [asks.size(), changed])

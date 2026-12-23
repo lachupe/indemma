@@ -10,11 +10,10 @@ const PARAMS: PackedStringArray = [
 	"road_widths", "edge_widths", "road_styles", "road_partner_styles", "road_offsets",
 	"land_sides", "land_spanned", "land_spans", "water_edges", "land_cells",
 	"bank_lit", "bank_slopes", "bank_slope_ends", "bank_shades", "bank_shade_ends",
-	"course", "pool", "relief_in_uv2"]
-const RELIEF: PackedStringArray = ["relief", "holes", "edge", "raises", "scale"]
-const ORDER: PackedStringArray = LEADING + PARAMS + RELIEF
+	"course", "pool", "edge_kinds", "marsh", "quay_corners"]
+const ORDER: PackedStringArray = LEADING + PARAMS
 
-static func numbers(room_floor: RoomFloor) -> Dictionary:
+static func numbers_of_ground_record_before_dressing(room_floor: RoomFloor) -> Dictionary:
 	var out: Dictionary = {}
 	if not room_floor.laid:
 		return out
@@ -105,9 +104,9 @@ static func append_floats(out: PackedInt64Array, reals: Array[float]) -> void:
 		out.append(roundi(real * STEP))
 
 static func needs_picture(held: Dictionary) -> bool:
-	if held.is_empty() or bool(held["hidden"]) or str(held["key"]) != GroundProducer.LAND:
+	if held.is_empty() or bool(held["hidden"]):
 		return false
-	return has_road(held) or has_border(held) or has_shore(held) or held.has("relief")
+	return has_road(held) or has_border(held) or has_shore(held) or has_water(held)
 
 static func has_road(held: Dictionary) -> bool:
 	var widths: Vector4 = held.get("road_widths", Vector4.ZERO)
@@ -133,34 +132,11 @@ static func has_shore(held: Dictionary) -> bool:
 	return bool(held.get("water_near", false)) or bool(held.get("bank_lit", false)) or edges != Vector4.ZERO \
 		or sides != Vector4.ZERO or cells != 0
 
-static func relief_heights(room_floor: RoomFloor) -> Dictionary:
-	var inputs: Dictionary = room_floor.input
-	if not room_floor.laid or not inputs.has("relief"):
-		return {}
-	var relief: PackedFloat32Array = inputs["relief"]
-	var holes: Array[Rect2] = []
-	holes.assign(inputs.get("holes", []))
-	var raises: PackedFloat32Array = inputs.get("raises", PackedFloat32Array())
-	var edge: PackedFloat32Array = inputs.get("edge", PackedFloat32Array())
-	var arrays: Array = GroundProducer.relief_arrays(relief, holes, 0.0, raises, edge)
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var heights := PackedFloat32Array()
-	for vertex: Vector3 in vertices:
-		heights.append(vertex.y)
-	var shades := PackedFloat32Array()
-	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2] if arrays[Mesh.ARRAY_TEX_UV2] != null else PackedVector2Array()
-	for pair: Vector2 in uv:
-		shades.append(pair.x)
-	var lines: Array = ReliefMaths.relief_lines(holes)
-	var xs: PackedFloat32Array = lines[0]
-	return {"columns": xs.size(), "heights": heights.to_byte_array(), "shades": shades.to_byte_array()}
+static func has_water(held: Dictionary) -> bool:
+	return str(held["key"]) != GroundProducer.LAND
 
 static func entry(room_floor: RoomFloor) -> Dictionary:
-	var held: Dictionary = numbers(room_floor)
+	var held: Dictionary = numbers_of_ground_record_before_dressing(room_floor)
 	if not needs_picture(held):
 		return {}
-	var out: Dictionary = {"raw": var_to_bytes(held), "digest": digest(held)}
-	var heights: Dictionary = relief_heights(room_floor)
-	if not heights.is_empty():
-		out["relief"] = heights
-	return out
+	return {"raw": var_to_bytes(held), "digest": digest(held)}
