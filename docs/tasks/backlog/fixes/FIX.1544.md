@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Vegetation"
 verification: {"scenario": "No rule names the three bushes; every other place keeps its bush"}
 topic_plan: "self"
 fast_check: "tests/test_asset_names.py"
 deep_check: "props_smoke"
+implementers: ["Vegetation"]
+stage: "in-progress"
+branch: "fix/1544-three-bushes-out-1223"
+worktree: "mume3d-trees-a"
+assignment: {"session": "Vegetation", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-trees-a", "branch": "fix/1544-three-bushes-out-1223", "started": "2026-12-23T08:12:00Z"}
 ---
 
 # FIX.1544 — Take the poor blackthorn, hawthorn and wild rose bushes out; hazel, juniper and bilberry stand there
