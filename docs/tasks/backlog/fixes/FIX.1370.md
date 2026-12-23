@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit worker"
 verification: {"test": "test_named_walls"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_named_walls"
 deep_check: "120206 and 11404 show timber walls after the next bake"
+implementers: ["House kit worker"]
+stage: "in-progress"
+branch: "fix/1370-barn-tree-walls-1223"
+worktree: "mume3d-fix1370"
+assignment: {"session": "House kit worker", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1370", "branch": "fix/1370-barn-tree-walls-1223", "started": "2026-12-23T00:44:07Z"}
 ---
 
 # FIX.1370 — Barns and the insides of trees are drawn with the town's stone kit
