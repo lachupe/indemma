@@ -10,11 +10,11 @@ verification: {"scenario": "Standing at 8778 and 6321 the frame is settled withi
 topic_plan: "self"
 fast_check: "a smoke that counts the standing work of a settled view with unchanged inputs, red on the old behaviour"
 deep_check: "a drawn run at 8778 and 6321 from arrival to reach_settled, before and after, asked of Performance"
-implementers: ["58288bfa-2776-45f4-940f-1e243f4ae67f", "Claude fixer PERF.206", "worker-fixer-PERF.206-3ec33f88"]
+implementers: ["58288bfa-2776-45f4-940f-1e243f4ae67f", "600aa1f2-7b96-4f46-aa5f-1519bc1db401", "Claude fixer PERF.206", "worker-fixer-PERF.206-3ec33f88", "worker-fixer-PERF.206-ed06f680"]
 stage: "in-progress"
 branch: "perf/206-forest-standing"
 worktree: "mume3d-roomring"
-assignment: {"session": "worker-fixer-PERF.206-3ec33f88", "name": "Claude fixer PERF.206", "machine": "archalpha", "worktree": "mume3d-roomring", "branch": "perf/206-forest-standing", "started": "2026-12-22T08:07:49Z"}
+assignment: {"session": "worker-fixer-PERF.206-ed06f680", "name": "Claude fixer PERF.206", "machine": "archalpha", "worktree": "mume3d-roomring", "branch": "perf/206-forest-standing", "started": "2026-12-23T08:19:17Z"}
 ---
 
 # PERF.206 — The forest's standing frame: 26 to 37 ms while the graphics card needs 7 to 10
