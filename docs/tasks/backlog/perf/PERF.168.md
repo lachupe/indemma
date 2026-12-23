@@ -11,11 +11,12 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "A test over every room of the shipped map"
 deep_check: "The next shared bake and the map tests"
 worker_size: "large"
-implementers: ["4f4a5afe-0022-41a6-8fa0-daefc59ac77b", "Claude fixer PERF.168", "a536ce7e-3d90-481f-becc-8c64663e9101", "worker-fixer-PERF.168-16169cfb", "worker-fixer-PERF.168-a91bff25"]
 stage: "in-progress"
 branch: "perf/168-room-table-packed"
 worktree: "mume3d-roomtable"
 assignment: {"session": "worker-fixer-PERF.168-a91bff25", "name": "Claude fixer PERF.168", "machine": "archalpha", "worktree": "mume3d-roomtable", "branch": "perf/168-room-table-packed", "started": "2026-12-22T01:54:17Z"}
+implementers: ["4f4a5afe-0022-41a6-8fa0-daefc59ac77b", "Claude fixer PERF.168", "a536ce7e-3d90-481f-becc-8c64663e9101", "worker-fixer-PERF.168-16169cfb", "worker-fixer-PERF.168-a91bff25"]
+review: {"reviewer": "sonnet-reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "b7951ef6d396", "verdict": "land", "check": ["room_table_smoke", "room_table_parts_smoke", "test_map_table.py", "test_room_table_readers.py"], "measured": "map stage 497/525 to 378/348 ms and load peak 400 to 75 MB against main 89cca6448a (heap 376 to 53 MB)", "remaining": "delete the unused RoomTable.holding(); rules version in map.var's head not built; next baked package writes map.var; topic tour lines are outside this slice", "source": "<storage>/perf/world-store-1221/perf168/review-land.md", "topic": {}, "recorded_by": "worker-reviewer-PERF.168-09022bb7"}
 ---
 
 # PERF.168 — The room table as one packed file behind the typed readers (ADR world store, step 2)
@@ -184,3 +185,16 @@ Unverified: the gate; no full round on b7951ef6d3; exported build not run
 ## Taken up again, and what it gives in speed, 2026-12-22
 
 The user: 'This was not only ram work, you said packed tables allow faster access'. True of the reads. For building rooms the gain is small: Evidence: 2,997 rooms built with every read timed, 2026-12-11 (<storage>/perf/tiles-1210/s6c/probe2-4.log, BuildClock): room table reads (catalogue.field, exits_of) 0.15 to 0.21 % of the build time, layout reads (beside, cell_of, frame_of) 2.6 to 2.8 %, the ground piece 70 to 71 %. Only the wrapped accessors are timed, direct reads of rooms[...] are not. So the speed shows where the whole table is walked (routes, scans at a change of place) and at the start's map stage, not in the frame rate.
+
+## Independent review 2026-12-23 · b7951ef6d396 · sonnet-reviewer
+
+- reviewer: sonnet-reviewer
+- model: sonnet
+- day: 2026-12-23
+- sha: b7951ef6d396
+- verdict: land
+- check: room_table_smoke, room_table_parts_smoke, test_map_table.py, test_room_table_readers.py
+- measured: map stage 497/525 to 378/348 ms and load peak 400 to 75 MB against main 89cca6448a (heap 376 to 53 MB)
+- remaining: delete the unused RoomTable.holding(); rules version in map.var's head not built; next baked package writes map.var; topic tour lines are outside this slice
+- source: <storage>/perf/world-store-1221/perf168/review-land.md
+- recorded_by: worker-reviewer-PERF.168-09022bb7
