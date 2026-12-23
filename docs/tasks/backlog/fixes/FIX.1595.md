@@ -6,23 +6,26 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The window counts as building until the envelope's queued job is taken up"}
+topic_plan: "self"
+fast_check: "place_envelope_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1595 — PlaceEnvelope has a job queue but never reports its work, so a place can count as drawn too early
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-23: "PlaceEnvelope has a job queue but never reports its work, so a place can count as drawn too early".
+Outcome: PlaceEnvelope answers WindowHook.building() from its queue. Nothing drawn changes.
+Depends on: none
+Constraints: the WindowHook contract (src/runtime/world/window_hook.gd)
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- While PlaceEnvelope has a wanted job queued or not taken up, its `building()` and with it `MapWindow.building()` say true; after the job is taken up they say false.
+- Jobs of an earlier window that were bumped do not count.
 
 ## Validation
 
