@@ -850,3 +850,5 @@ thing_sounds_smoke fast
 room_around_smoke fast
 rules_roundtrip_smoke fast
 figure_states_smoke fast
+drag_release_smoke fast
+capture_setup_smoke fast
