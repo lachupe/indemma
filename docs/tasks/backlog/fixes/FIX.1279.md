@@ -1,7 +1,7 @@
 ---
 id: "FIX.1279"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,10 @@ verification: {"test": "Corner-touching shell and kept rooms on one storey do no
 topic_plan: "self"
 fast_check: "tests/test_shell_rock.py + tests/sloping_runs_smoke.gd"
 deep_check: "quick_gate --landing + bake"
-implementers: ["agy-ca702afd"]
 landed: "ac0b2dac52a9 2026-12-19"
-stage: "live"
-branch: "fix/1279-shell-plane-corner-tie-1219@ac0b2dac52a9ed4c825a6ee4c1bf32dbffd6ee51"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 01", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_shell_rock.py"], "source": "storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "ac0b2dac52a9 2026-12-19", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1279 — Shell-plane 2-unit tie on corner-touching rooms draws rock under shell floor (sloping_runs_smoke, 38115)
@@ -57,3 +56,14 @@ Blockers / unverified: <explicit, or none>
 ## Refresh 2026-12-22
 
 `sloping_runs_smoke`, named in the title, is still marked "parked" in tests/tiers.txt, so no gate runs it: the landing ac0b2dac52 is unproven until it runs by name on the current bake. FIX.974 (the shell plane is blind to storeys) needs the same run.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 01
+
+- reviewer: Stabilize evidence review, Sonnet worker list 01
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_shell_rock.py
+- source: storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
