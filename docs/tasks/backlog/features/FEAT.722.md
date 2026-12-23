@@ -1,7 +1,7 @@
 ---
 id: "FEAT.722"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "#inspect shows what the attach shows, link up or dow
 topic_plan: "self"
 fast_check: "tests/client_verbs_smoke.gd"
 deep_check: "quick_gate with the inspector's stand-in test"
-implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client", "Client session, UX & UI track session", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
 landed: "06b525d626ba 2026-12-23"
 landed_work: "ca0eda53cd66"
-review: {"reviewer": "fresh reviewer agents (indemma-reviewer), three rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "4c7db895513c", "verdict": "land", "check": ["client_inspect_smoke"], "source": "side-session notes: review-722.md (HOLD, then LAND after db37e5c439), review-deltas-1222.md section 5; since then merges of the reviewed stack and Developer page, and one help word the review asked for", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "landed": "06b525d626ba 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 4c7db895513c) \u00b7 planned: scenario \u00b7 #inspect shows what the attach shows, link up or down"
+implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client", "Client session, UX & UI track session", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer), last look", "model": "sonnet", "day": "2026-12-23", "sha": "ca0eda53cd66", "verdict": "land", "check": ["client_inspect_smoke"], "source": "side-session notes: review-722-final-1223.md; rounds before: review-722.md, review-deltas-1222.md section 5", "landed": "06b525d626ba 2026-12-23", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
+closed: "2026-12-23"
 ---
 
 # FEAT.722 — #inspect: read the game's inspector from the built-in client, and #gd's value for the attach
@@ -64,4 +63,15 @@ Independent delta review 2026-12-22 at 4c7db895513cc303482c6336e4514fa67bcea5c0:
 - verdict: land
 - check: client_inspect_smoke
 - source: side-session notes: review-722.md (HOLD, then LAND after db37e5c439), review-deltas-1222.md section 5; since then merges of the reviewed stack and Developer page, and one help word the review asked for
+- recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
+
+## Independent review 2026-12-23 · ca0eda53cd66 · fresh reviewer agent (indemma-reviewer), last look
+
+- reviewer: fresh reviewer agent (indemma-reviewer), last look
+- model: sonnet
+- day: 2026-12-23
+- sha: ca0eda53cd66
+- verdict: land
+- check: client_inspect_smoke
+- source: side-session notes: review-722-final-1223.md; rounds before: review-722.md, review-deltas-1222.md section 5
 - recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
