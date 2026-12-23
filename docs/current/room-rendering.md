@@ -45,7 +45,7 @@ how large is in [map-layout.md](map-layout.md); its floor and the ground under i
 | node | the view made, put in the tree and placed |
 | plan | the room's facts read from its plan (`RoomPlans`), or worked out where it has none |
 | facts | palette, roads, layout facts the build still reads itself |
-| ground | `MapTerrain.build()`: the floor, its material, what grows on it |
+| ground | `MapTerrain.build()`: the floor's facts on the view, the floor node and its material where the floor is drawn, what grows on it |
 | steps | the floors across the sides, a tree's deck and trunk |
 | side_facts, sides | per side: its pieces, what bounds it, its door; then the wall, hedge, rock or band, its face, its doorway |
 | markers | the exit's marker and the grid's guide |
@@ -193,7 +193,11 @@ along the row. `RoomAttach.floor_shader()` picks a floor's shader by its
 `terrain_water.gdshader` for open water, shallows and rapids (4 to 6), `terrain_bottom.gdshader` for the sea bottom (7). All
 three share `terrain_body.gdshaderinc`. `RoomAttach.ground_material()` makes the material and binds the noise tile the rock is
 drawn from (`assets/noise/fbm_tile.png`, built by `tools/fbm_tile.py`). [ground-and-ways.md](ground-and-ways.md) has
-the edges between floors and land.
+the edges between floors and land. A floor the player never sees (the record's `hidden`, water on painted land, or a room under the
+baked cave shell) gets no `TerrainSurface` node and no material: `RoomAttach.ground()` keeps its facts on the view (`floor_inputs`,
+`floor_laid`, `floor_undrawn`, `floor_transform`), which swimming, footing, borders, hedges, the soil skirt and the floor-kind dressing
+read, and `RoomAttach.set_floor_fact()` is the one writer of a fact after the build (dictionary and material together). A relief floor
+keeps its mesh in the `floor_mesh` meta for heights; a flat `hidden` floor of a stored room has no mesh made (`RoomFill.ground_sink()`).
 
 ## Doors
 

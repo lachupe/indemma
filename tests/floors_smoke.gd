@@ -247,7 +247,7 @@ static func floor_material(view: MapRoomView) -> ShaderMaterial:
 	for child: Node in RoomGroundFrame.ground_node(view).get_children():
 		if str(child.name).begins_with("TerrainSurface") and child is MeshInstance3D:
 			return (child as MeshInstance3D).material_override as ShaderMaterial
-	return RoomAttach.ground_material(null, view.floor_inputs) if view.floor_undrawn else null
+	return null
 
 ## The rectangle a floor blends by whose ground is `ground`, or zero.
 static func rect_holding(material: ShaderMaterial, ground: Color) -> Vector4:
