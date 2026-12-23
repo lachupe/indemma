@@ -1233,7 +1233,7 @@ def water_reaches(C, h, say=print, pieces=None):
         land = np.where(wet, np.minimum(land, f16_down(target)), land)
         shore_in = wet & (sdw > -SHORE_BAND) & (np.abs(land - f16_down(target)) < SHORE_SET)
         land = np.where(shore_in, f16_down(target), land)
-        land = fall_beds.under_water_bed(np.where(waded & wet, f16_down(lev - SHORE_LEAST), land), C, wet, lambda r: _rect_raster(r, win), lev, stats)
+        land = fall_beds.under_water_bed(np.where(waded & wet, f16_down(lev - SHORE_LEAST), land), C, wet, Iw, Jw, lev, stats)
         need = np.full((H, W), -np.inf, np.float32)
         near_core = np.zeros((H, W), bool)
         for dy, dx in N8:

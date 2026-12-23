@@ -6,6 +6,8 @@ import numpy as np
 
 from bake.shared import land_mask
 from bake.shared.common import f16_down
+from bake.shared.grid import CELL_UNITS, UNIT, east_cells, north_cells
+from bake.shared.noise import value_noise
 
 PLUNGE_PER_DROP = 0.3
 PLUNGE_MOST = 2.5
@@ -75,13 +77,34 @@ def lip_beds(h, final, doc, parted, count, origin=(0, 0)):
     return raised
 
 
-def under_water_bed(land, C, wet, raster, lev, stats):
+UNDER_SLOPE = 0.4
+UNDER_WANDER_LEAST = 1.0
+UNDER_WANDER = 8.0
+UNDER_WANDER_POINTS = 3.5
+
+
+def under_water_reach(lift):
+    """How far (fine points) past its rect a room under the water `lift` under it can shape the bed (under_water_bed())."""
+    return int(np.ceil((UNDER_WANDER_LEAST + UNDER_WANDER + abs(float(lift)) / UNDER_SLOPE) / UNIT))
+
+
+def under_water_bed(land, C, wet, I, J, lev, stats):
     """`land` let down to the bed under the rooms under the water (C.under_water, bake/land/fine.py under_water_of(): 110719 Sunken Wreck on
-    110683 Shallow Gulf): on the water's points inside each one's rect (`raster`(rects) > 0) no higher than its stand, the water's level `lev`
-    and its lift (water_bake.water_reaches(), after the wading). Counts the points into stats["under_water_bed"]."""
+    110683 Shallow Gulf): on the water's points inside each one's rect no higher than its stand, the water's level `lev` and its lift
+    (water_bake.water_reaches(), after the wading), and outside it no higher than that rising UNDER_SLOPE a unit from a flat bed's edge
+    UNDER_WANDER_LEAST to UNDER_WANDER_LEAST + UNDER_WANDER units past the rect, wandering: no pit cut on the cell's lines (FIX.1376).
+    I, J: the points' global columns and rows. Counts the points lowered into stats["under_water_bed"]."""
+    under = list((getattr(C, "under_water", None) or {}).values())
+    if not under:
+        return land.astype(np.float32)
+    x, y = east_cells(C.box, I), north_cells(C.box, J)
+    edge = UNDER_WANDER_LEAST + UNDER_WANDER * value_noise(I / UNDER_WANDER_POINTS + 31.7, J / UNDER_WANDER_POINTS + 8.9)
     bed = np.full(wet.shape, np.inf, np.float32)
-    for u in (getattr(C, "under_water", None) or {}).values():
-        inside = wet & (raster([tuple(u["rect"])]) > 0)
-        bed = np.where(inside, np.minimum(bed, f16_down(lev + float(u["lift"]))), bed).astype(np.float32)
-    stats["under_water_bed"] += int(np.isfinite(bed).sum())
+    for u in under:
+        west, south, width, height = u["rect"][:4]
+        d = np.hypot(np.maximum(np.maximum(west - x, x - west - width), 0.0),
+                     np.maximum(np.maximum(south - y, y - south - height), 0.0)) * CELL_UNITS
+        want = f16_down(lev + float(u["lift"]) + UNDER_SLOPE * np.maximum(d - edge, 0.0))
+        bed = np.where(wet, np.minimum(bed, want), bed).astype(np.float32)
+    stats["under_water_bed"] += int((bed < land).sum())
     return np.minimum(land, bed).astype(np.float32)
