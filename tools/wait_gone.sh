@@ -39,7 +39,7 @@ alive() {
   [[ -n "$pattern" ]] || return 1
   for pid in $(pgrep -f -- "$pattern"); do
     [[ "$mine" == *" $pid "* ]] && continue
-    tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'wait_gone\.sh' && continue
+    grep -q 'wait_gone\.sh' <(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null) && continue
     return 0
   done
   return 1
