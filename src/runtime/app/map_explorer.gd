@@ -1097,4 +1097,5 @@ func _notification(what: int) -> void:
 		if main_menu != null: main_menu.release()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		input_controller.cancel_holds()
+		rig.lose_pointer()
 
