@@ -49,8 +49,9 @@ import json
 import os
 import sys
 
-from bake.shared import mapxml
+from bake.shared import mapxml, side_key
 from bake.shared import paths as store_paths
+from bake.side_pieces.gap_rule import CLOSE_H, GAP_MOST
 ROOT = store_paths.ROOT
 
 SIDES = ("west", "north", "east", "south")
@@ -88,7 +89,6 @@ def side_header(path: str) -> dict:
 
 SOFT_MESHES = {"mound", "scree", "stone", "tuft", "reed", "snow", "ice", "cobble", "step", "rubble", "mouth", "lintel", "crown", "limb"}
 STACK_MESHES = {"block", "wall"}
-CLOSE_H, GAP_MOST = 1.0, 0.9          # bake/side_pieces/gap_rule.py: a closing piece's height, the widest walkable gap
 
 
 KIT_ROLES = {"kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", "kit_lining"}
@@ -149,7 +149,7 @@ def soft_closed(pieces_path: str, table: dict, coords: dict) -> dict:
         key = head["edges"][ei]
         if kinds.get(key) != "closed" or key in skip:
             continue
-        room, way = key.split("|")[0].split(":")
+        room, way = side_key.sides_of(key)[0]
         if room in moved or room not in coords or way not in SIDES:
             continue
         cx, cy = 16 * coords[room][0], 16 * coords[room][1]
@@ -187,7 +187,7 @@ def shown_leaf(door: dict) -> str:
     return FOUND_AS.get(str(door.get("found_leaf") or ""), "") or str(door.get("leaf") or "")
 
 
-HAND_OR_TOWN = ("states", "city draws", "town or village", "carries its own doors", "look inlay")
+HAND_OR_TOWN = ("states", "town or village", "carries its own doors", "look inlay")
 
 
 def across(edge: dict | None, targets: list) -> bool:
@@ -278,10 +278,12 @@ def census(map_path: str, world: str) -> dict:
         if face in faces and not faces[face][0]:
             faces[face] = ("a_wall_and_door", walled[face]) + faces[face][2:]
     for key in sorted(soft, key=lambda k: -soft[k]):
-        rows.append(["d_soft_closed", key.split(":")[0], key.split(":")[1].split("|")[0], key.split("|")[1].split(":")[0], "", "", "", "",
+        (room, way), *across = side_key.sides_of(key)
+        rows.append(["d_soft_closed", room, way, across[0][0] if across else "", "", "", "", "",
                      "closed", "soft-only span %.1f" % soft[key]])
     for key in sorted(open_sides):
-        rows.append(["d_open_no_exit", key.split(":")[0], key.split(":")[1].split("|")[0], "", "", "", "", "", "closed", json.dumps(open_sides[key])[:80]])
+        room, way = (side_key.sides_of(key) or [("", "")])[0]
+        rows.append(["d_open_no_exit", room, way, "", "", "", "", "", "closed", json.dumps(open_sides[key])[:80]])
     return {"counts": {c: (counts.get(c, 0) if c != "b_sunk" and counts.get(c, 0) >= 0 else "-") for c in CLASSES}, "rows": rows, "faces": faces,
             "doors": sum(1 for f in faces.values() if "DOOR" in f[2]["flags"]), "exits": len(faces)}
 

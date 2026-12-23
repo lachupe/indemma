@@ -125,7 +125,7 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "other",
-					"picture": "",
+					"picture": "lhun-centre-valley-scenes",
 					"sides": [
 						"west"
 					],
@@ -142,7 +142,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-centre-grey-havens",
 					"sides": [
 						"any"
 					],
@@ -158,7 +158,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-tall-portrait-mayor",
 					"sides": [
 						"any"
 					],
@@ -174,7 +174,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "hills-tall-foreign-carving-a",
 					"sides": [
 						"all"
 					],
@@ -202,7 +202,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-frieze-battle-line",
 					"sides": [
 						"west"
 					],
@@ -214,7 +214,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "stone-plaque-worn-lines",
 					"sides": [
 						"all"
 					],
@@ -230,7 +230,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-battle-charge",
 					"sides": [
 						"any"
 					],
@@ -302,11 +302,14 @@
 					"cover": "band",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-slashed-lord",
 					"sides": [
 						"all"
 					],
-					"quote": "the entire passageway is lined with the slashed portraits of the original inhabitants of the castle"
+					"quote": "the entire passageway is lined with the slashed portraits of the original inhabitants of the castle",
+					"also": [
+						"man-tall-slashed-lady"
+					]
 				}
 			]
 		},
@@ -318,7 +321,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -334,7 +337,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -350,7 +353,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-tall-pillar-runes",
 					"sides": [
 						"any"
 					],
@@ -424,7 +427,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "dunlending",
-					"picture": "",
+					"picture": "dunland-tall-red-handprints",
 					"sides": [
 						"any"
 					],
@@ -468,12 +471,15 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "evil",
-					"picture": "",
+					"picture": "barrow-centre-black-striped-meadow",
 					"sides": [
 						"all"
 					],
 					"wish": "Light colourful nature scenery fresco, mostly overpainted with vertical black stripes",
-					"quote": "The walls, initially painted with light and colourful scenery of the nature, have now been painted with vertical stripes of black"
+					"quote": "The walls, initially painted with light and colourful scenery of the nature, have now been painted with vertical stripes of black",
+					"also": [
+						"barrow-frieze-black-striped-forest"
+					]
 				}
 			]
 		},
@@ -485,7 +491,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-gentleman",
 					"sides": [
 						"north"
 					],
@@ -703,7 +709,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-relief-craftsmen",
 					"sides": [
 						"all"
 					],
@@ -720,7 +726,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-centre-beleriand",
 					"sides": [
 						"east"
 					],
@@ -731,7 +737,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-centre-hithlum",
 					"sides": [
 						"west"
 					],
@@ -764,12 +770,15 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-mosaic-lord",
 					"sides": [
 						"all"
 					],
 					"wish": "Mosaics of semi-precious stones forming Dwarven lords and heroes, eyes of shining rubies, looking down",
-					"quote": "The walls are covered in mosaics of semi-precious stones, forming images of Dwarven lords and heroes"
+					"quote": "The walls are covered in mosaics of semi-precious stones, forming images of Dwarven lords and heroes",
+					"also": [
+						"dw-tall-mosaic-hero"
+					]
 				}
 			]
 		},
@@ -812,7 +821,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-river-valley",
 					"sides": [
 						"any"
 					],
@@ -828,7 +837,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-relief-great-battle",
 					"sides": [
 						"north"
 					],
@@ -856,7 +865,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-river-valley",
 					"sides": [
 						"east"
 					],
@@ -891,7 +900,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "evil",
-					"picture": "",
+					"picture": "angmar-frieze-angular-runes",
 					"sides": [
 						"all"
 					],
@@ -916,7 +925,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-treasure-still-life",
 					"sides": [
 						"all"
 					],
@@ -932,18 +941,21 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-battle-charge",
 					"sides": [
 						"all"
 					],
-					"quote": "Several large paintings depicting great battles, long since forgotten adorn the walls"
+					"quote": "Several large paintings depicting great battles, long since forgotten adorn the walls",
+					"also": [
+						"man-frieze-battle-line"
+					]
 				},
 				{
 					"medium": "framed_painting",
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-galador",
 					"sides": [
 						"east"
 					],
@@ -997,12 +1009,16 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-history-crown-of-stars",
 					"sides": [
 						"all"
 					],
 					"wish": "carved panels of important events from the history of Durin's folk",
-					"quote": "carvings of important events of the history of the people of Durin"
+					"quote": "carvings of important events of the history of the people of Durin",
+					"also": [
+						"dw-tall-history-durin-awakes",
+						"dw-tall-history-delving"
+					]
 				}
 			]
 		},
@@ -1014,7 +1030,7 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "other",
-					"picture": "",
+					"picture": "lhun-frieze-stories-of-old",
 					"sides": [
 						"all"
 					],
@@ -1031,7 +1047,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-ship-in-storm",
 					"sides": [
 						"any"
 					],
@@ -1047,7 +1063,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-frieze-hobbiton-fields",
 					"sides": [
 						"all"
 					],
@@ -1063,7 +1079,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "hills-tall-foreign-carving-b",
 					"sides": [
 						"all"
 					],
@@ -1091,7 +1107,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-angmar-storms-city",
 					"sides": [
 						"any"
 					],
@@ -1107,11 +1123,14 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-slashed-lady",
 					"sides": [
 						"any"
 					],
-					"quote": "Along the walls are pictures of past rulers of the castle, their faces long lost from the many slashes"
+					"quote": "Along the walls are pictures of past rulers of the castle, their faces long lost from the many slashes",
+					"also": [
+						"man-tall-slashed-lord"
+					]
 				}
 			]
 		},
@@ -1123,11 +1142,14 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-tall-portrait-matron",
 					"sides": [
 						"all"
 					],
-					"quote": "On the walls are paintings of men and women attired in fancy halfling clothes"
+					"quote": "On the walls are paintings of men and women attired in fancy halfling clothes",
+					"also": [
+						"shire-tall-portrait-gentlehobbit"
+					]
 				}
 			]
 		},
@@ -1155,11 +1177,14 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-tall-elendil-narsil",
 					"sides": [
 						"any"
 					],
-					"quote": "More portraits, this time of the Dunedain Kings, are in view on the walls; Elendil, and his remarkable son, Isildur"
+					"quote": "More portraits, this time of the Dunedain Kings, are in view on the walls; Elendil, and his remarkable son, Isildur",
+					"also": [
+						"arnor-tall-portrait-isildur"
+					]
 				}
 			]
 		},
@@ -1171,7 +1196,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "orcish",
-					"picture": "",
+					"picture": "orc-frieze-goblin-chieftains",
 					"sides": [
 						"any"
 					],
@@ -1191,7 +1216,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-centre-numenor-map",
 					"sides": [
 						"west"
 					],
@@ -1208,7 +1233,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -1229,7 +1254,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "elf-tall-pillar-runes",
 					"sides": [
 						"any"
 					],
@@ -1270,7 +1295,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-frieze-defaced-ships",
 					"sides": [
 						"any"
 					],
@@ -1291,11 +1316,15 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "elf-tall-portrait-elf-lord",
 					"sides": [
 						"any"
 					],
-					"quote": "The walls are decorated with paintings, a few portraits and one landscape"
+					"quote": "The walls are decorated with paintings, a few portraits and one landscape",
+					"also": [
+						"elf-tall-portrait-elf-lady",
+						"elf-centre-rivendell-valley"
+					]
 				}
 			]
 		},
@@ -1307,7 +1336,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "rhudaur-frieze-crypt-battle",
 					"sides": [
 						"all"
 					],
@@ -1376,7 +1405,7 @@
 					"cover": "whole_wall",
 					"height": "eye_level",
 					"culture": "orcish",
-					"picture": "",
+					"picture": "orc-frieze-crimson-runes",
 					"sides": [
 						"all"
 					],
@@ -1397,7 +1426,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-relief-worn",
 					"sides": [
 						"all"
 					],
@@ -1480,7 +1509,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-centre-mine-workings",
 					"sides": [
 						"east"
 					],
@@ -1582,7 +1611,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-treasure-still-life",
 					"sides": [
 						"any"
 					],
@@ -1598,7 +1627,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-tall-portrait-gentlehobbit",
 					"sides": [
 						"west"
 					],
@@ -1609,7 +1638,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-frieze-carved-pine-branch",
 					"sides": [
 						"west"
 					],
@@ -1638,7 +1667,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-river-valley",
 					"sides": [
 						"any"
 					],
@@ -1654,13 +1683,16 @@
 					"cover": "between_columns",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-relief-hammer-hero",
 					"sides": [
 						"north",
 						"south"
 					],
 					"wish": "dwarven heroes in battle wielding huge axes and war-hammers, carved between the pillars",
-					"quote": "Along the walls between the pillars are carvings of dwarven heroes, shown in battle wielding huge axes and war-hammers"
+					"quote": "Along the walls between the pillars are carvings of dwarven heroes, shown in battle wielding huge axes and war-hammers",
+					"also": [
+						"dw-tall-relief-axe-hero"
+					]
 				}
 			],
 			"props_off": [
@@ -1675,12 +1707,15 @@
 					"cover": "between_columns",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-tall-numenor-downfall",
 					"sides": [
 						"all"
 					],
 					"wish": "painted sorrow of Numenor between the pillars of a white marble tower room",
-					"quote": "Between the pillars are several paintings, each one was painted directly onto the walls"
+					"quote": "Between the pillars are several paintings, each one was painted directly onto the walls",
+					"also": [
+						"arnor-tall-numenor-ships-flee"
+					]
 				}
 			]
 		},
@@ -1692,7 +1727,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-centre-relief-mourning",
 					"sides": [
 						"north"
 					],
@@ -1713,7 +1748,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "hills-tall-foreign-carving-b",
 					"sides": [
 						"any"
 					],
@@ -1729,7 +1764,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-tall-flower-garden",
 					"sides": [
 						"west"
 					],
@@ -1745,7 +1780,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-centre-giants-filthied",
 					"sides": [
 						"any"
 					],
@@ -1766,7 +1801,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-farm-cattle",
 					"sides": [
 						"east"
 					],
@@ -1782,7 +1817,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "arnor-centre-annuminas",
 					"sides": [
 						"all"
 					],
@@ -1799,7 +1834,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-portrait-gentleman",
 					"sides": [
 						"north"
 					],
@@ -1815,11 +1850,14 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-regal-woman",
 					"sides": [
 						"east"
 					],
-					"quote": "two enormous portraits adjacent to the door"
+					"quote": "two enormous portraits adjacent to the door",
+					"also": [
+						"man-tall-portrait-gentleman"
+					]
 				}
 			]
 		},
@@ -1852,7 +1890,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "hills-tall-foreign-carving-a",
 					"sides": [
 						"east"
 					],
@@ -1869,7 +1907,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-crude-high-tower",
 					"sides": [
 						"west"
 					],
@@ -1906,7 +1944,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "hills-tall-foreign-carving-a",
 					"sides": [
 						"all"
 					],
@@ -1933,11 +1971,14 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "hobbit",
-					"picture": "",
+					"picture": "shire-centre-family-group",
 					"sides": [
 						"any"
 					],
-					"quote": "some pictures show the members of the family"
+					"quote": "some pictures show the members of the family",
+					"also": [
+						"shire-tall-portrait-matron"
+					]
 				}
 			],
 			"props_to": {
@@ -1952,7 +1993,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-reclining-lady",
 					"sides": [
 						"all"
 					],
@@ -2000,7 +2041,7 @@
 					"cover": "small",
 					"height": "upper",
 					"culture": "evil",
-					"picture": "",
+					"picture": "angmar-frieze-angular-runes",
 					"sides": [
 						"any"
 					],
@@ -2017,12 +2058,15 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-tall-portrait-elf-lord",
 					"sides": [
 						"north",
 						"south"
 					],
-					"quote": "On the red velvet-covered walls you notice some portraits of great elves"
+					"quote": "On the red velvet-covered walls you notice some portraits of great elves",
+					"also": [
+						"elf-tall-portrait-elf-lady"
+					]
 				}
 			]
 		},
@@ -2034,7 +2078,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "orcish",
-					"picture": "",
+					"picture": "orc-frieze-goblin-chieftains",
 					"sides": [
 						"all"
 					],
@@ -2067,7 +2111,7 @@
 					"cover": "small",
 					"height": "floor_to_ceiling",
 					"culture": "other",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -2155,7 +2199,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "orcish",
-					"picture": "",
+					"picture": "orc-centre-skull-carving",
 					"sides": [
 						"east"
 					],
@@ -2189,7 +2233,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "rhudaur-frieze-crypt-battle",
 					"sides": [
 						"all"
 					],
@@ -2226,7 +2270,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-frieze-fornost-rebuilding",
 					"sides": [
 						"all"
 					],
@@ -2242,7 +2286,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-mosaic-industry",
 					"sides": [
 						"west",
 						"south"
@@ -2296,7 +2340,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-centre-relief-mourning",
 					"sides": [
 						"north",
 						"south"
@@ -2314,7 +2358,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-relief-axe-hero",
 					"sides": [
 						"south"
 					],
@@ -2417,7 +2461,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "evil",
-					"picture": "",
+					"picture": "evil-tall-ungoliant-laurelin",
 					"sides": [
 						"south"
 					],
@@ -2467,7 +2511,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-portrait-gentleman",
 					"sides": [
 						"east"
 					],
@@ -2487,7 +2531,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-river-valley",
 					"sides": [
 						"all"
 					],
@@ -2503,7 +2547,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-durin-portrait",
 					"sides": [
 						"west"
 					],
@@ -2519,11 +2563,15 @@
 					"cover": "whole_wall",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-old-man",
 					"sides": [
 						"all"
 					],
-					"quote": "the fourteen portraits covering the remaining wall space"
+					"quote": "the fourteen portraits covering the remaining wall space",
+					"also": [
+						"man-tall-portrait-gentleman",
+						"man-tall-portrait-regal-woman"
+					]
 				}
 			],
 			"props_to": {
@@ -2540,7 +2588,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-battle-charge",
 					"sides": [
 						"all"
 					],
@@ -2556,7 +2604,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-portrait-regal-woman",
 					"sides": [
 						"any"
 					],
@@ -2572,12 +2620,15 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-tall-portrait-elf-lady",
 					"sides": [
 						"north",
 						"south"
 					],
-					"quote": "On the red velvet-covered walls you notice some portraits of ancient elves"
+					"quote": "On the red velvet-covered walls you notice some portraits of ancient elves",
+					"also": [
+						"elf-tall-portrait-elf-lord"
+					]
 				}
 			]
 		},
@@ -2589,12 +2640,15 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-centre-yavanna-two-trees",
 					"sides": [
 						"all"
 					],
 					"wish": "paintings on the pillars and vault: Eru and Manwe, Yavanna with Telperion and Laurelin",
-					"quote": "Large pillars rise towards the bejewelled ceiling, covered with ancient paintings depicting Arda during its early days"
+					"quote": "Large pillars rise towards the bejewelled ceiling, covered with ancient paintings depicting Arda during its early days",
+					"also": [
+						"other-tall-manwe"
+					]
 				}
 			]
 		},
@@ -2610,7 +2664,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "stone-plaque-worn-lines",
 					"sides": [
 						"any"
 					],
@@ -2626,7 +2680,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "hobbit",
-					"picture": "",
+					"picture": "shire-tall-portrait-cunning",
 					"sides": [
 						"any"
 					],
@@ -2637,7 +2691,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "hobbit",
-					"picture": "",
+					"picture": "shire-centre-bullroarer",
 					"sides": [
 						"any"
 					],
@@ -2653,7 +2707,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-battle-charge",
 					"sides": [
 						"any"
 					],
@@ -2669,7 +2723,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "bree-centre-bree-village",
 					"sides": [
 						"south"
 					],
@@ -2685,7 +2739,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "worn-frieze-faint-carving",
 					"sides": [
 						"all"
 					],
@@ -2702,7 +2756,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-adventurers",
 					"sides": [
 						"east",
 						"west"
@@ -2735,7 +2789,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-frieze-friends-feast",
 					"sides": [
 						"north"
 					],
@@ -2768,7 +2822,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-hero-tapestry",
 					"sides": [
 						"any"
 					],
@@ -2784,12 +2838,15 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-frieze-battle-orcs",
 					"sides": [
 						"any"
 					],
 					"wish": "elven painted battle scenes, Elves in bright mail against orcs, on stone",
-					"quote": "paintings with battle scenes on the wall"
+					"quote": "paintings with battle scenes on the wall",
+					"also": [
+						"elf-centre-wyrm-victory"
+					]
 				}
 			]
 		},
@@ -2801,7 +2858,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-battle-charge",
 					"sides": [
 						"any"
 					],
@@ -2833,7 +2890,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-ship-in-storm",
 					"sides": [
 						"any"
 					],
@@ -2866,7 +2923,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "stone-plaque-worn-lines",
 					"sides": [
 						"any"
 					],
@@ -2903,7 +2960,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-centre-mirkwood-river",
 					"sides": [
 						"west"
 					],
@@ -2935,7 +2992,7 @@
 					"cover": "small",
 					"height": "upper",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-wizard",
 					"sides": [
 						"south"
 					],
@@ -2951,7 +3008,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -2967,7 +3024,7 @@
 					"cover": "whole_wall",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "tharbad-tall-warrior-monster",
 					"sides": [
 						"all"
 					],
@@ -3008,7 +3065,7 @@
 					"cover": "large",
 					"height": "floor_to_ceiling",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-centre-flaked-ancient-mural",
 					"sides": [
 						"north"
 					],
@@ -3041,7 +3098,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "evil",
-					"picture": "",
+					"picture": "angmar-frieze-winged-warriors",
 					"sides": [
 						"all"
 					],
@@ -3074,7 +3131,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-mountains-under-stars",
 					"sides": [
 						"any"
 					],
@@ -3090,7 +3147,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-gentleman",
 					"sides": [
 						"south"
 					],
@@ -3126,12 +3183,16 @@
 					"cover": "between_columns",
 					"height": "upper",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-history-durin-awakes",
 					"sides": [
 						"any"
 					],
 					"wish": "bas-reliefs of Dwarven history, one per quadripartite vault, lit by air holes",
-					"quote": "Each vault contains a bas-relief in dwarven history"
+					"quote": "Each vault contains a bas-relief in dwarven history",
+					"also": [
+						"dw-tall-history-crown-of-stars",
+						"dw-tall-history-delving"
+					]
 				}
 			],
 			"ceiling": "vault-of-glory-dome"
@@ -3239,7 +3300,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-faded-chapel",
 					"sides": [
 						"any"
 					],
@@ -3259,7 +3320,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-rabbits",
 					"sides": [
 						"any"
 					],
@@ -3275,7 +3336,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-white-dove",
 					"sides": [
 						"any"
 					],
@@ -3310,7 +3371,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-battle-charge",
 					"sides": [
 						"all"
 					],
@@ -3330,7 +3391,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-unfinished-painting",
 					"sides": [
 						"any"
 					],
@@ -3346,7 +3407,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-farm-cattle",
 					"sides": [
 						"any"
 					],
@@ -3362,7 +3423,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-tall-crude-carved-figures",
 					"sides": [
 						"all"
 					],
@@ -3418,7 +3479,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-battle-charge",
 					"sides": [
 						"east"
 					],
@@ -3434,7 +3495,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-frieze-bards",
 					"sides": [
 						"all"
 					],
@@ -3446,7 +3507,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-tall-relief-bard",
 					"sides": [
 						"all"
 					],
@@ -3503,7 +3564,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-reclining-lady",
 					"sides": [
 						"any"
 					],
@@ -3606,7 +3667,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "hills-tall-foreign-carving-b",
 					"sides": [
 						"west",
 						"north"
@@ -3636,7 +3697,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-portrait-mayor",
 					"sides": [
 						"west"
 					],
@@ -3652,7 +3713,7 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-river-valley",
 					"sides": [
 						"south"
 					],
@@ -3694,7 +3755,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-flowers-vase",
 					"sides": [
 						"any"
 					],
@@ -3710,7 +3771,7 @@
 					"cover": "panel",
 					"height": "upper",
 					"culture": "other",
-					"picture": "",
+					"picture": "cave-tall-ochre-dragon",
 					"sides": [
 						"north"
 					],
@@ -3727,7 +3788,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-flowers-vase",
 					"sides": [
 						"any"
 					],
@@ -3738,7 +3799,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-scribbled-flowers",
 					"sides": [
 						"any"
 					],
@@ -3757,7 +3818,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "evil",
-					"picture": "",
+					"picture": "goblin-frieze-glowing-runes",
 					"sides": [
 						"all"
 					],
@@ -3774,7 +3835,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-thief-chief",
 					"sides": [
 						"any"
 					],
@@ -3790,7 +3851,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -3807,7 +3868,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "tharbad-frieze-black-clad-men",
 					"sides": [
 						"all"
 					],
@@ -3824,7 +3885,7 @@
 					"cover": "large",
 					"height": "floor_to_ceiling",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-tall-crude-carved-figures",
 					"sides": [
 						"all"
 					],
@@ -3836,7 +3897,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-tall-crude-carved-figures",
 					"sides": [
 						"all"
 					],
@@ -3848,7 +3909,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -3881,7 +3942,7 @@
 					"cover": "band",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-frieze-carved-runes",
 					"sides": [
 						"east"
 					],
@@ -3898,7 +3959,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "dunland-centre-hill-fort",
 					"sides": [
 						"any"
 					],
@@ -3918,7 +3979,7 @@
 					"cover": "whole_wall",
 					"height": "eye_level",
 					"culture": "evil",
-					"picture": "",
+					"picture": "angmar-frieze-angular-runes",
 					"sides": [
 						"all"
 					],
@@ -3935,11 +3996,14 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-portrait-old-man",
 					"sides": [
 						"any"
 					],
-					"quote": "on the walls you can see paintings"
+					"quote": "on the walls you can see paintings",
+					"also": [
+						"man-centre-river-valley"
+					]
 				}
 			]
 		},
@@ -3951,7 +4015,7 @@
 					"cover": "small",
 					"height": "upper",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "stone-plaque-worn-lines",
 					"sides": [
 						"east",
 						"west"
@@ -3968,7 +4032,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-portrait-gentleman",
 					"sides": [
 						"any"
 					],
@@ -3984,7 +4048,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-relief-masks",
 					"sides": [
 						"west",
 						"east"
@@ -4002,12 +4066,16 @@
 					"cover": "between_columns",
 					"height": "upper",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-history-durin-awakes",
 					"sides": [
 						"any"
 					],
 					"wish": "surviving dwarven lore carvings high up, one in each bay between the great pillars",
-					"quote": "Several carvings still survive suspended about 75 feet up and filling the spaces between the pillars"
+					"quote": "Several carvings still survive suspended about 75 feet up and filling the spaces between the pillars",
+					"also": [
+						"dw-tall-history-crown-of-stars",
+						"dw-tall-history-delving"
+					]
 				}
 			]
 		},
@@ -4035,7 +4103,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-silver-lace",
 					"sides": [
 						"east",
 						"west"
@@ -4048,7 +4116,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-centre-silver-lace-heart",
 					"sides": [
 						"east"
 					],
@@ -4195,7 +4263,7 @@
 					"cover": "whole_wall",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "dunland-frieze-tomb-runes",
 					"sides": [
 						"all"
 					],
@@ -4223,7 +4291,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-tall-relief-orome",
 					"sides": [
 						"all"
 					],
@@ -4240,7 +4308,7 @@
 					"cover": "whole_wall",
 					"height": "eye_level",
 					"culture": "orcish",
-					"picture": "",
+					"picture": "angmar-frieze-angular-runes",
 					"sides": [
 						"all"
 					],
@@ -4268,7 +4336,7 @@
 					"cover": "band",
 					"height": "upper",
 					"culture": "evil",
-					"picture": "",
+					"picture": "angmar-frieze-phantasms",
 					"sides": [
 						"all"
 					],
@@ -4303,7 +4371,7 @@
 					"cover": "whole_wall",
 					"height": "eye_level",
 					"culture": "dwarven_defaced",
-					"picture": "",
+					"picture": "dw-frieze-defaced-fresco",
 					"sides": [
 						"west",
 						"north",
@@ -4322,7 +4390,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-centre-beleriand",
 					"sides": [
 						"any"
 					],
@@ -4333,7 +4401,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-tall-red-dove",
 					"sides": [
 						"any"
 					],
@@ -4376,7 +4444,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-flowers-vase",
 					"sides": [
 						"any"
 					],
@@ -4392,11 +4460,14 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-portrait-gentleman",
 					"sides": [
 						"east"
 					],
-					"quote": "two enormous portraits adjacent to the door"
+					"quote": "two enormous portraits adjacent to the door",
+					"also": [
+						"man-tall-portrait-regal-woman"
+					]
 				}
 			]
 		},
@@ -4408,7 +4479,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-dwarf-family",
 					"sides": [
 						"north"
 					],
@@ -4424,7 +4495,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-centre-black-ship",
 					"sides": [
 						"any"
 					],
@@ -4456,7 +4527,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-portrait-mayor",
 					"sides": [
 						"west"
 					],
@@ -4488,7 +4559,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-tall-portrait-gentlehobbit",
 					"sides": [
 						"any"
 					],
@@ -4508,7 +4579,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-pillar-knotwork",
 					"sides": [
 						"any"
 					],
@@ -4541,7 +4612,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "lhun-centre-golden-square-cross",
 					"sides": [
 						"east",
 						"west"
@@ -4608,18 +4679,22 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-tall-portrait-gentlehobbit",
 					"sides": [
 						"any"
 					],
-					"quote": "The wall is full of pictures of important looking members of the Brandybucks"
+					"quote": "The wall is full of pictures of important looking members of the Brandybucks",
+					"also": [
+						"shire-tall-portrait-matron",
+						"shire-centre-family-group"
+					]
 				},
 				{
 					"medium": "framed_painting",
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-tall-family-tree",
 					"sides": [
 						"any"
 					],
@@ -4635,7 +4710,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-old-man",
 					"sides": [
 						"south"
 					],
@@ -4685,7 +4760,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "worn-frieze-faint-carving",
 					"sides": [
 						"all"
 					],
@@ -4729,7 +4804,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-old-man",
 					"sides": [
 						"any"
 					],
@@ -4745,7 +4820,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-old-man",
 					"sides": [
 						"any"
 					],
@@ -4756,7 +4831,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-regal-woman",
 					"sides": [
 						"north"
 					],
@@ -4772,7 +4847,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -4789,7 +4864,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -4806,7 +4881,7 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "evil",
-					"picture": "",
+					"picture": "tharbad-frieze-black-clad-men",
 					"sides": [
 						"all"
 					],
@@ -4859,7 +4934,7 @@
 					"cover": "band",
 					"height": "floor_to_ceiling",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-frieze-flower-moulding",
 					"sides": [
 						"all"
 					],
@@ -4877,7 +4952,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "dunlending",
-					"picture": "",
+					"picture": "dunland-centre-crude-map",
 					"sides": [
 						"east"
 					],
@@ -4897,7 +4972,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-river-valley",
 					"sides": [
 						"any"
 					],
@@ -4916,12 +4991,15 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "evil",
-					"picture": "",
+					"picture": "barrow-frieze-black-striped-forest",
 					"sides": [
 						"all"
 					],
 					"wish": "colourful nature scenery overpainted with vertical black stripes",
-					"quote": "The walls, initially painted with light and colourful scenery of the nature, have now been painted with vertical stripes of black concealing most of the initial painting"
+					"quote": "The walls, initially painted with light and colourful scenery of the nature, have now been painted with vertical stripes of black concealing most of the initial painting",
+					"also": [
+						"barrow-centre-black-striped-meadow"
+					]
 				}
 			]
 		},
@@ -4933,11 +5011,14 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-centre-family-group",
 					"sides": [
 						"any"
 					],
-					"quote": "Hanging outside of the gazebo are pictures of ... family members, and close friends of the Underhills"
+					"quote": "Hanging outside of the gazebo are pictures of ... family members, and close friends of the Underhills",
+					"also": [
+						"shire-tall-portrait-matron"
+					]
 				}
 			]
 		},
@@ -4972,12 +5053,16 @@
 					"cover": "panel",
 					"height": "upper",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-history-delving",
 					"sides": [
 						"any"
 					],
 					"wish": "carved scenes of dwarven history in each ceiling vault",
-					"quote": "Each vault contains cleverly carved scenes of dwarven history"
+					"quote": "Each vault contains cleverly carved scenes of dwarven history",
+					"also": [
+						"dw-tall-history-durin-awakes",
+						"dw-tall-history-crown-of-stars"
+					]
 				}
 			],
 			"ceiling": "vault-of-glory-dome"
@@ -5009,7 +5094,7 @@
 					"cover": "whole_wall",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-silver-lace",
 					"sides": [
 						"all"
 					],
@@ -5042,7 +5127,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-hasty-lament",
 					"sides": [
 						"south"
 					],
@@ -5118,7 +5203,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "hills-tall-foreign-carving-b",
 					"sides": [
 						"north"
 					],
@@ -5138,11 +5223,14 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "arnor-tall-ranger-guard",
 					"sides": [
 						"any"
 					],
-					"quote": "decorated with artefacts, paintings and art work from times long past"
+					"quote": "decorated with artefacts, paintings and art work from times long past",
+					"also": [
+						"arnor-centre-annuminas"
+					]
 				}
 			],
 			"props_off": [
@@ -5157,7 +5245,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "evil",
-					"picture": "",
+					"picture": "evil-centre-fell-beast-lord",
 					"sides": [
 						"north"
 					],
@@ -5191,7 +5279,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-centre-golden-pictures",
 					"sides": [
 						"all"
 					],
@@ -5239,7 +5327,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-gentleman",
 					"sides": [
 						"all"
 					],
@@ -5255,7 +5343,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-mahogany-pony",
 					"sides": [
 						"south"
 					],
@@ -5275,12 +5363,15 @@
 					"cover": "between_columns",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-tall-numenor-ships-flee",
 					"sides": [
 						"all"
 					],
 					"wish": "paintings of the sorrow of Numenor between the pillars",
-					"quote": "Between the pillars are several paintings, each one was painted directly onto the walls"
+					"quote": "Between the pillars are several paintings, each one was painted directly onto the walls",
+					"also": [
+						"arnor-tall-numenor-downfall"
+					]
 				}
 			]
 		},
@@ -5316,7 +5407,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-angmar-storms-city",
 					"sides": [
 						"any"
 					],
@@ -5327,7 +5418,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-tall-red-robed-man",
 					"sides": [
 						"any"
 					],
@@ -5346,7 +5437,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-dwarf-family",
 					"sides": [
 						"any"
 					],
@@ -5366,7 +5457,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "worn-frieze-faint-carving",
 					"sides": [
 						"all"
 					],
@@ -5383,7 +5474,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-mountains-under-stars",
 					"sides": [
 						"east"
 					],
@@ -5422,7 +5513,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-tall-mosaic-hero",
 					"sides": [
 						"south"
 					],
@@ -5447,12 +5538,15 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "hills-tall-foreign-carving-b",
 					"sides": [
 						"any"
 					],
 					"wish": "carved figures/panels in an unknown ancient style",
-					"quote": "Carvings and writings in a foreign script decorate the walls at intervals"
+					"quote": "Carvings and writings in a foreign script decorate the walls at intervals",
+					"also": [
+						"hills-tall-foreign-carving-a"
+					]
 				},
 				{
 					"medium": "runes",
@@ -5475,11 +5569,14 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-centre-hobbiton-hill",
 					"sides": [
 						"any"
 					],
-					"quote": "beautiful paintings and sculptures decorating this home"
+					"quote": "beautiful paintings and sculptures decorating this home",
+					"also": [
+						"shire-frieze-hobbiton-fields"
+					]
 				}
 			]
 		},
@@ -5491,7 +5588,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-battle-charge",
 					"sides": [
 						"south"
 					],
@@ -5507,7 +5604,7 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-axe-head-blocks",
 					"sides": [
 						"west",
 						"south"
@@ -5536,7 +5633,7 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "trollish",
-					"picture": "",
+					"picture": "troll-frieze-mutton-hunt",
 					"sides": [
 						"all"
 					],
@@ -5568,11 +5665,15 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-tall-telperion",
 					"sides": [
 						"any"
 					],
-					"quote": "broken only by occasional paintings. The paintings seem old and fragile, depicting ancient events of Elven lore"
+					"quote": "broken only by occasional paintings. The paintings seem old and fragile, depicting ancient events of Elven lore",
+					"also": [
+						"elf-tall-laurelin",
+						"elf-tall-luthien-dancing"
+					]
 				}
 			]
 		},
@@ -5596,7 +5697,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "stone-plaque-worn-lines",
 					"sides": [
 						"north"
 					],
@@ -5620,7 +5721,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "tharbad-centre-beast-slayers",
 					"sides": [
 						"all"
 					],
@@ -5637,7 +5738,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "hills-tall-foreign-carving-b",
 					"sides": [
 						"any"
 					],
@@ -5654,7 +5755,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-tall-pillar-runes",
 					"sides": [
 						"north",
 						"east"
@@ -5677,7 +5778,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-frieze-carved-runes",
 					"sides": [
 						"east"
 					],
@@ -5748,11 +5849,14 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "other",
-					"picture": "",
+					"picture": "barrow-frieze-black-striped-forest",
 					"sides": [
 						"all"
 					],
-					"quote": "The walls, initially painted with light and colourful scenery of the nature, has now been painted with vertical stripes of black"
+					"quote": "The walls, initially painted with light and colourful scenery of the nature, has now been painted with vertical stripes of black",
+					"also": [
+						"barrow-centre-black-striped-meadow"
+					]
 				}
 			]
 		},
@@ -5768,20 +5872,23 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-battle-charge",
 					"sides": [
 						"north",
 						"south"
 					],
 					"wish": "epic battle scenes",
-					"quote": "Paintings line the north and south walls"
+					"quote": "Paintings line the north and south walls",
+					"also": [
+						"man-frieze-battle-line"
+					]
 				},
 				{
 					"medium": "fresco",
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-frieze-battle-line",
 					"sides": [
 						"west"
 					],
@@ -5987,11 +6094,15 @@
 					"cover": "band",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-tall-amon-sul-palantir",
 					"sides": [
 						"north"
 					],
-					"quote": "Picture frames of stone in a variety of sizes line the north wall of the hallway, though several directly opposite the doorway have been smashed"
+					"quote": "Picture frames of stone in a variety of sizes line the north wall of the hallway, though several directly opposite the doorway have been smashed",
+					"also": [
+						"arnor-tall-elendil-narsil",
+						"arnor-tall-ranger-guard"
+					]
 				}
 			]
 		},
@@ -6036,7 +6147,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-folk-under-clouds",
 					"sides": [
 						"any"
 					],
@@ -6052,11 +6163,14 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-battle-charge",
 					"sides": [
 						"any"
 					],
-					"quote": "Many paintings depict scenes of epic battles"
+					"quote": "Many paintings depict scenes of epic battles",
+					"also": [
+						"man-frieze-battle-line"
+					]
 				}
 			]
 		},
@@ -6075,12 +6189,15 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-centre-rivendell-valley",
 					"sides": [
 						"east"
 					],
 					"wish": "small landscape paintings",
-					"quote": "small paintings of various landscapes on the opposite side"
+					"quote": "small paintings of various landscapes on the opposite side",
+					"also": [
+						"elf-centre-beleriand"
+					]
 				}
 			]
 		},
@@ -6108,18 +6225,22 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-centre-black-ship",
 					"sides": [
 						"any"
 					],
-					"quote": "Between the torches hang various paintings which alude to the Numenorean ancestry"
+					"quote": "Between the torches hang various paintings which alude to the Numenorean ancestry",
+					"also": [
+						"arnor-centre-meneltarma",
+						"arnor-frieze-elendils-ships"
+					]
 				},
 				{
 					"medium": "framed_painting",
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-centre-meneltarma",
 					"sides": [
 						"any"
 					],
@@ -6135,7 +6256,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "other-tall-crude-carved-figures",
 					"sides": [
 						"any"
 					],
@@ -6151,12 +6272,15 @@
 					"cover": "large",
 					"height": "floor_to_ceiling",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-centre-yavanna-two-trees",
 					"sides": [
 						"all"
 					],
 					"wish": "Eru, Manwe, Yavanna and the Two Trees of the early days",
-					"quote": "ancient paintings depicting Arda during its early days. Eru and Manwe can easily be recognized, as well as Yavanna and the golden trees"
+					"quote": "ancient paintings depicting Arda during its early days. Eru and Manwe can easily be recognized, as well as Yavanna and the golden trees",
+					"also": [
+						"other-tall-manwe"
+					]
 				}
 			],
 			"ceiling": "vault-of-glory-dome"
@@ -6173,7 +6297,7 @@
 					"cover": "band",
 					"height": "eye_level",
 					"culture": "elven_wood",
-					"picture": "",
+					"picture": "elf-frieze-defaced-rune-band",
 					"sides": [
 						"all"
 					],
@@ -6242,7 +6366,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-treasure-still-life",
 					"sides": [
 						"all"
 					],
@@ -6258,7 +6382,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-tall-elf-thunderstorm",
 					"sides": [
 						"any"
 					],
@@ -6337,7 +6461,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "hills-tall-foreign-carving-b",
 					"sides": [
 						"all"
 					],
@@ -6376,7 +6500,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-frieze-tree-and-stars",
 					"sides": [
 						"all"
 					],
@@ -6400,7 +6524,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "man-centre-river-valley",
 					"sides": [
 						"any"
 					],
@@ -6435,7 +6559,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-folk-under-clouds",
 					"sides": [
 						"any"
 					],
@@ -6454,7 +6578,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "other-frieze-tree-village-building",
 					"sides": [
 						"any"
 					],
@@ -6470,7 +6594,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -6486,7 +6610,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "tharbad-tall-worn-pillar-letters",
 					"sides": [
 						"any"
 					],
@@ -6502,7 +6626,7 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "tharbad-centre-oppressive-land",
 					"sides": [
 						"all"
 					],
@@ -6568,7 +6692,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-centre-mirdain-patterns",
 					"sides": [
 						"any"
 					],
@@ -6585,7 +6709,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-frieze-red-motifs",
 					"sides": [
 						"all"
 					],
@@ -6631,7 +6755,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "orcish",
-					"picture": "",
+					"picture": "angmar-frieze-angular-runes",
 					"sides": [
 						"all"
 					],
@@ -6663,12 +6787,15 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "evil",
-					"picture": "",
+					"picture": "barrow-centre-black-striped-meadow",
 					"sides": [
 						"all"
 					],
 					"wish": "light colourful nature scenery over the walls, mostly covered by vertical black stripes",
-					"quote": "The walls, initially painted with light and colourful scenery of the nature, have now been painted with vertical stripes of black"
+					"quote": "The walls, initially painted with light and colourful scenery of the nature, have now been painted with vertical stripes of black",
+					"also": [
+						"barrow-frieze-black-striped-forest"
+					]
 				}
 			]
 		},
@@ -6732,7 +6859,7 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-centre-relief-mourning",
 					"sides": [
 						"all"
 					],
@@ -6880,7 +7007,7 @@
 					"cover": "band",
 					"height": "upper",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-frieze-scroll-cornice",
 					"sides": [
 						"west",
 						"east"
@@ -6947,7 +7074,7 @@
 					"cover": "whole_wall",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-centre-river-valley",
 					"sides": [
 						"all"
 					],
@@ -6992,7 +7119,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "beorning-centre-bear-carving",
 					"sides": [
 						"north",
 						"south"
@@ -7014,7 +7141,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-wizard",
 					"sides": [
 						"any"
 					],
@@ -7030,7 +7157,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-portrait-old-man",
 					"sides": [
 						"any"
 					],
@@ -7049,7 +7176,7 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-relief-great-battle",
 					"sides": [
 						"all"
 					],
@@ -7069,11 +7196,14 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-flowers-vase",
 					"sides": [
 						"any"
 					],
-					"quote": "A few small paintings have been hung on the walls"
+					"quote": "A few small paintings have been hung on the walls",
+					"also": [
+						"man-centre-river-valley"
+					]
 				}
 			]
 		},
@@ -7085,7 +7215,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "elven_wood",
-					"picture": "",
+					"picture": "elf-centre-phial-forging",
 					"sides": [
 						"any"
 					],
@@ -7105,7 +7235,7 @@
 					"cover": "large",
 					"height": "floor_to_ceiling",
 					"culture": "elven",
-					"picture": "",
+					"picture": "elf-centre-wyrm-victory",
 					"sides": [
 						"north",
 						"south"
@@ -7123,7 +7253,7 @@
 					"cover": "small",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "man-tall-flowers-vase",
 					"sides": [
 						"any"
 					],
@@ -7142,7 +7272,7 @@
 					"cover": "large",
 					"height": "eye_level",
 					"culture": "other",
-					"picture": "",
+					"picture": "shire-centre-hobbiton-hill",
 					"sides": [
 						"east"
 					],
@@ -7177,7 +7307,7 @@
 					"cover": "large",
 					"height": "floor_to_ceiling",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-centre-frozen-shipwreck",
 					"sides": [
 						"west"
 					],
@@ -7200,7 +7330,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "mannish",
-					"picture": "",
+					"picture": "arnor-tall-portrait-isildur",
 					"sides": [
 						"north"
 					],
@@ -7241,7 +7371,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-centre-golden-pictures",
 					"sides": [
 						"all"
 					],
@@ -7258,7 +7388,7 @@
 					"cover": "panel",
 					"height": "eye_level",
 					"culture": "dwarven",
-					"picture": "",
+					"picture": "dw-frieze-relief-craftsmen",
 					"sides": [
 						"north"
 					],

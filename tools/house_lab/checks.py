@@ -1177,7 +1177,7 @@ def floor_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
 def coverage(fixture) -> list[str]:
     out = []
     lines, _, _ = plan_mod.lone_or_rooms(fixture)
-    for result in plan_mod._fits(lines, fixture.family).values():
+    for result in plan_mod._fits(lines, fixture).values():
         if result.ok:
             out.extend(coverage_faults(result))
     return out

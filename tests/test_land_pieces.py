@@ -119,14 +119,14 @@ class SheetBedsOnAStepsPieces(unittest.TestCase):
 class PassSteps(unittest.TestCase):
     def test_each_pass_its_own_step(self):
         class Args:
-            tile_pieces, story_shifts_only, story_shifts = "land", False, None
+            tile_pieces, story_shifts_only, story_shifts = True, False, None
         a = Args()
         self.assertEqual(land_pieces.step_of(a), "land.land.real")
         a.story_shifts_only = True
         self.assertEqual(land_pieces.step_of(a), "land.land.trial-a")
         a.story_shifts = "shifts.json"
         self.assertEqual(land_pieces.step_of(a), "land.land.trial-b")
-        a.tile_pieces = None
+        a.tile_pieces = False
         self.assertIsNone(land_pieces.step_of(a))
 
 

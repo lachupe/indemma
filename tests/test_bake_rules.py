@@ -35,7 +35,6 @@ from bake.inputs.rect_points import rect_of
 from bake.inputs.spaces import placed_cell
 from bake.land.story import STORY_CAP, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles, story_links, story_reaches, story_solve, story_step, unstacked_pairs
 from bake.shared.story_levels import STORY_STEP_DEFAULT, STORY_TOLERANCE
-from bake.tools.verify import ledge_faults
 
 
 def check_fine(expect):
@@ -435,34 +434,6 @@ def check_doors(expect):
     expect((land[34:39, 18:23] <= before[34:39, 18:23] + 1e-9).all() and (land[wet] <= before[wet] + 1e-9).all()
            and np.array_equal(land[36:38, 19:21], before[36:38, 19:21]),
            "doors: the room's own core is only let down, its stand round its middle untouched, the water never raised")
-
-
-def check_ledges(expect):
-    """The release's ledge contract (bake/tools/verify.py ledge_faults()) on made-up ledge_course pieces and world.json entries: a whole zigzag kept,
-    one with a stretch steeper than a lane left to a ladder; planned ledges shipping none, a count short of the planned with nothing
-    left to ladders, a planner file the bake did not read, or one with no ledge, each a fault."""
-    from bake.ways import ledge_courses
-    whole = [[0, 0, 0], [0, 0.2, 0], [1, 0.8, 0], [0, 1.4, 0], [0, 1.6, 0]]
-    broken = [[0, 0, 0], [0, 0.2, 0], [0.5, 3.9, 0], [0, 4.0, 0]]
-    pieces = {"1|2|5": {"rooms": ["1", "2"], "course": whole, "whole": True, "found_in": ["1", 0]},
-              "3|4|4": {"rooms": ["3", "4"], "course": broken, "whole": False, "found_in": ["3", 0]}}
-    planned, kept = ledge_courses.planned(pieces), ledge_courses.kept(pieces)
-    expect(len(planned) == 2 and len(kept) == 1 and kept[0]["rooms"] == ["1", "2"],
-           "ledges: of a whole zigzag and a broken one both planned, the whole one kept: %d, %s" % (len(planned), kept))
-    good = {"count": 1, "planned": 2, "left_to_ladders": 1}
-    expect(ledge_faults(good, 1, 2) == [] and ledge_faults({"count": 0, "planned": None, "left_to_ladders": 0}, 0) == [],
-           "ledges: a bake shipping what it planned less the broken, and one with no --ledges, hold: %s" % ledge_faults(good, 1, 2))
-    expect(ledge_faults({"count": 0, "planned": 40, "left_to_ladders": 0}, 0),
-           "ledges: 40 planned and none shipped is a fault")
-    expect(ledge_faults({"count": 0, "planned": 3, "left_to_ladders": 3}, 0),
-           "ledges: planned, every one left to ladders, none shipped is a fault")
-    expect(ledge_faults({"count": 20, "planned": 26, "left_to_ladders": 0}, 20),
-           "ledges: shipped short of planned with nothing left to ladders is a fault")
-    expect(ledge_faults(good, 0, 2), "ledges: ledges.json emptier than world.json says is a fault")
-    expect(ledge_faults({"count": 0, "planned": None, "left_to_ladders": 0}, 0, 43),
-           "ledges: a release's planner file the bake did not read (no --ledges) is a fault")
-    expect(ledge_faults({"count": 0, "planned": 0, "left_to_ladders": 0}, 0, 0),
-           "ledges: a planner file with no ledge at all is a fault")
 
 
 def check_keep_statements(expect):
@@ -972,9 +943,6 @@ class BakeRules(unittest.TestCase):
 
     def test_pits(self):
         self.run_suite(check_pits)
-
-    def test_ledges(self):
-        self.run_suite(check_ledges)
 
 
 if __name__ == "__main__":

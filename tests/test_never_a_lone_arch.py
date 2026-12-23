@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)
 from bake.edges import kit_face as kf  # noqa: E402
+from bake.planes import building_fronts as bf  # noqa: E402
 from bake.props import decide as pb  # noqa: E402
 from bake.props import registry as pr  # noqa: E402
 from bake.side_pieces import side_frame as fr  # noqa: E402
@@ -204,6 +205,15 @@ class NeverALoneArch(unittest.TestCase):
         _, blind_res = tk.laid(rooms, [narrow_blind], ground)
         self.assertTrue([p for p in blind_res['pieces'][key] if p.role == sk.KIT])
         self.assertEqual([p for p in blind_res['pieces'][key] if p.role == 'kit_door'], [])
+
+    def test_a_town_seen_from_outside_has_no_arch_before_it(self):
+        towns = [{'key': '1:%s|2:x' % side, 'room': str(n), 'side': side, 'piece': bf.CITY} for n, side in enumerate('nesw')]
+        rows = bf.lay_all(towns, {}, np.zeros((8, 8), np.float32), {'west': 0, 'north': 1}, np.zeros((8, 8), bool), [], [], np.zeros((8, 8), bool))
+        self.assertEqual(len(rows), len(towns))
+        for row in map(bf.written, rows):
+            self.assertFalse(row['laid'])
+            self.assertNotIn('gate', row)
+            self.assertEqual([v for v in row.values() if ARCH_MODEL.search(str(v))], [])
 
     def test_no_hand_layer_stands_an_arch_loose(self):
         arches = set(arch_kinds())

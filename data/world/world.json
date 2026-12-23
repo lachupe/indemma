@@ -10,7 +10,7 @@
 		"bytes": 20151872
 	},
 	"found": {
-		"data": "read:c7bba14a25d02c129aa67f5396fb4657548dff63e206b7fe79c502175c3807cb"
+		"data": "read:1302b21e4815cc45fc3cd6493d4fe9e54db7a83650d7273f6b15ea9a0c9ac851"
 	},
 	"spaces_from": "found",
 	"sources": {
@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.195,
 		"max": 314.5,
-		"sha256": "b64614f8d0230827265b51407438cfa9a7de9f5701ba47718ba68bff1f047110",
-		"bytes": 52343117
+		"sha256": "b660cebbf3b1b0d4157dc5586e0442a038fd26f6de8f3d13ca62cfd6e7aff1d7",
+		"bytes": 52343123
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -272043,14 +272043,6 @@
 			"y": -78
 		}
 	],
-	"ledges": {
-		"file": "ledges.json",
-		"count": 121,
-		"planned": 121,
-		"left_to_ladders": 0,
-		"why_left": "a stretch between two lane points steeper than a lane (the planner's `whole`, bake/ways/ledge_courses.py)",
-		"from": "the ledge_course pieces of release step 6w, planned on the land before the notch (two-stage release)"
-	},
 	"land_cells": {
 		"file": "land_cells.bin",
 		"width": 1322,

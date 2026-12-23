@@ -1,5 +1,5 @@
 # tier: fast
-"""The rule of the verify's check `footprint_levels` (step 10): every world footprint has its level (bake/planes/footprint_levels.py)."""
+"""The rule of the verify's check `footprint_levels` (step 7y): every world footprint has its level (bake/planes/footprint_levels.py)."""
 import os
 import sys
 import unittest

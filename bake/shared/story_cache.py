@@ -1,6 +1,6 @@
 """The story passes' floor shifts, kept by what the passes read and the code they run (BAKE.10 step 3).
 
-`world_bake.py --story-passes N` (a release's stage 1: N = 3) first runs N-1 story passes, read..fine_field with the surface off, whose
+`world_bake.py --story-passes N` (release step 5: N = 3) first runs N-1 story passes, read..fine_field with the surface off, whose
 only output is the rooms' floor shifts (a JSON file, --story-shifts-out), then the bake proper allowing for them. A pass stops at the
 rooms' floors (bake/land/fine_stage.py fine_stamp() "floors_only": no mountains, no fine grid; about 55 s, the solve most of it). An edit of
 the surface, the water, the planes, the paint, the manifest or verify cannot change the shifts. This module keeps the shifts file's bytes under store_paths.cache("bake-story") and hands them back when the key
@@ -18,7 +18,7 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
   (its parts' names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
   Not the runner (bake/folders.json `runner`: manifest.py and the rest of the machinery, which shape no shift; no record holds it, ADR 0324).
 Beside the key, the entry keeps the data files the passes and the process before them read (bake/shared/reads.py data_fingerprint(): the
-process's own recording from its imports on, and the passes'); lookup() reads it back only while every one reads the same: the one rule for the data a pass reads,
+process's own recording, and the passes' with the files that came from an import or from memory, surface_resume.making()); lookup() reads it back only while every one reads the same: the one rule for the data a pass reads,
 its forked workers' reads included (bake/shared/reads.py Recording's spool). A pass's forked workers are recorded too (code_ran: their files through the record's spool), and a height window read back from the store
 (bake/land/solve_regions.py) hands the record the files its solve ran (code_ran.saw()); a window read back from a piece that holds no such list is solved again."""
 from __future__ import annotations
@@ -78,7 +78,7 @@ def input_sums(arguments, shifts_file=None, project=None):
     from bake import bake_inputs
     project = project or manifest.PROJECT
     early = {k: v for k, v in (arguments or {}).items() if bake_inputs.ARGUMENT_INPUTS.get(k) in PASS_STAGES}
-    sums = {k: v for k, v in bake_inputs.input_sums(early, project).items() if k.startswith("arg:")}
+    sums = bake_inputs.input_sums(early, project, names=())
     if shifts_file:
         sums["story_shifts"] = manifest.file_sha(shifts_file) if os.path.exists(shifts_file) else "missing"
     return sums
@@ -120,7 +120,7 @@ def _entries(folder):
     out = []
     for path in sorted(glob.glob(os.path.join(folder, "*.parts.json")), key=os.path.getmtime, reverse=True):
         key = os.path.basename(path)[:-len(".parts.json")]
-        if not os.path.exists(os.path.join(folder, key + ".pkl")):
+        if not all(os.path.exists(os.path.join(folder, key + end)) for end in (".pkl", ".reads.json")):
             continue
         try:
             with open(path) as handle:
@@ -130,42 +130,39 @@ def _entries(folder):
     return out
 
 
-def _reads_hold(folder, key):
-    """Whether every file the passes of entry `key` read (save()'s reads) reads the same now."""
-    from bake.shared import reads
-    path = os.path.join(folder, key + ".reads.json")
-    if not os.path.exists(path):
-        return True
-    with open(path) as handle:
-        return reads.unchanged(json.load(handle))
+def _made_reads(folder, key):
+    """The files the passes of entry `key` read, as save() kept them."""
+    with open(os.path.join(folder, key + ".reads.json")) as handle:
+        return json.load(handle)
 
 
 def lookup(folder, base, root=ROOTS):
-    """(key, shifts bytes) of the entry whose key the tree has now (each entry's code files hashed as they are now; on a hit they join the records
-    running, code_ran.saw()), or (None, parts)
+    """(key, shifts bytes) of the entry whose key the tree has now (each entry's code files hashed as they are now; on a hit they and the files the
+    passes read join the records running, code_ran.saw() and reads.hand_on()), or (None, parts)
     with the parts as the newest entry's code list makes them (for the miss's log)."""
-    from bake.shared import surface_resume
+    from bake.shared import reads, surface_resume
     newest = None
     for key, kept in _entries(folder):
         files = [code_ran.path_of(name[len("code "):], root) for name in kept if name.startswith("code ")]
         parts = dict(base, **code_parts(files, root))
         newest = newest or parts
-        if surface_resume.key_of_parts(parts) == key and _reads_hold(folder, key):
+        if surface_resume.key_of_parts(parts) == key and reads.unchanged(made := _made_reads(folder, key)):
             with open(os.path.join(folder, key + ".pkl"), "rb") as handle:
                 shifts = pickle.load(handle)["shifts"]
             code_ran.saw([os.path.realpath(path) for path in files])
+            reads.hand_on(made)
             return key, shifts
     return None, newest if newest is not None else dict(base)
 
 
-def store(folder, base, closed, shifts, root=ROOTS, made_reads=None):
+def store(folder, base, closed, shifts, made_reads, root=ROOTS):
     """Keep `shifts` (bytes) under the key of `base` and the code of `closed` (code_of()), with the files the passes read
     (`made_reads`: bake/shared/reads.py data_fingerprint()), which lookup() checks; returns (key, number of code files)."""
     from bake.shared import surface_resume
     files = code_of(closed, root)
     parts = dict(base, **code_parts(files, root))
     key = surface_resume.key_of_parts(parts)
-    surface_resume.save(folder, key, {"shifts": shifts}, parts, keep=KEEP, reads=made_reads)
+    surface_resume.save(folder, key, {"shifts": shifts}, parts, made_reads, keep=KEEP)
     return key, len(files)
 
 
@@ -191,7 +188,7 @@ def run_passes(args, kept, made, main, arguments, log, settle=None):
         log("  story cache: no shifts kept under this key; %s" % surface_resume.changed(folder, found))
     from bake.shared import reads
     shifts_file = args.story_shifts
-    with code_ran.span("story") as record, reads.recording() as passes_read:
+    with surface_resume.making("story") as (passes_read, record):
         for number in range(args.story_passes - 1):
             made.append(store_paths.scratch_dir("bake-shifts-"))
             trial = os.path.join(made[-1], "shifts.json")
@@ -207,6 +204,6 @@ def run_passes(args, kept, made, main, arguments, log, settle=None):
         log("story cache check: the passes' shifts %s the kept ones (%s)" % ("are byte-identical to" if same else "DIFFER from", kept_key[:12]))
         return shifts_file, 0 if same else 1
     if folder:
-        key, count = store(folder, base, record.hand_up(), shifts, made_reads=reads.data_fingerprint(passes_read))
+        key, count = store(folder, base, record.hand_up(), shifts, reads.data_fingerprint(passes_read))
         log("  story cache: the shifts kept (%s, %d code files run by the passes)" % (key[:12], count))
     return shifts_file, 0

@@ -57,7 +57,7 @@ func judge(kit: String, when: String) -> void:
 	check(app.window.views.has(ROOM), "%s: room %s is drawn" % [when, ROOM])
 	if not app.window.views.has(ROOM):
 		return
-	var light_of: Dictionary = PropNames.RULES.data["model_set"]["light_of"]
+	var light_of: Dictionary = PropNames.model_set()["light_of"]
 	var judged: int = 0
 	for batch: Node in (app.window.views[ROOM] as Node).find_children("Terrain_*", "MultiMeshInstance3D", true, false):
 		var kind: String = str(batch.name).trim_prefix("Terrain_")

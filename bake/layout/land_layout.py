@@ -50,8 +50,6 @@ class Land:
             if levels:
                 levels[0] = NAN
             made._held["levels"] = levels
-            made._held["ledges"] = {k: [(float(p.x), float(p.y), float(p.z)) for p in pts] for k, pts in surface.ledges.items()}
-            made._held["ledges_shipped"] = bool(surface.ledges_shipped)
         return made
 
     def _once(self, name, make):
@@ -98,20 +96,6 @@ class Land:
         return self._once("water", lambda: {str(k): int(v) for k, v in (self._json("water.json").get("rooms") or {}).items()})
 
     @property
-    def ledges(self):
-        def courses():
-            held = {}
-            for entry in self._json("ledges.json").get("ledges") or []:
-                rooms = sorted(str(room) for room in entry.get("rooms") or [])
-                held["|".join(rooms)] = [tuple(float(n) for n in point) for point in entry.get("course") or []]
-            return held
-        return self._once("ledges", courses)
-
-    @property
-    def ledges_shipped(self):
-        return self._once("ledges_shipped", lambda: "ledges" in self._json("world.json"))
-
-    @property
     def water_levels(self):
         def levels():
             reaches = self._json("water.json").get("reaches") or []
@@ -141,8 +125,6 @@ class SampledLand:
         self.fixed = {}
         self.water_rooms = {}
         self.water_levels = []
-        self.ledges = {}
-        self.ledges_shipped = False
 
     def _cell(self, x, y):
         west, _east, _south, north = self.cells["box"]
@@ -272,8 +254,6 @@ class LandLayout:
             "land_fixed": lambda rid: rid in self.land.fixed,
             "land_water": lambda rid: self.land.water_rooms.get(rid, 0),
             "land_levels": lambda _none: self.land.water_levels,
-            "land_ledge": lambda key: self.land.ledges.get(key),
-            "land_shipped": lambda _none: self.land.ledges_shipped,
             "cell_rooms": in_cells(self._index), "cell_rooms" + ANY: lambda frame: bool(self._index(frame)),
             "claimed": in_cells(self._claimed), "claimed" + ANY: lambda frame: bool(self._claimed(frame)),
             "frame_record": self._space,
@@ -411,12 +391,6 @@ class LandLayout:
 
     def inside_instance(self, rid):
         return map_layout.inside_in(self, rid)
-
-    def ledge(self, key):
-        return self._checked("land_ledge", key, lambda: self.land.ledges.get(key))
-
-    def ledges_shipped(self):
-        return self._checked("land_shipped", "", lambda: self.land.ledges_shipped)
 
     def rect_in(self, rid, frame):
         authored = self._room(rid, "rects/authored")

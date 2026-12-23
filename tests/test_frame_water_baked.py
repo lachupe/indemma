@@ -1,4 +1,4 @@
-"""The rule of the verify's check `frame_water` (step 10): every frame of frame_land.bin keeps the river rules (bake/side_pieces/frame_land.py
+"""The rule of the verify's check `frame_water` (step 7sy): every frame of frame_land.bin keeps the river rules (bake/side_pieces/frame_land.py
 water_faults(), itself held by tests/test_frame_land.py); the drawn check of the fact `frame.water_body`."""
 import os
 import sys

@@ -216,11 +216,8 @@
 			"metallic": 0
 		},
 		"18": {
-			"target": [
-				{
-					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
-				}
-			],
+			"target": {"none": "retired by the user 2026-12-23 (FIX.1544: \"Yes, drop them\"); good ones are FEAT.736"},
+			"skip": true,
 			"name": "Light_Bush",
 			"piece": "bush",
 			"what": "light bush (wild rose, blackthorn, hawthorn)",

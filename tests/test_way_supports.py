@@ -9,7 +9,7 @@
     stands in the hollow, never in the rock (synthetic hollows).
 
 The shipped records are held to the first three, and to a way drawn in its room standing on that room's floor (FIX.942), by the verify's check
-`way_records` (step 10, bake/verification/way_rules.py); here the rules on made-up records.
+`way_records` (step 8y, bake/verification/way_rules.py); here the rules on made-up records.
 
     python3 -m unittest tests.test_way_supports
 """

@@ -88,6 +88,8 @@ func want(kind: String, spec: Dictionary, looks: Array[String]) -> void:
 	if not _kinds_seen.has(kind):
 		_kinds_seen[kind] = true
 		_name_models(spec)
+		if kind == TreeWords.KIND:
+			_name_models(NamedTrees.pieces_wanted())
 	for look: String in TypedRead.dict_of(spec.get("appearances", {})):
 		if not look in looks:
 			looks.append(look)
@@ -101,7 +103,7 @@ func want(kind: String, spec: Dictionary, looks: Array[String]) -> void:
 func _want_room(catalogue: MapCatalogue, id: String) -> void:
 	for item: Dictionary in _overlay.room_items(catalogue, id, false):
 		var name: String = str(item.get("prop", ""))
-		var spec: Dictionary = TypedRead.dict_of(PropNames.kinds().get(PropNames.kind_of(name), {}))
+		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(name))
 		if spec.is_empty():
 			continue
 		var looks: Array[String] = [PropNames.appearance_of(name)]

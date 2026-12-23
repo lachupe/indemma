@@ -27,9 +27,6 @@ class Land:
     def at_many(self, xs, zs):
         return [self.height(x, z) for x, z in zip(xs, zs)]
 
-    def ledges_shipped(self):
-        return False
-
 
 def sheer(tall):
     return lambda x, z: tall if x >= EDGE else 0.0
