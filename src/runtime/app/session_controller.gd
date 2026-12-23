@@ -1066,6 +1066,7 @@ func on_session_state(payload: Dictionary) -> void:
 	var was: String = _session_upstream
 	_session_upstream = upstream
 	if upstream == "disconnected":
+		commands.engine.forget_partial()
 		if was == "connected":
 			leave_game("gone")
 	elif game in ["rented", "quit", "menu", "void"]:
