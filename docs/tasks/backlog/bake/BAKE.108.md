@@ -107,3 +107,7 @@ Measured in the release bake of 2026-12-21 16:53 (<storage>/bake-logs/20261221-1
 - remaining: pieces touched by a one-room edit in a real bake not measured
 - source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Review notes 2026-12-23 (REVIEW-GROUP.md)
+
+Independent review at 1fcabf728c: LAND, check test_planes_tile_keys.py, test_tile_laying.py (recorded). Missing: the pieces touched by a one-room edit in a real bake; the bound of 9 tiles stands in the ticket but was not measured. Source: checks/morning/REVIEW-GROUP.md.
