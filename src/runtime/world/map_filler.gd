@@ -54,6 +54,7 @@ var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector2i, bool] = {}
 var _renewing: Dictionary[Vector2i, bool] = {}
 var _shadows_stale: bool = true
+var _near_stale: bool = true
 var _levels := ChunkLevels.new()
 
 func _init() -> void:
@@ -154,6 +155,7 @@ func refresh(window: MapWindow) -> void:
 		for chunk: Vector2i in chunks:
 			chunks[chunk].position = chunk_origin(chunk)
 		_player = Vector2i(1 << 30, 1 << 30)
+		_near_stale = true
 
 func prepare(policy: DiscoveryPolicy) -> void:
 	if _task >= 0:
@@ -264,6 +266,9 @@ func build_near(window: MapWindow, most: int, now: bool = not threaded) -> void:
 	var wanted: Dictionary = detail_now()
 	var reach_cells: float = reach_now() / Grid.SIZE
 	var here: Vector2 = player_cell(window)
+	if not _near_stale and here == _here and reach_cells == _reach_cells:
+		return
+	_near_stale = false
 	_here = here
 	_reach_cells = reach_cells
 	for chunk: Vector2i in chunks.keys():
@@ -278,6 +283,8 @@ func build_near(window: MapWindow, most: int, now: bool = not threaded) -> void:
 			missing.append([far, chunk])
 	missing.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	var room: int = most if now else most - _asked.size()
+	if missing.size() > maxi(room, 0):
+		_near_stale = true
 	for k: int in range(mini(maxi(room, 0), missing.size())):
 		if now:
 			take_chunk(missing[k][1], pose_now(missing[k][1], wanted), wanted)
@@ -311,6 +318,7 @@ func ask_chunk(chunk: Vector2i, wanted: Dictionary) -> void:
 
 func took(posed: Dictionary, chunk: Vector2i) -> void:
 	_asked.erase(chunk)
+	_near_stale = true
 	var names: PackedStringArray = posed["missing"]
 	if not names.is_empty():
 		FrameBudget.begin(&"map_filler.learn")
@@ -347,6 +355,7 @@ func forget_asked() -> void:
 	_jobs.bump(JOBS)
 	_asked.clear()
 	_renewing.clear()
+	_near_stale = true
 
 func forget_meshes() -> void:
 	_meshes.clear()
@@ -420,6 +429,7 @@ func free_chunk(chunk: Vector2i) -> void:
 			_totals[key] = maxi(0, int(_totals.get(key, 0)) - own)
 			_extras[key] = maxi(0, int(_extras.get(key, 0)) - (layer.multimesh.instance_count - own))
 	chunks.erase(chunk)
+	_near_stale = true
 	_levels.drop(node)
 	capped.erase(chunk)
 	remove_child(node)
@@ -477,6 +487,7 @@ func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 		capped[chunk] = left_out
 	chunk_builds += 1
 	_shadows_stale = true
+	_near_stale = true
 	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node.get_instance_id()))
 
 func _renew_chunk(chunk: Vector2i, id: int) -> void:

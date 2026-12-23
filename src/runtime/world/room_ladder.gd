@@ -196,7 +196,7 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 	window.finish_shell(job.view)
 	for stage: StringName in PROP_STAGES:
 		window.props_piece(job.view, stage)
-	job.view.rung = RoomRung.PROPS
+	window.set_rung(job.view, RoomRung.PROPS)
 	return job.view
 
 func build_planned(id: String, frame: StringName) -> MapRoomView:
@@ -395,7 +395,7 @@ func _props_of(view: MapRoomView) -> void:
 	window.props_piece(view, PROP_STAGES[piece])
 	_note_piece(view.id, RoomRung.PROPS, started)
 	if piece + 1 >= PROP_STAGES.size():
-		view.rung = RoomRung.PROPS
+		window.set_rung(view, RoomRung.PROPS)
 		_props.erase(key)
 		_props_step.erase(key)
 	else:

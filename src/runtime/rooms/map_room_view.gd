@@ -1,6 +1,8 @@
 class_name MapRoomView
 extends Chamber
 
+signal floor_changed
+
 const SIZE: float = Grid.SIZE
 
 var id: String = ""
