@@ -1,20 +1,18 @@
 ---
 id: "FIX.1580"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Fix 1580 and 1556"
+owner: "unassigned"
 verification: {"scenario": "room_entrances_smoke green on main's map"}
 topic_plan: "self"
 fast_check: "tests/room_entrances_smoke.gd"
 deep_check: "landing gate"
 implementers: ["4bda539e-949c-4e9a-bdae-ecdf05800a6b", "Fix 1580 and 1556"]
-stage: "in-progress"
-branch: "fix/1580-window-spaces-1223"
-worktree: "fix-1580-1556-ac1e8b"
-assignment: {"session": "4bda539e-949c-4e9a-bdae-ecdf05800a6b", "name": "Fix 1580 and 1556", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1580-1556-ac1e8b", "branch": "fix/1580-window-spaces-1223", "started": "2026-12-23T20:22:38Z"}
+closed: "2026-12-23"
+superseded_by: "FIX.1583"
 ---
 
 # FIX.1580 — Room 10140 window holds six spaces no room wants (room_entrances_smoke red on main)
@@ -64,3 +62,7 @@ A race in the test, not in the window. The window keeps a far room's spaces unti
 ## Proof 2026-12-23
 
 room_entrances_smoke green on fix/print-room-surround-1223 @ afdae6206c (rented machine, storage/rented/results/fix-print-room-surround-1223-1223-211944-2975312 on arch), the reviewed tip that waits to land.
+
+## Superseded 2026-12-23 by FIX.1583
+
+Cured by commit 5a1699d21b, which landed with FIX.1583 (f1aa9ba769a0) and names no Fixes: FIX.1580, so this ticket has no landing of its own. FIX.1583 carries the whole ask: its independent review (land at afdae6206c13) names room_entrances_smoke, and that smoke passed on main 76182e72ec91. The red was a race in the test, not spaces left in the window; nothing remains to build.
