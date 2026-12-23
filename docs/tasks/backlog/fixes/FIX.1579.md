@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "stairs_smoke passes with every rope ladder in a room that names a tree measured against the trunk"}
+topic_plan: "self"
+fast_check: "stairs_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1579 — Rope ladder up in Golden Wood room 21570 runs into a tree (stairs_smoke red on main)
