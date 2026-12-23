@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "named_trees_smoke"}
+topic_plan: "self"
+fast_check: "named_trees_smoke"
+deep_check: "a later bake shows the rows; no deeper check adds value now"
 ---
 
 # FIX.1546 — A tree that carries a flet with rope bridges is drawn low, and three small faults of the named trees
