@@ -24,7 +24,7 @@ from bake.shared import reads  # noqa: E402
 if __name__ == "__main__":
     reads.start_process()
 from bake.inputs import spaces as map_spaces  # noqa: E402
-from bake.land import heights_pieces  # noqa: E402
+from bake.land import heights_pieces, landform_field  # noqa: E402
 from bake.land.fine_stage import fine_stage  # noqa: E402
 from bake.land.fit_stage import fit_stage  # noqa: E402
 from bake.land.heights_report import report_lines  # noqa: E402
@@ -136,7 +136,8 @@ def bake(args, objects):
     settle = settle_of(args.map)
     log("  land objects: %s" % land_compile.compile_into(args.map, objects, settle, map_spaces.FOUND_PATH))
     named = {"map": args.map, "arda": args.arda or store_paths.arda()}
-    shifts = story_cache.kept_shifts(named, settle, heights_pieces.TRIALS, lambda name, before: trial(args, objects, settle, name, before), log)
+    shifts = story_cache.kept_shifts(named, settle, landform_field.sums(objects), heights_pieces.TRIALS,
+                                     lambda name, before: trial(args, objects, settle, name, before), log)
     last = solved(args, objects, settle, heights_pieces.REAL, shifts)
     report_lines(last)
     last.mark("report")

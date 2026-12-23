@@ -3,20 +3,24 @@ grids here hold them. What is taken back is what was put, in the order the world
 name; an edited room moves its own piece and no other; what the pieces hold is the same from another folder and at another time.
 
     python3 -m unittest tests.test_heights_step"""
+import gzip
 import json
 import os
 import sys
 import tempfile
 import types
 import unittest
+from unittest import mock
 
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from bake import recipe  # noqa: E402
 from bake.land import heights_pieces as pieces  # noqa: E402
+from bake.land import heights_step, landform_field  # noqa: E402
 from bake.land.held import NotHeld  # noqa: E402
 from bake.land.story import floor_shifts, stamped_floors  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
 BOX = {"west": -130, "east": 140, "south": -3, "north": 129, "ground_texels_per_room": 3}
@@ -145,6 +149,42 @@ class HandedOn(unittest.TestCase):
     def test_a_height_of_a_room_the_map_does_not_hold_stops_the_step(self):
         with self.assertRaisesRegex(ValueError, "999"):
             self.made(height={"999": 1.0})
+
+
+class TrialShifts(unittest.TestCase):
+    """The compiled landform objects lie in the scratch folder, which no recorded read names: the step hands their sums to the story cache itself."""
+
+    def run_step(self, folder, crest):
+        ran = []
+
+        def compile_into(_map, objects, _settle, _found):
+            with open(os.path.join(objects, landform_field.GROUPS), "w", encoding="utf-8") as handle:
+                json.dump({"crest": crest}, handle)
+            with gzip.open(os.path.join(objects, landform_field.ROOMS), "wt", encoding="utf-8") as handle:
+                json.dump({"rooms": {}}, handle)
+            return "made up"
+
+        def trial(_args, _objects, _settle, name, _before):
+            ran.append(name)
+            return {"1": 0.5}
+
+        environ = {"SCRATCH": os.path.join(folder, "scratch"), "MUME_CACHE": os.path.join(folder, "cache"), "MUME_BAKE_STORE": os.path.join(folder, "none.sqlite")}
+        args = types.SimpleNamespace(map=os.path.join(folder, "map"), arda=os.path.join(folder, "arda"), out=folder)
+        with mock.patch.dict(os.environ, environ), mock.patch.object(heights_step, "settle_of", return_value={}), \
+                mock.patch.object(heights_step.land_compile, "compile_into", compile_into), mock.patch.object(heights_step, "trial", trial), \
+                mock.patch.object(heights_step, "solved", side_effect=StopIteration):
+            objects = store_paths.scratch_dir("land-objects-")
+            with self.assertRaises(StopIteration):
+                heights_step.bake(args, objects)
+        return ran
+
+    def test_objects_compiled_otherwise_run_the_trial_passes_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("map", "arda"):
+                os.makedirs(os.path.join(folder, name))
+            self.assertEqual(self.run_step(folder, ["1"]), list(pieces.TRIALS))
+            self.assertEqual(self.run_step(folder, ["1"]), [])
+            self.assertEqual(self.run_step(folder, ["2"]), list(pieces.TRIALS))
 
 
 class FloorShifts(unittest.TestCase):

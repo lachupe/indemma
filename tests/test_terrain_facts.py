@@ -132,11 +132,11 @@ class TerrainFacts(unittest.TestCase):
             store_file = os.path.join(tmp, "pieces.sqlite")
             terrain_facts.write_store(data, store_file)
             with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_file}):
-                before = story_cache.base_parts(2, {}, {})
+                before = story_cache.base_parts(2, {}, {}, {})
                 data2, _ = terrain_facts.generate(mm, k, masks, [{"name": "tiny", "step": 2.0}], hand, bake_path,
                                                   [dict(records[0], step=4.6)])
                 terrain_facts.write_store(data2, store_file)
-                after = story_cache.base_parts(2, {}, {})
+                after = story_cache.base_parts(2, {}, {}, {})
                 self.assertNotEqual(before, after)
             areas_file = os.path.join(tmp, "areas.json")
             with open(areas_file, "w", encoding="utf-8") as handle:

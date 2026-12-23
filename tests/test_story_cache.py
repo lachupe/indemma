@@ -76,7 +76,7 @@ class Fixture(unittest.TestCase):
         return record
 
     def base(self, passes=2, arguments=None):
-        return story_cache.base_parts(passes, arguments or {}, {}, environ={}, project=self.project)
+        return story_cache.base_parts(passes, arguments or {}, {}, {}, environ={}, project=self.project)
 
     def fill(self, folder):
         record = self.record()
@@ -255,13 +255,13 @@ class Record(Fixture):
     def test_another_settle_input_misses(self):
         with tempfile.TemporaryDirectory() as folder:
             self.fill(folder)
-            other = story_cache.base_parts(2, {}, {"bridges": ["1"]}, environ={}, project=self.project)
+            other = story_cache.base_parts(2, {}, {"bridges": ["1"]}, {}, environ={}, project=self.project)
             self.assertIsNone(story_cache.lookup(folder, other, self.root)[0])
 
     def test_a_knob_misses(self):
         with tempfile.TemporaryDirectory() as folder:
             self.fill(folder)
-            knobbed = story_cache.base_parts(2, {}, {}, environ={"PYTHONHASHSEED": "1"}, project=self.project)
+            knobbed = story_cache.base_parts(2, {}, {}, {}, environ={"PYTHONHASHSEED": "1"}, project=self.project)
             self.assertIsNone(story_cache.lookup(folder, knobbed, self.root)[0])
 
 
@@ -269,7 +269,7 @@ class Passes(Fixture):
     """kept_shifts(): a miss runs the passes, each handed the shifts of the one before, and keeps the last shifts; a hit runs none and hands the same
     back; MUME_BAKE_CALL_CACHE=off keeps nothing and reads nothing back."""
 
-    def run_with(self, folder, in_pass=lambda: None, environ=None):
+    def run_with(self, folder, in_pass=lambda: None, environ=None, objects=None):
         calls, said = [], []
 
         def run(name, before):
@@ -280,7 +280,7 @@ class Passes(Fixture):
 
         with unittest.mock.patch.dict(os.environ, {"MUME_CACHE": folder, **(environ or {})}), \
                 unittest.mock.patch.object(story_cache, "base_parts", partial(story_cache.base_parts, environ={}, project=self.project)):
-            return story_cache.kept_shifts({}, {}, ("a", "b"), run, said.append), calls, said
+            return story_cache.kept_shifts({}, {}, objects or {}, ("a", "b"), run, said.append), calls, said
 
     def test_a_miss_fills_and_a_hit_skips(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -290,6 +290,12 @@ class Passes(Fixture):
             again, calls, said = self.run_with(folder)
             self.assertEqual((again, list(again), calls), (shifts, list(shifts), []))
             self.assertTrue(any("read back from the story cache" in m for m in said))
+
+    def test_other_landform_objects_run_the_passes_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(len(self.run_with(folder, objects={"landform_groups.json": "1"})[1]), 2)
+            self.assertEqual(self.run_with(folder, objects={"landform_groups.json": "1"})[1], [])
+            self.assertEqual(len(self.run_with(folder, objects={"landform_groups.json": "2"})[1]), 2)
 
     def test_the_call_cache_switched_off_keeps_and_reads_nothing(self):
         with tempfile.TemporaryDirectory() as folder:

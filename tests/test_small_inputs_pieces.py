@@ -146,9 +146,9 @@ class SmallInputsPieces(unittest.TestCase):
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}), \
                 mock.patch.object(Catalogue, "read", return_value=self.catalogue()):
             self.put_settle_inputs("HILLS")
-            first = story_cache.base_parts(2, {}, settle_input.document("map", self.path))
+            first = story_cache.base_parts(2, {}, settle_input.document("map", self.path), {})
             self.put_settle_inputs("FIELD")
-            second = story_cache.base_parts(2, {}, settle_input.document("map", self.path))
+            second = story_cache.base_parts(2, {}, settle_input.document("map", self.path), {})
             self.assertNotEqual(first, second)
 
     def test_readings_and_the_land_refuse_missing_or_unrun_store_pieces(self):

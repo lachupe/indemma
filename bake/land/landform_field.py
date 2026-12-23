@@ -52,6 +52,7 @@ The canyons (FEAT.227 round R1; storage-notes canyons/canyon-design-2026-11-12.m
     lf.room_canyons(...), lf.canyon_census(...)   # room_heights()'s call and its report `canyons`
 """
 import gzip
+import hashlib
 import json
 import os
 from typing import NamedTuple
@@ -117,6 +118,15 @@ def load(world_dir):
         with (gzip.open if name.endswith(".gz") else open)(os.path.join(world_dir, name), "rt", encoding="utf-8") as handle:
             docs.append(json.load(handle))
     return from_docs(*docs)
+
+
+def sums(world_dir):
+    """{file: the sha256 of its unpacked text} of the compiled objects of `world_dir`."""
+    made = {}
+    for name in (GROUPS, ROOMS):
+        with (gzip.open if name.endswith(".gz") else open)(os.path.join(world_dir, name), "rb") as handle:
+            made[name] = hashlib.sha256(handle.read()).hexdigest()
+    return made
 
 
 def hill_rooms(land):

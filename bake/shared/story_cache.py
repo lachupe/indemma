@@ -8,6 +8,8 @@ The key (surface_resume.key_parts(), so a miss names the parts that changed, as 
 - `value passes`: how many trial passes made the shifts;
 - `value inputs`: the sums (bake/bake_inputs.py input_sums()) of the handed files a pass reads (the arguments naming one: the map, Arda);
   the checkout's own data files count through the recorded reads kept beside the entry (below);
+- `value objects`: the sums of the compiled landform objects, which step 5h makes in its scratch folder before the passes: the recorded reads leave
+  that folder out, and the code that makes them runs before the record opens;
 - `value area_masks`, `value pieces`: the pieces of the steps before that a pass reads, the settle input among them;
 - `value knobs`: manifest.knobs() (the environment that can change what a bake makes), and the Python and numpy versions;
 - `code <file>`: each file under tools/ the passes really ran, recorded (bake/shared/code_ran.py: a file whose function started during a pass, the kernels native.library() loaded), closed by the
@@ -78,7 +80,7 @@ def _area_mask_hashes():
         store.close()
 
 
-def base_parts(passes, arguments, settle, environ=None, project=None):
+def base_parts(passes, arguments, settle, objects, environ=None, project=None):
     """The key's parts but its code: the label, the versions, the passes, the inputs and the knobs."""
     from bake.shared import step_pieces
     from bake.shared import manifest, surface_resume
@@ -86,6 +88,7 @@ def base_parts(passes, arguments, settle, environ=None, project=None):
     pieces["settle_input"] = step_pieces.digest(settle)
     values = {"passes": passes,
               "inputs": input_sums(arguments, project),
+              "objects": objects,
               "area_masks": _area_mask_hashes(),
               "pieces": pieces,
               "knobs": manifest.knobs(environ)}
@@ -148,13 +151,14 @@ def store(folder, base, closed, shifts, made_reads, root=ROOTS):
     return key, len(files)
 
 
-def kept_shifts(arguments, settle, passes, run, log):
+def kept_shifts(arguments, settle, objects, passes, run, log):
     """The floor shifts the last of the trial passes `passes` leaves, {room: shift}: each pass run by `run(name, the shifts of the pass before)`
     (None for the first), or, where the key matches, read back with none of them run. `arguments`: the arguments naming an input as step 5h
-    resolved them; `settle`: the settle input the passes read."""
+    resolved them; `settle`: the settle input the passes read; `objects`: the sums of the compiled landform objects they read
+    (bake/land/landform_field.py sums())."""
     from bake.shared import reads, surface_resume
     folder = cache_dir()
-    base = base_parts(len(passes), arguments, settle) if folder else None
+    base = base_parts(len(passes), arguments, settle, objects) if folder else None
     if folder:
         key, found = lookup(folder, base)
         if key is not None:
