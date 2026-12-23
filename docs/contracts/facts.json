@@ -264,6 +264,31 @@
    "state": "settled"
   },
   {
+   "id": "plant.colour_share",
+   "sees": "how much of its own picture's colour a natural plant keeps, by its kind, with the region's tint taken relative to ordinary country; toy packs, rock and walls keep the palette's muting",
+   "stage": "game runtime",
+   "owner": "src/runtime/ground/plant_colours.gd:share_of",
+   "record": "data/render/plant_colours.json",
+   "readers": [
+    "src/runtime/ground/palette.gd",
+    "src/runtime/rooms/field_foliage.gd",
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/gem_stand.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/surround_cover.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_plant_colours.py",
+    "tests/plant_colour_smoke.gd"
+   ],
+   "drawn_check": "tests/plant_colour_smoke.gd (the tint and saturation of the material a plant is given, in ordinary country, Mirkwood and Lorien)",
+   "ticket": "FIX.1554",
+   "state": "settled"
+  },
+  {
    "id": "ground.palette",
    "sees": "the ground colour a terrain gives a room, a ground cell or the map where no overlay ground_color stands over it",
    "stage": "1-2 hand and found layer",

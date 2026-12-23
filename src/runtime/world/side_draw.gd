@@ -1101,7 +1101,8 @@ func canopy_material(shape: Mesh) -> Material:
 		if leaf != null and leaf.albedo_texture != null:
 			source = leaf.duplicate() as StandardMaterial3D
 			source.albedo_color = Color.WHITE
-		shape.set_meta(&"side_canopy_material", Palette.foliage(Palette.shade(source, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE)))
+		var look: Array = Palette.own_look(source)
+		shape.set_meta(&"side_canopy_material", Palette.foliage(Palette.shade(source, look[0], float(look[1]), 0.0, Palette.DETAIL_NONE)))
 	return shape.get_meta(&"side_canopy_material")
 
 func mesh_of(mesh_name: String) -> Mesh:
@@ -1118,7 +1119,8 @@ static func piece_mesh(key: String) -> Mesh:
 		made = NatureMeshes.mesh(model_of(mesh_name))
 		if made != null and base_of(mesh_name) in LEAFY:
 			made = leaves(made, key.ends_with(CLOSING))
-		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty()):
+		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty() \
+				or PlantColours.natural_mesh(made)):
 			made = in_palette(made, low_tone(mesh_name))
 	elif mesh_name == "crown":
 		made = TreeLeaves.crown(0)
@@ -1205,11 +1207,11 @@ static func shape_of(key: String) -> String:
 
 static func in_palette(source: Mesh, tone: Array = []) -> Mesh:
 	var copy: Mesh = GpuReadback.copy(source)
-	var tint: Color = tone[0] if not tone.is_empty() else Color.WHITE
 	for surface: int in range(copy.get_surface_count()):
 		var own: Material = source.surface_get_material(surface)
 		if own is StandardMaterial3D:
-			copy.surface_set_material(surface, Palette.shade(own as StandardMaterial3D, tint, LOW_SATURATION if not tone.is_empty() else 1.0))
+			var look: Array = [tone[0], LOW_SATURATION] if not tone.is_empty() else Palette.own_look(own as StandardMaterial3D)
+			copy.surface_set_material(surface, Palette.shade(own as StandardMaterial3D, look[0], float(look[1])))
 		elif own != null:
 			copy.surface_set_material(surface, own)
 	return copy
