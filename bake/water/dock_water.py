@@ -58,18 +58,22 @@ def water_of(levels, stand):
     return max(under, key=lambda q: (levels[q], -int(q))) if under else None
 
 
-def dock_of(rect, waters, stand, over):
-    """A dock's (record, body rects) from the rooms of water sharing a side with its `rect` (`waters`: {room: (rect, reach, level)}), its
+def dock_of(rect, waters, stand, over, built=False):
+    """A dock's (reach, record, body rects) from the rooms of water sharing a side with its `rect` (`waters`: {room: (rect, reach, level)}), its
     stand's floor `stand` and the deck's height over the water `over`; None where every water beside it stands over its ground. The deck
-    and the water under its own rect are the same for a room a hand space realises as for one on its cell (FIX.388)."""
+    and the water under its own rect are the same for a room a hand space realises as for one on its cell (FIX.388); but a `built` plate is a
+    miniature's footprint, its planks and ground the miniature's: no record, and only the water's halves toward it."""
     from bake.shared.common import f16_up
     j = water_of({q: level for q, (_, _, level) in waters.items()}, stand)
     if j is None:
         return None
     _, k, level = waters[j]
     halves = (toward(rect, r) for r, reach, _ in waters.values() if reach == k)
+    halves = [h for h in halves if h is not None]
+    if built:
+        return k, None, halves
     record = {"reach": k, "rect": tuple(rect), "floor": float(f16_up(level + over)), "level": level, "water_room": j}
-    return record, [tuple(rect)] + [h for h in halves if h is not None]
+    return k, record, [tuple(rect)] + halves
 
 
 def under(heights, doc):

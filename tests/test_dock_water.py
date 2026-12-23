@@ -27,10 +27,16 @@ class DockWater(unittest.TestCase):
 
     def test_a_dock_beside_water_gets_its_deck_and_water_under_it(self):
         dock = (160.5, -76.0, 1.0, 0.5)
-        record, rects = dock_water.dock_of(dock, {"2": ((160.5, -75.5, 1.0, 1.0), 7, 0.25)}, 1.5, 0.5)
+        reach, record, rects = dock_water.dock_of(dock, {"2": ((160.5, -75.5, 1.0, 1.0), 7, 0.25)}, 1.5, 0.5)
+        self.assertEqual(reach, 7)
         self.assertEqual(record, {"reach": 7, "rect": dock, "floor": 0.75, "level": 0.25, "water_room": "2"})
         self.assertEqual(rects, [dock, (160.5, -75.5, 1.0, 0.5)])
         self.assertIsNone(dock_water.dock_of(dock, {"2": ((160.5, -75.5, 1.0, 1.0), 7, 2.0)}, 1.5, 0.5))
+
+    def test_a_miniatures_built_footprint_is_no_dock_and_takes_only_the_waters_half(self):
+        dock = (440.5, -160.5, 1.0, 1.0)
+        got = dock_water.dock_of(dock, {"2": ((440.5, -161.5, 1.0, 1.0), 7, 5.875)}, 7.0, 0.5, built=True)
+        self.assertEqual(got, (7, None, [(440.5, -161.0, 1.0, 0.5)]))
 
     def test_a_docks_water_is_the_highest_under_its_stand_never_over_its_ground(self):
         # 709 On a Dock: the river above a fall at 24.47 beside it, its pond at 23.28 and the river below at 22.77; its stand at 23.39

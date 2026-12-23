@@ -509,11 +509,13 @@ def plan(C, h, say):
         if not beside:
             continue
         waters = {q: (rooms[q]["rect"], reach_of[q], reaches[reach_of[q]]["level"]) for q in beside}
-        made = dock_water.dock_of(r["rect"], waters, float(C.plate_by_id[rid]["f"]), DOCK_OVER)
+        plate = C.plate_by_id[rid]
+        made = dock_water.dock_of(r["rect"], waters, float(plate["f"]), DOCK_OVER, built=plate.get("kind") == "built")
         if made is None:
             continue
-        docks[rid], rects = made
-        k = docks[rid]["reach"]
+        k, record, rects = made
+        if record is not None:
+            docks[rid] = record
         if k in body_of_reach:
             body_of_reach[k]["rects"].extend(rects)
         else:
