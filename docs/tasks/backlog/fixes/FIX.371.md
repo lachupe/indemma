@@ -93,3 +93,7 @@ Needs a bake. Capture rooms: 8551, 8563 (look from the south at the face).
 ## Independent review
 
 Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 348d222f43. That is older than what landed: the landed commit 624ae509c1 was made on top of it. Verdict: LAND, with one nit: point at the switchback plan of FEAT.186 (steep level exits). Original: <storage>/ticket-analysis-1216/oldbugs-3-review.md.
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NOT-FIXED fix: 624ae509c1; check: test_long_climb_ramp (read) why: the named case is still there: shipped ways.json.gz has 8551 down = `ladder` (support face). Record 2026-12-21: ground_ends.wide_enough() (room width) still picks the ladder for this face; the planned follow-up is not on main. not checked: the other long faces; fins.
