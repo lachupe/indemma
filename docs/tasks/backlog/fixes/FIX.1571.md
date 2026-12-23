@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "An unchanged print reopens a ticket only when the landing baked and its work feeds the bake"}
+topic_plan: "self"
+fast_check: "tests/test_reopen_rule.py"
+deep_check: "none"
 ---
 
 # FIX.1571 — A landed client fix is reopened because its rooms printed the same, though the landing baked nothing
