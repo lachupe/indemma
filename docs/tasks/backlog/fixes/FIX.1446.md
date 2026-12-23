@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A game file with a damaged block after the first, or cut short, is refused with an error that names it; a good file reads as before in the same time"}
+topic_plan: "self"
+fast_check: "tests/compressed_file_smoke.gd"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1446 — A damaged block of a compressed game file can be read as good data
