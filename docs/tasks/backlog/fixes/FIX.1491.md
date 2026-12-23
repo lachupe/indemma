@@ -6,7 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-verification: {"scenario": "A miniature roof built before its rooms is measured once they stand, also when they were not in the changed list"}
+verification: {"scenario": "After arriving in a kept frame a miniature's lid built ahead stands at its rooms' wall height, also when the grid mode changed in between"}
 topic_plan: "self"
 fast_check: "a case in lids_ahead_smoke or lid_seat_smoke"
 deep_check: "tools/quick_gate.sh --landing"
@@ -18,7 +18,7 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "f850ae58f205", "verdict": "land", "check": ["lids_ahead_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1491.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
-# FIX.1491 — On arrival a miniature's lids are measured only over the rooms that changed, so a roof built ahead can keep the default eave height
+# FIX.1491 — A miniature's roof lid built ahead keeps the default eave height when the grid mode changed before the arrival
 ## Goal and scope
 
 Request: none from the user; found in review, words in the title.
@@ -30,8 +30,9 @@ Fact and owner: roof.seat, `src/runtime/rooms/map_roof.gd` (`fit`)
 
 ## Acceptance
 
-- A lid built before or beside its rooms ends at the height of their walls after arrival, although its rooms are not in the changed list.
-- Each lid is measured once: no work per frame.
+- After arriving in a kept frame, a miniature's lid built ahead stands at its rooms' wall height, also when the grid mode changed in between.
+- Each room view is measured once per lid; lids are refitted only on a frame or storey switch and when their rooms come, never per frame.
+- `lids_ahead_smoke` holds both arrivals; the one with the grid changed fails without the fix.
 
 ## Validation
 
@@ -39,8 +40,9 @@ Fact and owner: roof.seat, `src/runtime/rooms/map_roof.gd` (`fit`)
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+2026-12-23, builder and independent review: the ordinary arrival with rooms built ahead was never broken. Two routes are: the grid mode changed between building
+ahead and arriving (`refresh()` then runs `update_boundaries()`, which fits no lid; tested), and rooms already in a kept frame whose miniature is built only later
+(by reading, no test). `fit_arrived_lids()` on the switch covers both. Title and acceptance reworded to that. Evidence: `<storage>/topics/bugfixing-1223/review-1491.md`.
 
 ## Handoff / resume
 
