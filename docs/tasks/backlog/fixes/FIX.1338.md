@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-21
 
 Independent review 2026-12-21: HOLD. 21052 and 21107 north seat the leaf behind the house front (side_stretches.py:641). Back with goal 1.
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NOT-FIXED (partly: the three reported houses are fixed) fix: 6ac1dfd3fc, cbd36dee8b; check: test_edges_sides (ran), test_way_window_gates (ran), test_leaf_seat (ran); baked rows 21052, 21107, 98301 now draw way_object. why: acceptance line 1 (a model draws only where its face has a leaf) was done for one-frame doors only (bake/edges/way_sides.py:281). Commit 6ac1dfd3fc: "39 ways of that kind have a model with no measured leaf and need pictures first". A HOLD note of 2026-12-21 stands in the record (its point is addressed by cbd36dee8b). Suggest: split the cross-frame doors into a new ticket, then close. not checked: which of the cross-frame model rows really look doorless (my own wider count was not reliable).
