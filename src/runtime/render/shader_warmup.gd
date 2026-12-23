@@ -218,6 +218,7 @@ var resumed: bool = false
 var _noted: Dictionary = {}
 var _trusted: Dictionary[String, bool] = {}
 var _shown_ids: PackedStringArray = []
+var _bound_ids: PackedStringArray = []
 var shipped_path: String = SHIPPED
 var needs: Dictionary = {}
 var features_on: PackedStringArray = []
@@ -1358,8 +1359,23 @@ func progress() -> Dictionary:
 	return {"active": stage != Stage.OFF, "left": _queue.size() + _batch.size() + _showing.size() + _unfade.size() + _later.size(), "warmed": begun, "wanted": true,
 		"piece": _piece, "piece_ms": int(clock_ms.call()) - _wait_since_ms if waiting else 0, "capped": capped, "hung": capped,
 		"counted": false, "pipelines": pipelines_all(), "cold": cold or _cold_so_far(), "holding": holding_view(),
-		"building": stage == Stage.HOLD, "beside": maxi(_batch.size() - 1, 0) if stage == Stage.MARK else 0,
+		"building": stage == Stage.HOLD, "waited": _waited(),
 		"still_ms": still_ms(), "still_most_ms": CompileStall.most_ms(_wait == null or _wait.clock().readable())}
+
+func _waited() -> int:
+	if stage != Stage.MARK or _after_mark == Stage.OPEN:
+		return 1
+	return _shown_ids.size() + (_batch.size() if not _batch.is_empty() else _bound_ids.size())
+
+func _waited_ids() -> String:
+	if _after_mark == Stage.OPEN:
+		return _piece
+	if _batch.is_empty():
+		return ", ".join(_bound_ids)
+	var ids: PackedStringArray = []
+	for piece: Node3D in _batch:
+		ids.append(kind_id(piece.get_meta(&"warm_kind")))
+	return ", ".join(ids)
 
 func still_ms() -> int:
 	match stage:
@@ -1440,12 +1456,9 @@ func process_frame_work(_delta: float) -> void:
 func _give_up(before: String) -> void:
 	capped = true
 	_shown_ids.clear()
-	var waited: PackedStringArray = []
-	for piece: Node3D in _batch:
-		waited.append(kind_id(piece.get_meta(&"warm_kind")))
 	say_now("Shader warm-up: gave up before %s: for %d s no worker thread compiled, no pipeline was asked for and none came through; %d kinds left out; waited for: %s." % [
 		before, CompileStall.most_ms(_wait.clock().readable()) / 1000, _queue.size() + _batch.size() + _showing.size(),
-		", ".join(waited) if not waited.is_empty() else _piece])
+		_waited_ids()])
 
 func _advance(frame_ms: float) -> void:
 	var now: int = clock_ms.call()
@@ -1490,8 +1503,8 @@ func _advance(frame_ms: float) -> void:
 				_paced("marks", 1)
 				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _trusting())
 			elif _wait.through(now, _drawing):
-				report_shader("wait_timeout" if _wait.timed_out else "wait_end", "next=%s marker_ms=%d quiet_ms=%d shown=%d" % [
-					STAGE_NAMES[_after_mark], _wait.marker_ms, _wait.quiet_ms, shown])
+				report_shader("wait_timeout" if _wait.timed_out else "wait_end", "next=%s marker_ms=%d quiet_ms=%d shown=%d drawn_since=%d kinds=%s" % [
+					STAGE_NAMES[_after_mark], _wait.marker_ms, _wait.quiet_ms, shown, _shown_ids.size(), _waited_ids()])
 				if _wait.timed_out:
 					_give_up(STAGE_NAMES[_after_mark])
 					if _after_mark == Stage.OPEN:
@@ -1508,6 +1521,7 @@ func _advance(frame_ms: float) -> void:
 		Stage.ATTACH:
 			if not _queue.is_empty() and _heavy_first(_queue[0]):
 				return
+			_bound_ids.clear()
 			_watch_growth()
 			_since_ms = now
 			_asked_since = CompileWait.pipelines_asked()
@@ -1659,12 +1673,11 @@ func _notes() -> bool:
 		and str(_observed.get("pipeline_cache", "off")) != "off"
 
 func _note_through() -> void:
-	if _trusting():
-		return
 	var ids: PackedStringArray = []
-	for id: String in _shown_ids:
-		if not _trusted.has(id):
-			ids.append(id)
+	if not _trusting():
+		for id: String in _shown_ids:
+			if not _trusted.has(id):
+				ids.append(id)
 	_shown_ids.clear()
 	if not ids.is_empty() and _notes() and view_words() == str(_observed.get("view", "")):
 		pass_note.add(ids, _note_fields(), cache_file(), cache_files)
@@ -2086,6 +2099,7 @@ func _make_material(id: String) -> void:
 	if made != null:
 		_held.append(made)
 		_materials[id] = made
+	_bound_ids.append(id)
 	_piece = _short(id)
 
 func _heavy_first(kind: Dictionary) -> bool:

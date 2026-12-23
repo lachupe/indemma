@@ -598,10 +598,19 @@ func batch_timed_out(make: Callable, stamp: String) -> void:
 		await process_frame
 		frames += 1
 	clock.stuck = true
+	var misnamed: PackedStringArray = []
+	var together: int = 0
 	while stuck.holding_load() and frames < 6000:
 		skew[0] += 1000
 		await process_frame
 		frames += 1
+		var told: Dictionary = stuck.progress()
+		if stuck.stage == ShaderWarmup.Stage.MARK and int(told["waited"]) > 1:
+			var words: String = StartupMonitor.waiting_words(told.merged({"still_ms": 0, "holding": false, "piece_ms": 90000}, true))
+			together = maxi(together, int(told["waited"]))
+			if words != "%d shaders compiling, 90 s so far; the game opens when they are done" % int(told["waited"]):
+				misnamed.append(words)
+	check(together > 1 and misnamed.is_empty(), "a batch waited for is told by its number, not by its last shader: %s" % ", ".join(misnamed))
 	check(stuck.shown > 0 and stuck.capped and not FileAccess.file_exists(WarmNote.path_of(stamp)), "a batch whose wait was given up is not noted")
 	stuck.queue_free()
 	await process_frame

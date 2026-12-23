@@ -378,8 +378,12 @@ func check_minimised_wait() -> void:
 
 
 func check_words() -> void:
-	var said: String = StartupMonitor.waiting_words({"piece": "terrain", "piece_ms": 160000, "beside": 7})
-	check(said == "still compiling terrain and 7 more, 160 s so far; the game opens when it is done", "a long compile is said plainly: %s" % said)
+	var said: String = StartupMonitor.waiting_words({"piece": "water_crash", "piece_ms": 90000, "waited": 32})
+	check(said == "32 shaders compiling, 90 s so far; the game opens when they are done", "a batch's wait is blamed on no single shader: %s" % said)
+	var short: String = StartupMonitor.waiting_words({"piece": "water_crash", "piece_ms": 4200, "waited": 32})
+	check(short == "32 shaders compiling, 4.2 s", "nor is a short one: %s" % short)
+	var alone: String = StartupMonitor.waiting_words({"piece": "terrain", "piece_ms": 160000, "waited": 1})
+	check(alone == "still compiling terrain, 160 s so far; the game opens when it is done", "a shader waited for alone is named: %s" % alone)
 	check(StartupMonitor.waiting_words({"piece": "terrain", "piece_ms": 100}).is_empty(), "a short one is not")
 	var shot: Dictionary = {"stages": [{"id": "graphics", "name": "Compiling shaders", "done": 144, "total": 287, "elapsed_ms": 200000,
 		"waits": said}]}
