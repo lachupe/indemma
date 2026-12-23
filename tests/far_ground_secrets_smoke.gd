@@ -34,7 +34,7 @@ func cell_rect(x: int, y: int) -> Rect2:
 func room(rank: int, x: int, y: int, roads: Color, extra: Dictionary = {}) -> Dictionary:
 	var record: Dictionary = {RoomRowsFile.RANK: rank, RoomRowsFile.STOREY: 0, RoomRowsFile.RECT: cell_rect(x, y),
 		RoomRowsFile.TINT: Color(0.4, 0.6, 0.2), RoomRowsFile.KIND: 1, RoomRowsFile.WIDTHS: roads}
-	record.merge(extra)
+	record.merge(extra, true)
 	return record
 
 
