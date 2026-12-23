@@ -39,3 +39,7 @@ perf_tour or the warm-up probe on the test machine: count of ERROR lines in godo
 ## Note 2026-12-23
 
 2026-12-23 (Shaders track, reading at main 53801977dd; storage/topics/shaders-1221/159-findings.md): Mobile only. 115 Forward+ logs of real GPU starts hold none of the six errors; the one Mobile log (laptop, d8f41ebc0a, 2026-12-22 00:02) holds 11117 frames of them. Cause: the Mobile raster glow reads one mip level more than a hidden warm-up view of 128 or 64 pixels has, with glow levels up to 5. FIX.1416 (ac53c1d6ff, on main) makes both views 256 pixels; the 2x2 Mobile views of PERF.18 draw without glow (warm_first.gd, Environment.new()). Expected cured, not run: no Mobile log after ac53c1d6ff exists. Proof owed: one cold Mobile start on the test machine, in PERF.18's GPU batch after bake2: 0 lines of the six errors, with pipelines, set_ms, quiet_ms and marker_ms noted. The wait by marker rounds (note of 2026-12-22) stays open under this ticket.
+
+## Note 2026-12-23
+
+2026-12-23: a control exists on the test machine's own card: <storage>/topics/vegetation-1221/fix1414-shots/run/godot.log (Mobile, glow on, 0fd216aff3, before FIX.1416) holds 32116 p_mipmap errors and the other five messages. The path does not depend on the card (render_forward_mobile.cpp:464-467). So 0 errors in PERF.18's cold Mobile run (18b-run.md) proves the main warm-up view, if that log also shows SHADER phase=start with renderer=mobile and atmosphere_enhanced. FeatureWarm's view (the same glow_fit) is not covered by that run.
