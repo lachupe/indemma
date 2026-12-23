@@ -10,11 +10,12 @@ verification: {"scenario": "Rael's Alcove in Dwaling shows the hill houses on th
 topic_plan: "self"
 fast_check: "house roof smoke"
 deep_check: "picture of Rael's Alcove after landing"
-implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
 landed: "a1958a8322fe 2026-12-22"
 landed_work: "36cf47104c5f"
+implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["smial_roofs_smoke", "named_house_lid_smoke"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "a1958a8322fe 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1410 names FIX.1289; say whose request it is with task_index.py set FIX.1410 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 Rael's Alcove in Dwaling shows the hill houses on the drawn ground without a square turf patch"
+stage_note: "Missing to close: camera unclear: the text of FIX.1410 names FIX.1289; say whose request it is with task_index.py set FIX.1410 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 Rael's Alcove in Dwaling shows the hill houses on the drawn ground without a square turf patch"
 ---
 
 # FIX.1410 — Hill houses in an instance lie on a square turf patch of their own (Rael's Alcove in Dwaling, 22 houses in 13 instances): MapRoof lays its apron although the frame has land
@@ -62,3 +63,14 @@ House kit takes it, 2026-12-22: after feat/house-cities-1221 and feat/house-kit-
 ## Note 2026-12-22
 
 House Kit took it (board e694c70f86e1): after their two open branches on map_roof.gd meet, together with FIX.1360.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: smial_roofs_smoke, named_house_lid_smoke
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
