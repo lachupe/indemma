@@ -113,6 +113,11 @@ func gandalf_tanks() -> void:
 	check(bar.row.get_node("Flee").visible, "the Flee button stays")
 	say("Char.Vitals", {"hp": 30})
 	check(bar.own_health.figures == "30/66", "your HP follows CharVitals: %s" % bar.own_health.figures)
+	var own_frame := UnitFrame.new()
+	own_frame.show_vitals(vitals)
+	check(bar.own_health.fill_colour() == own_frame.hp.fill_colour() and bar.own_health.tier == own_frame.hp.tier
+		and bar.own_health.tier == VitalBar.Tier.HURT, "the fight bar's copy of your health is the colour of the frame's")
+	own_frame.free()
 	say("Char.Vitals", {"hp": null, "maxhp": null, "hp-string": "hurt"})
 	check(bar.own_health.visible and bar.own_health.figures.is_empty() and bar.own_health.word == "Hurt" and bar.own_health.estimated,
 		"with only MUME's word, the word and an estimated bar: %s" % bar.own_health.word)

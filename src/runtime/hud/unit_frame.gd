@@ -68,9 +68,6 @@ const HERO_EFFECTS: float = 22.0
 ## The pools' segments: a mark every fifth of the pool.
 const SEGMENTS: int = 5
 const NAME_GAP: float = 2.0
-## MUME's hit-point words that turn the fill to the danger colour. Below them is "dying", MUME's
-## lowest (help hit_points: Fine > Hurt > Wounded > Bad > Awful > Dying), which turns the bar black.
-const DANGER_WORDS: PackedStringArray = ["bad", "awful"]
 
 ## The avatar's state word's colour by state (AvatarState.STATES), and the room after it.
 const STATE_TOKENS: Dictionary[String, StringName] = {
@@ -358,7 +355,7 @@ func show_vitals(vitals: CharVitals) -> void:
 		bar.set_state(vitals.fraction(pool), vitals.word(pool), vitals.figures(pool), vitals.estimated(pool), vitals.describe(pool))
 		if first:
 			bar.settle()
-	mark_hp(hp, vitals.word("hp"), CharVitals.number(vitals.vitals.get("hp"), 1.0))
+	hp.grade(vitals.word("hp"), CharVitals.number(vitals.vitals.get("hp"), 1.0))
 	set_identity(vitals.character, vitals.level())
 	# Wimpy 0 fights to the death: no mark.
 	var flee_below: float = vitals.wimpy()
@@ -367,14 +364,6 @@ func show_vitals(vitals: CharVitals) -> void:
 	xp.set_progress(vitals.xp_progress())
 	xp.set_lacking_tp(vitals.lacks_tp())
 	tooltip_text = vitals.describe_xp() if with_xp else ""
-
-## Turns a hit-point bar red at MUME's "bad" and "awful", and black at "dying" or at no hit points
-## (`current`, 1 where no figure came). The group's frames mark their members' bars the same way.
-static func mark_hp(bar: VitalBar, said: String, current: float) -> void:
-	var word: String = said.to_lower()
-	var dying: bool = bar.known and (word == "dying" or current <= 0.0)
-	bar.set_dying(dying)
-	bar.set_danger(bar.known and not dying and word in DANGER_WORDS)
 
 ## The name under the portrait: MUME's, or the profile's until MUME names the character.
 func shown_name() -> String:
