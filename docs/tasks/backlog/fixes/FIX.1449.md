@@ -12,23 +12,22 @@ verification: {}
 # FIX.1449 — A reading's place that names a wall is not read as along the walls (196 readings, 14 sets lose their piece numbers)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user; the review of FIX.1389 (stabilize-1221/REVIEW-13.md), 2026-12-22.
+Outcome: A stored reading's place that names a wall is read as along the walls; the 14 sets keep their piece numbers. Places that name no wall do not change.
+Depends on: none
+Constraints: none beyond AGENTS.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: found with tools/facts.py who src/runtime/rooms/prop_arrangement.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The readings whose place names a wall answer 'walls' (census before and after, 196 pairs).
+- No reading that names no wall changes its answer.
+- The 14 sets keep their piece numbers.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A smoke or Python test on place_of() with the words of the census.
 
 ## Decisions and evidence
 

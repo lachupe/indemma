@@ -12,23 +12,22 @@ verification: {}
 # FIX.1325 — Bridge deck 5110 (arched model) has no arm to its exit east: DrawnGround.deck_lift only knows the position along the span
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user; split from FIX.752, evidence below.
+Outcome: The way out east of the bridge at 5110 has its deck arm, and a figure walks on it, not over it. Straight decks do not change.
+Depends on: none
+Constraints: none beyond AGENTS.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: bridge.deck_arms, src/runtime/rooms/deck_arms.gd:ways_of
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 5110 has an arm to its exit east that meets the arched deck without a step.
+- A figure on the arm stands on it (0.05).
+- Decks without an arch keep their arms and lifts.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `deck_one_owner_smoke` or a new case on an arched deck with a side way.
 
 ## Decisions and evidence
 

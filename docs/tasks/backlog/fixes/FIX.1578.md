@@ -12,23 +12,21 @@ verification: {}
 # FIX.1578 — move_paths.py --dry-run stops on the real map: 175 old entries name files that no longer exist
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none; found 2026-12-23 in the review of FIX.1143.
+Outcome: `tools/move_paths.py --dry-run` runs through on the real map of moved paths: an entry whose file is gone is reported, not a stop. A real move still refuses a missing source.
+Depends on: none
+Constraints: none beyond AGENTS.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (tool)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The dry run on the committed tools/moved_paths.json exits 0 and lists what it would skip.
+- A real move whose source is missing is refused as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `test_move_paths.py`.
 
 ## Decisions and evidence
 
