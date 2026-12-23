@@ -53,3 +53,7 @@ Found by MUME Testing 2026-12-22, checked by Client in both sources. The core ta
 ## Note 2026-12-22
 
 Still red on main b5ce105c27 with libraries 780a841e14 (2026-12-22 23:50): tools/play_server.py check spam-in-replies, last case, 'expect 10s from=client stat': the client never says stat. The plan's other cases pass, so this ticket's fix turns it green.
+
+## Note 2026-12-23
+
+Cause: the core takes a hidden read only when 500 ms have passed since the last line sent, but QuietRead.finish() sent the next one in the instant a reply arrived, so it was refused as not idle and every read outside HELD_SOURCES was lost. Refresh skills did nothing while the login's prac waited. Now the next read goes half a second after a reply; one refused as not idle after waiting its turn is tried once more; a read the player asks for takes over the waiting automatic one. Branch fix/1477-hidden-reads-1223 @ 40486f6a32. Checked: 18 smokes, among them quiet_read_smoke, and the play check spam-in-replies (stand-in server); not tried on live MUME.
