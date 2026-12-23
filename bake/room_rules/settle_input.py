@@ -60,13 +60,14 @@ def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
         if rfacts[rid].get("deathtrap"):
             words = rdk.death_words(str(catalogue.rooms[rid].get("name", "")), catalogue.field(rid, "description"))
             death_kinds[rdk.death_kind(words)] += 1
-    natural, dry_beds, deck_fronts = {}, [], {}
+    natural, dry, deck_fronts = {}, {}, {}
     for rid in catalogue.rooms:
         rf = rfacts[rid]
         if rf.get("natural_terrain"):
             natural[rid] = rf["natural_terrain"]
-            if dry_ground.ground_of(rf.get("look")) == dry_ground.BED and dry_ground.laid_dry(catalogue.field(rid, "terrain", "FIELD"), natural[rid]):
-                dry_beds.append(rid)
+            ground = dry_ground.ground_of(rf.get("look"))
+            if ground and dry_ground.laid_dry(catalogue.field(rid, "terrain", "FIELD"), natural[rid]):
+                dry[rid] = ground
         wf = rf.get("waterfront_deck")
         if wf:
             deck_fronts[rid] = str(wf.get("kind", ""))
@@ -88,7 +89,7 @@ def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
         "sea_rooms": sea_rooms,
         "waded": waded,
         "natural": natural,
-        "dry_beds": dry_beds,
+        "dry": dry,
         "frames": land_sections["frames"],
         "spaces": land_sections["spaces"],
         "cells": cells_of,
