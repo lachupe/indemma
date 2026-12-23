@@ -956,6 +956,7 @@ def line(layer, stain, base=None, tint=None, scale=1.0, slope_scale=1.0, wet=Non
             "base": base or part(), "tint": tint or part(), "march": march, "rocky": rocky}
 
 
+RIVER_BED_FIT = np.array([0.8176, 0.8296, 0.7711])
 G_, S_, D_, K_ = "stain_ground", "stain_stone", "stain_dwarven", "stain_track"
 RAW = {
     "street_flags": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",)), march=1.0),
@@ -981,7 +982,8 @@ RAW = {
     "sand": line("sand", "stain_ground_soft", base=part(0.5, (0, 0, 0), (G_,), ()), tint=part(0, np.array([0.585, 0.545, 0.44]) * 0.5)),
     "grass": line("grass", "stain_grass", tint=part(1.0, (0, 0, 0), ("stain_grass",), ())),
     "forest": line("forest", G_, base=part(1.0, (0, 0, 0), (G_,), ()), tint=part(0, np.array(LITTER) * 0.14)),
-    "river_bed": line("wet_gravel", "stain_ground_soft", base=part(0, BED_SILT * 0.45 * np.array(BED_WET), (), (G_,)), tint=part(0, (0.45, 0.4, 0.35)), wet=list(BED_WET)),
+    "river_bed": line("wet_gravel", "stain_ground_soft", base=part(0, BED_SILT * 0.45 * np.array(BED_WET) * RIVER_BED_FIT, (), (G_,)),
+                      tint=part(0, np.array((0.45, 0.4, 0.35)) * RIVER_BED_FIT), wet=list(BED_WET)),
     "marsh": line("grass", "stain_grass", tint=part(0, (0.29, 0.32, 0.235), (), ("stain_grass",))),
     "bottom_pebbles": line("bottom_pebbles", "stain_bottom", base=part(0, (0.25, 0.245, 0.2), (), ("stain_bottom",)), tint=part(0, (0.29, 0.285, 0.26))),
 }
@@ -1276,8 +1278,26 @@ def level_of(height):
     return round((lo + hi) / 2, 4)
 
 
-def table(albedo):
+def means(albedo, normals, rows):
+    out = {}
+    for name, entry in rows.items():
+        index = list(MATERIALS).index(entry["layer"])
+        look = unpack(albedo, index, TEXELS)[..., :3].astype(float) / 255.0 * LOOK_RANGE
+        bare = 1.0 - unpack(normals, index, TEXELS)[..., 2].astype(float) / 255.0
+        share, colour = [], []
+        for c in range(3):
+            lit = look[..., c].mean()
+            share.append(entry["base"]["ground"] * bare.mean() + entry["tint"]["ground"] * lit)
+            colour.append(entry["base"]["colour"][c] * bare.mean() + entry["tint"]["colour"][c] * lit)
+        out[name] = {"ground": float(round(share[0], 5)) if max(share) - min(share) < 1e-4 else [float(round(v, 5)) for v in share],
+                     "colour": [float(round(v, 5)) for v in colour]}
+    return out
+
+
+def table(albedo, normals):
     names = list(MATERIALS)
+    rows = lines()
+    held = means(albedo, normals, rows)
     levels = [level_of(unpack(albedo, i, TEXELS)[..., 3] / 255.0) for i in range(len(names))]
     stains = list(STAINS)
     return {
@@ -1289,8 +1309,8 @@ def table(albedo):
         "materials": {name: {**{k: v for k, v in entry.items() if k not in ("layer", "stain", "stain2")}, "layer": names.index(entry["layer"]),
                              "period": round(MATERIALS[entry["layer"]]["period"], 5), "level": levels[names.index(entry["layer"])],
                              "stain": stains.index(entry["stain"]) if entry["stain"] else -1,
-                             "stain2": stains.index(entry["stain2"]) if entry["stain2"] else -1}
-                      for name, entry in lines().items()},
+                             "stain2": stains.index(entry["stain2"]) if entry["stain2"] else -1, "mean": held[name]}
+                      for name, entry in rows.items()},
         "kinds": {str(k): v for k, v in KINDS.items()},
         "road_styles": {str(k): v for k, v in ROAD_STYLES.items()},
         "stain": {"texels": STAIN_TEXELS, "period": STAIN_PERIOD, "layers": {name: i for i, name in enumerate(STAINS)}}}
@@ -1333,7 +1353,7 @@ def main() -> int:
     rows = albedo.shape[0] // TEXELS
     files = {ALBEDO: webp_bytes(albedo), NORMALS: webp_bytes(normals), ALBEDO + ".import": import_text(ALBEDO, rows).encode(),
              NORMALS + ".import": import_text(NORMALS, rows).encode(), STAIN: webp_bytes(stain),
-             STAIN + ".import": import_text(STAIN, stain.shape[0] // STAIN_TEXELS).encode(), TABLE: (json.dumps(table(albedo), indent=1) + "\n").encode()}
+             STAIN + ".import": import_text(STAIN, stain.shape[0] // STAIN_TEXELS).encode(), TABLE: (json.dumps(table(albedo, normals), indent=1) + "\n").encode()}
     stale = []
     for rel, data in files.items():
         path = os.path.join(ROOT, rel)
