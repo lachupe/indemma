@@ -180,11 +180,17 @@ Another format number or seed: `src/shared/map/room_table.gd:434`, silently, the
 ## Handoff / resume
 
 Updated: 2026-12-23
-Commit: perf/168-room-table-packed @ bad5fb5d95, pushed
-Done: Sonnet review LAND at b7951ef6d3; main 4b883223d7 merged (5132d1baa0); `RoomTable.holding()` removed (after the reviewed commit); affected smokes green, fight_sounds green (160) after `tools/store.sh pull`
-Next action: Performance's answer on the rule-source hash; then `tools/quick_gate.sh --landing` on arch, `tools/handover_check.sh`, send Performance branch @ SHA; tests other than the gate run on the rented machine (`rented.sh`)
-Hand-over must name: the `_far_held` race as main's own (1 of 3 before, 6 of 6 after); the accepted 1.5 s seed text path with its numbers; main's own reds (buildings, local_spaces, overlay_keys, room_windows, thing_sounds); the door_state test change; needs a bake: yes
-Unverified: the gate; no full round on the tip; exported build not run
+Commit: perf/168-room-table-packed @ 3c41f5e466, pushed. Needs a bake: yes (3l, 6e, 6w, 8, 8f, 8g, 8m new, 8s, 8t). For the next baked package, not alone.
+Result against main 89cca6448a, 30,057 rooms: map stage 497/525 ms to 378/348 ms, load peak about 400 MB to 75 MB, heap 376 to 53 MB.
+Gate (rented machine, `--landing`): 202 of 205, 41 Python modules passed. Red, all on main 4b883223d7 alone with the same lines: `instance_cache_smoke` (node count 11365, was 9860), `redhorn_pass_smoke` (15161 props off the ground: boulder +0.99, boulder2 +0.24, boulder3 +1.12, boulder4 +2.32; 15257 way north not closed), `stairs_smoke` (21570 rope ladder up into the prop tree). Same `data/store.json` on both.
+`handover_check.sh` lacks only the gate record: a red gate's record is not copied to arch and main has no stored result for these three (coordinator asked to record main).
+Outside the gate, main's too: `buildings`, `local_spaces`, `overlay_keys`, `room_windows` (same ERROR lines on main 4b3e586670), `thing_sounds` (seven FAIL lines on c63e3ed043).
+Fix of main's own code on the branch: the `_far_held` race in `local_spaces.gd`, `room_entrances_smoke` red 1 of 3 before, green 6 of 6 after.
+Accepted by Performance: from the seed's text (a checkout between a map change and the next bake) the map stage is about 1.5 s and the peak about 215 MB.
+Test change: `door_state_smoke` bakes its made-up maps; "no side opened" is checked with an id the table lacks, a map with no edge table and a room added after the bake.
+Landing merge check (about 10 s, names each old-table read by file and line): `python3 -m unittest tests.test_room_table_readers`. At main 954ee45f97 the merge is textually clean and main's 6 new commits add no line reading the old tables.
+Reviews: full at b7951ef6d3, short ones for each later change, the last LAND at 3c41f5e466.
+Unverified: exported build not run; bake output not compared; WARN error lines in passing gate tests not compared with main.
 
 ## Taken up again, and what it gives in speed, 2026-12-22
 
