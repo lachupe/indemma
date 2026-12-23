@@ -738,3 +738,7 @@ merge/house-b-on-bake2-1223 @ 19d19a7c0c8ad348d2d047be2c1c3af8f65ee298: pkg/hous
 ## Package B on the bake package, 2026-12-23
 
 Smokes ended 00:40: 11 of 12 green; room_windows_smoke red on the same 646 sides as House kit's own run, waits for the bake. Found dry run exit 0, 12 of 12 explained. PLEASE LAND sent for 19d19a7c0c. No landing gate run on this tip.
+
+## Note 2026-12-23
+
+23 Dec, the user on Fornost: garrison's south rooms are the city wall with battlements, north rooms a building; city wall pretty much straight; palisade gate look C, old stone footings ('Ok, C'). Words and plan: storage fornost-user-1223.md, fornost-wall-plan.png.
