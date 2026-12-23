@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+2026-12-23: measured on bake2's world: 117677 and 117725 1.07 cm, 1699:north 1.60 cm. The user, 11:16, asked whether bake2 may land with this red: 'Land now'. The test names the three on fix/bake2-three-walls-named-1223. Cure in the next bake: rooms.meet, one limit (b1e7e53236); it was counted for the two Bree pairs, NOT yet for 1699:north, so measure that wall there and take the three entries out.
