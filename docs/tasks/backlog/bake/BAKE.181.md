@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+2026-12-23, the user: 'For tests I agree. For the bake, i think it would be too complicated. Just make sure resume is working good'. Not built; no code exists.
