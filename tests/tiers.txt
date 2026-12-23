@@ -814,3 +814,4 @@ crowd_wells_smoke fast
 fight_wells_smoke fast
 inspector_smoke fast
 body_ties_worker_smoke fast
+round_segments_smoke fast

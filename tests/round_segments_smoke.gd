@@ -76,6 +76,12 @@ func judge(kind: String, look: String, mesh: Mesh) -> void:
 
 func check_unnamed() -> void:
 	var library: ShapeLibrary = MaterialLibrary.shapes()
+	var small: float = RADII[0]
+	var large: float = RADII[-2]
+	check(library.sphere(small, small * 2.0).radial_segments < library.sphere(large, large * 2.0).radial_segments
+		and library.capsule(small, small * 4.0).radial_segments < library.capsule(large, large * 4.0).radial_segments
+		and library.torus(small * 0.7, small).rings < library.torus(large * 0.7, large).rings,
+		"a small ball, capsule and ring hold fewer segments than large ones")
 	for radius: float in RADII:
 		var ball: SphereMesh = library.sphere(radius, radius * 2.0)
 		spans("ball", ball, ball.radial_segments, radius, radius * 2.0)
