@@ -6,12 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-implementers: ["FIX.637, 638: twilight, stray lines in the sky", "Fix 637 twilight", "fd712138-7c73-4c6f-90d3-3db67da0901c"]
 landed: "cada5a351b6f 2026-12-23"
 landed_work: "cada5a351b6f"
 review: {"reviewer": "independent reviewer agent (opus)", "model": "opus", "day": "2026-12-23", "sha": "cada5a351b6f", "verdict": "land", "check": ["twilight_light_smoke"], "remaining": "pictures at 2434 and 3373 at hours 5.2 and 19.2; the lit horizon on the sun's side at 5.2 (it lifts evenly), unless the user's 'Add blue hour' replaces that line", "source": "reviewer agent's report of 2026-12-23, first HOLD at bb212dadbf mended; summary in the ticket's notes", "topic": {}, "recorded_by": "fd712138-7c73-4c6f-90d3-3db67da0901c", "landed": "cada5a351b6f 2026-12-23"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: pictures at 2434 and 3373 at hours 5.2 and 19.2; the lit horizon on the sun's side at 5.2 (it lifts evenly), unless the user's 'Add blue hour' replaces that line"
+implementers: ["FIX.637, 638: twilight, stray lines in the sky", "Fix 637 twilight", "fd712138-7c73-4c6f-90d3-3db67da0901c"]
 ---
 
 # FIX.637 — No twilight: dawn (hour 5.2) and dusk (19.2) look like full night
