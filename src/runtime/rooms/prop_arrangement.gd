@@ -151,22 +151,19 @@ static func along_side(each: int, open: bool, wide: bool) -> Array[float]:
 ## The most a room stands, whatever its words count.
 const MOST: int = 12
 
-const PIER_IN_WATER: String = "\\bwater\\b"
-const PIER_PLACE: String = "(?i)\\b(?:piers?|jett(?:y|ies)|docks?|wharf|wharves|landing)\\b"
-const PIER_S: String = "(?i)\\bS-shaped?\\b"
 const PIER_ASIDE: float = 3.2
 const PIER_SWING: float = 1.6
 const PIER_REACH: float = 6.5
 const PIER_LANE: float = 2.0
 
 static func pier_words(told: String, text: String) -> bool:
-	return WordLists.compiled(PIER_IN_WATER).search(told) != null and WordLists.compiled(PIER_PLACE).search(text) != null
+	return WordLists.rx("prop_arrangement.PIER_IN_WATER").search(told) != null and WordLists.rx("prop_arrangement.PIER_PLACE").search(text) != null
 
 static func pier(count: int, open: Array[bool], text: String, stretch: Vector2 = Vector2.ONE) -> Array[Dictionary]:
 	var grow := Vector3(maxf(stretch.x, 1.0), 1.0, maxf(stretch.y, 1.0))
 	var along: Vector3 = axis(open)
 	var across := Vector3(along.z, 0.0, along.x)
-	var swing: float = PIER_SWING if WordLists.compiled(PIER_S).search(text) != null else 0.0
+	var swing: float = PIER_SWING if WordLists.rx("prop_arrangement.PIER_S").search(text) != null else 0.0
 	var plus: bool = open[2] if along.z != 0.0 else open[3]
 	var minus: bool = open[0] if along.z != 0.0 else open[1]
 	var side: float = -1.0 if plus and not minus else 1.0

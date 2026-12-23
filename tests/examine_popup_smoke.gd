@@ -461,7 +461,7 @@ func run() -> void:
 			else:
 				check(cell.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART and cell.size.x >= 180.0 and cell.custom_minimum_size.x >= 180.0,
 					"fact value '%s' wraps across a wide column: wrap=%d min_x=%.0f size=%s" % [cell.text, cell.autowrap_mode, cell.custom_minimum_size.x, cell.size])
-	var wolf: Dictionary = app.session.room_chars.occupants[WOLF]
+	var wolf: Dictionary = app.room_chars.occupants[WOLF]
 	wolf["weapon"] = "a club"
 	popup.fill_stats()
 	check(holds_said(popup), "with no equipment listed, what it holds is a fact of the table")

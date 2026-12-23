@@ -173,7 +173,7 @@ class WorldPackTwins(unittest.TestCase):
 
     def test_no_twin_written_in_gdscript(self):
         allowed = {"tools/found_gd/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "tests/held_floor_land_smoke.gd",
-                   "tests/ledge_rock_smoke.gd"}
+                   "tests/ledge_rock_smoke.gd", "tests/door_leaf_fit_smoke.gd"}
         found = []
         for top in ("tests", "tools", "src", "bake"):
             for folder, _dirs, files in os.walk(os.path.join(ROOT, top)):

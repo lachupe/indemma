@@ -115,6 +115,7 @@ class Context:
         self.height_report = {"table": [1, 2], "corridor_cells": "the solve's", "rivers": {"flow_exits": 2}, "steps": {"over": 0}}
         self.fit_report, self.started, self.marks, self.area_reports = beside.arda["fit_report"], time.time(), [], None
         self.hand = {"rivers": beside.hand_courses, "summits": beside.hand_summits, "horns": beside.hand_horns}
+        self.args = argparse.Namespace(map="a made-up map")
         for name in SET:
             setattr(self, name, None)
 
@@ -169,6 +170,7 @@ class TheLandStage(unittest.TestCase):
         self.ctx = None
         for patch in (mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.store}),
                       mock.patch.object(land_stage, "log", self.said.append), mock.patch.object(land_lay, "log", self.said.append),
+                      mock.patch.object(land_stage, "hand_open_sides", lambda _map: ({}, [])),
                       mock.patch.object(land_stage, "read_hand_rivers", lambda: copy.deepcopy(self.ctx.hand["rivers"])),
                       mock.patch.object(land_stage, "read_hand_summits", lambda: copy.deepcopy(self.ctx.hand["summits"])),
                       mock.patch.object(horns, "read_hand_horns", lambda: copy.deepcopy(self.ctx.hand["horns"]))):
