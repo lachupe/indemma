@@ -57,8 +57,8 @@ space rules too: run `found run` after regenerating (docs/current/map-knowledge.
       [--hold-skies] [--accept-drops]
 
 A run that would take a sky, an environment or up_a_tree from a room the file at --out holds writes nothing and names
-the rooms. A class key of a retired form (fp:, local:) is followed by the MMapper id joined.jsonl, beside classes.json,
-holds for it.
+the rooms. A class key today's map does not know (a retired form, FIX.915) is followed by the MMapper id joined.jsonl,
+beside classes.json, holds for it.
 """
 import argparse
 import collections
@@ -90,7 +90,6 @@ GROUPS = {
     'A7': {'classes': ['T1', 'T2'], 'write': {'up_a_tree': True}, 'check': ('up_a_tree', [True])},
     'A8': {'classes': ['S9', 'T3'], 'write': {'sky': 'open', 'up_a_tree': True}, 'check': ('sky', ['canopy', 'open'])},
 }
-RETIRED_KEYS = ('fp:', 'local:')
 SAID = ('sky', 'look_sky', 'environment', 'up_a_tree')
 # Accepted, but nothing in the overlay the client reads takes them yet.
 NOT_WRITTEN = {'A9': ['Y7'], 'A10': ['P1', 'P2', 'P4'], 'A11': ['S15']}
@@ -503,15 +502,15 @@ def looked_by(path):
     return frozenset(key for key, entry in rooms.items() if isinstance(entry, dict) and ('sky' in entry or 'look_sky' in entry))
 
 
-def todays_classes(classes, joined, mm, keys):
-    if not any(key.startswith(RETIRED_KEYS) for c in classes for key in c.get('keys') or []):
+def todays_classes(classes, joined, mm, keys, index):
+    if all(key in index for c in classes for key in c.get('keys') or []):
         return classes
     now = {}
     with open(store_paths.require(joined), encoding='utf-8') as handle:
         for line in handle:
             row = json.loads(line)
             i = row['id']
-            if row['key'].startswith(RETIRED_KEYS) and i in mm and mm[i]['name'] == row['name']:
+            if row['key'] not in index and i in mm and mm[i]['name'] == row['name']:
                 now[row['key']] = keys[i]
     return [dict(c, keys=[now.get(key, key) for key in c.get('keys') or []]) for c in classes]
 
@@ -569,7 +568,7 @@ def main():
     keys, index = rr.by_key(mm)
     readings = rr.stored_readings([a.readings])
     classes = json.load(open(store_paths.require(a.classes), encoding='utf-8'))
-    classes = todays_classes(classes, os.path.join(os.path.dirname(a.classes), 'joined.jsonl'), mm, keys)
+    classes = todays_classes(classes, os.path.join(os.path.dirname(a.classes), 'joined.jsonl'), mm, keys, index)
     decided = decided_by(READINGS_LAYER)
     rooms, report = plan(mm, keys, index, readings, classes, decided, not a.hold_skies, looked_by(PLACES_LAYER))
     rooms, report = trees(mm, index, readings, decided, rooms, report)
