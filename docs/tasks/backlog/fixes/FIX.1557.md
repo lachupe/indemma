@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Laptops mume3d main sync"
 verification: {"scenario": "After an update of 1800 files with native/ and assets among them the libraries are built, the import runs and the output says what is missing"}
 topic_plan: "self"
 fast_check: "tests/test_sync_checkout.py"
 deep_check: "one sync of the laptop checkout over a big diff"
+implementers: ["1f10acee-1e61-4d44-8c73-c32b8deb5c17", "Laptops mume3d main sync"]
+stage: "in-progress"
+branch: "fix/sync-checkout-misses-1223"
+worktree: "mume3d-syncfix"
+assignment: {"session": "1f10acee-1e61-4d44-8c73-c32b8deb5c17", "name": "Laptops mume3d main sync", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-syncfix", "branch": "fix/sync-checkout-misses-1223", "started": "2026-12-23T11:36:31Z"}
 ---
 
 # FIX.1557 — sync_checkout skips the native build and imports after a big update, says the libraries are in place, and moves the code under a running game
