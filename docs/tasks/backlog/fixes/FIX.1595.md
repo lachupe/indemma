@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+Cause: WindowHook.building() says false unless overridden and PlaceEnvelope never overrode it, so MapWindow.building() did not see envelopes still made on workers. Now it answers JobQueue.busy(place_envelope); a job of an earlier window does not count. On 1402811f0a1735c59c6f0aace4c87d9c5851b251: landing gate passed on arch (5 of 5 smokes, 9 Python modules), handover check ok; place_envelope_smoke, capture_console_smoke, architecture_smoke, scripts_compile_smoke pass on the rented machine; with only building() returning false place_envelope_smoke fails ('An envelope being made is work not done', 'and the window counts it'). instance_cache_smoke was run on the earlier commit 9339d76b36 only (same source, other test text): red with 11365 against 9860, the numbers main has; its cure is FIX.1581.
