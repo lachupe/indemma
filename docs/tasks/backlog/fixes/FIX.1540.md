@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["Shader"]
+review: {"reviewer": "Shaders fresh reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "7917ebb153c8", "verdict": "land", "check": ["view_modes_smoke"], "source": "storage topics/shaders-1221/1540-review.md round 2", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
 ---
 
 # FIX.1540 — A profile's high view farther out than 400 comes back at 400
@@ -73,3 +75,14 @@ The user, 2026-12-23: 'I don't know, i do not want another a zoom limit in outer
 ## Note 2026-12-23
 
 Request: the 400 cut in CameraController.restore_view() goes; the open world gets no further limit; instances keep theirs (the user's words above). Acceptance: a high view left at 5000 comes back at 5000 (tests/view_modes_smoke.gd, red with the old line); a zoom that is not a finite number leaves the view as made; inside an instance the camera is still held to its limit. Review: storage topics/shaders-1221/1540-review.md; its faults 1 and 3 repaired. Its fault 2 (an instance pulls the player's zoom in, and that value is then kept) is how play works today, with or without this ticket, and stays as it is: Shaders lead's decision.
+
+## Independent review 2026-12-23 · 7917ebb153c8 · Shaders fresh reviewer
+
+- reviewer: Shaders fresh reviewer
+- model: sonnet
+- day: 2026-12-23
+- sha: 7917ebb153c8
+- verdict: land
+- check: view_modes_smoke
+- source: storage topics/shaders-1221/1540-review.md round 2
+- recorded_by: a0f3e61f-8aa3-52d3-afe6-f36ffda03312
