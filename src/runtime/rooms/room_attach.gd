@@ -145,12 +145,12 @@ static func way_opening(catalogue: MapCatalogue, id: String, side: int, lane: Ve
 static func unframed(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	return TypedRead.text(WayRecords.side_row(catalogue, id, Grid.SIDES[side]), "kind") == "open"
 
-static func passage(search: WallSearch, side: int, lane: Vector4, opening: Vector2) -> Vector2:
+static func passage(search: WallSearch, side: int, walls: Array[Dictionary], lane: Vector4, opening: Vector2) -> Vector2:
 	var far := TypedRead.text(HouseDoor.known_face(search.catalogue, search.id, Grid.SIDES[side]), "far")
 	if opening.y == 0.0 or not search.beside[side].has(far) or not open_sky(search.catalogue, far) or not unframed(search.catalogue, search.id, side):
 		return opening
 	var beyond := HouseKitCrown.street_widths(far)
-	if lane.y > 0.0 and beyond.y > 0.0:
+	if (lane.y > 0.0 and beyond.y > 0.0) or (walls.is_empty() and lane.y == 0.0 and beyond.y == 0.0):
 		return Vector2(opening.x, -opening.y)
 	var across := way_opening(search.catalogue, far, (side + 2) % 4, beyond)
 	if across.y == 0.0:
@@ -163,7 +163,7 @@ static func passage(search: WallSearch, side: int, lane: Vector4, opening: Vecto
 	return Vector2((low + high) * 0.5, (high - low) * 0.5) if high > low else Vector2(opening.x, -opening.y)
 
 static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lane: Vector4) -> Vector2:
-	var opening := passage(search, side, lane, way_opening(search.catalogue, search.id, side, lane))
+	var opening := passage(search, side, walls, lane, way_opening(search.catalogue, search.id, side, lane))
 	for wall: Dictionary in walls:
 		if opening.y == 0.0 and wall["half"] != 0.0:
 			var span: Vector2 = wall["span"]

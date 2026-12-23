@@ -5,6 +5,7 @@ extends "res://tests/test_support.gd"
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 const KERB_SLACK: float = 0.01
+const PASSED_OVER: Dictionary[String, int] = {"openings miss": 3, "framed ways": 3}
 
 var failed: bool = false
 
@@ -352,8 +353,8 @@ func check_feet() -> void:
 	check(is_equal_approx(StreetDressing.lane_edge(Vector4(0, 7.5, 0, 1), StreetDressing.HALF), 6.21), "The land shader's kerb at an open lane end is the drawn one")
 
 func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0, "owned": 0, "kerbs": 0, "small kerbs": 0, "lane kerbs": 0, "lane ends": 0, "bare doors": 0, "passages": 0, "lanes joined": 0, "bare secrets": 0}
-	var passed := {"openings miss": [], "one side only": [], "framed ways": []}
+	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0, "owned": 0, "kerbs": 0, "small kerbs": 0, "lane kerbs": 0, "lane ends": 0, "bare doors": 0, "passages": 0, "lanes joined": 0, "bare secrets": 0, "open rooms joined": 0}
+	var passed := {"openings miss": [], "framed ways": []}
 	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
 	var secret: Array[String] = []
 	var far: Array[String] = []
@@ -395,6 +396,7 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 	print("wear: %s of %d far-side secret rooms" % [seen, far.size()])
 	for why: String in passed:
 		print("passages passed over, %s: %d %s" % [why, (passed[why] as Array).size(), ", ".join(PackedStringArray(passed[why]))])
+		check((passed[why] as Array).size() <= PASSED_OVER[why], "Passages passed over, %s: no more than %d" % [why, PASSED_OVER[why]])
 	for what: String in seen:
 		check(seen[what] > 0, "The released map exercises wear: %s" % what)
 
@@ -480,8 +482,9 @@ func check_passages(map: MapCatalogue, overlay: MapOverlay, id: String, site: Di
 		if not RoomAttach.unframed(map, id, side):
 			(passed["framed ways"] as Array).append("%s %.3f/%.3f" % [way, half, across])
 			continue
-		if across == 0.0 and not lane and HouseKitCrown.street_widths(far).y <= 0.0:
-			(passed["one side only"] as Array).append(way)
+		if not lane and HouseKitCrown.street_widths(far).y <= 0.0 and KnownExits.closure_on(map, id, side)["kind"] == "none":
+			check(half < 0.0 and across <= 0.0, "Open rooms %s, with no wall between them, draw no fan on their line: %.3f, %.3f" % [way, half, across])
+			seen["open rooms joined"] += 1
 			continue
 		if half < 0.0:
 			check(across <= 0.0, "Rooms %s draw no fan where their openings miss each other: %.3f, %.3f" % [way, half, across])
