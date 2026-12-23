@@ -296,7 +296,7 @@ func floor_facts_of_undrawn(walker: Walker) -> void:
 	check(not picks.is_empty(), "rooms with a floor nobody sees are found: %s" % [picks])
 	var field: GroundField = GroundField.new(app.catalogue, walker.land_height(), app.window.views, Callable(), app.window.shaped)
 	field.origin = app.window.origin
-	var compared: int = 0
+	var compared := Vector2i.ZERO
 	for id: String in picks:
 		await visit(id)
 		var view: MapRoomView = app.window.view_of(id)
@@ -307,9 +307,9 @@ func floor_facts_of_undrawn(walker: Walker) -> void:
 		if record.is_empty() or view.bridge:
 			continue
 		compared += floor_points(field, view, record, shell)
-	check(compared >= 5, "the heights and waters of undrawn floors are compared at %d points" % compared)
+	check(compared.x >= 5 and compared.y >= 5, "undrawn floors are compared at %d heights and %d waters" % [compared.x, compared.y])
 
-func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, shell: TileStore) -> int:
+func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, shell: TileStore) -> Vector2i:
 	var params: Dictionary = TypedRead.dict(record, "params")
 	var transform: Transform3D = record.get("transform", Transform3D.IDENTITY)
 	var cave: CaveRoomField = CaveRoomField.in_shell(shell, view.id)
@@ -322,7 +322,7 @@ func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, she
 			probe.set_meta(held, view.get_meta(held))
 	var water: bool = int(params.get("terrain_type", 0)) in RoomMaterials.KEEPS_ITS_WATER
 	var scale: float = view.ground_facts.relief_scale
-	var compared: int = 0
+	var compared := Vector2i.ZERO
 	for local: Vector2 in [Vector2.ZERO, Vector2(4.0, 4.0), Vector2(-4.0, 4.0), Vector2(4.0, -4.0), Vector2(-4.0, -4.0), Vector2(0.0, 6.0)]:
 		var world: Vector3 = view.global_transform * Vector3(local.x, 0.0, local.y)
 		var expected: float = NAN
@@ -335,11 +335,12 @@ func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, she
 		var found: Dictionary = field.surface(world.x, world.z, expected if not is_nan(expected) else view.global_position.y)
 		if str(found["room"]) != view.id:
 			continue
-		compared += 1
 		if not is_nan(expected):
+			compared.x += 1
 			check(absf(float(found["ground_y"]) - expected) < 0.01,
 				"%s at (%.0f, %.0f): the ground is %.3f, the record and the land say %.3f" % [view.id, local.x, local.y, float(found["ground_y"]), expected])
 		if water:
+			compared.y += 1
 			check(field.water_at(view, local * scale) == field.water_at(probe, local * scale),
 				"%s at (%.0f, %.0f): the water is what the record's own params give" % [view.id, local.x, local.y])
 	probe.free()
