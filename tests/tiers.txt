@@ -804,7 +804,6 @@ house_furniture_smoke fast
 house_roof_detail_smoke fast
 named_trees_smoke map
 house_parts_smoke fast own
-small_town_smoke parked
 # parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): first real run: small Bree loses homes 117718, 119723 where two plots overlap (House kit)
 small_town_smoke map
 overlay_disk_guard_smoke fast
