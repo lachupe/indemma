@@ -1474,7 +1474,7 @@
     "bake.land_inputs.land_inputs"
    ],
    "imports": {
-    "bake.ground_owners.ground_owners": "the land's plates are the rooms the ground owner's rule says the land does not draw (read, land_draws, plain)",
+    "bake.ground_owners.ground_owners": "the land's plates are the rooms the ground owner's rule says the land does not draw, and the rooms it keeps until their floor draws (read, land_draws, land_waits, world_cells_laid, plain)",
     "bake.layout.baked_layout": "the layout step's interface: the land inputs read the baked layout's frames, rects, places and cells"
    },
    "code": {
