@@ -32,7 +32,8 @@ advisory only. Never stash, reset, `git add -A`, or touch another session's work
 old task views dropped and rebuilt, `tests/architecture_allowlist.json` merged three-way by `tools/merge_allowlist.py`),
 brings what the merge changed into the worktree (`tools/sync_checkout.sh`), gates, writes the CHANGELOG entry, pushes
 fast-forward only, brings the shared checkout along, and with `--cleanup` removes the worktree and branch once the branch
-is on main. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
+is on main. After every landing, each branch on GitHub whose tip the landing brought to main is deleted there; a branch
+with newer commits stays. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
 alone is for a single branch or text only.
 
 ```

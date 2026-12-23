@@ -327,6 +327,26 @@ class LandShTest(LandBase):
         self.assertNotIn("a", git(self.main, "branch", "--list", "a").stdout.split())
         self.assertIn("verifier", (self.main / ".git/landing.log").read_text())
 
+    def test_the_landed_branches_leave_origin_and_the_others_stay(self):
+        git(self.main, "push", "-q", "origin", "origin/main:refs/heads/nothing-yet")
+        part = self.worktree("part")
+        self.commit(part, "one part", part_dot_txt="x")
+        git(part, "push", "-q", "origin", "part", "part:moved-on")
+        more = self.worktree("moved-on")
+        git(more, "reset", "-q", "--hard", "part")
+        self.commit(more, "not landed yet", more_dot_txt="y")
+        git(more, "push", "-q", "origin", "moved-on")
+        wt = self.worktree("whole")
+        git(wt, "merge", "-q", "--no-ff", "part", "-m", "package")
+        self.commit(wt, "feature\n\nChangelog: Feature landed (T.1)", feature_dot_txt="x")
+        git(wt, "push", "-q", "origin", "whole")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        heads = git(self.scratch.origin, "for-each-ref", "--format=%(refname:short)", "refs/heads").stdout.split()
+        self.assertEqual([name for name in ("main", "nothing-yet", "moved-on", "part", "whole") if name in heads],
+                         ["main", "nothing-yet", "moved-on"])
+        self.assertIn("part@", done.stdout)
+
     def test_a_value_option_with_a_space_is_named_before_anything_runs(self):
         """FIX.856 (land-847c): `--sha d8380d815 --session "Release train"` was refused as an unknown argument with no hint."""
         wt = self.worktree("spaced")
