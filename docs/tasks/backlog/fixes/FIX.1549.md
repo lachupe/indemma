@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A way whose words say slope keeps a slope"}
+topic_plan: "self"
+fast_check: "own test on the branch"
+deep_check: "landing gate"
 ---
 
 # FIX.1549 — A way down whose words say slope is shrunk to a hole when its room has no place for it (115143 down)
