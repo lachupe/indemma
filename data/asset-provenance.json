@@ -33308,10 +33308,10 @@
 		},
 		{
 			"id": "house-parts-bree-line",
-			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the timber gate's post",
-			"author": "modelled and drawn by the project with tools/blender/bree_line.py (Blender 5.2.2), its stone and wood out of assets/house_materials",
-			"url": "https://polyhaven.com/license",
-			"license": "Indemma: the user's own work; the stone and wood pictures CC0 1.0 Universal (Poly Haven worn_mossy_plasterwall, weathered_brown_planks)",
+			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the palisade with its timber gate and post",
+			"author": "modelled by the project with tools/house_lab/ring_parts.py and hedge_parts.py; the leaf pictures drawn with tools/blender/bree_line.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
 			"attribution_required": false,
 			"redistribution_allowed": true,
 			"imported": "assets/house_parts/bree_line",
@@ -33321,7 +33321,7 @@
 			],
 			"added": "2026-12-23",
 			"notes": [
-				"Every leaf is modelled and rendered by the script; green.png is the one picture of the hedge, stone.png of the rest, named by each GLB. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_line.py -- --out assets/house_parts/bree_line (--keep-pictures leaves the two pictures as they are)"
+				"green.png and green_normal.png are the hedge's leaves, modelled and rendered by the script; the other parts carry no picture and wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_line.py -- --out assets/house_parts/bree_line; python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line; python3 -m tools.house_lab.hedge_parts --out assets/house_parts/bree_line"
 			]
 		},
 		{

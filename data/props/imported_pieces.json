@@ -14693,9 +14693,9 @@
 		},
 		"bree_gate_leaf": {
 			"path": "res://assets/house_parts/bree_line/gate-leaf.glb",
-			"width": 2.7289,
+			"width": 2.7589,
 			"depth": 0.2667,
-			"height": 4.8,
+			"height": 4.83,
 			"centre": false,
 			"kit": "bree-line-1223",
 			"item": 15,

@@ -175,6 +175,13 @@ class Installed(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "gate_assembly %s" % name):
                 city_ring.assembly_wall(gate._replace(wall_length=gate.wall_length + 0.01))
 
+    def test_two_runs_side_by_side_are_never_one_model(self):
+        for name, gate in self.table.items():
+            files = [city_ring.run_file(gate, (at + 0.5) * gate.wall_length, side) for side in ("1:west", "2:east") for at in range(6)]
+            self.assertEqual(set(files), {gate.wall, *gate.others}, name)
+            if gate.others:
+                self.assertTrue(all(a != b for a, b in zip(files[:6], files[1:6], strict=False)), name)
+
     def test_the_shut_leaves_fill_the_opening_and_meet_in_its_middle(self):
         for name, gate in self.table.items():
             lo, hi = side_kits.box(gate.leaf)
