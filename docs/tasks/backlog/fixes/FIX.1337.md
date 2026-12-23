@@ -1,7 +1,7 @@
 ---
 id: "FIX.1337"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"test": "One spoken line heard from markup, channel package and g
 topic_plan: "self"
 fast_check: "tests/ansi_strip_smoke.gd, tests/wave4_text_core_smoke.gd, tests/session_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "mume-c6"]
 landed: "c39a0437cd86 2026-12-22"
 landed_work: "c39a0437cd86"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "mume-c6"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["session_smoke", "wave4_text_core_smoke", "ansi_strip_smoke"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "c39a0437cd86 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1337 — MUME's own channels are listened to: one spoken line stays one line, and a hyperlink shows its words, not its address
@@ -60,3 +60,14 @@ Blockers / unverified: none
 ## Note 2026-12-22
 
 Handed over; the coordinator (Orga) takes it into the package nobake1222c, then libs main to 309c8a90, then MMapper mume3d to e56e83e2.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: session_smoke, wave4_text_core_smoke, ansi_strip_smoke
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
