@@ -11,12 +11,13 @@ verification: {"visual": "No dark square ground round the huts from 13228 and 13
 topic_plan: "self"
 fast_check: "tests/held_floor_land_smoke.gd, the one-storey instance"
 deep_check: "Pictures of 13228 and 13230 and two other villages"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "43dd80cfeb61 2026-12-22"
 landed_work: "1565c3f21482"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1289 names MAPEDIT.1390, MAPEDIT.1471; say whose request it is with task_index.py set FIX.1289 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it)"
 requests: ["MAPEDIT.1390", "MAPEDIT.1471"]
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 01", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["held_floor_land_smoke"], "source": "storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "43dd80cfeb61 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+stage: "shots"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # FIX.1289 — Instance huts: the hut rooms' square cells show as dark slate ground round the round house models (Dunlending village, MAPEDIT.1390, MAPEDIT.1471)
@@ -76,3 +77,14 @@ Asked with shots/FIX.1289/sheet-retakes.jpg (main f8f05de054): is the ground in 
 ## Request link 2026-12-22
 
 both of the user's reports are the ticket's request (requests MAPEDIT.1390, MAPEDIT.1471)
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 01
+
+- reviewer: Stabilize evidence review, Sonnet worker list 01
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: held_floor_land_smoke
+- source: storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
