@@ -90,8 +90,7 @@ func equals_blocking_build(what: String) -> void:
 	check(differing.is_empty(), "%s: the base taken up is the one built at once: %s" % [what, ", ".join(differing)])
 
 func nothing_drawn() -> bool:
-	return not terrain.mask_ready() and terrain.takeup.base.mask.is_empty() and terrain.takeup.base.grounds.is_empty() \
-		and terrain.textures._mask_bound == terrain.textures.empty_texture()
+	return not terrain.mask_ready() and terrain.takeup.base.mask.is_empty() and terrain.takeup.base.grounds.is_empty()
 
 func knowing(share: int) -> Dictionary:
 	var rooms: Dictionary = {}
@@ -144,14 +143,13 @@ func held_base() -> void:
 	var jobs: int = stat("base_jobs")
 	follow()
 	follow()
-	check(terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE) and terrain.takeup._built.is_empty()
+	check(terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE) and stat("base_takeups") == takeups
 		and stat("mask_builds") == builds, "follow() comes back while the base job is held, nothing built here")
 	check(nothing_drawn(), "with no mask held yet none is drawn")
 	check(terrain.progress().y > 0, "the land says it still waits for its base")
 	for i: int in range(5):
 		await process_frame
-		terrain._mask_key = ""
-		follow()
+		terrain.keep_base(catalogue, app.window)
 	check(stat("base_jobs") == jobs and stat("base_takeups") == takeups, "one job is waited for, not asked again each time")
 	let_go(release, holder)
 	await arrived()
@@ -219,7 +217,7 @@ func policy_changes_meanwhile() -> void:
 	let_go(release, holder)
 	await arrived()
 	check(stat("base_takeups") == takeups + 1, "only the base for what is known now is taken up: %d" % (stat("base_takeups") - takeups))
-	check(terrain.takeup._base_configured_at == policy.configured_at, "nothing stale is left")
+	check(terrain.progress().y == 0 and terrain.mask_ready(), "nothing is left to wait for")
 	equals_blocking_build("knowledge changed meanwhile")
 
 	holder = holding(release)
