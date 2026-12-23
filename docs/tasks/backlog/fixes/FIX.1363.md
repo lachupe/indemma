@@ -1,7 +1,7 @@
 ---
 id: "FIX.1363"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ verification: {"scenario": "A hand entrance without a door is an open mouth thou
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A hand entrance without a door is an open mouth though the map hides its door"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_hand_open_entrance.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "76766a4e4085 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1363 — A hand's open cave mouth stays covered with boulders when the map hides its door
@@ -78,3 +78,14 @@ Blockers / unverified: see the proof levels under Cause
 ## Handoff 2026-12-22
 
 Built on fix/1363-hand-open-mouth-1222 @ 4e78c373e3; not baked, not seen in Godot. Corrections to the text above: - The hand line of 116953 in data/overlays/instances_hand.json says `door: hidden`, not nothing. It must become `door: none` (Mapedits); without that line nothing changes. - The edge step read no hand entrance's `door` at all, so the cause is wider than the cover in `doors.py`. The boulder leaf hangs on the river face too, because the two rooms are in two frames; it shut the mouth even with Discovery off. - `secret` is not lifted from the way row. That field is the game's one answer for discovery, exits, paths and the map (fact way.secret), so the exit stays an unfound secret with a door until found. Rule (fact way.hand_open): a face whose hand entrance says `door: none` has no cover, no leaf and no unfound closure; the other face keeps the leaf. Both faces open where the two rooms are in one frame. Checked: rule tests in tests/test_hand_open_entrance.py; the edge step run read-only on the real map: of 23 hand entrances on a compass side only 116953 west changes with the new line. From inside (116952) nothing changes: the doorway with its boulder, shut or open as MUME says. Next: the hand line, tests/way_object_smoke.gd and tests/way_object_rows_smoke.gd, the bake, then the picture river-crack.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_hand_open_entrance.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
