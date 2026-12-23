@@ -48,7 +48,8 @@ func every_kit_has_its_plain_wall() -> void:
 			continue
 		var walls := walls_for(8.0, true)
 		walls.bays.kits = [kit]
-		for own: String in [TypedRead.text(files, JoinedWalls.DETAIL)] + WallKits.variants_of(kit, JoinedWalls.DETAIL):
+		var half := TypedRead.text(files, "wall_half")
+		for own: String in [TypedRead.text(files, JoinedWalls.DETAIL), half if WallKits.windows().has(half) else ""] + WallKits.variants_of(kit, JoinedWalls.DETAIL):
 			if own.is_empty():
 				continue
 			for finish: String in ["", ":m", ":lining"]:

@@ -46,7 +46,8 @@ class TheData(unittest.TestCase):
 
 def opening(path):
     points = glb_triangles(path)
-    heights, places = np.linspace(1.2, 3.0, 7), np.linspace(-1.9, 1.9, 77)
+    reach = round(float(points[:, :, 0].max()) - 0.1, 2)
+    heights, places = np.linspace(1.2, 3.0, 7), np.linspace(-reach, reach, round(reach * 40) + 1)
     front = np.array([[surface(points, x, y) for x in places] for y in heights])
     wall = np.nanmedian(front)
     open_at = np.isnan(front) | (front > wall + 0.08)

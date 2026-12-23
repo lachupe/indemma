@@ -733,6 +733,23 @@ def own_module(module, face, key, side):
     raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
+def windowed_row(row):
+    files = row.get("files") or {}
+    details = [files.get("wall_detail"), *((row.get("variants") or {}).get("wall_detail") or [])]
+    return files.get("wall") not in wall_kits.windows() and any(file in wall_kits.windows() for file in details if file)
+
+
+def windowed_side(rec, face, key):
+    row = TABLE.get(face["kit"]) or {}
+    if face["look"][2] or row.get("base") != face.get("family") or not windowed_row(row) or (rec.get("front") and row.get("front")):
+        return None
+    return random.Random(sc.seed_of(key, "windows")).random() < DETAIL_SHARE
+
+
+def half_file(rec, face, key, side, i):
+    return file_of(HALF, face, key, side, i, True if windowed_side(rec, face, key) is False else None)
+
+
 def front_module(rec, face, u, length):
     bays = (TABLE.get(face["kit"]) or {}).get("front") if rec.get("front") else None
     return {"wall": WALL, "wall_detail": DETAIL}[bays[int(min(u, length - u) // SEGMENT) % len(bays)]] if bays else ""
@@ -768,7 +785,7 @@ def wall_span(rec, key):
     face's module (a doorway's flanks are half walls, gapped_slots()) at the depth it is laid at, the other face's lining. The one span the
     doorway's piece, the leaf in it, an unfound secret's cover and the way's window stand in."""
     faces = rec["faces"]
-    chosen = [(k, face, None, HALF, file_of(HALF, faces[face], key, face, 0)) for k, face in enumerate(("a", "b")) if not faces[face].get("rock_behind")]
+    chosen = [(k, face, None, HALF, half_file(rec, faces[face], key, face, 0)) for k, face in enumerate(("a", "b")) if not faces[face].get("rock_behind")]
     span = {"a": 0.0, "b": 0.0}
     if chosen:
         own = owner_of(chosen, rec)
@@ -818,13 +835,15 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
                 continue
             rng = random.Random(sc.seed_of(g.key, face, i))
             module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE else slot
-            module = front_module(rec, faces[face], u, g.L) or module if slot == WALL else module
-            chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i)))
+            if slot == WALL:
+                windowed = windowed_side(rec, faces[face], g.key)
+                module = front_module(rec, faces[face], u, g.L) or (module if windowed is None else DETAIL if windowed else WALL)
+            chosen.append((k, face, rng, module, half_file(rec, faces[face], g.key, face, i) if module == HALF else file_of(module, faces[face], g.key, face, i)))
         if not chosen:
             continue
         own = owner_of(chosen, rec)
         if paired:
-            closed = any(f.get("under_rock") or f.get("art") for f in faces.values())
+            closed = any(f.get("under_rock") or f.get("art") for f in faces.values()) or (own[3] == HALF and windowed_side(rec, faces[own[1]], g.key) is False)
             own_at = next(j for j, item in enumerate(chosen) if item is own)
             owner_face = faces[own[1]]
             chosen = [(k, f, rng, own[3], file_of(own[3], faces[f], g.key, own[1], i, closed, owner_face, of_a_pair(faces[f])))
@@ -835,7 +854,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         tiered = tiered or len(tiers(lows, plain, built, two_rooms)) != 1 or tiers(lows, 4.0, built, two_rooms)[0][2]
         lining = lined(chosen, own, faces)
         width, height = bounds(file)[:2]
-        fit = along / (SEGMENT if slot == WALL else GAP_STEP)
+        fit = along / (SEGMENT if slot == WALL or width > (SEGMENT + GAP_STEP) / 2.0 else GAP_STEP)
         stretch = rng.uniform(1.03, 1.07) if natural else 1.02
         mirror = rng.random() < 0.5 and not whole_file(file)
         rise = rng.uniform(1.0, 1.08) if natural and module == WALL else 1.0

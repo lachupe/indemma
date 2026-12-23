@@ -60,6 +60,9 @@ func plain_of(mesh_name: String) -> String:
 	for kit: String in bays.kits + WallKits.kits().keys():
 		var files := TypedRead.dict(WallKits.row(kit), "files")
 		var details := [TypedRead.text(files, DETAIL)] + WallKits.variants_of(kit, DETAIL)
+		var half := TypedRead.text(files, "wall_half")
+		if WallKits.windows().has(half):
+			details.append(half)
 		var plain := TypedRead.text(files, "wall")
 		if not plain.is_empty() and not WallKits.windows().has(plain) and names(details, file):
 			return bays.made_as(WallKits.kit_file(plain), mesh_name)
