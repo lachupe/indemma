@@ -9,6 +9,70 @@ const KEYED_SHADERS: Dictionary[String, Shader] = {
 
 const FLOOR_MAPS: StringName = &"room_floor_maps"
 
+class WallSearch:
+	extends RefCounted
+
+	var catalogue: MapCatalogue
+	var id: String
+	var rect: Rect2
+	var owners: Dictionary
+	var beside: Array[Array] = []
+	var houses: Array[Array] = []
+	var closed: Dictionary[int, bool] = {}
+
+	func _init(map: MapCatalogue, room: String) -> void:
+		catalogue = map
+		id = room
+		rect = map.layout.rect_of(room)
+		owners = BuildingIndex.resolved(map, "owners")
+		for side: int in Grid.SIDES.size():
+			var next: Array = map.layout.beside(room, side)
+			var spans: Array[Vector2] = []
+			for other: String in next:
+				if is_house(other):
+					var span := RoomAttach.frontage_span(rect, map.layout.rect_of(other), side)
+					if span.y > span.x:
+						spans.append(span)
+			beside.append(next)
+			houses.append(spans)
+
+	func is_house(room: String) -> bool:
+		return owners.has(room) \
+			or (BakedRooms.sky(catalogue, room) == BakedRooms.ROOFED and catalogue.layout.terrain_of(room) in ["CITY", "INDOORS"])
+
+	func shut(room: String, side: int) -> bool:
+		return KnownExits.closure_on(catalogue, room, side)[ShellFacts.KIND] != "none"
+
+	func own_wall(side: int, high: bool) -> bool:
+		var half := rect.size[1 - side % 2] * Grid.SIZE * 0.5
+		for span: Vector2 in houses[side]:
+			if RoomAttach.at_end(span, half, high):
+				return true
+		if not closed.has(side):
+			closed[side] = shut(id, side)
+		return closed[side]
+
+	func walled(room: String, side: int, high: bool) -> bool:
+		if shut(room, side):
+			return true
+		var area := catalogue.layout.rect_of(room)
+		var half := area.size[1 - side % 2] * Grid.SIZE * 0.5
+		for other: String in catalogue.layout.beside(room, side):
+			if RoomAttach.at_end(RoomAttach.frontage_span(area, catalogue.layout.rect_of(other), side), half, high) and is_house(other):
+				return true
+		return false
+
+	func carries_on(side: int, high: bool) -> bool:
+		var turn := (2 if high else 0) if side % 2 == 1 else (3 if high else 1)
+		if own_wall(turn, side >= 2):
+			return true
+		var line := RoomAttach.side_line(rect, side)
+		for other: String in beside[turn]:
+			if is_equal_approx(RoomAttach.side_line(catalogue.layout.rect_of(other), side), line) and RoomAttach.open_sky(catalogue, other) \
+					and walled(other, side, not high):
+				return true
+		return false
+
 static func floor_sample(layer: int) -> Vector4:
 	var mean: Array = CoverCodecs.LAYER_TABLE[layer]
 	return Vector4(mean[0], mean[1], mean[2], layer)
@@ -43,6 +107,9 @@ static func local_span(rect: Rect2, along: Vector2, side: int) -> Vector2:
 	var span := along - Vector2.ONE * rect.get_center()[axis]
 	return (Vector2(-span.y, -span.x) if axis == 1 else span) * Grid.SIZE
 
+static func at_end(span: Vector2, half: float, high: bool) -> bool:
+	return span.y >= half - WALL_JOIN if high else span.x <= WALL_JOIN - half
+
 static func face_opening(face: Dictionary, side: int, scale: Vector2) -> Vector2:
 	if face.is_empty():
 		return Vector2.ZERO
@@ -50,13 +117,15 @@ static func face_opening(face: Dictionary, side: int, scale: Vector2) -> Vector2
 	var width := TypedRead.num(TypedRead.dict(face, "window"), "width")
 	return Vector2(opening.z if side % 2 == 0 else opening.x, width * 0.5) * scale[1 - side % 2]
 
-static func doorway(catalogue: MapCatalogue, id: String, side: int, walls: Array[Dictionary]) -> Vector2:
-	var opening := face_opening(HouseDoor.entry_face(catalogue, id, Grid.SIDES[side]), side, catalogue.layout.rect_of(id).size)
+static func doorway(search: WallSearch, side: int, walls: Array[Dictionary]) -> Vector2:
+	var opening := face_opening(HouseDoor.entry_face(search.catalogue, search.id, Grid.SIDES[side]), side, search.rect.size)
 	for wall: Dictionary in walls:
 		if opening.y == 0.0 and wall["half"] != 0.0:
 			var span: Vector2 = wall["span"]
 			opening = Vector2((span.x + span.y) * 0.5, wall["half"])
-	return Vector2.ZERO if opening.y == 0.0 or DiscoveryPolicy.secret_either(catalogue, id, side) else opening
+	if opening.y == 0.0 or DiscoveryPolicy.secret_either(search.catalogue, search.id, side, search.beside[side]):
+		return Vector2.ZERO
+	return opening
 
 static func open_ground(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	return not view.bridge and not view.aloft and catalogue != null and catalogue.layout != null and catalogue.rooms.has(view.id) \
@@ -65,20 +134,6 @@ static func open_ground(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 static func open_sky(catalogue: MapCatalogue, id: String) -> bool:
 	return BakedRooms.sky(catalogue, id) == BakedRooms.OPEN and not BakedRooms.flag(catalogue, id, "bridge") \
 		and not BakedRooms.flag(catalogue, id, "aloft")
-
-static func is_house(catalogue: MapCatalogue, id: String) -> bool:
-	return BuildingIndex.resolved(catalogue, "owners").has(id) \
-		or (BakedRooms.sky(catalogue, id) == BakedRooms.ROOFED and catalogue.layout.terrain_of(id) in ["CITY", "INDOORS"])
-
-static func house_spans(catalogue: MapCatalogue, id: String) -> Array[Array]:
-	var rect := catalogue.layout.rect_of(id)
-	var spans: Array[Array] = [[], [], [], []]
-	for side: int in Grid.SIDES.size():
-		for other: String in catalogue.layout.beside(id, side):
-			var span := frontage_span(rect, catalogue.layout.rect_of(other), side)
-			if span.y > span.x and is_house(catalogue, other):
-				spans[side].append(span)
-	return spans
 
 static func wall_pieces(facts: Dictionary, rect: Rect2, side: int) -> Array[Dictionary]:
 	var walls: Array[Dictionary] = []
@@ -106,27 +161,6 @@ static func joined_runs(spans: Array) -> Array[Vector2]:
 static func side_line(rect: Rect2, side: int) -> float:
 	return [rect.position.x, rect.end.y, rect.end.x, rect.position.y][side]
 
-static func walled(catalogue: MapCatalogue, id: String, side: int, high: bool) -> bool:
-	if KnownExits.closure_on(catalogue, id, side)[ShellFacts.KIND] != "none":
-		return true
-	var rect := catalogue.layout.rect_of(id)
-	var half := rect.size[1 - side % 2] * Grid.SIZE * 0.5
-	for other: String in catalogue.layout.beside(id, side):
-		var span := frontage_span(rect, catalogue.layout.rect_of(other), side)
-		if (span.y >= half - WALL_JOIN if high else span.x <= WALL_JOIN - half) and is_house(catalogue, other):
-			return true
-	return false
-
-static func carries_on(catalogue: MapCatalogue, id: String, side: int, high: bool) -> bool:
-	var turn := (2 if high else 0) if side % 2 == 1 else (3 if high else 1)
-	if walled(catalogue, id, turn, side >= 2):
-		return true
-	var line := side_line(catalogue.layout.rect_of(id), side)
-	for other: String in catalogue.layout.beside(id, turn):
-		if is_equal_approx(side_line(catalogue.layout.rect_of(other), side), line) and open_sky(catalogue, other) and walled(catalogue, other, side, not high):
-			return true
-	return false
-
 static func ended_run(run: Vector2, half: float, low_carries: bool, high_carries: bool) -> Vector2:
 	var low := -half - WALL_CARRY if low_carries and run.x <= WALL_JOIN - half else maxf(run.x, WALL_TAPER - half)
 	var high := half + WALL_CARRY if high_carries and run.y >= half - WALL_JOIN else minf(run.y, half - WALL_TAPER)
@@ -139,10 +173,13 @@ static func wall_foot(side: int, runs: Array, lane: Vector4) -> float:
 		return StreetDressing.HALF - StreetDressing.lane_edge(lane, 0.0)
 	return StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5
 
-static func frontage(view: MapRoomView, catalogue: MapCatalogue, houses: Array[Array]) -> Dictionary:
-	var rect := catalogue.layout.rect_of(view.id)
+static func paved(catalogue: MapCatalogue, id: String) -> Array:
+	return StreetDressing.pavement_runs(id, catalogue) if StreetDressing.is_street(catalogue, id) else [[], [], [], []]
+
+static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
+	var rect := search.rect
 	var street := HouseKitCrown.street_widths(view.id) if view.terrain == "CITY" else Vector4.ZERO
-	var paths: Array = StreetDressing.pavement_runs(view.id, catalogue) if StreetDressing.is_street(catalogue, view.id) else [[], [], [], []]
+	var paths: Array = []
 	var spans: Array = [[], [], [], []]
 	var centres := Vector4.ZERO
 	var widths := Vector4.ZERO
@@ -150,19 +187,21 @@ static func frontage(view: MapRoomView, catalogue: MapCatalogue, houses: Array[A
 	var found := false
 	for side: int in Grid.SIDES.size():
 		var walls := wall_pieces(view.shell_facts.sides[side], rect, side)
-		var here: Array = houses[side].duplicate()
+		var here: Array = search.houses[side].duplicate()
 		for wall: Dictionary in walls:
 			here.append(wall["span"])
 		if here.is_empty() and street.y == 0.0:
 			continue
-		var access := doorway(catalogue, view.id, side, walls)
+		if paths.is_empty():
+			paths = paved(search.catalogue, search.id)
+		var access := doorway(search, side, walls)
 		centres[side] = access.x
 		widths[side] = access.y
 		var half := rect.size[1 - side % 2] * Grid.SIZE * 0.5
 		var runs: Array[Vector2] = []
 		for run: Vector2 in joined_runs(here):
-			var ended := ended_run(run, half, run.x <= WALL_JOIN - half and carries_on(catalogue, view.id, side, false),
-				run.y >= half - WALL_JOIN and carries_on(catalogue, view.id, side, true))
+			var ended := ended_run(run, half, at_end(run, half, false) and search.carries_on(side, false),
+				at_end(run, half, true) and search.carries_on(side, true))
 			if ended.y > ended.x:
 				runs.append(ended)
 		spans[side] = runs
@@ -203,11 +242,10 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 	var ground_batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
 	var catalogue := view.catalogue_of()
 	var weathered := not ground_batches.is_empty() and open_ground(view, catalogue)
-	var houses: Array[Array] = []
-	if weathered:
-		houses = house_spans(catalogue, view.id)
-	var site := frontage(view, catalogue, houses) if weathered else {}
-	var yard := view.terrain == "FIELD" and houses.any(func(spans: Array) -> bool: return not spans.is_empty())
+	var land := weathered and ground_batches.any(func(batch: Dictionary) -> bool: return batch["key"] == GroundProducer.LAND)
+	var search: WallSearch = WallSearch.new(catalogue, view.id) if land else null
+	var site := frontage(view, search) if land else {}
+	var yard := land and view.terrain == "FIELD" and search.houses.any(func(spans: Array) -> bool: return not spans.is_empty())
 	for k: int in ground_batches.size():
 		var batch: Dictionary = ground_batches[k]
 		var record: Dictionary = batch["record"]

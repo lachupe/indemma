@@ -345,10 +345,10 @@ func wear_of(map: MapCatalogue, overlay: MapOverlay, id: String, seen: Dictionar
 	view.build_map_room(map, overlay, id)
 	var site := {}
 	if RoomAttach.open_ground(view, map):
-		var houses := RoomAttach.house_spans(map, id)
-		site = RoomAttach.frontage(view, map, houses)
+		var search := RoomAttach.WallSearch.new(map, id)
+		site = RoomAttach.frontage(view, search)
 		if not seen.is_empty():
-			check_wear_of(view, map, houses, site, seen)
+			check_wear_of(view, map, search.houses, site, seen)
 	view.free()
 	return site
 
