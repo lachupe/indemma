@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1402"
 request_id: "7136b52b3fc85d6ed10d88d2de9b52e9"
 requested_at: "2026-12-08T21:45:41Z"
+implementers: ["7c793ce7-41c9-401c-8ca6-f2166bce699f", "mapedit-1402"]
+stage: "in-progress"
+branch: "claude/mapedit-1402-2c4069"
+worktree: "mapedit-1402-2c4069"
+assignment: {"session": "7c793ce7-41c9-401c-8ca6-f2166bce699f", "name": "mapedit-1402", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1402-2c4069", "branch": "claude/mapedit-1402-2c4069", "started": "2026-12-23T18:38:23Z"}
 ---
 
 # MAPEDIT.1402 — exit south is completelly NOT drawn, even though it is there. may be without the wall,s but at least
