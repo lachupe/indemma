@@ -21,6 +21,7 @@ States (one each, the first that holds):
   used             a file made from it is reached by the game
   installed        a file made from it is in the library or the release, and nothing draws it
   rejected         the record rejects it, it lies in a rejected/ folder, or no model came back
+  deleted          its files are gone from keep/ by the user's word; the record says when and why
   earlier          the record names a better take (`take_of`), or another take of the same record is the installed one
   kept             recorded, good or not judged, never installed
   picture          a picture no model was made from
@@ -40,9 +41,9 @@ from bake.shared import paths
 from thingsdb import core
 
 STORES = tuple(s.rstrip("/") for s in core.STORES)
-STATES = ("used", "installed", "kept", "earlier", "rejected", "picture", "unrecorded")
+STATES = ("used", "installed", "kept", "earlier", "rejected", "deleted", "picture", "unrecorded")
 STATE_WORDS = {"used": "used in the game", "installed": "installed, drawn by nothing", "kept": "kept, not installed",
-               "earlier": "earlier take or duplicate", "rejected": "rejected or broken", "picture": "picture, never a model",
+               "earlier": "earlier take or duplicate", "rejected": "rejected or broken", "deleted": "deleted from keep/", "picture": "picture, never a model",
                "unrecorded": "unrecorded"}
 MODEL_FILES = (".glb", ".gltf", ".fbx", ".obj")
 JOB_FILES = (*MODEL_FILES, ".zip")
@@ -437,6 +438,11 @@ def model_entries(root, keep, uses):
         entry["record"] = next(iter(sorted(named)), "")
         entry["replaced"] = bool(named & installed)
         out.append(described(entry, links))
+    for tid, record in links.records.items():
+        for row in record.get("models", []):
+            if row.get("deleted"):
+                entry = {**entry_of(row["was"], row["was"].split("/")[0]), "rows": [(tid, row)], "state": "deleted"}
+                out.append(described(entry, links))
     by_source = {e["source"]: e for e in out}
     by_stem = {os.path.splitext(os.path.basename(a))[0]: e for e in out for a in e["files"]}
     linked = {a for e in out for a in e["files"]}
@@ -454,7 +460,7 @@ def model_entries(root, keep, uses):
         out.append(described(entry, links))
     drawn = Drawn(root)
     for entry in out:
-        entry["state"] = state_of(entry, uses)
+        entry["state"] = entry.get("state") or state_of(entry, uses)
         entry["mobs"], entry["pool"], entry["pool_mobs"] = [], "", []
         for asset in entry["files"]:
             if is_body(asset):
@@ -660,7 +666,9 @@ def lines_of(entry, keep=""):
     if use:
         out.append("    use: " + use)
     if entry["source"]:
-        out.append("    source: keep/%s%s" % (entry["source"], "" if not entry["record"] else "  record: " + entry["record"]))
+        out.append("    %s: keep/%s%s" % ("was" if entry["state"] == "deleted" else "source", entry["source"], "" if not entry["record"] else "  record: " + entry["record"]))
+    if entry["why"] and entry["state"] not in ("used", "picture"):
+        out.append("    why: " + entry["why"][:240])
     picture = picture_file(entry, keep)
     if picture:
         out.append("    picture: keep/" + os.path.relpath(picture, keep))

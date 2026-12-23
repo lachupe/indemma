@@ -13,7 +13,8 @@ covered by a pack) and `status`, which is derived from the rest and checked (`ch
 A model's row also says what the model really shows, so that it is found whatever its file is called (ADR 0540):
 `shows` (plain words), `names` (the ordinary names somebody would search), `source` (its job, a path under keep/),
 `picture` (a picture library id, or a path under keep/), `judged_by` (JUDGED) and, on an earlier take or a duplicate,
-`take_of` (the source of the better one). describe() writes them; what uses the model is worked out, never written here
+`take_of` (the source of the better one). A model whose files were deleted keeps its row with `deleted` (the day) and `was` (the
+folder it had) in place of `source`, so that nothing points at a folder that is gone. describe() writes them; what uses the model is worked out, never written here
 (tools/thingsdb/made.py).
 
 One owner for every fact that can change: pictures are img.py's records (a thing holds the id and the sha),
@@ -184,7 +185,7 @@ def owner(known, asset, source):
                 return record, row
     for record in known.values():
         for row in record.get('models', []):
-            if source and row.get('source') == source and (not asset or not installed_file(row)):
+            if source and source in (row.get('source'), row.get('was')) and (not asset or not installed_file(row)):
                 return record, row
     return None, None
 
@@ -215,6 +216,8 @@ def describe(known, shows, names, source='', asset='', family='creature', thing=
     row.update({k: v for k, v in dict(facts, source=source, take_of=take_of).items() if v})
     if asset and installed_file(row) != asset:
         row['installed'] = {'asset': asset}
+    if row.get('deleted'):
+        row['was'] = row.pop('source', '') or row.get('was', '')
     return record
 
 
@@ -235,6 +238,9 @@ def model_problems(record):
         for key in ('source', 'take_of'):
             if key in row and not str(row[key]).startswith(STORES):
                 problems.append('model %s: %s %r is not a job under keep/' % (name, key, row[key]))
+        if row.get('deleted') and (row.get('source') or row.get('installed') or row.get('verdict') != 'rejected' or
+                                   not str(row.get('was', '')).startswith(STORES)):
+            problems.append('model %s: deleted, so it is rejected, names its old folder in `was` and has no source or file' % (row.get('was') or name))
         if str(row.get('picture', '')).startswith(('../', 'storage/')):
             problems.append('model %s: its picture is in scratch: %s' % (name, row['picture']))
     return problems
