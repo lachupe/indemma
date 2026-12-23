@@ -1,0 +1,173 @@
+{
+ "_comment": "The two city gates of the Grey Havens, Harlond and Forlond, as parts (2026-12-23; the user: \"Harlond B2, Forlond C1\"; FEAT.633). Part pictures by Tripo page / GPT Image 2.5 from keep/meshy/havens-gate-1223/2026-12-23-havens-gate.md; models by Meshy image-to-3D, meshy-t2.5 smart topology, meshy-n1 paint, 15 credits each. Walls are 6 m high (rooms 1608 to 1611: \"some twenty feet high\"), not the pictures' height. Stone toned to one tone per gate (repair/tone.py of the keep folder, base-colour pixels only), the raised post at the left end of both wall runs cut off, and the arches and leaves stretched mildly to fit one opening (repair/fit.py); the trial assembly is repair/gateall.py. `height` stands each model at the metres of the trial assembly, so every scale is 1 in the game. Each leaf is the LEFT leaf, hinge edge at -X; the right leaf is the same model mirrored. Installed unplaced; finished smooth at 1024, never decimated.",
+ "kit": "havens-gate-1223",
+ "culture": "general",
+ "dest": "assets/props/meshy-havens-gate",
+ "piece_prefix": "hg1223_",
+ "texture": 1024,
+ "provenance": {
+  "id": "meshy-havens-gate-1223",
+  "name": "Meshy AI: the city gates of the Grey Havens, Harlond and Forlond (2026-12-23)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, meshy-n1) from pictures made with Tripo and GPT Image 2.5 from Indemma's prompts; stone toned, wall posts cut and arches and leaves stretched in Blender",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "png"
+  ],
+  "added": "2026-12-23",
+  "notes": [
+   "150 credits (2026-12-23): 10 x meshy-t2.5 (15), all kept; jobs keep/meshy/havens-gate-1223/tasks.jsonl."
+  ]
+ },
+ "items": {
+  "1": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the Grey Havens' city gates (FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Havens_Harlond_Arch",
+   "piece": "harlond_arch",
+   "what": "the gate arch of Harlond, the Grey Havens' city gate: a pointed arch of white marble with a carved wave field and a big shell on its crown, an empty opening about 4.2 m wide and 6.3 m high (6.7 m wide, 1.6 m deep, 8.6 m tall); no towers, no leaves. Stretched in Blender 15 % wider and deeper than high (10.35 x 10.35 x 9.0 of the model's own size)",
+   "source_file": {"path": "havens-gate-1223/repair/arch-harlond-fit.glb", "name": "arch-harlond-fit.glb", "md5": "1c5174b841183e61bc52bc41ec6e2e99", "time": "2026-12-23T12:45:17Z", "bytes": 3682544},
+   "tris": 6262,
+   "metallic": 0,
+   "height": 8.565,
+   "class": "building"
+  },
+  "2": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the Grey Havens' city gates (FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Havens_Harlond_Leaf",
+   "piece": "harlond_leaf",
+   "what": "the LEFT door leaf of Harlond's gate: pale wood sheathed in worn silver with one swan-prowed ship on waves, three hinge plates on its -X edge, apex at the +X (inner) edge, a finished back (2.1 m wide, 0.5 m thick, 6.4 m tall); the right leaf is this model mirrored",
+   "source_file": {"path": "havens-gate-1223/repair/leaf-harlond-fit.glb", "name": "leaf-harlond-fit.glb", "md5": "e639887901b1363c3b2b6ba01f1b2009", "time": "2026-12-23T12:41:51Z", "bytes": 4543576},
+   "tris": 2748,
+   "metallic": 0,
+   "height": 6.376
+  },
+  "3": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the Grey Havens' city gates (FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Havens_Harlond_Tower",
+   "piece": "harlond_tower",
+   "what": "the slender eight-sided gatehouse tower of Harlond: foot moulding, one slit, open lantern with pointed arches, tapering cap with a shell; used twice, one each side of the arch (2.5 m across, 10 m tall)",
+   "source_file": {"path": "havens-gate-1223/repair/tower-harlond-tone.glb", "name": "tower-harlond-tone.glb", "md5": "1fa98db68682466e8f4befd71edc230c", "time": "2026-12-23T12:45:08Z", "bytes": 5979140},
+   "tris": 5996,
+   "metallic": 0,
+   "height": 9.992,
+   "class": "building"
+  },
+  "4": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the Grey Havens' city gates (FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Havens_Harlond_Wall",
+   "piece": "harlond_wall",
+   "what": "one run of Harlond's white wall: foot moulding, three shallow blind arches, a wave band, a flowing parapet, a narrow ledge behind the band at 5.1 m; flat plain ends so runs join (4.6 m long, 1.6 m deep, 6 m tall); the raised post at its -X end is cut off (tools/blender/cut_box.py), a neighbour run overlaps that end",
+   "source_file": {"path": "havens-gate-1223/repair/wall-harlond-cut-tone.glb", "name": "wall-harlond-cut-tone.glb", "md5": "8e3a30bb45fa13c51a40fa58ffa3270c", "time": "2026-12-23T12:45:09Z", "bytes": 5141288},
+   "tris": 2608,
+   "metallic": 0,
+   "height": 5.998,
+   "class": "module"
+  },
+  "5": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the Grey Havens' city gates (FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Havens_Harlond_Buttress",
+   "piece": "harlond_buttress",
+   "what": "the buttress with a shell finial that stands against Harlond's wall over the joint of two runs (1.1 m square, 7.3 m tall)",
+   "source_file": {"path": "havens-gate-1223/repair/buttress-harlond-tone.glb", "name": "buttress-harlond-tone.glb", "md5": "5d8e603af4b167f51b685691a1cbe872", "time": "2026-12-23T12:45:11Z", "bytes": 6032260},
+   "tris": 3155,
+   "metallic": 0,
+   "height": 7.324
+  },
+  "6": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the Grey Havens' city gates (FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Havens_Harlond_Watchtower",
+   "piece": "harlond_watchtower",
+   "what": "the eight-sided watchtower that ends each side of Harlond's wall: foot moulding, two slits, open lantern, pointed cap with a shell (2.7 m across, 9.5 m tall)",
+   "source_file": {"path": "havens-gate-1223/repair/watchtower-harlond-tone.glb", "name": "watchtower-harlond-tone.glb", "md5": "032a40b1206a1d09b97a281dca5ce253", "time": "2026-12-23T12:45:13Z", "bytes": 5940568},
+   "tris": 5360,
+   "metallic": 0,
+   "height": 9.507,
+   "class": "building"
+  },
+  "7": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the Grey Havens' city gates (FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Havens_Forlond_Arch",
+   "piece": "forlond_arch",
+   "what": "the gate arch of Forlond, the Grey Havens' city gate: a pointed arch between two short side buttresses on a dark battered foot, a small lantern spire on the crown, an empty opening about 4.0 m wide and 6.3 m high (8.9 m wide, 2.3 m deep, 9.4 m tall); no leaves. Stretched in Blender 8 % wider and 13 % shallower than high (10.7 x 8.6 x 9.88 of the model's own size)",
+   "source_file": {"path": "havens-gate-1223/repair/arch-forlond-fit.glb", "name": "arch-forlond-fit.glb", "md5": "f75d86dfc3d7f42c4c9a9f45aad5365c", "time": "2026-12-23T12:45:18Z", "bytes": 4590072},
+   "tris": 6269,
+   "metallic": 0,
+   "height": 9.407,
+   "class": "building"
+  },
+  "8": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the Grey Havens' city gates (FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Havens_Forlond_Leaf",
+   "piece": "forlond_leaf",
+   "what": "the LEFT door leaf of Forlond's gate: dark oak planks standing close, broad black iron strips with wave-shaped ends, hinges on its -X edge, apex at the +X (inner) edge, a finished back (2.0 m wide, 0.4 m thick, 6.5 m tall); the right leaf is this model mirrored. Stretched in Blender 11 % wider than high",
+   "source_file": {"path": "havens-gate-1223/repair/leaf-forlond-fit.glb", "name": "leaf-forlond-fit.glb", "md5": "dac72a691668127539a2cccfcab2fbd0", "time": "2026-12-23T12:41:52Z", "bytes": 5686076},
+   "tris": 2072,
+   "metallic": 0,
+   "height": 6.512
+  },
+  "9": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the Grey Havens' city gates (FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Havens_Forlond_Wall",
+   "piece": "forlond_wall",
+   "what": "one run of Forlond's wall: a dark sea-worn battered foot to about 1.9 m, white stone above with blind arches, a wave band and a low flat parapet at 5.9 m, no walk; flat plain ends so runs join (4.5 m long, 1.5 m deep, 6 m tall); the raised post at its -X end is cut off at the back (tools/blender/cut_box.py), a neighbour run overlaps that end",
+   "source_file": {"path": "havens-gate-1223/repair/wall-forlond-cut-tone.glb", "name": "wall-forlond-cut-tone.glb", "md5": "7670dce1d2f9faf810dcd7f678c6bebe", "time": "2026-12-23T12:45:15Z", "bytes": 5101476},
+   "tris": 2535,
+   "metallic": 0,
+   "height": 5.959,
+   "class": "module"
+  },
+  "10": {
+   "target": [
+    {
+     "none": "installed 2026-12-23 for the Grey Havens' city gates (FEAT.633); placing on the walls branch later"
+    }
+   ],
+   "name": "Havens_Forlond_Watchtower",
+   "piece": "forlond_watchtower",
+   "what": "the tapering watchtower that ends each side of Forlond's wall, on a dark battered foot: lantern, pointed cap (3.6 m across at the foot, 9.5 m tall)",
+   "source_file": {"path": "havens-gate-1223/repair/watchtower-forlond-tone.glb", "name": "watchtower-forlond-tone.glb", "md5": "49b8415baf524f62909f7f04452d388d", "time": "2026-12-23T12:45:17Z", "bytes": 5497564},
+   "tris": 5367,
+   "metallic": 0,
+   "height": 9.507,
+   "class": "building"
+  }
+ }
+}
