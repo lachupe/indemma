@@ -18,7 +18,7 @@ func run() -> void:
 		held.append(load(ModelTextures.resolve(path)))
 	PropPrefabs.choose(true)
 	var prefabs: PropPrefabs = PropPrefabs.held()
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var ahead := PropsAhead.new()
 	for kind: String in kinds:
 		var looks: Array[String] = [""]
