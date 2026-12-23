@@ -831,6 +831,66 @@
    "stain": 4,
    "stain2": 4
   },
+  "river_bed": {
+   "scale": 1.0,
+   "slope_scale": 1.0,
+   "wet": [
+    0.78,
+    0.8,
+    0.8
+   ],
+   "base": {
+    "ground": 0.0,
+    "colour": [
+     0.09478,
+     0.09209,
+     0.07163
+    ]
+   },
+   "tint": {
+    "ground": 0.0,
+    "colour": [
+     0.45,
+     0.4,
+     0.35
+    ]
+   },
+   "march": 0.0,
+   "rocky": 0.0,
+   "layer": 12,
+   "period": 8.0,
+   "level": 0.6,
+   "stain": 5,
+   "stain2": 5
+  },
+  "marsh": {
+   "scale": 1.0,
+   "slope_scale": 1.0,
+   "wet": null,
+   "base": {
+    "ground": 0.0,
+    "colour": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "tint": {
+    "ground": 0.0,
+    "colour": [
+     0.27467,
+     0.30128,
+     0.21696
+    ]
+   },
+   "march": 0.0,
+   "rocky": 0.0,
+   "layer": 17,
+   "period": 8.0,
+   "level": 0.6,
+   "stain": 6,
+   "stain2": 6
+  },
   "bottom_pebbles": {
    "scale": 1.0,
    "slope_scale": 1.0,
@@ -859,6 +919,22 @@
    "stain": 7,
    "stain2": 7
   }
+ },
+ "kinds": {
+  "0": "grass",
+  "1": "forest",
+  "2": "rock",
+  "3": "street_flags",
+  "4": "river_bed",
+  "5": "marsh",
+  "8": "earth",
+  "9": "sand"
+ },
+ "road_styles": {
+  "0": "trail",
+  "1": "dirt",
+  "2": "stony",
+  "3": "paving"
  },
  "stain": {
   "texels": 256,

@@ -2,9 +2,6 @@ class_name FloorSlots
 extends RefCounted
 
 const TABLE_PATH: String = "res://data/render/floor_tiles.json"
-const LOOK_PATH: String = "res://assets/floors/floor_albedo_height.webp"
-const SLOPE_PATH: String = "res://assets/floors/floor_normals.webp"
-const STAIN_PATH: String = "res://assets/floors/floor_stain.webp"
 const SLOTS: int = 4
 const WHERE_FLAG: int = 1
 const SHADE_FLAG: int = 2
@@ -15,10 +12,8 @@ const STREET_FLOOR_KINDS: Array[int] = [0, 4, 5, 6, 9]
 const DWARVEN_TILES: int = 2
 const DWARVEN_GRAND: int = 3
 const CULTURE_PICTURE: int = 1
-const KIND_MATERIALS: Dictionary[int, String] = {0: "grass", 1: "forest", 2: "rock", 3: "paving", 8: "earth", 9: "sand"}
 const FLOOR_MATERIALS: Dictionary[int, String] = {0: "paving", 1: "planks", 2: "earth", 3: "rushes", 4: "setts", 5: "flags", 6: "marble",
 	7: "rock", 8: "sand", 9: "broken_flags", 10: "gravel"}
-const ROAD_MATERIALS: Dictionary[int, String] = {0: "trail", 1: "dirt", 2: "stony"}
 const EARTH_WEIGHTS: Vector3 = Vector3(1.0, 0.0, 0.0)
 const GRAVEL_WEIGHTS: Vector3 = Vector3(0.0, 1.0, 0.0)
 const PAVED_WEIGHTS: Vector3 = Vector3(0.0, 0.0, 1.0)
@@ -31,24 +26,32 @@ const BOUND: Array[StringName] = [&"floor_look", &"floor_slope", &"floor_stain",
 	&"has_where", &"has_shade", &"where_roads", &"own_sloped", &"culture_on", &"slot_tile", &"slot_more", &"slot_base", &"slot_tint", &"slot_wet"]
 const DEFAULT_GROUND: Color = Color(0.32, 0.40, 0.23)
 
-static var _arrays: Dictionary[StringName, Texture] = {}
+const LOOK: Texture = preload("res://assets/floors/floor_albedo_height.webp")
+const SLOPE: Texture = preload("res://assets/floors/floor_normals.webp")
+const STAIN: Texture = preload("res://assets/floors/floor_stain.webp")
 
 static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.cached(TABLE_PATH))
 
 static func arrays() -> Dictionary[StringName, Texture]:
-	if _arrays.is_empty():
-		_arrays[&"floor_look"] = load(LOOK_PATH) as Texture
-		_arrays[&"floor_slope"] = load(SLOPE_PATH) as Texture
-		_arrays[&"floor_stain"] = load(STAIN_PATH) as Texture
-	return _arrays
+	return {&"floor_look": LOOK, &"floor_slope": SLOPE, &"floor_stain": STAIN}
+
+static func kind_material(kind: int, culture: int) -> String:
+	var named: Dictionary = TypedRead.dict(table(), "kinds")
+	var found: String = TypedRead.text(named, str(kind), "")
+	if found.is_empty():
+		push_error("FloorSlots: the table names no material for slot kind %d" % kind)
+		return "grass"
+	if found == "street_flags" and culture != 0:
+		return own_material(PAVING, 0, culture)
+	return found
 
 static func is_street(terrain_type: int, floor_kind: int, culture_floor: int) -> bool:
 	return terrain_type == PAVING and (culture_floor != 0 or floor_kind in STREET_FLOOR_KINDS)
 
 static func own_material(terrain_type: int, floor_kind: int, culture_floor: int) -> String:
 	if terrain_type != PAVING:
-		return KIND_MATERIALS.get(terrain_type, "grass")
+		return kind_material(terrain_type, 0)
 	if culture_floor == DWARVEN_TILES:
 		return "dwarven_tiles"
 	if culture_floor == DWARVEN_GRAND:
@@ -68,7 +71,7 @@ static func own_weights(terrain_type: int, floor_kind: int, culture_floor: int) 
 
 static func road_material(style: int, terrain_type: int, floor_kind: int, culture_floor: int) -> String:
 	if style < 3:
-		return ROAD_MATERIALS.get(style, "trail")
+		return TypedRead.text(TypedRead.dict(table(), "road_styles"), str(style), "trail")
 	if is_street(terrain_type, floor_kind, culture_floor):
 		return own_material(terrain_type, floor_kind, culture_floor)
 	return "setts_road" if terrain_type == PAVING else "field"
@@ -119,7 +122,7 @@ static func slots_of(inputs: Dictionary, picture: Dictionary) -> Array[Dictionar
 			continue
 		var colour: Color = told.get("colour", ground) as Color
 		if index < 2 or grounds:
-			made.append(slot(KIND_MATERIALS.get(told_kind, "grass"), colour, Vector3.ZERO, 0.0, data_table))
+			made.append(slot(kind_material(told_kind, culture), colour, Vector3.ZERO, 0.0, data_table))
 		else:
 			made.append(slot(road_material(told_kind, terrain, kind, culture), colour, road_weights(told_kind, own, street),
 				1.0 if stone or told_kind > 2 else 0.0, data_table))

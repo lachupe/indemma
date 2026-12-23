@@ -180,6 +180,16 @@ class Committed(unittest.TestCase):
                     self.assertEqual(set(entry[key]), {"ground", "colour"})
                     self.assertEqual(len(entry[key]["colour"]), 3)
 
+    def test_every_slot_kind_and_road_style_names_a_material_row(self):
+        table = json.loads(read("data/render/floor_tiles.json"))
+        for group in ("kinds", "road_styles"):
+            self.assertTrue(table[group])
+            for number, name in table[group].items():
+                self.assertIn(name, table["materials"], "%s %s" % (group, number))
+        self.assertEqual(sorted(table["road_styles"]), ["0", "1", "2", "3"])
+        for kind in ("0", "1", "2", "3", "4", "5"):
+            self.assertIn(kind, table["kinds"])
+
     def test_the_layers_are_in_range(self):
         for index, name in enumerate(floor_tiles.MATERIALS):
             look = floor_tiles.unpack(self.albedo, index, floor_tiles.TEXELS)

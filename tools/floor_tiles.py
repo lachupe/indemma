@@ -981,8 +981,13 @@ RAW = {
     "sand": line("sand", "stain_ground_soft", base=part(0.5, (0, 0, 0), (G_,), ()), tint=part(0, np.array([0.585, 0.545, 0.44]) * 0.5)),
     "grass": line("grass", "stain_grass", tint=part(1.0, (0, 0, 0), ("stain_grass",), ())),
     "forest": line("forest", G_, base=part(1.0, (0, 0, 0), (G_,), ()), tint=part(0, np.array(LITTER) * 0.14)),
+    "river_bed": line("wet_gravel", "stain_ground_soft", base=part(0, BED_SILT * 0.45 * np.array(BED_WET), (), (G_,)), tint=part(0, (0.45, 0.4, 0.35)), wet=list(BED_WET)),
+    "marsh": line("grass", "stain_grass", tint=part(0, (0.29, 0.32, 0.235), (), ("stain_grass",))),
     "bottom_pebbles": line("bottom_pebbles", "stain_bottom", base=part(0, (0.25, 0.245, 0.2), (), ("stain_bottom",)), tint=part(0, (0.29, 0.285, 0.26))),
 }
+
+KINDS = {0: "grass", 1: "forest", 2: "rock", 3: "street_flags", 4: "river_bed", 5: "marsh", 8: "earth", 9: "sand"}
+ROAD_STYLES = {0: "trail", 1: "dirt", 2: "stony", 3: "paving"}
 
 _POP = {}
 
@@ -1286,6 +1291,8 @@ def table(albedo):
                              "stain": stains.index(entry["stain"]) if entry["stain"] else -1,
                              "stain2": stains.index(entry["stain2"]) if entry["stain2"] else -1}
                       for name, entry in lines().items()},
+        "kinds": {str(k): v for k, v in KINDS.items()},
+        "road_styles": {str(k): v for k, v in ROAD_STYLES.items()},
         "stain": {"texels": STAIN_TEXELS, "period": STAIN_PERIOD, "layers": {name: i for i, name in enumerate(STAINS)}}}
 
 
