@@ -5,14 +5,10 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1445"
+owner: "unassigned"
 request_id: "04c4f7207a4e98457c225f0e0c0b6b7b"
 requested_at: "2026-12-12T02:16:17Z"
 implementers: ["51ffb73f-aefd-443b-9b0b-b3c8e25b0cea", "mapedit-1445"]
-stage: "in-progress"
-branch: "claude/mapedit-1445-ed214e"
-worktree: "mapedit-1445-ed214e"
-assignment: {"session": "51ffb73f-aefd-443b-9b0b-b3c8e25b0cea", "name": "mapedit-1445", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1445-ed214e", "branch": "claude/mapedit-1445-ed214e", "started": "2026-12-23T18:45:30Z"}
 ---
 
 # MAPEDIT.1445 — And current roofs also do not fit, there is a gap between roofs and the walls
