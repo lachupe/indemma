@@ -10,6 +10,9 @@ class FakeDoors extends WayFixture.FakeDoors:
 
 var sides := SideDraw.new()
 
+const OWN_GATE := Vector2(5.56, 4.9)
+const OWN_GATE_DEEP: float = 0.966
+
 func _initialize() -> void: call_deferred("run")
 
 func parts(node: Node) -> Vector2i:
@@ -137,6 +140,7 @@ func run() -> void:
 	check_ring_covers()
 	check_own_bay()
 	check_cuts_of_stand_ins()
+	check_own_gate()
 	check_leaf_by_the_jamb()
 	check_both_secret()
 	check_course_halves()
@@ -482,6 +486,84 @@ func check_cuts_of_stand_ins() -> void:
 	check(early.size() == 3 and KitLoad.paths_of(early[1] as Mesh).has(PATH), "a cut made from a stand-in says which model it waits for")
 	check(late.size() == 3 and late[0] == real and late[1] != early[1] and not ModelMeshes.is_stand_in(late[1] as Mesh), "the model's own cut follows the stand-in's")
 	check(WayObject.ring_cut(cover)[1] == late[1], "the model's cut is kept")
+
+func own_gate_row(leaf_path: String, wall_path: String, secret: bool) -> Dictionary:
+	var row: Dictionary = WayFixture.row_between("47", 3, "48", {"kind": "palisade_gate", "material": "timber"}, true, OWN_GATE.x, OWN_GATE.y, 1.0, secret)
+	var stands: Dictionary = {}
+	for i: int in 2:
+		var f: String = ["a", "b"][i]
+		var face: Dictionary = row["faces"][f]
+		face["frame"] = ["space:town", "space:ruins"][i]
+		face["wall"] = "course:palisade"
+		face["secret"] = secret
+		face["covered"] = secret
+		face["cover"] = {"of": "ring", "path": wall_path, "scale": 1.0, "width": 7.93, "height": 5.0, "foot": 0.0, "span": [[0.0, OWN_GATE_DEEP], [-OWN_GATE_DEEP, 0.0]][i], "turned": i == 1, "shade": 2} \
+				if secret else null
+		stands[f] = {"out": [OWN_GATE_DEEP * 0.5, -OWN_GATE_DEEP * 0.5][i], "foot": -0.02, "turned": i == 1}
+	var said: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/props/gate_assembly.json"))
+	var leaves: Dictionary = (said as Dictionary)["leaves"]
+	row["leaf"]["hung"] = {"path": leaf_path, "shade": 2, "size": [OWN_GATE.x, OWN_GATE.y, 0.5], "offset": leaves["offset"], "stands": stands, "leaves": [leaves["left"], leaves["right"]]}
+	return row
+
+func hung_boxes(way: WayObject) -> Array[AABB]:
+	var out: Array[AABB] = []
+	for leaf: MeshInstance3D in WayObject.hung_leaves(way):
+		out.append(leaf.transform * leaf.mesh.get_aabb())
+	return out
+
+func shut_shapes(way: WayObject) -> Array[CollisionShape3D]:
+	var out: Array[CollisionShape3D] = []
+	for found: Node in way.find_children("*", "CollisionShape3D", true, false):
+		if not (found as CollisionShape3D).disabled:
+			out.append(found as CollisionShape3D)
+	return out
+
+func check_own_gate() -> void:
+	const LEAF: String = "res://assets/props/meshy-fornost-gate/Gate_Leaf.glb"
+	const WALL: String = "res://assets/props/meshy-fornost-gate/Gate_Palisade.glb"
+	var town: Array[float] = [-1.0, 1.0]
+	for secret: bool in [false, true]:
+		var row: Dictionary = own_gate_row(LEAF, WALL, secret)
+		check(WayRecords.hangs_own_gate(row) and WayObject.seats(row) == ["a", "b"], "a gate between two spaces hangs in both")
+		var places: Array[Transform3D] = []
+		for i: int in 2:
+			var f: String = ["a", "b"][i]
+			var said: String = "own gate, secret %s, face %s" % [secret, f]
+			var way: WayObject = WayObject.make(row, f)
+			root.add_child(way)
+			way.draw_state(false, false)
+			if secret:
+				check(way.shown == WayObject.COVER and WayObject.hung_leaves(way).is_empty() and way.get_node_or_null(WayObject.LEAF_NODE) == null, "%s: unfound no leaf shows" % said)
+				check(way.find_children("*", "MeshInstance3D", true, false).size() == 1, "%s: unfound one run of the wall stands and nothing else" % said)
+				var run: AABB = bounds(way)
+				check(absf(run.size.x - 7.93) < 0.05 and absf(run.size.y - 5.0) < 0.05 and absf(run.size.z - OWN_GATE_DEEP) < 0.05 and absf(run.get_center().z + town[i] * OWN_GATE_DEEP * 0.5) < 0.05,
+						"%s: the run stands at its own size on the wall's line: %s" % [said, run])
+				check(shut_shapes(way).size() == 1, "%s: unfound the way is shut" % said)
+			way.draw_state(false, true)
+			var shut: Array[AABB] = hung_boxes(way)
+			check(way.shown == WayObject.LEAF and shut.size() == 2 and way.get_node_or_null(WayObject.COVER_NODE) == null, "%s: found both leaves hang there" % said)
+			if shut.size() != 2:
+				way.free()
+				continue
+			var both: AABB = shut[0].merge(shut[1])
+			check(absf(both.size.x - OWN_GATE.x) < 0.05 and absf(both.get_center().x) < 0.03 and absf(both.end.y - OWN_GATE.y) < 0.05, "%s: shut they fill the opening: %s" % [said, both])
+			check(absf(shut[0].intersection(shut[1]).size.x) < 0.06, "%s: shut they meet in the middle" % said)
+			var barred: Array[CollisionShape3D] = shut_shapes(way)
+			check(barred.size() == 1 and (barred[0].shape as BoxShape3D).size.is_equal_approx(Vector3(OWN_GATE.x, OWN_GATE.y, 0.5)), "%s: shut one box closes the opening" % said)
+			if not barred.is_empty():
+				check(absf(barred[0].position.z - both.get_center().z) < 0.05, "%s: the box stands where the leaves stand" % said)
+			for leaf: MeshInstance3D in WayObject.hung_leaves(way):
+				check(Door.of(leaf).fixed, "%s: whoever opens it, it turns one way" % said)
+				places.append(leaf.transform)
+			way.draw_state(true, true)
+			check(shut_shapes(way).is_empty(), "%s: open nothing bars the way" % said)
+			for box: AABB in hung_boxes(way):
+				check(absf(box.get_center().x) > 1.9 and box.get_center().z * town[i] > 0.4, "%s: open each leaf stands at its post, turned into the town: %s" % [said, box])
+			way.draw_state(false, true)
+			check(hung_boxes(way)[0].is_equal_approx(shut[0]) and shut_shapes(way).size() == 1, "%s: shut again it is as before" % said)
+			way.free()
+		var across := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		check(places.size() == 4 and (across * places[2]).is_equal_approx(places[0]) and (across * places[3]).is_equal_approx(places[1]), "both rooms see the leaves in one place")
 
 func check_leaf_by_the_jamb() -> void:
 	check(is_equal_approx(WayLooks.seat_depth({"near": -0.1, "opening": {"depth": 1.3}}), -0.2) and is_equal_approx(WayLooks.seat_depth({"opening": {"depth": 1.3}}), 1.3),

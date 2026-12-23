@@ -927,12 +927,12 @@ meshy-fornost-1123/Fornost_Town.glb  # reserved: FEAT.507 list c, made for us an
 meshy-fornost-1123/Fornost_Town_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-fornost-1123/Fornost_Town_Leaves.glb
 meshy-fornost-1123/Fornost_Town_Leaves_Image_0.jpg
-meshy-fornost-gate/Gate_Frame.glb  # reserved: FEAT.633 palisade gate of room 3902, installed unplaced; the placing wires it
+meshy-fornost-gate/Gate_Frame.glb
 meshy-fornost-gate/Gate_Guard_Cabin.glb  # reserved: FEAT.633 palisade gate of room 3902, installed unplaced; the placing wires it
-meshy-fornost-gate/Gate_Leaf.glb  # reserved: FEAT.633 palisade gate of room 3902, installed unplaced; the placing wires it
-meshy-fornost-gate/Gate_Palisade.glb  # reserved: FEAT.633 palisade gate of room 3902, installed unplaced; the placing wires it
-meshy-fornost-gate/Gate_Tower.glb  # reserved: FEAT.633 palisade gate of room 3902, installed unplaced; the placing wires it
-meshy-fornost-gate/Gate_Walkway.glb  # reserved: FEAT.633 palisade gate of room 3902, installed unplaced; the placing wires it
+meshy-fornost-gate/Gate_Leaf.glb
+meshy-fornost-gate/Gate_Palisade.glb
+meshy-fornost-gate/Gate_Tower.glb
+meshy-fornost-gate/Gate_Walkway.glb
 meshy-fornost-ruins/Fornost_House_Roofless.glb
 meshy-fornost-ruins/Fornost_House_Roofless_Image_0.jpg
 meshy-fornost-ruins/Fornost_Wall_Breach.glb

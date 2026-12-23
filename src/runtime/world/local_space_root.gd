@@ -276,7 +276,7 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 	shown.merge({"inside": inside, "footprint_by": "hand" if bool(stands.get("hand", false)) else "side"}, true)
 	shown["front_fit"] = SpaceSchema.spot_fit(at, Vector2.ONE * (float(way["sized"]) if way.has("sized") else Grid.SIZE if not inside else SIDE_DOOR_SPOT), facing)
 	var piece: String = GemStand.way_piece(layout, BakedEdges.portal_on(map, room, str(way["dir"]), str(space)), str(space), room)
-	if piece == GemStand.FRONTED: return
+	if piece == GemStand.FRONTED or WayRecords.hangs_own_gate(WayRecords.side_row(map, room, str(way["dir"]))): return
 	shown["icon"] = "cave" if piece in CaveMouth.SET_IN_PIECES or way.has(BankMouth.SILL) else "hut"
 	shown["smial_rooms"] = [member]
 	if piece == PortalIcon.WAYMARK:

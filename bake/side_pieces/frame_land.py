@@ -359,7 +359,7 @@ def ground_layer(terrain):
     return cover_codecs.LAYERS.index("worn_ground")
 
 
-def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(), faces=None, works=None, ways=(), town_course=None):
+def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(), faces=None, works=None, ways=(), town_course=None, courses_beyond=()):
     """The Land of one frame's rows (FrameGeometry.of()'s `rooms`), None where it gets none (needs_land()). `facts` {room: the map's facts}
     (terrain, name, text, region, deathtrap: coarse_bodies.load_world()) for the faces' families; `world_kinds` {world room: river, lake or
     sea} (world_kinds()); `fronts` the sea fronts (sea_fronts()); `shelled` the rooms the cave shell draws (shelled()); `mouths` the
@@ -415,9 +415,10 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     steps = int(math.ceil(max(0.0, high - base) / LEVEL_HEIGHT))
     margin = min(MARGIN_MOST, SPREAD // PER + int(math.ceil(steps * TERRACE / PER)) + 1)
     area_rects = list(rects.values())
-    if town_course:
-        from bake.inputs import ring_course
-        pts = ring_course.lattice_points(ring_course.outline(town_course))
+    from bake.inputs import ring_course
+    lines = [ring_course.outline(town_course)] if town_course else []
+    for pts in lines + [[p for s in segments for p in (s["a"], s["b"])] for _course, segments in courses_beyond]:
+        pts = ring_course.lattice_points(pts)
         if pts:
             area_rects.append((min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)))
     west, north, wide, deep = window_of(area_rects, margin)
@@ -525,6 +526,8 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     if town_course:
         caves = np.any(list(storey_rock(rows, rects, shell, order, px, py).values()), axis=0) if shell else np.zeros(shape, bool)
         filled = course_ground(town_course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py, caves, ways)
+    beyond = [banded for banded in (beyond_ground(course, segments, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py)
+                                    for course, segments in courses_beyond) if banded is not None]
     lay_faces(faces or {}, rows, rects, tops, kind, height, px, py)
     fam = faces_of(height, water, source, order, facts, rows, described)
     if filled is not None:
@@ -537,6 +540,8 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     if filled is not None:
         cover_ground(cover, filled[0], px, py)
         cover[filled[1]] = cover_codecs.LAYERS.index("rock")
+    for banded in beyond:
+        cover_ground(cover, banded, px, py)
     land = Land(west, north, wide, deep, height.astype(np.float32), kind, fam, water, round(base, 3), described, storeys,
                 storey_plane(source, order, rows, storeys[0]), bool(shell), cover, dug, [rid for rid in (works or {}).get("spans", ()) if rid in rects],
                 filled[1] if filled is not None and filled[1].any() else None)
@@ -552,26 +557,7 @@ def course_ground(course, rows, order, footing, rects, spreads, owner, water, ki
     level = ring_course.town_level([spreads[rid] for rid in ground_rooms]) + surface_rank.offset("frame_land")
     x, y = np.meshgrid(px, py)
     poly = ring_course.lattice_points(ring_course.outline(course))
-    inside = course_mask(poly, x, y)
-    wall_band, bank, bank_t = course_outer(course, x, y, ring_course)
-    free = (owner < 0) & (water == 0) & (kind != ROCK) & (kind != SHELL)
-    mask = (inside | wall_band) & free
-    if bank is not None:
-        bank_mask = bank & free & ~inside & ~wall_band
-        old = height[bank_mask].copy()
-        t = bank_t[bank_mask]
-        if bank_mask.any():
-            height[bank_mask] = (level * (1.0 - t) + old * t).astype(height.dtype)
-            kind[bank_mask] = OPEN
-            water[bank_mask] = 0
-            source[bank_mask] = rep
-    else:
-        bank_mask = np.zeros(np.shape(x), bool)
-    if mask.any():
-        height[mask] = level
-        kind[mask] = OPEN
-        water[mask] = 0
-        source[mask] = rep
+    laid = level_band(course_mask(poly, x, y), *course_outer(course, ring_course.wall_segments(course), x, y), level, rep, owner, water, kind, height, source)
     beyond = [outside_box(rects[rid], side) for rid, side in ways if rid in ground_rooms and side in OUT_SIDES]
     lift = course_cliffs(course, [rects[rid] for rid in ground_rooms], beyond, x, y)
     buried = (kind == ROCK) & caves
@@ -579,7 +565,33 @@ def course_ground(course, rows, order, footing, rects, spreads, owner, water, ki
     height[cliff] = np.maximum(height[cliff], level + lift[cliff])
     kind[cliff] = OPEN
     source[cliff] = rep
-    return (mask | bank_mask) & ~cliff, cliff
+    return laid & ~cliff, cliff
+
+
+def beyond_ground(course, segments, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py):
+    from bake.inputs import ring_course
+    level_rects = {rid: rects[rid] for rid in footing if int(rows[rid][4]) == 0}
+    beside = sorted({rid for s in segments for rid in ring_course.beside(s, level_rects)}, key=str)
+    if not beside:
+        return None
+    level = ring_course.town_level([spreads[rid] for rid in beside]) + surface_rank.offset("frame_land")
+    x, y = np.meshgrid(px, py)
+    band, bank, bank_t = course_outer(course, segments, x, y, both=True)
+    return level_band(np.zeros(np.shape(x), bool), band, bank, bank_t, level, order.index(beside[0]), owner, water, kind, height, source)
+
+
+def level_band(inside, wall_band, bank, bank_t, level, rep, owner, water, kind, height, source):
+    free = (owner < 0) & (water == 0) & (kind != ROCK) & (kind != SHELL)
+    mask = (inside | wall_band) & free
+    bank_mask = bank & free & ~inside & ~wall_band
+    t = bank_t[bank_mask]
+    height[bank_mask] = (level * (1.0 - t) + height[bank_mask] * t).astype(height.dtype)
+    height[mask] = level
+    laid = mask | bank_mask
+    kind[laid] = OPEN
+    water[laid] = 0
+    source[laid] = rep
+    return laid
 
 
 def course_cliffs(course, rooms, beyond, x, y):
@@ -619,11 +631,12 @@ def course_cliffs(course, rooms, beyond, x, y):
     return lift
 
 
-def course_outer(course, x, y, ring_course):
+def course_outer(course, segments, x, y, both=False):
+    from bake.inputs import ring_course
     wall_band = np.zeros(np.shape(x), bool)
     bank = np.zeros(np.shape(x), bool)
     bank_t = np.full(np.shape(x), np.inf)
-    for seg in ring_course.wall_segments(course):
+    for seg in segments:
         a, b = ring_course.lattice(seg["a"]), ring_course.lattice(seg["b"])
         length = math.hypot(b[0] - a[0], b[1] - a[1])
         if length <= 1e-9:
@@ -632,13 +645,14 @@ def course_outer(course, x, y, ring_course):
         dx, dy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
         u = (x - a[0]) * dx + (y - a[1]) * dy
         v = (x - a[0]) * n[0] + (y - a[1]) * n[1]
+        v = np.abs(v) if both else v
         along = (u >= -COURSE_WALL_DEPTH - COURSE_BANK) & (u <= length + COURSE_WALL_DEPTH + COURSE_BANK)
         wall_band |= along & (v >= -1e-6) & (v <= COURSE_WALL_DEPTH)
         beyond = along & (v > COURSE_WALL_DEPTH) & (v <= COURSE_WALL_DEPTH + COURSE_BANK)
         bank |= beyond
         t = np.clip((v - COURSE_WALL_DEPTH) / COURSE_BANK, 0.0, 1.0)
         bank_t = np.where(beyond, np.minimum(bank_t, t), bank_t)
-    return wall_band, bank if bank.any() else None, bank_t
+    return wall_band, bank, bank_t
 
 
 def course_mask(poly, x, y):
@@ -1243,6 +1257,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     its rooms' facts, the world kinds its rows open on, its sea fronts, shell, mouths and faces) are the same. `ways`: ways_out(table), made
     here when None. `shell`: the cave shell's record (shell_of_record()), none when no frame has a shell. `works`: {frame: its
     earthworks} (earthworks_spec.on_map())."""
+    from bake.inputs import ring_course
     out, works = {}, works or {}
     courses = courses or {}
     ends = sea_ends(table)
@@ -1260,7 +1275,8 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         shell_here = shelled(fid, rows, shell)
         mouths_here = ways.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
-        args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows) else None, shell_here, mouths_here, faces, works.get(fid), ways.get(fid, ()), courses.get(fid))
+        args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows) else None, shell_here, mouths_here, faces, works.get(fid), ways.get(fid, ()), courses.get(fid),
+                     [(course, found) for _, course in sorted(courses.items()) if (found := ring_course.segments_beyond(course, fid))])
         return args[fid]
 
     def one(fid):
@@ -1272,11 +1288,11 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         from bake.side_pieces import side_keys
 
         def view(fid):
-            rows, _, _, fronts, shell, mouths_here, faces, stated, _, course_row = inputs(fid)
+            rows, _, _, fronts, shell, mouths_here, faces, stated, _, course_row, beyond = inputs(fid)
             opens = {str(row_field(r, "opens")).split(":", 1)[-1] for r in rows.values() if row_field(r, "opens")}
             return side_keys.canon({"rows": rows, "facts": {rid: facts.get(rid) for rid in sorted(rows)}, "kinds": {r: world_kind.get(r) for r in sorted(opens)},
                                     "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces, "works": stated, "plane": shells is not None,
-                                    "ways": ways.get(fid, ()), "course": course_row})
+                                    "ways": ways.get(fid, ()), "course": course_row, "beyond": beyond})
         made = memo.by_view("frame_land", frames, lambda fids: {fid: one(fid) for fid in fids}, view=view)
     else:
         made = {fid: one(fid) for fid in frames}

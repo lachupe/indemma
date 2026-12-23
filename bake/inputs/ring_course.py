@@ -1,8 +1,8 @@
 """The `ring_course` a hand states on a town's space (data/overlays/layout_hand.json `spaces`): a frame's town ring laid on the
 course the row gives in place of the outline round its rooms. The course is in the frame's cells, x east and y north, as the frame's
 rows write them (a cell c's middle at c; the frame land's lattice and the side pass's plan lattice add 0.5 to both axes). Its parts are
-chained end to start and close: `stone` runs, `palisade` runs, and `open` sides where the wall stands none, each with its
-reason quoted from the rooms; an optional `towers` list adds towers beyond those at the corners where two wall runs meet."""
+chained end to start and close: `stone` runs, `palisade` runs of the wall and gate their `assembly` names (bake/inputs/gate_assembly.py),
+laid on the side of the space `beyond` too, and `open` sides where the wall stands none, each with its reason quoted from the rooms; an optional `towers` list adds towers beyond those at the corners where two wall runs meet."""
 from __future__ import annotations
 
 import json
@@ -16,6 +16,7 @@ from bake.shared import hand_layer_files
 
 KINDS = ("stone", "palisade", "open")
 WALL_KINDS = ("stone", "palisade")
+PART_KEYS = ("kind", "points", "reason", "rise", "assembly", "beyond")
 AXIS_EPS = 1e-6
 
 
@@ -63,7 +64,8 @@ def segments(course):
         pts = points(part)
         for a, b in pairwise(pts):
             out.append({"kind": str(part.get("kind") or ""), "a": a, "b": b, "reason": str(part.get("reason") or ""),
-                        "rise": float(part.get("rise") or 0.0)})
+                        "rise": float(part.get("rise") or 0.0),
+                        "assembly": str(part.get("assembly") or ""), "beyond": str(part.get("beyond") or "")})
     return out
 
 
@@ -73,6 +75,19 @@ def wall_segments(course):
 
 def cliff_segments(course):
     return [s for s in segments(course) if s["kind"] == "open" and s["rise"] > 0.0]
+
+
+def segments_beyond(course, space):
+    return [s for s in wall_segments(course) if s["beyond"] and s["beyond"] == space]
+
+
+def beside(segment, rects):
+    a, b = lattice(segment["a"]), lattice(segment["b"])
+    axis = 0 if abs(a[0] - b[0]) <= AXIS_EPS else 1
+    lo, hi = sorted((a[1 - axis], b[1 - axis]))
+    return sorted(rid for rid, rect in rects.items()
+                  if min(abs(rect[axis] - a[axis]), abs(rect[axis + 2] - a[axis])) <= AXIS_EPS
+                  and min(rect[3 - axis], hi) - max(rect[1 - axis], lo) > AXIS_EPS)
 
 
 def town_level(levels):
@@ -113,8 +128,8 @@ def fault(course):
         return "ring_course has no stone wall part"
     made = []
     for part in raw:
-        if not isinstance(part, dict) or any(key not in ("kind", "points", "reason", "rise") for key in part):
-            return "ring_course part is not {kind, points, reason, rise}"
+        if not isinstance(part, dict) or any(key not in PART_KEYS for key in part):
+            return "ring_course part is not {%s}" % ", ".join(PART_KEYS)
         if part.get("kind") not in KINDS:
             return "ring_course part kind %r is not one of %s" % (part.get("kind"), ", ".join(KINDS))
         if not isinstance(part.get("reason"), str) or not part["reason"].strip():
@@ -124,6 +139,13 @@ def fault(course):
             return "ring_course %s rise is not a height over 0" % part["kind"]
         if "rise" in part and part["kind"] != "open":
             return "ring_course %s part has a rise, which only an open side has" % part["kind"]
+        if part["kind"] == "palisade":
+            if not isinstance(part.get("assembly"), str) or not part["assembly"]:
+                return "ring_course palisade part names no assembly"
+        elif "assembly" in part or "beyond" in part:
+            return "ring_course %s part has an assembly or a beyond, which only a palisade has" % part["kind"]
+        if "beyond" in part and not (isinstance(part["beyond"], str) and part["beyond"].startswith("space:")):
+            return "ring_course palisade beyond is no space"
         pts = part.get("points")
         if not isinstance(pts, list) or len(pts) < 2 or any(
                 not isinstance(p, list) or len(p) != 2 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)) for v in p)

@@ -225,6 +225,17 @@ class RingCourseFault(unittest.TestCase):
                            {"kind": "open", "points": [[0.0, 1.0], [0.0, 0.0]], "reason": "quoted", "rise": 91.0}]}
         self.assertEqual(ring_course.fault(cliff), "")
         self.assertTrue(oc.valid_space_value("ring_course", good))
+        logs = {"kind": "palisade", "points": [[0.0, 1.0], [0.0, 0.0]], "reason": "quoted", "assembly": "log-gate", "beyond": "space:ruins"}
+        fenced = {"parts": [cliff["parts"][0], logs]}
+        self.assertEqual(ring_course.fault(fenced), "")
+        self.assertEqual([len(ring_course.segments_beyond(fenced, space)) for space in ("space:ruins", "space:town", "", None)], [1, 0, 0, 0])
+        rects = {"near": (-0.5, 0.0, 0.5, 1.0), "inside": (0.5, 0.0, 1.5, 1.0), "past": (-0.5, 5.0, 0.5, 6.0), "far": (-2.5, 0.5, -1.5, 1.5)}
+        self.assertEqual(ring_course.beside(ring_course.segments_beyond(fenced, "space:ruins")[0], rects), ["inside", "near"])
+        for said, part in (("names no assembly", {k: v for k, v in logs.items() if k != "assembly"}), ("names no assembly", dict(logs, assembly="")),
+                           ("beyond is no space", dict(logs, beyond="ruins")), ("only a palisade", dict(logs, kind="open")),
+                           ("only a palisade", {k: v for k, v in dict(logs, kind="stone").items() if k != "assembly"})):
+            with self.subTest(said=said, part=part):
+                self.assertIn(said, ring_course.fault({"parts": [cliff["parts"][0], part]}))
         bad = [
             ("not an object", []),
             ("key other than", {"parts": [], "other": 1}),

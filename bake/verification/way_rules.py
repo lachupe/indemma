@@ -349,7 +349,7 @@ def unstaged(row, cut=None, shells=(), free=None):
             along = 1 if face.get("dir") in ("east", "west") else 0
             face["window"]["at"] = [None if i == along else face["window"]["at"][i] for i in (0, 1)]
     if isinstance(out.get("leaf"), dict):
-        for field in ("hinge", "opening") + (("size",) if cut else ()):
+        for field in ("hinge", "opening", "hung") + (("size",) if cut else ()):
             out["leaf"].pop(field, None)
     return out
 

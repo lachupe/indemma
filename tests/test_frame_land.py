@@ -888,6 +888,24 @@ class CourseGround(unittest.TestCase):
         self.assertGreater(bank, far + 0.05)
         self.assertLess(far, -1.0)
 
+    def test_the_ground_under_a_palisade_is_level_on_both_its_sides_in_the_space_beyond(self):
+        logs = {"kind": "palisade", "points": [[-2.5, 2.5], [-2.5, -2.5]], "assembly": "log-gate", "beyond": "space:ruins", "reason": "quoted"}
+        course = {"parts": [{"kind": "stone", "points": [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5]], "reason": "quoted"}, logs]}
+        rows = {"road": row(-3, 0, 0, sky="open", terrain="ROAD"), "low": row(-9, 6, -2, sky="roofed", terrain="CITY")}
+        rows["road"][:2] = [-3.5, -0.5]
+        table = {"frames": {"space:ruins": {"rooms": rows}, "space:third": {"rooms": dict(rows)}}, "edges": []}
+        laid = fl.make_all(table, {}, courses={"space:town": course}, ways={})
+        level = float(np.float32(surface_rank.offset("frame_land")))
+
+        def at(land, x, y):
+            px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+            return float(land.height[int(np.argmin(abs(py - y))), int(np.argmin(abs(px - x)))])
+        for y in (-1.9, -1.2, 0.0, 1.2, 2.9):
+            for x in (-2.3, -1.7):
+                self.assertAlmostEqual(at(laid["space:ruins"], x, y), level, delta=0.03, msg="the palisade's ground falls away at %s,%s" % (x, y))
+        self.assertLess(at(laid["space:ruins"], -0.6, -1.9), -1.0)
+        self.assertLess(at(laid["space:third"], -1.7, -1.9), -1.0, "a space the course does not name keeps its land")
+
     RISE = 40.0
 
     def cliffed(self, shelled=None, more=None):

@@ -475,6 +475,16 @@ def free_frame(row, leaf, own_frame):
     row.setdefault("by", {})["frame"] = FREE_FRAME_BY
 
 
+def hung_ok(hung, faces):
+    def triple(value):
+        return isinstance(value, list) and len(value) == 3 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in value)
+    return str(hung.get("path", "")).startswith("res://") and triple(hung.get("size")) and min(hung["size"]) > 0.0 and triple(hung.get("offset")) \
+        and isinstance(hung.get("shade"), int) and bool(hung.get("leaves")) \
+        and all(triple(leaf.get(part)) for leaf in hung["leaves"] for part in ("hinge", "axis", "stretch")) \
+        and set(hung.get("stands") or {}) == set(faces) \
+        and all(math.isfinite(stand["out"]) and math.isfinite(stand["foot"]) and isinstance(stand["turned"], bool) for stand in hung["stands"].values())
+
+
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
@@ -550,6 +560,12 @@ def set_walls(doc, answers):
             if hinge not in HINGES or hinge not in faces:
                 raise ValueError("%s: hinge %r is no face of the row" % (key, hinge))
             leaf["hinge"] = hinge
+        if isinstance(leaf, dict):
+            leaf.pop("hung", None)
+            if ans.get("hung"):
+                if not hung_ok(ans["hung"], faces):
+                    raise ValueError("%s: hung %r is not leaf.hung's shape" % (key, ans["hung"]))
+                leaf["hung"] = ans["hung"]
         changed += json.dumps(row, sort_keys=True) != before
     return changed
 

@@ -198,6 +198,7 @@ const HEIGHTS: Array[String] = ["stated"]
 const FOOTINGS: Array[String] = ["cut", "draped"]
 const TOWN_GATES: Array[String] = ["great"]
 const RING_COURSE_KINDS: Array[String] = ["stone", "palisade", "open"]
+const RING_COURSE_FIELDS: Array[String] = ["kind", "points", "reason", "rise", "assembly", "beyond"]
 const ENVELOPE_PRESETS: Array[String] = ["cavern", "hall", "chasm"]
 const ENVELOPE_EDGES: Array[String] = ["dark", "rock", "drop"]
 const ENVELOPE_DRESSING: Array[String] = ["stalagmite", "boulder", "rubble", "pillar_row", "water"]
@@ -1213,12 +1214,16 @@ static func valid_ring_course(value: Variant) -> bool:
 			return false
 		var entry: Dictionary = part
 		for key: Variant in entry:
-			if not str(key) in ["kind", "points", "reason"]:
+			if not str(key) in RING_COURSE_FIELDS:
 				return false
 		if not entry.get("kind") is String or not str(entry["kind"]) in RING_COURSE_KINDS:
 			return false
 		if str(entry["kind"]) == "stone":
 			has_stone = true
+		if entry.has("rise") and (str(entry["kind"]) != "open" or not finite_number(entry["rise"]) or float(entry["rise"]) <= 0.0):
+			return false
+		if not valid_palisade_fields(entry):
+			return false
 		if not entry.get("reason") is String or (entry["reason"] as String).strip_edges().is_empty():
 			return false
 		if not entry.get("points") is Array or (entry["points"] as Array).size() < 2:
@@ -1255,6 +1260,13 @@ static func valid_ring_course(value: Variant) -> bool:
 			if not tower_row.get("reason") is String or (tower_row["reason"] as String).strip_edges().is_empty():
 				return false
 	return true
+
+static func valid_palisade_fields(entry: Dictionary) -> bool:
+	if str(entry["kind"]) != "palisade":
+		return not entry.has("assembly") and not entry.has("beyond")
+	if not entry.get("assembly") is String or (entry["assembly"] as String).is_empty():
+		return false
+	return not entry.has("beyond") or (entry["beyond"] is String and (entry["beyond"] as String).begins_with("space:"))
 
 static func ring_same_point(a: Array, b: Array) -> bool:
 	return absf(float(a[0]) - float(b[0])) <= 0.000001 and absf(float(a[1]) - float(b[1])) <= 0.000001
