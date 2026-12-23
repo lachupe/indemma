@@ -105,14 +105,8 @@ func stands_in_detail(roof: MapRoof) -> bool:
 			return true
 	return false
 
-## Where a building's lid stands and how wide (FIX.75). The lid is built cell by cell from its anchor room's cell
-## (MapRoof.build()), so it stands at that cell, not where the anchor room is drawn: a room a hand put a quarter cell
-## off its cell, or drawn smaller, took the whole lid with it, which overhung one side and fell short of the other
-## (the Fish Quay, #1723, in the Grey Havens' patch). Then, in the frame drawn, the cells' box is fitted to the box
-## of the rooms as drawn (MapLayout.rect_of()), east and north only, so that a building of rooms drawn smaller or
-## larger than their cells is covered to its walls.
 func lay_lid(roof: MapRoof, cluster: Dictionary) -> void:
-	var placed: Transform3D = LidPlacement.lid_transform(window.catalogue.layout, cluster, window.active_frame, window.origin)
+	var placed: Transform3D = LidPlacement.of_house(window.catalogue, cluster, window.active_frame, window.origin)
 	roof.position = placed.origin
 	roof.scale = placed.basis.get_scale()
 

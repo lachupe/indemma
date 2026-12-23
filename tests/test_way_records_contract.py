@@ -281,7 +281,7 @@ class Records(unittest.TestCase):
 
 
 class ShippedRecords(unittest.TestCase):
-    """The rules the verify's check `way_records` (step 10, bake/verification/way_rules.py) holds the shipped records to, on made-up records;
+    """The rules the verify's check `way_records` (step 8y, bake/verification/way_rules.py) holds the shipped records to, on made-up records;
     the ways' spots, columns and supports are tests/test_way_arrive.py's, test_way_columns.py's and test_way_supports.py's."""
     RECTS: ClassVar = {"1": [-0.5, -0.5, 1.0, 1.0, 1.0], "2": [0.5, -0.5, 1.0, 1.0, 1.0]}
 

@@ -103,6 +103,7 @@ CATALOGUE = {
     "dune":           ("bank",  3.0, True,  "the dune"),
     "canopy":         ("wood",  0.0, False, "the tree's leaves and limb at the platform (bake/side_pieces/side_canopy.py)"),
     "rapids":         ("water", 1.0, True,  "rocks across the river (a hand line's only, side_water.HAND_WET_KINDS)")}
+LAND_FAMILIES, SLOPE = ("rock", "bank", "water"), "steep_hillside"
 BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")
 FIELD_WALL = "drystone_wall"
 FIELD_BUILT = ("drystone_wall", "ruined_wall")
@@ -163,6 +164,8 @@ FALLBACKS = ("bramble", "boulder_field", "field_fence")
 GIVE_WAY = ("boulder_field", "bramble", "deadfall", "hedgerow", "field_fence", "fence", "scree", "crag", "drystone_wall", "broken_wall", "ruined_wall")
 HILL_FALLBACKS = ("steep_hillside",) + FALLBACKS
 LAND_BODIES = ("ridge", "escarpment")
+NAMED_LEAST = 5.0
+NAMED_GROWTH = ("bramble", "forest_edge", "deadfall", "ditch", "gully")
 FOOT_KINDS = {"ridge": {"scree": 2.0, "rockfall": 1.0, "crag": 1.0}, "escarpment": {"rockfall": 2.0, "boulder_field": 1.0, "scree": 1.0}}
 ROCK_WORDS = words.pattern(words.SHEER_ALT, r"rocks?|rocky|stones?|stony|crags?|boulders?|granite")
 CLOSURE_HINT = {"hedge": "hedgerow", "fence": "fence", "rock": "crag", "stone": "drystone_wall"}
@@ -174,6 +177,11 @@ ENTRANCES = {
     "stile": ("stile", "none"), "ford": ("ford", "none"), "open": ("gap", "none"),
 }
 ENTRANCE_DEFAULT = ("gap", "none")
+
+
+def is_land(kind):
+    """Whether course kind `kind` is the shape of the land (a cliff, a bank, a shore), never something built or planted on it."""
+    return kind == SLOPE or CATALOGUE[kind][0] in LAND_FAMILIES
 
 
 class NoWindow(ValueError):
@@ -893,7 +901,7 @@ def compose(world, edges):
             weights, why, avail, drop, plate = compose_closed(world, e, ctx)
             body = str(sides[e["key"]]["coarse"]).split(":")[0]
             if body in LAND_BODIES:
-                own = {k: v for k, v in weights.items() if k in FOOT_KINDS[body]} or dict(FOOT_KINDS[body])
+                own = {k: v for k, v in weights.items() if k in NAMED_GROWTH and why.get(k) == "words" and v >= NAMED_LEAST} or {k: v for k, v in weights.items() if k in FOOT_KINDS[body]} or dict(FOOT_KINDS[body])
             else:
                 own = {k: v for k, v in weights.items() if k not in SECONDARY_ONLY and (k not in BUILT + ("field_fence",) or why.get(k) == "words")} or {sm.fallbacks(world, faces_of(world, e), hill_edge(world, e), HILL_FALLBACKS, FALLBACKS)[0]: 1.0}
             sides[e["key"]]["fine"] = choose_fit(own, avail, drop, plate, e["key"], "own")[0]
@@ -1169,6 +1177,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             flank, free = None, True
         if said_wall:
             etype, state, family, by, flank = said_wall[0], "none", CATALOGUE[said_wall[1]][0] if said_wall[1] in CATALOGUE else "wall", "words", None
+        kind = hand[0] if hand else said_wall[1] if said_wall else sm.kind(world, faces_of(world, e), family, FAMILY_KIND)
+        bare = walled != "lay" and not said_wall and not hand and not secret and not door and side_miniature.open_out(world, e) and not is_land(kind)
+        if bare:
+            flank, free = None, True
         width = small.front_width(world, e, width, length)
         jitter = 0.0
         mx, my = (p[0] + q[0]) / 2.0 * CELL, (p[1] + q[1]) / 2.0 * CELL
@@ -1189,7 +1201,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if free:
             left = right = 0.0
         joins = []
-        for c, name in ((p, "p"), (q, "q")) if walled != "lay" else ():
+        for c, name in ((p, "p"), (q, "q")) if walled != "lay" and not bare else ():
             for k in ends.get((c,) + z, ()):
                 if k == e["key"] or k not in sides or "blocker" not in sides[k]:
                     continue
@@ -1200,7 +1212,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                     n.setdefault("joins", []).append({"opening": e["key"], "corner": list(c), "kind": small.join_kind(n["blocker"], sm.kind(world, faces_of(world, e), family, FAMILY_KIND), BUILT + ("field_fence", "broken_wall", "building_back")), "units": JOIN_UNITS})
                 else:
                     joins.append({"edge": k, "end": name, "kind": n["blocker"], "units": 0.0})
-        rec = {"kind": e["kind"], "enclosure": {"family": family, "kind": hand[0] if hand else said_wall[1] if said_wall else sm.kind(world, faces_of(world, e), family, FAMILY_KIND), "by": by, "gaps": 1,
+        rec = {"kind": e["kind"], "enclosure": {"family": family, "kind": kind, "by": by, "gaps": 1,
                                               "run": {"left": left, "right": right, "to_corner": not free}, "joins": joins},
                "frame": frame, "entrance": {"type": etype, "width": width, "at": at, "along": round(jitter, 3), "profile": profile, "state": state,
                             "ornament": orn[0] if orn else "", "faces": face},

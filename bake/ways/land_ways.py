@@ -16,7 +16,7 @@ LAND_FILES = (
     "massifs.var", "sea_mask.bin", "sea_mask.var", "side_banks.var", "surface.json", "surface.var", "surface_mask.bin",
     "water.bin", "water.json", "water.var", "water_sheet.bin", "world.json", "world.var",
 )
-SEAT_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin")
+SEAT_FILES = LAND_FILES + ("cover.bin",)
 WAY_BASE_KINDS = ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", "land_answer", "shell_room", "shell_frame", "props_room")
 SIDE_KINDS = ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_answer", "land_asked")
 BASE_INPUTS = SIDE_KINDS + ("layout_stair",) + tuple(kind for kind in WAY_BASE_KINDS if kind not in SIDE_KINDS)
@@ -57,6 +57,7 @@ def sides_of(table):
 
 
 def checked(ways, ends, say=print, project=None):
+    from bake.shared import fault
     from bake.ways import way_refusals
     catalogue = ways.w.catalogue
     refused = way_refusals.refused(ends, catalogue.exits_of, catalogue.rooms)
@@ -67,8 +68,10 @@ def checked(ways, ends, say=print, project=None):
     for line in nowhere:
         say("ways on the land: no plate holds it: %s" % line)
     if len(nowhere) > most:
-        raise Refused("%d ways down fit on no spot of their plate, not even a trapdoor's opening, more than the %d of %s (grow the plate or "
-                      "move the way by hand)" % (len(nowhere), most, way_refusals.RATCHET))
+        words = ("%d ways down fit on no spot of their plate, not even a trapdoor's opening, more than the %d of %s (grow the plate or "
+                 "move the way by hand)" % (len(nowhere), most, way_refusals.RATCHET))
+        if not fault.tell([words, *nowhere]):
+            raise Refused(words)
     return ends
 
 
@@ -169,6 +172,7 @@ def baked_ways(made):
 def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.LAND, mode=STEP):
     """The layout of land step `mode` on its in/ folder `land` (solve.land_step, filled and encoded by baked_ways()), put as
     the `stage` layout pieces. Returns the layout (solve.Laid), whose context the step's way decisions keep."""
+    from bake.cave_shell import shell_members
     from bake.inputs import room_reading
     from bake.layout_rooms import stair_pieces, solve
     from bake.people import people_pieces
@@ -180,7 +184,8 @@ def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.
         props = pieces.rooms_of(tx)
         people = people_pieces.doc_of(tx)
         front = stair_pieces.ids_of(tx, {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_folder)).items()})
-    made = solve.land_step(mode, map_folder, land, props, people, front, edges=edges)
+        shell = shell_members.rooms_of(tx)
+    made = solve.land_step(mode, map_folder, land, props, people, front, edges=edges, shell=shell)
     state = baked_ways(made)
     counts = put(store, state, stage)
     say("ways on the %s: its layout, %d pieces of %d rooms; %d changed, %d the same, %d removed" % (

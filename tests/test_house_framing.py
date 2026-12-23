@@ -113,16 +113,17 @@ class ExportedFraming(unittest.TestCase):
             self.assertEqual(checks.timber_faults(exported(crown)), [], anchor)
 
     def test_the_frame_lies_on_the_wall_it_is_laid_on(self) -> None:
-        half = float(P.CELL) / 2
+        cell = float(P.CELL)
         for anchor, crown in self.crowns.items():
             for room, sides in crown.get("frames", {}).items():
                 x, y = crown["offsets"][crown["rooms"].index(room)]
                 for side, frame in sides.items():
                     axis, hand, middle = {"north": (2, -1, -y), "south": (2, 1, -y), "east": (0, 1, x), "west": (0, -1, x)}[side]
+                    half = cell / 2 * crown["size"][axis // 2]
                     for at in frame["rows"]:
                         p = crown["miniature_ground"][at]
                         if p["part"] in framing.TIMBERS:
-                            back = hand * (p["origin"][axis] - 2 * half * middle) - half - p["size"][2] / 2
+                            back = hand * (p["origin"][axis] - cell * middle) - half - p["size"][2] / 2
                             self.assertAlmostEqual(back, frame["out"], delta=0.011, msg=f"{anchor} {side} {p['key']}")
 
     def test_a_hidden_face_has_something_solid_behind_it(self) -> None:
@@ -143,7 +144,7 @@ class ExportedFraming(unittest.TestCase):
 
     def test_no_storey_stands_behind_a_free_ground_wall(self) -> None:
         for size in ((1.0, 1.0), (1.25, 1.0)):
-            rows = {"1": [0.0, 0.0, *size, 0, 0.0, 1, "", "roofed", "INDOORS"], "2": [size[0] / 2 + 0.5, 0.0, 1.0, 1.0, 0, 0.0, 1, "", "roofed", "INDOORS"],
+            rows = {"1": [0.0, 0.0, *size, 0, 0.0, 1, "", "roofed", "INDOORS"], "2": [size[0], 0.0, 1.0, 1.0, 0, 0.0, 1, "", "roofed", "INDOORS"],
                     "3": [0.0, -1.0, 1.0, 1.0, 0, 0.0, 1, "", "open", "CITY"]}
             crown = bree_crowns._extract_crown(bree._westhill_house("house", "", 2, "plaster", "cream", "posts", "shuttered"), (8.0, 8.0), ["1"], [(0, 0)], {}, rows)
             face, edge = float(bree_crowns.WALL_FACE), size[0] * float(P.CELL) / 2
@@ -157,7 +158,7 @@ class ExportedFraming(unittest.TestCase):
             self.assertAlmostEqual(reach["north"], -8 - face, places=2)
 
     def test_the_plan_knows_the_live_wall(self) -> None:
-        text = (bree_crowns.ROOT / "src" / "runtime" / "world" / "side_kit_draw.gd").read_text(encoding="utf-8")
+        text = (bree_crowns.ROOT / "src" / "runtime" / "houses" / "house_kit_crown.gd").read_text(encoding="utf-8")
         self.assertIn(f"const PROUD: float = {float(bree_crowns.WALL_FACE)}", text)
 
 

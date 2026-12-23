@@ -233,5 +233,46 @@ class DryRun(unittest.TestCase):
         self.assertEqual(os.listdir(out), [], "a dry run writes nothing")
 
 
+class SpecReports(unittest.TestCase):
+    CLOSING = "stale, lost and clashing lines, exits that do not meet and unbound hand spaces: 0"
+
+    def preflight(self, reports):
+        """(exit code, output) of preflight.sh in a tree of its own where every other part passes and the spec check leaves `reports` {spec: lines}."""
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        files = {"tools/machine.sh": "NICE=0\nPYTHON_JOBS=1\nexport TMPDIR=%s\n" % root,
+                 "tools/py_tests.sh": "#!/bin/sh\necho 'py_tests.sh: 1 modules, 0 failed'\n",
+                 "tools/preflight.py": "import sys\nprint('test_one.py' if sys.argv[1] == 'modules' else 'map-bound: held')\n",
+                 "tools/input_guards.py": "print('input guards: held')\n",
+                 "tools/place_by_hand.py": "import json, sys\nout = sys.argv[-1][len('--logs='):]\nfor name, lines in json.load(open('reports.json')).items():\n"
+                                           "    open('%s/check-%s.log' % (out, name), 'w').write('\\n'.join(lines) + '\\n')\n",
+                 "bake/needs.py": "", "bake/__init__.py": "", "reports.json": json.dumps(reports)}
+        files.update({"%s.json" % name: "{}" for name in reports})
+        for name, text in files.items():
+            path = os.path.join(root, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(text)
+        os.chmod(os.path.join(root, "tools", "py_tests.sh"), 0o755)
+        shutil.copy(os.path.join(ROOT, "tools", "preflight.sh"), os.path.join(root, "tools", "preflight.sh"))
+        done = subprocess.run([os.path.join(root, "tools", "preflight.sh"), "--out=" + os.path.join(root, "out"), *("%s.json" % name for name in reports)],
+                              cwd=root, capture_output=True, text=True, timeout=60)
+        return done.returncode, done.stdout + done.stderr
+
+    def test_a_hand_space_that_binds_no_room_fails_and_is_said_once(self):
+        code, said = self.preflight({"one": [self.CLOSING], "two": [self.CLOSING]})
+        self.assertEqual(code, 0, said)
+        gone = "UNBOUND hand space space:gone"
+        code, said = self.preflight({"one": [gone, self.CLOSING], "two": [gone, self.CLOSING]})
+        self.assertEqual(code, 1, said)
+        self.assertEqual(said.count(gone), 1, said)
+
+    def test_a_stale_line_or_a_report_without_its_closing_line_fails(self):
+        for lines in (["        STALE its frame is gone", self.CLOSING], ["        LOST OR CLASH 1 and 9", self.CLOSING], ["1 A Room"]):
+            code, said = self.preflight({"one": [self.CLOSING], "two": lines})
+            self.assertEqual(code, 1, said)
+            self.assertIn("two.json", said)
+
+
 if __name__ == "__main__":
     unittest.main()

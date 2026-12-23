@@ -1,19 +1,17 @@
-"""The elevation layers on land (FEAT.599 6w/8s, bake/layout_py terrain_facts, land_read, map_elevation): which open land cells a
-world room sees round it, which climbs its border ways give, and the cave shells the land steps read, on made-up maps.
+"""The elevation layers on land (FEAT.599 6w/8s, bake/layout_py terrain_facts, land_read): which open land cells a
+world room sees round it and which climbs its border ways give, on made-up maps.
 
     python3 -m pytest -q tests/test_layout_land_elevation.py
 """
 import os
 import sys
-import tempfile
 import unittest
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(TESTS), TESTS]
-from bake.layout_py import terrain_facts, land_read, map_elevation  # noqa: E402
+from bake.layout_py import terrain_facts, land_read  # noqa: E402
 from bake.layout_py import world_surface as ws  # noqa: E402
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, Vector3i  # noqa: E402
-from bake.tiles import pack  # noqa: E402
 from test_layout_elevation import made, room  # noqa: E402
 
 WEST, NORTH, WIDE, DEEP = -2, 2, 5, 5
@@ -71,30 +69,6 @@ class Climbs(unittest.TestCase):
         layout.land.ledge_rooms["1"] = True
         layout.land.border_ways["1:up"] = {"eased": True, "side": 2, "to": "2", "rise": 1.0}
         self.assertEqual(land_read.climb_side(layout, "1"), -1)
-
-
-class CaveShells(unittest.TestCase):
-    def test_the_shell_owns_its_frames_rooms_and_the_first_door_holds(self):
-        header = {"frames": {"space:a": {"rock": "aa", "rooms": ["5", "6"], "doors": {"5:north": {"leaf": "plug"}}},
-                             "space:b": {"rooms": ["7"], "doors": {"5:north": {"leaf": "arch"}}}},
-                  "tile": 128, "materials": ["cave|floor"], "formations": ["rubble"], "layers": ["", "ice"]}
-        with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, map_elevation.CAVE_SHELL)
-            pack.write_store(path, header, [])
-            catalogue = GodotObject("MapCatalogue", {"bake_folder": folder}, {})
-            store = map_elevation.shell_store(catalogue)
-            self.assertIs(map_elevation.shell_store(catalogue), store)
-        self.assertEqual(store.owned, {"5": True, "6": True, "7": True})
-        self.assertEqual(store.frame_of["7"], "space:b")
-        self.assertEqual(store.rock_of, {"5": "aa", "6": "aa", "7": ""})
-        self.assertEqual(store.doors, {"5:north": {"leaf": "plug"}})
-        self.assertIsInstance(store.tile, float)
-        self.assertEqual(store.layers, ["", "ice"])
-
-    def test_no_shell_file_owns_nothing(self):
-        with tempfile.TemporaryDirectory() as folder:
-            catalogue = GodotObject("MapCatalogue", {"bake_folder": folder}, {})
-            self.assertEqual(map_elevation.shell_store(catalogue).owned, {})
 
 
 if __name__ == "__main__":

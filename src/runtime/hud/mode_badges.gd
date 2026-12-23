@@ -67,8 +67,6 @@ const ALERT_NAME: String = "Alert "
 const UNKNOWN_WORD: String = "—"
 ## A value MUME has not said: the palette's `mood_unsaid`.
 const UNSAID: StringName = &"mood_unsaid"
-## The hints of a cell on the status line (KeyHints), short: eight of them stand in one row, and one wider than
-## its cell by the screen's right edge would be put beside the cell, over its neighbours (KeyHints.bubble_rect()).
 const SWAP_HINT: String = "swap · twice: all"
 const CHANGE_HINT: String = "click changes"
 ## The two alertness settings a click goes between.

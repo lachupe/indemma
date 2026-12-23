@@ -187,7 +187,7 @@ class TaskStore:
     entry without a code set is made again). So a hit is the value the task would return, in whichever worktree it was made: nothing is assumed
     untouched, and no folder is part of a key (FIX.1003).
     Under store_paths.cache("bake-tasks/<label>"); MUME_BAKE_CALL_CACHE=off: no store (open() returns None). prune() keeps the entries a run used
-    and, of the others, the newest within KEEP_BYTES."""
+    and, of the others, the newest within KEEP_BYTES, and no file a killed process left half written."""
     KEEP_BYTES = 1 << 30
 
     @classmethod
@@ -250,8 +250,9 @@ class TaskStore:
             log("  ! the task store (%s) was not written: %s" % (self.folder, error))
 
     def prune(self, keep_bytes=None):
-        """Remove the entries this run did not use beyond `keep_bytes` (KEEP_BYTES) of them, the oldest first; returns how many."""
-        room, removed = self.KEEP_BYTES if keep_bytes is None else keep_bytes, 0
+        """Remove the entries this run did not use beyond `keep_bytes` (KEEP_BYTES) of them, the oldest first, and the half-written files of the
+        processes that are gone (_sweep_partials()); returns how many files went."""
+        room, removed = self.KEEP_BYTES if keep_bytes is None else keep_bytes, self._sweep_partials()
         rows = []
         for path in glob.glob(os.path.join(self.folder, "*.pkl")):
             try:
@@ -267,6 +268,21 @@ class TaskStore:
                     removed += 1
                 except OSError:
                     pass
+        return removed
+
+    def _sweep_partials(self):
+        """Remove each `<entry>.<process>.part` (save()) whose process runs no more, killed while it wrote; returns how many."""
+        from bake.shared import paths
+        removed = 0
+        for path in glob.glob(os.path.join(self.folder, "*.part")):
+            pid = path.split(".")[-2]
+            if not pid.isdigit() or paths._start_time(int(pid)) is not None:
+                continue
+            try:
+                os.remove(path)
+                removed += 1
+            except OSError:
+                pass
         return removed
 
 

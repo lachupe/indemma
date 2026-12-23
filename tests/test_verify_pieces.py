@@ -60,6 +60,46 @@ class Folder(unittest.TestCase):
         return fn
 
 
+class PresentOnly(Folder):
+    """A look-ahead's verify, after a step crashed (BAKE.173): only a check that needs nothing of that step is judged."""
+
+    def judge(self, checks, unwritten=()):
+        with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+            pieces = checks_module.Present(["gone.json"], unwritten, store=store)
+            pieces.folder = os.path.abspath(self.folder)
+            records, said = [], io.StringIO()
+            with redirect_stdout(said):
+                for name, fn in checks:
+                    pieces.run(name, lambda fn=fn: fn(records), records)
+            pieces.done()
+            kept = store.reader().all(checks_module.STAGES[checks_module.RELEASE].kind)
+        self.assertEqual(dict(kept), {})
+        return records, said.getvalue(), pieces
+
+    def test_a_check_that_opens_or_asks_for_a_missing_file_is_named_and_not_judged(self):
+        records, said, pieces = self.judge([("whole", self.check("whole", ["a.json"])), ("opens", self.check("opens", ["a.json", "gone.json"])),
+                                            ("asks", self.check("asks", ["b.json", "?gone.json"]))])
+        self.assertEqual([row["check"] for row in records], ["whole"])
+        self.assertEqual((pieces.ran, pieces.reused), (["whole"], ["opens", "asks"]))
+        self.assertIn("asks: not judged, no step made gone.json", said)
+        self.assertNotIn("FAIL", said)
+
+    def test_a_check_of_an_unwritten_piece_kind_is_not_judged(self):
+        def reads_pieces(records):
+            with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+                store.reader().all("drawn")
+            records.append({"check": "pieces", "ok": False, "count": 1, "line": ""})
+        self.assertEqual(self.judge([("pieces", reads_pieces)], ["drawn"])[0], [])
+        self.assertEqual([row["ok"] for row in self.judge([("pieces", reads_pieces)], ["other"])[0]], [False])
+
+    def test_a_check_that_breaks_by_itself_fails_and_the_next_one_runs(self):
+        def breaks(_records):
+            raise KeyError("room")
+        records, said, _pieces = self.judge([("breaks", breaks), ("whole", self.check("whole", ["a.json"]))])
+        self.assertEqual([(row["check"], row["ok"]) for row in records], [("breaks", False), ("whole", True)])
+        self.assertIn("FAIL: breaks: the check broke: KeyError", said)
+
+
 class Verdicts(Folder):
     def verify(self, checks):
         store = Store(os.path.join(self.tmp, "store.sqlite"))
@@ -214,8 +254,8 @@ class SheetRecord(Folder):
 
 
 class Stages(Folder):
-    LAND_CHECKS: ClassVar = [("floors", ["a.json"]), ("doors", ["b.json", "?c.json", "hand"])]
-    REST: ClassVar = [("support", ["a.json"])]
+    LAND_CHECKS: ClassVar = [("pits", ["a.json"]), ("doors", ["b.json", "?c.json", "hand"])]
+    REST: ClassVar = [("masonry", ["a.json"])]
 
     def staged(self, stage, checks, judged=False):
         with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
@@ -231,21 +271,21 @@ class Stages(Folder):
 
     def release(self):
         judged, back = self.staged("land", self.LAND_CHECKS, judged=True)
-        rest, _pieces = self.staged("release", self.REST)
+        rest, _pieces = self.staged("caves", self.REST)
         return judged + rest, back
 
     def test_the_release_reads_the_lands_verdicts_back_and_runs_none_of_them(self):
         land, _pieces = self.staged("land", self.LAND_CHECKS)
         rows, back = self.release()
         self.assertEqual(rows[:2], land)
-        self.assertEqual((back.reused, back.ran), (["floors", "doors"], []))
-        self.assertEqual(self.calls, {"floors": 1, "doors": 1, "support": 1})
+        self.assertEqual((back.reused, back.ran), (["pits", "doors"], []))
+        self.assertEqual(self.calls, {"pits": 1, "doors": 1, "masonry": 1})
         self.assertTrue(all(row["ok"] for row in rows))
 
     def test_a_release_without_the_lands_verdicts_fails(self):
         rows, _back = self.release()
         self.assertEqual([row["ok"] for row in rows], [False, False, True])
-        self.assertNotIn("floors", self.calls)
+        self.assertNotIn("pits", self.calls)
 
     def test_a_file_changed_after_the_lands_verify_fails_the_checks_that_read_it(self):
         self.staged("land", self.LAND_CHECKS)
@@ -295,10 +335,139 @@ class Stages(Folder):
         self.assertEqual([row["ok"] for row in land], [False, True])
         self.assertFalse(self.release()[0][0]["ok"])
 
-    def test_the_lands_verdicts_and_the_releases_are_two_kinds(self):
-        self.assertEqual(len(set(checks_module.VERDICTS.values())), len(checks_module.STAGES))
-        self.assertEqual(len(set(checks_module.STEPS.values())), len(checks_module.STAGES))
-        self.assertEqual({checks_module.stage_of(name) for name in checks_module.RELEASE_CHECKS}, {checks_module.RELEASE})
+    def test_the_last_step_made_anew_still_reads_the_verdicts_of_the_steps_that_stay_done(self):
+        """Step 10's record names every stage's transformer, for it opens their verdicts; a cold start at 10 forgets its own only."""
+        from bake import step_folders
+        self.staged("land", self.LAND_CHECKS)
+        done = {"10": {"transformers": [row.step for row in checks_module.STAGES.values()]}}
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(self.tmp, "store.sqlite")}), \
+                mock.patch.object(step_folders, "_done_record", lambda _work, tag: done.get(tag)):
+            step_folders.forget(self.tmp, "10", cold=True)
+            self.assertEqual([row["ok"] for row in self.release()[0]], [True, True, True])
+            step_folders.forget(self.tmp, "7y", cold=True)
+            self.assertEqual([row["ok"] for row in self.release()[0]], [False, False, True])
+
+    def test_a_stage_that_reads_nothing_outside_the_folder_is_reused(self):
+        self.staged("caves", self.REST)
+        _rows, again = self.staged("caves", self.REST)
+        self.assertEqual((again.reused, again.ran), (["masonry"], []))
+
+
+class DoorSecrets(Folder):
+    KEY = "mume:1:east|mume:2:west"
+
+    def edge(self, secret_a, secret_b):
+        return {"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "kind": "opening", "door": {"face": "a"},
+                "discovery": {"secret_a": secret_a, "secret_b": secret_b}}
+
+    def judged(self, edge, *answers):
+        with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+            with store.tx() as tx:
+                if edge:
+                    tx.put("edge", self.KEY, edge, "test")
+                    tx.put("door", "mume:1:east", {"secret": True}, "test")
+                    tx.put("door", "mume:2:west", {"secret": False}, "test")
+                    tx.put("edge_land", self.KEY, {"if": [{"record": row} for row in answers]}, "test")
+            rows = []
+            with redirect_stdout(io.StringIO()):
+                for kind in (checks_module.Verdicts, checks_module.Judged):
+                    pieces = kind(store=store, stage=checks_module.ROOMS)
+                    rows.append(checks_module.verify_fine(self.folder, pieces=pieces))
+                    pieces.done()
+        self.assertEqual(rows[0], rows[1])
+        return [row["ok"] for row in rows[0]]
+
+    def test_a_door_is_secret_on_the_faces_its_edge_hides(self):
+        self.assertEqual(self.judged(self.edge(True, False)), [True])
+
+    def test_an_edge_that_hides_the_other_face_is_a_fault(self):
+        self.assertEqual(self.judged(self.edge(True, True)), [False])
+
+    def test_an_answer_of_the_land_is_held_to_it_too(self):
+        self.assertEqual(self.judged(self.edge(True, False), self.edge(True, False), self.edge(False, False)), [False])
+
+    def test_a_store_without_edges_is_noted(self):
+        self.assertEqual(self.judged(None), [True])
+
+    def test_an_edge_put_after_its_stage_leaves_the_verdict_behind(self):
+        self.judged(self.edge(True, False))
+        with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+            with store.tx() as tx:
+                tx.put("edge", self.KEY, dict(self.edge(True, False), why="moved"), "test")
+            pieces = checks_module.Judged(store=store, stage=checks_module.ROOMS)
+            with redirect_stdout(io.StringIO()):
+                rows = checks_module.verify_fine(self.folder, pieces=pieces)
+            pieces.done()
+        self.assertEqual([row["ok"] for row in rows], [False])
+
+
+class Table(unittest.TestCase):
+    def test_every_check_stands_in_one_stage(self):
+        names = [name for row in checks_module.STAGES.values() for name in row.checks]
+        self.assertEqual(sorted(names), sorted(set(names)))
+        for stage, row in checks_module.STAGES.items():
+            self.assertTrue(row.checks, stage)
+            self.assertEqual({checks_module.stage_of(name) for name in row.checks}, {stage})
+
+    def test_a_check_no_stage_names_is_an_error(self):
+        with self.assertRaises(ValueError):
+            checks_module.stage_of("a check nobody placed")
+
+    def test_a_check_in_two_stages_is_an_error(self):
+        twice = {**checks_module.STAGES, "again": checks_module.Stage("9y", "again", "verify.again", ("masonry",))}
+        with mock.patch.object(checks_module, "STAGES", twice), self.assertRaises(ValueError):
+            checks_module.stage_of("masonry")
+
+    def test_each_stage_has_a_step_a_kind_and_a_store_name_of_its_own(self):
+        rows = checks_module.STAGES.values()
+        for column in ("tag", "kind", "step"):
+            self.assertEqual(len({getattr(row, column) for row in rows}), len(rows), column)
+
+
+class Asked:
+    """The stand-in of Verdicts: what a stage asks for, nothing judged."""
+
+    def __init__(self, stage, store=None):
+        self.stage, self.asked, self.d = stage, [], mock.Mock()
+
+    def run(self, name, fn, records, code=""):
+        self.asked.append(name)
+
+    def args(self, **named):
+        pass
+
+    def done(self):
+        pass
+
+
+class TheChecksOfAStage(Folder):
+    def asked(self, stage):
+        self.write("world.json", {"surface": {"x": 1}})
+        pieces = Asked(stage)
+        with mock.patch.object(checks_module, "pieces_code", return_value=""):
+            checks_module._verify_fine(self.folder, pieces)
+        return pieces.asked
+
+    def test_each_stage_asks_for_its_row_and_nothing_else(self):
+        for stage, row in checks_module.STAGES.items():
+            with self.subTest(stage=stage):
+                self.assertEqual(sorted(self.asked(stage)), sorted(row.checks))
+
+    def test_the_release_fails_on_every_check_the_earlier_stages_left_no_verdict_of(self):
+        self.write("world.json", {"surface": {"x": 1}})
+        said = io.StringIO()
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(self.tmp, "store.sqlite")}), redirect_stdout(said), \
+                mock.patch.object(checks_module, "verify_far_levels", lambda folder, expect: expect(True, "far levels")):
+            self.assertFalse(verify.verify(self.folder, stage="release"))
+        for stage, row in checks_module.STAGES.items():
+            for name in row.checks if stage != checks_module.RELEASE else ():
+                self.assertIn("FAIL: %s: no verdict of the %s verify" % (name, stage), said.getvalue())
+
+    def test_a_row_no_check_answers_is_an_error(self):
+        caves = checks_module.STAGES[checks_module.CAVES]
+        more = {**checks_module.STAGES, checks_module.CAVES: caves._replace(checks=(*caves.checks, "nobody"))}
+        with mock.patch.object(checks_module, "STAGES", more), self.assertRaises(ValueError):
+            self.asked(checks_module.CAVES)
 
 
 if __name__ == "__main__":

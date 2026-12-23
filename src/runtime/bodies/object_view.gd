@@ -6,6 +6,9 @@ const DETAIL_PIECE: float = 0.4
 const READ_VARIETY: int = 1
 const READ_TURN: int = 2
 const READ_OPENINGS: int = 4
+const READ_MODEL: int = 8
+const HANDED_MODEL: StringName = &"handed_model"
+const KIND_MODELS: Dictionary[String, String] = {"trade_sign": SignKit.TRADE_MODEL, "warning": SignKit.WARNING_MODEL}
 
 var shape_kind: String
 var appearance: String
@@ -26,7 +29,10 @@ var variety: int = 0:
 		read |= READ_VARIETY
 		return variety
 var shapes: ShapeLibrary = MaterialLibrary.shapes()
-var model: Mesh
+var model: Mesh:
+	get:
+		read |= READ_MODEL
+		return model
 const COBWEB_HEIGHT: float = 1.6
 const COBWEB_TOP: float = 2.6
 
@@ -156,6 +162,8 @@ func build(kind: String, variant: String = "") -> void:
 			SignKit.fingerpost(self, variety)
 		"trade_sign":
 			SignKit.trade_sign(self, variant)
+		"warning":
+			SignKit.warning_board(self, variant)
 		"barrel":
 			cylinder(Vector3(0, 0.48, 0), 0.38, 0.96, wood)
 			for height: float in [0.18, 0.78]:

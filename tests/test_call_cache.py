@@ -1,6 +1,7 @@
 """bake/shared/call_cache.py: a kept call writes the same bytes and returns the same value; a changed input file, argument or a call that rewrites
 what it reads makes it run again."""
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -183,6 +184,18 @@ class CallCacheTest(unittest.TestCase):
         moved = call_cache.TaskStore(folder, [self.src])
         self.assertNotEqual(moved.key("task", [b"one", b"two"]), key)
         self.assertEqual(moved.prune(keep_bytes=0), 1)
+
+    def test_prune_removes_what_a_killed_process_left_half_written_and_nothing_a_living_one_writes(self):
+        folder = os.path.join(self.dir, "partials")
+        store = call_cache.TaskStore(folder)
+        gone = subprocess.Popen([sys.executable, "-c", ""])
+        gone.wait()
+        dead, living, unnamed = ("%s.%s.part" % (store.path(name), pid) for name, pid in (("a", gone.pid), ("b", os.getpid()), ("c", "x")))
+        for path in (dead, living, unnamed):
+            with open(path, "wb") as handle:
+                handle.write(b"half")
+        self.assertEqual(store.prune(), 1)
+        self.assertEqual(sorted(os.listdir(folder)), sorted(map(os.path.basename, (living, unnamed))))
 
     def test_another_checkout_never_hits(self):
         self.kept()

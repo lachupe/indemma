@@ -58,15 +58,15 @@ import struct
 import sys
 
 from bake.inputs import rect_points
-from bake.shared import found_layer
+from bake.shared import found_layer, side_key
 from bake.side_pieces import side_miniature as smi
+from bake.side_pieces.gap_rule import CLOSE_H
 
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.paths import ROOT
 GAP = 2.0                       # units: a gap this wide in a closing run reads as a way through (a kit wall's module is 4 wide; a door 2)
 OFF_LINE = 3.0                  # units: a piece farther than this from the side's line does not close it
 STEP = 0.25                     # units: the step the side's line is sampled at
-CLOSE_H = 1.0                   # units: the pieces over a spot of the line close it where their heights add up to this (bake/side_pieces/gap_rule.py CLOSE_H); a kit's piece always does
 SIDES = ("north", "east", "south", "west")
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 WRONG = ("kit_gap", "interface", "bare")     # held at 0 by tests/test_place_walls.py
@@ -529,8 +529,8 @@ def is_opening(p):
 
 
 def faces_of(key):
-    """The rooms of an edge key ('a:north|b:south', 'a:north|'): the key's faces, the ring keys' none."""
-    return [f.split(":")[0] for f in key.split("|") if ":" in f and not key.startswith("ring:")]
+    """The rooms of an edge key ('a:north|b:south', 'a:north|'): the key's faces, a ring's or a lip's none."""
+    return [] if side_key.of_a_room(key) else side_key.rooms_of(key)
 
 
 def miniatures_of(table, found):
@@ -630,7 +630,7 @@ def land_sides(mini, index, by_key=None, rect_of=None, gates=(), others=None):
 
 def side_of(key, room):
     """The side of `room` an edge key names."""
-    return next((f.split(":")[1] for f in key.split("|") if f.startswith(room + ":")), "")
+    return next((side for of, side in side_key.sides_of(side_key.edge_of(key)) if of == room), "")
 
 
 def plate_no_room(mini):
@@ -666,7 +666,7 @@ def way_window(rect, side, key, entrances, near=(), scale=1.0, room="", way_scal
         return line, max(0.0, own[0][0] - own[0][1] / 2.0), min(L, own[0][0] + own[0][1] / 2.0)
     row = entrances.get(key) or (entrances.get("%s:%s|" % (room, side)) if room else None)
     if row:
-        face_b = len(key.split("|")) > 1 and key.split("|")[1].startswith(room + ":")
+        face_b = side_key.rooms_of(key)[1:] == [room]
         val = float(row[5]) if face_b and len(row) > 5 else float(row[0])
         width, offset = float(row[1]) * (way_scale or scale), val * (L / CELL if scale < 1.0 else 1.0)
         if face_b and entrances.get(key) and len(row) <= 5 and other is not None and scale >= 1.0:     # the edge's row; a face's own is about its middle
@@ -1070,9 +1070,8 @@ def exit_windows(table, found, head, rec, cells, ways):
 
 def pseudo_edge(key):
     """An edge record for a way key the edge table lacks ("room:dir|..." a face laid alone, side_portals.face_key(); else no room): its first face."""
-    head = key.split("|")[0]
-    rid, _, side = head.rpartition(":")
-    return {"key": key, "a": rid, "dir_a": side if side in SIDES else "", "pseudo": True}
+    rid, side = (side_key.sides_of(key) or [("", "")])[0]
+    return {"key": key, "a": rid, "dir_a": side, "pseudo": True}
 
 
 def exit_window_failures(rows):

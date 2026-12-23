@@ -6,6 +6,7 @@
     "bake.shared",
     "bake.shared.bc3",
     "bake.shared.call_cache",
+    "bake.shared.channel",
     "bake.shared.code_ran",
     "bake.shared.data_sums",
     "bake.shared.common",
@@ -16,6 +17,7 @@
     "bake.shared.dirty",
     "bake.shared.gzip_io",
     "bake.shared.exit_rule",
+    "bake.shared.fault",
     "bake.shared.fineio",
     "bake.shared.game_defaults",
     "bake.shared.game_file",
@@ -53,6 +55,7 @@
     "bake.shared.rect_index",
     "bake.shared.sea_cells",
     "bake.shared.shapefile",
+    "bake.shared.side_key",
     "bake.shared.slope_words",
     "bake.shared.snapshots",
     "bake.shared.solver",
@@ -1201,6 +1204,7 @@
     "bake.side_pieces.side_pieces_file",
     "bake.side_pieces.side_portals",
     "bake.side_pieces.side_rim",
+    "bake.side_pieces.side_rise",
     "bake.side_pieces.side_scree",
     "bake.side_pieces.side_small",
     "bake.side_pieces.side_sparse",
@@ -1597,7 +1601,8 @@
     "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",
     "bake.ways.way_records": "game_ends: the way records' ends the game's load places the ways by (the ways' one reader of the records file)",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
-    "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json"
+    "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json",
+    "bake.cave_shell.shell_members": "rooms_of: the rooms the cave shell draws, read from step 6c's pieces instead of cave_shell.bin"
    },
    "code": {
     "layout": {
@@ -1735,6 +1740,7 @@
   "bake.bake_store_driver",
   "bake.held_over_drops",
   "bake.land_fixture",
+  "bake.look_ahead",
   "bake.needs",
   "bake.place",
   "bake.planes.planes_faces_stage",

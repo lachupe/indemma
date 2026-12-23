@@ -44,19 +44,19 @@ static func _held(section: String) -> Dictionary:
 	return (_RULES.data as Dictionary).get(section, {})
 
 static func kind_names() -> Array:
-	return TableParts.names(KINDS, _held("kinds"))
+	return TableParts.names_of(KINDS, _held("kinds"))
 
 static func has_kind(kind: String) -> bool:
 	return TableParts.has(KINDS, _held("kinds"), kind)
 
 static func kind_row(kind: String) -> Dictionary:
-	return TableParts.row(KINDS, _held("kinds"), kind)
+	return TableParts.row_of(KINDS, _held("kinds"), kind)
 
 static func kind_value(kind: String, field: String, default: Variant = null) -> Variant:
-	return TableParts.value(KINDS, _held("kinds"), kind, field, default)
+	return TableParts.value_of(KINDS, _held("kinds"), kind, field, default)
 
 static func kind_column(field: String) -> Dictionary:
-	return TableParts.column(KINDS, _held("kinds"), field)
+	return TableParts.column_of(KINDS, _held("kinds"), field)
 
 static func kind_rows() -> Dictionary:
 	return TableParts.whole(KINDS, _held("kinds"))

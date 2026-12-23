@@ -1800,9 +1800,6 @@
   "tests/test_bake_knobs.py": {
    "E501": 1
   },
-  "tests/test_bake_layering.py": {
-   "SIM115": 1
-  },
   "tests/test_bake_manifest.py": {
    "I001": 3,
    "RUF012": 1,
@@ -2940,9 +2937,6 @@
   "tests/test_shell_rock.py": {
    "I001": 1
   },
-  "tests/test_side_bare_edges.py": {
-   "I001": 1
-  },
   "tests/test_side_building_rows.py": {
    "I001": 1
   },
@@ -3010,9 +3004,6 @@
    "F401": 1,
    "I001": 1,
    "SIM115": 1
-  },
-  "tests/test_side_listing.py": {
-   "I001": 1
   },
   "tests/test_side_miniature.py": {
    "B007": 1
@@ -3264,8 +3255,6 @@
    "I001": 1
   },
   "tests/test_tools_outputs_not_in_docs.py": {
-   "E401": 1,
-   "I001": 1,
    "SIM117": 1
   },
   "tests/test_tools_reach_bake.py": {
@@ -4164,9 +4153,6 @@
   "tools/model_doors.py": {
    "E501": 1
   },
-  "tools/model_usage_merge.py": {
-   "SIM115": 1
-  },
   "tools/model_writeup.py": {
    "I001": 1,
    "RUF001": 1,
@@ -4642,7 +4628,6 @@
   "tools/task_index.py": {
    "B007": 1,
    "E501": 1,
-   "SIM102": 1,
    "SIM105": 1
   },
   "tools/texture_imports.py": {
@@ -4675,9 +4660,6 @@
    "F401": 1,
    "I001": 1,
    "SIM115": 4
-  },
-  "tools/verification_routes.py": {
-   "I001": 1
   },
   "tools/verify_tickets.py": {
    "B023": 1,

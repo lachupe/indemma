@@ -63,7 +63,12 @@ alone when the results of the steps before it are kept.
 
 **1.8 A step fails loudly.** A missing or broken input stops the bake and names the file or room. Never an empty result, a default or
 a guess in its place.
-*Held in part by* `test_found_layer_sum.NoFallback` and the runner, for declared files. *From* 0462, 0464.
+A real bake ends at its first red step and is resumed there. The faults behind it are found by the look-ahead (`bake/look_ahead.py`): the
+later steps in a throwaway copy of the store and the run folder. Only its list comes back, never a file, a piece or a verdict. A step that
+judges its own whole result says so through `fault.tell()` (`bake/shared/fault.py`), and only such a step: a real bake stops there with the
+step's own words, a look-ahead writes them down and goes on. Everything else stays an exception.
+*Held in part by* `test_found_layer_sum.NoFallback`, `test_look_ahead.Places`, `test_look_ahead.InItsSandbox` and the runner, for declared
+files. *From* 0462, 0464.
 
 ## 2. What a step may read and write
 
@@ -254,7 +259,7 @@ layer.
 until BAKE.147 is done. *From* 0526, 0529.
 
 **6.2 An edit that cannot be applied is reported,** with its room and the reason. It never disappears without a word.
-*Held in part by* the check `hand_receipts` of step `10`, which stops the bake; `test_hand_receipts_baked.HandReceiptsBaked` tries its rule. *From* 0526,
+*Held in part by* the check `hand_receipts` of step `8y`, which stops the bake; `test_hand_receipts_baked.HandReceiptsBaked` tries its rule. *From* 0526,
 FIX.832.
 
 **6.3 A small edit has no way of its own.** One moved room or portal goes through the same code as every other change. It is fast because of part 3.
@@ -267,7 +272,8 @@ check never keeps its own copy of a rule or a number.
 *Held by* review. *From* 0212.
 
 **7.2 A check stands right behind the last step that writes what it reads.** A fault then costs minutes and not the whole bake.
-*Held by* review. *From* 0526.
+`STAGES` in `bake/verification/checks.py` names the step of every check. Step `10` reads the earlier verdicts back; a missing one, or one of other files, fails.
+*Held by* `test_verify_pieces.Table`, `test_verify_pieces.Stages`, `test_bake_recipe.ReleaseDryRun`, and review for a new check's place. *From* 0526.
 
 **7.3 A kept verdict follows part 4,** like every other result.
 *Held by* `test_verify_pieces.Verdicts`, `test_verify_pieces.SheetRecord`, `test_verify_pieces.Stages`. *From* 0472.
@@ -311,6 +317,7 @@ takes the whole map.
 | `1t` | collects the height facts of every area | area |
 | `3` | decides what stands on every side of a room: wall, opening, door or way | side |
 | `3r` | decides the facts of a room that the game reads: sky, ground, ways | room |
+| `3y` | judges the edges and the doors and stops the bake on a fault | check |
 | `5` | lays the land: heights, water, cliffs, and the floors in the ground | tile |
 | `6e` | answers the sides that step 3 left open because they depend on the land | side |
 | `6c` | names the rooms and frames that belong to a cave shell | cave |
@@ -321,13 +328,16 @@ takes the whole map.
 | `7c` | decides which ground and plants lie where | tile |
 | `7y` | judges the finished land and stops the bake on a fault | check |
 | `7s` | places every wall, fence, front and cliff side | side |
+| `7sy` | judges the sides and what stands on the land, and stops the bake on a fault | check |
 | `7k` | makes the cave shells and the play zones | cave |
+| `7ky` | judges the cave shells and stops the bake on a fault | check |
 | `8s` | seats every way on the finished land and fixes its heights | room |
 | `8w` | writes the ways as one file for the game | file |
 | `8` | finds the last place of every space and lays the layout out for the game | space |
 | `8o` | lists who draws the ground at every point | cell |
 | `8i` | makes the small pictures that the land shader reads | tile |
 | `8x` | writes the layout as one file for the game | file |
+| `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
 | `8f` | draws the far view, in Godot | tile |
 | `8t` | makes ground, trees and props of every room, in Godot | room |
@@ -336,7 +346,7 @@ takes the whole map.
 | `8c` | packs the side pieces that changed into tiles | tile |
 | `8ce` | writes the side tiles as one file | file |
 | `9` | lists every file with what it was made from | file |
-| `10` | checks the finished world | check |
+| `10` | judges the far view and the list of files, reads every earlier verdict back, and stops the bake on a fault | check |
 | `11` | puts the release into `data/world/` | file |
 | `12` | sends the release to the store | file |
 
@@ -358,7 +368,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | BAKE.149 |
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
-| 2.5 | `mountain_block` of `5` holds two clocks, and three pieces of `5` (`solve_regions.land.*.window`) list files that change with the number of workers; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdicts of `7y` and `10` hold such positions and full paths | FEAT.586 |
+| 2.5 | `mountain_block` of `5` holds two clocks, and three pieces of `5` (`solve_regions.land.*.window`) list files that change with the number of workers; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
@@ -368,7 +378,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.2 | `8t` makes rooms again whose data did not change | BAKE.149 |
 | 4.2 | Shaders and `run.sh` count by their bytes: a comment in a shader wakes `8f`, one in `run.sh` wakes `8g`, `8f` and `8t` | FEAT.586 |
 | 4.2 | One sum over 14 tables, the box and the land's shape stands in every side of `7s`: a change of one makes all sides again | FEAT.586 |
-| 4.2 | `8` is woken by 63 files and opens 26 of them; for the other steps the next bake tells | PERF.196 |
+| 4.2 | `8` is woken by 59 files and opens 25 of them; for the other steps the next bake tells | PERF.196 |
 | 4.2 | `6w` and `8s` are woken by ten kinds of edge pieces; `6w` only copies side rows from them, `8s` uses none | BAKE.103 |
 | 4.2 | `8g` is woken by 67 scripts and 23 tables, though it draws with a few of them | BAKE.104 |
 | 4.2 | `8g` and `8t` are woken by `data/world_overlay.json`, the retired editor's file, which no step reads | PERF.196 |
@@ -383,8 +393,8 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
 | 6.1 | Three readers of floors and ground kinds pass over the hand layer | BAKE.147 |
 | 6.2 | 59 of the 77 fields that a room's hand line may carry end the bake without an answer (`open` in `ROOM_FIELD_ANSWERS`) | FIX.832 |
-| 7.2 | `7y` judges the land; the checks of rooms, sides, caves, ways and pictures still run at the end, in step `10`, and so does `water_spikes`, which reads only files of `5` and `7c` | FEAT.709 |
-| 7.5 | 18 counts still stop `7y` when they pass a number, `water_spikes` stops `10`, and one stops `props` | FIX.737 |
+| 7.2 | No check judges what `3l` and `3r` decide, and the game opens a release only after step `11` | FEAT.709 |
+| 7.5 | 19 counts still stop `7y` when they pass a number, and one stops `props` | FIX.737 |
 
 ## Decisions behind the rules
 

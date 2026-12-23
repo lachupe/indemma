@@ -47,6 +47,10 @@ func answer(ask: String, of: Array) -> Variant:
 			return WallKits.base(of[0])
 		"has_piece":
 			return WallKits.has_piece(of[0], of[1])
+		"windows":
+			return WallKits.windows()
+		"windowed":
+			return WallKits.windowed(of[0])
 		"variants_of":
 			return WallKits.variants_of(of[0], of[1])
 		"own_colour":

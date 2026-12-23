@@ -189,17 +189,18 @@ class TheReleaseCheck(unittest.TestCase):
         store.close()
 
     def verdict(self):
-        pieces = OnlyTheLayout(quiet=True)
+        pieces = OnlyTheLayout(quiet=True, stage=checks.PIECES)
         records = checks.verify_fine(self.folder, quiet=True, pieces=pieces, exported=True)
         pieces.done()
         row, = [record for record in records if record["check"] == "layout_pieces"]
         return pieces.ran, row["ok"]
 
-    def test_the_verify_steps_row_names_every_piece_kind_the_check_reads(self):
+    def test_the_rows_of_the_judging_step_and_of_the_last_one_name_every_piece_kind_the_check_reads(self):
         with piece_store.recording() as record:
             self.assertEqual(layout_pieces.of_folder(self.folder), [])
         self.assertIn(baked_layout.kind_of(baked_layout.ROOM, baked_layout.SEAT), record.read)
-        self.assertEqual(record.read - set(step_folders.kind_reads("10")), set())
+        for tag in ("8y", "10"):
+            self.assertEqual(record.read - set(step_folders.kind_reads(tag)), set(), tag)
 
     def test_a_kept_verdict_ends_when_only_the_layout_of_the_ways_changed(self):
         self.assertEqual(self.verdict(), (["layout_pieces"], True))
@@ -217,7 +218,7 @@ class TheReleaseCheck(unittest.TestCase):
     def test_a_kept_verdict_names_every_piece_kind_the_check_reads(self):
         with piece_store.recording() as record:
             layout_pieces.of_folder(self.folder)
-        pieces = OnlyTheLayout(quiet=True)
+        pieces = OnlyTheLayout(quiet=True, stage=checks.PIECES)
         named = {word.rsplit(":", 1)[0] for word in checks.layouts_code(True, pieces).split()}
         pieces.done()
         self.assertEqual(record.read - named, set())

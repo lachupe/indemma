@@ -42,11 +42,11 @@ three steps (`3` edges, `5` the land, `8f` the far levels).
 ```
 found_fresh (read-only freshness check on found.json and readings_sides.json, ADR 0352)
 begin (the map, overlays, readings into the store)
-  1m 1r 2 2p props 3l 1t 3 3r            inputs: facts, people, props, the layout with no land, edges, rooms
+  1m 1r 2 2p props 3l 1t 3 3r 3y         inputs: facts, people, props, the layout with no land, edges, rooms
   5                                       the land, laid once
   6e 6c 6w                                asked of the land: edge answers, cave shell members, way ends
-  7 7p 7v 7c 7y 7s 7k                     what stands on it: answered edges, paint, cover, sides, cave shell; 7y verifies the land
-  8s 8w 8 8o 8i 8x 8g 8f 8t 8tp 8te       on the final world: ways, layout, ground, far levels, room tiles
+  7 7p 7v 7c 7y 7s 7sy 7k 7ky             what stands on it: answered edges, paint, cover, sides, cave shell, and their verifies
+  8s 8w 8 8o 8i 8x 8y 8g 8f 8t 8tp 8te    on the final world: ways, layout, ground, far levels, room tiles
   9 10 11 12                              manifest, verify, place into data/world, store push
 ```
 
@@ -175,6 +175,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 1t | terrain facts | Python | 2.4 s (95 s as Godot) | store `area_mask`, `layout_elevation`; the facts hand file | store `terrain_fact`, `terrain_fact_area` |
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
+| 3y | verify of the doors | Python | not timed | store `edge`, `door`, `edge_land` | verdict pieces |
 | 5 | the land | Python, forked tiles | 745 s | store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
 | 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
@@ -185,20 +186,23 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7c | cover and ground field | Python | 55 s | 5's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
 | 7y | verify of the land | Python | 53 s | 5's, 7's, 7p's and 7c's files; the hand's places and side lines | verdict pieces |
 | 7s | side pieces | Python | 99 s | 5's files, 7's `sides.json`; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
+| 7sy | verify of the sides | Python | not timed | 7s's files, 5's and 7c's land, 7's edges | verdict pieces |
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
-| 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files (incl. `cave_shell.bin`); store answered edge kinds, `people`, `layout_stair`, rooms, shell, props, stage kinds | store `seat.baked_*`, `way_ground_seat`, `way_height` |
+| 7ky | verify of the caves | Python | not timed | `cave_shell.bin` | verdict pieces |
+| 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files; store answered edge kinds, `people`, `layout_stair`, rooms, shell, props, stage kinds | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, 7s's receipt book | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
-| 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file, 8w, 2p/3l files; props | `found_land.json`, `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
+| 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's, 8w, 2p/3l files; props, `shell_room` | `found_land.json`, `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |
+| 8y | verify of the pieces | Python | not timed | 3r's rooms, 8w's and 8x's files, 5's, 7's, 7c's and 7k's; store baked layout, `baked_export` | verdict pieces |
 | 8g | far rasters | Godot (`bake/steps/far_rasters.gd`) | 4 s; 170 s with a cold Godot start | world files; store baked layout | store `far_rasters.layer`, `.meta` |
 | 8f | far levels | Python + Godot (`bake/steps/far_tiles.gd`) | 368-1055 s | world files; store layout, land tiles, rasters | `far_levels.0-3.bin` **E**; tile kinds |
 | 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.file` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
 | 9 | manifest | Python | 7 s | every release file | `manifest.json` **E** |
-| 10 | verify | Python | 18 s | every release file, 9; store 7y's verdicts, layout, ways, far tiles | `verified.json` **E**; verdict pieces |
+| 10 | verify | Python | 18 s | every release file, 9; store every earlier verdict, edges, layout, far tiles | `verified.json` **E**; verdict pieces |
 | 11 | place | Python | small | every release file, 9, 10 | `data/world/` |
 | 12 | store push | shell | ~34 s (12-04) | `data/world/` | the store's world pack |
 
@@ -387,7 +391,7 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
 ### 6c: the cave shell's members
 
 - **Does**: which rooms the cave shell draws and which frames it bakes, in wave order (`bake/cave_shell/shell_members.py`).
-- **Writes**: `shell_room`, `shell_frame`, read by 6w, 7s and 8s.
+- **Writes**: `shell_room`, `shell_frame`, read by 6w, 7s, 8s and 8.
 - **Redo**: the whole map, 16 s. A changed edge or frame wakes it only at a cave frame (`reads_change()`); a changed door, side row
   or land answer always does. The answer needs only the frames and the edges that touch a cave room (about 5 MB). It reads the
   whole edge table (293 MB), which breaks rule 3.2 (PERF.79).
@@ -413,7 +417,7 @@ time, for the notches under the ledges' lanes (ADR 0523).
 - **Traps**: the side plan needs the ridges 5 laid the land by (both read the same desolation record). The kinds of the second
   pass that no step writes any more (`answered_sides.RETIRED`) are read and removed by each run.
 
-### 7p, 7v, 7c, 7y, 7s, 7k: what stands on the land
+### 7p, 7v, 7c, 7y, 7s, 7sy, 7k, 7ky: what stands on the land
 
 Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL_FILES` names).
 
@@ -425,6 +429,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   `world.json`/`.var`.
 - **7y verify of the land** (`bake/tools/verify.py --stage=land`): every check whose files are finished here, so a bad
   land stops the bake before the side pieces, the cave shell, the far levels and the room tiles. It writes verdicts only.
+  **7sy** does the same for the sides and **7ky** for the caves, as **3y** does for the edges before step 5 and **8y** for the ways, the
+  hand receipts and the layout before the first Godot step.
 - **7s side pieces** (`bake/side_pieces/side_pieces.py`): wall modules, rocks and hedges along every composed side, each
   standing on the final land (about 550,000 pieces), the frames' land, the way walls, the hand receipts. Per side key,
   resumable from checkpoints.
@@ -436,7 +442,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 
 ### 8s: the ways seated
 
-- **Does**: the same Python land layout as 6w, now on the final land with the cave shells (`cave_shell.bin`)
+- **Does**: the same Python land layout as 6w, now on the final land, the rooms of the cave shells from 6c's pieces
   (`bake/ways/seat_pieces.py`); Python plans the ledges' courses there, seats the ground ways and decides every way's heights.
 - **Writes**: `seat.baked_*`, `way_ground_seat`, `way_height`, read by 8w.
 - **Trap**: `put()` refuses when the ways over the ground differ between the two lands (`bake/ways/seat_pieces.py:23`).
@@ -507,10 +513,10 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **9** (`bake/bake_inputs.py release`): `manifest.json`, the sums of every input and output and every earlier step's record
   of the code it ran and the data it read (its `in/done/<tag>.json`, the `("done", "*")` read); it runs again when one of
   those records moved.
-- **10** (`bake/tools/verify.py`): reads every output back as the game will and checks it (sums, floors, doors,
-  pits, way records, sides, receipts, frames' water, layout, far tiles). Each check's verdict is a piece, reused where the check's code and reads are unchanged. The land's
-  checks ran in 7y: 10 reads their verdicts back, and a verdict missing or made on other files fails (`checks.Judged`). A pass
-  writes `verified.json`. A new check gets its row in `data/verify_bands.json`: only 7y and 10 read it, while `data/count_bands.json`
+- **10** (`bake/tools/verify.py`): judges the far levels and the manifest's sums. Each check's verdict is a piece, reused where the check's code and
+  reads are unchanged. The other checks ran in 3y, 7y, 7sy, 7ky and 8y: 10 reads their verdicts back, and a verdict missing or made on other
+  files fails (`checks.Judged`). A pass writes `verified.json`. A new check gets its place in `STAGES` of `bake/verification/checks.py`, in the
+  first step behind the last writer of what it reads, and its row in `data/verify_bands.json`: only the verify's steps read it, while `data/count_bands.json`
   is an input of step 5, and a change of it bakes the land again.
 - **11** (`bake/place.py`): copies the release into `data/world/.next` and renames the files in one by one, `manifest.json`
   and `verified.json` last; a half-placed world has no stamp, and `tools/store_check.py world-pending` refuses it.

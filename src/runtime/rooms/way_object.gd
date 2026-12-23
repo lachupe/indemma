@@ -106,6 +106,13 @@ static func frames_of(row_in: Dictionary) -> Array[String]:
 			out.append(frame)
 	return out
 
+static func face_rooms(row_in: Dictionary) -> Array:
+	return TypedRead.dict(row_in, "faces").values().map(func(side: Variant) -> String: return TypedRead.text(TypedRead.dict_of(side), "room"))
+
+static func in_planned_wall(catalogue: MapCatalogue, rooms: Array) -> bool:
+	var sockets := BuildingIndex.resolved(catalogue, "sockets")
+	return rooms.any(func(id: String) -> bool: return (sockets.get(id, Vector2.ZERO) as Vector2).y > 0.0)
+
 static func model_face(row_in: Dictionary) -> String:
 	var space := model_space(row_in)
 	if space.is_empty():
@@ -824,9 +831,15 @@ static func cover_span(row_in: Dictionary, f: String, half: float) -> Vector2:
 	var back: float = 0.0
 	for seat: String in seats(row_in):
 		if seat != f and hangs_leaf(row_in, seat) and not covered(row_in, seat):
-			var depth: float = float(((row_in["faces"][seat] as Dictionary).get("window", {}) as Dictionary).get("depth", 0.0))
-			back = minf(back, -(depth + thickness_of(row_in, seat)) * 0.5 - COVER_CLEAR)
+			back = minf(back, -past_line(row_in, seat) - COVER_CLEAR)
 	return Vector2(minf(-half, back - COVER_THIN), back)
+
+static func past_line(row_in: Dictionary, seat: String) -> float:
+	var window := TypedRead.dict(TypedRead.dict(TypedRead.dict(row_in, "faces"), seat), "window")
+	var thick := thickness_of(row_in, seat)
+	if window.has("near") and TypedRead.text(seated_leaf(row_in, seat), "kind") in WayLooks.HUNG_BY_THE_JAMB:
+		return thick - TypedRead.num(window, "near")
+	return (TypedRead.num(window, "depth") + thick) * 0.5
 
 const WINDOW_PLANES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, -1), Vector2i(1, 1)]
 
@@ -917,6 +930,9 @@ func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()
 	var leaf: Dictionary = seated_leaf(row, face)
 	var kind: String = leaf_kind()
+	var window := TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), face), "window")
+	if window.has("near") and not in_planned_wall(_catalogue, face_rooms(row)):
+		leaf["near"] = window["near"]
 	if kind == "iron_gate" and not secret_way():
 		var model := HouseKitCrown.gate_model(str(row.get("key", "")))
 		if not model.is_empty():

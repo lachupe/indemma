@@ -107,6 +107,7 @@ class Fixture:
     art: str = ""
     stairs: tuple[Stair, ...] = ()
     touch: tuple[tuple[str, Fraction, Fraction], ...] = ()
+    party: tuple[tuple[str, Fraction, Fraction], ...] = ()
     shown: tuple[tuple[int, Fraction, Fraction], ...] = ()
     moved: tuple[tuple[str, str, str, str, str], ...] = ()
     jetty: tuple[str, ...] = ()
@@ -535,6 +536,23 @@ def _on_touch(fixture: Fixture, line, t0: float, t1: float) -> bool:
     return any(ts == side and min(s1, float(hi)) - max(s0, float(lo)) > 1e-6 for ts, lo, hi in fixture.touch)
 
 
+FACING = {0: "south", 90: "east", 180: "north", 270: "west"}
+
+
+def party_spans(fixture: Fixture, line: Line) -> list[tuple[Fraction, Fraction]]:
+    if not fixture.party or line.kind != "exterior" or line.storey != 0:
+        return []
+    side = FACING[line.yaw]
+    level = side in ("north", "south")
+    out = []
+    for word, low, high in fixture.party:
+        if word != side:
+            continue
+        ends = sorted(line.along(*((at, line.start[1]) if level else (line.start[0], at))) for at in (low, high))
+        out.append((max(P.q(0), ends[0]), min(line.length, ends[1])))
+    return sorted(out)
+
+
 def _opening_at(b: Builder, line, seg: Segment, doors: dict) -> tuple[float, float, float, float, float]:
     door = doors.get(seg.source)
     o = door.opening if door and door.opening else P.PARTS[seg.part].opening
@@ -575,8 +593,9 @@ def _wall_framing(b: Builder, line: Line, result: Fit, doors: dict, table: dict)
     ends = (_vertex_post(b, line, table.get((line.storey, line.start)), False),
             _vertex_post(b, line, table.get((line.storey, line.end)), True))
     spans: list[list[Segment]] = [[]]
+    party = party_spans(b.fixture, line)
     for seg in result.segments:
-        if _on_touch(b.fixture, line, float(seg.start), float(seg.end)):
+        if _on_touch(b.fixture, line, float(seg.start), float(seg.end)) or any(low <= seg.start and seg.end <= high for low, high in party):
             spans.append([])
         else:
             spans[-1].append(seg)
@@ -2034,14 +2053,15 @@ def _as_line(r: Run, family: str) -> Line:
                 end_of(r.ends[1], family)), -1)
 
 
-def _fits(lines: list[Line], family: str) -> dict[str, Fit]:
+def _fits(lines: list[Line], fixture: Fixture) -> dict[str, Fit]:
     out = {}
     for line in lines:
         if line.kind == "open":
             seg = Segment(P.q(0), line.length, "open_passage", f"{line.name}/open")
             out[line.name] = Fit(line.name, line.length, (seg,), ())
         else:
-            out[line.name] = fit_run(line.name, line.length, list(line.apertures), line.ends, family)
+            breaks = tuple(at for span in party_spans(fixture, line) for at in span)
+            out[line.name] = fit_run(line.name, line.length, list(line.apertures), line.ends, fixture.family, breaks)
     return out
 
 
@@ -2190,7 +2210,7 @@ def reach(fixture: Fixture, roof: RoofBuilder | None, detail: bool = True) -> di
         grow(x - half, z - half, x + half, z + half)
     if fixture.porch or fixture.detail or fixture.lamp:
         lines, wrong, _ = lone_or_rooms(fixture)
-        fits = _fits(lines, fixture.family)
+        fits = _fits(lines, fixture)
         if not wrong and not any(f.diagnostics for f in fits.values()):
             by_name = {line.name: line for line in lines}
             for _, _, role, _, _, centre, size, yaw, pitch in porch_pieces(fixture, by_name, fits) + detail_pieces(fixture, by_name, detail):
@@ -2234,7 +2254,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
             wrong.append(Diagnostic("footing_deeper_than_a_storey", "footing", P.q(0), P.q(0), "floor",
                                     f"the downhill footing would show {drop:.2f} of stone, more than a storey "
                                     f"({float(P.LEVEL):g}); give the house a storey below"))
-    fits = _fits(lines, fixture.family)
+    fits = _fits(lines, fixture)
     roofing, roof_wrong = roof_look(fixture)
     wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture) + gable_jetty_wrong(fixture) + ridge_wrong(fixture) + roof_ends_wrong(fixture) + face_wrong(fixture)
     if fixture.roof and fixture.roof != BATTLEMENTS:

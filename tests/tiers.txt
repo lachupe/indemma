@@ -300,8 +300,7 @@ mob_notes_smoke fast
 
 hud_resize_smoke fast
 room_window_interaction_smoke fast
-# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): real fault: Tharbad sentry house 93651 stands on the river bed (Bake/House kit)
-height_invariants_smoke parked
+height_invariants_smoke map
 ways_ends_smoke map
 float_smoke map own timeout=600 -- --quads=1000
 float_smoke@full nightly timeout=1800
@@ -595,8 +594,7 @@ sky_parity_smoke fast
 map_seed_smoke fast
 folk_sizes_smoke fast
 building_front_row_smoke fast
-# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): test fault: secret gate 3373|3855 now carries House kit's portcullis (Bake)
-way_object_rows_smoke parked
+way_object_rows_smoke map
 launcher_chunks_smoke fast
 course_heights_smoke fast
 tree_heights_smoke fast
@@ -694,6 +692,7 @@ ui_sounds_smoke fast
 place_bed_smoke fast
 mob_voices_smoke fast
 skill_sounds_smoke fast
+skill_acts_smoke fast
 spell_touches_smoke fast
 window_reach_smoke fast
 far_ring_smoke fast
@@ -794,8 +793,11 @@ named_trees_smoke map
 house_parts_smoke fast own
 small_town_smoke parked
 # parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): first real run: small Bree loses homes 117718, 119723 where two plots overlap (House kit)
+small_town_smoke map
 overlay_disk_guard_smoke fast
 client_scripts_smoke fast
 crowd_wells_smoke fast
+inspector_smoke fast
 fight_wells_smoke fast
 ledge_points_smoke fast
+body_ties_worker_smoke fast
