@@ -94,21 +94,26 @@ func run() -> void:
 	print("Cover clutter totals smoke: %d checks" % checks_run)
 	end_test(0)
 
+func fill_room(clutter: Node) -> int:
+	var budget: Dictionary = CoverClutterScript.budgets(clutter.dial_of(null), clutter._tier)
+	var share: float = float(budget["fill_share"])
+	var room: int = mini(int(int(budget["model_kind"]) * share), int(int(budget["model"]) * share))
+	check(room > 5, "the share leaves room for fills beside the five base poses: %d" % room)
+	return room
+
 func check_caps() -> void:
 	var clutter: Node = CoverClutterScript.new()
 	clutter._origin = Vector3i.ZERO
 	clutter._meshes[PLAIN] = probe_mesh(false)
-	var rows: Array = rows_of(PLAIN, 5, 60, 0.0)
+	var room: int = fill_room(clutter)
+	var rows: Array = rows_of(PLAIN, 5, room + 20, 0.0)
 	build(clutter, Vector2i(0, 0), rows)
 	check_eq(held(clutter, PLAIN), 5, "before the swap a plain kind holds its base poses only")
-	var budget: Dictionary = CoverClutterScript.budgets(clutter.dial_of(null), clutter._tier)
-	var share: float = float(budget["fill_share"])
-	var room: int = mini(int(int(budget["model_kind"]) * share), int(int(budget["model"]) * share))
 	clutter.chunks[Vector2i(0, 0)].set_meta(CoverClutterScript.POSES, poses_of(rows))
 	clutter._meshes[PLAIN] = probe_mesh(true)
 	clutter.rebatch(clutter.chunks[Vector2i(0, 0)])
 	agree(clutter, "after a swap with more fills than the share")
-	check_eq(held(clutter, PLAIN), maxi(5, room), "the fills stop at the share of the kind and the family")
+	check_eq(held(clutter, PLAIN), room, "the fills stop at the share of the kind and the family")
 	clutter.free_chunk(Vector2i(0, 0))
 	agree(clutter, "after freeing the capped chunk")
 	clutter.free()
@@ -131,16 +136,14 @@ func check_swap_between_slices() -> void:
 	clutter._origin = Vector3i.ZERO
 	clutter._meshes[PLAIN] = probe_mesh(true)
 	var chunk: Vector2i = Vector2i(0, 0)
-	var rows: Array = rows_of(PLAIN, 5, 60, 0.0)
+	var room: int = fill_room(clutter)
+	var rows: Array = rows_of(PLAIN, 5, room + 20, 0.0)
 	clutter._plans[chunk] = [rows, true, {}]
 	clutter._progress[chunk] = [rows.size(), poses_of(rows), null, {PLAIN: 5}]
 	clutter._totals[FAMILY] = 5
 	clutter._totals[PLAIN] = 5
 	clutter.build_chunk(null, chunk)
-	var budget: Dictionary = CoverClutterScript.budgets(clutter.dial_of(null), clutter._tier)
-	var share: float = float(budget["fill_share"])
-	var room: int = mini(int(int(budget["model_kind"]) * share), int(int(budget["model"]) * share))
 	agree(clutter, "after a mesh arrived between two slices")
-	check_eq(held(clutter, PLAIN), maxi(5, room), "the fills stop at the share when the mesh arrives between slices")
+	check_eq(held(clutter, PLAIN), room, "the fills stop at the share when the mesh arrives between slices")
 	clutter.free_chunk(chunk)
 	clutter.free()
