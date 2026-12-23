@@ -2,7 +2,9 @@
 
     python3 -m unittest tests.test_texture_imports
 """
+import contextlib
 import hashlib
+import io
 import json
 import os
 import pathlib
@@ -372,7 +374,7 @@ class TextureVariants(unittest.TestCase):
         self.assertRegex(first, r'^uid://[a-y0-8]+$')
 
 
-def scene_file(pictures):
+def scene_body(pictures):
     def text(value):
         raw = value.encode() + b"\0"
         return struct.pack("<I", len(raw)) + raw
@@ -381,6 +383,11 @@ def scene_file(pictures):
     body += b"\0" * 44 + struct.pack("<I", 0) + struct.pack("<I", len(pictures))
     for path, number in pictures:
         body += text("Texture2D") + text("res://" + path) + struct.pack("<Q", number)
+    return body
+
+
+def scene_file(pictures):
+    body = scene_body(pictures)
     half = len(body) // 2 + 1
     blocks = [zstd.compress(body[:half]), zstd.compress(body[half:])]
     head = b"RSCC" + struct.pack("<IIII", 2, half, len(body), len(blocks[0]))
@@ -416,14 +423,14 @@ class StaleScenes(unittest.TestCase):
 
     def test_a_scene_naming_the_pictures_uid_is_current(self):
         self.model("fresh", self.number)
-        self.assertEqual(stale_imports.stale_scenes(self.root), [])
+        self.assertEqual(stale_imports.stale_scenes(self.root), ([], []))
         self.assertEqual(stale_imports.main(["--root=" + self.root, "--scenes"]), 0)
 
     def test_a_scene_naming_another_uid_is_stale_and_the_files_to_delete_are_named(self):
         scene = self.model("old", self.number + 1)
         self.model("fresh", self.number)
         self.assertEqual(stale_imports.stale_scenes(self.root),
-                         [("assets/kit/old.glb", "assets/kit/old.png", scene)])
+                         ([("assets/kit/old.glb", "assets/kit/old.png", scene)], []))
         self.assertEqual(stale_imports.deletions(self.root, scene),
                          [os.path.join(".godot", "imported", scene),
                           os.path.join(".godot", "imported", scene[:-4] + ".md5")])
@@ -431,13 +438,38 @@ class StaleScenes(unittest.TestCase):
         self.assertEqual(stale_imports.main(["--root=" + self.root, "--quiet"]), 0)
         self.assertTrue(os.path.exists(os.path.join(self.root, ".godot", "imported", scene)))
 
-    def test_a_scene_that_is_missing_or_unreadable_is_not_judged(self):
-        scene = self.model("broken", self.number + 1)
-        with open(os.path.join(self.root, ".godot", "imported", scene), "wb") as handle:
-            handle.write(b"RSCC")
-        self.assertEqual(stale_imports.stale_scenes(self.root), [])
+    def test_a_scene_that_is_missing_is_not_judged(self):
+        scene = self.model("gone", self.number + 1)
         os.remove(os.path.join(self.root, ".godot", "imported", scene))
-        self.assertEqual(stale_imports.stale_scenes(self.root), [])
+        self.assertEqual(stale_imports.stale_scenes(self.root), ([], []))
+        self.assertEqual(stale_imports.main(["--root=" + self.root, "--scenes"]), 0)
+
+    def test_a_corrupt_scene_is_named_and_the_others_are_still_judged(self):
+        broken = self.model("broken", self.number)
+        cut = self.model("cut", self.number)
+        old = self.model("old", self.number + 1)
+        imported = os.path.join(self.root, ".godot", "imported")
+        with open(os.path.join(imported, broken), "r+b") as handle:
+            handle.seek(40)
+            handle.write(b"\xff" * 30)
+        with open(os.path.join(imported, cut), "r+b") as handle:
+            handle.truncate(30)
+        found, unreadable = stale_imports.stale_scenes(self.root)
+        self.assertEqual((found, unreadable), ([("assets/kit/old.glb", "assets/kit/old.png", old)], sorted([broken, cut])))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(stale_imports.main(["--root=" + self.root, "--scenes"]), 1)
+        self.assertIn(os.path.join(".godot", "imported", broken), out.getvalue())
+        self.assertIn("old.glb", out.getvalue())
+
+    def test_a_scene_whose_size_is_an_exact_multiple_of_the_block_size_has_one_more_empty_block(self):
+        body = scene_body([("assets/kit/exact.png", self.number)])
+        body += b"\0" * (-len(body) % 64)
+        block = len(body) // 2
+        blocks = [zstd.compress(body[:block]), zstd.compress(body[block:]), zstd.compress(b"")]
+        head = b"RSCC" + struct.pack("<IIII", 2, block, len(body), len(blocks[0])) + struct.pack("<II", len(blocks[1]), len(blocks[2]))
+        self.assertEqual(len(body) // block, 2)
+        self.assertEqual(stale_imports.scene_pictures(head + b"".join(blocks)), {"assets/kit/exact.png": stale_imports.uid_text(self.number)})
 
 
 if __name__ == "__main__":

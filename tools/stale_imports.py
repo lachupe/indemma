@@ -95,10 +95,11 @@ def scene_pictures(raw: bytes) -> dict[str, str]:
     return found
 
 
-def stale_scenes(root: str) -> list[tuple[str, str, str]]:
-    """(model, picture, imported scene) for each model whose imported scene names a picture UID that is not the
-    UID in the picture's .import; the scene and its .md5 are what to delete."""
+def stale_scenes(root: str) -> tuple[list[tuple[str, str, str]], list[str]]:
+    """((model, picture, imported scene) for each model whose imported scene names a picture UID that is not the
+    UID in the picture's .import, the imported scenes that cannot be read); the scene and its .md5 are what to delete."""
     found = []
+    unreadable = []
     for top, folders, files in os.walk(root):
         folders[:] = [name for name in folders if name not in SKIP]
         for name in files:
@@ -112,7 +113,10 @@ def stale_scenes(root: str) -> list[tuple[str, str, str]]:
                     continue
                 with open(os.path.join(root, IMPORTED, scene.group(1)), "rb") as handle:
                     named = scene_pictures(handle.read())
-            except (OSError, ValueError, struct.error):
+            except FileNotFoundError:
+                continue
+            except (OSError, ValueError, struct.error, zstd.ZstdError):
+                unreadable.append(scene.group(1))
                 continue
             for picture, uid in sorted(named.items()):
                 try:
@@ -123,7 +127,7 @@ def stale_scenes(root: str) -> list[tuple[str, str, str]]:
                 if current and current.group(1) != uid:
                     found.append((os.path.relpath(path[: -len(".import")], root), picture, scene.group(1)))
                     break
-    return sorted(found)
+    return sorted(found), sorted(unreadable)
 
 
 def deletions(root: str, scene: str) -> list[str]:
@@ -172,10 +176,12 @@ def main(argv: list[str]) -> int:
             print(__doc__, file=sys.stderr)
             return 5
     if scenes:
-        wrong = stale_scenes(root)
+        wrong, unreadable = stale_scenes(root)
         for model, picture, scene in wrong:
             print(f"res://{model} names an old UID of {picture}; delete {' and '.join(deletions(root, scene))}")
-        return 1 if wrong else 0
+        for scene in unreadable:
+            print(f"{os.path.join(IMPORTED, scene)} cannot be read; delete it and its .md5 to import the model again")
+        return 1 if wrong or unreadable else 0
     found = stale(root)
     if found and not quiet:
         print(f"{len(found)} assets with a stale import:")
