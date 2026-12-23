@@ -1233,7 +1233,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                "secret": secret, "plate": plate_pair(world, e)}
         if flank:
             rec["enclosure"]["flank"] = flank
-        if unnamed:
+        if unnamed and etype == "gap":
             rec["unnamed_arch"] = True
         if e.get("through"):
             rec["through"] = True
