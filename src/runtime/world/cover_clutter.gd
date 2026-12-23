@@ -377,15 +377,15 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 	FrameBudget.end(&"cover.rows")
 	_progress.erase(chunk)
 	FrameBudget.begin(&"cover.batch")
-	var shown: Dictionary = {}
+	var standing: Dictionary = {}
 	for key: String in by_mesh:
-		shown[key] = standing_of(key, by_mesh[key], budget, counted_in)
+		standing[key] = standing_of(key, by_mesh[key], budget, counted_in)
 	release_admitted(counted_in)
 	var node := Node3D.new()
 	node.name = "%s_%d_%d" % ["Grass" if layer == "grass" else "Cover", chunk.x, chunk.y]
 	node.position = base
-	for key: String in shown:
-		var batch: MultiMeshInstance3D = batch_of(key, shown[key])
+	for key: String in standing:
+		var batch: MultiMeshInstance3D = batch_of(key, standing[key])
 		node.add_child(batch)
 		_add(key, batch.multimesh.instance_count)
 	add_child(node)
