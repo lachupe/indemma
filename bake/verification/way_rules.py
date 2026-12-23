@@ -88,18 +88,18 @@ def no_exit(ends, exits):
 
 
 def kind_faults(edges, ends):
-    """(faults, others): an edge up or down whose kind its first way's record does not hold; the second ways whose record holds another."""
-    faults, others = [], []
+    """The ends of an edge up or down, both its ways, whose record holds another kind than the edge's."""
+    faults = []
     for edge in edges:
         kind = (edge.get("way") or {}).get("kind")
         if kind is None or edge.get("dir_a") not in VERTICAL:
             continue
         faces = [(edge[side], edge["dir_" + side]) for side in ("a", "b") if edge.get("exit_" + side)]
-        for i, (room, direction) in enumerate(faces):
+        for room, direction in faces:
             end = (ends.get(room) or {}).get(direction)
             if not isinstance(end, dict) or kind not in kinds_of(end):
-                (others if i else faults).append("%s %s: the edge a %s, the record a %s" % (room, direction, kind, end and end.get("way")))
-    return faults, others
+                faults.append("%s %s: the edge a %s, the record a %s" % (room, direction, kind, end and end.get("way")))
+    return faults
 
 
 def ground_faults(ends, rects, land_at):

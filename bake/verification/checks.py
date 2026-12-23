@@ -646,9 +646,8 @@ def verify_way_records(w, expect):
     def land_at(points):
         return land_samples.sample_drawn_many(w.fine(), cuts, box, points[:, 0] / CELL_UNITS, -points[:, 2] / CELL_UNITS)
 
-    faults, others = way_rules.kind_faults(w.edges()["edges"], ends)
-    expect(not faults, told("a way's kind is its edge's", faults), "way_kinds", len(faults))
-    expect.note("way_kinds", told("a way back of another kind than its edge", others))
+    faults = way_rules.kind_faults(w.edges()["edges"], ends)
+    expect(not faults, told("a way's kind is its edge's, at both its ends", faults), "way_kinds", len(faults))
     faults = way_rules.record_faults(ends, exits) + way_rules.no_exit(ends, exits)
     expect(not faults, told("every exit up or down has its way record", faults), "way_records", len(faults))
     faults = way_rules.ground_faults(ends, rects, land_at)

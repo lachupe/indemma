@@ -8,7 +8,7 @@
   "standing_houses": "a standing house off its door size (a scene of its own size also off its plan), on a pad in a river, or with a way down over one is a defect",
   "way_floors": "a room under a roof with a way whose materials.floor (what the way's style reads) and room_floors.json (what the game lays) differ on a laid stone floor draws ruts on stone or a bare way on earth: a defect",
   "way_records": "an exit up or down of the map with no way record, whose record leads to another room, or a way record where the map holds no exit (NO_EXIT) is a defect",
-  "way_kinds": "a way whose record holds another kind than its edge's is a defect",
+  "way_kinds": "a way, at either of its two ends, whose record holds another kind than its edge's is a defect",
   "ways_on_ground": "a way over the ground that ends off its two rooms or off the drawn land is a defect",
   "ways_stand": "a way drawn past its room's line, or with no foot and reach on a storey, is a defect",
   "ways_arrive": "a traveller arriving off the floor, in a way or far from the mouth is a defect",

@@ -302,13 +302,13 @@ class ShippedRecords(unittest.TestCase):
     def test_a_ways_kind_is_its_edges(self):
         edge = {"a": "1", "b": "2", "dir_a": "up", "dir_b": "down", "exit_a": True, "exit_b": True, "way": {"kind": "stairs"}}
         ends = {"1": {"up": {"way": "stairs"}}, "2": {"down": {"way": "trapdoor", "place": self.said(way_said="stairs")}}}
-        self.assertEqual(way_rules.kind_faults([edge], ends), ([], []))
+        self.assertEqual(way_rules.kind_faults([edge], ends), [])
         ends["2"]["down"]["place"] = self.said(way_said="trapdoor", way_kind="stairs")
-        self.assertEqual(way_rules.kind_faults([edge], ends), ([], []), "a pair whose kind the ground way took from the other end")
+        self.assertEqual(way_rules.kind_faults([edge], ends), [], "a pair whose kind the ground way took from the other end")
         ends["2"]["down"]["place"] = self.said(way_said="trapdoor")
-        self.assertEqual(way_rules.kind_faults([edge], ends), ([], ["2 down: the edge a stairs, the record a trapdoor"]))
+        self.assertEqual(way_rules.kind_faults([edge], ends), ["2 down: the edge a stairs, the record a trapdoor"])
         ends["1"]["up"]["way"] = "slope"
-        self.assertEqual(way_rules.kind_faults([edge], ends)[0], ["1 up: the edge a stairs, the record a slope"])
+        self.assertEqual(way_rules.kind_faults([edge], ends), ["1 up: the edge a stairs, the record a slope", "2 down: the edge a stairs, the record a trapdoor"])
 
     def ground(self, **change):
         way = dict({"a": (0.0, 1.0, -7.0), "b": (16.0, 4.0, -7.0), "lo": "1", "hi": "2", "rise": 3.0, "land": True}, **change)
