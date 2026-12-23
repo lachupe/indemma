@@ -1486,8 +1486,8 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     out.append('</div>' + nav(counts, live) + '</div></header><main class="shell">')
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
     out.append(panel("overview", [status_overview.service_line(board, now, wanted), *notes, machines(board, now),
-                                  status_overview.work(board, now),
                                   tickets_widget(board, OVERVIEW_KINDS, "ticket-states", "Ticket states"),
+                                  status_overview.work(board, now),
                                   status_overview.session_stats(board, now)]))
     bodies = {
         "acceptance": [for_you(board, now, live, for_user, unread, tags, blockers)],

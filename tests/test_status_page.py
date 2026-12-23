@@ -1022,7 +1022,7 @@ class Overview(unittest.TestCase):
         states = text.split('<section id="ticket-states"', 1)[1].split("</section>", 1)[0]
         self.assertEqual(re.findall(r'<th scope="row">([^<]+)</th>', states),
                          [status_board.KINDS[name] for name in status_page.OVERVIEW_KINDS])
-        order = [text.index(f'<section id="{name}"') for name in ("machines", "work", "ticket-states", "session-stats")]
+        order = [text.index(f'<section id="{name}"') for name in ("machines", "ticket-states", "work", "session-stats")]
         self.assertEqual(order, sorted(order))
 
     def test_session_stats_count_by_machine_and_state_without_naming_a_session(self):

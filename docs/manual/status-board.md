@@ -89,9 +89,9 @@ For an actionable message, use `say --request --to=coordinator "…"`; a hand-ov
 request handled on the page. Only the sender, recipient, designated coordinator or user can resolve it. Older messages
 retain their meaning and history; the tool does not guess whether their text promises completion.
 
-The overview holds four blocks: machine health and usage; the topics being worked on, one card per track and topic with
+The overview holds four blocks: machine health and usage; ticket states for fix, perf, map edit and bake; the topics being worked on, one card per track and topic with
 its tickets in work, their state (being coded, testing, waiting for a gate, waiting to land, baking, waits on the user)
-and since when, four shown and the rest folded; ticket states for fix, perf, map edit and bake; and session counts by
+and since when, four shown and the rest folded; and session counts by
 machine and state. No session is named there and nothing blocked is listed. **For you** collects what needs your input:
 questions from sessions, the tickets to look at, the questions to decide, and the blockers whose text says they wait on
 the user. A click there refreshes that tab alone (`GET /foryou`); its pictures load as small thumbnails the browser keeps.
@@ -284,7 +284,7 @@ sent reads **you**.
 
 | Tab | Shows |
 |---|---|
-| Overview (default) | machine cards, the topics being worked on, ticket states (fix, perf, map edit, bake), session counts |
+| Overview (default) | machine cards, ticket states (fix, perf, map edit, bake), the topics being worked on, session counts |
 | For you | questions from sessions (with an Answer button), each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk; the blockers that wait on your input |
 | Messages | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; **New message** and **Reply** open the send form in a window |
 | Landings | the tickets table; two queues side by side: *Without a bake* (planned no-bake packages, then hand-overs, oldest first) and *Bake* in two parts, *Next bake* (the packages the coordinator planned with a bake, `tools/status.py plan --bake`) and *Waiting* (bake hand-overs in no planned package), stacked on a narrow screen; then the machines under *Machines · what is running where*, each with its stats, its card of runs (each slot and what holds it, what runs without a slot, what waits and for what) and the packages queued on it; then the landed list with its per-day chart and marks (the machine it landed on, branches, tickets, how long the package took from its first start, how often it failed and was resumed, pictures); branch activity and coordinator runs below |
