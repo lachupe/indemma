@@ -363,7 +363,7 @@ Layout warnings are listed word for word. `tests/map_report_smoke.gd` (map) chec
 Nothing opens on the user's screen without asking. An off-screen capture runs under a virtual display, must be
 requested, and is named as off-screen in the report.
 - `tools/capture_console.gd` (FEAT.355): one boot takes a script of `#` commands, so one run makes many pictures:
-  `xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --fixed-fps 30 --script
+  `tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --fixed-fps 30 --script
   tools/capture_console.gd -- --map=MAP --out=DIR --capture-script=FILE` (or `--capture-inbox=DIR`, a live queue).
   A line `#view name:room:eyes|orbit|overview|side|outside|way|prop|look:...` is one picture; set-ups are `#hour`,
   `#season`, `#weather`, `#hud`, `#open`, `#mobs`, `#doors`, `#profile`. Every command is listed at the top of

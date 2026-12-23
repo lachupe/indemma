@@ -96,6 +96,7 @@ func visit_changed() -> void:
 	if port.connected() == _visited:
 		return
 	_visited = port.connected()
+	inspector.session_attached = _visited
 	set_process(_visited)
 	if _visited:
 		return

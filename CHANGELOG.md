@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — The closed character sheet is no longer redrawn every second.
+
+## 2026-12-23 — A release build no longer stops on leftover display locks or library stamps.
+
+## 2026-12-23 — After you put something into a container or put on a ring, the inventory window never takes out or off another thing of the same word: it waits until the list is read again.
+
 ## 2026-12-23 — A lantern's glow no longer hangs in the air as a white ball when the building in front of you turns see-through.
 
 ## 2026-12-23 — The crack in the bank under Tharbad's stone bridge can be seen again.
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — A first start compiles less ground shader code: the floors and the land no longer compile code they can never draw, with the same pictures.
 
 ## 2026-12-23 — Elven houses in the Grey Havens and Rivendell get their joined roofs.
-
-## 2026-12-23 — The roofs of elven houses end in a wall where the next house begins, and their eaves keep their shape from afar.
-
-## 2026-12-23 — Hazel and juniper shrubs far away look like whole shrubs again, not like loose shards.
-
-## 2026-12-23 — More of Bree's lanes are narrow, with the houses standing right up to them.

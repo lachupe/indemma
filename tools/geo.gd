@@ -22,7 +22,7 @@ extends SceneTree
 # hand layer, data/overlays/layout_hand.json. --json prints JSON on stdout; errors go to stderr. --no-header (Godot's
 # own, before --script) keeps the engine's first line off stdout, so that the JSON is all there is.
 # Exit codes: 0 done, 1 refused or failed, 2 a usage or load error. `render` runs tools/capture_console.gd in
-# a subprocess under xvfb-run only, and is refused (exit 1) where xvfb-run is missing: it never draws on the
+# a subprocess under tools/xvfb.sh only, and is refused (exit 1) where Xvfb is missing: it never draws on the
 # screen. `rekey` with no FILE rewrites every layer of the stack. `normalise SPACE [--dry-run]` makes a miniature a group
 # (`sselect SPACE`, `sdraw group`, applied with its journal, which undo takes back). `relax [X0 Y0 X1 Y1]
 # --select=KEYS|--space=ID|--area=NAME [--pin=KEYS] [--scale=S] [--keep-order=W] [--iterations=N] [--dry-run]` lays
