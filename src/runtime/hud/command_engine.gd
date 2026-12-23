@@ -48,8 +48,6 @@ const MAX_TEXT: int = 65536
 ## its command's reply matching it again).
 const FIRE_LIMIT: int = 10
 const FIRE_WINDOW_S: float = 2.0
-## The player's commands kept to tell their echo from MUME's lines.
-const ECHO_KEPT: int = 8
 const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map", EventNames.ROOT]
 const TELLER: String = "tell"
 const TELLERS: String = "tellers"
@@ -159,8 +157,6 @@ var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var _fired: Dictionary[String, PackedFloat64Array] = {}
 ## The keys of actions switched off by the fire bound this session.
 var _tripped: Dictionary[String, bool] = {}
-## The player's last commands sent (ECHO_KEPT): a heard line that is one of them is its echo.
-var _sent_recent: PackedStringArray = []
 ## A line of MUME's in progress (hear_output(): text after its last newline).
 var _partial: String = ""
 var fates := LineFates.new()
@@ -769,9 +765,6 @@ func _send(text: String) -> void:
 	if _text > MAX_TEXT:
 		_fail("More than %d characters from one line: stopped." % MAX_TEXT)
 		return
-	_sent_recent.append(CommandSink.one_line(text).strip_edges())
-	if _sent_recent.size() > ECHO_KEPT:
-		_sent_recent.remove_at(0)
 	if send.is_valid():
 		send.call(text)
 
@@ -1705,6 +1698,9 @@ func _listing(rule: String) -> String:
 		return "No %ss yet. %s" % [RULE_NAMES[rule], RULE_HINTS[rule]] + after
 	return "%ss:\n" % RULE_NAMES[rule] + "\n".join(lines) + after
 
+func forget_partial() -> void:
+	_partial = ""
+
 ## Terminal output of MUME's as it arrives (a chunk; `go_ahead` where it ends at a prompt): each whole line heard
 ## (hear()). What follows the last newline waits for the next chunk; at a go-ahead it is the prompt, which no action
 ## hears (powwow's #prompt is not here).
@@ -1719,15 +1715,11 @@ func hear_output(text: String, go_ahead: bool = false) -> void:
 		hear(plain)
 
 ## One line of MUME's: every action that is on and matches runs its commands, each run bounded as a typed line is.
-## Not while a command runs (the line is what it produced), not the player's own command echoed, and not a Gag
+## Not while a command runs (the line is what it produced), and not a Gag
 ## (those act on the Log: fate_of_entry()). Returns how many actions fired.
 func hear(raw: String) -> int:
 	var line: String = fates.clean(raw)
 	if line.is_empty() or _running > 0 or not listening.call():
-		return 0
-	var echoed: int = _sent_recent.find(line)
-	if echoed >= 0:
-		_sent_recent.remove_at(echoed)
 		return 0
 	_actions_built()
 	var fate: Dictionary = fates.evaluate_line(raw, "", false, {}, PackedStringArray(), false, true)
