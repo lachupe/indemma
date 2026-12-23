@@ -1,7 +1,7 @@
 ---
 id: "FIX.1181"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "A room grouped into a space keeps no world position 
 topic_plan: "self"
 fast_check: "an editor smoke of the grouping save"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
 landed: "3ab41db6dc67 2026-12-23"
 landed_work: "ab81e8e34c24"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "80694f9db5c7", "verdict": "land", "check": ["space_verbs_smoke"], "source": "<storage>/topics/bugfixing-1223/review-edit.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "3ab41db6dc67 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 80694f9db5c7, the work is ab81e8e34c24) \u00b7 planned: scenario \u00b7 A room grouped into a space keeps no world position line in the saved overlay"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "ab81e8e34c24", "verdict": "land", "check": ["space_verbs_smoke"], "source": "<storage>/topics/bugfixing-1223/review-edit.md; the reviewer judged 80694f9db5c7, and the ticket's commits in ab81e8e34c have the same git patch-id (compared by the Bugfixing session)", "landed": "3ab41db6dc67 2026-12-23", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-23"
 ---
 
 # FIX.1181 — Editor: a room grouped into a space keeps its old world position line in the user's overlay
@@ -54,4 +53,15 @@ Updated: 2026-12-16 CET. Next action: find where the editor creates a space and 
 - verdict: land
 - check: space_verbs_smoke
 - source: <storage>/topics/bugfixing-1223/review-edit.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-23 · ab81e8e34c24 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: ab81e8e34c24
+- verdict: land
+- check: space_verbs_smoke
+- source: <storage>/topics/bugfixing-1223/review-edit.md; the reviewer judged 80694f9db5c7, and the ticket's commits in ab81e8e34c have the same git patch-id (compared by the Bugfixing session)
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
