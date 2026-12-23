@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "5047 north shows its hand-lined pieces"}
+topic_plan: "self"
+fast_check: "test_side_hand.py"
+deep_check: "landing gate"
 ---
 
 # FIX.1548 — A hand-lined side near a town footprint is left bare by the interface rule (5047 north, the old castle's ruined wall)
