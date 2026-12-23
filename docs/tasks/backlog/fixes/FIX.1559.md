@@ -10,11 +10,12 @@ verification: {"measurement": "the floors solve on the landed inputs gives fores
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_shores"
 deep_check: "the next bake's step 5 and a look at room 266 and its neighbours"
-implementers: ["Bake", "d869c508-761f-535d-9205-e0d6efccbc04"]
 stage: "in-progress"
 branch: "fix/bank-under-walked-way-1223"
 worktree: "mume3d-bakefaults"
 assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakefaults", "branch": "fix/bank-under-walked-way-1223", "started": "2026-12-23T12:12:08Z"}
+implementers: ["Bake", "d869c508-761f-535d-9205-e0d6efccbc04", "fixer agent a3f194ec"]
+review: {"reviewer": "review agent ad986c13, solved it again on the real inputs", "model": "Opus", "day": "2026-12-23", "sha": "035a4d331c", "verdict": "land", "check": ["test_shores.py"], "source": "<storage>/bake-review-1221/checks/morning/REVIEW-NEXT-FINAL.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # FIX.1559 — A river lifts the forest beside room 96 by almost 4 units: a bank must not raise land that a walked way places
@@ -57,3 +58,14 @@ Blockers / unverified: no bake and no picture: how the falls at 266 and its nort
 ## Beside this ticket, not cured here
 
 Hill face 542 to 539 presses the trail: 542 is held at 18.59, so 539 is pressed to 16.64 (story 25.42) and pulls 540, 97, 95 down; the landed steep 96 (3.06) comes from it; whether 542 or the face is wrong is not studied. 7627-7628 grows from 3.04 to 4.81 over the 4.6 cap under the new limit, and 7624-7625 from 2.44 to 3.56; both untouched by this cure.
+
+## Independent review 2026-12-23 · 035a4d331c · review agent ad986c13, solved it again on the real inputs
+
+- reviewer: review agent ad986c13, solved it again on the real inputs
+- model: Opus
+- day: 2026-12-23
+- sha: 035a4d331c
+- verdict: land
+- check: test_shores.py
+- source: <storage>/bake-review-1221/checks/morning/REVIEW-NEXT-FINAL.md
+- recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
