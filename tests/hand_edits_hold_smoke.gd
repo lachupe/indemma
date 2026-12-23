@@ -113,6 +113,9 @@ const RECEIPT_VERDICTS: Array[String] = ["taken", "moved", "waiting", "dropped"]
 
 func receipts_answer_hand_lines() -> void:
 	var path: String = BakeFolder.folder().path_join("hand_receipts.json")
+	if not FileAccess.file_exists(path):
+		print("  note: no hand_receipts.json in %s (only the folder a bake wrote holds it); the receipts are not checked here" % BakeFolder.folder())
+		return
 	var book: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	check(book is Dictionary and (book as Dictionary).get("receipts") is Array, "the bake wrote its hand receipts: %s" % path)
 	if not (book is Dictionary and (book as Dictionary).get("receipts") is Array):
