@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-d5"
 verification: {"test": "test_audio_no_game_text.py and fight_sounds_smoke pass"}
 topic_plan: "self"
 fast_check: "tests/test_audio_no_game_text.py"
 deep_check: "fight_sounds_smoke"
+implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
+stage: "in-progress"
+branch: "fix/audio-game-text-1223"
+worktree: "mume3d-sound"
+assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "fix/audio-game-text-1223", "started": "2026-12-23T19:03:51Z"}
 ---
 
 # FIX.1593 — Creature idle cries hold MUME's position words in the audio code: test_audio_no_game_text is red on main
