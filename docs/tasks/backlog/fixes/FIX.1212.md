@@ -1,7 +1,7 @@
 ---
 id: "FIX.1212"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,12 @@ verification: {"test": "tests/test_land_package.py passes, with the clean-merge 
 topic_plan: "self"
 fast_check: "tests/test_land_package.py: a clean merge with stale lists is regenerated, a resume merges main first"
 deep_check: "The next multi-branch package lands without a merge-artifact red"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "3b1afde87d6d 2026-12-22"
 proven: "58274cf776d8 2026-12-22 test_fact_owners.py,test_land_package.py,test_tiers_declared.py"
 proof_landing: "3b1afde87d6d 2026-12-22"
-stage: "live"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1212"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_land_package.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "3b1afde87d6d 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1212 — A bake package merge regenerates the shared generated lists, and a resume merges origin/main first
@@ -58,3 +58,14 @@ Blockers / unverified: none
 ## Note 2026-12-21
 
 2026-12-21: branch fix/1212-package-merge-1221 @ 93cb019bee pushed. land_package.sh: merge_one, regenerate_lists (tiers --write, facts table --write), resume merges origin/main first, --bake-manual refused when main brings commits. Ran tests.test_land_package (22 OK; the clean-merge facts test red on the old script), test_tiers_declared, test_fact_owners, test_tools_conventions, test_gate_syntax, test_file_sizes, test_write_guard, test_adr_index: OK. No Godot needed. Waits: the next real multi-branch package.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_land_package.py
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
