@@ -101,7 +101,7 @@ class OnePlacer(unittest.TestCase):
                   "clear_of_rooms": "bake/ways/room_clear.py", "shell_placed": "bake/ways/shell_ways.py", "moved_against": "bake/ways/way_lean.py",
                   "stand_free": "bake/ways/way_lean.py", "wall_depths": "bake/ways/wall_depths.py", "placed_own": "bake/ways/placed_ways.py",
                   "one_drawer": "bake/ways/placed_ways.py", "drawer_rank": "bake/ways/placed_ways.py", "column_under": "bake/ways/way_columns.py",
-                  "lean": "bake/ways/way_lean.py", "ledge_course": "bake/ways/ledge_course.py",
+                  "lean": "bake/ways/way_lean.py", "lanes_up": "bake/ways/ledge_course.py", "leg_walks": "bake/ways/ledge_course.py",
                   "zigzag": "bake/ways/ledge_course.py", "land_stages": "bake/ways/ground_between.py",
                   "model_ends": "bake/ways/ground_ends.py", "deck_ladder": "bake/ways/deck_ends.py",
                   "beside_ends": "bake/ways/deck_ends.py", "bank_side": "bake/ways/deck_ends.py", "deck_mode": "bake/ways/deck_ends.py",
@@ -133,7 +133,7 @@ class OnePlacer(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(ROOT, "bake", "vertical_ways.py")))
 
     def test_only_the_bake_decides_a_course_whole(self):
-        whole = re.compile(r"\bGroundLedges\.(seated_whole|ledge_whole)\(")
+        whole = re.compile(r"\bGroundLedges\.(against_face|ledge_whole|leg_walks|planned)\(")
         found = hits("src", ".gd", whole) + hits("bake", ".gd", whole) \
             + hits("tools", ".gd", whole, ("tools/found_gd/ground/ground_ways.gd",))
         self.assertEqual(found, [])
@@ -190,7 +190,7 @@ class Records(unittest.TestCase):
         store = Store(os.path.join(folder.name, "pieces.sqlite"))
         self.addCleanup(store.close)
         with store.tx() as tx:
-            way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}}, {})
+            way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}})
             tx.set_step(way_pieces.BY, "ran")
         given = way_records.read(seated_path)
         shell = way_records.taken(store, "shell")
@@ -267,7 +267,7 @@ class Records(unittest.TestCase):
         store = Store(store_path)
         self.addCleanup(store.close)
         with store.tx() as tx:
-            way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {}, {})
+            way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {})
             tx.set_step(way_pieces.BY, "ran")
             tx.put(way_receipts.SEAT_FIELD, way_receipts.PATHS, {}, "test")
         hand_receipts.put_book(store, hand_receipts.new_book(), hand_receipts.SIDES)
@@ -281,7 +281,7 @@ class Records(unittest.TestCase):
 
 
 class ShippedRecords(unittest.TestCase):
-    """The rules the verify's check `way_records` (step 10, bake/verification/way_rules.py) holds the shipped records to, on made-up records;
+    """The rules the verify's check `way_records` (step 8y, bake/verification/way_rules.py) holds the shipped records to, on made-up records;
     the ways' spots, columns and supports are tests/test_way_arrive.py's, test_way_columns.py's and test_way_supports.py's."""
     RECTS: ClassVar = {"1": [-0.5, -0.5, 1.0, 1.0, 1.0], "2": [0.5, -0.5, 1.0, 1.0, 1.0]}
 

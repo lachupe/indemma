@@ -7,15 +7,16 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import house_drawers  # noqa: E402
 
 from bake.edges import plots  # noqa: E402
 from bake.shared import game_file, mapxml  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT  # noqa: E402
 
+ROOT = Path(store_paths.ROOT)
 ROOF_CODE = ROOT / "src" / "runtime" / "rooms" / "map_roof.gd"
 RAISED = "fornost_crowns.json"
 CROWNS = ("bree_crowns.json", "fornost_crowns.json", "elven_roofs.json")

@@ -39,6 +39,7 @@ import numpy as np
 
 from bake.inputs.spaces import off_storeys
 from bake.inputs import ring_course
+from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid, side_key
@@ -332,6 +333,16 @@ def uncovered(low, high, spans):
     return left
 
 
+def keep_own_inside(rest):
+    """A built wall back to back with a cave's rock is the inner surface of the room that built it, as on an edge the two share (kit_face.one_wall()):
+    the edge step gave each its wall on an edge of its own, so neither knows of the other until the stretch joins them."""
+    rock = {to: rest["kit_" + to].get("family") == "natural" for to in "ab" if rest.get("kit_" + to)}
+    if sorted(rock.values()) == [False, True]:
+        built = "a" if rock["b"] else "b"
+        if rest["kit_" + built].get("built"):
+            rest["kit_" + built] = dict(rest["kit_" + built], inner=True)
+
+
 def rest_edge(key, line, low, high, faces_left):
     """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
     faces a and b."""
@@ -343,6 +354,7 @@ def rest_edge(key, line, low, high, faces_left):
         for name in ("kit", "closure", "outdoors"):
             if face.get(name + "_" + f) is not None:
                 rest[name + "_" + to] = face[name + "_" + f]
+    keep_own_inside(rest)
     kit = rest.get("kit_a") or rest.get("kit_b")
     if kit:
         rest["side_kit"] = kit.get("face_kit")
@@ -620,7 +632,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     if not frames:
         return []
     ids = {rid for f in frames.values() for rid in f["rooms"]}
-    base = pw.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, None, land_dir)
+    base = pw.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, None, landform_field.hill_of(land_dir))
     base["town_edge"] = side_city.town_edges(map_path, overlays_dir) if town is None else town
     base["over"] = side_small.table_over(table)
     base["buildings"] = side_small.table_buildings(table)
@@ -943,7 +955,8 @@ def held_rows(result, framed, edges, dropped=None, ringed=frozenset()):
     the ring's (`ringed`), the ground easing across (`eased`), an exit to a room the map lacks (`no_destination`), the land pass's own
     (`why`: small_room ...), the composed record's, its twin's row (`twin`), and for a way
     with no composed record, nothing to stand in it or nothing left standing once laid (its course cleared for the way, its frame a way-in
-    model's), `open` (open ground: the yard before a hut's door, a fall's edge, a through-way over water). A closed side with none of these gets no row: tests/test_side_rows.py names it.
+    model's), `open` (open ground: the yard before a hut's door, a fall's edge, a through-way over water). A closed side with none of these gets no row:
+    the check `side_rows` of release step 7sy names it.
     FIX.799 E4: `kit_client` (a face "the room's kit builders keep") is no reason: a way's face no pass lays is `open`, a closed side no pass
     lays fails T0 (result["failures"]), never a hold the client stands down for."""
     rs = [result] + [f["result"] for f in framed]

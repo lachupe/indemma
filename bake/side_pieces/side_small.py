@@ -656,7 +656,7 @@ def virtual(P, g, s):
     lv = g.L / s
     mx, my = g.xy(g.L / 2.0, 0.0)
     p, q = (mx - g.dx * lv / 2.0, my - g.dy * lv / 2.0), (mx + g.dx * lv / 2.0, my + g.dy * lv / 2.0)
-    return P.Geo(g.key, p, q, (g.nx, g.ny), g.lo / s, g.hi / s, g.course, g.lo_t / s, g.lo_t / s + lv, g.forward)
+    return P.Geo(g.key, p, q, (g.nx, g.ny), g.lo / s, g.hi / s, g.course, g.lo_t / s, g.lo_t / s + lv, g.forward).seen(g.look)
 
 
 def in_units(P, g, gv, rec, s):
@@ -705,6 +705,10 @@ class Scaled:
         the scale (a side standing level at its floor keeps the depth of the water over the land under it: in_water() reads the same, T9)."""
         RX, RY = self.real(X, Y)
         return self.at(X, Y) + (self.ground.water_at(RX, RY) - self.ground.at(RX, RY)) / self.s
+
+    def cut_span(self, X, Y):
+        low, high = self.ground.cut_span(*self.real(X, Y))
+        return self.z0 + (low - self.mid) / self.s, self.z0 + (high - self.mid) / self.s
 
     def cut_at(self, X, Y):
         return self.ground.cut_at(*self.real(X, Y))
@@ -840,6 +844,12 @@ def room_units_side(P, world, e, g, rec, ground, near):
     return gv, rv, land, own
 
 
+def ways_beside(world, e, g, gv, near, s):
+    """The ways of other rooms at side `g` of edge `e` that its course does not clear (in_way() False) though they are drawn with it, on its
+    room-unit side `gv`."""
+    return [grown(g, gv, w, s) for w in near if w["key"] != g.key and not in_way(world, e, w, g) and not way_unseen(world, e, w)]
+
+
 def kit_index(P, ways):
     """side_pieces' corridor index (by cell) of `ways`."""
     index = {}
@@ -881,8 +891,14 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     ps, _ = P.stand_across(gv, land, ps, counts)
     ps, _ = P.clear_ways(ps, own, land)
     ps, _ = sw.out_of_water(ps, land)
+    floor = P.rise.floor_of(world, e)
+    floor = None if floor is None else land.z0 + (floor - land.z0) / s
+    ps, _ = P.clear_ways(P.rise.raised(P, gv, ps, land, floor), own, land)
+    beside = ways_beside(world, e, g, gv, near, s)
+    doorway = P.exempt_spans(gv, [w for w in beside if crosses(gv, w)]) if "entrance" in rec else []
     ps, left = (ps, 0.0) if fr.free_arch(rec) else \
-        P.close_side(gv, rng, main, ps, land, own, counts, sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else [], rec.get("by") == "hand")
+        P.close_side(gv, rng, main, ps, land, own, counts, (sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else []) + doorway,
+                     rec.get("by") == "hand", None, floor, beside)
     ps = P.stack_walls(gv, ps)
     ps, _ = sw.out_of_water(ps, land)
     if gaps is not None:
@@ -1004,7 +1020,7 @@ def deck_spans(bridges, e, g):
     return out
 
 
-def emptied(P, g, rec, kind, ground, counts):
+def emptied(P, g, rec, kind, ground, counts, floor=None, k=1.0):
     """The pieces of a small room's side whose own pieces all fell (FEAT.210, 297 the Nan Duin's river edges; the study of 2026-11-11, cause B):
     the shore's fine course on the side's line, each piece moved to the dry land of its band (side_water.nudge_dry()), as a full side whose
     band lies under water (S4b B7). [] where the land closes it or no piece finds dry footing."""
@@ -1013,12 +1029,12 @@ def emptied(P, g, rec, kind, ground, counts):
     rng = random.Random(P.seed_of(g.key, "emptied"))
     ps = P.sw.nudge_dry(g, P.lay_course(g, rng, rec.get("fine") or kind if (rec.get("fine") or kind) in P.SPEC else P.DEFAULT_KIND, 0.0, g.L), ground, counts)
     ps, _ = P.stand(ground, ps)
-    ps, _ = P.sw.out_of_water(ps, ground)
+    ps, _ = P.sw.out_of_water(P.rise.raised(P, g, ps, ground, floor, k), ground)
     counts["small_emptied_relaid"] += 1 if ps else 0
     return ps
 
 
-def settle(P, g, rec, laid, kind, ground, counts):
+def settle(P, g, rec, laid, kind, ground, counts, floor=None, k=1.0):
     """A small room's side as side_pieces.run() keeps it: (pieces, how). A closed side whose own pieces all fell runs the full side's chain (K2):
     the shore's course on its dry line (emptied()); else `land` where the land closes it, `water` where the water covers its whole line, else
     `small_room`. A way's empty side keeps `small_room` (its doorway is the room's). `how` "" where pieces stand."""
@@ -1026,7 +1042,7 @@ def settle(P, g, rec, laid, kind, ground, counts):
         return laid, ""
     if "entrance" in rec or "blocker" not in rec:
         return [], "small_room"
-    laid = emptied(P, g, rec, kind, ground, counts)
+    laid = emptied(P, g, rec, kind, ground, counts, floor, k)
     if laid:
         return laid, ""
     return [], "land" if P.sb.land_closes(P, g, ground) else "water" if P.sw.wholly_wet(g, ground) else "small_room"

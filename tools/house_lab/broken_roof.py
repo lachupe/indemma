@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 from typing import NamedTuple
 
 from bake.edges import plots
 from bake.room_rules.side_records.kit_house import HALF, HOLED
 from tools.house_lab import hull as H
-from tools.house_lab import parts as P
 
 BAND = 0.75
 CLEAR, FROM_CHIMNEY, FROM_END = 1.0, 0.6, 2.4
@@ -56,9 +56,9 @@ class Gap(NamedTuple):
 
 def straw(shape: list[tuple[float, float]]) -> list[tuple[tuple[float, float], tuple[float, float]]]:
     lines = [tuple(0.5 * v for v in shape[0])]
-    lines += [tuple(1.3 * (a + b) / 2 for a, b in zip(over, under, strict=True)) for over, under in zip(shape, shape[1:], strict=False)]
+    lines += [tuple(1.3 * (a + b) / 2 for a, b in zip(over, under, strict=True)) for over, under in pairwise(shape)]
     lines.append(tuple(0.5 * v for v in shape[-1]))
-    return [((over[0], under[0]), (over[1], under[1])) for over, under in zip(lines, lines[1:], strict=False)]
+    return [((over[0], under[0]), (over[1], under[1])) for over, under in pairwise(lines)]
 
 
 def shingled(shape: list[tuple[float, float]]) -> list[tuple[tuple[float, float], tuple[float, float]]]:
@@ -165,8 +165,8 @@ class BrokenRoof:
         ridge = sum(line[0] for line in lines.values()) / 2
         gaps = []
         for side, line in lines.items():
-            joints = [ridge, *((a + b) / 2 for a, b in zip(line, line[1:], strict=False)), line[-1]]
-            edges = list(zip(joints, joints[1:], strict=False)) if self.straw else [(at, at) for at in line]
+            joints = [ridge, *((a + b) / 2 for a, b in pairwise(line)), line[-1]]
+            edges = list(pairwise(joints)) if self.straw else [(at, at) for at in line]
             bands = [Band(reach * i / count, reach * (i + 1) / count, *((edge, (gone, gone)) if end else ((gone, gone), edge))) for i, edge in enumerate(edges)]
             gaps.append(Gap(side, tuple(bands)))
         return gaps
@@ -311,7 +311,7 @@ class BrokenRoof:
 
     def lay_board(self) -> None:
         r, b = self.range, self.roof.b
-        inset = float(P.WALL_DEPTH) / 2
+        inset = float(self.roof.m.wall_depth) / 2
         poly = self.roof.poly(float(r.u0) + inset, float(r.u1) - inset, float(r.v0) + inset, float(r.v1) - inset)
         top = r.top - BOARD_DOWN
         self.add("dark-board", "dark_board", "a dark board shuts a broken roof until its room is known", H.column(poly, (top - BOARD_THICK, 0.0, 0.0), [(top, 0.0, 0.0)]))

@@ -53,7 +53,7 @@ signal changed(key: String)
 ## entry for stuff the automatic examination is doing"): "Examined a stray dog (new; 981 known)", "Updated a woman:
 ## description, 2 rooms", "Model for a stray dog: wolf (was human)", and at each save "Mobs saved: 1 new, 3 updated"
 ## in place of the bare "wrote N entries". The session writes them to the full stream (SessionController).
-signal noted(text: String)
+signal noted(text: String, kind: String)
 ## A creature whose own parts this install changed, once they are saved in local_path: `entry` in the shipped file's
 ## shape (own_entry()); FindsShare sends it as an `update` record (FEAT.417).
 signal learned(key: String, entry: Dictionary)
@@ -383,10 +383,10 @@ func flush_notes() -> void:
 	var updated: Array = _updated.keys().filter(func(key: String) -> bool: return not key in _new_keys)
 	if _new_keys.size() + updated.size() <= NOTE_EACH:
 		for key: String in _new_keys:
-			noted.emit("Seen %s (new; %d known)" % [shown_name(key), mobs.size()])
+			noted.emit("Seen %s (new; %d known)" % [shown_name(key), mobs.size()], "creature.seen")
 		for key: String in updated:
-			noted.emit("Updated %s: %s" % [shown_name(key), ", ".join(_updated[key] as PackedStringArray)])
-	noted.emit("Mobs saved: %d new, %d updated" % [_new_keys.size(), updated.size()])
+			noted.emit("Updated %s: %s" % [shown_name(key), ", ".join(_updated[key] as PackedStringArray)], "creature.updated")
+	noted.emit("Mobs saved: %d new, %d updated" % [_new_keys.size(), updated.size()], "creature.saved")
 	_new_keys.clear()
 	_updated.clear()
 
@@ -764,7 +764,7 @@ func assign(key: String, archetype: String, model: String = "") -> void:
 	own["model"] = choice
 	mobs[filed] = own
 	noted.emit("Model for %s: %s (was %s)" % [shown_name(filed), str(choice.get("archetype", choice.get("model", "?"))),
-		str(before.get("archetype", before.get("model", "automatic")))])
+		str(before.get("archetype", before.get("model", "automatic")))], "creature.model")
 	_index[filed] = filed
 	touch(filed)
 
@@ -866,7 +866,7 @@ func record_examined(key: String, command: String, word: String, text: String) -
 	mobs[filed] = own
 	_index[filed] = filed
 	if had.is_empty():
-		noted.emit("Examined %s (new; %d known)" % [shown_name(filed), mobs.size()])
+		noted.emit("Examined %s (new; %d known)" % [shown_name(filed), mobs.size()], "creature.examined")
 	else:
 		if str(examined.get("description", "")) != had:
 			note_update(filed, "description")

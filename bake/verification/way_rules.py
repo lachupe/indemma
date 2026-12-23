@@ -354,6 +354,22 @@ def unstaged(row, cut=None, shells=(), free=None):
     return out
 
 
+def door_parts(sides):
+    """{what is missing: [edge key and leaf]} of the ways through a side (way_records.sides()): a leaf with no wall on one of its faces, with
+    no frame, a door with no leaf."""
+    out = {"door leaves with no wall on a face": [], "door leaves with no frame": [], "doors with no leaf": []}
+    for key, row in sorted(sides.items()):
+        leaf = (row.get("leaf") or {}).get("kind") or "none"
+        if leaf == "none":
+            out["doors with no leaf"] += [key] if row.get("kind") == "door" else []
+            continue
+        if any((face.get("wall") or "none") == "none" for face in (row.get("faces") or {}).values()):
+            out["door leaves with no wall on a face"].append("%s %s" % (key, leaf))
+        if ((row.get("frame") or {}).get("kind") or "none") == "none":
+            out["door leaves with no frame"].append("%s %s" % (key, leaf))
+    return out
+
+
 def drifted(decided, carried, shells=()):
     """The side ways whose row the edge step decided and the ways file carries otherwise, or that only one of the two files holds."""
     a, b = way_records.sides({"sides": decided}), way_records.sides({"sides": carried})

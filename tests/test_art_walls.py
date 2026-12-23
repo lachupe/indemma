@@ -145,8 +145,9 @@ class TheWall(unittest.TestCase):
             with tempfile.TemporaryDirectory() as folder:
                 with open(os.path.join(folder, "side_pieces.bin"), "wb") as handle:
                     handle.write(b"-")
-                shipped = mock.Mock(folder=folder, edges=lambda edges=edges: {"edges": edges})
-                with mock.patch.object(side_pieces_file, "of_bytes", return_value=(header, rows)):
+                shipped = checks._World(folder)
+                with mock.patch.object(shipped, "edges", return_value={"edges": edges}), \
+                        mock.patch.object(side_pieces_file, "of_bytes", return_value=(header, rows)):
                     checks.verify_art_walls(shipped, lambda ok, _told, name, count, asked=asked: asked.append((bool(ok), name, count)))
             self.assertEqual(asked, [(not wanted, "art_walls", len(wanted))])
 

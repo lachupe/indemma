@@ -52,5 +52,23 @@ func run() -> void:
 		if not is_zero_approx(float(row.get("rise", 0.0))):
 			check(absf(float(row["base_over_floor"])) <= 0.3 and float(row["land_over_base"]) <= 0.5, "%s %s (%s): its base stands on the ground the bake laid at its row's rise %s: %s over it, land %s over the base" % [
 				row["room"], row["dir"], row["space"], row["rise"], row["base_over_floor"], row["land_over_base"]])
+	towns_alone(loaded["catalogue"], loaded["overlay"])
 	print("building_fronts_smoke: %s" % JSON.stringify(counts, "", true))
 	end_test(1 if failed else 0)
+
+func towns_alone(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
+	var towns: int = 0
+	for id: StringName in SpaceRead.space_ids(catalogue.layout):
+		var way: Dictionary = catalogue.layout.front_way(id)
+		if way.is_empty() or str(BuildingFront.of(catalogue, way).get("piece", "")) != BuildingFront.CITY:
+			continue
+		towns += 1
+		var made := LocalSpaceRoot.new()
+		root.add_child(made)
+		made.configure(catalogue, overlay, id, buildings, Vector3i.ZERO, MapLayout.WORLD)
+		var icons: int = made.get_children().filter(func(child: Node) -> bool: return child is PortalIcon).size()
+		check(icons == 1, "%s %s (%s): a town drawn as its model stands alone, no arch before it: %d models" % [way["room"], way["dir"], id, icons])
+		made.free()
+	check(towns > 0, "the map has towns drawn as their model to measure")

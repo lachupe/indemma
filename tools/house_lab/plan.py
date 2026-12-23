@@ -461,7 +461,7 @@ def _faces(line: Line, kit: P.Kit) -> tuple[str, str, str, str]:
 
 def _door_rows(b: Builder, line: Line, seg: Segment, door: Door, base: float, state: str, o: P.Opening) -> dict:
     part = P.PARTS[seg.part]
-    depth, proj = float(P.WALL_DEPTH), (float(part.projection[0]) if line.kind == "exterior" else 0.0)
+    depth, proj = float(b.m.wall_depth), (float(part.projection[0]) if line.kind == "exterior" else 0.0)
     mid = float(seg.start + seg.end) / 2
     c0, c1 = mid - float(o.clear) / 2, mid + float(o.clear) / 2
     clear, head = float(o.clear), float(o.head)
@@ -625,7 +625,7 @@ def _wall_framing(b: Builder, line: Line, result: Fit, doors: dict, table: dict)
 
 
 def _carries(b: Builder, line: Line) -> bool:
-    x, z = b.run_point(line, float(line.length) / 2, -float(P.WALL_DEPTH))
+    x, z = b.run_point(line, float(line.length) / 2, -float(b.m.wall_depth))
     return any(r.storey == line.storey + 1 and r.x0 <= x <= r.x1 and r.z0 <= z <= r.z1 for r in b.rooms.values())
 
 
@@ -758,7 +758,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
         raise ValueError(f"{key}: {seg.part} has no variant {variant} (has {', '.join(part.variants)})")
     source = {"run": line.name, "interval": [float(seg.start), float(seg.end)], "part": seg.part, "from": seg.source,
               "rule": "reserved aperture" if part.opening else ("fill bay" if part.length else "residual infill")}
-    depth, skin, top = float(P.WALL_DEPTH), float(P.SKIN), b.ceiling(line.rooms, storey) - base
+    depth, skin, top = float(b.m.wall_depth), float(P.SKIN), b.ceiling(line.rooms, storey) - base
     outer, outer_part, inner, inner_part = _faces(line, b.kit)
     b.markers.append({"key": f"{key}/joint", "kind": "joint", "at": b.world(*_xyz(b.run_point(line, float(seg.start), 0.0), base))})
     b.add(f"{key}/anchor", seg.part, "anchor", "anchor", "walls", source,
@@ -902,7 +902,7 @@ def _trimmed(box, b: Builder, part: str, lintel: str, span: tuple, heights: tupl
 
 def _sole(b: Builder, line: Line, t: float) -> float:
     if line.kind == "exterior":
-        x, z = b.run_point(line, t, -float(P.WALL_DEPTH) / 2)
+        x, z = b.run_point(line, t, -float(b.m.wall_depth) / 2)
         return b.floor_at(line.rooms, line.storey, x, z)
     return max([b.floor(k) for k in line.rooms if k in b.rooms] or [line.storey * float(P.LEVEL)])
 
@@ -912,7 +912,7 @@ def _crossing(b: Builder, line: Line, key: str, c0: float, c1: float, base: floa
     n = round(rise / float(P.RISER))
     if n == 0 or line.kind == "exterior":
         return
-    depth, tread = float(P.WALL_DEPTH), float(P.TREAD)
+    depth, tread = float(b.m.wall_depth), float(P.TREAD)
     low = 1.0 if b.floor(line.rooms[1]) < b.floor(line.rooms[0]) else -1.0
     face = 0.0 if low > 0 else -depth
     rule = dict(source, rule="steps across a split level")
@@ -959,11 +959,11 @@ def _soffit(low: float, h0: float, s: float) -> float:
     return low + h0 * (1 - math.sqrt(max(0.0, 1 - (1 - s) ** 2)))
 
 
-def stair_plan(stair: Stair, t0: float, t1: float, high: float, low: float) -> StairPlan:
+def stair_plan(stair: Stair, t0: float, t1: float, high: float, low: float, wall_depth: float) -> StairPlan:
     n = round((high - low) / float(P.RISER))
     riser, tread, landing, cheek = float(P.RISER), float(P.TREAD), float(P.LANDING), float(P.CHEEK)
     if stair.form == "axial":
-        w = float(stair.width) or t1 - t0 - 2 * float(P.WALL_DEPTH)
+        w = float(stair.width) or t1 - t0 - 2 * wall_depth
         c0 = (t0 + t1 - w) / 2
         walk_t = (c0 + cheek, c0 + w - cheek)
         steps, at = [], 0.0
@@ -1065,8 +1065,8 @@ STAIR_PARTS = {"tread": "", "landing": "stair_landing", "arch": "stair_arch", "c
 
 def _stair(b: Builder, line: Line, stair: Stair, t0: float, t1: float, low: float, high: float) -> tuple[float, float]:
     sign = 1.0 if b.floor(line.rooms[1]) < b.floor(line.rooms[0]) else -1.0
-    face = 0.0 if sign > 0 else -float(P.WALL_DEPTH)
-    plan = stair_plan(stair, t0, t1, high, low)
+    face = 0.0 if sign > 0 else -float(b.m.wall_depth)
+    plan = stair_plan(stair, t0, t1, high, low, float(b.m.wall_depth))
     key = f"stair/{stair.upper}/{stair.lower}"
     pier = next((P.COLUMNS[r.columns] for r in (b.rooms[stair.lower], b.rooms[stair.upper]) if r.columns), b.kit.posts["cross"])
     source = {"run": line.name, "interval": [0.0, float(line.length)], "part": "stair", "stair": key,
@@ -1114,7 +1114,7 @@ def _open(b: Builder, line: Line, result: Fit, seam: bool, stair: Stair | None =
     base = b.floor_under(line.rooms, line.storey)
     rise = _sole(b, line, 0.0) - base
     t0, t1 = float(line.ends[0].margin), float(line.length - line.ends[1].margin)
-    top, header, depth = b.ceiling(line.rooms, line.storey) - base, float(P.HEADER), float(P.WALL_DEPTH)
+    top, header, depth = b.ceiling(line.rooms, line.storey) - base, float(P.HEADER), float(b.m.wall_depth)
     source = {"run": line.name, "interval": [0.0, float(line.length)], "part": "open_passage", "rule": "open passage"}
     b.add(f"{line.name}/0-{float(line.length):g}/anchor", "open_passage", "anchor", "anchor", "walls", source,
           _xyz(b.run_point(line, float(line.length) / 2, 0.0), base), (float(line.length), 0.0, 0.0), line.yaw,
@@ -1294,8 +1294,10 @@ def _open_seam(lines: list[Line], by_key: dict[str, Room], a: str, c: str) -> Li
                  and by_key[a].hall and by_key[a].hall == by_key[c].hall), None)
 
 
-def stair_wrong(rooms: list[Room], lines: list[Line], stairs: tuple[Stair, ...]) -> list[Diagnostic]:
+def stair_wrong(rooms: list[Room], lines: list[Line], stairs: tuple[Stair, ...],
+                family: str = P.DEFAULT_FAMILY) -> list[Diagnostic]:
     out = []
+    depth = float(P.MEASURES[family].wall_depth)
     by_key = {r.key: r for r in rooms}
     for s in stairs:
         name = f"stair/{s.upper}/{s.lower}"
@@ -1310,9 +1312,9 @@ def stair_wrong(rooms: list[Room], lines: list[Line], stairs: tuple[Stair, ...])
         t0, t1 = float(line.ends[0].margin), float(line.length - line.ends[1].margin)
         low = by_key[s.lower]
         high = float(low.storey * P.LEVEL - by_key[s.upper].drop)
-        plan = stair_plan(s, t0, t1, high, float(low.storey * P.LEVEL - low.drop))
+        plan = stair_plan(s, t0, t1, high, float(low.storey * P.LEVEL - low.drop), depth)
         across = float(low.z1 - low.z0) if line.yaw % 180 == 0 else float(low.x1 - low.x0)
-        room = across - 2 * float(P.WALL_DEPTH)
+        room = across - 2 * depth
         r0, r1, deep = plan.reach
         if r0 < t0 - 1e-6 or r1 > t1 + 1e-6 or deep > room + 1e-6 or plan.walk_width < float(P.TREAD) - 1e-6:
             out.append(Diagnostic("stair_too_long", name, P.q(0), line.length, "floor",
@@ -1321,7 +1323,8 @@ def stair_wrong(rooms: list[Room], lines: list[Line], stairs: tuple[Stair, ...])
     return out
 
 
-def drop_wrong(rooms: list[Room], lines: list[Line], stairs: tuple[Stair, ...] = ()) -> list[Diagnostic]:
+def drop_wrong(rooms: list[Room], lines: list[Line], stairs: tuple[Stair, ...] = (),
+               family: str = P.DEFAULT_FAMILY) -> list[Diagnostic]:
     out = []
     by_key = {r.key: r for r in rooms}
     for r in rooms:
@@ -1359,7 +1362,7 @@ def drop_wrong(rooms: list[Room], lines: list[Line], stairs: tuple[Stair, ...] =
                                   f"{hall} falls in terraces deeper than {float(P.STEPS_DROP):g} with no stair joining "
                                   f"{', '.join(sorted(r.key for r in members if r.key not in joined[members[0].key]))} "
                                   f"to {members[0].key}"))
-    return out + stair_wrong(rooms, lines, stairs)
+    return out + stair_wrong(rooms, lines, stairs, family)
 
 
 def hall_wrong(rooms: list[Room], shared: list[Shared]) -> list[Diagnostic]:
@@ -1677,7 +1680,7 @@ def colonnade_frames(fixture: Fixture, rooms: list[Room]) -> tuple[list[dict], l
             wrong.append(Diagnostic("colonnade_of_one_row", c.hall, c.inset, c.inset, "hall",
                                     f"a colonnade stands in two rows or more, not {c.rows}"))
             continue
-        if inset < float(P.WALL_DEPTH) + width or (v1 - v0 - 2 * inset) / (c.rows - 1) < width * 2:
+        if inset < float(P.MEASURES[fixture.family].wall_depth) + width or (v1 - v0 - 2 * inset) / (c.rows - 1) < width * 2:
             wrong.append(Diagnostic("colonnade_inset_out_of_hall", c.hall, c.inset, c.inset, "hall",
                                     f"{c.rows} rows {inset:g} in from the side walls leave no aisle or no nave in a hall "
                                     f"{v1 - v0:g} wide"))
@@ -1695,7 +1698,8 @@ def colonnade_frames(fixture: Fixture, rooms: list[Room]) -> tuple[list[dict], l
     return frames, wrong
 
 
-def _face_at(lines: list[Line], storey: int, axis_point: tuple[float, float], inward: tuple[float, float]) -> float | None:
+def _face_at(lines: list[Line], storey: int, axis_point: tuple[float, float], inward: tuple[float, float],
+             depth: float) -> float | None:
     px, pz = axis_point
     best = None
     for line in lines:
@@ -1707,7 +1711,7 @@ def _face_at(lines: list[Line], storey: int, axis_point: tuple[float, float], in
         a = math.radians(line.yaw)
         nx, nz = round(math.sin(a), 12), round(math.cos(a), 12)
         along = px * inward[0] + pz * inward[1]
-        for z in (0.0, -float(P.WALL_DEPTH)):
+        for z in (0.0, -depth):
             face = along + (nx * inward[0] + nz * inward[1]) * z
             best = face if best is None else max(best, face)
     return best
@@ -1731,7 +1735,7 @@ def _colonnades(b: Builder, frames: list[dict], lines: list[Line], ways: list) -
 
         def wall_box(u: float, v: float, sign_u: float, sign_v: float, along_u: bool) -> tuple | None:
             direction = xz(sign_u, sign_v)
-            face = _face_at(lines, storey, xz(u, v), direction)
+            face = _face_at(lines, storey, xz(u, v), direction, float(b.m.wall_depth))
             if face is None:
                 return None
             if along_u:
@@ -1837,7 +1841,7 @@ def battlement_wrong(fixture: Fixture, rooms: list[Room], table: dict) -> list[D
 def _battlements(b: Builder, rooms: list[Room], lines: list[Line], table: dict, door_rows: list[dict]) -> None:
     by_key = {r.key: r for r in rooms}
     tops = top_rooms(rooms)
-    slab, depth = float(P.JOIST_ZONE), float(P.WALL_DEPTH)
+    slab, depth = float(P.JOIST_ZONE), float(b.m.wall_depth)
     breast, merlon, crenel, high = (float(v) for v in (P.BREAST, P.MERLON, P.CRENEL, P.MERLON_HIGH))
 
     def walk_top(keys) -> float:
@@ -1906,7 +1910,7 @@ def _battlements(b: Builder, rooms: list[Room], lines: list[Line], table: dict, 
 
 
 def _band(b: Builder, line: Line, a: float, c: float) -> tuple[float, float, float, float]:
-    pts = [b.run_point(line, t, z) for t in (a, c) for z in (-float(P.WALL_DEPTH), 0.0)]
+    pts = [b.run_point(line, t, z) for t in (a, c) for z in (-float(b.m.wall_depth), 0.0)]
     return (round(min(p[0] for p in pts), 6), round(min(p[1] for p in pts), 6),
             round(max(p[0] for p in pts), 6), round(max(p[1] for p in pts), 6))
 
@@ -2047,7 +2051,7 @@ def lone_or_rooms(fixture: Fixture):
         return lines, wrong, vertices_of(rooms, fixture.family, colonnaded)
     declared = [_as_line(r, fixture.family) for r in fixture.runs]
     table = run_vertices(declared, fixture.family)
-    return trim_ends(declared, tables_of(table)), [], table
+    return trim_ends(declared, tables_of(table), fixture.family), [], table
 
 
 def _as_line(r: Run, family: str) -> Line:
@@ -2259,7 +2263,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                                     f"({float(P.LEVEL):g}); give the house a storey below"))
     fits = _fits(lines, fixture)
     roofing, roof_wrong = roof_look(fixture)
-    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture) + gable_jetty_wrong(fixture) + ridge_wrong(fixture) + roof_ends_wrong(fixture) + face_wrong(fixture)
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs, fixture.family) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture) + gable_jetty_wrong(fixture) + ridge_wrong(fixture) + roof_ends_wrong(fixture) + face_wrong(fixture)
     if fixture.roof and fixture.roof != BATTLEMENTS:
         wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
                              "roof the roof builder does not raise") for r in rooms if r.levels > 1]

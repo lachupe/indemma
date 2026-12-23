@@ -391,15 +391,35 @@ func on_noticed(detail: String) -> void:
 	act.view.actions.act("flinch" if detail == "caught" else "shake")
 	act.until = _now() + STAY_SECONDS
 
+static func wear(actor: EntityView, modes: CharModes) -> void:
+	var hidden: bool = modes.flag("hidden") == 1
+	actor.set_sneaking(modes.sneak_state() == "on")
+	actor.set_hiding(hidden)
+	actor.set_veiled(hidden)
+
 func on_stealth(phase: String, who: String, _detail: String) -> void:
 	if CombatFeed.is_you(who) or dir.occupants == null:
 		return
-	var view: EntityView = dir.figure(who)
+	var view: EntityView = _stealthy(phase, who)
 	if view == null or view == dir.actor:
 		return
-	view.set_sneaking(phase != "hide-leave")
+	_show_sneaking(view, phase != "hide-leave")
 	if phase != "hide-leave":
 		_sneaks[view.get_instance_id()] = _now() + SNEAK_OFF_SECONDS
+
+func _stealthy(phase: String, who: String) -> EntityView:
+	var leaving: EntityView = dir.occupants.leaving_figure(who) if phase == "sneak-move" else null
+	if leaving != null:
+		return leaving
+	if phase == "sneak-arrive":
+		var ids: Array[int] = dir.ids_named(who)
+		if not ids.is_empty():
+			return dir.occupants.view_of(ids[-1])
+	return dir.figure(who)
+
+static func _show_sneaking(view: EntityView, on: bool) -> void:
+	view.set_sneaking(on)
+	view.set_veiled(on)
 
 func step(now: float) -> void:
 	for key: int in _acts.keys():
@@ -416,11 +436,12 @@ func step(now: float) -> void:
 		if now > _falls[key] + LATE_SECONDS:
 			_falls.erase(key)
 	for key: int in _sneaks.keys():
-		if now >= _sneaks[key]:
+		var walker: EntityView = instance_from_id(key) as EntityView
+		if walker == null:
 			_sneaks.erase(key)
-			var arrived: EntityView = instance_from_id(key) as EntityView
-			if arrived != null:
-				arrived.set_sneaking(false)
+		elif now >= _sneaks[key] and not walker.moving():
+			_sneaks.erase(key)
+			_show_sneaking(walker, false)
 
 func _release(act: Act) -> void:
 	var view: EntityView = act.view
@@ -475,4 +496,8 @@ func forget() -> void:
 	_returning = null
 	_acts.clear()
 	_falls.clear()
+	for key: int in _sneaks:
+		var walker: EntityView = instance_from_id(key) as EntityView
+		if walker != null:
+			_show_sneaking(walker, false)
 	_sneaks.clear()

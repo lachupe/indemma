@@ -398,7 +398,7 @@ static func room_facts(ctx: Dictionary, other: String, place: Transform3D) -> Di
 
 static func bridge(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	for prop: String in overlay.room_props(catalogue, id):
-		if str(PropNames.kinds().get(PropNames.kind_of(prop), {}).get("place", "")) == "span":
+		if MapOverlay.is_span(PropNames.kind_of(prop)):
 			return true
 	return not BakedRooms.record(catalogue, id, "waterfront_deck").is_empty()
 

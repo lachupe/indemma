@@ -3,7 +3,7 @@ layer is laid and drawn (no old drawing in its stead), a river led through a pla
 levels, a ring of wall is whole and leaves its openings clear, a hand slope lies between its two floors, and a standing house has its model's
 plan, one door size, its stated floor and a dry way down, and a way under a roof takes the floor that is laid.
 
-Each *_faults() is pure and names what is wrong; verify_places() (the land) and verify_standing_houses() (the release) read the files and report (data/count_bands.json, rules at 0)."""
+Each *_faults() is pure and names what is wrong; verify_places() (the land) and verify_standing_houses() (the pieces) read the files and report (data/count_bands.json, rules at 0)."""
 from __future__ import annotations
 
 import gzip

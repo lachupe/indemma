@@ -259,7 +259,7 @@ func check_readers() -> void:
 		check(not NatureKit.tree_trial().is_empty() and NatureKit.is_default_wood(wood) and NatureKit.trial_trees("1", 0, own) != own
 			and NatureKit.is_kit_tree(str(NatureKit.trial_trees("1", 0, own)[0])),
 			"trees %s: a wood outside the hand woods draws the kit's trees (the trial's `default`)" % word)
-	var light_models: Dictionary = PropNames.RULES.data["model_set"]["light_of"]
+	var light_models: Dictionary = PropNames.model_set()["light_of"]
 	for full: String in ["trees_1119_broad_oak", "m1121_thicket_dense", "m1121_boulder"]:
 		if not NatureKit.has(str(light_models[full])):
 			continue

@@ -1,0 +1,185 @@
+"""The cave shell's field read in blocks (BAKE.151, bake/cave_shell/field.py in_blocks()) on a made-up storey with every kind of shape: a point's
+numbers are the same bits whatever block it is read in, a sum over the rooms runs in the rooms' order, what a field keeps never reaches its
+place, and a task's record names the files the sizes of its hollows come from.
+
+    python3 -m unittest tests.test_cave_shell_blocks
+"""
+import functools
+import itertools
+import os
+import pickle
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from bake.cave_shell import field, mesh, secrets, step, ways  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
+from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.shared import call_cache  # noqa: E402
+from tests import cave_shell_table  # noqa: E402
+
+FINISHES = ("wander", "fine", "soft", "rise", "lump", "slab", "notch", "column")
+
+
+def room(k, x, y, owner="natural", chamber=True, **more):
+    return R.Room(str(k), "Cavern", "CAVERN", x - 0.5, y - 0.5, 1.0, 1.0, 0, 0.1 * int(k), "", owner, chamber, **more)
+
+
+def other(k, x, y, sky):
+    return R.Room(str(k), "Beyond", "INDOORS", x - 0.5, y - 0.5, 1.0, 1.0, 0, 0.0, "", "built", False, sky=sky)
+
+
+def way_end(direction, half, **flags):
+    box = [-half, -half, half, half]
+    return dict({"at": [0.0, 1.0], "facing": 0.0 if direction == "down" else 180.0, "size": [2.0 * half, 2.0 * half], "way": "hole" if direction == "down" else "climb",
+                 "placed_by": "shell", "shell_rule": True, "ground": False, "arrow": False, "footprint_off": box, "opening_off": box,
+                 "arrow_off": [0.0, half]}, **flags)
+
+
+def storey():
+    """A place whose storey 0 holds every kind of shape the field reads."""
+    shell = [room(1, 10, 10, shape="circle"), room(2, 11, 10), room(3, 11, 11), room(4, 10, 11), room(5, 12, 10, "rough", False, rock="basalt"),
+             room(6, 12, 11, "finished", False), room(9, 9, 11, "rough", False), room(10, 10, 12, hall="h", reach={"n": 24.0, "w": 24.0})]
+    p = R.Place("test", {r.id: r for r in shell})
+    joined = (("1", "2"), ("2", "3"), ("3", "4"), ("4", "1"), ("2", "5"))
+    p.links += [(a, b, "open", R.walking_path(p.rooms[a], p.rooms[b])) for a, b in joined]
+    p.secrets += [("9", R.STEP["east"], "east", "4"), ("4", R.STEP["west"], "west", "9")]
+    for i, a in enumerate(shell):
+        for b in shell[i + 1:]:
+            side = R.shared_side(a, b)
+            if side and (a.id, b.id) not in joined and (b.id, a.id) not in joined:
+                p.ribs.append((a.id, b.id, side))
+    for beyond in (other(7, 9, 10, "roofed"), other(8, 13, 11, "open"), other(11, 11, 12, "roofed")):
+        p.rooms[beyond.id] = beyond
+    p.voids = [p.rooms["11"]]
+    p.stubs += [("1", R.STEP["west"], "open", "7"), ("6", R.STEP["east"], "open", "8"), ("3", R.STEP["north"], "open", "11"),
+                ("5", R.STEP["east"], "open", "99")]
+    R.spot_ways(p, {"schema": 1, "ends": {"6": {"down": way_end("down", 1.0)}, "3": {"up": way_end("up", 1.1)}}}, set())
+    p.way_spots[("6", "down")]["stays"] = True
+    p.vertical += [("6", "down", "98", "hole"), ("3", "up", "97", "climb")]
+    window = {"at": [8.0, 0.0], "width": 2.7, "height": 3.4, "depth": 1.2}
+    p.windows = [("2", "east", window, "5"), ("5", "west", dict(window, at=[-8.0, 0.0]), "2")]
+    p.passages = [("5", "6", (*p.rooms["5"].centre, 0.0), (*p.rooms["6"].centre, 0.7))]
+    ways.seat({0: StoreyField(p, 0)}, p)
+    return p
+
+
+def patch_of(p):
+    """The storey's field with its hidden way cut, as its patch reads it."""
+    return secrets.field_of(p, "9", R.STEP["east"], "4", StoreyField(p, 0))[0]
+
+
+def points(gap=6.1):
+    return np.meshgrid(np.arange(8.0 * R.CELL, 14.0 * R.CELL, gap), np.arange(9.0 * R.CELL, 14.5 * R.CELL, gap))
+
+
+def readings(p, X, Y):
+    """{what is read: its bytes} of the storey's field and its patch's at plan points."""
+    out = {}
+    for name, f in (("tiles", StoreyField(p, 0)), ("patch", patch_of(p))):
+        got = {"field": f(X, Y), "clearance": f.clearance(X, Y), "bent": f.bent(X, Y), "finishes": f.blends(X, Y, FINISHES),
+               "lines": f.near_lines(X, Y, f.lines), "necks": f.neck_rock(X, Y), "heights": np.stack(mesh.heights(f, X, Y)), "massif": mesh.massif(f, X, Y),
+               "floor": mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED)}
+        for what, numbers in got.items():
+            assert numbers.shape[-2:] == X.shape, what
+            out[name + " " + what] = numbers.tobytes()
+    return out
+
+
+class Blocks(unittest.TestCase):
+    def setUp(self):
+        self.p = storey()
+
+    def test_the_storey_holds_every_kind_of_shape(self):
+        f, patch = StoreyField(self.p, 0), patch_of(self.p)
+        for kind in ("links", "stubs", "ribs", "blocks", "kept_seats", "collars", "kept_collars", "passages", "necks", "prepared", "built", "open", "void_ledges",
+                     "mouths", "openings", "way_ends", "reaching"):
+            self.assertTrue(getattr(f, kind), kind)
+        self.assertTrue(any(windows for _side, windows, _half in f.necks))
+        self.assertTrue(self.p.open_over(0))
+        self.assertTrue(f.guarded())
+        self.assertTrue(patch.cuts and patch.cut_paths)
+        self.assertEqual({f.shape(r)[0] for r in f.members}, {True, False})
+        self.assertTrue(f.shapes.columnar)
+        self.assertLess(len(patch.shapes.ribs_cut[0]), len(patch.shapes.ribs[0]))
+
+    def test_a_point_reads_the_same_bits_in_every_block(self):
+        X, Y = points()
+        whole = readings(self.p, X, Y)
+        for block, table in ((1, field.TABLE), (7, 21), (512, field.TABLE), (512, 700)):
+            with mock.patch.multiple(field, BLOCK=block, TABLE=table):
+                self.assertEqual({what for what, numbers in readings(self.p, X, Y).items() if numbers != whole[what]}, set(), (block, table))
+
+    def test_a_table_row_is_its_own_shape(self):
+        X, Y = points()
+        x, y = X.ravel(), Y.ravel()
+        lines = [(150.0, 160.3, 190.0, 160.3), (170.0, 170.0, 170.0, 170.0), (201.7, 150.0, 160.1, 214.9)]
+        boxes = [(160.0, 170.0, 8.0, 5.3, 2.0), (181.1, 175.0, 3.0, 9.0, 4.5), (170.0, 190.0, 6.0, 6.0, 0.01)]
+        for row, line in zip(field.segment_rows(field.segments(lines), x, y), lines, strict=True):
+            self.assertEqual(row.tobytes(), field.segment(x, y, *line).tobytes())
+        for row, box in zip(field.rect_rows(field.rects(boxes), x, y), boxes, strict=True):
+            self.assertEqual(row.tobytes(), field.rounded_rect(x, y, *box).tobytes())
+        bend, end = [(160.0, 160.0), (176.0, 160.0), (180.0, 171.0)], (176.0, 160.0, 1, 0)
+        tube, square, none = field.Hollows([(bend, 2.6, False, end), (bend, 3.0, True, None), (bend[:1], 2.6, False, None)])(x, y)
+        first, second = (field.segment(x, y, *a, *b) for a, b in itertools.pairwise(bend))
+        self.assertEqual(tube.tobytes(), np.maximum(np.minimum(first - 2.6, second - 2.6), (x - 176.0) * 1 + (y - 160.0) * 0 - field.STUB_PAST).tobytes())
+        self.assertEqual(square.tobytes(), np.minimum(field.rounded_rect(x, y, 168.0, 160.0, 11.0, 3.0, 3.0 * 0.3), second - 3.0).tobytes())
+        self.assertTrue((none == field.FAR).all())
+
+    def test_a_sum_over_the_rooms_runs_in_their_order(self):
+        X, Y = points()
+
+        def read():
+            f = StoreyField(self.p, 0)
+            f.prepared = []
+            return f, f.blended(X, Y, "soft"), mesh.blended(f, X, Y)[0]
+
+        f, soft, floor = read()
+        sums = np.zeros((4,) + X.shape)
+        for r in f.members:
+            (cx, cy), (hx, hy) = r.centre, r.half
+            out = np.hypot(np.maximum(np.abs(X - cx) - hx * 0.6, 0), np.maximum(np.abs(Y - cy) - hy * 0.6, 0))
+            near, wide = 1.0 / (out ** 4 + 1.0), 1.0 / (out * out + 1.0) ** 2
+            for i, term in enumerate((near, near * field.FINISHES[r.form].soft, wide, wide * r.floor)):
+                sums[i] += term
+        self.assertEqual(soft.tobytes(), (sums[1] / sums[0]).tobytes())
+        self.assertEqual(floor.tobytes(), (sums[3] / sums[2]).tobytes())
+        running = field.running
+        with mock.patch.object(field, "running", side_effect=lambda rows: running(rows[::-1])):
+            _f, turned, sunk = read()
+        self.assertNotEqual(soft.tobytes(), turned.tobytes())
+        self.assertNotEqual(floor.tobytes(), sunk.tobytes())
+
+    def test_what_a_field_keeps_never_reaches_its_place(self):
+        before = pickle.dumps(self.p, protocol=4)
+        X, Y = points(9.7)
+        readings(self.p, X, Y)
+        f = StoreyField(self.p, 0)
+        mesh.build(f)
+        self.assertTrue(f._kept)
+        self.assertEqual(pickle.dumps(self.p, protocol=4), before)
+
+
+class Recorded(unittest.TestCase):
+    def test_every_task_that_reads_a_hollows_size_names_the_files_it_comes_from(self):
+        with tempfile.TemporaryDirectory() as folder:
+            inputs = cave_shell_table.Table(folder).inputs(cave_shell_table.HOLLOW)
+        prep = step.frame_prep(inputs)
+        at, spots = next((at, spots) for at, spots in prep["spots"] if prep["secrets"][at])
+        plans, aprons = step.joined_plan(prep["place"], spots, at, [step.plan_part(prep["place"], spots, at, 0, prep["members"][at])])
+        tasks = [(step.frame_prep, (inputs,)), (step.plan_part, (prep["place"], spots, at, 0, 1)), (step.tiles_task, (prep["place"], spots, at, aprons)),
+                 (step.openings_task, (prep["place"], spots, at, aprons)), (step.rooms_part, (prep["place"], spots, at, plans, aprons, 0, 1)),
+                 (step.secret_task, (prep["place"], spots, at, prep["secrets"][at][0], aprons))]
+        for fn, args in tasks:
+            _value, files, code = call_cache.recorded(functools.partial(fn, *args))
+            self.assertLessEqual({"bake/cave_shell/rooms.py", "bake/cave_shell/field.py", "bake/inputs/folk.py"}, set(code), fn.__name__)
+            self.assertIn("data/folk_sizes.json", {call_cache.in_checkout(path) for path, _sha in files}, fn.__name__)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -28,6 +28,7 @@ var followed: PackedStringArray = []
 var by_hand: bool = false
 var recording: bool = false
 var words: Dictionary[String, Callable] = {}
+var _wanted_by: Dictionary[StringName, bool] = {}
 var _told_to: Dictionary[String, int] = {}
 var _before: Dictionary = {}
 var _open: Dictionary = {}
@@ -59,6 +60,15 @@ func _init(contexts: Contexts) -> void:
 func _ready() -> void:
 	set_process(recording)
 	ports.commands.sink.on_private = keep_private
+	ports.session.link_now().package_judged.connect(learn_account)
+
+func learn_account(package: String, body: String, _why_dropped: String) -> void:
+	if package != Protocol.MMAPPER_ACCOUNT_CHARS:
+		return
+	var chars: Variant = parsed(body)
+	if chars is Dictionary:
+		var fields: Dictionary = chars
+		keep_private(str(fields.get("account", "")), false)
 
 func keep_private(text: String, secret: bool) -> void:
 	if not secret:
@@ -72,7 +82,19 @@ func ask(word: String, args: String = "") -> Dictionary:
 	var told: Dictionary = await words[word].call(args)
 	return masked(told)
 
-func start_recording(on: bool) -> void:
+func unheard(act: Callable) -> void:
+	if recording:
+		settle()
+	act.call()
+	if recording:
+		shown()
+
+func start_recording(wanted: bool, by: StringName) -> void:
+	if wanted:
+		_wanted_by[by] = true
+	else:
+		_wanted_by.erase(by)
+	var on: bool = not _wanted_by.is_empty()
 	if recording == on:
 		return
 	recording = on
@@ -90,8 +112,6 @@ func start_recording(on: bool) -> void:
 	_all_frames = 0
 	_open = {}
 	if on:
-		if ports.ui.account_screen() != null:
-			keep_private(TypedRead.text(ports.ui.account_screen().chars, "account"), false)
 		_before = state().duplicate(true)
 		shown()
 	else:
@@ -114,11 +134,6 @@ func _process(_delta: float) -> void:
 func judged(package: String, body: String, why_dropped: String) -> void:
 	var from: int = Time.get_ticks_usec()
 	settle()
-	if package == Protocol.MMAPPER_ACCOUNT_CHARS:
-		var chars: Variant = parsed(body)
-		if chars is Dictionary:
-			var fields: Dictionary = chars
-			keep_private(str(fields.get("account", "")), false)
 	_open = {"package": package, "payload": cut(body, PAYLOAD_MOST), "kept": why_dropped.is_empty()}
 	if body.length() > PAYLOAD_MOST:
 		_open["cut_from"] = body.length()
@@ -143,6 +158,8 @@ func sent(package: String, payload: Variant) -> void:
 		elif ports.ui.login_dialog() != null and ports.ui.login_dialog().kind == LoginDialog.KIND_NAME:
 			keep_private(line, false)
 	settle()
+	if not recording:
+		return
 	tell("client", {"package": package, "payload": cut(JSON.stringify(payload), PAYLOAD_MOST)})
 	_frame_usec += Time.get_ticks_usec() - from
 

@@ -63,7 +63,7 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 			if item["anchor"] in ["wall", "floor"]:
 				var exact: Dictionary = PropPlan.anchored(item)
 				plan[item["id"]] = {"anchor": PropPlan.anchor_key(item), "slot": exact}
-				taken.append_array(PropPlan.footprints(PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {}), exact))
+				taken.append_array(PropPlan.footprints(PropNames.kind_row(PropNames.kind_of(str(item["prop"]))), exact))
 			continue
 		if not item.has("at"):
 			loose.append(item)
@@ -71,7 +71,7 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 		var fixed: Dictionary = PropPlan.pinned_slot(item["at"])
 		plan[item["id"]] = {"at": item["at"], "slot": fixed}
 		var kind: String = PropNames.kind_of(str(item["prop"]))
-		taken.append_array(PropPlan.footprints(PropNames.kinds().get(kind, {}), fixed))
+		taken.append_array(PropPlan.footprints(PropNames.kind_row(kind), fixed))
 	if loose.is_empty():
 		return plan
 	if ground == null:
@@ -83,7 +83,7 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	var key: String = OverlayKeys.stable_key(catalogue, id)
 	for item: Dictionary in PropPlan.spaced_first(loose):
 		var name: String = str(item["prop"])
-		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(name), {})
+		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(name))
 		if spec.is_empty() or item.has("on") or not PropNames.side_of(name).is_empty():
 			continue
 		spec = PropPlan.under_roof(spec, ground.sky, PropNames.appearance_of(name))

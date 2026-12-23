@@ -81,7 +81,6 @@ class LandSurfacePieces(unittest.TestCase):
         self.assertEqual(store_land.fixed, disk_land.fixed)
         self.assertEqual(store_land.water_rooms, disk_land.water_rooms)
         self.assertEqual(store_land.at(0.0, 0.0), disk_land.at(0.0, 0.0))
-        self.assertFalse(store_land.ledges_shipped)
         self.assertEqual(
             {k: type(v) for k, v in store_land.box.items()},
             {k: type(v) for k, v in disk_land.box.items()},

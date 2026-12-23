@@ -58,7 +58,7 @@ static func ordered(openings: int, reach: float, anchors: Dictionary, rng: Rando
 	return slots
 
 static func spaced(item: Dictionary) -> bool:
-	return float((PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {}) as Dictionary).get("spacing", 0.0)) > 0.0
+	return float(PropNames.kind_value(PropNames.kind_of(str(item["prop"])), "spacing", 0.0)) > 0.0
 
 static func spaced_first(items: Array[Dictionary]) -> Array[Dictionary]:
 	var first: Array[Dictionary] = []

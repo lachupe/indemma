@@ -5,9 +5,9 @@ const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 static func mural_item(key: String, items: Array[Dictionary]) -> Dictionary:
-	if not PropNames.kinds().has(MURAL):
+	if not PropNames.has_kind(MURAL):
 		return {}
-	var look: String = str((((PropNames.kinds()[MURAL] as Dictionary).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).get(key, ""))
+	var look: String = str(((PropNames.kind_row(MURAL).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).get(key, ""))
 	if look.is_empty():
 		return {}
 	for item: Dictionary in items:
@@ -43,7 +43,7 @@ static func settle_wall_art(room: MapRoomView, catalogue: MapCatalogue, overlay:
 	if mural.is_empty():
 		return items
 	var kept: Array[Dictionary] = []
-	var by_hand: bool = (((PropNames.kinds()[MURAL] as Dictionary).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).has(key)
+	var by_hand: bool = ((PropNames.kind_row(MURAL).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).has(key)
 	var overhead: bool = not by_hand and not bool(mural.get("authored", false)) and catalogue != null \
 		and BakedRooms.flag(catalogue, room.id, "ceiling_art")
 	for item: Dictionary in items:
@@ -61,7 +61,7 @@ static func settle_wall_art(room: MapRoomView, catalogue: MapCatalogue, overlay:
 	return kept
 
 static func mural_picture(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String, item: Dictionary) -> String:
-	var spec: Dictionary = PropNames.kinds()[MURAL]
+	var spec: Dictionary = PropNames.kind_row(MURAL)
 	var look: String = PropNames.appearance_of(str(item["prop"]))
 	if look.is_empty():
 		look = PropLooks.facet_appearance(spec, room, catalogue, overlay, key)
@@ -552,7 +552,7 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 		return covered
 	var walls: Array[Array] = walls_of(room)
 	var hung: Array[Dictionary] = []
-	var spec: Dictionary = PropNames.kinds().get(MURAL, {})
+	var spec: Dictionary = PropNames.kind_row(MURAL)
 	var numbers: Dictionary = (LAYOUT.data as Dictionary)["numbers"]
 	var standing: Array[Vector3] = taken.duplicate()
 	standing.append_array(pinned_things(room, items))
@@ -615,7 +615,7 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 static func pinned_things(room: MapRoomView, items: Array[Dictionary]) -> Array[Vector3]:
 	var things: Array[Vector3] = []
 	for item: Dictionary in items:
-		var kind: Dictionary = PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {})
+		var kind: Dictionary = PropNames.kind_row(PropNames.kind_of(str(item["prop"])))
 		if item["origin"] == "seeded" or not item.has("at") or str(kind.get("place", "")) in ["wall", "span"]:
 			continue
 		var at: Vector3 = PropPlan.pinned(room.prop_plan, item)["position"]
