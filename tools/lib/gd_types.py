@@ -47,7 +47,7 @@ class Script:
     name: str
     tokens: list
     base: list | None = None
-    outer: "Script | None" = None
+    outer: Script | None = None
     members: dict = field(default_factory=dict)
     inner: dict = field(default_factory=dict)
     functions: list = field(default_factory=list)
@@ -83,7 +83,7 @@ def tokens_of(text):
             if header == depth and out[-1].text == ":":
                 bodies.append(depth)
                 header = None
-            if depth == 0 or bodies and bodies[-1] == depth:
+            if depth == 0 or (bodies and bodies[-1] == depth):
                 out.append(Token("newline", "", line + 1, len(found) - 1))
         elif kind not in ("space", "comment"):
             if found in OPEN:
@@ -476,7 +476,7 @@ class Project:
             elif token.kind in ("name", "string") or token.text == "(":
                 if before is not None and before.text == "." and before.kind == "mark":
                     continue
-                if token.text == "(" and before is not None and (before.kind == "name" and before.text not in WORDS or before.text in CLOSE):
+                if token.text == "(" and before is not None and ((before.kind == "name" and before.text not in WORDS) or before.text in CLOSE):
                     continue
                 self.chain(script, tokens, at, scope, report)
                 if before is not None and before.kind == "newline" and tokens[at + 1].text == "=" and scope.get(token.text, True) is None:

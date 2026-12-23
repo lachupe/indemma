@@ -23,11 +23,11 @@ def text(table, number):
 def room_of(table, number):
     fields = {key: list(held) for key, held in table["records"][table["record_of"][number]].items()}
     texts = table["text_of"][number * 4:number * 4 + 4]
-    for key, at in zip(map_table.LONG_KEYS, texts):
+    for key, at in zip(map_table.LONG_KEYS, texts[:len(map_table.LONG_KEYS)], strict=True):
         if at >= 0:
             fields[key] = [text(table, at)]
     exits, slot, held = {}, table["first_target"][number], table["set_of"][number]
-    for way, shape, count in zip(table["set_ways"][held], table["set_shapes"][held], table["set_counts"][held]):
+    for way, shape, count in zip(table["set_ways"][held], table["set_shapes"][held], table["set_counts"][held], strict=True):
         to = table["targets"][slot:slot + count]
         slot += count
         exits[way] = dict(table["shapes"][shape], outgoing=[table["ids"][t] if t >= 0 else table["absent"][-t - 1] for t in to])

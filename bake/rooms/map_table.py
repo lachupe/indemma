@@ -24,10 +24,10 @@ class Shared:
     def __init__(self):
         self.numbers, self.items = {}, []
 
-    def number(self, key, make):
+    def number(self, key, item):
         if key not in self.numbers:
             self.numbers[key] = len(self.items)
-            self.items.append(make())
+            self.items.append(item)
         return self.numbers[key]
 
 
@@ -65,24 +65,24 @@ def packed(rooms):
     places, name_of, record_of, set_of, first_target, targets, text_of = [], [], [], [], [], [], []
     for room in rooms.values():
         places.extend(room["map_position_enu"])
-        name_of.append(names.number(room["name"], lambda: room["name"]))
+        name_of.append(names.number(room["name"], room["name"]))
         long, short = [NONE] * len(LONG_KEYS), {}
         for key, held in room["fields"].items():
             if key in LONG_KEYS and len(held) == 1:
-                long[LONG_KEYS.index(key)] = texts.number(held[0], lambda: held[0].encode("utf-8"))
+                long[LONG_KEYS.index(key)] = texts.number(held[0], held[0].encode("utf-8"))
             else:
                 short[key] = held
         told = room["attributes"].get("fingerprint", "")
-        text_of.extend(long + [texts.number(told, lambda: told.encode("utf-8")) if told else NONE])
-        record_of.append(records.number(frozen(short), lambda: short))
+        text_of.extend(long + [texts.number(told, told.encode("utf-8")) if told else NONE])
+        record_of.append(records.number(frozen(short), short))
         first_target.append(len(targets))
         ways = []
         for direction, entry in room["exits"].items():
             shape = shape_of(entry)
-            ways.append((direction, shapes.number(shape_key(shape), lambda: shape), len(entry["outgoing"])))
+            ways.append((direction, shapes.number(shape_key(shape), shape), len(entry["outgoing"])))
             for target in entry["outgoing"]:
-                targets.append(numbers[target] if target in numbers else -absent.number(target, lambda: target) - 1)
-        set_of.append(sets.number(tuple(ways), lambda: ways))
+                targets.append(numbers[target] if target in numbers else -absent.number(target, target) - 1)
+        set_of.append(sets.number(tuple(ways), ways))
     starts = [0]
     for text in texts.items:
         starts.append(starts[-1] + len(text))
