@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "roofless-temple:8015:orbit:0:0.9:40 shows the white tile slopes with no dark wedges"}
+topic_plan: "self"
+fast_check: "hard_edges_smoke, elven_roof_smoke, tests/test_meshy_install.py"
+deep_check: "picture check in the next capture round"
 ---
 
 # FIX.1572 — Elven hipped roofs: long dark streaks across the south slopes (8015 and the row north of it)
