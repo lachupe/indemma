@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-1582-1594"
 verification: {"scenario": "forest_filler_smoke is green on a quiet and on a busy machine, from a spent frame slice"}
 topic_plan: "self"
 fast_check: "forest_filler_smoke"
 deep_check: "landing gate"
+implementers: ["aa51eeb8-df2a-4007-9068-aca6ad7669a9", "fix-1582-1594"]
+stage: "in-progress"
+branch: "fix/1582-1594-forest-filler-1223"
+worktree: "fix-1582-1594-8785ad"
+assignment: {"session": "aa51eeb8-df2a-4007-9068-aca6ad7669a9", "name": "fix-1582-1594", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1582-1594-8785ad", "branch": "fix/1582-1594-forest-filler-1223", "started": "2026-12-23T20:16:44Z"}
 ---
 
 # FIX.1582 — Forest chunks posed on a worker differ from chunks built at once (forest_filler_smoke red on main)
