@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Claude fixer PERF.206"
 verification: {"scenario": "a room's face is the same mesh whether built before or after RoomFill is ready: a smoke compares prepared and live face rows of every room, red on main"}
 topic_plan: "self"
 fast_check: "a smoke comparing RoomFill's prepared face rows with the live ones"
 deep_check: "tests/instance_cache_smoke.gd"
+implementers: ["600aa1f2-7b96-4f46-aa5f-1519bc1db401", "Claude fixer PERF.206", "worker-fixer-PERF.206-ed06f680"]
+stage: "in-progress"
+branch: "fix/1550-face-rows"
+worktree: "mume3d-fix1550"
+assignment: {"session": "worker-fixer-PERF.206-ed06f680", "name": "Claude fixer PERF.206", "machine": "archalpha", "worktree": "mume3d-fix1550", "branch": "fix/1550-face-rows", "started": "2026-12-23T09:28:09Z"}
 ---
 
 # FIX.1550 — A room's face is drawn from rows prepared by RoomFill or worked out live, and the two disagree (room 117616, 6 mm)
