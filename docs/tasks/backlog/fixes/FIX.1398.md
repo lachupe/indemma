@@ -54,3 +54,7 @@ Next action: the user's word on the mapping
 ## Decided by the user 2026-12-22
 
 The user, 2026-12-22, answered "Yes" (relayed by the session "Wrapping up", which put the question) to: "Health bar colours by level: green, yellow, orange, pulsing red?", explained as: the own bar goes green, yellow, orange, then pulsing red as health falls; the enemy bar stays red. This settles both open points under Decisions: the mapping, and that the enemy bar does not use the scale. Building was not asked for yet. No branch exists.
+
+## Note 2026-12-23
+
+Read on origin/main 4b883223d7 by a laptop session that then left the ticket to Bugfixing: the bug still exists. VitalBar.fill_colour() (src/runtime/hud/vital_bar.gd) knows only dying, danger (darkened danger ink), below the wimpy marker (darkened warning ink) and the plain token. set_state() returns early when nothing changed and _process stops once the fill has settled, so a pulse needs its own reason to keep processing. UnitFrame.mark_hp() sets danger and dying from the word; UnitFrame and GroupFrames both use VitalBar.
