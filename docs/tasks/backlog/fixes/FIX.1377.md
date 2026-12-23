@@ -10,10 +10,12 @@ verification: {"scenario": "Developer switch off: neither the window nor Copy al
 topic_plan: "self"
 fast_check: "rule test on made-up room details"
 deep_check: "not needed: one HUD section"
-implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 requests: ["MAPEDIT.1357"]
 landed: "00fee9da0fae 2026-12-22"
-stage: "live"
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["developer_words_smoke"], "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md; restored 2026-12-23, wiped by the void print check (FIX.1571)", "landed": "00fee9da0fae 2026-12-22", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
+stage: "shots"
+stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Developer switch off: neither the window nor Copy all has 'Drawn here'; on: both have it"
 ---
 
 # FIX.1377 — "Drawn here" in the room details is shown to every player
@@ -85,3 +87,14 @@ The landing efd2add3708f names it in a `Fixes:` trailer, but its rooms (102616) 
 ## Note 2026-12-23
 
 The 'Verification 2026-12-22: failed' above is void. It came only from an unchanged room print, and the landing efd2add3708f baked nothing, so no room could change (FIX.1571). It also removed the stored review; the same review of 2026-12-22 is recorded again below, unchanged.
+
+## Independent review 2026-12-22 · d893412e0ced · client-bundle-review-4
+
+- reviewer: client-bundle-review-4
+- model: opus
+- day: 2026-12-22
+- sha: d893412e0ced
+- verdict: land
+- check: developer_words_smoke
+- source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md; restored 2026-12-23, wiped by the void print check (FIX.1571)
+- recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
