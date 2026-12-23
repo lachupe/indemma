@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and acceptance
+
+Cause: (a) a way placed by hand in a side passage (e.g. exit:down at (4.2, 4.2) on the FIX.1355 test fixture) is refused by way_refusals.refused() with 'no corner is free of it' although (2.4, -4.2) is free; the words should say the hand's spot lies in the passage (a way into a hand-made space has one spot and no other corner, same case by reading). (b) well_ways.arrange() (called at placed_ways.py:301) finding no free slot leaves two ways overlapping and tells nobody; older silence, no live case. Acceptance: a test with a hand-placed way in a passage gets a refusal naming the passage; a well with no free slot refuses or tells (fault.tell), by a test red on today's code. Source: checks/morning/REVIEW-STAIRS.md, SECOND LOOK 'Proved' 4 and 'By reading' 4. Related: FIX.1355.
