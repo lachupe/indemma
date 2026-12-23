@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A made-up road in a bed narrower than itself has no paint on the walls"}
+topic_plan: "self"
+fast_check: "the rule test on the made-up case in Acceptance"
+deep_check: "bake verification of the landing package"
 ---
 
 # FIX.1373 — Road paint climbs the walls of a narrow pass
