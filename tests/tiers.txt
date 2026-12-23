@@ -841,3 +841,5 @@ round_segments_smoke fast
 broken_roof_board_smoke fast
 face_rows_smoke map
 thing_sounds_smoke fast
+zz_typed_8778 nightly serial timeout=900
+zz_typed_6321 nightly serial timeout=900
