@@ -32,6 +32,7 @@ func run() -> void:
 		push_error("ring_view: no scene")
 		quit(2)
 		return
+	KitLoad.mode = KitLoad.Mode.OFFLINE
 	root.add_child(stage)
 	var lighting := MapLighting.new()
 	stage.add_child(lighting)
@@ -46,6 +47,10 @@ func run() -> void:
 	camera.far = 900.0
 	stage.add_child(camera)
 	camera.current = true
+	lighting.frame(20.0, 25.0, true)
+	for _frame: int in 30:
+		await process_frame
+	lighting.process_mode = Node.PROCESS_MODE_DISABLED
 	for view: String in HeadlessWorld.values("view"):
 		var said: PackedFloat64Array = view.get_slice(":", 1).split_floats(",")
 		var turned: float = said[5] if said.size() > 5 else 0.0
@@ -55,7 +60,6 @@ func run() -> void:
 		var to := Vector3(said[2], said[3], said[4])
 		camera.position = eye
 		camera.look_at(to, Vector3.UP)
-		lighting.frame(20.0, eye.distance_to(to), true)
 		lighting.sun.directional_shadow_max_distance = 130.0
 		for _frame: int in 24:
 			await process_frame
