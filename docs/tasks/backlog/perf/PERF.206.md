@@ -90,3 +90,7 @@ Tip a1d3494b3e, pushed, NOT COMPILED, NOT RUN. ADR 0532 (decided by the Performa
 ## On hold with main merged, 2026-12-22 23:05
 
 Tip 436881aad2: a1d3494b3e with main 89cca6448a (bake1300) merged without conflict, pushed, NOT COMPILED, NOT RUN, the merge not reviewed. The coordinator reopened Godot at 20:25; Performance was paused by the user at 14:06 and holds PERF.168, PERF.205 and PERF.206 for its own start signal, in that order. Asked on the board (18d314bb437a), no answer yet. The user was told of ADR 0532 and may still say no. To start: bundle.sh 436881aad2, and only when it prints BUNDLE GREEN drawn.sh 436881aad2, both in <storage>/tmp/claude/Claude-fixer-PERF.206/PERF.206; both compare with main 89cca6448a. Afterwards: the landing gate and the handover.
+
+## Note 2026-12-23
+
+2026-12-23: main 53801977dd merged into perf/206-forest-standing (resolved by hand, both rows kept: docs/contracts/facts.json, docs/architecture/where-things-are-decided.md; map_window.gd and resting_pool.gd read, main only adds DialFollow.arrive). First bundle: scripts_compile green, architecture_smoke red and ours (room_ladder_smoke private_reach 6, main 0), fixed with public ladder calls. Tip d169c375ab pushed. bundle.sh now takes one slot per smoke (the slot caps a job at 900 s); main 53801977dd, before = tip minus round 3 (tree 5d8433e25a). Running as job perf206-bundle2, not yet green. Drawn run not started.
