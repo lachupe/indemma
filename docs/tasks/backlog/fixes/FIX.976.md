@@ -130,3 +130,7 @@ footprints only, so the first acceptance line reads "every laid footprint". ADR 
 Parked 2026-12-18: the closed_sides/left_off measure must change before it rides; branch fix/976-level-once-1217 @ 5726e16300
 (round 5). Its own probe expects 41-51 footprints left_off after a bake, so tests/test_footprint_levels_baked.py would turn a bake red.
 The coordinator keeps it out of every package. Status open, no stage. Orga's stopped attempt: <storage>/tmp/fix976b.
+
+## Re-measured 2026-12-23 (fixer)
+
+On the release land of 2026-12-23 (heights.json and found.json spaces), the branch's left_off (every laid non-miniature footprint, not rule 3 alone) holds 97 footprints / 166 room sides before any stamp (main's rule-3 measure: 11). 136 sides have no walked exit across and could close by the land's rule once the level is laid (unproven without a planes-stage run). 30 sides in 24 footprints carry a walked exit through the side toward the footprint (a-shabby-stone-well 21260/21261/21266/21279, house-7360 7371, cosy-farmhouse 120877, rough-cavern 115325/115327, hideously-decorated-lair 115165/115191, ...): closed_sides keeps an exit side open (exit_across), so no stamp can close them and one flat level cannot meet rooms 2.4-16 apart. The first acceptance line needs the user's decision on what the player sees there. Main's land_lay lays footprints again (MAPEDIT.1463 ground_room), conflicting with the branch's removal; main's footprint check (world_rules.footprint_faults) does not judge left_off. Branch unchanged at 5726e16300.
