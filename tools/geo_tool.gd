@@ -18,7 +18,7 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
     about 5 s a place with the normalise; without --overlay it writes data/overlays/layout_hand.json; undo takes back the last apply
     of the file written)
   verify [--area=NAME ...] | clashes | lost | undo | rekey [FILE ...] [--dry-run]
-  render --view=NAME|NAME:ROOM:CAMERA[:BEARING:PITCH:SIZE] [--out=DIR|FILE.png] (under xvfb-run only)
+  render --view=NAME|NAME:ROOM:CAMERA[:BEARING:PITCH:SIZE] [--out=DIR|FILE.png] (under tools/xvfb.sh only)
 See the header of tools/geo_tool.gd and docs/current/editor-and-map-edits.md, "From the shell: tools/geo.gd"."""
 
 const RELAX_FLAGS: Array[String] = ["--select=", "--pin=", "--scale=", "--keep-order=", "--iterations=", "--space="]
@@ -33,7 +33,7 @@ var map_path: String = ""
 var journal := GeoJournal.new()
 var load_ms: int = 0
 var surface: WorldSurfaceScript
-var xvfb: String = "xvfb-run"
+var xvfb: String = "Xvfb"
 var render_limit: int = 240
 
 
@@ -932,14 +932,14 @@ func render(arguments: PackedStringArray) -> Dictionary:
 		return {"ok": false, "error": "Could not write the capture script %s." % script_path}
 	commands.store_string("#view %s\n" % view)
 	commands.close()
-	var command: PackedStringArray = ["-a", "-s", "-screen 0 1280x800x24", "env", "-u", "WAYLAND_DISPLAY",
+	var command: PackedStringArray = ["-s", "-screen 0 1280x800x24", "env", "-u", "WAYLAND_DISPLAY",
 		ProjectSettings.globalize_path("res://run.sh"), "--display-driver", "x11",
 		"--script", "tools/capture_console.gd", "--", "--map=" + ProjectSettings.globalize_path(map_path), "--out=" + directory,
 		"--capture-script=" + script_path, "--watchdog=%d" % render_limit]
 	command.append_array(overlays)
 	var started: int = Time.get_ticks_msec()
 	var output: Array = []
-	var code: int = OS.execute(xvfb, command, output, true)
+	var code: int = OS.execute(ProjectSettings.globalize_path("res://tools/xvfb.sh"), command, output, true)
 	var ms: int = Time.get_ticks_msec() - started
 	DirAccess.remove_absolute(script_path)
 	var lines: PackedStringArray = "".join(PackedStringArray(output)).strip_edges().split("\n")

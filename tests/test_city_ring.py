@@ -530,12 +530,59 @@ class OuterFace(unittest.TestCase):
         self.assertEqual((arch_model["width"], arch_model["height"], arch_model["depth"]), (7.3824, 6.5, 2.1103))
         self.assertIsNone(ring.gate_model_of(rows["t1:east|"]))
 
-    def lay(self, key, gate_model=None):
+    def palisade_side(self, kind=ring.PALISADE, **edge):
+        world, edges = town({"t1": (0, 0)}, kind=kind)
+        for e in edges:
+            if e["key"] == "t1:south|":
+                e.update(kind="drawn", door={"leaf": "palisade_gate"}, **edge)
+        return ring.plan(world, edges)["t1:south|"]
+
+    def test_a_hidden_way_stands_no_gatehouse_and_keeps_the_rings_gap(self):
+        for kind in (ring.PALISADE, ring.STONE):
+            with self.subTest(kind=kind):
+                row = self.palisade_side(kind=kind, discovery={"secret": True})
+                self.assertEqual((row["kind"], row["gate"], "pal_gate" in row, ring.gate_model_of(row)), (ring.PALISADE, True, False, None))
+
+    def split_side(self, inner):
+        from bake.side_pieces import side_portals
+        outer = "b" if inner == "a" else "a"
+        other = "z" if inner == "a" else "a0"
+        world, edges = town({"t1": (0, 0)}, kind=ring.PALISADE, others={other: (0, -1)})
+        whole = next(e for e in edges if {e["a"], e.get("b")} == {"t1", other})
+        self.assertEqual(whole[inner], "t1")
+        whole.update({"kind": "drawn", "door": {"leaf": "palisade_gate"}, "portal": {"piece": "", "gem_old_piece": "village", "face": outer},
+                      "closure_" + inner: {"kind": "fence"}, "closure_" + outer: {"kind": "none"}})
+        split = side_portals.one_face(whole, inner)
+        self.assertEqual(split["portal"]["face"], side_portals.ACROSS)
+        edges[edges.index(whole)] = split
+        return split, ring.plan(world, edges)[split["key"]]
+
+    def test_a_way_whose_inner_fence_hangs_the_gate_stands_no_gatehouse(self):
+        for inner in ("a", "b"):
+            with self.subTest(inner=inner):
+                _, row = self.split_side(inner)
+                self.assertEqual((row["kind"], row["gate"], "pal_gate" in row), (ring.PALISADE, True, False))
+
+    def test_the_rings_gap_is_no_opening_of_a_way_whose_inner_fence_hangs_the_gate(self):
+        row = self.palisade_side(discovery={"secret": True})
+        self.assertTrue(self.lay("t1:south|", row=row))
+        self.assertEqual(row["cut"], {"width": 5.9, "height": 2.4, "shape": "open"})
+        for inner in ("a", "b"):
+            with self.subTest(inner=inner):
+                split, row = self.split_side(inner)
+                self.assertTrue(self.lay("t1:south|", row=row, **{k: v for k, v in split.items() if k != "key"}))
+                self.assertIsNone(row["cut"])
+
+    def test_an_open_town_gate_of_a_palisade_town_keeps_its_gatehouse(self):
+        row = self.palisade_side(closure_a={"kind": "fence"})
+        self.assertEqual(ring.gate_model_of(row)["path"], "props/meshy-openings/Palisade_Gate_Tower")
+
+    def lay(self, key, gate_model=None, row=None, **said):
         from bake.side_pieces import side_pieces as sp
         world, _, rows = self.planned()
-        row = rows[key]
+        row = rows[key] if row is None else row
         g = sp.Geo(key, (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course(key, 1, 3.2))
-        edge = {"key": key, "a": "t1", "dir_a": row["side"]}
+        edge = {"key": key, "a": "t1", "dir_a": row["side"], **said}
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
         return ring.lay_side(sp, world, edge, row, g, (0.0, 0.0), ground, [], gate_model=gate_model)
 
@@ -919,6 +966,12 @@ class TownCourse(unittest.TestCase):
         self.assertEqual((unseated, unlaid), ([], []))
         return key, views, {room: got[1] for room, got in laid.items()}, answers[key]
 
+    def test_a_hidden_way_through_an_assemblys_course_keeps_its_gate(self):
+        _, _, laid, answer = self.both_sides(secret=True)
+        for room, pieces in laid.items():
+            self.assertTrue(self.wall(pieces, "Log_Frame"), room)
+        self.assertIn("hung", answer)
+
     def square(self, x0, y0, x1, y1):
         return [(x0 - 0.5, y0 - 0.5), (x0 - 0.5, y1 - 0.5), (x1 - 0.5, y1 - 0.5), (x1 - 0.5, y0 - 0.5), (x0 - 0.5, y0 - 0.5)]
 
@@ -1187,7 +1240,7 @@ class TownCourse(unittest.TestCase):
 
     def floors(self, **floors):
         from bake.edges import doorway_openings
-        return mock.patch.object(doorway_openings, "document", lambda: {"floors": floors})
+        return mock.patch.object(doorway_openings, "document", return_value={"floors": floors})
 
     def test_an_assembly_with_its_own_floor_goes_down_whole_and_its_wall_stays(self):
         from bake.side_pieces import model_floor

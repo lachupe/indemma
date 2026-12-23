@@ -32,12 +32,12 @@ from __future__ import annotations
 import math
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules.side_records.city_way import ACROSS
 from bake.side_pieces import side_city
 from bake.side_pieces import side_wall_openings
 
 WAY_KINDS = ("opening", "drawn", "open")
 PAIRED = ("dir", "closure", "exit", "kit", "outdoors")
-ACROSS = "across"
 
 
 def face_key(room, side):

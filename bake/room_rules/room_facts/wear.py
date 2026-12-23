@@ -31,7 +31,7 @@ def own(w, rid, patch, family):
     if roofed:
         kit = look.under_roof(kit)
     wall = look.wall_look(patch.get("materials"))
-    culture = w.people.kit_culture(rid)
+    culture = look.kit_culture(w.catalogue, w.overlay, w.people, w.sky, rid)
     stated, default = "", False
     fallback = family == "worked" and not kit and not wall
     if fallback:

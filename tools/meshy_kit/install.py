@@ -59,6 +59,7 @@ from bake.props.fields import STATES  # noqa: E402
 from texture_imports import compress_pictures  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bridge_walk  # noqa: E402
+import close_gaps  # noqa: E402
 import picture_normals  # noqa: E402
 
 # Triangle caps by class (docs/current/model-process.md step 4); a model is refused above CAP_SLACK times its cap.
@@ -471,6 +472,11 @@ def main():
         if not a.no_blender:
             if n not in index: sys.exit(f'item {n} is not in the split (merged or dropped?)')
             src = index[n]['file'] if os.path.isabs(index[n]['file']) else os.path.join(split_dir, index[n]['file'])
+            if item.get('gaps', cat.get('gaps', False)):
+                # Tiles that look inwards turned round and the missing ones laid in (tools/meshy_kit/close_gaps.py): a roof.
+                whole = os.path.join(whole_dir(), os.path.basename(src))
+                close_gaps.close_file(src, whole)
+                src = whole
             cmd = ['nice', '-n', store_paths.nice(), BLENDER, '-b', '--factory-startup', '-P',
                    os.path.join(ROOT, 'tools/blender/meshy_finish.py'), '--', '--input', src,
                    '--output', os.path.join(ROOT, out), '--texture', str(item.get('texture', cat.get('texture', 1024))),

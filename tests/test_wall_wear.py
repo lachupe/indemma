@@ -18,6 +18,9 @@ class Catalogue:
     def field(self, rid, name, fallback):
         return self.said.get(name, {}).get(rid, fallback)
 
+    def targets(self, rid, direction):
+        return []
+
 
 class Sky:
     def __init__(self, skies):

@@ -199,6 +199,7 @@ def window_for(world, e, rid):
     return window
 FIELD_FAMILIES = ("hedge", "fence", "wood")
 LOW_WALLS = ("wall", "ruin")
+WALL_COURSE_FAMILIES = ("front", "wall")
 GATE_FAMILIES = FIELD_FAMILIES + LOW_WALLS
 GATE_HOMES = ("rock", "bank", "wood")
 WAYS_THROUGH = ("gap", "gate", "doorway", "stile")
@@ -1136,6 +1137,11 @@ def open_framed(e, walled=None):
     return bool(e.get("through")) and coursed(e)
 
 
+def dug_front(e):
+    portal = e.get("portal") or {}
+    return bool(portal.get("hole")) and portal.get("face") != portals.ACROSS
+
+
 def along_of(room, side, at):
     """The entrance at plan point `at` from the middle of `room`'s side `side`, in units, east along a north or south side and north along a west or
     east one (the `entrances` row's `along`, SidePieces.entrance_of()): each face's own, as a room wider than a cell has its doorway on the stretch
@@ -1207,7 +1213,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if said_wall:
             etype, state, family, by, flank = said_wall[0], "none", CATALOGUE[said_wall[1]][0] if said_wall[1] in CATALOGUE else "wall", "words", None
         kind = hand[0] if hand else said_wall[1] if said_wall else sm.kind(world, faces_of(world, e), family, FAMILY_KIND)
-        bare = walled != "lay" and not said_wall and not hand and not secret and not door and side_miniature.open_out(world, e) and not is_land(kind)
+        holed = dug_front(e) and family in WALL_COURSE_FAMILIES and by != "words"
+        bare = walled != "lay" and not said_wall and not hand and not secret and (holed or (not door and side_miniature.open_out(world, e) and not is_land(kind)))
         if bare:
             flank, free = None, True
         width = small.front_width(world, e, width, length)

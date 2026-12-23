@@ -380,8 +380,7 @@ def resolve(rows, id_of, pieces, works=None):
             span = (int(cells[0]), int(cells[1]))
         # the row's own enclosure, else its kit's (gem_layout.KITS: a row that names a kit and no enclosure is still ringed: the encampment
         # of 947 stood with no palisade and a fence across its west lane, landing s1122i)
-        enclosure = row.get("enclosure") if isinstance(row.get("enclosure"), dict) else \
-            dict((gem_layout.KITS.get(row.get("kit")) or {}).get("enclosure") or {})
+        enclosure = gem_layout.enclosure_of(row)
         table, missing = [], None
         known = set(id_of.values())
         for entry in row.get("exits") or ():

@@ -18,7 +18,7 @@ LAID = [sr.offset(name) for name, rank in sr.LAYERS if rank is not None and name
 
 class Seated(unittest.TestCase):
     def seat(self, floor, foot, scale=1.0):
-        with mock.patch.object(kept, "document", lambda: {"floors": {"gate": floor} if floor else {}}):
+        with mock.patch.object(kept, "document", return_value={"floors": {"gate": floor} if floor else {}}):
             return model_floor.seated("gate", foot, WALKED, scale)
 
     def test_a_models_floor_never_lies_among_the_layers_of_the_walked_floor(self):

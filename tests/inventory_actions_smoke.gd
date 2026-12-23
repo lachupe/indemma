@@ -102,6 +102,7 @@ func run() -> void:
 	check_shop()
 	check_more_actions()
 	check_counted_anew()
+	await check_put_on_unasked()
 	await check_loot()
 	await check_nothing_worn()
 	await check_sync()
@@ -728,6 +729,51 @@ func press_all(after: String, sure: Array[String], sure_in_shop: Array[String]) 
 		var expected: Array[String] = (sure_in_shop if way == "sell in the shop" else sure).duplicate()
 		expected.sort()
 		check(went == expected, "%s, then %s: what may be named is %s: %s" % [after, way, expected, went])
+
+func check_put_on_unasked() -> void:
+	var gate: SessionGate = inventory.ctx.session.gate
+	var fight_before: Callable = gate.room_fight_source
+	var fighting: Array[bool] = [true]
+	gate.room_fight_source = func() -> bool: return fighting[0]
+	state(0)
+	wear([worn("a ruby ring", "finger", "worn on finger"), worn("a long sword", "wielded", "wielded")])
+	carry([thing("a jade ring"), thing("a grey cloak")])
+	inventory.open()
+	fighting[0] = false
+	var mark: int = link.sent.size()
+	feed("MMapper.Char.Item", {"action": "wear", "item": "a grey cloak", "slot": "about", "text": "You wear a grey cloak about your body."})
+	inventory.request_fresh()
+	check(not since(mark).has("equipment"), "a cloak put on leaves every worn thing its word: the equipment is not asked for: %s" % [since(mark)])
+	fighting[0] = true
+	feed("MMapper.Char.Item", {"action": "wear", "item": "a jade ring", "slot": "finger", "text": "You put a jade ring on your left finger."})
+	var ring: Dictionary = drag_of("equipment", 0)
+	check(inventory.command_for(ring, {"role": "inventory", "index": -1}).is_empty() and inventory.held_words(ring) == "Reading what you wear again…",
+		"a second ring put on: no ring is taken off until the next list, and the window says why: %s" % inventory.held_words(ring))
+	await create_timer(1.5).timeout
+	check(not since(mark).has("equipment"), "nothing is asked in the fight: %s" % [since(mark)])
+	fighting[0] = false
+	await create_timer(0.3).timeout
+	check(since(mark).has("equipment"), "after it the equipment is: %s" % [since(mark)])
+	wear([worn("a ruby ring", "finger", "worn on finger"), worn("a jade ring", "finger", "worn on finger")])
+	check(inventory.command_for(drag_of("equipment", 1), {"role": "inventory", "index": -1}) == "remove 2.ring", "listed again, the second ring is 2.ring")
+
+	var pack: Dictionary = {"keyword": "backpack", "where": "used", "target": "equipment.backpack", "listingMode": "separate",
+		"items": [thing("a pot helm"), thing("a rope")]}
+	fighting[0] = true
+	wear([worn("a leather backpack", "back", "worn on back")])
+	carry([thing("a great helm")])
+	feed("MMapper.Char.Container", pack)
+	feed("MMapper.Char.Item", {"action": "put", "item": "a great helm", "container": "a leather backpack", "text": "You put a great helm in a leather backpack."})
+	check(inventory.model.contents_unsure("used|backpack|1"), "a helm put beside another has no word")
+	inventory.close()
+	fighting[0] = false
+	mark = link.sent.size()
+	inventory.open()
+	check(since(mark).has("look in equipment.backpack"), "closed and opened again, the window looks into the backpack: %s" % [since(mark)])
+	feed("MMapper.Char.Container", pack)
+	check(not inventory.model.contents_unsure("used|backpack|1"), "its list settles it")
+	wear([])
+	gate.room_fight_source = fight_before
 
 func check_counted_anew() -> void:
 	state(0)

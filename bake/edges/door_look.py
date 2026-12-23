@@ -51,6 +51,7 @@ BUILT_LEAVES = ("plank", "kit", "pair", "timber_gate", "slab")
 SURFACE_GROWTH = "moss|lichen|algae|fung|mou?ld|slime"
 OWN_CONCEALING = ("cloth", "furniture")
 BANK_LEAVES = ("heap", "boulder")
+GATE_LEAVES = ("field_gate", "palisade_gate")
 OPEN_SIDE_WORDS = ("open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled")
 
 
@@ -202,6 +203,8 @@ def seen_leaf(facts, kind, by):
         leaf = "portcullis"
     elif kind in ("fence", "hedge") or facts.get("hedge_gate", False):
         leaf = "palisade_gate" if int(facts.get("palisade", 0)) > 0 else "field_gate"
+    elif int(facts.get("palisade", 0)) > 0 and not kit_walled(facts):
+        leaf = "palisade_gate"
     elif kit_walled(facts) and read.get("named", False):
         door = facts.get("door", {})
         own = arch_leaf(facts, "", str(door.get("called", door.get("named", ""))), False, by)
@@ -293,10 +296,15 @@ def leaf_of(facts, by):
         return said
     if walled:
         return arch_leaf(facts, made, called, secret, by)
-    if made == "fence" and kind == "fence":
-        gate_of = int(facts.get("palisade", 0))
-        by["leaf"] = "a door built in the country in a fence side%s" % (" (Settlements.palisade_gate() %d)" % gate_of if gate_of > 0 else "")
-        return {"leaf": "palisade_gate" if gate_of > 0 else "field_gate"}
+    gate_of = int(facts.get("palisade", 0))
+    inside = bool(facts.get("inside_fence", False)) and not made
+    if (made == "fence" or inside) and (kind == "fence" or gate_of > 0):
+        by["leaf"] = "%s%s" % ("the town's model stands on the other face: the gate of this face's own fence" if inside else "a door built in the country in a fence side",
+                               " (Settlements.palisade_gate() %d)" % gate_of if gate_of > 0 else "")
+        staked = inside and bool(facts.get("gem_palisade", False))
+        if staked:
+            by["leaf"] += ", of the palisade this space's gem states"
+        return {"leaf": "palisade_gate" if gate_of > 0 or staked else "field_gate"}
     if kind == "hedge" and facts.get("hedge_gate", False):
         by["leaf"] = "a door the side's words call a gate in a hedge (MapPresentation.side_style() gate)"
         return {"leaf": "field_gate"}
@@ -459,6 +467,9 @@ def found_of(facts, leaf, by):
     if family == "rock" or cover == "rocks":
         by["found_leaf"] = "D4: a boulder of the bank round it"
         return {"leaf": "boulder", "material": "rock"}
+    if leaf in GATE_LEAVES:
+        by["found_leaf"] = "D4: a %s is a gate in its fence, no face of rock: found, it stays itself (GATE_LEAVES)" % leaf
+        return {}
     by["found_leaf"] = "D4: the rock's own face"
     return {"leaf": "rock", "material": "rock"}
 

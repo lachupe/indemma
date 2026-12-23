@@ -1245,6 +1245,24 @@
    "state": "open"
   },
   {
+   "id": "bridge.pier_face",
+   "sees": "how far in from its bank the solid end of a bridge stands at the water of the room under it, so that a way out of that room drawn in the bridge's end (the bake's abutment_opening) stands on that face and is never buried in the pier: measured on the meshes of the deck as drawn, BridgeAbutment.DEPTH at the least (FIX.1533)",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/bridge_face.gd:over",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/cave_mouth.gd:build_cave"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cave_mouths_smoke.gd"
+   ],
+   "drawn_check": "tests/cave_mouths_smoke.gd (under every bridge look the opening's dark is in sight from the middle of the room below)",
+   "ticket": "FIX.1533",
+   "state": "settled"
+  },
+  {
    "id": "bridge.arch",
    "sees": "how far a held bridge's deck over a river rises in its middle (its bank cannot rise to it): toward BRIDGE_CLEARANCE over the water's surface (its reach's level), a low arc of its span at most, and at least to bridge.passage's floor; a deck its banks rise to does not arch (it stands level at its passage)",
    "stage": "3 bake Python",
@@ -2023,6 +2041,26 @@
    ],
    "drawn_check": "tests/test_cave_shell.py test_a_floor_model_stands_on_its_rooms_floor_nowhere_under_the_drawn_ground (the shell's drawn ground, mesh.floor_field(), over every floor model's footprint at most FLOOR_OVER over its room's floor)",
    "ticket": "MAPEDIT.1434",
+   "state": "settled"
+  },
+  {
+   "id": "gem.enclosure",
+   "sees": "what ring stands round a drawn special place (palisade, hedge), and so which gate a fence inside its space hangs: a palisade's gate where the gem states a palisade",
+   "stage": "4 edges",
+   "owner": "bake/sockets/gem_layout.py:enclosure_of",
+   "record": "data/world/surface.json#sockets.list[].enclosure",
+   "readers": [
+    "bake/sockets/socket_bed.py:resolve",
+    "bake/edges/doors.py:gem_palisade"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_socket_bed.py",
+    "tests/test_town_gate.py"
+   ],
+   "drawn_check": "tests/test_socket_bed.py test_gate_faces_the_room_it_is_entered_from (the resolved socket row carries the ring and its gates)",
+   "ticket": "FIX.1356",
    "state": "settled"
   },
   {
@@ -4380,7 +4418,7 @@
   },
   {
    "id": "room.hollow",
-   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web; and whether a cave or tunnel room is a hollow at all or a building: a hollow unless its sky is roofed, and always a hollow up a tree",
+   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web; and whether a cave or tunnel room is a hollow at all or a building: a hollow unless its sky is roofed or it is the cellar of the house its way up leads into (worked masonry and that house's walls; where it has no builders of its own its walls and record take the house's culture and read_culture; unless its own words or a hand say cave or uncut walls), and always a hollow up a tree",
    "stage": "2 found layer",
    "owner": "",
    "record": "",
@@ -6088,6 +6126,37 @@
    ],
    "drawn_check": "tests/inventory_actions_smoke.gd check_loot() (the commands a corpse tab's drags, its Get all and the Ground menu send)",
    "ticket": "FIX.819",
+   "state": "settled"
+  },
+  {
+   "id": "placed.word",
+   "sees": "the word a thing in a container or a worn thing is named by in a command (\"helm\", \"2.ring\"), and whether there is one: after a put or a wear a word the moved thing shares with another is not sent until that container or the equipment is listed again",
+   "stage": "game runtime",
+   "owner": "src/runtime/data/item_classifier.gd:sure_in",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory_model.gd",
+    "src/runtime/hud/subject_verbs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "target_in\\((model\\.|char_items\\.)?equipment\\b",
+     "allow": [
+      "src/runtime/hud/inventory_model.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1518",
+     "sample": [
+      "classifier.target_in(model.equipment, index)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/inventory_model_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_model_smoke.gd check_contained_order(), check_worn_order() (every word given after recorded puts and wears, against the list MUME gave next)",
+   "ticket": "FIX.1518",
    "state": "settled"
   },
   {
@@ -8878,16 +8947,17 @@
   },
   {
    "id": "place.hobbit_house",
-   "sees": "a hobbit's house drawn as its own hill or small model (a Shire smial, named or not, or a hobbit's home outside the Shire), never a Meshy entrance",
+   "sees": "a hobbit's house drawn as its own hill or small model (a Shire smial, named or not, or a hobbit's home outside the Shire), never a Meshy entrance; on the edge's portal as `hole`, a way that composes no wall course",
    "stage": "edges (the bake's Godot step) and the game",
    "owner": "tools/found_gd/rooms/settlements.gd:hobbit_house",
-   "record": "data/world/edges.json.gz (a portal's entrance_model: none for a hobbit's house; a side row's drawer: the house at its front, whose round door is the way's)",
+   "record": "data/world/edges.json.gz (a portal's `hole`; its entrance_model: none for a hobbit's house; a side row's drawer: the house at its front, whose round door is the way's)",
    "readers": [
     "tools/found_gd/edges/door_look.gd",
     "src/runtime/rooms/portal_icon.gd",
     "src/shared/map/settle_read.gd:smial",
     "bake/edges/portals.py:hobbit_house",
     "bake/edges/way_sides.py:hobbit_door",
+    "bake/side_pieces/side_compose.py:dug_front",
     "tools/model_usage.gd"
    ],
    "mirrors": [

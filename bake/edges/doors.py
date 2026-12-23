@@ -6,6 +6,7 @@ import os
 from bake.shared import exit_rule, vocab
 from bake.shared.common import PROJECT
 from bake.edges import hand_entrances
+from bake.sockets import gem_layout
 from bake.inputs import hand_layers, ring_course
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts import reads, words
@@ -13,9 +14,9 @@ from bake.room_rules.room_facts.catalogue import OPPOSITE, SIDES
 from bake.room_rules.room_facts.layout import WORLD
 from bake.room_rules.room_facts.world import kind_of, side_of
 from bake.room_rules.side_records import boundary, door_models as house_models, geometry
+from bake.room_rules.side_records.city_way import fenced_inside, into_city
 from bake.shared import code_ran
 
-CITY_PIECES = ("town", "village")
 DOORWAY_KINDS = ("archway", "portcullis")
 DOOR_MODELS = "data/door_models.json"
 DOOR_READS = "data/door_reads.json"
@@ -123,9 +124,10 @@ def course_gate(step, rid, direction):
     return ring_course.assembly_at(town.get("ring_course") or (), geometry.piece_rect(layout, rid), direction)
 
 
-def into_city(edge):
-    portal = edge.get("portal") or {}
-    return str(portal.get("piece", portal.get("icon", ""))) in CITY_PIECES
+def gem_palisade(step, rid):
+    space = step.layout.frame_of(rid)
+    reads.touch(reads.room_token("space", space))
+    return any(str(row.get("space", "")) == space and gem_layout.enclosure_of(row).get("kind") == "palisade" for row in hand_layers.gems())
 
 
 def town_gate(step, edge):
@@ -140,7 +142,7 @@ def leafless(step, edge, face):
     rid, direction = edge.get(face), edge.get("dir_" + face)
     if not rid or direction not in SIDES:
         return False
-    return hand_open(step, rid, SIDES.index(direction)) or town_gate(step, edge) not in ("", face)
+    return hand_open(step, rid, SIDES.index(direction)) or town_gate(step, edge) not in ("", face) or fenced_inside(edge) not in ("", face)
 
 
 def hand_open_through(step, faces):
@@ -589,6 +591,8 @@ class Doors:
         named = str(held.get("named", ""))
         town = town_gate(step, edge) if edge is not None else ""
         own_gate = town != "" and rid == edge[town]
+        inner = fenced_inside(edge) if edge is not None else ""
+        inside_fence = inner != "" and rid == edge[inner]
         reading = next((row for row in self.door_words(rid, direction, far) if str(row.get("kind", "")) in door_look.KIND_FAMILIES), {})
         kit = kit_face.of(step, rid, side)
         built = kit or (kit_face.of(step, far, SIDES.index(OPPOSITE[direction])) if far in step.catalogue.rooms else {})
@@ -598,7 +602,8 @@ class Doors:
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
                 "faces": door_faces(step, rid, side, named), "model": door_model(named), "reading": reading,
                 "words": self.door_words(rid, direction, far), "far_door": self.plain_door(far, OPPOSITE[direction], rid), "seen_gate": seen_gate(step.resolve(rid), side),
-                "city_gate": edge is not None and into_city(edge) and not own_gate, "own_gate": own_gate,
+                "city_gate": edge is not None and into_city(edge) and not own_gate and not inside_fence, "own_gate": own_gate,
+                "inside_fence": inside_fence, "gem_palisade": inside_fence and gem_palisade(step, rid),
                 "hand_open": hand_open(step, rid, side),
                 "stated_open": bool(held.get("secret", False)) and str((step.resolve(rid).get("boundaries") or {}).get(direction, "")) == "none"}
 
