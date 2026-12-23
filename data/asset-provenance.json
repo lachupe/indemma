@@ -30217,8 +30217,8 @@
 			"files": [
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Span.glb",
-					"bytes": 797760,
-					"sha256": "ec18be179c964b59f65566fff023bfbdaea4fa5b89f1cdcd12a464b781bccf0b"
+					"bytes": 830496,
+					"sha256": "6a5e7e1cf3576acbac106bd33837d2bba70263125303597c80013217b7cda727"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Span_Image_0.jpg",
@@ -30227,8 +30227,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Square.glb",
-					"bytes": 910100,
-					"sha256": "97e19061b3a1d0063d22d5ff09bd72115ca42d5b86af993bb76e222a15fb860b"
+					"bytes": 979740,
+					"sha256": "70968000ab0b90f9f4457bb5b3bf0b1a27b8a20f9073c2c38a258d1a1d199815"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Square_Image_0.jpg",
@@ -30237,8 +30237,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Gable_End.glb",
-					"bytes": 702620,
-					"sha256": "8d3ef6e692d3602541b203820e3485352d18cbc66655d43c2fa4873881db83af"
+					"bytes": 732684,
+					"sha256": "097bcf5bb450614a779a0ceae3ad60950d387dad4aedebe58a5412d88fe9d726"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Gable_End_Image_0.jpg",
@@ -30247,8 +30247,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Span.glb",
-					"bytes": 592396,
-					"sha256": "05eb0821d555ec32161c93e69a3515aa9e1b11ffc25d6bc27b5ae7e54d937f33"
+					"bytes": 601068,
+					"sha256": "7552099eb58290cf61fb8821c026332c090733cbb2948af9e71841de2df07574"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Span_Image_0.jpg",
@@ -30257,8 +30257,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Square.glb",
-					"bytes": 876976,
-					"sha256": "6f926441d549eaa855373dee970424d9cb08c97cd1679f351614dfa166cd66c1"
+					"bytes": 975772,
+					"sha256": "d3099348b87710d078d226fb5172e63016f20c78d6ad71ce25f84284719add38"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Square_Image_0.jpg",

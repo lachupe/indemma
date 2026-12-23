@@ -126,7 +126,6 @@ session_live_smoke live
 layout_pipeline_smoke map own
 material_library_smoke fast
 elven_roof_smoke fast
-hard_edges_smoke fast
 watch_platform_smoke fast
 combat_smoke fast
 animation_smoke fast

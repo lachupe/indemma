@@ -56,6 +56,7 @@ from bake.props.fields import STATES  # noqa: E402
 from texture_imports import compress_pictures  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bridge_walk  # noqa: E402
+import close_gaps  # noqa: E402
 
 # Triangle caps by class (docs/current/model-process.md step 4); a model is refused above CAP_SLACK times its cap.
 # tree: a whole tree (FEAT.321 round 2, the batch notes of indemma-knowledge generations/image-batches/2026-11-19-trees.md: 10k goal, 12k cap); a small tree
@@ -467,6 +468,11 @@ def main():
         if not a.no_blender:
             if n not in index: sys.exit(f'item {n} is not in the split (merged or dropped?)')
             src = index[n]['file'] if os.path.isabs(index[n]['file']) else os.path.join(split_dir, index[n]['file'])
+            if item.get('gaps', cat.get('gaps', False)):
+                # Tiles that look inwards turned round and the missing ones laid in (tools/meshy_kit/close_gaps.py): a roof.
+                whole = os.path.join(whole_dir(), os.path.basename(src))
+                close_gaps.close_file(src, whole)
+                src = whole
             cmd = ['nice', '-n', store_paths.nice(), BLENDER, '-b', '--factory-startup', '-P',
                    os.path.join(ROOT, 'tools/blender/meshy_finish.py'), '--', '--input', src,
                    '--output', os.path.join(ROOT, out), '--texture', str(item.get('texture', cat.get('texture', 1024))),
@@ -506,7 +512,7 @@ def main():
         # `ground_line`: the share of its height over its lowest point where the land meets it (WayModel.ground_line()).
         # `sink`: metres a scattered piece is sunk so its thin base disc lies under the land (the maker measures it).
         # `earthen`: a doorway set in turf, sunk into the land and drawn in a mound (PortalIcon's earthen, HillDoor).
-        for key in ('lod', 'hangs', 'fire', 'tree', 'far_copy', 'ground_line', 'earthen', 'sink', 'mouth', 'crease', 'lined'):
+        for key in ('lod', 'hangs', 'fire', 'tree', 'far_copy', 'ground_line', 'earthen', 'sink', 'mouth'):
             if key in item: reg['pieces'][piece][key] = item[key]
         if 'spec' in item:
             # A gem model made to a spec (tools/gem_spec.py spec ROW): measured and checked before any row is written. A FAIL stops the

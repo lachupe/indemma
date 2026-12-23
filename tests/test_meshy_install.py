@@ -48,8 +48,7 @@ class Traps(unittest.TestCase):
 class Rows(unittest.TestCase):
     def test_a_piece_registered_again_keeps_its_detail_levels(self):
         levels = ["res://pack/Oak_LOD1.glb", "res://pack/Oak_LOD2.glb"]
-        item = {"name": "Oak", "piece": "oak", "what": "an oak", "target": [{"none": "a test"}], "lod": levels, "tree": True,
-                "crease": 40, "lined": 0.985}
+        item = {"name": "Oak", "piece": "oak", "what": "an oak", "target": [{"none": "a test"}], "lod": levels, "tree": True}
         with tempfile.TemporaryDirectory() as tmp:
             pieces, rules, kit = (os.path.join(tmp, name) for name in ("pieces.json", "rules.json", "kit.json"))
             for path, value in ((pieces, {"pieces": {"t_oak": {"lod": levels}}}), (rules, {"kinds": {}}),
@@ -65,7 +64,6 @@ class Rows(unittest.TestCase):
             with open(pieces, encoding="utf-8") as file:
                 row = json.load(file)["pieces"]["t_oak"]
         self.assertEqual((row["lod"], row["height"]), (levels, 5.0))
-        self.assertEqual((row["crease"], row["lined"]), (40, 0.985), "how its normals and lining are made comes from its kit")
 
 
 KINDS = {"ruins": {}, "table": {}}
