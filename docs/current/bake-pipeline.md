@@ -71,7 +71,7 @@ and that one disagree, that one was checked against the code last (2026-12-13; i
 | `bake/planes/room_planes.py` | Every natural room's plane `(h, gx, gy)` solved map-wide before the tiles |
 | `tools/side_facts.py`, `bake/planes/land_features.py`, `bake/planes/massifs.py`, `bake/planes/word_cliffs.py` | Side facts from words, catalogue land features, hand massifs and up/down steps, word cliffs: the stage's extra terms |
 | `bake/land/sea.py`, `bake/planes/side_kinds.py`, `tools/readings_sides.py` | Stages of the planes stage on the bake's own land (BAKE.12, BAKE.16): the sea mask from this bake's classes, the side kinds (`side_kinds.json` in the out folder, the faces' families and the rock barrier masses read it) ; `readings_sides.json` is an input built from clean inputs alone (the readings, the hand layers, the found layer's skies; no land) before the bake, at release step 1 or by `tools/readings_sides.py` on a branch: every layout reads it |
-| `bake/room_rules/settle_input.py` | the settle input step 5 makes in process from step `3l` and `3r` pieces (no step between) |
+| `bake/room_rules/settle_input.py` | the settle input steps 5h and 5 make in process from step `3l` and `3r` pieces (no step between) |
 | `bake/room_tiles/` (`step.py`, `produce.gd`, `rooms.py`) | The room tiles step (8t, PERF.36): each drawn room's ground by the game's producer, stamped, packed into `room_tiles.bin` |
 | `tools/bake_probe.gd` | Measures room building (not a bake step) |
 | `data/world/bake.json` | The recipe: sources, box, named places, rivers, roads, coast, heights, facts, palette; input only, no bake writes it (BAKE.3) |
@@ -254,7 +254,7 @@ Run the found refresh first ([map-knowledge.md](map-knowledge.md), "The found la
 | `height_fine.bin` | Fine grid, 8 points a cell (2 units apart), compressed (codec in `world.json`) | `WorldSurface.load_fine()`, `GroundHeight` |
 | `height.bin` | Coarse heights, 2 texels a cell, float16 LE, deflated: the mean of the fine points | `WorldSurface` |
 | `ground.bin`, `classes.bin` | Ground colour RGB8; land classes RGBA8 (forest, marsh, water 255/rivers 200, roads) | `WorldSurface`, `LandPaint` |
-| `heights.json` | Per room `floor`, `core`, `inset`, `sides`; `fixed`, `water`, `hand_floors`, `statements`, `storeys_dropped`, `storey_seats` (the rooms each stacked room stands on, and the ways off storey 0), `squeezed`, `occupied`, `unmet`, `parity` | `HeightStory`, `WorldSurface`, `RoomDossier`, `MapExplorer` (`src/runtime/app/map_explorer.gd`) |
+| `heights.json` | Per room `floor`, `core`, `inset`, `sides`; `fixed`, `water`, `hand_floors`, `statements`, `storeys_dropped`, `storey_seats` (the rooms each stacked room stands on, and the ways off storey 0), `squeezed`, `occupied`, `unmet`, `parity`, `dry_ground` (the rooms of water stated dry: the terrain they are laid as, `land` or a river's `bed`) | `HeightStory`, `WorldSurface`, `RoomDossier`, `MapExplorer` (`src/runtime/app/map_explorer.gd`) |
 | `surface.json`, `surface_mask.bin`, `cuts.bin` | Plates, borders, terraces, steep walks; the cells the surface owns; cut bits between fine points | `WorldSurface` (plates → `RoomGround`; `owns()`) |
 | `faces.bin` | The faces' families, RG8 two texels a cell: soft share and family + variant (rock, clay, sandstone, ice, cut bank, chalk; `bake/planes/face_kinds.py`, the planes stage's last pass, which also writes each room's face sides as heights.json `faces`) | `WorldSurface.faces_texture`, the land shader (`face_kind_at()`, four texels a vertex); `FaceDressing` and `SeaCliffs` read heights.json `faces` |
 | `water_sheet.bin` | The water's sheet, decided once in the bake (`bake/water/water_verdict.py`, last in `join_tiles()`): deflated int32 runs `[row, first column, length, reach]` over every water point (reach > 0) and every dry point beside the water (reach < 0), then a float16 sheet height per point in run order; water.json steps carry `fall`, `falls` lists the curtains | `WorldSurface.sheet_height_at()` / `water_sheet_at()`, `WaterReaches`; the layout is `land_codecs.water_sheet_spec()` |
@@ -339,7 +339,7 @@ push); `--no-found` and `--no-push` leave steps out.
 
 1. The found layer fresh for the change (`tools/found_refresh.sh --map=MAP`, by the found layer's owner).
 2. The readings' facts (`bake/facts/transform_facts.py` on the piece store, ADR 0256; a trial writes them into its scratch folder).
-3. The settle input: step 5 makes it from step `3l` and `3r` pieces (`bake/room_rules/settle_input.py`); no step writes it.
+3. The settle input: steps 5h and 5 make it from step `3l` and `3r` pieces (`bake/room_rules/settle_input.py`); no step writes it.
 4. The edge step is Python (ADR 0295): `bake/edges/transform_edges.py` with `bake/edges/per_room.py`. It runs after the rooms layout step, reads the
    layout pieces and writes `edges.json.gz`; there is no Godot producer. The Godot steps after it read a door's look through
    `src/shared/map/edge_doors.gd`.

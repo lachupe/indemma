@@ -16,6 +16,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from bake import recipe  # noqa: E402
+from bake.inputs import hand_receipts  # noqa: E402
 from bake.land import heights_pieces as pieces  # noqa: E402
 from bake.land import heights_step, landform_field  # noqa: E402
 from bake.land.held import NotHeld  # noqa: E402
@@ -107,6 +108,11 @@ class HandedOn(unittest.TestCase):
         self.assertEqual(got["needs"], {("20", "21"): {"need": 4.5, "origin": "word", "words": ["a ladder"]}, ("21", "22"): {"need": 3.0}})
         self.assertEqual(got["cluster_of"], {"20": "20", "21": "20", "3": "3"})
         self.assertNotIn("21", got["world"])
+
+    def test_the_dry_lines_handed_on_are_answered(self):
+        book = hand_receipts.new_book()
+        hand_receipts.dry_receipts(book, self.taken().story["dry_lines"], {"3": {"terrain": "FIELD", "dry_ground": "bed"}})
+        self.assertEqual({row["row"]: row["verdict"] for row in hand_receipts.receipts(book)}, {"mume:3": "taken", "mume:9": "waiting"})
 
     def test_a_part_that_is_not_handed_on_stops_with_its_name(self):
         got = self.taken()
