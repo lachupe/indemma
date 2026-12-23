@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "d48daaed0285760840e146eb895e31c1"
 requested_at: "2026-11-09T22:58:25Z"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "mapedit/me1223-all"
+worktree: "mume3d-me1223-opens"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T22:25:16Z"}
 ---
 
 # MAPEDIT.542 — this is actually a pier
