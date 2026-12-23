@@ -150,3 +150,7 @@ The linked work is closed. Recheck this room against the original feedback befor
 ## Map-edit audit 2026-12-22
 
 The plate this was about is no longer drawn in the current data: the way down from 14532 is a ground way. Close after a slow camera move shows no flicker (`slope-down:14532:orbit:90:0.6:26`). Owner until then: FEAT.272.
+
+## Session 2026-12-23
+
+Cause (from the baked ways record and the builder code, not seen in Godot): the ladder/rope way 14532 down is drawn by the lower room 14531; its level run (profile x 5391.3..5386.3, y 10.786..10.764 up to 11.8) is built as 'steps' and three treads lay with their top faces at the profile, i.e. in the ground's plane (e.g. top y 10.783 at x 5390.7, ground 10.783). Fix: every tread stands SurfaceRank TRACK (0.06) above the profile (src/runtime/rooms/ground_way_builder.gd steps()); 167 of 316 ways with a flight had level treads. Check added in tests/ways_ends_smoke.gd check_treads (not run). Branch claude/mapedit-1285-061806 @ dd62c3755a. Views: slope-down:14532:orbit:90:0.6:26 and ways 116915-17732, 113304-113305, 9203-9204. Still needs a slow camera move to prove no flicker.
