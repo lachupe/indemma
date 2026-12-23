@@ -238,7 +238,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.commands.scripts.visited = func() -> bool: return explorer.inspector_attach.visiting() or explorer.client_port.speaking
 	explorer.client_port.submit = explorer.session_controller.submit_typed
 	explorer.client_port.echoes = explorer.contexts.session.remote_echo
-	explorer.client_port.waits = explorer.session_controller.link_wait_words
+	explorer.client_port.waits = explorer.session_controller.connect_wait_words
 	explorer.client_port.said.connect(func(text: String, bad: bool) -> void: explorer.console.write_notice(text, "#ef2929" if bad else ""))
 	explorer.console.shown.connect(explorer.client_port.hear)
 	explorer.console.line_shown.connect(explorer.client_port.hear_own)

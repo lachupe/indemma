@@ -40,11 +40,12 @@ var models_ahead := ModelPreload.new()
 
 var _distant_note: String = ""
 var _load_held: bool = false
+var warm_wanted: Callable = ShaderWarmup.wanted
 var _load_decided: bool = false
 var _play_begun: bool = false
 
 func holds_link() -> bool:
-	return not _play_begun and (warmup.holds_play() or pass_coming(ports.start.auto_load(), _load_decided, ShaderWarmup.wanted))
+	return not _play_begun and (warmup.holds_play() or pass_coming(ports.start.auto_load(), _load_decided, warm_wanted))
 
 static func pass_coming(loads_by_itself: bool, decided: bool, wanted: Callable) -> bool:
 	return loads_by_itself and not decided and bool(wanted.call())

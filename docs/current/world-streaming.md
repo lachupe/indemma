@@ -422,6 +422,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   warm-up off, a pass that ended or gave up, and a session in which a character has been in the game do not hold.
   `SessionController.open_link()` is the one place that asks; it remembers the connect and `watch_held_connect()` makes
   it (`tests/link_waits_smoke.gd`).
+  The gate never holds offline play, but the start window opens its Play buttons only once loading and compiling are done.
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins for that run, then the launcher's
   Shader warm-up row (on by default). Nothing else turns it off (ADR 0536).
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other

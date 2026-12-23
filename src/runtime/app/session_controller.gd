@@ -839,12 +839,13 @@ func note_unread(what: String) -> void:
 func connect_held() -> bool:
 	return _connect_held
 
+func connect_wait_words() -> String:
+	return LINK_WAIT if ports.session.link_held() and _connect_held and not ports.session.link_now().is_open() else ""
+
 func link_wait_words() -> String:
-	if not ports.session.link_held():
-		return ""
-	if ports.session.link_now().is_open():
+	if ports.session.link_held() and ports.session.link_now().is_open():
 		return LINE_WAIT
-	return LINK_WAIT if _connect_held else ""
+	return connect_wait_words()
 
 func drop_held_connect() -> void:
 	_connect_held = false

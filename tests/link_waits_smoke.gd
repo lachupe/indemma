@@ -44,6 +44,29 @@ func build(by_itself: bool = false) -> void:
 	await settle(5)
 	start = app.start_controller
 
+func build_real() -> void:
+	await build()
+	app.contexts.start.host_auto_load = func() -> bool: return true
+	app.startup_watch.warm_wanted = func() -> bool: return true
+	app.contexts.session.host_link_held = app.startup_watch.holds_link
+
+func finish_pass() -> void:
+	var warmup: ShaderWarmup = app.startup_watch.warmup
+	for frame: int in range(8):
+		warmup.process_frame_work(0.016)
+	check(warmup.stage == ShaderWarmup.Stage.OFF, "the pass has ended")
+
+func made_once(way: String, end: Callable) -> void:
+	await build_real()
+	app.session_controller.open_link()
+	await settle(5)
+	check(link.opened == 0 and app.session_controller.connect_held(), "%s: the real gate holds the connect" % way)
+	await end.call()
+	await settle(10)
+	check_eq(link.opened, 1, "%s: the connect is made exactly once" % way)
+	check(not app.session_controller.connect_held(), "%s: nothing is held after it" % way)
+	await leave()
+
 func leave() -> void:
 	app.queue_free()
 	await settle(3)
@@ -74,7 +97,10 @@ func run() -> void:
 	await way_in("Play online in the menu", func() -> void: app.hud.menu.registry.run(&"game.link"))
 	await way_in("the inspector", func() -> void: await app.inspector_attach.connect_again(""))
 	await connect_at_start()
+	await ends_of_the_hold()
+	await inspector_waits()
 	await start_window()
+	await start_buttons()
 	await given_up()
 	await typed_unconnected()
 	await already_connected()
@@ -173,7 +199,7 @@ func given_up() -> void:
 	app.session_controller.open_link()
 	start.play_offline()
 	await settle()
-	check(start.phase == "offline_list" and not app.session_controller.connect_held(), "Play offline is open during the hold, and gives it up")
+	check(start.phase == "offline_list" and not app.session_controller.connect_held(), "the connection gate never holds offline play; it gives the waiting connection up")
 	holding(false)
 	await settle(5)
 	check_eq(link.opened, 0, "a connection given up is not made")
@@ -230,6 +256,7 @@ func text_client() -> void:
 		await process_frame
 		heard += read_from(caller)
 	check_eq(heard.count(SessionController.LINK_WAIT), 1, "a text client is told once that the connection waits")
+	check(not heard.contains("Not sent"), "and is not told of a line it never sent")
 	caller.disconnect_from_host()
 	app.client_port.use(false, number)
 	await leave()
@@ -244,3 +271,62 @@ func read_from(caller: StreamPeerTCP) -> String:
 		if byte > 0 and byte < 128:
 			text += String.chr(byte)
 	return text
+
+func ends_of_the_hold() -> void:
+	var warmup := func() -> ShaderWarmup: return app.startup_watch.warmup
+	await made_once("no load", func() -> void: app.startup_watch.no_load())
+	await made_once("a failed load", func() -> void:
+		app.startup_watch.no_load()
+		warmup.call().stage = ShaderWarmup.Stage.AWAIT_VIEW
+		warmup.call().view_opening(null, true)
+		await finish_pass())
+	await made_once("a pass that gives up", func() -> void:
+		app.startup_watch.no_load()
+		warmup.call().stage = ShaderWarmup.Stage.CLOSE
+		warmup.call().capped = true
+		await finish_pass())
+	await made_once("LET ME IN", func() -> void:
+		app.startup_watch.no_load()
+		warmup.call().stage = ShaderWarmup.Stage.HOLD
+		warmup.call().set_done = true
+		warmup.call().let_in())
+	await made_once("the normal end", func() -> void:
+		app.startup_watch.no_load()
+		warmup.call().stage = ShaderWarmup.Stage.CLOSE
+		await finish_pass())
+
+func inspector_waits() -> void:
+	holding(true)
+	await build()
+	var attach: InspectorAttach = app.inspector_attach
+	attach.server = StreamPeerTCP.new()
+	var answers: Array[Dictionary] = []
+	var ask := func() -> void: answers.append(await attach.connect_again(""))
+	ask.call()
+	await settle(10)
+	check(answers.is_empty() and link.opened == 0 and app.session_controller.connect_held(), "the inspector waits while the connect is held")
+	holding(false)
+	await settle(10)
+	check_eq(link.opened, 1, "and the connect is made once the hold ends")
+	check(answers.is_empty() or str(answers[0].get("error", "")) != SessionController.LINK_WAIT, "the wait is not what it fails with")
+	await leave()
+
+func start_buttons() -> void:
+	holding(false)
+	await build()
+	await open_window()
+	var monitor: StartupMonitor = start.loading_panel.monitor
+	monitor.start_run()
+	start.follow_loading()
+	check(start.screen.log_in_button.disabled and start.screen.offline_button.disabled, "both Play buttons are greyed out while the start loads")
+	for stage: Dictionary in StartupMonitor.STAGES:
+		if stage["id"] != StartupMonitor.GRAPHICS:
+			monitor.skip(stage["id"], "not run")
+	monitor.begin(StartupMonitor.GRAPHICS)
+	start.follow_loading()
+	check(start.screen.log_in_button.disabled and start.screen.offline_button.disabled, "and while it compiles: the buttons open only when loading and compiling are done")
+	monitor.end(StartupMonitor.GRAPHICS)
+	monitor.settle_if_done()
+	start.follow_loading()
+	check(not start.screen.log_in_button.disabled and not start.screen.offline_button.disabled, "both open once loading and compiling are done")
+	await leave()
