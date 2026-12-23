@@ -62,3 +62,7 @@ lying over the land north-east of the player, not in the sky. 01, 02 and 04 show
 Wanted: today's main at 7646, hour 6.5, the showcase's play view (the strokes north-east of the room), and at 2434 a low view with
 the sky in frame at hours 0.0, 5.2 and 6.5. If the strokes at 7646 remain, dump what stands there (world_capture --dump-near) to
 name the node; if the sky views show no lines, close as gone.
+
+## Note 2026-12-23
+
+Traced from the original picture (keep/showcase/images/moods/03-sunrise-greymtn.jpg, 7646): the bright strokes are ExitLines (src/runtime/world/exit_lines.gd), the wanted map lines for exits that jump (docs/current/map-layout.md, 'Exits that jump across the map'; the user in FEAT.501 speaks of the yellow lines used in the normal view). They match in form (short level stub at each end, arrowhead) and colour (brightest pixel 224,184,123; token map_exit_line #dbba78 is 219,186,120). They lie over the land; no sky is in frame, and no such line was seen in 01, 02 and 04. Reading sky_dome.gdshaderinc found no term that draws a straight line; that was not checked in a drawn picture. They stand out at night because exit_line.gdshader is unshaded and takes nothing from the hour. No code changed. Proposal: close as not a sky bug; dimming the lines at night would be a new wish.
