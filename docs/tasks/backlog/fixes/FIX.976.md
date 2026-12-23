@@ -5,7 +5,13 @@ status: "parked"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/976-on-house-kit-1223@df28ea6eac"
+worktree: "mume3d-fix976-hk"
+stage_note: "House kit integrates it; lands with --remaining, acceptance line 1 is open"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fix976-hk", "branch": "fix/976-on-house-kit-1223@df28ea6eac", "started": "2026-12-23T22:47:45Z"}
 ---
 
 # FIX.976 — Lay a world footprint's level into the land so the side measure sees it
