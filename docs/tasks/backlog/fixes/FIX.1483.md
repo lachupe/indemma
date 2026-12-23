@@ -73,3 +73,7 @@ Branch fix/1483-1462-tests-1223 @ 63cdd82a67. Each fault planted once and red: w
 ## Note 2026-12-23
 
 Correction: the landing does need a bake. ground_height.gd is an input of steps 8g and 8t (gate at 63cdd82a67), so they run again; no code under bake/ or src/shared calls ground_under(), so their output is expected to stay the same (by reading, not baked). Handed over for the bake after tonight's.
+
+## Note 2026-12-23
+
+Precisely: no GDScript the bake runs from bake/ or src/shared calls GroundHeight.ground_under(). The Python bake has functions of the same name (ground_choice.py, land_layout.py, space_elevation.py), which this branch does not touch and which already fall back to the floor.
