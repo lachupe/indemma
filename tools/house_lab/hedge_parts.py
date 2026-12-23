@@ -79,7 +79,7 @@ class Hedge(Part):
             last = ROWS - 1
             for i in range(last // 2):
                 strip = [ring[i], ring[last - i], ring[last - i - 1], ring[i + 1]]
-                self.leaf(strip, [(p[2] / 2.0, 1.0 - tile[j]) for p, j in zip(strip, (i, i, i + 1, i + 1), strict=True)], [SKIN_TONE * 0.8] * 3, [(way, 0.1, 0.0)] * 4)
+                self.leaf(strip, [(p[2] / 2.0, 1.0 - tile[j]) for p, j in zip(strip, (i, i, i + 1, i + 1), strict=True)], [SKIN_TONE * 0.5] * 3, [(way, 0.1, 0.0)] * 4)
 
     def spray(self, root, aim, out, size, tone, cell=None):
         aim, out = unit(aim), unit(out)
@@ -116,12 +116,12 @@ class Hedge(Part):
     def ends(self):
         rng = self.rng
         for way in (-1.0, 1.0):
-            for i in range(20):
-                y = 1.05 + 3.7 * (i + rng.random()) / 20
+            for i in range(24):
+                y = 1.05 + 3.8 * (i + rng.random()) / 24
                 half = float(np.interp(y, [p[0] for p in SKIN], [p[1] for p in SKIN]))
                 root = np.array((way * (LONG / 2 + 0.13), y, rng.uniform(-0.88, 0.88) * half))
                 aim = unit((0.0, rng.uniform(-0.9, 0.6), rng.uniform(-0.8, 0.8)))
-                self.spray(root, aim + np.array((way * 0.08, 0.0, 0.0)), (way, 0.15, 0.0), rng.uniform(0.6, 0.9), self.tone(root) * rng.uniform(0.7, 1.0))
+                self.spray(root, aim + np.array((way * 0.08, 0.0, 0.0)), (way, 0.0, 0.0), rng.uniform(0.6, 0.9), self.tone(root) * rng.uniform(0.7, 1.0))
 
     def skirt(self):
         rng = self.rng
