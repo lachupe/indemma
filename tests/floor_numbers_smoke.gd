@@ -158,7 +158,7 @@ func another_answer_can_change_the_numbers() -> void:
 	var others: Array = held.get("others", [])
 	var changed: int = 0
 	for ask: Array in asks:
-		var flipped: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, FlippedKnowledge.of(ask)), ""))
+		var flipped: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, FlippedKnowledge.of(ask)), "")
 		if flipped.is_empty() or str(flipped["digest"]) == str(made["digest"]):
 			continue
 		changed += 1
