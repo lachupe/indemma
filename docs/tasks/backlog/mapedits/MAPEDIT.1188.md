@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1188"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -88,3 +88,7 @@ The cause is not a placement on the map. It is filed as FIX.1348 (A room's hand 
 ## Finding 2026-12-23 (Mapedits)
 
 Waits on FIX.1569 (the hand state of a room does not reach the ground cover). FIX.1348 named above does not exist.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1601 (hand-given materials are lost). data row applied (state abandoned) but cover.json 5765 still weeds "patches", variant 0, basis neighbour; 5766 has whole/3. FIX.1348 named by the ticket does not exist

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.356"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -111,3 +111,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Existing models checked: request list row prop:hornet-nest-massive (installed, waiting for the coordinator to place it)
 - Verdict: READY: replace the hut icon by the nest model at the hand site; no new model.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. layout_hand has stairwell_model Hornet_Nest_Massive.glb on space:within-a-massive-hornet-nest (way up from 120492); baked edge still says piece stairwell, icon hut. Only code says the nest replaces the stub; no picture since the rejection. guard: none Owed: a picture after the next bake (Capture from outside, not 121787 (inside the instance): MAPEDIT_356:120492:orbit:0:0.6:40).

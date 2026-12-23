@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1263"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -99,3 +99,7 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 Covered by FIX.791.
 Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. ways now hold ground stairs, rise 4.6 over 6 m (FIX.795 done, after the rejection) Owed: a picture after the next bake (119256:side:west and 119261:orbit:90:0.9:24).

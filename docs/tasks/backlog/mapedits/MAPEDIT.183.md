@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.183"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -98,3 +98,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Carried over from MAPEDIT.184 (2026-12-21)
 
 The user, 2026-10-31, from room 17262: "yes, this is one big legendhome. Merge all rooms to the west to this legendhome and preferably 'hide' it from the visible part of the city. Just one home". Capture room 102653 too.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. space:durin-s-hall-home is a legendhome of all 14 rooms reachable west of 17262, front 17262 west, no house baked. tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (none).

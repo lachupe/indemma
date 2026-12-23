@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1411"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -136,3 +136,7 @@ One part belongs to FIX.1194; see its note of 2026-12-21.
 ## Session 2026-12-23
 
 Already met by FIX.1366 (and the 12-17 roof cap, e217ba0a04), from data only; no change, no commit. Code and layers in 240a21927b and origin/main: 9d0b892504, 366428d289, merge 97b44bf3a7; found.json draws 106590 with the shell (masonry empty). Baked cave_shell.bin of 2026-12-23 12:31, rays up from 106590 (census lid_lines): 5 of 5 straight up hit a face, 898 of 905 in all, no lid_hole; the hidden way's cut was not applied in this run (FIX.1366 checked it on a shell built in memory). Not proven: no picture. View: m1411:106590:eyes:161.9:0.646. FIX.1194 does not concern 106590 (its note of 2026-12-21).
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

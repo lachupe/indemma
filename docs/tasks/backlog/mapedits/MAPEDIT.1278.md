@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1278"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -130,3 +130,7 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1278.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 14640 west closed by thorns line, but only 12 low thicket/tuft pieces; north and east have ~50 incl. trees. heights 'closed' lists n,e only Owed: a picture after the next bake (14640:side:west; if it reads open, the west side needs the forest body of the other two).

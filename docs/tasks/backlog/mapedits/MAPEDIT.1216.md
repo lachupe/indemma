@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1216"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -92,3 +92,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ### Remaining task
 
 Place a closed gate on the north side of 119701 (hand way/door line with an installed stone gate piece; if none fits, file a model request via skill indemma-request-model); confirm in a picture.
+
+## Status 2026-12-23
+
+Looked into today; it waits on a model: a black portal of seven stone blocks. stand-in next_cave_door_iron 3.4 m on the north wall; no request row for the real portal in docs/model-requests.md

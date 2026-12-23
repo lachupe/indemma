@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.598"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -98,3 +98,7 @@ One part belongs to FIX.798; see its note of 2026-12-21.
 ## Fix ready, 2026-12-23
 
 The rooms at 120824 are mended by FIX.1385 (fix/1385-beside-a-hill-1223 @ dde5120e61), which needs the bake after tonight's. Solved heights: 120824 22.3 to 14.6 with no hill lift, east 120823 14.3, south 120825 13.5, the valley north 18.0. The hand's wall lines for this request in data/overlays/sides_hand.json are untouched. Check after the bake: the path falls gently to the east and south, and what stands on 120824's north and west sides (its text has steep banks there).
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1385 (a name that only mentions a hill). floor 21.89 vs 120823 17.31 and 120825 20.26: still a lifted hill; walls laid by hand

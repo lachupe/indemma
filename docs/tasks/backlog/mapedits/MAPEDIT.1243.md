@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1243"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -97,3 +97,7 @@ Left open, cause filed as FIX.754. The room's words: "you see the charred bones 
 ### Remaining task
 
 Give the bones and skeleton props of 3787268 an amount of scattered/many (layout_hand.json hand lines) so the zoom amount rule thins and thickens them; confirm by two captures, zoomed in and out.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1599 (hand prop lines without an amount). two hand 'bones' lines n=12 are counted, never thin; a hand prop line cannot carry 'amount' (OverlaySchema.PLACED_KEYS). Reading bones are 'many'

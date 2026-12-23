@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.846"
 kind: "mapedit"
-status: "open"
+status: "needs-decision"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -60,3 +60,7 @@ the first half of the words; which "level" and "rest" are meant is not clear fro
 cave as its own instance behind the proper entrance at 119318 east (no change), or fold the cave's 4 rooms into the miniature?
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-834 gone (2026-12-01); back to the open pool.
+
+## Status 2026-12-23
+
+Waits on the user: keep the place as it is, or make the 13-room broken-road level an instance too.

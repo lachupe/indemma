@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1104"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -145,3 +145,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/walls-2 gone (2026-12-01); back
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.375 covers it; this place is in its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 99326 E: 100% at 1.0, 52% at 1.7 (gap 4.0), rocks in water Owed: a picture after the next bake (FIX.375 (says it may already read closed); m1104:99326:side:east).

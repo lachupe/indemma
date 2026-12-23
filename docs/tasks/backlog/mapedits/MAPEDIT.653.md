@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.653"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -88,3 +88,7 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 4311 10.05 over 3480 3.76 (6.3); 20 rock pieces on the side from z 6.0 to 9.6. HS.659. guard: none Owed: a picture after the next bake (none).

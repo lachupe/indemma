@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.227"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -109,3 +109,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Carried over from MAPEDIT.1241 (2026-12-21)
 
 Capture room 113001 looking west. What is left is the height of the entrance.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 113001 floor 1.55; all 13 entrance pieces of 113001:west sit at z 1.28-2.59, entrance kind doorway (side_pieces.bin). 113726 is a world room at 9.96. Guard: verify.py doors.faults() Owed: a picture after the next bake (close on picture MAPEDIT_227:113001:side:west).

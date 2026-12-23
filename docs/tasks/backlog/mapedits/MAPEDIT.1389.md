@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1389"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -139,3 +139,7 @@ The cause is not a placement on the map. FIX.1193 covers it; this place is in it
 ## Session 2026-12-23
 
 Likely already met, no code change. The way north is a rock door, a 2.7 wide boulder in a 2.7 wide opening. At the 12-17 acceptance an opened boulder rolled only 30 degrees and stayed in front of about half the gap; 46746ed86a (12-22, in main) turns it 90 degrees clear. Read in code and computed, not seen. Needs a look with the door open from 15690 north and 15689 south (tests/door_leaf_fit_smoke.gd). The exit is north, not south.
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

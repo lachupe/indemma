@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1260"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -148,3 +148,7 @@ The cause is not a placement on the map. It is filed as FIX.1381 (A cave's pit a
 ## Session 2026-12-23
 
 No change from this session: FIX.1381 covers this room (it quotes this ticket and 118893) and is held by Big Stabilization. Its 2026-12-22 correction and state: not reproduced on main bce1b9c746, the arrow is seen from all 24 camera turns (rays through cave_shell.bin), likely cured by 62a98e8a9e or 5d222460cd, not proven which. Left there: four pictures after a bake, then close. Not re-checked here; no branch, no commit. View: pit:118893:orbit:0:0.8:18
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1381 (a pit always in the corner).

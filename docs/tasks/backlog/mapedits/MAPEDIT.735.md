@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.735"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Left open: block B3 (cave mouths and way-in models on the open land: where the bake seats them), for the Caves session. Thorny Brush 5213's north way leads into the cave instance space:thorny-cavern (MAPEDIT.689, landed 2026-11-14 08:41, before this request), its mouth a portal 0.5 x 0.25 against 5213's north side under the road raised over it by HS.111 (at least 4). "north is still blocked by the hillside": the mouth is not seen as a way through that face; seating it is B3's rule, not a hand line.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. Land is 1.6 (= floor) only up to the cell side, then a 6.2 face with the cave mouth (portal hump/cut) in it. Data cannot show the opening is seen. guard: none Owed: a picture after the next bake (MAPEDIT_735:5213:side:north).

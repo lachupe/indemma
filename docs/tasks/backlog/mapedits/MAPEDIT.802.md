@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.802"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -112,3 +112,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: mapedit/802-trail@0e48835ba
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. plural trail names are trail rooms. tests/test_trail_paint.py names "Joining of Paths" Owed: a picture after the next bake (picture).

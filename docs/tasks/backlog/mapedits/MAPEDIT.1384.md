@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1384"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -125,3 +125,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1384.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1600 (an arch in a fence nobody named). 3028 east is still an arch (arch_open, 2.8x2.42) in a fence course: two jambs; neither room's words name an arch

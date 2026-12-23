@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.570"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Linked: FIX.481 (piers and docks as a class: 709 deck above water, 99150 pillars
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. water.json docks: 709 floor 21.31 over level 20.81 (0.5 clear). tests/test_water_verdict.py Owed: a picture after the next bake (FIX.481 stays for 99150 pillars).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1132"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -92,3 +92,7 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: the white boulder 
 The cause is not a placement on the map. It is filed as FIX.1351 (A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone), and this ticket waits for it.
 
 One part belongs to FIX.794; see its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1351 (a round-boulder door). NOT fixed: 108901 N leaf is kind boulder, look rock, cover rocks; no mossy/vine look

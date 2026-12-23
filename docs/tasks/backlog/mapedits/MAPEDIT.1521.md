@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1521"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -133,3 +133,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Second report 2026-12-22
 
 Same shrub, sent a second time (request 0f652eeac1139eb33322ebde56c7d1cf, room 106), verbatim: "This shrub is way too privimite"
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. baked row: bush (living_wood) from "bushes and tall grasses"; data/props/rules.json kind bush picks by seed among plant, rustic_bush_a-f and tevy shrubs; which piece stands at 106 not determined offline. FIX.1544 (three dome bushes out) came after the report; good replacements FEAT.736 Owed: a picture after the next bake (capture shrub:106:orbit:96:0.5:20, name the piece, then drop it from the bush list (rules.json) or model).

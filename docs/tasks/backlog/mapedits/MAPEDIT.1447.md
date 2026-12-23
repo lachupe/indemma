@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1447"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -123,3 +123,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1447.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. portal size 1x1 (16 m); East_Priest_Temple is 0.96x0.59x0.88 natural, so about 10 m tall if filled; not proven how it is fitted Owed: a picture after the next bake (look: temple:103154:side:east with the player in view).

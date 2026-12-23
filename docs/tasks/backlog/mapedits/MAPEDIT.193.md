@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.193"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -91,3 +91,7 @@ Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.166.
 - Existing models checked: request list row prop:dwarven-tomb-sarcophagus (installed, unplaced); the container rule is FEAT.166; the two dwarven statues: creature pack has Dwarven_Statue_Visored_Helm_Meshy.glb and data/things/mob/dwarven-statue is briefed with no model
 - Verdict: READY: place the installed dwarven sarcophagus on the south wall (object_view still builds a procedural one). The two statues (axe, hammer) are a possible later request; not asked here.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. rooms.json 798 baked_props sarcophagus@south plus 2 statue@south; rules.json draws m3_dwarven_sarcophagus for dwarven. guard: none Owed: a picture after the next bake (container actions and the double listing stay with FEAT.166 (open)).

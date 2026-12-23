@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1382"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.1239 covers it; this place is in its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 118096 N: leaf is now a mannish kit door 2.9x3.3 in a mannish gate frame, shed model on the far face; flanks 0/0. The earlier triage fact (field gate 0.28 high) is stale. 118095 E|118096 W is an open gate frame with no leaf Owed: a picture after the next bake (FIX.1239; log-yard-door:118096:orbit:0:0.6:8).

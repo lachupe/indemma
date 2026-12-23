@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.920"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: the half-timbered house standing in a cut-out of the Master Road pavement near 11509 is the town layout's small house (FEAT.116), not a prop of the room.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. no room, house entry, alley front or street plot found for the cell south; source not identifiable from data Owed: a picture after the next bake (MAPEDIT_920:11509:orbit:180:0.6:50).

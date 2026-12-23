@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.684"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -89,3 +89,7 @@ Open, another track: a ruined Numenorean floor is a ground texture (the user: ad
 - Existing models checked: ticket body: FEAT.174 floor textures; the ground kinds have no ruined-ashlar paving look
 - Verdict: NOT-A-MODEL: a floor texture. For the coordinator: stays open under FEAT.174; the broken slab prop is already a row.
 - Not a model request: no row; the ticket stays as it is.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FEAT.174 (covered floors as a ground texture). room_floors.json 5045 and 5046 = broken (applied); a Numenorean make is a texture

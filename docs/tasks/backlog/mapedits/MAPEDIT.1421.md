@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1421"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1421.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 1020 is a ruined house-kit model (front/back/right open, sky open); no 1221 change and no ticket owns it Owed: a picture after the next bake (look: 1020 eyes view; if roof slabs still float, a house-kit fix ticket).

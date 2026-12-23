@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.111"
 kind: "mapedit"
-status: "open"
+status: "needs-decision"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.111"
@@ -123,3 +123,7 @@ Covered by FIX.794, FIX.796 (the user's root-cause run: storage/rootcause-2026-1
 One part belongs to FIX.375; see its note of 2026-12-21.
 
 It waits for a model. 7013. The user, 2026-11-02: "I guess this bridge needs special bridge model. This archway only suggests it". No row was found. The gap of 3.5 on the south side is in the note to FIX.375.
+
+## Status 2026-12-23
+
+Waits on the user: whether to order a bridge model for 7013.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.206"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,7 @@ One part belongs to FEAT.170; see its note of 2026-12-21.
 ## Verification 2026-12-22: failed
 
 The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (111024) printed the same before and after the package (tools/room_changes.py show MAPEDIT.206): an unchanged room cannot pass, so it is open again.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. layout.var space:tree-top-outpost front 111023 up, stairwell_model Treehouse.glb, height 11.73. The 12-22 "failed: room unchanged" is a false negative: the model hangs on the space record, drawn from 111023, and only 111024 was fingerprinted. Guard: none for the model Owed: a picture after the next bake (look: tree:111023:orbit:30:0.3:26).

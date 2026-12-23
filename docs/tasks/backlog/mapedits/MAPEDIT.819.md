@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.819"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -88,3 +88,7 @@ Worker note (batch mapedit-1115, 2026-11-15): Not done: Under the Bridge 11595 i
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 11595 floor WATER, over_water, built false, river ground, storey -1; 11530 bridge deck with flagstones. guard tests/bank_storey_smoke.gd (FIX.908) Owed: a picture after the next bake (MAPEDIT_819:11530:orbit:0:0.6:36 and MAPEDIT_819_2:11595:orbit:0:0.6:36).

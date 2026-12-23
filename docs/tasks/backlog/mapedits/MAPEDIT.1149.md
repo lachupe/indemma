@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1149"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -53,3 +53,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 87 floor 38.5, neighbours 37.5-41; HS.719/720/721/725 Owed: a picture after the next bake (guard: statements only).

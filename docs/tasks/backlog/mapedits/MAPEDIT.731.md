@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.731"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker me-1201d, 2026-12-01: the props track's (5097 Prison Cell: the words name a small deep hole in a corner, a broken cot, a torn and scattered mattress, crude iron bars across the way west); not a layout change, left open for the props rule from the words.
+
+## Status 2026-12-23
+
+Looked into today; it waits on two models: a torn straw mattress on a cot, a small floor hole. shackles east, iron-bar door west, cot, skeleton, flagstones; words still missing: "A small deep hole" in a corner, "mattress is torn and scattered"

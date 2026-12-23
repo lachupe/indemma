@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1133"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,7 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: the boulder is the
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1351 (A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone), and this ticket waits for it.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. roll fix 46746ed86a is on main (client only) Owed: a picture after the next bake (FIX.1351; open the door at 108901 N: m1133:108901:side:north).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.348"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -104,3 +104,7 @@ The cause is not a placement on the map. FIX.377 covers it; this place is in its
 ## Session 2026-12-23
 
 Already met by FIX.1305 (rock shelves, c1e8b6ec21, on main); nothing changed by this session. Data of 2026-12-23 12:31: way 110245:up|110346:down is drawn as a ledge with one course rising 6.32 to 9.88; the walked route goes north, then south up the shelf, then north again to 110346, with no fall over 0.29. Not checked in a picture. Rule test already on mapedit/me1223-b-rest (34a0e8dd9e). Views: m348:110245:side:east m348e:110245:eyes:90
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

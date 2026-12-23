@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1454"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -141,3 +141,7 @@ The cause is not a placement on the map. FIX.1194 covers it; this place is in it
 ## Session 2026-12-23
 
 No change made. Thick kit walls in this 1/6 miniature were fixed by 758dd9909d (FIX.1194), and the 12-23 bake data shows them thin. Both 118157 and the Farmer's House 118156 carry a Timbered_House model as lid; the inn's is hidden while the player is inside (FEAT.293). Not proven: whether 118156 now keeps its lid (the 12-19 check saw none) and how it looks on screen. Branch claude/mapedit-1454-c6a6c8 @ 240a21927b (no commit). Views: blue-trout:118157:orbit:0:0.5:12, mapedit1454-outside:118133:orbit:0:0.5:12. Pickup was refused: the ticket has no written acceptance.
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

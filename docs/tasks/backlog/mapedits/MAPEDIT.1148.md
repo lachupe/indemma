@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1148"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -135,3 +135,7 @@ canyon might fit?" gr-1 read the three canyon instances and the 22-room canyon r
 
 Not settled by the words: how many storeys deep each canyon is (only "far above", "deep"), and where under the gap each
 slot lies east to west (the readings give "north-south" for the Gully and the Black Canyon only).
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. canyon instances exist; spec hand_20261122_emyn_heart places 27 rooms. Three long exit lines remain in the 7-room upper pass Owed: a picture after the next bake (guard tests/test_specs_apply.py).

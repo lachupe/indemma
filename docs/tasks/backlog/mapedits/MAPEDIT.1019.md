@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1019"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -114,3 +114,7 @@ Cause (baked data): 9606 stood 1.25 over its foot 9601 (floors 10.16 and 8.91), 
 ## Lead 2026-12-23
 
 HS.1107 (claude/mapedit-1019-a535ba @ b38613dde8) is held back, not collected: it lifts a room of half a cell 24 up, which would likely read as a plain pillar, with an unchecked climb. Preferred: install the finished model building:carrock-great-rock (needs a bed of several cells and the gem_fit.py fix).
+
+## Status 2026-12-23
+
+Looked into today; it waits on a model: a special bed of several cells, and the gem_fit fix.

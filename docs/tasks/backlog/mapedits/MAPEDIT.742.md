@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.742"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -91,3 +91,7 @@ Not a hand edit: as MAPEDIT.740 (block B10 / FEAT.272 S3, the opening toward the
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FEAT.272 covers it; this place is in its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FEAT.272 (ways up and down drawn from the words). 5426 sides all walls

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1354"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1367 (The land rises under a room up a tree, so a branch stands on a hill), and this ticket waits for it.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1367 (land under a room up a tree). NOT fixed: 109989 floor 5.02, land 4.8-5.7 under it; garden 109990 at -0.02

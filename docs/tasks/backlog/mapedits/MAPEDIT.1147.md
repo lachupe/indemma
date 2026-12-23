@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1147"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -101,3 +101,7 @@ Pictures:
 - <storage>/ticket-shots/s1122i-a/MAPEDIT.1147/5549-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/ground-2 gone (2026-12-01); back to the open pool.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 5550 4.977 = deck; model scale 0.81 yaw 5; 11-22 verifier's pale slab past the deck's south end unchecked. 5774 is 4.4 under Owed: a picture after the next bake (MAPEDIT_1147:5549:orbit:90:0.4:40; guards bridge_deck_crowd_smoke.gd, under_bridge_smoke.gd).

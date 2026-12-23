@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.205"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -117,3 +117,7 @@ The cause is not a placement on the map. FEAT.146 covers it; this place is in it
 ## Session 2026-12-23
 
 Today's bake: 110131 is a bridge (hand prop bridge@east), dry bed; RoomFloor lays its floor 4.5 under the deck, darkened (read in code, not seen). No change made, no commit. Needs a picture: plank-110131:110131:orbit:0:0.6:14, plank-east:110131:eyes:270. Water is heard below in the room's words; none is drawn (not asked).
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

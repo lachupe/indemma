@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.989"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -93,3 +93,7 @@ A fresh picture comes first; no fix is filed yet. 38005, 2026-11-18: "remove the
 ## Session 2026-12-23
 
 No change made: the data at hand lays no fence south of 38005; a picture must decide. Read from the laptop's bake (12-23 12:31): no side piece on the lines of 38004-38007 (38004's four lines are held 'model'), the line 38004|38005 has no arch record, no ledge or front stair names the rooms. Model rendered offline from Durins_Tower.glb: a tower on a dark rock skirt with snow, no fence or posts. Not proven: what the workers of 11-27 and 12-01 saw as dark posts (no picture of it was found), and runtime-only geometry. If only the rock skirt reads as a fence, changing it is the user's call (FIX.627 look accepted 11-25). Views: m989:38005:eyes:180 and m989_2:38005:orbit:180:0.45:60 with a node dump. No branch commit (base 240a21927b).
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

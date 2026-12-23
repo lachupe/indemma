@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1448"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 A fresh picture comes first; no fix is filed yet. 5609, 2026-12-12: "Oh, that square thingie and the others are stalactites and stalagmites?!" Read: `make_shapes()` in `src/runtime/world/cave_formation_draw.gd` adds each kind's shape once and never makes it again, also when it was a stand-in while the file loaded. FEAT.664 landed after the picture. Take 5609 on a cold start. If square boxes are still there, file it: the drawer waits for a stand-in and makes the shape again.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. code unchanged: cave_formation_draw.make_shapes() appends each shape once, stand-in or not (code read only) Owed: a picture after the next bake (cold-start mapedit1448:5609:eyes:0; if squares remain file a FIX).

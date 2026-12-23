@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1443"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -130,3 +130,7 @@ A fresh picture comes first; no fix is filed yet. 5622, 2026-12-11: "also, this 
 ## Session 2026-12-23
 
 Looked west from the temple towards the fort. Houses/roofs: since fixed (24d2ebd8d5, MAPEDIT.1462; today's temple buildings are stone with domes), not seen in a picture. River: still missing; the fort's frame land (frame_land.bin) has no water body although 5567, 5585 and 5636 state the Mitheithel west and below. Needs House kit: a hand-stated river on a frame side in bake/side_pieces/frame_land.py. No commit. Views: 5622 and 5579 looking west.
+
+## Status 2026-12-23
+
+Looked into today; it waits on House kit: the river cut in frame_land.py.

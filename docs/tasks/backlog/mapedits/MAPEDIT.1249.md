@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1249"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -47,3 +47,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. today the cell east is stable 117613, roofed, four kit walls; no flat sheet found in data. Never worked before Owed: a picture after the next bake (MAPEDIT_1249:117079:orbit:0:0.9:24).

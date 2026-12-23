@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1459"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -66,3 +66,7 @@ The cause is not a placement on the map. It is filed as FIX.1360 (A house drawn 
 ## Session 2026-12-23
 
 Already met, no change: the 12-23 bake gives 707 an installed kit cabin (data/house_kit/plain/cabin-sod-ramshackle-0.0.front.left.json, house_inside, walls on four sides, sod roof, two doors), and FIX.1360 (cc159cf77cc9) stops the whole house fading round the player. No branch commit. Not seen on a picture. Views: cabin707:707:orbit:0:0.6:26, cabin707-back:707:orbit:180:0.6:26, cabin707-from706:706:eyes:180
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

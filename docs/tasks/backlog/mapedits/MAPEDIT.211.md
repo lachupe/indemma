@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.211"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -97,3 +97,7 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): left open. Waits on model: bu
 - Existing models checked: request list row building:silvan-talan-flet (requested P2, MAPEDIT.195 and 211 named in it); installed building:mallorn-talan (a 6.5 m Mallorn deck) and houses_treehouse exist; not checked in keep/
 - Verdict: Row exists. Note: this room is a natural climbable tree, not a Lorien flet; check whether the installed mallorn talan or the treehouse fits before ordering.
 - Importance: P2
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 1119 is aloft with tree_platform in rooms.json (FIX.1120). guard: none Owed: a picture after the next bake (picture decides the look; FEAT.170 open).

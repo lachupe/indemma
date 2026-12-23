@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1423"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -132,3 +132,7 @@ The cause is not a placement on the map. FIX.752 covers it; this place is in its
 ## Picture judged 2026-12-23 (House kit)
 
 lhun1423.png (<storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/second/, bake a7fb8319e3): the river stops under the bridge with dry sand up to the sea. The words of 1384 Beneath a Large Bridge hold the river ending there: it "plummets towards the north into darkness" (exit north to 100528), so no river is to be laid over the sand. Missing is the dark opening in the bank it falls into. The bridge's way west to 1122 changes with FEAT.633's Havens branch: judge the three-way bridge after that bake.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. three-way arm from FIX.752 (guard bridge_placeholders_smoke); NOT checked: ladders at 667, floor under 13669; model review is open Owed: a picture after the next bake (keep open for the other bridge asks; MODEL for better bridge shapes).

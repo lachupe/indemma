@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.860"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -98,3 +98,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01)
 ## Map-edit package 2026-12-21
 
 A fresh picture comes first. FIX.571 (props flush with the floor) was closed on 2026-12-11 by the user's bulk close, without a picture of 105219 from two angles. If that picture still flickers, reopen FIX.571.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. still one miniature (ADR 0406 keeps one instance); FIX.571 closed without a picture Owed: a picture after the next bake (two angles: 105219:orbit:0:0.7:30 and :orbit:90:0.7:30; reopen FIX.571 if it flickers).

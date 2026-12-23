@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1418"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1418.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. platform source not found in 1165 data (flowers, bush only); FIX.1120 needs verification Owed: a picture after the next bake (1165:eyes:210.9:0.15 and 1165:orbit:200:0.4:48).

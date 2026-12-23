@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1023"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -114,3 +114,7 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Verification 2026-12-22: failed
 
 The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (9714) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1023): an unchanged room cannot pass, so it is open again.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. layout.var space:inside-the-old-hobbit-mill model Old_Mill.glb, front 9686 east. The 12-22 "unchanged" verdict is the same false negative as 206. Guard: none Owed: a picture after the next bake (look: mill:9686:side:east).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.386"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -88,3 +88,7 @@ Triage 2026-11-07 (map-edit coordinator): covered by FIX.374 (open); stays open 
 ## Audit 2026-12-20
 
 Moved misfiled `owner: FIX.374` (status `done`) out of `owner` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. no chimney prop on 119485; chimney_tower limited to region moria. tests/test_props_bake.py test_durins_chimney_stands_only_in_moria Owed: a picture after the next bake (none).

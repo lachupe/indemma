@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.908"
 kind: "mapedit"
-status: "open"
+status: "needs-decision"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -99,3 +99,7 @@ The cause is not a placement on the map. FEAT.325 covers it; this place is in it
 ## Session 2026-12-23
 
 Arch: in today's baked data 2725 west has kit walls and a cavekit/gate-rock arch (read in data, no picture yet). Text naming the destination: not built; that is FEAT.325 (every instance's way out), wording and look are the user's choice. Question: a small '→ A Hidden Trail' label on each way out, shown in the current room? Recommended yes. No code change (base 240a21927b). View: hidden-trail-exit:2725:eyes:270
+
+## Status 2026-12-23
+
+Waits on the user: a small label at each way out saying where it leads.

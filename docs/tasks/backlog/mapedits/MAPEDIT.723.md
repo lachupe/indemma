@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.723"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -91,3 +91,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
 - the branch field was: mapedit/batch-mreq-1114
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 4920 west road is trail class, 4921 2 cells of land away, under FAR_GAP 3 so trail_rooms.far_pairs() paints it. Rule read, paint not read. tests/test_trail_paint.py (rule) Owed: a picture after the next bake (picture west-trail:4920:orbit:270:0.8:40).

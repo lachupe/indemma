@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1205"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 6179 south: hidden portal, land laid and raised, way_cave_mouth_narrow x1.5, seats [2.3,0] Owed: a picture after the next bake (MAPEDIT_1205:6179:eyes:180).

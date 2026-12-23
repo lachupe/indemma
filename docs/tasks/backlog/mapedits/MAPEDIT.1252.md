@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1252"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1252.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 110040 is drawn by the cave shell (no side pieces); FIX.794 is in this bake Owed: a picture after the next bake (look: burrow:110040:side:north).

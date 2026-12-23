@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1210"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.794 covers it; this place is in its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 109510 N: rock kit leaf 2.0x3.65 equals gate-rock opening 2.0x3.65 Owed: a picture after the next bake (FIX.794/FIX.1239; grotto-door:109510:side:north).

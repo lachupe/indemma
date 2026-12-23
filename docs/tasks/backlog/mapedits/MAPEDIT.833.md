@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.833"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -54,3 +54,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed on main: fd47a1e5a (2026-11-15) names it; branch mapedit/833-debris-pile gone; nothing reopened it (ticket cleanup 2026-12-01)
 - the branch field was: mapedit/833-debris-pile@2ba8878eb
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. east/west open kind none; 95760-95762 floor -2.262; inset e=0 w=0, n=1 s=1 Owed: a picture after the next bake (guard tests/test_deck_abutments.py).

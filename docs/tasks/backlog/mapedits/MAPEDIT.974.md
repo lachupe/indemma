@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.974"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -97,3 +97,7 @@ Capture rooms: 14144
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: already on main per 7793f3940; pictures to confirm
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. N/E/S closed stone mannish kit, W hidden door in kit wall; house_model frame 'krrr' Owed: a picture after the next bake (guard tests/test_side_small.py, tests/side_draw_smoke.gd).

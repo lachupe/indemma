@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.727"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. three hand lines (broken masonry SW, rubble SE, small heap NE); no ruins terrain type; guard none Owed: a picture after the next bake (look: ruin:5049:orbit:0:0.6:24; if not enough, a terrain type is a new feature).

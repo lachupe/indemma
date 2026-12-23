@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1052"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -88,3 +88,7 @@ Left 2026-11-19: needs a hand-layer edit: making 108895 an instance leaves MAPED
 ## Reopened 2026-12-02 (FIX.791 step 7)
 
 Its last outcome said "Not done.", yet it was closed as done. A ticket that was not done stays open.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. space:a-tunnel-under-the-forest-108895 is a portal instance, front 106433 west Owed: a picture after the next bake (guard tests/test_specs_apply.py).

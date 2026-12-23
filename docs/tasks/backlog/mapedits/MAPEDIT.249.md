@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.249"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,7 @@ Not geometry: routed to FEAT.176 (underground halls: no windows, pillars). See d
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.176.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: underground halls without windows, with pillars, are FEAT.176.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. kit dwarven_ruined, sky underground; side pieces are dwarven wall/corner/ruined only, no window file; column and rubble props. tests/test_cave_owner_census.py (predicate only) Owed: a picture after the next bake (general rule FEAT.176 open).

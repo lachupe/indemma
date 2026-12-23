@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.524"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -55,3 +55,7 @@ Source 2026-11-07: the main coordinator, from the user's look at batch A's templ
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. Land under and around 120738 is flat 18.7 to x 201.5, falling to 15 west; portal model Temple_Ancient_Stone. Slab absence rests on code reading only. guard: none Owed: a picture after the next bake (MAPEDIT_524:120738:orbit:270:0.5:45).

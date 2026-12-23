@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.939"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. iron_gate leaf 1.6x2.9 in a 1.6x2.9 arch, kit walls both faces; piece fit not decidable Owed: a picture after the next bake (MAPEDIT_939:9367:side:north).

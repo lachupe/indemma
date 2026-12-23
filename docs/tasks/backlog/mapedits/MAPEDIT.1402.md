@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1402"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -133,3 +133,7 @@ The cause is not a placement on the map. FIX.1193 covers it; this place is in it
 ## Session 2026-12-23
 
 Cause (code and today's way row; no picture): on 12-08 the door leaf hung only on the 9083 face, so from inside the tree 9211 south was an empty window; fixed by 29f2888566 (12-09, on main), rule test way_object_rows_smoke. Now: drystone course with a gap, two posts, thicket door; on the camera's near side they fade like walls (ADR 0311). FIX.1193 is not the cause. No code change (branch at 240a21927b). Views to close it: m1402:9211:side:south, m1402in:9211:eyes:180.
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

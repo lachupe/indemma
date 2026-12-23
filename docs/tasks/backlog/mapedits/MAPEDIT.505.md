@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.505"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Looked (main 6ff034652; picture t505-5323.png): no acid green stones north of A 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. all 49 pieces on 5323 north are rock/scree/stone/tuft with grey-brown rgb; none green. Ground paint not checked. guard: none Owed: a picture after the next bake (close on picture).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.315"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -97,3 +97,7 @@ Left open (code, not hand data). The user: "this room seems to have LOTS of hist
 - Importance: P2
 
 Waits on model: prop:wall-tapestry-woven
+
+## Status 2026-12-23
+
+Looked into today; it waits on a model: a woven wall tapestry (hanging rule FEAT.29). five hand murals on the north wall (17988:north); no hanging cloth piece; guard none

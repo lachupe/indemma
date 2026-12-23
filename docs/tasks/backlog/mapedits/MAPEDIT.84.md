@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.84"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.84"
@@ -51,3 +51,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 **2026-10-24 audit:** recheck after FIX.268 lands (cliff faces off cell lines), then FEAT.91 package 10.
 
 Triage 2026-11-07 (map-edit coordinator): another track's: FIX.268 (done)/FEAT.91.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 16350:south draws 17 ice/rock/stone pieces, 17903:south 20; pieces climb 60.3-66. Taste, data cannot decide. guard: none Owed: a picture after the next bake (Recommend: show one before/now picture of the south face and accept it if it reads as wandering rock. Capture MAPEDIT_84:16350:side:south).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.514"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Capture rooms: 101468
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_barrows.json
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 101468, 17504, 101467 in space:the-catacombs (65 rooms); remaining exits out are the ways to the surface or a way down (17396, 17391, 17483, 17501). tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (none).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1445"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -130,3 +130,7 @@ The cause is not a placement on the map. FIX.1194 covers it; this place is in it
 ## Session 2026-12-23
 
 Already met by later landings, from data only: the 12-12 gap was the old floating lid (FIX.1194, cdb4d3b347); the houses round 8010 now wear planned elven roofs (bec85a994c, 32d3747bd9). All 24 Rivendell roofs: gable/head walls meet the roof within 0.02 m; eave sides are closed by the eave part (from its profile, not a picture). No change, no commit. Views: 8010:eyes:42, 8010:orbit:90:0.5:30. Report: <storage>/mapedit-batch/1223/sessions/1445.md
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

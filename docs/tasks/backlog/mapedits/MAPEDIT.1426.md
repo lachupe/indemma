@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1426"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -128,3 +128,7 @@ Branch temple/job-d-small (2026-12-11): question back with proof, no change; see
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1349 (A house's opening is levelled to its room's own floor, not to the ground room it stands on), and this ticket waits for it.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. height_fine: temple cell (325,-74) flat 7.1; 5705 6.1-9.0 (floor 7.15). FIX.1349 in bake. Guard tests/test_front_ground_room.py, tests/test_footprint_levels.py Owed: a picture after the next bake (look: ruins:5705:side:north).

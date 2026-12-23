@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.252"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -98,3 +98,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: mapedit/me1115a@5d6522a92
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. instance frame: 113385 (64.5,-101.5,-2), 112620 (64.5,-100.5,-2): adjacent cells. tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (none).

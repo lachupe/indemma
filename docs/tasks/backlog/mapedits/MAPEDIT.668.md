@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.668"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -95,3 +95,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Existing models checked: request list row building:dunedain-mansion-worn (modelled and INSTALLED, not placed)
 - Verdict: READY: the mansion exists; the ticket becomes: place it as the outside of the instance.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. edge 4765:south|4771:north portal model Dunedain_Mansion_Worn.glb. tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (picture).

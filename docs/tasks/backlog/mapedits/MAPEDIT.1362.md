@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1362"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Decisions and evidence
 
 - 2026-12-05, Bake reshaping: the map has exitflag DOOR + doorflag HIDDEN on 6919 west, and no door on the way back (116313 east); the edge bake draws a door when either face says so (EdgeWays.door()). Map-wide 56 sides carry a door flag on one face only (21 hidden). Audit of the exit reading: storage `exits-audit/FINDINGS.md`.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. the premise 'map has a hidden door' is stale: FIX.928 (f37f704791, 2026-12-16) removed it; map text shows plain exit west, ways show open Owed: a picture after the next bake (guard tests/test_exit_rule.py. If a question is still wanted: close it as done (recommended)?).

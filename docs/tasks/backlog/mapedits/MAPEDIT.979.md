@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.979"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -116,3 +116,7 @@ The cause is not a placement on the map. It is filed as FIX.1350 (A side closed 
 ## Moved 2026-12-22
 
 This ticket waits for FIX.375 (sides without an exit look open), not for FIX.1350: 14517 north is no drop. Beyond the line the land stands 0.2 to 7.3 over the room's floor and only 6% of it steps down. The side is 81% closed at 1.0, with two gaps of 3.0.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 14517 N: 100% closed at 1.7, no gap (was 81% at 1.0, two gaps of 3.0); rocks Owed: a picture after the next bake (FIX.375 (confirm m979:14517:side:north)).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.319"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -56,3 +56,7 @@ Outcome 2026-11-07 (batch e3-shire, branch mapedit/1107-e3-shire): no change, on
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1598 (a way in from an underwater room). Threshold room floor 8.92 = pond water level 8.92 (heights.json, water.json); bed 7.3; so the mouth stands ON the surface, not under it. Refutes the 11-07 note "drawn below the surface". Read in data; drawn mouth not seen. guard: none

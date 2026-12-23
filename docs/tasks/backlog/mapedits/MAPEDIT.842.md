@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.842"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -70,3 +70,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-834 gone (2026-12-01)
 - Existing models checked: request list row building:hollow-oak-trunk-fallen-span (installed, not placed: the layout must first put its two end rooms on one row)
 - Verdict: READY: the model exists; the ticket becomes the layout job that lines the end rooms up, then place it.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. now trunk_outside icons_hollow_oak_trunk_fallen_span (32 m) over 109118/109119 (FEAT.657); 108027 and 109115 carry a log prop toward it; end rooms sit in other frames/places (109115 world, 108027 miniature), so a join is not proven; guard tests/test_cave_shell_trunk.py (reading only) Owed: a picture after the next bake (look: oak:108027:orbit:270:0.7:60 and oak-w:109115:side:east; FEAT.657 owns what is missing).

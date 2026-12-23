@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.990"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: "Above the Clouds" north of the peak, the ledge, and its ways east and west need a picture of today's drawing; no hand change since 11-05 names it (the peak's height HS.716 is 11-22, after this request), so what covers the ledge is not found yet.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 38005 floor 190 flat, N/E/W open, no wall pieces; snow cover and south neighbour's tower model could overhang Owed: a picture after the next bake (MAPEDIT_990:38008:orbit:0:0.4:60, eyes from 38005 at 90 and 270).

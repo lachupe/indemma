@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1142"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -159,3 +159,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/reds-c gone (2026-12-01); back 
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 15279 floor 119 vs 15257 115.75; HS.707 Owed: a picture after the next bake (guard: statement HS.707 only).

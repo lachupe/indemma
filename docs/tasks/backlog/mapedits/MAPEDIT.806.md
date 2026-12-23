@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.806"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -96,3 +96,7 @@ Pictures:
 - <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.806/17240-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/city-walls gone (2026-12-01); back to the open pool.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 17240|17241 kit gate arch with kit wall on both faces (space:house-17240); south a hidden door in kit wall. A baked_props 'archway@east' reading still exists (builder opening) Owed: a picture after the next bake (guard: none).

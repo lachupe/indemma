@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.752"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -147,3 +147,7 @@ Pictures:
 - <storage>/ticket-shots/s1122i-a/MAPEDIT.752/38005-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/bumps-3 gone (2026-12-01); back to the open pool.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. HS.716 at 190 is baked; highest land within 8 cells is 190.12 (one point 0.75 cell away), 200 crest is 10 cells north. The verifier fail was rock peaks, which land heights do not cover. guard: none Owed: a picture after the next bake (MAPEDIT_752:38005:orbit:200:0.5:120 and MAPEDIT_752_2:38005:orbit:315:0.4:120).

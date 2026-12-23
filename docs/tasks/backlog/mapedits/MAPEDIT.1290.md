@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1290"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -154,3 +154,7 @@ One part belongs to FIX.793; see its note of 2026-12-21.
 ## Session 2026-12-23
 
 Answer: w, s, w of 13404 is Worn Stairs 13408, a real tunnel room with stairs up to 13189; it looked like a room in a room because the rules drew a house on it, rejected by hand 2026-11-29 and gone from the 2026-12-23 bake. 'Noldor indoors' (13404: elven, worked, dressed stone, flagstones) is in that bake too; its face to 13406 is elven, only the cavern's face is rock. No change, no commit. Not seen in a picture. Views: 13404 eyes 270, 13404 and 13408 orbit 45:0.6:12.
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

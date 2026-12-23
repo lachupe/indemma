@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.483"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 11546 W/N draw only town wall modules and a corner tower; 11545 N wall modules, S numenorean kit; no block pieces. Floor paint not readable here. guard: none Owed: a picture after the next bake (MAPEDIT_483:11546:orbit:0:0.8:50).

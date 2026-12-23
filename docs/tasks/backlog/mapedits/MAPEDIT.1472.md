@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1472"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -154,3 +154,7 @@ The landing 369596246582 names it in a `Fixes:` trailer, but its rooms (11593) p
 ## Outcome pending visual review, 2026-12-21
 
 The landing reported an unchanged print for 11593. The user accepted the Tharbad stable in place. Keep that placement. Check the swimming and cutaway problem separately, from below the floor as well as above it.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. squeeze half withdrawn by the user; remaining swimmer/storey bug Owed: a picture after the next bake (FIX.1247 (needs-verification); check from below the floor too).

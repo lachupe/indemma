@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.760"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -86,3 +86,7 @@ Worker me-1201d, 2026-12-01: block B5 (a side drawn half transparent, FIX.438's 
 ## Root cause (2026-12-02)
 
 Covered by FIX.792 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 13463 south: earth gate plus walls, all 9 pieces at z 0.0 (FIX.792). guard: none Owed: a picture after the next bake (picture).

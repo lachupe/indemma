@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1359"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -134,3 +134,7 @@ The cause is not a placement on the map. It is filed as FIX.1387 (A sentence abo
 ## Session 2026-12-23
 
 No code change. Inferred (the request picture was not on this machine): the black pit with planks was WayBuilder.throat()'s painting, deleted by 91a2d3c278 (FIX.879). Proven in the 2026-12-23 bake data: 5926 down is still a climb, from the sentence about the western side; door tangle, hidden. Read in code: unfound nothing shows; found, a real well with a growth lid. The kind waits with FIX.1387 (Fable 2026-12-22: no rule yet, no hand line for 5926). Missing: a current picture of 5926 for the user. Views: pit5926:5926:orbit:334:0.58:30, pit5926eyes:5926:eyes:334. Branch claude/mapedit-1359-00a29a @ 240a21927b, no commit.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1387 (a sentence about a level side).

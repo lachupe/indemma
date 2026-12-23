@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.952"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -88,3 +88,7 @@ Look 2026-11-22 (o952): a cave entrance on a hillside; the way past it north is 
 ## Map-edit package 2026-12-21
 
 One part belongs to FIX.375; see its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. HS.1066: 112988 10.83 vs 112982 7.54 (higher ridge behind, met); 112982:north has 0 pieces, held "mouth". FIX.375 is in this bake Owed: a picture after the next bake (look: cave:112982:orbit:0:0.4:40 and 112982:side:north).

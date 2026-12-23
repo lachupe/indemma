@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.893"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.375 covers it; this place is in its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 11031 S: 100% closed at 1.0 and at 1.7 (was 96%/43%); 34 block + 19 thicket pieces Owed: a picture after the next bake (FIX.375 (confirm m893:11031:side:south)).

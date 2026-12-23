@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.912"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. no storey-0 room west of 3855; corner geometry is the city builder's, not in the baked data Owed: a picture after the next bake (MAPEDIT_912:3855:orbit:270:0.7:40).

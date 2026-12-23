@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1345"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -125,3 +125,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1354 (A room stacked over another counts its storey from the ground, not from the floor under it), and this ticket waits for it.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 14631 36.69 over 14702 32.09 = 4.6 (was 1.34), FIX.1354 in bake. Guard: bake/tools/verify.py storey_seats Owed: a picture after the next bake (look: tree:14631:orbit:165:0.36:30).

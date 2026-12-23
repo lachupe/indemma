@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.331"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -59,3 +59,7 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > Yes, but 8469 is still somehow standing NORTH OF THE VALLEY. It has to be literally south, next to its room below it
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. later words (MAPEDIT.1119, 12-01/02: move it one west of 8467) applied: 8469 (455.8,-52.9) on the row of 8467 (457,-52.9), no longer north of it. tests/test_specs_apply.py (hand line only); hand_edits_hold_smoke Owed: a picture after the next bake (none).

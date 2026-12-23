@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1407"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -125,3 +125,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Reconciled 2026-12-18 (Stabilize)
 
 Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. down ladder has opening_off 1.6x1.8, tree support (FIX.1233) Owed: a picture after the next bake (guard: none).

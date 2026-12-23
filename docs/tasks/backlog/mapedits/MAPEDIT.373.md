@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.373"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -96,3 +96,7 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Audit 2026-12-20
 
 Moved misfiled `owner: FIX.376` (status `superseded`) out of `owner` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 120978 floor 17.2: +4.3 over 120955 (west), +3.5 over south, but 120977 east is 19.9 and the land north rises to 21: it is a shoulder of the neighbour hill, not a crest. Land words are FIX.798 (needs-verification). guard: none Owed: a picture after the next bake (MAPEDIT_373:120978:orbit:180:0.45:70. If it reads as a slope, propose height statement: 120978 above 120977 by at least 1 (not written; raises the nest hill ove).

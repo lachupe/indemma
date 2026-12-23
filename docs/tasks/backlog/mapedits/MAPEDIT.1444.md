@@ -1,18 +1,14 @@
 ---
 id: "MAPEDIT.1444"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "7d808e49e7fcda95792f3c40863ba773"
 requested_at: "2026-12-12T02:15:35Z"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "f1df2407-6f61-43c6-8722-69d60e8f1e71", "mapedit-1444"]
-stage: "in-progress"
-branch: "feat/rivendell-homes-1444-1223"
-worktree: "mume3d-homes-1444"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-23T19:17:26Z"}
 ---
 
 # MAPEDIT.1444 — We need much, much better elven roofs
@@ -135,3 +131,7 @@ The cause is not a placement on the map. FEAT.407 covers it; this place is in it
 ## Session 2026-12-23
 
 Rivendell's 24 planned rooms wear the new elven roofs; 30 player homes there still wear the old one-cell pyramid (LegendHouse lid, rv1129_roof_square), and elven places other than Rivendell and the Grey Havens keep old lids. No unused elven roof model helps and no new one is needed: House kit has to plan roofs for the homes (tools/house_lab/elven_roofs.py, src/runtime/houses). Nothing changed, no commit (base 240a21927b). No picture taken. Views: home-roof:105212:orbit:0:0.8:40, home-roof-s:101336:orbit:180:0.6:40
+
+## Status 2026-12-23
+
+Looked into today; it waits on FEAT.407, House kit: the elven roofs of the player homes.

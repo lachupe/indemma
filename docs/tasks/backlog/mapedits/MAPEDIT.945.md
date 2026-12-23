@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.945"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -97,3 +97,7 @@ Pictures:
 - <storage>/ticket-shots/2026-11-27-sweep3/MAPEDIT.945/12864-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/simple-1127 gone (2026-12-01); back to the open pool.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 12864 suppresses 'hut', only fence_run prop. The palisade and hide tents one cell east are the gem of MAPEDIT.947 (user wish, later) Owed: a picture after the next bake (guard tests/test_specs_apply.py).

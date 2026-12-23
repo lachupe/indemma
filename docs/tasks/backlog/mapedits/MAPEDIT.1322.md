@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1322"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -181,3 +181,7 @@ Pictures:
 ## Map-edit package 2026-12-21
 
 One part belongs to FIX.375; see its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 116659 and 116657 both 11.13 (HS.1064); north 10 thicket + 6 tuft over 16 m; FIX.375 in bake; the gappy course was FIX.793 (open) Owed: a picture after the next bake (look: m1322:116659:side:north).

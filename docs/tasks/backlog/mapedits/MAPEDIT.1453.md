@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1453"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -140,3 +140,6 @@ second course (plinth, plaster, timber, gable, slate, chimney) on 420 sides of 2
 side's owner (cause study <storage>/ticket-analysis-1216/double-walls-causes.md). Deleted with its upper and gable windows in RoomWindows
 and its facts row; RoomWindows keeps its ground-floor windows. The Bree upper storey comes back as FEAT.633's finish of the owning wall.
 
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 5584 south is plain mannish_ruined stone; no TownFacades code left (ADR 0402) Owed: a picture after the next bake (guard: none).

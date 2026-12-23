@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.453"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -92,3 +92,7 @@ Pictures:
 - <storage>/ticket-shots/2026-11-15-0955/MAPEDIT.453/16463-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/older-448-480 gone (2026-12-01); back to the open pool.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. side_pieces east of 16462/16463/16464: 6/5/4 trees plus thickets at z 66+, no tree prop in the rooms. guard: none Owed: a picture after the next bake (close on picture m453:16463:eyes:90).

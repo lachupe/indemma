@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1063"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -96,3 +96,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01)
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1350 (A side closed by a drop looks open from above: give its rim a standing course), and this ticket waits for it.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1350: it does not cover this place yet. NOT fixed as claimed: 107778 W rim course covers only half the line (50% at 1.0, gap 8; 13 pieces, all on one half). FIX.1350 offline said 100%. North door leaf 1.2x2.2 boulder in a cliff course

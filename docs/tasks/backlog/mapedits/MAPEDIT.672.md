@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.672"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -105,3 +105,7 @@ The user: "we need better entrances for instances leading down. Actually I asked
 ## Carried over from MAPEDIT.932 (2026-12-21)
 
 The user, 2026-11-17: "still, no ruins? Citadel?"
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. layout_hand 4574 hand prop citadel_ruins (the fort model, 7.9 m), added after the complaint; way down is space:cellar-of-a-citadel. tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (picture mapedit672:4574:orbit:225:0.5:22).

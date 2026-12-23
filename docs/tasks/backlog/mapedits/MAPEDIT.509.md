@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.509"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -87,3 +87,7 @@ Capture rooms: 110064 17496
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (medium): main commit 4fd965d67: FEAT.206: a waterfall down a room's own closed side (from MAPEDIT.517); hand spec on ma
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 110064 z0 stands over 17496 (z-1, its north exit leads to 110064) in the same cell; 110062 z+1 above. tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (hatch/Well question stays in the ticket).

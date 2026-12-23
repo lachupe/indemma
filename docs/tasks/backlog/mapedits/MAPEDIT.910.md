@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.910"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -100,3 +100,7 @@ Give space:tunnel-under-the-hedge-3129 family cave (hand line in layout_hand.jso
 ## Decision 2026-12-11 (mapedit-decide-1211)
 
 The user, 2026-12-11: keep open, narrowed to a cover for the room: 3129 is a walled box without a roof and looks fully open from outside; the ask is a roof or cover (a model or cave question), not the walls.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 3129 is still a cave instance (world_caves, FEAT.212, older than the 12-11 decision) Owed: a picture after the next bake (MAPEDIT_910:3130:orbit:90:0.5:25 plus an inside view of 3129).

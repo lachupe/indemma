@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.937"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -101,3 +101,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 One part belongs to FIX.1193; see its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1193 (an exit opens its side). space:hidden-valley-2 mouth Rock_Entrance_Free_Dark; side 8301:north held "knob", 0 pieces

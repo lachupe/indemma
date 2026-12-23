@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.231"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -116,3 +116,7 @@ It waits for a decision of the user. 113019. The instance stands, with a grey to
 ## Session 2026-12-23
 
 Already met, no code change. The instance stands with its seven rooms laid out as their exits say; the way 112849 north draws the round pale Tower_Small_Elven (layout_hand.json and the baked edges of 12-23), not the grey watchtower, so the 12-21 question (white version for 10 credits) is moot. The 11-27 check was shot from 113019, inside the instance; judge it from 112849. No picture taken. branch claude/mapedit-231-a2c2fc @ 112ba7227f (no commit). Views: tower-231-side:112849:side:north, tower-231-orbit:112849:orbit:180:25:30
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

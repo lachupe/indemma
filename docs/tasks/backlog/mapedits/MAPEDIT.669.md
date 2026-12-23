@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.669"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -95,3 +95,7 @@ Waits on model: module:timber-archway-burnt
 - Existing models checked: request list row module:timber-archway-burnt (requested, P3, MAPEDIT.669 named in it)
 - Verdict: Row exists. Also needs a hedge-gap archway edge rule (code).
 - Importance: P3
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. edge 3425:south|4590:north arch kind timber from the reading; thickets leave a 3.8 unit gap at the middle. guard: none Owed: a picture after the next bake (picture MAPEDIT_669:3425:side:south; burnt look is a model: module:timber-archway-burnt (P3)).

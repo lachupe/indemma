@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.632"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -100,3 +100,7 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_fornost_road.json; BUT stage_note: acceptance 2026-11-14: broken, see the reco
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. after the rejection: 117144/45/46 share 4.38 (HS.673), west side open; hut 117162 at 9.11 on the east, land rises 4.4 to 9.1 within half a cell (HS.666). East face is the hut timber wall, no rock pieces; never accepted by the user. heights.json unmet has neither statement Owed: a picture after the next bake (picture MAPEDIT_632:117145:orbit:90:0.4:50).

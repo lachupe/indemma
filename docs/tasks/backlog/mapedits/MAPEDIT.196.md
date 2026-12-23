@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.196"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Routed to the water track (the Coordinator's BAKE.5 with FIX.246, 2026-10-31): the dock's ground and z-fight are fixed there map-wide, not by an overlay edit here.
 
 Triage 2026-11-07 (map-edit coordinator): another track's: BAKE.5/FIX.246.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. deck 21.31, water 20.81; land under the deck cell 20.5 (20.9 at the east root), nowhere within 0.4 of the planks. tests/test_water_verdict.py (dock faults clear/dry). Flicker not looked at. Owed: a picture after the next bake (close on picture).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1424"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -126,3 +126,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-10)
 
 A drawing fault: FIX.1061 (branch fix/temple-doors-1210): the side row's window of 5706 west stood at the side's middle, not at the hand's place where FIX.555 stands the mouth, so the leaf stood on the ridge top. Close this map edit when FIX.1061 is verified on 5705/5706.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. FIX.1061 done; 5706 west portal in cliff_face course Owed: a picture after the next bake (capture pose from list-A.tsv).

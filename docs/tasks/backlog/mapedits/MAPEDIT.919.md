@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.919"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -93,3 +93,7 @@ The House Kit has replaced the mansion since the complaint, and the flickering p
 ## Session 2026-12-23
 
 No two faces in one plane found in what is drawn now on 11509 north (code, baked rows and mesh bounds; no picture): gate z -0.7..0.7 about the side line, the yard miniature's walls from z 0.8. Overlaps seen on the way, not flicker: the miniature's door slab (z 0.39..1.17) sticks into the gateway and its roof eave (y 4.15) cuts the gate top (y 4.4). The pair of 11-17 stays unnamed. No change; branch claude/mapedit-919-fa48df unchanged at 240a21927b. Seating stays with FIX.1293. Still needed: a slow camera move, views north:11509:side:north and arch:11509:eyes:0.
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

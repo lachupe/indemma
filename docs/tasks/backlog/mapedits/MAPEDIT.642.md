@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.642"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -96,3 +96,7 @@ Capture rooms: 117954
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_fornost_road.json
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 117952:north 18 thicket + 3 tree pieces, no north exit; 117954:north closed by shell wall; cavern is an instance east of the brake. The adviser study was never done. Guard: none Owed: a picture after the next bake (look: cedar:117952:orbit:0:0.7:20).

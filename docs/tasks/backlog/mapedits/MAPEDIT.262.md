@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.262"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -86,3 +86,7 @@ Epic: FEAT.272 (exits down and up), 2026-11-17
 ## Map-edit package 2026-12-21
 
 One part belongs to FEAT.170; see its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. space front 1553 up with Treehouse.glb; 112597 roofed, wall_look timber, bed/table/chair; 1553 up -> 112597. Guard: none Owed: a picture after the next bake (look: ranger:1553:orbit:30:0.3:26).

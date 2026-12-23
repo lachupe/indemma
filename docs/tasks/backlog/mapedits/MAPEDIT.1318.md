@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1318"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -137,3 +137,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1318.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.793 (one course per closed stretch). north closed numenorean; FIX.793 is open

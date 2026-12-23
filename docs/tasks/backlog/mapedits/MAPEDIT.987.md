@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.987"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -85,3 +85,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
 Cause is a rule, filed as FIX.752: a deck room with a way across its span (here north onto the ledge 94997) gets a straight deck with its rail running on (PropSlots.span_slot(), deck_openings() open only for a way down). Left open for FIX.752, with MAPEDIT.988.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. FIX.752 (done, in bake): arm and rail opening for a way across the span. Guard tests/bridge_placeholders_smoke.gd, tests/bridge_deck_crowd_smoke.gd Owed: a picture after the next bake (look: 37896:orbit:0:0.6:30).

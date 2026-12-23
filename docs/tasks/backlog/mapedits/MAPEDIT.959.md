@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.959"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -139,3 +139,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/bumps-3 gone (2026-12-01); back
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.798 covers it; this place is in its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.798: it does not cover this place yet. NOT fixed: land 15.36 at (581,-75.75) before the north door, floor 10.47 (+4.9)

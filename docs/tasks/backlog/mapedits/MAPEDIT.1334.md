@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1334"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -129,3 +129,7 @@ The cause is not a placement on the map. FIX.892 covers it; this place is in its
 ## Session 2026-12-23
 
 Placement already met by MAPEDIT.1014 (22650 is the north-east quarter of 9108's cell, a storey up). The rock itself is still not drawn: no installed model serves at its own size. Needed: about 8 x 8 m in plan, flat walkable top 4.6 m above the ground, sheer n/e/s, walkable west side, no doorway (row prop:outcrop-tor). Possible without a new model, if the user allows scaling: night_crag_foot (flat top, 1 m wide as installed) at 8x, sunk about 1 m; its west side has no checked walkable slope. claude/mapedit-1334-61ee70 @ 73f5c2bdda (model-request row only; nothing visible changes). View after a model stands: rock:9108:orbit:50:0.4:26
+
+## Status 2026-12-23
+
+Looked into today; it waits on a model: the big rock of the size this room needs.

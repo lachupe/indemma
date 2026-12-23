@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.924"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -155,3 +155,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/solo-batch-1 gone (2026-12-01);
 ## Session 2026-12-23
 
 ALREADY MET on main @ 240a21927b, no code change. Cause of the complaint: the body came out of 17756's own way up (to 4733, at its south side). Fixed 11-22: FarWays.way_back() gives north for 4732 down to 17756 (17756 north leads to 4732, its up leads to 4733; map data), and Walker.walk_into() starts the body at 17756's north door. Baked ways.json.gz: 4732 down is arrow only, so the ramp and block of the 11-25 check are not planned. Read in code and data, not seen in motion: a still cannot show it. Views: walk down from 4732; tests/arrival_spots_smoke.gd. Left to see: the body jumps from where it stood in 4732 to a point just north of the shared side, then walks in.
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

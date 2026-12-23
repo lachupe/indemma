@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.831"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.794 covers it; this place is in its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 12549 W: hidden rock-boulder leaf 2.7x3.4, shell cover, leaf stands 0.92 into the room (window near); kit walls hewn along the side; no gate-rock piece in the side layer. Whether the leaf/cover is the block: not provable from data Owed: a picture after the next bake (FIX.794; tunnel-slit:12549:eyes:270).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.31"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P3"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.31"
@@ -73,3 +73,7 @@ Triage 2026-11-07 (map-edit coordinator): another track's: models FEAT.178.
 - Importance: P3
 
 Waits on model: prop:statue-prominent-remaining
+
+## Status 2026-12-23
+
+Looked into today; it waits on a model: a prominent statue. hand: 16 obsidian pillars, fountain at [3.7,3.7] 2.6 m, dwarf statue apart at [-3.7,3.7] 4.8 m; words: "a tall statue in the middle of the pool"; guard none

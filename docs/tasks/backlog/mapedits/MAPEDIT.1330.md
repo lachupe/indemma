@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1330"
 kind: "mapedit"
-status: "open"
+status: "needs-decision"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -135,3 +135,7 @@ The parapet sides and the hand sky for 11450 are not in the package: the accepte
 ## 2026-12-23: the readings disagree on the top
 
 The review of 50fbccf649 found a second side: readings_skies.json reads 11450 as open, as the room's words do ('The top of the tower is not enclosed, but a turretted wall stands on all sides'). readings_places.json reads it as roofed, resting only on the game's NO_SUNDEATH flag. Until the user answers it bakes as today: a roof and no walls. If open: put the four parapet sides and sky open back (removed in 50fbccf649) and correct the place reading with them.
+
+## Status 2026-12-23
+
+Waits on the user: a roof or an open top with a turretted wall.

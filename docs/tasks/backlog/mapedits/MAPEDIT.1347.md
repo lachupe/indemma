@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1347"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -123,3 +123,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Partly covered by FIX.797: the place's kind (step 4) once filed; this ticket is "a crude stone house actually". The request was REQ of the root-cause folder 2026-12-02.
+
+## Status 2026-12-23
+
+Looked into today; it waits on a model: a crude dwarven stone shelter in a hillside. inside: rough stone walls, roofed; outside at 13420 is still the cave mouth of the instance

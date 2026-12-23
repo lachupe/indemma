@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.322"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -119,3 +119,7 @@ Pictures:
 - <storage>/ticket-shots/2026-11-27-sweep3/MAPEDIT.322/8555-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/322-stream gone (2026-12-01); back to the open pool.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. rock on 8555 south/east; water 70.75 vs 8556 70.25; the hut is now the instance door at 8557 (453.25,-44) after MAPEDIT.1309/1312 Owed: a picture after the next bake (look: m322:8555:orbit:0:0.7:60).

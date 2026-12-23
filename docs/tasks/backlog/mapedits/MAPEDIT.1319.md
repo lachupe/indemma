@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1319"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -56,3 +56,7 @@ Worker me-1201d, 2026-12-01: found by the B6 census (miniatures' cells overlappi
 ## Root cause (2026-12-02)
 
 Covered by FIX.793 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.793 (one course per closed stretch). REFUTED as met: place_walls_census --miniatures on today's bake still reports overlap_sides for hobbitonsquare in a-mill-yard and road-to-the-hill, white-square 2463, majestic-trees in shepherdess-home

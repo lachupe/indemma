@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1126"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Class
 
 Linked 2026-11-21 (coordinator): white rocks block an exit / do not read as one: the class is FIX.568; fixed with it.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 101283 north side has 0 pieces; tent laid inside the room. 64 block pieces on the east side remain (FIX.568 done) Owed: a picture after the next bake (guard: none).

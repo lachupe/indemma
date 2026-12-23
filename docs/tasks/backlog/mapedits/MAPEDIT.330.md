@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.330"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -112,3 +112,7 @@ Undo: revert the branch's commits. Visual acceptance: pending.
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 86 floor 41, mountain face to 82 one cell west; no door at 86 W in MUME (iron doors are 85 W). Last word was a reject; the slot fix came after it. guard: none Owed: a picture after the next bake (Recommend: accept the dark arch with no leaf at 86 W if the picture shows the gate set in rock. Capture MAPEDIT_330:86:orbit:270:0.35:48).

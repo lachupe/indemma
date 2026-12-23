@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.258"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -89,3 +89,7 @@ The cause is not a placement on the map. FEAT.169 covers it; this place is in it
 ## Session 2026-12-23
 
 No rock stands on the way to the bridge in the world baked 2026-12-23 12:31 (main checkout data/world, side_pieces.bin). Way line y=-1408 from 110558 (x 864) west to the bridge 110559 (x 848), deck 7 wide: the nearest rocks are 6.0 units off the line: (855.4,-1401.2) 1.6 wide 2.24 high and (856.5,-1414.4) 0.88 wide, both edge 110702:east|; the south side's rocks (110558:south) start 6.8 off. They flank the bridge end, 12 units open between them. The bake already keeps a bridge corridor clear of side pieces (bake/side_pieces/way_clear.py, half width 6) and the run-time dressing keeps off exit ways (read in code, not seen). No change. Whether the flanking rocks still read as 'in front of' needs a picture: field-bridge:110558:orbit:90:0.6:22, field-bridge-eyes:110558:eyes:270
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

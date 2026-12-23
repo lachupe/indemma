@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.743"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -107,3 +107,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit audit 2026-12-22
 
 Current data: the floor of 5426 and the gate both stand at -9.0, so the gate should no longer float. Close after its picture (`mapedit743:5426:side:west`).
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 5426 west side pieces at z -9.0 = room floor level -9; stone leaf in the arch. Guard: verify.py doors.faults() Owed: a picture after the next bake (picture mapedit743:5426:side:west).

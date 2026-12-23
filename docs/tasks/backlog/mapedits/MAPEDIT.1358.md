@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1358"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1358.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 5089 has one door, NORTH (plank 2.1x3.15, look/rough gate); no west door Owed: a picture after the next bake (capture side:north (not west)).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1338"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -141,3 +141,7 @@ One part belongs to FIX.798; see its note of 2026-12-21.
 ## Bake 2026-12-22, the height
 
 HS.1063 now states 11897's own floor, 1.9: 0.86 over the 1.04 the user saw (asked: 0.5 to 1 m higher). As a height over the river 99327 it came out at 2.92, because the river is let down after such a statement is kept. The bridge deck 11924 stands at 2.40. Stays open: whether the ground is clear of the water, whether the bridge lands, and the fence on the whole south side need pictures after the bake; FIX.1347 works on the same room.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. floor 1.90 (+0.86), river -0.26, deck 11924 2.40, south side 7 fence + 6 thicket + 4 tuft. Height and water met in data; fence length and landing need a look. Guard none Owed: a picture after the next bake (look: m1338:11897:side:south and m1338:11897:orbit:90:0.5:30; FIX.1347 branch touches water).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1333"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -122,3 +122,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Partly covered by FIX.792: the stones flying north of the room; this ticket keeps the peak wish. The request was REQ of the root-cause folder 2026-12-02.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. land SW 36.8 vs floor 35.5; FIX.792 done Owed: a picture after the next bake (8442 capture from list-A.tsv).

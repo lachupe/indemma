@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1403"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -145,3 +145,7 @@ The cause is not a placement on the map. FIX.1193 covers it; this place is in it
 ## Session 2026-12-23
 
 Already met in data, not yet seen in a picture. The user's 'Still exactly the same' (2026-12-17) predates 68b75c5fe9 (2026-12-22, FIX.1193, on main): an open way out of a miniature lays no wall or hedge beside it. Release world baked 2026-12-23 12:30: side_pieces holds 9093:north|9209:south 'open' with 0 pieces; the way row is a leafless portal, which way_object.gd frame_node draws nothing for. Nearest miniature pieces: 9208:south starts x 7667.3, 9210:south ends x 7660.8, both outside the 2.4 m way. No code change. Views: m1403:9093:side:north and m1403o:9093:orbit:0:0.78:30.
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

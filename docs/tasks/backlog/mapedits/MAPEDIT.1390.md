@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1390"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 The user's words (tools/accept.py, 2026-12-17-2224-2.json):
 
 > Still broken
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. FIX.1289 says the cause (cut-through cell) was cured by 881040ae51 of 12-18, after those words; in this bake Owed: a picture after the next bake (look: 13228:orbit:180:0.6:40 and 13230:orbit:0:0.7:40).

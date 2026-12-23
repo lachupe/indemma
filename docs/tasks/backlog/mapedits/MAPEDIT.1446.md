@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1446"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -129,3 +129,7 @@ Rooms, by the exits: the eastern room is the temple's outside cell (325,-74), be
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1349 (A house's opening is levelled to its room's own floor, not to the ground room it stands on), and this ticket waits for it.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. same data: temple cell 7.1 = 5705 floor 7.15; 103154 (4.5) climbs to it at its east edge, as FIX.1349 intends Owed: a picture after the next bake (look: temple:103154:orbit:0:0.6:40).

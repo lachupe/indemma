@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.516"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -87,3 +87,7 @@ Done already on main: the Catacombs became an instance (e4343b533, landed with m
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: done already on main (see the record's 2026-12-01 note)
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. No longer a legend home (space:the-catacombs, portal). West door is baked as a furniture leaf "statue" 0.6 wide x 2.6, no arch; wall pieces leave about 3.8 units open. Whether a statue in a gap reads as a door is not in the data. guard: none Owed: a picture after the next bake (MAPEDIT_516:17847:side:west).

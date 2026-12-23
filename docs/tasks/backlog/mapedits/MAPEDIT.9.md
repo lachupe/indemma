@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.9"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.9"
@@ -90,3 +90,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 A cause outside the map data is filed as FIX.1394 (Boulders named on a slope stop at the room's edge and do not lie on the land beyond).
+
+## Status 2026-12-23
+
+Looked into today; it waits on FIX.1394 (boulders on a slope). side 15161:south has 5 rock + 2 tuft pieces; boulders on the slope beyond the cell are not data

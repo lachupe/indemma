@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.548"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -91,3 +91,7 @@ One part belongs to FIX.798; see its note of 2026-12-21.
 ## Session 2026-12-23
 
 Met by FIX.1347, already in base 112ba7227f: readings_water.json gives 119632 water_dry ground bed from the room's own words; test_dry_ground 16 OK. The laptop bake of 12-23 12:31 lacks it, so it shows only after a later bake; look then (dry-ford:119632:orbit:180:0.8:30, eyes 0 and 180). No code change, no commit. South neighbour 13118 A Hedgerow (SHALLOW, 'old tributary', tracks in the dirt) is still laid as water: not named by the user, left as is.
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

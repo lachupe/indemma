@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1367"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -135,3 +135,7 @@ The user, 2026-12-11: raise the river a bit. Direction: the Bruinen sits higher 
 ## Note 2026-12-22
 
 2026-12-22, the user: the valley is too deep and a huge cliff; the whole placement of the miniature is now FEAT.733, the first part of Rivendell. Judge bake1300's raised river as its starting point.
+
+## Status 2026-12-23
+
+Looked into today; it waits on FEAT.733 (the valley of Rivendell). river raised (6969 8.49 ... 6303 4.40)

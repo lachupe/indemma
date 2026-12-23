@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.443"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -100,3 +100,7 @@ Capture rooms: 12495
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_greyflood.json
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 12495+12536 one instance space:lair-of-the-termite, model Tree_Trunk_Giant in the Hollow cell, only outward exit 12495 north to 12400. tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (picture trunk:12495:orbit:30:0.4:26).

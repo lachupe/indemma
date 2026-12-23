@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1341"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -125,3 +125,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Canyon rule 2026-12-21
 
 The user decided the default: a walked path across a canyon goes down some, not much, and is never its deepest room (ADR 0451, built by FIX.1400). The hand lines in the map-edit package of 2026-12-21 stay for this place.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. 112027 4.39, 112026 4.27, rim 112028 14.57; south broad land with foot and top dress; no ticket owns "more realistic rock" Owed: a picture after the next bake (look: m1341:112027:orbit:180:0.7:50).

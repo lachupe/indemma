@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1098"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -95,3 +95,7 @@ Linked 2026-11-21 (coordinator): furniture off size (elven bed 0.5 m): the class
 - Existing models checked: assets.py find elven bed: prop:elven-furniture-set installed (m3_elven_bed 2.1 m long); the ticket body says: linked to FIX.589 (furniture off size), fixed with it
 - Verdict: NOT-A-MODEL: a scale fault in how the bed is drawn (0.5 m), the model is correct; FIX.589 owns it. Do not rescale the model.
 - Not a model request: no row; the ticket stays as it is.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: the data cannot decide it. room culture mannish, bed rule gives 2.0 m; drawn size not in data Owed: a picture after the next bake (MAPEDIT_1098:110721:orbit:30:0.6:12).

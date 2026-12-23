@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.533"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -92,3 +92,7 @@ One part belongs to FEAT.322; see its note of 2026-12-21.
 ## Session 2026-12-23
 
 Already changed on main by 0beb36afea (2026-12-21): east side of 12690 open with looks_out. Baked data of 2026-12-23 12:31 has edge records only north, south and west. No new change; branch claude/mapedit-533-5c0142 @ 240a21927b. Not proven: no picture of the view. North, south, west stay walled; windows would need a windowed wall model. Question: is the one open side enough (recommended: yes)? Views: watch-east:12690:side:east, watch-eyes:12690:eyes:90
+
+## Status 2026-12-23
+
+Worked on today, see the outcome noted above. Owed: a picture after the next bake.

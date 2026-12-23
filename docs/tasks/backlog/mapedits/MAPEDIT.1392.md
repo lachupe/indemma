@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1392"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -124,3 +124,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1392.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. down is a 2x2 hole at (4.1,4.1) with arrow false; east is its own door Owed: a picture after the next bake (guard: none).

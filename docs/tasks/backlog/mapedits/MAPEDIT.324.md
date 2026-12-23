@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.324"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -69,3 +69,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: room 13764 and its neighbour from inside: the dripping earth, and whether the lodge reads as a lodge rather than an open stone pen
 
 Pictures:
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. space:a-space-in-dunland-1 is display instance, rooms at full 1x1, front 13696 west; inner rules miniature turned down after the rejection (FIX.593). tests/local_spaces_smoke.gd. Bridge stream seen by the 12-01 verifier, not re-checked. Owed: a picture after the next bake (picture 13764 from inside).

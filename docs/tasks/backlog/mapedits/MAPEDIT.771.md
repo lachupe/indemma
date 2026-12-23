@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.771"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -80,3 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. 16 rock/stone pieces on 12353 east leave the middle about 3.8 units clear (FIX.1095, closed 12-23). guard: none Owed: a picture after the next bake (picture MAPEDIT_771:12353:side:east).

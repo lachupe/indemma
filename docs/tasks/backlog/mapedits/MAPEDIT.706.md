@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.706"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -95,3 +95,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Existing models checked: request list row building:numenorean-fort-ruined (installed, MAPEDIT.706 named in it)
 - Verdict: READY/FIT: place the installed ruined fort at the hand site; same model as 672 and 683.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Status 2026-12-23
+
+Checked in the baked data of today: it looks met. edge 5567:east portal Numenorean_Fort_Ruined.glb 8x8, space:the-last-bridge-fortress. tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (picture mapedit706:5567:orbit:90:0.45:30 (entrance is EAST)).

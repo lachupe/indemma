@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1449"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -124,3 +124,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 One part belongs to FIX.1302; see its note of 2026-12-21.
+
+## Status 2026-12-23
+
+Looked into today; it waits on a model: an elven village icon. way north has the large tent and fences; village icon not installed
