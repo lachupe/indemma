@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Scope
+
+From MAPEDIT.319 (Door of Inside a Pond stands far from its water). An underwater room's floor is its water surface (3166: floor 8.92 = pond level 8.92, bed 7.3), so the mouth of space:underwater-cavern stands on the surface though both room texts put it under water. Wanted: the portal of an underwater room has its top under the level. Read in the data of 2026-12-23, not seen drawn.
