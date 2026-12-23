@@ -14,39 +14,32 @@ review: {"reviewer": "Shaders fresh reviewer", "model": "sonnet", "day": "2026-1
 # FIX.1540 — A profile's high view farther out than 400 comes back at 400
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-23: "i do not want another a zoom limit in outer world. Instance zoom limit was there an is ok."
+On a saved far zoom: "Saved - no idea."
+Outcome: the bare 400 cut in CameraController.restore_view() goes and nothing replaces it. Instances keep their limit (FIX.15).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A high view left at 5000 in the open world comes back at 5000 when the profile is loaded.
+- A kept zoom that is not a finite number leaves the view as made.
+- Inside an instance the camera is still held to the instance's limit.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- tests/view_modes_smoke.gd (red with the old line)
+- tests/instance_surround_smoke.gd
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Shaders lead, not the user: a saved zoom comes back as left. An instance pulls the player's zoom in and that value is then
+kept, as play does today; that stays. Review: storage topics/shaders-1221/1540-review.md. Not measured: what a far start costs in loading.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-23
+Commit: 7917ebb153c83c51e6101556d4eb2588196665de on fix/1540-zoom-limit-1223
+Validation: gate 5 of 5, storage topics/shaders-1221/gate-1540.log
+Next action: land
 
 ## Note 2026-12-22
 
