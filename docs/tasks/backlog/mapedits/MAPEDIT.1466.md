@@ -143,3 +143,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FEAT.683 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Needs House kit; nothing changed, no commit. 9188 draws the Ruined_Stone_Cottage shell (census line; it offers the south doorway, so no kit design is tried). The kit's ruin type fits: design ruin-stone-old-0.0.front builds in memory. Missing: (1) House kit builds data/house_kit/plain/ruin-stone-old-0.0.front.json (tools/house_lab/plain_houses.py, then tools/model_doors.py); (2) a way to ask for it: house_model hand lines refuse kit .json (overlay_check.valid_house_model, overlay_schema.gd). FEAT.683 (burned, doorless ruin) is not needed. View: m1466:9188:orbit:180:0.6:30
