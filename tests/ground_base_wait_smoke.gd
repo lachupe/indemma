@@ -1,0 +1,242 @@
+# tier: map
+extends "res://tests/test_support.gd"
+
+
+const MapSource = preload("res://tests/map_source.gd")
+const HOLD_MOST_MS: int = 8000
+const LONG_JOB: StringName = &"test_long"
+
+var failed: bool = false
+var app: Node3D
+var terrain: Node3D
+var catalogue: MapCatalogue
+
+func _initialize() -> void: call_deferred("run")
+
+func argument(name: String, fallback: String) -> String:
+	for entry: String in OS.get_cmdline_user_args():
+		if entry.begins_with("--%s=" % name):
+			return entry.trim_prefix("--%s=" % name)
+	return fallback
+
+func run() -> void:
+	OS.low_processor_usage_mode_sleep_usec = 0
+	var map_path: String = argument("map", "")
+	if map_path.is_empty():
+		print("  no --map: nothing is asked of the workers")
+	else:
+		await check_map(map_path)
+	print("Ground base wait smoke: " + ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)
+
+static func held_until(release: Semaphore) -> void:
+	var until: int = Time.get_ticks_msec() + HOLD_MOST_MS
+	while Time.get_ticks_msec() < until and not release.try_wait():
+		OS.delay_msec(2)
+
+static func hold_lane(lane: Mutex, held: Semaphore, release: Semaphore) -> void:
+	lane.lock()
+	held.post()
+	held_until(release)
+	lane.unlock()
+
+static func long_work(release: Semaphore, done: Semaphore) -> void:
+	held_until(release)
+	done.post()
+
+func holding(release: Semaphore) -> Thread:
+	var held := Semaphore.new()
+	var holder := Thread.new()
+	holder.start(hold_lane.bind(app.window.horizon.ground_jobs.lane(), held, release))
+	held.wait()
+	return holder
+
+func let_go(release: Semaphore, holder: Thread) -> void:
+	release.post()
+	holder.wait_to_finish()
+
+func stat(key: String) -> int:
+	return int(terrain.stats.get(key, 0))
+
+func follow() -> void:
+	terrain.follow(catalogue, app.window, app.body_view.current)
+
+func ask_as_the_level_does() -> void:
+	terrain.seek_base(app.window.horizon.ground_table(catalogue))
+	check(terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE), "the base is asked of a worker")
+
+func arrived() -> void:
+	await await_frames_until(func() -> bool:
+		return terrain.mask_ready() and not terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE) and terrain.progress().y == 0)
+	for i: int in range(4):
+		await process_frame
+
+func parts() -> Dictionary:
+	var base: GroundRaster.Base = terrain.takeup.base
+	return {"mask": base.mask.duplicate(), "grounds": base.grounds.duplicate(), "roads": base.roads.duplicate(),
+		"offsets": base.offsets.duplicate(), "texels": base.texels, "drawn_rooms": base.drawn_rooms.duplicate()}
+
+func equals_blocking_build(what: String) -> void:
+	terrain.settle_ground()
+	var taken: Dictionary = parts()
+	terrain.ways.forget()
+	terrain.build_mask_base(catalogue, app.window, true)
+	terrain.settle_ground()
+	var built: Dictionary = parts()
+	var differing: PackedStringArray = []
+	for key: String in taken:
+		if taken[key] != built[key]:
+			differing.append(key)
+	check(differing.is_empty(), "%s: the base taken up is the one built at once: %s" % [what, ", ".join(differing)])
+
+func nothing_drawn() -> bool:
+	return not terrain.mask_ready() and terrain.takeup.base.mask.is_empty() and terrain.takeup.base.grounds.is_empty() \
+		and terrain.textures._mask_bound == terrain.textures.empty_texture()
+
+func knowing(share: int) -> Dictionary:
+	var rooms: Dictionary = {}
+	var index: int = 0
+	for id: String in catalogue.rooms:
+		index += 1
+		if index % share == 0 or id == app.body_view.current:
+			rooms[id] = {"src": "live"}
+	return {"rooms": rooms, "exits": {}}
+
+func check_map(map_path: String) -> void:
+	var opts := BakedMapLoad.Options.new()
+	opts.seeding = RoomSeeding.seeded_items
+	opts.ground_prep = GroundInput.of
+	var loader := Thread.new()
+	loader.start(func() -> BakedMapLoad.Loaded: return BakedMapLoad.open_map(map_path, opts))
+	var laid: BakedMapLoad.Loaded = loader.wait_to_finish()
+	var input: GroundInput = laid.ground as GroundInput
+	check(laid.error.is_empty() and input != null and input.table != null, "the baked map is opened as the game opens it %s" % laid.error)
+	if not laid.error.is_empty() or input == null or input.table == null:
+		return
+	catalogue = laid.catalogue
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	root.add_child(app)
+	current_scene = app
+	await process_frame
+	app.initial_reference = "local:" + argument("room", "4657")
+	app.startup_watch.finish_load(StartupWatch.load_result(catalogue, laid.overlay, map_path, MapSource.OVERLAY, laid.surface, input))
+	terrain = app.world_terrain
+	await await_frames_until(func() -> bool:
+		return not (app.window.horizon.building or app.window.horizon.making_any() or not app.window.drawn_whole()))
+	await arrived()
+	check(terrain.visible and terrain.mask_ready(), "the land is in view with its mask")
+	await held_base()
+	await long_job_beside()
+	await layout_changes_meanwhile()
+	await policy_changes_meanwhile()
+
+func held_base() -> void:
+	terrain.reset_mask()
+	var builds: int = stat("mask_builds")
+	var takeups: int = stat("base_takeups")
+	var release := Semaphore.new()
+	var holder: Thread = holding(release)
+	ask_as_the_level_does()
+	var jobs: int = stat("base_jobs")
+	follow()
+	follow()
+	check(terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE) and terrain.takeup._built.is_empty()
+		and stat("mask_builds") == builds, "follow() comes back while the base job is held, nothing built here")
+	check(nothing_drawn(), "with no mask held yet none is drawn")
+	check(terrain.progress().y > 0, "the land says it still waits for its base")
+	for i: int in range(5):
+		await process_frame
+		terrain._mask_key = ""
+		follow()
+	check(stat("base_jobs") == jobs and stat("base_takeups") == takeups, "one job is waited for, not asked again each time")
+	let_go(release, holder)
+	await arrived()
+	check(stat("base_takeups") == takeups + 1 and stat("mask_builds") == builds, "the held base is taken up later")
+	equals_blocking_build("held job")
+
+func long_job_beside() -> void:
+	terrain.reset_mask()
+	var builds: int = stat("mask_builds")
+	var takeups: int = stat("base_takeups")
+	var release := Semaphore.new()
+	var done := Semaphore.new()
+	var queue: JobQueue = terrain.takeup.jobs
+	queue.run(LONG_JOB, queue.stamp(LONG_JOB), long_work.bind(release, done), func(_result: Variant) -> void: pass)
+	ask_as_the_level_does()
+	follow()
+	var returned_first: bool = queue.busy(LONG_JOB) and not done.try_wait()
+	check(returned_first and stat("mask_builds") == builds, "follow() waits for no other job of the queue")
+	terrain.visible = false
+	await arrived()
+	check(stat("base_takeups") == takeups + 1 and stat("mask_builds") == builds and not done.try_wait(),
+		"the base is taken up, the land out of view, while the long job still runs")
+	release.post()
+	terrain.settle_ground()
+	terrain.visible = true
+	equals_blocking_build("long job beside")
+
+func layout_changes_meanwhile() -> void:
+	var layout: MapLayout = catalogue.layout
+	terrain.reset_mask()
+	var takeups: int = stat("base_takeups")
+	var stale: int = stat("base_jobs_stale")
+	var builds: int = stat("mask_builds")
+	var release := Semaphore.new()
+	var holder: Thread = holding(release)
+	ask_as_the_level_does()
+	var jobs: int = stat("base_jobs")
+	follow()
+	layout.paths_drawn = not layout.paths_drawn
+	let_go(release, holder)
+	await arrived()
+	check(stat("base_jobs_stale") == stale + 1 and stat("base_jobs") == jobs + 1 and stat("base_takeups") == takeups + 1
+		and stat("mask_builds") == builds, "the stale base is dropped and asked once more: %d jobs, %d stale" % [
+			stat("base_jobs") - jobs, stat("base_jobs_stale") - stale])
+	equals_blocking_build("paths switched meanwhile")
+	layout.paths_drawn = not layout.paths_drawn
+
+func policy_changes_meanwhile() -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	terrain.reset_mask()
+	follow()
+	await arrived()
+	check(not policy.enabled and terrain.mask_ready(), "the whole map's mask is held")
+	var builds: int = stat("mask_builds")
+	var takeups: int = stat("base_takeups")
+	var release := Semaphore.new()
+	var holder: Thread = holding(release)
+	policy.configure(catalogue, knowing(2), true)
+	terrain.reset_mask()
+	ask_as_the_level_does()
+	follow()
+	policy.configure(catalogue, knowing(3), true)
+	follow()
+	check(nothing_drawn() and stat("mask_builds") == builds, "no base yet, and nothing drawn")
+	let_go(release, holder)
+	await arrived()
+	check(stat("base_takeups") == takeups + 1, "only the base for what is known now is taken up: %d" % (stat("base_takeups") - takeups))
+	check(terrain.takeup._base_configured_at == policy.configured_at, "nothing stale is left")
+	equals_blocking_build("knowledge changed meanwhile")
+
+	holder = holding(release)
+	var known_mask: PackedByteArray = terrain.takeup.base.mask.duplicate()
+	policy.configure(catalogue, knowing(2), false)
+	follow()
+	check(terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE) and terrain.mask_ready() and terrain.takeup.base.mask == known_mask
+		and stat("mask_builds") == builds + 1, "Discovery off: the mask of what is known stays drawn until the whole map's comes")
+	let_go(release, holder)
+	await arrived()
+	check(terrain.takeup.base.mask != known_mask, "the whole map's base arrives")
+
+	var whole: PackedByteArray = terrain.takeup.base.mask.duplicate()
+	builds = stat("mask_builds")
+	holder = holding(release)
+	policy.configure(catalogue, knowing(3), true)
+	follow()
+	check(not whole.is_empty() and nothing_drawn() and stat("mask_builds") == builds,
+		"Discovery turned on: the whole map's mask is not drawn while the base is waited for")
+	let_go(release, holder)
+	await arrived()
+	equals_blocking_build("Discovery turned on")

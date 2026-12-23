@@ -295,7 +295,6 @@ func begin_settling() -> void:
 func distant_level_made(made_frame: StringName, made_level: int) -> void:
 	if ports.map.catalogue() == null or ports.body_view.current.is_empty() or made_frame != MapLayout.WORLD:
 		return
-	ports.map.terrain.defer_base()
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
 	if made_level == 0:
 		ports.map.terrain.prepare_base(ports.map.catalogue(), ports.map.window())
@@ -367,7 +366,9 @@ func watch_startup() -> void:
 					else:
 						startup.end("mask")
 				"waiting":
-					if startup.state_of("distant") in ["done", "skipped"]:
+					if ports.map.terrain.progress().y > 0:
+						startup.begin("mask")
+					elif startup.state_of("distant") in ["done", "skipped"]:
 						startup.skip("mask", mask_skipped())
 			if startup.state_of("horizon") == "running" and not ports.map.horizon_view.building:
 				startup.end("horizon", {"note": "" if ports.map.horizon_view.built else "not built"})

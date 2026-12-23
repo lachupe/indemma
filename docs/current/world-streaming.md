@@ -322,6 +322,10 @@ discovery costs one instance write.
   raster (`GroundRaster.build()`, owner `ground_base`) is made from the same table. The level is kept once both are
   in, or after `GROUND_WAIT_USEC` = 1.5 s. Without a table, levels over `SPREAD_ROOMS` = 600 rooms are made over
   frames in `MAKE_CHUNK` = 32-room chunks.
+- **The land's base**: `WorldTerrain` never waits for the `ground_base` job, and over `SPREAD_ROOMS` rooms never builds
+  the base on the main thread while a worker can. The mask held stays drawn until the base comes; none is drawn with
+  none held, or when the one held would show more than Discovery now knows. A base made for what has since changed is
+  dropped and asked once more. Only `settle_ground()` waits, for tests and captures.
 - **Ahead**: level 0 is made ahead while the body is elsewhere (`prefetch()`), so the first step out of an instance
   finds it made.
 - `FrameMeter` (`src/runtime/ground/frame_meter.gd`) counts level-0 main-thread work a frame. `tools/perf_probe.gd` prints it (`finish_level0_*`,

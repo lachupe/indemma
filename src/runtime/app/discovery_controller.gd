@@ -273,8 +273,6 @@ func toggle_discovery() -> void:
 		if editor.enabled:
 			editor.set_enabled(false)
 		navigator.end_peek()
-	# The land's base for the other mode is worked out on a worker, the one kept drawn until it comes.
-	ports.map.terrain.defer_base()
 	refresh_discovery(true)
 	ports.ui.tell("Discovery mode on." if discovery_enabled() else "Discovery mode off. Discoveries are still recorded.")
 
