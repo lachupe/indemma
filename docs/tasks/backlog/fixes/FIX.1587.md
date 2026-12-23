@@ -57,3 +57,7 @@ Not the cause of FIX.1590. 1496 up is the room's own way: RoomWaysBuilder.pick_m
 ## Rooms to look at
 
 Capture rooms: 1496
+
+## Reserved 2026-12-24
+
+House kit takes this ticket (agreed with Laptop Stabilization and Mapedits on the board, 2026-12-24). Work starts after the cities package feat/house-kit-all-1223 has landed; please do not start it elsewhere.
