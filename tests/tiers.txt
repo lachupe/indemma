@@ -234,6 +234,7 @@ line_assembly_smoke fast
 client_actions_smoke fast
 client_events_smoke fast
 client_effects_smoke fast
+client_inspect_smoke fast
 line_fates_smoke fast
 reactions_smoke fast
 room_card_smoke fast
@@ -817,7 +818,6 @@ small_town_smoke map
 overlay_disk_guard_smoke fast
 client_scripts_smoke fast
 crowd_wells_smoke fast
-inspector_smoke fast
 fight_wells_smoke fast
 plot_house_smoke fast
 village_lids_smoke fast
@@ -826,5 +826,6 @@ covered_house_lids_smoke map
 kit_stair_smoke fast
 covered_side_leaf_smoke fast
 ledge_points_smoke fast
+inspector_smoke fast
 body_ties_worker_smoke fast
 broken_roof_board_smoke fast

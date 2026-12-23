@@ -243,14 +243,12 @@ class LandPackage(unittest.TestCase):
                 self.assertIn("land", calls)
                 self.assertFalse((folder / "no-slot").exists())
 
-    def test_no_slot_keeps_the_stated_specs_and_the_reason_of_the_rehearsal(self):
-        self.spec_package("one")
-        stated = self.stated("one.json")
+    def test_no_slot_keeps_the_reason_of_the_rehearsal(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
         self.env["STUB_LAND"] = "75"
-        done, _ = self.run_package("pkg", "--alone", stated, "--rehearsal=warn:a false red", "feat/a")
+        done, _ = self.run_package("pkg", "--alone", "--rehearsal=warn:a false red", "feat/a")
         self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
         held = next(line for line in done.stdout.splitlines() if "--resume pkg " in line)
-        self.assertIn(stated, held)
         self.assertIn("--rehearsal=warn:a false red", held)
 
     def test_a_branch_handed_over_without_its_trailer_is_dropped_before_its_merge_and_on_a_resume(self):

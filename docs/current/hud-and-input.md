@@ -147,21 +147,22 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 
 | Path | Shown by |
 |---|---|
-| `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Keys and mouse…, Log off…, Exit client; `Developer` as a submenu while the developer switch is on |
+| `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Client Settings…, Keymap…, Guide…, Log off…, Exit Indemma |
 | `Settings/Profiles & Data` | Shared data includes Data collection program…, Send report about this run… and How map requests work…. The report asks for confirmation every time and leaves program membership unchanged. |
-| `Settings/<tab>` | `SettingsWindow` categories, in three rail groups: Look & Play (Interface & HUD, Graphics & Camera, Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Built-in client (Client Settings), Account (Profiles & Data) |
+| `Settings/<tab>` | `SettingsWindow` categories in five rail groups: Look (Interface & HUD, Graphics, Camera & View), Feel (Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Input (Mouse & Controls), Client (Client Settings), Account (Connection & Proxy, Profiles & Data); then, below a line and last, Developer |
+| `Settings/Developer` | The last page (`MenuRegistry.DEVELOPER`): the switch "Developer options", then Map overlay (the overlay editor and its files), Sky and weather preview (one list each for time of day, moon, weather, fog and ground) and Tools (Mobs, Demo studio…). `MenuRegistry.needs_developer()` leaves out every entry of the page but the switch while the options are off, and Settings then opens on Interface & HUD instead. Switching them off closes the overlay editor and ends the previews chosen on the page (`SkyPreview.end_choices()`); offline the World menu keeps them. A feature adds a group with `add_separator()` and its rows under this path. |
 | `Settings › Log & Transcript` | After Client Settings; opens the dedicated Log & Transcript dialog, the same one the prompt gear opens; it is not a Settings tab. |
 | `Settings/Log & Transcript` | After Profiles & Data, in order: Room descriptions in the transcript, Boards and viewed texts in the transcript, Stat in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, First person, Reset view, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
 | `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
 | `World` | Offline controls for time of day (Dawn, Morning, Noon, Dusk, Night), day length (2 minutes, 10 minutes, As in MUME), weather (Clear, Cloudy, Rain, Storm, Snow, Blizzard), fog (No fog, Light fog, Dense fog), ground (Dry, Wet, Some snow, Deep snow, Frost, Frozen water), The Darkness and Changing weather. The three buttons below the minimap open time, weather and ground. |
-| `Developer` | overlay editor and overlay files, sky previews, mob panel, collector, offline doors stop steps (FIX.421), demo studio |
 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
-`#export`, `#reload`; also the Keys and aliases footer), Load a map folder (`#loadmap [FOLDER]`, or `--map=FOLDER` at launch) and
-Save the mob database (`#savemobs`; the database saves itself, and the mob panel has "Save database"). Settings › Data
-and logs holds Capture, Open session logs, Picture with map requests, Mobs where they belong, the Developer menu and Player scripts (off as shipped).
+`#export`, `#reload`; also the Keys and aliases footer), Load a map folder (`#loadmap [FOLDER]`, or `--map=FOLDER` at
+launch) and Save the mob database (`#savemobs`; the database saves itself, and the mob panel has "Save database"). Settings ›
+Profiles & Data holds Capture, Open session logs, Picture with map requests and, under Scripts, Player scripts (off as
+shipped).
 
 `SettingsWindow` draws a tab from its `Settings/<tab>` entries (a check is a check box, a submenu of choices a
 drop-down, a labelled separator a new column; a lone check of a submenu stands beside its drop-down, and a submenu
@@ -249,7 +250,7 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   from whoever held it (`taken()`, said in the Info tab and under the keys window's list); `#bind X=` unbinds.
 - The editor lists command line shortcuts (`#edit`) and camera controls (`#camera`) with every other binding.
   The line context is specific to the command line. In line, text and global contexts, printable keys remain
-  available for typing. A camera drag needs a mouse button. Developer commands require the developer switch.
+  available for typing. A camera drag needs a mouse button. Developer commands require the developer options.
 
 Before the move, the player's older flat files are rewritten once (`RulesMigration`, at `CommandRunner.load_rules()`):
 `#do ID` by the table in docs/tasks/client-language/feat-365-plan.md, `#close` to `#dismiss`, `#keys` to `#window keys`,
@@ -327,6 +328,10 @@ hear lines and packages only while playing, send lines and commands at most `SEN
 `ClientScripts.evaluate(expression)` is the one evaluator: awaited, it returns `{value, faults}` and tells the Log nothing;
 `#gd` calls it and shows both. While scripts are off it refuses every caller. Whatever stops a script (the link's end, the
 switch, the cap on sends) answers who waits for a value with a fault.
+`#inspect WHAT [ARGS]` (`CommandRunner.inspect()`, rows by `InspectCommand`) and a script's `inspect(what, args)` ask
+`Inspector.ask()`: reading words only. A script's `on_flow(handler)` hears `Inspector.flowed`; the record runs while anyone
+wants it (`Inspector.start_recording(wanted, by)`: the attach, the scripts). `Inspector.unheard(act)` keeps what an answer or
+an `on_flow` handler shows out of the record, or the record would tell of itself without end.
 
 **Conditions, sums and timers** (FEAT.545): `#if (EXPR) COMMAND`, `#else COMMAND` as the next command, and `#var n=(EXPR)`.
 `RuleExpression` (`src/runtime/hud/rule_expression.gd`) is the one evaluator: it reads names as tokens through
@@ -356,7 +361,7 @@ has no place yet. A zone only shows.
 | Rules | `#alias`, `#action`, `#event`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#quick [-char] -room [ID]\|-mob WORD\|-item WORD [-pri N] LABEL=COMMAND` (saved), `#unquick LABEL`, `#unquick -room [ID]\|-mob WORD\|-item WORD LABEL` |
 | Project | `#createticket TEXT` |
-| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs` |
+| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs`, `#inspect WHAT [ARGS]` |
 
 What a key, a click or a menu entry runs goes through `CommandRunner.run_bound()`: a bare direction is a step
 (`Navigator.move_key()`: free travel, ghost, offline), and the action guard is on the outgoing line (spec rule 7): a
@@ -437,7 +442,7 @@ the table edit the picked row, and its actions are New, Save, Unbind (an empty b
 (the next key or click is the input) and Reset to shipped (`CommandEngine.reset_binding()`: the Core's and the
 Character's own entry for that input taken away); Actions and Gags switch a labelled one on or off. Under the Bindings
 table, `KeysFoot` explains how to change the defaults. Settings also offers reset and reload.
-With the Developer menu off no file name, id or internal word shows in the room details, cards, link status ("Connected",
+With the developer options off no file name, id or internal word shows in the room details, cards, link status ("Connected",
 "Watching") or Graphics notes (FIX.454); the Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay.
 
 ### Key hints

@@ -121,8 +121,8 @@ static var player_tree: PackedStringArray = [
 	"Settings › Profiles & Data › Data collection program…",
 	"Settings › Profiles & Data › Send report about this run…",
 	"Settings › Profiles & Data › How map requests work…",
-	"Settings › Profiles & Data › Developer menu",
 	"Settings › Profiles & Data › Player scripts",
+	"Settings › Developer › Developer options",
 	"Settings › Log & Transcript › Room descriptions in the transcript",
 	"Settings › Log & Transcript › Boards and viewed texts in the transcript",
 	"Settings › Log & Transcript › Stat in the transcript",
@@ -184,44 +184,48 @@ static var player_tree: PackedStringArray = [
 ]
 
 const DEVELOPER_TREE: PackedStringArray = [
-	"Developer › Edit the overlay",
-	"Developer › Overlay › Load overlay…",
-	"Developer › Overlay › Save overlay as…",
-	"Developer › Overlay › Default overlay",
-	"Developer › Overlay › Indoor / outdoor",
-	"Developer › Overlay › Keep room props",
-	"Developer › Overlay › Props in this room…",
-	"Developer › Sky › Follow the game",
-	"Developer › Sky › Time of day › Dawn",
-	"Developer › Sky › Time of day › Morning",
-	"Developer › Sky › Time of day › Noon",
-	"Developer › Sky › Time of day › Dusk",
-	"Developer › Sky › Time of day › Night",
-	"Developer › Sky › Time of day › Night, full moon",
-	"Developer › Sky › Time of day › A day in two minutes",
-	"Developer › Sky › Moon › Full moon",
-	"Developer › Sky › Moon › Half moon, waxing",
-	"Developer › Sky › Moon › Crescent, evening",
-	"Developer › Sky › Moon › Crescent, before dawn",
-	"Developer › Sky › Moon › New moon",
-	"Developer › Sky › Weather › Clear",
-	"Developer › Sky › Weather › Cloudy",
-	"Developer › Sky › Weather › Rain",
-	"Developer › Sky › Weather › Storm",
-	"Developer › Sky › Weather › Snow",
-	"Developer › Sky › Weather › Blizzard",
-	"Developer › Sky › Weather › No fog",
-	"Developer › Sky › Weather › Light fog",
-	"Developer › Sky › Weather › Dense fog",
-	"Developer › Sky › Weather › The Darkness",
-	"Developer › Sky › Ground › As MUME says",
-	"Developer › Sky › Ground › Some snow",
-	"Developer › Sky › Ground › Deep snow",
-	"Developer › Sky › Ground › Frost",
-	"Developer › Sky › Ground › Frozen water",
-	"Developer › Sky › Ground › Wet ground",
-	"Developer › Mobs",
-	"Developer › Demo studio…",
+	"Settings › Developer › Edit the overlay",
+	"Settings › Developer › Load overlay…",
+	"Settings › Developer › Save overlay as…",
+	"Settings › Developer › Default overlay",
+	"Settings › Developer › Indoor / outdoor",
+	"Settings › Developer › Keep room props",
+	"Settings › Developer › Props in this room…",
+	"Settings › Developer › Follow the game",
+	"Settings › Developer › Time of day › As MUME says",
+	"Settings › Developer › Time of day › Dawn",
+	"Settings › Developer › Time of day › Morning",
+	"Settings › Developer › Time of day › Noon",
+	"Settings › Developer › Time of day › Dusk",
+	"Settings › Developer › Time of day › Night",
+	"Settings › Developer › Time of day › Night, full moon",
+	"Settings › Developer › Time of day › A day in two minutes",
+	"Settings › Developer › Moon › As MUME says",
+	"Settings › Developer › Moon › Full moon",
+	"Settings › Developer › Moon › Half moon, waxing",
+	"Settings › Developer › Moon › Crescent, evening",
+	"Settings › Developer › Moon › Crescent, before dawn",
+	"Settings › Developer › Moon › New moon",
+	"Settings › Developer › Weather › As MUME says",
+	"Settings › Developer › Weather › Clear",
+	"Settings › Developer › Weather › Cloudy",
+	"Settings › Developer › Weather › Rain",
+	"Settings › Developer › Weather › Storm",
+	"Settings › Developer › Weather › Snow",
+	"Settings › Developer › Weather › Blizzard",
+	"Settings › Developer › Weather › The Darkness",
+	"Settings › Developer › Fog › As MUME says",
+	"Settings › Developer › Fog › No fog",
+	"Settings › Developer › Fog › Light fog",
+	"Settings › Developer › Fog › Dense fog",
+	"Settings › Developer › Ground › As MUME says",
+	"Settings › Developer › Ground › Some snow",
+	"Settings › Developer › Ground › Deep snow",
+	"Settings › Developer › Ground › Frost",
+	"Settings › Developer › Ground › Frozen water",
+	"Settings › Developer › Ground › Wet ground",
+	"Settings › Developer › Mobs",
+	"Settings › Developer › Demo studio…",
 ]
 
 const BAR_TREE: PackedStringArray = [
@@ -313,7 +317,13 @@ static var moves: Array = [
 	["Game › Capture everything MUME sends", "Settings › Profiles & Data › Capture everything MUME sends"],
 	["Game › Mobs where they belong", "Settings › Gameplay & Discovery › Mobs where they belong"],
 	["Game › Open session logs", "Settings › Profiles & Data › Open session logs"],
-	["Game › Developer menu", "Settings › Profiles & Data › Developer menu"],
+	["Game › Developer menu", "Settings › Developer › Developer options"],
+	["Developer › Overlay › ", "Settings › Developer › "],
+	["Developer › Sky › Weather › No fog", "Settings › Developer › Fog › No fog"],
+	["Developer › Sky › Weather › Light fog", "Settings › Developer › Fog › Light fog"],
+	["Developer › Sky › Weather › Dense fog", "Settings › Developer › Fog › Dense fog"],
+	["Developer › Sky › ", "Settings › Developer › "],
+	["Developer › ", "Settings › Developer › "],
 	["Character › Log off…", "Game › Log off…"],
 	["View › Room view", "Minimap › View › High view"],
 	["View › First-person view", "Settings › Camera & View › First person"],
@@ -451,11 +461,12 @@ func run() -> void:
 	key_checks(menu, registry, keys)
 	transcript_checks(registry)
 	await developer_checks(menu, registry, keys)
+	await developer_page_checks(registry)
 	await help_checks(registry, keys)
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: no menu bar; the game menu, the Settings tabs, the minimap's menu, the system buttons and the HUD's controls hold the entries of docs/current/hud-and-input.md (Menus and the menu registry) and reach them; every entry of the old bars is at its new place; the Developer submenu and its keys only once Developer is ticked; no entry shows a function key; Keys and mouse… is the Keys and aliases tab")
+		print("PASS: no menu bar; the game menu, the Settings tabs, the minimap's menu, the system buttons and the HUD's controls hold the entries of docs/current/hud-and-input.md (Menus and the menu registry) and reach them; every entry of the old bars is at its new place; the Developer page shows its rows, and its keys answer, only once Developer options is ticked; no entry shows a function key; Keys and mouse… is the Keys and aliases tab")
 	end_test(1 if failed else 0)
 
 func tree_checks(registry: MenuRegistry) -> void:
@@ -466,13 +477,16 @@ func tree_checks(registry: MenuRegistry) -> void:
 	for line: String in player_tree:
 		check(line in player, "missing: %s" % line)
 	var all: PackedStringArray = registry.tree()
-	var developer: PackedStringArray = all.slice(player.size())
-	check(developer == DEVELOPER_TREE, "the Developer submenu holds what the document lists, in its order")
+	var developer: PackedStringArray = []
+	for line: String in all:
+		if not line in player:
+			developer.append(line)
+	check(developer == DEVELOPER_TREE, "the Developer page holds what the document lists, in its order: %s" % [developer])
 	for line: String in developer:
 		check(line in DEVELOPER_TREE, "not in the document: %s" % line)
 	for line: String in DEVELOPER_TREE:
-		check(line in developer, "missing from the Developer submenu: %s" % line)
-	check(str(registry.menus()) == str(["Game", "Settings", "Minimap", "Character", "HUD", "World", "Developer"]), "the places: %s" % [registry.menus()])
+		check(line in developer, "missing from the Developer page: %s" % line)
+	check(str(registry.menus()) == str(["Game", "Settings", "Minimap", "Character", "HUD", "World"]), "the places: %s" % [registry.menus()])
 	check(BAR_TREE.size() == 60, "the bar before FEAT.59 is all accounted for: %d" % BAR_TREE.size())
 	for old: String in BAR_TREE:
 		check(still_there(registry, all, moved(old)), "%s is now %s" % [old, moved(old)])
@@ -505,7 +519,7 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
 			wanted.append(entry.label)
 	check(texts == wanted and texts.size() == 6, ("it holds Settings…, Client Settings…, Keymap…, Guide…, Log off… and Exit Indemma: %s") % [texts])
-	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
+	check(not "Developer" in texts, "and no Developer submenu")
 	menu.menu_button.pressed.emit()
 	await settle(2)
 	check(not game.visible, "the button again closes it")
@@ -552,6 +566,7 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	await settle(1)
 	check(app.commands.dialog != null and app.commands.dialog.is_visible_in_tree() and settings.pages.get(SettingsWindow.CLIENT) == app.commands.dialog,
 		"the Client Settings tab is the keys editor")
+	registry.set_developer(true)
 	for tab: String in SettingsWindow.TABS:
 		settings.open(tab)
 		await settle(1)
@@ -562,6 +577,7 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 			+ page.find_children("*", "ItemList", true, false)
 		check(settings.pages.has(tab) or shown.size() + others.size() > 1, "the %s tab holds more than one button: %d" % [tab, shown.size()])
 	settings.close()
+	registry.set_developer(false)
 	check(registry.run(&"game.log_settings"), "the menu opens the Log & Transcript dialog")
 	await settle(1)
 	var log: LogSettingsDialog = app.session_controller.log_settings
@@ -781,34 +797,102 @@ func index_of(popup: PopupMenu, label: String) -> int:
 	return -1
 
 func developer_checks(menu: EdgeMenu, registry: MenuRegistry, keys: InputBindings) -> void:
-	check(not keys.developer, "the developer's keys are dead while the menu is off")
+	check(not keys.developer, "the developer's keys are dead while the developer options are off")
 	await press(KEY_E, true, true)
 	check(not app.editor.enabled, "Ctrl+Shift+E opens no editor then")
-	check(registry.run(&"game.developer"), "Settings › Profiles & Data › Developer menu is chosen")
+	check(registry.run(MenuRegistry.DEVELOPER_SWITCH), "%s is chosen" % MenuRegistry.DEVELOPER_PLACE)
 	await settle(3)
-	var game: PopupMenu = menu.popup_of("Game")
-	check(registry.developer and keys.developer and index_of(game, "Developer") >= 0,
-		"and the Developer submenu is in the game menu, with its keys")
-	check(registry.find(&"game.developer").is_ticked(), "ticked")
+	check(registry.developer and keys.developer, "and the developer's keys answer")
+	check(index_of(menu.popup_of("Game"), "Developer") < 0, "the game menu has no Developer submenu with the options on")
+	check(registry.find(MenuRegistry.DEVELOPER_SWITCH).is_ticked(), "ticked")
 	check(bool(app.settings.saved().get("developer", false)), "and kept in the settings")
-	for path: String in ["Developer", "Developer/Overlay", "Developer/Sky", "Developer/Sky/Time of day", "Developer/Sky/Moon",
-			"Developer/Sky/Weather", "Developer/Sky/Ground"]:
-		check(menu.popup_of(path) != null, "%s has a drop-down" % path)
 	await press(KEY_B, true, true)
 	check(app.mob_panel.visible, "Ctrl+Shift+B opens the mob panel")
 	await press(KEY_B, true, true)
 	check(not app.mob_panel.visible, "and closes it")
-	registry.run(&"game.developer")
+	await press(KEY_E, true, true)
+	check(app.editor.enabled, "Ctrl+Shift+E opens the overlay editor")
+	registry.run(MenuRegistry.DEVELOPER_SWITCH)
+	check(not app.editor.enabled and not app.editor.panel.visible, "turning the options off closes it")
 	check(not registry.find(&"game.player_scripts").is_ticked(), "Player scripts are off as shipped")
 	registry.run(&"game.player_scripts")
 	check(app.commands.scripts.allowed and bool(app.settings.saved().get("player_scripts", false)), "chosen, they are on and kept in the settings")
 	registry.run(&"game.player_scripts")
 	check(not bool(app.settings.saved().get("player_scripts", true)), "and off again")
 	await settle(3)
-	check(not registry.developer and not keys.developer and index_of(menu.popup_of("Game"), "Developer") < 0 and menu.popup_of("Developer") == null,
-		"unticked, the submenu and its keys are gone again")
+	check(not registry.developer and not keys.developer, "unticked, the keys are dead again")
 	await press(KEY_B, true, true)
 	check(not app.mob_panel.visible, "Ctrl+Shift+B does nothing then")
+
+func rows_shown(settings: SettingsWindow) -> Array[StringName]:
+	var shown: Array[StringName] = []
+	for id: StringName in settings.controls:
+		if settings.controls[id].is_visible_in_tree():
+			shown.append(id)
+	return shown
+
+func headings_shown(settings: SettingsWindow) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	for label: Node in settings.tabs.get_current_tab_control().find_children("Words", "Label", true, false):
+		if label.get_parent().name.begins_with("GroupHeading"):
+			shown.append((label as Label).text)
+	return shown
+
+func developer_page_checks(registry: MenuRegistry) -> void:
+	var settings: SettingsWindow = app.main_menu.settings
+	check(SettingsWindow.TABS[-1] == SettingsWindow.DEVELOPER and settings.rail.get_child(-1) == settings.rail_buttons[SettingsWindow.DEVELOPER],
+		"Developer is the last entry in the list on the left")
+	check(settings.rail.get_child(-2).name == "DeveloperApart", "a line keeps it apart from the group above")
+	settings.open(SettingsWindow.DEVELOPER)
+	settings.close()
+	settings.open()
+	await settle(1)
+	check(settings.current() == SettingsWindow.INTERFACE, "with the options off, Settings without a page named does not open on Developer")
+	var page: String = SettingsWindow.PATH + "/" + SettingsWindow.DEVELOPER
+	var ticked: Array[bool] = [false]
+	var heading: MenuRegistry.Entry = registry.add_separator(page, 800, "A feature's group")
+	registry.add_check(&"test.feature_row", page, "A feature's row", func() -> void: ticked[0] = not ticked[0], func() -> bool: return ticked[0], 810)
+	settings.open(SettingsWindow.DEVELOPER)
+	await settle(1)
+	check(rows_shown(settings) == [MenuRegistry.DEVELOPER_SWITCH] and headings_shown(settings).is_empty(),
+		"with the options off the page holds the switch alone: %s" % [rows_shown(settings)])
+	check(settings.row_notes[MenuRegistry.DEVELOPER_SWITCH].is_visible_in_tree(), "and the line that says what it opens")
+	(settings.controls[MenuRegistry.DEVELOPER_SWITCH] as CheckBox).button_pressed = true
+	await settle(3)
+	var shown: Array[StringName] = rows_shown(settings)
+	check(registry.developer and shown[0] == MenuRegistry.DEVELOPER_SWITCH, "ticked on the page, the switch stays its first row")
+	for line: String in DEVELOPER_TREE:
+		check(registry.id_at(line) in shown, "%s has its row on the page" % line)
+	check(&"test.feature_row" in shown and "A FEATURE'S GROUP" in headings_shown(settings),
+		"a feature's group and row registered under the page's path show there: %s" % [headings_shown(settings)])
+	var row: CheckBox = settings.controls[&"test.feature_row"] as CheckBox
+	row.button_pressed = true
+	check(ticked[0] and row.button_pressed, "and the row does what the feature says")
+	settings.run(&"sky.time.noon")
+	var hours: OptionButton = settings.controls[&"sky.time.noon"] as OptionButton
+	var moons: OptionButton = settings.controls[&"sky.moon.full_moon"] as OptionButton
+	check(hours.text == "Noon" and moons.selected == -1, "a chosen hour is shown, and no moon is claimed: %s, %d" % [hours.text, moons.selected])
+	settings.run(&"sky.follow")
+	check(hours.text == SkyPreview.AS_MUME and moons.text == SkyPreview.AS_MUME, "following the game, both lists say so")
+	settings.close()
+	settings.open()
+	check(settings.current() == SettingsWindow.DEVELOPER, "with the options on, Settings opens again on the page left")
+	var clock: WorldClock = app.world_clock
+	var weather: WeatherState = app.weather
+	var ground: GroundCover = app.ground_cover
+	settings.run(&"sky.time.noon")
+	settings.run(&"sky.weather.storm")
+	settings.run(&"sky.ground.frost")
+	check(clock.previewing() and weather.previewing() and ground.previewing(), "an hour, a sky and a ground chosen on the page are previewed")
+	(settings.controls[MenuRegistry.DEVELOPER_SWITCH] as CheckBox).button_pressed = false
+	await settle(3)
+	check(rows_shown(settings) == [MenuRegistry.DEVELOPER_SWITCH] and headings_shown(settings).is_empty(),
+		"unticked, everything but the switch is gone again: %s" % [rows_shown(settings)])
+	check(not clock.previewing() and not weather.previewing() and not ground.previewing(), "and the previews chosen there end with it")
+	registry.remove(&"test.feature_row")
+	registry.remove(heading.id)
+	settings.open(SettingsWindow.INTERFACE)
+	settings.close()
 
 func help_checks(registry: MenuRegistry, _keys: InputBindings) -> void:
 	var settings: SettingsWindow = app.main_menu.settings
