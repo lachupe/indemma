@@ -86,3 +86,7 @@ Worker me-1201d, 2026-12-01: the props track's (5097 Prison Cell: the words name
 ## Status 2026-12-23
 
 Looked into today; it waits on two models: a torn straw mattress on a cot, a small floor hole. shackles east, iron-bar door west, cot, skeleton, flagstones; words still missing: "A small deep hole" in a corner, "mattress is torn and scattered"
+
+## Model approved 2026-12-24
+
+The user approved the new model for this place: "Yes" (MAPEDIT.731: "Yes, both", the cot and the floor hole). Being made with Meshy; branch mapedit/model-requests-1223.
