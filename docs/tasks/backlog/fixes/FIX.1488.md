@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_file_sizes"
 deep_check: "lighting_smoke after review"
 implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
-stage: "in-progress"
-branch: "fix/1488-house-room-sky-1223"
+stage: "handed-over"
+branch: "fix/1488-house-room-sky-1223@6aeb33914f"
 worktree: "mume3d-sky1488"
-assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-sky1488", "branch": "fix/1488-house-room-sky-1223", "started": "2026-12-23T08:14:50Z"}
+stage_note: "Review LAND, lighting_smoke 427 checks green and red without the fix, landing gate passed. No bake. No visible look owed: rooms get their own sky and fog."
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-sky1488", "branch": "fix/1488-house-room-sky-1223@6aeb33914f", "started": "2026-12-23T11:18:52Z"}
 ---
 
 # FIX.1488 — Walking between two rooms of one house keeps the first room's sky, haze and fog
