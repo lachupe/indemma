@@ -550,10 +550,12 @@ func mesh_for(key: String) -> Mesh:
 
 func _make_mesh(key: String) -> Mesh:
 	var region: String = key.get_slice("|", 0)
-	var kind: String = key.get_slice("|", 1)
-	var source: Mesh = TerrainDressing.mesh_for(kind)
 	var patch: Dictionary = (_overlay.regions() as Dictionary).get(region, {})
 	var canopy: bool = bool((band.specs.get(region, {}) as Dictionary).get("canopy", false))
+	return dressed(key.get_slice("|", 1), region, patch, canopy)
+
+static func dressed(kind: String, region: String, patch: Dictionary, canopy: bool) -> Mesh:
+	var source: Mesh = TerrainDressing.mesh_for(kind)
 	var copy: Mesh = GpuReadback.copy(source)
 	for surface: int in range(copy.get_surface_count()):
 		var own := source.surface_get_material(surface) as StandardMaterial3D

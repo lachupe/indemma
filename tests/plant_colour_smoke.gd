@@ -201,14 +201,7 @@ func same_look(a: Array, b: Array) -> bool:
 	return same(a[0], b[0]) and absf(float(a[1]) - float(b[1])) < NEAR
 
 func filler_look(region: String, patch: Dictionary, kind: String) -> Array:
-	var filler: Variant = MapFillerScript.new()
-	var overlay := MapOverlay.new()
-	overlay.data["regions"][region] = patch
-	filler._overlay = overlay
-	filler.band = ForestBand.new()
-	var look: Array = look_of_mesh(filler.mesh_for(region + "|" + kind))
-	filler.free()
-	return look
+	return look_of_mesh(MapFillerScript.dressed(kind, region, patch, false))
 
 func check_side_lean() -> void:
 	var patch: Dictionary = MIRKWOOD
