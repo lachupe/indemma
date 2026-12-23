@@ -79,6 +79,8 @@ static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictio
 		found = as_rock(found, pack, tone)
 	if found != null and KitLoad.is_stand_in(scene):
 		return found
+	if found != null:
+		found = HardEdges.dressed(found, entry)
 	var lod_meshes: Array[Mesh] = []
 	if found != null:
 		var lod_paths: Array[String] = lod_paths_of(entry)

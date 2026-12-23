@@ -11353,7 +11353,8 @@
 			"centre": true,
 			"kit": "rivendell-roofs-1129",
 			"item": 4,
-			"what": "a span of a Rivendell pavilion's roof: dark wood shingles on two slopes, a carved pale band along the eaves with a few flowering vines (ridge along its own X; Meshy left it leaning about 7 degrees along the ridge, levelled where it is placed; the 6k redraw, class building)"
+			"what": "a span of a Rivendell pavilion's roof: dark wood shingles on two slopes, a carved pale band along the eaves with a few flowering vines (ridge along its own X; Meshy left it leaning about 7 degrees along the ridge, levelled where it is placed; the 6k redraw, class building)",
+			"crease": 40
 		},
 		"rv1129_pavilion_roof_square": {
 			"path": "res://assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Square.glb",
@@ -11363,7 +11364,8 @@
 			"centre": true,
 			"kit": "rivendell-roofs-1129",
 			"item": 5,
-			"what": "a Rivendell pavilion's roof over one square room: four dark wood shingle slopes to a point, a pale carved fascia and a pale spire"
+			"what": "a Rivendell pavilion's roof over one square room: four dark wood shingle slopes to a point, a pale carved fascia and a pale spire",
+			"crease": 40
 		},
 		"rv1129_roof_gable_end": {
 			"path": "res://assets/props/meshy-rivendell-roofs/Rivendell_Roof_Gable_End.glb",
@@ -11373,7 +11375,8 @@
 			"centre": true,
 			"kit": "rivendell-roofs-1129",
 			"item": 2,
-			"what": "the end of Rivendell's roof: a white-tile span closed at one end by a carved pale-wood gable (a tree of leaves in relief), barge boards curling up at the eaves and a slender spire at the peak (ridge along its own Z, the gable at +Z)"
+			"what": "the end of Rivendell's roof: a white-tile span closed at one end by a carved pale-wood gable (a tree of leaves in relief), barge boards curling up at the eaves and a slender spire at the peak (ridge along its own Z, the gable at +Z)",
+			"crease": 40
 		},
 		"rv1129_roof_span": {
 			"path": "res://assets/props/meshy-rivendell-roofs/Rivendell_Roof_Span.glb",
@@ -11383,7 +11386,8 @@
 			"centre": true,
 			"kit": "rivendell-roofs-1129",
 			"item": 1,
-			"what": "a middle span of Rivendell's roof: two white glazed-tile slopes sagging a little to a straight ridge, a carved pale-wood fascia along both eaves, ends cut open to join the next span (ridge along its own X, eaves along Z +-)"
+			"what": "a middle span of Rivendell's roof: two white glazed-tile slopes sagging a little to a straight ridge, a carved pale-wood fascia along both eaves, ends cut open to join the next span (ridge along its own X, eaves along Z +-)",
+			"crease": 40
 		},
 		"rv1129_roof_square": {
 			"path": "res://assets/props/meshy-rivendell-roofs/Rivendell_Roof_Square.glb",
@@ -11393,7 +11397,9 @@
 			"centre": true,
 			"kit": "rivendell-roofs-1129",
 			"item": 3,
-			"what": "Rivendell's roof over one square room: four white-tile slopes rising to a point, pale-wood hip ribs and a carved fascia, a turned spire at the top (the user's 8k redraw; class building for its 6.6k triangles)"
+			"what": "Rivendell's roof over one square room: four white-tile slopes rising to a point, pale-wood hip ribs and a carved fascia, a turned spire at the top (the user's 8k redraw; class building for its 6.6k triangles)",
+			"crease": 40,
+			"lined": 0.985
 		},
 		"bm_mountain_barazinbar": {
 			"path": "res://assets/props/meshy-bm-mountains/Barazinbar.glb",

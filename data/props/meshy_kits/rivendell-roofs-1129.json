@@ -1,5 +1,5 @@
 {
- "_comment": "Rivendell's roof kit of 2026-11-29 (FEAT.407 'improved roof kit', ADR 0169; picture batch generations/image-batches/2026-11-29-rivendell-roofs-chatgpt.md in indemma-knowledge): five Meshy models the elven lid of a place stating its roofs is built from, piece by piece (MapRoof.LID_KITS). Installed as Meshy returned them: never decimated or remeshed, textures 2048, Meshy's normals kept, no `height` (each is stretched to its cell by the lid).",
+ "_comment": "Rivendell's roof kit of 2026-11-29 (FEAT.407 'improved roof kit', ADR 0169; picture batch generations/image-batches/2026-11-29-rivendell-roofs-chatgpt.md in indemma-knowledge): five Meshy models the elven lid of a place stating its roofs is built from, piece by piece (MapRoof.LID_KITS). Installed as Meshy returned them: never decimated or remeshed, textures 2048, each piece's normals made again from its faces where they meet at over `crease` degrees, no `height` (each is stretched to its cell by the lid).",
  "kit": "rivendell-roofs-1129",
  "culture": "elven",
  "dest": "assets/props/meshy-rivendell-roofs",
@@ -31,6 +31,7 @@
    ],
    "name": "Rivendell_Roof_Span",
    "piece": "roof_span",
+   "crease": 40,
    "what": "a middle span of Rivendell's roof: two white glazed-tile slopes sagging a little to a straight ridge, a carved pale-wood fascia along both eaves, ends cut open to join the next span (ridge along its own X, eaves along Z +-)",
    "source_file": {"path": "rivendell-roofs-1129-roof-span/model.glb", "name": "model.glb", "md5": "37bf9bf37d4008d209c4fdb5a742afd1", "time": "2026-11-29T14:21:08Z", "bytes": 2983632},
    "metallic": 0
@@ -44,6 +45,7 @@
    ],
    "name": "Rivendell_Roof_Gable_End",
    "piece": "roof_gable_end",
+   "crease": 40,
    "what": "the end of Rivendell's roof: a white-tile span closed at one end by a carved pale-wood gable (a tree of leaves in relief), barge boards curling up at the eaves and a slender spire at the peak (ridge along its own Z, the gable at +Z)",
    "source_file": {"path": "rivendell-roofs-1129-roof-gable-end/retexture-meshy-n1.glb", "name": "retexture-meshy-n1.glb", "md5": "98c8a0ce541acbe738325718faea523e", "time": "2026-11-29T14:23:36Z", "bytes": 3295180},
    "metallic": 0
@@ -57,6 +59,8 @@
    ],
    "name": "Rivendell_Roof_Square",
    "piece": "roof_square",
+   "crease": 40,
+   "lined": 0.985,
    "what": "Rivendell's roof over one square room: four white-tile slopes rising to a point, pale-wood hip ribs and a carved fascia, a turned spire at the top (the user's 8k redraw; class building for its 6.6k triangles)",
    "source_file": {"path": "rivendell-roofs-1129-roof-square-8k/retexture-meshy-n1.glb", "name": "retexture-meshy-n1.glb", "md5": "cf6365032462575e947940c70a5126cf", "time": "2026-11-29T14:28:50Z", "bytes": 3684024},
    "metallic": 0
@@ -70,6 +74,7 @@
    ],
    "name": "Rivendell_Pavilion_Roof_Span",
    "piece": "pavilion_roof_span",
+   "crease": 40,
    "what": "a span of a Rivendell pavilion's roof: dark wood shingles on two slopes, a carved pale band along the eaves with a few flowering vines (ridge along its own X; Meshy left it leaning about 7 degrees along the ridge, levelled where it is placed; the 6k redraw, class building)",
    "source_file": {"path": "rivendell-roofs-1129-pavilion-roof-span-6k/model.glb", "name": "model.glb", "md5": "0c4d3cab7cf1df1e28276883268a2ee5", "time": "2026-11-29T14:25:01Z", "bytes": 3766928},
    "metallic": 0
@@ -83,6 +88,7 @@
    ],
    "name": "Rivendell_Pavilion_Roof_Square",
    "piece": "pavilion_roof_square",
+   "crease": 40,
    "what": "a Rivendell pavilion's roof over one square room: four dark wood shingle slopes to a point, a pale carved fascia and a pale spire",
    "source_file": {"path": "rivendell-roofs-1129-pavilion-roof-square/model.glb", "name": "model.glb", "md5": "a7cf9e86f123515d7e72b7c2bb25f20e", "time": "2026-11-29T14:26:22Z", "bytes": 4487072},
    "metallic": 0
