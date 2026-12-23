@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Each form of a hand-built group command is found by the forbid"}
+topic_plan: "self"
+fast_check: "the test of the forbids; group_manage_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1315 — FEAT.482 follow-ups from the architecture recheck: the group.commands forbid's sample and gaps, wording nits, Assist changelog
