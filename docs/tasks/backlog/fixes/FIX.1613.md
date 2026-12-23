@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+Both homes are baked with `lh` culture elven and kit mannish. data/world/people.json names them mannish by the level `site`: the rows space:fantasy-s-xanadu and space:tanmh-s-study-of-solitude of data/overlays/readings_instances.json say `culture: mannish`, with no quoted words for it (confidence 0.7). In `build_people()` (bake/inputs/folk.py) the site's reading stands before `spread`, where data/overlays/place_culture.json already says elven for both, by the room's own words ("An Elven steward stands here"). The `lh` culture asks the front room 101336, which is elven, so roof and wall disagree: the wall kit is taken from the inside room's own `wall_kit` (`legend_house()`, bake/layout_py/layout_facts.py). Way to cure: a site reading that quotes nothing for its culture must not beat a room's own words; count which other rooms that rule moves before the bake. 103306 is "Built in a blue-gray stone", so its stone stays grey. Found with MAPEDIT.1444; nothing is built.
