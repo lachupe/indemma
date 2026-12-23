@@ -80,25 +80,27 @@ Everything is one ordered record. Each line says who it is `from`:
 
 ## Look into the game the player runs
 
-For "something is wrong right now": a session joins the player's own running game, released or started from a checkout (FEAT.720).
+For "something is wrong right now": a session connects to the player's own running game like any other text client (FEAT.737,
+[ADR 0534](../adr/0534-another-client-may-connect-to-the-running-game-and-mmapper-s-commands.md)).
 
-1. The player turns on the developer options (off as shipped). From then on the game keeps the last ten minutes and looks once a
-   second for a call from this machine. Turning them off ends the visit and drops the way in.
-2. `tools/play_server.py join`, then `do --name=joined COMMAND ...`. `stop` leaves; the game plays on.
+1. The player switches on Settings › Connection & Proxy › Let another client connect (off as shipped). With the developer options on
+   as well the game already holds the last ten minutes when the session comes; without them the record begins then.
+2. `tools/play_server.py join` (`--port=N` where the setting has another number), then `do --name=joined COMMAND ...`. `stop`
+   leaves; the game plays on. One client at a time: the player's own text client leaves first.
 
 - Look: `about`, `state`, `errors`, `frames`, `dialogs [NAME]`, `story [SECONDS]`, `find WORD`, `look PATH`, `rooms WORDS`, and `watch`
   from the moment of joining. What happened before is in `story`.
 - Keep: `moment NAME` holds the ten minutes before now, `save NAME` writes them with the state beside the game's own data.
-- Act: `send`, `typed`, `press`, `set`, `call`, `hold` and the like. The player sees a sign while a session is attached and a line in
-  the terminal for every such command, cut after 200 letters; at a hidden prompt only the command's word. A `hold` ends by itself
-  after ten seconds, a `call` or `shot` that does not return after thirty. `send` keeps to the client's own rule for who may send;
-  `call` and `feed` can go round it.
-- Not from a visit: switching Player scripts on (the player does it before the visit), changing the inspector itself, reading or
-  changing a field for a pass phrase. The account's name and the pass phrase are masked in every answer, but a picture taken at the
-  login prompt shows the name. A phrase is known by being typed or sent while MUME hides it: typed at an open prompt it is
-  a line like any other, and one under four letters is not masked.
-- The call is a file only the player's own user can read, taken back after a minute. The game calls out to this computer alone, and
-  the play server must show the word written in that file before the game says or does anything. Linux only so far.
+- Act: `send`, `typed`, `press`, `hold` and the like. The player sees a line in the terminal for every such command, cut after 200
+  letters; at a hidden prompt only the command's word. A `hold` ends by itself after ten seconds.
+- `set` and `call` change the running client and need Player scripts on, switched on before the session connects: while a client is
+  connected nobody can switch them on. The inspector itself and a field for a pass phrase are neither changed nor read. The account's
+  name and the pass phrase are masked in every answer, but not in the terminal's own text or a picture, which show what the player
+  sees. A phrase is known by being typed or sent while MUME hides it: one under four letters is not masked.
+- Every one of these is a command of the client: `#inspect WHAT` reads, `#drive WHAT` acts, typed by hand in the game or in a text
+  client (from a key, alias, action or timer only with Player scripts on). A
+  tool sends them beside the text, as GMCP `Indemma.Do {"id", "word", "rest"}`, and gets `Indemma.Answer` with the same id, so it also
+  asks while MUME hides what is typed; `flow on` brings `Indemma.Flow` for everything that passes.
 - This is the player's own character on the real MUME, without the relay's guard. Send only while the player is there and asked for it;
   never a loop or a reaction that sends. `login`, `enter` and `world` are refused.
 

@@ -99,6 +99,12 @@ func put(frame: StringName, storey: int, put_away: FrameState, stamp: Dictionary
 func has(frame: StringName, storey: int) -> bool:
 	return entries.has(key(frame, storey))
 
+func keeps(frame: StringName) -> bool:
+	for entry: Entry in entries.values():
+		if entry.frame == frame:
+			return true
+	return false
+
 func peek(frame: StringName, storey: int) -> Entry:
 	return entries.get(key(frame, storey))
 

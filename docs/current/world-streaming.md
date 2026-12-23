@@ -178,7 +178,9 @@ the dictionaries `views`, `resting`, `roofs`, `space_roots` and `masses` of node
 sets still to look at (`stale`, `stale_roofs`, `owners_dirty`, `roofs_dirty`), the faded rooms and `ahead`. The window and
 each subsystem `stash(state)` their own when the frame is put away and `restore(state)` them when it is shown;
 `tests/frame_state_smoke.gd` holds every field to the round trip. `InstanceSurround.forget()` follows
-`FrameCache.released`.
+`FrameCache.released`. The wall tiles and the cave shell belong to a frame, not to one storey of it: `SideDraw` frees
+them once a frame is not drawn and the cache holds no storey of it, judged in `drop_unkept()` after a frame switch or a
+release, never inside one (`tests/side_release_smoke.gd`).
 
 - **The stamp.** Another map or origin drops everything. Another overlay, layout version or Discovery mode means the
   entry is not shown. Rooms found since the stamp's Discovery revision, the rooms beside them, and rooms `rebuild_rooms()` named while hidden (`mark_rooms()`) become stale. They show
@@ -415,24 +417,45 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
   deletes the stamp. Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
   offline never waits.
-- `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins, then Game > Graphics…, then
-  `default_on()`, which is on for Mobile and Forward+ on every adapter.
+- `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins for that run, then the launcher's
+  Shader warm-up row (on by default). Nothing else turns it off (ADR 0536).
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
   adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`,
   `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`.
 - The twins (see-through and faded copies that play swaps onto standing pieces, and kept materials on guessed
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
-  died in it comes up with the warm-up off.
-- Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
+  died in it is tried once more, then on safer graphics, always with the warm-up on.
+- Caps: the load is let go only when no kind was shown and no pipeline asked for `SET_CAP_MS` = 300 s (`stalled()`), however long the whole pass takes (ADR 0536); the first view is held at most `VIEW_CAP_MS` = 120 s. A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 - Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
-  is shown and read the engine's counters every frame. A DRAW compile is always an escape; a SURFACE one is an escape
+  is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
+  setting): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice
+  (Compatibility, headless) there are no such counters and nothing starts. A DRAW compile is always an escape; a SURFACE one is an escape
   outside the warm-up's pass; in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
   CANVAS is counted (tally `play_canvas`) but never an escape; MESH is not read. The tour prints one `TOUR_WARM` line
-  at its end (`draw`, `draw_long`, `surface`, `surface_long`, `canvas`, `running`, `unheld`); `tools/perf_tour.py add`
+  at its end (`draw`, `draw_long`, `draw_ms`, `surface`, `surface_long`, `surface_ms`, `canvas`,
+  `running`, `unheld`; `*_ms` is the longest frame with such a compile); `tools/perf_tour.py add`
   refuses a run with a DRAW compile, with `surface_long` or `unheld` under `--caches=warm`, and a GPU tour on Forward+
   or Mobile whose counter never ran ("unmeasured"); on Compatibility or headless it only says so.
+- Why a SURFACE compile came in play: `tools/perf_tour.sh --rises` (`tools/lib/surface_rises.gd`; it runs in the tour
+  only and writes no table row, because its looks lengthen frames).
+  - The walk begins only once the warm-up, the pipeline cache's save after it and the start are over; `RISES_START`
+    says so (`ended`, `kinds`, `capped`, `settled_ms`). After `SET_CAP_MS` + `VIEW_CAP_MS` of waiting the tour ends red
+    instead. A skipped warm-up is not waited for.
+  - Before each draw it reads the pieces added since the last one. When the counter rises it looks over the whole tree,
+    prints a `SURFACE_RISE` line with the kinds the warm-up lacks and their scripts, and tells them to the owner of
+    "drawn but not held".
+  - The cause is `added` (a piece came complete with such a kind), `late` (a standing piece got one after it was
+    added), `both`, or `other` (no such kind: a held kind asked for another pipeline, or a piece `kinds_of()` cannot
+    read). A cause is a suspect found by kinds and timing, not something the engine says.
+  - `SURFACE_QUIET` is a frame whose added pieces brought such a kind without a SURFACE rise: a mesh made from surfaces
+    asks for its pipelines at creation, which the engine counts as MESH (`mesh`, from the frame before to the next).
+  - Each line judges the frame `frame`, `frame_ms` long. `after_look=1`: that frame held a look over the tree, so its
+    length says nothing of a compile. `look_ms` is all the tool's own time in it.
+  - `TOUR_WARM` then also carries `rise_` words: frames by cause (`added`, `late`, `both`, `other`), `quiet`, `with_new`
+    and `without_new` (rises with or without any new piece), pipelines `before` the walk, `mesh` pipelines in it, and
+    `look_ms` over the run.
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never

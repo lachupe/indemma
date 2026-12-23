@@ -217,9 +217,11 @@ void fragment() {
 		wet = max(wet * (1.0 - dirt * 0.5), slime * 0.7);
 		bent = normalize(mix(bent, rock_normal, dirt * 0.6));
 		NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
+	} else {
+		albedo = surface_detail(albedo, world, face, eye);
 	}
 	albedo *= mix(1.0, WET_DARK, wet);
-	ALBEDO = to_output(dusting(surface_detail(albedo, world, face, eye), world, face));
+	ALBEDO = to_output(dusting(albedo, world, face));
 	ROUGHNESS = mix(mix(mix(0.94, SMOOTH_ROUGH, smooth_share), WET_ROUGH, wet), CRYSTAL_ROUGH, crystal);
 	SPECULAR = mix(mix(mix(0.12, SMOOTH_SPECULAR, smooth_share), 0.35, wet), CRYSTAL_SPECULAR, crystal);
 }

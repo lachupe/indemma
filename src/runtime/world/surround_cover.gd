@@ -55,11 +55,13 @@ func add_cover(cover: Dictionary) -> void:
 		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null or places.is_empty():
 			continue
-		var size: float = NatureKit.scale_for(piece, 0.7 if piece in TUFTS else 0.35)
+		var size: float = size_of(piece)
 		var tiles: Dictionary[Vector2i, PackedFloat32Array] = {}
+		var sized: Array[Transform3D] = []
 		for place: Transform3D in places:
 			var basis: Basis = place.basis.scaled(Vector3.ONE * size)
 			var at: Vector3 = place.origin
+			sized.append(Transform3D(basis, at))
 			var tile := Vector2i(floori(at.x / InstanceSurround.TILE), floori(at.z / InstanceSurround.TILE))
 			if not tiles.has(tile):
 				tiles[tile] = PackedFloat32Array()
@@ -72,9 +74,8 @@ func add_cover(cover: Dictionary) -> void:
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.mesh = mesh
 		batches[piece] = batch
-		var node := MultiMeshInstance3D.new()
+		var node: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(sized))
 		node.name = "Cover_" + piece
-		node.multimesh = batch
 		DrawReach.none(node)
 		node.layers = RenderLayers.OUTSIDE_LAYER
 		# Measured from the camera to the middle of what the batch holds, which is round the focus.
@@ -127,6 +128,9 @@ func tufts_drawn() -> int:
 func tufts_made() -> int:
 	return tuft_count
 
+static func size_of(piece: String) -> float:
+	return NatureKit.scale_for(piece, 0.7 if piece in TUFTS else 0.35)
+
 func tuft_material(source: StandardMaterial3D, tint: Color) -> Material:
 	var material: ShaderMaterial = tuft_shading(source, tint, filled_at if is_finite(filled_at.x) else Vector3.ZERO)
 	tuft_materials.append(material)
@@ -154,8 +158,7 @@ static func warm_drawn() -> Array[Dictionary]:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.mesh = mesh
-		var node := MultiMeshInstance3D.new()
-		node.multimesh = batch
+		var node: MultiMeshInstance3D = DrawReach.batch(batch, size_of(piece))
 		node.material_override = tuft_shading(mesh.surface_get_material(0) as StandardMaterial3D, Color.WHITE, Vector3.ZERO)
 		drawn.append({"piece": node})
 	return drawn
