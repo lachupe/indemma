@@ -1150,6 +1150,24 @@
    "state": "open"
   },
   {
+   "id": "bridge.pier_face",
+   "sees": "how far in from its bank the solid end of a bridge stands at the water of the room under it, so that a way out of that room drawn in the bridge's end (the bake's abutment_opening) stands on that face and is never buried in the pier: measured on the meshes of the deck as drawn, BridgeAbutment.DEPTH at the least (FIX.1533)",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/bridge_face.gd:over",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/cave_mouth.gd:build_cave"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cave_mouths_smoke.gd"
+   ],
+   "drawn_check": "tests/cave_mouths_smoke.gd (under every bridge look the opening's dark is in sight from the middle of the room below)",
+   "ticket": "FIX.1533",
+   "state": "settled"
+  },
+  {
    "id": "bridge.arch",
    "sees": "how far a held bridge's deck over a river rises in its middle (its bank cannot rise to it): toward BRIDGE_CLEARANCE over the water's surface (its reach's level), a low arc of its span at most, and at least to bridge.passage's floor; a deck its banks rise to does not arch (it stands level at its passage)",
    "stage": "3 bake Python",
