@@ -6,10 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "House kit"
-verification: {"scenario": "After a bake the picture elf-arch.png shows one look from corner to corner"}
+verification: {"scenario": "With the wallkits and texture_variants packs pushed, the picture elf-arch.png shows one plaster from corner to corner"}
 topic_plan: "self"
-fast_check: "tests/test_side_kits.py"
-deep_check: "bake of the side pieces, picture elf-arch.png"
+fast_check: "tests/test_shared_plaster.py"
+deep_check: "picture elf-arch.png, no bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 stage: "in-progress"
 branch: "fix/gatehouse-1574-1223"
@@ -29,8 +29,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- After a bake the picture elf-arch.png shows one look from corner to corner on the wall with the arch.
-- A side open to the sky keeps a window in every bay.
+- The picture elf-arch.png shows one plaster from corner to corner on the wall with the arch.
+- Which bays are plain and which have a window stays as it was.
 
 ## Validation
 
@@ -56,4 +56,4 @@ Blockers / unverified: <explicit, or none>
 
 ## Cause
 
-No texture is missing. The kit elven_house lays its whole bays with wall-plain (flat, windowless plaster) and draws a chance of the windowed panel bay by bay; the half panel beside a way was always wall-half, which has mottled plaster and a lancet window, whatever stood next to it. wall-half was also missing from the kit table's `windows`, so the rule that swaps a windowed panel for the solid one never saw it. Cure: on a side with no front the kit draws one look for the whole side; on a plain side the half beside a way is the plain wall at half its width; wall-half is listed as windowed. The game's own rewrites of a side (joined, painted and untold walls) keep the same rule.
+No texture is missing. The plain bay, wall-plain, has a picture of its own, and its plaster lies on 12 large faces with about 41 texels to the unit and almost no grain (spread 1.3 of 255). The windowed pieces wall and wall-half have about 100 or more texels to the unit, a mottled plaster (spread 4.3) and a darker, cooler tone (198 197 193 against 212 210 205). Side by side the joint shows. Cure: tools/meshy/shared_plaster.py gives the plain bay the windowed bay's plaster by place, x mirrored, so both sides of a joint have one tone. Only UVs of those faces and the picture change; which bay is plain or windowed does not. The first cure (one look for a whole side) was reverted. elven_house_ruined has no such pair: its windowed piece is bare stone, and both pieces are weathered alike.
