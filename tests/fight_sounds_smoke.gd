@@ -396,7 +396,9 @@ func idle_checks() -> void:
 	var loud: int = engine.shots.sounding()
 	engine.fights.tick()
 	check(loud > FightSounds.BUSY and engine.shots.sounding() == loud, "an idle cry is dropped while sounds are busy: %d" % loud)
-	for word: String in FightSounds.SILENT_POSITIONS:
+	for word: String in AvatarState.WORDS:
+		if AvatarState.WORDS[word] not in FightSounds.SILENT_STATES:
+			continue
 		for id: int in [10, 11, 12]:
 			chars.receive("Room.Chars.Update", {"id": id, "position": word})
 		check(idle_heard(engine, time).is_empty(), "a creature %s does not idle, nor a kind with no idle take" % word)
