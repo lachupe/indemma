@@ -260,6 +260,10 @@ bridges and the elevation, before the ground's input. It sets
 `dir`, `cells` (the free cells), `pivot` (a room id, `NO_PIVOT` ""), `crossings` (cell, side, offset), `enter_side`,
 `rise`, `river`, `steep` and `climb`. A pair with a way back has one record.
 
+No path is laid between two rooms that already meet: where any level exit of `a` (not RANDOM, not FALL; SPECIAL counts)
+leads to `b` across the side it names, every exit from `a` to `b` is a step. The walker follows the exit walked (the
+direction sent or pressed): that exit's path, else a straight step.
+
 Pre-test: a shown compass exit of the world frame, both rooms on one storey and band, neither a deathtrap nor under
 cover (terrain INDOORS, CAVERN, TUNNEL, UNDERWATER, or a sky not open). A **free cell** holds no room of that storey, no
 footprint, claim, hole or model, and is not sea (`classes` water ≥ `SEA` 0.86). With g the exit's step and S = a + g:
