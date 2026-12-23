@@ -155,6 +155,7 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
 2. reads side facts (`side_facts.facts_for_map`) and land features (`land_features.build`);
 3. solves every room's plane at once (`room_planes.solve`, with `story_orders()` from the bake's `--readings`); the orders between two rooms
    that no planes meet are named in `planes_faces.json` (`planes.worst_unmet`), the worst first;
+   a river's bank lifts a land room at most 4.0 under the water, except a miniature's land that a walked way in places: the river steps under it (FIX.1559);
 4. prepares massifs, up/down steps (`massifs.prepare_steps`) and word cliffs;
 5. solves tiles of 16 cells in nine colours, each held at the land round it (`planes_region.run`: the steps of
    `bake/planes/planes_region.py`; each tile laid by its own process into grids in shared memory, `bake/planes/tile_laying.py`; the documents folded and the files written once after the last, `bake/planes/tile_documents.py`); a failing tile keeps its land and is listed in the report.
