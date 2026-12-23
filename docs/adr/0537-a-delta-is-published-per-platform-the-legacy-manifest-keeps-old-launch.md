@@ -28,6 +28,9 @@ of the manifest makes a launcher of 0.3.0 or 0.3.1 skip a delta on one platform,
    every platform: either a delta built for every platform of the base, or a **launcher refresh**: the held platforms'
    current content (the live legacy delta, or the base alone) with only the `launcher` entry replaced by the new build's.
    A legacy launcher that takes it restarts as the new launcher and from then on reads its own platform's manifest.
+   `delta.py` refuses a refresh whose launcher is the base's (it would move no launcher) or was exported with another
+   Godot than any engine it would run on (`godot` of the entries); `publish.py` refuses a refresh whose release is not
+   the one its readers stand on (`launcher_refresh` marks it), so a refresh never changes a player's game.
 4. **A partial release** (`delta.py --platforms=linux,windows`) writes the per-platform manifests of the named platforms
    only. `publish.py` refuses it unless, after the publish, the live `manifest.json` was made by this tooling (it carries
    `platforms`); otherwise the release must carry the refresh (`delta.py --refresh-held=<live legacy delta manifest |
@@ -56,6 +59,9 @@ reaches them, so it carries the transition.
   or a launcher refresh for the held ones.
 - Players on a held platform keep their release; during the transition their launcher updates itself once (a restart), and
   with "Update automatically" off they are offered that refresh under their held release's name.
+- During the transition, players on the released platforms whose launcher predates this ADR take the refresh first too:
+  with "Update automatically" on, one launcher restart and then the new release in the same start; with it off, they are
+  first offered an update named after the release they have, then the new one.
 - Open: whether the legacy `manifest.json` can be dropped (once the base on GitHub was made by this tooling and old
   installs are gone).
 
