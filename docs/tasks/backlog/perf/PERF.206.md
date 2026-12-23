@@ -120,3 +120,15 @@ Why: tip d169c375ab builds ahead only what a near step shows; late rooms then ex
 7. Consequence to accept: standing, the rest of about 1100 rooms is built at about a sixth of the rate, minutes instead of about a minute. The frame is within about 2 ms of the settled one from the start (acceptance line 1 is judged on the frame, not on the list being done). Tests that wait for `reach_settled()` wait longer.
 
 Bar: late rooms no more than main and nearest distance no closer, every row of the table; standing frame during the rest about 2 ms over the settled one. A deciding row is repeated on a quieter machine.
+
+### Changes after the design review, 2026-12-23 (Sonnet, verdict CHANGE FIRST, 12 findings, all taken)
+
+These replace points 2 to 4 and 7 above.
+- Own queue: rest jobs and rest plans wait in a queue of their own, run only when near work has nothing to do (near jobs, near ready plans and near plan requests always go first; rest plans do not count against `PLANS_WAITING_MOST`). The 2 ms stop ends the rest path itself, before `queue_ahead()`, so a refused piece never queues the next.
+- No room twice: a room queued in either queue counts as taken; a rest room that turns near moves to the near queue (cleared by `plan_ahead()`, `look_ahead()`/`want_near()`, `follow_wanted()` and `next_into()`).
+- Rest list is main's list with main's filter (`wants_ahead` of 53801977dd: another frame or storey only within CROSS_STEPS, or for entry and line rooms), and the pool drops rest rooms by main's rule (unreached only).
+- Rest starts only when `near_known()` and `ahead` is used up.
+- Spaces noted ahead by rest rooms are built under the same 2 ms rule.
+- `reach_settled()` includes rest (tests and the probe stay honest); `frame_mode` counts only near work as FILLING, so the frame is not held in filling for minutes; the probe reports "frame settled" (near done) apart from "list done". Smoke waits are re-read for the longer list.
+- Smoke: standing rest work stops at the constant (counted in pieces per frame, not time), a near job queued behind a pending rest job is built and laid first, no room queued twice.
+- Added rows for the table: stand 20 s and 40 s after arriving, then walk and typed run. A sixth of the rate means these can show more late rooms than main; that is the one known way the bar may be missed, reported as measured before anything is landed.
