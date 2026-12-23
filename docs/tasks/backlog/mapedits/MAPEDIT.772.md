@@ -95,3 +95,7 @@ Block B10 (ways up and down: the way's plate, ledge and what stands over it). he
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.379 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Cause (read in the baked records and reproduced on the baked land, not seen in a picture): 12353 and 12354 are both water rooms, so the search for floor-level ground found the bed below the surface and left the way's two ends near the room middles; its boulder steps ran 16 units for a climb of 3, part in each room. Change on claude/mapedit-772-2e44e0 @ 7bdc1daac9 (not FIX.379, not FEAT.272, both open and unassigned): a ground way between two water rooms of different reaches, at least 1.2 apart, runs from the waterline to the lip (12353: 4.5 units). Moves six pairs: 12353-12354, 15666-15667, 16426-16444, 16473-16474, 16476-16477, 21857-21858. Needs a bake of step 6w. Views: fall-12353:12353:orbit:180:0.5:40, fall-16476:16476:orbit:180:0.5:40, fall-16426:16426:orbit:180:0.5:40
