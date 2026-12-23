@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"scenario": "A sentence about a level side says nothing about the way up or down"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
+stage: "in-progress"
+branch: "claude/me-272-ways-up-f498ca"
+worktree: "me-272-ways-up-f498ca"
+assignment: {"session": "aa82079d-2d62-4806-aa7d-f30a19e14972", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-272-ways-up-f498ca", "branch": "claude/me-272-ways-up-f498ca", "started": "2026-12-23T22:33:33Z"}
 ---
 
 # FIX.1387 — A sentence about a level side decides what a way up or down looks like
