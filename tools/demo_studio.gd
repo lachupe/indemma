@@ -9,7 +9,7 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 #
 # Off-screen pictures of every stage, under xvfb (named as such; nothing opens on the screen):
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #     --script tools/demo_studio.gd -- --capture=/tmp/demo [--hour=12.5]     (Forward+, the project's renderer)
 
 const DemoStudioScript = preload("res://src/runtime/demo/demo_studio.gd")

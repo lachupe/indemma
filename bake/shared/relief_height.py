@@ -14,6 +14,13 @@ SIZE = float(grid.CELL_UNITS)
 _PACK = struct.Struct("<f")
 LEVEL_MIDDLE = 4.4
 ABUTMENT_CODE = 4
+STRAIGHT_CODE = 8
+RAMP_CODE = 16
+LINE_LEVEL = 0.875
+RAMP_LEVEL = 0.375
+RAMP_CHEEK = 0.125
+RAMP_REACH = 5.0
+WALL_REACH = 1.0
 LAND_AT = 11
 LIFT_AT = 12
 LAND_BITS = 9
@@ -22,6 +29,7 @@ BANK_AT = LAND_BITS
 BANK_MASK = (1 << 4) - 1
 WAY_AT = BANK_AT + 4
 WAY_MASK = (1 << 4) - 1
+BUILT_AT = WAY_AT + 4
 RECT_EPSILON = 0.001
 RELIEF_FLAT = 4.4
 RELIEF_FULL = 7.6
@@ -137,6 +145,14 @@ def piece_height(start, end, middle, at_from, at_to, along):
     return hermite(middle, far, limited_slope(middle - at_from, at_to - middle) * outward, far - middle, t)
 
 
+def straight_height(start, end, middle, at_from, at_to, along):
+    centre = (start + end) * 0.5
+    t = abs(along - centre) / max((end - start) * 0.5, 0.0001)
+    if t <= LINE_LEVEL:
+        return middle
+    return lerp(middle, at_to if along >= centre else at_from, min((t - LINE_LEVEL) / (1.0 - LINE_LEVEL), 1.0))
+
+
 def shared_rise(heights):
     total = 0.0
     for height in heights:
@@ -149,7 +165,8 @@ def shared_rise(heights):
 def stretch_height(stretches, along):
     for stretch in stretches:
         if stretch[0] - RECT_EPSILON <= along <= stretch[1] + RECT_EPSILON:
-            return piece_height(stretch[0], stretch[1], stretch[2], stretch[3], stretch[4], along)
+            shape = straight_height if len(stretch) > 5 and stretch[5] >= STRAIGHT_CODE else piece_height
+            return shape(stretch[0], stretch[1], stretch[2], stretch[3], stretch[4], along)
     return 0.0
 
 
@@ -169,6 +186,8 @@ def side_lift(relief, base, side, along):
     while k + 5 < len(relief):
         coded = int(relief[k])
         if coded % ABUTMENT_CODE == side and relief[k + 1] - 0.001 <= at <= relief[k + 2] + 0.001:
+            if coded >= STRAIGHT_CODE:
+                return straight_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along)
             if coded >= ABUTMENT_CODE:
                 t = min(max((at - relief[k + 1]) / max(relief[k + 2] - relief[k + 1], 0.0001), 0.0), 1.0)
                 return lerp(relief[k + 4], relief[k + 5], smoothstep(0.0, 1.0, t))
@@ -224,6 +243,34 @@ def lift_at(relief, base, local, level_middle=False):
         p = points[k]
         total += p[0] * ax[i] * az[j] + p[1] * bx[i] * az[j] + p[2] * ax[i] * bz[j]
     return total
+
+
+def built_floor(relief):
+    return len(relief) > LAND_AT and (int(relief[LAND_AT]) >> BUILT_AT) & 1 == 1
+
+
+def ramp_height(relief, k, local):
+    side, middle = int(relief[k]) % ABUTMENT_CODE, relief[k + 3]
+    toward = (-local[0], -local[1], local[0], local[1])[side]
+    along = local[1] if side % 2 == 0 else local[0]
+    reach = min(max(math.ceil(2.0 * middle - 0.001), WALL_REACH), RAMP_REACH)
+    rise = min(max(1.0 - (SIZE * 0.5 - toward) / reach, 0.0), 1.0)
+    t = abs(along - (relief[k + 1] + relief[k + 2]) * 0.5) / max((relief[k + 2] - relief[k + 1]) * 0.5, 0.0001)
+    return middle * rise * min(max((RAMP_LEVEL + RAMP_CHEEK - t) / RAMP_CHEEK, 0.0), 1.0)
+
+
+def built_lift(relief, base, local):
+    east, south = local[0] >= 0.0, local[1] >= 0.0
+    u = min(max(1.0 - (SIZE * 0.5 - abs(local[0])) / WALL_REACH, 0.0), 1.0)
+    v = min(max(1.0 - (SIZE * 0.5 - abs(local[1])) / WALL_REACH, 0.0), 1.0)
+    corner = relief[base + ((7 if south else 6) if east else (8 if south else 5))]
+    lift = u * side_lift(relief, base, 2 if east else 0, local[1]) + v * side_lift(relief, base, 3 if south else 1, local[0]) - u * v * corner
+    k = base + 10
+    while k + 5 < len(relief):
+        if int(relief[k]) >= RAMP_CODE:
+            lift = max(lift, ramp_height(relief, k, local))
+        k += 6
+    return lift
 
 
 def way_bits(relief):
@@ -293,6 +340,8 @@ def lift_lie(relief, local):
 def lift_height(relief, local):
     if len(relief) < LIFT_AT + 9:
         return 0.0
+    if built_floor(relief):
+        return built_lift(relief, LIFT_AT, local)
     lift = lift_lie(relief, local)
     ways = way_bits(relief)
     if ways == 0 or relief[2] < 0.0:

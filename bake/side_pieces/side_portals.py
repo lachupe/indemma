@@ -32,11 +32,11 @@ from __future__ import annotations
 import math
 
 from bake.coarse_plan import plan_world as pw
-from bake.edges.doors import ACROSS
+from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump
+from bake.room_rules.side_records.city_way import ACROSS
 from bake.side_pieces import side_city
 from bake.side_pieces import side_wall_openings
 
-WAY_KINDS = ("opening", "drawn", "open")
 PAIRED = ("dir", "closure", "exit", "kit", "outdoors")
 
 
@@ -45,64 +45,9 @@ def face_key(room, side):
     return "%s:%s|" % (room, side)
 
 
-def between(e, frame_of):
-    """Whether edge `e` is a way between two frames (`frame_of`: side_city.frames_of(), the world's rooms "")."""
-    return bool(e.get("b")) and e.get("kind") in WAY_KINDS and e.get("dir_a") in pw.SIDES \
-        and frame_of.get(e["a"], "") != frame_of.get(e["b"], "")
-
-
 def rows_of(table):
     """{room: its frame's room row} of every frame's rooms (side_frames.ROW: [west, south, width, height, storey, floor, scale, walls])."""
     return {rid: row for f in (table.get("frames") or {}).values() for rid, row in f["rooms"].items()}
-
-
-def two_storeys(e, frame_of, rows):
-    """Whether way `e` joins rooms of two storeys of one frame (each storey laid on its own floor: neither holds the other's face)."""
-    a, b = e["a"], e["b"]
-    return frame_of.get(a, "") != "" and a in rows and b in rows and int(rows[a][4]) != int(rows[b][4])
-
-
-def world_storeys_apart(e, frame_of, off=frozenset()):
-    """Whether way `e` joins a room of the world's land and a world room drawn a storey over or under it (`off`: split()'s, off storey 0 but
-    up a tree): the land pass lays one face, side_frames.world_storeys() the other, as two_storeys() for a frame (the Murky Forest's 106063
-    north to the raised 106065: the rock line and its gap)."""
-    a, b = e["a"], e["b"]
-    return frame_of.get(a, "") == "" and frame_of.get(b, "") == "" and (a in off) != (b in off)
-
-
-def long_lone(e, world, rows, off=frozenset()):
-    """Whether way `e`'s faces do not meet on one line (side_kits.shared()), whatever kit facts either face has: a long way (the rooms placed a
-    cell or more apart, or with no stretch along the side), each face laid on its own room's side with its own wall course and doorway; rooms
-    sharing a line keep one shared face (B6 step 2b). `world` the land pass's rooms, `rows` the frames'. A room of `off` (drawn a storey over or
-    under the land, split()) is not the land's: no geometry, so its way keeps the pair's key."""
-    from bake.side_pieces import side_kits, side_compose
-    from bake.side_pieces.frame_rect import lattice_rect
-
-    def geo(rid):
-        if rid in rows:
-            return {"rect": lattice_rect(rows[rid])}
-        return None if rid in off else (world.get("rooms") or {}).get(rid)
-    ga, gb = geo(e["a"]), geo(e["b"])
-    return ga is not None and gb is not None and not side_kits.shared(ga, e["dir_a"], gb, e.get("dir_b") or side_compose.opposite(e["dir_a"]))
-
-
-def far_jump(e, world, rows, off=frozenset()):
-    """Whether way `e` is a ONE-WAY far jump of a Portal's way in (kind drawn; the table's `one_way`: an exit one face has and the other lacks, to a room that is not beside it) whose two
-    faces do not meet on one line (B5 step 5, 113239 south: the jump from 113238's north side three cells away lands in a cottage whose south side has
-    no exit). The pair's key would stand on one face's line only; the other face, with no exit, is a closed side of its own room's line. `world`,
-    `rows`, `off` as long_lone()."""
-    if not e.get("one_way") or e.get("exit_a") == e.get("exit_b") or e.get("kind") != "drawn" or e.get("through"):
-        return False
-    return long_lone(e, world, rows, off)
-
-
-def apart(e, frame_of, rows, world, off=frozenset()):
-    """Whether way `e`'s two faces are laid apart (split() makes it two ways of one face): between two frames (between()), two storeys of one
-    frame (two_storeys()), or a long way between rooms off each other's line (long_lone()). `off`: long_lone()'s."""
-    if not (e.get("b") and e.get("kind") in WAY_KINDS and e.get("dir_a") in pw.SIDES):
-        return False
-    return between(e, frame_of) or two_storeys(e, frame_of, rows) or world_storeys_apart(e, frame_of, off) or long_lone(e, world, rows, off) \
-        or far_jump(e, world, rows, off)
 
 
 def inside(world, table, frame_of, room, across):

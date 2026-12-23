@@ -29,7 +29,7 @@ extends SceneTree
 # under a virtual display is mostly the picture handed over to it), the renderer's measured CPU and GPU time and the
 # draw calls:
 #
-#   env -u WAYLAND_DISPLAY XDG_DATA_HOME=<dir> timeout -k 30 900 xvfb-run -a -s "-screen 0 1280x800x24" \
+#   env -u WAYLAND_DISPLAY XDG_DATA_HOME=<dir> timeout -k 30 900 tools/xvfb.sh -s "-screen 0 1280x800x24" \
 #       ./run.sh --display-driver x11 --rendering-method forward_plus --script tools/crowd_probe.gd
 #
 # The machine is usually shared: compare medians of several runs, and counts before times.

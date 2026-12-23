@@ -8,7 +8,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import doorway_openings, kit_face  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.side_pieces import side_kits as sk, side_portals  # noqa: E402
+from bake.side_pieces import side_kits as sk  # noqa: E402
+from bake.side_pieces import side_portals  # noqa: E402
 
 
 def hall(kit, **more):
@@ -31,8 +32,8 @@ def built_kits():
             and all(doorway_openings.of(file) for file in own_files(kit))]
 
 
-def two_rooms(cells):
-    layout = SimpleNamespace(of=lambda rid: {"centre": [cells[rid], 0.0], "size": [1.0, 1.0]}, frame_of=lambda rid: "space:x", storey_of=lambda rid: 0)
+def two_rooms(cells, frames=("space:x", "space:x"), storeys=(0, 0)):
+    layout = SimpleNamespace(of=lambda rid: {"centre": [cells[rid], 0.0], "size": [1.0, 1.0]}, frame_of=lambda rid: frames[rid == "2"], storey_of=lambda rid: storeys[rid == "2"])
     return SimpleNamespace(layout=layout, catalogue=SimpleNamespace(rooms=set(cells), keys={}))
 
 
@@ -75,6 +76,14 @@ class EachHalfOfASplitWayWearsItsOwnWallsGate(unittest.TestCase):
                 self.assertGreaterEqual(kit_face.width_of(halves[built]), kit_face.width_of(before))
                 self.assertEqual(record["doorway"], before)
                 self.assertEqual(self.per_face(record), ["doorway_" + built])
+
+    def test_rooms_of_two_frames_or_two_storeys_are_split_though_they_share_a_line(self):
+        for frames, storeys in ((("space:x", ""), (0, 0)), (("space:x", "space:x"), (0, -1))):
+            record = towards_rock(self.cut, key="1:east|2:west", b="2", dir_b="west", kit_b=self.rock)
+            annotated(two_rooms({"1": 0.0, "2": 1.0}, frames, storeys), record)
+            with self.subTest(frames=frames, storeys=storeys):
+                self.assertEqual(record["doorway"], as_before(record))
+                self.assertEqual(self.per_face(record), ["doorway_a"])
 
     def test_two_built_walls_of_two_kits_each_wear_their_own_and_the_way_is_the_narrower(self):
         for faces in ((self.cut, self.elf), (self.elf, self.cut)):
