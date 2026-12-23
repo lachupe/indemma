@@ -128,3 +128,7 @@ One part belongs to FIX.1302; see its note of 2026-12-21.
 ## Status 2026-12-23
 
 Looked into today; it waits on a model: an elven village icon. way north has the large tent and fences; village icon not installed
+
+## Model question 2026-12-24
+
+The user, asked about a new model here: "Align with house kit session". Not ordered; the question is with House kit (board, 2026-12-24).
