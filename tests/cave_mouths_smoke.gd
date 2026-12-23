@@ -16,6 +16,8 @@ func run() -> void:
 	made_up()
 	plates_before_the_back()
 	abutment_opening_rule()
+	bridge_leaves_the_way_open()
+	opening_stands_on_its_bridge()
 	stair_border_on_slope()
 	if argument("map").is_empty():
 		print("Cave mouths: made-up checks done; no --map, so the real map's are skipped")
@@ -85,11 +87,11 @@ func argument(name: String) -> String:
 			return entry.trim_prefix("--%s=" % name)
 	return ""
 
-func room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
+func room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary, server: String = "") -> void:
 	var built: Dictionary = {}
 	for direction: String in exits:
 		built[direction] = {"flags": ["EXIT"], "outgoing": [str(exits[direction])], "door_name": "", "door_flags": [], "fields": {}}
-	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
+	map.index_room({"room_id": id, "server_id": server, "name": "Room " + id, "attributes": {},
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": built})
 
 func labelled(icon: PortalIcon, label: String) -> Array[MeshInstance3D]:
@@ -207,7 +209,7 @@ func abutment_opening_rule() -> void:
 		"The bake's abutment_opening is drawn as the abutment's opening")
 	var icon := PortalIcon.new()
 	root.add_child(icon)
-	CaveMouth.build_abutment_opening(icon)
+	CaveMouth.build_abutment_opening(icon, BridgeAbutment.DEPTH)
 	var stones: Array[MeshInstance3D] = labelled(icon, "Abutment")
 	var darks: Array[MeshInstance3D] = labelled(icon, "Opening")
 	check(stones.size() == 1 and darks.size() == 1, "The abutment's opening has its stone and its dark: %d, %d" % [stones.size(), darks.size()])
@@ -224,6 +226,59 @@ func abutment_opening_rule() -> void:
 	check(icon.has_meta(CaveMouth.WATER) and icon.has_meta(CaveMouth.KNOB) and labelled(icon, BankMouth.LEDGE).is_empty() \
 		and labelled(icon, "Knob").is_empty(), "The abutment's opening is stood at the water (knob_on_land()) and draws no rock at the waterline")
 	icon.free()
+
+func bridge_leaves_the_way_open() -> void:
+	var sill: float = -Grid.LEVEL_HEIGHT
+	var looks: Array[String] = ["", "stone", "marble", "log", BridgeModel.LOOK + BridgeModel.HIGH, BridgeModel.LOOK + BridgeModel.BOARDWALK]
+	looks.append_array(ObjectBridges.PLACEHOLDERS)
+	for row: Variant in ((JsonFile.cached(PropLooks.BRIDGE_CATALOGUE) as Dictionary)["rooms"] as Dictionary).values():
+		var model: String = str((row as Dictionary).get("model", ""))
+		if not model.is_empty() and not looks.has(BridgeModel.LOOK + model) and not model in BridgeModel.CORNER_PIECES and BridgeModel.stands(BridgeModel.LOOK + model, {}):
+			looks.append(BridgeModel.LOOK + model)
+	for look: String in looks:
+		var deck: Node3D = BridgeFace.built(look, {})
+		root.add_child(deck)
+		var depth: float = maxf(BridgeFace.depth_of(deck, sill, CaveMouth.ABUT_OPENING), BridgeAbutment.DEPTH)
+		var icon := PortalIcon.new()
+		root.add_child(icon)
+		CaveMouth.build_abutment_opening(icon, depth)
+		var dark: AABB = labelled(icon, "Opening")[0].transform * labelled(icon, "Opening")[0].mesh.get_aabb()
+		var hidden: Array[String] = []
+		for end: float in [-1.0, 1.0]:
+			var face: float = end * (ObjectBridges.DECK_LENGTH * 0.5 - (float(icon.get_meta("mouth_front")) - dark.position.z))
+			if columns_closed(deck, face, sill):
+				hidden.append("end %+.0f, face at %.2f" % [end, face])
+		check(hidden.is_empty(), "Under a bridge '%s' the way out in its end is in sight from the room: %s" % [look, hidden])
+		icon.free()
+		deck.free()
+
+func columns_closed(deck: Node3D, face: float, sill: float) -> bool:
+	for height: float in [0.3, 0.9, 1.5]:
+		for across: float in [-0.6, -0.2, 0.2, 0.6]:
+			var clear: bool = true
+			for node: Node in deck.find_children("*", "MeshInstance3D", true, false):
+				var piece := node as MeshInstance3D
+				var into: Transform3D = piece.global_transform.affine_inverse()
+				clear = clear and GpuReadback.triangles(piece.mesh).intersect_segment(into * Vector3(0.0, sill + height, across), into * Vector3(face, sill + height, across)).is_empty()
+			if clear:
+				return false
+	return true
+
+func opening_stands_on_its_bridge() -> void:
+	var map := MapCatalogue.new()
+	room(map, "1", Vector3i(0, 0, 0), "CITY", {"south": "2"})
+	room(map, "2", Vector3i(0, -1, 0), "CITY", {"north": "1", "south": "3"}, "1529262")
+	room(map, "3", Vector3i(0, -2, 0), "CITY", {"north": "2"})
+	room(map, "4", Vector3i(0, -1, -1), "WATER", {"east": "5"})
+	room(map, "5", Vector3i(1, -1, -1), "WATER", {"west": "4"})
+	room(map, "6", Vector3i(6, 0, 0), "FIELD", {"east": "7"})
+	room(map, "7", Vector3i(7, 0, 0), "FIELD", {"west": "6"})
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"space:town": {"rooms": ["1", "2", "3", "4", "5"], "origin": "hand", "display": "instance"}}))
+	bake_made_up(map, MapOverlay.new())
+	check(BridgeFace.deck_room_over(map, "4") == "2" and BridgeFace.deck_room_over(map, "5").is_empty(),
+		"The bridge a storey over the river is found from under it, and nowhere beside: '%s', '%s'" % [BridgeFace.deck_room_over(map, "4"), BridgeFace.deck_room_over(map, "5")])
+	check(absf(BridgeFace.over(map, "4", CaveMouth.ABUT_OPENING) - 2.0) < 0.05, "The high span's pier stands 2 units in from its bank: %.2f" % BridgeFace.over(map, "4", CaveMouth.ABUT_OPENING))
+	check(is_equal_approx(BridgeFace.over(map, "5", CaveMouth.ABUT_OPENING), BridgeAbutment.DEPTH), "Under no bridge the opening keeps the abutment's depth")
 
 func hill_is_hump() -> void:
 	var seats: Dictionary = {"hill": ["1:north"]}
@@ -560,6 +615,12 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 					or (drawn == CaveMouth.INSET and (icon.has_meta("frame_model") or not labelled(icon, "Mouth").is_empty()))
 				if drawn != look or not marked:
 					bad.append("%s: %s decided, %s drawn (its mark %s)" % [key, look, drawn, marked])
+				if drawn == CaveMouth.ABUTMENT:
+					var front: float = float(icon.get_meta("mouth_front", NAN))
+					var face: float = BridgeFace.over(map, id, CaveMouth.ABUT_OPENING)
+					print("Way out in a bridge's end: %s, face %.2f in, drawn %.2f" % [key, face, front])
+					if not absf(front - face) < 0.01:
+						bad.append("%s: the opening stands %.2f in from the bank, its bridge's face %.2f" % [key, front, face])
 			elif icon.has_meta(PortalIcon.ENTRANCE_META) and icon.get_meta("entrance_look", "") == "cave_door":
 				var model: String = NatureKit.path_of(str(icon.get_meta(PortalIcon.ENTRANCE_META)))
 				if look != CaveMouth.INSET or model.is_empty() or icon.model_path != model or labelled(icon, "Mouth").is_empty():

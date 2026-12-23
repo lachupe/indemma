@@ -133,7 +133,7 @@ class OneWallASide(MadeUpKits):
         patch = dict({"masonry": "worked", "wall_kit": "hall"}, **({"side_kinds": hand} if hand else {}))
         step = world({"1": {}, "2": {}}, beside, terrain=terrain, said={"1": words})
         with mock.patch.object(wall_kits, "table", return_value=table), mock.patch.object(step, "resolve", return_value=patch), \
-                mock.patch.object(kit_face, "available", return_value=True), \
+                mock.patch.object(wall_packs, "available", return_value=True), \
                 mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
             got = kit_face.room_face(step, "1", SIDES.index(at), False)
         return got.get("low"), got.get("crest")

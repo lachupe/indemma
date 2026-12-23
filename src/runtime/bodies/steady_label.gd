@@ -26,6 +26,7 @@ var hidden_by_kind: bool = false
 const HIDDEN_SCALE: float = 0.0001
 ## The scale the label is drawn at before the crowding (LabelKinds.declutter()): what word_box() measures.
 var _drawn: float = 0.0
+var _seen: Array = []
 
 ## A label reading `text` at `point`, in `colour`, `pixels` tall on the screen. `font` and `world` are
 ## the font size and pixel size it is laid out at before the scale moves it.
@@ -50,6 +51,8 @@ func _ready() -> void:
 	set_process(is_visible_in_tree())
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_EXIT_TREE or what == NOTIFICATION_VISIBILITY_CHANGED:
+		LabelKinds.words_changed()
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
 		set_process(is_visible_in_tree())
 		if is_visible_in_tree():
@@ -64,7 +67,6 @@ func _process(_delta: float) -> void:
 func process_frame_work(_delta: float) -> void:
 	steady()
 
-## Scales the label for the camera as it stands now.
 func steady() -> void:
 	var viewport: Viewport = get_viewport()
 	var camera: Camera3D = viewport.get_camera_3d() if viewport != null else null
@@ -74,6 +76,10 @@ func steady() -> void:
 	var share: float = LabelKinds.share(kind, global_position)
 	hidden_by_kind = share <= 0.0
 	_drawn = wanted * LabelKinds.size_factor(kind) * share
+	var seen: Array = [global_position, _drawn, text]
+	if seen != _seen:
+		_seen = seen
+		LabelKinds.words_changed()
 	wanted = maxf(_drawn * LabelKinds.room(self), HIDDEN_SCALE)
 	# Under a room drawn smaller -- a miniature -- the label's parent is scaled already.
 	# In a miniature stretched to fill its footprint the parent is longer one way than the other, and the
