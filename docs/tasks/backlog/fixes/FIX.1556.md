@@ -69,3 +69,7 @@ Still red on main 40913fddfe. The wall drawn is rest:117643:north|117657:south (
 ## Decision 2026-12-23
 
 Asked in the session 'Fix 1580 and 1556' whether the guard tower's uncovered outer walls should show from the street, the user answered 2026-12-23: "Show them". So FIX.1273's rule stands for this tower: a shell room's outer wall is hidden from outside only where the model covers it; inner partitions stay hidden.
+
+## Note 2026-12-23
+
+Decided by the user, 2026-12-23. Asked: Should the Bree guard tower's uncovered outer walls show from the street? Answer: "Show them" (session Laptop Stabilization). Interior walls and walls the model covers stay hidden until entry (FIX.1174).
