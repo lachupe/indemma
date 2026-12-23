@@ -340,7 +340,7 @@ func lay_falling(flight: Node3D, view: MapRoomView, wide: float) -> void:
 		var from: float = -PASSAGE_FROM + tread * index
 		var level: Vector2 = floor_span(flight, view, wide, from, from + tread)
 		var colour: Color = stone.lerp(STEP_DARK, TREAD_SHADE * index / (PASSAGE_STEPS - 1.0))
-		var bed := AABB(Vector3(-wide * 0.5, level.x - PASSAGE_SUNK, from), Vector3(wide, level.y - level.x + PASSAGE_SUNK + TREAD_TOP * 0.5, tread))
+		var bed := AABB(Vector3(-wide * 0.5, level.x - PASSAGE_SUNK, from - TREAD_JOINT), Vector3(wide, level.y - level.x + PASSAGE_SUNK + TREAD_TOP * 0.5, tread + TREAD_JOINT))
 		var slab := AABB(Vector3(-wide * 0.5, level.y - TREAD_TOP, from), Vector3(wide, TREAD_TOP * 2.0, tread - TREAD_JOINT))
 		DrawReach.none(add_part(flight, "Bed", block(view.wall_kit, bed.size), bed.get_center(), Palette.as_colour(step, 0, colour.lerp(STEP_DARK, TREAD_SHADE))))
 		DrawReach.none(add_part(flight, "Tread", block(view.wall_kit, slab.size), slab.get_center(), Palette.as_colour(step, 0, colour)))
