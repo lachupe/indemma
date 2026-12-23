@@ -12,23 +12,23 @@ verification: {}
 # FIX.1567 — Instance rooms larger than one cell: the frame's land stands above the room's relief floor and cuts it in smooth curves (Bree 117669, 117090, 117663, 117660, 117077)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by FEAT.716 in Bree pictures (see "Found, 2026-12-23").
+Outcome: the frame's land stays under the drawn floor of every room of an instance, whatever its size, scale or roof. World rooms and the land outside rooms do not change; the depth of the land's cut (CUT_RISE) stays FEAT.689's.
+Constraints: extends the rule of FIX.504. No bake.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: ground.drawn_relief (src/shared/map/height/relief_height.gd)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In every frame with a land, on every storey, no point of the land as drawn stands over the floor as drawn of a room there (instance_floors_smoke).
+- The land outside the rooms keeps its height, and no gap opens at a room's edge.
+- The rock beside a room (SurroundField.sample()) does not change.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- instance_floors_smoke
+- frame_land_made_up_smoke
+- ground_field_smoke
 
 ## Decisions and evidence
 
