@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-14"
 verification: {"test": "capture_console_smoke: after a #graphics change to an uncompiled feature, shaders_ready stays false until FeatureWarm is done and no choice is held"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/capture_console_smoke.gd"
 deep_check: "none"
+implementers: ["a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
+stage: "in-progress"
+branch: "fix/1507-shaders-ready-1223"
+worktree: "mume3d-shaders-ready-1507"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "mume-14", "machine": "archalpha", "worktree": "mume3d-shaders-ready-1507", "branch": "fix/1507-shaders-ready-1223", "started": "2026-12-23T08:15:55Z"}
 ---
 
 # FIX.1507 — A capture's shaders_ready waits for neither FeatureWarm nor a held Graphics choice, so a #shot after a #graphics change can show the old look
