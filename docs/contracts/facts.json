@@ -1218,6 +1218,23 @@
    "state": "settled"
   },
   {
+   "id": "side.strewn",
+   "sees": "the boulders strewn over the land past a closed side whose words put boulders on a slope there, only where no room stands: never in a room's rectangle, in water or in a way (FIX.1394)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_strewn.py:lay",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_pieces.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_strewn.py"
+   ],
+   "ticket": "FIX.1394",
+   "state": "settled"
+  },
+  {
    "id": "side.what_stands",
    "sees": "what stands on each side of a room (ADR 0041); on a side closed by a drop, whether its course stands on the rim at the upper room's floor (its own words or hand line say a standing thing shuts it: bake/side_pieces/side_rim.py wanted(), FIX.1350) or the drop stays bare",
    "stage": "3 bake Python",
