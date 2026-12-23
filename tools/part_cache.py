@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import codecs
 import contextlib
-import hashlib
 import os
 import re
 import shutil
@@ -287,7 +286,7 @@ class Trace:
         raise Unproved(f"a loop of links ({path[:80]})")
 
     def write(self, name: str, path: str, done: bool | None, said: str, makes: bool) -> None:
-        if "__pycache__" in path or path.startswith("/dev/") and not path.startswith("/dev/shm/"):
+        if "__pycache__" in path or (path.startswith("/dev/") and not path.startswith("/dev/shm/")):
             return
         path = os.path.join(self.resolve(os.path.dirname(path)), os.path.basename(path))
         if done is False:

@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 import part_cache  # noqa: E402
+
 from tests import part_cache_support as support  # noqa: E402
 
 COPIED = ("tools/part_cache.py", "tools/test_cache.py", "tools/py_tests.sh", "tools/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
@@ -98,7 +99,7 @@ class Scratch(unittest.TestCase):
 class Modules(Scratch):
     def test_after_a_repair_only_what_reads_the_changed_file_is_asked(self):
         self.assertEqual(self.asked(), ["both", "rooms", "trees"])
-        self.write("docs/other.md", "a file nobody reads\n")
+        self.write("data/other.txt", "a file nobody reads\n")
         self.commit("a repair elsewhere")
         self.assertEqual(self.asked(), [])
         self.write("data/trees.txt", "trees, one felled\n")
@@ -238,7 +239,7 @@ class OtherParts(Scratch):
 
     def test_a_part_is_held_with_its_output_until_a_read_a_listing_or_an_asked_path_moves(self):
         self.assertEqual(self.part(*self.command), ("preflight.sides asked", "sides: held\n"))
-        self.write("docs/other.md", "a file nobody reads\n")
+        self.write("data/other.txt", "a file nobody reads\n")
         said, log = self.part(*self.command)
         self.assertRegex(said, r"^preflight\.sides held from \d\d:\d\d$")
         self.assertEqual(log, "sides: held\n")
@@ -269,8 +270,8 @@ class OtherParts(Scratch):
 def closed(text):
     lines = text.strip().splitlines()
     heads = [line.split()[0] for line in lines]
-    ended = {head for head, line in zip(heads, lines) if "+++" in line}
-    last = dict(zip(heads, lines))
+    ended = {head for head, line in zip(heads, lines, strict=True) if "+++" in line}
+    last = dict(zip(heads, lines, strict=True))
     missing = [head for head in dict.fromkeys(heads) if head.isdigit() and head not in ended and not last[head].endswith("<unfinished ...>")]
     return "\n".join(lines + [f"{head} +++ exited with 0 +++" for head in missing]) + "\n"
 
