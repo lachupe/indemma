@@ -189,6 +189,14 @@ class WorldPackTwins(unittest.TestCase):
         """Ratchet 0: src/ reads a twinned file through WorldPack alone."""
         self.assertEqual(offenders(), [])
 
+    def test_a_compressed_file_is_read_by_one_reader(self):
+        """Ratchet 0: the engine's compressed FileAccess answers a damaged block as good data; src/ reads through CompressedFile."""
+        found = [rel for rel, code in _sources(ROOT).items() if any("open_compressed(" in line for line in code)]
+        with open(os.path.join(ROOT, "src", "shared", "map", "world_pack.gd"), encoding="utf-8") as handle:
+            if "open_compressed(" in handle.read():
+                found.append("src/shared/map/world_pack.gd")
+        self.assertEqual(found, [])
+
     def test_forbid_catches_the_old_way(self):
         with tempfile.TemporaryDirectory() as root:
             os.makedirs(os.path.join(root, "src"))

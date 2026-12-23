@@ -1330,6 +1330,8 @@ class FarTilesReach(unittest.TestCase):
     DRAW_A_TILE = frozenset({
         "bake/steps/bake_step.gd",
         HARNESS,
+        "src/shared/core/compressed_file.gd",
+        "src/shared/core/fan_out.gd",
         "src/shared/core/grid.gd",
         "src/shared/map/bake_folder.gd",
         "src/shared/map/baked_file.gd",
