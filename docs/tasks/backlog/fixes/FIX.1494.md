@@ -47,3 +47,7 @@ Implemented: nothing
 Validation: none
 Next action: fix after FEAT.720 has landed
 Blockers / unverified: none
+
+## Held 2026-12-23
+
+Commit 5c57ab6b4a is ready; held until PERF.212 (perf/idle-scans-1223) has landed, at Performance's request.
