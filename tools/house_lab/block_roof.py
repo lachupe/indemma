@@ -287,7 +287,7 @@ class Rows:
 
     def piece(self, key: str, part: str, origin: tuple, size: tuple, yaw: float, roll: float = 0.0, shape: str = "box") -> None:
         row = {**self.base(key, part, shape, self.look["trim"]), "origin": [round(v, ROUND) for v in origin],
-               "size": [round(v, ROUND) for v in size], "yaw": round(yaw % 360.0, ROUND), "pitch": 0.0}
+               "size": [round(v, ROUND) for v in (size if shape != "anchor" else (0.0, 0.0, 0.0))], "yaw": round(yaw % 360.0, ROUND), "pitch": 0.0}
         if roll:
             row["roll"] = round(roll, ROUND)
         self.rows.append(row)

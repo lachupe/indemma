@@ -267,10 +267,11 @@ class BlockRoofs(unittest.TestCase):
                 self.assertLess(lip, look["sizes"]["eave_run"][1], (shape, half))
 
     def test_a_spire_stands_on_its_ridge(self):
+        low, _ = part_mesh.bounds(part_mesh.read(ROOT / "assets" / "house_parts" / "elven" / "spire.glb"))
         for shape, name in itertools.product(SHAPES, BLOCKS):
             profile, _ = SHAPES[shape]
             for row in (r for rows in planned(BLOCKS[name], shape).values() for r in rows if r["part"] == "spire"):
-                foot = row["origin"][1] - row["size"][1] / 2 - profile.height(0.0, CELL_UNITS / 2)
+                foot = row["origin"][1] + float(low[1]) - profile.height(0.0, CELL_UNITS / 2)
                 self.assertLessEqual(foot, SHAPES[shape][1]["sizes"]["ridge_run"][1] / 2, (shape, name))
                 self.assertGreater(foot, -0.2, (shape, name))
 
