@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "test_aloft_land.py"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mume-9f"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1367-aloft-land-1223"
 worktree: "mume3d-bf-1367"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1367", "branch": "fix/1367-aloft-land-1223", "started": "2026-12-23T22:22:57Z"}
