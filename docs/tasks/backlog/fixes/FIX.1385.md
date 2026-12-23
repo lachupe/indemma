@@ -70,3 +70,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Result 2026-12-23
+
+Cause, proven: two halves. The name rule took a hill word anywhere in a name, and 120824's own land reading says hillside (0.7), so the rule alone would have left it a hill. Mended: a placing word before the first hill word leaves the hill out of the name (landform_words.json hill_beside); not_hill rows NH.1 to NH.8 in land_hand.json for rooms whose reading or name is wrong; such a room is low ground to its neighbours. Solved before (240a21927b) and after (5c5d819a15), all 27604 rooms: 120824 22.3 to 14.6, lift 8.7 to 0, east 120823 14.3, south 120825 13.5, valley north 18.0. 684 rooms move more than 0.3 (391 up, 293 down), each with a reason. List of 51: 24 off by the rule, 7 by hand, 19 stay; this bake has 50, the 51st is probably 4956 The Foot of Weathertop (a guess). Files on the test machine: storage/topics/stabilize-1223/hills-1385/ (README.md, rooms-51.md, moves-over-0.3.tsv, floors-all.tsv). Not shown: final floors, sides, pictures. After the bake look at 120824 (its text has steep banks north and west), 101724 to 101755, 556. MAPEDIT.598 is this request's map ticket: it waits for the bake with this fix. Side pieces: FIX.1576.
