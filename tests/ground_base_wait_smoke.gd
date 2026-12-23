@@ -131,6 +131,8 @@ func check_map(map_path: String) -> void:
 	await long_job_beside()
 	await layout_changes_meanwhile()
 	await policy_changes_meanwhile()
+	bounded_stage()
+	await started_inside(laid, input, map_path)
 
 func held_base() -> void:
 	terrain.reset_mask()
@@ -240,3 +242,47 @@ func policy_changes_meanwhile() -> void:
 	let_go(release, holder)
 	await arrived()
 	equals_blocking_build("Discovery turned on")
+
+func bounded_stage() -> void:
+	var watch: StartupWatch = app.startup_watch
+	app.startup.start_run(catalogue.source_path)
+	var most: int = watch.mask_wait_most_ms
+	watch.mask_wait_most_ms = 100
+	terrain.reset_mask()
+	var release := Semaphore.new()
+	var holder: Thread = holding(release)
+	ask_as_the_level_does()
+	follow()
+	watch.follow_mask_stage()
+	check(app.startup.state_of("mask") == "running", "the load's mask stage waits for the base")
+	watch.follow_mask_stage()
+	check(app.startup.state_of("mask") == "running", "and goes on waiting within its bound")
+	OS.delay_msec(150)
+	watch.follow_mask_stage()
+	check(app.startup.state_of("mask") == "skipped" and nothing_drawn(), "past its bound the load goes on, no room drawn on the land")
+	terrain.hold_base(null)
+	check(terrain.progress().y == 0, "a job that failed is waited for no longer")
+	watch.mask_wait_most_ms = most
+	let_go(release, holder)
+	terrain.settle_ground()
+
+func started_inside(laid: BakedMapLoad.Loaded, input: GroundInput, map_path: String) -> void:
+	var layout: MapLayout = catalogue.layout
+	var inside: String = ""
+	for id: String in catalogue.rooms:
+		if layout.frame_of(id) != MapLayout.WORLD and catalogue.mapped(id):
+			inside = id
+			break
+	check(not inside.is_empty(), "the map has a room inside")
+	if inside.is_empty():
+		return
+	app.profile["mode"] = "cartographer"
+	app.initial_reference = "local:" + inside
+	app.startup.start_run(map_path)
+	app.startup_watch.finish_load(StartupWatch.load_result(catalogue, laid.overlay, map_path, MapSource.OVERLAY, laid.surface, input))
+	terrain = app.world_terrain
+	check(not terrain.visible, "the load starts inside, the land out of view")
+	var builds: int = stat("mask_builds")
+	await await_frames_until(func() -> bool: return app.startup.state_of("mask") in ["done", "skipped", "failed"])
+	check(app.startup.state_of("mask") == "done" and terrain.mask_ready() and stat("mask_builds") == builds,
+		"the base is part of the load: %s, the mask %s" % [app.startup.state_of("mask"), terrain.mask_ready()])

@@ -129,6 +129,10 @@ func request_base(table: GroundTable) -> bool:
 	if _base_asked != null and is_same(_base_asked.table, table) and _base_asked.configured_at == policy.configured_at \
 			and jobs.busy(GROUND_BASE):
 		return false
+	if not _built.is_empty():
+		var made: GroundRaster.BaseInput = _built["input"]
+		if is_same(made.table, table) and made.configured_at == policy.configured_at and made.paths_on == catalogue.layout.paths_drawn:
+			return false
 	var input: GroundRaster.BaseInput = base_input(catalogue, table)
 	_base_asked = input
 	_built = {}

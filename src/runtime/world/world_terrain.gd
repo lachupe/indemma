@@ -982,8 +982,11 @@ func seek_base(table: GroundTable) -> void:
 
 func hold_base(result: Variant) -> void:
 	takeup._base_asked = null
-	if result is Dictionary:
-		takeup._built = result
+	if not result is Dictionary:
+		push_warning("WorldTerrain: the job of the land's base failed: no rooms are drawn on the land until the next try")
+		_base_later = {}
+		return
+	takeup._built = result
 	if _base_later.is_empty():
 		return
 	var later: Dictionary = _base_later
@@ -1035,8 +1038,8 @@ var ways := SecretWays.new()
 func take_ground(input: GroundInput) -> void:
 	ways._ground = input
 	ways._ground_key = "" if input == null or input.layout == null else SecretWays.offsets_key_for(input.catalogue, input.layout)
-	if input != null and _horizon != null:
-		seek_base(_horizon.making_table())
+	if input != null:
+		seek_base(input.table)
 
 var atlas_amount: float = 0.0
 
