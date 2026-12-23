@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "the tests name every table of every row"}
 topic_plan: "self"
 fast_check: "tests/test_landing_kind.py"
 deep_check: "the gate of the next landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1213-1461-landing-1223"
+worktree: "mume3d-bf-land2"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-land2", "branch": "fix/1213-1461-landing-1223", "started": "2026-12-23T19:07:34Z"}
 ---
 
 # FIX.1461 — The landing tool calls a table that wakes bake steps runtime code, and may answer from a list that other code made
