@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "With one refused ticket the printed lines match what the ledger holds"}
+topic_plan: "self"
+fast_check: "tests/test_task_index.py"
+deep_check: "none"
 ---
 
 # FIX.1466 — A command on several tickets reports each as done, then writes none of them when one is refused
