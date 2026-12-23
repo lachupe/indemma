@@ -147,8 +147,6 @@ func refresh_if_open() -> void:
 	if window.visible:
 		refresh()
 
-## The dots age while nothing arrives.
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"hud.character_sheet")
 	process_frame_work(delta)
@@ -158,7 +156,7 @@ func process_frame_work(delta: float) -> void:
 	_since_redraw += delta
 	if _since_redraw >= REDRAW_S:
 		_since_redraw = 0.0
-		refresh()
+		refresh_if_open()
 
 # -- What makes the figures doubtful --------------------------------------------------------------
 

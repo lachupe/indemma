@@ -268,7 +268,7 @@ player_playing() {
     args="$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)" || continue
     [[ -n "$args" ]] || continue
     [[ " $args " == *" --headless "* || " $args " == *" --script "* ]] && continue
-    tr '\0' '\n' < "$p/environ" 2>/dev/null | grep -q '^GODOT_SLOT_HELD=' && continue
+    grep -q '^GODOT_SLOT_HELD=' <(tr '\0' '\n' < "$p/environ" 2>/dev/null) && continue
     return 0
   done
   return 1

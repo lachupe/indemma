@@ -300,10 +300,10 @@ if (( ${#named[@]} == 0 )); then
 fi
 [[ -z "$phase" ]] || echo "quick_gate: phase $phase: ${#modules[@]} Python modules, ${#tests[@]} Godot tests"
 for name in "${landing_left[@]}"; do
-  printf '%s\n' "${tests[@]}" | grep -qxF "$name" || echo "quick_gate: $name runs at landing"
+  grep -qxF "$name" <(printf '%s\n' "${tests[@]}") || echo "quick_gate: $name runs at landing"
 done
 for name in "${nightly_left[@]}"; do
-  printf '%s\n' "${tests[@]}" | grep -qxF "$name" || echo "quick_gate: $name is in the nightly, live, capture or parked tier: not run unless named"
+  grep -qxF "$name" <(printf '%s\n' "${tests[@]}") || echo "quick_gate: $name is in the nightly, live, capture or parked tier: not run unless named"
 done
 (( ${#modules[@]} + ${#tests[@]} == 0 )) || take_token
 rm -f "$out/godot.done"

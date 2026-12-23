@@ -345,7 +345,7 @@ if (( ! continuing )); then
       next_package
       exit 5
     fi
-    git status --porcelain --untracked-files=no | grep -q . && git -c user.email=lachupe@gmail.com commit -qam "WIP: leftovers of the failed package $name, kept by --resume"
+    grep -q . <(git status --porcelain --untracked-files=no) && git -c user.email=lachupe@gmail.com commit -qam "WIP: leftovers of the failed package $name, kept by --resume"
     git clean -fdq -e data/world/
     git checkout -q "land/$name" || fail "resume: branch land/$name (checked out in another worktree?)"
     last="$(cat "$log_dir/failed-phase" 2>/dev/null || echo land)"
@@ -498,11 +498,12 @@ phase_specs() {
 map="$(python3 tools/store_paths.py map)"
 found() { tools/godot_slot.sh ./run.sh --headless --no-header --script tools/found.gd -- "$@"; }
 phase_found() {
-  local raw_triggers triggers=()
+  local raw_triggers found_edits triggers=()
   raw_triggers="$(python3 -m bake.layout_py.found_fresh --authoring-paths)" || fail "found authoring paths"
   [[ -n "$raw_triggers" ]] || fail "found authoring paths: empty list"
   mapfile -t triggers <<< "$raw_triggers"
-  if ! git diff --name-only "$found_base"...HEAD -- "${triggers[@]}" | grep -q .; then
+  found_edits="$(git diff --name-only "$found_base"...HEAD -- "${triggers[@]}")" || fail "found: git diff of the authoring paths"
+  if [[ -z "$found_edits" ]]; then
     step "found left alone: no map edits and no change to its exports or its rules in the package"
     return 0
   fi
