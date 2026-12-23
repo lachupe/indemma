@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 func run() -> void:
 	check_fill()
+	check_regions_pass_on()
 	end_test(0)
 
 func check_fill() -> void:
@@ -98,3 +99,41 @@ func check_fill() -> void:
 	draw.remask([best])
 	check((draw.masks[best] as PackedByteArray)[local] != 0, "closing the edge again shows it")
 	draw.free()
+
+func check_regions_pass_on() -> void:
+	var folder: String = BakeFolder.folder()
+	var pieces := SidePieces.new()
+	if not FileAccess.file_exists(folder.path_join(SideChunks.FILE)) or not pieces.read(folder.path_join(BakeFolder.SIDE_PIECES)):
+		return
+	var map := MapCatalogue.new()
+	map.bake_folder = folder
+	var rooms: Dictionary[String, Dictionary] = {}
+	var overlay := MapOverlay.new()
+	for at: int in pieces.edges.size():
+		for id: String in [pieces.room_a[at], pieces.room_b[at]]:
+			if not id.is_empty():
+				rooms[id] = {"fields": {}}
+				overlay.data["rooms"][id] = {"region": "mirkwood"}
+	map.rooms = rooms
+	overlay.data["regions"]["mirkwood"] = {"palette": "7a8270", "saturation": 0.15}
+	var window := MapWindow.new()
+	window.overlay = overlay
+	var draw := SideDraw.new()
+	draw.catalogue = map
+	draw.attached = window
+	draw.take_pieces(pieces)
+	draw.fill_now()
+	var tinted: int = 0
+	var plain: int = 0
+	for tile: Vector4i in draw.fill().posed:
+		for key: String in draw.posed_of(tile)["layers"]:
+			if key.contains(SideDraw.REGION):
+				tinted += 1
+			elif bool(draw.posed_of(tile)["layers"][key]["own"]) and (draw.shared_facts().get(SideDraw.base_of(key), {}) as Dictionary).get("plant", false):
+				plain += 1
+	print("Side fill: %d region layers, %d own plant layers with none" % [tinted, plain])
+	check(tinted > 0, "the regions of the edges reach the posing: layers named with a region stand")
+	check(plain == 0, "with every room in Mirkwood no own plant layer is left without its region")
+	draw.catalogue = null
+	draw.free()
+	window.free()

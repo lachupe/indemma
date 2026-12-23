@@ -45,6 +45,14 @@ const SATURATION: float = 0.2
 ## Mirkwood, Lorien -- has a palette of its own (data/overlays/regions.json).
 const COUNTRY := Color("b0ac98")
 
+## What colour natural things are, by the names the Nature Kit gives its flat materials.
+##
+## The kit colours its trees mint and its rocks orange, one flat colour per material, and
+## muting those only gave pale mint crowns and pinkish stone. A flat material whose name is
+## here is drawn in this colour instead: olive leaves, dark needles, brown bark, grey-brown
+## rock. Each is the colour the thing has under COUNTRY; a region with a palette of its own
+## leans it by as much as that palette differs, so a Mirkwood oak is darker and a Lorien one
+## more golden than the same oak in the Shire. Textured packs are not affected.
 const TONES: Dictionary = {
 	"leafsGreen": "4c5540",
 	"leafsDark": "3b463b",
@@ -106,6 +114,13 @@ static var _canopies: Dictionary[String, ShaderMaterial] = {}
 static var _both: Dictionary[int, ShaderMaterial] = {}
 const OPENED: StringName = &"opened_twin"
 
+## A material that draws `source`'s texture in `tint`, at `saturation`.
+##
+## `tint` is multiplied after desaturation, so a grey tint gives grey rock however green the
+## pack's own texture was. Passing white leaves the brightness alone.
+##
+## `detail` is the grain laid over it, one of the DETAIL_ kinds; left at -1 it follows from the
+## source, rock for anything made of stone and nothing otherwise.
 static func shade(source: StandardMaterial3D, tint: Color,
 		saturation: float = SATURATION, lift: float = 0.0, detail: int = -1) -> ShaderMaterial:
 	var share: float = PlantColours.share_of(source)
@@ -133,9 +148,14 @@ static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, 
 	if texture == null and source != null and TONES.has(source.resource_name):
 		base = toned(Color(str(TONES[source.resource_name])), saturation, base.a)
 	elif texture == null and source != null:
+		# A flat-coloured piece gives the shader no texel to mute, so its colour is muted
+		# here the same way: pulled towards its own brightness, then tinted.
 		var brightness: float = base.r * 0.2126 + base.g * 0.7152 + base.b * 0.0722
 		base = Color(brightness, brightness, brightness, base.a).lerp(base, saturation)
 	var combined := Color(tint.r * base.r, tint.g * base.g, tint.b * base.b, tint.a * base.a)
+	# The tint as it is, not as eight bits a channel: to_html() takes everything over 1 for ff, and a tint that lifts a
+	# dark texture to another's brightness (as_colour()) is over 1.
+	# The source's normal map, where it has one and uses it (palette.gdshaderinc, normal_texture).
 	var normal: Texture2D = source.normal_texture if source != null and source.normal_enabled else null
 	var rough: float = clampf(source.roughness, 0.15, 1.0) if source != null else 0.94
 	var metal: float = clampf(source.metallic, 0.0, 0.85) if source != null else 0.0
@@ -218,6 +238,10 @@ static func mean_colour(mesh: Mesh, surface: int = 0) -> Color:
 	mesh.set_meta(name, found)
 	return found
 
+## A material that draws `surface` of `mesh` in `colour` on the mean: its texture's light and dark only, none of its
+## own hue, lifted or lowered so that its mean is `colour`. What makes a piece of another pack the same rock as the
+## wall it stands in (MapRoomView.wall_rock()): a tint of the room's rock over each pack's own colours leaves two
+## rocks, each pack's hue showing through at the room's saturation.
 static func as_colour(mesh: Mesh, surface: int, colour: Color, detail: int = -1) -> ShaderMaterial:
 	var source := mesh.surface_get_material(surface) as StandardMaterial3D
 	var mean: Color = mean_colour(mesh, surface)
@@ -225,6 +249,7 @@ static func as_colour(mesh: Mesh, surface: int, colour: Color, detail: int = -1)
 	var textured: bool = source != null and source.albedo_texture != null
 	var brightness: float = maxf(mean.r * 0.2126 + mean.g * 0.7152 + mean.b * 0.0722, 0.02) if textured else 1.0
 	if not textured:
+		# shade() mutes a flat colour itself, to its own brightness at saturation 0, and multiplies it in.
 		brightness = maxf(base.r * 0.2126 + base.g * 0.7152 + base.b * 0.0722, 0.02)
 		return _shaded(source, Color(colour.r / brightness, colour.g / brightness, colour.b / brightness), 0.0, 0.0, detail)
 	return _shaded(source, Color(colour.r / (brightness * maxf(base.r, 0.02)), colour.g / (brightness * maxf(base.g, 0.02)),
@@ -245,6 +270,9 @@ static func detail_of(source: StandardMaterial3D) -> int:
 		return DETAIL_NONE
 	return DETAIL_ROCK if source.resource_name in ROCK_MATERIALS else DETAIL_NONE
 
+## A tone as the base a tint then multiplies: divided by COUNTRY, so that ordinary country's
+## palette gives the tone itself, and pulled towards its own brightness as much further as the
+## region's saturation is below the default -- Mirkwood's leaves are greyer as well as darker.
 static func toned(tone: Color, saturation: float, alpha: float = 1.0) -> Color:
 	var brightness: float = tone.r * 0.2126 + tone.g * 0.7152 + tone.b * 0.0722
 	var kept: float = kept_at(saturation)

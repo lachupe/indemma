@@ -155,7 +155,7 @@ func side_posed(draw: SideDraw, mesh_name: String, drawn: String, tree_row: bool
 	rows[28] = 100
 	rows[29] = 120
 	rows[30] = 60
-	var tints: Dictionary = {"mirkwood": RegionTint.of("mirkwood")}
+	var tints: Dictionary = {"mirkwood": RegionTint.factor(MIRKWOOD, "mirkwood")}
 	var decoded: Dictionary = {"names": PackedStringArray([mesh_name, "frame"]), "edges": PackedStringArray(["a", "b"]),
 		"game_edges": PackedInt32Array([0, 1]), "drawn": PackedStringArray([drawn]), "across": PackedVector3Array([Vector3.RIGHT, Vector3.RIGHT]),
 		"rows": rows, "count": 1, "banks": [], "kits": [], "lines": [], "regions": PackedStringArray(["mirkwood", ""]), "tints": tints}
@@ -189,9 +189,31 @@ func leans_like(mirkwood: Color, home: Color, wood: Color) -> bool:
 	return home.r > 0.0 and absf(mirkwood.r / home.r - wood.r) < 0.02 and absf(mirkwood.g / home.g - wood.g) < 0.02 \
 		and absf(mirkwood.b / home.b - wood.b) < 0.02
 
+func look_of_mesh(mesh: Mesh) -> Array:
+	var made: ShaderMaterial = mesh.surface_get_material(0) as ShaderMaterial if mesh != null and mesh.get_surface_count() > 0 else null
+	if made == null:
+		failed = true
+		return [Color.BLACK, 0.0]
+	return [made.get_shader_parameter("tint"), float(made.get_shader_parameter("saturation"))]
+
+func same_look(a: Array, b: Array) -> bool:
+	return same(a[0], b[0]) and absf(float(a[1]) - float(b[1])) < NEAR
+
+func filler_look(region: String, patch: Dictionary, kind: String) -> Array:
+	var filler := MapFiller.new()
+	var overlay := MapOverlay.new()
+	overlay.data["regions"][region] = patch
+	filler._overlay = overlay
+	filler.band = ForestBand.new()
+	var look: Array = look_of_mesh(filler.mesh_for(region + "|" + kind))
+	filler.free()
+	return look
+
 func check_side_lean() -> void:
+	var patch: Dictionary = MIRKWOOD
 	var wood: Color = RegionTint.of("mirkwood")
 	var draw := SideDraw.new()
+	draw.region_patches = {"mirkwood": patch}
 	var tree: String = OAK
 	var modelled: String = ""
 	for name: String in ["thicket", "tuft"]:
@@ -203,32 +225,53 @@ func check_side_lean() -> void:
 	var facts: Dictionary = draw.shared_facts()
 	check(bool((facts[tree] as Dictionary)["plant"]) and bool((facts[modelled] as Dictionary)["plant"]) and bool((facts["crown"] as Dictionary)["plant"]), "a side tree, tuft and crown are learnt as plants")
 	check(not bool((facts["block"] as Dictionary)["plant"]), "a side block is no plant")
-	var drawn: Dictionary = {tree: true, modelled: false}
-	for name: String in drawn:
-		var in_mirkwood: Dictionary = layer_in(side_posed(draw, name, name, bool(drawn[name]), 0), true)
-		var at_home: Dictionary = layer_in(side_posed(draw, name, name, bool(drawn[name]), 1), false)
-		check(not in_mirkwood.is_empty() and not at_home.is_empty(), "a side %s on a Mirkwood edge is a layer of its own, one on a Bree edge is not" % name)
-		check(leans_like(tint_of(in_mirkwood), tint_of(at_home), wood), "a side %s on a Mirkwood edge is drawn in its tint: %s against %s" % [name, tint_of(in_mirkwood), tint_of(at_home)])
+	var in_mirkwood: Dictionary = layer_in(side_posed(draw, tree, tree, true, 0), true)
+	var at_home: Dictionary = layer_in(side_posed(draw, tree, tree, true, 1), false)
+	check(not in_mirkwood.is_empty() and not at_home.is_empty(), "a side oak on a Mirkwood edge is a layer of its own, one on a Bree edge is not")
+	var side: Array = look_of_mesh(in_mirkwood.get("mesh"))
+	var filler: Array = filler_look("mirkwood", patch, tree)
+	var tone := RoomTone.new()
+	tone.region = "mirkwood"
+	var palette: Array = Palette.for_room(patch)
+	tone.tint = palette[0]
+	tone.saturation = float(palette[1])
+	var room_made := DressingLook.material_of(tone, tree, NatureMeshes.mesh(tree), true, false, false, Color.WHITE) as ShaderMaterial
+	var room: Array = [room_made.get_shader_parameter("tint"), float(room_made.get_shader_parameter("saturation"))] if room_made != null else [Color.BLACK, 0.0]
+	check(same_look(side, filler), "a side oak in Mirkwood is the filler's oak in Mirkwood: %s against %s" % [side, filler])
+	check(same_look(side, room), "a side oak in Mirkwood is a room's oak in Mirkwood: %s against %s" % [side, room])
+	check(not same_look(side, look_of_mesh(at_home.get("mesh"))), "a side oak in Mirkwood is not the one at home")
+	var thicket: Dictionary = layer_in(side_posed(draw, modelled, modelled, false, 0), true)
+	var source := NatureMeshes.mesh(SideDraw.model_of(modelled)).surface_get_material(0) as StandardMaterial3D
+	var want: ShaderMaterial = RegionTint.shade_for(source, patch, "mirkwood")
+	check(same_look(look_of_mesh(thicket.get("mesh")), [want.get_shader_parameter("tint"), float(want.get_shader_parameter("saturation"))]), "a side thicket in Mirkwood takes the region's palette and tint")
 	var crown_mirkwood: Color = instance_colour(layer_in(side_posed(draw, "crown", "crown", false, 0), false))
 	var crown_home: Color = instance_colour(layer_in(side_posed(draw, "crown", "crown", false, 1), false))
-	check(leans_like(crown_mirkwood, crown_home, wood), "a side crown on a Mirkwood edge carries its tint: %s against %s" % [crown_mirkwood, crown_home])
+	check(leans_like(crown_mirkwood, crown_home, RegionTint.factor(patch, "mirkwood")), "a side crown on a Mirkwood edge carries the region's palette and tint: %s against %s" % [crown_mirkwood, crown_home])
 	var block_mirkwood: Color = instance_colour(layer_in(side_posed(draw, "block", "block", false, 0), false))
 	var block_home: Color = instance_colour(layer_in(side_posed(draw, "block", "block", false, 1), false))
 	check(block_mirkwood == block_home, "a side block on a Mirkwood edge takes none")
+	check(wood != Color.WHITE and RegionTint.sameness(patch, "mirkwood") != "" and RegionTint.sameness({}, "") == "", "a region of its own look is told from ordinary country")
+	var lorien_patch: Dictionary = LORIEN
+	check(RegionTint.sameness(lorien_patch, "lorien") != "", "Lorien, with no tint but a palette, is a look of its own")
 	draw.free()
 
 func check_leans_by_region() -> void:
 	var map := MapCatalogue.new()
 	var rooms: Dictionary[String, Dictionary] = {}
-	for id: String in ["101993", "102010", "5"]:
+	for id: String in ["101993", "102010", "5", "9", "11"]:
 		rooms[id] = {"fields": {}}
 	map.rooms = rooms
 	var overlay := MapOverlay.new()
 	overlay.data["rooms"]["101993"] = {"region": "mirkwood"}
+	overlay.data["rooms"]["9"] = {"region": "lorien"}
+	overlay.data["rooms"]["11"] = {"region": "dol_guldur"}
+	overlay.data["regions"]["mirkwood"] = MIRKWOOD
+	overlay.data["regions"]["dol_guldur"] = MIRKWOOD
+	overlay.data["regions"]["lorien"] = LORIEN
 	var window := MapWindow.new()
 	window.overlay = overlay
 	var made := SidePieces.new()
-	var keys: Array[String] = ["dress:101993:north|102010:south:foot", "5:east|102010:west", "lip:north/5#0", "dress:7:north|8:south:top"]
+	var keys: Array[String] = ["dress:101993:north|102010:south:foot", "5:east|102010:west", "lip:north/5#0", "dress:7:north|8:south:top", "9:east|5:west", "11:east|5:west"]
 	made.edges = PackedStringArray(keys)
 	made.room_a.resize(keys.size())
 	made.room_b.resize(keys.size())
@@ -243,8 +286,10 @@ func check_leans_by_region() -> void:
 	var leans: Dictionary = draw.region_leans()
 	var regions: PackedStringArray = leans["regions"]
 	check(regions.size() == keys.size() and regions[0] == "mirkwood", "a dressing row stands in the region of the room it dresses: %s" % [regions])
-	check(regions[1].is_empty() and regions[2].is_empty() and regions[3].is_empty(), "an edge of a room with no tint of its own, or of no known room, has none: %s" % [regions])
-	check((leans["tints"] as Dictionary).has("mirkwood"), "the tint of a region goes with its edges")
+	check(regions[1].is_empty() and regions[2].is_empty() and regions[3].is_empty(), "an edge of an ordinary room, or of no known room, has none: %s" % [regions])
+	check(regions[4] == "lorien", "an edge in Lorien, which has a palette and no tint, leans: %s" % [regions])
+	check(regions[5] == "mirkwood", "two regions of one look share one layer name: %s" % [regions])
+	check((leans["tints"] as Dictionary).has("mirkwood") and draw.region_patches.has("lorien") and not draw.region_patches.has("dol_guldur"), "the look of a region goes with its edges")
 	check(SideDraw.room_of_edge(map.rooms, keys[0], made.room_a[0], made.room_b[0]) == "101993", "a dressing row belongs to the room it dresses")
 	draw.free()
 	window.free()
