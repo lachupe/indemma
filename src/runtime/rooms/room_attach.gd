@@ -134,6 +134,8 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 		node.material_override = ground_material(view.catalogue_of(), params, yard)
 		DrawReach.none(node)
 		node.visible = not bool(record.get("hidden", false)) and not view.has_meta(CaveRoomField.META)
+		for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
+			told.connect(view.floor_changed.emit)
 		RoomGroundFrame.ground_node(view).add_child(node)
 
 static func ground_mesh(batch: Dictionary, plans: RoomPlans) -> ArrayMesh:
