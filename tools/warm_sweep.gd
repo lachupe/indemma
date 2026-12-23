@@ -42,7 +42,7 @@ func run() -> void:
 	node_added.connect(added)
 	process_frame.connect(tick)
 	for index: int in range(stops.size()):
-		await visit(stops[index])
+		await stop_at(stops[index])
 		if (index + 1) % 25 == 0:
 			print("SWEEP_PROGRESS %s stop=%d/%d kinds=%d" % [label, index + 1, stops.size(), _met.size()])
 	node_added.disconnect(added)
@@ -74,7 +74,7 @@ func pieces_under(node: Node) -> Array[GeometryInstance3D]:
 	return found
 
 
-func visit(room: String) -> void:
+func stop_at(room: String) -> void:
 	_stop = room
 	if not app.catalogue.rooms.has(room):
 		_unreached.append("%s:no_room" % room)
