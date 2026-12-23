@@ -169,3 +169,7 @@ Next merge of main (Performance, 5a17bd545181): FIX.1498 (30c69bac44) lands firs
 ## Note 2026-12-23
 
 2026-12-23 typed-run count on the rented machine, A B B A twice, 2 ms (probe/206-tip 461f44d28e, probe/206-main a5f736e3a0): BAR NOT MET. 8778: 9 of 12 pairs kept, median paired difference +65 late rooms, allowed 40.5 (10 % of main median 405), median nearest 5 and 5. 6321: 12 of 12 kept, +36.5, allowed 71, nearest 4 and 4; three tip runs of one call (load 31 to 45) had nearest 1. Logs: <storage>/tmp/claude/Claude-fixer-PERF.206/PERF.206/typed. Nothing tuned. Now timing what the branch does during a typed line, tip against main on arch.
+
+## Note 2026-12-23
+
+2026-12-23 rule for the typed line, fixed by Performance (6e62d9f7ea16): the nine kept 8778 pair differences, tip minus main late rooms, are -54 +313 -54 +202 +49 +65 -158 +220 +254 (6 worse, 3 better, median +65): not proven either way, and no more runs until it passes. Decide by cause, A B B A on the rented machine during the typed line: main-thread ms per room built, rooms built and never shown, pieces and rooms finished per frame, times the look-ahead is planned. If the tip does measurable extra work, cure it at its place (main's path for a typed line) after Performance's word. If work per room is equal within 3 % and nothing extra is built, one last late-rooms count with a fixed 30 pairs per place at 8778 and 6321 and the same bar decides, whatever it says.
