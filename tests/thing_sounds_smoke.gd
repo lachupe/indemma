@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 signal swung(direction: String, opened: bool)
 signal lock_turned(direction: String)
 signal thundered(far: bool)
+signal observed(event: Dictionary)
 
 const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 
@@ -67,6 +68,16 @@ func played_checks() -> void:
 	check(playing() == "note.coins", "a sale counts coins")
 	things.on_deal({"kind": "value"})
 	check(playing().is_empty(), "a price asked is silent")
+	things.bind_commands(observed)
+	observed.emit({"action": "eat", "status": "observed"})
+	check(playing() == "note.eat", "food eaten")
+	observed.emit({"action": "drink", "status": "observed"})
+	check(playing() == "note.drink", "a drink drunk")
+	for status: String in ["pending", "refused", "partial", "ambiguous", "unknown"]:
+		observed.emit({"action": "eat", "status": status})
+		check(playing().is_empty(), "an eating that is %s is silent" % status)
+	observed.emit({"action": "taste", "status": "observed"})
+	check(playing().is_empty(), "another action is silent")
 	things.bind_sky(thundered)
 	thundered.emit(false)
 	check(playing() == "weather.thunder", "a flash in the sky thunders")
@@ -82,6 +93,8 @@ func played_checks() -> void:
 	engine.settings.set_value(SoundSettings.ITEMS_ON, false, false)
 	things.on_item({"action": "drop", "item": "a cloak"})
 	check(playing().is_empty(), "the Items switch silences items")
+	observed.emit({"action": "drink", "status": "observed"})
+	check(playing().is_empty(), "the Items switch silences drinking")
 	engine.queue_free()
 
 func playing() -> String:

@@ -9,6 +9,10 @@ const WIELD: String = "wield"
 const SHEATHE: String = "sheathe"
 const WEAPON: String = "weapon"
 const COINS: String = "coins"
+const EAT: String = "eat"
+const DRINK: String = "drink"
+const OBSERVED: String = "observed"
+const CONSUMED: PackedStringArray = [EAT, DRINK]
 const LIGHT: String = "light"
 const DOOR: String = "door"
 const OPEN: String = "open"
@@ -53,6 +57,9 @@ func bind(trade: TradeState) -> void:
 func bind_items(moved: Signal) -> void:
 	moved.connect(on_item)
 
+func bind_commands(observed: Signal) -> void:
+	observed.connect(on_command)
+
 func bind_doors(swung: Signal, lock_turned: Signal, here: Callable) -> void:
 	here_of = here
 	swung.connect(on_swung)
@@ -86,6 +93,11 @@ func on_item(event: Dictionary) -> void:
 	var category: String = TypedRead.text(ports.session.readers.classifier().classify(item), "category")
 	if shots.engine.settings.on(SoundSettings.ITEMS_ON):
 		play(item_event(TypedRead.text(event, "action"), item, category))
+
+func on_command(event: Dictionary) -> void:
+	var action: String = TypedRead.text(event, "action")
+	if TypedRead.text(event, "status") == OBSERVED and action in CONSUMED and shots.engine.settings.on(SoundSettings.ITEMS_ON):
+		play(SoundCatalogue.PART.join([ITEM, action]))
 
 func on_deal(deal: Dictionary) -> void:
 	if TypedRead.text(deal, "kind") in DEALS and shots.engine.settings.on(SoundSettings.ITEMS_ON):

@@ -264,6 +264,8 @@
 #reaction item.wear.metal sound=item.mail
 #reaction item.wield sound=item.wield
 #reaction item.sheathe sound=item.sheathe
+#reaction item.eat sound=note.eat
+#reaction item.drink sound=note.drink
 
 # The doors of your room (sound only).
 #reaction door.wood.open sound=door.wood.open

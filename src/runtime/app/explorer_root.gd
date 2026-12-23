@@ -30,6 +30,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.add_feature(inventory)
 	var char_items: CharItemsScript = inventory.get("char_items")
 	explorer.contexts.ui.sound.things.bind_items(char_items.item_event)
+	explorer.contexts.ui.sound.things.bind_commands(char_items.command_observed)
 	char_items.equipment_changed.connect(func(items: Array) -> void:
 		var light: Dictionary = RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost], explorer.readers.classifier())
 		explorer.lighting.set_carried_light_color(MapExplorer.CarriedLight.light_color(light)))
