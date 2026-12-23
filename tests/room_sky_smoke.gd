@@ -22,4 +22,5 @@ func run() -> void:
 		"An open street stays outside")
 	check(not MapBuildings.encloses(map, overlay, "3") and MapBuildings.encloses(map, overlay, "4"),
 		"An explicit building decision takes precedence over the roof")
+	check(rule.sky("5") == SkyRule.OPEN and not rule.indoor("5"), "A garden hand-stated open is under the open sky, though CITY and NO_SUNDEATH")
 	end_test(0)

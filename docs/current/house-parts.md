@@ -20,7 +20,7 @@ was written: a room may leave that set and never join it, unless it is new to th
 | `roof_older` | `map_roof.gd` lids over wall-kit rooms | the roof of any other building | a plan and the parts below |
 | `hobbit_hill`, `icon_hobbit` | `smial.gd`, `smial_model.gd` | a hobbit home in place, or at its way in | the generated hill with an authored `arch_front` |
 | `icon_code` | `portal_icon.gd` build_house, build_hut, build_cabin, `town_model.gd` | a place seen from outside that has no model | the place's own plan, or a sealed design |
-| `legend_home` | `legend_house.gd` | a named player's home by its street; in a town with a `towns` look its solo stored plot house (not one whose words are no house), its hidden door open once known; a garden in Fornost stands as walls and gate under the open sky with no lid; elsewhere its kit house | a sealed design |
+| `legend_home` | `legend_house.gd` | a named player's home by its street; in a town with a `towns` look its solo stored plot house, its hidden door open once known; a legend garden there (fact `house.legend_garden`, one record in the layout's space read by bake and game) takes no plot and stands as walls and gate under the open sky inside and out with no lid, its walls on the closed-side line; elsewhere its roofed kit house | a sealed design |
 | `rooms_small` | the rooms themselves, small | a building's rooms in place, without a roof | a plan at the frame's scale |
 | `roof_model`, `icon_model`, `row_model` | whole named models | a house, a way in, a row beside the way | nothing until the parts beat the model side by side |
 | `roof_stays`, `icon_stays` | as above | orcish and troll places, forts, crypts, tree homes, tents, hives | nothing: not houses |

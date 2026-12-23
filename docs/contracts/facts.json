@@ -9337,7 +9337,7 @@
   },
   {
    "id": "house.plot_design",
-   "sees": "which house stands on the walls of its own rooms: its type, walls, state, people, look (roof, paint, accent, pattern, ridge by the room's stable key, no two neighbours alike), storeys, size, rooms, doorways and the sides a neighbour touches, all in the design's name; whether a house stands on its plot or is fitted into it is the footing (whole or half cells at full scale on one floor are a plot), and every place takes the rule but the towns with a plan of their own, data/house_kit/plot_houses.json `own_plans` (a house such a plan leaves out is named in its `leaves`), and the houses that wait, `waits`; in a town a row of `joined` makes rooms of one house, at most two cells that fill one rectangle, each room with its own rectangle in the design, and is the only thing that does (an elven house takes the row too, but no plot: building.elven_roof_plan, house.one_house); in a town the wall, state and storeys nobody read come from `towns`; an inn, shop or smithy also has the side its front faces and whether a sign hangs there (FEAT.692); a hidden way has a mark of its own in the name and never changes another word of it, and a house with hidden ways alone has the side of its painted door (house.painted_side, FIX.1503); a legend home's entrance room in a town whose `towns` row has a look is one solo plot house on the town cell across its real way in (none of the home's own rooms or cellar beside it), unless its words are no house (house_type.OPEN: an open garden, road, courtyard, tent); it takes its look (wall, state, storeys) from that town, its sides, free, touched and closed, from the town frame round that cell, and a home that already stands on its own plot keeps its own design; the check judges a legend home by those same town rows and its ways out alone",
+   "sees": "which house stands on the walls of its own rooms: its type, walls, state, people, look (roof, paint, accent, pattern, ridge by the room's stable key, no two neighbours alike), storeys, size, rooms, doorways and the sides a neighbour touches, all in the design's name; whether a house stands on its plot or is fitted into it is the footing (whole or half cells at full scale on one floor are a plot), and every place takes the rule but the towns with a plan of their own, data/house_kit/plot_houses.json `own_plans` (a house such a plan leaves out is named in its `leaves`), and the houses that wait, `waits`; in a town a row of `joined` makes rooms of one house, at most two cells that fill one rectangle, each room with its own rectangle in the design, and is the only thing that does (an elven house takes the row too, but no plot: building.elven_roof_plan, house.one_house); in a town the wall, state and storeys nobody read come from `towns`; an inn, shop or smithy also has the side its front faces and whether a sign hangs there (FEAT.692); a hidden way has a mark of its own in the name and never changes another word of it, and a house with hidden ways alone has the side of its painted door (house.painted_side, FIX.1503); a legend home's entrance room in a town whose `towns` row has a look is one solo plot house on the town cell across its real way in (none of the home's own rooms or cellar beside it), unless it is a legend garden there (house.legend_garden: the layout's one garden record, read by bake and game alike); it takes its look (wall, state, storeys) from that town and its sides, free, touched and closed, from the town frame round that cell, every legend house cell (gardens included) standing in those rows as a closed neighbour so a plot beside a garden closes that side and leaves out its windows and eaves; a legend home that already stands on its own plot keeps its own look (wall, state, storeys) and only its external ways, taking its sides from the town frame; the check judges a legend home by those same town rows and its ways out alone",
    "stage": "3 bake Python",
    "owner": "bake/edges/plots.py:table",
    "record": "data/world/edges.json.gz#plots {rooms, design} and the head of edges.var; data/house_kit/plots/<design>.json, built from the name by tools/house_lab/plot_houses.py over data/house_kit/plot_houses.json",
@@ -9356,6 +9356,27 @@
    ],
    "drawn_check": "bake/verification/place_checks.py plot_faults() (the shipped rooms and ways are the design's, one house a room)",
    "ticket": "FEAT.692",
+   "state": "settled"
+  },
+  {
+   "id": "house.legend_garden",
+   "sees": "whether a legend home is a garden in a town that has the town look: a legend home (house.plot_design) whose layout space record says door_look garden (its rooms' names a garden, layout_placement.GARDEN_WORDS) and whose parent town frame has a row in data/house_kit/plot_houses.json `towns`. One record in the layout's space, read alike by bake and game: it takes no plot house and stands as wall-kit walls and gate under the open sky inside and out with no lid, its wall face on the closed-side line (HouseKitCrown.PROUD outside the cell); its room sky is open by the open rows of data/house_kit/house_types.json, which the found sky rule reads; any other legend home takes its stored plot house or its roofed kit house",
+   "stage": "3 bake layout and the game",
+   "owner": "bake/layout_py/layout_placement.py:legend_garden",
+   "record": "the layout space record's `legend_garden` bool (in data/world/layout.var and the layout_space piece the edge step reads)",
+   "readers": [
+    "bake/room_rules/side_records/plot_house.py:legend_part",
+    "bake/layout_rooms/layout_emit.py:space_record",
+    "src/runtime/rooms/legend_house.gd:garden_home"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_plots.py",
+    "tests/legend_home_smoke.gd"
+   ],
+   "drawn_check": "tests/legend_home_smoke.gd (a garden home in a town with the towns look builds walls and gate with no lid, the walls on the closed-side line)",
+   "ticket": "FEAT.633",
    "state": "settled"
   },
   {
@@ -12590,14 +12611,15 @@
   },
   {
    "id": "house.shut",
-   "sees": "whether a house shows its painted shut door: Discovery on, the house has a way out, and every one of them counts as none for the player (house.side_concealed). It goes with the first way known, wherever that is, by a find or by standing in a room that shows it, and the found side takes its door part in the same step. The painted door is part of its wall: no leaf that moves, no way, label, exit, minimap or path entry, no gap in the pavement and no rise to a threshold, as before any way the player does not know",
+   "sees": "whether a house shows its painted shut door: Discovery on, every external way out of all the house's rooms (a legend home's member rooms, not its entrance room alone) counts as none for the player (house.side_concealed). It goes with the first way known, wherever that is, by a find or by standing in a room that shows it, and the found side takes its door part in the same step. The painted door is part of its wall: no leaf that moves, no way, label, exit, minimap or path entry, no gap in the pavement and no rise to a threshold, as before any way the player does not know",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:house_shut",
    "record": "none stored; asked of the way rows of the house's rooms (data/world/ways.json.gz#sides) and the profile's finds and visits",
    "readers": [
     "src/shared/map/map_catalogue.gd",
     "src/runtime/houses/house_ways.gd",
-    "src/runtime/world/painted_arch.gd"
+    "src/runtime/world/painted_arch.gd",
+    "src/runtime/world/local_spaces.gd:drawn_signature"
    ],
    "mirrors": [],
    "forbid": [],
@@ -12743,7 +12765,8 @@
     "src/runtime/world/house_fronts.gd",
     "src/runtime/map/building_index.gd",
     "src/runtime/world/side_kit_draw.gd",
-    "src/runtime/world/side_draw.gd"
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/local_spaces.gd:drawn_signature"
    ],
    "mirrors": [],
    "forbid": [],

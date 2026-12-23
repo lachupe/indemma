@@ -333,10 +333,11 @@ def row_cell(row):
     return math.floor(row[0] + row[2] / 2 + 0.5), math.floor(row[1] + row[3] / 2 + 0.5)
 
 
-def legend_cell(frames, home_frame, room):
+def legend_cell(frames, home_frame, room=""):
     held = frames.get(home_frame) or {}
     front = held.get("front") or {}
     front_room, side = str(front.get("room", "")), str(front.get("dir", ""))
+    room = room or str(held.get("entrance", ""))
     if not front_room or side not in STEP or room not in held.get("rooms", {}):
         return "", []
     parent = next((name for name, frame in frames.items() if front_room in frame.get("rooms", {})), "")
@@ -345,7 +346,23 @@ def legend_cell(frames, home_frame, room):
     front_cell = row_cell(frames[parent]["rooms"][front_room])
     dx, dy = STEP[side]
     template = held["rooms"][room]
-    return parent, [front_cell[0] + dx - 0.5, front_cell[1] + dy - 0.5, 1.0, 1.0, *template[4:]]
+    return parent, [front_cell[0] + dx - 0.5, front_cell[1] + dy - 0.5, 1.0, 1.0, *template[4:8], "roofed", *template[9:]]
+
+
+def legend_rows(frames, houses=()):
+    found = {}
+    for house in houses:
+        if house.get("legend"):
+            parent, row = legend_cell(frames, house["legend"]["frame"], house["rooms"][0])
+            if row:
+                found.setdefault(parent, {})[house["rooms"][0]] = row
+    for name, frame in frames.items():
+        room = str(frame.get("entrance", ""))
+        if room:
+            parent, row = legend_cell(frames, name, room)
+            if row:
+                found.setdefault(parent, {})[room] = row
+    return found
 
 
 def home_frame_of(frames, rooms):
@@ -363,6 +380,7 @@ def table(houses, frames, sides):
         if not row:
             raise NoPlot("the legend home %s lies in no town frame of its front" % house["rooms"][0])
         by_frame.setdefault(parent, []).append(house)
+    legend_cells = legend_rows(frames, legends)
     for row in sides:
         for face in row["faces"].values():
             by_room.setdefault(face["room"], {})[row["key"]] = row
@@ -371,13 +389,11 @@ def table(houses, frames, sides):
     for frame, own in sorted(by_frame.items()):
         own = sorted(own, key=lambda one: one["key"])
         stacked = {room for house in own for room in house.get("over_or_under", ())}
+        here = legend_cells.get(frame, {})
         rows = {room: row for room, row in frames[frame]["rooms"].items() if room not in stacked}
+        rows.update(here)
         town_rows = dict(frames[frame]["rooms"])
-        for house in own:
-            if house.get("legend"):
-                parent, row = legend_cell(frames, house["legend"]["frame"], house["rooms"][0])
-                rows[house["rooms"][0]] = row
-                town_rows[house["rooms"][0]] = row
+        town_rows.update(here)
         around, look = surrounded(rows, [house["rooms"] for house in own]), looks(rows, own)
         for house in own:
             members = house["rooms"]

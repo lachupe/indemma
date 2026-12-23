@@ -241,7 +241,7 @@ def plot_faults(plots, frames, sides, houses):
     from bake.edges import plots as plot_table
     from bake.edges import plots_beside
     out, owned = [], {room: "a model" for house in houses for room in house["rooms"]}
-    legend_extra, legend_at = {}, {}
+    legend_extra, legend_at = plot_table.legend_rows(frames), {}
     for made in plots:
         rooms = made["rooms"]
         home = plot_table.home_frame_of(frames, rooms)

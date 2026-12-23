@@ -246,7 +246,7 @@ def legend_part(w, rooms, setup):
     ground = [entrance]
     home = w.layout.frame_rooms(w.layout.frame_of(entrance))
     said = kit_house.told_by(w, ground)
-    if said.type == house_type.OPEN:
+    if bool(record.get("legend_garden", False)):
         return {}
     kind = "barn" if said.type == "barn" else "house"
     built_kind = "barn" if kind == "barn" else "farmhouse"

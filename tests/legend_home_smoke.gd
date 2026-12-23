@@ -140,6 +140,21 @@ func run() -> void:
 		"the back door of a home whose way in is a secret door stays secret")
 	check(str(layout.space(&"house:test:garden").get("door_look", "")) == "garden" and str(layout.space(&"house:test:parlour").get("door_look", "")) == "house",
 		"the garden's door is a garden's gate, the parlour's a house's door")
+	var garden_record: Dictionary = layout.space(&"house:test:garden").duplicate(true)
+	garden_record["legend_garden"] = true
+	var garden_root := Node3D.new()
+	var garden := LegendHouse.build(garden_root, map, overlay, garden_record, Transform3D.IDENTITY)
+	var garden_lids: Array = garden_root.get_children().filter(func(child: Node) -> bool: return child is MapRoof)
+	var garden_plane: float = 0.0
+	if garden != null:
+		for child: Node in garden.get_children():
+			if child is Node3D:
+				garden_plane = maxf(garden_plane, maxf(absf((child as Node3D).position.x), absf((child as Node3D).position.z)))
+	check(garden != null and garden.get_child_count() > 0 and garden_lids.is_empty(),
+		"a legend garden home builds walls and no lid: %s %d" % [garden, garden_lids.size()])
+	check(is_equal_approx(garden_plane, Grid.SIZE * 0.5 + HouseKitCrown.PROUD),
+		"its walls stand on the closed-side line: %.2f" % garden_plane)
+	garden_root.free()
 	var crossing: Dictionary = RectIndex.crossing(layout, "1", "10")
 	check(not crossing.is_empty() and bool(crossing.get("entering", false)) and not bool(crossing.get("jump", false)),
 		"the walk west from the street enters the river house: %s" % [crossing])

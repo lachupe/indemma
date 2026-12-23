@@ -11,7 +11,7 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 		var made := stored_house(root, catalogue, overlay, record, entrance, design_name, unturn)
 		if made != null:
 			return made
-	if garden_home(catalogue, record):
+	if garden_home(record):
 		return garden_house(root, catalogue, overlay, record, entrance, unturn)
 	return wall_kit_house(root, catalogue, overlay, record, entrance, unturn)
 
@@ -22,7 +22,7 @@ static func plot_design(catalogue: MapCatalogue, entrance: String) -> String:
 			return TypedRead.text(row, "design")
 	return ""
 
-static func stored_plan(catalogue: MapCatalogue, design: Dictionary, entrance: String) -> Dictionary:
+static func stored_plan(catalogue: MapCatalogue, design: Dictionary, entrance: String, members: Array = []) -> Dictionary:
 	if design.is_empty() or not design.has("placements") or not design.has("miniature_ground"):
 		return {}
 	var plan := HouseKitCrown.stood_on([entrance], design)
@@ -49,6 +49,7 @@ static func stored_plan(catalogue: MapCatalogue, design: Dictionary, entrance: S
 		hung.append_array(TypedRead.arr(part, "hung"))
 	plan["placements"] = ground + TypedRead.arr(plan, "placements") + hung
 	plan["rooms"] = [entrance]
+	plan["members"] = members if not members.is_empty() else [entrance]
 	return plan
 
 static func home_rooms(record: Dictionary, entrance: String) -> Array[String]:
@@ -62,7 +63,7 @@ static func home_rooms(record: Dictionary, entrance: String) -> Array[String]:
 static func stored_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String,
 		design_name: String, unturn: Transform3D) -> MapRoof:
 	var design := TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PLOT_FOLDER + design_name + ".json"))
-	var plan := stored_plan(catalogue, design, entrance)
+	var plan := stored_plan(catalogue, design, entrance, home_rooms(record, entrance))
 	if plan.is_empty():
 		return null
 	var house := MapRoof.new()
@@ -89,12 +90,8 @@ static func stored_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOver
 	MaterialLibrary.keep_under(house)
 	return house
 
-static func garden_home(catalogue: MapCatalogue, record: Dictionary) -> bool:
-	if str(record.get("door_look", "")) != "garden":
-		return false
-	var parent: StringName = StringName(str(record.get("parent", "")))
-	return not parent.is_empty() and parent != MapLayout.WORLD \
-		and str(catalogue.layout.space(parent).get("icon", "")) in SettleRead.SETTLED_ICONS
+static func garden_home(record: Dictionary) -> bool:
+	return bool(record.get("legend_garden", false))
 
 static func wall_kit_facts(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String) -> Dictionary:
 	var front: String = SpaceSchema.front_room(record)
@@ -105,7 +102,7 @@ static func wall_kit_facts(catalogue: MapCatalogue, overlay: MapOverlay, record:
 	return {"front": front, "family": family, "baked": baked, "culture": str(baked.get("culture", "")), "kit": str(baked.get("kit", "")),
 		"tint": colours[0], "saturation": float(colours[1]), "door_side": (SpaceSchema.front_side(record) + 2) % 4}
 
-static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, modelled: bool) -> void:
+static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, modelled: bool, face_out: float = 0.0) -> void:
 	var tint: Color = data["tint"]
 	var family: String = data["family"]
 	var kit: String = data["kit"]
@@ -113,7 +110,7 @@ static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, mod
 		var offset: Vector3i = Grid.OFFSETS[side]
 		var normal := Vector3(offset.x, 0.0, -offset.y)
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
-		var plane: Vector3 = normal * Grid.SIZE * 0.5
+		var plane: Vector3 = normal * (Grid.SIZE * 0.5 + face_out)
 		var door: bool = side == int(data["door_side"])
 		for segment: Dictionary in CaveKit.segments(door, "gate" if door else ""):
 			if bool(segment.get("single", false)):
@@ -152,7 +149,7 @@ static func garden_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOver
 		unturn: Transform3D) -> Node3D:
 	var house := wall_kit_node(root, record, unturn, "the walls and gate of the legend's garden %s, under the open sky")
 	var data := wall_kit_facts(catalogue, overlay, record, entrance)
-	wall_kit_body(house, entrance, data, false)
+	wall_kit_body(house, entrance, data, false, HouseKitCrown.PROUD)
 	MaterialLibrary.keep_under(house)
 	return house
 

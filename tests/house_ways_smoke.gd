@@ -20,6 +20,7 @@ func run() -> void:
 	found_from_another_room_of_the_house()
 	clear_of_the_painted_door()
 	legend_stored_plan()
+	legend_signatures()
 	print("house_ways_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -330,10 +331,23 @@ func plan_keys(plan: Dictionary) -> Dictionary:
 		found[str((piece as Dictionary).get("key", ""))] = true
 	return found
 
-func legend_stored_plan() -> void:
+func internal_row() -> Dictionary:
+	var row := way_row("open", "open")
+	row["key"] = "home:east|yard:west"
+	row["faces"]["a"] = face("home", "yard", 0.0, "east", "open")
+	row["faces"]["b"] = face("yard", "home", 0.0, "west", "open")
+	return row
+
+func painted_design() -> Dictionary:
 	var base := box_row("north/base_wall", [0.0, 2.0, -8.0], [4.0, 4.0, 0.3], "stone")
-	var design := {"rooms": ["0.0"], "frames": {}, "placements": [box_row("roof", [0.0, 6.0, 0.0], [4.0, 1.0, 4.0], "shingle")],
-		"miniature_ground": [base], "doors": [door_part(["0.0"], [])]}
+	var painted := {"side": "north", "ways": [], "out": 0.0, "front": "0.0", "frames": {"0.0": {"way": [], "out": 0.0, "rows": [0]}},
+		"ground": [box_row("sill_beam", [-4.0, 1.0, -8.0], [5.0, 0.3, 0.3], "timber")],
+		"hung": [box_row("painted_leaf", [0.0, 1.7, -8.0], [2.75, 3.4, 0.2], "oak")]}
+	return {"rooms": ["0.0"], "frames": {}, "placements": [box_row("roof", [0.0, 6.0, 0.0], [4.0, 1.0, 4.0], "shingle")],
+		"miniature_ground": [base], "doors": [door_part(["0.0"], [])], "painted": painted}
+
+func legend_stored_plan() -> void:
+	var design := painted_design()
 	var map := town(way_row("covered", "covered"))
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, false)
@@ -346,3 +360,39 @@ func legend_stored_plan() -> void:
 	var found_keys := plan_keys(LegendHouse.stored_plan(map, design, "home"))
 	check(found_keys.has("sill_beam") and not found_keys.has("north/base_wall"), "and opens once the way is found")
 	check(LegendHouse.stored_plan(map, {}, "home").is_empty(), "no design, no stored house")
+	var internal := internal_row()
+	take_rows(map, {DOOR_EDGE: way_row("covered", "covered"), internal["key"]: internal})
+	policy.configure(map, {}, true)
+	var home_plan := LegendHouse.stored_plan(map, design, "home", ["home", "yard"])
+	check(not HouseWays.painted_on(map, home_plan, "north").is_empty(),
+		"a legend home with an internal way shows its painted door while its one outer way is hidden")
+	check(HouseWays.painted_on(map, LegendHouse.stored_plan(map, design, "home"), "north").is_empty(),
+		"asked as its entrance room alone, its internal way reads as a way out")
+	var root_node := Node3D.new()
+	check(LegendHouse.stored_house(root_node, map, MapOverlay.new(), {"id": "home"}, "home", "no-such-plot", Transform3D.IDENTITY) == null,
+		"a missing stored design falls back to the kit house")
+	check_eq(root_node.get_child_count(), 0, "and leaves no house under the root")
+	root_node.free()
+
+func legend_signatures() -> void:
+	var map := town(way_row("covered", "covered"))
+	var inner := internal_row()
+	take_rows(map, {DOOR_EDGE: way_row("covered", "covered"), inner["key"]: inner})
+	var one: StringName = &"space:one"
+	var two: StringName = &"space:two"
+	map.layout.frames.spaces[one] = {"space": one, "display": "legendhome", "legend_house": true, "members": ["yard", "home"],
+		"front": {"room": "lane", "to": "yard", "dir": "south"}, "parent": &"space:town"}
+	map.layout.frames.spaces[two] = {"space": two, "display": "legendhome", "legend_house": true, "members": ["yard"],
+		"front": {"room": "lane", "to": "yard", "dir": "south"}, "parent": &"space:town"}
+	map.layout.doors.front_ways[one] = {"room": "lane", "to": "yard", "dir": "south"}
+	map.layout.doors.front_ways[two] = {"room": "lane", "to": "yard", "dir": "south"}
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var window := MapWindow.new()
+	window.catalogue = map
+	var one_before: int = window.local_spaces.drawn_signature(one)
+	var two_before: int = window.local_spaces.drawn_signature(two)
+	policy.learn("home", "north")
+	check(window.local_spaces.drawn_signature(one) != one_before, "finding a member room's hidden way rebuilds its legend home")
+	check_eq(window.local_spaces.drawn_signature(two), two_before, "and leaves another legend home's signature alone")
+	window.free()

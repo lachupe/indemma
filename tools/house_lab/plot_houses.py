@@ -215,23 +215,23 @@ def needed() -> Needed:
         plot = {} if found else plot_house.part(world, rooms)
         if plot:
             parts[room] = {"plot": plot}
+    legend_frames = set()
     for frame in world.layout.frames():
         record = plot_house.legend_record(world, frame)
-        entrance = plot_house.record_front(record)[0] if record else ""
-        if entrance in world.catalogue.rooms and entrance not in parts:
+        if not record:
+            continue
+        entrance, front = plot_house.record_front(record)
+        if entrance not in world.catalogue.rooms:
+            continue
+        parent = world.layout.frame_of(front) if front else str(record.get("parent", ""))
+        legend_frames.add(frame)
+        if parent:
+            legend_frames.add(parent)
+        if entrance not in parts:
             plot = plot_house.part(world, [entrance])
             if plot:
                 parts[entrance] = {"plot": plot}
-    needed_frames = {world.layout.frame_of(room) for room in parts}
-    for part in parts.values():
-        legend = part["plot"].get("legend")
-        if not legend:
-            continue
-        record = plot_house.legend_record(world, legend["frame"])
-        _entrance, front = plot_house.record_front(record)
-        parent = world.layout.frame_of(front) if front else str(record.get("parent", ""))
-        if parent:
-            needed_frames.add(parent)
+    needed_frames = {world.layout.frame_of(room) for room in parts} | legend_frames
     frames, sides = laid_town.laid_out(tuple(sorted(needed_frames)))
     return Needed({plot["design"] for plot in plots.table(houses.plots(parts), frames, list(sides.values()))}, fitted)
 

@@ -647,7 +647,7 @@ class LegendHomes(unittest.TestCase):
     TOWN: ClassVar[dict] = {"wall": "stone", "storeys": 2, "why": "stone houses"}
 
     def world(self, name, description="", people="dunedain", materials=None, exits=None, frame_rooms=("1",), skies=None, stores=None,
-              frame="space:home", room="1", front_room="2", front_dir="north"):
+              frame="space:home", room="1", front_room="2", front_dir="north", legend_garden=None):
         exits = exits or {"south": [front_room]}
         rooms = {room: {"name": name, "fields": {"description": [description], "contents": [""]}},
                  front_room: {"name": "A Lane", "fields": {"description": [""], "contents": [""]}}}
@@ -662,7 +662,9 @@ class LegendHomes(unittest.TestCase):
                                     exits_of=lambda rid: {side: {"flags": ["EXIT"], "outgoing": targets} for side, targets in exits.get(rid, {}).items()})
         def space(rid):
             if rid == frame:
-                return {"display": "legendhome", "legend_house": True, "door_look": "garden" if "garden" in name.lower() else "house",
+                garden = ("garden" in name.lower()) if legend_garden is None else legend_garden
+                return {"display": "legendhome", "legend_house": True, "legend_garden": garden,
+                        "door_look": "garden" if garden else "house",
                         "parent": "space:town", "front": {"room": front_room, "to": room, "dir": front_dir}}
             return {"display": "instance"}
         layout = SimpleNamespace(frame_of=lambda rid: frame if rid in frame_rooms else "space:town", space=space, frame_rooms=lambda f: list(frame_rooms),
@@ -692,9 +694,13 @@ class LegendHomes(unittest.TestCase):
         self.assertEqual((made["rooms"], made["kind"], made["wall"], made["state"], made["people"], made["storeys"]),
                          (["1"], "house", "stone", "kept", "dunedain", 2))
 
-    def test_a_garden_or_a_home_outside_a_town_with_a_towns_look_takes_no_plot(self):
-        self.assertEqual(self.part("A Quiet Garden", self.TOWN, description="A garden full of flowers."), {})
+    def test_a_garden_home_is_no_plot_by_its_shared_record_alone(self):
+        self.assertEqual(self.part("A Quiet Hall", self.TOWN, description="A hall.", legend_garden=True), {})
         self.assertEqual(self.part("A Quiet Hall", None, description="A hall."), {})
+
+    def test_a_garden_named_home_without_the_shared_record_takes_the_towns_plot(self):
+        made = self.part("A Quiet Garden", self.TOWN, description="A garden full of flowers.", legend_garden=False)
+        self.assertEqual((made["kind"], made["storeys"]), ("house", 2))
 
     def test_a_stable_looks_like_a_stable_and_keeps_its_own_design_before_the_town_look(self):
         barn = self.part("The Old Stable", self.TOWN, description="A stable.", materials={"walls": "timber"})
@@ -727,6 +733,42 @@ class LegendHomes(unittest.TestCase):
         self.assertEqual((made["storeys"], plot.cells, plot.closed),
                          (1, {(0, 0): {"south": plots.Way(2.75, 3.4)}}, {(0, 0): set()}))
         self.assertEqual(place_checks.plot_faults(rows, frames, sides, []), [])
+
+    def test_a_house_beside_a_garden_home_closes_that_side(self):
+        table = {**plot_house.table(), "towns": {"space:town": self.TOWN}}
+        with mock.patch.object(plot_house, "table", return_value=table):
+            house = plot_house.part(self.world("One House", description="A house.", frame="space:home-1", room="1", front_room="2"), ["1"])
+        frames = {"space:home-1": {"kind": "legendhome", "front": {"room": "2", "dir": "north"}, "rooms": {"1": self.cell_row(0, 1)}},
+                  "space:garden": {"kind": "legendhome", "front": {"room": "4", "dir": "north"},
+                                   "rooms": {"3": self.cell_row(1, 1, sky="open")}, "entrance": "3"},
+                  "space:town": {"rooms": {"2": self.cell_row(0, 0, sky="open"), "4": self.cell_row(1, 0, sky="open")}}}
+        sides = [way("1", "south", "2"), way("3", "south", "4")]
+        rows = plots.table([house], frames, sides)
+        plot = plots.Plot.read(rows[0]["design"])
+        self.assertEqual((plot.closed, plot.around["east"]["out"]), ({(0, 0): {"east"}}, False))
+        self.assertEqual(place_checks.plot_faults(rows, frames, sides, []), [])
+
+    def test_the_layout_records_a_garden_home_only_in_a_towns_look(self):
+        from bake.layout_py import layout_placement
+        layout = SimpleNamespace(frames=SimpleNamespace(frame_of={"2": "space:town"}), rects=SimpleNamespace(realised={}))
+        record = {"display": "legendhome", "legend_house": True, "door_look": "garden", "front": {"room": "2", "dir": "north", "to": "1"}}
+        with mock.patch.object(layout_placement, "towns", return_value={"space:town"}):
+            layout_placement.legend_garden(layout, record)
+            self.assertTrue(record.get("legend_garden"))
+            house = {"display": "legendhome", "legend_house": True, "door_look": "house", "front": {"room": "2", "dir": "north", "to": "1"}}
+            layout_placement.legend_garden(layout, house)
+            self.assertFalse(house.get("legend_garden", False))
+        with mock.patch.object(layout_placement, "towns", return_value=set()):
+            outside = {"display": "legendhome", "legend_house": True, "door_look": "garden", "front": {"room": "2", "dir": "north", "to": "1"}}
+            layout_placement.legend_garden(layout, outside)
+            self.assertFalse(outside.get("legend_garden", False))
+
+    def test_a_laid_out_legend_frame_carries_its_kind_front_and_entrance(self):
+        space = {"display": "legendhome", "has_display": True, "legend_house": True, "front_to": "3",
+                 "front_way": {"room": "4", "dir": "north", "to": "3"}}
+        world = SimpleNamespace(layout=SimpleNamespace(space=lambda frame: space))
+        self.assertEqual(laid_town.frame_head(world, "space:home"),
+                         {"kind": "legendhome", "front": {"room": "4", "dir": "north"}, "entrance": "3"})
 
     def test_homes_in_a_row_see_each_other_in_the_town_frame(self):
         table = {**plot_house.table(), "towns": {"space:town": self.TOWN}}
