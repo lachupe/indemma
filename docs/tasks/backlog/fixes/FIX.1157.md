@@ -10,11 +10,12 @@ verification: {"test": "Two found layers with different skies: compiling with ei
 topic_plan: "self"
 fast_check: "test_land_compile_found_layer_sky.py"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
 stage: "in-progress"
 branch: "fix/1157-alternate-sky-1223"
 worktree: "mume3d-bf-1157"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1157", "branch": "fix/1157-alternate-sky-1223", "started": "2026-12-23T22:22:38Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "7e648aed29f5", "verdict": "land", "check": ["test_land_compile_found_layer_sky.py"], "source": "<storage>/topics/bugfixing-1223/review-1157.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1157 — Use the selected found layer for sky when compiling land from an alternate map
@@ -47,3 +48,14 @@ an explicit scratch --found. The warm-read fixture now supplies its own sky inpu
 
 Open at discovery. Check the call chain above without the fixture's patch and propagate the caller's choice.
 The effect on a shipped bake with default inputs has not been measured.
+
+## Independent review 2026-12-23 · 7e648aed29f5 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 7e648aed29f5
+- verdict: land
+- check: test_land_compile_found_layer_sky.py
+- source: <storage>/topics/bugfixing-1223/review-1157.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
