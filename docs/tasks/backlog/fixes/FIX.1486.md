@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "a list with a misspelt set-up line stops before its first view and verify_capture.sh exits non-zero (tests/test_verify_capture_runs.py)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/test_verify_capture_runs.py"
 deep_check: "none: a tool's own check, no picture involved"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1168-1486-tools-1223"
+worktree: "mume3d-bf-tools"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tools", "branch": "fix/1168-1486-tools-1223", "started": "2026-12-23T16:17:55Z"}
 ---
 
 # FIX.1486 — A capture run goes on after a refused set-up line: a misspelt @hide layer hides nothing and the run still shoots every view
