@@ -12,36 +12,25 @@ verification: {}
 # FIX.1618 — Landing deletes the landed branches on GitHub
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-23, in a disk cleanup session: "Why don't we delete branches right after landing?" and then "Yes, add it".
+Outcome: after its push, tools/land.sh deletes on GitHub each branch whose tip the landing brought to main. A branch with newer
+commits, a branch already at main before the landing, and throwaway branches that never land are left alone.
+Constraints: a failed deletion never fails a landing; ADR 0513 and 0515 landing flow unchanged.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The landed branch and a branch merged into it are gone from origin after the landing, named with their commit in the output.
+- A branch with a commit that did not land, and a branch at the old main, stay.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+tests/test_landing.py
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-23
+Commit: e0924674c7 (fix/delete-landed-branches)
+Implemented: drop_landed_branches in tools/land.sh, one test, one line in docs/manual/landing.md.
+Validation: tests/test_landing.py 82 passed on the test machine; the new test fails without the change.
+Next action: fresh review, gate, hand over.
+Blockers / unverified: no real landing has run it yet.
