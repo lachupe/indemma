@@ -11,7 +11,7 @@ branch: "fix/1143-moved-paths-1223"
 worktree: "mume3d-bf-tools2"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tools2", "branch": "fix/1143-moved-paths-1223", "started": "2026-12-23T17:02:26Z"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek worker led by the Bugfixing session"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "1098ec1a35", "verdict": "land", "check": ["test_move_paths.py"], "remaining": "move_paths.py --dry-run still stops at src/core/data_root.gd, an older fault with its own ticket", "source": "<storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "1098ec1a35", "verdict": "land", "check": ["test_move_paths.py"], "source": "<storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1143 — moved_paths.json: flatten the two-step alias chains to their final paths
@@ -59,5 +59,16 @@ Blockers / unverified: none
 - verdict: land
 - check: test_move_paths.py
 - remaining: move_paths.py --dry-run still stops at src/core/data_root.gd, an older fault with its own ticket
+- source: <storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-23 · 1098ec1a35 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 1098ec1a35
+- verdict: land
+- check: test_move_paths.py
 - source: <storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builder
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
