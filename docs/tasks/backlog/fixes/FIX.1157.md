@@ -10,12 +10,13 @@ verification: {"test": "Two found layers with different skies: compiling with ei
 topic_plan: "self"
 fast_check: "test_land_compile_found_layer_sky.py"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/1157-alternate-sky-1223"
-worktree: "mume3d-bf-1157"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1157", "branch": "fix/1157-alternate-sky-1223", "started": "2026-12-23T22:22:38Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "7e648aed29f5", "verdict": "land", "check": ["test_land_compile_found_layer_sky.py"], "source": "<storage>/topics/bugfixing-1223/review-1157.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5"
+worktree: "mume3d-bf-1157"
+stage_note: "In the Bugfixing group for the next bake, handed to Bake. Reviewed LAND."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1157", "branch": "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5", "started": "2026-12-23T23:56:35Z"}
 ---
 
 # FIX.1157 — Use the selected found layer for sky when compiling land from an alternate map
