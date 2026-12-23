@@ -1,7 +1,7 @@
 ---
 id: "PERF.208"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
