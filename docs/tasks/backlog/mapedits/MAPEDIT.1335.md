@@ -136,3 +136,7 @@ The cause is not a placement on the map. It is filed as FIX.1355 (Cave rooms on 
 ## After bake1300, 2026-12-22
 
 FIX.1355 and the bake of 13:00 are on main (89cca6448a). The edit itself is not started: 109292 to (515,-71), storey -1, elevation -2.0 in space:entrance-to-a-tunnel; 109291 to 109292 opens by the rule, 109290 to 109292 has no way back on the map and needs a hand side line. For a later bake.
+
+## Session 2026-12-23
+
+Cause: the hand line of MAPEDIT.1048 holds 109292 a storey under 109291, so rock lay between them; FIX.1355 (on main) opens a same-storey pair with a floor step, but nothing had moved the room. Change: spec tools/place_by_hand/hand_mapedit.1335_submerged_cavern.json (515,-71, storey -1, elevation -2.0), branch claude/mapedit-1335-40423d @ 48d57b417e. NOT APPLIED: the lead runs place_by_hand.py apply --force (Godot). Expected from the code, not baked: the side to 109291 opens with steps; the side to 109290 stays rock (its way down is one-way, and no hand line removes a rib: bake/cave_shell/rooms.py reads no boundaries). Views: submerged-cavern:109292:orbit:0:0.6:30
