@@ -91,3 +91,7 @@ Worker me-1201d, 2026-12-01 (branch mapedit/places-other-1201): the walkway room
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.747 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Cause (proven from data): 118667 states 'A stone causeway perfectly level and smooth has been laid here', its reading gives no floor, and the room is 'built' (not cave shell), so the cave's own ground was drawn; FIX.747 does not cover this room. Changed: hand materials flagstones on 118667, 118668, 118675 (data/overlays/readings.json). Still missing: 118679 and 118680 (also 'Ancient Stone Walkway') are shell rooms and need FIX.747. Needs a bake, not seen in a picture. Branch claude/mapedit-1236-87df97 @ 0cb302a8f8. View: causeway:118667:orbit:0:0.8:20
