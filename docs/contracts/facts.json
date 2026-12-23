@@ -4767,6 +4767,7 @@
       "bake/coarse_plan/plan_world.py",
       "bake/coarse_plan/coarse_bodies.py",
       "bake/side_pieces/city_ring.py",
+      "bake/side_pieces/side_compose.py",
       "bake/side_pieces/side_rim.py"
      ],
      "known": [
