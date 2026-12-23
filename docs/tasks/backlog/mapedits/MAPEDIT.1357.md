@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "2b33b934ea21d30ca19b3d03f1ea889c"
 requested_at: "2026-12-02T23:51:44Z"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "mapedit/after-bake-pictures"
+worktree: "none"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "none", "branch": "mapedit/after-bake-pictures", "started": "2026-12-23T22:26:54Z"}
 ---
 
 # MAPEDIT.1357 — The room info drawn details should be a developer enabled feature
