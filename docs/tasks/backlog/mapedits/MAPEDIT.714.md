@@ -5,14 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-714"
+owner: "Mapedits"
 request_id: "65488a3789694a01e61d55f6d394e1d3"
 requested_at: "2026-11-14T10:18:27Z"
-implementers: ["849e01b1-de1d-4347-9b67-c973a29c7fbd", "mapedit-714"]
+implementers: ["849e01b1-de1d-4347-9b67-c973a29c7fbd", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-714"]
 stage: "in-progress"
-branch: "claude/mapedit-714-c7fc0c"
-worktree: "mapedit-714-c7fc0c"
-assignment: {"session": "849e01b1-de1d-4347-9b67-c973a29c7fbd", "name": "mapedit-714", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-714-c7fc0c", "branch": "claude/mapedit-714-c7fc0c", "started": "2026-12-23T19:51:01Z"}
+branch: "mapedit/me1223-c-sessions"
+worktree: "mume3d-me1223-c"
+stage_note: "fixed for the next map-edit package; in review"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-c", "branch": "mapedit/me1223-c-sessions", "started": "2026-12-23T20:10:45Z"}
 ---
 
 # MAPEDIT.714 — this room should be this battlement when we finish battlements

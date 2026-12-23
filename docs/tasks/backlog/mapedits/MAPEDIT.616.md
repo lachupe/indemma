@@ -5,14 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-616"
+owner: "Mapedits"
 request_id: "e7f9997c940e9f2be56237606fdf0e38"
 requested_at: "2026-11-13T19:22:50Z"
-implementers: ["2daaccdb-286e-4226-b5c9-2e67ec1c36b9", "mapedit-616"]
+implementers: ["2daaccdb-286e-4226-b5c9-2e67ec1c36b9", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-616"]
 stage: "in-progress"
-branch: "claude/mapedit-616-b2796c"
-worktree: "mapedit-616-b2796c"
-assignment: {"session": "2daaccdb-286e-4226-b5c9-2e67ec1c36b9", "name": "mapedit-616", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-616-b2796c", "branch": "claude/mapedit-616-b2796c", "started": "2026-12-23T19:49:20Z"}
+branch: "mapedit/me1223-c-sessions"
+worktree: "mume3d-me1223-c"
+stage_note: "fixed for the next map-edit package; in review"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-c", "branch": "mapedit/me1223-c-sessions", "started": "2026-12-23T20:10:37Z"}
 ---
 
 # MAPEDIT.616 — this room should be styled as a balcony

@@ -5,14 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-216"
+owner: "Mapedits"
 request_id: "aa59d78bb6f54fbeb709a06690193696"
 requested_at: "2026-10-31T13:41:35Z"
-implementers: ["64285565-0a26-4adc-8e18-fb16884710d4", "mapedit-216"]
+implementers: ["64285565-0a26-4adc-8e18-fb16884710d4", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-216"]
 stage: "in-progress"
-branch: "claude/mapedit-215-34339c"
-worktree: "mapedit-215-34339c"
-assignment: {"session": "64285565-0a26-4adc-8e18-fb16884710d4", "name": "mapedit-216", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-215-34339c", "branch": "claude/mapedit-215-34339c", "started": "2026-12-23T19:50:17Z"}
+branch: "mapedit/me1223-c-sessions"
+worktree: "mume3d-me1223-c"
+stage_note: "fixed for the next map-edit package; in review"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-c", "branch": "mapedit/me1223-c-sessions", "started": "2026-12-23T20:10:33Z"}
 ---
 
 # MAPEDIT.216 — Iron Bridge #238 (exits north, south, down; over the River Lhun, west of A Bend in the Tributary #90
