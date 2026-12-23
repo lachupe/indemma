@@ -12,10 +12,10 @@ fast_check: "tests/startup_in_game_smoke.gd"
 deep_check: "tests/start_service_window_fit_smoke.gd"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "642968fd0485", "verdict": "land", "check": ["startup_in_game_smoke"], "source": "<storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits", "mume-9f"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c"
 worktree: "mume3d-bf-hud"
-stage_note: "In the batch fix/bugfixing-batch-1223; reviewed LAND; gate passed 2026-12-23 (15 smokes, 26 Python modules)."
+stage_note: "package nb1224"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-hud", "branch": "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c", "started": "2026-12-23T19:38:49Z"}
 ---
 

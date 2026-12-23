@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/fill_facts_wait_smoke.gd"
 deep_check: "the frames of the next play session on the laptop"
 implementers: ["07c3dd08-f294-4b79-8931-6232011552d1", "Performance"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/wall-facts-wait-1223@8fe9f49858"
 worktree: "mume3d-wall-facts"
-stage_note: "Handed to the coordinator 2026-12-23."
+stage_note: "package nb1224"
 assignment: {"session": "07c3dd08-f294-4b79-8931-6232011552d1", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-wall-facts", "branch": "fix/wall-facts-wait-1223@8fe9f49858", "started": "2026-12-23T21:14:47Z"}
 ---
 
