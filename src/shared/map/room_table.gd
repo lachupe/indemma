@@ -6,6 +6,7 @@ const VERSION: int = 1
 const NONE: int = -1
 const NO_RECORD: Dictionary = {}
 const NO_VALUES: Array = []
+const NO_ROOMS: Array[String] = []
 const LONG_KEYS: Array[String] = ["description", "contents", "note"]
 const FINGERPRINT: int = 3
 const HEAD_KEYS: Array[String] = ["map_version", "markers"]
@@ -22,8 +23,7 @@ var _ids: PackedStringArray = []
 var _servers: PackedStringArray = []
 var _of_server: Dictionary[String, int] = {}
 var _places: PackedVector3Array = []
-var _at_cell: Dictionary[Vector3i, int] = {}
-var _next_in_cell: Dictionary[int, int] = {}
+var _in_cell: Dictionary[Vector3i, Array] = {}
 var _names: PackedStringArray = []
 var _name_of: PackedInt32Array = []
 var _records: Array[Dictionary] = []
@@ -121,38 +121,31 @@ func position(id: String) -> Array[int]:
 
 
 func has_cell(cell: Vector3i) -> bool:
-	return _at_cell.has(cell)
+	return _in_cell.has(cell)
 
 
 func cells() -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
-	out.assign(_at_cell.keys())
+	out.assign(_in_cell.keys())
 	return out
 
 
 func rooms_at(cell: Vector3i) -> Array[String]:
-	var out: Array[String] = []
-	var number: int = _at_cell.get(cell, NONE)
-	while number >= 0:
-		out.append(_ids[number])
-		number = _next_in_cell.get(number, NONE)
-	return out
+	return _in_cell.get(cell, NO_ROOMS)
 
 
 func first_at(cell: Vector3i) -> String:
-	var number: int = _at_cell.get(cell, NONE)
-	return _ids[number] if number >= 0 else ""
+	var there: Array[String] = rooms_at(cell)
+	return there[0] if not there.is_empty() else ""
 
 
 func number_at_cell(cell: Vector3i) -> int:
-	return _at_cell.get(cell, NONE)
+	var first: String = first_at(cell)
+	return number_of(first) if not first.is_empty() else NONE
 
 
 func cell_index() -> Dictionary[Vector3i, Array]:
-	var out: Dictionary[Vector3i, Array] = {}
-	for cell: Vector3i in _at_cell:
-		out[cell] = Array(rooms_at(cell))
-	return out
+	return _in_cell.duplicate()
 
 
 func has_field(id: String, key: String) -> bool:
@@ -506,13 +499,10 @@ func forget_pools() -> void:
 
 
 func _stand(number: int, cell: Vector3i) -> void:
-	var last: int = _at_cell.get(cell, NONE)
-	if last < 0:
-		_at_cell[cell] = number
-		return
-	while _next_in_cell.has(last):
-		last = _next_in_cell[last]
-	_next_in_cell[last] = number
+	var there: Array[String] = rooms_at(cell).duplicate()
+	there.append(_ids[number])
+	there.make_read_only()
+	_in_cell[cell] = there
 
 
 static func _freeze(value: Variant) -> void:
