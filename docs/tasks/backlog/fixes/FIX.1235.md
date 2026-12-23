@@ -16,6 +16,8 @@ worktree: "mume3d-fix1235"
 assignment: {"session": "House kit worker", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1235", "branch": "fix/1235-wall-depth-1223", "started": "2026-12-22T23:55:48Z"}
 implementers: ["House kit worker"]
 review: {"reviewer": "indemma-reviewer", "model": "Gemini Neon (Medium)", "day": "2026-12-23", "sha": "5acb94f2a5", "verdict": "land", "check": ["test_house_lab.py", "test_lab_town.py", "test_lab_far.py"], "source": "subagent review 1f0832e3-086c-4bdd-87b3-becf07000087", "topic": {}, "recorded_by": "unregistered"}
+requests: []
+dropped_requests: ["FEAT.633"]
 ---
 
 # FIX.1235 — House lab: a kit's wall depth and post projection kept in two places
@@ -60,3 +62,7 @@ Blockers / unverified: none
 - check: test_house_lab.py, test_lab_town.py, test_lab_far.py
 - source: subagent review 1f0832e3-086c-4bdd-87b3-becf07000087
 - recorded_by: unregistered
+
+## Request link 2026-12-23
+
+Pure tools/house_lab code cleanup with no camera; FEAT.633 is only quoted as the slice 17 review that filed it (requests none. dropped FEAT.633, which held requests of its own that are not settled there)
