@@ -9,7 +9,7 @@ import sys
 import time
 from contextlib import nullcontext
 
-from bake.room_tiles import kinds
+from bake.room_tiles import kinds, table_versions
 from bake.shared import code_ran, game_file, keyed_table, manifest, paths, reads, step_record
 from bake.shared.store import Store, canon, store_path
 
@@ -215,8 +215,8 @@ def row_tokens(held, pending, data, whole):
     return token, {token}
 
 
-def leave(store, pending, token, whole, scope):
-    if scope is None and tables_token() != whole:
+def leave(store, pending, token, whole, begun, scope):
+    if scope is None and (tables_token() != whole or table_versions.moved(begun)):
         with store.tx() as tx:
             tx.put(kinds.HELD, "pending", sorted({*map(tuple, pending), (token, whole), (token, "")}), STEP)
 
@@ -237,7 +237,7 @@ def run(world, map_path, shards, store, say=print):
         held_parts = held.get("parts", [])
         data, whole = step_data(held_parts), tables_token()
         token, tokens = row_tokens(held, pending, data, whole)
-        begun = keyed_table.versions()
+        begun = table_versions.versions()
         seq = tx.seq_now()
         files = world_sums(world)
         scope, reason = select(tx, STEP, proof(files, code, data))
@@ -281,21 +281,21 @@ def run(world, map_path, shards, store, say=print):
             with open(dial_path) as handle:
                 dial.add(handle.read().strip())
         if failed:
-            leave(store, pending, token, whole, scope)
+            leave(store, pending, token, whole, begun, scope)
             say("room_tiles: the incomplete run keeps its work queued\n" + "\n".join(failed))
             raise SystemExit(1)
         if len(dial) != 1:
-            leave(store, pending, token, whole, scope)
+            leave(store, pending, token, whole, begun, scope)
             raise SystemExit("room_tiles: the shards read different distance dials: %s" % sorted(dial))
         try:
             read_parts = keyed_table.godot_parts(parts_folder, shards)
         except keyed_table.PartsLost as lost:
-            leave(store, pending, token, whole, scope)
+            leave(store, pending, token, whole, begun, scope)
             say("room_tiles: the incomplete run keeps its work queued\n%s" % lost)
             raise SystemExit(1)
         parts_now = parts_read(read_parts, held_parts, pending, scope, kept)
-        state = step_data(parts_now) if tables_token() == whole else None
-        keyed_table.hand(parts_now, begun)
+        state = None if tables_token() != whole or table_versions.moved(begun) else step_data(parts_now)
+        table_versions.hand(parts_now, begun)
         with store.tx() as tx:
             produced += take_chunks(store, folder, code, seen, token, tx)
             gone = sweep(store, seen, scope, tx)

@@ -584,8 +584,11 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   `room_tiles.held` keeps the table parts any kept room read, their state and the token that stands in each room's row, and
   the tokens of runs begun and not finished. A room is kept only when its token's tables are the tables now; a run
   that keeps rooms adds to the list of parts and never shortens it.
-  A table edited while a run reads it, even put back, never makes a token valid again: the next run takes a new token and makes the
-  rooms again, whether the run finished or stopped, and the step is keyed by the sums the run began with.
+  A table edited while a run goes on, even put back before it ends, never makes a token valid again: at the end the run compares the
+  identity (size, mtime, inode) and the sums of the tables with those it began with, and a moved one makes the next run take a new token and
+  make the rooms again, whether the run finished or stopped, and the step is keyed by the sums the run began with. A run killed by a
+  signal or ended by any exit other than a failed shard, lost parts or differing dials notes nothing: an edit made during it and put back
+  is not seen.
 - **8tp** (`bake/room_tiles/packed.py`): packs only the tiles that hold a changed room.
 - **8te** (`bake/room_tiles/export.py`): `room_tiles.bin`, written only when the pieces' digest changed.
 - **Traps**: 8t reads the props only inside 8's `overlay.var` (no bridge). It is to become Python (FEAT.586, rule 1.6 of

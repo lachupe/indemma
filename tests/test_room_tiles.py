@@ -617,6 +617,33 @@ class RoomTilesTables(unittest.TestCase):
         self.write()
         self.assertTrue(self.moved(tables))
 
+    def edit_and_put_back_while_running(self):
+        shard = self.shard
+
+        def edited(argv, **kwargs):
+            self.models["oak"] = 3.0
+            self.write()
+            ended = shard(argv, **kwargs)
+            self.models["oak"] = 1.0
+            self.write()
+            return ended
+
+        return patch.object(produce.subprocess, "Popen", edited)
+
+    def test_a_part_edited_read_and_put_back_while_a_finished_run_goes_on_makes_those_rooms_again(self):
+        with self.edit_and_put_back_while_running():
+            produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+        self.assertEqual(self.run_step(), 4)
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_part_edited_read_and_put_back_while_a_stopped_run_goes_on_makes_those_rooms_again(self):
+        self.stop_after = 4
+        with self.edit_and_put_back_while_running(), self.assertRaises(SystemExit):
+            produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+        self.stop_after = None
+        self.assertEqual(self.run_step(), 4)
+        self.assertEqual(self.run_step(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
