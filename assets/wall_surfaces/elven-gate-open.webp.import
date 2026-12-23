@@ -2,6 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://csrfcbb3wp2a"
+path.bptc="res://.godot/imported/elven-gate-open.webp-6d3f6f015e8f8d1a8428812e73703126.bptc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/wall_surfaces/elven-gate-open.webp"
+dest_files=["res://.godot/imported/elven-gate-open.webp-6d3f6f015e8f8d1a8428812e73703126.bptc.ctex"]
 
 [params]
 

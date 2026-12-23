@@ -2,6 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://d6p83xyqhfh2"
+path.bptc="res://.godot/imported/elven-pillar.webp-1fbdedb031df07b170760dcb7da435c9.bptc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/wall_surfaces/elven-pillar.webp"
+dest_files=["res://.godot/imported/elven-pillar.webp-1fbdedb031df07b170760dcb7da435c9.bptc.ctex"]
 
 [params]
 

@@ -36,6 +36,9 @@ class WallSurfaces(unittest.TestCase):
         for name in [pack["albedo"], pack["normals"]] + [name + ".webp" for name in self.table["maps"]]:
             for tail in ("", ".import"):
                 self.assertTrue(os.path.isfile(os.path.join(self.folder, name + tail)), name + tail)
+                if tail:
+                    with open(os.path.join(self.folder, name + tail), encoding="utf-8") as handle:
+                        self.assertRegex(handle.read(), r'(?m)^path\.bptc="res://\.godot/imported/', name + ": a checkout without it reads no picture")
         for name in (pack["albedo"], pack["normals"]):
             with open(os.path.join(self.folder, name + ".import"), encoding="utf-8") as handle:
                 cut = dict(re.findall(r"^slices/(\w+)=(\d+)$", handle.read(), re.M))

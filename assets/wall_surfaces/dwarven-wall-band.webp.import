@@ -2,6 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://binda03soag5"
+path.bptc="res://.godot/imported/dwarven-wall-band.webp-9008d5824561fc3bab76c79236d75854.bptc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/wall_surfaces/dwarven-wall-band.webp"
+dest_files=["res://.godot/imported/dwarven-wall-band.webp-9008d5824561fc3bab76c79236d75854.bptc.ctex"]
 
 [params]
 

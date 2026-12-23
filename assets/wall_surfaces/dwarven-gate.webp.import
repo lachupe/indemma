@@ -2,6 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cg8fv7xax3lo"
+path.bptc="res://.godot/imported/dwarven-gate.webp-3f61faa804a3fd1279e60ce82e3d07f7.bptc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/wall_surfaces/dwarven-gate.webp"
+dest_files=["res://.godot/imported/dwarven-gate.webp-3f61faa804a3fd1279e60ce82e3d07f7.bptc.ctex"]
 
 [params]
 

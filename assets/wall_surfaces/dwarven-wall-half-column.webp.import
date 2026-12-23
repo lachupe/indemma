@@ -2,6 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dvb20w3w1len"
+path.bptc="res://.godot/imported/dwarven-wall-half-column.webp-e9006b56d29faa1def3058d6efa85e39.bptc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/wall_surfaces/dwarven-wall-half-column.webp"
+dest_files=["res://.godot/imported/dwarven-wall-half-column.webp-e9006b56d29faa1def3058d6efa85e39.bptc.ctex"]
 
 [params]
 

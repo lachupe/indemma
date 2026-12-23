@@ -17,7 +17,10 @@ import sys
 import numpy as np
 from PIL import Image
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import paths as store_paths  # noqa: E402
+
+ROOT = store_paths.ROOT
 TABLE = os.path.join(ROOT, "data", "props", "wall_surfaces.json")
 KITS = os.path.join(ROOT, "assets", "wallkits")
 TYPES = {5126: "<f4", 5123: "<u2", 5125: "<u4"}

@@ -2,6 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://bjh6mxjjngd0"
+path.bptc="res://.godot/imported/elven_house-wall.webp-06569376a6d92e9411d891b003d58405.bptc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/wall_surfaces/elven_house-wall.webp"
+dest_files=["res://.godot/imported/elven_house-wall.webp-06569376a6d92e9411d891b003d58405.bptc.ctex"]
 
 [params]
 

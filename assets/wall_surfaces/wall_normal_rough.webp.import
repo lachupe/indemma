@@ -2,6 +2,17 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
+uid="uid://crvrdlrfd1ir"
+path.bptc="res://.godot/imported/wall_normal_rough.webp-28a1773ca16465c2bf871aac8137dc6e.bptc.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/wall_surfaces/wall_normal_rough.webp"
+dest_files=["res://.godot/imported/wall_normal_rough.webp-28a1773ca16465c2bf871aac8137dc6e.bptc.ctexarray"]
 
 [params]
 

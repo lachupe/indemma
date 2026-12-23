@@ -2,6 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dpdqc3wo373t"
+path.bptc="res://.godot/imported/dwarven-pillar.webp-f74c1a11853559816ba8863c796a064e.bptc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/wall_surfaces/dwarven-pillar.webp"
+dest_files=["res://.godot/imported/dwarven-pillar.webp-f74c1a11853559816ba8863c796a064e.bptc.ctex"]
 
 [params]
 

@@ -2,6 +2,17 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
+uid="uid://cor7bt6vv1i0"
+path.bptc="res://.godot/imported/wall_albedo_height.webp-aa2aed97c8d5bb6bf1d39c44b536b895.bptc.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/wall_surfaces/wall_albedo_height.webp"
+dest_files=["res://.godot/imported/wall_albedo_height.webp-aa2aed97c8d5bb6bf1d39c44b536b895.bptc.ctexarray"]
 
 [params]
 
