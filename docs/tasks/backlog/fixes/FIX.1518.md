@@ -10,11 +10,12 @@ verification: {"scenario": "After a put and before the next look, and after a we
 topic_plan: "self"
 fast_check: "tests/inventory_model_smoke.gd"
 deep_check: "tests/inventory_actions_smoke.gd, tests/inventory_smoke.gd"
-implementers: ["137e9d59-3819-4ca7-a168-646c1e31175e", "Stabilize FIX.1518: container and worn order"]
 stage: "in-progress"
 branch: "fix/1518-container-order-1223"
 worktree: "quizzical-newton-b58eff"
 assignment: {"session": "137e9d59-3819-4ca7-a168-646c1e31175e", "name": "Stabilize FIX.1518: container and worn order", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "quizzical-newton-b58eff", "branch": "fix/1518-container-order-1223", "started": "2026-12-23T16:20:55Z"}
+implementers: ["137e9d59-3819-4ca7-a168-646c1e31175e", "Stabilize FIX.1518: container and worn order"]
+review: {"reviewer": "fresh Opus reviewer a0950995", "model": "opus", "day": "2026-12-23", "sha": "c4a62ca40b9e", "verdict": "land", "check": ["inventory_model_smoke", "inventory_actions_smoke", "room_contents_smoke"], "source": "side-session notes, FIX.1518-review.md", "topic": {}, "recorded_by": "137e9d59-3819-4ca7-a168-646c1e31175e"}
 ---
 
 # FIX.1518 — Things inside a container under old numbers after a put, where item commands are not confirmed
@@ -53,3 +54,14 @@ Next action: after FIX.1512 is on main
 ## Note 2026-12-23
 
 Cause: InventoryModel put a thing at the end of a container's list after a put, and of the worn list after a wear, and numbered it there. Counted in 1,088 logs: examine lists the newest first (44 of 45 puts), look in groups and sorts; a worn thing takes the first free place of its slot. Now a put stands first and a word the moved thing shares is not sent until the next list. Also mended: copies taken out of a room's container, contents left to the next bag of a name. Branch fix/1518-container-order-1223 @ c4a62ca40b, 17 of 17 affected smokes passed on the same change before the rebase.
+
+## Independent review 2026-12-23 · c4a62ca40b9e · fresh Opus reviewer a0950995
+
+- reviewer: fresh Opus reviewer a0950995
+- model: opus
+- day: 2026-12-23
+- sha: c4a62ca40b9e
+- verdict: land
+- check: inventory_model_smoke, inventory_actions_smoke, room_contents_smoke
+- source: side-session notes, FIX.1518-review.md
+- recorded_by: 137e9d59-3819-4ca7-a168-646c1e31175e
