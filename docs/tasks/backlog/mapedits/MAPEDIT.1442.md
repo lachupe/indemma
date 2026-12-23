@@ -5,10 +5,15 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1442"
 request_id: "708e9d5320401d7529e434a3d68bf8c8"
 requested_at: "2026-12-11T11:46:24Z"
 landed: "f5a8f9e5b6d1 2026-12-11"
+implementers: ["d0febef2-ad85-448f-b364-626936b64c0c", "mapedit-1442"]
+stage: "in-progress"
+branch: "claude/mapedit-1442-5f521f"
+worktree: "mapedit-1442-5f521f"
+assignment: {"session": "d0febef2-ad85-448f-b364-626936b64c0c", "name": "mapedit-1442", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1442-5f521f", "branch": "claude/mapedit-1442-5f521f", "started": "2026-12-23T18:47:14Z"}
 ---
 
 # MAPEDIT.1442 — UX improve the info side of the chars. Most of the info above is already on the screen left. Just on
