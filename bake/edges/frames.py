@@ -28,6 +28,7 @@ CELL_HALF = 0.5
 CELL_SIZE = 1.0
 FULL_SCALE = 1.0
 RECT_EPSILON = 0.001
+CORNER_DIGITS = 4
 
 
 def snapped(value):
@@ -36,6 +37,13 @@ def snapped(value):
 
 def laid(value):
     return float(np.format_float_positional(np.float32(value), unique=True, trim="0"))
+
+
+def laid_rect(x, y, w, h):
+    """The row's west, south, width and depth of a rectangle of the layout: its corners are rounded and its size is what lies between them, so
+    two rooms that touch in the layout's float32 numbers meet on one line here, within the 1e-6 their readers ask."""
+    low, high = ([round(float(v), CORNER_DIGITS) for v in corner] for corner in ((x, y), (float(x) + float(w), float(y) + float(h))))
+    return [*low, *(kit_face.written(round(b - a, CORNER_DIGITS)) for a, b in zip(low, high, strict=True))]
 
 
 def cause_of(step, rid, side):
@@ -101,7 +109,7 @@ def row_of(step, rid):
     c, layout = step.catalogue, step.layout
     x, y, w, h = geometry.piece_rect(layout, rid)
     walls = "".join(wall_of(step, rid, side) for side in range(len(SIDES)))
-    return [laid(x), laid(y), laid(w), laid(h), layout.storey_of(rid), snapped(layout.floor(rid)), laid(layout.scale_of(rid)), walls,
+    return [*laid_rect(x, y, w, h), layout.storey_of(rid), snapped(layout.floor(rid)), laid(layout.scale_of(rid)), walls,
             step.sky.sky(rid), c.field(rid, "terrain", ""), water_kind(step, rid), world_water(step, rid)]
 
 
@@ -128,7 +136,7 @@ def rings_of(step, frame, rows):
         ring = boundary.ring_inside(step, frame, storey)
         if not ring:
             continue
-        found.append({"storey": storey, "rect": [laid(part) for part in ring["rect"]], "gate": ring["gate"],
+        found.append({"storey": storey, "rect": laid_rect(*ring["rect"]), "gate": ring["gate"],
                       "at": [laid(part) for part in ring["at"]], "key": boundary.ring_key(frame, ring["room"], storey),
                       "floor": snapped(floors[storey]), "gate_model": gate_model(step, record)})
     return found
@@ -191,7 +199,7 @@ def moved(step, rid):
     scale = layout.scale_of(rid)
     if storey == coord[2] and on_its_cell(rect, coord) and scale >= FULL_SCALE - RECT_EPSILON:
         return None
-    return [laid(part) for part in rect] + [storey, laid(min(scale, FULL_SCALE))]
+    return laid_rect(*rect) + [storey, laid(min(scale, FULL_SCALE))]
 
 
 def world_moved(step):

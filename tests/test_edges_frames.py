@@ -3,6 +3,8 @@ import sys
 import unittest
 from unittest import mock
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import frames  # noqa: E402
@@ -369,13 +371,20 @@ class TheWorldsRoomsDrawnOffTheirCell(unittest.TestCase):
         self.assertIn("2", frames.world_moved(drawn(apart(), "2", centre=(5.001, 0.0))))
         self.assertIn("2", frames.world_moved(drawn(apart(), "2", size=(1.001, 1.0))))
 
-    def test_a_rows_numbers_are_the_layouts_own_float32_numbers(self):
+    def test_a_row_keeps_its_scale_whole_and_its_corners_to_a_ten_thousandth(self):
         step = drawn(apart(), "2", centre=(474.5004, -93.0002), size=(0.4384, 0.2188), scale=0.21875)
         self.assertEqual(frames.world_moved(step)["2"], [474.2812, -93.1096, 0.4384, 0.2188, 0, 0.21875])
 
-    def test_a_third_keeps_every_digit_the_layout_has(self):
+    def test_rooms_a_third_wide_meet_on_one_line(self):
         step = drawn(apart(), "2", centre=(5.0, 1.0 / 3.0), size=(2.0 / 3.0, 1.0), scale=1.0 / 3.0)
-        self.assertEqual(frames.world_moved(step)["2"], [4.6666665, -0.16666666, 0.6666667, 1.0, 0, 0.33333334])
+        self.assertEqual(frames.world_moved(step)["2"], [4.6667, -0.1667, 0.6666, 1.0, 0, 0.33333334])
+        for start in (-180.5, 239.5, 474.25):
+            rows = [frames.laid_rect(np.float32(start + i / 3.0), np.float32(0.0), np.float32(1.0 / 3.0), np.float32(1.0)) for i in range(3)]
+            for west, east in zip(rows, rows[1:], strict=False):
+                self.assertLess(abs(west[0] + west[2] - east[0]), 1e-9, start)
+            self.assertAlmostEqual(rows[-1][0] + rows[-1][2], start + 1.0, places=9)
+            for row in rows:
+                self.assertLess(abs(row[2] - 1.0 / 3.0), 1e-4)
 
     def test_a_room_of_a_frame_has_no_row_however_it_is_drawn(self):
         step = drawn(framed({"1": {}, "2": {}}, ["2"]), "2", centre=(9.0, 9.0), storey=2, scale=0.5)
