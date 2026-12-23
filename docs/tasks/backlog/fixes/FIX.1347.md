@@ -5,17 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "Wrapping up"
 verification: {"scenario": "A room stated dry has no water and is a bank for a bridge"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
-branch: "fix/1347-stated-dry-1222@9b475cef74"
-worktree: "mume3d-f1131"
-stage_note: "LAND (REVIEW-15). Later land bake; after the merge run tools/readings_water.py --dry-rooms-only and commit."
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1131", "branch": "fix/1347-stated-dry-1222@9b475cef74", "started": "2026-12-22T08:03:48Z"}
+implementers: ["2941fd78-ba72-4842-a59e-624eee509d69", "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization", "Wrapping up"]
+stage: "in-progress"
+branch: "fix/1347-dry-ground-1223"
+worktree: "mume3d-dry1347"
+stage_note: "Finished here on the user's word of 2026-12-23 ('Implement it here'); main merged, the four red modules repaired; water_dry is answered by a receipt, so the open hand fields stay at 59"
+assignment: {"session": "2941fd78-ba72-4842-a59e-624eee509d69", "name": "Wrapping up", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-dry1347", "branch": "fix/1347-dry-ground-1223", "started": "2026-12-23T12:28:49Z"}
 ---
 
 # FIX.1347 — Rooms whose words say dry land or a dry bed are still laid as water, and a bridge gets no bank there
