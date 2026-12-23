@@ -12,36 +12,28 @@ verification: {}
 # FIX.1566 — Five dwarven gates are drawn half a unit clear of their own wall (96472 north, 96684 south, 37879 north, 37881 north, 102725 south)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the session Bake, 2026-12-23 (board 7d448123d659): "The five gates drawn 0.5 clear of their own dwarven wall (96472:north, 96684:south, 37879:north, 37881:north, 102725:south) get their own ticket with your before/after list; please photograph 96472 north and 37879 north on the laptop on the landed main, from inside the room, one straight on and one along the wall, to show whether the gap or a step in the wall is visible. No cure before the pictures."
+Outcome: decide from the pictures whether the gap or a step shows; only then a cure at its cause, or close.
+Found by: FIX.1563, whose strict form of the lone-arch rule judged these five alone.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Measured on main a7fb8319e3: across the wall's line each kit gate stands clear of its own dwarven wall. 96472: wall y -3225.5 to -3225.0, gate y -3224.5 to -3224.0, gap 0.5. The numbers use the record's origin and the header's depth; the game's exact poses give the same five.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The four pictures say whether a gap or a step is visible from inside the room.
+- If it is: gate and wall meet at all five sides, by a rule and not by room.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Pictures of 96472 and 37879, north side, straight on and along the wall. A cure needs a bake; its test is chosen with the cure.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Before/after list of all 2851 judged arch keys: `<storage>/topics/bake-house-workers/1563-before-after-strict.txt` on the test machine.
+- No cure before the pictures (Bake, 2026-12-23).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-23
+Next action: judge the four pictures (gate96472-*, gate37879-*), taken on the laptop with House kit's order.
+Blockers / unverified: whether the gap is visible in the game.
