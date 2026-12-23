@@ -95,6 +95,12 @@ class Foot(unittest.TestCase):
         self.assertEqual(rows["1"]["down"][wh.ws.FOOT_BY], wh.BY_PLANE)
         self.assertEqual(rows["1"]["down"][wh.ws.FLOOR_RISE], 0.0)
 
+    def test_a_slope_fitted_small_stands_on_the_floor_like_the_hole_it_stands_in_for(self):
+        layout = laid({"1": {"cell": (0, 0, 1), "relief": lifted(0.8)}})
+        rows = heights(layout, {"1": {"down": record("down", (0.0, 0.0), way="slope", small_kind="slope")}}, {})
+        self.assertEqual(rows["1"]["down"][wh.ws.FOOT_BY], wh.BY_LAND)
+        self.assertEqual(rows["1"]["down"][wh.ws.FLOOR_RISE], 0.8)
+
     def test_a_kind_off_the_land_keeps_its_plane(self):
         layout = laid({"1": {"cell": (0, 0, 1), "relief": lifted(0.8)}})
         rows = heights(layout, {"1": {"down": record("down", (0.0, 0.0), way="slope")}}, {})

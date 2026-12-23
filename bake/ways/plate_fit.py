@@ -30,6 +30,15 @@ def small_kind(finish, door=False):
     return {"way": SMALL_KIND, "size": ws.size(SMALL_KIND)}
 
 
+def worded_slope(placed):
+    return str(placed.get("way", "")) == "slope" and str(placed.get("way_origin", "")) == "words" and not placed.get("way_door", False)
+
+
+def small_slope():
+    cut = ws.hole_row(SMALL_KIND)
+    return {"way": "slope", "size": (F(cut["width"]), F(float(cut["depth"]) + float(ws.hole_row("slope")["front"])))}
+
+
 def small_plate_reach():
     most = 0.0
     for small in (small_kind(ws.FINISH_NATURAL), small_kind(ws.FINISHED)):
@@ -194,4 +203,8 @@ def fit_on_plate(layout, rid, placed, finish, walls=None):
     fitted = fit_once(plate, placed, dry)
     if str(fitted["plate_fit"]) != NOWHERE:
         return fitted
+    if worded_slope(placed):
+        sloped = fit_on(plate, placed, small_slope(), fitted, dry)
+        if str(sloped["plate_fit"]) != NOWHERE:
+            return sloped
     return fit_on(plate, placed, small_kind(finish, bool(placed.get("way_door", False))), fitted, dry)

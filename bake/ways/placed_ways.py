@@ -243,6 +243,7 @@ class Ways:
             if fit_pending:
                 anchor["way"] = kind
                 anchor["way_door"] = way["door"]
+                anchor["way_origin"] = way["origin"]
                 anchor = self.plate_fitted(rid, anchor)
                 kind = str(anchor["way"])
                 if far and far in self.rooms() and self.w.catalogue.deathtrap(far) and str(anchor.get("plate_fit", "")) == plate_fit.NOWHERE:

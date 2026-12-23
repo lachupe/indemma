@@ -13,7 +13,7 @@ sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
 from bake.shared import way_shape as ws  # noqa: E402
 from bake.shared import ground_reach  # noqa: E402
-from bake.ways import (inside_stand, placed_ways, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
+from bake.ways import (inside_stand, placed_ways, plate_fit, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
                        way_columns, way_encode, way_lean)
 
 OPEN = [0.3, 0.3, 0.3, 0.3]
@@ -207,6 +207,55 @@ class Lean(unittest.TestCase):
         self.assertNotIn("well", moved)
         other = dict(spot("ladder", "down", moved["at"], 0.0))
         self.assertEqual(way_lean.moved_against(way, "up", 1, SHUT, OPEN, other), {})
+
+
+class Words:
+    def __init__(self, rooms):
+        self.rooms = {rid: {"name": "", "fields": {"terrain": "FOREST", "description": said, "contents": ""}, "exits": exits}
+                      for rid, (said, exits) in rooms.items()}
+
+    def name(self, rid):
+        return self.rooms[rid]["name"]
+
+    def exits_of(self, rid):
+        return self.rooms[rid]["exits"]
+
+    def field(self, rid, name, fallback=""):
+        return self.rooms[rid]["fields"].get(name, fallback)
+
+    def targets(self, rid, direction):
+        return list(self.rooms[rid]["exits"].get(direction, {}).get("outgoing", []))
+
+    def entry_targets(self, entry):
+        return list(entry.get("outgoing", []))
+
+    def deathtrap(self, rid):
+        return False
+
+
+class Fitted(unittest.TestCase):
+    def down_on_a_small_plate(self, said):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (1, 0, -1)}}, held=("1",))
+        laid.land.plates = {"1": {"rim": [2.0] * 32, "c": [0.0, 0.0]}}
+        w = type("W", (), {})()
+        w.catalogue = Words({"1": ("", {"down": {"flags": ["EXIT"], "outgoing": ["2"]}}), "2": (said, {"up": {"flags": ["EXIT"], "outgoing": ["1"]}})})
+        w.overlay, w.layout = None, None
+        w.resolve = lambda rid: {}
+        w.room_props = lambda rid: ()
+        w.up_a_tree = lambda rid: False
+        w.sky = type("Sky", (), {"indoor": staticmethod(lambda rid: False)})()
+        ways = placed_ways.Ways(w, laid.land, laid, (), type("G", (), {"placed": lambda self, *a: {}})())
+        ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]
+        with mock.patch.object(placed_ways.stand, "inside_stand", side_effect=lambda ctx, who, d, p, s: p), \
+                mock.patch.object(placed_ways.stand, "feature_way", return_value=True), \
+                mock.patch.object(placed_ways.room_finish, "finish_of_room", return_value=ws.FINISH_NATURAL), \
+                mock.patch.object(placed_ways.way_lean, "face_sides", return_value=[False] * 4):
+            return ways.placed_own("1")["down"]
+
+    def test_a_slope_the_room_below_says_stays_a_slope_where_the_plate_is_small(self):
+        down = self.down_on_a_small_plate("A steep, wide slope leads down from the forest.")
+        self.assertEqual((down["way"], down.get("small_kind"), down["way_origin"]), ("slope", "slope", "words"))
+        self.assertEqual(tuple(down["size"]), tuple(float(v) for v in plate_fit.small_slope()["size"]))
 
 
 class LeanCtx:
