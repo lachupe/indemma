@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A Godot test whose own import gets no slot is reported as not run, never as a red test.
 
 ## Validation
 

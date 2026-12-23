@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 8552 east shows the pieces its hand line names although it is the twin of a held bridge side.
+- The other hand-lined sides of the same kind keep theirs after the bake.
 
 ## Validation
 

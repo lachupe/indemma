@@ -23,8 +23,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A quaffed potion leaves the carried list once the game answers; a weapon that is drawn over is listed again (char_items_smoke, protocol_frames_smoke).
+- A core without the new item command version keeps working.
 
 ## Validation
 

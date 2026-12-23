@@ -23,8 +23,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A hidden read that waited its turn is answered and its reply reaches the player's lists; none is refused by the core as not idle and lost.
+- Refresh skills works the same way (quiet_read_smoke).
 
 ## Validation
 

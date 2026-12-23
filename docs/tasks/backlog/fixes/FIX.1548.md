@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 5047 north shows its hand-lined pieces near the town footprint after the bake.
+- Sides without a hand line there stay bare as before.
 
 ## Validation
 

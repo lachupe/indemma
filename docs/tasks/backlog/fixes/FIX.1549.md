@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A way down whose words say slope keeps a slope when its room has no place for it, not a hole (115143).
+- The user has seen it before it lands.
 
 ## Validation
 
