@@ -184,3 +184,7 @@ Pictures:
 - <storage>/ticket-shots/coordinator-fix1000-25fad6c085/FIX.1000/10037-up.png
 - <storage>/ticket-shots/coordinator-fix1000-25fad6c085/FIX.1000/10037-overview.png
 - <storage>/ticket-shots/coordinator-fix1000-25fad6c085/FIX.1000/10037-close.png
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NOT-FIXED fix: 8e5511ecf1; check: open_air_climb_smoke why: verification 2026-12-20 failed: the views "do not show a legible route up a steep rock face" (dark flat-topped block). No later fix found. FIX.1314 (tree spaces taking the rock rim) is the side effect. not checked: newer pictures.
