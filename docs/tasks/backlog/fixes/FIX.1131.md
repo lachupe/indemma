@@ -72,3 +72,7 @@ The user in play, 2026-12-22, version 0.3.0, at Trail along the Stream (108), ve
 | Request | Room | Words | Picture |
 | --- | --- | --- | --- |
 | 3f3244a9666dbebf1603efff0a3513cf | 108 | This water dripping happens in this room ALL the time. It is obviously misreading something about the stream, which is absent | <keep>/finds/request-pictures/3f3244a9666dbebf1603efff0a3513cf.webp |
+
+## Note 2026-12-23
+
+2026-12-23: 108 draws no drips on origin/main: its row in data/overlays/readings_ground.json has no family since 718f287b92, which is in v0.3.1 and not in v0.3.0, the version of the second report. The before/after print does not cover room particles as far as checked here. Left over: under a roof or rock, water that only trickles over the floor or down a wall still dripped, by the words path of tools/readings_ground.py and the vocabulary's trickl. fix/1131-outdoor-drips-1223 draws drips only from words about water from overhead: 130 rooms stop, none start. Needs a bake.
