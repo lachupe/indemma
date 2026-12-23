@@ -10,11 +10,12 @@ verification: {"test": "tests/test_room_key_stable.py passes with KNOWN_LOCAL_PR
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_room_key_stable"
 deep_check: "Godot smokes quick_places, overlay_keys, architecture"
-implementers: ["Claude fixer FIX.1565", "d6e34417-3ab3-4fb3-b0a7-67fd1be228fc", "worker-fixer-FIX.1565-b44a6ba6"]
 stage: "in-progress"
 branch: "fix/quick-room-keys-1223"
 worktree: "mume3d-bhw-roomkey"
 assignment: {"session": "worker-fixer-FIX.1565-b44a6ba6", "name": "Claude fixer FIX.1565", "machine": "archalpha", "worktree": "mume3d-bhw-roomkey", "branch": "fix/quick-room-keys-1223", "started": "2026-12-23T13:34:01Z"}
+implementers: ["Claude fixer FIX.1565", "d6e34417-3ab3-4fb3-b0a7-67fd1be228fc", "fixer led by Bake and house workers", "worker-fixer-FIX.1565-b44a6ba6"]
+review: {"reviewer": "Bake session d869c508, read the diff and ran the tests", "model": "Opus", "day": "2026-12-23", "sha": "8aa57f3adc", "verdict": "land", "check": ["test_room_key_stable.py"], "source": "board messages of 2026-12-23", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # FIX.1565 — quick_places.gd and quick_line.gd read the local: room key outside the profile's scheme (test_room_key_stable is red on main)
@@ -55,3 +56,14 @@ Blockers / unverified: <explicit, or none>
 ## Handoff 2026-12-23
 
 Commit f178602a71 on fix/quick-room-keys-1223, pushed; not handed over (session Bake reviews and hands over). The two scripts ask RoomKey (every_key, is_room_key); KNOWN_LOCAL_PROFILE unchanged. tests.test_room_key_stable still fails one other check, test_no_code_makes_one: the fixture key 'local:reading:2' in tests/test_readings_skies.py (lines 214, 215, 253), from c4cbeae5e1; outside this ticket, not changed. The local-key check and test_file_sizes, test_gate_syntax, test_tools_conventions, test_fact_owners pass (62 tests). Godot smokes quick_places, overlay_keys, architecture not run. When the profile's records move from local: to mm:, saved quick buttons must move with them.
+
+## Independent review 2026-12-23 · 8aa57f3adc · Bake session d869c508, read the diff and ran the tests
+
+- reviewer: Bake session d869c508, read the diff and ran the tests
+- model: Opus
+- day: 2026-12-23
+- sha: 8aa57f3adc
+- verdict: land
+- check: test_room_key_stable.py
+- source: board messages of 2026-12-23
+- recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
