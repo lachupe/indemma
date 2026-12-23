@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A room with a plank or rush floor shows no street setts over it; streets of stone look as before"}
+topic_plan: "self"
+fast_check: "a reading test of floor_is_street against the floor kinds"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1450 — Street setts are painted over planks and rushes in six rooms
