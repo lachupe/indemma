@@ -95,7 +95,8 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     Its `closed` (side_water.WATER, PIT; FIX.418) marks, under the room that wins there, a water room (SURFACE_WATER) and a deathtrap
     (never drawn: a hole with no floor, the falls among them): the map's facts, as the land's water sheet and chasms are, so T9 and the footing
     keep a frame's pieces dry and off the drop. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too, whose
-    floor stays its deck: a house's wall beside the bridge stands level."""
+    floor stays its deck: a house's wall beside the bridge stands level. The ground's `land` is that land alone, without the floors' spread: a
+    town's hedge stands on it, a cellar's floor beside it notwithstanding."""
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import side_water as sw
     xs = [r["rect"][0] for r in rooms.values()] + [r["rect"][2] for r in rooms.values()]
@@ -141,6 +142,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     ground = sp.Ground(grid.astype(np.float32), west, north, wide, deep, PER)
     ground.closed = closed if closed.any() else None
     ground.land_wet = land.water_points(west, north, grid.shape) if land is not None else None
+    ground.land = sp.Ground(lies.astype(np.float32), west, north, wide, deep, PER) if land is not None else ground
     return ground
 
 

@@ -20,6 +20,7 @@ LAP = 0.03
 TALL, WIDE = (0.94, 1.07), (0.96, 1.08)
 SINK = 0.06
 REACH, EDGE = 2.5, 0.01
+WAY_RUN, STEMS = 0.5, 0.22
 
 
 def hedge_of(world, room):
@@ -28,7 +29,7 @@ def hedge_of(world, room):
 
 
 def crossings(world, edges, line):
-    """How far along the walk `line`, in metres, each way crosses it: a way runs a cell out of each side of its opening."""
+    """How far along the walk `line`, in metres, each way crosses it: a way runs half a cell, to the middle of its room, out of each side of its opening."""
     from bake.side_pieces import city_ring
     far = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))]) * CELL
     out = []
@@ -39,7 +40,7 @@ def crossings(world, edges, line):
         mid = [(a + b) / 2.0 for a, b in zip(*stretch, strict=True)]
         way = pw.SIDES[e["dir_a"]]
         along, across = (line - mid) @ way, (line - mid) @ (-way[1], way[0])
-        for i in np.flatnonzero((np.sign(across[:-1]) != np.sign(across[1:])) & (np.abs(along[:-1]) <= 1.0)):
+        for i in np.flatnonzero((np.sign(across[:-1]) != np.sign(across[1:])) & (np.abs(along[:-1]) <= WAY_RUN)):
             share = across[i] / (across[i] - across[i + 1])
             out.append(float(far[i] + share * (far[i + 1] - far[i])))
     return sorted(out)
@@ -110,9 +111,9 @@ def lay(P, world, edges, ground):
                         hand = 1.0 if lot >> 24 & 1 else -1.0
                         X, Y = P.plan_to_world(tuple(middle))
                         out_way = (math.sin(way) * hand, -math.cos(way) * hand)
-                        foot = footing(ground, X, Y, way, long)
+                        foot = footing(getattr(ground, "land", ground), X, Y, way, long, width)
                         size = (long * (1.0 + LAP) + width * math.tan(bend / 2.0), float(hedge["height"]) * tall, width * wide)
-                        laid.append(city_ring.place(P, g, last, "kit_wall", X, Y, out_way, model_size(last, size), foot - SINK))
+                        laid.append(city_ring.place(P, g, last, "kit_wall", X, Y, out_way, model_size(last, size), foot - SINK - roots(last, size[1])))
                     out["pieces"][key], out["geos"][key] = laid, g
     return out if out["pieces"] else {}
 
@@ -128,9 +129,16 @@ def model_size(file, size):
     return size[0], (hi[1] - lo[1]) * size[1] / hi[1], size[2]
 
 
-def footing(ground, X, Y, way, long):
-    along = np.linspace(-0.5, 0.5, 5) * long
-    return float(np.min(ground.at(X + along * math.cos(way), Y + along * math.sin(way))))
+def roots(file, high):
+    """How far the model's roots reach under the foot of a hedge `high` metres tall."""
+    lo, hi = sk.box(file)
+    return -float(lo[1]) * high / float(hi[1])
+
+
+def footing(ground, X, Y, way, long, width):
+    """The lowest ground under the trunks of one model: they stand in two rows, STEMS of its width to either side of its middle."""
+    along, across = np.meshgrid(np.linspace(-0.5, 0.5, 5) * long, np.array((-1.0, 0.0, 1.0)) * STEMS * width)
+    return float(np.min(ground.at(X + along * math.cos(way) - across * math.sin(way), Y + along * math.sin(way) + across * math.cos(way))))
 
 
 def closes(world, e):

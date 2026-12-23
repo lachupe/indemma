@@ -30,7 +30,7 @@ DRY = (0.45, 0.36, 0.2)
 WALL_LONG, WALL_HIGH, WALL_HALF = 4.0, 6.0, 0.62
 COPING, PROUD = 0.32, 0.08
 ARCH_HALF, GATE_HALF, SPRING, RISE, ARCH_HIGH, ARCH_DEEP = 4.25, 2.2, 3.7, 0.85, 7.1, 0.95
-IRON = (0.17, 0.165, 0.16)
+IRON, WOOD = (0.17, 0.165, 0.16), (0.42, 0.32, 0.225)
 
 
 def linear(colour):
@@ -237,13 +237,17 @@ def stone_sheet(path):
         turned = np.rot90(plain, i)
         sheet[y:y + 512, x:x + 512, :3] = np.clip(np.array(hexed(gate_tower.STONES[i])) * (0.25 + 0.75 * turned), 0, 1)
     wood = layer("weathered_brown_planks")
-    sheet[256:512, 512:, :3] = np.clip(wood[:256] * 1.05, 0, 1)
+    sheet[256:512, 512:, :3] = np.clip(np.array(WOOD) * (np.rot90(wood)[:256] / wood.mean((0, 1))) ** 1.4, 0, 1)
     rng = np.random.default_rng(740)
     sheet[0:256, 512:768, :3] = np.clip(np.array(hexed(gate_tower.MORTAR)) * (0.75 + 0.5 * noise(rng, 256, 256, 12, 12))[..., None], 0, 1)
     iron = noise(rng, 256, 256, 10, 10)[..., None]
     rust = np.clip((noise(rng, 256, 256, 5, 5)[..., None] - 0.6) * 4, 0, 0.5)
     sheet[0:256, 768:, :3] = np.clip((np.array(IRON) * (1 - rust) + np.array((0.3, 0.19, 0.12)) * rust) * (0.7 + 0.6 * iron), 0, 1)
     save(sheet, path)
+
+
+def unit(way):
+    return way / max(np.linalg.norm(way), 1e-9)
 
 
 class Shape:
@@ -343,10 +347,13 @@ class Hedge(Shape):
                 self.face([points[a][b] for a, b in corner], [(xs[b] / 2.0, tile[a]) for a, b in corner], [normals[a][b] for a, b in corner])
         for k, way in ((0, -1.0), (len(xs) - 1, 1.0)):
             ring = [points[i][k] for i in range(len(rows))]
-            ring = ring if way < 0 else ring[::-1]
-            for i in range(1, len(ring) - 1):
-                trio = (ring[0], ring[i], ring[i + 1])
-                self.face(trio, [(p[2] / 2.0, 0.505 + 0.49 * abs((p[1] + 1.0) % 2.0 - 1.0)) for p in trio], [(way, 0.0, 0.0)] * 3)
+            last, heart = len(ring) - 1, np.array((ring[0][0], 2.8, 0.0))
+            soft = [unit(np.array((way * 1.2, 0.0, 0.0)) + (p - heart) / 2.8) for p in ring]
+            for i in range(last // 2):
+                strip = (i, last - i, last - i - 1, i + 1)
+                strip = strip if way > 0 else strip[::-1]
+                kept = [k for n, k in enumerate(strip) if k != strip[n - 1]]
+                self.face([ring[k] for k in kept], [(ring[k][2] / 2.0, tile[min(k, last - k)]) for k in kept], [soft[k] for k in kept])
         for k in range(len(xs) - 1):
             a, b, c, d = points[0][k], points[0][k + 1], points[-1][k + 1], points[-1][k]
             self.face((d, c, b, a), [(0.52, 0.02), (0.98, 0.02), (0.98, 0.23), (0.52, 0.23)], [(0.0, -1.0, 0.0)] * 4)
@@ -379,13 +386,13 @@ class Hedge(Shape):
             self.face(corners, [(u + 0.004, v + 0.004), (u + 0.246, v + 0.004), (u + 0.246, v + 0.246), (u + 0.004, v + 0.246)], [soft] * 4)
 
     def core(self):
-        half, thick, low, high = HEDGE_LONG / 2 + HEDGE_LAP / 2, 0.5, -0.9, 1.4
-        for z, way in ((thick, 1.0), (-thick, -1.0)):
-            ring = [(-half * way, low, z), (half * way, low, z), (half * way, high, z), (-half * way, high, z)]
-            self.face(ring, [(0.51, 0.02), (0.99, 0.02), (0.99, 0.24), (0.51, 0.24)])
-        for x, way in ((half, 1.0), (-half, -1.0)):
-            ring = [(x, low, thick * way), (x, low, -thick * way), (x, high, -thick * way), (x, high, thick * way)]
-            self.face(ring, [(0.51, 0.02), (0.65, 0.02), (0.65, 0.24), (0.51, 0.24)])
+        half, low, high = HEDGE_LONG / 2 + HEDGE_LAP / 2, -0.9, 1.4
+        plan = ((-half, 0.12), (-1.2, 0.5), (1.2, 0.5), (half, 0.12))
+        around = [*((x, z) for x, z in plan), *((x, -z) for x, z in reversed(plan))]
+        for i, (x, z) in enumerate(around):
+            onward = around[(i + 1) % len(around)]
+            wide = min(0.48, math.dist((x, z), onward) / 8.5)
+            self.face([(x, low, z), (onward[0], low, onward[1]), (onward[0], high, onward[1]), (x, high, z)], [(0.51, 0.02), (0.51 + wide, 0.02), (0.51 + wide, 0.24), (0.51, 0.24)])
 
     def tube(self, path, radii, sides=6):
         rings = []
@@ -416,6 +423,7 @@ class Hedge(Shape):
                 self.tube([(x - 0.03, -0.85, z), (x, 0.02, z), knee], (reach * 1.7, reach * 1.35, reach), 6)
                 for hand in (-1, 1):
                     end = knee + np.array((hand * rng.uniform(0.24, 0.42), rng.uniform(0.65, 0.95), side * rng.uniform(-0.1, 0.12)))
+                    end[0] = max(-HEDGE_LONG / 2 + 0.05, min(HEDGE_LONG / 2 - 0.05, end[0]))
                     middle = (knee + end) / 2 + np.array((hand * 0.07, -0.04, 0.0))
                     self.tube([knee - (0.0, 0.05, 0.0), middle, end], (reach * 0.8, reach * 0.6, reach * 0.45), 5)
 
@@ -436,7 +444,7 @@ class Masonry(Shape):
         self.face(points, [(a, b), (a + w, b), (a + w, b + h), (a, b + h)])
 
     def patch(self, points, cell):
-        a, b, w, h = {"mortar": (0.51, 0.01, 0.23, 0.23), "iron": (0.76, 0.01, 0.23, 0.23), "wood": (0.51, 0.26, 0.48, 0.23)}[cell]
+        a, b, w, h = {"mortar": (0.51, 0.01, 0.23, 0.23), "iron": (0.76, 0.01, 0.23, 0.23), "wood": (0.51, 0.26, 0.24, 0.23)}[cell]
         self.face(points, [(a, b), (a + w, b), (a + w, b + h), (a, b + h)])
 
     def block(self, span, heights, z, way, tone, bevel=gate_tower.BEVEL, ends=(True, True), out=PROUD):
