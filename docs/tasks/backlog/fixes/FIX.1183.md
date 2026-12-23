@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "clock_through holds with every slot busy"}
+topic_plan: "self"
+fast_check: "shader_warmup_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1183 — shader_warmup_smoke clock_through: through() turned true while every worker was in one long run (gate red, intermittent)
