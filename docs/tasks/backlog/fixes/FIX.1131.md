@@ -9,11 +9,12 @@ owner: "Fix 1537 and 1131 white ball, drips"
 worker_size: "small"
 landed: "516e10dfbc3d 2026-12-22"
 requests: ["3f3244a9666dbebf1603efff0a3513cf"]
-implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "Fix 1537 and 1131 white ball, drips"]
 stage: "in-progress"
 branch: "fix/1131-outdoor-drips-1223"
 worktree: "focused-wiles-d9230e"
 assignment: {"session": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "name": "Fix 1537 and 1131 white ball, drips", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "focused-wiles-d9230e", "branch": "fix/1131-outdoor-drips-1223", "started": "2026-12-23T16:20:54Z"}
+implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "Fix 1537 and 1131 white ball, drips"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "9a1a57c08b3a", "verdict": "land", "check": ["test_trickling_not_ceiling_drips.py"], "source": "subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips", "topic": {}, "recorded_by": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0"}
 ---
 
 # FIX.1131 — Outdoor rooms with trickling water render ceiling drips from above
@@ -76,3 +77,14 @@ The user in play, 2026-12-22, version 0.3.0, at Trail along the Stream (108), ve
 ## Note 2026-12-23
 
 2026-12-23: 108 draws no drips on origin/main: its row in data/overlays/readings_ground.json has no family since 718f287b92, which is in v0.3.1 and not in v0.3.0, the version of the second report. The before/after print does not cover room particles as far as checked here. Left over: under a roof or rock, water that only trickles over the floor or down a wall still dripped, by the words path of tools/readings_ground.py and the vocabulary's trickl. fix/1131-outdoor-drips-1223 draws drips only from words about water from overhead: 130 rooms stop, none start. Needs a bake.
+
+## Independent review 2026-12-23 · 9a1a57c08b3a · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: opus
+- day: 2026-12-23
+- sha: 9a1a57c08b3a
+- verdict: land
+- check: test_trickling_not_ceiling_drips.py
+- source: subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips
+- recorded_by: 4e7c202e-c3e2-4c76-894c-5ab01f42c2c0
