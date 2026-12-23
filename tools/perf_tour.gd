@@ -21,6 +21,7 @@ extends "res://tools/long_frames_probe.gd"
 # next step; a late step is one the next step came before. Headless: gpu_ms, draws and prims are 0 (nothing is drawn).
 # STAMP lines at the start and end: CPU temperature and clock, AC power, load average (a throttled run is thrown away).
 
+const SurfaceRises = preload("res://tools/lib/surface_rises.gd")
 const QUIET_RUN: int = 3
 const LAND_KEYS: Array[String] = ["changed", "changed_local", "requeued", "chunks", "stale_chunks", "passes", "copied"]
 
@@ -64,12 +65,20 @@ func run() -> void:
 			await process_frame
 	print("WINDOW %s size=%s mode=%d viewport=%s" % [label, DisplayServer.window_get_size(), DisplayServer.window_get_mode(),
 		get_root().get_visible_rect().size])
+	var warmup: ShaderWarmup = app.startup_watch.warmup
+	var rises: SurfaceRises = null
+	if HeadlessWorld.flag("rises"):
+		rises = SurfaceRises.new()
+		rises.begin(root, warmup, label)
 	_total = new_stats()
 	for index: int in range(legs.size()):
 		await run_leg(legs[index], index == 0)
 	print_leg("total", "-", _total)
-	var warmup: ShaderWarmup = app.startup_watch.warmup
-	print("TOUR_WARM %s %s unheld=%d" % [label, warmup.play.words(), warmup.unheld])
+	var by_cause: String = ""
+	if rises != null:
+		by_cause = " " + rises.words()
+		rises.end()
+	print("TOUR_WARM %s %s unheld=%d%s" % [label, warmup.play.words(), warmup.unheld, by_cause])
 	var late: int = int(KitLoad.counts()["after_ready"])
 	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, not KitLoad.models_awaited()])
 	stamp("end")

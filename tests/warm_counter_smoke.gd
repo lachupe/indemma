@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const Census = preload("res://tools/warm_kinds_census.gd")
+const SurfaceRises = preload("res://tools/lib/surface_rises.gd")
 const FIXTURE: String = "user://warm_counter_fixture"
 const LONG_MS: float = 40.0
 const SHORT_MS: float = 10.0
@@ -30,6 +31,7 @@ func run() -> void:
 	draw_after_the_start(budget)
 	surface_inside_and_after_the_warm_up(budget)
 	canvas_counted_not_red()
+	surface_rises_by_cause()
 	budget.unshare()
 	if shared_before != null:
 		shared_before.share()
@@ -115,6 +117,56 @@ func surface_inside_and_after_the_warm_up(budget: FrameBudget) -> void:
 	check(lines.size() == 1 and lines[0].contains("warn"), "a SURFACE rise after the warm-up in a short frame is a warn: %s" % [lines])
 	check_eq(warm.play.counts["surface_long"], 4, "only the long frame's SURFACE compiles count as long")
 	check_eq(budget.tallies.get(&"play_surface", -1), 5, "the SURFACE count is tallied for the frame budget")
+	warm.free()
+
+
+func plain(cull: BaseMaterial3D.CullMode, shading: BaseMaterial3D.ShadingMode) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.cull_mode = cull
+	material.shading_mode = shading
+	return material
+
+
+func boxed(material: Material) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	piece.mesh = BoxMesh.new()
+	piece.material_override = material
+	return piece
+
+
+func surface_rises_by_cause() -> void:
+	var warm := started()
+	var stage := Node3D.new()
+	root.add_child(stage)
+	stage.add_child(boxed(plain(BaseMaterial3D.CULL_BACK, BaseMaterial3D.SHADING_MODE_UNSHADED)))
+	var rises := SurfaceRises.new()
+	rises.begin(root, warm, "smoke")
+	stage.add_child(boxed(plain(BaseMaterial3D.CULL_FRONT, BaseMaterial3D.SHADING_MODE_UNSHADED)))
+	rises.before_draw()
+	warm.count_play(rise(0, 2, 0), SHORT_MS)
+	rises.before_draw()
+	check(rises.frames["added"] == 1 and rises.frames["with_new"] == 1 and rises.frames["late"] == 0,
+		"a rise in the frame a piece came complete with an unheld kind is one the guard can hold: %s" % rises.words())
+	check_eq(warm.unheld, 1, "its kind is told by the owner of drawn but not held")
+	var empty := MeshInstance3D.new()
+	stage.add_child(empty)
+	rises.before_draw()
+	empty.mesh = BoxMesh.new()
+	empty.material_override = plain(BaseMaterial3D.CULL_DISABLED, BaseMaterial3D.SHADING_MODE_UNSHADED)
+	rises.before_draw()
+	warm.count_play(rise(0, 1, 0), LONG_MS)
+	rises.before_draw()
+	check(rises.frames["late"] == 1 and rises.frames["without_new"] == 1,
+		"a rise by a piece given its mesh after it was added is late, in a frame with no new piece: %s" % rises.words())
+	check_eq(warm.unheld, 2, "the late kind is told once, the one standing before the walk never")
+	stage.add_child(boxed(plain(BaseMaterial3D.CULL_BACK, BaseMaterial3D.SHADING_MODE_UNSHADED)))
+	rises.before_draw()
+	warm.count_play(rise(0, 1, 0), SHORT_MS)
+	rises.before_draw()
+	check(rises.frames["other"] == 1 and rises.frames["with_new"] == 2,
+		"a rise beside a new piece of a known kind is not laid on that piece: %s" % rises.words())
+	rises.end()
+	stage.free()
 	warm.free()
 
 
