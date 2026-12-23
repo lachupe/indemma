@@ -558,7 +558,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
 
 def course_ground(course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py, caves, ways):
     """(levelled ground, cliff) of a town's own `course`: a closed one levels all it encloses at the town's level, an open one only the strip its
-    wall stands on, at the level of the rooms beside it (what lies between its ends is no town ground: a beach, a pond, a quay)."""
+    wall stands on, on both its sides, at the level of the rooms beside it (what lies between its ends is no town ground: a beach, a pond, a quay)."""
     from bake.inputs import ring_course
     walls = ring_course.wall_segments(course)
     ground_rooms = [rid for rid in footing if int(rows[rid][4]) == 0]
@@ -571,7 +571,7 @@ def course_ground(course, rows, order, footing, rects, spreads, owner, water, ki
     level = ring_course.town_level([spreads[rid] for rid in ground_rooms]) + surface_rank.offset("frame_land")
     x, y = np.meshgrid(px, py)
     enclosed = np.zeros(np.shape(x), bool) if ring_course.is_open(course) else course_mask(ring_course.lattice_points(ring_course.chained(course)), x, y)
-    laid = level_band(enclosed, *course_outer(walls, x, y), level, rep, owner, water, kind, height, source)
+    laid = level_band(enclosed, *course_outer(walls, x, y, both=ring_course.is_open(course)), level, rep, owner, water, kind, height, source)
     beyond = [outside_box(rects[rid], side) for rid, side in ways if rid in ground_rooms and side in OUT_SIDES]
     lift = course_cliffs(course, [rects[rid] for rid in ground_rooms], beyond, x, y)
     buried = (kind == ROCK) & caves

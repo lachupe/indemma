@@ -1038,7 +1038,7 @@ class CourseGround(unittest.TestCase):
         def at(land, x, y):
             px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
             return float(land.height[int(np.argmin(abs(py - y))), int(np.argmin(abs(px - x)))])
-        for x, y in ((-0.05, -2.0), (3.0, 1.05)):
+        for x, y in ((-0.05, -2.0), (3.0, 1.05), (3.0, 0.7)):
             self.assertEqual((at(closed, x, y), at(opened, x, y)), (level, level), "the ground under the wall falls away at %s,%s" % (x, y))
         self.assertEqual(at(closed, 3.0, -2.0), level)
         self.assertLess(at(opened, 3.0, -2.0), -1.0, "an open course flattens the ground it does not enclose")

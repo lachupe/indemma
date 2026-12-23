@@ -234,7 +234,7 @@ def course_fault(course):
         if not _at(pts[-1], nxt[0]):
             return "ring_course parts are not chained: %s ends at %s, %s starts at %s" % (kind, pts[-1], nxt_kind, nxt[0])
     around = turning(chained(course))
-    if around > AXIS_EPS or not is_open(course) and around > -AXIS_EPS:
+    if around > AXIS_EPS or (not is_open(course) and around > -AXIS_EPS):
         return "ring_course is walked the wrong way round: the town lies on the right of the walk"
     towers = course.get("towers", [])
     if not isinstance(towers, list):

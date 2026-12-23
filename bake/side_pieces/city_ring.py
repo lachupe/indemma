@@ -462,7 +462,7 @@ def hand_open(hand, room, side, e):
 def course_storey(world, rid):
     """Whether room `rid` stands on the ground the ring stands on: storey 0, not a deck a wall's height over or under it."""
     row = (world.get("frame_rows") or {}).get(rid)
-    return row is None or int(row[4]) == 0 and (len(row) < 6 or abs(float(row[5] or 0.0)) < pw.DECK_APART - EPS)
+    return row is None or (int(row[4]) == 0 and (len(row) < 6 or abs(float(row[5] or 0.0)) < pw.DECK_APART - EPS))
 
 
 def course_places(world):
@@ -969,7 +969,7 @@ def tower_spots(P, world, space, course, spec):
     def stand(at, segments, inward=(0.0, 0.0), outer=True):
         named = {s["assembly"] for s in segments}
         assembly = assembly_of(world, space, segments[0]) if len(named) == 1 and named != {""} else None
-        if assembly and (assembly.tower is None or not outer and assembly.corners != "all"):
+        if assembly and (assembly.tower is None or (not outer and assembly.corners != "all")):
             return
         X, Y = P.plan_to_world(ring_course.lattice(at))
         if assembly:
