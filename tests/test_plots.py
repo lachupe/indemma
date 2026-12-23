@@ -1058,5 +1058,26 @@ class VillageDoors(unittest.TestCase):
             self.assertEqual(way_sides.model_of(SimpleNamespace(layout=layout), {"a": "1", "b": far}, {})[0], want)
 
 
+class NeededGardenHome(unittest.TestCase):
+    def test_a_garden_home_and_its_towns_frame_are_laid_out_for_the_designs(self):
+        asked = []
+        world = SimpleNamespace(
+            catalogue=SimpleNamespace(rooms={"9": {}}),
+            layout=SimpleNamespace(frames=lambda: ["space:garden-home"], frame_of={"9": "space:garden-home", "3": "space:fornost-erain"}.get))
+        laid = SimpleNamespace(readers=SimpleNamespace(plan_of=lambda room: {}))
+
+        def laid_out(frames):
+            asked.append(frames)
+            return {}, {}
+
+        with (mock.patch.object(laid_town, "laid", return_value=(laid, world)), mock.patch.object(laid_town, "laid_out", laid_out),
+              mock.patch.object(plot_house, "legend_record", return_value={"front": "3 north"}),
+              mock.patch.object(plot_house, "record_front", return_value=("9", "3")),
+              mock.patch.object(plot_house, "part", return_value={"design": "garden", "key": "k"}),
+              mock.patch.object(plot_houses.plots, "table", return_value=[])):
+            plot_houses.needed()
+        self.assertEqual(asked, [("space:fornost-erain", "space:garden-home")])
+
+
 if __name__ == "__main__":
     unittest.main()

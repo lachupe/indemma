@@ -141,7 +141,17 @@ func run() -> void:
 	check(str(layout.space(&"house:test:garden").get("door_look", "")) == "garden" and str(layout.space(&"house:test:parlour").get("door_look", "")) == "house",
 		"the garden's door is a garden's gate, the parlour's a house's door")
 	var garden_record: Dictionary = layout.space(&"house:test:garden").duplicate(true)
-	garden_record["legend_garden"] = true
+	var front_frame: Variant = layout.frames.frame_of.get("3", null)
+	layout.frames.frame_of["3"] = &"space:fornost-erain"
+	LayoutPlacement.legend_garden(layout, garden_record)
+	if front_frame == null:
+		layout.frames.frame_of.erase("3")
+	else:
+		layout.frames.frame_of["3"] = front_frame
+	check(bool(garden_record.get("legend_garden", false)), "the layout's own rule marks the garden home in a town's look: %s" % [garden_record])
+	var parlour_record: Dictionary = layout.space(&"house:test:parlour").duplicate(true)
+	LayoutPlacement.legend_garden(layout, parlour_record)
+	check(not parlour_record.has("legend_garden"), "and leaves a house-look home unmarked")
 	var garden_root := Node3D.new()
 	var garden := LegendHouse.build(garden_root, map, overlay, garden_record, Transform3D.IDENTITY)
 	var garden_lids: Array = garden_root.get_children().filter(func(child: Node) -> bool: return child is MapRoof)

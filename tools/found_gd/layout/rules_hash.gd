@@ -14,7 +14,7 @@ const RULE_WORDS: Array[String] = ["space_rules_map.DEATH_FIRE", "space_rules_ma
 	"found_family.PERCH_WORDS", "found_family.CAVE_WORDS", "found_family.DEN_WORDS", "found_family.PATCH_WORDS", "found_family.BUILDING_WORDS",
 	"space_kind.VILLAGE_NAMES", "space_kind.TOWN_NAMES"]
 
-const RULES_VERSION: int = 15
+const RULES_VERSION: int = 16
 
 const RULES_CODE: String = "106fb07258599fbcedcc119cdaf548b0"
 
