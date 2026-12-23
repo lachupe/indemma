@@ -53,3 +53,7 @@ Blockers / unverified: the failure was not seen in a run
 - check: ground_audit_smoke
 - source: reviewer's two reports to the session Fix 1483 1462 tests, 2026-12-23 (first a hold at 4bc7da4bfa, met)
 - recorded_by: 831f49c8-e68b-4b24-ac67-fa1bd734af9f
+
+## Note 2026-12-23
+
+Cause: MapLayout._surface held the settled heights until the bake took them over; the rooms heights.json lists (rooms, fixed), without realised miniatures, take its place. Only --settled reached the line, so the default run was green. Second cause: GroundHeight.ground_under() answered 0 where the record has no g, which the bake leaves out when it equals the floor; it falls back to the floor now, as land_layout.py does. Branch fix/1483-1462-tests-1223 @ 63cdd82a67: 7 smokes green on the rented machine; with the old 0 planted ground_audit_smoke is red. The default run now calls settled_rooms() and moves one room's land by 1.0. No bake.
