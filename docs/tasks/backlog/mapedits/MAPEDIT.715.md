@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-714"
 request_id: "c186e84e4f2198ac48eaac7f3f7536d9"
 requested_at: "2026-11-14T10:18:32Z"
+implementers: ["849e01b1-de1d-4347-9b67-c973a29c7fbd", "mapedit-714"]
+stage: "in-progress"
+branch: "claude/mapedit-714-c7fc0c"
+worktree: "mapedit-714-c7fc0c"
+assignment: {"session": "849e01b1-de1d-4347-9b67-c973a29c7fbd", "name": "mapedit-714", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-714-c7fc0c", "branch": "claude/mapedit-714-c7fc0c", "started": "2026-12-23T19:51:31Z"}
 ---
 
 # MAPEDIT.715 — this room should be this battlement when we finish battlements
