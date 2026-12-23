@@ -52,3 +52,7 @@ Fast: shader_compile_smoke; warm_pick_smoke if a material changes. Deep: the pic
 Updated: 2026-12-22
 Next action: a worker of the Shaders track.
 Blockers / unverified: none
+
+## Note 2026-12-23
+
+2026-12-23: in land/shaders-nobake-1223 @ 24950b19b045ca0068cf96bba6973af3fcba9dbd (PLEASE LAND sent, gate 9 of 9). Ticket stays open: PERF.18 needs its GPU batch (18b-run.md); PERF.186 needs ns per pixel and the user's look. The user: 'Land everything you have', so the change lands before the pictures.
