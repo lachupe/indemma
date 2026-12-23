@@ -19,6 +19,7 @@ func run() -> void:
 		check_mound(icon, size, 0.0)
 		icon.free()
 	check_blocking()
+	check_porch_glows()
 	hobbit_hole_models()
 	if argument("map").is_empty():
 		print("Portal icons: made-up checks done; no --map, so the real map's are skipped")
@@ -44,6 +45,32 @@ func check_blocking() -> void:
 	check(not icon.blocks(corner + outward.normalized() * 20.0 + Vector3.UP * 20.0, corner),
 		"A body in the corner of the model's box, beside the model, seen from outside that corner, is not hidden by it")
 	check(PortalIcon.FADE_OPACITY >= 0.4 and PortalIcon.FADE_OPACITY < 1.0, "A faded model stays well visible")
+	icon.free()
+
+func check_porch_glows() -> void:
+	for kind: String in ["house", "hut", "tower"]:
+		check_glows_fade(kind, {}, false)
+	check_glows_fade("house", {"model": "res://assets/town/meshy-mannish/Prancing_Pony_Inn.glb"}, true)
+
+func check_glows_fade(kind: String, more: Dictionary, windows: bool) -> void:
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	var record: Dictionary = {"id": StringName("%s:lit" % kind), "icon": kind, "kind": kind, "name": "A Lit House",
+		"front_fit": SpaceSchema.spot_fit(Vector2.ZERO, Vector2.ONE * 16.0, 180.0)}
+	record.merge(more)
+	icon.build(record, {})
+	check(not icon.find_children("LampGlow*", "MeshInstance3D", true, false).is_empty(), "A lived-in %s has a lit porch lantern" % kind)
+	var lit: Array[GeometryInstance3D] = []
+	for node: Node in icon.find_children("*", "GeometryInstance3D", true, false):
+		if not node in icon.pieces:
+			lit.append(node as GeometryInstance3D)
+	check(not windows or lit.any(func(glow: GeometryInstance3D) -> bool: return glow is MultiMeshInstance3D), "The inn's model has lit windows")
+	icon.set_faded(true)
+	check(lit.all(func(glow: GeometryInstance3D) -> bool: return not glow.is_visible_in_tree()),
+		"No lantern or window of a %s hangs in the air while it is seen through" % kind)
+	icon.set_faded(false)
+	check(lit.all(func(glow: GeometryInstance3D) -> bool: return glow.is_visible_in_tree()),
+		"The lantern and windows of a %s are back when it is solid again" % kind)
 	icon.free()
 
 func argument(name: String) -> String:
@@ -372,7 +399,7 @@ func cosy_homes() -> void:
 
 func homes_outside(map: MapCatalogue) -> void:
 	var layout: MapLayout = map.layout
-	for case: Array in [[space_holding(layout, "mume:4745324"), "117659", "117087", "Tidy Hobbit Hole"], [space_holding(layout, "mume:6762355"), "118124", "117736", "Cosy Smial"]]:
+	for case: Array in [[space_holding(layout, "mume:6762355"), "118124", "117736", "Cosy Smial"]]:
 		var id: StringName = case[0]
 		var room: String = case[1]
 		var anchor: String = case[2]

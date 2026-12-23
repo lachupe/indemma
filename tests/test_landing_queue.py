@@ -24,7 +24,35 @@ class LandingQueue(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        self.addCleanup(self.end_the_watcher)
         self.queue = Path(self.tmp.name) / "landing-queue.txt"
+
+    @staticmethod
+    def state_and_parent(pid):
+        stat = package_status.read(f"/proc/{pid}/stat")
+        return stat.rsplit(") ", 1)[-1].split()[:2] if stat and ") " in stat else []
+
+    def end_the_watcher(self):
+        try:
+            pid, at = (Path(self.tmp.name) / "jobs" / "landing-hold.job").read_text().split()[:2]
+        except (OSError, ValueError):
+            return
+        if package_status.proc_start(pid) != at:
+            return
+        family = [int(pid)]
+        for each in family:
+            for entry in os.listdir("/proc"):
+                if entry.isdigit() and self.state_and_parent(entry)[1:] == [str(each)]:
+                    family.append(int(entry))
+        for each in reversed(family):
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(each, signal.SIGKILL)
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            if all(self.state_and_parent(each)[:1] in ([], ["Z"]) for each in family):
+                return
+            time.sleep(0.02)
+        self.fail(f"the watcher of the test and its children did not end: {family}")
 
     def quiet(self):
         return {"JOBS_DIR": str(Path(self.tmp.name) / "jobs"), "GODOT_SLOT_DIR": str(Path(self.tmp.name) / "slots"), "GODOT_SLOT_LOAD": "0",
@@ -71,9 +99,9 @@ class LandingQueue(unittest.TestCase):
         self.assertEqual(self.queue.read_text().splitlines(), ["m1 fix/a fix/d", "risky --alone feat/big"])
 
     def test_absorb_takes_every_waiting_line_but_the_alone_ones(self):
-        self.queue.write_text("m1115j --spec-order=/o.txt --specs-applied=/s.txt fix/doors fix/walls\nrisky --alone feat/big\nm1115k feat/causeway fix/doors\n")
+        self.queue.write_text("m1115j --spec-order=/o.txt fix/doors fix/walls\nrisky --alone feat/big\nm1115k feat/causeway fix/doors\n")
         said = self.run_tool("absorb", "--have=fix/walls")
-        self.assertEqual(said, ["from m1115j", "order /o.txt", "stated /s.txt", "branch fix/doors", "from m1115k", "branch feat/causeway"])
+        self.assertEqual(said, ["from m1115j", "order /o.txt", "branch fix/doors", "from m1115k", "branch feat/causeway"])
         self.assertEqual(self.queue.read_text(), "risky --alone feat/big\n")
 
     def wait_started(self):

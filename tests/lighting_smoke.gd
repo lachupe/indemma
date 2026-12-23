@@ -153,6 +153,7 @@ func run() -> void:
 	water_checks()
 	dark_sight_checks(lighting, catalogue, overlay)
 	gloom_checks(lighting, catalogue, overlay)
+	house_walk_checks(lighting, catalogue, overlay)
 	backdrop_checks(lighting, catalogue, overlay)
 	await shadow_checks(lighting, catalogue, overlay)
 	await atmosphere_checks(lighting, catalogue, overlay)
@@ -616,6 +617,55 @@ func gloom_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOv
 	check(float(dim["sun"]) < float(lit["sun"]) and float(dim["ambient"]) < float(lit["ambient"]), "under_trees: first person darker than from above")
 	lighting.enter(catalogue, overlay, "1", true)
 
+func house_look(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+	lighting.enter(catalogue, overlay, "1", true)
+	lighting.in_instance = false
+	settle_light(lighting)
+	lighting.enter(catalogue, overlay, id, true)
+	lighting.in_instance = true
+	settle_light(lighting)
+	return house_state(lighting)
+
+func house_state(lighting: MapLighting) -> Dictionary:
+	var state: Dictionary = {}
+	for key: String in ["background", "horizon", "exposure", "fog", "fog_color"]:
+		state[key] = lighting.current[key]
+	state["environment_background"] = lighting.environment.background_color
+	state["environment_fog"] = lighting.environment.fog_light_color
+	state["environment_density"] = lighting.environment.fog_density
+	return state
+
+func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var door: String = "20"
+	var closed: String = "3"
+	check(MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, door)
+		and not MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, closed),
+		"house: one roofed room has a door to the open and the other has none")
+	var direct: Dictionary = {door: house_look(lighting, catalogue, overlay, door), closed: house_look(lighting, catalogue, overlay, closed)}
+	check(differs_in_look(direct[door], direct[closed]), "house: the two rooms are lit differently when entered directly")
+	for way: Array in [[door, closed], [closed, door]]:
+		house_look(lighting, catalogue, overlay, way[0])
+		check(lighting.sky == BakedRooms.ROOFED, "house: room %s is roofed after entering it" % way[0])
+		lighting.enter(catalogue, overlay, way[1])
+		lighting.in_instance = true
+		check(lighting.sky == BakedRooms.ROOFED, "house: room %s is roofed after entering it" % way[1])
+		settle_light(lighting)
+		var walked: Dictionary = house_state(lighting)
+		for key: String in walked:
+			var same: bool = walked[key].is_equal_approx(direct[way[1]][key]) if walked[key] is Color \
+				else is_equal_approx(float(walked[key]), float(direct[way[1]][key]))
+			check(same, "house: walking from room %s to room %s leaves its own %s: %s of %s" % [way[0], way[1], key, walked[key], direct[way[1]][key]])
+	lighting.in_instance = false
+
+func differs_in_look(a: Dictionary, b: Dictionary) -> bool:
+	for key: String in ["background", "horizon", "exposure", "fog", "fog_color"]:
+		if a[key] is Color:
+			if not (a[key] as Color).is_equal_approx(b[key]):
+				return true
+		elif not is_equal_approx(float(a[key]), float(b[key])):
+			return true
+	return false
+
 func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for written: Array in [[CaveLight.BACKDROP, CaveLight.BACKDROP_SHARE, "backdrop"],
 			[CaveLight.VOID, CaveLight.BACKDROP_SHARE * CaveLight.VOID_SHARE, "void"],
@@ -1004,6 +1054,53 @@ func rock_light(lighting: MapLighting) -> float:
 	return lighting.sun.light_energy if lighting.sun.light_cull_mask & RenderLayers.ROCK_LAYER else lighting.rock_sun.light_energy
 
 
+func outside_light(lighting: MapLighting) -> float:
+	return lighting.sun.light_energy + lighting.open_sun_light.light_energy
+
+
+func house_day_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var house: String = "20"
+	var clear_hours: Dictionary = lighting.hours.duplicate()
+	var clear_mix: Dictionary = lighting.mix.duplicate()
+	for state: Array in [["a clear noon", 1.0, 0.0, 0.0], ["a full moon", 0.0, 1.0, 0.0], ["dusk", 0.5, 0.0, 0.0], ["rain at noon", 1.0, 0.0, 0.8]]:
+		lighting.hours["daylight"] = state[1]
+		lighting.hours["moon"] = state[2]
+		lighting.mix["cloud"] = state[3]
+		lighting.enter(catalogue, overlay, "31", true)
+		var open_air: float = lighting.sun.light_energy
+		lighting.enter(catalogue, overlay, house, true)
+		var own_sun: float = lighting.sun.light_energy
+		var own_fill: float = lighting.environment.ambient_light_energy
+		lighting.in_instance = true
+		lighting.snap(lighting.sky)
+		check(open_air > 0.1 and absf(outside_light(lighting) - open_air) < open_air * 0.05,
+			"house: at %s the land outside is as bright as standing in it: %.2f of %.2f" % [state[0], outside_light(lighting), open_air])
+		check(is_equal_approx(lighting.sun.light_energy, own_sun) and is_equal_approx(lighting.environment.ambient_light_energy, own_fill)
+			and own_sun < open_air * 0.5 and lighting.open_sun_light.light_cull_mask == RenderLayers.OUTSIDE_LAYER,
+			"house: at %s the room keeps its own light: %.2f of %.2f" % [state[0], lighting.sun.light_energy, own_sun])
+		lighting.in_instance = false
+	lighting.hours = clear_hours
+	lighting.mix = clear_mix
+	settle_light(lighting)
+	lighting.enter(catalogue, overlay, "31", true)
+	var day: float = lighting.sun.light_energy
+	for way: Array in [["31", house, true], [house, "31", false]]:
+		lighting.enter(catalogue, overlay, str(way[0]), true)
+		lighting.in_instance = not bool(way[2])
+		lighting.snap(lighting.sky)
+		var seen: float = outside_light(lighting)
+		var step: float = 0.0
+		lighting.enter(catalogue, overlay, str(way[1]))
+		lighting.in_instance = bool(way[2])
+		for frame: int in range(120):
+			lighting.advance(1.0 / 60.0)
+			step = maxf(step, absf(outside_light(lighting) - seen))
+			seen = outside_light(lighting)
+		check(step < day * 0.1 and absf(seen - day) < day * 0.05,
+			"house: walking %s the land outside never jumps: %.3f of %.2f, and ends at %.2f" % ["in" if bool(way[2]) else "out", step, day, seen])
+	lighting.in_instance = false
+
+
 func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var plain: float = float(MapLighting.SKIES[BakedRooms.OPEN]["sun"]) * RenderPath.sun_gain()
 	GraphicsSettings.set_live_atmosphere("enhanced")
@@ -1063,6 +1160,7 @@ func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 			ambient = lighting.environment.ambient_light_energy
 		check(sun_step < day * 0.1 and rock_step < day * 0.1 and fill_step < fill * 0.1,
 			"day: walking from %s to %s the light eases and never jumps: sun %.3f and rock %.3f of %.2f, fill %.3f of %.2f" % [way[0], way[1], sun_step, rock_step, day, fill_step, fill])
+	house_day_checks(lighting, catalogue, overlay)
 	lighting.bind(null, null)
 	clock.free()
 	GraphicsSettings.set_live_atmosphere("classic")

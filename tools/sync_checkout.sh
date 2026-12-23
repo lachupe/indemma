@@ -7,6 +7,7 @@
 #
 #   --to=REV      first move to REV: `git merge --ff-only` on a branch, `git checkout --detach` on a detached HEAD
 #                 (nothing when HEAD is REV already). Without it the checkout stays where it is.
+#   --guard=DIR   only ask: exit 75 when a game or the editor runs from DIR, else 0; nothing moves (land.sh before it moves the shared checkout)
 #   --from=REV    the commit the checkout was at before (a merge made HEAD move: land.sh passes its pre-merge HEAD);
 #                 default, the HEAD before --to. With neither, nothing is known to be unchanged: every step runs.
 #   --local       the store pull reads only this machine's store checkout (no fetch from GitHub)
@@ -20,15 +21,16 @@
 # (./run.sh --headless --import under .godot/import.lock and godot_slot.sh --exclusive) when the diff holds an asset, the
 # store record, native/ or an .import file. The asset pattern lives here and nowhere else. Exit 1 when the move, the pull
 # or a foreground import failed ("NOT FINISHED": the tests that need those files would fail for another reason), 75 when
-# the import found no Godot slot (neither pass nor failure), else 0.
+# the import found no Godot slot or a game runs from this checkout and --to would move it (neither pass nor failure), else 0.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-to="" from="" local_pull=0 import=1 background=0 workflow=0
+to="" from="" guard="" local_pull=0 import=1 background=0 workflow=0
 for argument in "$@"; do
   case "$argument" in
     --to=*) to="${argument#--to=}" ;;
     --from=*) from="${argument#--from=}" ;;
+    --guard=*) guard="${argument#--guard=}" ;;
     --local) local_pull=1 ;;
     --no-import) import=0 ;;
     --background) background=1 ;;
@@ -42,14 +44,40 @@ status=0
 # Files Godot imports (and the store record, native/, .import files): a diff that holds one needs the pull/import.
 asset_re='\.(glb|gltf|fbx|obj|blend|png|jpg|jpeg|webp|svg|wav|ogg|mp3|ttf|otf)$|^data/store\.json$|^native/|\.import$'
 
+game_runs_here() {
+  local process name arguments here dir="$1"
+  here="$(cd "$dir" && pwd -P)"
+  for process in /proc/[0-9]*; do
+    [[ -O "$process" ]] || continue
+    { name="$(< "$process/comm")"; } 2>/dev/null || continue
+    case "$name" in godot_slot*) continue ;; Godot*|godot*) ;; *) continue ;; esac
+    arguments=(); mapfile -d '' -t arguments 2>/dev/null < "$process/cmdline" || continue
+    [[ " ${arguments[*]} " == *" --headless "* ]] && continue
+    [[ "$(readlink "$process/cwd" 2>/dev/null)" == "$here" ]] && return 0
+    [[ " ${arguments[*]} " == *" --path $dir "* || " ${arguments[*]} " == *" --path $here "* ]] && return 0
+  done
+  return 1
+}
+
+refuse_while_game_runs() {
+  game_runs_here "$1" || return 0
+  say "a game or the editor runs from this checkout: close it, then run this again (moving the code under it breaks it) NOT FINISHED" >&2
+  return 75
+}
+
+if [[ -n "$guard" ]]; then
+  refuse_while_game_runs "$guard"
+  exit $?
+fi
+
 if [[ -n "$to" ]]; then
   target="$(git rev-parse --verify -q "$to^{commit}")" || { say "cannot resolve $to" >&2; exit 1; }
   [[ -n "$from" ]] || from="$(git rev-parse HEAD)"
   if [[ "$target" != "$(git rev-parse HEAD)" ]]; then
-    # The importer rewrites *.import files and writes a .uid beside each new script: put them back / out of the way.
+    refuse_while_game_runs "$PWD" || exit 75
     git checkout -q -- ':(glob)**/*.import' 2>/dev/null
-    comm -12 <(git ls-files --others --exclude-standard -- '*.uid' | sort) \
-             <(git ls-tree -r --name-only "$target" | grep '\.uid$' | sort) | xargs -r rm -f --
+    LC_ALL=C comm -12 <(git ls-files --others --exclude-standard -- '*.uid' | LC_ALL=C sort) \
+             <(git ls-tree -r --name-only "$target" | grep '\.uid$' | LC_ALL=C sort) | xargs -r rm -f --
     if git symbolic-ref -q HEAD > /dev/null; then move=(git merge -q --ff-only "$target"); else move=(git checkout -q --detach "$target"); fi
     if "${move[@]}"; then say "at $(git rev-parse --short HEAD) (from $(git rev-parse --short "$from"))"
     else say "could not move to $(git rev-parse --short "$target") (changes in the way?) NOT FINISHED" >&2; exit 1; fi
@@ -64,7 +92,7 @@ if [[ -n "$from" ]]; then
 else
   changed=(); known=0
 fi
-matches() { (( ! known )) && return 0; printf '%s\n' "${changed[@]}" | grep -q -E "$1"; }
+matches() { (( ! known )) && return 0; grep -q -E "$1" <(printf '%s\n' "${changed[@]}"); }
 
 if (( workflow && ! local_pull )) && [[ -e ../.indemma-workflow/.git && -f tools/workspace_links.py ]] && matches '^\.(claude|agents|codex)/'; then
   python3 tools/workspace_links.py --workspace=.. --advance || say "the workflow checkout or a workspace link did not follow (its line above)" >&2
@@ -178,7 +206,14 @@ fi
 
 if [[ -f tools/native_libs.py ]]; then
   restore=(python3 tools/native_libs.py restore); matches '^native/' || restore+=(--no-build)
-  "${restore[@]}" > /dev/null 2>&1 && say "native libraries in place" || { say "native libraries: restore reported an error (the GDScript fallback is used)" >&2; }
+  if ! restored="$("${restore[@]}" 2>&1)"; then
+    printf '%s\n' "$restored" | tail -n 20 >&2
+    say "native libraries: restore reported an error (above; the GDScript fallback is used)" >&2
+  elif absent="$(grep '^native: no ' <<< "$restored")"; then
+    while IFS= read -r line; do say "native libraries: ${line#native: }"; done <<< "$absent"
+  else
+    say "native libraries in place"
+  fi
 fi
 
 if (( import )) && { matches "$asset_re" || classes_changed; }; then

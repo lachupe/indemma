@@ -9,6 +9,7 @@ const BRIEF_MOST: int = 160
 const PAYLOAD_MOST: int = 4000
 const FOUND_MOST: int = 60
 const NODES_A_FRAME: int = 2000
+const SLOW_NOTED_EVERY_MSEC: int = 1000
 const PHRASE_LEAST: int = 4
 const NAME_LEAST: int = 3
 const QUOTED_DEEP: int = 4
@@ -26,6 +27,7 @@ var error_ring: ErrorRing
 var record := InspectorRecord.new()
 var followed: PackedStringArray = []
 var by_hand: bool = false
+var session_attached: bool = false
 var recording: bool = false
 var words: Dictionary[String, Callable] = {}
 var _wanted_by: Dictionary[StringName, bool] = {}
@@ -40,6 +42,10 @@ var _worst_usec: int = 0
 var _all_usec: int = 0
 var _all_frames: int = 0
 var _slow_frame: int = -1
+var _held_frame: Dictionary = {}
+var _held_usec: int = 0
+var _held_since_msec: int = 0
+var _left_out: int = 0
 
 func _init(contexts: Contexts) -> void:
 	ports = contexts
@@ -111,6 +117,7 @@ func start_recording(wanted: bool, by: StringName) -> void:
 	_all_usec = 0
 	_all_frames = 0
 	_open = {}
+	forget_slow_frame()
 	if on:
 		_before = state().duplicate(true)
 		shown()
@@ -181,14 +188,38 @@ func settle() -> void:
 	tell("core" if told.has("package") else "engine", told)
 
 func note_slow_frame() -> void:
+	var now: int = Time.get_ticks_msec()
 	var budget: FrameBudget = FrameBudget.shared()
-	if budget == null or budget.last_frame.is_empty():
+	if budget != null and not budget.last_frame.is_empty():
+		var frame: int = Engine.get_process_frames()
+		var usec: int = budget.last_frame.get("frame_usec", 0)
+		if usec > budget.long_frame_usec() and frame != _slow_frame:
+			_slow_frame = frame
+			keep_slow_frame(usec, budget.last_frame, now)
+	tell_slow_frame(now)
+
+func keep_slow_frame(usec: int, frame: Dictionary, now_msec: int) -> void:
+	if _held_frame.is_empty():
+		_held_since_msec = now_msec
+	else:
+		_left_out += 1
+	if usec > _held_usec:
+		_held_usec = usec
+		_held_frame = frame
+
+func tell_slow_frame(now_msec: int) -> void:
+	if _held_frame.is_empty() or not (session_attached or now_msec - _held_since_msec >= SLOW_NOTED_EVERY_MSEC):
 		return
-	var frame: int = Engine.get_process_frames()
-	var usec: int = budget.last_frame.get("frame_usec", 0)
-	if usec > budget.long_frame_usec() and frame != _slow_frame:
-		_slow_frame = frame
-		tell("frame", {"ms": snappedf(usec / 1000.0, 0.1), "frame": plain(budget.last_frame, 3)})
+	var told: Dictionary = {"ms": snappedf(_held_usec / 1000.0, 0.1), "frame": plain(_held_frame, 3)}
+	if _left_out > 0:
+		told["left_out"] = _left_out
+	forget_slow_frame()
+	tell("frame", told)
+
+func forget_slow_frame() -> void:
+	_held_frame = {}
+	_held_usec = 0
+	_left_out = 0
 
 func tell(who: String, what: Dictionary) -> void:
 	var clean: Dictionary = masked(what)
@@ -424,7 +455,7 @@ static func barred_by(at: Variant) -> String:
 	if not is_object(at):
 		return ""
 	var object: Object = at
-	if object is Inspector or object is InspectorAttach or object is InspectorRecord:
+	if object is Inspector or object is GameHands or object is ClientPort or object is InspectorRecord:
 		return "the inspector itself cannot be changed from inside"
 	if object is ClientScripts:
 		return "Player scripts are switched by the player alone"

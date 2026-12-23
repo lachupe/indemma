@@ -56,7 +56,7 @@ static func frontage(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 	var street := HouseKitCrown.street_widths(view.id) if view.terrain == "CITY" else Vector4.ZERO
 	for side: int in Grid.SIDES.size():
 		var neighbours := layout.beside(view.id, side)
-		var face := HouseDoor.entry_face(catalogue, view.id, Grid.SIDES[side])
+		var face := HouseDoor.known_face(catalogue, view.id, Grid.SIDES[side])
 		var target := TypedRead.text(face, "far")
 		if street.y > 0.0:
 			var access := doorway(StreetDressing.way_on(catalogue, view.id, side), side, rect.size)
@@ -124,6 +124,8 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 		node.material_override = ground_material(view.catalogue_of(), str(batch["key"]), params, yard)
 		DrawReach.none(node)
 		node.visible = not bool(record.get("hidden", false)) and not view.has_meta(CaveRoomField.META)
+		for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
+			told.connect(view.floor_changed.emit)
 		RoomGroundFrame.ground_node(view).add_child(node)
 
 static func ground_mesh(batch: Dictionary, plans: RoomPlans) -> ArrayMesh:

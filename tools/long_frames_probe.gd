@@ -15,7 +15,7 @@ extends SceneTree
 #
 # Off screen, for the renderer's part too (never on the user's screen):
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --rendering-method mobile --script tools/long_frames_probe.gd -- --map=...
 #
 # --route: rooms walked to in turn and back ("a>b>c", several separated by commas), in place of --places: the rooms

@@ -137,10 +137,12 @@ class GroundAt(unittest.TestCase):
 
 
 class Shells(unittest.TestCase):
-    def test_no_shell_file_owns_nothing(self):
-        catalogue, overlay, layout = made({"a": room("a", 0, 0, "CAVERN")})
-        self.assertFalse(map_elevation.shell_owns(view_of(catalogue, overlay, layout), "a"))
-        self.assertEqual(catalogue.meta["cave_shells"].owned, {})
+    def test_the_shell_owns_the_rooms_its_record_names_and_none_without_one(self):
+        catalogue, overlay, layout = made({"a": room("a", 0, 0, "CAVERN"), "b": room("b", 1, 0, "CAVERN")})
+        view = view_of(catalogue, overlay, layout)
+        self.assertFalse(map_elevation.shell_owns(view, "a"))
+        catalogue.meta["cave_shells"] = {"a": True}
+        self.assertEqual([map_elevation.shell_owns(view, rid) for rid in ("a", "b")], [True, False])
 
 
 if __name__ == "__main__":

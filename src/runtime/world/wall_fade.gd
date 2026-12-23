@@ -34,6 +34,9 @@ var over_rooms: Dictionary[String, bool] = {}
 var cut_rooms: Dictionary[String, float] = {}
 var _cut_views: Dictionary[int, Vector2] = {}
 var _cut_spaces: Dictionary[int, float] = {}
+var _cuts_for: Array = []
+var _decks_for: Array = []
+var _decks: Array[String] = []
 const STOREY_UNCUT: float = 1.0e6
 const STOREY_CUT_MARGIN: float = 0.05
 
@@ -59,7 +62,6 @@ var _fade_moving: Array = []
 var _fade_seen: Array = []
 var _fade_frame: int = 0
 var _fade_focus := Vector3.ZERO
-## The lids were last looked at (update_roofs()) for this fade pass, room and change of the lids (WindowRoofs.roof_changes).
 var _roofs_for: Array = []
 var _spaces_for: Array[int] = []
 
@@ -73,9 +75,11 @@ var faded_rooms: Dictionary[String, int] = {}
 ## The rooms a kit wall of the bake's is faded of (SideKitDraw.fade()), by how many: their lids fade too (WindowRoofs.walls_faded()).
 var kit_faded_rooms: Dictionary = {}
 
-## A kit wall of the bake's faded or came back (SideDraw): the lids are looked at again on the next pass.
+var kit_fades: int = 0
+
 func kit_walls_changed() -> void:
-	roofing.roof_changes += 1
+	kit_fades += 1
+
 var _fade_planes: Array[Plane] = []
 var _fade_eye := Vector3.ZERO
 var _fade_forward := Vector3.FORWARD
@@ -93,6 +97,7 @@ func forget_covers() -> void:
 	cut_rooms = {}
 	_cut_views = {}
 	_cut_spaces = {}
+	_cuts_for = []
 
 ## The rooms seen through over the body and the roof taken off, by instance (0 for no roof).
 func covers() -> Array[int]:
@@ -104,6 +109,7 @@ func covers() -> Array[int]:
 func release(view: MapRoomView) -> void:
 	_faded_decks.erase(view.get_instance_id())
 	_cut_views.erase(view.get_instance_id())
+	_cuts_for = []
 	if _tree_inside == view.get_instance_id():
 		_tree_inside = 0
 	if _trunk_inside == view.get_instance_id():
@@ -186,7 +192,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		_fade_fresh.clear()
 	update_bridge()
 	update_storey_cuts()
-	var lids_for: Array = [_fade_pass, window.current, roofing.roof_changes, roofing.roofs.size(), over_rooms.hash()]
+	var lids_for: Array = [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_rooms.hash()]
 	window.budget.open(MapWindow.WALLS_LIDS)
 	if lids_for != _roofs_for:
 		_roofs_for = lids_for
@@ -255,6 +261,7 @@ func fade_room(id: String, view: MapRoomView, camera: Camera3D, focus: Vector3) 
 	var vid: int = view.get_instance_id()
 	if _cut_views.has(vid):
 		_cut_views[vid] = Vector2(STOREY_UNCUT, -1.0)
+		_cuts_for = []
 	if view.any_wall_faded():
 		faded_rooms[id] = view.get_instance_id()
 	elif was_faded:
@@ -294,7 +301,7 @@ func update_bridge() -> void:
 	var next_over: Dictionary[String, bool] = {}
 	var catalogue: MapCatalogue = window.catalogue
 	if catalogue != null and not window.current.is_empty() and catalogue.layout.rooms.has(window.current):
-		for id: String in decks_over(catalogue.layout, window.current, window.shown_storey(window.current)):
+		for id: String in decks_now(catalogue.layout):
 			next_over[id] = true
 			var view: MapRoomView = window.views.get(id) as MapRoomView
 			if view != null:
@@ -320,8 +327,24 @@ func update_bridge() -> void:
 		view.set_meta("deck_faded", true)
 		_faded_decks[id] = view.rung
 
+func decks_now(layout: MapLayout) -> Array[String]:
+	var seen: Array = [layout.get_instance_id(), layout.version, layout.places.version, window.current]
+	if seen != _decks_for:
+		_decks_for = seen
+		_decks = decks_over(layout, window.current, window.shown_storey(window.current))
+	return _decks
+
 func update_storey_cuts() -> void:
 	var catalogue: MapCatalogue = window.catalogue
+	var seen: Array = [window.views_serial, window.global_position]
+	if catalogue != null:
+		seen.append_array([catalogue.layout.get_instance_id(), catalogue.layout.version, catalogue.layout.places.version])
+	if seen != _cuts_for:
+		_cuts_for = seen
+		cut_views(catalogue)
+	cut_spaces()
+
+func cut_views(catalogue: MapCatalogue) -> void:
 	var cuts: Dictionary[String, float] = {}
 	if catalogue != null:
 		cuts = storey_cuts(catalogue.layout, window.views)
@@ -347,6 +370,9 @@ func update_storey_cuts() -> void:
 			apply_storey_cut(view, state.x)
 			view.set_meta("storey_cut", true)
 			_cut_views[vid] = state
+
+func cut_spaces() -> void:
+	var cuts: Dictionary[String, float] = cut_rooms
 	var wanted_spaces: Dictionary[int, float] = {}
 	if local_spaces != null and not cuts.is_empty():
 		for root: LocalSpaceRoot in local_spaces.space_roots.values():

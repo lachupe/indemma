@@ -6,294 +6,294 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
-## 2026-12-23 — #inspect shows what the client knows (#inspect state, #inspect errors), and scripts can read it and listen to it.
+## 2026-12-23 — Seen from inside a house through an open door, the land outside is as bright as when you stand in it.
 
-## 2026-12-23 — The stone arch that stood alone in front of Forlond, Harlond and Ost-in-Edhil is gone; the city's own gate shows.
+## 2026-12-23 — The check of landed tickets sees changed particles, ground cover, mist, light, land, water and cave rock.
 
-## 2026-12-23 — Settings has a Developer page: one switch, Developer options, opens the map overlay, sky preview and tools there instead of in the game menu.
+## 2026-12-23 — The sky now lightens faintly for a while before dawn and after dusk.
 
-## 2026-12-23 — Switching the developer options off also ends a sky, weather or ground preview chosen on the Developer page.
+## 2026-12-23 — Refresh skills, shop and examine reads are no longer lost when the game answers quickly.
 
-## 2026-12-23 — Cave walls are cheaper to draw: moss, crust, crystal and the other coats are worked out only where they show, with the same pictures.
+## 2026-12-23 — Assist is disabled while no group leader is known and sends nothing, instead of naming or sending an order to a guessed member.
 
-## 2026-12-23 — Cave walls where two kinds of stone meet are read the same way on every graphics chip, so no thin lines can show there; the grain of the stone shifts very slightly.
+## 2026-12-23 — The closed character sheet is no longer redrawn every second.
 
-## 2026-12-23 — Water is cheaper to draw: waves are worked out only where they reach the picture, with the same look.
+## 2026-12-23 — A release build no longer stops on leftover display locks or library stamps.
 
-## 2026-12-23 — The inventory and shop windows never sell, drop, give or wield another thing of the same word after your inventory changed: such things wait until the list is read again, everything else works on.
+## 2026-12-23 — After you put something into a container or put on a ring, the inventory window never takes out or off another thing of the same word: it waits until the list is read again.
 
-## 2026-12-23 — With two waterskins, each Fill at a well fills its own.
+## 2026-12-23 — A lantern's glow no longer hangs in the air as a white ball when the building in front of you turns see-through.
 
-## 2026-12-23 — No button acts on the wrong one of two things that share a word: they wait a moment while the window says it reads your inventory again, and a thing with a word of its own keeps working, in a fight too.
+## 2026-12-23 — The crack in the bank under Tharbad's stone bridge can be seen again.
 
-## 2026-12-23 — In a shop's Yours tab, Offer and Sell always act on the same item, and the Sell button names it with the keeper's price.
+## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
 
-## 2026-12-23 — Editing a rule in Edit Line Fate never loses it: a failed save leaves the old rule working, and an edit keeps the rule's label, its on or off state, a mark's part and the file it stands in.
+## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
 
-## 2026-12-23 — Reset bindings says whose keys go and which files it kept, and editing a switched-off reaction leaves it off.
+## 2026-12-23 — The capture tool's own test now checks hidden layers in the very frames a picture is drawn from.
 
-## 2026-12-23 — An alias, key, list or button you change takes effect even when an included file has one of the same name.
+## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
 
-## 2026-12-23 — A rules file cut short or locked by another program no longer costs you your rules; what stood before is kept as .bak.
+## 2026-12-23 — The capture tool's own test now checks hidden layers in the very frames a picture is drawn from.
 
-## 2026-12-23 — #slot 13 to #slot 24 press the commands row, and switching an action off works when an included file holds it.
+## 2026-12-23 — A still view no longer lays out its words and held sizes again in every frame.
 
-## 2026-12-23 — Changing many rules at once no longer holds the picture, and a rules file edited outside the game meanwhile keeps its lines.
+## 2026-12-23 — Creatures are heard when they turn on you and now and then nearby, and arrows are heard in flight.
 
-## 2026-12-23 — Quick buttons saved for a place keep their number, change in the right file, and text from the game can no longer pass as an option of #quick or #unquick.
+## 2026-12-23 — `#drive` works the client from its command line: press a button, a key, take a picture, hold the link. A tool that connects as another client may ask the same; the separate way in behind the developer options is gone.
 
-## 2026-12-23 — Sums with decimals, timers across sleep and rules on partial game data now do what the manual says.
+## 2026-12-23 — The first start prepares the room floors in much less time and memory.
 
-## 2026-12-23 — Keys that open a window also work while the inventory or the character sheet is open.
+## 2026-12-23 — New sounds: items, coins, eating, drinking, doors, locks and thunder are heard, and more places, creatures and weather have their own sound.
 
-## 2026-12-23 — Your own keys, aliases and actions are never replaced without a kept copy, and edits in a text editor survive the game's saves.
+## 2026-12-23 — Twenty of Bree's larger houses, the Bazaar and the Armour Shop among them, stand with their planned walls and roofs again.
 
-## 2026-12-23 — `#reaction` also moves or switches off the Combat and Group tabs' lines and the notices of creatures, scouting and the link; a Log line you move leaves the Log.
+## 2026-12-23 — The shader warm-up is no longer cut off after five minutes while it is still compiling.
 
-## 2026-12-23 — A slot can be an action's on/off switch (#slot 2 Idle=#action !idle), and an action can change what a slot holds while its key stays the same.
+## 2026-12-23 — The shader warm-up always runs before play. Only the launcher can turn it off, and a start that was stopped in it no longer switches it off for good.
 
-## 2026-12-23 — Every window has a name: `#window NAME` opens or closes it, `#window NAME on` or `off` does one of the two, `#window` alone lists them, and Tab completes the name.
+## 2026-12-23 — Another text client on the same computer can connect to the running game (Settings, Connection & Proxy, off as shipped), and MMapper commands such as _open north and _timer countdown can be switched on there.
 
-## 2026-12-23 — `#reaction` moves, silences or switches off what the client shows and sounds by itself, group calls too, and a right click on a Log line sets its level.
+## 2026-12-23 — Updating a development checkout no longer skips its native libraries after a large update, and does not move the code under a running game.
 
-## 2026-12-23 — Your rules can now decide, count and wait: #if and #else, #var n=($n + 1), and the timers #in and #at.
+## 2026-12-23 — The Mobile renderer no longer fails a draw every frame of the shader warm-up when the render scale is below 100 %.
 
-## 2026-12-23 — Your first character is asked how to set up keys and aliases, a click on a profile changes its starter, and Client Settings shows which file each line comes from.
+## 2026-12-23 — Coming to a room with a wall painting no longer has to prepare its drawing during play.
 
-## 2026-12-23 — Save a quick button for a room, a mob or an item with #quick -room, -mob or -item; it shows only there, and a few rooms with levers and chains have one as shipped.
+## 2026-12-23 — A camera left far out over the open world comes back just as far out at the next start.
 
-## 2026-12-23 — New #event rules run your commands when your target or room changes, the link drops or MUME sends a package (#help events lists the names).
+## 2026-12-23 — A rock face beside a room by a building now meets the floor drawn there, however soon the room is built.
 
-## 2026-12-23 — #loadmap FOLDER plays another map folder again; #gd says why it stopped when it has no value
+## 2026-12-23 — Props built in code (bread shelves, key racks, baskets, cauldrons, hearths) use far fewer triangles.
 
-## 2026-12-23 — A landing package that finds no Godot slot or memory says so instead of "tests failed", keeps every branch and its bake, and holds the landing queue until there is room.
+## 2026-12-23 — Props built in code (bread shelves, key racks, baskets, cauldrons, hearths) use far fewer triangles.
 
-## 2026-12-23 — The room card names a missing thing that stands on the same side as a drawn one, and its Drawn and Missing lines follow the world as it is baked now.
+## 2026-12-23 — Props built in code (bread shelves, key racks, baskets, cauldrons, hearths) use far fewer triangles.
 
-## 2026-12-23 — Every shader the game draws, houses included, is compiled before you enter, a first start compiles only the terrain lighting you chose, and a release fails its check when one of our shaders is not precompiled.
+## 2026-12-23 — Props built in code (bread shelves, key racks, baskets, cauldrons, hearths) use far fewer triangles.
 
-## 2026-12-23 — Fewer stutters the first time a portrait is drawn, and on Mobile the first time glow, a lower render scale or a reflecting water appears.
+## 2026-12-23 — Props built in code (bread shelves, key racks, baskets, cauldrons, hearths) use far fewer triangles.
 
-## 2026-12-23 — A first start compiles only the outdoor land it draws, and the first change of water, atmosphere or terrain lighting after a start now waits for its shaders
+## 2026-12-23 — Walls you are standing among are no longer thrown away and built again, which stopped the game for a moment.
 
-## 2026-12-23 — A first start compiles only the outdoor land it draws, not both (about 12 s less compile work on a cold start)
+## 2026-12-23 — A prop seen for the first time no longer stops the game to measure its shape; Loading measures them, about half a second longer.
 
-## 2026-12-23 — The first start no longer compiles our own shaders: the release now bakes every one of them for Forward+ and Mobile.
+## 2026-12-23 — A new quick text check (tools/text_check.py) names lint, layer, path, uid, tier, fact and architecture faults in seconds, before the gate.
 
-## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+## 2026-12-23 — tools/readings_skies.py no longer drops rooms silently when regenerating the skies; it refuses and names them.
 
-## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+## 2026-12-23 — Bushes of the ground cover keep their leafy shape when you look at them from near by, instead of turning into a few huge flat leaves.
 
-## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+## 2026-12-23 — The first look at a prop in a town no longer stops the game for a moment.
 
-## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+## 2026-12-23 — The land's still sea, shore surf and the mottle on bare ground are drawn on one fixed clock: no more jumps at the edges between land pieces, no shift when a piece is redrawn, one pattern with the far land beyond, and no doubled crests or mottle where the near land fades into the far.
 
-## 2026-12-23 — Hidden, your character is a little see-through; others who sneak in or out walk crouched and faded.
+## 2026-12-23 — The poor blackthorn, hawthorn and wild rose bushes are gone; hazel, juniper and bilberry stand in their places.
 
-## 2026-12-22 — Bash, backstab, sneak, hide, search and the other delayed skills have their own poses and sounds, begun and ended by the game's lines: a backstab circles behind its victim, corrupt and create focus play in stages. No cast ring for skills.
+## 2026-12-23 — Barns, stables and the insides of trees are drawn with timber or living-wood walls instead of the town's stone.
 
-## 2026-12-22 — With the developer options on, a session on the same computer can look into the running game and act in it. A sign and a line in the terminal show it; with the options off nothing is recorded and nobody can attach.
+## 2026-12-23 — A legend home beside a room two cells long now gets its house on the first free ground beyond it.
 
-## 2026-12-22 — The key hints also appear at a low frame rate in a fight, while effects count their seconds.
+## 2026-12-23 — The two red barns of Fornost wear a muted red instead of terracotta.
 
-## 2026-12-22 — Holding Alt lays the key hints out over a few frames instead of in one, and a slot's hint no longer repeats the key its corner shows.
+## 2026-12-23 — A house with half its roof gone keeps its lid until its holes can be drawn, and a ruined room whose words see a ceiling keeps its roof.
 
-## 2026-12-22 — Key hints on Alt no longer overlap or cover other text, and the icons at the lower right show their name and current key.
+## 2026-12-23 — Things in the rooms under Tharbad's north gate tower keep out of its walls, and it turns see-through only when it really stands before you.
 
-## 2026-12-22 — The board's ticket summary shows Performance tickets again beside Bake.
+## 2026-12-23 — Tharbad's north gate tower stands in the line of the city wall, which meets it on both sides, and the loose low walls outside the gate are gone.
 
-## 2026-12-22 — On clear days the daylight is brighter: a stronger sun and a slightly stronger fill in the Enhanced atmosphere. Night, dusk, rain and snow stay as they were, and the light eases when you step under a roof or into a cave.
+## 2026-12-23 — Under a broken roof a heap of fallen timber lies on the floor.
 
-## 2026-12-22 — The leftover second copy of the model usage adder is deleted.
+## 2026-12-23 — The map rules describe how broken roofs are read and drawn.
 
-## 2026-12-22 — The item stats importer no longer sends an email address to the wiki.
+## 2026-12-23 — With Discovery on, the holes of a broken roof are shut by a dark board until every room under it has been visited.
 
-## 2026-12-22 — A creature of a kind not seen before no longer stops the game for a moment while its body is made ready.
+## 2026-12-23 — Broken roofs of generated houses show their holes, rafters and torn edges, and a roof half gone keeps one gable.
 
-## 2026-12-22 — Checks before landing now stop new code that would compile a shader during play: base materials, global render features and shader files outside src/ must go through their owners.
+## 2026-12-23 — A house whose room text says its roof has holes, is half gone or has fallen in is read as such, and one without a roof no longer gets a solid lid.
 
-## 2026-12-22 — A ticket with work in both the game and the shared C++ libraries closes only once the game's part has landed and been reviewed.
+## 2026-12-23 — The north gate of Tharbad is a full-size gate tower with a timber double gate in its passage, and the city wall joins it on both sides.
 
-## 2026-12-22 — Moving a thing from a bag straight to where you wear it no longer takes another thing of the same name when your inventory was cut short at the pager.
+## 2026-12-23 — A gate tower turns see-through while your character stands in it or behind it, and planks and bars close its passage round the doors.
 
-## 2026-12-22 — A shop no longer waits for ever for what you carry when that list was cut short at the pager.
+## 2026-12-23 — The hobbit home north of the Tranquil Grassy Park in Bree stands in a grassy hill one room wide with its door in the front wall, instead of a tiny cottage.
 
-## 2026-12-22 — Tickets for the shared C++ libraries can close on those libraries' own tests, and the ticket tools find a player request's stored camera however they are started.
+## 2026-12-23 — Preparing the walls' facts at start takes about 570 MB less memory.
 
-## 2026-12-22 — Leaving MUME's pager in the middle of a listing no longer empties your equipment, inventory or effects.
+## 2026-12-23 — A finished house in Bree closes each corner with a post from floor to wall top, also while Discovery hides the street beside it.
 
-## 2026-12-22 — A new material made outside the material library, a screen-wide graphics feature switched outside its owners, or a shader outside the game's shader folders now fails the contract check, naming the file and line, so none can compile in play unnoticed.
+## 2026-12-23 — House corners beside a wall the street lays have one post, never two standing in each other.
 
-## 2026-12-22 — A group tell floats over the world once instead of twice.
+## 2026-12-23 — House corners beside a wall the street lays are closed with a post, and the timbers of planned houses no longer flicker from afar.
 
-## 2026-12-22 — The light you carry is stronger in caves.
+## 2026-12-23 — The hobbit homes in Bree's park, in Archet and in four other places open by their own round door, with no plank gate loose in front; a hidden way into a house no longer shows as a gap in the hedge, fence or wood before it is found.
 
-## 2026-12-22 — Warning and shop signs are medieval wooden boards; the modern diamond signs are gone.
+## 2026-12-23 — The foot of house walls no longer flickers where the foundation met the floor.
 
-## 2026-12-22 — An opened boulder door rolls clear of the way instead of staying in front of it.
+## 2026-12-23 — The hobbit homes in Bree's park, in Archet and in four other places open by their own round door; no plank gate stands loose in front of them.
 
-## 2026-12-22 — The ground takes a third of the inventory window, and a divider you move stays where you put it.
+## 2026-12-23 — Closed sides of rooms now stand at eye height, and fences are higher and thicker.
 
-## 2026-12-22 — The room details show "Drawn here" only when the Developer menu is on.
+## 2026-12-23 — Where a hidden way's own room names a doorway but the room beyond has an ordinary door there, that door keeps its leaf and is seen from both rooms.
 
-## 2026-12-22 — A group tell from another player shows once in Communications and sounds once, and a call said in it is shown.
+## 2026-12-23 — With Discovery on, an elven house beside a room you have not found has the whole roof of a house that stands alone, so neither its eave nor its ridge gives that room away.
 
-## 2026-12-22 — A group tell no longer changes whom the reply key answers, and it plays only the group tell's sound.
+## 2026-12-23 — A hidden way whose own room names a doorway or a hanging there now shows as that opening, not as a shut or covered door.
 
-## 2026-12-22 — A short or repeated group tell right after another one no longer goes missing from Communications.
+## 2026-12-23 — The Abandoned Building in Fornost no longer stands under a whole roof: its text says the roof has fallen in.
 
-## 2026-12-22 — The Group tab calls your own entry "you" instead of "someone (you)".
+## 2026-12-23 — With Discovery on, an elven house whose own description names its hidden door no longer shows a painted shut door, and a door found at a room you do not know yet no longer changes the house beside it.
 
-## 2026-12-22 — In high view the mouse wheel now always sets the running height while you run, closer than the standing zoom too, Reset view clears it, and one late step no longer throws the camera in.
+## 2026-12-23 — The sentry house over the river in Tharbad stands on its own floor.
 
-## 2026-12-22 — The notes under the mouse settings now say what each one does when ticked, inverted look included.
+## 2026-12-23 — With Discovery on, a known elven house has its eave and front windows also on a side where a room you have not found yet stands, so its outside no longer gives that room away.
 
-## 2026-12-22 — Turning the mouse wheel while running in the high view now sets how far out the camera goes on the move and leaves the zoom at rest alone, and the camera no longer swings in and out on a slow walk.
+## 2026-12-23 — In the Grey Havens the guards' house, the Spicy Swordfish, Armazac's home, the Grand Foyer with its lounge and the garrison each stand as one house under one roof once all their rooms are known.
 
-## 2026-12-22 — Trees, bushes and ground cover that shrink as you zoom out are now drawn with less detail to match their size, so wide views cost the graphics card less.
+## 2026-12-23 — With Discovery on, a hidden door on the ground floor of a two-storey elven house no longer shows as a filled arch, and such a house has its painted door too.
 
-## 2026-12-22 — Thickets along the edges of rooms now have the same muted greens as the bushes inside them.
+## 2026-12-23 — With Discovery on, an elven house whose doors are all hidden shows a painted shut door until you find one of them.
 
-## 2026-12-22 — Bushes, hedges and grass tufts now have the same muted greens as the trees around them, instead of bright lime.
+## 2026-12-23 — With Discovery on, a hidden door in an elven house you have not found no longer shows as a filled arch: the wall looks like any other side.
 
-## 2026-12-22 — Log in no longer stays locked when the game reads its models on demand
+## 2026-12-23 — Roofs and gables of village houses no longer reach into a higher room beside them.
 
-## 2026-12-22 — A landing no longer applies map edits a second time when their branch already carries the result.
+## 2026-12-23 — With Discovery on, 54 more hidden ways count their door as openly described by their own room, and 4 no longer do.
 
-## 2026-12-22 — Map edits from about 90 requests: Barrow-downs, troll and goblin caves, Mirkwood, Rivendell's heights, Tharbad's surroundings, the Greenway hills and many single rooms.
+## 2026-12-23 — With Discovery on, the posts of a hidden gate no longer mark its place in a fence.
 
-## 2026-12-22 — Swimming under Tharbad's stone bridge or the boardwalk you see yourself through the deck again.
+## 2026-12-23 — A hidden door shows only in the room whose own text names it; the room on the other side keeps its wall until the door is found.
 
-## 2026-12-22 — The crack in the ravine west of Fast Flowing River is drawn as an open cave mouth.
+## 2026-12-23 — With Discovery on, a town house whose doors are all hidden shows a painted shut door until you find one of them; then the painted one goes and the real door shows.
 
-## 2026-12-22 — The Barrow-downs lie where their ways lead, north-west beside the forest.
+## 2026-12-23 — The hidden front door of a town house, once you know it, stands in the house's own timber frame, and a shop's counter and sign hang beside it.
 
-## 2026-12-22 — Hedges, fences and rocks named at the edge of a drop now stand there; stacked rooms, ways at a chapel hill, cave passages and low pier ladders sit at their right height; berries grow on their plants; wooden pillars under rock are timber frames; halls have no cart ruts over flagstones.
+## 2026-12-23 — With Discovery on, a town house you have not entered shows its finished walls, roof and front doors from the street; its rooms stay hidden.
 
-## 2026-12-22 — Pillars, torches and tables no longer take their places from what the words say of another thing in the same sentence.
+## 2026-12-23 — The House of the Mirdain has its bronze doors and its silver doors
 
-## 2026-12-22 — More of the spiders' web tunnels over the Old Forest Road keep out the sun and the rain, as the game says.
+## 2026-12-23 — The doors of the House of the Mirdain are carved pairs that fill their pointed arches
 
-## 2026-12-22 — The spiders' web tunnels high in Mirkwood's trees are closed tubes of web again, not rooms with house walls.
+## 2026-12-23 — The carving round the wide elven arches is clean
 
-## 2026-12-22 — Fighters no longer stand in a stairwell, and the last attacker closes in when the others fall.
+## 2026-12-23 — With Discovery on, a hidden door no longer looks over the hedge or the rocks in front of it, and that hedge is as high as its neighbours.
 
-## 2026-12-22 — A way up or down between two rooms is the same kind of way seen from either room.
+## 2026-12-23 — In Fornost, Olly's Tavern, the Crown of Arnor and the library each stand under one roof with their side rooms.
 
-## 2026-12-22 — Trees that stand in brush are as small as the layout editor set them, about half as high as before.
+## 2026-12-23 — The doorways of the House of the Mirdain are wide elven arches
 
-## 2026-12-22 — Wooden supports in tunnels and mines are timber frames instead of stone columns, and pillars no longer stand inside cave walls.
+## 2026-12-23 — A door that is secret from one side no longer sticks out into the room it is secret from, and the room that knows it always shows its door.
 
-## 2026-12-22 — Timber towers no longer show a black square at each corner between their floors
+## 2026-12-23 — With Discovery on, entering a room beside a hidden door you do not know is a little lighter: the room is no longer built twice.
 
-## 2026-12-22 — Wild berries, orchard fruit and field crops no longer stand as a grocer's crates; the bush, tree, vine or crop they grow on is drawn.
+## 2026-12-23 — With Discovery on, the pavement no longer stops before a hidden door you have not found, also at a house you have never entered.
 
-## 2026-12-22 — A door or boulder at a small cave entrance now fits the hole instead of towering over the rock.
+## 2026-12-23 — Dwarven rooms whose words speak of carved, ancient or worn stone keep the stair that shows it.
 
-## 2026-12-22 — Inside a cottage or a ruin the far walls and the floor now stay solid, and only what hides you opens.
+## 2026-12-23 — With Discovery on, a house that hides a door shows a plain wall there, with its own timber and an unbroken pavement, until you find the door.
 
-## 2026-12-22 — The log site has an open shed, and Dunland's huts, halls and stables are built the Dunlending way
+## 2026-12-23 — The plain door of the noble's house and the large door of the banqueting hall show from the rooms that describe them; a crack, an outline and a doorway behind branches stay hidden until found.
 
-## 2026-12-22 — Ruins are broken open where you walk in, with moss and rubble, and some keep part of their roof
+## 2026-12-23 — A secret door is shown only from the room whose text describes it; the room on the other side keeps its wall until the door is found.
 
-## 2026-12-22 — Shacks and tumbledown huts look it: leaning walls, sagging patched roofs, props
+## 2026-12-23 — Stairs in dwarven halls are carved dwarven stairs with low walls and newel posts.
 
-## 2026-12-22 — Houses of kit parts stand in earth and grass, and their doors open without cutting into the frame
+## 2026-12-23 — A door that is secret from one side only is now drawn for the room that can see it, instead of an empty opening.
 
-## 2026-12-22 — Pot-holes in a road and well-worn floors are no longer drawn as a hole up or down.
+## 2026-12-23 — The archway between the Hall of Heroes and the Arched Assembly Hall stays as wide as it was.
 
-## 2026-12-22 — Graphics has a new row, Anti-aliasing: Auto, Off, FXAA or SMAA. Auto smooths edges with SMAA on Forward+ and with FXAA on Mobile. Skies and dark walls show fewer colour bands.
+## 2026-12-23 — Doors that a room's text plainly names, such as the Games Inn's in Tharbad and the grate of the Dunlending dog cage, are drawn from the start.
 
-## 2026-12-22 — The garden of a hobbit hole near Scary is whole again: its ways and hedges now stand where the garden stands.
+## 2026-12-23 — The House of the Mirdain below Ost-in-Edhil stands in white elven walls and columns instead of bare cut rock.
 
-## 2026-12-22 — Pillars, torches and tables no longer take their places from what the words say of another thing in the same sentence.
+## 2026-12-23 — Dwarven tombs and halls whose words describe polished, carved or painted walls stand in dwarven stonework instead of bare cut rock: the tomb on the Ancient Broken Road, the Hall of Heroes, the crazed dwarves' halls and others.
 
-## 2026-12-22 — Hobbit houses inside villages and other places no longer stand on a square patch of odd turf.
+## 2026-12-23 — Two Bree roofs no longer reach into the Shielded Balcony.
 
-## 2026-12-22 — House foundations look like field stone instead of black rubble, and shingle roofs no longer show a repeating pattern
+## 2026-12-23 — Fornost's circular temple is a stone building of its own, one room wide; the glade and the stair beside it keep their roof.
 
-## 2026-12-22 — The ground before a house's door can be walked: no bank or drop at the doorstep
+## 2026-12-23 — Fornost's circular temple is a stone building of its own beside an open glade.
 
-## 2026-12-22 — The Rickety Residence no longer has a wall across its open side
+## 2026-12-23 — The seer's lodging in Bree is a whole house with its gable to Mason Road.
 
-## 2026-12-22 — No dark shard of ground comes through the tall fence beside Bree's Old East Road.
+## 2026-12-23 — Fornost's savoury tavern, house of merchants and herb shop are whole houses.
 
-## 2026-12-22 — The houses beside Tharbad's streets stand in paved yards, without strips of bare grass.
+## 2026-12-23 — Seven houses of Tharbad are whole stone houses of two storeys.
 
-## 2026-12-22 — Tharbad's stone bridge and boardwalk have real stone and weathered planks.
+## 2026-12-23 — Roofs no longer stand up through the rooms above them in Rivendell, Angmar and the camp stable.
 
-## 2026-12-22 — A room you move in the map editor now counts in every step of the next bake, so stairs, doors and walls are decided where the room stands.
+## 2026-12-23 — Secret doors behind plain walls, curtains, boulders or a hearth are no longer drawn openly before they are found.
 
-## 2026-12-22 — Fence and bridge boards close together, without specks of light between them.
+## 2026-12-23 — Three more secret doors in the Ancient Broken Road ruins and Southern Mirkwood are no longer drawn openly before they are found.
 
-## 2026-12-22 — Opening the animation lab or another drawing tool no longer throws away the game's compiled shaders.
+## 2026-12-23 — More secret doors that no room text mentions, such as loose stones, mossy bricks and silo walls, are no longer drawn openly before they are found.
 
-## 2026-12-22 — No kerb slabs lie across the street between Fornost's square and Craftsmen's Alley.
+## 2026-12-23 — Three small elven houses in Harlond and Rivendell no longer push their roof into the room beside them.
 
-## 2026-12-22 — Trickling water outdoors no longer drips from the open sky, and every bake records what became of each hand-set way.
+## 2026-12-23 — Elven roof tiles no longer come up through the floor of the room above beside them.
 
-## 2026-12-22 — No pale band runs round Fornost's stone houses between the storeys.
+## 2026-12-23 — Nine secret doors that no room text mentions are no longer drawn openly before they are found, and the kennel gates in Goblin-town are iron as described.
 
-## 2026-12-22 — Fornost's doorways have their lintels and the wall over them again, and no neighbour's window frame shows inside a room.
+## 2026-12-23 — The three-walled stable at the garden's edge and the burned hut in Angmar keep their old roofs until open sides can be built.
 
-## 2026-12-22 — Shingle roofs no longer show rows of repeating dark blotches.
+## 2026-12-23 — Ten hidden doors no longer show in the outside walls of their houses.
 
-## 2026-12-22 — Houses that had a roof but no walls, or nothing at all, now stand whole, with a door on every side you can leave by; ruins stand open to the sky.
+## 2026-12-23 — The study beside the hall in Rivendell has its own south wall too.
 
-## 2026-12-22 — The stone houses of Fornost and Tharbad no longer show dark slits at their corners.
+## 2026-12-23 — An overgrown house near Fornost and two Dunlending houses now fill their rooms, with walls that stay put as you enter.
 
-## 2026-12-22 — Bree seen from outside rises to its hill with the hobbit homes in it, and the road narrows into the town.
+## 2026-12-23 — Seven houses show the doors their rooms describe, Jasper's Tavern among them.
 
-## 2026-12-22 — The hedge round the small Bree seen from outside is lower, so its houses and hill show over it.
+## 2026-12-23 — Trees named in a room's description now have the size, kind and place the words give them: great oaks in the middle of a crossing, fruit trees in front of houses, fallen trunks lying down.
 
-## 2026-12-22 — The last two fence posts standing alone at the edge of Bree's dike are gone.
+## 2026-12-23 — Five ruined or open-sided buildings keep their old roofs until fitting parts exist, and a decrepit hut looks its age.
 
-## 2026-12-22 — Thatched roofs in Bree and Fornost look like weathered straw, with a scalloped ridge held by hazel spars and a thick cut eave.
+## 2026-12-23 — Elven roofs in the Grey Havens and Rivendell are steep with a slight curve that eases towards the eave.
 
-## 2026-12-22 — A test now fails when a bake step starts to use a field of a hand layer that it does not watch.
+## 2026-12-23 — Trees further away are drawn with lighter models of their own that keep their shape, bark and leaves.
 
-## 2026-12-22 — Bree's houses no longer run through each other where they meet at a corner.
+## 2026-12-23 — Beds, shelves and counters are baked where they stand, so rooms with furniture appear without moving it.
 
-## 2026-12-22 — The street-lamp before the Prancing Pony carries the inn's painted sign.
+## 2026-12-23 — Farms, barns, huts and inns in some forty more places now fill their plots as whole houses, and inns and smithies have fronts of their own.
 
-## 2026-12-22 — Seen from outside, Bree is now its real houses on a green hill, with the Prancing Pony, turf homes, hedge, gate and bridge
+## 2026-12-23 — Buildings of several storeys no longer show a dark gap between one storey's walls and the next.
 
-## 2026-12-22 — Bree's hedges no longer have rows of green mounds at their feet.
+## 2026-12-23 — The hall of Deeds, Writs and Maps in Rivendell has its own south wall.
 
-## 2026-12-22 — The east road into Bree crosses the dike on a wider bridge.
+## 2026-12-23 — Small houses prepared before you reach them stand at their right shape and height on their rooms, no longer stretched to their plot
 
-## 2026-12-22 — Bree's hedge outside stands on the town's side of its dike.
+## 2026-12-23 — A house coming into view is made ready in the background and put up in short steps.
 
-## 2026-12-22 — The banks of Bree's dike slope on under the bridge.
+## 2026-12-23 — A release's bake lays the land once instead of twice, about five minutes less each time; a ledge stands on its cliff and no longer cuts a notch into the land.
 
-## 2026-12-22 — Bree's dike runs under the whole bridge and shows on both sides of it.
+## 2026-12-23 — Osse's Temple, Elostirion and Asclepius' Refuge keep their painted walls whole; in other elven houses pictures hang between the windows.
 
-## 2026-12-22 — A changed cave ceiling, road floor or town edge now always reaches the world: a bake step that opens a hand layer without declaring it stops the bake.
+## 2026-12-23 — Wall paintings hang one to a stretch of wall, each in its own proportions, instead of the same picture repeated along the whole wall, and there are 172 new ones for houses, dwarven halls and caves.
 
-## 2026-12-22 — Open archways, passages and ways into places now stand in the gap of their wall and on their path, no longer a few metres beside it.
+## 2026-12-23 — Arriving in Bree or a village no longer builds every house in one moment; the nearest stand first and the rest follow.
 
-## 2026-12-22 — Bree's upper storeys stand flush over the ground floor or step out over the street, and the Prancing Pony is white.
+## 2026-12-23 — The houses of Homestead Road, Overgrown Cart Path and Greenholm have timber walls, windows and thatch of their own, each one different, and their walls stay where they are when you walk in.
 
-## 2026-12-22 — Houses have weathered plaster, real thatch, stone and timber, and the Prancing Pony has its sign.
+## 2026-12-23 — The halls of the Mountaingate have walls of dressed stone and gates as wide as a dwarven hall.
 
-## 2026-12-22 — The fence above the Prancing Pony on Stone Road follows the ground.
+## 2026-12-23 — Bree has narrow lanes now: timber houses stand close on both sides with their upper floors over the street, and pavement and kerb run to the mouth of each lane.
 
-## 2026-12-22 — Sapo's Smial in Bree has its grass bank towards the garden again.
+## 2026-12-23 — Elven houses that touch now share one closed roof with curved eaves, and their lower walls are finished in the same white plaster as the gables.
 
-## 2026-12-22 — The bake's steps no longer lose time asking the system for large memory pages, and each step's log ends with its user and system seconds.
+## 2026-12-23 — Hazel, juniper, bilberry and heather shrubs far away look airy and natural, without dark lines or spikes.
 
-## 2026-12-22 — Built halls and cellars that border on a cave now really show their own walls on that side; the earlier entry said so, but the cave's rock was still drawn there.
+## 2026-12-23 — Trees a room's text calls fallen lie on the ground, dead ones are bare, and only trees that stand in the room itself grow large.
 
-## 2026-12-22 — Bree seen from outside shows its dike, with a bridge on the east road.
+## 2026-12-23 — The larger houses along Bree's narrow lanes have more windows and timber bays instead of stretched ones, and their upper storeys lean out over the lane.
 
-## 2026-12-22 — Bree has a deep dike round its hedge, and the bridge crosses it.
+## 2026-12-23 — The elven roofs of the Grey Havens and Rivendell are steeper and plainer, with tall windows in their gables.
 
-## 2026-12-22 — A fence guards the drop behind the Prancing Pony.
+## 2026-12-23 — Room land and rivers skip road, ice, marsh and current noise where it cannot show, with the same pictures.
 
-## 2026-12-22 — Map editor: mraise and sdraw group keep a room's full height on graded ground.
+## 2026-12-23 — The gap in the row of hobbit houses north of the Shire road room 1927 is closed by a fence.
 
-## 2026-12-22 — The turf of the hobbit homes in Bree no longer hangs into the houses behind them or buries the pavement.
+## 2026-12-23 — Open ways between a miniature and the big world no longer have bits of wall, fence, hedge or forest edge beside them; cliffs and shores stay.
 
-## 2026-12-22 — Dungeons, castles and towers keep their stone ceilings.
+## 2026-12-23 — Door frames, arches and their doors sit in the middle of their wall and no longer stick out of it on one side; elven gates are as thin as the elven walls.
 
-## 2026-12-22 — The key window shows a key as bound only when it does something without a modifier; the guide's slot picture shows no fixed keys.
+## 2026-12-23 — Room land and rivers skip road, ice, marsh and current noise where it cannot show, with the same pictures.

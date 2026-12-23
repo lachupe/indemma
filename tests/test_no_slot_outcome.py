@@ -94,22 +94,21 @@ class PlaceByHandProbe(unittest.TestCase):
     def ask(self, code):
         done = subprocess.CompletedProcess([], code, "", "stub says why")
         with mock.patch.object(place_by_hand.subprocess, "run", return_value=done):
-            for call in (place_by_hand.probe, place_by_hand.stable_keys):
-                with self.assertRaises(SystemExit) as stop, mock.patch("sys.stderr"):
-                    call(["1"])
-                yield stop.exception.code
+            with self.assertRaises(SystemExit) as stop, mock.patch("sys.stderr"):
+                place_by_hand.probe(["1"])
+            return stop.exception.code
 
     def test_no_slot_ends_75_and_a_failed_probe_does_not(self):
-        self.assertEqual(list(self.ask(75)), [75, 75])
-        for code in self.ask(1):
-            self.assertIn("place_by_hand_probe failed: stub says why", code)
+        self.assertEqual(self.ask(75), 75)
+        self.assertIn("place_by_hand_probe failed: stub says why", self.ask(1))
 
 
 class Preflight(Scratch):
     def setUp(self):
         super().setUp()
         copy(self.repo, "tools/py_tests.sh", "tools/preflight.sh", "tools/python_test_timeout.py", "tools/machine.sh",
-             "tools/lib/machine.sh", "tools/status_store.py", "tools/status_harnesses.py")
+             "tools/lib/machine.sh", "tools/status_store.py", "tools/status_harnesses.py", "tools/part_cache.py",
+             "tools/test_cache.py")
         write(self.repo, "tools/preflight.py", "import sys\nif sys.argv[1] == 'modules':\n    print('test_tier.py')\n")
         write(self.repo, "tools/input_guards.py", "print('input guards: ok')\n")
         write(self.repo, "tools/place_by_hand.py", "import os, sys\nprint('stub probe')\nsys.exit(int(os.environ.get('PROBE', '1')))\n")

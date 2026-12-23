@@ -3,7 +3,7 @@
 # off screen, then tools/perf_tour.py adds its rows to docs/perf/tour-results.md (--no-table: not).
 #
 #   tools/perf_tour.sh --mode=gpu|headless [--preset=laptop|balanced|full] [--cold] [--label=PERF.7-before] \
-#       [--legs=shire,mirkwood] [--no-table] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window] [--dynamic=on|off]
+#       [--legs=shire,mirkwood] [--no-table] [--rises] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window] [--dynamic=on|off]
 #
 # --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh --gpu=auto, which picks
 #   the GPU and the display (cage where installed); the table's display column says which ran. --display=window instead: a
@@ -21,7 +21,7 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-mode="" preset="laptop" cold=0 label="run" legs="" table=1 size="1920x1080" method="" window=0 dynamic=""
+mode="" preset="laptop" cold=0 label="run" legs="" table=1 size="1920x1080" method="" window=0 dynamic="" rises=0
 for arg in "$@"; do
   case "$arg" in
     --mode=*) mode="${arg#*=}" ;;
@@ -30,6 +30,7 @@ for arg in "$@"; do
     --label=*) label="${arg#*=}" ;;
     --legs=*) legs="${arg#*=}" ;;
     --no-table) table=0 ;;
+    --rises) rises=1; table=0 ;;
     --size=*) size="${arg#*=}" ;;
     --method=*) method="${arg#*=}" ;;
     --display=window) window=1 ;;
@@ -40,7 +41,7 @@ done
 [[ "$mode" == gpu || "$mode" == headless ]] || { echo "perf_tour: --mode=gpu|headless" >&2; exit 2; }
 [[ "$preset" =~ ^(laptop|balanced|full)$ ]] || { echo "perf_tour: --preset=laptop|balanced|full" >&2; exit 2; }
 
-if "$root/tools/job.sh" list 2>/dev/null | grep -q " RUNNING "; then
+if grep -q " RUNNING " <("$root/tools/job.sh" list 2>/dev/null); then
   echo "perf_tour: a recorded job runs on this machine (tools/job.sh list): not now" >&2
   "$root/tools/job.sh" list | grep " RUNNING " >&2
   exit 75
@@ -59,6 +60,7 @@ mkdir -p "$state/data" "$state/cache" "$out"
 export INDEMMA_TOUR_DATA="$state/data"
 args=(--map="$map" --tour=res://tools/perf_tour.json --preset="$preset" --label="$label")
 [[ -n "$legs" ]] && args+=(--legs="$legs")
+(( rises )) && args+=(--rises)
 [[ -n "$dynamic" ]] && args+=(--dynamic-scale="$dynamic")
 echo "perf_tour: renderer $([[ $mode == gpu ]] && echo "$method" || echo "none (headless draws nothing; the game runs $method)") $mode $preset $caches -> $out"
 
@@ -78,7 +80,7 @@ else
   code=$?
   log="$out/godot.log"
 fi
-grep -E "^(ENV|START|PRESET|STAMP|TOUR|TOUR_LAND|TOUR_WARM) " "$log" > "$out/tour.txt"
+python3 "$root/tools/perf_tour.py" extract "$log" "$out/tour.txt"
 grep -E "^(START|TOUR .* leg=total|STAMP) " "$out/tour.txt"
 if ! grep -q "leg=total" "$out/tour.txt"; then
   echo "perf_tour: no total line (exit $code); see $log" >&2

@@ -165,7 +165,7 @@ class Gate(Scratch):
         code, said = self.gate()
         self.assertEqual(code, 1, said)
         shown = [line for line in said.splitlines() if line.startswith("quick_gate:   beta_smoke: ")]
-        self.assertEqual(len(shown), 8, said)
+        self.assertEqual(len(shown), 14, said)
         self.assertEqual(shown[0], "quick_gate:   beta_smoke: FAILED CHECK: the door is open")
         self.assertNotIn("ok: fine", said)
         self.assertTrue(said.strip().splitlines()[-1].startswith("quick_gate: FAILED in"), "the verdict stays last")
@@ -466,6 +466,7 @@ class Gate(Scratch):
         said = done.stdout + done.stderr
         self.assertEqual(done.returncode, 0, said)
         self.assertIn("python: 3 modules passed (3 modules, 0 failed", said)
+        self.assertNotIn("quick_gate: part: ", said, "recording is off unless TEST_RECORD=1")
         runs = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m unittest" in line]
         self.assertEqual(sorted(line.split()[-1] for line in runs), ["test_one.py", "test_three.py", "test_two.py"])
         done = self.run_in("tests/run_all.sh", "test_two.py", "test_three.py", PATH=f"{shim}:{self.env['PATH']}")

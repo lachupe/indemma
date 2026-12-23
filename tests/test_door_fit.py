@@ -285,6 +285,23 @@ class Cut(unittest.TestCase):
         self.assertIsNone(sp.cut_of(self.ROW, {}, {}, 0.6))
         self.assertIsNone(sp.cut_of(self.ROW, {self.ROW["key"]: [0.0, 1.2, "model", "", {}]}, {}, 0.6))
 
+    def test_a_way_into_a_plot_house_keeps_the_house_s_doorway(self):
+        from bake.side_pieces import side_pieces as sp
+        from bake.ways import way_records
+        key = self.ROW["key"]
+        rows = {key: self.ROW, "2:east|3:west": {"key": "2:east|3:west", "faces": {"a": {"room": "2", "dir": "east"}, "b": {"room": "3", "dir": "west"}}},
+                "8:east|9:west": {"key": "8:east|9:west", "faces": {"a": {"room": "8", "dir": "east"}, "b": {"room": "9", "dir": "west"}}}}
+        doorways = sp.plot_doorways([{"rooms": ["2", "3"], "design": "hut"}], rows)
+        self.assertEqual(doorways, {key}, "neither the way between the house's own rooms nor one far from it")
+        laid = {"pieces": {key: [self.P(4.15)]}, "entrances": {key: [0.0, 4.0, "doorway", "", {"frame": "none"}]}}
+        kit, _, _ = sp.face_walls(laid, [], {key: rows[key]}, {})
+        house, _, _ = sp.face_walls(laid, [], {key: rows[key]}, {}, house_doorways=doorways)
+        self.assertEqual((kit[key]["opening"]["width"], kit[key]["opening"]["height"]), (4.0, 4.15))
+        self.assertEqual({k: house[key]["opening"][k] for k in ("width", "height", "shape")}, {"width": 1.2, "height": 2.2, "shape": "square"})
+        row = json.loads(json.dumps(self.ROW))
+        way_records.set_walls({"sides": {"rows": {key: row}}}, house)
+        self.assertEqual(door_fit.misfit(row, {}), "", "the leaf hangs in an opening the record names")
+
     def test_a_ring_gate_is_the_cut_of_a_way_the_stage_handed_to_the_ring(self):
         """Slice 5: a town ring's gate (no entrance row of the side stage's) cuts the opening: the gap between its flanks, as tall as the
         flank module, open to the top (city_ring.gate_cut()); the face's own key finds it too (a way split between two frames)."""

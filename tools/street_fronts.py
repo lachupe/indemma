@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import multiprocessing
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -14,26 +17,36 @@ from bake.shared import paths as store_paths  # noqa: E402
 ROOT = Path(store_paths.ROOT)
 
 UNIT = 8
-LANE = 2
-ALLEY = 3
+LANE = 4
+ALLEY = 2
 ALLEY_CENTRE = 3.0
+STEPS = (0, 2, 3, 4)
+LONGEST = 13
 DOORWAY = 2
-REPAIRS = 5
-CHOICES = 6
-TRIES = 90
+REPAIRS = 4
+CHOICES = 5
+TRIES = 8
+WORKERS = 2
+MOVES = 4000
+WARMTH = 0.6
+GROWTH = 0.04
+BROAD = re.compile(r"\b(wide|square|plaza|gate|yard|range|sign|entrance|front)\b", re.IGNORECASE)
 OFFSETS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
 SPEC_DIR = ROOT / "tools" / "place_by_hand"
 WIDTHS = ROOT / "data" / "house_kit" / "street_widths.json"
+FENCES = ROOT / "data" / "house_kit" / "street_fences.json"
 CROWNS = ROOT / "data" / "house_kit" / "bree_crowns.json"
+TICKET = re.compile(r"\b[A-Z]+\.\d+\b")
 WORDS = "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\""
 
 
 class Town:
-    def __init__(self, cells: dict, taken: dict, streets: set, houses: set, open_rooms: set, roofed: set, exits: dict, fixed: dict, profiles: dict):
+    def __init__(self, cells: dict, taken: dict, streets: set, houses: set, open_rooms: set, exits: dict, fixed: dict, profiles: dict,
+                 held: frozenset = frozenset()):
         self.cells, self.taken = cells, taken
         self.streets, self.houses, self.open_rooms = streets, houses, open_rooms
-        self.roofed, self.exits, self.fixed, self.profiles = roofed, exits, fixed, profiles
+        self.exits, self.fixed, self.profiles, self.held = exits, fixed, profiles, held
         at = {cell: room for room, cell in cells.items()}
         self.at = at
         self.beside = {room: {side: at.get((x + dx, y + dy)) for side, (dx, dy) in OFFSETS.items()} for room, (x, y) in cells.items()}
@@ -43,7 +56,7 @@ class Town:
 
     def rects(self, trims: dict) -> dict | None:
         found = {}
-        for room in {room for room, _ in trims} | {self.beside[room][side] for room, side in trims}:
+        for room in sorted({room for room, _ in trims} | {self.beside[room][side] for room, side in trims}):
             x, y = self.cells[room]
             box = [x * UNIT, y * UNIT, (x + 1) * UNIT, (y + 1) * UNIT]
             for index, (side, sign) in enumerate((("west", 1), ("south", 1), ("east", -1), ("north", -1))):
@@ -91,75 +104,129 @@ class Town:
                 axis = 1 if side in ("west", "east") else 0
                 if min(box[axis + 2], far[axis + 2]) - max(box[axis], far[axis]) < DOORWAY:
                     faults.append(("side", room, side))
-                elif {room, other} & self.roofed and box[axis] + box[axis + 2] != far[axis] + far[axis + 2]:
-                    faults.append(("door", *self.cells[room]))
             for side, (low, high) in self.fixed[room].items():
                 axis = 1 if side in ("west", "east") else 0
                 if min(box[axis + 2], high) - max(box[axis], low) < min(DOORWAY, high - low, UNIT):
                     faults.append(("side", room, side))
         return faults
 
-    def repaired(self, trims: dict, depth: int, seen: set) -> dict | None:
-        key = frozenset(trims.items())
-        if key in seen:
-            return None
-        seen.add(key)
+    def moved(self, trims: dict, room: str, side: str, trim: int) -> dict:
+        found = {want: size for want, size in trims.items() if want != (room, side)}
+        return {**found, (room, side): trim} if trim else found
+
+    def movable(self, room: str) -> list:
+        return [side for side, other in self.beside[room].items() if other and self.grows(other) and (room, side) not in self.held]
+
+    def repaired(self, trims: dict, depth: int, locked: frozenset) -> dict | None:
         faults = self.faults(trims)
         if not faults:
             return trims
         if not depth or any(fault[0] == "side" for fault in faults):
             return None
         near = set()
-        for kind, x, y in (faults[0], faults[-1]):
-            cell = (x, y) if kind == "door" else (x // UNIT, y // UNIT)
-            near.update(self.at.get((cell[0] + dx, cell[1] + dy)) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+        for _, x, y in (faults[0], faults[-1]):
+            near.update(self.at.get((x // UNIT + dx, y // UNIT + dy)) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
         options = []
         for room in sorted((near - {None}) & self.streets):
-            for side, other in self.beside[room].items():
-                if (room, side) in trims or not other or not self.grows(other):
-                    continue
-                for trim in sorted(set(trims.values())):
-                    wider = {**trims, (room, side): trim}
-                    left = len(self.faults(wider))
-                    if left < len(faults):
-                        options.append((left, room, side, trim))
-        for _, room, side, trim in sorted(options)[:CHOICES]:
-            found = self.repaired({**trims, (room, side): trim}, depth - 1, seen)
-            if found:
+            for side in self.movable(room):
+                for trim in STEPS:
+                    if (room, side) in locked or trim == trims.get((room, side), 0):
+                        continue
+                    other = self.moved(trims, room, side, trim)
+                    left = self.faults(other)
+                    if len(left) < len(faults) and all(fault[0] != "side" for fault in left):
+                        options.append((len(left), self.cost(other), room, side, trim))
+        for _, _, room, side, trim in sorted(options)[:CHOICES]:
+            found = self.repaired(self.moved(trims, room, side, trim), depth - 1, locked | {(room, side)})
+            if found is not None:
                 return found
         return None
 
-    def axis(self, room: str) -> tuple:
-        return ("north", "south") if self.profiles[room]["axis"] == "ew" else ("west", "east")
+    def lanes(self) -> list:
+        found = []
+        for room in sorted(self.streets):
+            profile = self.profiles.get(room)
+            for axis, sides in enumerate((("west", "east"), ("south", "north"))):
+                walk = [side for side in self.exits[room] if side not in sides and self.beside[room][side] not in self.houses]
+                along = profile is not None and (profile["axis"] == "ew") == (axis == 1)
+                if along or (walk and any(self.beside[room][side] in self.houses for side in sides)):
+                    found.append((room, axis, ALLEY if along and profile["centre"] <= ALLEY_CENTRE else LANE, 3 if profile else 1))
+        return found
 
-    def wanted(self) -> list:
-        fronts = [(room, side) for room in sorted(self.streets) for side, other in self.beside[room].items() if other in self.houses]
-        yards = [(room, side) for room in sorted(self.streets & set(self.profiles)) for side in self.axis(room)
-                 if self.beside[room][side] in self.open_rooms]
-        return fronts + yards
+    def owners(self, rects: dict) -> dict:
+        return {(x, y): room for room, box in rects.items() for x in range(box[0], box[2]) for y in range(box[1], box[3])}
 
-    def worth(self, trims: dict) -> float:
-        total = -0.05 * len(trims)
-        for room in self.streets:
-            faced = {side for side, other in self.beside[room].items() if other in self.houses and (room, side) in trims}
-            weight = 3 if room in self.profiles else 1
-            total += weight * (len(faced) + 2 * any(OPPOSITE[side] in faced for side in faced))
-            if room in self.profiles:
-                total += sum(1 for side in self.axis(room) if (room, side) in trims and side not in faced)
+    def fronted(self, rects: dict, owner: dict, room: str, side: str) -> bool:
+        box, (dx, dy) = rects[room], OFFSETS[side]
+        line = {"west": box[0], "east": box[2] - 1, "south": box[1], "north": box[3] - 1}[side]
+        cells = [(line + dx, y) for y in range(box[1], box[3])] if dx else [(x, line + dy) for x in range(box[0], box[2])]
+        fronts = self.houses | (self.open_rooms if room in self.profiles else set())
+        beyond = [owner.get(cell) or self.at.get((cell[0] // UNIT, cell[1] // UNIT)) for cell in cells]
+        return 2 * sum(other in fronts for other in beyond) >= len(beyond)
+
+    def widths(self, trims: dict, rects: dict) -> list:
+        owner = self.owners(rects)
+        found = []
+        for room, axis, wanted, weight in self.lanes():
+            sides = [side for side in (("west", "east"), ("south", "north"))[axis] if (room, side) in trims]
+            given = sum(trims[(room, side)] for side in sides if self.fronted(rects, owner, room, side))
+            found.append((room, axis, UNIT - given, wanted, weight))
+        return found
+
+    def cost(self, trims: dict) -> float:
+        rects = self.rects(trims)
+        if rects is None:
+            return math.inf
+        total = 0.03 * len(trims)
+        for room, axis, width, wanted, weight in self.widths(trims, rects):
+            left = rects[room][axis + 2] - rects[room][axis] if room in rects else UNIT
+            total += weight * (max(0, width - wanted) + max(0, wanted - left)) / 2
+        for room in sorted(set(rects) - self.streets):
+            box = rects[room]
+            wide, deep = box[2] - box[0], box[3] - box[1]
+            if max(wide, deep) > LONGEST:
+                return math.inf
+            total += GROWTH * ((wide - UNIT) ** 2 + (deep - UNIT) ** 2) / 4
         return total
 
-    def solved(self) -> dict:
-        rng, best = random.Random(0), {}
-        for _ in range(TRIES):
-            sizes = {room: ALLEY if row["centre"] <= ALLEY_CENTRE and rng.random() < 0.7 else LANE for room, row in self.profiles.items()}
-            order = sorted(self.wanted(), key=lambda want: (want[0] not in self.profiles) + rng.random() * 1.5)
-            trims = {}
-            for room, side in order:
-                if (room, side) not in trims:
-                    trims = self.repaired({**trims, (room, side): sizes.get(room, LANE)}, REPAIRS, set()) or trims
-            if self.worth(trims) > self.worth(best):
-                best = trims
+    def moves(self) -> list:
+        return [(room, side) for room in sorted(self.streets) for side in self.movable(room)]
+
+    def searched(self, seed: int) -> tuple:
+        rng, here = random.Random(seed), {}
+        cost = self.cost(here)
+        best = (cost, [], here)
+        moves = self.moves()
+        for step in range(MOVES if moves else 0):
+            room, side = rng.choice(moves)
+            trim = rng.choice(STEPS)
+            if trim == here.get((room, side), 0):
+                continue
+            tried = self.repaired(self.moved(here, room, side, trim), REPAIRS, frozenset({(room, side)}))
+            if tried is None:
+                continue
+            after = self.cost(tried)
+            if after <= cost or rng.random() < math.exp((cost - after) / (WARMTH * (1 - step / MOVES))):
+                here, cost = tried, after
+                best = min(best, (cost, sorted(here.items()), here), key=lambda one: one[:2])
         return best
+
+    def settled(self, trims: dict) -> dict:
+        cost, better = self.cost(trims), True
+        while better:
+            better = False
+            for room, side in self.moves():
+                for trim in STEPS:
+                    if trim == trims.get((room, side), 0):
+                        continue
+                    tried = self.repaired(self.moved(trims, room, side, trim), REPAIRS, frozenset({(room, side)}))
+                    if tried is not None and self.cost(tried) < cost - 1e-9:
+                        trims, cost, better = tried, self.cost(tried), True
+        return trims
+
+    def solved(self) -> dict:
+        with multiprocessing.Pool(min(TRIES, WORKERS)) as pool:
+            return self.settled(min(pool.map(self.searched, range(TRIES)), key=lambda one: one[:2])[2])
 
 
 def dry_layout():
@@ -174,7 +241,7 @@ def own_rooms(name: str) -> set:
     return {row["room"].removeprefix("map:") for row in json.loads(path.read_text(encoding="utf-8"))["rooms"]} if path.exists() else set()
 
 
-def town_of(state, facts: dict, frame: str, own: set) -> Town:
+def town_of(state, facts: dict, frame: str, own: set, keep: set) -> Town:
     from bake.layout_py import map_layout as ml
     layout = state.layout
     plans = json.loads(CROWNS.read_text(encoding="utf-8"))["crowns"].values()
@@ -186,13 +253,13 @@ def town_of(state, facts: dict, frame: str, own: set) -> Town:
         cell = ml.cell_of(layout, room)
         taken.setdefault((cell[0], cell[1]), []).append(room)
         whole = room in own or ml.rect_of(layout, room) == (cell[0] - 0.5, cell[1] - 0.5, 1.0, 1.0)
-        if whole and not ml.realised(layout, room):
+        if whole and room not in keep and not ml.realised(layout, room):
             cells[room] = (cell[0], cell[1])
     cells = {room: cell for room, cell in cells.items() if len(taken[cell]) == 1}
     open_sky = {room for room in cells if facts[room]["sky"] == "open" and not facts[room]["bridge"]}
-    streets = {room for room in open_sky if facts[room]["floor_terrain"] == "CITY" and not facts[room]["natural_city"]}
+    streets = {room for room in open_sky if facts[room]["floor_terrain"] == "CITY" and not facts[room]["natural_city"]
+               and not BROAD.search(state.catalogue.rooms[room]["name"])}
     houses = {room for room in cells if facts[room]["sky"] == "roofed" and room in single and not facts[room]["home"]}
-    roofed = {room for room in cells if facts[room]["sky"] == "roofed"}
     exits = {room: [side for side in OFFSETS if set(facts[room]["exits"].get(side, {}).get("targets", ())) & set(cells)] for room in cells}
     profiles = {room: row for room, row in json.loads(WIDTHS.read_text(encoding="utf-8")).items() if room in streets}
     fixed = {room: {} for room in cells}
@@ -204,7 +271,11 @@ def town_of(state, facts: dict, frame: str, own: set) -> Town:
                     low, high = ((edge + 0.5) * UNIT for edge in (rect[axis], rect[axis] + rect[axis + 2]))
                     if min(high, (cells[room][axis] + 1) * UNIT) > max(low, cells[room][axis] * UNIT):
                         fixed[room][side] = (low, high)
-    return Town(cells, taken, streets, houses, open_sky - streets, roofed, exits, fixed, profiles)
+    held = set()
+    for edge in json.loads(FENCES.read_text(encoding="utf-8")):
+        for room, side in (face.split(":") for face in edge.split("|")):
+            held.update((room, other) for other in OFFSETS if other != OPPOSITE[side])
+    return Town(cells, taken, streets, houses, open_sky - streets, exits, fixed, profiles, frozenset(held))
 
 
 def described(town: Town, trims: dict, room: str) -> str:
@@ -218,12 +289,33 @@ def described(town: Town, trims: dict, room: str) -> str:
     return ", ".join(said)
 
 
-def spec_of(town: Town, trims: dict, frame: str, name: str) -> dict:
+def older_moves(name: str) -> dict:
+    found = {}
+    for path in sorted(SPEC_DIR.glob("*.json")):
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        if spec.get("name") == path.stem != name:
+            for row in spec.get("rooms", ()):
+                ticket = TICKET.search(row.get("evidence", ""))
+                if "at" in row and ticket:
+                    found[(row["room"].removeprefix("map:"), row["frame"], *map(float, row["at"][:2]))] = ticket.group()
+    return found
+
+
+def undo(town: Town, older: dict, frame: str, room: str) -> str:
+    x, y = town.cells[room]
+    ticket = older.get((room, frame, float(x), float(y)))
+    if not ticket:
+        return "Undo: drop this line and its size"
+    return "Undo: set `at` back to [%d, %d], where %s put this room, and drop the size; without the line %s is undone too" % (x, y, ticket, ticket)
+
+
+def spec_of(town: Town, trims: dict, frame: str, name: str, older: dict) -> dict:
     rows = []
     for room, box in sorted(town.rects(trims).items(), key=lambda item: int(item[0])):
         size = [(box[2] - box[0]) / UNIT, (box[3] - box[1]) / UNIT]
         row = {"room": "map:" + room, "frame": frame, "at": [(box[0] + box[2]) / 2 / UNIT - 0.5, (box[1] + box[3]) / 2 / UNIT - 0.5, 0],
-               "size": size, "evidence": "%s. Houses stand up to the lane, the cell is unchanged: %s. Undo: drop this line" % (WORDS, described(town, trims, room))}
+               "size": size, "evidence": "%s. Houses stand up to the lane, the cell is unchanged: %s. %s"
+               % (WORDS, described(town, trims, room), undo(town, older, frame, room))}
         if size[0] * size[1] < 1.0:
             row["fields"] = {"scale": 1}
         rows.append(row)
@@ -234,16 +326,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("frame")
     parser.add_argument("name")
+    parser.add_argument("--keep", nargs="*", default=[], help="rooms whose rectangle stays as it is")
     taken = parser.parse_args()
     from bake.shared import godot_variant
     facts = godot_variant.json_value(str(ROOT / "data/world/rooms.json.gz"))["rooms"]
-    town = town_of(dry_layout(), facts, taken.frame, own_rooms(taken.name))
+    town = town_of(dry_layout(), facts, taken.frame, own_rooms(taken.name), set(taken.keep))
     trims = town.solved()
-    spec = spec_of(town, trims, taken.frame, taken.name)
+    spec = spec_of(town, trims, taken.frame, taken.name, older_moves(taken.name))
     path = SPEC_DIR / (taken.name + ".json")
     path.write_text(json.dumps(spec, indent="\t", ensure_ascii=False) + "\n", encoding="utf-8")
-    left = [want for want in town.wanted() if want not in trims]
-    print("%s: %d rooms, %d edges moved, not moved %s" % (path.name, len(spec["rooms"]), len(trims), left))
+    wide = ["%s %g m" % (room, width * 16 / UNIT) for room, _, width, wanted, _ in town.widths(trims, town.rects(trims)) if width > wanted]
+    print("%s: %d rooms, %d edges moved, still wider than asked: %s" % (path.name, len(spec["rooms"]), len(trims), ", ".join(wide)))
 
 
 if __name__ == "__main__":

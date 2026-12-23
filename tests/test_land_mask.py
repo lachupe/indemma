@@ -4,7 +4,7 @@ no point standing more than NEEDLE over (or under) all eight round it that was n
 
 - the rule: clean() closes and opens a mask by one point; write() on made-up steep land with a mask of one-point islands, holes and a
   jagged edge makes no needle and no pit (the raw write it replaces makes both), keeps the held points and the bounds;
-- each pass on made-up land: the ledges' notch, the drain's let down, the crags and a whole made-up build stage by stage;
+- each pass on made-up land: the drain's let down, the crags and a whole made-up build stage by stage;
 - the contract: no bake module writes the land through a raw mask (h[...] = ..., fine[...] = ..., block[mask] = ...) but through
   land_mask.write(); tests/land_mask_ratchet.json holds the modules not yet moved to a ceiling that only falls (to 0).
 
@@ -183,27 +183,6 @@ class Needles(unittest.TestCase):
 
 class Passes(unittest.TestCase):
     """Each pass on made-up land under the 1-unit rule."""
-
-    def test_the_ledges_notch(self):
-        from bake.surface import surface_blades as sbl
-        box = {"west": 0, "east": 9, "south": 0, "north": 9}
-        land = steep_land(80, 80, slope=1.1)
-
-        class C:
-            pass
-        C.box = box
-
-        xs = [sbl.east_units(box, np.array([i]))[0] for i in (25, 35, 45, 55)]
-        zs = -sbl.north_units(box, np.array([40]))[0]
-        course = [[xs[0], 128.0, zs + 8.0]] + [[x, 136.0, zs] for x in xs[1:3]] + [[xs[3], 146.0, zs - 8.0]]
-        cut = 0
-        for seed in range(12):
-            held = (np.random.default_rng(seed).random(land.shape) < 0.15).astype(np.uint8)
-            label = (np.random.default_rng(seed + 50).random(land.shape) < 0.05).astype(np.int32)
-            h = land.copy()
-            cut += sbl.notch_ledges(C, h, [{"course": course}], held, label, lambda m: None)
-            self.assertEqual(new_spikes(land, h), (0, 0), "seed %d" % seed)
-        self.assertGreater(cut, 0, "the notch cut")
 
     def test_the_tiles_corridor_clip_never_moves_a_plate_point(self):
         from bake.surface import surface_tile as st

@@ -78,6 +78,31 @@ class LandBindRules(unittest.TestCase):
         found = [rel for rel in shader_inputs_reach() if re.search(r"\bTIME\b", shader_inputs.strip_comments(text(rel)))]
         self.assertEqual(found, [])
 
+    def test_the_land_clock_is_only_ever_the_far_pin(self):
+        key = r"""LandTable\s*\.\s*FAR_GLOBALS\s*\[\s*(["'])land_clock\{0}\s*\]"""
+        pin = re.compile(r"LandBind\s*\.\s*clock\s*\(\s*(?:float\s*\(\s*%s\s*\)|%s)\s*\)"
+                         % (key.format(1), key.format(2)))
+        unnamed = re.compile(r"""\bglobal_shader_parameter_set\w*\b(?!\s*\(\s*[&^]?(["'])\w+\1\s*,)""")
+        named = {BINDER: 1, "src/shared/map/land_table.gd": 1}
+        found = []
+        for folder in ("src", "tools"):
+            for path in glob.glob(os.path.join(ROOT, folder, "**", "*.gd"), recursive=True):
+                rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+                body = text(rel)
+                rest = pin.sub("", body)
+                if len(re.findall(r"\bland_clock\b", rest)) > named.get(rel, 0):
+                    found.append("%s: names land_clock beside the far pin" % rel)
+                if rel != BINDER and re.search(r"\bLandBind\s*\.\s*clock\b|land_bind\.gd", rest):
+                    found.append("%s: the land clock bound with another value than the far pin" % rel)
+                if unnamed.search(body):
+                    found.append("%s: a shader global set by a name not written out" % rel)
+                if "shader_globals/" in body:
+                    found.append("%s: a shader global set through the project settings" % rel)
+        binder = text(BINDER)
+        found += ["%s: %s not exactly once" % (BINDER, word) for word in (r"\bclock\b", r"\bland_clock\b")
+                  if len(re.findall(word, binder)) != 1]
+        self.assertEqual(found, [])
+
     def test_the_exceptions_still_exist(self):
         for rel in OTHERS:
             self.assertTrue(os.path.exists(os.path.join(ROOT, rel)), rel)

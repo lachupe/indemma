@@ -286,7 +286,7 @@ unlabelled `#action PATTERN=` with no commands takes that one away (powwow). Eve
 fires, in file order. An action may send to MUME (the player's own; keeping within MUME's rules is the player's call);
 a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of source `mud` or `simulated-output`
 (`CommandEngine.hear_output()`: whole lines, the prompt at a go-ahead heard by none, a glued prompt taken off by
-`LineFates.clean()`). An action never hears the player's own echoed command, nor a line that arrives while a command
+`LineFates.clean()`). An action never hears a line that arrives while a command
 runs (what that command produced: the loop bound), nor anything while no character is in the game (`CommandEngine.listening`); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 
@@ -317,6 +317,13 @@ window says so. An edit keeps the rule's label, its on or off state and a mark's
 (FEAT.34) and `highlights.txt` (FEAT.43) were migrated once (`RulesMigration`, markers `rules-migrated-feat368` and
 `rules-migrated-feat456-marks`); a rule powwow's syntax cannot say (`re:`, a colour condition) is kept as a comment or listed in the report.
 
+**MMapper commands** (FEAT.738, [ADR 0534](../adr/0534-another-client-may-connect-to-the-running-game-and-mmapper-s-commands.md)):
+`MmapperCommands` (`src/runtime/session/mmapper_commands.gd`) turns a line written with its prefix into a line of the client's own;
+`CommandEngine` asks it after the aliases, so it works typed, on a key, in an alias and in an action. Off as shipped. Words of
+MUME's reach the new line only as a value (`$0`) or a checked name, so they add no command. A door line goes to MUME past the
+aliases; its word is `$map.door.DIR`, never a name MMapper sent. A line written with the prefix is never sent as it stands: without
+a match it is answered. A line that gets the prefix only from a variable (`$0`) is not turned, and is sent as any other.
+
 **Scripts** (FEAT.580, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) item 16):
 `ClientScripts` (`src/runtime/app/client_scripts.gd`) runs `config/scripts/NAME.gd` for `#script NAME ARGS` and one line for
 `#gd`; `ClientScript` is what a script extends (send, command, show, value, set_value, gmcp, on_line, on_gmcp, after, every,
@@ -330,8 +337,12 @@ hear lines and packages only while playing, send lines and commands at most `SEN
 switch, the cap on sends) answers who waits for a value with a fault.
 `#inspect WHAT [ARGS]` (`CommandRunner.inspect()`, rows by `InspectCommand`) and a script's `inspect(what, args)` ask
 `Inspector.ask()`: reading words only. A script's `on_flow(handler)` hears `Inspector.flowed`; the record runs while anyone
-wants it (`Inspector.start_recording(wanted, by)`: the attach, the scripts). `Inspector.unheard(act)` keeps what an answer or
+wants it (`Inspector.start_recording(wanted, by)`: the developer options, a connected client that hears the flow, the scripts). `Inspector.unheard(act)` keeps what an answer or
 an `on_flow` handler shows out of the record, or the record would tell of itself without end.
+`#drive WHAT [ARGS]` (`GameHands`, FEAT.737) works the client as hands do: press, click, key, type, a picture, hold and step the
+link. Its acting words are taken from a line typed by hand, or while Player scripts are on; `set` and `call` always need Player
+scripts. A connected client asks the same words beside its text, as GMCP `Indemma.Do`
+([live play](../manual/live-play.md#look-into-the-game-the-player-runs)); Player scripts cannot be switched on while it is connected.
 
 **Conditions, sums and timers** (FEAT.545): `#if (EXPR) COMMAND`, `#else COMMAND` as the next command, and `#var n=(EXPR)`.
 `RuleExpression` (`src/runtime/hud/rule_expression.gd`) is the one evaluator: it reads names as tokens through
@@ -361,7 +372,7 @@ has no place yet. A zone only shows.
 | Rules | `#alias`, `#action`, `#event`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#quick [-char] -room [ID]\|-mob WORD\|-item WORD [-pri N] LABEL=COMMAND` (saved), `#unquick LABEL`, `#unquick -room [ID]\|-mob WORD\|-item WORD LABEL` |
 | Project | `#createticket TEXT` |
-| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs`, `#inspect WHAT [ARGS]` |
+| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs`, `#inspect WHAT [ARGS]`, `#drive WHAT [ARGS]` |
 
 What a key, a click or a menu entry runs goes through `CommandRunner.run_bound()`: a bare direction is a step
 (`Navigator.move_key()`: free travel, ghost, offline), and the action guard is on the outgoing line (spec rule 7): a

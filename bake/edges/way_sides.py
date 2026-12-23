@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.shared import walk_opening
+from bake.shared import gate_tower, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
-from bake.edges import door_look, doors, kit_face, portal_look, way_opening
+from bake.edges import door_look, doors, kit_face, portal_look, portals, way_opening
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
-from bake.room_rules.side_records import geometry
+from bake.room_rules.side_records import door_models, geometry
 from bake.water import mouth_water
 
 SCHEMA = 1
@@ -83,6 +83,10 @@ def secret_on(e, f):
     return bool(part(e, "discovery").get("secret_" + f, False))
 
 
+def covered_on(e, f):
+    return bool(part(e, "discovery").get("covered_" + f, secret_on(e, f)))
+
+
 def hand_along(e, f):
     portal = part(e, "portal")
     front = part(portal, "hand_front")
@@ -140,11 +144,10 @@ def face_of(step, e, f, rid, door, size, scale):
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
     secret = secret_on(e, f)
     leafless = bool(door) and doors.hand_open(step, rid, SIDES.index(direction))
-    covered = secret and not leafless and not bool(door.get("described", False))
     made = {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False)),
             "far": far_of(e, f), "secret": secret,
             "window": {"at": [snapped(east), snapped(-south)], "width": kit_face.written(float(size[0]) * scale), "height": float(size[1])},
-            "covered": covered}
+            "covered": covered_on(e, f)}
     if leafless:
         made["leafless"] = True
     if behind_falls(step, rid, direction):
@@ -178,16 +181,26 @@ def door_kit(door, wear):
     return str(door.get("kit", wear.get("kit", "")))
 
 
+def gate_of(e):
+    return str(part(e, "doorway").get("of", ""))
+
+
+def finish_of(step, e, leaf):
+    said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
+    return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), None)
+
+
 def fitted(leaf, opening, door, e, by):
     if str(leaf.get("kind", "none")) == "none":
         return leaf
     owns = []
     named = named_of(door)
+    gate = gate_of(e)
     for f in FACES:
         if not str(e.get(f, "")):
             continue
         kit = door_kit(door, part(e, "kit_" + f))
-        owns.append(wall_kits.leaf_of(kit, named) if kit else None)
+        owns.append(wall_kits.leaf_of(kit, named, gate) if kit else None)
     chosen = way_opening.fitted_leaf(str(leaf["kind"]), opening, owns)
     if chosen["kind"] != str(leaf["kind"]) or chosen["why"]:
         by["leaf"] = str(by.get("leaf", "")) + "; %s: a %s (WayOpening.fitted_leaf(), FIX.922)" % (chosen["why"], chosen["kind"])
@@ -204,10 +217,16 @@ def seat_details(step, kind, named, door, e, f, by):
     got = {}
     if kind == "kit":
         kit = door_kit(door, wear)
-        own = wall_kits.leaf_of(kit, named)
+        gate = gate_of(e)
+        own = wall_kits.leaf_of(kit, named, gate)
         if own is not None:
             got["model"] = {"kit": kit, "file": wall_kits.leaf_path(own), "size": [kit_face.written(float(np.float32(v))) for v in own["size"]],
                             "pair": bool(own.get("pair", False))}
+            if gate in wall_kits.row(kit).get("gate_leaves", {}):
+                got["model"]["gate"] = gate
+            finish = finish_of(step, e, own)
+            if finish:
+                got["model"]["finish"] = finish
             by["leaf_model"] = "WallKits.leaf_of() of the kit and the door's name, per face"
     elif kind == "slab":
         got["slab"] = {"kit": str(wear.get("kit", "")), "family": str(wear.get("family", ""))}
@@ -242,7 +261,9 @@ def leaf_details(step, leaf, door, e, by):
 def frame_of(e, portal, by, disagree):
     doorway, arch, prop, door = part(e, "doorway"), part(e, "arch"), part(e, "doorway_prop"), part(e, "door")
     named = []
-    if str(doorway.get("piece", "")).startswith(GATE_PIECES):
+    if doorway.get("piece") == gate_tower.KIND:
+        named.append((gate_tower.frame(gate_tower.held_by(e)), "the gate tower over the way (bake/shared/gate_tower.py)"))
+    elif str(doorway.get("piece", "")).startswith(GATE_PIECES):
         named.append(({"kind": "kit_gate", "file": str(doorway.get("file", "")), "piece": str(doorway["piece"])}, "the kit's doorway (edge.doorway)"))
     if arch or bool(prop.get("loose_arch", False)):
         named.append(({"kind": "arch", "file": "", "piece": str(arch.get("kind", prop.get("kind", "")))},
@@ -261,16 +282,28 @@ def frame_of(e, portal, by, disagree):
     return named[0][0]
 
 
+def within(layout, e, space):
+    return all(layout.frame_of(str(e.get(f, ""))) == space for f in FACES if e.get(f))
+
+
+def hobbit_door(step, e, portal):
+    return str(portal.get("piece", "")) in door_models.HOUSE_ICONS and str(part(e, "door").get("leaf", "")) in door_look.BUILT_LEAVES \
+        and portals.Portals(step).hobbit_house(e)
+
+
 def model_of(step, e, portal):
     model = "" if portal.get("piece") == "window" else str(portal.get("entrance_model", ""))
     if not model and portal and str(portal.get("piece", "")) not in LAND_PIECES:
         model = str(portal.get("model", ""))
     if model:
         return "model:" + str(portal.get("space", "")), "the portal's entrance model draws leaf, cover and frame"
+    if hobbit_door(step, e, portal):
+        return "model:" + str(portal.get("space", "")), "the hobbit's house at this front has a round door of its own (SmialModel, FIX.1539)"
     layout = step.layout
     spaces = {f: layout.space_of(str(e.get(f, ""))) for f in FACES if e.get(f) and layout.of(str(e.get(f, "")))}
     for f, space in spaces.items():
-        if space != WORLD and layout.house_model(str(e.get(f, ""))) and spaces.get("b" if f == "a" else "a") != space:
+        if space != WORLD and layout.house_model(str(e.get(f, ""))) and spaces.get("b" if f == "a" else "a") != space \
+                and not within(layout, e, space):
             return "model:" + str(space), "SpaceRead.house_model(): the house model's own leaves (HouseDoor)"
     return "", ""
 
@@ -320,7 +353,7 @@ def row(step, e):
     if any(face.get("falls") for face in faces.values()):
         by["falls"] = ("the room's waterfall comes down on the side with its dark opening behind (mouth_water.opening_behind()): the falling "
                        "water and its opening are the way in, never a rock or a door piece (MAPEDIT.25, FIX.1095); WayObject draws nothing there")
-    by["cover"] = "MapPresentation.secret_door() (discovery) and the door's words (described); its look the side stage's (face.cover)"
+    by["cover"] = "Doors.covers(): a secret the face's own room does not describe openly (ADR 0504, FIX.1508); its look the side stage's (face.cover)"
     leaf = leaf_details(step, fitted(leaf_of(door, portal, size, scale, by, disagree), opening, door, e, by), door, e, by)
     frame = frame_of(e, portal, by, disagree)
     drawer, by_drawer = drawer_of(step, e, portal, faces, shuts)

@@ -8,11 +8,12 @@ func run() -> void:
 	check_signs_shared()
 	check_named_models()
 	check_glows()
+	check_tints()
 	PropPrefabs.choose(false)
 	end_test(0)
 
 func check_kinds() -> void:
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var tried: int = 0
 	var whole: int = 0
 	for name: String in kinds:
@@ -80,7 +81,7 @@ func check_warnings() -> void:
 
 func trade_sign(emblem: String) -> Node3D:
 	var group := Node3D.new()
-	MapProps.place(group, TypedRead.dict_of(PropNames.kinds()["sign_trade"]), emblem, {"position": Vector3.ZERO, "yaw": 0.0}, null)
+	MapProps.place(group, TypedRead.dict_of(PropNames.kind_row("sign_trade")), emblem, {"position": Vector3.ZERO, "yaw": 0.0}, null)
 	return group
 
 func check_signs_shared() -> void:
@@ -135,7 +136,7 @@ func piece_model(spec: Dictionary) -> String:
 func check_named_models() -> void:
 	if not NatureKit.available():
 		return
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var names: Array[String] = []
 	var own_models: int = 0
 	for kind: String in kinds:
@@ -190,6 +191,31 @@ func point_box(view: Node3D) -> AABB:
 
 func same_box(a: AABB, b: AABB) -> bool:
 	return a.position.distance_to(b.position) < 0.01 and a.end.distance_to(b.end) < 0.01
+
+class MaterialErrors extends Logger:
+	var count: int = 0
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, _rationale: String, _editor_notify: bool,
+			_error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		count += int(code.contains("material"))
+
+func check_tints() -> void:
+	var model := BoxMesh.new()
+	model.material = StandardMaterial3D.new()
+	var errors := MaterialErrors.new()
+	OS.add_logger(errors)
+	var worn: Array[int] = []
+	for look: String in ["copper", "copper", "gold"]:
+		var view := RoomObjectView.new()
+		view.model = model
+		PropPrefabs.build(view, "crystals", look)
+		worn.append(drawn(view)[0].get_surface_override_material(0).get_instance_id())
+		view.free()
+	OS.remove_logger(errors)
+	check(worn[0] == worn[1] and worn[1] != worn[2], "props of a tint share one tinted material")
+	var kept := instance_from_id(worn[0]) as StandardMaterial3D
+	check(kept != null and kept.albedo_color.is_equal_approx(ObjectVariety.ORE_TONES["copper"]), "which outlives them and has the tint")
+	check(errors.count == 0, "a tinted prop never drawn goes without an error: %d" % errors.count)
 
 func check_glows() -> void:
 	var fires: Array[FireView] = [FireView.new(), FireView.new()]

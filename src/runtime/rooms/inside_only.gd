@@ -3,6 +3,7 @@ extends RefCounted
 
 const META: StringName = &"inside_only"
 const LEAVES: StringName = &"inside_only_leaves"
+const STANDING: StringName = &"inside_only_standing"
 
 static func shows(node: Node, room: String) -> bool:
 	return not node.has_meta(META) or room in (node.get_meta(META) as PackedStringArray)
@@ -18,11 +19,16 @@ static func viewers(row: Dictionary, face: String, walled: PackedStringArray, ow
 		return own_house
 	return PackedStringArray() if WayObject.on_model(row, face) else walled
 
-static func tag(way: WayObject, rooms: PackedStringArray) -> void:
+static func tag(node: Node3D, rooms: PackedStringArray) -> void:
 	if rooms.is_empty():
 		return
-	way.set_meta(META, rooms)
-	way.add_to_group(LEAVES)
+	node.set_meta(META, rooms)
+	node.add_to_group(LEAVES)
+
+static func untag(node: Node3D) -> void:
+	node.remove_meta(META)
+	if node.is_in_group(LEAVES):
+		node.remove_from_group(LEAVES)
 
 static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 	var own: Array[String] = [room]
@@ -30,8 +36,9 @@ static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 	rooms.append_array(SidePieces.taken_off_with(catalogue, own))
 	return rooms
 
-static func follow(tree: SceneTree, room: String) -> void:
+static func follow(tree: SceneTree, room: String, standing: String = "") -> void:
+	var here: String = room if standing.is_empty() else standing
 	for leaf: Node in tree.get_nodes_in_group(LEAVES):
-		var shown: bool = shows(leaf, room)
+		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room)
 		if (leaf as Node3D).visible != shown:
 			(leaf as Node3D).visible = shown

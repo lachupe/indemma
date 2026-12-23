@@ -2,6 +2,7 @@ class_name MapLighting
 extends Node3D
 
 signal lightning(strength: float)
+signal thundered(far: bool)
 signal bolt_called(point: Vector3, strength: float)
 signal settings_changed
 signal said(text: String)
@@ -112,7 +113,7 @@ var eye_distance: float = 30.0
 
 var clock: WorldClock = null
 var weather: WeatherState = null
-var hours: Dictionary = {"daylight": 1.0, "warmth": 0.0, "moon": 0.0}
+var hours: Dictionary = {"daylight": 1.0, "twilight": 0.0, "warmth": 0.0, "moon": 0.0}
 var mix: Dictionary = {"cloud": 0.0, "rain": 0.0, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "fog": 0.0, "darkness": 0.0}
 var _weather_asked: Dictionary = {}
 var _weather_goal: Dictionary = {}
@@ -135,6 +136,7 @@ var dark_sight: float = 0.0
 var _bearer: Vector3 = Vector3.ZERO
 var _lamp_weight: float = 1.0
 var _daylight: float = 1.0
+var _mume_daylight: float = 1.0
 var _daylight_color := Color(0.95, 0.93, 0.86)
 var _under: float = 0.0
 var _outside_sun: float = 0.74
@@ -336,14 +338,18 @@ func on_weather_event(event: Dictionary) -> void:
 		return
 	var side: String = str(event.get("direction", ""))
 	if side.is_empty():
-		strike()
+		sky_strike()
 	else:
 		distant_strike(side)
+		thundered.emit(true)
 
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
 	var wanted: String = BuildingIndex.sky_over(catalogue, id)
+	var was_inside: bool = in_instance
 	in_instance = catalogue.layout != null and catalogue.rooms.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
+	if was_inside and not in_instance:
+		keep_outside_light()
 	mouth = mouth_share(catalogue, id) if wanted == BakedRooms.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id)
@@ -355,6 +361,10 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 		snap(wanted)
 		return
 	sky = wanted
+
+func keep_outside_light() -> void:
+	_outside_sun = lerpf(_outside_sun, float(outdoor()["sun"]), _outside_share)
+	_outside_open = lerpf(_outside_open, 1.0, _outside_share)
 
 static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
 	var own: int = open_mouths(catalogue, id)
@@ -394,6 +404,7 @@ func snap(wanted: String) -> void:
 	sky = wanted
 	_under = 0.0 if sky == BakedRooms.OPEN else 1.0
 	var open_now: Dictionary = outdoor()
+	_mume_daylight = day_share(outdoor(0.0))
 	follow_daylight(open_now)
 	current = target(sky, open_now).duplicate()
 	_outside_sun = outside_sun(open_now, current)
@@ -402,19 +413,25 @@ func snap(wanted: String) -> void:
 	_lamp_weight = 1.0
 	apply()
 
-func follow_daylight(open_now: Dictionary) -> void:
-	_daylight = clampf((float(open_now["sun"]) + float(open_now["ambient"]) * 0.5)
+static func day_share(light: Dictionary) -> float:
+	return clampf((float(light["sun"]) + float(light["ambient"]) * 0.5)
 		/ (float(SKIES[BakedRooms.OPEN]["sun"]) + float(SKIES[BakedRooms.OPEN]["ambient"]) * 0.5), 0.0, 1.0)
+
+func night_glow() -> float:
+	return night_glow_of(_mume_daylight)
+
+func follow_daylight(open_now: Dictionary) -> void:
+	_daylight = day_share(open_now)
 	_daylight_color = (open_now["sun_color"] as Color).lerp(open_now["ambient_color"] as Color, 0.35)
 
 func informed() -> bool:
 	return (clock != null and clock.known()) or (weather != null and weather.known)
 
-func outdoor() -> Dictionary:
+func outdoor(twilight: float = float(hours["twilight"])) -> Dictionary:
 	if not informed():
 		return SKIES[BakedRooms.OPEN]
 	return SkyModel.outdoor(SKIES[BakedRooms.OPEN], {
-		"daylight": hours["daylight"], "warmth": hours["warmth"], "moon": hours["moon"],
+		"daylight": hours["daylight"], "twilight": twilight, "warmth": hours["warmth"], "moon": hours["moon"],
 		"cloud": mix["cloud"], "snow": mix["snow"], "storm": mix["storm"], "fog": mix["fog"],
 		"blizzard": mix["blizzard"], "darkness": mix["darkness"], "lantern_need": lantern_need(),
 	})
@@ -562,13 +579,14 @@ static func lamp_built() -> void:
 	lamp_serial += 1
 
 func _skies() -> Array:
-	var key: Array = [informed(), hours["daylight"], hours["warmth"], hours["moon"], mix["cloud"], mix["rain"],
+	var key: Array = [informed(), hours["daylight"], hours["twilight"], hours["warmth"], hours["moon"], mix["cloud"], mix["rain"],
 		mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"], lantern_need(), sky, gloom, first_person,
-		in_instance, looking_out, mouth, over_void]
+		in_instance, looking_out, outside_seen, mouth, over_void]
 	if key != _skies_key or _skies_made.is_empty():
 		var open_now: Dictionary = outdoor()
 		_skies_key = key
 		_skies_made = [open_now, target(sky, open_now)]
+		_mume_daylight = day_share(outdoor(0.0))
 	return _skies_made
 
 func _state() -> PackedFloat64Array:
@@ -578,7 +596,7 @@ func _state() -> PackedFloat64Array:
 	elif float(current.get("fog", 0.0)) > 0.0005:
 		eye = snappedf(maxf(eye_distance, FOG_EYE), 1.0)
 	var out := PackedFloat64Array([eye, flash, _outside_sun, _outside_share, _sun_aim.x, _sun_aim.y, _sun_aim.z,
-		default_vector.x, default_vector.y, default_vector.z, RenderPath.sun_gain(), hours["daylight"], hours["warmth"],
+		default_vector.x, default_vector.y, default_vector.z, RenderPath.sun_gain(), hours["daylight"], hours["twilight"], hours["warmth"],
 		hours["moon"], mix["cloud"], mix["rain"], mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"],
 		1.0 if atmosphere_enhanced else 0.0, 1.0 if land_natural else 0.0])
 	for key: String in current:
@@ -767,8 +785,7 @@ func warm_piece(next: Array) -> void:
 	batch.instance_count = 2
 	batch.set_instance_transform(0, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.5)))
 	batch.set_instance_transform(1, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, 0.5)))
-	var many := MultiMeshInstance3D.new()
-	many.multimesh = batch
+	var many: MultiMeshInstance3D = DrawReach.batch(batch, 1.0)
 	many.material_override = next[0]
 	many.position = WARM_AT + Vector3(x, 0.0, z)
 	if rock:
@@ -776,9 +793,10 @@ func warm_piece(next: Array) -> void:
 	_warm_view.add_child(many)
 
 func follow_hours(delta: float) -> void:
-	var wanted: Dictionary = {"daylight": 1.0, "warmth": 0.0, "moon": 0.0}
+	var wanted: Dictionary = {"daylight": 1.0, "twilight": 0.0, "warmth": 0.0, "moon": 0.0}
 	if clock != null and clock.known():
 		wanted["daylight"] = clock.daylight()
+		wanted["twilight"] = clock.twilight()
 		wanted["warmth"] = clock.warmth()
 		wanted["moon"] = clock.moon_glow()
 	var weight: float = clampf(1.0 - exp(-TIME_RESPONSE * delta), 0.0, 1.0)
@@ -844,7 +862,11 @@ func follow_flash(delta: float) -> void:
 	_next_strike -= delta
 	if _next_strike <= 0.0:
 		_next_strike = randf_range(STRIKE_INTERVAL.x, STRIKE_INTERVAL.y)
-		strike()
+		sky_strike()
+
+func sky_strike() -> void:
+	if strike():
+		thundered.emit(false)
 
 func distant_strike(side: String, strength: float = 0.8) -> void:
 	var shown_strength: float = clampf(strength, 0.0, 1.0) * flash_scale()
@@ -964,7 +986,7 @@ func apply_lamps(weight: float) -> void:
 		_lamps_seen = 0
 		return
 	var outside: float = lerpf(MOUTH_LIGHT_OUTSIDE, 1.0, _under)
-	var night: float = night_glow_of(_daylight)
+	var night: float = night_glow()
 	var prop_lights_on: bool = atmosphere_enhanced and RenderingServer.get_current_rendering_method() == "forward_plus"
 	var lamps: Array[Node] = get_tree().get_nodes_in_group(RenderLayers.LAMP_GROUP)
 	_lamps_seen = lamps.size()
@@ -1083,7 +1105,7 @@ func apply() -> void:
 	var dark_falloff: float = lerpf(LANTERN_FALLOFF_DARK, LANTERN_FALLOFF_ROCK, float(shown["rock"]))
 	lantern.omni_attenuation = lerpf(LANTERN_FALLOFF_OPEN, dark_falloff, clampf(darkness(), 0.0, 1.0))
 	apply_lamps(_lamp_weight)
-	var night_now: float = snappedf(night_glow_of(_daylight), 0.01)
+	var night_now: float = snappedf(night_glow(), 0.01)
 	if not is_equal_approx(night_now, _night_glow):
 		_night_glow = night_now
 		RenderingServer.global_shader_parameter_set("night_glow", night_now)
@@ -1138,7 +1160,7 @@ func apply_outside(shining: float, open_gain: float) -> void:
 	var open_now: Dictionary = {}
 	if in_instance:
 		open_now = outdoor()
-		extra_sun = maxf(float(open_now["sun"]) * open_gain - shining, 0.0)
+		extra_sun = maxf(float(open_now["sun"]) * open_gain - shining, 0.0) * RenderPath.sun_gain()
 		extra_fill = (float(open_now["ambient"]) - float(shown["ambient"])) * OUTSIDE_FILL
 		extra_sun *= _outside_share
 		extra_fill *= _outside_share

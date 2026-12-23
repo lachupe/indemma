@@ -174,10 +174,13 @@ from a watch tower has no row: no capture shows its reply.
 `examine`, `KnownSkills`'s `prac` and `CharLevelRequest`'s `info MMXP %l %x %X %t %T`. With `quiet` >= 1 it goes as `MMapper.Input.Quiet {id,
 text}`; MMapper sends it at once when MUME is idle (else refuses it as `not idle`), answers the pager, hides the reply and ends with `MMapper.Input.Reply`
 ([spec §36](../specs/mmapper_frontend_protocol_spec.md#36-quiet-commands)). One out, four waiting, duplicates dropped,
-given up after 60 s while playing, driving and no trade runs. Skills and level use `MMapper.Char.Skills` and
+given up after 60 s while playing, driving and no trade runs. MMapper is idle only 500 ms after the last line sent, so
+the next read goes half a second after a reply (`SETTLE_SECONDS`, looked at in `tick()`), and one that waited its turn
+and is still refused as `not idle` (the player typed meanwhile) is tried once more, an automatic one only while the gate is open (FIX.1477). A read the player asks
+for takes over the same automatic one waiting for the gate or its turn: "Refresh skills" sends the login's held `prac` at once. Skills and level use `MMapper.Char.Skills` and
 `MMapper.Char.Level`. The details dialog uses the matched reply's lines and `MMapper.Char.Equipment` to fill its
 prose, condition and gear. A refused, failed or cut-short read writes one warning line
-in Info (`TranscriptFilter.on_read_ended()`) and is not resent. `prac` goes once a session after the first room and
+in Info (`TranscriptFilter.on_read_ended()`) and is not resent but for that one retry. `prac` goes once a session after the first room and
 on "Refresh skills"; the level read on entering the game, on a level-up, and at most every 45 s after experience
 changes, never in a fight.
 
@@ -211,6 +214,14 @@ the `cast` event says it dissolved. A deal without a clear answer, and butcher, 
 ends the doubt; the answer to a quiet read asked before the latest change is passed over, and the read goes again. `CharItems.ask_carried()` is the one asker, with or
 without an open window: 3 s after the change, once the gate for automatic commands is open, as a quiet read (`quiet` >= 1)
 or a plain `inventory`; after two listings cut short it stops, and the window says to type `inventory`.
+
+**What a container holds and what is worn, and their words (FIX.1518).** `examine` lists a container's newest thing first
+(44 of 45 puts in 1,088 recorded logs) and keeps the order of the rest; `look in` groups and sorts, so there a word several
+things answer to is never sent. A worn thing takes the first free place of its slot, right hand before left, and which place
+is free the list does not say. So `InventoryModel` keeps the names whose place is not known (`unplaced`, `unplaced_worn`) from
+the put, wear, wield, hold or light until that container's or the equipment's next list; a get or remove of one of several things of
+one name counts too where the copies stand apart (a room's container keeps the same in `RoomContents.looked`). A bag that moves takes what its namesakes' tabs held with it. `ItemClassifier.sure_in()` then gives a word only where none of those names answers to it, or the one thing
+that does is the one moved; every other thing keeps its number. The window lists again by itself what has a thing without a word.
 
 ## Gags and Highlights
 
@@ -398,7 +409,7 @@ swing starts (`lands` seconds before the impact) and `blow_contact(event, attack
 impact for a hit or a dodge and at the clang for a parry; a miss has no contact. `catching_up` is true while
 `CombatBlows.flush()` plays stale blows in one frame. Only `FightSounds` (`src/runtime/audio/fight_sounds.gd`, fact
 `sound.world_source`) listens; each event's sound is its line in `data/config/system/reactions.txt`
-(`blow.swing`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `comm.tell`, `comm.gtell`), found by
+(`blow.swing`, `blow.fly.missile`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `comm.tell`, `comm.gtell`), found by
 `SoundCatalogue.heard_on()`, the nearest named prefix. To hear a fight without the character:
 `./run.sh --script tools/sound_replay.gd -- --map=data/map --sound [--rounds=N] [--room=ID] [--tell]`.
 

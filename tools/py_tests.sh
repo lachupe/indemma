@@ -9,7 +9,7 @@ unset $board_env
 (( $# >= 1 )) || { echo "usage: tools/py_tests.sh OUT MODULE..." >&2; exit 5; }
 out="$1"; shift
 mkdir -p "$out" || exit 5
-rm -f "$out/times.txt" "$out/failed.txt" "$out/killed.txt" "$out/reused.txt" "$out/noslot.txt" "$out"/test_*.py.log "$out/python.log"
+rm -f "$out/times.txt" "$out/failed.txt" "$out/killed.txt" "$out/reused.txt" "$out/noslot.txt" "$out/parts.txt" "$out"/test_*.py.log "$out/python.log"
 modules=()
 for argument in "$@"; do
   module="${argument#tests/}"; module="${module#tests.}"; [[ "$module" == *.py ]] || module="$module.py"
@@ -22,12 +22,26 @@ limit="${PY_TEST_TIMEOUT:-300}"
 [[ "$limit" =~ ^[1-9][0-9]*$ ]] || { echo "py_tests.sh: PY_TEST_TIMEOUT must be a positive number of seconds" >&2; exit 5; }
 common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "$out")"
 durations="$common/python-durations"
+said="$out/parts.txt"
 passes="$common/python-passes"
 tree_key() { [[ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]] && git rev-parse -q --verify 'HEAD^{tree}' 2>/dev/null; }
 tree="$(tree_key)"
 [[ -z "${MUME_WORLD_FINE:-}" && -z "${INDEMMA_HEIGHTS:-}" ]] || tree=""
+trace=0
+[[ "${PY_TEST_REUSE:-1}" == 1 && "${TEST_RECORD:-0}" == 1 ]] && command -v strace > /dev/null && trace=1
 reused=()
-if [[ "${PY_TEST_REUSE:-1}" == 1 && -n "$tree" && -f "$passes/$tree" ]]; then
+if (( trace )); then
+  declare -A held=()
+  while read -r module when _seconds; do held[$module]="$when"; done < <(python3 tools/part_cache.py lookup "${modules[@]}")
+  left=()
+  for module in "${modules[@]}"; do
+    if [[ -n "${held[$module]:-}" ]]; then
+      reused+=("$module"); echo "$module held from ${held[$module]}" >> "$said"
+    else left+=("$module"); fi
+  done
+  modules=("${left[@]}")
+  printf '%s\n' "${reused[@]}" | grep . > "$out/reused.txt"
+elif [[ "${PY_TEST_REUSE:-1}" == 1 && -n "$tree" && -f "$passes/$tree" ]]; then
   mapfile -t reusable < <(python3 tools/preflight.py modules 2>/dev/null | grep -xF -f <(git ls-files tests | sed 's|^tests/||') | grep -xF -f "$passes/$tree")
   declare -A passed=()
   for name in "${reusable[@]}"; do passed[$name]=1; done
@@ -49,10 +63,13 @@ if (( ${#modules[@]} )); then
   printf '%s\n' "${modules[@]}" | awk '!seen[$0]++' | while read -r module; do
     echo "${last[$module]:-100000} $module"
   done | sort -k1,1nr | awk '{ print $2 }' \
-    | NICE="$NICE" LIMIT="$limit" xargs -P "$PYTHON_JOBS" -I{} sh -c '
+    | NICE="$NICE" LIMIT="$limit" TRACE="$trace" xargs -P "$PYTHON_JOBS" -I{} sh -c '
         a=$(date +%s)
         if grep -qx "# runs: godot" "tests/$1"; then
+          echo "$1 asked (it runs Godot)" >> "$2/parts.txt"
           GODOT_SLOT_TIMEOUT="${GODOT_SLOT_TIMEOUT:-$LIMIT}" nice -n "$NICE" python3 -m tools.python_test_timeout "$1" "$LIMIT"
+        elif [ "$TRACE" = 1 ]; then
+          nice -n "$NICE" python3 tools/part_cache.py module "$1" "--limit=$LIMIT" "--said=$2/parts.txt"
         else
           nice -n "$NICE" timeout -k 10 "$LIMIT" python3 -m unittest discover -s tests -p "$1"
         fi > "$2/$1.log" 2>&1
@@ -74,11 +91,6 @@ fi
 for module in "${modules[@]}"; do
   [[ -n "${completed[$module]:-}" ]] || { code=1; grep -qxF "$module" "$out/failed.txt" 2>/dev/null || echo "$module" >> "$out/failed.txt"; }
 done
-if [[ -n "$tree" && "$(tree_key)" == "$tree" ]] && (( ${#modules[@]} )); then
-  mkdir -p "$passes"
-  printf '%s\n' "${modules[@]}" | grep -vxF -f <(cat "$out/failed.txt" "$out/noslot.txt" 2>/dev/null; echo /) >> "$passes/$tree"
-  ls -t "$passes" | tail -n +41 | sed "s|^|$passes/|" | xargs -r rm -f
-fi
 for log in "$out"/test_*.py.log; do [[ -f "$log" ]] && { echo "=== ${log##*/}"; cat "$log"; }; done > "$out/python.log"
 [[ -s "$out/failed.txt" ]] && { echo "=== FAILED modules:"; cat "$out/failed.txt"; } >> "$out/python.log"
 if [[ -s "$out/times.txt" ]]; then
@@ -88,8 +100,13 @@ if [[ -s "$out/times.txt" ]]; then
     | while read -r seconds module; do [[ ! -f "tests/$module" ]] || echo "$seconds $module"; done > "$merged" \
     && mv -f "$merged" "$durations" 2>/dev/null || rm -f "$merged"
 fi
+if (( ! trace )) && [[ -n "$tree" && "$(tree_key)" == "$tree" ]] && (( ${#modules[@]} )); then
+  mkdir -p "$passes"
+  printf '%s\n' "${modules[@]}" | grep -vxF -f <(cat "$out/failed.txt" "$out/noslot.txt" 2>/dev/null; echo /) >> "$passes/$tree"
+  ls -t "$passes" | tail -n +41 | sed "s|^|$passes/|" | xargs -r rm -f
+fi
 again=""
-(( ${#reused[@]} )) && again="; ${#reused[@]} not run again, passed on this tree (tools/preflight.py modules)"
-[[ ! -s "$out/noslot.txt" ]] || again+="; NO SLOT, not proved: $(paste -sd ' ' "$out/noslot.txt")"
-echo "py_tests.sh: ${#modules[@]} modules, $(cat "$out/failed.txt" 2>/dev/null | wc -l) failed, $(( $(date +%s) - started )) s (PYTHON_JOBS=$PYTHON_JOBS)$again"
+[[ ! -s "$out/noslot.txt" ]] || again="; NO SLOT, not proved: $(paste -sd ' ' "$out/noslot.txt")"
+[[ ! -s "$said" ]] || sort "$said" | sed 's/^/part: /'
+echo "py_tests.sh: $(( ${#modules[@]} + ${#reused[@]} )) modules, $(cat "$out/failed.txt" 2>/dev/null | wc -l) failed, $(( $(date +%s) - started )) s (PYTHON_JOBS=$PYTHON_JOBS); ${#modules[@]} asked, ${#reused[@]} held$again"
 exit "$code"

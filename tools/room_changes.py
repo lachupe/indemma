@@ -27,7 +27,9 @@ and words name), on main as it stands before the merges; tools/room_fingerprint.
 {"landed": SHA, "changed": true|false, "rooms": {"8467": true, ...}} (a room is changed when its print differs, or it is
 in one print and not the other), for the tickets the landed commits' trailers name (plan's base..HEAD): a branch the
 package dropped judges nothing. tools/verify_tickets.py capture shows it to the verifier; apply refuses a pass on a
-ticket whose rooms did not change ("unchanged room: cannot pass"). A ticket with no room, or none printed, gets no file:
+ticket whose rooms did not change ("unchanged room: cannot pass"). Unchanged counts only against work the bake can show:
+a landing without a new bake, or a ticket whose branch changed nothing the bake reads (windows, log, light, shaders), gets
+no word (land_stages.not_baked(), FIX.1571). A ticket with no room, or none printed, gets no file:
 its pass is the pictures' alone. On 2026-12-01, 32 tickets reached the user as fixed whose rooms nothing had touched.
 """
 from __future__ import annotations
@@ -122,8 +124,17 @@ def digest(lines) -> str:
     return hashlib.sha1(json.dumps(lines, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def no_word(ident: str, per_room: dict[str, bool], out: Path, unjudged) -> bool:
+    """True where the ticket's rooms are unchanged and `unjudged(ID)` says why that counts for nothing (land_stages.not_baked())."""
+    reason = unjudged(ident) if unjudged and not any(per_room.values()) else ""
+    if reason:
+        forget(out, [ident])
+        print(f"{ident}: unchanged, no word: {reason}")
+    return bool(reason)
+
+
 def judge_tied(tied: dict[str, dict], before: dict, after: dict, sha: str, out: Path, package: str = "",
-               landed_tips: set[str] | None = None) -> dict[str, dict]:
+               landed_tips: set[str] | None = None, unjudged=None) -> dict[str, dict]:
     """The tied tickets whose root's branch landed (its tip in `landed_tips`, when given) and whose rooms were printed:
     id -> {"root", "changed", "rooms", "prints"}; each also written to out/<ID>.json (what capture and apply read)."""
     out.mkdir(parents=True, exist_ok=True)
@@ -138,6 +149,8 @@ def judge_tied(tied: dict[str, dict], before: dict, after: dict, sha: str, out: 
         if not printed:
             continue
         per_room = {room: before.get(room) != after.get(room) for room in printed}
+        if no_word(ident, per_room, out, unjudged):
+            continue
         doc = {"landed": sha, "changed": any(per_room.values()), "rooms": per_room, "root": entry["root"],
                "tip": entry.get("tip"), "package": package, "prints": {room: digest(after.get(room)) for room in printed}}
         (out / f"{ident}.json").write_text(json.dumps(doc) + "\n")
@@ -242,7 +255,7 @@ def apply_standing_trials(root: Path, judged: dict[str, dict], folder: Path | No
 # reason, a ring, an entrance row, a way over or beside it, an open or inside-only side). Lists of keys say the same by
 # membership. Any of them changing is a change of the room's side.
 KEYED = ("held", "ring", "entrances", "over_ways", "twin_ways", "open_sides", "bodies", "inside_only", "past_stretch")
-LISTED = ("city", "interface", "land", "model_unreached", "tower_ways")
+LISTED = ("city", "interface", "land", "model_unreached")
 
 
 def side_lines(head: dict, rec, rooms: set[str]) -> dict[str, list[str]]:
@@ -251,11 +264,12 @@ def side_lines(head: dict, rec, rooms: set[str]) -> dict[str, list[str]]:
     only a side was judged unchanged, MAPEDIT.1322 on recs2). A line names the edge key, the pieces (count, a hash of mesh,
     role, place and size of each), and every header section that names the key."""
     import hashlib  # noqa: PLC0415
+
+    from bake.shared import side_key  # noqa: PLC0415
     keys = head["edges"]
     wanted = {}
     for index, key in enumerate(keys):
-        for face in key.split("|"):
-            room = face.split(":", 1)[0]
+        for room in side_key.rooms_of(key):
             if room in rooms:
                 wanted.setdefault(index, set()).add(room)
     pieces: dict[int, list] = {index: [] for index in wanted}
@@ -293,7 +307,7 @@ def add_sides(print_file: Path, side_bin: Path) -> int:
 
 
 def judge(planned: dict[str, list[str]], before: dict, after: dict, sha: str, out: Path,
-          landed: set[str] | None = None) -> dict[str, bool]:
+          landed: set[str] | None = None, unjudged=None) -> dict[str, bool]:
     """Write out/<ID>.json per ticket (of `landed`, when given) whose rooms were printed; ticket -> changed."""
     out.mkdir(parents=True, exist_ok=True)
     result = {}
@@ -307,6 +321,8 @@ def judge(planned: dict[str, list[str]], before: dict, after: dict, sha: str, ou
         if not printed:
             continue
         per_room = {room: before.get(room) != after.get(room) for room in printed}
+        if no_word(ident, per_room, out, unjudged):
+            continue
         result[ident] = any(per_room.values())
         (out / f"{ident}.json").write_text(json.dumps({"landed": sha, "changed": result[ident], "rooms": per_room}) + "\n")
     return result
@@ -398,16 +414,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "judge":
         read = [json.loads(p.read_text()) if p.is_file() else {} for p in (args.plan, args.before, args.after)]
         head = git(ROOT, "rev-parse", args.head).stdout.strip()
-        landed = set(land_stages.fixes(ROOT, read[0]["base"], head)) if read[0].get("base") else set()
+        base = read[0].get("base")
+        landed = land_stages.naming(ROOT, base, head) if base else {}
         if not comparable(read[1], read[2]):
             print("room prints: the two prints are of different formats (%s, %s): no word for any ticket"
                   % (read[1].get(FORMAT_KEY, "none"), read[2].get(FORMAT_KEY, "none")))
-        result = judge(read[0].get("tickets", {}), read[1], read[2], head[:12], changes_dir(), landed)
+        result = judge(read[0].get("tickets", {}), read[1], read[2], head[:12], changes_dir(), set(landed),
+                       lambda ident: land_stages.not_baked(ROOT, base, head, land_stages.work_files(ROOT, base, head, landed[ident])))
         for ident, value in sorted(result.items()):
             print(f"{ident}: {'changed' if value else 'UNCHANGED'}")
         tips = {e["tip"] for e in read[0].get("tied", {}).values()
                 if git(ROOT, "merge-base", "--is-ancestor", e["tip"], head, check=False).returncode == 0}
-        tied = judge_tied(read[0].get("tied", {}), read[1], read[2], head[:12], changes_dir(), args.package, tips)
+        planned_tied = read[0].get("tied", {})
+        tied = judge_tied(planned_tied, read[1], read[2], head[:12], changes_dir(), args.package, tips,
+                          lambda ident: land_stages.not_baked(ROOT, base, head, land_stages.branch_files(ROOT, base, planned_tied[ident]["tip"])))
         for ident, doc in sorted(tied.items()):
             print(f"{ident}: tied to {doc['root']}: {'changed' if doc['changed'] else 'UNCHANGED'}")
         if args.feed:

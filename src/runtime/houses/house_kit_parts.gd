@@ -50,6 +50,99 @@ class Fill:
 		laid.append(part)
 
 
+class Stock:
+	extends RefCounted
+
+	var live: bool
+	var parts: Dictionary[String, Array] = {}
+	var solids: Dictionary[Array, Array] = {}
+	var parts_short: Dictionary[String, bool] = {}
+	var solids_short: Dictionary[Array, PrimitiveShape] = {}
+	var waits := PackedStringArray()
+
+	func _init(at_hand: bool = true) -> void:
+		live = at_hand
+
+	func part(file: String) -> Array[Dictionary]:
+		var found: Array[Dictionary] = []
+		if not parts.has(file):
+			if not live:
+				parts_short[file] = true
+				return found
+			fetch(file)
+		found.assign(parts[file])
+		return found
+
+	func short_of(file: String) -> bool:
+		return parts_short.has(file)
+
+	func solid(row: Dictionary, size: Vector3) -> Array:
+		var shape := PrimitiveShape.new(row, size)
+		var key := shape.key()
+		if not solids.has(key):
+			if not live:
+				solids_short[key] = shape
+				return []
+			solids[key] = shape.arrays()
+		return solids[key]
+
+	func fetch(file: String) -> void:
+		KitLoad.open_scope()
+		var kept := HouseKitParts.shapes(file)
+		waits.append_array(KitLoad.close_scope())
+		var own: Array[Dictionary] = []
+		for shape: Dictionary in kept:
+			own.append(shape if live else shape.duplicate())
+		parts[file] = own
+
+	func complete() -> bool:
+		return parts_short.is_empty() and solids_short.is_empty()
+
+	func supply() -> bool:
+		if not parts_short.is_empty():
+			var file: String = parts_short.keys()[0]
+			fetch(file)
+			parts_short.erase(file)
+			return true
+		if not solids_short.is_empty():
+			var key: Array = solids_short.keys()[0]
+			solids[key] = solids_short[key].arrays()
+			solids_short.erase(key)
+			return true
+		return false
+
+
+class PrimitiveShape:
+	extends RefCounted
+
+	var kind: String
+	var apex: float
+	var size: Vector3
+
+	func _init(row: Dictionary, wanted: Vector3) -> void:
+		kind = TypedRead.text(row, "shape", "box")
+		apex = TypedRead.num(row, "apex", 0.5)
+		size = wanted
+
+	func key() -> Array:
+		return [kind, apex, size]
+
+	func mesh() -> PrimitiveMesh:
+		if kind == "cylinder" or kind == "frustum":
+			return ShapeLibrary.make_cylinder(size.x * 0.5, size.x * 0.5 * (apex if kind == "frustum" else 1.0), size.y, 12)
+		if kind == "prism":
+			var prism := PrismMesh.new()
+			prism.size = size
+			prism.left_to_right = apex
+			return prism
+		var box := BoxMesh.new()
+		box.size = size
+		return box
+
+	func arrays() -> Array:
+		return mesh().get_mesh_arrays()
+
+
 class Bay:
 	extends RefCounted
 
@@ -214,24 +307,23 @@ static func holds(size: Vector3, hold: Vector3) -> bool:
 	return size.x >= hold.x * 2.0 and size.y >= hold.y * 2.0 and size.z >= hold.z * 2.0
 
 
-static func fill(plan: Dictionary) -> Fill:
-	KitLoad.open_scope()
-	var out := _filled(plan)
-	out.waits = KitLoad.close_scope()
+static func fill(plan: Dictionary, stock: Stock = Stock.new()) -> Fill:
+	var out := _filled(plan, stock)
+	out.waits = stock.waits.duplicate()
 	return out
 
 
-static func _filled(plan: Dictionary) -> Fill:
+static func _filled(plan: Dictionary, stock: Stock) -> Fill:
 	var out := Fill.new()
 	var rows := TypedRead.arr(plan, "placements")
 	var kit := kit_of(plan)
 	var bays := bays_in(rows)
 	for key: String in bays:
-		_fill_bay(out, rows, bays[key], kit)
-	_fill_stacks(out, rows, kit)
+		_fill_bay(out, rows, bays[key], kit, stock)
+	_fill_stacks(out, rows, kit, stock)
 	for at: int in rows.size():
 		if not out.taken.has(at):
-			_fill_piece(out, at, TypedRead.dict_of(rows[at]), kit)
+			_fill_piece(out, at, TypedRead.dict_of(rows[at]), kit, stock)
 	return out
 
 
@@ -266,7 +358,7 @@ static func _row_at(rows: Array, bay: Bay, tail: String) -> Dictionary:
 	return TypedRead.dict_of(rows[held[0]]) if not held.is_empty() else {}
 
 
-static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary) -> void:
+static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary, stock: Stock) -> void:
 	var anchor := TypedRead.dict_of(rows[bay.anchor])
 	var held := TypedRead.dict(kit, "bays")
 	var slot := TypedRead.dict(TypedRead.dict(held, "slots"), TypedRead.text(anchor, "part"))
@@ -296,17 +388,20 @@ static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary) -> void
 	var limits := TypedRead.arr(slot, "clear")
 	if limits.size() != 2 or not within(Vector3(clear.x, clear.y, 0.0), limits.map(func(pair: Array) -> Array: return pair + [0.0])):
 		return
-	var parts := shapes(TypedRead.text_of(TypedRead.arr(slot, "files").front()))
+	var given := PackedInt32Array()
+	for tail: String in bay.tails:
+		if matches(tail, takes):
+			given.append_array(bay.tails[tail])
+	var file := TypedRead.text_of(TypedRead.arr(slot, "files").front())
+	var parts := stock.part(file)
+	if stock.short_of(file):
+		out.take(given, parts)
 	if parts.is_empty():
 		return
 	var made := triple(TypedRead.arr(slot, "made") + [1.0])
 	var hold := triple(TypedRead.arr(slot, "hold") + [0.0])
 	var pose := Transform3D(turn, foot + turn * Vector3(over.x, (low + high) * 0.5, 0.0))
 	var surfaces := TypedRead.dict(slot, "surfaces")
-	var given := PackedInt32Array()
-	for tail: String in bay.tails:
-		if matches(tail, takes):
-			given.append_array(bay.tails[tail])
 	out.take(given, parts)
 	for shape: Dictionary in parts:
 		var laid := lay(shape, pose, made, hold, Vector3(clear.x, clear.y, 1.0))
@@ -331,8 +426,8 @@ static func _finish(laid: Laid, row: Dictionary) -> void:
 	laid.colour = TypedRead.text(row, "colour")
 
 
-static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary) -> void:
-	if TypedRead.text(row, "shape") not in ["box", "anchor"]:
+static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary, stock: Stock) -> void:
+	if TypedRead.text(row, "shape") not in ["box", "anchor", "profile"]:
 		return
 	var spec := piece_for(row, kit)
 	if spec.is_empty() or TypedRead.flag(spec, "hung"):
@@ -350,7 +445,7 @@ static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary) ->
 	var files := TypedRead.arr(spec, "files")
 	var hold := triple(TypedRead.arr(spec, "hold"))
 	var file := TypedRead.text_of(files[absi(TypedRead.text(row, "key").hash()) % files.size()])
-	var parts := shapes(file)
+	var parts := stock.part(file)
 	if parts.is_empty() or not holds(size, hold):
 		return
 	var given := PackedInt32Array([at])
@@ -429,7 +524,7 @@ static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictiona
 	return lay(parts[0], Transform3D.IDENTITY, triple(TypedRead.arr(spec, "made")), hold, size)
 
 
-static func _fill_stacks(out: Fill, rows: Array, kit: Dictionary) -> void:
+static func _fill_stacks(out: Fill, rows: Array, kit: Dictionary, stock: Stock) -> void:
 	for spec: Dictionary in TypedRead.dict(kit, "stacks").values():
 		var takes := TypedRead.arr(spec, "takes")
 		var stacks: Dictionary[String, Dictionary] = {}
@@ -444,7 +539,7 @@ static func _fill_stacks(out: Fill, rows: Array, kit: Dictionary) -> void:
 				stacks[root] = {}
 			stacks[root][part] = at
 		for root: String in stacks:
-			_fill_stack(out, rows, stacks[root], spec)
+			_fill_stack(out, rows, stacks[root], spec, stock)
 
 
 static func rooted(shape: Dictionary, share: float) -> Dictionary:
@@ -459,14 +554,17 @@ static func rooted(shape: Dictionary, share: float) -> Dictionary:
 	return short
 
 
-static func _fill_stack(out: Fill, rows: Array, stack: Dictionary, spec: Dictionary) -> void:
+static func _fill_stack(out: Fill, rows: Array, stack: Dictionary, spec: Dictionary, stock: Stock) -> void:
 	var takes := TypedRead.arr(spec, "takes")
 	if not takes.all(func(part: Variant) -> bool: return stack.has(part)):
 		return
 	var shaft := TypedRead.dict_of(rows[TypedRead.int_of(stack, takes.front())])
 	var size := point(shaft, "size")
-	var head := shapes(TypedRead.text(spec, "head"))
-	var course := shapes(TypedRead.text(spec, "course"))
+	var given := PackedInt32Array(takes.map(func(part: Variant) -> int: return TypedRead.int_of(stack, part)))
+	var head := stock.part(TypedRead.text(spec, "head"))
+	var course := stock.part(TypedRead.text(spec, "course"))
+	if stock.short_of(TypedRead.text(spec, "head")) or stock.short_of(TypedRead.text(spec, "course")):
+		out.take(given, [])
 	if not within(size, TypedRead.arr(spec, "size")) or head.is_empty() or course.is_empty():
 		return
 	var turn := turn_of(shaft)
@@ -474,12 +572,11 @@ static func _fill_stack(out: Fill, rows: Array, stack: Dictionary, spec: Diction
 	var top := middle.y + size.y * 0.5
 	var bottom := middle.y - size.y * 0.5
 	var least := bottom
-	var given := PackedInt32Array(takes.map(func(part: Variant) -> int: return TypedRead.int_of(stack, part)))
 	var rise := TypedRead.num(spec, "rise")
 	var placed: Array[Array] = [[head, top, rise]]
 	if stack.has(spec["socket"]):
 		var roof := point(TypedRead.dict_of(rows[TypedRead.int_of(stack, spec["socket"])]), "origin").y
-		var foot := shapes(TypedRead.text(spec, "foot"))
+		var foot := stock.part(TypedRead.text(spec, "foot"))
 		if not foot.is_empty():
 			var root := TypedRead.num(spec, "root")
 			var share := minf(1.0, (roof - bottom) / root)

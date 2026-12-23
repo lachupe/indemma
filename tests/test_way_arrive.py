@@ -1,4 +1,4 @@
-"""The rule of the verify's check `way_records` (step 10) on where a traveller of a way arrives, on made-up records."""
+"""The rule of the verify's check `way_records` (step 8y) on where a traveller of a way arrives, on made-up records."""
 import copy
 import os
 import sys

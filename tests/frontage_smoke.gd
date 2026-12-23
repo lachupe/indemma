@@ -29,7 +29,7 @@ func link(map: MapCatalogue, a: String, direction: String, b: String, back: Stri
 func run() -> void:
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
 	for kind: String in KINDS:
-		var spec: Dictionary = PropNames.kinds().get(kind, {})
+		var spec: Dictionary = PropNames.kind_row(kind)
 		check(str(spec.get("place", "")) == "wall" and bool(spec.get("clears", false)) and float(spec.get("depth", 0.0)) > 2.0,
 			"The %s is a wall kind that reaches into the room and clears the scatter: %s" % [kind, str(spec)])
 		check_looks(kind, spec)
