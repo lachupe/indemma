@@ -185,6 +185,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Models, houses and kits
 
+- [0540 — The inventory of generated models is derived from the things database](0540-the-inventory-of-generated-models-is-derived-from-the-things-database.md) · accepted · models, assets
 - [0395 — Prop kinds with a spacing choose their slot before a room's other loose props](0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) · accepted · props, lamps, bake
 - [0332 — A hand-chosen bridge model is never swapped out by a fix or a verifier](0332-a-hand-chosen-bridge-model-is-never-swapped-out-by-a-fix-or-a-verifier.md) · accepted · models, bridges, verify, hand
 - [0384 — City houses share roofed models and reusable architectural pieces](0384-city-house-kit.md) · accepted · cities, houses, kits, roofs
@@ -292,7 +293,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **animations**: 0528
 - **architecture**: 0002, 0010, 0017, 0019, 0041, 0060, 0173, 0175, 0183, 0212, 0213, 0255, 0265, 0266, 0272, 0300, 0458, 0459, 0460, 0461, 0462, 0463, 0464, 0468, 0470, 0472, 0473, 0474, 0481, 0526
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538
-- **assets**: 0208, 0254, 0274, 0457, 0485, 0489
+- **assets**: 0208, 0254, 0274, 0457, 0485, 0489, 0540
 - **audio**: 0213, 0272, 0274, 0276, 0380
 - **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531
 - **blue-mountains**: 0087, 0479, 0490
@@ -364,7 +365,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **meshy**: 0484, 0485
 - **miniatures**: 0180, 0187, 0440, 0500, 0502, 0505
 - **mmapper**: 0120, 0255, 0265, 0470, 0473, 0520
-- **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496
+- **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496, 0540
 - **mountains**: 0499
 - **naming**: 0192
 - **native**: 0361, 0470, 0474

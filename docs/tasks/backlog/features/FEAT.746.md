@@ -12,36 +12,33 @@ verification: {}
 # FEAT.746 — Inventory and search over everything we ever generated: plain words, state and use for each model
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, 2026-12-23): "They are named in a wrong way! Tripos download invented some silly named, we never renamed.
+Please, go over old documents, find tripo made models." "And then rename models always when importing, if this helps you find
+them later." "Please, go over everything we generated, find everything we decide to keep. Make sure it is in game, used,
+documented properly, in our asset database. And that we have skills and tools for searching in this databases - for all
+tasks you just did. We need a) inventory of what we ever generated b) inventory of what is used"
+Outcome: every generated model has a record with plain words, names, job, state and use; two inventory commands and one search
+over them; installers that record the words. Nothing is wired into the game here and no installed file is renamed.
+Constraints: ADR 0540, 0254 (names avoid pool words), 0161, 0197; keep/ is never changed.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `tools/assets.py made` gives each generated thing one state, with totals per tool and none unrecorded.
+- `tools/assets.py used` lists every model file the game uses and what draws it.
+- `tools/assets.py find trout` (thrush, songbird, cat, wolf cub) returns the right bodies with file, state, mobs and picture.
+- `tripo_install.py` and `player_bodies.py install` refuse a body without its plain words.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests: test_made_things.py, test_things.py, test_assets_tool.py, test_made_for.py
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The user, 2026-12-23, on the 15 broken models: "Yes, all broken. Drop and delete all of them fully."; on silverleaf and
+  stone-guardian: "Drop and delete. They also do not quite fit into the setting"; on the wheat patch: "Keep ours, drop and delete
+  proposed one"; on elven-garden-wall and elven-gate: "drop, we rendered new ones". Each is in its thing record.
+- Good models nothing draws: `<storage>/inventory/keepers.md` on the test machine, a proposal only.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Branch: feat/generated-inventory. Next action: the coordinator's check, then the review.
