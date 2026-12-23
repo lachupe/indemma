@@ -1,5 +1,5 @@
 {
- "_about": "FEAT.551: which voice a mob speaks with, by its race in the mob database (data/mobs/mobs.json). A voice is <kind> or <kind>.<voice>; the sound event is mob.<moment>.<voice>, and the catalogue row is found by the longest prefix it has (SoundCatalogue.heard_on), so a wolf with no death cry of its own takes the beast's. A race not listed here is silent. Reader: MobVoices (fact sound.mob_voice).",
+ "_about": "FEAT.551: which voice a mob speaks with, by its race in the mob database (data/mobs/mobs.json). A voice is <kind> or <kind>.<voice>; the sound event is mob.<moment>.<voice>, and the catalogue row is found by the longest prefix it has (SoundCatalogue.heard_on), so a wolf with no death cry of its own takes the beast's; the notice and idle moments take only the voice's own row. A race not listed here is silent. Reader: MobVoices (fact sound.mob_voice).",
  "races": {
   "undead": "undead",
   "spirit": "undead",

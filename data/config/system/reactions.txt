@@ -121,6 +121,7 @@
 
 # Blows (sound only).
 #reaction blow.dodge sound=fight.dodge
+#reaction blow.fly.missile sound=fight.arrow.fly
 #reaction blow.hard sound=fight.hit.heavy
 #reaction blow.hard.shatter sound=fight.hit.shatter
 #reaction blow.hit sound=fight.hit.crush
@@ -179,6 +180,13 @@
 #reaction mob.hurt.person sound=mob.person.hurt
 #reaction mob.hurt.troll sound=mob.troll.hurt
 #reaction mob.hurt.undead sound=mob.undead.hurt
+#reaction mob.idle.beast.wolf sound=mob.wolf.idle
+#reaction mob.idle.insect sound=mob.insect.idle
+#reaction mob.idle.orc sound=mob.orc.idle
+#reaction mob.notice.beast sound=mob.beast.notice
+#reaction mob.notice.insect sound=mob.insect.notice
+#reaction mob.notice.orc sound=mob.orc.notice
+#reaction mob.notice.undead sound=mob.undead.notice
 
 # Skills (sound only).
 #reaction skill.backstab sound=skill.backstab
