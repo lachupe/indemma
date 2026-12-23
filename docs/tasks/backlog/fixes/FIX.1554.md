@@ -34,6 +34,8 @@ Fact and owner: new: plant.colour_share, src/runtime/ground/plant_colours.gd:sha
 - cover_plan_smoke, side_draw_smoke, gem_stand_smoke, props_smoke, variance_smoke: the callers changed.
 - Pictures at 117711, 117097, 8778, 117778 and 6552, before and after.
 
+Capture rooms: 117711, 117097, 8778, 117778, 6552
+
 ## Decisions and evidence
 
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
