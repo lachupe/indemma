@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-216"
 request_id: "aa59d78bb6f54fbeb709a06690193696"
 requested_at: "2026-10-31T13:41:35Z"
+implementers: ["64285565-0a26-4adc-8e18-fb16884710d4", "mapedit-216"]
+stage: "in-progress"
+branch: "claude/mapedit-215-34339c"
+worktree: "mapedit-215-34339c"
+assignment: {"session": "64285565-0a26-4adc-8e18-fb16884710d4", "name": "mapedit-216", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-215-34339c", "branch": "claude/mapedit-215-34339c", "started": "2026-12-23T19:50:17Z"}
 ---
 
 # MAPEDIT.216 — Iron Bridge #238 (exits north, south, down; over the River Lhun, west of A Bend in the Tributary #90
