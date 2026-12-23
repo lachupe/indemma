@@ -88,7 +88,7 @@ def client_arches_without_wall(head, rec):
         ii = by_edge.get(e, [])
         axis = at['x'] if ii and np.ptp(at['x'][ii]) >= np.ptp(at['y'][ii]) else at['y']
         us = [float(axis[i]) for i in ii]
-        course = [type('P', (), {'u': u, 'role': roles[i], 'mesh': head['meshes'][int(rec['mesh'][i])]}) for u, i in zip(us, ii)]
+        course = [type('P', (), {'u': u, 'role': roles[i], 'mesh': head['meshes'][int(rec['mesh'][i])]}) for u, i in zip(us, ii, strict=True)]
         if not us or not fr.built_both_sides(course, (min(us) + max(us)) / 2.0):
             bare.append(key)
     return sorted(bare)
