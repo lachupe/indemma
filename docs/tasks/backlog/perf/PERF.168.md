@@ -152,13 +152,15 @@ Resolved by hand, main's side with the table calls in it: `camera_controller.gd`
 - The text path is taken by: a checkout whose seed changed after its last bake, the user's own included, until the next bake (main changed `data/map` in 2 commits since 2026-12-09); `--map=` or `#loadmap` with another folder (Developer); the bake's own Godot steps, which have no `map.var` in their folder; tests and tools run without one.
 - About 1.45 s: read and hash 40 ms, parse in batches of 16 files 500-515 ms (all 70 at once: 260-270 ms; the batches hold the peak down), packing rooms into the table 775-795 ms, settle and doors 75 ms, fingerprints 16 ms. So against main's 0.5 s: about 0.25 s from the batches, the rest from packing in GDScript.
 
+Performance, 2026-12-23 (board 38a6f8a583a4): accepted, not cut: about 1 s once at the start, only in a checkout between a map change and the next bake, never in a release. No second packer for it. To go into the hand-over with these numbers.
+
 ## Handoff / resume
 
 Updated: 2026-12-23
-Commit: perf/168-room-table-packed @ 37454b5698, not pushed
+Commit: perf/168-room-table-packed @ 37454b5698, pushed
 Done: round on de3a8f09d9 compared with main; two reds fixed (5aac14c58d); main merged, Python green
 Next action: hold the full Godot round until bake2 LANDED and Performance says; then merge main once more, run the list both ways on that one commit, `tools/quick_gate.sh --landing`, fresh Sonnet review, hand-over (name the `_far_held` race as a fix of main's own code: 1 of 3 failed before, 6 of 6 green after)
-Open: tell Performance that the user can meet the 1.5 s seed text path (sent 2026-12-23); needs a bake: yes
+Decided: the 1.5 s seed text path is accepted and named in the hand-over; needs a bake: yes
 Unverified: no Godot run on the merged tree; the fixes' other callers only through the five tests named above
 
 ## Taken up again, and what it gives in speed, 2026-12-22
