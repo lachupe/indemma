@@ -318,11 +318,11 @@ window says so. An edit keeps the rule's label, its on or off state and a mark's
 `rules-migrated-feat456-marks`); a rule powwow's syntax cannot say (`re:`, a colour condition) is kept as a comment or listed in the report.
 
 **MMapper commands** (FEAT.738, [ADR 0534](../adr/0534-another-client-may-connect-to-the-running-game-and-mmapper-s-commands.md)):
-`MmapperCommands` (`src/runtime/session/mmapper_commands.gd`) turns a line that starts with its prefix into a line of the client's
-own; `CommandEngine` asks it after the aliases, so it works typed, on a key, in an alias and in an action, and runs the result
-itself. Off as shipped. Words of MUME's reach the new line only as a value (`$0`) or a checked name, so they add no command. A door line
-goes to MUME past the aliases; its word is
-`$map.door.DIR`, never a name MMapper sent. A known MMapper command without a match is answered, and no line with the prefix is sent.
+`MmapperCommands` (`src/runtime/session/mmapper_commands.gd`) turns a line written with its prefix into a line of the client's own;
+`CommandEngine` asks it after the aliases, so it works typed, on a key, in an alias and in an action. Off as shipped. Words of
+MUME's reach the new line only as a value (`$0`) or a checked name, so they add no command. A door line goes to MUME past the
+aliases; its word is `$map.door.DIR`, never a name MMapper sent. A line written with the prefix is never sent as it stands: without
+a match it is answered. A line that gets the prefix only from a variable (`$0`) is not turned, and is sent as any other.
 
 **Scripts** (FEAT.580, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) item 16):
 `ClientScripts` (`src/runtime/app/client_scripts.gd`) runs `config/scripts/NAME.gd` for `#script NAME ARGS` and one line for
