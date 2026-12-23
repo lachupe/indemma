@@ -49,6 +49,8 @@ BARE_STONE = re.compile(r"\b(stone)\b")
 GARDEN = re.compile(r"\b(low|little|small|crumbl\w*|broken|borken|ruined|lawns?|gardens?|yards?|houses?|cottages?|courtyards?|fields?|pastures?)\b")
 PALISADE_H = course_heights.height_of("palisade")
 HEDGE_H = course_heights.height_of("hedge")
+TALL_HEDGE = re.compile(r"\b(?:great|tall|high|huge|large|towering)\b(?:[ ,]+[a-z-]+){0,2}?[ ,]+(?:hedges?|hedgerows?)\b"
+                        r"|\bhedge(?:row)?s?\b[^.;]{0,30}\b(?:towers?|looms?)\b")
 
 
 def body_of(rec):
@@ -328,6 +330,15 @@ def lay_palisade(sp, g, rng, e, u0=0.0, u1=None, role="core"):
         p = sp.make(g, rng, "palisade", role, u0 + (i + 0.5) * (u1 - u0) / n, 0.8, 0.0, rng.uniform(0.92, 1.08))
         out.append(p)
     return out
+
+
+def solid_hedge(sp, world, e, rec):
+    """Whether side `rec` of edge `e` stands as the solid hedge body: a hedge on a town's edge, or one that either face's own words about
+    this side call great or tall."""
+    if rec["blocker"] != "hedgerow":
+        return False
+    faces = sp.sc.faces_of(world, e) if e else ()
+    return rec.get("by") == "town_edge" or any(TALL_HEDGE.search(sp.sc.sentences_for(room, face)) for _, room, face in faces)
 
 
 def lay_hedge(sp, g, rng, e, mounds=True, height=HEDGE_H):
