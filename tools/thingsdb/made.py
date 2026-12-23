@@ -38,7 +38,7 @@ import subprocess
 from bake.shared import paths
 from thingsdb import core
 
-STORES = ("meshy", "tripo", "tripo-studio", "hi3d")
+STORES = tuple(s.rstrip("/") for s in core.STORES)
 STATES = ("used", "installed", "kept", "earlier", "rejected", "picture", "unrecorded")
 STATE_WORDS = {"used": "used in the game", "installed": "installed, drawn by nothing", "kept": "kept, not installed",
                "earlier": "earlier take or duplicate", "rejected": "rejected or broken", "picture": "picture, never a model",
@@ -49,6 +49,7 @@ PICTURE_FILES = (".png", ".jpg", ".jpeg", ".webp")
 PICTURE_STEPS = {"image", "image2image"}
 NOT_JOBS = {"rejected", "tools", "scripts", "raw", "finished", "superseded", "pictures", "installed", "models", "split", "repair"}
 BODIES = ("assets/creatures/meshy/", "assets/creatures/tripo/")
+RENDER = "render"
 DERIVED = re.compile(r"(_LOD\d+|_Far|_Leaves|_Fallen|_Broken)$")
 RES = "res://"
 PIECES = "data/props/imported_pieces.json"
@@ -232,8 +233,7 @@ class Links:
     def read_records(self):
         for tid, record in self.records.items():
             for row in record.get("models", []):
-                installed = row.get("installed") if isinstance(row.get("installed"), dict) else {}
-                asset = bare(str(installed.get("asset") or installed.get("path") or ""))
+                asset = core.installed_file(row)
                 source = self.resolve(row.get("source")) or self.tasks.get(str(row.get("task"))) or \
                     self.resolve("%s/%s" % (row.get("job"), row.get("file")) if row.get("file") else row.get("job"))
                 if asset:
@@ -418,7 +418,7 @@ def model_entries(root, keep, uses):
     for job in jobs:
         entry = {**entry_of(job["source"], job["tool"]), **job}
         entry["rows"] = links.rows.get(job["source"], [])
-        entry["files"] = sorted(links.assets.get(job["source"], ()))
+        entry["files"] = sorted(a for a in links.assets.get(job["source"], ()) if not uses or a in uses)
         named = {tid for tid, _row in entry["rows"]} | links.named.get(job["source"], set())
         entry["record"] = next(iter(sorted(named)), "")
         entry["replaced"] = bool(named & installed)
@@ -469,6 +469,8 @@ def picture_entries(root, keep, models, links):
     for image in library:
         pid = image["id"]
         hashes.add(image.get("sha256"))
+        if image.get("how") == RENDER:
+            continue
         jobs = {links.resolve(u.get("job")) for u in image.get("used_by", []) if isinstance(u, dict)} | by_name.get(str(image.get("file")), set())
         jobs = [by_source[j] for j in jobs if j in by_source]
         for entry in jobs:
@@ -577,7 +579,8 @@ def picture_file(entry, keep):
     if not keep:
         return ""
     images = os.path.join(keep, "images")
-    named = [entry["picture"], *(p for word in RENDERS for p in entry["pictures"] if word in os.path.basename(p).lower())]
+    told = [entry["picture"], *("images/%s%s" % (entry["picture"], ext) for ext in PICTURE_FILES)] if entry["picture"] else []
+    named = [*told, *(p for word in RENDERS for p in entry["pictures"] if word in os.path.basename(p).lower())]
     ids = [*entry["library"], entry.get("piece_picture", "")]
     named += ["images/%s%s" % (i, ext) for i in ids if i for ext in PICTURE_FILES] + entry["pictures"][:1]
     for stem in (os.path.splitext(os.path.basename(e))[0] for e in entry["files"]):
@@ -687,7 +690,6 @@ def undescribed_bodies(root, released):
     rows = {}
     for tid, record in core.records(root=os.path.join(root, "data", "things")).items():
         for row in record.get("models", []):
-            installed = row.get("installed") if isinstance(row.get("installed"), dict) else {}
             if row.get("shows") and row.get("names"):
-                rows[bare(str(installed.get("asset") or installed.get("path") or ""))] = tid
+                rows[core.installed_file(row)] = tid
     return sorted(a for a in released if is_body(a) and a not in rows)

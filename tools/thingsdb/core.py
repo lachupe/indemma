@@ -10,6 +10,12 @@ and credits), `models` (each model made, its file and its verdict). The lists ar
 rewritten. The current state is `active` (pointers into the lists), `decision` (a person's word: not needed,
 covered by a pack) and `status`, which is derived from the rest and checked (`check`).
 
+A model's row also says what the model really shows, so that it is found whatever its file is called (ADR 0540):
+`shows` (plain words), `names` (the ordinary names somebody would search), `source` (its job, a path under keep/),
+`picture` (a picture library id, or a path under keep/), `judged_by` (JUDGED) and, on an earlier take or a duplicate,
+`take_of` (the source of the better one). describe() writes them; what uses the model is worked out, never written here
+(tools/thingsdb/made.py).
+
 One owner for every fact that can change: pictures are img.py's records (a thing holds the id and the sha),
 installed files and licences are data/asset-provenance.json's, the model the game draws is mobs.json's or
 items.json's `model`; the model verdict is the thing's. Absolute paths never go into a record (tests/test_store_paths.py).
@@ -24,11 +30,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from bake.shared.paths import ROOT  # noqa: E402 (tools/ is on the path where this package is imported)
 THINGS = os.path.join(ROOT, 'data', 'things')
 FAMILIES = ('mob', 'item', 'prop', 'building', 'module', 'character', 'creature')
-STATUSES = ('wanted', 'briefed', 'pictured', 'modelled', 'accepted', 'installed', 'not-needed', 'pack-covered', 'placeholder')
+STATUSES = ('wanted', 'briefed', 'pictured', 'modelled', 'accepted', 'installed', 'not-needed', 'pack-covered', 'placeholder', 'rejected')
 # 'placeholder': drawn by a procedural stand-in until a model replaces it (FEAT.124, the user, 2026-10-27: "a procedural
 # something-that-looks-alike ... and already reminds me to replace it"); `things.py placeholders` lists them.
 DECISIONS = (None, 'not-needed', 'pack-covered', 'placeholder')
 VERDICTS = ('candidate', 'accepted', 'rejected')
+JUDGED = ('render', 'source picture', 'texture', 'file name only')
+STORES = ('meshy/', 'tripo/', 'tripo-studio/', 'hi3d/')
 # Where a family's game record lives: `subject.db` names it, `subject.key` is its key there.
 GAME_DBS = {'data/mobs/mobs.json': 'mobs', 'data/items/items.json': 'items', 'data/items/item_stats.json': 'items'}
 
@@ -128,7 +136,7 @@ def derived_status(record):
         return 'pictured'
     if record.get('briefs'):
         return 'briefed'
-    return 'wanted'
+    return 'rejected' if models else 'wanted'
 
 
 def active_brief(record):
@@ -153,6 +161,85 @@ def add_brief(record, brief):
     return True
 
 
+def installed_file(row):
+    """The installed file of a model row, as a repository path; '' when it is not installed."""
+    place = row.get('installed')
+    if not isinstance(place, dict):
+        return ''
+    path = str(place.get('asset') or place.get('path') or '')
+    return path[len('res://'):] if path.startswith('res://') else path
+
+
+def search_names(words):
+    """The names as they are kept: lower case, single spaces, each once, in the order given."""
+    clean = (' '.join(str(w).split()).lower() for w in words)
+    return list(dict.fromkeys(w for w in clean if w))
+
+
+def owner(known, asset, source):
+    """(record, row) of the model with this installed file, else of the one made by this job; (None, None) when new."""
+    for record in known.values():
+        for row in record.get('models', []):
+            if asset and installed_file(row) == asset:
+                return record, row
+    for record in known.values():
+        for row in record.get('models', []):
+            if source and row.get('source') == source and (not asset or not installed_file(row)):
+                return record, row
+    return None, None
+
+
+def describe(known, shows, names, source='', asset='', family='creature', thing='', take_of='', **facts):
+    """Records what a made model shows in the record that has it, else in `thing`, in the record of the better take, or in
+    a new one named after its first name. `known` is records(); returns the changed record, which the caller saves. The same
+    asset installed from another job keeps the old row, as an earlier take of the new one."""
+    names = search_names(names)
+    if not str(shows).strip() or not names:
+        raise ValueError('a made model needs plain words for what it shows and at least one search name')
+    record, row = owner(known, asset, source)
+    if row is not None and asset and source and row.get('source') not in (None, source) and installed_file(row) == asset:
+        old = {k: v for k, v in row.items() if k != 'installed'}
+        old['take_of'] = source
+        record['models'].insert(record['models'].index(row), old)
+        for key in ('md5', 'bytes', 'job', 'file', 'task', 'when', 'why', 'picture', 'judged_by', 'take_of'):
+            row.pop(key, None)
+    if row is None:
+        better = owner(known, '', take_of)[0] if take_of else None
+        record = known.get(thing) or better
+        if record is None:
+            tid = mint(family, names[0], known)
+            record = known[tid] = new_record(tid, {})
+        row = {'verdict': 'accepted' if asset else 'candidate'}
+        record.setdefault('models', []).append(row)
+    row.update({'shows': ' '.join(str(shows).split()), 'names': names})
+    row.update({k: v for k, v in dict(facts, source=source, take_of=take_of).items() if v})
+    if asset and installed_file(row) != asset:
+        row['installed'] = {'asset': asset}
+    return record
+
+
+def model_problems(record):
+    """What is wrong with the made-model facts of a record's rows."""
+    problems = []
+    for row in record.get('models', []):
+        name = row.get('source') or installed_file(row) or row.get('job') or '?'
+        told = 'shows' in row or 'names' in row
+        if told or record.get('family') == 'creature':
+            if not isinstance(row.get('shows'), str) or not row['shows'].strip():
+                problems.append('model %s: no words for what it shows' % name)
+            names = row.get('names')
+            if not isinstance(names, list) or not names or names != search_names(names):
+                problems.append('model %s: names is not a list of lower-case names' % name)
+        if 'judged_by' in row and row['judged_by'] not in JUDGED:
+            problems.append('model %s: judged_by %r' % (name, row['judged_by']))
+        for key in ('source', 'take_of'):
+            if key in row and not str(row[key]).startswith(STORES):
+                problems.append('model %s: %s %r is not a job under keep/' % (name, key, row[key]))
+        if str(row.get('picture', '')).startswith(('../', 'storage/')):
+            problems.append('model %s: its picture is in scratch: %s' % (name, row['picture']))
+    return problems
+
+
 ABSOLUTE = re.compile(r'(^|[\s"\'])/(home|Users|tmp|mnt)/')
 SILHOUETTE_FILE = re.compile(r'"(?:res://assets/creatures/)?silhouettes/([a-z_]+)\.tscn"')
 SILHOUETTE_PREFIX = 'silhouette:'
@@ -175,6 +262,7 @@ def check(record, thing_id=None, game_keys=None):
     for model in record.get('models', []):
         if model.get('verdict') not in VERDICTS:
             problems.append('model verdict %r' % model.get('verdict'))
+    problems += model_problems(record)
     subject = record.get('subject') or {}
     if not isinstance(subject, dict):       # the schema: {db, key} (where the game record is) or {}; a sentence is a description, not a subject
         problems.append('subject is a %s, not {db, key}: %r' % (type(subject).__name__, str(subject)[:60]))
