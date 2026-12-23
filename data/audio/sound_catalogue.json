@@ -3126,21 +3126,20 @@
    "status": "chosen",
    "files": [
     "points/scratching_1.ogg",
-    "points/scratching_2.ogg",
-    "points/scratching_3.ogg"
+    "points/scratching_2.ogg"
    ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
-   "gain_db": -10.0,
+   "gain_db": -14.0,
    "unit_size": 3.0,
    "max_distance": 14.0,
    "interval_s": [
     8.0,
     40.0
    ],
-   "source": "https://freesound.org/s/655451/ and https://freesound.org/s/390869/ and https://freesound.org/s/786010/",
+   "source": "https://freesound.org/s/655451/ and https://freesound.org/s/786010/",
    "licence": "CC0"
   },
   "pt.screech": {
