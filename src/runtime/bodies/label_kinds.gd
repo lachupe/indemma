@@ -51,6 +51,9 @@ var lifts: Dictionary[int, float] = {}
 var crowding: bool = false
 ## Whether a word was still easing out, back or to its lift at the last frame (at_rest()).
 var easing: bool = false
+var stale: bool = true
+var seen: Array = []
+var held_version: int = 0
 
 ## The words over the world that take part in the crowding rule (declutter()): a node of this group has `kind` and
 ## word_box(camera) -> Rect2, its box on screen as it would be drawn without the crowding (an empty one: not drawn now).
@@ -195,12 +198,23 @@ static func free_of(taken: Array[Rect2], box: Rect2) -> bool:
 static func in_play(box: Rect2) -> bool:
 	return box.has_area() and box.size.y >= LEAST_PIXELS
 
-## One frame of the crowding (FEAT.299; the user: "smart sizing, plus importance, same as we did when zooming out very far in area
-## view"): every word of WORDS in `camera`'s tree that is drawn now gives its box; where two overlap the more important stays
-## (laid()), a figure's name stacks a line higher where that is clear, and the other eases out over CROWD_SECONDS, back once it
-## is clear. In every view (FIX.347: the high view's names printed over each other in a busy inn); the reach and the sizes stay
-## third person's.
+static func words_changed() -> void:
+	live.stale = true
+
+static func held_changed() -> void:
+	live.held_version += 1
+
+static func view_of(camera: Camera3D) -> Array:
+	if camera == null:
+		return []
+	return [camera.get_instance_id(), camera.get_camera_transform(), camera.get_camera_projection(), camera.get_viewport().get_visible_rect().size]
+
 static func declutter(camera: Camera3D, delta: float) -> void:
+	var seen_now: Array = view_of(camera) + [live.focus]
+	if not live.stale and not live.easing and seen_now == live.seen:
+		return
+	live.stale = false
+	live.seen = seen_now
 	live.crowding = camera != null
 	if camera == null:
 		live.room_left.clear()

@@ -71,7 +71,7 @@
 
 # Your own moments.
 #reaction moment.death.got zone=change sound=ui.alert
-#reaction moment.level.got zone=change
+#reaction moment.level.got zone=change sound=note.level_up
 #reaction moment.level.lost zone=change sound=ui.alert
 #reaction moment.experience.lost zone=change
 #reaction moment.achievement.got zone=change
@@ -121,6 +121,7 @@
 
 # Blows (sound only).
 #reaction blow.dodge sound=fight.dodge
+#reaction blow.fly.missile sound=fight.arrow.fly
 #reaction blow.hard sound=fight.hit.heavy
 #reaction blow.hard.shatter sound=fight.hit.shatter
 #reaction blow.hit sound=fight.hit.crush
@@ -179,6 +180,13 @@
 #reaction mob.hurt.person sound=mob.person.hurt
 #reaction mob.hurt.troll sound=mob.troll.hurt
 #reaction mob.hurt.undead sound=mob.undead.hurt
+#reaction mob.idle.beast.wolf sound=mob.wolf.idle
+#reaction mob.idle.insect sound=mob.insect.idle
+#reaction mob.idle.orc sound=mob.orc.idle
+#reaction mob.notice.beast sound=mob.beast.notice
+#reaction mob.notice.insect sound=mob.insect.notice
+#reaction mob.notice.orc sound=mob.orc.notice
+#reaction mob.notice.undead sound=mob.undead.notice
 
 # Skills (sound only).
 #reaction skill.backstab sound=skill.backstab
@@ -250,6 +258,35 @@
 #reaction step.hoof sound=step.hoof
 #reaction step.hoof.wade sound=step.wade
 #reaction step.swim sound=step.swim
+
+# Things you handle (sound only).
+#reaction item.take sound=item.light
+#reaction item.take.metal sound=item.metal
+#reaction item.take.cloth sound=item.cloth
+#reaction item.take.coins sound=note.coins
+#reaction item.drop sound=item.light.drop
+#reaction item.drop.metal sound=item.metal.drop
+#reaction item.drop.cloth sound=item.cloth
+#reaction item.drop.coins sound=note.coins
+#reaction item.wear sound=item.dress
+#reaction item.wear.metal sound=item.mail
+#reaction item.wield sound=item.wield
+#reaction item.sheathe sound=item.sheathe
+#reaction item.eat sound=note.eat
+#reaction item.drink sound=note.drink
+
+# The doors of your room (sound only).
+#reaction door.wood.open sound=door.wood.open
+#reaction door.wood.close sound=door.wood.close
+#reaction door.gate.open sound=door.gate.open
+#reaction door.stone sound=door.stone
+#reaction door.growth sound=door.growth
+#reaction door.cloth sound=door.cloth
+#reaction door.lock sound=door.lock
+
+# The sky and falling bodies (sound only).
+#reaction sky.thunder sound=weather.thunder
+#reaction body.fall sound=fight.fall
 
 # Buttons and windows (sound only).
 #reaction ui.click sound=ui.click

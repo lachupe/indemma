@@ -337,8 +337,12 @@ hear lines and packages only while playing, send lines and commands at most `SEN
 switch, the cap on sends) answers who waits for a value with a fault.
 `#inspect WHAT [ARGS]` (`CommandRunner.inspect()`, rows by `InspectCommand`) and a script's `inspect(what, args)` ask
 `Inspector.ask()`: reading words only. A script's `on_flow(handler)` hears `Inspector.flowed`; the record runs while anyone
-wants it (`Inspector.start_recording(wanted, by)`: the attach, the scripts). `Inspector.unheard(act)` keeps what an answer or
+wants it (`Inspector.start_recording(wanted, by)`: the developer options, a connected client that hears the flow, the scripts). `Inspector.unheard(act)` keeps what an answer or
 an `on_flow` handler shows out of the record, or the record would tell of itself without end.
+`#drive WHAT [ARGS]` (`GameHands`, FEAT.737) works the client as hands do: press, click, key, type, a picture, hold and step the
+link. Its acting words are taken from a line typed by hand, or while Player scripts are on; `set` and `call` always need Player
+scripts. A connected client asks the same words beside its text, as GMCP `Indemma.Do`
+([live play](../manual/live-play.md#look-into-the-game-the-player-runs)); Player scripts cannot be switched on while it is connected.
 
 **Conditions, sums and timers** (FEAT.545): `#if (EXPR) COMMAND`, `#else COMMAND` as the next command, and `#var n=(EXPR)`.
 `RuleExpression` (`src/runtime/hud/rule_expression.gd`) is the one evaluator: it reads names as tokens through
@@ -368,7 +372,7 @@ has no place yet. A zone only shows.
 | Rules | `#alias`, `#action`, `#event`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#quick [-char] -room [ID]\|-mob WORD\|-item WORD [-pri N] LABEL=COMMAND` (saved), `#unquick LABEL`, `#unquick -room [ID]\|-mob WORD\|-item WORD LABEL` |
 | Project | `#createticket TEXT` |
-| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs`, `#inspect WHAT [ARGS]` |
+| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs`, `#inspect WHAT [ARGS]`, `#drive WHAT [ARGS]` |
 
 What a key, a click or a menu entry runs goes through `CommandRunner.run_bound()`: a bare direction is a step
 (`Navigator.move_key()`: free travel, ghost, offline), and the action guard is on the outgoing line (spec rule 7): a

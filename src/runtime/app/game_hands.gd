@@ -1,46 +1,50 @@
-class_name InspectorAttach
+class_name GameHands
 extends Node
 
-const JOIN_FILE: String = "user://inspector/join.json"
-const LOOK_EVERY_S: float = 1.0
+const ABOUT: String = "#drive WHAT [ARGS]: works the client as hands do, for tests and tools:" \
+	+ " buttons [WORDS] · press WORDS · click X Y · rclick X Y · key Ctrl+K · type HINT|TEXT · windows · read [WINDOW] · shot PATH.png" \
+	+ " · send LINE · typed LINE · rooms WORDS · walk ROOM · log [N] · hold [the link, 10 s at most] · step [N] · go · feed PACKAGE JSON" \
+	+ " · is|isnt|has|above [5s] PATH VALUE · follow PATH · set PATH VALUE and call PATH [ARGUMENTS] (Player scripts on)"
+const ASK: String = "Indemma.Do"
+const ANSWER: String = "Indemma.Answer"
+const FLOW: String = "Indemma.Flow"
 const HOLD_MOST_S: float = 10.0
 const WALK_STEP_S: float = 8.0
 const PROMPT_S: float = 25.0
-const DIAL_MS: int = 5000
 const PATH_DEPTH: int = 40
-const ANSWER_LEAST: int = 16
 const COMMAND_S: float = 230.0
 const SHORT_S: Dictionary[String, float] = {"call": 30.0, "shot": 30.0}
 const SHOWN_MOST: int = 200
-const SENT_MOST: int = 1 << 26
-const LINE_MOST: int = 1 << 20
 const TYPING: PackedStringArray = ["send", "typed", "type", "key"]
+const CHANGING: PackedStringArray = ["set", "call"]
 const ACTING: PackedStringArray = ["shot", "go", "connect", "send", "typed", "walk", "set", "call", "feed", "hold", "step", "press", "click", "rclick", "key", "type"]
 
-var join_file: String = JOIN_FILE
 var ports: Contexts
 var root: Node
 var session_controller: SessionController
 var commands: CommandRunner
 var inspector: Inspector
+var port: ClientPort
+var own_token: String = ""
 var own_client: bool = false
-var server: StreamPeerTCP = null
-var received: PackedByteArray = []
-var outgoing: PackedByteArray = []
 var visit: int = 0
+var for_client: int = 0
 var asks: Array[Dictionary] = []
-var notice: Label = null
 var words: Dictionary[String, Callable] = {}
-var _looked_s: float = 0.0
+var _visited: bool = false
+var _telling: bool = false
 var _held_s: float = 0.0
 var _holding: bool = false
 var _busy: bool = false
 
-func _init(contexts: Contexts, reader: Inspector) -> void:
+func _init(contexts: Contexts, reader: Inspector, way_in: ClientPort) -> void:
 	ports = contexts
 	inspector = reader
-	name = "InspectorAttach"
+	port = way_in
+	name = "GameHands"
 	words = {
+		"flow": tell_flow,
+		"own": show_token,
 		"connect": connect_again,
 		"send": send_line,
 		"typed": type_command,
@@ -77,42 +81,39 @@ func _init(contexts: Contexts, reader: Inspector) -> void:
 func _ready() -> void:
 	var registry: MenuRegistry = ports.ui.hud.menu.registry
 	registry.developer_changed.connect(developer_set)
-	notice = Label.new()
-	notice.name = "AttachedNotice"
-	notice.text = "A session is attached and may act"
-	notice.visible = false
-	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	ports.ui.hud.add_overlay(notice)
+	port.asked.connect(hear)
+	port.changed.connect(visit_changed)
+	set_process(false)
 	developer_set(registry.developer)
 
-func visiting() -> bool:
-	return server != null and not own_client
-
-func allowed() -> bool:
-	return own_client or ports.ui.hud.menu.registry.developer
-
 func developer_set(on: bool) -> void:
-	set_process(on or own_client)
-	if not on and not own_client:
-		leave()
-	inspector.start_recording(on or own_client, &"attach")
+	inspector.start_recording(on, &"developer")
+
+func visited() -> bool:
+	return not own_client and (port.connected() or for_client > 0)
+
+func visit_changed() -> void:
+	if port.connected() == _visited:
+		return
+	_visited = port.connected()
+	set_process(_visited)
+	if _visited:
+		return
+	visit += 1
+	_busy = false
+	own_client = false
+	asks.clear()
+	tell_flow("off")
+	inspector.followed.clear()
+	if _holding:
+		go_on("")
 
 func _process(delta: float) -> void:
-	FrameBudget.begin(&"session.visitor")
+	FrameBudget.begin(&"session.hands")
 	attend(delta)
-	FrameBudget.end(&"session.visitor")
+	FrameBudget.end(&"session.hands")
 
 func attend(delta: float) -> void:
-	if server == null:
-		_looked_s += delta
-		if _looked_s >= LOOK_EVERY_S and not own_client:
-			_looked_s = 0.0
-			look_for_a_call()
-		return
-	if not listen() or not flush():
-		leave()
-		return
 	if _holding:
 		_held_s += delta
 		if _held_s > HOLD_MOST_S and not own_client:
@@ -122,128 +123,80 @@ func attend(delta: float) -> void:
 
 func take_next() -> void:
 	_busy = true
-	var ask: Dictionary = asks.pop_front()
+	var asked: Dictionary = asks.pop_front()
 	var here: int = visit
-	await answer(ask, here)
+	await answer(asked, here)
 	if here == visit:
 		_busy = false
 
-func look_for_a_call() -> void:
-	if not FileAccess.file_exists(join_file):
+func hear(package: String, body: String) -> void:
+	if package != ASK:
 		return
-	var asked: Variant = JsonFile.read_quiet(join_file)
-	DirAccess.remove_absolute(join_file)
+	var asked: Variant = Inspector.parsed(body)
 	if asked is Dictionary:
 		var fields: Dictionary = asked
-		var expected: String = str(fields.get("answer", ""))
-		if expected.length() >= ANSWER_LEAST:
-			dial(int(str(fields.get("port", "0"))), str(fields.get("token", "")), expected)
-
-func dial(port: int, token: String, expected: String = "") -> bool:
-	var caller := StreamPeerTCP.new()
-	if caller.connect_to_host("127.0.0.1", port) != OK:
-		return false
-	var deadline: int = Time.get_ticks_msec() + DIAL_MS
-	caller.poll()
-	while caller.get_status() == StreamPeerTCP.STATUS_CONNECTING and Time.get_ticks_msec() < deadline:
-		await get_tree().process_frame
-		caller.poll()
-	var known: bool = caller.get_status() == StreamPeerTCP.STATUS_CONNECTED
-	if known:
-		caller.put_data((JSON.stringify({"token": token}) + "\n").to_utf8_buffer())
-		known = expected.is_empty() or await answered(caller, expected, deadline)
-	if not known or server != null or not allowed():
-		caller.disconnect_from_host()
-		return false
-	server = caller
-	inspector.flowed.connect(pass_on)
-	notice.visible = not own_client
-	if not own_client:
-		say({"ready": true, "problem": "", "about": inspector.masked(inspector.about())})
-	return true
-
-func answered(caller: StreamPeerTCP, expected: String, deadline: int) -> bool:
-	var wanted: PackedByteArray = (expected + "\n").to_utf8_buffer()
-	while caller.get_status() == StreamPeerTCP.STATUS_CONNECTED and Time.get_ticks_msec() < deadline:
-		if caller.get_available_bytes() >= wanted.size():
-			var got: Array = caller.get_data(wanted.size())
-			var bytes: PackedByteArray = got[1]
-			return bytes == wanted
-		await get_tree().process_frame
-		caller.poll()
-	return false
-
-func leave() -> void:
-	if server == null:
-		return
-	flush()
-	server.disconnect_from_host()
-	server = null
-	visit += 1
-	_busy = false
-	received.clear()
-	outgoing.clear()
-	asks.clear()
-	inspector.flowed.disconnect(pass_on)
-	inspector.followed.clear()
-	if _holding:
-		go_on("")
-	notice.visible = false
+		asks.append(fields)
 
 func pass_on(entry: Dictionary) -> void:
-	say({"flow": entry})
+	port.tell(FLOW, entry)
 
-func say(message: Dictionary) -> void:
-	if server != null:
-		outgoing.append_array((JSON.stringify(message) + "\n").to_utf8_buffer())
+func tell_flow(rest: String) -> Dictionary:
+	var on: bool = rest != "off"
+	if on and not port.connected():
+		return failed("the flow is told to a client that connected and takes GMCP")
+	if on != _telling:
+		_telling = on
+		if on:
+			inspector.flowed.connect(pass_on)
+		else:
+			inspector.flowed.disconnect(pass_on)
+		inspector.start_recording(on, &"client")
+	return {"flow": on}
 
-func flush() -> bool:
-	if not outgoing.is_empty():
-		var told: Array = server.put_partial_data(outgoing)
-		var went: int = told[1]
-		if went > 0:
-			outgoing = outgoing.slice(went)
-	return outgoing.size() <= SENT_MOST
+func show_token(rest: String) -> Dictionary:
+	if own_token.is_empty() or rest != own_token:
+		return failed("this game has an owner, and it is not this client")
+	own_client = true
+	return {}
 
-func listen() -> bool:
-	server.poll()
-	if server.get_status() != StreamPeerTCP.STATUS_CONNECTED:
-		return false
-	var waiting: int = server.get_available_bytes()
-	if waiting > 0:
-		var got: Array = server.get_data(waiting)
-		var bytes: PackedByteArray = got[1]
-		received.append_array(bytes)
-	var end: int = received.find(10)
-	while end >= 0:
-		var ask: Variant = Inspector.parsed(received.slice(0, end).get_string_from_utf8())
-		received = received.slice(end + 1)
-		if ask is Dictionary:
-			var fields: Dictionary = ask
-			asks.append(fields)
-		end = received.find(10)
-	return received.size() <= LINE_MOST
-
-func answer(ask: Dictionary, here: int) -> void:
-	var word: String = str(ask.get("word", ""))
-	var rest: String = str(ask.get("rest", ""))
-	var reply: Dictionary = {}
+func answer(asked: Dictionary, here: int) -> void:
+	var word: String = str(asked.get("word", ""))
+	var rest: String = str(asked.get("rest", ""))
 	if word == "stop":
-		leave()
+		port.leave()
 		return
 	if word in ACTING and not own_client:
-		ports.ui.console.write_notice("· attached session: %s" % shown_as(word, rest))
-	if words.has(word) or inspector.words.has(word):
-		var work: Callable = words[word] if words.has(word) else inspector.words[word]
-		reply = inspector.masked(await within(work, rest, TypedRead.num(SHORT_S, word, COMMAND_S)))
-	else:
-		reply = failed("unknown command `%s`; the client knows: %s" % [word, ", ".join(words.keys() + inspector.words.keys())])
+		ports.ui.console.write_notice("· the other client: %s" % shown_as(word, rest))
+	var reply: Dictionary = await perform(word, rest)
 	if here != visit:
 		return
+	reply = reply.duplicate()
 	if not reply.has("ok"):
 		reply["ok"] = true
-	reply["id"] = ask.get("id", 0)
-	say(reply)
+	reply["id"] = asked.get("id", 0)
+	if not port.tell(ANSWER, reply):
+		port.tell(ANSWER, {"ok": false, "id": reply["id"], "error": "the answer is too large to send: ask for less"})
+
+func perform(word: String, rest: String) -> Dictionary:
+	if not words.has(word) and not inspector.words.has(word):
+		return failed("unknown command `%s`; the client knows: %s" % [word, ", ".join(words.keys() + inspector.words.keys())])
+	if word in CHANGING and not own_client and not commands.scripts.allowed:
+		return failed("%s changes the running client: it needs Player scripts, which the player switches on before a client connects" % word)
+	var work: Callable = words[word] if words.has(word) else inspector.words[word]
+	return inspector.masked(await within(work, rest, TypedRead.num(SHORT_S, word, COMMAND_S)))
+
+func run_command(args: String) -> void:
+	var line: String = args.strip_edges()
+	if line.is_empty():
+		commands.engine.said.emit(ABOUT, false)
+		return
+	var word: String = line.get_slice(" ", 0).to_lower()
+	if word in ACTING and not commands.engine.by_hand and not commands.scripts.allowed:
+		commands.engine.said.emit("#drive %s is typed by hand: no key, alias, action or timer may work the client while Player scripts are off." % word, true)
+		return
+	var told: Dictionary = await perform(word, after_space(line))
+	if commands != null:
+		inspector.unheard(func() -> void: commands.engine.said.emit(InspectCommand.text_of(told, "#drive"), told.has("error")))
 
 func shown_as(word: String, rest: String) -> String:
 	if word in TYPING and (not ports.session.remote_echo() or ports.ui.console.input.secret or ports.ui.login_dialog().kind == LoginDialog.KIND_PASSWORD):
@@ -261,13 +214,20 @@ func within(work: Callable, rest: String, seconds: float) -> Dictionary:
 	return answers[0]
 
 func fill(work: Callable, rest: String, answers: Array) -> void:
+	var theirs: int = 1 if visited() else 0
+	for_client += theirs
 	var told: Variant = await work.call(rest)
+	for_client -= theirs
 	answers.append(told)
+
+func left(here: int) -> bool:
+	return here != visit and for_client > 0
 
 func until(met: Callable, seconds: float) -> bool:
 	var deadline: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	var here: int = visit
 	while not met.call():
-		if server == null or Time.get_ticks_msec() > deadline:
+		if left(here) or Time.get_ticks_msec() > deadline:
 			return false
 		await get_tree().process_frame
 	return true
@@ -335,6 +295,7 @@ func hold(_rest: String) -> Dictionary:
 	ports.session.link_now().set_process(false)
 	_holding = true
 	_held_s = 0.0
+	set_process(true)
 	return {"held": true}
 
 func step_link(rest: String) -> Dictionary:
@@ -348,6 +309,7 @@ func step_link(rest: String) -> Dictionary:
 func go_on(_rest: String) -> Dictionary:
 	ports.session.link_now().set_process(true)
 	_holding = false
+	set_process(_visited)
 	return {"held": false}
 
 static func words_of(value: Variant) -> String:
@@ -538,10 +500,11 @@ func walk_to(rest: String) -> Dictionary:
 	if found.is_empty():
 		return failed("no way to %s within %d steps" % [rest, PATH_DEPTH])
 	var steps: int = 0
+	var here: int = visit
 	for direction: String in found[0]["way"]:
 		var before: String = str(ports.body_view.current)
-		if server == null:
-			return failed("the session was detached on the way")
+		if left(here):
+			return failed("the client left on the way")
 		if not ports.commands.sink.send(direction):
 			return failed(ports.commands.sink.refusal())
 		if not await until(func() -> bool: return str(ports.body_view.current) != before, WALK_STEP_S):

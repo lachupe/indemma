@@ -6,6 +6,28 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
+
+## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
+
+## 2026-12-23 — The capture tool's own test now checks hidden layers in the very frames a picture is drawn from.
+
+## 2026-12-23 — Finished fixes of windows, the log, light and shaders are no longer set back to open because the rooms they were seen in did not change.
+
+## 2026-12-23 — The capture tool's own test now checks hidden layers in the very frames a picture is drawn from.
+
+## 2026-12-23 — A still view no longer lays out its words and held sizes again in every frame.
+
+## 2026-12-23 — Creatures are heard when they turn on you and now and then nearby, and arrows are heard in flight.
+
+## 2026-12-23 — `#drive` works the client from its command line: press a button, a key, take a picture, hold the link. A tool that connects as another client may ask the same; the separate way in behind the developer options is gone.
+
+## 2026-12-23 — The first start prepares the room floors in much less time and memory.
+
+## 2026-12-23 — New sounds: items, coins, eating, drinking, doors, locks and thunder are heard, and more places, creatures and weather have their own sound.
+
+## 2026-12-23 — Twenty of Bree's larger houses, the Bazaar and the Armour Shop among them, stand with their planned walls and roofs again.
+
 ## 2026-12-23 — The shader warm-up is no longer cut off after five minutes while it is still compiling.
 
 ## 2026-12-23 — The shader warm-up always runs before play. Only the launcher can turn it off, and a start that was stopped in it no longer switches it off for good.
@@ -275,25 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — The houses of the Grey Havens and Rivendell have elven roofs that run on over whole rows and turn corners, and no gap shows under their eaves
 
 ## 2026-12-23 — Doorways in dwarven halls are wide enough for a company to pass
-
-## 2026-12-23 — Bree's lanes and alleys are narrow, with the houses standing right up to them.
-
-## 2026-12-23 — Walls, windows and fences line up where two rooms meet along only part of a side.
-
-## 2026-12-23 — The dwarven halls behind the mountain gate in Dunland stand in dwarven stonework instead of bare cut rock.
-
-## 2026-12-23 — #inspect shows what the client knows (#inspect state, #inspect errors), and scripts can read it and listen to it.
-
-## 2026-12-23 — The stone arch that stood alone in front of Forlond, Harlond and Ost-in-Edhil is gone; the city's own gate shows.
-
-## 2026-12-23 — Settings has a Developer page: one switch, Developer options, opens the map overlay, sky preview and tools there instead of in the game menu.
-
-## 2026-12-23 — Switching the developer options off also ends a sky, weather or ground preview chosen on the Developer page.
-
-## 2026-12-23 — Cave walls are cheaper to draw: moss, crust, crystal and the other coats are worked out only where they show, with the same pictures.
-
-## 2026-12-23 — Cave walls where two kinds of stone meet are read the same way on every graphics chip, so no thin lines can show there; the grain of the stone shifts very slightly.
-
-## 2026-12-23 — Water is cheaper to draw: waves are worked out only where they reach the picture, with the same look.
-
-## 2026-12-23 — The inventory and shop windows never sell, drop, give or wield another thing of the same word after your inventory changed: such things wait until the list is read again, everything else works on.

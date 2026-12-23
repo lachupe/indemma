@@ -96,8 +96,8 @@ var session_controller: SessionController = SessionController.new(readers, conte
 var error_ring: ErrorRing = ErrorRing.new()
 var _error_ring_added: bool = false
 var inspector := Inspector.new(contexts)
-var inspector_attach := InspectorAttach.new(contexts, inspector)
 var client_port := ClientPort.new()
+var game_hands := GameHands.new(contexts, inspector, client_port)
 var world_hover := WorldHover.new()
 var mob_db: MobDatabase = readers.mob_db
 var combat_feed: CombatFeed = readers.combat_feed
@@ -1030,8 +1030,8 @@ func setup_ui() -> void:
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
 	add_child(inspector)
 	commands.use_inspector(inspector)
-	add_child(inspector_attach)
 	add_child(client_port)
+	add_child(game_hands)
 	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
 	session_controller.friends.changed.connect(refresh_present)
 	session_controller.friends.changed.connect(func() -> void:
