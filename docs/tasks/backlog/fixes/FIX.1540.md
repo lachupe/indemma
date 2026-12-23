@@ -69,3 +69,7 @@ The user, 2026-12-23: 'I don't know, i do not want another a zoom limit in outer
 ## Note 2026-12-23
 
 2026-12-23, on whether a SAVED far zoom comes back: the user, 'Saved - no idea.' So that part is the Shaders lead's decision, not the user's: it comes back as left, since the user wants no further limit in the open world and an instance still pulls it in.
+
+## Note 2026-12-23
+
+Request: the 400 cut in CameraController.restore_view() goes; the open world gets no further limit; instances keep theirs (the user's words above). Acceptance: a high view left at 5000 comes back at 5000 (tests/view_modes_smoke.gd, red with the old line); a zoom that is not a finite number leaves the view as made; inside an instance the camera is still held to its limit. Review: storage topics/shaders-1221/1540-review.md; its faults 1 and 3 repaired. Its fault 2 (an instance pulls the player's zoom in, and that value is then kept) is how play works today, with or without this ticket, and stays as it is: Shaders lead's decision.
