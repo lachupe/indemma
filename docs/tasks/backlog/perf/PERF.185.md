@@ -11,10 +11,11 @@ verification: {"measurement": "ns per pixel before and after on the weak stand-i
 fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
 deep_check: "the pixel-difference views and glbench"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "in-progress"
-branch: "perf/185-waves-faded-1222"
+stage: "handed-over"
+branch: "land/shader-cheap-1223@c27b3b0e4b"
 worktree: "mume3d-water-185"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-water-185", "branch": "perf/185-waves-faded-1222", "started": "2026-12-22T03:10:01Z"}
+stage_note: "Pictures passed, gate passed 01:33 (session Shader)."
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-water-185", "branch": "land/shader-cheap-1223@c27b3b0e4b", "started": "2026-12-23T00:34:46Z"}
 ---
 
 # PERF.185 — Water works out its waves where they are faded to nothing: far water and the shore's broken line
