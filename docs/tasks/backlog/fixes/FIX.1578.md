@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The dry run on the committed map of moved paths exits 0"}
+topic_plan: "self"
+fast_check: "test_move_paths.py"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1578 — move_paths.py --dry-run stops on the real map: 175 old entries name files that no longer exist
