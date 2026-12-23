@@ -493,6 +493,27 @@ class RecordsBranchTest(unittest.TestCase):
         with self.assertRaises(records.RecordsError):
             records.commit(self.a, ["code.txt"], "no")
 
+    def test_hand_edits_adding_a_machine_path_are_refused_and_old_ones_pass(self):
+        name = "docs/tasks/backlog/fixes/FIX.1.md"
+        file = self.a / ".records" / name
+        home = "/ho" + "me/someone/notes.md"
+        with records.write("old text with a path", self.b):
+            (self.b / name).write_text(record("FIX.1", body=f"Old: {home}\n"))
+        records.sync(self.a)
+        file.write_text(file.read_text() + "\nMore\n")
+        with patch.dict(os.environ, {"MUME_STORAGE": str(self.base / "storage")}):
+            records.commit(self.a, [name], "a line beside the old path")
+            self.assertIn(home, self.on_branch(name))
+            for added in (home, f"{self.base}/storage/x.md"):
+                before = file.read_text()
+                file.write_text(before + f"\nNew: {added}\n")
+                with self.assertRaises(records.MachinePath):
+                    records.commit(self.a, [name], "new path")
+                file.write_text(before)
+            file.write_text(file.read_text() + "\nNew: <storage>/x.md and docs/adr/INDEX.md\n")
+            records.commit(self.a, [name], "portable names")
+        self.assertIn("<storage>/x.md", self.on_branch(name))
+
 
 if __name__ == "__main__":
     unittest.main()

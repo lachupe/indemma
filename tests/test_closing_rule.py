@@ -492,5 +492,60 @@ class Closing(Ground):
         self.assertTrue(any("2026-12-19" in g for g in gaps))
 
 
+class MachinePaths(Ground):
+    def setUp(self):
+        super().setUp()
+        self.home = "/ho" + "me/someone"
+        self.storage = os.environ["MUME_STORAGE"]
+
+    def text(self, ident="FIX.1"):
+        return (self.root / self.get(ident)["path"]).read_text()
+
+    def test_a_storage_path_is_written_as_storage_in_the_field_and_the_note(self):
+        self.ticket()
+        self.review(source=f"{self.storage}/reviews/door.md")
+        self.assertEqual(self.get()["review"]["source"], "<storage>/reviews/door.md")
+        self.assertIn("- source: <storage>/reviews/door.md", self.text())
+        self.assertNotIn(self.storage, self.text())
+
+    def test_a_path_in_the_checkout_is_written_as_a_repo_path(self):
+        self.ticket()
+        self.review(source=f"{self.root}/docs/adr/INDEX.md")
+        self.assertEqual(self.get()["review"]["source"], "docs/adr/INDEX.md")
+        self.assertNotIn(str(self.root), self.text())
+
+    def test_a_foreign_home_or_tmp_path_is_refused_and_nothing_is_written(self):
+        self.ticket()
+        before = self.text()
+        for source in (f"{self.home}/notes/door.md", "/tm" + "p/door.md", "~/door.md"):
+            with self.assertRaisesRegex(ValueError, "<storage>"):
+                self.review(source=source)
+            self.assertEqual(self.text(), before)
+
+    def test_every_writer_of_ticket_text_judges_what_it_writes(self):
+        self.ticket()
+        before = self.text()
+        row = self.get()
+        with self.assertRaises(ValueError):
+            task_index.append_note(self.root, row, f"seen at {self.home}/x.log", "Note")
+        with self.assertRaises(ValueError):
+            task_index.set_field(self.root, row, "stage_note", f"{self.home}/x.log")
+        with self.assertRaises(ValueError):
+            task_index.block(self.root, row, f"is {self.home}/x.log right?")
+        self.assertEqual(self.text(), before)
+        task_index.append_note(self.root, row, f"seen at {self.storage}/x.log.", "Note")
+        self.assertIn("seen at <storage>/x.log.", self.text())
+
+    def test_text_already_in_the_ticket_is_left_alone(self):
+        self.ticket()
+        path = self.root / self.get()["path"]
+        old = f"\nOld note: {self.home}/old.md and {self.storage}/old.md\n"
+        path.write_text(path.read_text() + old)
+        task_index.append_note(self.root, self.get(), "A new note", "Note")
+        self.assertIn(old, self.text())
+        task_index.set_priority(self.root, self.get(), "P2")
+        self.assertIn(old, self.text())
+
+
 if __name__ == "__main__":
     unittest.main()

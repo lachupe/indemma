@@ -54,6 +54,10 @@ class RecordsError(RuntimeError):
     pass
 
 
+class MachinePath(RecordsError, ValueError):
+    pass
+
+
 class Conflict(RecordsError):
     pass
 
@@ -513,8 +517,48 @@ def write(message: str, root: Path = ROOT, whole: bool = False):
             os.environ.pop(NESTED, None)
 
 
+MACHINE_PATH = re.compile(r"(?<![\w./~<>-])(?:/home/|/Users/|/root/|/tmp/|~/)[^\s\"'`<>)\]|,;]*")
+
+
+def localized(text: str, before: str, root: Path) -> str:
+    """`text` with the machine paths in its new lines (those `before` lacks) written as ADR 0400 wants them: a path under
+    this machine's storage folder as `<storage>/...`, one in the checkout `root` as a repo path. Any other path under a
+    home folder or /tmp raises MachinePath saying what to write. Text already in `before` is never judged or changed."""
+    old = set(before.split("\n"))
+    lines = text.split("\n")
+    for number, line in enumerate(lines):
+        if line in old or not MACHINE_PATH.search(line):
+            continue
+        lines[number] = MACHINE_PATH.sub(lambda hit: localized_path(hit.group(0), Path(root)), line)
+    return "\n".join(lines)
+
+
+def localized_path(found: str, root: Path) -> str:
+    path = found.rstrip(".:")
+    tail = found[len(path):]
+    from bake.shared import paths
+    full = os.path.abspath(os.path.expanduser(path))
+    for base, prefix in ((paths.storage(), "<storage>"), (str(root.resolve()), "")):
+        base = os.path.abspath(base)
+        if full == base or full.startswith(base + os.sep):
+            inside = os.path.relpath(full, base).replace(os.sep, "/")
+            if inside == ".":
+                return (prefix or ".") + tail
+            return (f"{prefix}/{inside}" if prefix else inside) + tail
+    raise MachinePath(f"{found}: a path of one machine; write a file of this machine's storage folder as <storage>/NAME, "
+                      "a file of the repository by its repo path, and anything else as words (what it is, not where it lies)")
+
+
+def write_ticket(path: Path, text: str, root: Path) -> None:
+    """The one write of ticket text: new lines pass `localized`, then the file is written."""
+    path = Path(path)
+    path.write_text(localized(text, path.read_text() if path.is_file() else "", root))
+
+
 def commit(root: Path, paths: list[str], message: str) -> str | None:
-    """Publish hand edits: `paths` as the checkout names them (docs/tasks/..., docs/adr/...)."""
+    """Publish hand edits: `paths` as the checkout names them (docs/tasks/..., docs/adr/...). The lines a hand edit added
+    to a record are judged by `localized` (refused when they name a machine path of no known folder); nothing is
+    rewritten."""
     root = Path(root)
     copy = ensure(root)
     names = []
@@ -523,6 +567,14 @@ def commit(root: Path, paths: list[str], message: str) -> str | None:
         if not name.startswith(tuple(p + "/" for p in RECORD_PATHS)):
             raise RecordsError(f"{path} is not a record (one of {', '.join(RECORD_PATHS)})")
         names.append(name)
+    for name in names:
+        file = copy / name
+        if file.is_file():
+            was = blob(copy, "HEAD", name)
+            now = file.read_text()
+            if localized(now, was.decode() if was else "", root) != now:
+                raise MachinePath(f"{name}: an added line names a machine path; write <storage>/NAME or a repo path "
+                                  "(python3 tools/store_paths.py storage names the folder)")
     with locked(root):
         fetch(root)
         return publish(root, names, message)

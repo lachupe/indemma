@@ -79,6 +79,7 @@ def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict:
     if row["status"] in task_index.FINAL:
         raise ValueError(f"{ident} is already {row['status']}")
     reviewer, source, measured, remaining = (" ".join((v or "").split()) for v in (reviewer, source, measured, remaining))
+    reviewer, source, measured, remaining = (records.localized(v, "", root) for v in (reviewer, source, measured, remaining))
     if not reviewer or not source:
         raise ValueError(f"{ident}: name the reviewer and the source of the review (its file or board message)")
     row = {**row, "implementers": sorted({*routes.builders(row), *([builder.strip()] if builder.strip() else [])})}
@@ -112,7 +113,7 @@ def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict:
     if note:
         body = "".join(f"- {k}: {', '.join(v) if isinstance(v, list) else v}\n" for k, v in review.items() if k not in ("landed", "topic"))
         path = root / row["path"]
-        path.write_text(path.read_text().rstrip("\n") + f"\n\n## Independent review {day} · {indemma_libs.short(sha)} · {reviewer}\n\n{body}")
+        records.write_ticket(path, path.read_text().rstrip("\n") + f"\n\n## Independent review {day} · {indemma_libs.short(sha)} · {reviewer}\n\n{body}", root)
     row = task_index.fresh(root, row)
     if row.get("landed") and row.get("stage") in ("shots", "live"):
         return settled(root, row)

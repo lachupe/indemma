@@ -587,14 +587,14 @@ def set_status(root: Path, row: dict, status: str, word: dict | None = None) -> 
             lines[i] = f"status: {json.dumps(status)}"
         if status in DONE_LIKE and line.startswith("owner:"):
             lines[i] = 'owner: "unassigned"'
-    path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
+    records.write_ticket(path, head + "---" + "\n".join(lines) + "---" + rest, root)
 
 
 def set_priority(root: Path, row: dict, priority: str) -> None:
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     lines = [f"priority: {json.dumps(priority)}" if line.startswith("priority:") else line for line in front.split("\n")]
-    path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
+    records.write_ticket(path, head + "---" + "\n".join(lines) + "---" + rest, root)
 
 
 class StageRefused(ValueError):
@@ -740,7 +740,7 @@ def return_to_backlog(root: Path, row: dict, evidence: str = "") -> None:
         lines = ['owner: "unassigned"' if line.startswith("owner:") else line for line in lines]
     if evidence and evidence not in body:
         body = body.rstrip("\n") + "\n" + evidence
-    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + body)
+    records.write_ticket(path, head + "---\n" + "\n".join(lines) + "\n---" + body, root)
 
 
 def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note: str | None = None,
@@ -800,7 +800,7 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
                 else:
                     lines.append(f"owner: {encoded(assigned)}")
         lines += [f"{k}: {encoded(v)}" for k, v in fields.items() if v]
-    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+    records.write_ticket(path, head + "---\n" + "\n".join(lines) + "\n---" + rest, root)
 
 
 def handed_on(row: dict, stage: str) -> str | None:
@@ -821,7 +821,7 @@ def append_note(root: Path, row: dict, text: str, heading: str) -> None:
     if not body_text:
         raise ValueError("note requires text")
     path = root / row["path"]
-    path.write_text(path.read_text().rstrip("\n") + f"\n\n## {heading}\n\n{body_text}\n")
+    records.write_ticket(path, path.read_text().rstrip("\n") + f"\n\n## {heading}\n\n{body_text}\n", root)
 
 
 def set_field(root: Path, row: dict, field: str, value: object) -> None:
@@ -829,7 +829,7 @@ def set_field(root: Path, row: dict, field: str, value: object) -> None:
     head, front, rest = path.read_text().split("---", 2)
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != field]
     lines.append(f"{field}: {encoded(value)}")
-    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+    records.write_ticket(path, head + "---\n" + "\n".join(lines) + "\n---" + rest, root)
 
 
 def block(root: Path, row: dict, question: str) -> None:
@@ -837,6 +837,7 @@ def block(root: Path, row: dict, question: str) -> None:
     (appended to the section when there is one). The acceptance page shows the question (tools/accept.py)."""
     if not question.strip():
         raise ValueError("block needs the question for the user")
+    question = records.localized(question, "", root)
     set_stage(root, row, "none")
     set_field(root, row, BLOCKED_FIELD, "user")
     path = root / row["path"]
@@ -850,7 +851,7 @@ def block(root: Path, row: dict, question: str) -> None:
         text = text[:start] + section + text[end:]
     else:
         text = text.rstrip("\n") + f"\n\n{QUESTION_HEADING}\n\n" + bullet
-    path.write_text(text)
+    records.write_ticket(path, text, root)
 
 
 def unblock(root: Path, row: dict) -> None:
@@ -858,7 +859,7 @@ def unblock(root: Path, row: dict) -> None:
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != BLOCKED_FIELD]
-    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+    records.write_ticket(path, head + "---\n" + "\n".join(lines) + "\n---" + rest, root)
 
 
 def supersede(root: Path, row: dict, by: str, why: str, day: str) -> None:
@@ -868,7 +869,7 @@ def supersede(root: Path, row: dict, by: str, why: str, day: str) -> None:
     set_status(root, row, "superseded")
     set_field(root, row, "superseded_by", by)
     path = root / row["path"]
-    path.write_text(path.read_text().rstrip("\n") + f"\n\n## Superseded {day} by {by}\n\n{' '.join(why.split())}\n")
+    records.write_ticket(path, path.read_text().rstrip("\n") + f"\n\n## Superseded {day} by {by}\n\n{' '.join(why.split())}\n", root)
 
 
 def close_proven(root: Path, row: dict, value: str) -> None:
@@ -894,7 +895,7 @@ def unset_field(root: Path, row: dict, field: str) -> None:
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != field]
-    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+    records.write_ticket(path, head + "---\n" + "\n".join(lines) + "\n---" + rest, root)
 
 
 def set_landed(root: Path, row: dict, value: str) -> None:
