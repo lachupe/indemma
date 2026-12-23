@@ -5922,6 +5922,37 @@
    "state": "settled"
   },
   {
+   "id": "placed.word",
+   "sees": "the word a thing in a container or a worn thing is named by in a command (\"helm\", \"2.ring\"), and whether there is one: after a put or a wear a word the moved thing shares with another is not sent until that container or the equipment is listed again",
+   "stage": "game runtime",
+   "owner": "src/runtime/data/item_classifier.gd:sure_in",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory_model.gd",
+    "src/runtime/hud/subject_verbs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "target_in\\((model\\.|char_items\\.)?equipment\\b",
+     "allow": [
+      "src/runtime/hud/inventory_model.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1518",
+     "sample": [
+      "classifier.target_in(model.equipment, index)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/inventory_model_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_model_smoke.gd check_contained_order(), check_worn_order() (every word given after recorded puts and wears, against the list MUME gave next)",
+   "ticket": "FIX.1518",
+   "state": "settled"
+  },
+  {
    "id": "carried.word",
    "sees": "the word a carried thing is named by in every command the client sends (\"helm\", \"2.helm\"), and whether there is one: after any change MUME counts anew, so until the inventory is listed again only a thing whose word no other carried thing answers to keeps it, and the inventory and shop windows say \"Reading your inventory again…\" for the rest",
    "stage": "game runtime",
