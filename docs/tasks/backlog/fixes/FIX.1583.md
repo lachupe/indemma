@@ -14,10 +14,10 @@ stage: "in-progress"
 branch: "fix/print-room-surround-1223"
 worktree: "cool-mccarthy-658afc"
 assignment: {"session": "10891b12-1c87-4741-ab79-29a7d9ac4a96", "name": "FIX.1465, 1466", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cool-mccarthy-658afc", "branch": "fix/print-room-surround-1223", "started": "2026-12-23T18:39:15Z"}
-implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466"]
-review: {"reviewer": "fresh indemma-reviewer", "model": "opus", "day": "2026-12-23", "sha": "82bb25537fa1", "verdict": "land", "check": ["room_around_smoke", "room_entrances_smoke"], "source": "reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, two rounds", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
 requests: []
 dropped_requests: ["FIX.1131"]
+implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466"]
+review: {"reviewer": "fresh indemma-reviewer", "model": "opus", "day": "2026-12-23", "sha": "5a1699d21bfb", "verdict": "land", "check": ["room_around_smoke", "room_entrances_smoke"], "source": "reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, three rounds", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
 ---
 
 # FIX.1583 — The room print leaves out what the window draws round a room, so a baked change there reads as unchanged
@@ -107,3 +107,14 @@ Next action: independent review, landing gate, hand-over to the coordinator. No 
 ## Request link 2026-12-23
 
 FIX.1131 is only quoted as the case that showed the gap; this is a tool fix with no camera (requests none. dropped FIX.1131, which held requests of its own that are not settled there)
+
+## Independent review 2026-12-23 · 5a1699d21bfb · fresh indemma-reviewer
+
+- reviewer: fresh indemma-reviewer
+- model: opus
+- day: 2026-12-23
+- sha: 5a1699d21bfb
+- verdict: land
+- check: room_around_smoke, room_entrances_smoke
+- source: reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, three rounds
+- recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
