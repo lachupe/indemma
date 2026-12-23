@@ -157,3 +157,7 @@ The user, 2026-11-13, from room 5443: "there is no exit north!" View 5443 north 
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.375 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+No change made. Read from the baked data of 2026-12-23 12:31 (it carries FIX.375 and the hand line stoor-river-rapids): 5444 south (= 5443 north) holds 15 rocks, tops 1.72-2.10, no gap at 1.7 in a 0.1 sampling of the whole side; 5443 west and 5444 west hold rocks too. So by the data the side is closed. Not proven: that it READS closed; the verifier of 2026-11-22 saw separate rocks, and no picture was taken since. View 5444 south and 5443 north. Branch claude/mapedit-745-f289b5 @ 240a21927b, no commit.
