@@ -584,6 +584,24 @@ def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None,
     return ways
 
 
+class NoExitRecords(unittest.TestCase):
+    def test_a_way_the_map_marks_no_exit_gets_no_record(self):
+        ways = cave_ways()
+        self.assertEqual(list(ways.records("1")), ["down"])
+        flags = ways.w.catalogue.rooms["1"]["exits"]["down"]["flags"]
+        flags[:] = [flag for flag in flags if flag != "EXIT"] + ["NO_EXIT"]
+        self.assertEqual(ways.records("1"), {})
+
+    def test_a_front_stair_record_of_a_no_exit_way_is_not_kept(self):
+        ways = cave_ways()
+        record = ways.records("1")["down"]
+        ways.front = {"1": {"down": record}}
+        self.assertEqual(list(ways.records("1")), ["down"])
+        flags = ways.w.catalogue.rooms["1"]["exits"]["down"]["flags"]
+        flags[:] = ["NO_EXIT"]
+        self.assertEqual(ways.records("1"), {})
+
+
 class FloorStep(unittest.TestCase):
     def ends(self, **scene):
         ways = cave_ways(**scene)

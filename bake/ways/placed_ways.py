@@ -338,12 +338,12 @@ class Ways:
     def records(self, rid):
         laid = self.laid
         front = self.front_of(rid)
-        own = {direction: dict(record) for direction, record in front.items()}
         exits = self.exits_of(rid)
+        own = {direction: dict(record) for direction, record in front.items() if exit_rule.exit_of(exits.get(direction))}
         shown = self.placed_ways(rid)
         anchors = {}
         for direction in ("up", "down"):
-            if direction not in exits:
+            if not exit_rule.exit_of(exits.get(direction)):
                 continue
             anchor = way_encode.decode(front[direction], direction) if direction in front else shown.get(direction, {})
             if not anchor:

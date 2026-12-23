@@ -1,4 +1,4 @@
-"""What stops the way records (bake_ways.gd refused_ends, unfitted): an end where its room has no exit, with no spot, with no kind, or
+"""What stops the way records (bake_ways.gd refused_ends, unfitted): an end where its room has no exit (or one marked NO_EXIT), with no spot, with no kind, or
 standing in another room's column than its far room's; and the ways down whose opening fits on no spot of their plate, counted
 against the ceiling of tests/way_plate_ratchet.json (it only falls)."""
 from __future__ import annotations
@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 
+from bake.shared import exit_rule
 from bake.shared.common import PROJECT
 from bake.ways.plate_fit import NOWHERE
 
@@ -17,7 +18,7 @@ def refused(ends, exits_of, rooms):
     for rid, own in ends.items():
         exits = exits_of(rid) if rid in rooms else {}
         for direction, end in own.items():
-            if direction not in exits:
+            if not exit_rule.exit_of(exits.get(direction)):
                 out.append("room %s: an end %s where the room has no exit %s" % (rid, direction, direction))
             elif len(end.get("at") or ()) < 2:
                 out.append("room %s: its way %s has no spot" % (rid, direction))
