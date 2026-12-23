@@ -280,34 +280,45 @@ func floor_facts(view: MapRoomView) -> Dictionary:
 func floor_facts_of_undrawn(walker: Walker) -> void:
 	var layout: MapLayout = app.catalogue.layout
 	var shell: TileStore = TileStore.of(app.catalogue)
-	var picks: Array[String] = []
+	var water_picks: Array[String] = []
+	var cave_picks: Array[String] = []
 	var kinds: Dictionary = {}
-	var caves: int = 0
 	for id: String in app.catalogue.rooms:
-		if picks.size() >= 6:
+		if water_picks.size() >= 3 and cave_picks.size() >= 3:
 			break
+		if layout.frame_of(id) != MapLayout.WORLD:
+			continue
 		var ground: int = layout.ground.ground_type(id)
-		if ground in GroundKinds.WATER_TYPES and FrameLandFile.sheet_room(layout, id) and not kinds.has(ground):
+		if ground in GroundKinds.WATER_TYPES and FrameLandFile.sheet_room(layout, id) and not kinds.has(ground) and water_picks.size() < 3:
 			kinds[ground] = true
-			picks.append(id)
-		elif caves < 2 and CaveRoomField.in_shell(shell, id) != null:
-			caves += 1
-			picks.append(id)
-	check(not picks.is_empty(), "rooms with a floor nobody sees are found: %s" % [picks])
-	var field: GroundField = GroundField.new(app.catalogue, walker.land_height(), app.window.views, Callable(), app.window.shaped)
-	field.origin = app.window.origin
+			water_picks.append(id)
+		elif cave_picks.size() < 3 and CaveRoomField.in_shell(shell, id) != null:
+			cave_picks.append(id)
+	print("  undrawn floors to compare: water on painted land %s, under the cave shell %s" % [water_picks, cave_picks])
+	check(not water_picks.is_empty(), "a water room on painted land is found in the world frame")
+	check(not cave_picks.is_empty(), "a room under the baked cave shell is found in the world frame")
 	var compared := Vector2i.ZERO
-	for id: String in picks:
-		await visit(id)
-		var view: MapRoomView = app.window.view_of(id)
-		if view == null:
-			continue
-		var record: Dictionary = floor_facts(view)
-		check(view.floor_undrawn and view.get_node_or_null("Ground/TerrainSurface") == null, "%s: a floor nobody sees has no node" % id)
-		if record.is_empty() or view.bridge:
-			continue
-		compared += floor_points(field, view, record, shell)
+	var by_class: Dictionary = {"water": 0, "cave": 0}
+	for entry: Array in [["water", water_picks], ["cave", cave_picks]]:
+		for id: String in entry[1]:
+			await visit(id)
+			var view: MapRoomView = app.window.view_of(id)
+			check(view != null, "%s (%s): the room is built after the visit" % [id, entry[0]])
+			if view == null:
+				continue
+			var record: Dictionary = floor_facts(view)
+			check(not record.is_empty(), "%s (%s): the floor is laid for a view that is not aloft (aloft %s)" % [id, entry[0], view.aloft])
+			check(view.floor_undrawn and view.get_node_or_null("Ground/TerrainSurface") == null, "%s (%s): a floor nobody sees has no node" % [id, entry[0]])
+			if record.is_empty():
+				continue
+			var field := GroundField.new(app.catalogue, walker.land_height(), app.window.views, Callable(), app.window.shaped)
+			field.origin = app.window.origin
+			var found: Vector2i = floor_points(field, view, record, shell)
+			print("  %s (%s): %d heights and %d waters compared (bridge %s, surfaced %s)" % [id, entry[0], found.x, found.y, view.bridge, view.surfaced])
+			by_class[entry[0]] = int(by_class[entry[0]]) + found.x + found.y
+			compared += found
 	check(compared.x >= 5 and compared.y >= 5, "undrawn floors are compared at %d heights and %d waters" % [compared.x, compared.y])
+	check(int(by_class["water"]) > 0 and int(by_class["cave"]) > 0, "both kinds are compared: water %d, cave %d" % [by_class["water"], by_class["cave"]])
 
 func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, shell: TileStore) -> Vector2i:
 	var params: Dictionary = TypedRead.dict(record, "params")
@@ -334,6 +345,7 @@ func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, she
 			expected = view.global_position.y + transform.origin.y
 		var found: Dictionary = field.surface(world.x, world.z, expected if not is_nan(expected) else view.global_position.y)
 		if str(found["room"]) != view.id:
+			print("    %s at (%.0f, %.0f): the field finds room '%s'" % [view.id, local.x, local.y, found["room"]])
 			continue
 		if not is_nan(expected):
 			compared.x += 1
