@@ -207,20 +207,27 @@ vec3 land_near_detail(vec2 xz, float road, float marsh, vec3 normal, float eye_a
 }
 #endif
 
-float atlas_marshland(vec2 xz) {
+float atlas_fine(vec2 field, float pixel) {
 	vec3 at;
 	float lod;
-	vec2 field = vec2(xz.x + world_origin.x * 16.0, xz.y - world_origin.y * 16.0);
+	return far_use(0, field, pixel, at, lod);
+}
+
+float atlas_marshland(vec2 field) {
+	vec3 at;
+	float lod;
 	float use = far_use(FAR_LEVELS - 1, field, 0.0, at, lod);
 	return use > 0.0 ? textureLod(far_levels, at, far_lod_last).a * use : 0.0;
 }
 
-vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atlas_water, float atlas_marsh, float marshland) {
+vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atlas_water, float atlas_marsh, float marshland, float fine) {
 	float lightness = dot(atlas_base, COVER_LUMA);
 	float yellow = atlas_base.g - atlas_base.b;
 	float ruddy = atlas_base.r - atlas_base.g;
 	float blueness = (2.0 * atlas_base.b - atlas_base.r - atlas_base.g) / max(lightness, 0.05) + 0.2 * (1.0 - atlas_water);
-	float open_water = 1.0 - (1.0 - smoothstep(-0.42, -0.28, blueness)) * smoothstep(0.05, 0.2, marshland);
+	float thin = 1.0 - smoothstep(0.5, 0.6, atlas_water);
+	float marshy = fine * (0.03 + (0.1 + 0.6 * atlas_marsh) * thin);
+	float open_water = 1.0 - (1.0 - smoothstep(-0.42, -0.28, blueness - marshy)) * smoothstep(0.05, 0.2, marshland);
 	float covered = smoothstep(0.015, 0.6, atlas_water);
 	float wet = covered * (1.0 - open_water);
 	atlas_marsh = max(atlas_marsh * (1.0 - smoothstep(0.33, 0.43, lightness)), wet);
@@ -291,7 +298,9 @@ void fragment() {
 	}
 #endif
 	if (atlas_amount > 0.0) {
-		color = mix(color, atlas_colour(color, normal, road_here, max(sea, river), marsh_here, atlas_marshland(world_xz)), atlas_amount);
+		vec2 field = vec2(world_xz.x + world_origin.x * 16.0, world_xz.y - world_origin.y * 16.0);
+		float fine = atlas_fine(field, length(fwidth(world_xz)));
+		color = mix(color, atlas_colour(color, normal, road_here, max(sea, river), marsh_here, atlas_marshland(field), fine), atlas_amount);
 		lit_bump = normalize(mix(lit_bump, normal, 0.88 * atlas_amount));
 	}
 	LandWeather weather;
