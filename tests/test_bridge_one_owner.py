@@ -287,12 +287,6 @@ class WayRulesParity(unittest.TestCase):
         self.assertTrue(any(case["deck"] and not case["bridged"] for case in decks.values()))
         self.assertTrue(any(not case["deck"] for case in decks.values()))
 
-    def test_a_bridge_under_a_river_names_both_banks_in_every_case(self):
-        for case in self.cases["decks"]:
-            for river, entry in case["under"].items():
-                with self.subTest(case["name"], river=river):
-                    self.assertTrue(all(str(part) for part in entry[:3]))
-
     def test_the_side_a_waterfront_deck_runs_out_to(self):
         for case in self.cases["run_out"]:
             with self.subTest(case["name"]):

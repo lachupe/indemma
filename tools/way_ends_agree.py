@@ -12,7 +12,9 @@ An end is a room and a direction ("12:down"); each field of its dump is compared
 `support` (what a climb leans on) and `branch`. Each dump names its `source` (records, or rules: what WayRules.records_apply() said
 when it was written); two dumps of one source, or a dump with none, are refused (exit 3), as the comparison would prove nothing.
 Each end that differs is counted under a cause, derived from the dump alone: an open deathtrap (the bake draws the end as an arrow,
-FIX.1249) and a channel plate fit are older differences the rules never had; a deck ladder or a free climb is a fault (exit 1).
+FIX.1249; the bake's record says `no_opening`) and a plate fit over a channel (the dump says the room's plate has one) are older differences
+the rules never had; a deck ladder or a free climb is a fault, asked first; an end left unexplained is OTHER. A fault and OTHER end print both
+sides' rows whole (exit 1).
 """
 from __future__ import annotations
 
@@ -74,16 +76,21 @@ def _kinds(*rows):
 def cause_of(records, rules, fields):
     """Why one end differs, from what both dumps say of it."""
     mine, theirs = records or {}, rules or {}
-    if mine and theirs and mine.get("facing_way") == "arrow" and not mine.get("drawn_here", True) and theirs.get("drawn_here", True):
+    if mine and theirs and mine.get("no_opening") is True and mine.get("facing_way") == "arrow" and not mine.get("drawn_here", True) \
+            and theirs.get("drawn_here", True):
         return DEATHTRAP
     support, branch = _kinds(mine, theirs)
     deck = "deck" in support or "deck ladder" in branch or bool(mine.get("beside_deck") or theirs.get("beside_deck"))
     free = "none" in support or "free" in branch
     if {"support", "branch"} & set(fields):
         return DECK if deck else FREE if free else LEAN
-    if "plate_fit" in mine or "plate_fit" in theirs:
+    if deck:
+        return DECK
+    if free:
+        return FREE
+    if ("plate_fit" in mine or "plate_fit" in theirs) and (mine.get("plate_channel") is True or theirs.get("plate_channel") is True):
         return PLATE
-    return DECK if deck else FREE if free else OTHER
+    return OTHER
 
 
 def causes(records, rules, found):
@@ -121,6 +128,10 @@ def main():
     print("%d ends, %d agree, %d differ (%d differences)" % (ends, ends - len(cause), len(cause), len(found)))
     for name in sorted(set(cause.values())):
         print("  %4d ends: %s" % (sum(1 for value in cause.values() if value == name), name))
+    for key, name in cause.items():
+        if name == OTHER or name in FAULTS:
+            room, direction = key.split(":")
+            print("%s: room %s, direction %s\n  records %s\n  rules   %s" % (name, room, direction, json.dumps(records.get(key), sort_keys=True), json.dumps(rules.get(key), sort_keys=True)))
     return 1 if any(name in FAULTS for name in cause.values()) or OTHER in cause.values() else 0
 
 

@@ -46,16 +46,33 @@ class WayEndsAgreeTest(unittest.TestCase):
         return agree.cause_of(mine, theirs, fields)
 
     def test_an_open_deathtrap_end_stands_apart_from_a_fault(self):
-        mine = {"way": "ladder", "facing_way": "arrow", "drawn_here": False}
+        mine = {"way": "ladder", "facing_way": "arrow", "drawn_here": False, "no_opening": True}
         theirs = {"way": "ladder", "drawn_here": True}
         self.assertEqual(self._cause(mine, theirs, ["way"]), agree.DEATHTRAP)
         self.assertNotIn(agree.DEATHTRAP, agree.FAULTS)
 
-    def test_a_channel_plate_fit_stands_apart_from_a_fault(self):
-        mine = {"way": "climb", "at": [1.0, 2.0], "plate_fit": "channel"}
+    def test_an_arrow_without_no_opening_is_no_deathtrap(self):
+        mine = {"way": "ladder", "facing_way": "arrow", "drawn_here": False}
+        theirs = {"way": "ladder", "drawn_here": True}
+        self.assertEqual(self._cause(mine, theirs, ["way"]), agree.OTHER)
+
+    def test_a_deck_ladder_against_free_stairs_is_not_excused_by_a_deathtrap_or_a_plate_fit(self):
+        mine = {"way": "ladder", "branch": "deck ladder", "support": {"kind": "deck"}, "plate_fit": "support", "plate_channel": True}
+        theirs = {"way": "stairs", "branch": "free", "support": {"kind": "none"}}
+        self.assertEqual(self._cause(mine, theirs, ["way", "branch", "support"]), agree.DECK)
+        self.assertEqual(self._cause(mine, theirs, ["way"]), agree.DECK)
+
+    def test_a_free_ladder_against_free_stairs_elsewhere_is_a_fault_even_with_a_plate_fit(self):
+        mine = {"way": "ladder", "at": [1.0, 2.0], "branch": "free", "support": {"kind": "none"}, "plate_fit": "nowhere", "plate_channel": True}
+        theirs = {"way": "stairs", "at": [3.0, 2.0], "branch": "free", "support": {"kind": "none"}}
+        self.assertEqual(self._cause(mine, theirs, ["way", "at"]), agree.FREE)
+
+    def test_a_plate_fit_stands_apart_only_over_a_channel(self):
+        mine = {"way": "climb", "at": [1.0, 2.0], "plate_fit": "nowhere", "plate_channel": True}
         theirs = {"way": "climb", "at": [1.0, 3.0]}
         self.assertEqual(self._cause(mine, theirs, ["at"]), agree.PLATE)
         self.assertNotIn(agree.PLATE, agree.FAULTS)
+        self.assertEqual(self._cause({"way": "climb", "at": [1.0, 2.0], "plate_fit": "support"}, theirs, ["at"]), agree.OTHER)
 
     def test_a_difference_at_a_deck_ladder_or_a_free_climb_is_a_fault(self):
         deck = {"way": "ladder", "support": {"kind": "deck"}, "branch": "deck ladder"}
@@ -66,8 +83,23 @@ class WayEndsAgreeTest(unittest.TestCase):
         for cause in (agree.DECK, agree.FREE, agree.LEAN):
             self.assertIn(cause, agree.FAULTS)
 
+    def test_other_and_every_fault_print_both_sides(self):
+        with tempfile.TemporaryDirectory() as folder:
+            paths = []
+            for name, source, way in (("a", "records", "ladder"), ("b", "rules", "stairs")):
+                path = os.path.join(folder, name + ".json")
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump({"source": source, "ends": {"7:down": {"way": way, "branch": "free", "support": {"kind": "none"}}}}, handle)
+                paths.append(path)
+            out = io.StringIO()
+            with mock.patch.object(sys, "argv", ["way_ends_agree", *paths]), contextlib.redirect_stdout(out):
+                self.assertEqual(agree.main(), 1)
+        self.assertIn("room 7, direction down", out.getvalue())
+        self.assertIn('"way": "ladder"', out.getvalue())
+        self.assertIn('"way": "stairs"', out.getvalue())
+
     def test_support_and_branch_are_compared_and_counted_by_end(self):
-        records = {"1:up": {"support": {"kind": "deck"}, "branch": "deck ladder"}, "2:up": {"way": "a", "plate_fit": "channel"}}
+        records = {"1:up": {"support": {"kind": "deck"}, "branch": "deck ladder"}, "2:up": {"way": "a", "plate_fit": "nowhere", "plate_channel": True}}
         rules = {"1:up": {"support": {"kind": "face"}, "branch": "free"}, "2:up": {"way": "b"}}
         found = agree.differences(records, rules)
         self.assertEqual(sorted({field for key, field, _, _ in found if key == "1:up"}), ["branch", "support"])

@@ -68,13 +68,20 @@ static func dump(catalogue: MapCatalogue, overlay: MapOverlay, only: Array[Strin
 		for direction: String in vertical:
 			var anchor: Dictionary = places.get("exit:" + direction, {})
 			if not anchor.is_empty():
-				result["%s:%s" % [id, direction]] = row(direction, anchor)
+				result["%s:%s" % [id, direction]] = row(direction, anchor, channelled(catalogue, id))
 	return result
 
 static func rect(r: Rect2) -> Array:
 	return [snappedf(r.position.x, 0.01), snappedf(r.position.y, 0.01), snappedf(r.end.x, 0.01), snappedf(r.end.y, 0.01)]
 
-static func row(direction: String, anchor: Dictionary) -> Dictionary:
+static func channelled(catalogue: MapCatalogue, id: String) -> bool:
+	var layout: MapLayout = catalogue.layout
+	if layout == null or layout.ground == null or layout.ground.land.surface == null:
+		return false
+	var entry: Variant = layout.ground.land.surface.plates.get(id)
+	return entry is Dictionary and bool((entry as Dictionary).get("channel"))
+
+static func row(direction: String, anchor: Dictionary, channel: bool = false) -> Dictionary:
 	var at: Array = anchor.get("at", [0.0, 0.0])
 	var size: Vector2 = WayShape.size_of(anchor)
 	var out: Dictionary = {
@@ -96,6 +103,10 @@ static func row(direction: String, anchor: Dictionary) -> Dictionary:
 		out["support"] = support
 	if anchor.has("plate_fit"):
 		out["plate_fit"] = str(anchor["plate_fit"])
+	if channel:
+		out["plate_channel"] = true
+	if bool(anchor.get("no_opening", false)):
+		out["no_opening"] = true
 	if direction == "down" and anchor.has("way"):
 		out["opening"] = rect(RoomSpots.hole_rect(anchor))
 	var ground: Variant = anchor.get("ground_way")
