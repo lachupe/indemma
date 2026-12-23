@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a bake the picture elf-arch.png shows one look from corner to corner on the wall with the arch.
+- A side open to the sky keeps a window in every bay.
 
 ## Validation
 
@@ -45,10 +45,6 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
-
-## Acceptance
-
-- After a bake the picture elf-arch.png shows one look from corner to corner on the wall with the arch. - A side open to the sky keeps a window in every bay.
 
 ## Cause
 

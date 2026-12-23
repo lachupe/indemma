@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a bake the picture t11540.png shows one floor in the gatehouse passage, with no ragged patches and no hole.
+- Any gate or doorway model that brings its own floor is seated by one rule (`bake/side_pieces/model_floor.py`), never by a room.
 
 ## Validation
 
@@ -49,7 +49,3 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 The placed Tharbad_Gate_Tower is seated by RING_SINK (0.25) alone. The model brings its own passage floor, 0.23 to 0.30 over its foot, so that floor stood at -0.02 to +0.05 round the room floor: among the layers of the walked floor, where the cobble plate lies too. surface.rank had no layer for a floor a model brings and nothing measured one. Cure: the floors of doorway and gate models are measured (data/doorway_openings.json `floors`), and bake/side_pieces/model_floor.py seats a model whose floor would lie among the walked layers so that its top is on MODEL_FLOOR, under them all; the room floor wins. The small black hole was not traced on its own.
-
-## Acceptance
-
-- After a bake the picture t11540.png shows one floor in the gatehouse passage, with no ragged patches and no hole. - Any gate or doorway model that brings its own floor is seated by one rule (bake/side_pieces/model_floor.py), never by a room.
