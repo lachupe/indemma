@@ -3,6 +3,7 @@
     python3 -m unittest tests.test_side_compose
 """
 import random
+import types
 import unittest
 from collections import Counter
 
@@ -722,6 +723,46 @@ class EntranceLook(unittest.TestCase):
         rec = run(rooms, [opening("a", "east", "b", "west", way="arch")])[1]["sides"][self.KEY]
         self.assertTrue(rec["enclosure"].get("flank"))
         self.assertEqual((rec["entrance"]["frame"], rec["entrance"]["leaf"]), ("arch", "none"))
+
+
+class UnnamedArches(unittest.TestCase):
+    """FIX.1600 (3028 east): an archway in a fence, a hedge or a wood that no words and no door name is a plain gap in its course."""
+    KEY = "a:east|b:west"
+    ARCH = {"kind": "kit", "kit": "", "bars": False}
+
+    def way(self, text_a="", text_b="", terrain="FIELD", name_b="", **more):
+        rooms = {"a": room(0, 0, terrain, text=text_a), "b": dict(room(1, 0, terrain, text=text_b), name=name_b)}
+        way = opening("a", "east", "b", "west", way="arch", arch=self.ARCH, **more)
+        return way, run(rooms, [way])[1]["sides"][self.KEY]
+
+    def stands(self, way, rec):
+        course = [types.SimpleNamespace(role="core", u=u) for u in (1.0, 4.0)]
+        return sc.fr.arch_stands(way, course, 2.5, rec)
+
+    def test_an_arch_nobody_names_is_a_bare_gap_in_a_grown_or_fenced_course(self):
+        for terrain in ("FIELD", "FOREST", "BRUSH"):
+            way, rec = self.way("A cute little fence blocks your way north.", "To the west is a garden.", terrain)
+            with self.subTest(terrain=terrain):
+                self.assertIn(rec["enclosure"]["family"], sc.FIELD_FAMILIES)
+                self.assertEqual((rec["entrance"]["type"], rec["entrance"]["frame"]), ("gap", "none"))
+                self.assertFalse(self.stands(way, rec))
+
+    def test_an_arch_the_words_or_a_name_of_either_room_tell_keeps_its_frame(self):
+        for said in ({"text_a": "A tall arch rises here."}, {"text_b": "A tall arch rises here."}, {"name_b": "Before the Stone Arch"}):
+            way, rec = self.way(**said)
+            with self.subTest(said=said):
+                self.assertEqual((rec["entrance"]["type"], rec["entrance"]["frame"]), ("archway", "arch_open"))
+                self.assertTrue(self.stands(way, rec))
+
+    def test_a_doorway_the_words_put_on_the_side_keeps_its_frame(self):
+        way, rec = self.way("The only way out is the hole remaining from a door to the east.")
+        self.assertEqual(rec["entrance"]["type"], "archway")
+        self.assertTrue(self.stands(way, rec))
+
+    def test_an_arch_in_a_wall_or_rock_is_not_judged(self):
+        way, rec = self.way(terrain="HILLS")
+        self.assertEqual((rec["entrance"]["type"], rec["entrance"]["frame"]), ("archway", "arch"))
+        self.assertTrue(self.stands(way, rec))
 
 
 class WallOpenings(unittest.TestCase):
