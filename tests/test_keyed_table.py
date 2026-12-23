@@ -620,7 +620,7 @@ class LayerReaders(Folder):
         return {"A": world["rooms"]["1"]["region"]}, dict(world["filler"]), world["biomes"]
 
     def test_a_room_of_water_stated_dry_is_land_to_the_plan(self):
-        with mock.patch.object(mapxml, "rooms_of", lambda *_map: [SimpleNamespace(
+        with mock.patch.object(mapxml, "rooms_of", return_value=[SimpleNamespace(
                 id="1", x=1, y=0, z=0, terrain="SHALLOW", name="A Marsh", area="A", desc="", loadflags=())]):
             wet = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, set(), {})
             dry = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, set(), {"1": {"terrain": "FIELD", "ground": "land"}})

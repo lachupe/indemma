@@ -63,7 +63,6 @@ def colour(value):
 def room_of(w, rid):
     c = w.catalogue
     patch = w.resolve(rid)
-    terrain = c.field(rid, "terrain", "FIELD")
     own = c.rooms[rid]["exits"]
     exits = {d: exit_of(w, rid, d, own[d]) for d in DIRECTIONS if d in own}
     floor_terrain = w.floors.terrain_of(rid)

@@ -94,12 +94,14 @@ class SetIn(unittest.TestCase):
 
 class Dry(unittest.TestCase):
 
-    IDS = {"k1": "1", "k2": "2", "k3": "3", "k4": "4"}
-    ROOMS = {"1": {"terrain": "FIELD", "dry_ground": "land"}, "2": {"terrain": "SHALLOW"}, "3": {"terrain": "WATER"}, "4": {"terrain": "FIELD", "dry_ground": "land"}}
+    def setUp(self):
+        self.ids = {"k1": "1", "k2": "2", "k3": "3", "k4": "4"}
+        self.rooms = {"1": {"terrain": "FIELD", "dry_ground": "land"}, "2": {"terrain": "SHALLOW"}, "3": {"terrain": "WATER"},
+                      "4": {"terrain": "FIELD", "dry_ground": "land"}}
 
     def answered(self, layers):
         book = hr.new_book()
-        hr.dry_receipts(book, hr.dry_lines(layers, self.IDS), self.ROOMS)
+        hr.dry_receipts(book, hr.dry_lines(layers, self.ids), self.rooms)
         return {(r["file"], r["row"]): r for r in hr.receipts(book)}
 
     def test_every_dry_line_is_answered(self):
@@ -119,7 +121,7 @@ class Dry(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with open(os.path.join(folder, "readings_water.json"), "w", encoding="utf-8") as handle:
                 json.dump({"rooms": {"k1": {"water_dry": {"ground": "land"}}}}, handle)
-            self.assertEqual(hr.dry_lines(hr.room_layers(folder), self.IDS), [("readings_water.json", "k1", "land", "1")])
+            self.assertEqual(hr.dry_lines(hr.room_layers(folder), self.ids), [("readings_water.json", "k1", "land", "1")])
 
 
 class FaceLine(unittest.TestCase):
