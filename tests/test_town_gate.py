@@ -83,7 +83,7 @@ class TownGate(unittest.TestCase):
 
 
 class TheRingAtATownShownAsItsModel(unittest.TestCase):
-    def laid(self, covered=(), leafless=True, **said):
+    def laid(self, covered=(), **said):
         course = test_city_ring.TownCourse()
         course.setUp()
         self.addCleanup(course.doCleanups)
@@ -93,7 +93,7 @@ class TheRingAtATownShownAsItsModel(unittest.TestCase):
             key, views, pair = gate(**how)
             row = views["r"][0]["way_sides"][key]
             row.update(drawer="model:space:town", frame={"kind": "none", "file": "", "piece": ""})
-            row["faces"]["b"].update(frame="world", **({"leafless": True} if leafless else {}))
+            row["faces"]["b"].update(frame="world", leafless=True)
             return key, {"r": views["r"]}, pair
 
         with mock.patch.object(course, "log_gate", side_effect=modelled):
@@ -109,6 +109,8 @@ class TheRingAtATownShownAsItsModel(unittest.TestCase):
         self.assertEqual([(row["faces"][f]["window"]["width"], row["faces"][f]["window"]["height"]) for f in "ab"], [(3.4, 4.2), (2.4, 3.2)])
         self.assertEqual((row["leaf"]["size"], row["opening"]["width"], row["frame"]["kind"]), ([3.4, 4.2], 3.4, "none"))
         self.assertEqual([row["faces"][f]["cover"] for f in "ab"], [None, None])
+        self.assertEqual([(row["faces"][f]["wall"], row["faces"][f]["window"]["depth"], row["faces"][f]["frame"]) for f in "ab"],
+                         [("course:palisade", 1.0, "space:town"), ("none", 0.0, "world")], "the town's face stands in the ring's wall, the model's in none")
         stand = answer["hung"]["stands"]["a"]
         for stands in ({}, {"b": stand}, {"a": stand, "b": stand}):
             with self.subTest(stands=sorted(stands)), self.assertRaisesRegex(ValueError, "leaf.hung"):
