@@ -10,11 +10,12 @@ verification: {"scenario": "The roads of 117097 and 117063 run unbroken and at f
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_town_roads"
 deep_check: "bake 7p and 7c, then pictures of 117097 and 117063"
-implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Road into Bree"]
 stage: "in-progress"
 branch: "fix/road-into-bree-1223"
 worktree: "mume3d-roadbree"
 assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Road into Bree", "machine": "archalpha", "worktree": "mume3d-roadbree", "branch": "fix/road-into-bree-1223", "started": "2026-12-23T18:26:01Z"}
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Road into Bree", "worker of the Graphics session"]
+review: {"reviewer": "fresh reviewer of the Graphics session", "day": "2026-12-23", "sha": "87b343a3b7e3", "verdict": "land", "check": ["test_town_roads.py", "test_paint_stage.py"], "remaining": "The bake (5, 7, 7p, 7c, 7s): code and new world data land together; pictures of 117097 and 117063 after it", "source": "storage/topics/bree-finish/1223/road-into-bree-review-2.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # FIX.1591 — The Old East Road stops in the grass before Bree's miniature (117097 east): a road that leads into a town runs up to its gate, as the most used track
@@ -51,3 +52,14 @@ Branch fix/road-into-bree-1223; needs a bake before it shows.
 ## Note 2026-12-23
 
 The branch removes small_town.gd's bare earth strip before the hedge, so the painted road is seen: it must land TOGETHER with the world data of the bake that carries it (steps 5, 7, 7p, 7c, 7s). With the code alone no road is drawn between the room and the hedge. The cover changes three cells: (212,-78), (213,-78), (214,-78).
+
+## Independent review 2026-12-23 · 87b343a3b7e3 · fresh reviewer of the Graphics session
+
+- reviewer: fresh reviewer of the Graphics session
+- day: 2026-12-23
+- sha: 87b343a3b7e3
+- verdict: land
+- check: test_town_roads.py, test_paint_stage.py
+- remaining: The bake (5, 7, 7p, 7c, 7s): code and new world data land together; pictures of 117097 and 117063 after it
+- source: storage/topics/bree-finish/1223/road-into-bree-review-2.md
+- recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
