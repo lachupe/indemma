@@ -16,6 +16,7 @@ from bake.room_rules.side_records import boundary, door_models
 
 PARAPET_LOW = 1.6
 CREST_LOW = 1.2
+RAIL_LOW = 1.0
 EARTH_CREST = "earth"
 NATURAL_FAMILIES = ("den", "perch")
 MODEL_FAMILY = "worked"
@@ -137,7 +138,7 @@ def model_face(step, rid):
             "roofed": wears["roofed"], "look": wears["look"], "tint": rgb(tint), "palette": str(patch.get("palette", "")),
             "saturation": float(patch.get("saturation", -1.0))}
     face[STANDS] = {"hand": wears["hand"], "rock": False, "walled": p.walled_building(step, rid), "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
-                    "first": room_wear.by_id(min(step.layout.house(rid) or [rid], key=room_wear.by_id))}
+                    "first": room_wear.by_id(min(step.layout.house(rid) or [rid], key=room_wear.by_id)), "places": room_wear.place_kits(step, rid)}
     note_own(face, step, rid, patch, MODEL_FAMILY, wears)
     if wears["fallback"]:
         face["fallback"] = True
@@ -160,6 +161,21 @@ def uncut_inside(patch, description):
     return (patch.get("masonry") == "natural" and not patch.get("hewn")
             and isinstance(materials, dict) and materials.get("walls") in look.UNCUT_WALLS
             and look.walls_said_uncut(materials, description))
+
+
+def crest_of(step, rid, side, face, placed, open_side, beside):
+    """(crest, how high) of what closes stone side `side` of room `rid` in place of a room-high wall, ("", 0.0) for none: a hand's railing on
+    this very side (`side_kinds` railing, its `make`) first, under a roof too; else on a side under the open sky (`open_side`) an earth wall
+    top's turf, or the balustrade of the place's kit where the room's words name a rail."""
+    said = p.hand_rail(step.resolve(rid), side)
+    if said:
+        return said, RAIL_LOW
+    if p.earth_wall_top(step, rid):
+        return EARTH_CREST, CREST_LOW
+    rail = wall_kits.placed_rail(placed, face["kit"])
+    if rail and open_side and not beside and p.railed(step, rid):
+        return rail, RAIL_LOW
+    return "", 0.0
 
 
 def builds_its_own(step, rid):
@@ -200,7 +216,8 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
             "saturation": float(patch.get("saturation", -1.0))}
     face[STANDS] = {"hand": wears["hand"], "rock": p.in_rock(step, rid) or p.natural_city(step, rid), "walled": p.walled_building(step, rid),
                     "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
-                    "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id)), "across": rock if rock != family else ""}
+                    "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id)), "across": rock if rock != family else "",
+                    "places": room_wear.place_kits(step, rid)}
     note_own(face, step, rid, patch, family, wears)
     stands = face[STANDS]
     if family == "natural" and stands["walled"] and not (stands["rock"] or stands["says"]):
@@ -214,9 +231,10 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     if wears["culture"]:
         face["culture"] = wears["culture"]
     if kind == "stone":
-        if p.earth_wall_top(step, rid):
-            face["low"] = CREST_LOW
-            face["crest"] = EARTH_CREST
+        crest, low = crest_of(step, rid, side, face, stands["places"], not roofed_here, beside)
+        if crest:
+            face["low"] = low
+            face["crest"] = crest
         elif p.wall_top(step, rid) or (town_wall and not roofed_here and (open_place(step, rid) or any(open_place(step, o) for o in beside))):
             face["low"] = PARAPET_LOW
     return face
@@ -434,6 +452,7 @@ def read_owner(face, owner, outside):
     kit = room_wear.open_kit(str(owner.get("kit", "")))
     if face.get("roofed", False):
         kit = wall_kits.under_roof(kit)
+        kit = face.get(STANDS, {}).get("places", {}).get(kit, kit)
     wall = str(owner.get("look", ""))
     if outside:
         for name in LOWERED:

@@ -42,10 +42,11 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  no mask): the frame has a sea, at the level of the frame's own rooms of the sea where it has some (one body), else
                  SEA_DROP under the fronts' median floor (SeaLevel.sea_level()). Where the frame lies on its map cells (FRAME_ON_MAP) the sea
                  is the world's sea mask: every open point the mask holds (read at the mask's own texels, half a cell) and joined to the
-                 open sea (the land's edge or a front's side), however near a room, is the sea (the Grey Havens: 232 of the mask's 393 cells in the frame were dry land when the sea grew only out of
-                 the fronts past the rooms' spread); with no mask it lies right at a front's side across the room's width and on past the
-                 rooms' spread out to the land's edge, wherever the nearest room is a front facing it. A hand's land (HAND_LAND) holds
-                 no sea, whatever the mask or a hand's sea says (the mask's coast on a town's own land: Harlond, the coast study's C2).
+                 open sea (the land's edge or a front's side), however near a room, is the sea; with no mask it lies right at a front's side across the room's width and on past the
+                 rooms' spread out to the land's edge, wherever the nearest room is a front facing it.
+  stated coast   a space whose coast a hand states (data/overlays/frame_sides_hand.json, frame_coast.py: the Grey Havens, FEAT.258) reads no
+                 mask: land is the default, the sea stands only in the stated gulf, before the fronts and under the decks
+                 these touch; its cliffs, rocks, streams and still water's banks are laid with it (finish_coast(), lay_streams())
   decks          a room the client draws as a deck (water_verdict.is_deck_room(): water.json `deck_fronts`, FIX.807) stands on
                  piles over the sea: where the sea mask holds its points (a front's, with no mask) the sea and its bed lie under its deck.
   bank           every body's shore is a bank, not a step (the sea's from lay_sea(), a river's or a lake's from make(), R4): the bed rises from BED under the level BANK points out to just under it at the shore,
@@ -88,7 +89,7 @@ from bake.side_pieces.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect,
 from bake.shared import grid
 from bake.shared import sea_cells
 from bake.shared import surface_rank
-from bake.side_pieces import frame_earthworks, frame_land_file
+from bake.side_pieces import frame_coast, frame_earthworks, frame_land_file
 from bake.edges import edge_index
 from bake.water.water_verdict import is_deck_room
 from bake.water.shape_over import SHAPE_OVER
@@ -119,6 +120,7 @@ FLOW = {"river": fk.RUNNING, "lake": fk.STILL, "sea": fk.SEA}
 CHANNEL_WAYS = ("north", "east", "south", "west")
 BANK_RISE = SHAPE_OVER
 COURSE_TAPER = 1.0
+WEIR = 0.15
 ROW = ("west", "south", "width", "height", "storey", "floor", "scale", "walls", "sky", "terrain", "water", "opens")
 
 
@@ -370,6 +372,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     facts, world_kinds = facts or {}, world_kinds or {}
     front_sides = (fronts or {}).get("sides") or {}
     order = sorted(rows, key=str)
+    coast = (fronts or {}).get("coast")
     bodies = bodies_of(rows)
     body_of = {rid: n + 1 for n, (m, _, _) in enumerate(bodies) for rid in m}
     beds = under_water(rows, set(body_of))
@@ -519,6 +522,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     if sea_level is not None:
         decks = [order.index(rid) for rid in footing if rid not in body_of and is_deck_room(facts.get(rid))]
         lay_sea(described, front_rooms, fronts, sea_level, rows, rects, order, source, ring, px, py, kind, water, height, sea_body, decks)
+    grounds = lay_streams(coast, described, rects, source, order, px, py, kind, water, height) if coast else []
     lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height)
     lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, height, tops)
     dug = frame_earthworks.lay(works, rows, rects, tops, footing, ways, kind, height, water, px, py, (ROCK, SHELL)) if works else None
@@ -535,6 +539,8 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     storeys = [min(int(r[4]) for r in rows.values()), max(int(r[4]) for r in rows.values())]
     layers = np.array([ground_layer(row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
     cover = layers[source]
+    for here, terrain in grounds:
+        cover[here] = ground_layer(terrain)
     if dug is not None:
         cover[dug > 0.0] = ground_layer("")
     if filled is not None:
@@ -881,37 +887,9 @@ def spread_of(row):
     return storey if row_field(row, "sky") == "roofed" and floor < 0.0 else storey + floor
 
 
-HAND_SEA = {
-    "space:the-grey-havens": [(32.0, -82.0, 49.0, -76.0), (30.0, -89.0, 38.0, -82.0)],
-}
-
-
 HAND_FRONTS = {
     "space:the-coastal-path": {"1802": ["south"]},
 }
-
-
-HAND_LAND = {
-    "space:the-grey-havens": [(48.0, -100.0, 60.0, -81.0), (38.0, -100.0, 60.0, -89.0)],
-}
-
-
-def hand_box(table, fid, gx, gy):
-    """Bool: the points (gx, gy frame lattice) the rectangles of `table` (HAND_SEA, HAND_LAND) hold in frame `fid`."""
-    out = np.zeros(np.shape(gx), bool)
-    for x0, y0, x1, y1 in table.get(fid, ()):
-        out |= (gx >= x0) & (gx <= x1) & (gy >= y0) & (gy <= y1)
-    return out
-
-
-def hand_sea(fid, gx, gy):
-    """Bool: the points (gx, gy frame lattice) a hand's sea (HAND_SEA) holds in frame `fid`."""
-    return hand_box(HAND_SEA, fid, gx, gy)
-
-
-def hand_land(fid, gx, gy):
-    """Bool: the points (gx, gy frame lattice) a hand's land (HAND_LAND) keeps dry in frame `fid`."""
-    return hand_box(HAND_LAND, fid, gx, gy)
 
 
 def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, ring, px, py, kind, water, height, joins=None, decks=()):
@@ -920,7 +898,8 @@ def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, r
     side; a yard the rooms close round stays land) is the sea's; with no mask, from each front right at its sea side
     across the room's width through the rooms' spread, and on over the open points past the spread where the nearest room (`source`) is a
     front lying beyond one of its sea sides, and under a front's deck. A body of the sea's kind at `level`, appended to `described`; where the
-    frame has rooms of the sea (`joins`, their body) the sea is that body. Its shore is a bank (bank())."""
+    frame has rooms of the sea (`joins`, their body) the sea is that body. A stated coast's sea is coast_sea()'s, no mask nor spread. Its
+    shore is a bank (bank())."""
     gx, gy = np.meshgrid(px, py)
     open_ = kind == OPEN
     deck = (kind == ROOM) & np.isin(source, list(decks))
@@ -935,23 +914,24 @@ def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, r
             seed |= near & out & span & (ring <= SPREAD + 1)
             wedge |= near & out
     sea_at = fronts.get("sea_at")
-    hand = hand_sea(fronts.get("frame", ""), gx, gy)
-    dry = hand_land(fronts.get("frame", ""), gx, gy)
-    if sea_at is not None:
-        reach = (open_ | deck) & (sea_at(gx, gy) | hand) & ~dry
+    coast = fronts.get("coast")
+    if coast:
+        reach = beyond = coast_sea(coast, described, joins, front_rooms, fronts, rows, rects, order, decks, open_, deck, px, py)
+    elif sea_at is not None:
+        reach = (open_ | deck) & sea_at(gx, gy)
         edge = np.zeros(kind.shape, bool)
         edge[[0, -1], :] = edge[:, [0, -1]] = True
         beyond = reach & (edge | seed)
     else:
-        reach = open_ & (ring > SPREAD) & wedge & ~dry
-        beyond = seed & ~dry
+        reach = open_ & (ring > SPREAD) & wedge
+        beyond = seed
     while True:
         pad = np.pad(beyond, 1)
         grown = beyond | (reach & (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]))
         if np.array_equal(grown, beyond):
             break
         beyond = grown
-    if sea_at is None and beyond.any():
+    if sea_at is None and not coast and beyond.any():
         beyond |= deck & np.isin(source, [order.index(rid) for rid in front_rooms])
     if not beyond.any():
         return
@@ -965,7 +945,56 @@ def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, r
     open_sea = beyond & open_
     water[beyond], height[beyond] = n, level - BED
     kind[open_sea] = WATER
+    before = height.copy()
     bank(height, kind, water, n, level, beyond)
+    if coast:
+        finish_coast(coast, described, n, before, ring == 0, gx, gy, kind, water, height)
+
+
+def coast_sea(coast, described, joins, front_rooms, fronts, rows, rects, order, decks, open_, deck, px, py):
+    """The sea's points of a stated coast (frame_coast.sea_reach()): the rooms of the lowest storey keep their shore, the sea's own rooms and
+    the decks stand in it."""
+    storey = min(int(rows[rid][4]) for rid in front_rooms)
+    wet = {rid for body in described for rid in body["rooms"]}
+    still = [rid for body in described if body is not joins for rid in body["rooms"]]
+    over = {order[k] for k in decks}
+    dry = [rid for rid in order if int(rows[rid][4]) == storey and rid not in wet and rid not in over]
+    return frame_coast.sea_reach(coast, rects, {rid: fronts["sides"][rid] for rid in front_rooms}, dry, still, open_, deck, px, py)
+
+
+def finish_coast(coast, described, n, before, rooms, gx, gy, kind, water, height):
+    """What a stated coast has beside its sea `n`, in place: its cliffs keep the land's height and the bed's depth up to the shore, a pond's
+    half of the strip between it and the sea stands over the pond (WEIR), and its rocks rise from the bed."""
+    level = described[n - 1]["level"]
+    steep = frame_coast.within(coast.get("cliffs", ()), *frame_coast.wander(gx, gy)) & (kind != ROOM)
+    height[steep] = before[steep]
+    seaward = distance_to(water == n, BANK)
+    for body in described:
+        if body["kind"] != "sea" and body["rooms"]:
+            pond = distance_to(water == body["id"], BANK)
+            crest = (kind == OPEN) & np.isfinite(pond) & np.isfinite(seaward) & (pond <= seaward)
+            height[crest] = np.maximum(height[crest], body["level"] + WEIR)
+    frame_coast.raise_rocks(coast, water == n, level, BED, gx, gy, rooms, kind, water, height)
+
+
+def lay_streams(coast, described, rects, source, order, px, py, kind, water, height):
+    """A stated coast's streams, each a river of its own on the land the sea left and under the rooms it is stated to run
+    `under`. Returns [(points, terrain)]: the ground the hand states round them."""
+    gx, gy = np.meshgrid(px, py)
+    grounds = []
+    for row in coast.get("streams", ()):
+        level = float(row["level"])
+        spanned = np.isin(source, [order.index(rid) for rid in frame_coast.rooms_over(row, rects)])
+        here = frame_coast.stream_points(row, gx, gy) & (water == 0) & ((kind == OPEN) | (kind == ROOM) & spanned)
+        n = len(described) + 1
+        described.append({"id": n, "level": level, "storey": min(int(math.floor(level / LEVEL_HEIGHT)) + 1, 0), "kind": "river", "kind_by": "hand",
+                          "rooms": [], "opens": "", "current": FLOW_AXIS[row["current"]]})
+        water[here], height[here] = n, level - BED
+        kind[here & (kind == OPEN)] = WATER
+        bank(height, kind, water, n, level, here)
+        if row.get("wood"):
+            grounds.append((frame_coast.within([{"line": row["wood"]}], gx, gy) & (kind == OPEN), "FOREST"))
+    return grounds
 
 
 def lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height):
@@ -1250,15 +1279,15 @@ def shelled(fid, rows, shell):
     return {rid for rid in rows if str(rid) in shell["rooms"]}
 
 
-def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines=None, memo=None, ways=None, shell=None, works=None, courses=None):
+def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines=None, memo=None, ways=None, shell=None, works=None, courses=None, coasts=None):
     """{frame id: Land} of every frame of the edge table that gets a land; `folder` the bake's world whose sea mask keeps a sea front (sea_fronts()).
     With `shells` (a dict), fills it with {frame id: ShellPlane} of the cave shell's frames (shell_plane()). `lines`: the hand face lines
     (bake/side_plan/side_hand.py face_lines()). `memo`: a bake.side_pieces.side_keys.Memo: each frame's make() from the piece store where its arguments (its rows,
     its rooms' facts, the world kinds its rows open on, its sea fronts, shell, mouths and faces) are the same. `ways`: ways_out(table), made
     here when None. `shell`: the cave shell's record (shell_of_record()), none when no frame has a shell. `works`: {frame: its
-    earthworks} (earthworks_spec.on_map())."""
+    earthworks} (earthworks_spec.on_map()). `courses`: {space: its ring course}. `coasts`: {frame: its coast} (frame_coast.read()): such a frame reads no sea mask."""
     from bake.inputs import ring_course
-    out, works = {}, works or {}
+    out, works, coasts = {}, works or {}, coasts or {}
     courses = courses or {}
     ends = sea_ends(table)
     shell = shell or NO_SHELL
@@ -1268,6 +1297,11 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     frames = sorted(fid for fid, frame in (table.get("frames") or {}).items() if not frame.get("vessel"))
     args = {}
 
+    def fronts_of(fid, rows):
+        coast = coasts.get(fid)
+        fronts = sea_fronts(table, fid, facts, None if coast else folder, ends)
+        return frame_coast.with_fronts(coast, fronts) if coast else fronts
+
     def inputs(fid):
         if fid in args:
             return args[fid]
@@ -1275,7 +1309,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         shell_here = shelled(fid, rows, shell)
         mouths_here = ways.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
-        args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows) else None, shell_here, mouths_here, faces, works.get(fid), ways.get(fid, ()), courses.get(fid),
+        args[fid] = (rows, facts, world_kind, fronts_of(fid, rows) if needs_land(rows) else None, shell_here, mouths_here, faces, works.get(fid), ways.get(fid, ()), courses.get(fid),
                      [(course, found) for _, course in sorted(courses.items()) if (found := ring_course.segments_beyond(course, fid))])
         return args[fid]
 
@@ -1414,7 +1448,8 @@ def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None
         courses = ring_course.read(overlays_dir or hand_layer_files.OVERLAYS)
     shells, ways = {}, ways_out(table)
     lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layer_files.OVERLAYS)[0], memo, ways,
-                     shell_of_record(shell) if shell is not None else None, works, courses)
+                     shell_of_record(shell) if shell is not None else None, works=works, courses=courses,
+                     coasts=frame_coast.read(overlays_dir or hand_layer_files.OVERLAYS))
     if out:
         with open(os.path.join(out, "frame_land.bin"), "wb") as handle:
             handle.write(encode(lands, shells, ways))

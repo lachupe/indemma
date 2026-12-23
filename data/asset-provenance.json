@@ -23791,7 +23791,7 @@
 			"added": "2026-10-15",
 			"notes": [
 				"42 credits: two pictures at 6 (12; the elven wall an edit of elven/walls/garden-wall, the ChatGPT picture of 2026-10-05), two image-to-3D at 15 (30). One candidate each, both used. The user's decision (2026-10-15, FIX.71 and FIX.57): \"yes, please, use meshy for generation\".",
-				"Drawn by LowWallRun (src/runtime/rooms/low_wall_run.gd) as rows of 4-unit sections on the side kinds parapet (MapPresentation.wall_top(), FIX.71) and low_wall (town_edge low_wall, FIX.57). No low texture tier yet (data/meshy_texture_variants.json): Low draws them at 1024.",
+				"Drawn by LowWallRun (src/runtime/rooms/low_wall_run.gd) as rows of 4-unit sections on the side kinds parapet (MapPresentation.wall_top(), FIX.71) and low_wall (town_edge low_wall, FIX.57); since FEAT.633 the elven low wall is laid by the bake instead (bake/side_pieces/side_compose.py low_town_walls(), city_ring.py). No low texture tier yet (data/meshy_texture_variants.json): Low draws them at 1024.",
 				"2026-10-15 (walls2, the user's answers: \"use elven in both Harlond and Forlond\"; Caras Galadhon's \"high wall made of green earth\"): 42 more credits, two pictures at 6 (nano-banana-2, text) and two image-to-3D at 15 (meshy-t2), one candidate each, both used: parapet-elven.glb (MapPresentation.parapet_make(): the Grey Havens' wall tops) and earth-wall-crest.glb (side kind earth_wall, MapPresentation.earth_wall_top()). Balance 315 -> 273."
 			],
 			"files": [
@@ -33267,7 +33267,25 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the stone's clouds and all wood are drawn by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell"
+				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell"
+			]
+		},
+		{
+			"id": "house-parts-grey-havens",
+			"name": "House kit bays and balustrade of the Grey Havens",
+			"author": "modelled by the project with tools/blender/rivendell_parts.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/grey_havens",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"The fine grain of the stone is laid out of the picture of gate-open.glb; the cooler, worn tone, the wave carving and the silver-grey wood are made by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --finish havens --out assets/house_parts/grey_havens"
 			]
 		},
 		{

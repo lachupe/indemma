@@ -1640,7 +1640,7 @@
   },
   {
    "id": "wall.wears",
-   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793), decided once for its building or space (the rooms of one building or space wear one kit, look and tint); the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a)",
+   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793), decided once for its building or space (the rooms of one building or space wear one kit, look and tint); last, the kit a place names for a roofed people's kit (`places` of data/props/wall_kits.json, the nearest space with a row), which a hand's kit, hewn rock, a room whose own words name another material and a house more than half of whose rooms say in their own words that they are built of wood (stands_in_wood()) do not take (asked too, by placed() and stands_in_wood(), as `kit` and `look`, for a legend's home's house seen from the street (bake/layout_py/layout_facts.py legend_house()); the found tool's twin (tools/found_gd/edges/kit_face.gd) knows neither the place nor the inside partner; the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a)",
    "stage": "4 bake Godot steps",
    "owner": "bake/room_rules/room_facts/wear.py:of",
    "record": "data/world/edges.json.gz",
@@ -1752,7 +1752,8 @@
     "tests/wall_kits_smoke.gd",
     "tests/test_edges_kits.py",
     "tests/test_edges_doorways.py",
-    "tests/test_wall_wear.py"
+    "tests/test_wall_wear.py",
+    "tests/test_layout_facts.py"
    ],
    "drawn_check": "bake/side_pieces/side_kits.py own_module(): T2, the side stage stops (NoKit) on any worked face it lays with no kit, no look and no stated dungeon",
    "ticket": "FIX.793",
@@ -9040,6 +9041,42 @@
    "state": "open"
   },
   {
+   "id": "frame.coast",
+   "sees": "where the sea, the shore, the cliffs, the rocks in the water and the streams of a space lie whose coast a hand states (the Grey Havens): land is the default, the sea stands in the stated gulf, before a waterfront's water side and under the decks that touch them, never where only the world's sea mask says it; a pond stands at its rooms' own floor behind a bank over the sea; a space without a stated coast keeps the sea of its own rooms and fronts (`frame.water_body`)",
+   "stage": "1 the hand",
+   "owner": "bake/side_pieces/frame_coast.py",
+   "record": "data/overlays/frame_sides_hand.json#spaces",
+   "readers": [
+    "bake/side_pieces/frame_land.py:make_all",
+    "bake/side_pieces/frame_land.py:coast_sea",
+    "bake/side_pieces/frame_land.py:finish_coast",
+    "bake/side_pieces/frame_land.py:lay_streams"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "frame_sides_hand\\.json",
+     "paths": [
+      "bake/*.py",
+      "bake/**/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "bake/side_pieces/frame_coast.py",
+      "bake/side_pieces/frame_land.py",
+      "bake/bake_inputs.py"
+     ],
+     "known": []
+    }
+   ],
+   "guards": [
+    "tests/test_frame_land.py"
+   ],
+   "drawn_check": "bake/verification/checks.py verify_frame_water() (in every bake: the banks, beds and levels of the baked coast, frame_land.water_faults())",
+   "ticket": "FEAT.258",
+   "state": "settled"
+  },
+  {
    "id": "frame.land_height",
    "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, terraces down to the frame's base, a body's bed under its water and its banks over it",
    "stage": "3 bake Python",
@@ -11550,18 +11587,27 @@
   },
   {
    "id": "side.wall_top_crest",
-   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), else one plain course of the family's stone (FIX.441). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
+   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of()), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:parapet",
    "record": "data/world/side_pieces.bin (the side's kit pieces)",
    "readers": [
     "bake/edges/kit_face.py",
-    "bake/side_pieces/battlements.py"
+    "bake/side_pieces/battlements.py",
+    "bake/side_pieces/city_ring.py",
+    "bake/side_pieces/side_compose.py",
+    "bake/side_pieces/side_pieces.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_battlements.py"
+    "tests/test_battlements.py",
+    "tests/test_edges_earth_wall.py",
+    "tests/test_edges_kits.py",
+    "tests/test_side_pieces.py",
+    "tests/test_city_ring.py",
+    "tests/test_side_frames.py",
+    "tests/test_overlay_check.py"
    ],
    "drawn_check": "tests/test_battlements.py EarthCrest (the side stage's run() and verify() over an earth wall top: its sides laid as the crest model only, corner to corner, T0/T1/T9 clean)",
    "ticket": "FIX.212",
@@ -12380,7 +12426,7 @@
   },
   {
    "id": "wall.kit_table",
-   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockMass.STONE_MAPS), which kit stands under a roof, how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), how far the window in a windowed panel reaches to either side of the panel's middle (`windows`), which covers of wall art need a wall with no window (`solid_for_art`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken in place of its gate and of its open arch where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the leaf made for one of its gates (`gate_leaves`, before any other leaf of the kit), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size, and the inside partner a kit names (`inside`), of the kit's own base, whose row wakes the wall when it changes and lists the same pieces, windows, halves, shares and variants as its outer kit, shown on the room face of a wall while the kit shows outside",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockMass.STONE_MAPS), which kit stands under a roof, which kit stands in for it in a place and the spaces inside it (`places`; an empty row keeps the people's kit), the balustrade a kit has (`rail`), how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), how far the window in a windowed panel reaches to either side of the panel's middle (`windows`), which covers of wall art need a wall with no window (`solid_for_art`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken in place of its gate and of its open arch where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the leaf made for one of its gates (`gate_leaves`, before any other leaf of the kit), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size, and the inside partner a kit names (`inside`), of the kit's own base, whose row wakes the wall when it changes and lists the same pieces, windows, halves, shares and variants as its outer kit, shown on the room face of a wall while the kit shows outside",
    "stage": "shared data",
    "owner": "data/props/wall_kits.json",
    "record": "",

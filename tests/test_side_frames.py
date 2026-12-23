@@ -107,6 +107,20 @@ class Frames(unittest.TestCase):
         self.assertEqual(composed["s0r1:north|"].get("blocker"), "ruined_wall")       # MAPEDIT.750, 914: the frames read no hand line before
         self.assertNotEqual(composed["s0r0:north|"].get("blocker"), "ruined_wall")
 
+    def test_a_frame_of_an_elven_town_with_a_low_edge_stands_its_own_low_wall(self):
+        table, facts = frame_table(n=4, storeys=(0,))
+        for r in facts.values():
+            r["terrain"] = "CITY"
+        for e in table["edges"]:
+            e.update(closure_a={"kind": "stone"}, kit_a={"roofed": False, "cause": "stone", "kit": "elven", "family": "worked", "built": True, "culture": "elven"})
+        base = pw.make_world(facts)
+        base["town_edge"] = ({r: "Town" for r in facts}, {"Town": "low_wall"})
+        wall = "kit:" + sk.wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0])
+        framed = sf.lay_frames(base, table)
+        self.assertEqual(sf.failures(framed), [])
+        for key in (e["key"] for e in table["edges"]):
+            self.assertEqual({p.mesh for f in framed for p in f["result"]["pieces"].get(key, ())}, {wall}, key)
+
     def test_a_side_along_a_lower_rooms_lone_wall_lays_its_own_rest(self):
         """MAPEDIT.985 (Moria 38203): a room's side met by a room squeezed beside it (one edge) and, along the rest, by another room's lone wall 4 units
         lower: that wall tops out under this room's floor, so the side lays its own rest there; at the same floor it would double the wall."""

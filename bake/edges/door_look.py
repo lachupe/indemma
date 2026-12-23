@@ -528,7 +528,7 @@ def arch_of(reading, culture, side_kit, growth):
         return {"kind": "timber", "kit": "timber", "bars": bars}
     if growth and not bars:
         return {"kind": "growth", "kit": "", "bars": False}
-    if culture == "elven" or side_kit.startswith("elven"):
+    if culture == "elven" or wall_kits.people_kit(side_kit).startswith("elven"):
         return {"kind": "elven_open", "kit": "elven", "bars": bars}
     kit = side_kit if wall_kits.has_piece(side_kit, "gate") and wall_kits.base(side_kit) == "worked" else ""
     return {"kind": "kit", "kit": kit, "bars": bars}

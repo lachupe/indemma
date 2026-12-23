@@ -108,7 +108,12 @@ TABLE: dict = {}
 _BOXES: dict = {}
 READ = None
 PROPS: dict = {}
-CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0)}
+ELVEN_LOW = "elven_low"
+CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
+          "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
+          "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0),
+          ELVEN_LOW: ("low_walls/low-wall-elven", 1.0, 1.0)}
+RAILS = frozenset(CRESTS) - {"earth"}
 PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in list(bl.PIECES.values()) + list(CRESTS.values())})
 
 
@@ -751,6 +756,10 @@ def own_module(module, face, key, side):
     raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
+def draws_details(face):
+    return float((TABLE.get(face["kit"]) or {}).get("share", 1.0)) > 0.0
+
+
 def front_module(rec, face, u, length):
     bays = (TABLE.get(face["kit"]) or {}).get("front") if rec.get("front") else None
     return {"wall": WALL, "wall_detail": DETAIL}[bays[int(min(u, length - u) // SEGMENT) % len(bays)]] if bays else ""
@@ -835,7 +844,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             if faces[face].get("rock_behind"):
                 continue
             rng = random.Random(sc.seed_of(g.key, face, i))
-            module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE else slot
+            module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE and draws_details(faces[face]) else slot
             module = front_module(rec, faces[face], u, g.L) or module if slot == WALL else module
             chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i)))
         if not chosen:
@@ -876,12 +885,19 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     return out
 
 
+def railed(face):
+    """Whether edge face `face` (`kit_a`, `kit_b`) carries a balustrade or an elven town's low wall (`crest`, set by kit_face.py and
+    side_compose.low_town_walls(): one of RAILS): the closed side is that run (parapet()), so no town course
+    (side_compose.town_courses()) and no low ring (city_ring.plan()) stands on it."""
+    return (face or {}).get("crest") in RAILS
+
+
 def parapet(P, g, faces, look, yaw, low, ground, gaps=()):
     """FIX.441: a wall top's parapet (`low` over the floor, KitFace.PARAPET_LOW): ONE plain course of the face's wall stone
     ("kit:<file>:box", role kit_plain, as side_frames.plank_pieces() lays), standing on the higher floor, never a room-high module; the spans
     other rooms' ways cross (`gaps` [(centre, half width)]) left clear. A battlement room's outer side (face a's `battlement` run, FEAT.322,
-    bake/side_pieces/battlements.py) is its merlon run instead, an earth wall top's (a face's `crest`, KitFace.EARTH_CREST, FIX.212) its turf
-    crest: run()."""
+    bake/side_pieces/battlements.py) is its merlon run instead, a face's `crest` (CRESTS: an earth wall top's
+    turf, FIX.212, a balustrade, an elven town's low wall) its own: run()."""
     if faces["a"].get("battlement") == bl.RUN:
         file, high, _ = bl.piece_of(faces["a"].get("kit"), False)
         return run(P, g, file, min(high, bl.MOST), look, yaw, ground, gaps, "battlement")
@@ -911,8 +927,8 @@ def spans_of(g, gaps):
 
 
 def run(P, g, file, high, look, yaw, ground, gaps, seed):
-    """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/side_pieces/battlements.py piece_of()), or an earth wall top's turf
-    crest (CRESTS, FIX.212): an installed model, drawn in its own colours, `high` tall (PROPS), laid corner to corner in modules of about the
+    """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/side_pieces/battlements.py piece_of()), or a face's crest (CRESTS: an
+    earth wall top's turf, FIX.212, a balustrade, an elven town's low wall): an installed model, drawn in its own colours, `high` tall (PROPS), laid corner to corner in modules of about the
     model's length, each stretch the ways leave filled whole, standing on the walk's floor (the higher floor over a drop)."""
     file = wall_kits.kit_file(file)
     length = bounds(file)[0]
@@ -1073,6 +1089,36 @@ def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
             out.append(piece(P, g, mesh_name(wall_kits.packs()["natural"] + "/" + SPUR), "kit_seam", u, v, width * size, height * tall,
                              rng.uniform(0.0, 2.0 * math.pi), looks[k], rng.randrange(SHADES), foot, False, size))
     return out
+
+
+def meet_runs(sides, geos, pieces):
+    """Close the corners of the crest runs (run(): each centred on its side's line, from corner to corner): where two sides' runs of one height end at one
+    corner square to each other, the run along x goes on half the other's depth and fills the corner square, the run along y ends against it. A
+    corner where more runs meet has one going straight through and is closed already. Returns how many corners it closed."""
+    ends = {}
+    for key, ps in pieces.items():
+        crest = (sides.get(key) or {}).get("faces") and next((f["crest"] for f in sides[key]["faces"].values() if f.get("crest")), "")
+        if not crest:
+            continue
+        g, mesh = geos[key], mesh_name(wall_kits.kit_file(CRESTS[crest][0]))
+        for p in ps:
+            for sign, u in ((-1.0, 0.0), (1.0, g.L)):
+                if p.mesh == mesh and abs(p.u + sign * p.wr - u) < 0.02:
+                    x, y = g.xy(u, 0.0)
+                    ends.setdefault((round(x, 1), round(y, 1), round(p.z, 1)), []).append((g, p, sign))
+    closed = 0
+    for corner in sorted(ends):
+        met = ends[corner]
+        if len(met) != 2 or abs(met[0][0].dx * met[1][0].dx + met[0][0].dy * met[1][0].dy) > 0.1:
+            continue
+        deep = [abs(box(p.mesh[4:])[1][2] - box(p.mesh[4:])[0][2]) * p.deep for _, p, _ in met]
+        for (g, p, sign), across in zip(met, reversed(deep), strict=True):
+            more = across / 2.0 if abs(g.dx) > abs(g.dy) else -across / 2.0
+            p.u += sign * more / 2.0
+            p.wr, p.ar = p.wr + more / 2.0, p.ar + more / 2.0
+            p.x, p.y = g.xy(p.u, p.v)
+        closed += 1
+    return closed
 
 
 def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None, given=None):

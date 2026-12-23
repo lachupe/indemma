@@ -157,6 +157,18 @@ class Exceptions(unittest.TestCase):
         self.assertEqual(rows["t2:north|"]["why"], "")           # a hand's wall: the ring still stands behind it
         self.assertEqual(rows["t1:south|"]["why"], "")
 
+    def test_a_balustrade_of_the_kit_is_an_exception_in_a_town_with_a_course_never_in_a_walled_one(self):
+        rail = {"low": 1.0, "crest": "rivendell_rail"}
+        for kind, why in (("low_wall", "rail"), ("hedge", "rail"), ("fence", "rail"), (ring.STONE, "")):
+            world, edges = town({"t1": (0, 0), "t2": (1, 0)}, kind=kind)
+            faces = {"t1:north|": rail, "t1:south|": {"low": 1.0, "crest": "earth"}, "t2:north|": {"low": 1.6}}
+            edges = [dict(e, kit_a=faces.get(e["key"]), kind="open" if e["key"] == "t2:east|" else e["kind"]) for e in edges]
+            edges = [dict(e, kit_a=rail) if e["key"] == "t2:east|" else e for e in edges]
+            rows = ring.plan(world, edges)
+            self.assertEqual(rows["t1:north|"]["why"], why, kind)
+            for key in ("t1:south|", "t2:north|", "t2:east|"):
+                self.assertEqual(rows[key]["why"], "", (kind, key))
+
     def test_a_harbour_towns_side_on_the_water_stands_open_unless_its_words_name_the_wall(self):
         # FIX.545 (the user, 2026-11-16, on Harlond and Forlond: "Both have very open harbours"): the ring ends at the shore.
         import types  # noqa: I001
@@ -722,6 +734,48 @@ class GemRing(unittest.TestCase):
         keys, pieces, _ = self.lay(dict(self.ROW, turn=90.0))
         hedge = [p for k in keys for p in pieces[k] if p.kind == "hedgerow"]
         self.assertFalse([p for p in hedge if p.y - 16.0 > 5.0 and abs(p.x - 16.0) < 2.0], "the east gate turned to the north")
+
+
+class LowWallRing(unittest.TestCase):
+    """A low-wall ring is the elven low wall's own modules, end to end, cut at a way's own width, its corners closed (lay_side(), reach_of())."""
+
+    def lay(self, ends=(0, 0), ways=(), slope=0.0):
+        import numpy as np
+
+        from bake.side_pieces import side_pieces as sp
+        ys, xs = np.mgrid[0:64, 0:64]
+        ground = sp.Ground((10.0 + slope * xs).astype(np.float32), -2, 4, 8, 8, 8)
+        line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
+        side = {"kind": ring.LOW_WALL, "out": 1, "gate": False, "ruined": False}
+        ps = ring.lay_side(sp, {"rooms": {}}, {"key": "a:north|", "a": "a", "dir_a": "north"}, side, line, ends, ground, list(ways))
+        return sorted((p.x - p.wr, p.x + p.wr, p) for p in ps), ground
+
+    def test_its_modules_stand_end_to_end(self):
+        for slope in (0.0, 0.2):
+            spans, ground = self.lay(slope=slope)
+            self.assertTrue(spans)
+            self.assertEqual({p.mesh for _, _, p in spans}, {"kit:" + ring.MODULE[ring.LOW_WALL][0]})
+            for (_, b, _), (a, _, _) in zip(spans, spans[1:]):
+                self.assertAlmostEqual(a, b, delta=0.02)
+            import numpy as np
+            for a, b, p in spans:
+                level = ground.at(np.array([a, (a + b) / 2.0, b]), np.full(3, p.y))
+                self.assertGreaterEqual(p.z + p.h + ring.sk.PARAPET_SINK, float(level.max()) + ring.MODULE[ring.LOW_WALL][2] - 0.05)
+
+    def test_a_way_cuts_its_own_width_only(self):
+        way = {"key": "b", "cx": 7.0, "cy": 0.0, "ax": 0.0, "ay": 1.0, "hl": 6.0, "hw": 1.2, "h": 0.5}
+        spans, _ = self.lay(ways=[way])
+        gaps = [(b, a) for (_, b, _), (a, _, _) in zip(spans, spans[1:]) if a - b > 0.05]
+        self.assertEqual(len(gaps), 1)
+        self.assertAlmostEqual(gaps[0][0], 5.8, delta=0.05)
+        self.assertAlmostEqual(gaps[0][1], 8.2, delta=0.05)
+
+    def test_two_runs_fill_a_corner_once(self):
+        thick = ring.MODULE[ring.LOW_WALL][3]
+        for turn in (1, -1):
+            along, across = (ring.reach_of({}, ring.LOW_WALL, turn, x) for x in (True, False))
+            self.assertAlmostEqual(along - across, thick)
+            self.assertAlmostEqual((along + across) / 2.0, ring.OUT * turn)
 
 
 class InterfaceLeafWay(unittest.TestCase):

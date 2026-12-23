@@ -100,12 +100,13 @@ static func wall_kit_facts(catalogue: MapCatalogue, overlay: MapOverlay, record:
 	var baked: Dictionary = SettleRead.legend_house(catalogue.layout, StringName(str(record.get("id", ""))))
 	var colours: Array = Palette.for_room(street)
 	return {"front": front, "family": family, "baked": baked, "culture": str(baked.get("culture", "")), "kit": str(baked.get("kit", "")),
-		"tint": colours[0], "saturation": float(colours[1]), "door_side": (SpaceSchema.front_side(record) + 2) % 4}
+		"look": str(baked.get("look", "")), "tint": colours[0], "saturation": float(colours[1]), "door_side": (SpaceSchema.front_side(record) + 2) % 4}
 
 static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, modelled: bool, face_out: float = 0.0) -> void:
 	var tint: Color = data["tint"]
 	var family: String = data["family"]
 	var kit: String = data["kit"]
+	var look: String = data["look"]
 	for side: int in range(0 if modelled else 4):
 		var offset: Vector3i = Grid.OFFSETS[side]
 		var normal := Vector3(offset.x, 0.0, -offset.y)
@@ -115,7 +116,9 @@ static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, mod
 		for segment: Dictionary in CaveKit.segments(door, "gate" if door else ""):
 			if bool(segment.get("single", false)):
 				continue
-			var mesh: Mesh = CaveKit.mesh(str(segment["piece"]), family, kit, "%s:%d:%s" % [entrance, side, str(segment["offset"])])
+			var piece: String = str(segment["piece"])
+			var mesh: Mesh = WallPieces.mesh(piece, look) if not look.is_empty() \
+				else CaveKit.mesh(piece, family, kit, "%s:%d:%s" % [entrance, side, str(segment["offset"])])
 			if mesh == null:
 				continue
 			var node := MeshInstance3D.new()
@@ -124,8 +127,9 @@ static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, mod
 			node.rotation = Vector3(0.0, CaveKit.facing(normal), 0.0)
 			node.scale = Vector3(float(segment["scale"]), 1.0, CaveKit.FACE_DEPTH)
 			var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
-			node.material_override = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
-				WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else float(data["saturation"]))
+			node.material_override = WallPieces.material(look, tint, float(data["saturation"])) if not look.is_empty() and not WallPieces.is_model(mesh) \
+				else Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
+					WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else float(data["saturation"]))
 			node.set_meta("opaque_material", node.material_override)
 			house.add_child(node)
 	if house.get_child_count() == 0 and not modelled:

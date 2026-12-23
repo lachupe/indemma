@@ -8,6 +8,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from bake.room_rules import wall_kits  # noqa: E402
+from bake.side_pieces import side_kits  # noqa: E402
 from bake.layout_py import overlay_check as oc
 from bake.layout_py import overlay_load
 from bake.room_rules.room_facts import world
@@ -137,6 +139,18 @@ class PatchChecks(unittest.TestCase):
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/sentry_box.gd"))
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/unregistered.tscn"))
         self.assertFalse(oc.valid_value("house_model", "res://scenes/world.tscn"))
+
+    def test_a_railing_names_the_balustrade_it_is_made_as_and_nothing_else_does(self):
+        for make in oc.RAIL_MAKES:
+            self.assertTrue(oc.valid_value("side_kinds", {"east": {"kind": "railing", "make": make}}))
+        for entry in ({"kind": "railing"}, {"kind": "railing", "make": "no such rail"}, {"kind": "railing", "make": 1.0},
+                      {"kind": "fence", "make": oc.RAIL_MAKES[0]}):
+            self.assertFalse(oc.valid_value("side_kinds", {"east": entry}), entry)
+
+    def test_a_hand_may_name_every_balustrade_of_the_wall_kits_and_no_other(self):
+        rails = {row["rail"] for row in wall_kits.table()["kits"].values() if row.get("rail")}
+        self.assertEqual(set(oc.RAIL_MAKES), rails)
+        self.assertLessEqual(rails, side_kits.RAILS)
 
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))
