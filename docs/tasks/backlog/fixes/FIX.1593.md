@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_audio_no_game_text.py and fight_sounds_smoke pass"}
+topic_plan: "self"
+fast_check: "tests/test_audio_no_game_text.py"
+deep_check: "fight_sounds_smoke"
 ---
 
 # FIX.1593 — Creature idle cries hold MUME's position words in the audio code: test_audio_no_game_text is red on main
