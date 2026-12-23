@@ -6,23 +6,27 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "far_ways_smoke passes, and pictures show no gap or black beside or under the stair at 37879 north"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "tests/far_ways_smoke.gd: a passage in a built opening fills it jamb to jamb"
+deep_check: "off-screen pictures of 37879 north, 1496 north and other kits on the rented machine"
 ---
 
 # FIX.1590 — A stair up or down in a built opening is narrower than the opening: black gaps left and right of it (Moria 37879 north)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user's words of 2026-12-23, below.
+Outcome: the flight a room's side draws to a room on another storey fills its opening jamb to jamb in the stone of the room's kit. Not here: the gate's height (FIX.1566), the floor's shape (FIX.1585, FIX.1589), the ways up and down inside a room (FIX.1587).
+Constraints: ADR 0330 (a stair is part of the building it climbs through), ADR 0506 (ladders, ropes and cave steps keep their kind)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: way.far_flight, src/runtime/features/far_ways.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In every finished room the flight in a side's opening is as wide as the opening; no black beside or under it (37879 north).
+- It wears the stone of the room's own kit, and its foot stands on the drawn floor.
+- Natural cave rooms, ladders and ropes are drawn as before.
 
 ## Validation
 
