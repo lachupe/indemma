@@ -102,3 +102,7 @@ Tip 436881aad2: a1d3494b3e with main 89cca6448a (bake1300) merged without confli
 ## Note 2026-12-23
 
 2026-12-23, rest of the bundle on d169c375ab: kit_warmer, frame_state, window_reach, reach_near green. reach_preload red, no red that main 53801977dd (main test, main src) lacks; both end at 'rooms waiting for their plans did not end within 60.0 s', later cases unrun. Counts (one run, loaded), tip vs main: held ahead 8778 159/1131, 6321 252/1267; late rooms/nearest cells: 8778 typed run 418/3 vs 0, at once 846/3 vs 240/6, typed walk 136/7 vs 0, settled walk 55/7 vs 0, walk at once 173/7 vs 111/8; 6321 typed run 100/6 vs 0, at once 396/5 vs 186/6, settled walk 57/7 vs 0, at once 150/7 vs 130/8. Decision (Performance, 21f529a23581): not landable so; do not cut far rooms, pace them: near set first with today's slice, then the rest of main's list, standing on a small slice (start 2 ms, one named constant where the slices are owned, ADR 0463), today's slice when walking or typing; late rooms no more than main and no closer in every row. FIX.1550 first, then design here, one Sonnet review, build.
+
+## Note 2026-12-23
+
+Design points from Performance (98bd460dcad3): say in the pacing design whether plan workers are paced or only main-thread building (expected: only building); the 2 ms standing slice must not hide or lengthen main's 'waiting for plans' red; reach_preload cases after that failure are unrun on both: name them unrun at hand-over or run them with the wait counted in work done, not seconds.
