@@ -2,13 +2,11 @@ class_name ChunkLevels
 extends RefCounted
 
 const CELL: float = 32.0
-const STAND_STEP: float = 0.125
 const PLAN: int = 2
 const GROUPS: int = 3
 const FAR: int = 0
-const STAND: int = 1
-const SHARE: int = 2
-const BATCHES: int = 3
+const SHARE: int = 1
+const BATCHES: int = 2
 
 var _cells: Dictionary[int, Array] = {}
 var _plans: Dictionary[int, Rect2] = {}
@@ -30,7 +28,6 @@ func take(chunk: Node3D) -> void:
 			continue
 		var plan: Rect2 = DialLevels.plan_of(batch.transform * (batch.get_meta(DialRanks.FEET, AABB()) as AABB))
 		var middle: Vector2 = plan.get_center() / CELL
-		var stand: float = ceilf(float(batch.get_meta(DialLevels.STAND, 1.0)) / STAND_STEP) * STAND_STEP
 		var far: float = batch.get_meta(DialLevels.FAR)
 		var key := Vector2i(floori(middle.x), floori(middle.y))
 		whole = plan if by_cell.is_empty() else whole.merge(plan)
@@ -39,7 +36,7 @@ func take(chunk: Node3D) -> void:
 		var cell: Array = by_cell[key]
 		cell[PLAN] = (cell[PLAN] as Rect2).merge(plan)
 		var groups: Dictionary = cell[GROUPS]
-		var group: Array = groups.get_or_add([far, stand], [far, stand, 1.0, []])
+		var group: Array = groups.get_or_add(far, [far, 1.0, []])
 		(group[BATCHES] as Array).append(batch)
 	if by_cell.is_empty():
 		return
@@ -101,7 +98,7 @@ func size_chunk(dial: Dictionary, id: int) -> void:
 		if not DialLevels.moves(dial, cell, t):
 			continue
 		for group: Array in (cell[GROUPS] as Dictionary).values():
-			var share: float = DialLevels.largest(group[FAR], cell[DialLevels.NOW], group[STAND])
+			var share: float = DialLevels.largest(group[FAR], cell[DialLevels.NOW])
 			if share == float(group[SHARE]):
 				continue
 			group[SHARE] = share
