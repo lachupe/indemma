@@ -843,3 +843,4 @@ filler_idle_smoke fast
 wall_idle_smoke fast
 land_idle_smoke fast
 thing_sounds_smoke fast
+rules_roundtrip_smoke fast
