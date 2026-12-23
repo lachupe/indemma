@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/havens-town-wall-1223"
+worktree: "mume3d-havens-wall-1223"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-havens-wall-1223", "branch": "feat/havens-town-wall-1223", "started": "2026-12-23T08:18:56Z"}
 ---
 
 # FIX.545 — Grey Havens: city wall on the land sides only, open harbours; a white elven town-wall set
