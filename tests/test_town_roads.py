@@ -110,6 +110,7 @@ def painted(C, road, reach=8):
     window = (int(j) - reach, int(j) + reach + 2, int(i) - reach, int(i) + reach + 2)
     C.plates, C.rivers, C.paint_paths, C.paint_area = [], None, sp.paint_paths(C), window
     C.paint_class_fine = np.zeros((window[1] - window[0], window[3] - window[2]), np.float32)
+    C.paint_land = np.broadcast_to(np.float32(0.0), (window[1] + 1, window[3] + 1))
     with mock.patch.object(sp.ctx, "fork_context", return_value=C):
         _window, points, _ways = sp.paint_tile((window, [], range(len(C.paint_paths))))
     rows, columns = np.mgrid[window[0]:window[1], window[2]:window[3]]

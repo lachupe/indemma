@@ -45,7 +45,7 @@ const DOOR_LOOK_ROCKDOOR: String = "rockdoor"
 const INLAID_LOOKS: Array[String] = [DOOR_LOOK_INLAY, DOOR_LOOK_ROCKDOOR]
 const DOOR_LOOKS: Array[String] = ["growth", "rock", "ground", "fence", "wall", "stone", DOOR_LOOK_INLAY, DOOR_LOOK_ROCKDOOR]
 const DOOR_SIZE_RANGE := Vector2(0.25, 2.0)
-const KEYED_FIELDS: Array[String] = ["boundaries", "door_leaves", "door_looks", "door_sizes", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals"]
+const KEYED_FIELDS: Array[String] = ["boundaries", "door_leaves", "door_looks", "door_sizes", "doorway_kits", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals"]
 const ITEM_KINDS: Array[String] = ["baked", "reading", "list", "hand", "seed", "exit", "spot", "slot"]
 
 const WATER_DRY: Array[String] = ["land", "bed", "water"]
@@ -78,6 +78,7 @@ const FIELDS: Dictionary = {
 	"door_looks": "door_looks",
 	"door_sizes": "door_sizes",
 	"one_sided_doors": "one_sided_doors",
+	"doorway_kits": "doorway_kits",
 	"side_kinds": "side_kinds",
 	"tree_scale": "scale",
 	"vegetation": "scale",
@@ -580,7 +581,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 		"door_sizes":
 			return per_side(value, func(scale: Variant) -> bool: return finite_number(scale) \
 					and float(scale) >= DOOR_SIZE_RANGE.x and float(scale) <= DOOR_SIZE_RANGE.y)
-		"door_leaves", "one_sided_doors":
+		"door_leaves", "one_sided_doors", "doorway_kits":
 			return per_side(value, func(word: Variant) -> bool: return word is String and not (word as String).strip_edges().is_empty())
 		"side_kinds":
 			if not value is Dictionary:

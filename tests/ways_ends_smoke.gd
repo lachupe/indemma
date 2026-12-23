@@ -367,26 +367,34 @@ func run() -> void:
 			var why: Array = []
 			var lo: String = str(way["lo"])
 			var hi: String = str(way["hi"])
-			for end: Array in [[lo, hi, way["a"]], [hi, lo, way["b"]]]:
-				# The edge point, moved in to where the ground meets the room's floor (GroundWays.meet_floor(), review 2026-10-18 point 24),
-				# kept GroundWays.EDGE_KEEP inside the room (GroundWays.end_of(), review 2026-10-18 point 21).
-				var expected: Vector3 = GroundWays.end_of(layout, str(end[0]), str(end[1]))
-				# A way stepped aside along the side the pair shares, of a way in's model there (a cave's mouth, a door: MAPEDIT.90
-				# round 3) or of a waterfall (MAPEDIT.106), has its ends moved along that side, in the rooms and on the ground there.
-				var aside: Vector3 = GroundWays.aside_of(layout, lo, hi, WayRules.fall_aside(catalogue, overlay, layout, lo, hi))
+			var aside: Vector3 = GroundWays.aside_of(layout, lo, hi, WayRules.fall_aside(catalogue, overlay, layout, lo, hi))
+			var edges: Array[Vector3] = []
+			for pair: Array in [[lo, hi], [hi, lo]]:
+				var edge: Vector3 = GroundWays.end_of(layout, str(pair[0]), str(pair[1]))
 				if aside != Vector3.ZERO and not way.has("model"):
-					expected = GroundWays.shifted_end(layout, str(end[0]), expected, aside)
+					edge = GroundWays.shifted_end(layout, str(pair[0]), edge, aside)
+				edges.append(edge)
+			var on_land: Array[Vector3] = edges
+			if not way.has("model"):
+				edges = GroundWays.over_the_water(layout, lo, hi, edges[0], edges[1])
+			# Only a way between two waters stands on their surfaces; one from a water to dry land still starts on the bed.
+			var on_water: bool = edges != on_land
+			for end: Array in [[lo, way["a"], edges[0]], [hi, way["b"], edges[1]]]:
+				var expected: Vector3 = end[2]
 				# A flight beside a deck has its own ends (GroundWays.beside_ends()).
 				if way.has("beside"):
-					expected = end[2]
-				var at_end: Vector3 = end[2]
+					expected = end[1]
+				var at_end: Vector3 = end[1]
 				# A rope from a deck hangs at the deck's edge: its foot is under its top, not at the lower room's own edge point.
 				var hung: bool = str(way["piece"]) == "rope" and Vector2((way["a"] as Vector3).x - (way["b"] as Vector3).x,
 					(way["a"] as Vector3).z - (way["b"] as Vector3).z).length() < 0.01
 				if expected.distance_to(at_end) > 0.01 and not (hung and not ground.is_fixed(str(end[0]))):
 					why.append("%s end off its edge point by %.2f" % [end[0], expected.distance_to(at_end)])
-				if bool(way["land"]) and absf(ground.at(at_end.x, at_end.z) - at_end.y) > END_TOLERANCE:
-					why.append("%s end %.2f off the ground" % [end[0], at_end.y - ground.at(at_end.x, at_end.z)])
+				var floor_there: float = ground.at(at_end.x, at_end.z)
+				if on_water:
+					floor_there = maxf(floor_there, ground.stand_height(str(end[0])))
+				if bool(way["land"]) and absf(floor_there - at_end.y) > END_TOLERANCE:
+					why.append("%s end %.2f off the ground" % [end[0], at_end.y - floor_there])
 			if not why.is_empty():
 				ends_bad.append(row.merged({"why": why}))
 			# AIM.

@@ -482,7 +482,7 @@ def check_surface(expect):
     for mode in ("quick", "release"):
         results[mode] = sb.build(inputs, mode, 2, lambda m: None)
         # (the paint's points and ways are made after the planes stage, on the final plates: the surface makes the classes alone; here the plates are the surface's)
-        results[mode]["paint"] = surface_paint.paint_layers(context(), 2, lambda m: None)
+        results[mode]["paint"] = surface_paint.paint_layers(context(), results["quick"]["fine"], 2, lambda m: None)
     fine = results["release"]["fine"].astype(np.float32)
     doc = results["release"]["document"]
 
@@ -535,9 +535,9 @@ def check_surface(expect):
         expect(results[mode].get("paint") is not None, "surface %s: the paint is made" % mode)
     paint = results["release"]["paint"]
     expect(np.array_equal(paint["paint"], results["quick"]["paint"]["paint"]) and np.array_equal(paint["classes"], results["quick"]["paint"]["classes"]),
-           "the paint is the same in quick and release (it reads the constraints, not the solve)")
+           "the paint is the same in quick and release over one land (it reads the constraints and the land given, nothing else of the solve)")
     sb.build(inputs, "release", 2, lambda m: None)
-    again = surface_paint.paint_layers(context(), 2, lambda m: None)
+    again = surface_paint.paint_layers(context(), results["quick"]["fine"], 2, lambda m: None)
     expect(np.array_equal(again["paint"], paint["paint"]) and np.array_equal(again["classes"], paint["classes"]), "the paint is the same bytes again")
     west_p, south_p, east_p, north_p = paint["cells"]
 

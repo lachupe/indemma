@@ -317,6 +317,19 @@ class Ends(unittest.TestCase):
         met = ground_ends.meet_floor(laid, "1", (6.0, 5.0, 0.0))
         self.assertEqual((met[0], met[1]), (1.5, 0.0))
 
+    def test_a_way_between_two_waters_runs_from_the_waterline_to_the_lip(self):
+        def fall(x, z):
+            return min(max(x - 8.0, -1.0), 3.0)
+        laid = laid_out(PAIR, height=fall, held=("1", "2"), floors={"2": 3.0}, water={"1": 1, "2": 2})
+        a, b = ground_ends.over_the_water(laid, "1", "2", (0.0, -1.0, 0.0), (16.0, 3.0, 0.0))
+        self.assertEqual(a, (8.0, 0.0, 0.0))
+        self.assertEqual(b, (11.0, 3.0, 0.0))
+        ends = (0.0, -1.0, 0.0), (16.0, 3.0, 0.0)
+        dry = laid_out(PAIR, height=fall, held=("1", "2"), floors={"2": 3.0}, water={"1": 1})
+        step = laid_out(PAIR, height=fall, held=("1", "2"), floors={"2": 0.5}, water={"1": 1, "2": 2})
+        for other in (dry, step):
+            self.assertEqual(ground_ends.over_the_water(other, "1", "2", *ends), ends)
+
     def test_a_fall_moves_both_ends_a_cell_aside_across_the_way(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 1, 0)}})
         self.assertEqual(ground_ends.aside_of(laid, "1", "2", 1.0), (ground_ends.CELL, 0.0, 0.0))

@@ -223,7 +223,7 @@ func walk_side_ways(xml_path: String, overlay_path: String) -> void:
 	var window: MapWindow = app.window
 	app.navigator.request_room("3", true)
 	await settle_scene()
-	check(app.walker.step_way("3", "11") == "north" and app.walker.can_animate("3", "11") and app.walker.step_way("5", "10") == "south"
+	check(app.walker.step_way("3", "11") == "north" and app.walker.meeting_side("3", "11") == "north" and app.walker.step_way("5", "10") == "south"
 		and app.walker.step_way("2", "10") == "north", "The ways in are steps: %s, %s, %s" % [app.walker.step_way("3", "11"), app.walker.step_way("5", "10"),
 			app.walker.step_way("2", "10")])
 	check(app.walker.step_way("4", "11").is_empty() and app.walker.step_way("7", "11").is_empty(), "the far one and the one behind a room are jumps: %s, %s" % [app.walker.step_way("4", "11"), app.walker.step_way("7", "11")])
@@ -798,7 +798,7 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	check(app.room_menu.room_at_screen(camera.unproject_position(tower.global_position)) == "50", "A click on the tower picks its entrance")
 	app.rig.follow_enabled = true
 	check(app.walker.step_way("3", "30") == "north" and app.walker.step_way("30", "3") == "south", "Into the house and out again is a step north and one south")
-	check(app.walker.can_animate("3", "30") and app.walker.can_animate("30", "3"), "walked through its door")
+	check(app.walker.meeting_side("3", "30") == "north" and app.walker.meeting_side("30", "3") == "south", "walked through its door")
 	var street_view: MapRoomView = window.views.get("3")
 	app.navigator.request_room("30")
 	check(window.active_frame == MapLayout.WORLD and not window.cache.has(MapLayout.WORLD, 0), "Stepping into the house keeps the world drawn")
@@ -895,7 +895,7 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	app.navigator.request_room("7", true)
 	await settle_scene()
 	check(app.walker.step_way("7", "50") == "enter" and app.walker.step_way("50", "7") == "leave", "step_way gives enter and leave")
-	check(not app.walker.can_animate("7", "50"), "A crossing is not walked across the boundary")
+	check(app.walker.meeting_side("7", "50").is_empty(), "A crossing is not walked across the boundary")
 	street_view = window.views.get("7")
 	app.navigator.request_room("50")
 	check(window.active_frame == &"tower:test" and window.views.has("50"), "Stepping into the tower draws the tower")

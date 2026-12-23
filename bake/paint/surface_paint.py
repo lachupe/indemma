@@ -47,6 +47,7 @@ WET_FAR = 6.0
 WET_NOISE = 1.5
 CELL_HOLD = 0.5
 PATH_UNMARKED = (0.15, 0.5)
+PATH_WALL = (0.7, 1.0)
 
 
 def way_of(ra, rb):
@@ -468,6 +469,17 @@ def plate_share(C, p, r, X, Y, x0, y0, noise):
     return sd, np.where(centre_points(X, Y, cx0, cy0), 1.0, m)
 
 
+def wall_share(land, i, j, across_i, across_j):
+    """How far the land at the global points (i, j) is a wall beside a way: 0 where its slope across the way is under PATH_WALL[0], 1 from
+    PATH_WALL[1] on (rise over run). `land`: the box's fine grid; (across_i, across_j): the unit normal of the way's line there, so a way
+    that climbs along its own line is on no wall. The slope spans two points each way, so paint_tile() holds a way's own middle (the points
+    within half a point of its line) off any wall: a flat way at a wall's foot would otherwise lose it."""
+    rows, columns = land.shape
+    east = (land[j, np.minimum(i + 1, columns - 1)].astype(np.float64) - land[j, np.maximum(i - 1, 0)]) / (2.0 * UNIT)
+    south = (land[np.minimum(j + 1, rows - 1), i].astype(np.float64) - land[np.maximum(j - 1, 0), i]) / (2.0 * UNIT)
+    return smoothstep(PATH_WALL[0], PATH_WALL[1], np.abs(east * across_i + south * across_j))
+
+
 def paint_tile(job):
     """One tile of paint.bin: (j0, j1, i0, i1) in the box's points, the plates and paths near it. Returns (window, uint8 rows x columns x 4)."""
     C = ctx.fork_context()
@@ -501,6 +513,7 @@ def paint_tile(job):
     geo = np.full((H, W), np.inf)
     offset = np.zeros((H, W, 2))
     geo_half = np.zeros((H, W))
+    across = np.zeros((H, W, 2))
     edge_noise = (value_noise(ux / 2.7 + 3.3, uy / 2.7 + 9.1) - 0.5) * 2.0 * PATH_NOISE
     for k in path_ids:
         pth = C.paint_paths[k]
@@ -535,6 +548,7 @@ def paint_tile(job):
             ni[take] = g[take] + s0
         foot = line[ni].copy()
         fd = np.full(len(px), np.inf)
+        normal = np.zeros((len(px), 2))
         for lo in (ni - 1, ni):
             ok = (lo >= 0) & (lo + 1 < len(line))
             l0, l1 = line[np.clip(lo, 0, len(line) - 1)], line[np.clip(lo + 1, 0, len(line) - 1)]
@@ -545,6 +559,7 @@ def paint_tile(job):
             better = ok & (qd < fd)
             foot[better] = q[better]
             fd[better] = qd[better]
+            normal[better] = np.stack([-dv[better, 1], dv[better, 0]], 1) / np.maximum(np.hypot(dv[better, 0], dv[better, 1]), 1e-9)[:, None]
         fd = np.where(np.isfinite(fd), fd, near / UNIT)
         off = np.stack([(foot[:, 0] - px) * UNIT, (foot[:, 1] - py) * UNIT], 1).reshape(PX.shape + (2,))
         best = best.reshape(PX.shape)
@@ -562,10 +577,14 @@ def paint_tile(job):
         sub_d[take] = best[take]
         offset[ya:yb, xa:xb][take] = off[take]
         geo_half[ya:yb, xa:xb][take] = here_half[take]
+        across[ya:yb, xa:xb][take] = normal.reshape(PX.shape + (2,))[take]
         sub_g = geo[ya:yb, xa:xb]
         sub_g[take] = here_geo[take]
     path = np.clip(dist / PATH_RANGE, 0.0, 1.0)
     path = np.where(np.isfinite(dist), path, 1.0)
+    wall = wall_share(C.paint_land, I, J, across[..., 0], across[..., 1])
+    wall = np.where(geo <= UNIT / 2.0, 0.0, wall)
+    path = path + (1.0 - path) * wall
     wet_line = wet_sd + (value_noise(ux / 4.3 + 7.7, uy / 4.3 + 1.1) - 0.5) * 2.0 * WET_NOISE
     wet = 1.0 - smoothstep(WET_NEAR, WET_FAR, wet_line)
     if C.rivers:
@@ -580,14 +599,14 @@ def paint_tile(job):
     held = np.isfinite(geo)
     ways[..., 0] = np.where(held, 128.0 + offset[..., 0] * WAY_SCALE, 255.0)
     ways[..., 1] = np.where(held, 128.0 + offset[..., 1] * WAY_SCALE, 255.0)
-    ways[..., 2] = np.where(held, geo_half * 32.0, 0.0)
+    ways[..., 2] = np.where(held, geo_half * (1.0 - wall) * 32.0, 0.0)
     ways[..., 3] = np.where(held, 255.0, 0.0)
     return (y0, y1, x0, x1), np.clip(np.round(out * 255.0), 0, 255).astype(np.uint8), np.clip(np.round(ways), 0, 255).astype(np.uint8)
 
 
-def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
+def paint_layers(C, land, workers, say=log, plates_of=None, pieces=None):
     """paint.bin's and paint_ways.bin's arrays (uint8 rows x columns x 4 each) over paint_area(), the classes they stand on (the wet) and their
-    document for world.json. `plates_of`: {(tile row, tile column): [index into C.plates]}, the plates by tile (default C.reg's). `pieces`
+    document for world.json. `land`: the final land, the box's fine grid (height_fine.bin): no way is painted on its walls (wall_share()). `plates_of`: {(tile row, tile column): [index into C.plates]}, the plates by tile (default C.reg's). `pieces`
     (bake/paint_tiles.py PaintPieces, FEAT.517): the tiles as pieces in the store, painted again only where a piece they read changed."""
     from bake.shared.common import Clock
     clock = Clock()
@@ -596,6 +615,7 @@ def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
     if area is None:
         return None
     C.paint_area = area
+    C.paint_land = land
     clock.lap("paint_area")
     j0, j1, i0, i1 = area
     classes = paint_classes(C, area)

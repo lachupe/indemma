@@ -574,7 +574,9 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mm:3777": {
-			"boundaries": {"north": "stone"}
+			"boundaries": {"north": "stone"},
+			"doorway_kits": {"north": "numenorean"},
+			"note": "doorway_kits: MAPEDIT.712 (the user, 2026-11-14: \"exit to the north is just plain, non numenorean archway, without wall.\"; 2026-12-23, asked whether this one way gets the hall's doorway: \"make it numenorean archway\"). The cave across owns the wall, so its rock arch stood here. Undo: drop the line"
 		},
 		"mm:38006": {
 			"position": {"at": [378.0, -158.0, 0.0], "evidence": "the user, 2026-10-09: \"We need some background rendering, when on top of the tower. Mountain peaks. May be that room should be simply rendered outside?\": Above the Clouds (38006), the fall east of the peak (a deathtrap, not drawn) (docs/durins-chimney-and-tower.md; released from Moria's space by data/world/pandora_areas.json, place.release)", "origin": "hand"}
@@ -14112,12 +14114,13 @@
 		},
 		"space:emyn-foul-swamp": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1164: the swamp block of the MMapper map as one instance, with the cavern behind its door. Its only way in is 112095 down, and it leaves one-way west into 112138. Open air, so its way in is a path. Undo: drop this line (the user, 2026-11-23 (MAPEDIT.1163, MAPEDIT.1164)) (tools/place_by_hand.py, hand-20261123-emyn-swamp)",
+			"evidence": "MAPEDIT.1164: the swamp block of the MMapper map as one instance, with the cavern behind its door. Its only way in is 112095 down, and it leaves one-way west into 112138. Open air, so its way in is a path. Undo: drop this line (the user, 2026-11-23 (MAPEDIT.1163, MAPEDIT.1164)) (tools/place_by_hand.py, hand-20261123-emyn-swamp); MAPEDIT.1343 (the user, 2026-12-01: \"East is actually more or less mapped. It should be at least an instance entrance\"): the Foul Swamp takes a second way in on 112138 east. Undo: drop this line (the user, 2026-12-01 (MAPEDIT.1343)) (tools/place_by_hand.py, mapedit-20261223-emyn-swamp-east)",
 			"front": "mume:13299267 down",
 			"icon": "path",
 			"name": "Foul Swamp",
 			"number": 1612,
 			"origin": "hand",
+			"portals": {"mume:3617950 east": {"evidence": "MAPEDIT.1343 (the user, 2026-12-01: \"East is actually more or less mapped. It should be at least an instance entrance\"): the east exit of 112138 has no target in the map, and the Foul Swamp's rooms lead west into 112138, so the swamp's entrance stands on that side. No target is invented. Undo: drop this line", "look": "model"}},
 			"rooms": ["mume:15034167", "mume:11041448", "mume:851643", "mume:8093725", "mm:112393", "mume:15291189", "mume:15419996", "mume:13356743", "mume:4083034", "mm:112398", "mm:112399"]
 		},
 		"space:emyn-gully": {
@@ -14991,9 +14994,10 @@
 		},
 		"space:hidden-path-2": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1045 (the user, 2026-11-18, at Inside the Vegetation 108738: \"instance, this and southern rooms, place between rooms\") and MAPEDIT.1046 (the user, 2026-11-18, at Hidden Path 104784: \"only the icon is not clear, may be this tunnel like cave? with two entrances? A tunnel?\"): the hidden path through the bushes (Inside the Vegetation 108738 and Hidden Path 104784) an instance between its two hidden doors, north from Copse of Dried Bushes 104781 and south from Tangled Bushes 104782, which are neighbours: one cave-mouth icon on the side between them (511,-79.5), the way from 104782 drawn by the same icon (a tunnel with two mouths needs a model, see the ticket). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)",
+			"evidence": "MAPEDIT.1045 (the user, 2026-11-18, at Inside the Vegetation 108738: \"instance, this and southern rooms, place between rooms\") and MAPEDIT.1046 (the user, 2026-11-18, at Hidden Path 104784: \"only the icon is not clear, may be this tunnel like cave? with two entrances? A tunnel?\"): the hidden path through the bushes (Inside the Vegetation 108738 and Hidden Path 104784) an instance between its two hidden doors, north from Copse of Dried Bushes 104781 and south from Tangled Bushes 104782, which are neighbours: one cave-mouth icon on the side between them (511,-79.5), the way from 104782 drawn by the same icon (a tunnel with two mouths needs a model, see the ticket). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west); MAPEDIT.1246 (the user, 2026-11-26, at Tangled Bushes 104782: \"wrong cave used for the entrance - it should be that one cave with two openings\"): the hidden path between 104781 and 104782 is entered by the rock shoulder that is open at both ends (Cave_Mouth_Rock_Shoulder), not the closed rock with one opening. Undo: drop this line (the user, 2026-12-23 (one map edit, one session)) (tools/place_by_hand.py, mapedit-20261223-1246)",
 			"front": "mume:11578300 north",
 			"icon": "cave",
+			"model": "res://assets/props/meshy-next/Cave_Mouth_Rock_Shoulder.glb",
 			"origin": "hand",
 			"portals": {"mume:11578300 north": {"at": [511.0, -79.5], "size": [0.4375, 0.4375]}, "mume:4284898 south": {"look": "none"}}
 		},

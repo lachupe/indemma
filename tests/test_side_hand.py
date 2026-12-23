@@ -31,6 +31,9 @@ class Read(unittest.TestCase):
             sh.hand_sides(overlay({"up": {"kind": "cliff", "sides": ["5 up"]}}))
         self.assertEqual(sh.hand_sides(overlay({"ok": {"kind": "cliff", "sides": ["5 north"]}})), {("5", "north"): ("cliff_face", "ok")})
 
+    def test_a_hand_line_can_lay_every_mound_the_words_lay(self):
+        self.assertLessEqual(set(sh.MOUND_KINDS), set(sh.HAND_KINDS.values()))
+
     def test_the_shipped_lines_read(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         sh.hand_sides(os.path.join(root, "data", "overlays"))       # raises on a line it cannot lay
