@@ -14,6 +14,7 @@ Where each fact comes from:
                    (data/character_texture_tiers.json), a provenance file row's `source`
   used or not      the asset census (tools/asset_census.py): `used` is a chain from the game's code or data to the file
   which mobs       data/mobs/made_for.json, a hand entry of mobs.json or notables.json, or the archetype pool that picks it
+  weapons          data/weapons.json `sources`, whose `from` names the job and ends with what the weapon is
   pictures         data/images/library.json, the picture files of keep/images and of the Tripo Studio batches
 
 States (one each, the first that holds):
@@ -50,12 +51,13 @@ PICTURE_STEPS = {"image", "image2image"}
 NOT_JOBS = {"rejected", "tools", "scripts", "raw", "finished", "superseded", "pictures", "installed", "models", "split", "repair"}
 BODIES = ("assets/creatures/meshy/", "assets/creatures/tripo/")
 RENDER = "render"
-DERIVED = re.compile(r"(_LOD\d+|_Far|_Leaves|_Fallen|_Broken)$")
+DERIVED = re.compile(r"(_LOD\d+|_Lod|_Far|_Leaves|_Fallen|_Broken)$")
 RES = "res://"
 PIECES = "data/props/imported_pieces.json"
 KITS = "data/props/meshy_kits/*.json"
 TIERS = "data/character_texture_tiers.json"
 PROVENANCE = "data/asset-provenance.json"
+WEAPONS = "data/weapons.json"
 LIBRARY = "data/images/library.json"
 CATALOGUE = "data/creature_catalogue.json"
 MADE_FOR = "data/mobs/made_for.json"
@@ -143,7 +145,7 @@ def job_paths(folder):
     for name in sorted(names, key=lambda n: (plain_stem(n) != os.path.splitext(n)[0], n)):
         if name.endswith(".glb"):
             loose.setdefault(plain_stem(name), os.path.join(folder, name))
-    if len(loose) > 1 and "download.glb" not in names:
+    if len(loose) > 1 and "download.glb" not in names and os.path.basename(os.path.dirname(folder)) == "meshy":
         return sorted(loose.values())
     parts = [os.path.join(folder, n) for n in sorted(names) if os.path.isdir(os.path.join(folder, n)) and not n.startswith("_")]
     parts = [p for p in parts if os.path.basename(p) not in NOT_JOBS and any(f.lower().endswith(JOB_FILES) for f in files_under(p))]
@@ -193,6 +195,7 @@ class Links:
         self.read_kits()
         self.read_tiers()
         self.read_provenance()
+        self.read_weapons()
         self.read_pieces()
 
     def resolve(self, ref):
@@ -272,6 +275,16 @@ class Links:
                     self.link(self.tasks.get(str(row.get("task_id"))) or self.resolve(row.get("source")), asset)
 
 
+
+    def read_weapons(self):
+        self.weapons = {}
+        for model, row in read(self.root, WEAPONS).get("sources", {}).items():
+            told = str(row.get("from", ""))
+            place = re.search(r"storage/meshy/([^\s;]+)", told)
+            if place:
+                self.link(self.resolve("meshy/" + place.group(1)), bare(model))
+                last = told.rsplit("; ", 1)[-1]
+                self.weapons[bare(model)] = "" if "storage/" in last else last
 
     def read_pieces(self):
         """A piece no catalogue gives a source: the file its door leaves were cut from, else its name in its kit's own folder."""
@@ -398,6 +411,7 @@ def described(entry, links):
         for key in ("shows", "names", "picture", "why"):
             entry[key] = entry[key] or row.get(key) or entry[key]
     whats = list(dict.fromkeys(str(p.get("what", "")) for p in pieces if p.get("what")))
+    whats += [links.weapons[a] for a in entry["files"] if links.weapons.get(a)]
     entry["shows"] = entry["shows"] or "; ".join(whats)
     entry["pieces"] = sorted(links.piece_of[a] for a in entry["files"] if a in links.piece_of)
     entry["piece_picture"] = next((p["picture"] for p in pieces if p.get("picture")), "")

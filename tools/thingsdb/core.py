@@ -204,7 +204,7 @@ def describe(known, shows, names, source='', asset='', family='creature', thing=
         for key in ('md5', 'bytes', 'job', 'file', 'task', 'when', 'why', 'picture', 'judged_by', 'take_of'):
             row.pop(key, None)
     if row is None:
-        better = owner(known, '', take_of)[0] if take_of else None
+        better = owner(known, '', take_of)[0] or owner(known, '', source)[0]
         record = known.get(thing) or better
         if record is None:
             tid = mint(family, names[0], known)
