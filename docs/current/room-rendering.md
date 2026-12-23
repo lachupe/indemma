@@ -254,6 +254,11 @@ out: no gap, leaf, frame or label, and `door_look()` is never asked. Found (`sea
 leaf and "◇ name". With Discovery mode off every door is drawn as found. The label is always the map's own name
 (`door_label()`); no reading or room word ever reaches a label or a command.
 
+**A way out of an instance is named** (FEAT.325). Each way from a room of an instance to a room of the world carries a small
+"→ name" label at its opening (`RoomExits.build_way_out_label()`), shown only in the player's own room. With Discovery mode on
+it shows only once the room outside has been visited, and never for a secret way not yet found. A miniature is not an instance
+and has none. No frame or arch comes with the label (`tests/way_out_labels_smoke.gd`).
+
 ## Buildings and their lids
 
 **Grouping.** `MapBuildings.key_of(id)` groups roofed rooms (`encloses()`: the roofed sky, `MapLighting`) by their

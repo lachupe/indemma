@@ -75,12 +75,39 @@ static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, 
 		view.exit_labels.append(label)
 	return label
 
+const WAY_OUT: String = "ExitWayOut_"
+const WAY_OUT_LIFT: float = 1.8
+const SHOWN_WHEN: StringName = &"shown_when"
+
+static func way_out_far(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> String:
+	var frame: StringName = catalogue.layout.frame_of(view.id)
+	if frame == MapLayout.WORLD or catalogue.layout.miniature_space(frame):
+		return ""
+	var far: String = KnownExits.target(catalogue, view.id, direction)
+	return far if catalogue.rooms.has(far) and catalogue.layout.frame_of(far) == MapLayout.WORLD else ""
+
+static func may_name(catalogue: MapCatalogue, id: String, direction: String, far: String) -> bool:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	return policy.mapped(far) and not policy.way_unknown(catalogue, id, direction)
+
+static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, direction: String, point: Vector3) -> void:
+	var far: String = way_out_far(view, catalogue, direction)
+	if far.is_empty():
+		return
+	var holder := Node3D.new()
+	holder.name = WAY_OUT + direction
+	view.add_child(holder)
+	var label: Label3D = way_marker(view, catalogue, far, point + Vector3.UP * WAY_OUT_LIFT, holder)
+	label.set_meta(SHOWN_WHEN, may_name.bind(catalogue, view.id, direction, far))
+	label.visible = false
+
 const EXIT_POINTS: StringName = &"exit_points"
 
 static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direction: String, point: Vector3) -> void:
 	var points: Dictionary = view.get_meta(EXIT_POINTS, {})
 	points[direction] = point
 	view.set_meta(EXIT_POINTS, points)
+	build_way_out_label(view, catalogue, direction, point)
 	var warning: String = ExitSigns.warning(catalogue, view.id, direction)
 	var side: int = Grid.SIDES.find(direction)
 	var manner: String = BakedRooms.exit_word(catalogue, view.id, direction, "manner")
@@ -520,7 +547,8 @@ static func stair_hole(view: MapRoomView) -> Rect2:
 	return RoomSpots.hole_rect(anchor)
 
 static func set_exit_labels_visible(view: MapRoomView, value: bool) -> void:
-	for label: Label3D in view.exit_labels: label.visible = value
+	for label: Label3D in view.exit_labels:
+		label.visible = value and (not label.has_meta(SHOWN_WHEN) or bool((label.get_meta(SHOWN_WHEN) as Callable).call()))
 
 const EXIT_MARKS: StringName = &"exit_marks"
 
