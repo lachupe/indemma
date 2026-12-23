@@ -161,3 +161,7 @@ Branch mapedit/1222-pier-cavern-1222 @ b6b6333509 (Refs, one commit): 110713 at 
 ## Written, not proved, 2026-12-22
 
 Correction: the branch now stands on main 89cca6448a, mapedit/1222-pier-cavern-1222 @ 1bf6154dddf74501ab8858059d3994aa77a6c176 (it replaces b6b6333509; the four files are unchanged).
+
+## Assigned to House kit, 2026-12-23
+
+The user, 2026-12-23: "Assign this to House kit session, to make sure it fits and also make sure it lands together with his stuff". Branch mapedit/1222-pier-cavern-1222 @ 1bf6154dddf74501ab8858059d3994aa77a6c176, worktree mume3d-me1221pkg on the test machine. Merge check 2026-12-23: clean with main be9342e04f at the text level; one conflict, data/overlays/heights_hand.json (its row HS.1065), with each of feat/havens-rivendell-1223, mapedit/elven-hand-rows-1223 and mapedit/havens-heights-1223. Still to do: make it fit (Shallow Shoreline 110704 keeps its whole cell under the pier; the user asked for it squeezed in to the north), steps 3, 3r and 5, verify --stage=land, found refresh, review, landing gate, picture with Broad Pier 110637.
