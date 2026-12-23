@@ -83,3 +83,7 @@ Asked how the boathouse at 21446 should stand (as it is, or half size inside), t
 ## Pictures 2026-12-23
 
 Taken on main 9622e3a4d8 (<storage>/mapedit-batch/1223/pictures/boathouse/pics): the elven boathouse model stands at 21446 east. Wrong beside it: a wooden field gate and stacked stones across its river front (edge 21446:east|21921:west, closure kind stone by 21725 and 21921, no door on the map); grass grows through its floor. Size asked: the model's own 8.49 x 9.56 or as drawn 11.37 x 12.8.
+
+## Answer 2026-12-23: smaller
+
+Asked which size the elven boathouse at 21446 should have (its own 8.49 x 9.56, recommended, or 11.37 x 12.8 as drawn), the user wrote: "It must be smaller, right? it's a squeezed in room on the western side of the room". Read as: smaller, standing at the western edge of 21725 Shining Lawn, between the river and the lawn.
