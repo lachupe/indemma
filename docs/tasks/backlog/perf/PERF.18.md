@@ -214,3 +214,7 @@ The landing 76c289aa2671 names it in a `Fixes:` trailer, but its rooms (284) pri
 ## Note 2026-12-23
 
 Landed on main 4b3e586670, 2026-12-23. Ticket stays open: PERF.18 for its GPU batch and guard; PERF.186 for ns per pixel and the user's look.
+
+## Note 2026-12-23
+
+The user, 2026-12-23 about 14:05, relayed by Performance: 'Pull in the shader session, it seems we still lack proper shader pre-compilation'. Laptop (Intel ARL, Mobile, main 0206afb274): first cold start stopped at the 300 s cap with 144 of 287 kinds shown, then 16 SURFACE compiles in play; second start 287 of 287, none, specializations 246 to 521 while walking; terrain_land 67 s wall, 189 s CPU, +750 MB for 5 pipelines. Split agreed: Performance times the versions, Shaders owns the fix in terrain_body.gdshaderinc and the warm-up's gaps.
