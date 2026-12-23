@@ -124,7 +124,7 @@ FILE_CALL = re.compile(
     r'^(?:\[pid\s+\d+\]\s+|\d+\s+)?(\w+)\((?:(AT_FDCWD|-?\d+)(?:<((?:[^\\>]|\\.)*)>)?(?:\(deleted\))?,\s*)?'
     r'"((?:[^"\\]|\\.)*)"(.*)$')
 MOVES_CWD = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?(f?chdir)\(.*\)\s+= (-?\d+)")
-CWD_RESUMED = re.compile(r"<\.\.\. f?chdir resumed>|^(?:\[pid\s+\d+\]\s+|\d+\s+)?f?chdir\(.*<unfinished")
+CWD_STARTED = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?f?chdir\(.*<unfinished")
 CONNECTS = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?(connect|sendto)\((.*)$")
 OPENS = {"open", "openat", "openat2", "execve", "execveat"}
 ASKS = {"stat", "lstat", "newfstatat", "statx", "access", "faccessat", "faccessat2", "readlink", "readlinkat"}
@@ -187,15 +187,26 @@ def inside(base: str, path: str) -> str | None:
 def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
     base = os.path.normpath(str(root))
     kinds: dict[str, set[str]] = {}
+    away: set[str] = set()
+    known: set[str] = set()
+    late: set[str] = set()
+    strayed = False
     for line in text.splitlines():
-        if CWD_RESUMED.search(line):
-            raise ValueError("a change of the working directory the trace does not show whole")
+        pid = re.match(r"(?:\[pid\s+)?(\d*)", line)[1]
+        if strayed and pid not in known:
+            late.add(pid)
+        known.add(pid)
+        if CWD_STARTED.match(line):
+            away.add(pid)
         moved = MOVES_CWD.match(line)
         if moved and int(moved[2]) >= 0:
             target = re.search(r'\(.*?"((?:[^"\\]|\\.)*)"|<((?:[^\\>]|\\.)*)>', line)
-            there = os.path.realpath(os.path.join(base, (target[1] or target[2]) if target else ""))
-            if not target or there != os.path.realpath(base):
-                raise ValueError(f"a change of the working directory: {line[:80]}")
+            there = (target[1] or target[2]) if target else ""
+            if there.startswith("/") and os.path.realpath(there) == os.path.realpath(base):
+                away.discard(pid)
+            else:
+                away.add(pid)
+        strayed = strayed or bool(away)
         net = CONNECTS.match(line)
         if net and "sa_family=" in net[2] and "sa_family=AF_UNIX" not in net[2]:
             raise ValueError("it reads the network")
@@ -223,6 +234,8 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
                 if not label or not label.startswith("/"):
                     raise ValueError(f"a path below a folder the trace does not name: {line[:80]}")
                 path = os.path.join(label, path)
+            elif away or pid in late:
+                raise ValueError(f"a relative path while the working directory is changed: {line[:80]}")
             else:
                 path = os.path.join(base, path)
         path = inside(base, path)

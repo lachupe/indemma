@@ -392,6 +392,20 @@ class Trace(Scratch):
         with self.assertRaises(ValueError):
             pick_tests.touched(text, root)
 
+    def test_a_change_of_working_directory_that_is_put_back_is_recorded(self):
+        for there in ("ROOT/data", "/srv/user/.local/share/godot/logs"):
+            with self.subTest(there):
+                away = [f'chdir("{there}") = 0', 'openat(AT_FDCWD, "ROOT/data/y.json", O_RDONLY) = 3']
+                back = ['chdir("ROOT") = 0', 'openat(AT_FDCWD, "x.json", O_RDONLY) = 3']
+                root, text = self.reading(*away, *back)
+                self.assertEqual(pick_tests.touched(text, root), [("f", "data/y.json"), ("f", "x.json")])
+                root, text = self.reading(*away, back[1], back[0])
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text, root)
+                root, text = self.reading(*away, back[0])
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text + '2 openat(AT_FDCWD, "x.json", O_RDONLY) = 3\n', root)
+
     def test_a_change_of_working_directory_is_unrecorded_unless_it_stays_in_the_root(self):
         for line in ('chdir("data") = 0', 'fchdir(5<ROOT/data>) = 0', 'fchdir(5) = 0'):
             with self.subTest(line):

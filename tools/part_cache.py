@@ -37,6 +37,7 @@ HASHED_UP_TO = 16 << 20
 CLOCK_SLACK_NS = 20_000_000
 FRAMING = ("tools/py_tests.sh", "tools/preflight.sh", "tools/part_cache.py", "tools/test_cache.py", "tools/machine.sh",
            "tools/lib/machine.sh")
+RUNS_STRACE = ("test_quick_gate_cache.py", "test_quick_gate_verifier.py")
 SETTINGS = ("MUME_", "INDEMMA_", "PYTHON", "LC_", "LANG", "GODOT_BIN", "BAKE_JOBS", "SHAPE_LAND_ONLY")
 SETTINGS_WHOLE = ("PATH", "HOME")
 KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", "/sys/devices/system/cpu", "/sys/fs/cgroup")
@@ -552,7 +553,7 @@ def run_module(root: Path, module: str, limit: str, said: str) -> int:
     bare = [*timed, "-m", "unittest", "discover", "-s", "tests", "-p", module]
     if os.environ.get("PY_TEST_REUSE", "1") != "1":
         os.execvp(bare[0], bare)
-    why = not_recorded(root, name)
+    why = "it runs strace itself" if module in RUNS_STRACE else not_recorded(root, name)
     if why:
         say(said, f"{module} asked ({why})")
         os.execvp(bare[0], bare)

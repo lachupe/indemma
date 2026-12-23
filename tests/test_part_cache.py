@@ -144,6 +144,21 @@ class Modules(Scratch):
         self.assertFalse((self.repo / ".git/test-results").exists())
         self.assertNotIn("part: ", self.said)
 
+    def test_the_modules_that_need_a_real_strace_are_never_run_under_one(self):
+        need = {p.name for p in (ROOT / "tests").glob("test_*.py") if '"strace is not installed")' in p.read_text() and p.name != "test_part_cache.py"}
+        self.assertEqual(need, set(part_cache.RUNS_STRACE))
+
+    def test_a_module_that_starts_strace_itself_runs_plain_and_is_never_held(self):
+        self.module("quick_gate_cache", "data/rooms.txt")
+        self.commit("a module that traces on its own")
+        before = self.traced()
+        for _ in range(2):
+            self.assertEqual(self.asked("quick_gate_cache"), ["quick_gate_cache"])
+        self.assertEqual(self.traced(), before)
+        self.assertIn("part: test_quick_gate_cache.py asked (it runs strace itself)\n", self.said)
+        self.assertNotIn("held from", self.said)
+        self.assertFalse((self.repo / ".git/test-results").exists())
+
     def test_with_the_switch_off_strace_alone_records_and_holds_nothing(self):
         env = {"TEST_RECORD": ""}
         for _ in range(2):
