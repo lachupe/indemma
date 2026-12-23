@@ -1160,6 +1160,70 @@ class SecondLook(unittest.TestCase):
         for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
 
+    def low_town(self, face, across=None):
+        """(world, edges) of a street of four rooms in a town that states a low wall: `face` on each room's north side, `across` between them."""
+        rooms = {"c%d" % x: room(x, 0, "CITY") for x in range(4)}
+        edges = [dict(closed("c%d" % x, "north"), kit_a=face, closure_a={"kind": "stone"}) for x in range(4)]
+        edges += [dict(closed("c%d" % x, "east", "c%d" % (x + 1), "west"), **({"kit_a": across, "kit_b": across} if across else {})) for x in range(3)]
+        world = pw.make_world(rooms)
+        world.update(plates={}, town_edge=({r: "Town" for r in rooms}, {"Town": "low_wall"}),
+                     ring={"kind": {r: "low_wall" for r in rooms}, "town": {r: "Town" for r in rooms}, "frame": {}})
+        return world, edges
+
+    def low_laid(self, face, ground=None):
+        world, edges = self.low_town(face)
+        edges = sc.low_town_walls(world, edges)
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        ground = ground or flat_ground()
+        result = sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+        return composed, result
+
+    def test_an_elven_towns_low_edge_is_its_own_low_wall_any_other_peoples_the_course(self):
+        sky = {"roofed": False, "cause": "stone", "kit": "elven", "family": "worked", "built": True}
+        wall = "kit:" + sk.wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0])
+        for culture in ("elven", "mannish"):
+            composed, result = self.low_laid(dict(sky, culture=culture))
+            for x in range(4):
+                key = "c%d:north|" % x
+                meshes = {p.mesh for p in result["pieces"][key]}
+                if culture == "elven":
+                    self.assertEqual(meshes, {wall}, key)
+                else:
+                    self.assertEqual(composed["sides"][key]["blocker"], "drystone_wall")
+                    self.assertNotIn(wall, meshes)
+            self.assertEqual([k for k, ps in result["pieces"].items() if k.startswith("ring:") and ps], [], "no ring beside the town's own wall")
+
+    def test_an_elven_low_wall_on_a_slope_stands_unbroken_and_seated(self):
+        ground = sloped(0.1)
+        _, result = self.low_laid({"roofed": False, "cause": "stone", "kit": "elven", "family": "worked", "built": True, "culture": "elven"}, ground)
+        for x in range(4):
+            key = "c%d:north|" % x
+            ps = sorted(result["pieces"][key], key=lambda p: p.u)
+            self.assertAlmostEqual(ps[0].u - ps[0].wr, 0.0, delta=0.05)
+            self.assertAlmostEqual(ps[-1].u + ps[-1].wr, result["geos"][key].L, delta=0.05)
+            for a, b in zip(ps, ps[1:]):
+                self.assertAlmostEqual(a.u + a.wr, b.u - b.wr, delta=0.05)
+            for p in ps:
+                xs, ys = zip(*(result["geos"][key].xy(p.u + s * p.wr, 0.0) for s in (-1.0, 0.0, 1.0)))
+                level = ground.at(np.array(xs), np.array(ys))
+                self.assertLessEqual(p.z, float(level.min()) + 0.05, "it hangs over the ground")
+
+    def test_only_the_town_edge_a_field_wall_would_close_takes_the_low_wall(self):
+        roof = {"roofed": True, "cause": "building", "kit": "", "family": "", "built": True, "culture": "elven"}
+        rail = dict(roof, roofed=False, kit="elven", low=1.0, crest="rivendell_rail")
+        for face, decided, wanted in ((roof, "field", sk.ELVEN_LOW), (roof, "kit", None), (rail, "field", "rivendell_rail")):
+            world, edges = self.low_town(face, face)
+            with mock.patch.object(sk, "decide", return_value=decided):
+                got = {e["key"]: e for e in sc.low_town_walls(world, edges)}
+            self.assertEqual({got["c%d:north|" % x]["kit_a"].get("crest") for x in range(4)}, {wanted}, (decided, wanted))
+            self.assertEqual({e["kit_b"].get("crest") for e in got.values() if e.get("kit_b")}, {face.get("crest")}, "a side between two rooms of the town")
+        world, edges = self.low_town(dict(roof, roofed=False, kit="elven"))
+        world["town_edge"] = (world["town_edge"][0], {"Town": "hedge"})
+        self.assertEqual(sc.low_town_walls(world, edges), edges)
+
     def test_a_towns_hedge_stands_mounds_only_where_its_land_has_no_dike(self):
         rooms = {"c%d" % x: room(x, 0) for x in range(4)}
         edges = [dict(closed(r, "north"), closure_a={"kind": "hedge"}) for r in rooms]

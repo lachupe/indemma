@@ -18,6 +18,7 @@ WATER_STILL = tuple(vocab.terrain("water_still"))
 WATER_AND_UNDER = tuple(vocab.terrain("water_and_under"))
 ROCK_LOOK = ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN", "WATER", "RAPIDS", "SHALLOW", "UNDERWATER")
 SEA_EDGE, OPEN_WATER = "sea_edge", "open_water"
+RAILING = "railing"
 DECK_FRONTS = ("pier", "jetty", "dock", "landing", "vessel")
 INLAID_LOOKS = ("inlay", "rockdoor")
 LAID_STONE = (*look.STONE_FLOORS, "broken")
@@ -180,6 +181,13 @@ def side_kind(patch, side):
     if not isinstance(kinds, dict) or not isinstance(kinds.get(SIDES[side]), dict):
         return ""
     return str(kinds[SIDES[side]].get("kind", ""))
+
+
+def hand_rail(patch, side):
+    """The balustrade a hand set on `side` of a room (its `side_kinds` railing: the wall kits' `rail` its `make` names), "" for none."""
+    if side_kind(patch, side) != RAILING:
+        return ""
+    return str(patch["side_kinds"][SIDES[side]].get("make", ""))
 
 
 def sea_edge(w, rid, side):

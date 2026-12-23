@@ -128,6 +128,18 @@ class EarthCrest(unittest.TestCase):
             for rule in ("T0", "T1", "T9"):
                 self.assertEqual(result["failures"][rule], [], (rail, rule))
 
+    def test_two_crest_runs_that_meet_at_a_corner_close_it_without_crossing(self):
+        world, _ = fort(name="Balcony", storey=1)
+        walk = dict(stone(kit="elven"), low=1.0, crest=sk.ELVEN_LOW)
+        sides = {side: "w:%s|" % side for side in ("north", "east", "south", "west")}
+        result = laid(world, [closed("w", side, kit_a=walk) for side in sides])
+        for side, key in sides.items():
+            g, ps = result["geos"][key], result["pieces"][key]
+            deep = abs(sk.box(ps[0].mesh[4:])[1][2] - sk.box(ps[0].mesh[4:])[0][2]) * ps[0].deep
+            past = deep / 2.0 if side in ("north", "south") else -deep / 2.0
+            self.assertAlmostEqual(min(p.u - p.wr for p in ps), -past, delta=0.02, msg=key)
+            self.assertAlmostEqual(max(p.u + p.wr for p in ps), g.L + past, delta=0.02, msg=key)
+
     def test_every_crest_model_is_installed(self):
         import os
         for file, high, depth in sk.CRESTS.values():
