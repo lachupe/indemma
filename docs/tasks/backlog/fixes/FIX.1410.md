@@ -16,6 +16,8 @@ implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["smial_roofs_smoke", "named_house_lid_smoke"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "a1958a8322fe 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: camera unclear: the text of FIX.1410 names FIX.1289; say whose request it is with task_index.py set FIX.1410 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 Rael's Alcove in Dwaling shows the hill houses on the drawn ground without a square turf patch"
+requests: []
+dropped_requests: ["FIX.1289"]
 ---
 
 # FIX.1410 — Hill houses in an instance lie on a square turf patch of their own (Rael's Alcove in Dwaling, 22 houses in 13 instances): MapRoof lays its apron although the frame has land
@@ -74,3 +76,7 @@ House Kit took it (board e694c70f86e1): after their two open branches on map_roo
 - check: smial_roofs_smoke, named_house_lid_smoke
 - source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
 - recorded_by: unregistered
+
+## Request link 2026-12-23
+
+Split from FIX.1289 by the Big Stabilization session (2026-12-22); FIX.1289's cameras show the holes under the Dunland huts, not this turf square (requests none. dropped FIX.1289, which held camera in room 13230 at 5003.22:79.6:2493.93:1.6:44; camera in room 13228 at 5012.28:9.36:2366.86:192.4:14.3)
