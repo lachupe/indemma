@@ -355,10 +355,19 @@ class LandPackage(unittest.TestCase):
         self.branch("feat/a", **{"notes.md": "a\n"})
         main = git(self.home, "rev-parse", "origin/main").strip()
         (self.home / ".git/landed-branches.log").write_text(f"feat/gone {main}\n")
+        (self.home / "tools/room_changes.py").write_text(
+            "import os, sys\nopen(os.environ['CALLS'] + '.rooms', 'a').write(' '.join(sys.argv[1:]) + '\\n')\n")
+        self.commit(self.home, "record the room plan's branches")
+        git(self.home, "push", "-q", "origin", "main")
+        main = git(self.home, "rev-parse", "origin/main").strip()
+        (self.home / ".git/landed-branches.log").write_text(f"feat/gone {main}\n")
         done, calls = self.run_package("pkg-gone", "--alone", "feat/gone", "feat/a")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("land", calls)
         self.assertIn("origin/feat/gone landed already", (self.storage / "packages/pkg-gone/steps.log").read_text())
+        planned = Path(str(self.calls) + ".rooms").read_text().splitlines()[0]
+        self.assertIn("feat/a", planned)
+        self.assertNotIn("feat/gone", planned)
 
     def test_nonexistent_resume_branch_fails_fast_without_running_land(self):
         self.branch("feat/a", **{"notes.md": "a\n"})

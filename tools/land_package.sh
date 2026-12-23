@@ -332,6 +332,13 @@ if (( ! continuing )); then
   (( resume )) || step "STARTED $name (${#branches[@]} branches)"
   phase=fetch
   cd "$here" && git fetch -q origin || fail "fetch"
+  waiting=()
+  for b in "${branches[@]+"${branches[@]}"}"; do
+    if ! git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null && landed_already "$b"; then
+      step "origin/$b landed already and was removed from origin; nothing to merge"
+    else waiting+=("$b"); fi
+  done
+  branches=("${waiting[@]+"${waiting[@]}"}")
   if (( resume )) && [[ ! -d "$wt" ]]; then fail "resume: no landing worktree $wt"; fi
   if [[ ! -d "$wt" ]]; then
     source "$here/tools/lib/disk_floor.sh"
@@ -371,13 +378,6 @@ if (( ! continuing )); then
   premerge="$(git rev-parse HEAD)"
   phase=merge
   faults=()
-  waiting=()
-  for b in "${branches[@]+"${branches[@]}"}"; do
-    if ! git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null && landed_already "$b"; then
-      step "origin/$b landed already and was removed from origin; nothing to merge"
-    else waiting+=("$b"); fi
-  done
-  branches=("${waiting[@]+"${waiting[@]}"}")
   for b in "${branches[@]}"; do
     git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null \
       || faults+=("branch origin/$b does not exist (check the branch name or push it first)")
