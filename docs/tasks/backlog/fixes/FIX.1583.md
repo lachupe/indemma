@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "room_around_smoke"}
+topic_plan: "self"
+fast_check: "tests/room_around_smoke.gd,tests/room_entrances_smoke.gd"
+deep_check: "none"
 ---
 
 # FIX.1583 — The room print leaves out what the window draws round a room, so a baked change there reads as unchanged
