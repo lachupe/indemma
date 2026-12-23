@@ -355,7 +355,7 @@ takes the whole map.
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
 | `8f` | draws the far view, in Godot | tile |
-| `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, in Godot | room |
+| `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none unless a shore asks), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
 | `8c` | packs the side pieces that changed into tiles | tile |

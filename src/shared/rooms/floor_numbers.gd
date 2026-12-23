@@ -132,7 +132,7 @@ static func has_shore(held: Dictionary) -> bool:
 		or sides != Vector4.ZERO or cells != 0
 
 static func has_water(held: Dictionary) -> bool:
-	return str(held["key"]) != GroundProducer.LAND
+	return str(held["key"]) != GroundProducer.LAND and int(held.get("terrain_type", 0)) != GroundKinds.TYPES["UNDERWATER"]
 
 static func entry(room_floor: RoomFloor, floor_name: String) -> Dictionary:
 	var held: Dictionary = numbers_as_drawn(room_floor, floor_name)
