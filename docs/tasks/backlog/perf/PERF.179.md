@@ -17,7 +17,6 @@ implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "984a432a7690 2026-12-23"
 landed_work: "c67119419145"
 stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 instructions and compile time of each land pipeline before and after; identical land pictures"
 ---
 
 # PERF.179 — Ground shaders compile code they can never run: ring 0's snapping in the land bake, river, gravel and sea-bottom code in terrain_land, 67 stone copies in terrain
