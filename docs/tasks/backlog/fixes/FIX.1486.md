@@ -10,11 +10,12 @@ verification: {"test": "a list with a misspelt set-up line stops before its firs
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/test_verify_capture_runs.py"
 deep_check: "none: a tool's own check, no picture involved"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1168-1486-tools-1223"
 worktree: "mume3d-bf-tools"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tools", "branch": "fix/1168-1486-tools-1223", "started": "2026-12-23T16:17:55Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek worker led by the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "7fe4c002ff36", "verdict": "land", "check": ["capture_setup_smoke", "test_verify_capture_runs.py"], "source": "<storage>/topics/bugfixing-1223/review-tools.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1486 — A capture run goes on after a refused set-up line: a misspelt @hide layer hides nothing and the run still shoots every view
@@ -48,3 +49,14 @@ Implemented: none
 Validation: none
 Next action: pick up after FIX.1478 lands.
 Blockers / unverified: none
+
+## Independent review 2026-12-23 · 7fe4c002ff36 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 7fe4c002ff36
+- verdict: land
+- check: capture_setup_smoke, test_verify_capture_runs.py
+- source: <storage>/topics/bugfixing-1223/review-tools.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
