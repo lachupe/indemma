@@ -124,7 +124,7 @@ class OwnSides(unittest.TestCase):
 
     def test_a_lone_miniature_side_is_as_long_as_the_rooms_own_width(self):
         """A third-size room's whole side with no room across: the row's corners are rounded (frames.laid_rect()), the side measured from the rows is
-        the room's layout width to a tenth of a millimetre a cell, not a millimetre more."""
+        the room's layout width to 0.00015 cell (2.4 mm). A row's scale is guarded in test_edges_frames."""
         west, south, width, depth = 43.8333307, -83.0, 0.6666666865, 0.5
         row = frames.laid_rect(west, south, width, depth)
         rooms = {"m": {"rect": [row[0], row[1], row[0] + row[2], row[1] + row[3]], "scale": 1 / 3}}
