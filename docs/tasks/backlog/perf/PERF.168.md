@@ -154,6 +154,20 @@ Resolved by hand, main's side with the table calls in it: `camera_controller.gd`
 
 Performance, 2026-12-23 (board 38a6f8a583a4): accepted, not cut: about 1 s once at the start, only in a checkout between a map change and the next bake, never in a release. No second packer for it. To go into the hand-over with these numbers.
 
+### The full round on 6c5a7c23ff and main 4b3e586670 (2026-12-23)
+
+138 of 138 items (`<storage>/perf/world-store-1221/perf168/run9`), bake2 world pulled. Red both ways: buildings, local_spaces, overlay_keys, room_tiles, room_windows. The five on main alone (`main2/`): buildings, local_spaces, overlay_keys and room_windows show the same ERROR lines, so they are not ours; room_tiles is green on main and was ours (two FAILs, `local dressing keeps its inputs when the room moves`). Cause: the table's cell lists were `Array[String]` where main's grid held plain `Array`, so `layout.beside` answered with a different type by path and the dressing stamp, which hashes the serialised input, changed with it. Found dry run: 0 changes.
+
+Map stage and peak, two runs each, 30,057 rooms:
+
+| | map stage ms | peak MB | heap MB |
+|---|---|---|---|
+| main before (89cca6448a) | 497 / 525 | 400.2 / 398.5 | 375.9 |
+| this branch, `map.var` (run9) | 378 / 348 | 75.0 | 53.2 |
+| this branch, seed text (run9) | 1487 / 1480 | 219.9 / 213.2 | 54.9 |
+
+So 1.48 s to 0.35 s and 215 to 75 MB is the seed-text path against the packed file, both on this branch. Against main it is about 0.5 s to 0.35 s and 400 to 75 MB. The `map.var` map stage was 186 to 264 ms in earlier runs.
+
 ## Handoff / resume
 
 Updated: 2026-12-23
