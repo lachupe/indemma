@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.908"
 kind: "mapedit"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -111,3 +111,7 @@ Waits on the user: a small label at each way out saying where it leads.
 ## Answer 2026-12-23
 
 The user, 2026-12-23, on a small label at each way out saying where it leads, shown only while you stand in the room, in every instance: "2 Yes, please." FEAT.325 builds it.
+
+## Outcome 2026-12-23: waits
+
+FEAT.325 builds the label at each way out (the user's yes of 2026-12-23)
