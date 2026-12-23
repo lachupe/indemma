@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Claude fixer FIX.1565"
 verification: {"test": "tests/test_room_key_stable.py passes with KNOWN_LOCAL_PROFILE unchanged: neither quick-button script names a key prefix"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_room_key_stable"
 deep_check: "Godot smokes quick_places, overlay_keys, architecture"
+implementers: ["Claude fixer FIX.1565", "d6e34417-3ab3-4fb3-b0a7-67fd1be228fc", "worker-fixer-FIX.1565-b44a6ba6"]
+stage: "in-progress"
+branch: "fix/quick-room-keys-1223"
+worktree: "mume3d-bhw-roomkey"
+assignment: {"session": "worker-fixer-FIX.1565-b44a6ba6", "name": "Claude fixer FIX.1565", "machine": "archalpha", "worktree": "mume3d-bhw-roomkey", "branch": "fix/quick-room-keys-1223", "started": "2026-12-23T13:34:01Z"}
 ---
 
 # FIX.1565 — quick_places.gd and quick_line.gd read the local: room key outside the profile's scheme (test_room_key_stable is red on main)
