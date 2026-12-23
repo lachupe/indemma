@@ -223,7 +223,8 @@ def over_the_water(laid, lo, hi, a, b):
     last = count
     while last > first + 1 and ground[last - 1] >= top - FLAT:
         last -= 1
-    low, high = v.with_y(points[first], bottom), v.with_y(points[last], top)
+    low = v.with_y(points[first], max(ground[first], bottom))
+    high = v.with_y(points[last], max(ground[last], top))
     return (low, high) if stands[0] < stands[1] else (high, low)
 
 

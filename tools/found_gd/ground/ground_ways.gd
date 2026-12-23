@@ -282,8 +282,8 @@ static func over_the_water(layout: MapLayout, lo: String, hi: String, a: Vector3
 	var last: int = count
 	while last > first + 1 and heights[last - 1] >= top - FLAT:
 		last -= 1
-	var foot := Vector3(points[first].x, bottom, points[first].z)
-	var head := Vector3(points[last].x, top, points[last].z)
+	var foot := Vector3(points[first].x, maxf(heights[first], bottom), points[first].z)
+	var head := Vector3(points[last].x, maxf(heights[last], top), points[last].z)
 	var spanned: Array[Vector3] = [foot, head] if rising else [head, foot]
 	return spanned
 
