@@ -151,6 +151,35 @@ def slope(ex, ny):
     return 17.0 + np.maximum(ny - 5.5, 0.0) * ml.CELL * 0.5
 
 
+class Drop(unittest.TestCase):
+    EDGES = [{"a": "200", "far": "100", "exit_a": True, "one_way_kind": "drop-or-ledge"},
+             {"a": "300", "b": "400", "exit_a": False, "one_way_kind": "drop-or-ledge"},
+             {"a": "500", "b": "100", "exit_a": True, "one_way_kind": "silent"}]
+
+    def row(self, bank, drops):
+        mouth = {"key": "100:n|2:x", "room": "100", "side": "n", "value": "rock_face"}
+        plates = {"100": PLATE, "200": {"c": [5.0, 8.5], "f": PLATE["f"] + bank, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}}
+        way = ["100", "200", 6.0, 0.4, PLATE["f"], PLATE["f"] + bank, False, True, [5.0, 5.0, PLATE["f"], 5.0, 8.5, PLATE["f"] + bank]]
+        j = int(round((BOX["north"] + 0.5 - PLATE["c"][1]) * FINE))
+        i = int(round((PLATE["c"][0] - BOX["west"] + 0.5) * FINE))
+        ex, ny = grid()
+        fine = slope(ex, ny).astype(np.float32)
+        rows, _laid = ml.lay_all([mouth], plates, fine, BOX, np.zeros(SHAPE, bool), [("100", (i - 2, i + 2, j - 2, j + 2))], [way], drops=drops)
+        return rows[0]
+
+    def test_a_drop_is_read_from_its_source_to_its_far_end(self):
+        self.assertEqual(ml.drops_of(self.EDGES), {("200", "100"), ("400", "300")})
+
+    def test_a_mouth_under_a_one_way_drop_from_a_bank_is_laid(self):
+        row = self.row(4.5, ml.drops_of(self.EDGES))
+        self.assertNotIn("unlaid", row)
+        self.assertIn("seat", row)
+
+    def test_a_way_both_ways_a_low_step_and_a_drop_out_of_the_room_stay_walks(self):
+        for bank, drops in ((4.5, frozenset()), (0.5, frozenset({("200", "100")})), (4.5, frozenset({("100", "200")}))):
+            self.assertEqual(self.row(bank, drops).get("unlaid"), ml.UNLAID["walk"], (bank, drops))
+
+
 class Terrace(unittest.TestCase):
     def test_a_slope_over_the_floor_gets_a_notch_to_the_floor_and_holds_the_rule(self):
         for value in ml.RAISING:

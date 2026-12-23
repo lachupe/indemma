@@ -764,6 +764,21 @@ def _across(key, room):
     return rest[0] if rest else ""
 
 
+def drops_of(edges):
+    out = set()
+    for e in edges:
+        if e.get("one_way_kind") != "drop-or-ledge":
+            continue
+        a, b = str(e.get("a", "")), str(e.get("far") or e.get("b", ""))
+        out.add((a, b) if e.get("exit_a") else (b, a))
+    return frozenset(out)
+
+
+def falls_onto(drops, plates, room, floor):
+    return [{above, room} for above, below in sorted(drops)
+            if below == room and plates.get(above, {}).get("f", floor) - floor >= RISE]
+
+
 def beyond_index(plates):
     """The plates beyond_of() reads, by the cell their rectangle's middle lies in: {(floor(x), floor(y)): [(order in `plates`, room, x, y)]}."""
     index = {}
@@ -1168,7 +1183,7 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
 
 
 def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=None, roof=None, ways=None, mouth_doors=None, canyon=None, pieces=None,
-            level=None):
+            level=None, drops=frozenset()):
     """Every mouth on the land `fine` (the whole fine grid, in place), and its cuts and rock paint when given: (rows, laid). A terrace once
     laid is kept from the mouths after it (two rooms a cell apart, each with a mouth into it: the second's rock never fills the first's
     notch). `wet`: the water mask; `cores`: [(room, (c0, c1, d0, d1))] the stand areas; `corridors`: corridors.bin's rows. A mouth whose cell
@@ -1177,8 +1192,10 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
     area or of a walk the mouth moved (E12's ratchet: 0). `roof`: deck_roof() of the whole grid (None: worked out from `plates`). `ways`:
     bool over the grid, the other portals' doors' thresholds (held at their floors before the mouths, bake/edges/door_sites.py): kept as walks.
     `canyon`: int8 over the grid, the canyons' held parts (FEAT.227; canyon_rim()); a row's `canyon`: those beside its footprint ({part: runs}).
-    `level`: float over the grid, the water's reach level where the bake wrote water, NaN elsewhere (walked_surface.water_levels())."""
-    return _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level)
+    `level`: float over the grid, the water's reach level where the bake wrote water, NaN elsewhere (walked_surface.water_levels()).
+    `drops`: {(from, to)} of the one-way drops (drops_of()): one from a face's height over the mouth's floor into the mouth's room is a fall,
+    no walk that holds the bank under it."""
+    return _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level, drops)
 
 
 def corridor_boxes(corridors):
@@ -1221,7 +1238,9 @@ class _Laying:
     the land and `held` (the rings of the terraces laid). compute() reads the grids only in region()'s boxes: a mouth's window and the stand
     areas that meet it (their medians); commit() writes them only in its window."""
 
-    def __init__(self, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level=None):
+    def __init__(self, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level=None,
+                 drops=frozenset()):
+        self.drops = drops
         self.plates, self.fine, self.box, self.wet, self.cores, self.corridors = plates, fine, box, wet, cores, corridors
         self.level = level
         self.cuts, self.rock, self.ways, self.mouth_doors, self.canyon, self.pieces = cuts, rock, ways, mouth_doors, canyon, pieces
@@ -1281,7 +1300,8 @@ class _Laying:
         across = across_of(m)
         near = near_rows(self.corridors, self.boxes, win, box)
         own = [r for r in near if {str(r[0]), str(r[1])} == {str(m["room"]), across}]
-        walks = corridor_lines([r for r in near if r not in own], win, box)
+        fallen = falls_onto(self.drops, self.plates, str(m["room"]), floor)
+        walks = corridor_lines([r for r in near if r not in own and {str(r[0]), str(r[1])} not in fallen], win, box)
         if self.ways is not None:
             walks = walks | self.ways[j0:j1, i0:i1]
         for owner, (a0, a1, b0, b1), mask in self.mouth_doors or ():
@@ -1394,9 +1414,10 @@ class _Laying:
         self.laid += 1
 
 
-def _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces=None, level=None):
+def _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces=None, level=None,
+             drops=frozenset()):
     from bake.shared import piece_runner
-    pass_ = _Laying(plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level)
+    pass_ = _Laying(plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level, drops)
     if pieces is not None:
         pieces.preload()
     piece_runner.in_order("mouth_land", mouths, pass_.region, pass_.compute, pass_.commit, {"fine": fine, "held": pass_.held})
@@ -1527,7 +1548,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
         mouth_doors = None
     rows, laid = lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, ways=ways, mouth_doors=mouth_doors,
                          canyon=None if canyon is None else np.where(canyon.mask, canyon.part, 0).astype(np.int8), pieces=pieces,
-                         level=water_levels(world, fine.shape) if level is None else level)
+                         level=water_levels(world, fine.shape) if level is None else level, drops=drops_of(edges))
     seated = write_seats(world, rows, looks, sites)
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))
