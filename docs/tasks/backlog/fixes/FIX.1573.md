@@ -29,7 +29,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- Seen from 117087 looking north, the front wall of 117659 is whole: no turf hangs before it from corner to corner. - The hill over and beside the house has the grass grain and colour of the ground before it.
+- Seen from 117087 looking north, the front wall of 117659 is whole: no turf hangs before it from corner to corner.
+- The door north of 117087 stands in that front wall.
+- The house is believable in size: the top of its hill stays under the ridge of a pitched roof (8.35).
+- The hill over and beside the house has the grass grain and colour of the ground before it.
 
 ## Validation
 
