@@ -56,7 +56,7 @@ class KeptOpen(unittest.TestCase):
 
     def test_the_parts_a_refresh_swaps_have_ids(self):
         text = status_page.page(board(), NOW, token="t")
-        for part in ("head", "notes", "sessions", "tracks", "comms", "accept", "waits-on-you"):
+        for part in ("head", "notes", "session-stats", "machine-board", "landing", "tracks", "comms", "accept"):
             self.assertIn(f'id="{part}"', text)
 
 
@@ -100,7 +100,7 @@ class Priority(unittest.TestCase):
         events.extend([{"at": stamp, "machine": "one", "kind": "message", "id": "original", "text": "Land",
                         "to": "coordinator", "request": True, "about": "FIX.1"},
                        {"at": stamp, "machine": "one", "kind": "message_state", "of": "original",
-                        "state": "blocked", "text": "Missing input"},
+                        "state": "blocked", "text": "Missing input: waits for the user's choice"},
                        {"at": stamp, "machine": "one", "kind": "session", "session": "worker", "state": "working",
                         "name": "Caves"}])
         self.source.collect = lambda: board(events)
@@ -133,11 +133,11 @@ class Priority(unittest.TestCase):
         self.assertIn("Report supplied", card)
         self.assertIn("Missing input", card)
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": "original",
-                       "state": "blocked", "text": "New problem"})
+                       "state": "blocked", "text": "New problem: needs a user decision"})
         self.assertEqual(self.post(request, "/alert")[0], 409)
         self.assertNotIn('<span class="dim">Seen</span>', self.source.text().split('id="issues"', 1)[1].split("</section>", 1)[0])
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": "original", "state": "done"})
-        self.assertIn("0 new · 0 open", self.source.text())
+        self.assertNotIn('id="issues"', self.source.text())
 
     def test_a_click_is_one_event_to_the_owner_and_the_page_shows_it_pending_at_once(self):
         code, said = self.post({"ticket": "FIX.1", "priority": "P0"})
@@ -174,15 +174,6 @@ class Priority(unittest.TestCase):
         self.assertEqual(self.post({"ticket": "FIX.1", "priority": "P2"})[0], 200)
         self.assertEqual(status_priority.pending(self.store.events, {"FIX.1": "P2"}), {})
 
-    def test_a_session_card_sends_a_plain_message_to_that_session(self):
-        text = self.source.text()
-        self.assertIn('<form class="quick" data-to="s1"', text)
-        self.assertNotIn('class="quick"', status_page.page(board(), NOW))
-        self.assertEqual(self.post({"to": "s1", "text": "look at FIX.1 first"}, path="/say")[0], 200)
-        caves = {"session": "s1", "name": "Caves", "role": "", "machine": "one"}
-        [said] = status_messages.unread(self.store.events, caves, NOW)
-        self.assertEqual((said["text"], said.get("type"), said["actor"]), ("look at FIX.1 first", None, "user"))
-
 
 class Apply(unittest.TestCase):
     def test_pending_requests_are_written_into_the_records_and_then_none_is_left(self):
@@ -210,7 +201,7 @@ class Apply(unittest.TestCase):
 class Blockers(unittest.TestCase):
     def test_a_seen_blocker_blocked_again_leads_and_seen_ones_fold_last(self):
         def issue(name, acknowledged=False, state=""):
-            return {"key": name, "title": name, "text": "why", "acknowledged": acknowledged,
+            return {"key": name, "title": name, "text": "needs a user decision", "acknowledged": acknowledged,
                     "assignment": {"id": "a", "to": "worker", "resolution": {"state": state}} if state else None}
         found = [issue("quiet", True), *(issue(f"new{n}") for n in range(6)), issue("again", True, "blocked")]
         with mock.patch.object(status_page.status_board, "attention", return_value=found):

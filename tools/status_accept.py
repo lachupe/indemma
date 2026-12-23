@@ -9,7 +9,9 @@ the ticket's owner reads with `tools/status.py answers`. Accept and Not yet also
 record.
 """
 import datetime
+import hashlib
 import html
+import io
 import re
 import shlex
 import subprocess
@@ -227,13 +229,43 @@ def goto(rooms: list[str], shown: int = GOTO_SHOWN) -> str:
         for room in rooms[:shown]) + more + "</span>")
 
 
+def version(name: str) -> str:
+    return hashlib.sha256(name.encode()).hexdigest()[:12]
+
+
 def thumbs(ident: str, pictures: list[dict], small: bool = False) -> str:
     if not pictures:
         return ""
     return (f'<div class="thumbs{" small" if small else ""}">' + "".join(
         f'<figure><img class="thumb" loading="lazy" data-group="{e(ident)}" data-caption="{e(p["label"])}" alt="{e(p["label"])}" '
-        f'src="/pic/{e(ident)}/{n}">{"" if small else caption(p["label"])}</figure>'
+        f'src="/pic/{e(ident)}/{n}?thumb&amp;v={version(p["name"])}" data-full="/pic/{e(ident)}/{n}?v={version(p["name"])}">'
+        f'{"" if small else caption(p["label"])}</figure>'
         for n, p in enumerate(pictures)) + "</div>")
+
+
+THUMB_PIXELS = 480
+THUMBS_KEPT = 400
+_thumbs: dict[str, tuple[bytes, str]] = {}
+
+
+def thumbnail(found: tuple[bytes, str]) -> tuple[bytes, str]:
+    data, kind = found
+    digest = hashlib.sha256(data).hexdigest()
+    if digest in _thumbs:
+        return _thumbs[digest]
+    try:
+        from PIL import Image
+        with Image.open(io.BytesIO(data)) as image:
+            image.thumbnail((THUMB_PIXELS, THUMB_PIXELS))
+            out = io.BytesIO()
+            image.convert("RGB").save(out, "JPEG", quality=82)
+        made = (out.getvalue(), "image/jpeg")
+    except (ImportError, OSError, ValueError):
+        made = found
+    if len(_thumbs) >= THUMBS_KEPT:
+        _thumbs.pop(next(iter(_thumbs)))
+    _thumbs[digest] = made
+    return made
 
 
 def caption(label: str) -> str:
@@ -338,7 +370,7 @@ const copied = async (chip) => {
     document.execCommand("copy"); area.remove(); }
   chip.classList.add("copied"); setTimeout(() => chip.classList.remove("copied"), 1200);
 };
-const show = (i) => { at = (i + group.length) % group.length; box.querySelector("img").src = group[at].src;
+const show = (i) => { at = (i + group.length) % group.length; box.querySelector("img").src = group[at].dataset.full || group[at].src;
   box.querySelector(".cap").textContent = (group[at].dataset.caption || "") + " " + (at + 1) + "/" + group.length; box.hidden = false; };
 document.addEventListener("click", async (ev) => {
   const thumb = ev.target.closest("img.thumb");
@@ -358,7 +390,7 @@ document.addEventListener("click", async (ev) => {
       ticket: ask.dataset.ticket, qid: q ? q.dataset.qid : "", text: field ? field.value : "" }) })
     .finally(() => { button.disabled = false; });
   reply.textContent = await sent.text();
-  if (sent.ok) { if (field) field.value = ""; again(); }
+  if (sent.ok) { if (field) field.value = ""; refreshAfter(button); }
 });
 document.addEventListener("keydown", (ev) => { if (box.hidden) return;
   if (ev.key === "ArrowRight") show(at + 1); else if (ev.key === "ArrowLeft") show(at - 1); else if (ev.key === "Escape") box.hidden = true; });

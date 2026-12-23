@@ -87,4 +87,7 @@ class TokenUsage(unittest.TestCase):
                 self.addCleanup(client.close)
                 client.request("GET", path)
                 self.assertEqual(client.getresponse().status, code)
-            render.assert_called_once_with(self.day, status_page.STYLE)
+            render.assert_called_once_with(self.day, status_page.STYLE, mock.ANY)
+            tabs = render.call_args.args[2]
+            self.assertIn('href="/#landed"', tabs)
+            self.assertIn('href="/usage" aria-selected="true"', tabs)

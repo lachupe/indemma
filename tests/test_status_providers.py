@@ -228,7 +228,7 @@ class Queue(unittest.TestCase):
         machine = dict(machine="arch", at=status_store.stamp(), jobs=[dict(name="check", minutes=3)],
                        sessions=[dict(id="abc", status="working", role="worker", topics=["Workflow"], observed_jobs=["check"])])
         data = dict(external=1, jobs=[], settings=dict(limit=1))
-        text = status_page.resources(dict(machines=[machine], workers=data), status_store.now())
+        text = "".join(status_page.worker_lines(dict(machines=[machine], workers=data), status_store.now()))
         self.assertIn("0 open · 1 active", text)
         self.assertIn("External worker · Workflow", text)
         self.assertIn("check · running 3m", text)

@@ -79,7 +79,7 @@ class Requests(unittest.TestCase):
             shown = status_landings.excerpt(text, "fix/a", TIP)
             self.assertIn("fix/a", shown)
             self.assertIn(shown, status_board.render(data, NOW))
-            self.assertIn("Named in a request, read it · 1", status_page.glass(data, NOW))
+            self.assertIn("Named in a request, read it · 1", status_page.landing_queue(data, NOW))
 
     def test_innocent_words_and_line_breaks_keep_a_hand_over_waiting_without_a_mark(self):
         for text in (f"PLEASE LAND fix/a @ {TIP}. The gate timed OUT twice, then passed.", f"Before the next bake PLEASE LAND fix/a @ {TIP}",
@@ -91,7 +91,7 @@ class Requests(unittest.TestCase):
         for words in ("only after the pictures", "once they pass", "when green", "but wait", "until noon", "on hold", "not yet", "only if green"):
             data = board(asked(3, f"PLEASE LAND fix/a @ {TIP}, {words}"))
             self.assertEqual(len(status_board.queue(data, NOW)["waiting"]), 1, words)
-            for shown in (status_board.render(data, NOW), status_page.glass(data, NOW)):
+            for shown in (status_board.render(data, NOW), status_page.landing_queue(data, NOW)):
                 self.assertIn("has a condition, read m3", shown, words)
         for text, marked in ((f"PLEASE LAND fix/a @ {TIP}. FIX.1. Not yet: the pictures are missing.", True),
                              (f"PLEASE LAND fix/a @ {TIP}. FIX.1. Gate passed. No bake. It counts memory after every task.", False)):
@@ -103,7 +103,7 @@ class Requests(unittest.TestCase):
         for taken in ((request,), (request, package), (package,)):
             for text in ("Please leave fix/a out", f"fix/a is now {TIP[:10]}", f"PLEASE LAND fix/a @ {OLD}"):
                 for shown in (status_board.render(board(*taken, asked(2, text, request=False)), NOW),
-                              status_page.glass(board(*taken, asked(2, text)), NOW)):
+                              status_page.landing_queue(board(*taken, asked(2, text)), NOW)):
                     self.assertIn(mark, shown, text)
             self.assertNotIn("later message", status_board.render(board(*taken, asked(2, f"PLEASE LAND fix/a @ {TIP}")), NOW))
             self.assertNotIn("later message", status_board.render(board(asked(6, "about fix/a"), *taken), NOW))
@@ -210,7 +210,7 @@ class Plan(unittest.TestCase):
     def test_a_planned_branch_waits_in_one_place_only(self):
         data = board(asked(5, f"PLEASE LAND fix/a @ {MID}"), planned(3, "p", ("fix/a", MID), bake=True, window="13:00"))
         self.assertEqual(status_board.queue(data, NOW)["waiting"], [])
-        text, page = status_board.render(data, NOW), status_page.glass(data, NOW)
+        text, page = status_board.render(data, NOW), status_page.landing_queue(data, NOW)
         for shown in (text, page):
             for expected in ("p · bake · 13:00 · 1 branch", "Caves", f"tip moved since: {TIP[:10]} (+1)"):
                 self.assertIn(expected, shown)
@@ -297,7 +297,7 @@ class NotHandedOver(unittest.TestCase):
         self.assertIn("Bake", left["fix/b"])
         self.assertIn("not pushed", left["fix/here"])
         self.assertIn("and 1 older", status_board.render(data, NOW))
-        self.assertIn("and 1 older", status_page.glass(data, NOW))
+        self.assertIn("and 1 older", status_page.landing_queue(data, NOW))
 
     def test_a_tip_inside_a_taken_commit_is_named_there(self):
         slices = (("fix/a", TIP), ("fix/part", OLD))
@@ -319,7 +319,7 @@ class Gate(unittest.TestCase):
         self.assertTrue(line.startswith("Landings closed · gate <freeze> · running p · next bake window "))
         self.assertTrue(line.endswith("send: branch @ SHA"))
         self.assertIn(line, status_board.render(data, NOW))
-        self.assertIn("gate &lt;freeze&gt;", status_page.glass(data, NOW))
+        self.assertIn("gate &lt;freeze&gt;", status_page.landing_queue(data, NOW))
 
 
 if __name__ == "__main__":

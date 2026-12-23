@@ -8,7 +8,7 @@ import status_store
 
 def requests(events):
     result = {}
-    for entry in status_messages.Messages(events).entries:
+    for entry in status_messages.threads_of(events).entries:
         action = entry.get("work_action")
         if (entry.get("actor") == "user" and entry.get("request") and entry.get("to") == "coordinator"
                 and action in ("topic", "next")):

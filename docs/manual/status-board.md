@@ -43,7 +43,7 @@ an unmanaged background server. `page --out=FILE` remains a static export. The d
 `GET /health` reports board process identity, latest synchronization and coordinator assignment/run state separately.
 Use `journalctl --user -u indemma-status.service` for errors. Failed synchronization leaves stored data readable.
 
-Each row under Landings and queue leads with what the job does now (baking with its bake step, testing, building,
+Each row under Waiting to land leads with what the job does now (baking with its bake step, testing, building,
 taking screenshots, waiting for a named package or queue), then its tickets with priority, track and short title,
 who runs it, how long it has run and how long such a job usually takes (past landings, packages with and without a
 bake). Branch, commit, job and command sit under the row's details. A ticket id anywhere on the page opens
@@ -100,14 +100,20 @@ For an actionable message, use `say --request --to=coordinator "…"`; a hand-ov
 request handled on the page. Only the sender, recipient, designated coordinator or user can resolve it. Older messages
 retain their meaning and history; the tool does not guess whether their text promises completion.
 
-The overview starts with what waits on you, then sessions and topics in short cards, then blockers and machines. Open a
-session card for its topic, output, tickets and a message field. **Blockers** lists five new ones; the rest and those
-marked seen are folded, and one returns to the top when its follow-up is blocked. Topics includes active tickets and
-Done / Archive; hover over a ticket in work for its worktree, branch and note.
+The overview holds four blocks (the user, 2026-12-23): machine health and usage, the topics being worked on (an
+inactive topic is only counted, with a link to Topics), the ticket states of fixes, perf, map edits and bake, and the
+session counts by machine and state (with the agents, unconfirmed and archived). A line above them says how much waits
+on you. There are no session cards and no blocker list: a blocker reaches the page only when it waits on the user's
+input, under **For you → Blocked on your input** (`status_overview.needs_user`: its text says it needs, waits on or
+asks for the user). Topics includes active tickets and Done / Archive; hover over a ticket in work for its worktree,
+branch and note.
 
 **Messages** holds the 15 latest conversations with their last two replies, and every conversation with an unread
 message. **Search and older messages** fetches the rest 30 at a time (`GET /messages?q=TEXT&show=N`); the page itself
-never carries the whole history. **For you** collects the tickets to look at and the questions to decide.
+never carries the whole history. **New message** opens the send form in a window over the board (Esc closes it, what
+you typed stays); **Reply** on an entry opens the same window as a reply. **For you** collects the questions from
+sessions, the tickets to look at, the questions to decide, the blockers that wait on your input and your priority
+requests. A click there refreshes that tab alone (`GET /foryou`, the tab's part and count as JSON), not the whole page.
 
 ## Focus on a topic
 
@@ -132,7 +138,7 @@ priorities appear first. Use P0–P3 on open tickets to request a priority chang
 selects one ticket across the board. It takes precedence over topic preferences. These are one-time
 requests. P0–P3 remain the controls for a lasting change to a ticket’s priority.
 
-**Overview → Your priorities** shows open requests and their blockers. Select a request to return to its topic. **Withdraw** removes the preference and
+**For you → Your priorities** shows open requests and their blockers. Select a request to return to its topic. **Withdraw** removes the preference and
 leaves jobs already running intact. Withdraw the existing next ticket before selecting a different one.
 The coordinator reports pickup or a blocker and verifies pickup before marking the request handled.
 Handling a request leaves ticket completion and landing checks to the usual workflow.
@@ -223,29 +229,30 @@ the backlog. Clicking on session opens up complete backlog." Each fact is read w
 - **backlog**: the open tickets (not closed) whose record `owner` names the session, and the open tickets of the tracks
   whose Who names it; by priority, then stage. No record field names a session, so the link is by name: lower case,
   without the words *session*, *track* and *the*; a Who cell splits at `;`, `,` and *and*, drops parentheses, and keeps
-  what follows a colon (`bake: Bake reshaping` names *Bake reshaping*). The text shows 3 and `+N more`; on the page the
-  card shows 3 and opens into the whole backlog, the last event, the note, the role and the folder.
+  what follows a colon (`bake: Bake reshaping` names *Bake reshaping*). The text shows 3 and `+N more`.
 - Anything not recorded reads `unknown`.
 
 Which sessions are listed: `beat` writes only the sessions whose working folder lies under a folder named `mume`,
 `mume3d*` or `indemma*` (`status_store.ours`), on every machine; the edit machine's other work stays off the board.
 Session and topic counts include working, waiting, blocked and idle sessions. A report expires after 30 minutes.
 A running job can confirm activity. A live provider process reporting idle remains idle on a fresh machine snapshot.
-Unconfirmed chats appear under Unconfirmed sessions and stay reachable from the message form.
+Unconfirmed chats are counted under the Overview's sessions and stay reachable from the message form.
 An offline session whose last sign of life (its session file's last update, or its latest event on the board) is more than 36
 hours old (`status_board.OFFLINE_HOURS`; the user: "Remove offline sessions or rather sessions offline for over 1.5 - 2
-days") is left out of the session cards, the text board and the send form's receivers; its messages stay in the threads.
+days") is left out of the session counts, the text board and the send form's receivers; its messages stay in the threads.
 
-The Issues count covers service failures, lost contact with a builder or recorded workload, current session and
-topic blockers, blocked investigations and outstanding tool alerts. Team waits (ticket requests between sessions,
-working sessions waiting on another step and design checks) stay off the Overview (the user, 2026-12-21: "Remove the
-“Team follow-up” from the overview"); they remain on their sessions, threads and topics. Decisions are under **Waits on you**. A silent edit machine with no recorded workload
+The attention list (`status_board.attention`) covers service failures, lost contact with a builder or recorded workload,
+current session and topic blockers, blocked investigations and outstanding tool alerts. The page shows only the ones
+that wait on the user's input, under **For you** (the user, 2026-12-23: "Remove blockers or may be rework it, move it to
+decisions and acceptance, but only if something really needs my input"); the rest stay in the terminal and the threads.
+Team waits (ticket requests between sessions, working sessions waiting on another step and design checks) stay off the
+page as before (the user, 2026-12-21). A silent edit machine with no recorded workload
 appears offline under Machines. The diagnostic `lost` command still lists silent machines. Handover notes stay
 on their topics.
 
 ## Respond to an alert
 
-Under **Overview → Blockers**, open a line and choose **Mark seen** to record that you saw it.
+Under **For you → Blocked on your input**, open a line and choose **Mark seen** to record that you saw it.
 It stays listed, folded, until the cause clears. This leaves the recipient’s inbox and the ticket state alone.
 A changed blocker comes back as new.
 
@@ -279,29 +286,33 @@ it in the default browser; the server keeps running after the command ends (its 
 
 The page is in tabs; the address keeps the tab (`/#communication`), and a reload stays on it.
 
-Wherever a ticket is listed (Acceptance, the ticket rows of waits on you, the session backlogs, the tickets of a track)
+Wherever a ticket is listed (For you, the tickets of a track or topic)
 it shows a `#goto ROOM` chip for each room it names, the first 3 and a count (a click copies the command for the game;
 the rooms are `tools/verify_tickets.py` `rooms_of`'s: the captured request's room, then the rooms of the title), and
 the ticket's pictures as thumbnails that open the same enlarged view (the request picture and the latest passed
-verification's, `finds.kept_names`). A session and the author of a message carry a tag for their machine, **laptop**
+verification's, `finds.kept_names`). A thumbnail is a small JPEG of the picture (`/pic/ID/N?thumb&v=…`,
+`status_accept.thumbnail`), the enlarged view loads the full picture; both carry the picture's version (`v`, from its
+name), so the browser keeps them and a refresh does not load them again. A session and the author of a message carry a tag for their machine, **laptop**
 for the edit machine and **arch** for the test machine (`status_board.MACHINE_TAGS`, by the machine's role); what you
 sent reads **you**.
 
 | Tab | Shows |
 |---|---|
-| Tickets and machines (default) | what waits on you (questions from sessions with an Answer button, and a link to the For you tab), the ticket counts by kind and phase, and a card per machine: load, memory, disk, slots and what occupies it |
-| Acceptance | each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk |
-| Communication | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; the form that sends as the user |
-| Landings | branches landed per day and the last landings with their changelog lines, beside the queue (waiting, in progress, landed) |
-| Tracks and topics | the tracks and topics of docs/plan/goals.md, each opening into active tickets on a 60-day line, a collapsible Done / Archive folder for finished tickets, and the session cards with their backlogs |
+| Overview (default) | how much waits on you; a card per machine (load, memory, disk, slot use); the topics being worked on; the ticket states of fixes, perf, map edits and bake; the sessions by machine and state |
+| Topics | the ticket table, the topics of docs/plan/goals.md by group, the ticket timelines and the focus view of each topic |
+| Messages | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; **New message** opens the send form in a window |
+| For you | questions from sessions (with an Answer button), each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk; the blockers that wait on your input; your priority requests |
+| Landings | the ticket table; one queue of everything waiting to land (planned packages, hand-overs, those waiting for a bake, oldest first); the three machines, each with its stats, its slots and what holds them, what runs on it now and what waits on it (jobs queued there and runs waiting for a Godot slot); then what landed, per day and as a list with marks (the machine it landed on, branches, tickets, how long the package took from its first start, how often it failed and was resumed, pictures); branch activity and coordinator runs folded below |
+
+**Token usage** and **Play tests** are pages of their own. Token usage carries the same tabs (each opens that tab of
+the board) and **← Back to the board**, which returns to the tab you came from.
 
 Every track and topic has a Done / Archive folder, including when empty. Tickets whose record on main is `done` or
 `superseded` appear there automatically; reopening a record returns it to the active list. The totals and progress bar
 include both lists. A landed branch alone does not close a ticket; verification and acceptance still follow the record's
 existing rules. This folder groups the view, without moving or copying ticket files.
 
-Priority: every ticket row (session backlogs, the tickets of a track or topic, Acceptance, the ticket rows of waits on
-you) shows P0 P1 P2 P3 with the record's priority pressed. A click writes one `priority` event as the user, addressed to
+Priority: every ticket row (the tickets of a track or topic, For you) shows P0 P1 P2 P3 with the record's priority pressed. A click writes one `priority` event as the user, addressed to
 the ticket's owner (the coordinator when it has none), which the owner reads with `tools/status.py answers`; the asked
 priority is marked *pending* at once. The record stays the only source: a session runs `tools/status.py priorities
 --apply`, which writes each pending request through `tools/task_index.py set ID --priority=PN`, published on the records
@@ -309,10 +320,6 @@ branch at once (ADR 0400). The mark stays while the record on the records branch
 goes once the write moved it (to the asked priority or, by a later call, another);
 a click on the record's own priority takes a pending request back. Pick order follows the record: `task_index.py list`
 and each session's backlog sort by it.
-
-Quick message: each session card has a one-line box; Enter or Send posts a plain message (not a question) to that
-session through the same path as the form below, and "sent" shows beside it. No answer is needed; the session's waiter
-wakes it within about a minute (see "Waking a session").
 
 Sending: the form takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
 topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option, **You decide** and **Already decided** (you answered it elsewhere; the asker looks up your answer), each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
@@ -324,7 +331,7 @@ yet also write a results file for `tools/accept.py apply`, the one path that cha
 
 ### A session's output
 
-**Output** on a session card opens, in a new tab, `/session/<id>` (`tools/status_transcript.py`): the recent part of
+A session's name marked *(transcript)* (in the Landings queue and on the machines) opens, in a new tab, `/session/<id>` (`tools/status_transcript.py`): the recent part of
 that Claude Code session's transcript, the last 200 entries, newest at the bottom: your prompts, Claude's replies, a
 message another session sent it, and each tool call as one folded line (name and a short input; a click shows the
 result, cut at 800 characters). Thinking, signatures, hooks, system reminders and subagent work are not shown. The view

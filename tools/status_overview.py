@@ -62,7 +62,7 @@ def topic_activity(board, row, compact=False):
     signals = set()
     if questions:
         signals.add("decision")
-        lines.append(f'<a href="#waits-on-you">Answer on Overview</a> · {e(status_board.brief(questions[0]["text"], 140))}')
+        lines.append(f'<a href="#waits-on-you">Answer on For you</a> · {e(status_board.brief(questions[0]["text"], 140))}')
     if decisions:
         signals.add("decision")
         lines.append(f'<a href="#accept">Review or decide</a> · {e(", ".join(decisions))}')
@@ -154,12 +154,15 @@ def topic_card(board, row, now, scope, group, signals, live):
 def topics(board: dict, now, compact: bool = False, live: bool = False) -> str:
     scope = "summary" if compact else "topics"
     groups = {name: [] for name in GROUPS}
+    resting = 0
     for row in status_board.topic_reports(board, now):
         group, signals = topic_activity(board, row, compact)
-        if compact and row["level"] != "goal" and group == "inactive":
+        if compact and group == "inactive":
+            resting += 1
             continue
         groups[group].append(topic_card(board, row, now, scope, group, signals, live))
-    out = [f'<section id="{scope}-reports"><h2>{"Topic progress" if compact else "Topics"}</h2>']
+    rest = f'<a href="#topics" class="dim">{resting} inactive on the Topics tab</a>' if compact and resting else ""
+    out = [f'<section id="{scope}-reports"><div class="section-head"><h2>{"Topics being worked on" if compact else "Topics"}</h2>{rest}</div>']
     if not compact:
         out.append('<div class="topic-jumps">')
         for group, cards in groups.items():
@@ -172,17 +175,11 @@ def topics(board: dict, now, compact: bool = False, live: bool = False) -> str:
                 out.append(f'<h3 id="topics-{group}">{GROUPS[group]} · {len(cards)}</h3>')
             out.append('<div class="topic-grid">' + "".join(cards) + '</div>')
     if not any(groups.values()):
-        out.append('<p class="dim">No topics have been registered.</p>')
+        out.append('<p class="dim">No topic is being worked on right now.</p>' if resting else '<p class="dim">No topics have been registered.</p>')
     return "".join(out) + '</section>'
 
 
-def pulse(board: dict, now, decisions: int) -> str:
-    sessions = status_board.current_sessions(status_board.sessions_of(board, now))
-    working = sum(s["status"] == "working" for s in sessions)
-    found = status_board.queue(board, now)
-    waiting = sum(len(found[part]) for part in status_board.WAITING_PARTS)
-    waiting += sum(len(package["rows"]) for package in status_board.where(board, now)["plan"])
-    issues = [i for i in status_board.attention(board, now) if not i.get("team")]
+def service_line(board: dict, now, decisions: int) -> str:
     service = board.get("service", {})
     state = service.get("state", "unmanaged")
     service_label = {"online": "Online", "starting": "Starting", "degraded": "Sync delayed", "offline": "Stopped",
@@ -191,12 +188,46 @@ def pulse(board: dict, now, decisions: int) -> str:
     dispatch = ("automatic, " + coordinator.get("state", "idle")) if coordinator.get("enabled") else "manual"
     sync = service.get("last_sync")
     sync_label = status_board.relative(status_store.moment(sync), now) if sync else "not confirmed"
-    return ('<section id="project-pulse"><div class="pulse-grid">'
-            f'<a href="#sessions"><strong>{len(sessions)}</strong> sessions · {working} working</a>'
-            f'<a href="#waits-on-you"><strong>{decisions}</strong> for you</a>'
-            f'<a href="#issues"><strong>{len(issues)}</strong> issues</a>'
-            f'<a href="#landing"><strong>{waiting}</strong> waiting to land</a></div>'
-            f'<p class="service-line">Board {e(service_label.lower())}, synced {e(sync_label)} · Coordinator {e(dispatch)}</p></section>')
+    wanted = (f'<a class="wants-you" href="#acceptance"><strong>{decisions}</strong> for you to check or decide</a>' if decisions
+              else '<span class="dim">Nothing waits on you</span>')
+    return (f'<section id="project-pulse"><p class="service-line">{wanted} · Board {e(service_label.lower())}, '
+            f'synced {e(sync_label)} · Coordinator {e(dispatch)}</p></section>')
+
+
+SESSION_STATES = ("working", "waiting", "blocked", "idle")
+
+
+def session_stats(board: dict, now) -> str:
+    found = status_board.sessions_of(board, now)
+    current = status_board.current_sessions(found)
+    places = sorted({one["place"] for one in current}) or ["—"]
+    table = {place: dict.fromkeys(SESSION_STATES, 0) for place in places}
+    agents: dict[str, int] = {}
+    for one in current:
+        state = one.get("status", "idle")
+        table[one["place"]][state if state in SESSION_STATES else "idle"] += 1
+        agent = status_board.session_agent(one).split(" · ")[0] or "unknown agent"
+        agents[agent] = agents.get(agent, 0) + 1
+    head = "".join(f'<th scope="col" class="number">{e(state.capitalize())}</th>' for state in SESSION_STATES)
+    rows = "".join(f'<tr><th scope="row">{e(place)}</th>' + "".join(f'<td class="number">{counts[state]}</td>' for state in SESSION_STATES)
+                   + f'<td class="number"><b>{sum(counts.values())}</b></td></tr>' for place, counts in table.items())
+    total = "".join(f'<td class="number"><b>{sum(row[state] for row in table.values())}</b></td>' for state in SESSION_STATES)
+    unknown = sum(one.get("status") == "unknown" for one in found)
+    closed = sum(one.get("status") == "closed" for one in found)
+    by_agent = " · ".join(f"{e(name)} {count}" for name, count in sorted(agents.items(), key=lambda pair: -pair[1]))
+    return (f'<section id="session-stats"><div class="section-head"><h2>Sessions</h2>'
+            f'<span class="dim">{len(current)} open · {sum(one.get("status") == "working" for one in current)} working</span></div>'
+            '<div class="table-wrap"><table aria-label="Sessions by machine and state"><thead><tr><th scope="col">Machine</th>'
+            f'{head}<th scope="col" class="number">Open</th></tr></thead><tbody>{rows}'
+            f'<tr class="total"><th scope="row">All</th>{total}<td class="number"><b>{len(current)}</b></td></tr></tbody></table></div>'
+            f'<p class="dim">{by_agent or "No session reports"} · {unknown} unconfirmed · {closed} archived</p></section>')
+
+
+NEEDS_USER = re.compile(r"\b(?:needs?|waiting on|waits? (?:on|for)|asks?|for)\s+(?:a\s+|the\s+)?user(?:'s)?\b|^\s*user\s*:", re.I)
+
+
+def needs_user(issue: dict) -> bool:
+    return bool(NEEDS_USER.search(issue.get("text", "")))
 
 
 def issue_card(issue: dict, targets: dict, live: bool) -> str:
@@ -224,15 +255,19 @@ def issue_card(issue: dict, targets: dict, live: bool) -> str:
     return "".join(out) + "</details>"
 
 
-def issues(board: dict, now, live: bool = False) -> str:
+def user_blockers(board: dict, now) -> list[dict]:
+    return [issue for issue in status_board.attention(board, now) if needs_user(issue)]
+
+
+def issues(board: dict, now, live: bool = False, found: list[dict] | None = None) -> str:
     def seen(issue):
         return issue["acknowledged"] and ((issue.get("assignment") or {}).get("resolution") or {}).get("state") != "blocked"
 
-    found = sorted((i for i in status_board.attention(board, now) if not i.get("team")), key=lambda i: 2 if seen(i) else 0 if i["acknowledged"] else 1)
-    fresh = [i for i in found if not seen(i)]
-    out = [f'<section id="issues"><div class="section-head"><h2>Blockers</h2><span class="dim">{len(fresh)} new · {len(found)} open</span></div>']
+    found = sorted(user_blockers(board, now) if found is None else found, key=lambda i: 2 if seen(i) else 0 if i["acknowledged"] else 1)
     if not found:
-        out.append('<p class="dim">None reported.</p>')
+        return ""
+    fresh = [i for i in found if not seen(i)]
+    out = [f'<section id="issues"><div class="section-head"><h2>Blocked on your input</h2><span class="dim">{len(fresh)} new · {len(found)} open</span></div>']
     targets = status_board.alert_targets(board, now) if live else {}
     cards = [issue_card(issue, targets, live) for issue in found]
     first = min(len(fresh), ISSUES_SHOWN)

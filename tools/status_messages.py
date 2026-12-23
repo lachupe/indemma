@@ -7,6 +7,10 @@ import uuid
 
 import status_store
 
+if str(status_store.ROOT) not in sys.path:
+    sys.path.insert(0, str(status_store.ROOT))
+from bake.shared import code_ran  # noqa: E402
+
 EVERYONE = "all"
 USER = "user"
 ANSWERS = {"answered": "ANSWER", "delegated": "YOU DECIDE", "verdict": "VERDICT", "priority": "PRIORITY"}
@@ -297,9 +301,14 @@ def user(machine: str | None = None) -> dict:
     return me([], {"session": "", "name": ""}, machine)
 
 
+@code_ran.memo(4, key=lambda events: (id(events), len(events)))
+def threads_of(events: list[dict]) -> Messages:
+    return Messages(events)
+
+
 def unread_for_user(events: list[dict], now: datetime.datetime) -> list[dict]:
     who = user()
-    return [m for m in Messages(events).unread(who, now) if recipient(m) != who["machine"].casefold()]
+    return [m for m in threads_of(events).unread(who, now) if recipient(m) != who["machine"].casefold()]
 
 
 def answers_of(messages: list[dict]) -> list[dict]:
@@ -307,12 +316,12 @@ def answers_of(messages: list[dict]) -> list[dict]:
 
 
 def unread(events: list[dict], who: dict, now: datetime.datetime, days: float = WINDOW_DAYS) -> list[dict]:
-    return Messages(events).unread(who, now, days)
+    return threads_of(events).unread(who, now, days)
 
 
 def unanswered(events: list[dict], now: datetime.datetime, minutes: float = UNANSWERED_MINUTES) -> list[dict]:
     late = now - datetime.timedelta(minutes=minutes)
-    return [e for e in Messages(events).entries if e["kind"] == "message" and recipient(e) not in ("", EVERYONE)
+    return [e for e in threads_of(events).entries if e["kind"] == "message" and recipient(e) not in ("", EVERYONE)
             and ("answer" not in e if e.get("type") == "question" else not acked(e))
             and status_store.moment(e["at"]) <= late]
 

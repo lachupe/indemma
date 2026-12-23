@@ -202,6 +202,19 @@ class Pictures(unittest.TestCase):
             self.assertIsNone(status_accept.picture_name(records, ident, number))
 
 
+class Thumbnails(unittest.TestCase):
+    def test_a_thumbnail_is_a_small_jpeg_and_bytes_that_are_no_picture_stay_as_they_are(self):
+        from PIL import Image
+        import io
+        made = io.BytesIO()
+        Image.new("RGB", (1920, 1080), (40, 90, 160)).save(made, "PNG")
+        data, kind = status_accept.thumbnail((made.getvalue(), "image/png"))
+        self.assertEqual(kind, "image/jpeg")
+        with Image.open(io.BytesIO(data)) as small:
+            self.assertLessEqual(max(small.size), status_accept.THUMB_PIXELS)
+        self.assertEqual(status_accept.thumbnail((b"IMG", "image/webp")), (b"IMG", "image/webp"))
+
+
 class Collect(unittest.TestCase):
     def test_a_user_ticket_brings_its_pictures_and_a_question_its_recommendation(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -241,7 +254,8 @@ class Drawn(unittest.TestCase):
         text = status_page.page(self.board(), NOW, token="t0k")
         self.assertEqual(text.count('class="thumb"'), 2)
         self.assertIn('data-group="FIX.9"', text)
-        self.assertIn('src="/pic/FIX.9/1"', text)
+        self.assertIn('src="/pic/FIX.9/1?thumb&amp;v=', text)
+        self.assertIn('data-full="/pic/FIX.9/1?v=', text)
 
     def test_the_buttons_are_there_with_a_token_and_missing_without(self):
         live = status_page.page(self.board(), NOW, token="t0k")
@@ -387,6 +401,19 @@ class Served(unittest.TestCase):
         self.assertEqual(get("/pic/FIX.9/1")[0], 404)
         self.assertEqual(get("/pic/FIX.9/../../etc/passwd")[0], 404)
         self.assertEqual(get("/pic/FIX.1/0")[0], 404)
+
+    def test_a_picture_named_by_its_version_is_kept_by_the_browser_and_a_stale_version_is_not_served(self):
+        version = status_accept.version("finds/after-pictures/FIX.9/a.webp")
+        for path, status, kept in ((f"/pic/FIX.9/0?v={version}", 200, True), (f"/pic/FIX.9/0?thumb&v={version}", 200, True),
+                                   ("/pic/FIX.9/0", 200, False), ("/pic/FIX.9/0?v=000000000000", 404, False)):
+            connection = http.client.HTTPConnection("127.0.0.1", self.port)
+            connection.request("GET", path)
+            reply = connection.getresponse()
+            reply.read()
+            connection.close()
+            self.assertEqual(reply.status, status, path)
+            if status == 200:
+                self.assertEqual("immutable" in reply.getheader("Cache-Control"), kept, path)
 
     def test_the_server_listens_on_the_loopback_alone_by_default(self):
         self.assertEqual(status_page.BIND, "127.0.0.1")

@@ -655,7 +655,7 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
         if latest.get("kind") == "topic" and (reason := blocker(latest)):
             found.append({"source": "topic:" + report["name"] + latest["at"], "title": report["name"], "text": reason})
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
-    messages = status_messages.Messages(board["events"])
+    messages = status_messages.threads_of(board["events"])
     for entry in messages.pending_requests():
         if entry.get("resolution", {}).get("state") == "blocked" and not entry.get("reconciliation"):
             issue = request_summary(entry)
@@ -1105,7 +1105,7 @@ def topics_of(events: list[dict]) -> dict[str, dict]:
 
 def notes_of(events: list[dict]) -> dict[str, list[dict]]:
     found: dict[str, list[dict]] = {}
-    for event in reversed(status_messages.Messages(events).reports()):
+    for event in reversed(status_messages.threads_of(events).reports()):
         if event["kind"] == "note" and event.get("topic") and event.get("actor") != "tool":
             found.setdefault(event["topic"], []).append(event)
     return found
@@ -1167,7 +1167,7 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
     out += [f"  NOTE: {note}" for note in board["notes"]]
     waits = waits_on_user(board["records"])
     out.append("\n== waits on you")
-    questions = [e for e in status_messages.Messages(board["events"]).open_questions()
+    questions = [e for e in status_messages.threads_of(board["events"]).open_questions()
                  if status_messages.waits_on_user(e)]
     out.append(f"  communication questions: {len(questions)}")
     for question in questions[:rows]:
