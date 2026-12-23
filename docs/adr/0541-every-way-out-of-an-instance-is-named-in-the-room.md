@@ -11,7 +11,8 @@ stand in that room, in every instance: "Yes, please."
 Three requests said a way out of an instance was not marked inside. A way with no door flag gets no door look.
 
 ## Decision
-In every instance, each way to a room of the world carries a small "→ name of the room outside" label at its opening, shown
+In every instance, each way to a room of the world, or of a place the instance stands in (a dungeon under a town that is
+itself drawn on its own), carries a small "→ name of the room outside" label at its opening, shown
 only in the player's own room. With Discovery mode on, it shows only once the room outside has been visited, and never for a
 secret way not yet found (0011).
 
