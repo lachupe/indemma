@@ -218,3 +218,7 @@ Landed on main 4b3e586670, 2026-12-23. Ticket stays open: PERF.18 for its GPU ba
 ## Note 2026-12-23
 
 The user, 2026-12-23 about 14:05, relayed by Performance: 'Pull in the shader session, it seems we still lack proper shader pre-compilation'. Laptop (Intel ARL, Mobile, main 0206afb274): first cold start stopped at the 300 s cap with 144 of 287 kinds shown, then 16 SURFACE compiles in play; second start 287 of 287, none, specializations 246 to 521 while walking; terrain_land 67 s wall, 189 s CPU, +750 MB for 5 pipelines. Split agreed: Performance times the versions, Shaders owns the fix in terrain_body.gdshaderinc and the warm-up's gaps.
+
+## Note 2026-12-23
+
+The user, 2026-12-23 about 14:40, verbatim: 'We have to make sure issues like todays test do not happen anymore, when I had to recompile shaders during play'. This is the acceptance now: after the world opens, no shader the picture waits for is compiled in play, on a cold start too.
