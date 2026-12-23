@@ -37,6 +37,9 @@ Note: Accepted (merges accepted decisions; no new decision).
 **Limits** (from 0132)
 - E12 (a mouth's land moves no point of another room's stand area or walk) and E21 (a pocket's rim steps at most the face height of its
   look, `mouth_land.rim_most()`) are hard verify rules. No hand or water seat bypasses them.
+- 2026-12-23 (FIX.1382, the map-edit round's reading of E12): a one-way fall from a bank into the mouth's own room is no walk under E12.
+  The fall's source room's stand area stays protected, and `moved_others` does not count the fall's strip. A pair of rooms with any
+  other way between them keeps its walk.
 - Within them prefer seats well inside the range, accept near the top, else a shallower pocket, else unlaid: the small rock, or at water the
   waterline rock.
 
