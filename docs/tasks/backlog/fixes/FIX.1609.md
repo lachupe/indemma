@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance"
 verification: {"measurement": "After the world opens on the laptop, fill.room_tiles holds no frame over 20 ms and the main thread waits on no worker group"}
 topic_plan: "self"
 fast_check: "tests/fill_facts_wait_smoke.gd"
 deep_check: "the frames of the next play session on the laptop"
+implementers: ["07c3dd08-f294-4b79-8931-6232011552d1", "Performance"]
+stage: "handed-over"
+branch: "fix/wall-facts-wait-1223@8fe9f49858"
+worktree: "mume3d-wall-facts"
+stage_note: "Handed to the coordinator 2026-12-23."
+assignment: {"session": "07c3dd08-f294-4b79-8931-6232011552d1", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-wall-facts", "branch": "fix/wall-facts-wait-1223@8fe9f49858", "started": "2026-12-23T21:14:47Z"}
 ---
 
 # FIX.1609 — The game freezes after the world opens: the main loop waits for the wall facts' worker group
