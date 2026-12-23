@@ -36,6 +36,7 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	var baked: Dictionary = SettleRead.legend_house(catalogue.layout, StringName(str(record.get("id", ""))))
 	var culture: String = str(baked.get("culture", ""))
 	var kit: String = str(baked.get("kit", ""))
+	var look: String = str(baked.get("look", ""))
 	var colours: Array = Palette.for_room(street)
 	var tint: Color = colours[0]
 	var saturation: float = float(colours[1])
@@ -67,7 +68,9 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 		for segment: Dictionary in CaveKit.segments(door, "gate" if door else ""):
 			if bool(segment.get("single", false)):
 				continue
-			var mesh: Mesh = CaveKit.mesh(str(segment["piece"]), family, kit, "%s:%d:%s" % [entrance, side, str(segment["offset"])])
+			var piece: String = str(segment["piece"])
+			var mesh: Mesh = WallPieces.mesh(piece, look) if not look.is_empty() \
+				else CaveKit.mesh(piece, family, kit, "%s:%d:%s" % [entrance, side, str(segment["offset"])])
 			if mesh == null:
 				continue
 			var node := MeshInstance3D.new()
@@ -76,8 +79,9 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 			node.rotation = Vector3(0.0, CaveKit.facing(normal), 0.0)
 			node.scale = Vector3(float(segment["scale"]), 1.0, CaveKit.FACE_DEPTH)
 			var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
-			node.material_override = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
-				WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else saturation)
+			node.material_override = WallPieces.material(look, tint, saturation) if not look.is_empty() and not WallPieces.is_model(mesh) \
+				else Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
+					WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else saturation)
 			node.set_meta("opaque_material", node.material_override)
 			house.add_child(node)
 	# Without the pack: the closed building's plain walls, as a vacated cell's (MapWindow.build_mass()).

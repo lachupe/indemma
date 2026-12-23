@@ -12,11 +12,11 @@ from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
 
 
 class Catalogue:
-    def __init__(self, terrains):
-        self.terrains = terrains
+    def __init__(self, terrains, words):
+        self.said = {"terrain": terrains, "description": words}
 
     def field(self, rid, name, fallback):
-        return self.terrains.get(rid, fallback) if name == "terrain" else fallback
+        return self.said.get(name, {}).get(rid, fallback)
 
 
 class Sky:
@@ -28,8 +28,11 @@ class Sky:
 
 
 class People:
+    def __init__(self, culture=""):
+        self.culture = culture
+
     def kit_culture(self, rid):
-        return ""
+        return self.culture
 
 
 class Layout:
@@ -59,10 +62,10 @@ class Layout:
 
 
 class World:
-    def __init__(self, patches, houses=(), spaces=None, terrains=None, skies=None, hand=None):
+    def __init__(self, patches, houses=(), spaces=None, terrains=None, skies=None, hand=None, words=None):
         self.patches = patches
         self.overlay = types.SimpleNamespace(data={"rooms": hand or {}})
-        self.catalogue = Catalogue(terrains or {r: "INDOORS" for r in patches})
+        self.catalogue = Catalogue(terrains or {r: "INDOORS" for r in patches}, words or {})
         self.sky = Sky(skies or {r: "roofed" for r in patches})
         self.people = People()
         self.layout = Layout(houses, spaces or {})
@@ -164,11 +167,16 @@ def says(walls, tone="", how="desc"):
     return {"wall_kit": "elven", "materials": {"walls": walls, "how": {"walls": how}, **({"tone": tone} if tone else {})}}
 
 
+def wooden(walls="timber", how="stated"):
+    return dict(says(walls, how=how), wall_kit="")
+
+
 class APlaceWearsItsOwnKit(unittest.TestCase):
     def kits(self, patches, space="space:town", round_it=(), inside="", **more):
         table = dict(PLACES, kits=dict(PLACES["kits"], white={"base": "worked", **({"inside": inside} if inside else {})}))
         w = World(patches, spaces={space: tuple(patches)}, **more)
         w.layout.around = {space: round_it}
+        w.people = People("elven")
         with mock.patch.object(wall_kits, "table", lambda: table):
             return {rid: got[:2] for rid, got in worn(w).items()}
 
@@ -195,7 +203,43 @@ class APlaceWearsItsOwnKit(unittest.TestCase):
             self.assertEqual(self.kits({"1": says(walls, tone, how)})["1"][0], "white", walls)
 
     def test_wood_inside_is_the_lining_of_a_kit_that_has_one(self):
-        self.assertEqual(self.kits({"1": says("timber")}, inside="panel")["1"], ("white", ""))
+        self.assertEqual(self.kits({"1": wooden()}, inside="panel")["1"], ("white", ""))
+
+    def test_a_home_its_own_words_say_is_built_of_wood_wears_wood_outside(self):
+        for walls, words in (("timber", "The cottage itself is made of wooden beams, laid one on\nthe other."),
+                             ("timber", "Light coloured planks of pinewood form a small home."), ("timber", "This chamber is made\nout of wood."),
+                             ("timber", "This room has walls crafted of oak."), ("timber", "A huge hall which is built of dark oak."),
+                             ("living_wood", "All walls and the roof here seem to be one single, thick bush.")):
+            self.assertEqual(self.kits({"1": wooden(walls)}, inside="panel", words={"1": words})["1"], ("", "timber"), words)
+
+    def test_panels_growth_a_colour_and_furniture_are_no_wooden_house(self):
+        for words in ("The walls are plain wooden panels.", "Oak panelling lines the walls.", "The walls are made of polished oak panels.",
+                      "Fragrant woods panel the walls.", "The walls have been overtaken by plants and vines.",
+                      "The walls still show the colour of the wood that was used to build the house.",
+                      "A room with a table made of oak.", "The house was built of stone, with thick oaken doors."):
+            self.assertEqual(self.kits({"1": wooden()}, inside="panel", words={"1": words})["1"], ("white", ""), words)
+
+    def test_the_words_alone_build_no_wooden_house_where_the_wood_is_derived_or_another_material_stands(self):
+        words = {"1": "The house is made of wood."}
+        self.assertEqual(self.kits({"1": wooden(how="building")}, inside="panel", words=words)["1"], ("white", ""))
+        self.assertEqual(self.kits({"1": says("marble")}, inside="panel", words=words)["1"], ("white", ""))
+
+    def test_more_than_half_of_a_house_says_so_or_none_of_it_turns(self):
+        said = "This room is made of wood."
+        rooms = {"1": wooden(), "2": wooden(), "3": wooden(how="building")}
+        for speakers, worn_by_all in ((("1",), ("white", "")), (("2",), ("white", "")), (("1", "2"), ("", "timber"))):
+            for houses in ([("1", "2", "3")], []):
+                got = self.kits(rooms, inside="panel", houses=houses, words=dict.fromkeys(speakers, said))
+                self.assertEqual(set(got.values()), {worn_by_all}, (speakers, houses))
+
+    def test_a_room_of_a_larger_building_is_no_home_whatever_its_words(self):
+        said = {"1": "This room is made of wood."}
+        self.assertEqual(self.kits({"1": wooden()}, inside="panel", words=said, terrains={"1": "CITY"})["1"], ("white", ""))
+
+    def test_one_wooden_room_does_not_turn_a_white_house(self):
+        got = self.kits({"1": wooden(), "2": says("marble"), "3": says("marble")}, inside="panel", houses=[("1", "2", "3")],
+                        words={"1": "This room is made of wood."})
+        self.assertEqual(set(got.values()), {("white", "")})
 
     def test_a_hands_kit_an_open_room_and_hewn_rock_stay(self):
         self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, hand={"1": {"wall_kit": "elven"}})["1"][0], "elven_house")
