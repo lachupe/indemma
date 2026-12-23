@@ -92,3 +92,7 @@ Review of 274a1d1df4: the fixed-floor rule (kind aloft) is cleared; HOLD because
 ## Note 2026-12-24
 
 Acceptance, corrected wording: land goes from under 26 of the 44 rooms; the other 18 are drawn in their own space. At 7c36e557ef the two trunks stand on the ground, their way in at the deck's height; in review.
+
+## Note 2026-12-24
+
+House kit, 2026-12-24 (55d8243e5fdd): no conflict; land after feat/house-kit-all-1223, and write the code ledger in tools/found_gd/layout/rules_hash.gd again after merging it.
