@@ -12,23 +12,21 @@ verification: {}
 # FIX.1551 — Three baked walls miss their stretch by 1.1 to 1.6 cm (117677, 117725, 1699 north); room_windows_smoke names them until the cure is baked
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23 11:16, on whether bake2 may land with this red: 'Land now'; the cure is for the next bake.
+Outcome: 117677, 117725 and 1699 north meet their stretch within the one limit of rooms.meet, and room_windows_smoke names no exception.
+Depends on: none
+Constraints: none beyond AGENTS.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: rooms.meet (b1e7e53236)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 1699 north is measured with rooms.meet, as the two Bree pairs were.
+- The three walls meet their stretch, and their entries leave room_windows_smoke.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `room_windows_smoke` on the baked world; a Python test on the made-up shape of 1699 north.
 
 ## Decisions and evidence
 

@@ -12,23 +12,22 @@ verification: {}
 # FIX.1451 — 68 Moria road rooms whose words name rock or no floor keep cart ruts
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user; Big Stabilization, 2026-12-22, evidence below.
+Outcome: A ROAD room whose floor words name rock, or no floor at all, gets no cart ruts. A room whose words name tracks keeps them (38060 'cart tracks in the stone floor'). Laid stone floors stay as FIX.1408 left them.
+Depends on: none
+Constraints: none beyond AGENTS.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the floor words (room.floor_words); find the row with tools/facts.py who
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The 68 listed ROAD rooms are counted again on today's data; those whose words name no track get no ruts.
+- 38060 keeps its ruts.
+- 37225, 37229 and 37230 (Azaghal's Way) have no joint of flags against ruts.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A Python test on made-up rooms: rock words, no floor words, words that name tracks.
 
 ## Decisions and evidence
 

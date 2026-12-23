@@ -12,23 +12,21 @@ verification: {}
 # FIX.1452 — Wet land beside 11897 is drawn as open river (11904, 11906, 11907, 11892, 12588, 1057, 101607, 118834)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user; from FIX.1347's advice, Big Stabilization, 2026-12-22.
+Outcome: A room whose words say marsh or wet ground is drawn as marsh, not as open river: 11904, 11906, 11907, 11892, 12588, 1057, 101607, 118834. Rooms dry by their words are FIX.1347's.
+Depends on: none
+Constraints: none beyond AGENTS.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: marshiness in the water plan; find the row with tools/facts.py who
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each of the eight rooms is read against its own words; those that say marsh or wet ground get it.
+- A room whose words say river, stream or open water does not change; the count of changed rooms is given with their words.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A Python test on made-up rooms: marsh words beside a river, river words, no words.
 
 ## Decisions and evidence
 
