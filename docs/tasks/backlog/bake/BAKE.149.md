@@ -51,3 +51,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then fix; a fresh reviewer checks the record first (ADR 0371)
 Blockers / unverified: see the evidence
+
+## Note 2026-12-23
+
+2026-12-23, the user: 'Room tiles - research, why they are remade. ... make sure to tighten down things, that may trigger this recalculation.' Found: bake/room_tiles/produce.py proof() makes one global key of the code (124 GDScript files), the tables and the sums of every whole world file step 8t reads except rooms.var (bake/recipe.py:173 ROOM_TILES_READS, 28 files); any of them moved = all 70,866 families. bake2: 05:16 and 10:12 both global; the second changed 296 packed tiles.
