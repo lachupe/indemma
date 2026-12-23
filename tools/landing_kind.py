@@ -96,15 +96,13 @@ def bake_kinds(root: Path = ROOT):
     return kind
 
 
-def decide(rows: list[tuple[str, bool]], needs_bake: str = "", branch: str = "", bake_kind=None,
+def decide(rows: list[tuple[str, bool]], needs_bake: str = "", bake_kind=None,
            rule_files: set[str] | frozenset = frozenset()) -> dict:
     bake_kind = bake_kind or (lambda path: "not")
     paths = [path for path, _ in rows]
     code = [path for path, link in rows if not is_text(path, link)]
     alone = [path for path in paths if is_landing_tool(path)]
     pipeline = [path for path in paths if path in PIPELINE or path in rule_files]
-    if any(path.startswith("bake/") for path in code) and not any(bake_kind(path) == "bake" and not path.startswith("bake/") for path in code):
-        pipeline.append("bake code alone, no table or file it reads (a speed change: the output must stay the same)")
     baked = [path for path in code if bake_kind(path) in ("bake", "godot") or path.startswith("bake/")]
     if pipeline:
         kind, why = FULL, f"bake pipeline or found's rules (rides once reviewed, ADR 0524): {', '.join(pipeline[:3])}"
@@ -143,7 +141,7 @@ def of_branch(root: Path, sha: str, branch: str = "", base: str = "origin/main")
         diff = subprocess.run(["git", "diff", "--raw", "--no-renames", start, tip], cwd=root, capture_output=True, text=True) if start else None
         if diff is None or diff.returncode != 0:
             return {"kind": "", "label": "unknown", "why": f"no diff of {sha} against {base}", "alone": False, "bake": False}
-        KNOWN[key] = decide(changed_rows(diff.stdout.strip()), gate_needs(root, tip), branch, bake_kinds(root), rules(root))
+        KNOWN[key] = decide(changed_rows(diff.stdout.strip()), gate_needs(root, tip), bake_kinds(root), rules(root))
     return KNOWN[key]
 
 

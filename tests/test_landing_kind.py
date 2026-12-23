@@ -32,8 +32,8 @@ def bake_inputs(path: str) -> str:
 
 
 class Decide(unittest.TestCase):
-    def kind(self, changed, needs="", branch="feat/x", rule_files=frozenset()):
-        return landing_kind.decide(changed, needs, branch, bake_inputs, rule_files)
+    def kind(self, changed, needs="", rule_files=frozenset()):
+        return landing_kind.decide(changed, needs, bake_inputs, rule_files)
 
     def test_text_alone_is_docs_only(self):
         for changed in (rows("README.md", "docs/a.txt"), [], [(".agents/skills/x", True)]):
@@ -46,7 +46,7 @@ class Decide(unittest.TestCase):
 
     def test_a_bake_input_the_godot_reach_code_under_bake_or_the_gate_says_needs_bake(self):
         for changed, needs in ((rows("data/world/rooms.json"), ""), (rows("src/shared/map/reach.gd"), ""),
-                               (rows("bake/ways/kinds.py", "data/world/rooms.json"), ""), (rows("tools/x.py"), "data/world")):
+                               (rows("bake/ways/kinds.py"), ""), (rows("tools/x.py"), "data/world")):
             found = self.kind(changed, needs)
             self.assertEqual((found["kind"], found["label"], found["bake"]), (landing_kind.BAKE, "needs bake", True), changed)
 
@@ -57,23 +57,20 @@ class Decide(unittest.TestCase):
         includes = sorted(rel for row in manifest.STEP_CODE.values() for rel in row.godot if rel.endswith(".gdshaderinc"))
         self.assertTrue(includes)
         for rel in includes:
-            self.assertEqual(landing_kind.decide(rows(rel), "", "perf/x", kind)["label"], "needs bake", rel)
+            self.assertEqual(landing_kind.decide(rows(rel), "", kind)["label"], "needs bake", rel)
 
-    def test_the_pipeline_found_rules_and_a_bake_perf_branch_are_full_bake_and_ride_with_others(self):
-        for changed, branch, rule_files in ((rows("bake/recipe.py"), "feat/x", frozenset()),
-                                            (rows("bake/shared/call_cache.py"), "fix/y", frozenset()),
-                                            (rows("tools/found_gd/layout/rules_hash.gd"), "fix/y", {"tools/found_gd/layout/rules_hash.gd"}),
-                                            (rows("bake/cave_shell/tone.py"), "perf/faster-7k", frozenset())):
-            found = self.kind(changed, "", branch, rule_files)
+    def test_the_pipeline_and_found_rules_are_full_bake_and_ride_with_others(self):
+        for changed, rule_files in ((rows("bake/recipe.py"), frozenset()),
+                                    (rows("bake/shared/call_cache.py"), frozenset()),
+                                    (rows("tools/found_gd/layout/rules_hash.gd"), {"tools/found_gd/layout/rules_hash.gd"})):
+            found = self.kind(changed, "", rule_files)
             self.assertEqual((found["kind"], found["label"], found["bake"], found["alone"]),
                              (landing_kind.FULL, "full bake (maybe)", True, False), changed)
 
-    def test_a_speed_change_is_what_the_branch_changes_and_not_what_it_is_called(self):
-        for branch in ("perf/faster-7k", "bake/BAKE.9", "fix/y"):
-            found = self.kind(rows("bake/cave_shell/tone.py", "tests/test_tone.py"), "", branch)
-            self.assertEqual(found["kind"], landing_kind.FULL, branch)
-        for changed in (rows("bake/cave_shell/tone.py", "data/world/rooms.json"), rows("tools/x.py", "src/shared/map/reach.gd")):
-            self.assertNotEqual(self.kind(changed, "", "perf/faster-7k")["kind"], landing_kind.FULL, changed)
+    def test_other_bake_code_is_judged_by_its_paths_and_not_called_a_speed_change(self):
+        found = self.kind(rows("bake/cave_shell/tone.py", "tests/test_tone.py"))
+        self.assertEqual((found["kind"], found["label"], found["bake"]), (landing_kind.BAKE, "needs bake", True))
+        self.assertNotIn("speed", found["why"])
 
     def test_a_landing_tool_lands_alone_with_or_without_a_bake(self):
         for changed, kind, bake in ((rows("tools/land_package.sh"), landing_kind.RUNTIME, False),
@@ -152,7 +149,7 @@ class Board(unittest.TestCase):
         return {"main": "abc", "notes": [], "records": [], "goals": "", "bake_track": "", "events": events,
                 "branches": [{"name": name, "sha": sha, "committed": 0} for name in kinds],
                 "machines": [{"machine": "one", "at": "2026-12-09T11:59:00Z", "sessions": [], "jobs": []}],
-                "landing_kinds": {name: landing_kind.decide(rows(path), "", name, bake_inputs) for name, path in kinds.items()}}
+                "landing_kinds": {name: landing_kind.decide(rows(path), "", bake_inputs) for name, path in kinds.items()}}
 
     def test_bake_branches_wait_in_their_own_bucket_with_the_window(self):
         data = self.board({"docs/a": "docs/setup.md", "fix/b": "src/runtime/ui/x.gd", "fix/c": "data/world/rooms.json",
