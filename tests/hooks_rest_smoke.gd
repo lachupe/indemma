@@ -41,16 +41,21 @@ func clutter_rests() -> void:
 func window_rests() -> void:
 	var map := MapCatalogue.new()
 	var overlay := MapOverlay.new()
-	for y: int in range(4):
-		for x: int in range(4):
-			add_room(map, str(1 + x + y * 4), Vector3i(x, y, 0))
+	var regions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays/regions.json"))
+	overlay.data["regions"] = regions["regions"]
+	for y: int in range(5):
+		for x: int in range(5):
+			var id: String = str(1 + x + y * 5)
+			add_room(map, id, Vector3i(x, y, 0))
+			overlay.set_room_entry(id, {"region": "lorien"})
 	var window := MapWindow.new()
 	root.add_child(window)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	window.configure(map, overlay, "6")
-	await await_frames_until(func() -> bool: return window.drawn_whole() and not window.hooks_building())
-	check(window.busy_hooks().is_empty(), "every hook rests on the land: %s" % window.busy_hooks())
+	window.configure(map, overlay, "13")
 	var filler: Node = window.map_filler
+	await await_frames_until(func() -> bool:
+		return window.drawn_whole() and not (filler.get("_by_chunk") as Dictionary).is_empty() and not window.hooks_building(), 60.0)
+	check(window.busy_hooks().is_empty(), "every hook rests on the land: %s" % window.busy_hooks())
 	var chunks: Dictionary = filler.get("_by_chunk")
 	check(not chunks.is_empty(), "the wood has trees to pose")
 	if chunks.is_empty():
