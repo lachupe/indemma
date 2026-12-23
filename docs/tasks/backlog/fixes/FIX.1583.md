@@ -130,3 +130,7 @@ FIX.1131 is only quoted as the case that showed the gap; this is a tool fix with
 - check: room_around_smoke, room_entrances_smoke
 - source: reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, four rounds
 - recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
+
+## Note 2026-12-23
+
+Handed over in the bundle land/small-fixes-1223 @ cbf4099e53, gate 18 of 18 green (2026-12-23)
