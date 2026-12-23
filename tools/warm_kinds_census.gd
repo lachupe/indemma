@@ -24,6 +24,9 @@ var _overs: Array[Dictionary] = []
 var _owned_needs: Dictionary = {}
 var _owned: Dictionary = {}
 var unread: PackedStringArray = []
+var warmed: Dictionary[String, String] = {}
+var _bare: Dictionary[String, bool] = {}
+var _carried: Dictionary[String, bool] = {}
 
 
 static func shipped_of(source: String) -> Array[Dictionary]:
@@ -162,22 +165,39 @@ func drawn_by_owners() -> void:
 	for script: Script in asked:
 		owners.append(script.resource_path)
 		for entry: Dictionary in script.call(ASK):
-			var piece: Node = entry.get("piece")
-			if piece != null:
-				root.add_child(piece)
-				var pieces: Array[Node] = piece.find_children("*", "GeometryInstance3D", true, false)
-				if piece is GeometryInstance3D:
-					pieces.append(piece)
-				for shape: Node in pieces:
-					for kind: Dictionary in warm.kinds_of(shape as GeometryInstance3D):
-						take(kind, CATALOGUE)
-						own_need(script, str(kind["m"]), entry)
-				piece.free()
-			elif entry.get("material") is Material and not PackedStringArray(entry.get("on", [])).is_empty():
-				_overs.append(entry)
-				own_need(script, ShaderWarmup.id_of(entry["material"]), entry)
-			else:
-				unread.append("%s: %s" % [script.resource_path, entry])
+			read_entry(script, entry)
+
+
+func read_entry(script: Script, entry: Dictionary) -> void:
+	var piece: Node = entry.get("piece")
+	if piece != null:
+		root.add_child(piece)
+		var pieces: Array[Node] = piece.find_children("*", "GeometryInstance3D", true, false)
+		if piece is GeometryInstance3D:
+			pieces.append(piece)
+		for shape: Node in pieces:
+			for kind: Dictionary in warm.kinds_of(shape as GeometryInstance3D):
+				take(kind, CATALOGUE, bool(entry.get("bare", false)))
+				own_need(script, str(kind["m"]), entry)
+		piece.free()
+	elif entry.has("shader"):
+		warmed_by(script, entry)
+	elif entry.get("material") is Material and not PackedStringArray(entry.get("on", [])).is_empty():
+		_overs.append(entry)
+		own_need(script, ShaderWarmup.id_of(entry["material"]), entry)
+	else:
+		unread.append("%s: %s" % [script.resource_path, entry])
+
+
+func warmed_by(script: Script, entry: Dictionary) -> void:
+	var path: String = str(entry["shader"])
+	var how: String = str(entry.get("warmed", ""))
+	if how.is_empty():
+		unread.append("%s: %s names no way it is warmed" % [script.resource_path, path])
+	elif ShaderCatalogue.mode_of(path) in [-1, Shader.MODE_SPATIAL]:
+		unread.append("%s: %s is no shader file of another mode than spatial (a spatial one is held on its formats)" % [script.resource_path, path])
+	else:
+		warmed[path] = how
 
 
 func own_need(script: Script, id: String, entry: Dictionary) -> void:
@@ -195,20 +215,31 @@ func own_need(script: Script, id: String, entry: Dictionary) -> void:
 
 
 func put_over() -> void:
-	var formats: Dictionary[String, Dictionary] = {}
-	for entry: Dictionary in _overs:
-		var on := PackedStringArray(entry["on"])
-		var id: String = ShaderWarmup.id_of(entry["material"])
-		var paired: bool = false
-		for kind: Dictionary in found.values():
-			if (on.has(str(kind["s"])) or on.has(str(kind["m"]))) and not str(kind["m"]).begins_with(ShaderWarmup.NODE):
-				var over: Dictionary = {"m": id, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
-				formats[ShaderWarmup.kind_id(over)] = over
-				paired = true
-		if not paired:
-			unread.append("%s on %s: drawn over nothing found" % [id, ", ".join(PackedStringArray(entry["on"]))])
-	for over: Dictionary in formats.values():
-		take(over, CATALOGUE)
+	var paired: Dictionary[int, bool] = {}
+	var drawn_over: Dictionary[String, bool] = {}
+	var before: int = -1
+	while found.size() != before:
+		before = found.size()
+		var formats: Dictionary[String, Dictionary] = {}
+		for at: int in _overs.size():
+			var entry: Dictionary = _overs[at]
+			var on := PackedStringArray(entry["on"])
+			var id: String = ShaderWarmup.id_of(entry["material"])
+			for key: String in found:
+				var kind: Dictionary = found[key]
+				var under: bool = on.has(str(kind["m"])) or (on.has(str(kind["s"])) and not drawn_over.has(key) and not bare(key))
+				if under and not str(kind["m"]).begins_with(ShaderWarmup.NODE):
+					var over: Dictionary = {"m": id, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
+					formats[ShaderWarmup.kind_id(over)] = over
+					paired[at] = true
+		for over: Dictionary in formats.values():
+			var key: String = ShaderWarmup.kind_id(over)
+			if not found.has(key):
+				drawn_over[key] = true
+			take(over, CATALOGUE)
+	for at: int in _overs.size():
+		if not paired.has(at):
+			unread.append("%s on %s: drawn over nothing found" % [ShaderWarmup.id_of(_overs[at]["material"]), ", ".join(PackedStringArray(_overs[at]["on"]))])
 
 
 func sorted(keys: Array) -> PackedStringArray:
@@ -257,8 +288,16 @@ func read(piece: GeometryInstance3D, source: String) -> void:
 		take(kind, source)
 
 
-func take(kind: Dictionary, source: String) -> void:
+func bare(key: String) -> bool:
+	return _bare.has(key) and not _carried.has(key)
+
+
+func take(kind: Dictionary, source: String, owner_bare: bool = false) -> void:
 	var id: String = ShaderWarmup.kind_id(kind)
+	if owner_bare:
+		_bare[id] = true
+	elif source != WALK:
+		_carried[id] = true
 	if found.has(id):
 		return
 	var why: String = unmakeable(kind)
@@ -337,13 +376,20 @@ func walk_only() -> PackedStringArray:
 	return alone
 
 
-func shader_files_unheld() -> PackedStringArray:
+func shader_files_unheld(under: String = ShaderCatalogue.UNDER) -> PackedStringArray:
 	var held: Dictionary[String, bool] = {}
 	for id: String in found:
 		held[str(found[id]["m"])] = true
 	var files: PackedStringArray = []
-	for path: String in WarmMaterials.shader_paths():
-		if not held.has(path) and (load(path) as Shader).get_mode() == Shader.MODE_SPATIAL:
+	for path: String in ShaderCatalogue.spatial(under):
+		if not held.has(path):
 			files.append(path)
-	files.sort()
+	return files
+
+
+func shader_files_unwarmed(under: String = ShaderCatalogue.UNDER) -> PackedStringArray:
+	var files: PackedStringArray = []
+	for path: String in ShaderCatalogue.not_spatial(under):
+		if not warmed.has(path) and not WarmFirst.covers(path):
+			files.append(path)
 	return files

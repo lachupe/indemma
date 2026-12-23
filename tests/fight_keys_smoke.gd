@@ -112,7 +112,7 @@ func press_mood_pill(index: MouseButton) -> Array[String]:
 	return sent.duplicate()
 
 func face(row: ActionButtons, entry_name: String) -> ActionButtons.Face:
-	return row.faces[entry_name]
+	return row.faces[row.place_named(entry_name)]
 
 func build() -> void:
 	hud = Hud.new()
@@ -376,25 +376,25 @@ func the_mood() -> void:
 
 func the_slots() -> void:
 	var plan: Dictionary = fight.slot_plan()
-	check(plan.keys() == [1, 2, 3, 4] and plan[1] == [skills, "bash"] and plan[2] == [skills, "kick"]
-		and plan[3] == [spells, "magic missile"] and plan[4] == [spells, "chill touch"],
+	check(plan.keys() == [1, 2, 3, 4] and plan[1] == [skills, skills.place_named("bash")] and plan[2] == [skills, skills.place_named("kick")]
+		and plan[3] == [spells, spells.place_named("magic missile")] and plan[4] == [spells, spells.place_named("chill touch")],
 		"the slots: the first two skills, then the first two spells")
-	check(skills.slots == {"bash": 1, "kick": 2} and spells.slots == {"magic missile": 3, "chill touch": 4},
+	check(skills.slots == {0: 1, 1: 2} and spells.slots == {0: 3, 1: 4},
 		"each row knows its own: %s %s" % [skills.slots, spells.slots])
 	await settle(2)
 	check(face(skills, "bash").hint == keys.hint("#slot 1") and face(skills, "kick").hint == keys.hint("#slot 2") and face(spells, "magic missile").hint == keys.hint("#slot 3")
 		and face(spells, "chill touch").hint == keys.hint("#slot 4") and not keys.hint("#slot 1").is_empty(), "each slot's button carries its key in the corner")
 	check(face(skills, "rescue").hint.is_empty() and face(skills, "disengage").hint.is_empty() and face(spells, "armour").hint.is_empty(),
 		"a button that is no slot carries none")
-	check(face(skills, "bash").mouse_filter == Control.MOUSE_FILTER_IGNORE and face(skills, "bash").get_parent() == skills.buttons["bash"]
-		and face(skills, "bash").size == (skills.buttons["bash"] as Button).size, "drawn over the button, taking no click: %s" % face(skills, "bash").size)
-	check(KeyHints.hint_of(skills.buttons["bash"]).begins_with("1 · bash") and not KeyHints.hint_of(skills.buttons["bash"]).contains("F10")
-		and KeyHints.hint_of(spells.buttons["chill touch"]).begins_with("4 · cast 'chill touch'") and KeyHints.hint_of(skills.buttons["rescue"]).begins_with("rescue")
-		and (skills.buttons["bash"] as Button).tooltip_text.is_empty(),
-		"the hint says the slot's first key from the table before what a click sends, and no button has a tooltip: %s" % KeyHints.hint_of(skills.buttons["bash"]))
+	check(face(skills, "bash").mouse_filter == Control.MOUSE_FILTER_IGNORE and face(skills, "bash").get_parent() == skills.buttons[skills.place_named("bash")]
+		and face(skills, "bash").size == (skills.buttons[skills.place_named("bash")] as Button).size, "drawn over the button, taking no click: %s" % face(skills, "bash").size)
+	check(KeyHints.hint_of(skills.buttons[skills.place_named("bash")]).begins_with("bash") and not KeyHints.hint_of(skills.buttons[skills.place_named("bash")]).contains("F10")
+		and KeyHints.hint_of(spells.buttons[spells.place_named("chill touch")]).begins_with("cast 'chill touch'") and KeyHints.hint_of(skills.buttons[skills.place_named("rescue")]).begins_with("rescue")
+		and (skills.buttons[skills.place_named("bash")] as Button).tooltip_text.is_empty(),
+		"the hint says what a click sends and not the key again, which stands in the corner, and no button has a tooltip: %s" % KeyHints.hint_of(skills.buttons[skills.place_named("bash")]))
 	# No target.
 	var wanted: Array = ["bash", "kick", "cast 'magic missile'", "cast 'chill touch'"]
-	var names: Array = [[skills, "bash"], [skills, "kick"], [spells, "magic missile"], [spells, "chill touch"]]
+	var names: Array = [[skills, skills.place_named("bash")], [skills, skills.place_named("kick")], [spells, spells.place_named("magic missile")], [spells, spells.place_named("chill touch")]]
 	for number: int in [1, 2, 3, 4]:
 		var by_key: Array[String] = await digit(number)
 		var row: ActionButtons = names[number - 1][0]
@@ -411,15 +411,15 @@ func the_slots() -> void:
 		check(by_key == [wanted[number - 1]] and by_click == by_key, "slot %d at the target, by key and by click: %s %s" % [number, by_key, by_click])
 	var other: Array[String] = await key("F12")
 	check(other == ["bash 2.orc"], "F12 is the first slot too: %s" % [other])
-	click(skills.buttons["bash"])
-	check(face(skills, "bash").lit > 0.0 and skills._lit.has("bash"), "a slot that was used lights up")
+	click(skills.buttons[skills.place_named("bash")])
+	check(face(skills, "bash").lit > 0.0 and skills._lit.has(skills.place_named("bash")), "a slot that was used lights up")
 	await create_timer(ActionButtons.PRESS_SECONDS + 0.15).timeout
 	await settle(2)
 	check(face(skills, "bash").lit == 0.0 and skills._lit.is_empty() and skills.ring.is_empty(), "for a moment, and with no delayed action no ring")
 	check((await digit(5)).is_empty() and (await key("Shift+1")).is_empty() and (await key("Ctrl+1")).is_empty(),
 		"a digit with no slot, and a slot's digit with a modifier, do nothing")
 	accept = false
-	check((await digit(1)).is_empty() and not skills._lit.has("bash"), "a send that refuses lights nothing")
+	check((await digit(1)).is_empty() and not skills._lit.has(skills.place_named("bash")), "a send that refuses lights nothing")
 	accept = true
 
 # -- The ring ------------------------------------------------------------------------------------
@@ -431,27 +431,27 @@ func the_ring() -> void:
 	check(spells.ring.is_empty() and skills.ring.is_empty() and fight.ring_row == null, "a cast no slot began (typed) puts a ring on no slot")
 	say("MMapper.Combat.Event", {"kind": "cast", "phase": "done", "actor": "you"})
 	var began: Array[String] = await digit(3)
-	check(began == ["cast 'magic missile' 2.orc"] and fight.armed.get("name") == "magic missile", "slot 3 used: it is the one a cast would be: %s" % [began])
+	check(began == ["cast 'magic missile' 2.orc"] and fight.armed.get("place") == spells.place_named("magic missile"), "slot 3 used: it is the one a cast would be: %s" % [began])
 	say("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "Gandalf"})
 	check(spells.ring.is_empty(), "somebody else's cast is not the slot's")
 	say("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "you"})
 	await settle(2)
-	check(spells.ring_state("magic missile") == "holding" and fight.ring_row == spells and face(spells, "magic missile").state == "holding",
+	check(spells.ring_state(spells.place_named("magic missile")) == "holding" and fight.ring_row == spells and face(spells, "magic missile").state == "holding",
 		"the player's cast begins: the ring is on that slot")
-	check(spells.ring_state("chill touch").is_empty() and face(spells, "chill touch").state.is_empty() and skills.ring.is_empty(), "and on no other")
+	check(spells.ring_state(spells.place_named("chill touch")).is_empty() and face(spells, "chill touch").state.is_empty() and skills.ring.is_empty(), "and on no other")
 	var before: float = face(spells, "magic missile").progress
 	for i: int in range(4):
 		say("MMapper.Combat.Event", {"kind": "cast", "phase": "step", "actor": "you", "text": "|"})
 	await settle(2)
 	check(int(spells.ring["steps"]) == 4 and spells.ring_progress() >= CastRing.stepped(4) - 0.001
 		and face(spells, "magic missile").progress > before, "each turn of MUME's spinner moves it on, on the curve of the ring by the name: %.2f" % spells.ring_progress())
-	check(skills.dimmed and spells.dimmed and (skills.buttons["bash"] as Button).disabled and faded(skills.buttons["bash"])
-		and not faded(spells.buttons["magic missile"]), "meanwhile the player is busy: the others are dimmed, the slot casting stays lit")
-	check((await digit(1)).is_empty() and (await digit(3)).is_empty() and click(skills.buttons["kick"]).is_empty(),
+	check(skills.dimmed and spells.dimmed and (skills.buttons[skills.place_named("bash")] as Button).disabled and faded(skills.buttons[skills.place_named("bash")])
+		and not faded(spells.buttons[spells.place_named("magic missile")]), "meanwhile the player is busy: the others are dimmed, the slot casting stays lit")
+	check((await digit(1)).is_empty() and (await digit(3)).is_empty() and click(skills.buttons[skills.place_named("kick")]).is_empty(),
 		"and no slot sends anything, by key or by click")
 	say("MMapper.Combat.Event", {"kind": "cast", "phase": "done", "actor": "you"})
 	await settle(1)
-	check(spells.ring_state("magic missile") == "done" and fight.ring_row == null and not skills.dimmed,
+	check(spells.ring_state(spells.place_named("magic missile")) == "done" and fight.ring_row == null and not skills.dimmed,
 		"done: the ring flashes, and the slots are free again")
 	await create_timer(CastRing.FLASH_SECONDS + 0.2).timeout
 	await settle(2)
@@ -460,10 +460,10 @@ func the_ring() -> void:
 	await digit(4)
 	say("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "you"})
 	await settle(2)
-	check(spells.ring_state("chill touch") == "holding" and fight.armed.is_empty(), "the next cast, from slot 4: the ring is on it")
+	check(spells.ring_state(spells.place_named("chill touch")) == "holding" and fight.armed.is_empty(), "the next cast, from slot 4: the ring is on it")
 	say("MMapper.Combat.Event", {"kind": "cast", "phase": "broken", "actor": "you"})
 	await settle(1)
-	check(spells.ring_state("chill touch") == "broken" and face(spells, "chill touch").state == "broken" and not spells.dimmed,
+	check(spells.ring_state(spells.place_named("chill touch")) == "broken" and face(spells, "chill touch").state == "broken" and not spells.dimmed,
 		"broken: the ring breaks, red")
 	await create_timer(CastRing.SHATTER_SECONDS + 0.2).timeout
 	await settle(2)
@@ -477,10 +477,10 @@ func the_ring() -> void:
 	await digit(1)
 	say("MMapper.Combat.Event", {"kind": "cast", "phase": "started", "actor": "you"})
 	await settle(1)
-	check(skills.ring_state("bash") == "holding" and fight.ring_row == skills, "a skill's slot carries the ring of its delayed action as well")
+	check(skills.ring_state(skills.place_named("bash")) == "holding" and fight.ring_row == skills, "a skill's slot carries the ring of its delayed action as well")
 	skills.ring["quiet"] = CastRing.CAST_TIMEOUT + 1.0
 	await settle(2)
-	check(skills.ring_state("bash") == "fading" and fight.ring_row == null, "a ring nobody ends fades after the cast's timeout")
+	check(skills.ring_state(skills.place_named("bash")) == "fading" and fight.ring_row == null, "a ring nobody ends fades after the cast's timeout")
 	await create_timer(CastRing.FADE_SECONDS + 0.2).timeout
 	await digit(1)
 	fight.armed["at"] = float(fight.armed["at"]) - FightKeys.ARM_SECONDS - 1.0
@@ -504,8 +504,8 @@ func cannot_act() -> void:
 	var all: Array = skills.get_children() + spells.get_children()
 	tell.call()
 	await settle(2)
-	check(not skills.dimmed and not (skills.buttons["bash"] as Button).disabled
-		and not faded(skills.buttons["bash"]), "standing: the slots are lit")
+	check(not skills.dimmed and not (skills.buttons[skills.place_named("bash")] as Button).disabled
+		and not faded(skills.buttons[skills.place_named("bash")]), "standing: the slots are lit")
 	# Was "every button is dimmed and takes no click, nothing sent": these three rules have no source (helpless.*
 	# in data/ui/action_rules.json, unverified), so the buttons are dimmed lighter and a press is sent with a warning.
 	for word: String in ["incapacitated", "stunned", "dying"]:
@@ -527,10 +527,10 @@ func cannot_act() -> void:
 	fight.armed = {}
 	went.append_array(await digit(3))
 	went.append_array(await digit(4))
-	went.append_array(click(spells.buttons["armour"]))
+	went.append_array(click(spells.buttons[spells.place_named("armour")]))
 	check(went.is_empty() and fight.armed.is_empty() and str(model.last_notice.get("line", "")).begins_with("In your dreams, or what?"),
 		"and no spell's slot sends anything, by key or by click; the reason is MUME's own: %s (%s)" % [went, model.last_notice.get("line", "")])
-	check(click(spells.buttons["armour"]) == ["cast 'armour'"], "the same button again within a second sends anyway")
+	check(click(spells.buttons[spells.place_named("armour")]) == ["cast 'armour'"], "the same button again within a second sends anyway")
 	fight.armed = {}
 	await create_timer(ActionModel.new().override_seconds + 0.1).timeout
 	# Was "resting and sitting: the player can act". The rules block a cast in both, in MUME's words
@@ -541,13 +541,13 @@ func cannot_act() -> void:
 		say("Char.Vitals", {"position": word})
 		tell.call()
 		await settle(2)
-		check(faded(spells.buttons[pair[1]]) and click(spells.buttons[pair[1]]).is_empty(), "%s: a cast is blocked (%s)" % [word, model.last_notice.get("line", "")])
+		check(faded(spells.buttons[spells.place_named(pair[1])]) and click(spells.buttons[spells.place_named(pair[1])]).is_empty(), "%s: a cast is blocked (%s)" % [word, model.last_notice.get("line", "")])
 	for word: String in ["fighting", "standing"]:
 		say("Char.Vitals", {"position": word})
 		tell.call()
 		await settle(2)
 		check(not skills.dimmed and not spells.dimmed, "%s: the player can act" % word)
-	check(not skills.dimmed and not (spells.buttons["armour"] as Button).disabled and not faded(spells.buttons["armour"]), "and the slots are lit again")
+	check(not skills.dimmed and not (spells.buttons[spells.place_named("armour")] as Button).disabled and not faded(spells.buttons[spells.place_named("armour")]), "and the slots are lit again")
 	for pair: Array in [["bashed", 1, "bash"], ["waiting", 2, "kick"]]:
 		var flag: String = pair[0]
 		say("Char.Vitals", {flag: true})
@@ -555,7 +555,7 @@ func cannot_act() -> void:
 		await settle(2)
 		# Was "dimmed, nothing sent". MUME holds a command typed in this state and runs it afterwards (docs/current/session-and-protocol.md, "Action rules";
 		# the user: "it might make sense to pre-spam it"): dimmed, sent once, and the line says so.
-		check(faded(skills.buttons[pair[2]]) and not (skills.buttons[pair[2]] as Button).disabled
+		check(faded(skills.buttons[skills.place_named(pair[2])]) and not (skills.buttons[skills.place_named(pair[2])] as Button).disabled
 			and (await digit(pair[1])) == ["%s 2.orc" % pair[2]] and str(model.last_notice.get("line", "")).contains(": MUME runs it")
 			and bool(model.last_notice.get("held", false)), "Char.Vitals' %s: dimmed, sent once, MUME keeps it (%s)" % [flag, model.last_notice.get("line", "")])
 		fight.armed = {}
@@ -641,8 +641,8 @@ func rebinding() -> void:
 	check(bar.flee.text == "Flee" and not KeyHints.hint_of(bar.flee).begins_with("Space"),
 		"Space unbound: no word of Space held on Flee: %s" % KeyHints.hint_of(bar.flee))
 	check(face(skills, "bash").hint == keys.hint("#slot 1") and face(spells, "magic missile").hint.is_empty() and face(skills, "kick").hint == "2"
-		and KeyHints.hint_of(skills.buttons["bash"]).begins_with(keys.hint("#slot 1") + " · bash") and KeyHints.hint_of(spells.buttons["magic missile"]).begins_with("cast 'magic missile'"),
-		"the slots' corners and hints follow: %s" % KeyHints.hint_of(skills.buttons["bash"]))
+		and KeyHints.hint_of(skills.buttons[skills.place_named("bash")]).begins_with("bash") and KeyHints.hint_of(spells.buttons[spells.place_named("magic missile")]).begins_with("cast 'magic missile'"),
+		"the slots' corners follow, and no hint says the key again: %s" % KeyHints.hint_of(skills.buttons[skills.place_named("bash")]))
 	check((await key("F4")).is_empty() and (await key("F9")).is_empty() and (await digit(1)).is_empty() and (await digit(3)).is_empty()
 		and (await key("F12")).is_empty(), "the old keys do nothing")
 	var assisted: Array[String] = await key("F6")
@@ -681,16 +681,16 @@ func other_lists() -> void:
 		{"name": "shield", "slot": 1}])
 	await settle(3)
 	var plan: Dictionary = fight.slot_plan()
-	check(plan[1] == [spells, "armour"] and plan[2] == [skills, "bash"] and plan[3] == [skills, "kick"] and plan[4] == [spells, "sleep"],
+	check(plan[1] == [spells, spells.place_named("armour")] and plan[2] == [skills, skills.place_named("bash")] and plan[3] == [skills, skills.place_named("kick")] and plan[4] == [spells, spells.place_named("sleep")],
 		"a list that says a slot has it; the others fill the rest, and a slot that cannot be is none")
-	check(spells.slots == {"armour": 1, "sleep": 4} and skills.slots == {"bash": 2, "kick": 3} and face(spells, "armour").hint == "1"
+	check(spells.slots == {0: 1, 1: 4} and skills.slots == {0: 2, 1: 3} and face(spells, "armour").hint == "1"
 		and face(skills, "bash").hint == "2" and face(spells, "bless").hint.is_empty() and face(spells, "shield").hint.is_empty(),
 		"the rows are told again when a list changes: %s %s" % [skills.slots, spells.slots])
 	check((await digit(1)) == ["cast 'armour'"] and (await digit(2)) == ["bash"] and (await digit(4)) == ["cast 'sleep'"],
 		"and the keys send the new slots' commands")
 	spells.load_entries([])
 	await settle(3)
-	check(fight.slot_plan().keys() == [1, 2, 3, 4] and skills.slots == {"bash": 1, "kick": 2, "rescue": 3, "disengage": 4},
+	check(fight.slot_plan().keys() == [1, 2, 3, 4] and skills.slots == {0: 1, 1: 2, 2: 3, 3: 4},
 		"with no spells the skills take all four: %s" % [skills.slots])
 	skills.load_entries([])
 	await settle(3)

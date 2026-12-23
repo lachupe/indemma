@@ -18,6 +18,7 @@ var gagged: int = 0
 var _last_sequence: int = -1
 var watched: int = 0
 var noticed: Callable
+var moved: Callable
 var held_for_info: Callable
 var held: int = 0
 var ignored_packages: int = 0
@@ -112,14 +113,17 @@ func add_line(fields: Dictionary, live: bool = false) -> void:
 			and bool(held_for_info.call(entry)):
 		entry["route"] = INFO_ROUTE
 		held += 1
-	_entries.append(entry)
-	while _entries.size() > LIMIT:
-		_entries.pop_front()
+	var leaves: bool = moved.is_valid() and not verdict.is_empty() and bool(moved.call(verdict))
+	if not leaves:
+		_entries.append(entry)
+		while _entries.size() > LIMIT:
+			_entries.pop_front()
 	received += 1
 	if str(entry.get("route", "")) == "watch":
 		watched += 1
 		watch_line.emit(str(entry.get("watch", "")), entry)
-	line_added.emit(entry)
+	if not leaves:
+		line_added.emit(entry)
 
 func on_session_state(payload: Dictionary) -> void:
 	_set_version(SessionState.of(payload).capability("log"))

@@ -92,9 +92,9 @@ class WorktreeSetup(unittest.TestCase):
         (self.wt / "native/bin/libx.so").write_text("so")
         self.assertEqual(self.sh("tools/worktree_setup.sh", "--check").returncode, 0)
 
-    def test_quick_gate_stops_with_75_when_setup_cannot_make_it_ready(self):
+    def test_quick_gate_stops_with_5_when_setup_cannot_make_it_ready(self):
         done = self.sh("tools/quick_gate.sh")
-        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
         self.assertIn("NOT READY", done.stderr)
 
 

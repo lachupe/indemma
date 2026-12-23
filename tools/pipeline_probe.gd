@@ -36,8 +36,8 @@ func counts() -> PackedInt32Array:
 	return now
 
 func materials() -> Array[Material]:
-	# One of each of the project's spatial shaders and a plain one (MapLighting's list), and the library's kinds.
-	var found: Array[Material] = WarmMaterials.all()
+	var found: Array[Material] = WarmMaterials.made(ShaderCatalogue.spatial())
+	found.append(MaterialLibrary.standard(Color(0.6, 0.6, 0.6), 0.85))
 	found.append(MaterialLibrary.standard(Color(0.6, 0.6, 0.6), 0.85, MaterialLibrary.ALPHA))
 	found.append(MaterialLibrary.standard(Color(0.6, 0.6, 0.6), 0.85, MaterialLibrary.CULL_OFF))
 	found.append(MaterialLibrary.standard(Color(0.6, 0.6, 0.6), 0.85, MaterialLibrary.UNSHADED))

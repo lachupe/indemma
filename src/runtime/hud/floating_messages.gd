@@ -21,6 +21,7 @@ const TELL: StringName = &"title"
 
 ## The line -> seconds it has been shown.
 var ages: Dictionary = {}
+var reactions: Reactions = ReactionRules.shipped()
 
 func _init() -> void:
 	name = "FloatingMessages"
@@ -64,7 +65,13 @@ func speech(element: Dictionary) -> void:
 	var text: String = AnsiText.plain(XmlStream.text(element)).strip_edges()
 	if text.is_empty() or text.begins_with("You "):
 		return
-	add_marked(AnsiText.coloured(AnsiText.trim(XmlStream.text(element).replace("\r", ""))))
+	var answer: Reactions.Answer = reactions.answer(Reactions.GROUP_TELL_FLOATING if LastTeller.is_group_tell(text) else Reactions.TELL_FLOATING)
+	if answer.zone != Reactions.FLOAT:
+		return
+	if answer.colour.is_empty():
+		add_marked(AnsiText.coloured(AnsiText.trim(XmlStream.text(element).replace("\r", ""))))
+	else:
+		add(text, HudStyle.told(answer.colour, HudStyle.CLEAR))
 
 ## The lines' words, without their colours.
 func lines() -> PackedStringArray:

@@ -11,19 +11,24 @@ const WATER_PLAIN: String = "water_plain"
 const WATER_SSR: String = "water_ssr"
 const ATMOSPHERE_CLASSIC: String = "atmosphere_classic"
 const ATMOSPHERE_ENHANCED: String = "atmosphere_enhanced"
+const LAND_MAP: String = "land_map"
+const LAND_NATURAL: String = "land_natural"
 const CHOICES: Dictionary[String, Dictionary] = {
 	GraphicsSettings.WATER_KEY: {"plain": WATER_PLAIN, "low": WATER_SSR, "high": WATER_SSR},
 	GraphicsSettings.ATMOSPHERE_KEY: {"classic": ATMOSPHERE_CLASSIC, "enhanced": ATMOSPHERE_ENHANCED},
+	GraphicsSettings.LAND_LIGHT_KEY: {"map": LAND_MAP, "natural": LAND_NATURAL},
 }
 const DEFAULTS: Dictionary[String, String] = {
 	GraphicsSettings.WATER_KEY: GraphicsSettings.WATER_DEFAULT,
 	GraphicsSettings.ATMOSPHERE_KEY: GraphicsSettings.ATMOSPHERE_DEFAULT,
+	GraphicsSettings.LAND_LIGHT_KEY: GraphicsSettings.LAND_LIGHT_DEFAULT,
 }
 const CHOICE_ROWS: Dictionary[String, String] = {
-	GraphicsSettings.WATER_KEY: "water", GraphicsSettings.ATMOSPHERE_KEY: "atmosphere",
+	GraphicsSettings.WATER_KEY: "water", GraphicsSettings.ATMOSPHERE_KEY: "atmosphere", GraphicsSettings.LAND_LIGHT_KEY: "land_light",
 }
 const CHOICE_NAMES: Dictionary[String, String] = {
 	GraphicsSettings.WATER_KEY: "the water", GraphicsSettings.ATMOSPHERE_KEY: "the atmosphere",
+	GraphicsSettings.LAND_LIGHT_KEY: "the terrain lighting",
 }
 
 
@@ -59,6 +64,8 @@ static func shown_word(key: String, word: String, method: String) -> String:
 			return word if GraphicsSettings.water_ssr_steps(word, method) > 0 else "plain"
 		GraphicsSettings.ATMOSPHERE_KEY:
 			return GraphicsSettings.atmosphere_for(word, method)
+		GraphicsSettings.LAND_LIGHT_KEY:
+			return GraphicsSettings.land_light_for(word, method)
 	return word
 
 
@@ -76,9 +83,10 @@ static func chosen(words: Dictionary, method: String) -> PackedStringArray:
 
 
 static func live_words(through_hold: bool = true) -> Dictionary:
+	var lighting: Dictionary = GraphicsSettings.live_lighting(through_hold)
 	var words: Dictionary = {}
 	for key: String in CHOICES:
-		var word: Variant = GraphicsSettings.live(key, null) if through_hold else GraphicsSettings.chosen(key, null)
+		var word: Variant = lighting.get(key, GraphicsSettings.live(key, null) if through_hold else GraphicsSettings.chosen(key, null))
 		words[key] = str(word) if word != null and CHOICES[key].has(str(word)) else DEFAULTS[key]
 	return words
 
