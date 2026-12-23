@@ -912,7 +912,7 @@ def valid_mist(value):
 
 def valid_waterfall(value):
     if not isinstance(value, dict) or not among(value.get("side", ""), ("", "west", "north", "east", "south")) \
-            or not among(value.get("partner", "across"), ("across", "down", "up")) or not among(value.get("role", ""), ("", "top", "foot")):
+            or not among(value.get("partner", "across"), ("across", "down", "up", "wall")) or not among(value.get("role", ""), ("", "top", "foot")):
         return False
     partner, side = value.get("partner", "across"), value.get("side", "")
     if partner != "across" and not side:
