@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+Second case (review of BAKE.149, 2026-12-23, REVIEW-149.md T1, measured): after a FINISHED run with a table edit put back inside it, the recorded sums equal the present ones and do not wake 8t (bake/room_tiles/produce.py:297-298); the stale rooms stay until something else wakes the step. Cure, untried: end such a run as failed, or record a sum nothing equals.
