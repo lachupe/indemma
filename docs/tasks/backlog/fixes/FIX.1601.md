@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Scope
+
+From MAPEDIT.1188 (this one is desolated, a bit of wheat, but mostly grass). road_surfaces.load_materials() and the desolation rule read readings_materials.json only; room_floors also misses layout_hand.json. 5765 has state abandoned in the data and still bakes wheat patches. Wanted: one resolver in the overlay's layer order, its files in the cache keys, a test per reader and layer.
