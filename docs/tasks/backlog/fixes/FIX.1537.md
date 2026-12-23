@@ -11,11 +11,12 @@ verification: {"scenario": "A house, hut or tower icon that is seen through show
 topic_plan: "self"
 fast_check: "tests/portal_icons_smoke.gd"
 deep_check: "none: the rule test covers every icon kind with a porch lantern"
-implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "Fix 1537 and 1131 white ball, drips"]
 stage: "in-progress"
 branch: "fix/1537-white-ball-1223"
 worktree: "focused-wiles-d9230e"
 assignment: {"session": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "name": "Fix 1537 and 1131 white ball, drips", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "focused-wiles-d9230e", "branch": "fix/1537-white-ball-1223", "started": "2026-12-23T16:32:46Z"}
+implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "Fix 1537 and 1131 white ball, drips"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "fbea63fa065c", "verdict": "land", "check": ["portal_icons_smoke"], "source": "subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips", "topic": {}, "recorded_by": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0"}
 ---
 
 # FIX.1537 — A plain white ball hangs beside the player on Windblown Jetty (1732)
@@ -69,3 +70,14 @@ Done when: no unexplained white ball stands or floats on the jetty.
 ## Note 2026-12-23
 
 2026-12-23 cause: the ball is the porch lantern's glow (PropLights LampGlow, a sphere of 8 sides) of the Grey Havens Lighthouse (1733), whose front is 1732's south side. PortalIcon.set_faded() makes the tower see-through for the camera, but the glow was no piece of the icon and stayed solid. The house kit's lanterns had the same fault, mended after 0.3.0 by 5e5f39ebe8. Fix on fix/1537-white-ball-1223: the icon hides its glows while faded. No bake.
+
+## Independent review 2026-12-23 · fbea63fa065c · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: opus
+- day: 2026-12-23
+- sha: fbea63fa065c
+- verdict: land
+- check: portal_icons_smoke
+- source: subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips
+- recorded_by: 4e7c202e-c3e2-4c76-894c-5ab01f42c2c0
