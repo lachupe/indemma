@@ -96,3 +96,7 @@ Still open: the way north already meets The Tower's Second Floor 5630 (note abov
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FEAT.272 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Cause (read in code and the loaded bake data): the way north 5587 to 5630 is a compass exit that climbs one storey; ways are built only for up and down, and the overlay's ways takes no compass side, so nothing draws a climb. Changed: one exact hand line in data/overlays/layout_hand.json (mume:1141816): the model way_rock_cut_steps, 4.6 high, floor [0, 4.2], rising north. Not seen in a picture: the model's look, its fit at the top, what stays of the north doorway under it, and the walking figure (it does not climb the model). FEAT.272 S2 keeps the general rule. claude/mapedit-1173-e0ce43 @ c60e876c56. Views: mapedit1173:5587:side:north, mapedit1173eyes:5587:eyes:0, mapedit1173top:5630:side:south
