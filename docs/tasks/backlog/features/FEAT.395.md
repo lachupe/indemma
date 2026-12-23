@@ -1,13 +1,14 @@
 ---
 id: "FEAT.395"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
-stage: "baking"
-stage_note: "package nb6"
+landed: "1be7ce1df728 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.395 — Heard group calls shown by a shipped action, not GroupCalls' own code

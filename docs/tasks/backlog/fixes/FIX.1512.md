@@ -1,22 +1,20 @@
 ---
 id: "FIX.1512"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "UX & UI track: finish and land"
+owner: "unassigned"
 verification: {"scenario": "Two helms, one taken away, no new listing: the next command takes the helm the player clicked, or nothing is sent and the window says why"}
 topic_plan: "self"
 fast_check: "tests/inventory_actions_smoke.gd"
 deep_check: "tests/char_items_smoke.gd, tests/inventory_model_smoke.gd, tests/shop_window_smoke.gd"
-review: {"reviewer": "fresh reviewer agents (indemma-reviewer), several rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "ae736ceacd5a", "verdict": "land", "check": ["char_items_smoke", "inventory_actions_smoke", "inventory_model_smoke"], "source": "side-session notes 2026-12-22 and 23: review-1512.md, review-deltas-1222.md", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
 implementers: ["UX & UI track session", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
-stage: "baking"
-branch: "fix/carried-doubt-1222@f7f6e15f43feca112553509d645df1c6bf744695"
-worktree: "carried-doubt-1222"
-stage_note: "package nb6"
-assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "carried-doubt-1222", "branch": "fix/carried-doubt-1222@f7f6e15f43feca112553509d645df1c6bf744695", "started": "2026-12-23T00:05:38Z"}
+landed: "762f963042de 2026-12-23"
+landed_work: "f7f6e15f43fe"
+review: {"reviewer": "fresh reviewer agents (indemma-reviewer), several rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "ae736ceacd5a", "verdict": "land", "check": ["char_items_smoke", "inventory_actions_smoke", "inventory_model_smoke"], "source": "side-session notes 2026-12-22 and 23: review-1512.md, review-deltas-1222.md", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "landed": "762f963042de 2026-12-23"}
+closed: "2026-12-23"
 ---
 
 # FIX.1512 — Inventory window: Sell and Offer use the places of before a deal until the list is read again

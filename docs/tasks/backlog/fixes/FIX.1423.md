@@ -5,18 +5,16 @@ status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "UX & UI track: finish and land"
+owner: "unassigned"
 verification: {"scenario": "Settings \u203a Mouse & Controls: the text under Invert vertical look (Y) matches what the ticked setting does"}
 topic_plan: "self"
 fast_check: "tests/travel_zoom_smoke.gd"
 deep_check: "tests/third_person_camera_smoke.gd"
-landed: "af773c908ee1 2026-12-22"
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Client session", "Game UX/UI", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
-stage: "baking"
-branch: "fix/carried-doubt-1222@f7f6e15f43feca112553509d645df1c6bf744695"
-worktree: "ux-ui-track-5f190c"
-stage_note: "package nb6"
-assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/carried-doubt-1222@f7f6e15f43feca112553509d645df1c6bf744695", "started": "2026-12-23T00:05:34Z"}
+landed: "28bf180c652b 2026-12-23"
+landed_work: "f7f6e15f43fe"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Settings \u203a Mouse & Controls: the text under Invert vertical look (Y) matches what the ticked setting does"
 ---
 
 # FIX.1423 — Settings: the help text of Invert vertical look (Y) describes the setting switched off

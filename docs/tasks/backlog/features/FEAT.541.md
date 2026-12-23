@@ -1,18 +1,16 @@
 ---
 id: "FEAT.541"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "UX & UI track: finish and land"
-review: {"reviewer": "fresh reviewer agents (indemma-reviewer), several rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "ae736ceacd5a", "verdict": "land", "check": ["client_events_smoke"], "source": "side-session notes 2026-12-22 and 23: review-final-ux-1222.md, review-deltas-1222.md", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
+owner: "unassigned"
 implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client", "Client session", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
-stage: "baking"
-branch: "fix/carried-doubt-1222@f7f6e15f43feca112553509d645df1c6bf744695"
-worktree: "ux-ui-track-5f190c"
-stage_note: "package nb6"
-assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/carried-doubt-1222@f7f6e15f43feca112553509d645df1c6bf744695", "started": "2026-12-23T00:04:51Z"}
+landed: "cd6455c226f2 2026-12-23"
+landed_work: "f7f6e15f43fe"
+review: {"reviewer": "fresh reviewer agents (indemma-reviewer), several rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "ae736ceacd5a", "verdict": "land", "check": ["client_events_smoke"], "source": "side-session notes 2026-12-22 and 23: review-final-ux-1222.md, review-deltas-1222.md", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "landed": "cd6455c226f2 2026-12-23"}
+closed: "2026-12-23"
 ---
 
 # FEAT.541 — Event rules (#event): a player's rule that wakes on a typed event or a GMCP package, in the client language after the line engine
