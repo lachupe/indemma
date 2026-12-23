@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["FIX.1477, 1520: lost hidden reads, quaff and draw"]
+review: {"reviewer": "independent Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "40486f6a32d0", "verdict": "land", "check": ["quiet_read_smoke"], "source": "storage/topics/stabilize-1223/review-1477-1520.md", "topic": {}, "recorded_by": "412d9d25-47c6-4343-bc8b-0c49261fa238"}
 ---
 
 # FIX.1477 — A hidden read that waited its turn is refused by the core as not idle and lost, the player's Refresh skills too
@@ -57,3 +59,14 @@ Still red on main b5ce105c27 with libraries 780a841e14 (2026-12-22 23:50): tools
 ## Note 2026-12-23
 
 Cause: the core takes a hidden read only when 500 ms have passed since the last line sent, but QuietRead.finish() sent the next one in the instant a reply arrived, so it was refused as not idle and every read outside HELD_SOURCES was lost. Refresh skills did nothing while the login's prac waited. Now the next read goes half a second after a reply; one refused as not idle after waiting its turn is tried once more; a read the player asks for takes over the waiting automatic one. Branch fix/1477-hidden-reads-1223 @ 40486f6a32. Checked: 18 smokes, among them quiet_read_smoke, and the play check spam-in-replies (stand-in server); not tried on live MUME.
+
+## Independent review 2026-12-23 · 40486f6a32d0 · independent Opus reviewer
+
+- reviewer: independent Opus reviewer
+- model: opus
+- day: 2026-12-23
+- sha: 40486f6a32d0
+- verdict: land
+- check: quiet_read_smoke
+- source: storage/topics/stabilize-1223/review-1477-1520.md
+- recorded_by: 412d9d25-47c6-4343-bc8b-0c49261fa238
