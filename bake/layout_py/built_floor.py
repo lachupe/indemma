@@ -17,7 +17,7 @@ def built(view, rid):
 
 
 def worked(reads, rid):
-    patch = look.resolve(reads.catalogue, reads.overlay, folk(reads), reads.floors, rid)
+    patch = look.resolve(reads.catalogue, reads.overlay, folk(reads), reads.floors, reads.sky, rid)
     said = patch.get("materials")
     stated = str(said.get("floor", "")) if isinstance(said, dict) else ""
     return bool(patch.get("wall_kit")) or stated in look.BUILT_FLOORS or wear.family_of(reads, rid, patch) == "worked"
