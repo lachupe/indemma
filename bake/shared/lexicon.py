@@ -109,16 +109,20 @@ def _form_patterns():
 
 @code_ran.memo()
 def _beside_patterns():
-    return _compile(table()["hill_beside"]["words"]), _compile(["along"]), pattern(*table()["hill_beside"]["along"])
+    return _compile(table()["hill_beside"]["words"]), _compile(["along"]), pattern(*table()["hill_beside"]["along"]), \
+        _compile(table()["hill_beside"]["under"]), _compile(table()["hill_beside"]["top"])
 
 
 def beside_hill(name):
-    """Whether the name puts the room by a hill, not on it ("Foot of the Hills", "Path along Some Hills"; "Along the Ridge" is on it)."""
+    """Whether the name puts the room by a hill, not on it ("Foot of the Hills", "Path along Some Hills"; "Along the Ridge" and "Below the
+    Crest" are on it)."""
     first = hill_name().search(name or "")
     if not first:
         return False
-    beside, along, passed = _beside_patterns()
+    beside, along, passed, under, top = _beside_patterns()
     before = name[:first.start()]
+    if under.search(before) and top.fullmatch(first.group(1)):
+        return False
     return bool(beside.search(before) or (along.search(before) and passed.fullmatch(first.group(1))))
 
 

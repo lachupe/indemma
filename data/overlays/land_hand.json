@@ -1206,6 +1206,14 @@
 			"author": "Claude",
 			"made": "2026-12-23",
 			"request": "FIX.1385"
+		},
+		{
+			"id": "NH.8",
+			"room": "101530",
+			"reason": "FIX.1385: Old Pastures at a Steep Ridge: \"The ground is level\" and \"In the south a sharp ridge cuts through the land\"; the name's ridge is the one beside it. Undo: drop this row",
+			"author": "Claude",
+			"made": "2026-12-23",
+			"request": "FIX.1385"
 		}
 	],
 	"walks": [

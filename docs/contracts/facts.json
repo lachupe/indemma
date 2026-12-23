@@ -10701,13 +10701,14 @@
   },
   {
    "id": "land.hill_member",
-   "sees": "which rooms are the hill itself and are lifted with it: a room whose name says it is on a hill, ridge or slope, or whose own words read as one; a name that puts the room beside a hill (foot of, below, between, along some hills) makes it no hill, and the hand can take a room out",
+   "sees": "which rooms are the hill itself and are lifted with it: a room whose name says it is on a hill, ridge or slope, or whose own words read as one; a name that puts the room beside a hill (foot of, below, between, along some hills) leaves the hill out of its name, so only its own words can still put it on one, and the hand can take a room out",
    "stage": "3 bake Python",
    "owner": "bake/surface/land_hills.py:members_of",
    "record": "landform_groups.json hill[].members; the words are data/vocab/landform_words.json hill_forms and hill_beside (bake/shared/lexicon.py beside_hill), the hand's rooms data/overlays/land_hand.json not_hill",
    "readers": [
     "bake/land/landform_field.py:hill_rooms",
     "bake/surface/land_sides.py:room_rows",
+    "bake/surface/land_edges.py:word_label",
     "bake/surface/land_crest.py:crests"
    ],
    "mirrors": [],

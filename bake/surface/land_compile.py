@@ -38,7 +38,7 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
     surface_ids (None without a settle): only a room on the land is a canyon's bed. A fall in no canyon is no body (FIX.493:
     the room stepping into it owns the drop, bake/side_plan/side_facts.py death_facts()). `not_canyon`: the hand's rooms that are never a canyon
     member (land_hand.json, bake/inputs/hand_readers.py read_land_extras()). `not_crest`: the hand's rooms that are never a crest room (the same file).
-    `not_hill`: the hand's rooms that are never a hill member (the same file).
+    `not_hill`: the hand's rooms that are never a hill member, nor a hill to the rooms across their sides (the same file).
     `layout`: the drawn layout (land_world.read_drawn(): where the client draws the rooms); every reading that asks where a room stands
     or who stands beside it reads it, never MMapper's cells (route A, 2026-11-29). None: the rooms' own cells (a test's rooms)."""
     rooms, layout = land_world.on_layout(rooms, layout)
@@ -51,6 +51,7 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
                    'residual': len(residual), 'name_facts': len(facts)},
         'h_rel': {str(i): h for i, h in sorted(h_rel.items())}, 'residual': residual,
         'name_facts': {str(i): f for i, f in sorted(facts.items())},
+        'not_hill': sorted(str(i) for i in not_hill),
         'hill': land_hills.hills(rooms, facts, not_hill), 'perch': {str(i): p for i, p in land_heights.perches(rooms).items()},
         'fall': land_falls.falls(rooms, facts, h_rel), 'trench': land_trench.trenches(rooms, facts, h_rel, bridges, surface, open_sides, not_canyon),
         'patch': land_patch.patches(rooms),
