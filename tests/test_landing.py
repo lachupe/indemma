@@ -355,6 +355,25 @@ class LandShTest(LandBase):
         self.assertIn(f"LANDED {landed} on origin", red[-2])
         self.assertIn("tools/sync_checkout.sh --to=origin/main", red[-1])
 
+    def test_a_game_running_from_the_shared_checkout_keeps_its_code_and_the_landing_exits_7(self):
+        wt = self.worktree("gamerun")
+        self.commit(wt, "a plain file\n\nChangelog: Plain (T.8)", plain_dot_txt="x")
+        before = git(self.main, "rev-parse", "HEAD").stdout.strip()
+        game = Path(self.tmp.name, "Godot_test")
+        shutil.copy2(shutil.which("python3"), game)
+        wait = "import sys; print('up', flush=True); sys.stdin.read()"
+        with subprocess.Popen([game, "-c", wait], cwd=self.main, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as running:
+            running.stdout.readline()
+            done = self.land(wt, "--gate")
+            running.stdin.close()
+            running.wait(timeout=10)
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 7, said)
+        self.assertIn("runs from this checkout", said)
+        self.assertEqual(git(self.main, "rev-parse", "HEAD").stdout.strip(), before)
+        landed = git(self.scratch.origin, "rev-parse", "--short", "main").stdout.strip()
+        self.assertIn(f"LANDED {landed} on origin", said)
+
     def test_landed_tickets_are_staged_on_the_records_branch_and_others_stay(self):
         seed = self.scratch.seed
         write_new_record(seed, "FIX.2", "Fixed by a trailer", status="open")

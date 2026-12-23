@@ -144,6 +144,7 @@ common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
 main_checkout="$(dirname "$common")"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/land_turns.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/conflict_resolvers.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/path_lists.sh"
 
 after_package_until=""
 [[ -z "$after_package_min" ]] || after_package_until=$(( EPOCHSECONDS + after_package_min * 60 ))
@@ -273,8 +274,7 @@ if git rev-parse -q --verify FETCH_HEAD > /dev/null; then
     exit 5
   fi
   if (( notests )) && [[ -n "$branch_base" ]] \
-      && git diff --raw --no-renames "$branch_base" HEAD | awk -F'\t' '{split($1, m, " "); if (m[2] != "120000" && !(m[2] == "000000" && m[1] == ":120000")) print $2}' \
-         | grep -q -v -E '(\.md$|^docs/)'; then
+      && grep -q -v -E "$text_paths_re" <(git diff --raw --no-renames "$branch_base" HEAD | awk -F'\t' '{split($1, m, " "); if (m[2] != "120000" && !(m[2] == "000000" && m[1] == ":120000")) print $2}'); then
     tip="$(git rev-parse HEAD)"
     if ! record="$(python3 tools/gate_results.py show --head="$tip")"; then
       echo "land.sh: --no-tests needs a gate record for $tip: run tools/quick_gate.sh in this worktree first" >&2
@@ -522,8 +522,8 @@ take_lock() {
 # does not edit it). Any other conflict stays for the session.
 absorb_records() {
   local first="$1" from="$2"
-  git ls-tree -r --name-only "$first" -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q . && return 0
-  git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q . || return 0
+  grep -q . <(git ls-tree -r --name-only "$first" -- docs/tasks docs/adr docs/plan docs/decisions TODO.md) && return 0
+  grep -q . <(git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md) || return 0
   python3 tools/records.py absorb "--from=$from" | sed 's/^/land.sh: /' || return 1
   [[ -e "$(git rev-parse --git-dir)/MERGE_HEAD" ]] || git commit -q --amend --no-edit
 }
@@ -539,8 +539,8 @@ finish_conflicted_merge() {
 
 # After a merge: the merge result's own checks.
 check_merge() {
-  if git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q . \
-      && ! git ls-tree -r --name-only "${base:-HEAD}" -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q .; then
+  if grep -q . <(git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md) \
+      && ! grep -q . <(git ls-tree -r --name-only "${base:-HEAD}" -- docs/tasks docs/adr docs/plan docs/decisions TODO.md); then
     note "the merge result holds records ($(git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | head -3 | paste -sd' ')); they live on the records branch; nothing pushed" >&2
     return 1
   fi
@@ -548,11 +548,11 @@ check_merge() {
   # Only when the merge result differs from main in a registry file or in code a fact can name (the check costs ~25 s, and a
   # text landing cannot move a row's ceiling): $base is main as fetched this round.
   if [[ -f docs/contracts/facts.json && -f tools/facts.py ]] \
-      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^docs/contracts/facts\.json$|^(bake|tools|src)/.*\.(py|gd)$'; then
+      && grep -q -E '^docs/contracts/facts\.json$|^(bake|tools|src)/.*\.(py|gd)$' <(git diff --name-only "${base:-HEAD}" HEAD); then
     python3 tools/facts.py check >&2 || { note "tools/facts.py check refused the merge result (above); nothing pushed" >&2; return 1; }
   fi
   if [[ -f data/asset-provenance.json ]] \
-      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^data/(asset-provenance|store|house_kit/materials)\.json$|^assets/'; then
+      && grep -q -E '^data/(asset-provenance|store|house_kit/materials)\.json$|^assets/' <(git diff --name-only "${base:-HEAD}" HEAD); then
     python3 tools/store_check.py provenance >&2 || { note "a recorded hash is not the installed file's, or the house layers are not the recorded pack's (above; FIX.605): push the pack or tools/store.sh provenance --record; nothing pushed" >&2; return 1; }
   fi
 }
@@ -726,9 +726,9 @@ for round in 1 2 3; do
     # Likewise when main's new commits touch none of this branch's files (a hand landing past the queue).
     mapfile -t main_moved < <(git diff --name-only "$base" "$moved")
     moved_code=0
-    ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || moved_code=1
+    ! list_holds_code "${main_moved[@]}" || moved_code=1
     overlap="$(comm -12 <(printf '%s\n' "${main_moved[@]}" | sort -u) <(printf '%s\n' "${touched[@]}" | sort -u))"
-    if ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || [[ -z "$overlap" ]]; then
+    if ! list_holds_code "${main_moved[@]}" || [[ -z "$overlap" ]]; then
       pre_moved_merge="$(git rev-parse HEAD)"
       if git merge --no-edit -q "$moved" || finish_conflicted_merge; then
         absorb_records HEAD^1 HEAD^2 || { git reset -q --hard "$pre_moved_merge"
@@ -746,7 +746,7 @@ for round in 1 2 3; do
         [[ "$(git rev-parse HEAD)" == "$pre_regen" ]] || again+=("the lists were stale after the moved main merged")
         # Not text: what main brought may be a bake input this branch does not touch (the Codex review, 2026-11-28). The planner
         # answers on the actual merge result; stale there means the tested world is not this tree's: plan again next round.
-        if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' && [[ -f bake/needs.py ]] \
+        if list_holds_code "${main_moved[@]}" && [[ -f bake/needs.py ]] \
             && ! python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1; then
           again+=("main moved by a bake input while the tests ran (bake/needs.py on the merge result)"); replan=1
         fi
@@ -754,7 +754,7 @@ for round in 1 2 3; do
           note "${again[*]}: going round again"
           git reset -q --hard "$pre_moved_merge"; release; continue
         fi
-        if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)'; then result="$result, not retested after main moved by other files"; fi
+        if list_holds_code "${main_moved[@]}"; then result="$result, not retested after main moved by other files"; fi
         note "main moved by text or by files this branch does not touch; merged under the lock without another test round"
       else
         note "main moved by text only, but the merge conflicts; merging again" >&2
@@ -787,7 +787,10 @@ for round in 1 2 3; do
   if [[ "$remote" == origin && "$(git -C "$main_checkout" symbolic-ref --short -q HEAD)" == main && ! -e "$common/MERGE_HEAD" ]]; then
     old_main="$(git -C "$main_checkout" rev-parse HEAD)"
     git -C "$main_checkout" fetch -q origin
-    if ff_said="$(git -C "$main_checkout" merge -q --ff-only origin/main 2>&1)"; then
+    tools/sync_checkout.sh "--guard=$main_checkout" >&2; guard_code=$?
+    if (( guard_code )); then
+      checkout_behind="a game or the editor runs from the shared checkout, or its guard failed (tools/sync_checkout.sh --guard, above): moving the code under a running game breaks it"
+    elif ff_said="$(git -C "$main_checkout" merge -q --ff-only origin/main 2>&1)"; then
       # The game in the shared checkout loads only what Godot has imported (a landed Meshy ranger drew as capsules,
       # 2026-10-05): pull, restore and import what the landing changed, the import in the background.
       ( cd "$main_checkout" && tools/sync_checkout.sh "--from=$old_main" --background --workflow ) \
