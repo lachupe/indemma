@@ -51,6 +51,7 @@ import numpy as np
 from bake.side_pieces import battlements as bl
 from bake.coarse_plan import plan_world as pw
 from bake.surface import desolation as dz
+from bake.side_pieces import model_floor
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_one_wall as one_wall
@@ -1031,7 +1032,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, blind=False):
     raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK
     deep, shift = fit_of(rec, g.key, name[4:], blind)
     return piece(P, g, name, WAY_ROLES[way["piece"]], g.L / 2.0, shift if k == 0 else -shift, width, height, face_yaw + k * math.pi, looks[k], 1,
-                 lows[k] - TIER_SINK if raised else lows[2], raised, deep)
+                 lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2]), raised, deep)
 
 
 def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):

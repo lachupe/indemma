@@ -51,6 +51,7 @@ from collections import Counter
 
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import model_floor
 from bake.side_pieces import side_kits as sk
 
 STONE, RUINED, PALISADE = "stone", "ruined", "palisade"
@@ -538,7 +539,8 @@ def stand_tower(P, world, e, row, g, ways, ground):
     middle = -gate_tower.SEAT * row["out"]
     X, Y = g.xy(at, middle)
     lo, hi = sk.box(GATEHOUSE)
-    foot = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)], strict=True)))) - SINK
+    walked = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)], strict=True))))
+    foot = model_floor.seated(GATEHOUSE, walked - SINK, walked)
     out = (g.nx * row["out"], g.ny * row["out"])
     row["tower"] = (X, Y, g.dx, g.dy, *out)
     return place(P, g, GATEHOUSE, "kit_door", X, Y, out, [h - l for l, h in zip(lo, hi, strict=True)], foot)
@@ -591,9 +593,11 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
         if gate_model and gate_model.get("path"):
             X, Y = g.xy(at, off)
-            foot = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)], strict=True)))) - SINK * k
+            walked = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)], strict=True))))
+            tall = float(gate_model["height"]) * k
+            foot = model_floor.seated(str(gate_model["path"]), walked - SINK * k, walked, tall / sk.bounds(str(gate_model["path"]))[1])
             sk.PROPS[str(gate_model["path"])] = round(float(gate_model["depth"]) / max(sk.box(str(gate_model["path"]))[1][2] - sk.box(str(gate_model["path"]))[0][2], 0.01), 4)
-            pieces.append(place(P, g, str(gate_model["path"]), "kit_door", X, Y, out, (wide, float(gate_model["height"]) * k, float(gate_model["depth"])), foot))
+            pieces.append(place(P, g, str(gate_model["path"]), "kit_door", X, Y, out, (wide, tall, float(gate_model["depth"])), foot))
     others = stretches.merged([(lo if a <= 1e-6 else a, hi if b >= g.L - 1e-6 else b) for a, b in ceded])
 
     def course(p0, p1, facing, tag=""):

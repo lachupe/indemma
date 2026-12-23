@@ -367,6 +367,14 @@ class GateTower(unittest.TestCase):
         self.assertAlmostEqual(tower.y, y - self.tower.SEAT, places=3)
         self.assertLess(self.tower.SEAT, hi[2], "the gate's line lies inside the passage")
 
+    def test_the_towers_own_floor_lies_under_every_layer_of_the_rooms_floor(self):
+        from bake.shared import surface_rank
+        from bake.side_pieces import model_floor
+        _, _, laid, _ = self.lay()
+        tower = next(p for ps in laid["pieces"].values() for p in ps if ring.GATEHOUSE in p.mesh)
+        top = tower.z + model_floor.own_floor(ring.GATEHOUSE)[1] - 10.0
+        self.assertAlmostEqual(top, surface_rank.offset(model_floor.LAYER), places=3)
+
     def test_the_towns_wall_meets_the_stubs_and_ends_in_the_body(self):
         _, R, laid, _ = self.lay()
         (X, Y, *_), _ = R["towers"][0]
