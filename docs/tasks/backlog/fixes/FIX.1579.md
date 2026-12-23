@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "FIX.1579 1600 ladder and fence arch"
 verification: {"scenario": "stairs_smoke passes with every rope ladder in a room that names a tree measured against the trunk"}
 topic_plan: "self"
 fast_check: "stairs_smoke"
 deep_check: "landing gate"
+implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and fence arch"]
+stage: "in-progress"
+branch: "fix/1579-ladder-tree-1223"
+worktree: "fix-1579-1600-43ced8"
+assignment: {"session": "5c706dba-8892-4335-afe1-17812ce98dea", "name": "FIX.1579 1600 ladder and fence arch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1579-1600-43ced8", "branch": "fix/1579-ladder-tree-1223", "started": "2026-12-23T20:23:42Z"}
 ---
 
 # FIX.1579 — Rope ladder up in Golden Wood room 21570 runs into a tree (stairs_smoke red on main)
