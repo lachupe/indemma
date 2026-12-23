@@ -73,6 +73,27 @@ def lone_arch_pieces(head, rec):
     return lone
 
 
+def client_arches_without_wall(head, rec):
+    """The ways of side_pieces.bin's `arches` (the client stands each one's arch, RoomArches) with no built wall on both sides of the middle."""
+    at = spf.placed(head, rec)
+    roles = [head['roles'][r & 0x7f] for r in rec['role']]
+    asked = set(head.get('arches') or ())
+    of = {e: key for e, key in enumerate(head['edges']) if key in asked}
+    by_edge = defaultdict(list)
+    for i, e in enumerate(rec['edge']):
+        if int(e) in of:
+            by_edge[int(e)].append(i)
+    bare = []
+    for e, key in of.items():
+        ii = by_edge.get(e, [])
+        axis = at['x'] if ii and np.ptp(at['x'][ii]) >= np.ptp(at['y'][ii]) else at['y']
+        us = [float(axis[i]) for i in ii]
+        course = [type('P', (), {'u': u, 'role': roles[i], 'mesh': head['meshes'][int(rec['mesh'][i])]}) for u, i in zip(us, ii)]
+        if not us or not fr.built_both_sides(course, (min(us) + max(us)) / 2.0):
+            bare.append(key)
+    return sorted(bare)
+
+
 def side_file(pieces, entrances):
     roles = ['core', 'frame', 'lintel', 'kit_wall', 'kit_door', 'kit_post']
     edges = sorted({p[0] for p in pieces})

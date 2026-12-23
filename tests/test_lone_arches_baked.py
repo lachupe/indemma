@@ -38,6 +38,13 @@ class LoneArchesBaked(unittest.TestCase):
             self.skipTest('the world was baked before FIX.1256 (NEEDS BAKE)')
         self.assertLessEqual(len(found), LONE_PIECES_MOST, found[:20])
 
+    @unittest.skipUnless(os.path.exists(SIDE_PIECES), 'no made world here')
+    def test_every_arch_the_client_stands_has_built_wall_on_both_sides(self):
+        found = rule.client_arches_without_wall(*spf.read(SIDE_PIECES))
+        if '7012:south|7013:north' in found:
+            self.skipTest('the world was baked before FIX.1610 (NEEDS BAKE): %d arches in the open' % len(found))
+        self.assertEqual(found, [])
+
 
 if __name__ == '__main__':
     unittest.main()

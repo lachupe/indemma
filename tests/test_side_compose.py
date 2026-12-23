@@ -738,7 +738,7 @@ class UnnamedArches(unittest.TestCase):
         return way, run(rooms, [way])[1]["sides"][self.KEY]
 
     def stands(self, way, rec):
-        course = [types.SimpleNamespace(role="core", u=u) for u in (1.0, 4.0)]
+        course = [types.SimpleNamespace(role="core", mesh="wall", u=u) for u in (1.0, 4.0)]
         return sc.fr.arch_stands(way, course, 2.5, rec)
 
     def test_an_arch_nobody_names_is_a_bare_gap_in_a_grown_or_fenced_course(self):
