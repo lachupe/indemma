@@ -130,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 A fresh picture comes first; no fix is filed yet. 5622, 2026-12-11: "also, this whole look is wrong. Houses? Roofs? river right to the west?" The hand floor of 5622 is lost by FIX.1348, which may be part of the wrong look. The rest needs a picture that names what is drawn. Whether the river belongs there may be a question to the user.
+
+## Session 2026-12-23
+
+Looked west from the temple towards the fort. Houses/roofs: since fixed (24d2ebd8d5, MAPEDIT.1462; today's temple buildings are stone with domes), not seen in a picture. River: still missing; the fort's frame land (frame_land.bin) has no water body although 5567, 5585 and 5636 state the Mitheithel west and below. Needs House kit: a hand-stated river on a frame side in bake/side_pieces/frame_land.py. No commit. Views: 5622 and 5579 looking west.
