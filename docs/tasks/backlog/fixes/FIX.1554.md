@@ -79,3 +79,7 @@ Asked whether the plant colours come before the evening step (recommended yes), 
 ## Water lilies, when FIX.1552 lands
 
 After fix/1552-water-lilies-1223 lands: add "tevy-plants/Tevy_Water_Lily_Pads": "leafy" to models in data/render/plant_colours.json (the table test refuses it before the model is installed), then check rooms 7434, 104238 and 1625: the same green in all three. Picture order sent to the laptop, board c60e2a04ad49.
+
+## When this lands
+
+Send Vegetation one message (they add the lily line on their branch if this lands before FIX.1552). feat/728-laptop-trees-1222 puts the middle and far levels of the Meshy trees near the camera on the Laptop setting: check that those levels take the same colour as their near models.
