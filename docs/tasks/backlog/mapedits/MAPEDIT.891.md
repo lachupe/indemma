@@ -5,15 +5,11 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-891"
+owner: "unassigned"
 request_id: "27496b4ca2a9318206e32b9f102715a6"
 requested_at: "2026-11-16T21:18:07Z"
 landed: "0b5f16233bb8 2026-12-19"
 implementers: ["7a023b8d-2233-4480-8d71-f80cd1c8ef79", "mapedit-891"]
-stage: "in-progress"
-branch: "claude/mapedit-891-accfd5"
-worktree: "mapedit-891-accfd5"
-assignment: {"session": "7a023b8d-2233-4480-8d71-f80cd1c8ef79", "name": "mapedit-891", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-891-accfd5", "branch": "claude/mapedit-891-accfd5", "started": "2026-12-23T19:49:16Z"}
 ---
 
 # MAPEDIT.891 — actually a hollow trunk icon
