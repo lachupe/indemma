@@ -542,6 +542,7 @@ landscape_view_rules_smoke fast
 view_modes_smoke fast
 foliage_clear_rules_smoke fast
 filler_dial_smoke fast
+dial_settled_smoke fast
 cover_plan_smoke fast
 cover_clutter_totals_smoke fast
 piece_placer_smoke fast

@@ -11,14 +11,18 @@ const GA: int = 249
 const SE: int = 240
 const ECHO: int = 1
 const CHARSET: int = 42
+const GMCP: int = 201
 const CHARSET_REQUEST: int = 1
 const CHARSET_ACCEPTED: int = 2
 const OPTION_MOST: int = 256
-const OFFERED: PackedInt32Array = [ECHO, CHARSET]
+const MESSAGE_MOST: int = 1 << 20
+const OFFERED: PackedInt32Array = [ECHO, CHARSET, GMCP]
 
 enum Step { TEXT, COMMAND, OPTION, SUB, SUB_COMMAND }
 
 var utf8: bool = false
+var gmcp: bool = false
+var messages: Array[PackedStringArray] = []
 var replies: PackedByteArray = []
 var pending: PackedByteArray = []
 var _step: Step = Step.TEXT
@@ -43,7 +47,7 @@ func feed(bytes: PackedByteArray) -> PackedStringArray:
 			Step.SUB:
 				if byte == IAC:
 					_step = Step.SUB_COMMAND
-				elif _sub.size() < OPTION_MOST:
+				elif _sub.size() < _sub_most():
 					_sub.append(byte)
 			Step.SUB_COMMAND:
 				if byte == IAC:
@@ -77,19 +81,31 @@ func _command(byte: int) -> void:
 		_step = Step.SUB
 
 func _answer(verb: int, option: int) -> void:
-	if verb == DO and option == CHARSET:
+	if option == GMCP and verb in [DO, DONT]:
+		gmcp = verb == DO
+	elif verb == DO and option == CHARSET:
 		replies.append_array(PackedByteArray([IAC, SB, CHARSET, CHARSET_REQUEST]) + ";UTF-8".to_ascii_buffer() + PackedByteArray([IAC, SE]))
 	elif verb == DO and option not in OFFERED:
 		replies.append_array([IAC, WONT, option])
 	elif verb == WILL:
 		replies.append_array([IAC, DONT, option])
 
+func _sub_most() -> int:
+	return MESSAGE_MOST if gmcp and not _sub.is_empty() and _sub[0] == GMCP else OPTION_MOST
+
 func _suboption() -> void:
 	if _sub.size() >= 2 and _sub[0] == CHARSET and _sub[1] == CHARSET_ACCEPTED:
 		utf8 = true
+	elif gmcp and _sub.size() >= 2 and _sub[0] == GMCP and _sub.size() < MESSAGE_MOST:
+		var words: String = _sub.slice(1).get_string_from_utf8()
+		var space: int = words.find(" ")
+		messages.append(PackedStringArray([words, ""] if space < 0 else [words.left(space), words.substr(space + 1)]))
 
 static func offer() -> PackedByteArray:
-	return PackedByteArray([IAC, WILL, CHARSET])
+	return PackedByteArray([IAC, WILL, CHARSET, IAC, WILL, GMCP])
+
+static func message(package: String, payload: Variant) -> PackedByteArray:
+	return PackedByteArray([IAC, SB, GMCP]) + (package + " " + JSON.stringify(payload)).to_utf8_buffer() + PackedByteArray([IAC, SE])
 
 static func hides(on: bool) -> PackedByteArray:
 	return PackedByteArray([IAC, WILL if on else WONT, ECHO])
