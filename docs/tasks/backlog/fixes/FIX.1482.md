@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "mume-9f"
 verification: {"test": "tests/test_rehearsal.py: two sessions' kept folders both stay, also after a red run; a checkout without a model ends with exit 3 and names it"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_rehearsal"
 deep_check: "tools/preflight.sh in a checkout without its models says not run"
-stage: "in-progress"
-branch: "fix/1482-rehearsal-b-1223"
-worktree: "mume3d-bf-tools2"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tools2", "branch": "fix/1482-rehearsal-b-1223", "started": "2026-12-23T17:10:52Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek and a Sonnet worker led by the Bugfixing session"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "0afcb2c20dc6", "verdict": "land", "check": ["test_rehearsal.py"], "source": "<storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builders", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek and a Sonnet worker led by the Bugfixing session", "mume-9f"]
+stage: "handed-over"
+branch: "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c"
+worktree: "mume3d-bf-tools2"
+stage_note: "In the batch fix/bugfixing-batch-1223; reviewed LAND; gate passed 2026-12-23 (15 smokes, 26 Python modules)."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-tools2", "branch": "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c", "started": "2026-12-23T19:39:18Z"}
 ---
 
 # FIX.1482 — A kept or failed rehearsal deletes the folder another session kept, and a checkout without its models reads as a failed bake step
