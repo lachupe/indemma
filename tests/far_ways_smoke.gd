@@ -70,6 +70,76 @@ func on_way_in(door: Vector3, spot: Vector3) -> bool:
 	var at: Vector3 = app.actor.position
 	return at.distance_to(door) + at.distance_to(spot) < door.distance_to(spot) + 0.6 and door.distance_to(spot) > 1.0
 
+func flight_checks(feature: FarWays, window: MapWindow) -> void:
+	var view: MapRoomView = window.views["10"]
+	var before: Array = [view.masonry, view.hewn, view.wall_kit, view.bake_sides]
+	view.masonry = "natural"
+	check(not FarWays.built(view), "A natural cave room keeps its own steps")
+	view.masonry = "worked"
+	view.hewn = false
+	check(FarWays.built(view), "A room of worked stone in the rock is built")
+	for kit: String in ["dwarven", "elven", "numenorean", "mannish"]:
+		view.wall_kit = kit
+		for side: int in range(4):
+			for hole: Vector2 in [Vector2(-2.0, 2.0), Vector2(1.0, 4.5)]:
+				var sides: Array[Dictionary] = []
+				for index: int in range(4):
+					sides.append({"walled": true, "stretches": [{"kind": "wall", "from": -8.0, "to": hole.x}, {"kind": "gate", "from": hole.x, "to": hole.y},
+						{"kind": "wall", "from": hole.y, "to": 8.0}]})
+				view.bake_sides = sides
+				for rising: bool in [true, false]:
+					one_flight(feature, view, side, hole, rising, "%s %s %s %s" % [kit, Grid.SIDES[side], hole, "up" if rising else "down"])
+	view.wall_kit = "dwarven"
+	view.bake_sides = [] as Array[Dictionary]
+	var open_side: Vector2 = FarWays.opening(view, 0, RectIndex.side_normal(0) * Grid.SIZE * 0.5)
+	check(is_equal_approx(open_side.y - open_side.x, FarWays.PASSAGE_WIDTH), "Where no wall stands the flight keeps its width: %s" % open_side)
+	view.masonry = before[0]
+	view.hewn = before[1]
+	view.wall_kit = before[2]
+	view.bake_sides = before[3]
+
+func one_flight(feature: FarWays, view: MapRoomView, side: int, hole: Vector2, rising: bool, what: String) -> void:
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var holder := Node3D.new()
+	feature.build_flight(holder, view, side, normal * Grid.SIZE * 0.5, rising)
+	var flight := holder.get_node("Passage") as Node3D
+	var lowest: float = INF
+	for part: Node in flight.get_children():
+		var piece := part as MeshInstance3D
+		var box: AABB = flight.transform * piece.transform * piece.get_aabb()
+		var a: float = box.position.dot(tangent)
+		var b: float = box.end.dot(tangent)
+		check(minf(a, b) >= hole.x - 0.1 and maxf(a, b) <= hole.y + 0.1, "%s: no part stands out of the opening: %s" % [what, box])
+		check(maxf(box.position.dot(normal), box.end.dot(normal)) <= Grid.SIZE * 0.5 + 0.01, "%s: no part goes over the side's line: %s" % [what, box])
+		check(WayMaterial.textured(piece.material_override), "%s: every part wears a picture" % what)
+		lowest = minf(lowest, box.position.y)
+	var highest: float = -INF
+	for row: int in range(13):
+		var inward: float = lerpf(FarWays.PASSAGE_FROM - 0.03, 0.03, row / 12.0)
+		var last: float = highest
+		for column: int in range(9):
+			var spot: Vector3 = normal * (Grid.SIZE * 0.5 - inward) + tangent * lerpf(hole.x + 0.02, hole.y - 0.02, column / 8.0)
+			var floor_y: float = DrawnGround.in_room(view, spot)
+			var top: float = top_at(flight, spot)
+			check(top > floor_y, "%s: stone lies at every spot of the opening, %.2f inward: %.2f over %.2f" % [what, inward, top, floor_y])
+			check(lowest < floor_y, "%s: nothing is open under it: %.2f" % [what, lowest])
+			highest = maxf(highest, top - floor_y)
+		check(not rising or highest >= last - 0.001, "%s: it rises toward the way" % what)
+	check(highest > FarWays.PASSAGE_RISE - 0.2 if rising else highest < 0.2, "%s: it rises, or lies on the floor: %.2f" % [what, highest])
+	check((flight.get_node_or_null("StairParts") != null) == (rising and view.wall_kit == "dwarven"), "%s: the dwarven stair is laid from its kit's parts" % what)
+	holder.free()
+
+func top_at(flight: Node3D, spot: Vector3) -> float:
+	var top: float = -INF
+	for part: Node in flight.get_children():
+		var piece := part as MeshInstance3D
+		var place: Transform3D = (flight.transform * piece.transform).affine_inverse()
+		var hit: Dictionary = GpuReadback.triangles(piece.mesh).intersect_ray(place * Vector3(spot.x, 20.0, spot.z), Vector3.DOWN)
+		if not hit.is_empty():
+			top = maxf(top, (piece.position + (hit["position"] as Vector3)).y)
+	return top
+
 func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var layout: MapLayout = map.layout
@@ -207,6 +277,7 @@ func run() -> void:
 			var first: MeshInstance3D = flight.get_child(0)
 			check(last.global_position.distance_to(side) < first.global_position.distance_to(side) and last.get_aabb().size.y > first.get_aabb().size.y,
 				"its highest step at the doorway")
+	flight_checks(feature, window)
 	var empty: Array[Node3D] = []
 	window.extra_tooltip_targets = empty
 	await frames(2)
