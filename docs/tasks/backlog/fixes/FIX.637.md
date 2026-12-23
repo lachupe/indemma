@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Fix 637 twilight"
+implementers: ["Fix 637 twilight", "fd712138-7c73-4c6f-90d3-3db67da0901c"]
+stage: "in-progress"
+branch: "fix/637-twilight-1223"
+worktree: "hungry-cray-27da40"
+assignment: {"session": "fd712138-7c73-4c6f-90d3-3db67da0901c", "name": "Fix 637 twilight", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "hungry-cray-27da40", "branch": "fix/637-twilight-1223", "started": "2026-12-23T16:22:59Z"}
 ---
 
 # FIX.637 — No twilight: dawn (hour 5.2) and dusk (19.2) look like full night
