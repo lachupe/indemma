@@ -69,3 +69,7 @@ Done when: the north exit is visible and passable under the bridge.
 ## Note 2026-12-23
 
 Root cause: the crack north of 11595 is the bake's abutment_opening, which CaveMouth.build_abutment_opening() drew on a face assumed BridgeAbutment.DEPTH (1.4) in from the bank. MAPEDIT.1512 (the user's own bridge choice for 11530) built the high masonry span, whose solid end stands 2.0 in from the bank, so the opening was drawn inside the pier. Cure: the opening stands on the face the drawn bridge really has at the water (BridgeFace.over(), measured on the deck's own meshes). The bridge itself is unchanged. No bake.
+
+## Note 2026-12-23
+
+Rooms (Godot census, 57 rooms straight under a bridge): the fix changes 11595 north only (opening 1.4 in, now 2.0 in, the pier's face); 7349 south, the only other opening in a bridge's end, stays at 1.4. Candidates the fix does not touch, where a solid bridge end and an ordinary way share a side (not looked at, no picture): 12826 W, 12833 W/E, 38154 S, 96425 N/S, 98125 W/E.
