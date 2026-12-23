@@ -31,8 +31,10 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import datetime
 import hashlib
+import io
 import json
 import os
 import re
@@ -588,6 +590,10 @@ def set_status(root: Path, row: dict, status: str, word: dict | None = None) -> 
         if status in DONE_LIKE and line.startswith("owner:"):
             lines[i] = 'owner: "unassigned"'
     path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
+    if was_final and status == "needs-verification":
+        reopened = fresh(root, row)
+        if landed_problem(root, reopened) is None:
+            settle(root, reopened)
 
 
 def set_priority(root: Path, row: dict, priority: str) -> None:
@@ -1023,8 +1029,13 @@ def main() -> None:
         ticket_rename.run(parser, args, ROOT)
     elif args.command in WRITERS:
         what = " ".join(w for w in (args.command, args.id, args.value, *args.more) if w)
+        output = io.StringIO()
         with records.write(f"task_index.py {what}"[:200], ROOT):
-            run(parser, args, load())
+            with contextlib.redirect_stdout(output):
+                failure = run(parser, args, load())
+        sys.stdout.write(output.getvalue())
+        if failure:
+            parser.exit(1, failure)
     else:
         records.fresh(ROOT)
         run(parser, args, load())
@@ -1086,7 +1097,7 @@ def current_ids(args: argparse.Namespace, rows: list[dict]) -> None:
         args.value, args.more = now(args.value), [now(word) for word in args.more]
 
 
-def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[dict]) -> None:
+def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[dict]) -> str | None:
     current_ids(args, rows)
     try:
         plan = routes.parse(args.verify)
@@ -1198,7 +1209,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
         target = {"pickup": "in-progress", "handover": "handed-over", "release": "none"}[args.command]
         refused = apply_stage_cli(ROOT, rows, ids, target, args)
         if refused:
-            parser.exit(1, "refused:\n" + "\n".join(refused) + "\n")
+            return "refused:\n" + "\n".join(refused) + "\n"
     elif args.command == "close":
         ids = [w for w in (args.id, args.value, *args.more) if w]
         held = by_id(rows)
@@ -1214,7 +1225,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             status_store.append("status", {**status_store.place(ROOT), "ticket": ident, "status": "done"}, root=ROOT)
             print(f"{ident}: done by the user's word of {args.day}")
         if refused:
-            parser.exit(1, "refused:\n" + "\n".join(refused) + "\n")
+            return "refused:\n" + "\n".join(refused) + "\n"
     elif args.command == "supersede":
         held = by_id(rows)
         if args.id not in held or args.by not in held or args.id == args.by or not (args.why or "").strip():
@@ -1242,7 +1253,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             parser.error(f"{ASK_USER} takes --why and --question, not --note or --branch")
         refused = apply_stage_cli(ROOT, rows, ids, stage, args)
         if refused:
-            parser.exit(1, "refused (FIX.791: a stage moves only on evidence a tool wrote):\n" + "\n".join(refused) + "\n")
+            return "refused (FIX.791: a stage moves only on evidence a tool wrote):\n" + "\n".join(refused) + "\n"
     elif args.command == "find":
         if not args.id:
             parser.error("find requires the text to look for")

@@ -281,6 +281,16 @@ class Closing(Ground):
                 task_index.close_by_user(self.root, self.get(), quote, day, source)
         self.assertEqual((self.root / self.get()["path"]).read_text(), before)
 
+    def test_reopening_a_closed_ticket_to_needs_verification_settles_its_stage(self):
+        self.ticket("MAPEDIT.1", "mapedit", extra=CAMERA)
+        self.land("MAPEDIT.1")
+        task_index.close_by_user(self.root, self.get("MAPEDIT.1"), "close it", "2026-12-21", "chat")
+        row = self.get("MAPEDIT.1")
+        self.assertEqual((row["status"], row.get("stage")), ("done", None))
+        task_index.set_status(self.root, row, "needs-verification")
+        row = self.get("MAPEDIT.1")
+        self.assertEqual((row["status"], row.get("stage")), ("needs-verification", "shots"))
+
     def test_the_users_word_is_no_standing_permission(self):
         self.ticket()
         task_index.close_by_user(self.root, self.get(), "close it", "2026-12-21", "chat")
