@@ -16,6 +16,7 @@ func run() -> void:
 	await check_cancel(window)
 	check_rungs(window)
 	await check_steps_into(window)
+	await check_rest_order(window)
 	set_word("")
 	window.queue_free()
 	await process_frame
@@ -182,6 +183,36 @@ func check_steps_into(window: MapWindow) -> void:
 	window.hint_line([])
 	window.reach_preload.plan_ahead()
 	check(passed_before == 1 and window.ladder.passing() == 0, "a room the line no longer goes into gives its place up (%d passing before)" % passed_before)
+	window.process_mode = Node.PROCESS_MODE_INHERIT
+	window.settle_now()
+
+func check_rest_order(window: MapWindow) -> void:
+	window.hint_line([])
+	window.refresh(at(Vector2i(-6, -6)))
+	window.settle_now()
+	window.ladder.drop_all()
+	window.resting_pool.flush_resting()
+	window.process_mode = Node.PROCESS_MODE_DISABLED
+	await process_frame
+	var reach_preload: ReachPreload = window.reach_preload
+	var far: Array[String] = []
+	for id: String in window.catalogue.rooms:
+		if far.size() < 2 and not window.views.has(id) and not reach_preload.wanted.has(id) and window.catalogue.drawn(id):
+			far.append(id)
+	reach_preload.drop_plan()
+	reach_preload._rest_keys[far[0]] = true
+	reach_preload.rest.append(far[0])
+	check(reach_preload.build_next_rest(), "with near work done a room of the rest is queued")
+	check(not reach_preload.build_ahead(far[0]), "a room queued in the rest is not queued again")
+	window.ladder.rest_piece(-1)
+	reach_preload.want_near([far[1]])
+	check(reach_preload.build_next_ahead(), "a near room is queued behind the pending rest room")
+	while not window.resting_pool.resting.has(far[1]) and build_one(window):
+		check(not window.resting_pool.resting.has(far[0]), "the near room is built and laid before the rest room queued ahead of it")
+	check(window.resting_pool.resting.has(far[1]), "the near room rests, built")
+	reach_preload.want_near([far[0]])
+	check(not window.ladder.rest_waiting(), "a rest room that turns near leaves the rest's queue")
+	check(window.ladder.ahead_ids().count(far[0]) == 1, "and waits once in the near queue: %s" % [window.ladder.ahead_ids()])
 	window.process_mode = Node.PROCESS_MODE_INHERIT
 	window.settle_now()
 

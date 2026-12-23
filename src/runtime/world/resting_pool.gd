@@ -27,8 +27,10 @@ var soil_near: Dictionary = {}
 var _soil_for: Array = []
 const SOIL_NEAR_MOST: int = 4096
 
-func retire_lingering() -> bool:
+func retire_lingering(for_rest: bool = false) -> bool:
 	while not _spare.is_empty():
+		if for_rest and reach_preload.reach.depth.has(_spare[-1]):
+			return false
 		var id: String = _spare.pop_back()
 		if may_go(id):
 			let_go(id)
@@ -89,6 +91,7 @@ func wake(id: String) -> void:
 		window.erase_view(id)
 		local_spaces.settle_inside(id)
 	window.views[id] = view
+	view.rest = false
 	if view.plan_pending:
 		window.plans.finish(view)
 	DialFollow.arrive(window, view)

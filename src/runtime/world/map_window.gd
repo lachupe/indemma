@@ -688,7 +688,10 @@ func stream(delta: float) -> void:
 		local_spaces.sweep_if_due()
 
 func queue_ahead() -> bool:
-	return pending.is_empty() and not horizon.building and plans.pending() < PLANS_WAITING_MOST and reach_preload.build_next_ahead()
+	return pending.is_empty() and not horizon.building and plans.near_pending() < PLANS_WAITING_MOST and reach_preload.build_next_ahead()
+
+func queue_rest() -> bool:
+	return plans.rest_pending() < PLANS_WAITING_MOST and reach_preload.build_next_rest()
 
 var mobs: RoomMobs = null
 
@@ -727,7 +730,7 @@ func frame_mode(stepped: bool) -> FrameBudget.Mode:
 		return FrameBudget.Mode.STEP
 	if _filling or horizon.building:
 		return FrameBudget.Mode.FILLING
-	if reach_preload.ahead_waiting() and reach_preload.reach_on():
+	if (reach_preload.ahead_waiting() or reach_preload.rest_waiting()) and reach_preload.reach_on():
 		if reach_preload.standing_still(Time.get_ticks_msec()):
 			return FrameBudget.Mode.FILLING
 	return FrameBudget.Mode.REST
@@ -1101,6 +1104,7 @@ func hide_frame() -> FrameState:
 		local_spaces.space_roots[space] = local_spaces.resting_spaces[space]
 	local_spaces.resting_spaces.clear()
 	local_spaces.spaces_ahead.clear()
+	local_spaces.spaces_rest.clear()
 	var kept := FrameState.new(active_frame)
 	stash(kept)
 	for id: String in [_labelled, _welcomed, current]:

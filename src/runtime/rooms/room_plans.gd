@@ -19,6 +19,9 @@ func _init() -> void:
 	FastRooms.announce(native != null, BandBodies.native_wanted(), workers, BandBodies.native_missing())
 var waiting: Dictionary[int, Dictionary] = {}
 var ready: Array[int] = []
+var _rest_ready: Array[int] = []
+var _rest_queued: Array[int] = []
+var _rest_waiting: Dictionary[int, bool] = {}
 var _urgent: Array[int] = []
 var _queued: Array[int] = []
 var _running: int = 0
@@ -48,14 +51,30 @@ static func build(plans: RoomPlans, view: MapRoomView, urgent: bool, body: Calla
 var _open: Dictionary[int, Dictionary] = {}
 var _first: int = 0
 
-func begin(view: MapRoomView, urgent: bool = false, first: bool = false) -> void:
+func begin(view: MapRoomView, urgent: bool = false, first: bool = false, rest: bool = false) -> void:
 	var jobs: Array[PlanJob] = []
-	_open[view.get_instance_id()] = {"view": view, "jobs": jobs, "urgent": urgent}
+	_open[view.get_instance_id()] = {"view": view, "jobs": jobs, "urgent": urgent, "rest": rest}
 	if first:
 		_first = view.get_instance_id()
 
+func promote(view: MapRoomView) -> void:
+	var id: int = view.get_instance_id()
+	if _open.has(id):
+		_open[id]["rest"] = false
+	if not _rest_waiting.erase(id):
+		return
+	waiting[id]["rest"] = false
+	if _rest_queued.has(id):
+		_rest_queued.erase(id)
+		_queued.append(id)
+	elif _rest_ready.has(id):
+		_rest_ready.erase(id)
+		ready.append(id)
+	_start_batch()
+
 func raise(view: MapRoomView, first: bool) -> void:
 	var id: int = view.get_instance_id()
+	promote(view)
 	if first:
 		_first = id
 	if _open.has(id):
@@ -136,7 +155,11 @@ func end(view: MapRoomView, tail: Callable) -> bool:
 		entry["done"] = true
 		waiting[id] = entry
 		view.plan_pending = true
-		ready.append(id)
+		if bool(entry["rest"]):
+			_rest_waiting[id] = true
+			_rest_ready.append(id)
+		else:
+			ready.append(id)
 		return true
 	if not _warm:
 		_warm = true
@@ -151,7 +174,10 @@ func end(view: MapRoomView, tail: Callable) -> bool:
 	view.plan_pending = true
 	started += 1
 	waiting_most = maxi(waiting_most, waiting.size())
-	if id == _first:
+	if bool(entry["rest"]):
+		_rest_waiting[id] = true
+		_rest_queued.append(id)
+	elif id == _first:
 		_urgent.push_front(id)
 	elif bool(entry["urgent"]):
 		_urgent.append(id)
@@ -173,8 +199,9 @@ func _start_one() -> bool:
 	var ids: PackedInt64Array = []
 	var serials: PackedInt64Array = []
 	var rooms: Array = []
-	while rooms.size() < BATCH_MOST and not (_urgent.is_empty() and _queued.is_empty()):
-		var id: int = _urgent.pop_front() if not _urgent.is_empty() else _queued.pop_front()
+	var resting: bool = _urgent.is_empty() and _queued.is_empty()
+	while rooms.size() < BATCH_MOST and not (_rest_queued.is_empty() if resting else _urgent.is_empty() and _queued.is_empty()):
+		var id: int = _rest_queued.pop_front() if resting else (_urgent.pop_front() if not _urgent.is_empty() else _queued.pop_front())
 		var entry: Dictionary = waiting.get(id, {})
 		if entry.is_empty():
 			continue
@@ -220,7 +247,9 @@ func _taken_up(_result: Variant, ids: PackedInt64Array, serials: PackedInt64Arra
 		var none: Array[PlanJob] = []
 		entry["sent"] = none
 		entry["done"] = true
-		if ids[index] == _first:
+		if _rest_waiting.has(ids[index]):
+			_rest_ready.append(ids[index])
+		elif ids[index] == _first:
 			ready.push_front(ids[index])
 		else:
 			ready.append(ids[index])
@@ -231,19 +260,28 @@ func poll(most: int = 8) -> void:
 		queue.poll(most)
 
 func finish_ready(until: int = -1) -> int:
+	return _finish_from(ready, until)
+
+func finish_rest(until: int = -1) -> int:
+	return _finish_from(_rest_ready, until)
+
+func rest_ready() -> bool:
+	return not _rest_ready.is_empty()
+
+func _finish_from(list: Array[int], until: int) -> int:
 	var done: int = 0
-	while not ready.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
-		var id: int = ready.pop_front()
+	while not list.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
+		var id: int = list.pop_front()
 		var entry: Dictionary = waiting.get(id, {})
 		if entry.is_empty():
 			continue
 		if not is_instance_valid(entry["view"]):
-			waiting.erase(id)
+			_gone(id)
 			dropped += 1
 			continue
 		var skirt: SkirtJob = entry.get("skirt", null)
 		if skirt != null and until >= 0 and not skirt.step(until):
-			ready.push_front(id)
+			list.push_front(id)
 			break
 		if finish(entry["view"], false):
 			done += 1
@@ -257,7 +295,7 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 	var done: bool = entry["done"]
 	if done and not now and int(entry.get("tries", 0)) < RETRIES and _again(id, entry):
 		return false
-	waiting.erase(id)
+	_gone(id)
 	view.plan_pending = false
 	if done:
 		laid += 1
@@ -308,26 +346,30 @@ func _again(id: int, entry: Dictionary) -> bool:
 	entry["work"] = again
 	entry["done"] = false
 	entry["tries"] = int(entry.get("tries", 0)) + 1
-	_urgent.push_front(id)
+	if _rest_waiting.has(id):
+		_rest_queued.push_front(id)
+	else:
+		_urgent.push_front(id)
 	_start_batch()
 	return true
 
 func finish_all() -> void:
-	while queue.pending() > 0 or not ready.is_empty():
+	while queue.pending() > 0 or not ready.is_empty() or not _rest_ready.is_empty():
 		queue.drain()
 		queue.poll(1 << 20)
 		finish_ready()
+		finish_rest()
 	for id: int in waiting.keys():
 		var entry: Dictionary = waiting[id]
 		if is_instance_valid(entry["view"]):
 			finish(entry["view"])
 		else:
-			waiting.erase(id)
+			_gone(id)
 
 func forget(view: MapRoomView) -> void:
 	_open.erase(view.get_instance_id())
 	if view.plan_pending:
-		waiting.erase(view.get_instance_id())
+		_gone(view.get_instance_id())
 		view.plan_pending = false
 
 func now(job: PlanJob) -> void:
@@ -335,6 +377,16 @@ func now(job: PlanJob) -> void:
 
 func pending() -> int:
 	return waiting.size()
+
+func near_pending() -> int:
+	return waiting.size() - _rest_waiting.size()
+
+func rest_pending() -> int:
+	return _rest_waiting.size()
+
+func _gone(id: int) -> void:
+	waiting.erase(id)
+	_rest_waiting.erase(id)
 
 func waits(view: MapRoomView) -> bool:
 	return waiting.has(view.get_instance_id())

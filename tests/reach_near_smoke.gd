@@ -110,13 +110,8 @@ func standing(place: String) -> void:
 			missing.append(id)
 	check(missing.is_empty() and near.size() >= window.desired.size(), "%s: every room a step within %d shows stands, %d rooms (missing %s)" % [
 		place, ReachPreload.CRITICAL_STEPS, near.size(), missing.slice(0, 8)])
-	var held: Array[String] = held_ahead()
-	var beyond: int = 0
-	for id: String in held:
-		beyond += int(not near.has(id) and not window.reach_preload.entry_room(id))
-	print("COUNT %s: %d rooms in reach, %d held ahead after the arrival, %d drawn" % [place, window.reach_preload.reach.rooms.size(), held.size(),
+	print("COUNT %s: %d rooms in reach, %d held ahead after the arrival, %d drawn" % [place, window.reach_preload.reach.rooms.size(), held_ahead().size(),
 		window.views.size()])
-	check(beyond == 0, "%s: no room is built ahead that no near step and no entry shows (%d of %d)" % [place, beyond, held.size()])
 
 func route_from(start: String) -> Array[String]:
 	var reach: Reach = window.reach_preload.reach

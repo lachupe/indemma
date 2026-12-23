@@ -34,6 +34,9 @@ const REACH: StringName = &"reach"
 var ahead: Array[String] = []
 var _ahead_at: int = 0
 var ahead_count: int = 0
+var rest: Array[String] = []
+var _rest_at: int = 0
+var _rest_keys: Dictionary[String, bool] = {}
 var _reach_keys: Dictionary[String, bool] = {}
 var _entry_rooms: Dictionary[String, String] = {}
 var near: Dictionary[String, bool] = {}
@@ -106,7 +109,7 @@ func on_cache_released(frame: StringName, storey: int) -> void:
 
 func near_in(frame: StringName, storey: int) -> bool:
 	var layout: MapLayout = window.catalogue.layout
-	for id: String in near:
+	for id: String in near.keys() + rest:
 		if layout.frame_of(id) == frame and window.key_storey(id) == storey:
 			return true
 	return false
@@ -127,6 +130,9 @@ func drop_plan() -> void:
 	_into.clear()
 	_reads.clear()
 	_ahead_at = 0
+	rest.clear()
+	_rest_keys.clear()
+	_rest_at = 0
 
 func walking(now_msec: int) -> bool:
 	return now_msec - _stepped_msec < WALK_MSEC
@@ -160,6 +166,9 @@ func note_step(from: String, to: String, now_msec: int) -> void:
 
 func ahead_waiting() -> bool:
 	return _ahead_at < ahead.size() or not _to_look.is_empty()
+
+func rest_waiting() -> bool:
+	return _rest_at < rest.size() or window.ladder.rest_waiting()
 
 func model_route(count: int) -> Array[String]:
 	var result: Array[String] = []
@@ -380,9 +389,23 @@ func plan_reads() -> void:
 			break
 		if not near.has(id) and not stands(id):
 			_reads.append(id)
+	plan_rest()
 	resting_pool.trim_resting()
 	resting_pool.sort_spare()
 	window.reserve_rooms()
+
+func plan_rest() -> void:
+	var layout: MapLayout = window.catalogue.layout
+	rest.clear()
+	_rest_keys.clear()
+	_rest_at = 0
+	for id: String in reach.rooms:
+		if near.has(id) or wanted.has(id) or not window.catalogue.drawn(id):
+			continue
+		var here: bool = layout.frame_of(id) == window.active_frame and window.key_storey(id) == window.drawn_storey
+		if here or reach.depth[id] <= CROSS_STEPS or _entry_rooms.has(id):
+			rest.append(id)
+			_rest_keys[id] = true
 
 func near_known() -> bool:
 	return _to_look.is_empty()
@@ -392,6 +415,7 @@ func want_near(rooms: Array) -> void:
 		if near.has(id):
 			continue
 		near[id] = true
+		window.ladder.nearer(id)
 		if wants_ahead(id):
 			ahead.append(id)
 
@@ -399,7 +423,7 @@ func stands(id: String) -> bool:
 	return window.views.has(id) or resting_pool.resting.has(id) or window.cache.entry_of(id) != null
 
 func wants_ahead(id: String) -> bool:
-	return near.has(id) and window.catalogue.drawn(id) and not wanted.has(id) and not stands(id)
+	return (near.has(id) or _rest_keys.has(id)) and window.catalogue.drawn(id) and not wanted.has(id) and not stands(id)
 
 func build_next_ahead() -> bool:
 	if resting_pool.full() and not near_known():
@@ -411,20 +435,31 @@ func build_next_ahead() -> bool:
 			return true
 	return false
 
+func build_next_rest() -> bool:
+	if not near_known() or _ahead_at < ahead.size():
+		return false
+	while _rest_at < rest.size():
+		var id: String = rest[_rest_at]
+		_rest_at += 1
+		if build_ahead(id):
+			return true
+	return false
+
 func build_ahead(id: String) -> bool:
-	if not wants_ahead(id):
+	if not wants_ahead(id) or window.ladder.queued(id):
 		return false
 	var layout: MapLayout = window.catalogue.layout
 	var frame: StringName = layout.frame_of(id)
 	var storey: int = window.key_storey(id)
+	var resting: bool = not near.has(id)
 	if frame == window.active_frame and storey == window.drawn_storey:
-		if resting_pool.full() and not resting_pool.retire_lingering():
+		if resting_pool.full() and not resting_pool.retire_lingering(resting):
 			_ahead_passed = true
 			return false
-		window.ladder.build_ahead(id, frame, rest_ahead)
+		window.ladder.build_ahead(id, frame, rest_ahead, resting)
 		ahead_count += 1
 		window.cache.reserved_rooms += 1
-		local_spaces.note_spaces_ahead(id, frame, storey)
+		local_spaces.note_spaces_ahead(id, frame, storey, resting)
 		return true
 	if window.cache.rooms_held + window.rooms_held_here() >= window.cache.low_rooms():
 		_ahead_passed = true
@@ -450,9 +485,9 @@ func build_ahead(id: String) -> bool:
 		entry.speculative = true
 		if window.cache.peek(frame, storey) != entry:
 			return false
-	window.ladder.build_ahead(id, frame, cache_ahead.bind(entry))
+	window.ladder.build_ahead(id, frame, cache_ahead.bind(entry), resting)
 	ahead_count += 1
-	local_spaces.note_spaces_ahead(id, frame, storey)
+	local_spaces.note_spaces_ahead(id, frame, storey, resting)
 	return true
 
 func rest_ahead(view: MapRoomView) -> void:
@@ -473,7 +508,7 @@ func reach_settled() -> bool:
 	if not reach_on():
 		return true
 	return not reach.searching and reach.from == window.current and not _reach_stale and not _plan_stale and not ahead_waiting() \
-		and window.plans.pending() == 0 and local_spaces.spaces_ahead.is_empty() and _surround_ahead.is_empty() and not window.surround.preparing()
+		and not rest_waiting() and window.plans.pending() == 0 and local_spaces.spaces_ahead.is_empty() and local_spaces.spaces_rest.is_empty() and _surround_ahead.is_empty() and not window.surround.preparing()
 
 func settle_reach_now() -> void:
 	window.settle_now()
@@ -483,8 +518,10 @@ func settle_reach_now() -> void:
 	follow_reach(-1)
 	while build_next_ahead():
 		pass
+	while build_next_rest():
+		pass
 	window.plans.finish_all()
-	while local_spaces.build_space_ahead():
+	while local_spaces.build_space_ahead() or local_spaces.build_space_ahead(true):
 		pass
 	while window.surround.preparing() or not _surround_ahead.is_empty():
 		if not window.surround.preparing():
@@ -498,7 +535,7 @@ func reach_facts() -> Dictionary:
 	for id: String in reach.rooms:
 		built += int(stands(id))
 	return {"seconds": reach.seconds(), "steps": reach.steps, "rooms": reach.rooms.size(), "built": built,
-		"waiting": ahead.size() - _ahead_at, "allowance": reach_allowance(), "resting": resting_pool.resting.size(), "low": _reach_low}
+		"waiting": ahead.size() - _ahead_at + rest.size() - _rest_at, "allowance": reach_allowance(), "resting": resting_pool.resting.size(), "low": _reach_low}
 
 func order_along() -> void:
 	var layout: MapLayout = window.catalogue.layout

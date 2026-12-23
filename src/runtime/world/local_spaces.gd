@@ -14,6 +14,7 @@ func unlink() -> void:
 var space_roots: Dictionary[StringName, LocalSpaceRoot] = {}
 var resting_spaces: Dictionary[StringName, LocalSpaceRoot] = {}
 var spaces_ahead: Array[Array] = []
+var spaces_rest: Array[Array] = []
 var spaces_rested: int = 0
 var spaces_ahead_built: int = 0
 var spaces_in_steps: int = 0
@@ -234,8 +235,9 @@ func flush_resting_spaces() -> void:
 		root.queue_free()
 	resting_spaces.clear()
 	spaces_ahead.clear()
+	spaces_rest.clear()
 
-func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
+func note_spaces_ahead(id: String, frame: StringName, storey: int, rest: bool = false) -> void:
 	var layout: MapLayout = window.catalogue.layout
 	var by_room: Dictionary = SpaceRead.spaces_held_by(layout, frame)["by_room"]
 	var here: bool = frame == window.active_frame and storey == window.drawn_storey
@@ -257,15 +259,19 @@ func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 	for key: StringName in keys:
 		if (here and (space_roots.has(key) or resting_spaces.has(key))) or kept.has(key):
 			continue
-		var waits: bool = false
-		for ahead_of: Array in spaces_ahead:
-			waits = waits or (ahead_of[0] == key and ahead_of[1] == frame and int(ahead_of[2]) == storey)
-		if not waits:
-			spaces_ahead.append([key, frame, storey])
+		var noted: Array = [key, frame, storey]
+		if spaces_ahead.has(noted):
+			continue
+		if not rest:
+			spaces_rest.erase(noted)
+			spaces_ahead.append(noted)
+		elif not spaces_rest.has(noted):
+			spaces_rest.append(noted)
 
-func build_space_ahead() -> bool:
-	while not spaces_ahead.is_empty():
-		var next: Array = spaces_ahead.pop_front()
+func build_space_ahead(rest: bool = false) -> bool:
+	var list: Array[Array] = spaces_rest if rest else spaces_ahead
+	while not list.is_empty():
+		var next: Array = list.pop_front()
 		var key: StringName = next[0]
 		var frame: StringName = next[1]
 		var storey: int = next[2]

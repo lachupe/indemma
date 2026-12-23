@@ -86,6 +86,7 @@ var phases: RoomPhases
 var plans: RoomPlans
 var soil_near: Variant = null
 var plan_pending: bool = false
+var rest: bool = false
 var rung: int = RoomRung.NONE
 var _patch: Dictionary = {}
 var _tint: Color = Color.WHITE
