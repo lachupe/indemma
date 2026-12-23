@@ -158,10 +158,11 @@ def stand_faults(ends):
     return out
 
 
-def lid_faults(ends, floors, rects, land_at):
+def lid_faults(ends, floors, rects, land_at, surfaced):
     """A way down through the land whose lid is off the lowest land of its opening by more than the spot slack and half a step of the land
-    file's half floats; `floors` {room: floor} of the rooms the land carries."""
-    held = [(room, end) for room, direction, end in rows(ends) if direction == "down" and end.get("foot_by") == BY_LAND and room in floors]
+    file's half floats; `floors` {room: floor} of the rooms the land carries;
+    only a room in `surfaced` has its lid made from the land (way_heights.lowest_ground() reads any other room's own relief)."""
+    held = [(room, end) for room, direction, end in rows(ends) if direction == "down" and end.get("foot_by") == BY_LAND and room in floors and room in surfaced]
     if not held:
         return []
     points = []

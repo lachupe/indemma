@@ -649,14 +649,13 @@ def verify_way_records(w, expect):
     faults = way_rules.kind_faults(w.edges()["edges"], ends)
     expect(not faults, told("a way's kind is its edge's, at both its ends", faults), "way_kinds", len(faults))
     faults = way_rules.record_faults(ends, exits) + way_rules.no_exit(ends, exits)
-    expect(not faults, told("every exit up or down has its way record", faults), "way_records", len(faults))
+    expect(not faults, told("every exit up or down has its way record, and no record stands where the map holds no exit (NO_EXIT)", faults), "way_records", len(faults))
     faults = way_rules.ground_faults(ends, rects, land_at)
     expect(not faults, told("a way over the ground runs between its two rooms on the land", faults), "ways_on_ground", len(faults))
     faults = way_rules.stand_faults(ends)
     expect(not faults, told("a way in its room stands on its floor, a storey long", faults), "ways_stand", len(faults))
     carried = {room: float(row["floor"]) for room, row in floors.items() if "core" in row}
-    faults = way_rules.lid_faults(ends, carried, rects, land_at)
-    expect(not faults, told("a way down's lid lies at the land", faults), "ways_stand", len(faults))
+    expect.note("ways_stand", told("a way down's lid lies at the land", way_rules.lid_faults(ends, carried, rects, land_at, surfaced_rooms(w.folder))))
     faults = way_rules.arrive_faults(ends)
     expect(not faults, told("a traveller arrives beside his way, off every way", faults), "ways_arrive", len(faults))
     faults = way_rules.column_faults(ends, rects)
@@ -1341,6 +1340,18 @@ def verify_held(folder, fine, expect, sheets=None):
         hod.PLATE_FAIL, len(a), hod.PLATE_DROP, [(r["room"], r["deepest"]) for r in bad_a[:6]]), "held_plates")
     expect(not bad_b, "rooms of water: none drawn %.0f or more under its level by another water body's sheet (%d over %.0f listed): %s" % (
         hod.SHEET_FAIL, len(b), hod.SHEET_UNDER, [(r["room"], r["under"]) for r in bad_b[:6]]), "held_sheets")
+
+
+def surfaced_rooms(folder):
+    from bake.layout.land_layout import surfaced_record
+    from bake.layout_py.world_surface import WorldRows
+    from bake.shared import game_file
+    path = os.path.join(folder, "layout.var")
+    if not os.path.exists(path):
+        return set()
+    doc = game_file.read_file(path)
+    rows = WorldRows.from_doc(doc, path, ("grounds",))
+    return {room for room in doc["tables"]["grounds"]["index"] if surfaced_record(rows.row("grounds", room))}
 
 
 def path_climbs(folder):

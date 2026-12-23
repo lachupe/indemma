@@ -23,6 +23,10 @@ RECT_EPSILON = 0.001
 VERTICAL = ("up", "down")
 
 
+def surfaced_record(record):
+    return bool(record.get("S", False))
+
+
 class SurfaceWorld:
     def __init__(self, surface):
         self.box = {name: int(value) for name, value in surface.info["box"].items()}
@@ -467,7 +471,7 @@ class LandLayout:
         return [float(v) for v in self.record(rid).get("ed") or ()]
 
     def surfaced(self, rid):
-        return bool(self.record(rid).get("S", False))
+        return surfaced_record(self.record(rid))
 
     def surfaced_floor(self, rid, local):
         placed = self.room_transform(rid)
