@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "117087 looking north shows 117659 with a whole plank front and a grassy hill over and beside it"}
+topic_plan: "self"
+fast_check: "structure_dial_smoke"
+deep_check: "picture check in the next capture round"
 ---
 
 # FIX.1573 — Bree 117659, the hobbit home north of the park: its turf hill is plain green sheets that cut through the plank front (117087 north)
