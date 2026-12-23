@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-517"
 request_id: "a8a369b9d13306dd5f6171553a1b8e3d"
 requested_at: "2026-11-07T17:49:03Z"
+implementers: ["0485f98e-01e9-45dc-905a-9079b73e8a96", "mapedit-517"]
+stage: "in-progress"
+branch: "claude/mapedit-517-b22053"
+worktree: "mapedit-517-b22053"
+assignment: {"session": "0485f98e-01e9-45dc-905a-9079b73e8a96", "name": "mapedit-517", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-517-b22053", "branch": "claude/mapedit-517-b22053", "started": "2026-12-23T19:50:47Z"}
 ---
 
 # MAPEDIT.517 — waterfall is missing!
