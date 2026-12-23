@@ -93,6 +93,8 @@ func health_scale_check() -> void:
 	var plate: Rect2 = bar.plate_rect(bar.get_theme_default_font(), VitalBar.INSET, "110/120", HORIZONTAL_ALIGNMENT_CENTER, 192.0, HudStyle.BODY_SIZE)
 	check(plate.has_area() and Rect2(Vector2.ZERO, bar.size).encloses(plate) and absf(plate.get_center().x - 100.0) <= 1.0,
 		"the plate behind the figures stands in the middle, inside the bar: %s" % plate)
+	plate = bar.plate_rect(bar.get_theme_default_font(), VitalBar.INSET, "48/120", HORIZONTAL_ALIGNMENT_RIGHT, 192.0, HudStyle.SMALL_SIZE)
+	check(plate.position.x > 100.0 and plate.end.x >= 196.0 and plate.end.x <= 199.0, "and at the right end for figures set right: %s" % plate)
 	bar.grade("hurt", 5.0)
 	check(not bar.pulsing() and is_zero_approx(bar.pulse), "the pulse stops when health rises")
 	bar.queue_free()

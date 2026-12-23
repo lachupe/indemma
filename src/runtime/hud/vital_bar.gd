@@ -330,6 +330,8 @@ func _draw() -> void:
 		for index: int in range(1, segments):
 			var at: float = roundf(inner.position.x + inner.size.x * float(index) / float(segments))
 			draw_line(Vector2(at, inner.position.y), Vector2(at, inner.end.y), line, 2.0 if size.y > 12.0 else 1.0)
+	if show_text and levels and not dying:
+		draw_plate()
 	if dragging >= 0.0:
 		var held: float = x_of(dragging)
 		draw_line(Vector2(held, 0.0), Vector2(held, size.y), HudStyle.ink(self, &"title"), 2.0)
@@ -394,6 +396,18 @@ func draw_text() -> void:
 static func behind_words(ink: Color, plate: Color) -> Color:
 	return ink.lerp(Color(plate, 1.0), PLATE_ALPHA)
 
+func draw_plate() -> void:
+	var words: String = figures
+	if dragging >= 0.0:
+		words = dragging_words()
+	elif not known:
+		words = "—"
+	elif figures.is_empty():
+		words = word
+	var right: bool = words == figures and dragging < 0.0 and not centred
+	draw_rect(plate_rect(get_theme_default_font(), INSET, words, HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_CENTER,
+		size.x - INSET * 2.0, HudStyle.BODY_SIZE if centred else HudStyle.SMALL_SIZE), Color(HudStyle.ink(self, &"shadow"), PLATE_ALPHA))
+
 func plate_rect(font: Font, left: float, text: String, align: HorizontalAlignment, width: float, font_size: int) -> Rect2:
 	var words: float = minf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, width)
 	var spare: float = 0.5 if align == HORIZONTAL_ALIGNMENT_CENTER else 1.0
@@ -404,7 +418,5 @@ func plate_rect(font: Font, left: float, text: String, align: HorizontalAlignmen
 ## the fill's end ("70/120" half on red, half on the dark trough: the picture verdict of 2026-12-03, FIX.857 point 12; a
 ## one-pixel drop shadow did not carry it there).
 func shadowed(font: Font, at: Vector2, text: String, align: HorizontalAlignment, width: float, font_size: int, colour: Color) -> void:
-	if levels and not dying:
-		draw_rect(plate_rect(font, at.x, text, align, width, font_size), Color(HudStyle.ink(self, &"shadow"), PLATE_ALPHA))
 	draw_string_outline(font, at, text, align, width, font_size, TEXT_OUTLINE, Color(HudStyle.ink(self, &"shadow"), 0.85))
 	draw_string(font, at, text, align, width, font_size, colour)

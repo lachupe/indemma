@@ -898,9 +898,11 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	var group_left: float = awareness_right + REGION_GAP
 	var group_width: float = maxf(map_corner.position.x - REGION_GAP - group_left, 0.0)
 	var group_top: float = top_status.get_rect().end.y + EDGE_PAD
+	var band_bottom: float = bars_top - margin
 	if group.view.across():
-		group_top = below_line(group_top)
-	var band_bottom: float = minf(maxf(map_corner.end.y, frame.get_rect().end.y), bars_top - margin) if group.view.across() else bars_top - margin
+		var lowered: float = below_line(group_top) - group_top
+		group_top += lowered
+		band_bottom = minf(maxf(map_corner.end.y, frame.get_rect().end.y) + lowered, band_bottom)
 	group.place(Vector2(group_left, group_top), group_width, band_bottom)
 	group.visible = frame.visible and group_shown
 
