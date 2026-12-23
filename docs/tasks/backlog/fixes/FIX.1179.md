@@ -11,6 +11,7 @@ landed: "8db7e1c3b700 2026-12-16"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_found_review.py", "test_found_fresh.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "8db7e1c3b700 2026-12-16", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1179 --session=NAME)"
+implementers: ["session of commit 36251f81da, name not recorded"]
 ---
 
 # FIX.1179 — Found tool: one Python owner for decision writing and freshness, written as one rollback-safe bundle (branches fix/found-transactional-write, fix/found-trigger-followups)
