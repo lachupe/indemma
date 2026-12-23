@@ -1085,7 +1085,8 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		node.set_meta("hung", maxf(hung_box.size.x, hung_box.size.z) * scale * 0.5 + PropSlots.HANG_GAP)
 		node.set_meta("hung_top", top)
 	if room != null:
-		var dye: Color = Color(str(piece["tint"])) if piece.get("tint") is String else Color.WHITE
+		var dyed: bool = piece.get("tint") is String and PlantColours.takes_dye(mesh.surface_get_material(0) as StandardMaterial3D)
+		var dye: Color = Color(str(piece["tint"])) if dyed else Color.WHITE
 		var tint: Color = room.kit_tint * dye
 		var saturation: float = room.kit_saturation
 		if piece.get("ground") is String:

@@ -27,14 +27,6 @@ static func region_value(wood: Dictionary, region: String, key: String, otherwis
 	var row: Variant = (NatureKit.tree_trial().get("regions", {}) as Dictionary).get(region, {})
 	return (row as Dictionary).get(key, otherwise) if row is Dictionary else otherwise
 
-static func tone(wood: Dictionary, region: String, key: String, otherwise: Variant) -> Variant:
-	if wood.has(key):
-		return wood[key]
-	var row: Variant = (NatureKit.tree_trial().get("regions", {}) as Dictionary).get(region, {})
-	if row is Dictionary and (row as Dictionary).has(key):
-		return row[key]
-	return NatureKit.tree_trial().get(key, otherwise)
-
 static func look_trees(wood: Dictionary, region: String, variant: int) -> Variant:
 	var lines: Dictionary = NatureKit.trial_value(wood, "trees", {})
 	var look: String = "0" if variant == 2 and not lines.has("2") else str(variant)

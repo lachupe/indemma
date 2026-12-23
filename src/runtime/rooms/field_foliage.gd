@@ -8,6 +8,7 @@ const THICKET_OPEN_FILE: String = "Thicket_Forest_Edge_Open.glb"
 const BUSH_FILES: Array[String] = ["Rustic_Bush_A.glb", "Rustic_Bush_B.glb", "Rustic_Bush_C.glb",
 	"Rustic_Bush_D.glb", "Rustic_Bush_E.glb", "Rustic_Bush_F.glb", "Rustic_Bush_Wide.glb", "Rustic_Bush_Double.glb"]
 
+const BUSH_MODEL: String = "meshy-rustic/Rustic_Bush_A.glb"
 const LEAF_COLOUR: Color = Color("719716")
 const TUSSOCK_COLOUR: Color = Color("f2e27f")
 const GRASS_ROOT: Color = Color(0.105, 0.105, 0.105)
@@ -35,6 +36,8 @@ const MAIN_ANCHORS_MID: Array[float] = [0.26, 0.48, 0.70, 0.94]
 const MAIN_ANCHORS_FAR: Array[float] = [0.26, 0.50, 0.74, 0.96]
 const SIDE_ANCHORS_NEAR: Array[float] = [0.30, 0.68]
 const SIDE_ANCHORS_MID: Array[float] = [0.34, 0.74]
+
+static var _materials: Dictionary[String, StandardMaterial3D] = {}
 
 class Geometry:
 	extends RefCounted
@@ -111,7 +114,14 @@ static func leaf_colour(entry: Dictionary) -> Color:
 	return TUSSOCK_COLOUR if str(entry.get("path", "")).get_file() == TUSSOCK_FILE else LEAF_COLOUR
 
 static func material_of(entry: Dictionary) -> StandardMaterial3D:
-	return MaterialLibrary.standard(leaf_colour(entry), 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE)
+	var colour: Color = leaf_colour(entry)
+	var model: String = PlantColours.key_of(str(entry.get("path", "")))
+	var key: String = "%s|%s" % [model, colour.to_html()]
+	if not _materials.has(key):
+		var made := MaterialLibrary.standard(colour, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE).duplicate() as StandardMaterial3D
+		made.resource_name = model
+		_materials[key] = made
+	return _materials[key]
 
 static func _grass(frame: AABB, seed: int, clusters: int, blades: int, segments: int, stalks: int,
 		stalk_segments: int, width_mult: float, width_frac: float, dry: bool, leaf: Color) -> Array:
@@ -1046,8 +1056,9 @@ static func _shade(colour: Color, amount: float) -> Color:
 		clampf(colour.b * amount, 0.0, 1.0), 1.0)
 
 static func _tone_on(colour: Color, leaf: Color) -> Color:
-	var own: Color = Palette.drawn(colour.linear_to_srgb(), Color.WHITE, Palette.SATURATION)
-	var base: Color = Palette.drawn(leaf, Color.WHITE, Palette.SATURATION)
+	var share: float = PlantColours.share_at(BUSH_MODEL)
+	var own: Color = Palette.drawn(colour.linear_to_srgb(), Color.WHITE, share)
+	var base: Color = Palette.drawn(leaf, Color.WHITE, share)
 	var bright: float = Palette.drawn(leaf, Color.WHITE, 0.0).r
 	return Color(own.r * bright / base.r, own.g * bright / base.g, own.b * bright / base.b, 1.0).srgb_to_linear()
 

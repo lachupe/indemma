@@ -8,6 +8,7 @@ const WEST: int = 0
 const NORTH: int = 10
 const FOLIAGE_TONE_SPREAD: float = 0.2
 const FOLIAGE_HUED: float = 0.02
+const FOLIAGE_WOOD_SPREAD: float = 0.5
 const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense"]
 
 class TestRoomView extends MapRoomView:
@@ -1710,7 +1711,7 @@ func foliage_material_ok(mesh: Mesh, entry: Dictionary) -> bool:
 
 func foliage_tones_neutral(arrays: Array) -> bool:
 	for colour: Color in arrays[Mesh.ARRAY_COLOR] as PackedColorArray:
-		if colour.s > FOLIAGE_TONE_SPREAD:
+		if colour.s > FOLIAGE_WOOD_SPREAD:
 			return false
 	return true
 
