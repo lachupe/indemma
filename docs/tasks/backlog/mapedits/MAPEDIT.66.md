@@ -73,3 +73,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 It waits for a model. 102823. Owner FEAT.178. No row is written, because the ticket's question to the user is open.
+
+## Aligned with House kit 2026-12-24
+
+House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
