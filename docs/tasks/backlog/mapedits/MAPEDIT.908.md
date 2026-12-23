@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-908"
 request_id: "8fc9c4d98febae48f4cbc7f7b9316a6d"
 requested_at: "2026-11-17T13:44:09Z"
+implementers: ["997e6c1d-8d96-4914-9164-2685af0e3db0", "mapedit-908"]
+stage: "in-progress"
+branch: "claude/mapedit-908-d4a22b"
+worktree: "mapedit-908-d4a22b"
+assignment: {"session": "997e6c1d-8d96-4914-9164-2685af0e3db0", "name": "mapedit-908", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-908-d4a22b", "branch": "claude/mapedit-908-d4a22b", "started": "2026-12-23T19:26:42Z"}
 ---
 
 # MAPEDIT.908 — west is not yet marked as exit? A door? A door archway? May be even add text stating where it leads?
