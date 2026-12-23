@@ -12,7 +12,7 @@ from bake.room_rules.room_facts import look, wear as room_wear
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
-from bake.room_rules.side_records import boundary, geometry
+from bake.room_rules.side_records import boundary, geometry, split_way
 
 PARAPET_LOW = 1.6
 CREST_LOW = 1.2
@@ -774,13 +774,12 @@ def wear(step, record, narrowing):
 
 def laid_apart(step, record):
     from bake.edges import frames
-    from bake.side_pieces import side_portals
     rooms = [rid for rid in (str(record.get(face, "")) for face in ("a", "b")) if rid in step.catalogue.rooms]
     if len(rooms) < 2:
         return False
     layout = step.layout
     rows = {rid: [*frames.laid_rect(*geometry.piece_rect(layout, rid)), layout.storey_of(rid)] for rid in rooms}
-    return side_portals.apart(record, {rid: layout.frame_of(rid) for rid in rooms}, rows, {})
+    return split_way.apart(record, {rid: layout.frame_of(rid) for rid in rooms}, rows, {})
 
 
 def stand(record, narrowing, holds="", apart=False):
