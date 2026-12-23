@@ -186,7 +186,7 @@ func read_doors(payload: Variant) -> void:
 		return
 	for direction: String in doors:
 		var entry: Dictionary = doors[direction]
-		if turned_lock(TypedRead.text(TypedRead.dict(before, direction), "state"), TypedRead.text(entry, "state")):
+		if turned_lock(TypedRead.text(TypedRead.dict(before, direction), "state"), TypedRead.text(entry, "state"), TypedRead.text(entry, "by")):
 			lock_turned.emit(direction)
 		if str(entry["by"]) != FAR_SIDE:
 			continue
@@ -225,8 +225,8 @@ func sideless_state(door: String, only: bool) -> String:
 static func printed_open(state: String) -> Variant:
 	return true if state in PRINTED_OPEN else false if state in PRINTED_SHUT else null
 
-static func turned_lock(was: String, now: String) -> bool:
-	return (was in ["open", "closed"] and now == "locked") or (was == "locked" and now == "closed")
+static func turned_lock(was: String, now: String, by: String) -> bool:
+	return (was in ["open", "closed"] and now == "locked" and not by.is_empty()) or (was == "locked" and now == "closed")
 
 func state_of(direction: String) -> String:
 	var printed: String = str(((said.get(room, {}) as Dictionary).get(direction, {}) as Dictionary).get("state", ""))

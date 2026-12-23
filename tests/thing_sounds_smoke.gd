@@ -30,9 +30,12 @@ func event_checks() -> void:
 	check(ThingSounds.door_event({}, true) == "door.wood.open", "a door nothing is known of is wood")
 	check(ThingSounds.door_event({"leaf": "portcullis", "material": "iron"}, false) == "door.portcullis.close", "the leaf goes before what it is made of")
 	check(ThingSounds.door_event({"leaf": "kit", "material": "stone"}, true) == "door.stone.open", "a leaf of stone grinds")
-	check(DoorStateScript.turned_lock("closed", "locked") and DoorStateScript.turned_lock("locked", "closed"), "a lock turns both ways")
-	check(not DoorStateScript.turned_lock("", "locked") and not DoorStateScript.turned_lock("locked", "locked")
-		and not DoorStateScript.turned_lock("locked", "broken"), "a door first seen locked, one told again and one broken turn no lock")
+	check(DoorStateScript.turned_lock("closed", "locked", "Stolb") and DoorStateScript.turned_lock("open", "locked", "other side")
+		and DoorStateScript.turned_lock("locked", "closed", ""), "a lock turns both ways when somebody said who turned it")
+	check(not DoorStateScript.turned_lock("closed", "locked", "") and not DoorStateScript.turned_lock("open", "locked", ""),
+		"a door found locked, with no one named, turns no lock")
+	check(not DoorStateScript.turned_lock("", "locked", "Stolb") and not DoorStateScript.turned_lock("locked", "locked", "Stolb")
+		and not DoorStateScript.turned_lock("locked", "broken", "Stolb"), "a door first seen locked, one told again and one broken turn no lock")
 	var north: Vector3 = PointSounds.at_side(Transform3D.IDENTITY, "north", 2.0, 1.0)
 	check(is_equal_approx(north.z, -Grid.SIZE * 0.5) and is_zero_approx(north.x) and north.y > 2.0, "a door sounds from its side: %s" % north)
 	check(PointSounds.at_side(Transform3D.IDENTITY, "up", 0.0, 1.0).y > PointSounds.at_side(Transform3D.IDENTITY, "down", 0.0, 1.0).y,
