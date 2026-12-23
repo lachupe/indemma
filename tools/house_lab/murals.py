@@ -100,11 +100,11 @@ def _inside(rect, x: float, z: float) -> bool:
     return rect[0] + TOL < x < rect[2] - TOL and rect[1] + TOL < z < rect[3] - TOL
 
 
-def _side(run: dict, rect) -> int:
+def _side(run: dict, rect, depth: float) -> int:
     ends = sorted(_t_of(run, x, z) for x, z in ((rect[0], rect[1]), (rect[2], rect[3])))
     mid = (max(0.0, ends[0]) + min(run["length"], ends[1])) / 2
     for sign in (1, -1):
-        x, z = _point(run, mid, sign * (P.WALL_DEPTH + 0.5) if sign < 0 else 0.5)
+        x, z = _point(run, mid, sign * (depth + 0.5) if sign < 0 else 0.5)
         if _inside(rect, x, z):
             return sign
     return 0
@@ -177,7 +177,7 @@ def bays(doc: dict) -> list[dict]:
             room = rooms.get(key)
             if not key or room is None or room["decorative"] or room["storey"] != run["storey"]:
                 continue
-            side = _side(run, room["rect"])
+            side = _side(run, room["rect"], depth)
             if side == 0:
                 continue
             ends = sorted(_t_of(run, x, z) for x, z in ((room["rect"][0], room["rect"][1]), (room["rect"][2], room["rect"][3])))
@@ -251,7 +251,7 @@ def entrance(doc: dict, space: str, bay_rows: list[dict]) -> dict | None:
         inside = [k for k in run["rooms"] if k in members]
         if not inside:
             continue
-        side = _side(run, rooms[inside[0]]["rect"])
+        side = _side(run, rooms[inside[0]]["rect"], doc["inputs"]["wall_depth"])
         if side == 0:
             continue
         width = d["clear"][1] - d["clear"][0]

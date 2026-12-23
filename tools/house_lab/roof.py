@@ -139,6 +139,7 @@ class RoofBuilder:
                  pitch: float, eave: Fraction, covering: P.Covering):
         self.b = None
         self.fixture = fixture
+        self.m = m
         self.rooms = rooms
         self.form = form
         self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else None, list(fixture.rooms), fixture.roof_bands)
@@ -438,7 +439,7 @@ class RoofBuilder:
                 key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
                 step = self.gable_step(r, idx)
                 outer = u - inward * step
-                band = sorted((outer, outer + inward * float(P.WALL_DEPTH)))
+                band = sorted((outer, outer + inward * float(self.m.wall_depth)))
                 window = self.gable_window(r, idx, hr)
                 v0, v1 = float(r.v0), float(r.v1)
                 parts = [("", v0, v1, r.top, None)] if window is None else [
@@ -553,7 +554,7 @@ class RoofBuilder:
         else:
             spans = self.spans(r, r.high, lambda h: h == r.height)
         vr = float(r.v0 if r.high < 0 else r.v1)
-        depth = float(P.WALL_DEPTH)
+        depth = float(self.m.wall_depth)
         inner = hr - depth * tan
         v = vr - r.high * depth / 2
         for a, c in spans:
@@ -570,7 +571,7 @@ class RoofBuilder:
     def parapet_ring(self, r: Range, hr: float, theta: float, storey: int) -> None:
         surface = hr + self.thick / math.cos(theta)
         top = surface + float(P.ROOF_PARAPET)
-        depth = float(P.WALL_DEPTH)
+        depth = float(self.m.wall_depth)
         edges = []
         for side in (-1, 1):
             for a, c in self.spans(r, side, lambda h: h < r.height):

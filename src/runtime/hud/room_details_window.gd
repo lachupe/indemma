@@ -12,7 +12,7 @@ extends PanelContainer
 # and the saved contents; a value that is only MMapper's own, or a standing rule's, says nothing under itself, while
 # a hand edit or an overlay layer still names itself; every field carries a tooltip that says what it means, its
 # units where it has any, how Indemma uses it and which override decides what is shown. The developer's part is
-# behind the same Game > Developer switch as before, and a useful addition (the room's cell in our frame, after
+# behind the developer options' switch, and a useful addition (the room's cell in our frame, after
 # MMapper's) stands beside the field it belongs to, in the accent colour. Copy and JSON keep every row, source and
 # why; the prose is selectable.
 #
@@ -58,7 +58,7 @@ const COPY_JSON: int = 1
 ## The developer's part's fold, open to begin with.
 const DEVELOPER_FOLD: String = "for developers"
 const DEV_SHORT_SECTIONS: PackedStringArray = ["Where", "Placement", "Height", "Props", "Live"]
-## FIX.454 (decided by Fable 2026-11-12, user asleep): with the Developer menu off the window shows no file name, id,
+## FIX.454 (decided by Fable 2026-11-12, user asleep): with the developer options off the window shows no file name, id,
 ## package name or internal word: these general sections stand in the developer's part, these rows are left out, a row
 ## says nothing of where its value came from, and an exit names its room without the map's number. The map id the card
 ## shows stays.
@@ -379,7 +379,7 @@ static func without_numbers(value: String) -> String:
 			at = value.find(" (", at + 2)
 	return value
 
-## The sections a player reads with the Developer menu off (FIX.454): no developer section, no DEVELOPER_SECTIONS or
+## The sections a player reads with the developer options off (FIX.454): no developer section, no DEVELOPER_SECTIONS or
 ## DEVELOPER_ROWS, no source or why, and no map number after an exit's room.
 static func player_sections(sections: Array) -> Array:
 	var kept: Array = []

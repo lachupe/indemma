@@ -589,6 +589,7 @@ class DwarvenHall(unittest.TestCase):
         wide = replace(P.MEASURES["dwarven"], corner=P.MEASURES["dwarven"].wall_depth + P.q("0.3"))
         with unittest.mock.patch.dict(P.MEASURES, {"dwarven": wide}):
             doc = plan.build(self.fixture, 0)
+        doc["inputs"]["proud"] = float(P.MEASURES["dwarven"].proud)
         found = checks.joint_faults(doc)
         self.assertTrue(found)
         self.assertTrue(all(line.startswith("post/") for line in found), found)
@@ -1508,7 +1509,7 @@ class DwarvenHalls(unittest.TestCase):
             for z, spans in rows.items():
                 ordered = [spans[x] for x in sorted(spans)]
                 for (_, a1), (b0, _) in zip(ordered, ordered[1:]):
-                    self.assertGreaterEqual(b0 - a1, 2 * float(P.MEASURES["dwarven"].column) + float(P.WALL_DEPTH), (key, z))
+                    self.assertGreaterEqual(b0 - a1, 2 * float(P.MEASURES["dwarven"].column) + float(P.MEASURES["dwarven"].wall_depth), (key, z))
 
 
 class HallShapes(unittest.TestCase):
@@ -2001,7 +2002,7 @@ class RoofFormsAndFoundations(unittest.TestCase):
             doc = plan.build(self.fixtures["harry"], h)
             self.assertEqual(checks.roof_form_faults(doc), [], h)
             field = doc["roof"]["fields"][0]
-            depth = float(P.WALL_DEPTH)
+            depth = doc["inputs"]["wall_depth"]
             for p in doc["placements"]:
                 if p["part"] == "mono_wall" and p["shape"] == "box":
                     self.assertAlmostEqual(checks._extent(p)[1][1], field["ridge_y"] - depth * field["tan"], places=3)
