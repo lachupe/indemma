@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 SESSION_KEYS = ("INDEMMA_SESSION_ID", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID")
+LOOKS, LOOK_SECONDS = 4, 0.15
 OWN_LINE = ("package", "bake", "trial bake")
 SCRIPT = re.compile(r"^[\w.@/-]+[.](?:gd|py|sh)$")
 
@@ -193,6 +194,23 @@ def live_note(file: Path, table: dict) -> tuple[str, float, float] | None:
     return None
 
 
+def unrecorded(folder: Path, taken: dict, table: dict) -> dict[int, tuple[str, float, float] | None]:
+    """The held slots no record names, with their live charge. A waiter's look holds every free slot for a moment, so a slot
+    without a charge counts only when it stays held over LOOKS looks."""
+    found: dict[int, tuple[str, float, float] | None] = {}
+    for look in range(LOOKS):
+        try:
+            locks = Path("/proc/locks").read_text()
+        except OSError:
+            return {}
+        now = {slot: live_note(folder / f"charge.{slot}", table) for slot in locked_slots(folder, locks) if slot not in taken}
+        found = {slot: charge for slot, charge in now.items() if charge or not look or slot in found}
+        if all(found.values()):
+            break
+        time.sleep(LOOK_SECONDS)
+    return found
+
+
 def title(run: dict) -> str:
     kind, branches = run.get("kind", ""), run.get("branches", [])
     if not kind:
@@ -240,10 +258,6 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
             one = str(Path(record["folder"]).resolve())
             if one != str(folder.resolve()):
                 limits[one] = max(limits.get(one) or 0, int(record.get("limit") or 0)) or None
-    try:
-        locks = Path("/proc/locks").read_text()
-    except OSError:
-        locks = ""
     unknown, folders, waiters = [], [], []
     for number, (path, most) in enumerate(limits.items()):
         name = Path(path).name if number else ""
@@ -257,10 +271,7 @@ def listed(folder: Path, limit: int | None, table: dict | None = None, now: floa
                           "seconds": int(now - records[pid]["started"])} for slot, pid in taken.items()}
         for slot, pid in taken.items():
             runs[outermost(pid, table, records)]["slots"].append(entries[slot])
-        for slot in locked_slots(Path(path), locks):
-            if slot in taken:
-                continue
-            charge = live_note(Path(path) / f"charge.{slot}", table)
+        for slot, charge in unrecorded(Path(path), taken, table).items():
             if not charge and most is not None and slot >= most:
                 continue
             entry = {"folder": name, "slot": slot, "what": ""}

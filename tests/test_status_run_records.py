@@ -13,6 +13,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT)]
@@ -101,6 +102,11 @@ class RunRecords(unittest.TestCase):
         run, = found["runs"]
         self.assertEqual((run["kind"], run["slots"][0]["slot"], run["slots"][0]["charged_gb"]), ("", 2, 4.5))
         self.assertEqual(found["folders"][0]["held"], [2])
+
+    def test_a_waiters_look_at_the_free_slots_takes_none(self):
+        (self.slots / "slot.0").touch()
+        with mock.patch.object(status_run_records, "locked_slots", side_effect=[[0, 1], [1], [0, 1], [1]]):
+            self.assertEqual(self.listed()["folders"][0]["held"], [1])
 
     def test_a_record_that_cannot_be_written_does_not_stop_a_run(self):
         began = time.time()
