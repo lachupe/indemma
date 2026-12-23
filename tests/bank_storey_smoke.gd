@@ -24,11 +24,11 @@ var app: MapExplorer
 func _initialize() -> void:
 	call_deferred("run")
 
-func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary, name: String, terrain: String, description: String = "") -> void:
+func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary, name: String, terrain: String, description: String = "", server: String = "") -> void:
 	var built: Dictionary = {}
 	for direction: String in exits:
 		built[direction] = {"flags": ["EXIT"], "outgoing": [str(exits[direction])], "door_name": "", "door_flags": [], "fields": {}}
-	map.index_room({"room_id": id, "server_id": "", "name": name, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
+	map.index_room({"room_id": id, "server_id": server, "name": name, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
 		"fields": {"terrain": [terrain], "description": [description]}, "exits": built})
 
 ## The made-up town, by room: its local cell, terrain and ways. Two rows of streets on storey 0 (N, S), a river a storey
@@ -48,6 +48,7 @@ const ROOMS: Dictionary = {
 	"C": [[5, 0, -1], "INDOORS", {"up": "N3", "east": "P"}],
 	"P": [[9, 6, -1], "WATER", {"west": "C"}],
 }
+const HIGH_SPAN: String = "1529262"
 const WORDS: Dictionary = {
 	"R1": "The river flows slowly westwards between the town's banks under the open sky.",
 	"R2": "The river flows under the open sky; a bridge spans it overhead.",
@@ -68,7 +69,7 @@ func made_up_map() -> MapCatalogue:
 		for direction: String in row[2]:
 			var to: String = str(row[2][direction])
 			ways[direction] = to if to == "1" else "t-" + to
-		add_room(map, "t-" + name, Vector3i(10 + int(at[0]), int(at[1]), int(at[2])), ways, "town %s" % name, str(row[1]), str(WORDS.get(name, "")))
+		add_room(map, "t-" + name, Vector3i(10 + int(at[0]), int(at[1]), int(at[2])), ways, "town %s" % name, str(row[1]), str(WORDS.get(name, "")), HIGH_SPAN if name == "B" else "")
 		positions["t-" + name] = {"local": {"space": "town", "at": at, "origin": "hand"}}
 		rooms.append("t-" + name)
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"town": {"rooms": rooms, "front": "1 east", "origin": "hand",
