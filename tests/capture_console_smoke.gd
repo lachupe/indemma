@@ -280,6 +280,7 @@ func check_features(console: CaptureConsole) -> void:
 			"On Compatibility a land light change holds nothing and FeatureWarm stays idle")
 		return
 	var before: String = str(words[key])
+	var ready_before: bool = console.events.parts()["shaders_ready"]
 	warm.seen.erase(FeatureGroups.feature_of(key, other, method))
 	check(console.events.features_idle(), "With nothing held and FeatureWarm idle the features wait for nothing")
 	var set_live: bool = GraphicsSettings.set_live_atmosphere(other) if key == GraphicsSettings.ATMOSPHERE_KEY else GraphicsSettings.set_live_land_light(other)
@@ -290,6 +291,7 @@ func check_features(console: CaptureConsole) -> void:
 	await settle_features(console)
 	check(not warm.running() and not GraphicsSettings.is_held(key) and console.events.features_idle(),
 		"shaders_ready's feature wait ends once the warm-up is through and the hold released")
+	check_eq(console.events.parts()["shaders_ready"], ready_before, "and shaders_ready reads as it did before the change")
 	var restored: bool = GraphicsSettings.set_live_atmosphere(before) if key == GraphicsSettings.ATMOSPHERE_KEY else GraphicsSettings.set_live_land_light(before)
 	app.lighting.refresh_lighting()
 	await settle_features(console)
