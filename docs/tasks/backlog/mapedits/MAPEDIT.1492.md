@@ -143,3 +143,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Outcome pending visual review, 2026-12-21
 
 Earlier preview kit-lens-shots/gate.png shows closed bars at 76.5 degrees. bree-next.log measured half gap zero closed and 1.07039 open. Confirm the new release from this camera before acceptance.
+
+## 2026-12-24 House kit
+
+The barred pair is replaced in FEAT.739 (feat/house-kit-all-1223): a stone gate with two iron leaves, solid plates to 1.3 m, four cross rails of 10 cm, 13 uprights. After the next bake compare with the request's camera at 120219, open and shut.
