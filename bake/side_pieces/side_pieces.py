@@ -2123,7 +2123,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
     def ring_answer(info):
         if info["row"].get("ring_kit"):
             return "kit", "worked", info["key"]
-        return "course:palisade", "worked", info["key"]
+        return "course:" + sb.WALL_MAIN[info["row"]["kind"]], "worked", info["key"]
 
     def wall_of(row, f, other):
         face = (row.get("faces") or {}).get(f) or {}

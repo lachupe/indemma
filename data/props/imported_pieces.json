@@ -14450,6 +14450,106 @@
 			"kit": "fornost-gate-1223",
 			"item": 2,
 			"what": "a timber walkway beam with a plank deck and a rail that spans the gate between its two towers (6.5 m long, 2.3 m deep); one stray spike cut, repaired"
+		},
+		"hg1223_harlond_arch": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Arch.glb",
+			"width": 6.6861,
+			"depth": 1.5717,
+			"height": 8.565,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 1,
+			"what": "the gate arch of Harlond, the Grey Havens' city gate: a pointed arch of white marble with a carved wave field and a big shell on its crown, an empty opening about 4.2 m wide and 6.3 m high (6.7 m wide, 1.6 m deep, 8.6 m tall); no towers, no leaves. Stretched in Blender 15 % wider and deeper than high (10.35 x 10.35 x 9.0 of the model's own size)"
+		},
+		"hg1223_harlond_buttress": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Buttress.glb",
+			"width": 1.1317,
+			"depth": 1.1167,
+			"height": 7.324,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 5,
+			"what": "the buttress with a shell finial that stands against Harlond's wall over the joint of two runs (1.1 m square, 7.3 m tall)"
+		},
+		"hg1223_harlond_leaf": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Leaf.glb",
+			"width": 2.3956,
+			"depth": 0.4809,
+			"height": 6.376,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 2,
+			"what": "the LEFT door leaf of Harlond's gate: pale wood sheathed in worn silver with one swan-prowed ship on waves, three hinge plates on its -X edge, apex at the +X (inner) edge, a finished back (2.1 m wide, 0.5 m thick, 6.4 m tall); the right leaf is this model mirrored"
+		},
+		"hg1223_harlond_tower": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Tower.glb",
+			"width": 2.5377,
+			"depth": 2.4352,
+			"height": 9.992,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 3,
+			"what": "the slender eight-sided gatehouse tower of Harlond: foot moulding, one slit, open lantern with pointed arches, tapering cap with a shell; used twice, one each side of the arch (2.5 m across, 10 m tall)"
+		},
+		"hg1223_harlond_wall": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Wall.glb",
+			"width": 4,
+			"depth": 1.4515,
+			"height": 6,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 4,
+			"what": "one run of Harlond's white wall: foot moulding, three shallow blind arches, a wave band, a flowing parapet, a narrow ledge behind the band at 5.1 m; exactly 4.000 m long with a clean closed stone cap at both ends so runs tile with no overlap, every other run mirrored so each joint meets its own mirror image (1.45 m deep, 6.000 m tall; tools/blender/cut_to_length.py)"
+		},
+		"hg1223_harlond_watchtower": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Watchtower.glb",
+			"width": 2.7979,
+			"depth": 2.7198,
+			"height": 9.507,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 6,
+			"what": "the eight-sided watchtower that ends each side of Harlond's wall: foot moulding, two slits, open lantern, pointed cap with a shell (2.7 m across, 9.5 m tall)"
+		},
+		"hg1223_forlond_arch": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Arch.glb",
+			"width": 8.9182,
+			"depth": 2.3137,
+			"height": 9.407,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 7,
+			"what": "the gate arch of Forlond, the Grey Havens' city gate: a pointed arch between two short side buttresses on a dark battered foot, a small lantern spire on the crown, an empty opening about 4.0 m wide and 6.3 m high (8.9 m wide, 2.3 m deep, 9.4 m tall); no leaves. Stretched in Blender 8 % wider and 13 % shallower than high (10.7 x 8.6 x 9.88 of the model's own size)"
+		},
+		"hg1223_forlond_leaf": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Leaf.glb",
+			"width": 1.9905,
+			"depth": 0.4086,
+			"height": 6.512,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 8,
+			"what": "the LEFT door leaf of Forlond's gate: dark oak planks standing close, broad black iron strips with wave-shaped ends, hinges on its -X edge, apex at the +X (inner) edge, a finished back (2.0 m wide, 0.4 m thick, 6.5 m tall); the right leaf is this model mirrored. Stretched in Blender 11 % wider than high"
+		},
+		"hg1223_forlond_wall": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Wall.glb",
+			"width": 4,
+			"depth": 0.889,
+			"height": 6,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 9,
+			"what": "one run of Forlond's wall: a dark sea-worn battered foot to about 1.9 m, white stone above with blind arches, a wave band and a low flat parapet at 5.9 m, no walk; exactly 4.000 m long with a clean closed stone cap at both ends so runs tile with no overlap, unmirrored left of the gate and mirrored right of it (0.89 m deep, 6.000 m tall; tools/blender/cut_to_length.py)"
+		},
+		"hg1223_forlond_watchtower": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Watchtower.glb",
+			"width": 3.7256,
+			"depth": 3.6475,
+			"height": 9.507,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 10,
+			"what": "the tapering watchtower that ends each side of Forlond's wall, on a dark battered foot: lantern, pointed cap (3.6 m across at the foot, 9.5 m tall)"
 		}
 	}
 }

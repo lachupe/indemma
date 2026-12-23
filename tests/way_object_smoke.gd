@@ -12,6 +12,7 @@ var sides := SideDraw.new()
 
 const OWN_GATE := Vector2(5.56, 4.9)
 const OWN_GATE_DEEP: float = 0.966
+const OWN_GATE_ROW: String = "fornost-gate-1223"
 
 func _initialize() -> void: call_deferred("run")
 
@@ -501,7 +502,8 @@ func own_gate_row(leaf_path: String, wall_path: String, secret: bool) -> Diction
 				if secret else null
 		stands[f] = {"out": [OWN_GATE_DEEP * 0.5, -OWN_GATE_DEEP * 0.5][i], "foot": -0.02, "turned": i == 1}
 	var said: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/props/gate_assembly.json"))
-	var leaves: Dictionary = (said as Dictionary)["leaves"]
+	var rows: Dictionary = (said as Dictionary)["assemblies"]
+	var leaves: Dictionary = (rows[OWN_GATE_ROW] as Dictionary)["leaves"]
 	row["leaf"]["hung"] = {"path": leaf_path, "shade": 2, "size": [OWN_GATE.x, OWN_GATE.y, 0.5], "offset": leaves["offset"], "stands": stands, "leaves": [leaves["left"], leaves["right"]]}
 	return row
 

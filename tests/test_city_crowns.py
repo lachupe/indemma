@@ -403,14 +403,14 @@ class GarrisonBodiesTest(unittest.TestCase):
         self.assertGreater(max(b[0][0] for b in merlons) - min(b[0][0] for b in merlons), 30.0)
 
     COURSE = {"parts": [
-        {"kind": "stone", "points": [[5.5, -2.5], [20.5, -2.5], [20.5, 6.5]], "reason": "quoted"},
-        {"kind": "palisade", "points": [[20.5, 6.5], [5.5, 6.5], [5.5, -2.5]], "reason": "quoted"}], "towers": []}
+        {"kind": "stone", "points": [[20.5, 6.5], [20.5, -2.5], [5.5, -2.5]], "reason": "quoted"},
+        {"kind": "palisade", "points": [[5.5, -2.5], [5.5, 6.5], [20.5, 6.5]], "reason": "quoted"}], "towers": []}
 
     def walked(self, cells, course):
         from tools.house_lab import city_crowns
         crown = city_crowns._extract_crown(
             city_crowns._wall_fixture(cells), (0.0, 0.0), ["2"], stone_colour=city_crowns.FORNOST_WALL_TONE,
-            placements_of=lambda rows: city_crowns._wall_placements(cells, rows, city_crowns._ring_runs(cells, course)),
+            placements_of=lambda rows: city_crowns._wall_placements(cells, rows, city_crowns._ring_runs(cells, [course])),
         )
         level = float(city_crowns.P.LEVEL)
         boxes = [(p["key"], *box_of(p)) for p in crown["placements"] if p["layer"] == "roof" or p["part"] in city_crowns.WALL_BODY_PARTS]
@@ -422,7 +422,7 @@ class GarrisonBodiesTest(unittest.TestCase):
     def test_the_ring_wall_owns_the_merlons_where_it_runs_along_the_row_and_the_walks_meet(self):
         from tools.house_lab import city_crowns
         cells = [(10, -2), (11, -2), (12, -2)]
-        self.assertEqual(city_crowns._ring_runs(cells, self.COURSE), {"south": ((0.0, 48.0),)})
+        self.assertEqual(city_crowns._ring_runs(cells, [self.COURSE]), {"south": ((0.0, 48.0),)})
         boxes = self.walked(cells, self.COURSE)
         self.assertFalse([b[0] for b in boxes if b[0].startswith("battlement/south")])
         self.assertTrue([b[0] for b in boxes if b[0].startswith("battlement/north")])
@@ -441,7 +441,7 @@ class GarrisonBodiesTest(unittest.TestCase):
     def test_a_row_the_ring_wall_leaves_half_way_keeps_its_battlement_on_the_rest(self):
         from tools.house_lab import city_crowns
         cells = [(19, -2), (20, -2), (21, -2), (22, -2)]
-        self.assertEqual(city_crowns._ring_runs(cells, self.COURSE), {"south": ((0.0, 32.0),)})
+        self.assertEqual(city_crowns._ring_runs(cells, [self.COURSE]), {"south": ((0.0, 32.0),)})
         south = [b for b in self.walked(cells, self.COURSE) if b[0].startswith("battlement/south")]
         self.assertAlmostEqual(min(b[1][0] for b in south), 32.0, places=4)
         self.assertAlmostEqual(max(b[2][0] for b in south), 64.0, places=4)
@@ -450,8 +450,8 @@ class GarrisonBodiesTest(unittest.TestCase):
     def test_only_a_stone_run_on_the_rows_own_edge_joins_it(self):
         from tools.house_lab import city_crowns
         for cells in ([(10, -1), (11, -1)], [(10, -3), (11, -3)], [(10, 6), (11, 6)]):
-            self.assertEqual(city_crowns._ring_runs(cells, self.COURSE), {}, cells)
-        self.assertEqual(city_crowns._ring_runs([(10, -2)], None), {})
+            self.assertEqual(city_crowns._ring_runs(cells, [self.COURSE]), {}, cells)
+        self.assertEqual(city_crowns._ring_runs([(10, -2)], []), {})
 
     def test_the_written_rows_battlements_leave_the_ring_courses_edge_free(self):
         from tools.house_lab import city_crowns
