@@ -83,3 +83,7 @@ The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (109292) 
 ## Fault in bake1300, 2026-12-22
 
 tests.test_vertical_ways_census: arrow_buried 1, room 60838 down. The new side passage 60838 to 60839 (one storey, step 6.13) raises the shell's ground to 0.57 over the arrow of the stairs down at (1.45, 4.2), floor -1.53. The stairs are unchanged; their seat does not know the passage. No map data changed there. Routed to the coordinator for Bake workers.
+
+## Note 2026-12-23
+
+Stays open. The rule (fa7a163f69) is on main and bake1300 baked it, but room 109292 printed unchanged for a real reason: it has not been moved beside its neighbours yet (MAPEDIT.1335 is open), so the second acceptance line is not met. The fault at 60838 below is also unanswered.
