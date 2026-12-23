@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "boulders lie on the slope past 15161 south and 106332 north"}
+topic_plan: "self"
+fast_check: "redhorn smoke"
+deep_check: "pictures after the bake"
 ---
 
 # FIX.1394 — Boulders named on a slope stop at the room's edge and do not lie on the land beyond
