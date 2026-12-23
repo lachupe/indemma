@@ -374,7 +374,7 @@ def assembly_files():
     global _ASSEMBLY_FILES
     if _ASSEMBLY_FILES is None:
         from bake.inputs import gate_assembly
-        _ASSEMBLY_FILES = gate_assembly.files() + town_hedge.files()
+        _ASSEMBLY_FILES = sorted({*gate_assembly.files(), *town_hedge.files()})
     return _ASSEMBLY_FILES
 
 

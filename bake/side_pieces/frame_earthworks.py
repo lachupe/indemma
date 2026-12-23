@@ -4,7 +4,8 @@ along a line of the frame's cells.
 It is dug its `depth` under the land as it lies, FOSSE_HALF units either side of the line at full depth, its sides rising STEEP. It never
 undermines a room: no nearer than ROOM_CLEAR to an open room, BUILDING_CLEAR to a roofed one (its footing and the town's ring stand there), and
 it leaves the cell past each way out of the frame whole (a road without a bridge crosses on a causeway). A room named in `spans` is a bridge: the
-dike runs on under it from side to side, ROOM_CLEAR off the rooms along those sides, roofed or not, and a room at a corner narrows nothing. Water and rock are never moved."""
+dike runs on under it from side to side, ROOM_CLEAR off the rooms along those sides, roofed or not, and a room at a corner narrows nothing. Water and rock are never moved.
+The turf bank of the town's great hedge (`hedge`) is raised beside it on open land, never on a room, a causeway or the dug ground."""
 from __future__ import annotations
 
 import math

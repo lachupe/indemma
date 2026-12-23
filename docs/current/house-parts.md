@@ -232,7 +232,11 @@ A miniature whose shape its rooms' square walls cannot make is a **shell plan** 
 outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The one plan is Bree's East Gate tower:
 `tools/house_lab/bree_crowns.py` writes it with the crowns, `gate_tower.py` lays the round tower (stones, iron bands, slits, sacks, open top with a
 railing at 117647's floor) and `guardhouse()` the low house of 117641, 117642 and 117643. The tower stands in the south-west corner of its cell, set into
-both house walls, and leaves the cell's east side free for the town wall.
+both house walls; a spur of its own stone, 6 m high, runs from it to the town wall on the cell's east side.
+
+Bree's outer line is made of the parts in `assets/house_parts/bree_line/` (four hedge lengths, stone wall, pier, arch, iron leaf, timber post), all from
+`blender -b -P tools/blender/bree_line.py -- --out assets/house_parts/bree_line`. The stone has the courses, joints and colours of `gate_tower.py`; the west gate's
+palisade, frame and leaves are Fornost's.
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
 tower cell 3863 included and no gap beside gate passage 3855, with a wall walk to its outer edges and its pale stone; the tower

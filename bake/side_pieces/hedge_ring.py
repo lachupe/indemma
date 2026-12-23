@@ -40,7 +40,7 @@ def crossings(world, edges, line):
         mid = [(a + b) / 2.0 for a, b in zip(*stretch, strict=True)]
         way = pw.SIDES[e["dir_a"]]
         along, across = (line - mid) @ way, (line - mid) @ (-way[1], way[0])
-        for i in np.flatnonzero((np.sign(across[:-1]) != np.sign(across[1:])) & (np.abs(along[:-1]) <= WAY_RUN)):
+        for i in np.flatnonzero(((across[:-1] < 0.0) != (across[1:] < 0.0)) & (np.abs(along[:-1]) <= WAY_RUN)):
             share = across[i] / (across[i] - across[i + 1])
             out.append(float(far[i] + share * (far[i + 1] - far[i])))
     return sorted(out)
@@ -157,7 +157,7 @@ def closes(world, e):
     if not ring_course.inside([tuple(p) for p in line], *mid):
         return False
     along, across = (line - mid) @ way, (line - mid) @ np.array((-way[1], way[0]))
-    out = [float(along[i]) for i in np.flatnonzero((np.sign(across[:-1]) != np.sign(across[1:])) & (along[:-1] > -EDGE))]
+    out = [float(along[i]) for i in np.flatnonzero(((across[:-1] < 0.0) != (across[1:] < 0.0)) & (along[:-1] > -EDGE))]
     if not out or min(out) > REACH:
         return False
     beyond = mid + way * EDGE
