@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Shader"
 verification: {"test": "the held set names the wall paintings' own material on a quad"}
 topic_plan: "self"
 fast_check: "tests/warm_kinds_smoke.gd"
 deep_check: "tests/architecture_smoke.gd"
+implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
+stage: "handed-over"
+branch: "land/shaders-nobake-1223@18281949d3a734f932fd72ce13d1c1ee9d4eec56"
+worktree: "mume3d-counter-land"
+stage_note: "PLEASE LAND sent 2026-12-23 12:15, no bake; gate 9 of 9 on bake2"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-counter-land", "branch": "land/shaders-nobake-1223@18281949d3a734f932fd72ce13d1c1ee9d4eec56", "started": "2026-12-23T11:14:05Z"}
 ---
 
 # FIX.1543 — Wall paintings laid on a wall draw a shader pipeline the warm-up does not hold
