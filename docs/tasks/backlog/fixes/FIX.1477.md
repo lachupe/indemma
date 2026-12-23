@@ -77,3 +77,7 @@ Cause: the core takes a hidden read only when 500 ms have passed since the last 
 - check: quiet_read_smoke
 - source: storage/topics/stabilize-1223/review-1477-1520.md
 - recorded_by: 412d9d25-47c6-4343-bc8b-0c49261fa238
+
+## Note 2026-12-23
+
+Handed over in the bundle land/small-fixes-1223 @ cbf4099e53, gate 18 of 18 green (2026-12-23)
