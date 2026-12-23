@@ -5,15 +5,11 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-348"
+owner: "unassigned"
 request_id: "627882fcdb1414962cd134ef2110cf24"
 requested_at: "2026-11-07T00:24:16Z"
 covered_by: "FIX.377"
 implementers: ["aebb31ff-d9bc-4720-9bc0-e7b2fcf7f0be", "mapedit-348"]
-stage: "in-progress"
-branch: "claude/mapedit-348-c1bef9"
-worktree: "mapedit-348-c1bef9"
-assignment: {"session": "aebb31ff-d9bc-4720-9bc0-e7b2fcf7f0be", "name": "mapedit-348", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-348-c1bef9", "branch": "claude/mapedit-348-c1bef9", "started": "2026-12-23T19:11:39Z"}
 ---
 
 # MAPEDIT.348 — the ledge up, the zigzag is broken. It goes like back and forth for one level and there there is a d
