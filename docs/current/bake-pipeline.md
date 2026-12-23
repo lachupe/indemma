@@ -398,7 +398,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 3 | edges: every side of every room one edge with its kind | Python | store 7 | store 14 kinds (no file) | 812.8 s |
 | 3r | rooms: every room's facts | Python, parallel | store 3 | rooms.json.gz/var, 3 kinds | 53.0 s |
 | 3y | verify the edges and the doors; a fault stops the bake before the land | Python | store (edge, door, edge_land) | verdict pieces | not timed |
-| 5 | the land, laid once: heights, surface, planes and faces, banks, side land; the pieces later steps read of it | Python, parallel tiles | store begin (`room`) 1m 1r 1t 2 2p 3 3l 3r | 40 land files (88 MB), 66 kinds | 745.4 s |
+| 5 | the land, laid once: heights, surface, planes and faces, banks, side land; the pieces later steps read of it | Python, parallel tiles | store begin (`room`) 2 2p 3 3l 3r 5h | 40 land files (88 MB), 66 kinds | 745.4 s |
 | 6e | edges on the land: the edge table answered by step 5's land | Python | store 2p props 3l 3 5 | 5 kinds (no file) | 92.8 s as Godot |
 | 6c | the cave shell's rooms and frames | Python | store begin (`room`) 3 6e | 2 kinds | 7.7 s |
 | 6w | the land's layout, then every way end on it | Python | store 2p props 3l 5 6e 6c | 7 kinds | 227.6 s as Godot |
@@ -464,7 +464,7 @@ committed reading, checked by the rooms it names), each declaring its sources (`
 of `done.json`, so a map edit runs them again). A file of `keyed_table.TABLES` read through `keyed_table.load()` counts by the parts the step read (`<file>#<section>/...` in the
 `data` of its `done.json`), so another field leaves the step asleep. A step that opens the map or a hand layer (`overlay_defaults.DEFAULTS`), itself or through a kept result, and declares it in no way
 (`entry` or map pieces, `Code.sources`, `Code.data`) stops with the file's name (`step_folders.watches()`); its `done.json` lists the opened ones under `layers`.
-What a Godot process opens is not recorded. Steps 1t, 1r and 5 read the masks from the store, step 5 the facts (`terrain_fact` pieces) and the relief too. 1t refuses a store
+What a Godot process opens is not recorded. Steps 1t, 1r and 5h read the masks from the store, step 5h the facts (`terrain_fact` pieces) and the relief too. 1t refuses a store
 whose 3l did not stamp the producer schema in its `layout_room` meta piece. The facts are pieces of the store, no file, and are not committed. A successful run moves its scratch folder under `<scratch>/bake-kept`. A failed one is kept for its resume
 (below), and never places or pushes. Every step's log is kept in `<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success
 and failure, its last line the step's user and system seconds, workers included (`bake/shared/step_record.py`, which also turns off numpy's wish

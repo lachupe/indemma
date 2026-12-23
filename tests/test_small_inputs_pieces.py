@@ -1,6 +1,6 @@
 """The land stages' small inputs as store pieces (FEAT.517): relief (1r), reading facts (2), and the settle input the land stages
 make from the 3l and 3r pieces (bake/room_rules/settle_input.py). Each kind has one registered recipe writer that survives begin()'s orphan
-drop, puts are read-on-write with stale removals, and steps 5 and 7 declare every store kind they read.
+drop, puts are read-on-write with stale removals, and steps 5h and 5 declare every store kind they read.
 
     python3 -m unittest tests.test_small_inputs_pieces
 """
@@ -73,6 +73,8 @@ class SmallInputsPieces(unittest.TestCase):
         self.assertEqual(recipe.RELEASE_STEPS["2"].writes, (("store", "fact"), ("store", "facts.code")))
         self.assertNotIn("4", recipe.RELEASE_STEPS)
         for kind in (step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA, step_pieces.RELIEF, step_pieces.FACT) + settle_input.KINDS:
+            self.assertIn(("store", kind), recipe.RELEASE_STEPS[recipe.HEIGHTS_STEP].reads, kind)
+        for kind in (step_pieces.FACT,) + settle_input.KINDS:
             self.assertIn(("store", kind), recipe.RELEASE_STEPS[recipe.LAND_STEP].reads, kind)
 
     def put_settle_inputs(self, natural="HILLS"):

@@ -391,7 +391,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |
-| 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | PERF.77 |
+| 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | BAKE.164 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8tp` and `8c` have no test of their own, only the rehearsal bake, whose differences warn; `8t` has neither | FEAT.586 |
 | 4.2 | `8t` makes rooms again whose data did not change | BAKE.149 |
 | 4.2 | Shaders and `run.sh` count by their bytes: a comment in a shader wakes `8f`, one in `run.sh` wakes `8g`, `8f` and `8t` | FEAT.586 |

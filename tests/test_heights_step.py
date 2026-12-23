@@ -1,6 +1,6 @@
 """What step 5h hands on to step 5 (bake/land/heights_pieces.py): the made-up map of the rehearsal reaches no stacked room and no gem, so the rooms, the story and the
 grids here hold them. What is taken back is what was put, in the order the world's files are written in; a part asked for and not handed on stops with its
-name; an edited room moves its own piece and no other; what the pieces hold is the same from another folder and at another time.
+name; an edited room moves its own piece and no other; what the pieces hold is the same from another folder and at another time. What wakes the step: tests/test_heights_wakes.py.
 
     python3 -m unittest tests.test_heights_step"""
 import gzip
@@ -202,10 +202,6 @@ class Row(unittest.TestCase):
             self.assertIn(("store", kind), heights.writes)
             self.assertIn(("store", kind), land.reads)
             self.assertNotIn(("store", kind), land.writes)
-
-    def test_the_heights_are_not_woken_by_every_input_of_the_bake(self):
-        self.assertIsInstance(recipe.RELEASE_STEPS[recipe.HEIGHTS_STEP].sources, tuple)
-        self.assertNotIn("data/props/murals.json", recipe.RELEASE_STEPS[recipe.HEIGHTS_STEP].sources)
 
 
 if __name__ == "__main__":

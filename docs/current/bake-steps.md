@@ -176,7 +176,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
 | 3y | verify of the doors | Python | not timed | store `edge`, `door`, `edge_land` | verdict pieces |
-| 5 | the land | Python, forked tiles | 745 s | store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
+| 5 | the land | Python, forked tiles | 745 s | store `heights_*`, `fact`, settle, census, `layout_room`, `room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
 | 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked`, `side_way` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
 | 6w | ways on the land | Python (`bake/layout_py`) | ~430 s | store `land_surface.land`, `land_answer`, rooms, `shell_room`, props, `people`, `layout_stair` | store `land.baked_*`, `way_end` |
@@ -239,7 +239,7 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 - **Does**: resolves every area of `data/world/pandora_areas.json` into its rooms on MMapper's graph: anchors, ways in, a
   traversal with stop rules and a hand list (`bake/inputs/area_masks.py`). No Pandora map is read.
 - **Reads**: `room.pm` pieces (the graph), the areas file, `data/vocab/directions.json`.
-- **Writes**: one `area_mask` piece per area (mask, border, entries, problems), read by 1r, 1t, 5 and 7.
+- **Writes**: one `area_mask` piece per area (mask, border, entries, problems), read by 1r, 1t and 5h.
 - **Hard part**: an area must be defined on the graph alone and stay stable under map edits. A non-draft area whose mask is
   empty, names a missing room or misses a check room fails the step.
 - **Redo**: all 20 areas each run, 1 s, put read-on-write. An area is a walk along the map's exits from its anchor rooms. Only a
@@ -257,7 +257,7 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
   keeps no map digest of it. The cell is MMapper's own on both sides (`knowledge.map_cell()`): a reading made with
   `--spaces` reads its moved rooms at the client's cell (`at`) and writes MMapper's beside it (`mmapper`), and the bake's
   moved rooms keep theirs as `mmapper`, so step 1r, preflight and the bake hold it to one rule.
-- **Writes**: `relief` pieces, read by 5 and 7.
+- **Writes**: `relief` pieces, read by 5h.
 - **Trap**: the reading itself is made outside the bake, by hand runs of `tools/relief_read.py` (3,184 lines). The release
   only checks and stores it.
 
@@ -266,7 +266,7 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 - **Does**: turns each room's words ("the path rises north", "a peak") into small height facts
   (`bake/facts/transform_facts.py`; the rules are `bake/facts/terrain_facts.py reading_facts()`).
 - **Reads**: `room.pm`, `reading`; the vocab tables and `bake.json` (in the step's code key).
-- **Writes**: `fact` pieces, read by the first solve of 5 and 7.
+- **Writes**: `fact` pieces, read by 5h and by the room planes of 5.
 - **Redo**: per room (`bake/facts/reading_queue.py`). A changed reading wakes its room. A changed map room wakes itself, the
   rooms with an exit into it and the rooms near enough to name it. Skipped when nothing it reads moved. Changed code or a
   changed table (the word lists, `bake.json`) makes every room again, 10 s.
@@ -319,7 +319,7 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 - **Does**: the knowledge layer's height facts per area (`bake/facts/terrain_facts.py --all`): words in room descriptions
   (`rise`, `peak`, `valley`, `river`, `storey`), the layout's elevation records, the hand file `terrain_facts_hand.json`.
 - **Reads**: `area_mask`, `layout_elevation`; the facts hand file.
-- **Writes**: `terrain_fact`, `terrain_fact_area`, read by 5 and 7.
+- **Writes**: `terrain_fact`, `terrain_fact_area`, read by 5h.
 - **Redo**: all 20 areas each run, 2 s. An area's facts come from all its rooms.
 - **Trap**: it runs after 3l because it reads `layout_elevation`; it was a Godot step until 12-13.
 - **Tickets**: FEAT.598.
@@ -360,7 +360,7 @@ the function step 5 stamps with; what the land did to them is what the next pass
   one floor height per land room from the prior, the exits and the facts (`room_heights`, `bake/land/room_heights.py`)
   with the story's ups, downs and storeys (`story_enforce`, `bake/land/story.py`); makes the coarse land (2 texels a cell).
 - **Reads**: the map, Arda, `bake.json`, `found.json`'s `bake` section, the hand layers and the readings that move a height (`recipe.HEIGHTS_SOURCES` names the
-  room layers), masks, facts, relief, people and the settle input's pieces.
+  room layers), masks, facts, relief and the settle input's pieces. `tests/test_heights_wakes.py` runs the step on the made-up map and holds what wakes it.
 - **Writes**: `heights_*` (`bake/land/heights_pieces.py`): a room, a row of the story, a pair of a channel, a course of the hand's rivers, a line of the
   report, a block of 128 cells of a grid. Nobody but step 5 reads them, and step 5 stops with the name of a part it asks for and `5h` does
   not hand on. `ground.bin`, a picture for tools. For its own next run: the windows and the areas of each pass.
@@ -382,7 +382,7 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   again tile by tile to match the words (cliffs, banks, beds, cave mouths), in a fresh process
   (`tools/planes_faces_stage.py`; tiles in colour order, `tiles_side_by_side`, `:109`).
 - **Reads**: the map, Arda, `bake.json`, `found.json`'s `bake` section, the hand layers, 3's edges; the store's people
-  and front stairs (`people`, `layout_stair`), masks, facts, relief, settle, census and `layout_room`.
+  and front stairs (`people`, `layout_stair`), reading facts, settle, census and `layout_room`; the heights as `heights_*`, so no mask, terrain fact or relief.
 - **Writes**: the land files (`recipe.LAND_FILES`), the release's own: no later step writes one of them again; land kinds (land blocks,
   surface tiles, planes tiles, `land_cells.land`, `side_bank.land`...); the stamped grid and the solved surface for its own next run
   (`land_keep.*`, `bake/shared/surface_resume.py`). Read by every step after it.

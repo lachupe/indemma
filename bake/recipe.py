@@ -72,7 +72,7 @@ class Code(NamedTuple):
 
 GODOT_RUN = "run.sh"
 LAYOUT_KINDS = ("baked_layout", "baked_ground", "baked_room", "baked_space")
-TILE_PARTS = ("room", "ctx", "tile_in", "tile", "order", "code")
+TILE_PARTS = ("room", "ctx", "tile_in", "tile", "code")
 HEIGHTS_STEP = "5h"
 LAND_STEP = "5"
 TAIL_FILES = {
@@ -105,8 +105,8 @@ FAR_READS = world_files((
     "side_banks.json", "cuts.bin", "heights.json", "heights.var", "massifs.json", "massifs.var", "surface.json", "surface.var"))
 FAR_RASTER_KINDS = ("far_rasters.layer", "far_rasters.meta")
 AREA_READS = (("store", "area_mask"),)
-SMALL_READS = (("store", "terrain_fact"), ("store", "terrain_fact_area"), ("store", "relief"), ("store", "fact")) + tuple(("store", kind) for kind in settle_input.KINDS)
-BAKE_READS = AREA_READS + SMALL_READS + (("store", transform_people.OUTPUT), ("store", "layout_stair"))
+KNOWLEDGE_READS = AREA_READS + (("store", "terrain_fact"), ("store", "terrain_fact_area"), ("store", "relief"))
+SMALL_READS = (("store", "fact"),) + tuple(("store", kind) for kind in settle_input.KINDS)
 EDGE_READS = tuple(("store", kind) for kind in edge_pieces.KINDS)
 ROOM_IDS = (("store", room_ids.KIND),)
 EDGE_LAND_READS = EDGE_READS + (("store", "land_answer"), ("store", "land_asked"))
@@ -221,9 +221,10 @@ RELEASE_STEPS = {
                reads=store_reads(transform_rooms.STEP),
                writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", transform_rooms.ROW), ("store", "rooms.code"))),
     "3y": Code(data=VERIFY_DATA, entry="bake.tools.verify", reads=EDGE_PIECES, writes=verdicts("rooms")),
-    "5h": Code(sources=HEIGHTS_SOURCES, entry=HEIGHTS_BAKE, reads=BAKE_READS + ROOM_IDS + tuple(("store", kind) for kind in HEIGHTS_KINDS),
+    "5h": Code(sources=HEIGHTS_SOURCES, entry=HEIGHTS_BAKE, reads=KNOWLEDGE_READS + SMALL_READS + tuple(("store", kind) for kind in HEIGHTS_KINDS),
                writes=(heights_pieces.GROUND_FILE,) + tuple(("store", kind) for kind in heights_pieces.KINDS + HEIGHTS_KINDS)),
-    "5": Code(sources=True, entry=WORLD_BAKE, reads=BAKE_READS + EDGE_READS + ROOM_IDS + tuple(("store", kind) for kind in heights_pieces.KINDS),
+    "5": Code(sources=True, entry=WORLD_BAKE,
+              reads=SMALL_READS + (("store", transform_people.OUTPUT), ("store", "layout_stair")) + EDGE_READS + ROOM_IDS + tuple(("store", kind) for kind in heights_pieces.KINDS),
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + HANDED_KINDS + surface_resume.STORE_KINDS)),
     "6e": Code(sources=MAP, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
                reads=tuple(("store", kind) for kind in transform_edge_land.inputs("land")),
