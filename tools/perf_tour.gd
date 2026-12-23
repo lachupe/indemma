@@ -23,6 +23,8 @@ extends "res://tools/long_frames_probe.gd"
 
 const SurfaceRises = preload("res://tools/lib/surface_rises.gd")
 const QUIET_RUN: int = 3
+const STATE_FRAMES: int = 180
+const LEG_SLACK_S: float = 60.0
 const LAND_KEYS: Array[String] = ["changed", "changed_local", "requeued", "chunks", "stale_chunks", "passes", "copied"]
 
 var tour: Dictionary = {}
@@ -35,6 +37,8 @@ var _quiet_reached: bool = true
 var _limit: float = 1200.0
 var _console: CaptureConsole = null
 var _rises: SurfaceRises = null
+var _leg_ended: bool = false
+var _leg_failure: String = ""
 
 func run() -> void:
 	label = HeadlessWorld.argument("label", "run")
@@ -86,7 +90,7 @@ func run() -> void:
 		_rises = rises
 	_total = new_stats()
 	for index: int in range(legs.size()):
-		var failed: String = await run_leg(legs[index], index == 0)
+		var failed: String = await run_bounded(legs[index], index == 0)
 		if not failed.is_empty() and bool(legs[index].get("proof", false)):
 			print("PROOF_FAIL %s leg=%s reason=%s" % [label, legs[index]["name"], failed.replace(" ", "_")])
 	print_leg("total", "-", _total)
@@ -106,6 +110,33 @@ func run() -> void:
 		quit(1)
 		return
 	quit(0)
+
+func leg_cap(leg: Dictionary) -> float:
+	var states: int = (leg.get("states", []) as Array).size() + (tour.get("reset", []) as Array).size() + 1
+	var steps: float = float(leg.get("rooms", 20)) * float(tour.get("step_s", 1.0))
+	return leg_seconds(leg, "arrive_s", 30.0) * 2.0 + states * (leg_seconds(leg, "settle_s", 15.0) + 10.0) + steps \
+		+ leg_seconds(leg, "settle_s", 15.0) + leg_seconds(leg, "stay_s", 10.0) + LEG_SLACK_S
+
+
+func drive_leg(leg: Dictionary, first: bool) -> void:
+	_leg_failure = await run_leg(leg, first)
+	_leg_ended = true
+
+
+func run_bounded(leg: Dictionary, first: bool) -> String:
+	if not bool(leg.get("proof", false)):
+		return await run_leg(leg, first)
+	var cap: float = leg_cap(leg)
+	_leg_ended = false
+	_leg_failure = ""
+	drive_leg(leg, first)
+	var began: int = Time.get_ticks_usec()
+	while not _leg_ended and Time.get_ticks_usec() - began < int(cap * 1000000.0):
+		await process_frame
+	if _leg_ended:
+		return _leg_failure
+	return "the leg gave no answer in %.0f s: a script error ended it or it hangs" % cap
+
 
 func arm_limit() -> void:
 	create_timer(_limit).timeout.connect(func() -> void:
@@ -127,7 +158,7 @@ func leg_seconds(leg: Dictionary, key: String, fallback: float) -> float:
 	return float(row.get(key, fallback))
 
 
-func apply_states(leg: Dictionary, lines: Array) -> String:
+func apply_states(leg: Dictionary, lines: Array, credit: bool = true) -> String:
 	if lines.is_empty():
 		return ""
 	if _console == null:
@@ -141,24 +172,37 @@ func apply_states(leg: Dictionary, lines: Array) -> String:
 			_leg_name = "%s/%s" % [leg_name, text.replace(" ", "_")]
 			var reply: Dictionary = await _console.run(text)
 			await until_quiet(leg_seconds(leg, "settle_s", 15.0), "")
+			note_not_quiet(leg_name, "after_" + text.replace(" ", "_"))
 			var unmet: String = ""
 			if not bool(reply.get("ok", true)):
 				unmet = "refused"
 				print("TOUR_STATE %s leg=%s refused %s: %s" % [label, leg_name, text.replace(" ", "_"), str(reply.get("error", "")).replace(" ", "_")])
 			else:
 				unmet = _console.unmet(text)
+				var frames: int = 0
+				while not unmet.is_empty() and frames < STATE_FRAMES:
+					await sample("")
+					frames += 1
+					unmet = _console.unmet(text)
 				if not unmet.is_empty():
 					print("TOUR_STATE %s leg=%s did_not_take %s: %s" % [label, leg_name, text.replace(" ", "_"), unmet.replace(" ", "_")])
 			if failure.is_empty() and not unmet.is_empty():
 				failure = "state %s %s" % [text, unmet]
+			if credit and _rises != null:
+				_rises.reach_standing()
 	_leg_name = leg_name
 	return failure
+
+
+func note_not_quiet(leg_name: String, where: String) -> void:
+	if not _quiet_reached:
+		print("TOUR_NOTE %s leg=%s not_quiet=%s" % [label, leg_name, where])
 
 
 func restore(leg: Dictionary) -> String:
 	if (leg.get("states", []) as Array).is_empty():
 		return ""
-	return await apply_states(leg, [tour.get("reset", [])])
+	return await apply_states(leg, [tour.get("reset", [])], false)
 
 
 func until_there(room: String, most: float) -> bool:
@@ -258,6 +302,9 @@ func run_leg(leg: Dictionary, first: bool) -> String:
 	_leg["walk_s"] = (Time.get_ticks_usec() - began) / 1000000.0
 	_leg["rooms"] = visits.size()
 	_leg["settle_s"] = await until_quiet(leg_seconds(leg, "settle_s", 15.0), "walk")
+	note_not_quiet(str(leg["name"]), "after_walk")
+	if proof and steps > 0 and visits.size() < 2 and failure.is_empty():
+		failure = "the walk never left the start room (%d steps asked)" % steps
 	close_step(false)
 	began = Time.get_ticks_usec()
 	var stay_usec: int = int(leg_seconds(leg, "stay_s", 10.0) * 1000000.0)
@@ -266,7 +313,7 @@ func run_leg(leg: Dictionary, first: bool) -> String:
 	_leg["stay_s"] = (Time.get_ticks_usec() - began) / 1000000.0
 	if _rises != null and proof and failure.is_empty():
 		_rises.reach_standing()
-		print("PROOF_LEG %s leg=%s start=%s kinds=%s reached_new=%d reached=%d/%d" % [label, leg["name"], start,
+		print("PROOF_LEG %s leg=%s start=%s steps=%d rooms=%d kinds=%s reached_new=%d reached=%d/%d" % [label, leg["name"], start, steps, visits.size(),
 			",".join(PackedStringArray(leg.get("kinds", []) as Array)).replace(" ", "_"), _rises.reached.size() - reached_before,
 			_rises.reached.size(), _rises.held.size()])
 	var restored: String = await restore(leg)

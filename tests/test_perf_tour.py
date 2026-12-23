@@ -41,22 +41,53 @@ PROOF_LEFT = "PROOF_UNREACHED run shader=hover_rim.gdshader kind=a\nPROOF_UNREAC
 SURFACE_RISE = ("SURFACE_RISE run place=p_lava:96690 cause=added frame=9 after_look=0 look_ms=1.0 frame_ms=80.0 mesh=0 pipelines=2 long=1 "
                 "new=3 late_kinds=0 added_kinds=1 res://src/runtime/world/shaders/lava.gdshader#0#4#0 by lava_pool.gd\n")
 DRAW_RISE = "DRAW_RISE run place=p_views:117089 frame=9 after_look=1 look_ms=1.0 frame_ms=60.0 mesh=0 pipelines=1 new=0 no kind the warm-up lacks\n"
+TOTAL = "TOUR run leg=total start=-\n"
 
 
 class PerfTourProof(unittest.TestCase):
     def prove(self, body: str, warm: str = PROOF_WARM, mode: str = "gpu", legs: str = PROOF_LEGS,
-              asked: tuple[str, ...] = ("p_kizdin", "p_lava")) -> tuple[int, str, str]:
+              asked: tuple[str, ...] = ("p_kizdin", "p_lava"), total: bool = True) -> tuple[int, str, str]:
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "tour.txt")
             tour = os.path.join(folder, "tour.json")
             with open(tour, "w") as file:
                 json.dump({"legs": [{"name": "road", "start": "1"}] + [{"name": name, "start": "1", "proof": True} for name in asked]}, file)
             with open(path, "w") as file:
-                file.write("RISES_START run ended=1\n" + legs + PROOF_LEFT + body + "TOUR_WARM run %s\n" % warm)
+                file.write("RISES_START run ended=1\n" + (TOTAL if total else "") + legs + PROOF_LEFT + body + "TOUR_WARM run %s\n" % warm)
             out, err = io.StringIO(), io.StringIO()
             with redirect_stdout(out), contextlib.redirect_stderr(err):
                 code = perf_tour.proof(SimpleNamespace(run=path, mode=mode, method="forward_plus", tour=tour))
             return code, out.getvalue(), err.getvalue()
+
+    def test_a_tour_with_no_held_kind_is_red(self) -> None:
+        code, out, err = self.prove("", PROOF_WARM.replace("proof_held=249", "proof_held=0").replace("proof_reached=240", "proof_reached=0"))
+        self.assertEqual(code, 1)
+        self.assertIn("no held kind was counted", err)
+        self.assertNotIn("green", out)
+
+    def test_the_last_line_says_how_many_held_kinds_were_seen(self) -> None:
+        code, out, _ = self.prove("")
+        self.assertEqual(code, 0)
+        self.assertIn("green for 240 of 249 held kinds", out)
+
+    def test_a_leg_that_never_left_its_start_is_red_and_a_note_is_shown(self) -> None:
+        legs = PROOF_LEGS.replace("reached_new=120", "steps=5 rooms=1 reached_new=120", 1)
+        code, out, err = self.prove("TOUR_NOTE run leg=p_lava not_quiet=after_walk\n", legs=legs)
+        self.assertEqual(code, 1)
+        self.assertIn("leg p_kizdin never left its start room", err)
+        self.assertIn("note: leg=p_lava not_quiet=after_walk", out)
+
+    def test_a_run_without_its_total_line_is_red(self) -> None:
+        code, _, err = self.prove("", total=False)
+        self.assertEqual(code, 1)
+        self.assertIn("ended before its total line", err)
+
+    def test_a_draw_compile_between_start_and_first_leg_is_red_with_its_label(self) -> None:
+        between = DRAW_RISE.replace("p_views:117089", "between_start_and_first_leg:117089")
+        code, out, err = self.prove(between, PROOF_WARM.replace("draw=0", "draw=1"))
+        self.assertEqual(code, 1)
+        self.assertIn("place=between start and first leg:117089", out)
+        self.assertIn("compiled between the start and the first leg", err)
 
     def test_a_quiet_tour_is_green_and_names_what_it_did_not_draw(self) -> None:
         code, out, err = self.prove("")
@@ -205,6 +236,32 @@ class PerfTourProof(unittest.TestCase):
                                   text=True, timeout=60, stdin=subprocess.DEVNULL)
         self.assertEqual(done.returncode, 1)
         self.assertIn("every-place proof: RED", done.stdout)
+
+
+class PerfTourCutRun(unittest.TestCase):
+    def test_a_run_cut_before_its_total_still_reports_its_legs(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            tools = os.path.join(folder, "tools")
+            os.makedirs(tools)
+            for name in ("perf_tour.sh", "perf_tour.py"):
+                shutil.copy(os.path.join(ROOT, "tools", name), tools)
+            shutil.copy(os.path.join(ROOT, "tools", "perf_tour.json"), tools)
+            log = os.path.join(folder, "game.log")
+            with open(log, "w") as file:
+                file.write("RISES_START run ended=1\n" + PROOF_LEGS)
+            stubs = {"job.sh": "exit 0", "game_renderer.sh": "echo mobile",
+                     "store_paths.py": "#!/usr/bin/env python3\nimport os\nprint(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'store'))",
+                     "godot_slot.sh": 'cat "%s"' % log}
+            for name, body in stubs.items():
+                with open(os.path.join(tools, name), "w") as file:
+                    file.write(body if body.startswith("#!") else "#!/bin/bash\n" + body + "\n")
+                os.chmod(os.path.join(tools, name), 0o755)
+            done = subprocess.run(["bash", os.path.join(tools, "perf_tour.sh"), "--mode=headless", "--every-place"], capture_output=True,
+                                  text=True, timeout=60, stdin=subprocess.DEVNULL)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("every-place proof: RED", done.stdout)
+        self.assertIn("leg p_kizdin", done.stdout)
+        self.assertIn("ended before its total line", done.stderr)
 
 
 class PerfTourLegs(unittest.TestCase):

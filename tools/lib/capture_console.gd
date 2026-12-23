@@ -357,6 +357,16 @@ func unmet(line: String) -> String:
 			var wanted: String = "snow" if args[0] == "blizzard" else args[0]
 			if not app.weather.previewing() or app.weather.sky != wanted:
 				return "the weather is %s (previewing %s), not %s" % [app.weather.sky, str(app.weather.previewing()), wanted]
+			var fog: String = args[1] if args.size() > 1 else "none"
+			var darkness: String = args[2] if args.size() > 2 else "none"
+			if app.weather.fog != fog or app.weather.darkness != darkness:
+				return "the fog is %s and the darkness %s, not %s and %s" % [app.weather.fog, app.weather.darkness, fog, darkness]
+		"mobs":
+			var wanted_mobs: bool = args[0] == "theory"
+			if app.theory_mobs() != wanted_mobs:
+				return "the mobs are %s, not %s" % ["on" if app.theory_mobs() else "off", args[0]]
+			if wanted_mobs and app.window.mobs.waiting() > 0:
+				return "%d mob figures still wait to stand" % app.window.mobs.waiting()
 		"season":
 			var season: String = "" if args[0] == "default" else args[0]
 			if app.world_clock.season != season:
@@ -374,6 +384,9 @@ func unmet(line: String) -> String:
 				"orbit", "pose":
 					if first:
 						return "the camera is still in first person"
+				"overview":
+					if first or app.rig.follow_enabled:
+						return "the camera did not leave the body for the overview"
 				"first", "eyes", "side", "outside", "prop", "look", "way":
 					if not first:
 						return "the camera is not in first person"

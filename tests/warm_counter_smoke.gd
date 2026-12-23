@@ -37,6 +37,7 @@ func run() -> void:
 	a_quiet_kind_is_told()
 	the_walk_waits_for_the_start()
 	only_what_is_seen_is_reached()
+	a_piece_standing_at_the_start_is_not_credited()
 	still_time_restarts_with_the_mark()
 	other_rises_are_told()
 	budget.unshare()
@@ -313,9 +314,42 @@ func only_what_is_seen_is_reached() -> void:
 	check_eq(reached_by(rises, warm, batch), 0, "a batch with no instance shown is not credited")
 	batch.multimesh.visible_instance_count = -1
 	check(reached_by(rises, warm, batch) > 0, "a batch with instances shown in view is credited")
-	rises.reached.clear()
-	var leftover := rises.unmet_standing(false)
-	check(leftover.is_empty() and rises.reached.is_empty(), "a piece standing at the start credits nothing")
+	piece.visible = true
+	batch.visible = false
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	check_eq(reached_by(rises, warm, piece), 0, "a piece that only casts shadows is not credited")
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	camera.cull_mask = 2
+	piece.layers = 1
+	check_eq(reached_by(rises, warm, piece), 0, "a piece on a layer the camera does not draw is not credited")
+	camera.cull_mask = 1
+	piece.visibility_range_end = 2.0
+	check_eq(reached_by(rises, warm, piece), 0, "a piece beyond its own visibility range is not credited")
+	piece.visibility_range_end = 0.0
+	check(reached_by(rises, warm, piece) > 0, "and credited again with the range lifted")
+	rises.end()
+	stage.free()
+	warm.free()
+
+
+func a_piece_standing_at_the_start_is_not_credited() -> void:
+	var warm := started()
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.current = true
+	var piece := boxed(plain(BaseMaterial3D.CULL_BACK, BaseMaterial3D.SHADING_MODE_UNSHADED))
+	stage.add_child(piece)
+	piece.position = Vector3(0.0, 0.0, -5.0)
+	for kind: Dictionary in warm.kinds_of(piece):
+		warm.known[ShaderWarmup.kind_id(kind)] = true
+	check(not warm.known.is_empty(), "the standing piece has a kind the warm-up holds")
+	var rises := SurfaceRises.new()
+	rises.begin(root, warm, "smoke")
+	check(rises.reached.is_empty() and not rises.held.is_empty(), "a piece standing in view at the start is held and credits nothing")
+	rises.reach_standing()
+	check(not rises.reached.is_empty(), "it is credited when a leg looks at it later")
 	rises.end()
 	stage.free()
 	warm.free()

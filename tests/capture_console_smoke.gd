@@ -306,6 +306,18 @@ func check_live(console: CaptureConsole) -> void:
 	check_eq(console.unmet("#weather rain"), "", "and neither is a weather that took")
 	check(console.unmet("#hour 3") != "", "An hour the clock does not read is unmet")
 	check(console.unmet("#weather snow") != "", "and a weather the sky does not show")
+	check(console.unmet("#weather rain light") != "", "and a fog the weather does not hold")
+	check(console.unmet("#weather rain none grow") != "", "and a darkness the weather does not hold")
+	var dense: Dictionary = await console.run("#weather rain dense grow")
+	check(bool(dense["ok"]) and console.unmet("#weather rain dense grow") == "", "A fog and a darkness that took are not unmet")
+	var mobs: Dictionary = await console.run("#mobs off")
+	check(bool(mobs["ok"]) and console.unmet("#mobs off") == "", "Mobs turned off are not unmet")
+	check(console.unmet("#mobs theory") != "", "and mobs asked for are unmet while they are off")
+	app.rig.follow_enabled = true
+	check(console.unmet("#cam overview") != "", "An overview with the camera still following the body is unmet")
+	app.rig.follow_enabled = false
+	check_eq(console.unmet("#cam overview"), "", "and met once the camera left the body")
+	await console.run("#weather rain")
 	check(app.world_clock.previewing() and app.weather.previewing(), "The clock and the weather are on their previews")
 	var live: Dictionary = await console.run("#live")
 	check(bool(live["ok"]), "#live ends ok")

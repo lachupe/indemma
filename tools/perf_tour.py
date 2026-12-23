@@ -49,7 +49,7 @@ the hottest CPU zone at the start and end in degrees, and AC power.
 
 """
 TABLE = "docs/perf/tour-results.md"
-KINDS = ("ENV", "START", "PRESET", "STAMP", "TOUR", "TOUR_LAND", "TOUR_WARM", "MODELS_LATE", "RISES_START", "SURFACE_RISE", "DRAW_RISE",
+KINDS = ("TOUR_NOTE", "ENV", "START", "PRESET", "STAMP", "TOUR", "TOUR_LAND", "TOUR_WARM", "MODELS_LATE", "RISES_START", "SURFACE_RISE", "DRAW_RISE",
          "PROOF_LEG", "PROOF_UNREACHED", "TOUR_STATE", "PROOF_FAIL", "OTHER_RISE", "SCRIPT")
 
 
@@ -153,6 +153,10 @@ def proof(args: argparse.Namespace) -> int:
     if asked and len(finished) != len(asked):
         red.append("%d of %d proof legs finished; missing: %s" % (len(finished), len(asked),
                    ", ".join(name for name in asked if name not in finished) or "none (duplicates in the log)"))
+    for line in legs:
+        fields = parse_line(line)
+        if int(fields.get("steps", "0")) > 0 and int(fields.get("rooms", "2")) < 2:
+            red.append("leg %s never left its start room (rooms=%s of %s steps)" % (fields.get("leg", "?"), fields.get("rooms"), fields.get("steps")))
     if any(name not in asked for name in finished):
         red.append("proof legs the tour does not ask for: %s" % ", ".join(name for name in finished if name not in asked))
     for line in lines:
@@ -179,17 +183,24 @@ def proof(args: argparse.Namespace) -> int:
                 red.append("%s: %s" % (name, fields[word]))
         if int(fields.get("rise_before", "0")):
             red.append("SURFACE pipelines compiled before the first leg, after the start: %s" % fields["rise_before"])
+    held = reached = 0
+    for fields in warm:
+        held, reached = int(fields.get("proof_held", "0")), int(fields.get("proof_reached", "0"))
+    if warm and held == 0:
+        red.append("no held kind was counted: nothing is proved")
+    if not any(line.startswith("TOUR ") and "leg=total" in line for line in lines):
+        red.append("the run ended before its total line (cut at the limit or aborted)")
     late_models = sum(int(parse_line(line).get("read_after_play", "0")) for line in lines if line.startswith("MODELS_LATE "))
     listed = compiles_of(lines)
+    for each in listed:
+        if BETWEEN in each["place"]:
+            red.append("%s compiled between the start and the first leg: kind=%s" % (each["type"], each["kind"]))
     print("every-place proof (%s, %s): %d legs" % (args.mode, args.method, len(legs)))
     for each in listed:
         print("  compile %s place=%s kind=%s cause=%s pipelines=%s" % (each["type"], place_name(each["place"]), each["kind"], each["cause"], each["pipelines"]))
     for line in legs:
         fields = parse_line(line)
         print("  leg %-22s start=%-7s new=%-4s kinds=%s" % (fields.get("leg", "?"), fields.get("start", "?"), fields.get("reached_new", "?"), fields.get("kinds", "")))
-    held = reached = 0
-    for fields in warm:
-        held, reached = int(fields.get("proof_held", "0")), int(fields.get("proof_reached", "0"))
     left: dict[str, int] = {}
     for line in lines:
         if line.startswith("PROOF_UNREACHED "):
@@ -220,7 +231,14 @@ def proof(args: argparse.Namespace) -> int:
         print("model files read after Play opened: %d (not red here: the tour jumps beyond the Loading step's list; the table run stays red on it)" % late_models)
     for line in red:
         print("perf_tour.py: %s" % line, file=sys.stderr)
-    print("every-place proof: %s" % ("RED" if red else "green"))
+    notes = [line.split(" ", 2)[2] for line in lines if line.startswith("TOUR_NOTE ")]
+    for note in notes:
+        print("  note: %s" % note)
+    if red:
+        print("every-place proof: RED")
+    else:
+        unseen = ", ".join(sorted(left)) or "none"
+        print("every-place proof: green for %d of %d held kinds (not seen: %s)" % (reached, held, unseen))
     return 1 if red else 0
 
 

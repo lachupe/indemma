@@ -1,6 +1,6 @@
 {
 	"about": "PERF.1, the load test tour's route: map room ids (tools/store_paths.py map). The first leg is the spawn; each later leg starts with a relocation. A leg with \"to\" walks the shortest way from start to there (a road from A to B), otherwise \"rooms\" steps to the least-walked neighbour. Times in seconds. Without --legs the tour runs the road legs; the \"extra\" legs (town wanders) only when named. A step every 0.25 s, as a player spamming moves (the user, 2026-11-21). The legs with \"proof\" (extra, run only by --every-place) are the every-place proof (PERF.18): short walks after a jump to one kind of place, \"kinds\" naming what the place stands for in the report, \"states\" the capture console's lines (tools/lib/capture_console.gd) applied one after the other, then the \"reset\" lines; the \"proof\" row holds their shorter times.",
-	"proof": {"arrive_s": 20, "settle_s": 5, "stay_s": 3},
+	"proof": {"arrive_s": 60, "settle_s": 5, "stay_s": 3},
 	"reset": ["#live", "#season default", "#cam high", "#mobs off"],
 	"arrive_s": 30,
 	"step_s": 0.25,
@@ -64,7 +64,7 @@
 		{"name": "p_hobbiton", "start": "2432", "rooms": 5, "what": "Hobbiton: smials, earth floors, gardens, cobbled lanes", "kinds": ["smial", "earth", "cobbles", "fields", "season"], "extra": true, "proof": true, "states": [["#season spring"], ["#weather rain"]]},
 		{"name": "p_bree_hours", "start": "117635", "rooms": 5, "what": "Bree, broken paving: dawn, noon, dusk and night with lamps", "kinds": ["city", "broken", "hours", "night", "lamps", "crowd"], "extra": true, "proof": true, "states": [["#mobs theory"], ["#hour 6"], ["#hour 12"], ["#hour 18"], ["#hour 23"]]},
 		{"name": "p_bree_weather", "start": "120214", "rooms": 5, "what": "Outside the East Gate of Bree: every sky, fog and darkness", "kinds": ["weather", "rain", "snow", "fog", "darkness", "gate"], "extra": true, "proof": true, "states": [["#weather cloudy"], ["#weather rain"], ["#weather storm"], ["#weather snow"], ["#weather blizzard"], ["#weather clear light"], ["#weather clear dense"], ["#weather clear none grow"]]},
-		{"name": "p_views", "start": "117089", "rooms": 5, "what": "Old East Road: first person, third person, overview, far zoom and high", "kinds": ["view modes", "road", "far zoom"], "extra": true, "proof": true, "states": [["#cam first"], ["#cam third"], ["#cam overview"], ["#cam orbit 0 1.1 200"], ["#cam high"]]},
+		{"name": "p_views", "start": "117089", "rooms": 5, "what": "Old East Road: first person, third person, overview, far zoom and high", "kinds": ["view modes", "road", "far zoom"], "extra": true, "proof": true, "states": [["#cam first"], ["#cam overview"], ["#cam third"], ["#cam orbit 0 1.1 200"], ["#cam high"]]},
 		{"name": "p_fangorn", "start": "20326", "rooms": 5, "what": "Fangorn Forest through the seasons", "kinds": ["forest", "seasons"], "extra": true, "proof": true, "states": [["#season summer"], ["#season autumn"], ["#season winter"]]},
 		{"name": "p_mirkwood_maze", "start": "114027", "rooms": 6, "what": "Brush Maze in Southern Mirkwood: marching brush, maze mist", "kinds": ["brush", "maze", "forest"], "extra": true, "proof": true},
 		{"name": "p_shire_mill", "start": "2472", "rooms": 5, "what": "A Mill Yard in the Shire: a miniature", "kinds": ["miniature", "field", "mill"], "extra": true, "proof": true},

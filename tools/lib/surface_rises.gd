@@ -61,6 +61,8 @@ func still_ms(warm: ShaderWarmup, starting: bool, now_ms: int) -> int:
 static func draws(node: GeometryInstance3D) -> bool:
 	if not node.is_visible_in_tree() or node.transparency >= 1.0:
 		return false
+	if node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+		return false
 	var multi := node as MultiMeshInstance3D
 	if multi != null:
 		return multi.multimesh != null and multi.multimesh.instance_count > 0 and multi.multimesh.visible_instance_count != 0
@@ -74,7 +76,16 @@ static func in_view(node: GeometryInstance3D) -> bool:
 	var camera: Camera3D = node.get_viewport().get_camera_3d() if node.is_inside_tree() else null
 	if camera == null:
 		return false
+	if camera.cull_mask & node.layers == 0:
+		return false
 	var box: AABB = node.global_transform * node.get_aabb()
+	var eye: Vector3 = camera.global_position
+	var near: float = eye.distance_to(eye.clamp(box.position, box.end))
+	var far: float = eye.distance_to(box.get_center()) + box.size.length() * 0.5
+	if node.visibility_range_end > 0.0 and near > node.visibility_range_end:
+		return false
+	if far < node.visibility_range_begin:
+		return false
 	for plane: Plane in camera.get_frustum():
 		if plane.is_point_over(box.get_support(-plane.normal)):
 			return false
@@ -151,7 +162,7 @@ func before_draw() -> void:
 	_special = special
 	if draw > _draw:
 		frames["draw"] += 1
-		line = "DRAW_RISE %s place=%s %s pipelines=%d new=%d %s" % [label, str(place.call()), judged, draw - _draw, _new, names_of(_added)]
+		line = "DRAW_RISE %s place=%s %s pipelines=%d new=%d %s" % [label, str(place.call()), judged, draw - _draw, _new, names_of(_added + standing_unmet())]
 		print(line)
 	_draw = draw
 	_looked = surface > _surface
@@ -190,6 +201,17 @@ func unmet_of(piece: GeometryInstance3D, credit: bool = true) -> Array[Dictionar
 		if not _met.has(id):
 			_met[id] = true
 			found.append({"kind": kind, "by": script_of(piece)})
+	return found
+
+
+func standing_unmet() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for node: Node in _root.find_children("*", "GeometryInstance3D", true, false):
+		if _arrived.has(node.get_instance_id()):
+			continue
+		for kind: Dictionary in _warm.kinds_of(node as GeometryInstance3D):
+			if not _met.has(ShaderWarmup.kind_id(kind)):
+				found.append({"kind": kind, "by": script_of(node)})
 	return found
 
 

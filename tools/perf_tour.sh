@@ -85,14 +85,14 @@ else
 fi
 python3 "$root/tools/perf_tour.py" extract "$log" "$out/tour.txt"
 grep -E "^(START|TOUR .* leg=total|STAMP) " "$out/tour.txt"
-if ! grep -q "leg=total" "$out/tour.txt"; then
-  echo "perf_tour: no total line (exit $code); see $log" >&2
-  exit 1
-fi
 if (( proof )); then
   python3 "$root/tools/perf_tour.py" proof "$out/tour.txt" --tour="$root/tools/perf_tour.json" --mode="$mode" --method="$method" || exit 1
   (( code == 0 )) || { echo "perf_tour: the tour ended with exit $code; see $log" >&2; exit 1; }
   exit 0
+fi
+if ! grep -q "leg=total" "$out/tour.txt"; then
+  echo "perf_tour: no total line (exit $code); see $log" >&2
+  exit 1
 fi
 if (( table )); then
   python3 "$root/tools/perf_tour.py" add "$out/tour.txt" --commit="$(git -C "$root" rev-parse --short HEAD)" \
