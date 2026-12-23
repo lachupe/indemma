@@ -38,7 +38,8 @@ def story():
             "statements": [{"id": "HS.2", "kind": "above", "rooms": ["21", "20"]}, {"id": "HS.1", "kind": "level", "rooms": ["3", "20"]}],
             "statement_edges": [("20", "21", 3.0, "HS.2"), ("20", "21", 1.0, "HS.2")], "unions": [["3", "20"]], "links": [["20", "21", "up"]],
             "enforced": [{"upper": "21", "lower": "20", "z": 1, "a": 2}], "cycle": {("3", "20"), ("20", "21")}, "guarantees": [["fall", "20", "3", 2.0]],
-            "elevation_outcomes": [], "unpaired": ["40"], "dropped": [], "squeezed": [], "occupied": [], "water_falls": [{"room": "3", "why": "test"}],
+            "elevation_outcomes": [], "dry_lines": [["readings_water.json", "mume:3", "bed", "3"], ["readings_water.json", "mume:9", "land", None]],
+            "unpaired": ["40"], "dropped": [], "squeezed": [], "occupied": [], "water_falls": [{"room": "3", "why": "test"}],
             "clues": 4, "stacked_links": 2, "elevation_zero": 0.25, "world": {"20", "3", "40", "7"}, "solved": {"20": 1.5, "3": 1.0, "21": 5.5, "22": 8.5},
             "held_why": {"3": "anchor"}, "cluster_of": {"20": 9, "21": 9, "3": 4}}
 
@@ -98,7 +99,7 @@ class HandedOn(unittest.TestCase):
 
     def test_the_story_of_stacked_rooms_comes_back_whole(self):
         want, got = story(), self.taken().story
-        for name in ("storeys", "world", "solved", "held_why", "cycle", "statements", "statement_edges", "unions", "links", "enforced", "guarantees", "unpaired",
+        for name in ("storeys", "world", "solved", "held_why", "cycle", "statements", "statement_edges", "unions", "links", "enforced", "guarantees", "unpaired", "dry_lines",
                      "water_falls", "clues", "stacked_links", "elevation_zero"):
             self.assertEqual(got[name], want[name], name)
         self.assertEqual(list(got["storeys"]), ["22", "21"])
