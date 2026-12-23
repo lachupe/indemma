@@ -4,15 +4,41 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import re
 import time
 from pathlib import Path
 
+import indemma_libs
 import land_stages
 import records
 import status_store
 import task_index
 import verification_routes as routes
+
+MACHINE_PATH = re.compile(r"(?<![\w./~<>-])(?:/home/|/Users/|/root/|/tmp/|~/)[^\s\"'`<>)\]|,;]+")
+PATH_ARGUMENTS = ("source", "measured", "remaining", "answers")
+
+
+def portable(given: dict, root: Path) -> dict:
+    """The command-line words of `record` with each machine path of this machine's storage folder written `<storage>/...`
+    and each one in the checkout as a repo path; any other path under a home folder or /tmp is a ValueError saying what to
+    write. Judged once, before anything is written."""
+    from bake.shared import paths
+
+    def one(hit) -> str:
+        found = hit.group(0)
+        path = found.rstrip(".:")
+        full = os.path.abspath(os.path.expanduser(path))
+        for base, prefix in ((paths.storage(), "<storage>/"), (str(Path(root).resolve()), "")):
+            base = os.path.abspath(base)
+            if full.startswith(base + os.sep):
+                return prefix + os.path.relpath(full, base).replace(os.sep, "/") + found[len(path):]
+        raise ValueError(f"{found} is a path of one machine: write a file of the storage folder as <storage>/NAME, a file "
+                         "of the repository by its repo path, and anything else as words saying what it is")
+
+    return {k: MACHINE_PATH.sub(one, v) if k in PATH_ARGUMENTS and isinstance(v, str) else v for k, v in given.items()}
+
 
 EXTERNAL_REVIEWER = re.compile(r"^external:[A-Za-z0-9._-]{2,40}$")
 
@@ -68,7 +94,7 @@ def names_of(value) -> list[str]:
     names = value if isinstance(value, list) else [n for n in re.split(r"[,\s]+", value or "") if n]
     wrong = [str(n) for n in names if not routes.CHECK_NAME.fullmatch(str(n))]
     if wrong:
-        raise ValueError(f"a named check is a test_*.py or *_smoke, not {', '.join(wrong)}")
+        raise ValueError(f"a named check is a test_*.py, a *_smoke or indemma-libs:TestName, not {', '.join(wrong)}")
     return list(dict.fromkeys(names))
 
 
@@ -87,7 +113,7 @@ def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict:
         raise ValueError(f"{ident}: the review cannot be of a day to come ({day})")
     if verdict not in ("land", "hold"):
         raise ValueError(f"{ident}: the verdict is land or hold")
-    if not re.fullmatch(r"[0-9a-f]{7,40}", sha):
+    if not re.fullmatch(indemma_libs.COMMIT, sha):
         raise ValueError(f"{ident}: name the SHA the review judged")
     if verdict == "land" and (standing := routes.hold_problem(row, reviewer, answers)):
         raise ValueError(f"{ident}: {standing}")
@@ -95,7 +121,7 @@ def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict:
         raise ValueError(f"{ident}: --measured needs the number")
     if git_missing(root, sha):
         raise ValueError(f"{ident}: this checkout holds no commit {sha}")
-    review = {"reviewer": reviewer, "model": model, "day": day, "sha": sha[:12], "verdict": verdict, "check": names_of(check),
+    review = {"reviewer": reviewer, "model": model, "day": day, "sha": indemma_libs.short(sha), "verdict": verdict, "check": names_of(check),
               "measured": measured, "remaining": remaining, "source": source}
     if row.get("landed") and task_index.canonical_stage(row.get("stage")) not in routes.WORKING:
         review["landed"] = row["landed"]
@@ -111,7 +137,7 @@ def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict:
     if note:
         body = "".join(f"- {k}: {', '.join(v) if isinstance(v, list) else v}\n" for k, v in review.items() if k not in ("landed", "topic"))
         path = root / row["path"]
-        path.write_text(path.read_text().rstrip("\n") + f"\n\n## Independent review {day} · {sha[:12]} · {reviewer}\n\n{body}")
+        path.write_text(path.read_text().rstrip("\n") + f"\n\n## Independent review {day} · {indemma_libs.short(sha)} · {reviewer}\n\n{body}")
     row = task_index.fresh(root, row)
     if row.get("landed") and row.get("stage") in ("shots", "live"):
         return settled(root, row)
@@ -123,6 +149,9 @@ def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict:
 
 
 def git_missing(root: Path, sha: str) -> bool:
+    if indemma_libs.named(sha):
+        folder = indemma_libs.repo()
+        return folder is None or indemma_libs.git(folder, "cat-file", "-e", f"{indemma_libs.bare(sha)}^{{commit}}").returncode != 0
     if task_index.git_out(root, "rev-parse", "--is-inside-work-tree").returncode:
         return False
     return task_index.git_out(root, "cat-file", "-e", f"{sha}^{{commit}}").returncode != 0
@@ -255,9 +284,9 @@ def main():
     single.add_argument("--model", default="")
     single.add_argument("--builder", default="", help="who built it, where the record does not say")
     single.add_argument("--day", default=time.strftime("%Y-%m-%d"))
-    single.add_argument("--sha", help="the commit the review judged")
+    single.add_argument("--sha", help="the commit the review judged, indemma-libs:SHA for one of the shared libraries")
     single.add_argument("--verdict", type=str.lower, choices=("land", "hold"))
-    single.add_argument("--check", default="", help="the test_*.py or *_smoke that proves the fix, commas between several")
+    single.add_argument("--check", default="", help="the test_*.py, *_smoke or indemma-libs:TestName that proves the fix, commas between several")
     single.add_argument("--measured", default="", help="PERF, or BAKE for speed: the measured number, before and after")
     single.add_argument("--remaining", default="", help="what of the ticket this work leaves undone")
     single.add_argument("--answers", default="", help="how another reviewer's standing HOLD was met")
@@ -294,6 +323,7 @@ def act(args, root: Path, parser: argparse.ArgumentParser | None = None) -> None
             return
         if args.action == "record":
             given = {k: getattr(args, k) or "" for k in ("reviewer", "day", "sha", "verdict", "source", "check", "measured", "remaining", "model", "builder", "answers")}
+            given = portable(given, root)
             if args.from_note:
                 given = {**{k: v for k, v in given.items() if v}, **noted_review(root, rows[args.id]),
                          **({"check": args.check} if args.check else {})}

@@ -51,7 +51,7 @@ func begin(groups: PackedStringArray, base: Environment) -> void:
 	_asked_since = CompileWait.pipelines_asked()
 	_view = SubViewport.new()
 	_view.name = "FeatureWarmView"
-	_view.size = GraphicsSettings.glow_fit(VIEW_SIZE)
+	_view.size = GraphicsSettings.glow_fit(VIEW_SIZE, _view.scaling_3d_scale)
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var eye := Camera3D.new()
@@ -93,6 +93,7 @@ static func piece_of(kind: Dictionary) -> MeshInstance3D:
 	piece.mesh = mesh
 	piece.material_override = MaterialLibrary.shaded(shader)
 	piece.visible = false
+	WarmMaterials.compile_only(piece)
 	return piece
 
 

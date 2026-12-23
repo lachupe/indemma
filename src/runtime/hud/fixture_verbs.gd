@@ -6,6 +6,7 @@ extends RefCounted
 # holds (SubjectVerbs.container()); a notice board is read; a water source (a fountain, a well, a spring, a barrel) is drunk from and fills the
 # drink containers carried (`fill <container> <source>`); anything else is only examined. Nothing is sent from here.
 
+const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 ## Most "Fill" verbs offered: the first drink containers carried.
 const MOST_FILLS: int = 3
 
@@ -15,10 +16,10 @@ static func of(object: Dictionary, target: String, readers: SessionReaders, driv
 	var fixed: FixedObjects = readers.room_objects.fixed
 	if not fixed.is_fixed(object):
 		return SubjectVerbs.thing(target, driving, {}, str(readers.classifier().classify(GroundItems.shown_name(object)).get("category", "")))
-	return verbs(object, target, fixed.kind_named(GroundItems.shown_name(object)), readers.char_items.inventory, readers.classifier(), driving)
+	return verbs(object, target, fixed.kind_named(GroundItems.shown_name(object)), readers.char_items, readers.classifier(), driving)
 
-## The verbs of `object`, which is fixed: `target` the word a command names it by, `inventory` the carried list (CharItems.inventory).
-static func verbs(object: Dictionary, target: String, kind: Dictionary, inventory: Array, sorter: ItemClassifier, driving: bool) -> Array[Dictionary]:
+## The verbs of `object`, which is fixed: `target` the word a command names it by, `carried` who lists and names what is carried.
+static func verbs(object: Dictionary, target: String, kind: Dictionary, carried: CharItemsScript, sorter: ItemClassifier, driving: bool) -> Array[Dictionary]:
 	if kind.get("container") == true:
 		var opens: Dictionary = object.duplicate()
 		opens["container"] = true
@@ -27,11 +28,11 @@ static func verbs(object: Dictionary, target: String, kind: Dictionary, inventor
 	var result: Array[Dictionary] = SubjectVerbs.thing(target, driving, {"fixture": true, "verbs": ids})
 	if "fill" in ids and not target.is_empty():
 		var offered: int = 0
-		for item: Variant in inventory:
-			var named: String = str((item as Dictionary).get("name", "")) if item is Dictionary else ""
+		for index: int in range(carried.inventory.size()):
+			var named: String = str(carried.inventory[index].get("name", ""))
 			if named.is_empty() or str(sorter.classify(named).get("category", "")) != "drink" or offered >= MOST_FILLS:
 				continue
-			var word: String = sorter.keyword(named, 1)
+			var word: String = carried.carried_word(carried.inventory, index)
 			if word.is_empty():
 				continue
 			offered += 1

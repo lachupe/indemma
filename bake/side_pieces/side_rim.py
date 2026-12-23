@@ -1,0 +1,293 @@
+import math
+import re
+
+import numpy as np
+
+from bake.coarse_plan import plan_world as pw
+from bake.shared import vocab
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import gap_rule, piece_footing
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_rise as rise
+from bake.side_pieces import side_small as small
+from bake.side_plan import side_hand
+
+RIM = 0.3
+FALL = 1.5
+LOOK_OUT = 5.0
+DEEPEST = 3.0
+OUTMOST = 2.0
+STEP = 0.25
+BAND = 1.2
+SWAY = 0.8
+SPARE = 0.2
+FOOT = 0.5
+TALLEST = 1.4
+STOUT = 0.6
+SINK = 0.03
+LIE = 0.3
+AREA = 4.0
+AREA_KEEP = 0.4
+WET = frozenset(vocab.table("terrain_kinds")["water_and_under"])
+CLIFF_STANDS = {"up": "crag", "down": "boulder_field"}
+MOVED = "a cliff's rim"
+WOOD = r"(?!\s+(?:woods?|woodlands?|trees?|forests?|oaks?|gorges?))"
+STANDING = {
+    "hedgerow": r"hedges?|hedgerows?",
+    "bramble": r"(?:brambles?|thorns?|thorny|tangled?|tangles|thickets?|briars?)" + WOOD,
+    "boulder_field": r"boulders?",
+    "crag": r"crags?|tors?|outcrops?|pinnacles?",
+    "rockfall": r"landslides?|rockfalls?|rock ?slides?|fallen rocks?",
+    "deadfall": r"deadfall|fallen (?:trees?|trunks?|logs?)|windfall",
+    "fence": r"fences?|palisades?|stockades?|railings?",
+    "field_fence": r"fences?|palisades?|stockades?|railings?",
+    "palisade": r"palisades?|stockades?",
+    "drystone_wall": r"stone ?walls?|dry-?stone|low walls?",
+    "ruined_wall": r"(?:ruined|crumbl\w+|tumbled|toppled) (?:\w+ )?walls?",
+    "broken_wall": r"broken walls?",
+    "forest_edge": r"undergrowth|underbrush|shrubs?",
+}
+SHUTS = re.compile(r"\b(?:block(?:s|ed|ing)?(?! out)|bar(?:s|red|ring)|prevent\w*|prohibit\w*|inhibit\w*|imped\w*|imp[ae]ss[ai]bl[ey]|impenetrable"
+                   r"|impossible|not an option|restrict\w*|obstacle|obstruct\w*|barrier|dead end)\b")
+GOES_ROUND = r"(?:surrounds?|encircles?|encloses?|borders?|separates?)"
+IS_ROUND = r"(?:surrounded|encircled|enclosed|bordered|separated)"
+AWAY = re.compile(r"\b(?:distance|tree-tops|horizon|far (?:north|south|east|west|to|into|below)|can see|can be seen|visible behind|no hedge|beyond)\b")
+SINKS = re.compile(r"\b(?:drops?|descend\w*|falls?)\b[^.;]*\binto\b")
+EACH = re.compile(r"\b(?:each|every)\b[^.;]*\b" + IS_ROUND)
+
+
+def says(kind, text, side):
+    thing = STANDING.get(kind)
+    if thing is None:
+        return False
+    named = re.compile(r"\b(?:%s)\b" % thing)
+    round_it = re.compile(r"\b(?:%s)\b[^.;]*\b%s\b|\b%s\b[^.;]*\b(?:by|with)\b[^.;]*\b(?:%s)\b|\b(?:encircling|surrounding|enclosing) (?:%s)\b"
+                          % (thing, GOES_ROUND, IS_ROUND, thing, thing))
+    for clause in re.split(r"(?<=[.!?;])\s+", " ".join(sc.sentences_for({"text": text}, side).split())):
+        if not named.search(clause) or AWAY.search(clause) or SINKS.search(clause) or EACH.search(clause):
+            continue
+        sides = [s for s in pw.SIDES if any(re.search(r"\b%s\b" % n, clause) for n in pw.DIRECTION_WORDS[s])]
+        if sides and side not in sides:
+            continue
+        if SHUTS.search(clause) or round_it.search(clause):
+            return True
+    return False
+
+
+def kind_of(world, rec, room, side):
+    if rec.get("by") == sc.HAND_BY:
+        line = (world.get("hand_sides") or {}).get((room, side))
+        if line is None:
+            return None
+        if line[0] == "cliff_face":
+            return CLIFF_STANDS.get((world.get("hand_faces") or {}).get((room, side)))
+        return rec["blocker"] if rec.get("blocker") in STANDING else None
+    if rec.get("by") != "words" or not says(rec.get("blocker"), world["rooms"][room].get("text"), side):
+        return None
+    return rec["blocker"]
+
+
+def climbs(world, edges):
+    middle = {rid: _middle(r) for rid, r in world["rooms"].items()}
+    return [middle[e["a"]] + middle[e["b"]] for e in edges if e.get("kind") == "vertical" and e.get("a") in middle and e.get("b") in middle]
+
+
+def _middle(room):
+    x0, y0, x1, y1 = pw.drawn_rect(room)
+    return (x0 + x1 - 1.0) / 2.0 * CELL, (y0 + y1 - 1.0) / 2.0 * CELL
+
+
+def crossed(g, lines):
+    for x0, y0, x1, y1 in lines:
+        (u0, v0), (u1, v1) = g.uv(x0, y0), g.uv(x1, y1)
+        if (v0 < 0.0) != (v1 < 0.0) and 0.0 <= u0 + (u1 - u0) * v0 / (v0 - v1) <= g.L:
+            return True
+    return False
+
+
+def profile(g, ground, sign, floor, vs):
+    U, V = np.meshgrid(places(g), np.asarray(vs) * sign, indexing="ij")
+    X, Y = g.xy(U, V)
+    return np.asarray(ground.at(X, Y), float) - floor, ground.cut_at(X, Y) if hasattr(ground, "cut_at") else np.zeros(X.shape, bool)
+
+
+def places(g):
+    return np.arange(STEP, g.L, 2.0 * STEP)
+
+
+def falls(g, ground, sign, floor):
+    h, _ = profile(g, ground, sign, floor, np.arange(-1.0, LOOK_OUT + 0.01, 2.0 * STEP))
+    return float(np.median(-h.min(axis=1))) >= FALL and float((h.max(axis=1) >= gap_rule.CLOSE_H).mean()) < 0.5
+
+
+def rims(P, world, edges, by_key, sides, geos, ground):
+    if world.get("framed"):
+        return {}
+    lines = climbs(world, edges)
+    found = {key: wanted(P, world, by_key.get(key) or {}, sides[key], g, ground, lines) for key, g in sorted(geos.items())}
+    return {key: rim for key, rim in found.items() if rim}
+
+
+def together(world, rims, drawn):
+    def one_course(a, b):
+        return not ((a["key"] in rims) != (b["key"] in rims) and small.storey_apart(world, a, b)) and drawn(a, b)
+    return one_course
+
+
+def upper(world, e):
+    rooms = world["rooms"]
+    faces = [(rid, side, sign) for rid, side, sign in ((e.get("a"), e.get("dir_a"), 1.0), (e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a")), -1.0))
+             if rid in rooms and side in pw.SIDES and rooms[rid].get("floor") is not None]
+    return max(faces, key=lambda f: (rooms[f[0]]["floor"], f[2])) if faces else (None, "", 1.0)
+
+
+def wanted(P, world, e, rec, g, ground, lines):
+    if "blocker" not in rec or rec.get("plate") or rec.get("same_as") or e.get("kind") not in ("closed", "void"):
+        return None
+    rooms = world["rooms"]
+    if any(rooms[rid].get("terrain") in WET for rid in (e.get("a"), e.get("b")) if rid in rooms):
+        return None
+    room, side, sign = upper(world, e)
+    if room is None or room in (world.get("off") or ()):
+        return None
+    if rooms[room].get("scale", 1.0) < pw.FULL:
+        return None
+    kind = kind_of(world, rec, room, side)
+    floor = float(rooms[room]["floor"])
+    if kind is None or not falls(g, ground, sign, floor) or crossed(g, lines):
+        return None
+    rim = {"room": room, "side": side, "sign": sign, "floor": floor, "kind": kind, "middle": _middle(rooms[room])}
+    return rim if reached(P, g, ground, rim) else None
+
+
+def reached(P, g, ground, rim):
+    h, cut = profile(g, ground, rim["sign"], rim["floor"], np.arange(-DEEPEST, OUTMOST + 0.01, STEP))
+    return bool((np.where(cut, -np.inf, h) >= lowest(P, rim["kind"])).any())
+
+
+def tallest(P, kind):
+    closer = P.sparse.closer_of(kind)
+    return min(max(TALLEST * P.SPEC[closer][2], gap_rule.CLOSE_H + rise.FALL), rise.limit(rise.on_rim({}, closer), closer))
+
+
+def lowest(P, kind):
+    return gap_rule.CLOSE_H - tallest(P, kind)
+
+
+def record(rec, rim):
+    out = dict(rec, secondary=[], rim=rim["room"])
+    if rec["blocker"] != rim["kind"]:
+        family, _, land, closing = sc.CATALOGUE[rim["kind"]]
+        out.update(blocker=rim["kind"], family=family, closing=closing, land=land, moved=MOVED)
+    return out
+
+
+def line(g, ground, rim, straight, least=0.0):
+    vs = np.arange(-DEEPEST, OUTMOST + 0.01, STEP)
+    h, cut = profile(g, ground, rim["sign"], rim["floor"], vs)
+    k = int(round(FOOT / STEP))
+    wide = np.array([cut[:, max(0, i - k):i + k + 1].any(axis=1) for i in range(len(vs))]).T
+    firm = np.where(wide, -np.inf, h)
+    held = firm >= -RIM
+    highest = np.where(firm.max(axis=1) >= least, firm.argmax(axis=1), 0)
+    at = np.where(held.any(axis=1), len(vs) - 1 - held[:, ::-1].argmax(axis=1), highest)
+    at = np.array([at[max(0, i - 1):i + 2].min() for i in range(len(at))])
+    out = vs[at]
+    return np.full(len(out), out.min()) if straight else out
+
+
+def sway(g, ground, rim, least):
+    vs = np.arange(-DEEPEST, -DEEPEST + SWAY + 0.01, STEP / 2.0)
+    h, cut = profile(g, ground, rim["sign"], rim["floor"], vs)
+    return vs[np.logical_and.accumulate((h >= least + SPARE) & ~cut, axis=1).sum(axis=1).clip(1) - 1] + DEEPEST
+
+
+def bent(P, g, ground, rim, straight):
+    return RimGeo(g, ground, rim, straight, lowest(P, rim["kind"]))
+
+
+class RimGeo:
+    def __init__(self, g, ground, rim, straight, least):
+        self.__dict__.update(vars(g))
+        self.side = g
+        self.sign, self.floor, self.middle = rim["sign"], rim["floor"], rim["middle"]
+        self.rim_u, self.rim_v = places(g), line(g, ground, rim, straight, least)
+        self.sway = np.zeros(len(self.rim_u)) if straight else sway(g, ground, rim, least)
+        self.lo, self.hi = (-BAND, 0.0) if self.sign > 0 else (0.0, BAND)
+        self.course = dict(g.course, amp=min(g.course["amp"], BAND / 2.0))
+
+    def rim_at(self, u):
+        return self.sign * np.interp(u, self.rim_u, self.rim_v)
+
+    def xy(self, u, v):
+        out = self.sign * (self.rim_at(u) + v)
+        past = np.maximum(-DEEPEST - out, 0.0)
+        return self.side.xy(u, self.sign * np.where(past > 0.0, -DEEPEST + past / BAND * np.interp(u, self.rim_u, self.sway), out))
+
+    def uv(self, X, Y):
+        u, v = self.side.uv(X, Y)
+        return u, v - self.rim_at(u)
+
+    def centre(self, u):
+        return type(self.side).centre(self, u)
+
+    def span(self):
+        return self.hi - self.lo
+
+
+def grown(P, g, ps, ground):
+    if g.floor is None:
+        return ps
+    for p in ps:
+        spec = P.SPEC.get(p.kind)
+        if spec is None or p.role in ("small", "join") or p.mesh in P.sparse.MESHES:
+            continue
+        tall = tallest(P, p.kind)
+        if p.mesh == "block" and p.cap > 0.0:
+            here, low = under(ground, p)
+            top = min(max(g.floor, here) + P.FILL_H, here + tall)
+            p.cap = max(p.cap, top - p.h - min(here - p.blo * p.h, low + SINK))
+        round_ = p.mesh in P.ROUND_MESHES
+        need = 0.0
+        for _ in range(2 if p.mesh != "block" else 0):
+            here, low = under(ground, p)
+            top = min(max(g.floor, here) + P.FILL_H, max(here + tall, here + (1.0 - p.blo) * p.h), here + p.most)
+            need = max((top - here) / (1.0 - p.blo), top - low - SINK)
+            p.h = max(p.h, need)
+            if round_:
+                widen(p, (top - here) * STOUT / 2.0)
+        if p.mesh == "log":
+            p.yaw = g.dir + LIE * math.remainder(p.yaw - g.dir, 2.0 * math.pi)
+        room = float(np.hypot(p.x - g.middle[0], p.y - g.middle[1])) - AREA - AREA_KEEP
+        if round_ and p.wr > room > 0.0:
+            p.h = max(need, p.h * room / p.wr)
+            widen(p, room, least=False)
+    return ps
+
+
+def under(ground, p):
+    land = np.asarray(ground.at(p.x + p.r * piece_footing.RING_X, p.y + p.r * piece_footing.RING_Y), float)
+    return float(land[0]), float(land.min())
+
+
+def widen(p, wr, least=True):
+    if (p.wr < wr) == least:
+        k = wr / p.wr
+        p.wr, p.ar, p.r = p.wr * k, p.ar * k, p.r * k
+
+
+def settled(g, ps):
+    for p in ps:
+        p.u, p.v = (float(t) for t in g.uv(p.x, p.y))
+    return ps
+
+
+def land_over(ground, E_points, steps_u, steps_v, floor):
+    U, V = np.meshgrid(steps_u, steps_v, indexing="ij")
+    high = ground.at(*E_points(U, V)).max(axis=1) >= floor + gap_rule.CLOSE_H
+    half = (steps_u[1] - steps_u[0]) / 2.0 if len(steps_u) > 1 else 0.25
+    return gap_rule.merge([(float(u - half), float(u + half)) for u, b in zip(steps_u, high, strict=True) if b])
+
+
+def face_ways(overlays_dir):
+    return {(rid, side): way for rid, side, way, _by, _name in side_hand.face_lines(overlays_dir)[0]}

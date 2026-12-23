@@ -1,5 +1,5 @@
-"""One recipe in code (BAKE.7): release.sh's dry run prints what bake/recipe.py returns, the baseline and the quick world
-take their commands from it, and the Arda inputs have one resolver (store_paths.arda())."""
+"""One recipe in code (BAKE.7): release.sh's dry run prints what bake/recipe.py returns, the baseline
+takes its command from it, and the Arda inputs have one resolver (store_paths.arda())."""
 # reads: world
 import json
 import os
@@ -62,16 +62,14 @@ class ReleaseDryRun(unittest.TestCase):
     def recipe_of(self, tag, tier, out, **more):
         return recipe.command(tier, MAP, out, arda=store_paths.arda(), **more)
 
-    def test_stage_one_and_two_are_the_recipes(self):
-        self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5")))
-        self.assertEqual(self.steps[5][0], "python3", "stage 1 writes its land snapshot to the store")
-        two = self.recipe_of("7", "release-world", out_of("7"))
-        self.assertEqual(after(self.steps[7], "python3"), two)
-        self.assertEqual(self.steps[7][0], "python3", "stage 2 keeps no snapshot run")
+    def test_the_land_step_is_the_recipes_and_no_other_step_runs_the_land_bake(self):
+        self.assertEqual(self.steps[5], self.recipe_of("5", "release-land", out_of("5")))
+        self.assertEqual(self.steps[7], ["python3", "-m", "bake.edge_land.answered_sides", "--map=" + MAP, "--out=" + out_of("7")])
+        self.assertEqual([words for commands in self.every.values() for words in commands if recipe.WORLD_BAKE in words], [self.steps[5]])
 
     def test_the_manifest_the_verify_and_the_place_read_their_in(self):
         self.assertEqual(self.steps[9], ["python3", "-m", "bake.bake_inputs", "release", into("9"), "--out=" + out_of("9")])
-        self.assertEqual(self.steps[10], ["python3", "-m", "bake.tools.verify", into("10"), "--layout-exported", "--ledges", "--out=" + out_of("10")])
+        self.assertEqual(self.steps[10], ["python3", "-m", "bake.tools.verify", into("10"), "--stage=release", "--layout-exported", "--out=" + out_of("10")])
         self.assertEqual(self.steps[11][:4], ["python3", "-m", "bake.place", into("11")])
 
     def test_no_step_before_the_place_names_data_world(self):
@@ -128,17 +126,62 @@ class ReleaseDryRun(unittest.TestCase):
     def test_every_world_file_is_read_from_the_one_step_that_holds_its_final_version(self):
         from bake import recipe as held, step_folders
         steps = step_folders.order()
-        tail = steps[steps.index("7") + 1:steps.index("8s")]
+        tail = steps[steps.index("7"):steps.index("8s")]
         self.assertLessEqual(set(held.TAIL_FILES), set(tail))
-        written = [name for tag in tail for name in step_folders.file_writes(tag)]
-        self.assertEqual(len(written), len(set(written)), "two tail steps write one file")
-        self.assertEqual(sorted(set(written) & set(step_folders.file_writes("7"))), [], "step 7 and a tail step write one file")
         for tag in tail:
-            self.assertLessEqual({source for source, _name in held.RELEASE_STEPS[tag].reads} - {"store"}, {"7"}, tag)
+            if step_folders.file_writes(tag):
+                self.assertLessEqual({source for source, _name in held.RELEASE_STEPS[tag].reads} - {"store"}, {held.LAND_STEP, "7"}, tag)
         for tag in steps[steps.index("8s"):]:
             for name, source in step_folders.links(tag).items():
-                if name in held.WORLD_FILES and source in ["7"] + tail:
+                if name in held.WORLD_FILES and source in [held.LAND_STEP] + tail:
                     self.assertEqual((source, name), held.world_file(name), tag)
+
+    def test_each_verify_stands_right_behind_the_last_writer_of_what_it_reads(self):
+        from bake import step_folders
+        steps = step_folders.order()
+        for tag, before in (("3y", "3r"), ("7y", "7c"), ("7sy", "7s"), ("7ky", "7k"), ("8y", "8x")):
+            self.assertEqual(steps[steps.index(tag) - 1], before, tag)
+            self.assertEqual(step_folders.file_writes(tag), [], tag)
+        self.assertLess(steps.index("8y"), min(steps.index(tag) for tag, code in recipe.RELEASE_STEPS.items() if recipe.GODOT_RUN in code.files))
+
+    def test_each_stage_of_the_verify_is_run_by_its_step(self):
+        from bake.verification import checks
+        self.assertEqual(JUDGES, {row.tag: stage for stage, row in checks.STAGES.items()})
+        found = {}
+        for words in [words for commands in self.every.values() for words in commands if "bake.tools.verify" in words]:
+            stage = next(word for word in words if word.startswith("--stage="))[len("--stage="):]
+            found[stage] = words
+            self.assertIn(into(checks.STAGES[stage].tag), words)
+        self.assertEqual(set(found), set(checks.STAGES))
+        for stage in (checks.stage_of("layout_pieces"), checks.RELEASE):
+            self.assertIn("--layout-exported", found[stage], "the verdict of layout_pieces is kept under the flag")
+
+    def test_each_verify_declares_what_its_checks_read_and_the_kinds_it_writes(self):
+        from bake import step_folders
+        from bake.verification import checks
+        needs = {name: files for name, files, _check in checks.SHIPPED}
+        needs.update(manifest=("manifest.json",), support=("side_pieces.bin",),
+                     ground_ways=("layout.var", recipe.WAYS_RECORDS, "height_fine.bin", "cuts.bin", "world.json"))
+        judged = set()
+        for stage, row in checks.STAGES.items():
+            code, linked = recipe.RELEASE_STEPS[row.tag], set(step_folders.links(row.tag))
+            for name in row.checks:
+                self.assertLessEqual(set(needs.get(name, ())), linked, (row.tag, name))
+            self.assertLessEqual({("store", row.kind), ("store", row.step + ".code")}, set(code.writes), row.tag)
+            if stage != checks.RELEASE:
+                judged |= {("store", row.kind), ("store", row.step + ".code")}
+        self.assertLessEqual(judged, set(recipe.RELEASE_STEPS["10"].reads))
+        self.assertLessEqual({("store", kind) for kind in checks.DOOR_KINDS}, set(recipe.RELEASE_STEPS["10"].reads))
+
+    def test_the_hand_receipts_are_written_and_placed_from_8w_alone_and_the_layout_does_not_read_them(self):
+        from bake import recipe as held
+        from bake import step_folders
+        from bake.inputs import hand_receipts
+        name = hand_receipts.FILE
+        self.assertEqual([row for row in held.RELEASE_FILES if row[1] == name], [("8w", name)])
+        self.assertEqual([tag for tag in step_folders.order() if name in step_folders.file_writes(tag)], ["8w"])
+        self.assertNotIn(name, step_folders.links("8"))
+        self.assertLessEqual(set(held.ROOM_HAND), set(held.RELEASE_STEPS["8w"].data))
 
     def test_every_steps_code_is_there(self):
         from bake.shared import manifest
@@ -152,9 +195,10 @@ class ReleaseDryRun(unittest.TestCase):
 
 
 STUB_TAGS = tuple(recipe.RELEASE_STEPS)
-STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "7p": "bake.paint.paint_stage",
+JUDGES = {"3y": "rooms", "7y": "land", "7sy": "sides", "7ky": "caves", "8y": "pieces", "10": "release"}
+STUB_MODULES = {**dict.fromkeys(JUDGES, "bake.tools.verify"), "7": "bake.edge_land.answered_sides", "6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "7p": "bake.paint.paint_stage",
                 "7v": "bake.ways.gate_pieces", "7c": "bake.surface.cover_stage", "7s": "bake.side_pieces.side_pieces", "7k": "bake.cave_shell.step", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
-                "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8g": "bake.far.far_rasters", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.produce", "8tp": "bake.room_tiles.packed", "8te": "bake.room_tiles.export", "8c": "bake.side_chunks.produce", "8ce": "bake.side_chunks.export", "9": "bake.bake_inputs", "10": "bake.tools.verify", "11": "bake.place"}
+                "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8g": "bake.far.far_rasters", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.produce", "8tp": "bake.room_tiles.packed", "8te": "bake.room_tiles.export", "8c": "bake.side_chunks.produce", "8ce": "bake.side_chunks.export", "9": "bake.bake_inputs", "11": "bake.place"}
 STUB = """import os, sys
 def step(name):
     if "--machine" in sys.argv or "commits" in sys.argv:
@@ -179,7 +223,7 @@ if __name__ == "__main__":
         for tag in ("2", "2p", "3l", "3", "3r"):
             print("%%s\\tinput %%s\\tpython3 -m bake.s_%%s" %% (tag, tag, tag))
     elif what == "command":
-        print("\\n".join(["python3", "-m", "bake.s_5" if sys.argv[2] == "release-land" else "bake.s_7", "--out=" + value("--out")]))
+        print("\\n".join(["python3", "-m", "bake.s_5", "--out=" + value("--out")]))
 """ % (recipe.Code._fields, tuple(recipe.Code()), STUB_MODULES, STUB_TAGS, STUB_TAGS)
 
 
@@ -201,8 +245,8 @@ class StubRelease(unittest.TestCase):
 
     def build(self, tmp):
         self.at(tmp)
-        real = ("bake/release.sh", "bake/step_folders.py", "bake/shared/__init__.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py", "bake/shared/dirty.py",
-                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/keyed_table.py", "bake/shared/overlay_defaults.py", "bake/shared/found_facts.json", "bake/folders.json")
+        real = ("bake/release.sh", "bake/step_folders.py", "bake/shared/__init__.py", "bake/shared/fault.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py", "bake/shared/dirty.py",
+                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/keyed_table.py", "bake/shared/overlay_defaults.py", "bake/shared/pool_size.py", "bake/shared/found_facts.json", "bake/folders.json")
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})
         from bake.shared import manifest
@@ -214,7 +258,7 @@ class StubRelease(unittest.TestCase):
             "tools/machine.sh": "source tools/lib/machine.sh\nNICE=0\n[[ \"${1:-}\" != --export ]] || echo \"SCRATCH=$SCRATCH\"\n",
             "tools/godot_slot.sh": "#!/usr/bin/env bash\nexit 1\n",
             "tools/store.sh": "#!/usr/bin/env bash\necho 12 >> \"$STUB_TRACE\"\n",
-            "tools/store_paths.py": "import sys\nprint(%r if sys.argv[1] == 'storage' else '/nowhere')\n" % self.storage,
+            "tools/store_paths.py": "import sys\nprint(%r if sys.argv[1] == 'storage' else %r)\n" % (self.storage, os.path.join(self.tmp, "git")),
             "tools/store_check.py": "",
             "tools/preflight.py": "",
             "tools/entrance_report.py": "",
@@ -225,12 +269,15 @@ class StubRelease(unittest.TestCase):
             "bake/layout_py/found_fresh.py": "",
             "bake/stub.py": STUB,
             "bake/recipe.py": STUB_RECIPE,
+            "bake/look_ahead.py": "import os, sys\nwith open(os.environ['STUB_TRACE'] + '.look', 'a') as handle:\n    handle.write(' '.join(sys.argv[1:]) + '\\n')\n",
         })
         for tag in STUB_TAGS:
             module = STUB_MODULES.get(tag, "bake.s_" + tag)
             if tag not in ("12", "1", "1s", "8x"):
                 files[module.replace(".", "/") + ".py"] = "import sys\nfrom bake.stub import step\nstep(%r if len(sys.argv) < 2 or sys.argv[1] != 'export' else '8x')\n" % tag
         files["bake/ways/land_ways.py"] = "from bake.stub import step\nstep('6w')\n"
+        files["bake/tools/verify.py"] = "import sys\nfrom bake.stub import step\nstages = %r\nstep([stages[word] for word in sys.argv if word in stages][0])\n" % {
+            "--stage=" + stage: tag for tag, stage in JUDGES.items()}
         files["bake/ways/way_export.py"] = "import sys\nfrom bake.stub import step\nstep('8w')\n"
         for name, text in files.items():
             path = os.path.join(self.project, name)
@@ -253,6 +300,10 @@ class StubRelease(unittest.TestCase):
         return subprocess.run(["bash", os.path.join(self.project, "bake/release.sh"), "--run", *more],
                               capture_output=True, text=True, env=env, timeout=120)
 
+    def looked(self):
+        path = self.trace + ".look"
+        return Path(path).read_text().splitlines() if os.path.exists(path) else []
+
     def traced(self):
         if not os.path.exists(self.trace):
             return []
@@ -271,6 +322,29 @@ class StubRelease(unittest.TestCase):
         return [n for n in os.listdir(self.scratch) if n.startswith("release-bake.")]
 
 
+class ReleaseLookAhead(StubRelease):
+    """BAKE.173: a red step ends the bake as ever; then, and only then, a look-ahead starts on the kept run, and the next bake stops it first."""
+
+    def test_a_red_step_starts_one_and_every_bake_stops_the_last_first(self):
+        done = self.release(fail="7s")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.looked(), ["stop", "start --kept=%s --tag=7s --map=data/map" % self.kept()[0]])
+        self.assertNotIn("7k", self.traced(), "the bake itself went on past the red step")
+
+    def test_a_good_bake_and_a_trial_start_none(self):
+        self.assertEqual(self.release().returncode, 0)
+        self.assertEqual(self.looked(), ["stop"])
+        self.assertEqual(self.release("--out=" + os.path.join(self.tmp, "trial"), fail="7s").returncode, 1)
+        self.assertEqual(self.looked(), ["stop", "stop"])
+
+    def test_the_look_aheads_own_switch_is_refused(self):
+        with mock.patch.dict(os.environ, {"BAKE_LOOK_AHEAD": "/nowhere"}):
+            done = self.release()
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("BAKE_LOOK_AHEAD", done.stderr)
+        self.assertEqual(self.looked(), [])
+
+
 class ReleaseScratchAndLogs(StubRelease):
     """A dead run's scratch folder goes before the run starts, and every step's log is kept under <storage>/bake-logs by the run's
     stamp, the newest five folders."""
@@ -280,9 +354,25 @@ class ReleaseScratchAndLogs(StubRelease):
         setup.write_text('#!/usr/bin/env bash\necho "${1:-setup}" >> "$STUB_TRACE"\necho "missing models"\nexit 3\n')
         setup.chmod(0o755)
         done = self.release()
-        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
         self.assertIn("missing models", done.stderr)
         self.assertEqual(self.traced(), ["--check", "setup", "--check"])
+
+    def test_a_step_that_failed_after_its_job_got_no_slot_is_75_and_its_run_goes_on_with_a_resume(self):
+        slot = Path(self.project, "tools/godot_slot.sh")
+        slot.write_text('#!/usr/bin/env bash\n[[ "$1" == --refusal=* && -e "$0.refused" ]] || exit 1\n'
+                        'printf "tests/x.gd\\tit needs 7.5 GB, 5.8 available\\n"\n')
+        done = self.release(fail="3")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("NO SLOT", done.stderr)
+        Path(str(slot) + ".refused").touch()
+        done = self.release(fail="3")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO SLOT for step 3: it needs 7.5 GB, 5.8 available", done.stderr)
+        kept = next(folder for folder in self.kept() if f"--resume={folder}" in done.stderr)
+        self.assertEqual(self.failed(kept)["tag"], "3")
+        done = self.release(f"--resume={kept}")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
     def test_a_machine_that_draws_no_far_tiles_is_refused_before_any_step(self):
         with open(os.path.join(self.project, "bake/far/far_levels.py"), "w") as handle:
@@ -325,7 +415,8 @@ class ReleaseScratchAndLogs(StubRelease):
 
 class ReleaseResume(StubRelease):
     """A failed release keeps its folder with failed.json and never places or pushes; --resume runs again only the steps whose done.json does
-    not hold (bake/step_folders.py); --from=TAG removes that step's folder and every later one first; --manual takes the steps before TAG."""
+    not hold (bake/step_folders.py); a run that ends well keeps its folder in bake-kept and names it in the kept record; --from=TAG
+    removes that step's folder and every later one first; --manual takes the steps before TAG."""
 
     @classmethod
     def setUpClass(cls):
@@ -370,41 +461,58 @@ class ReleaseResume(StubRelease):
 
     def test_resume_runs_from_the_failed_step_and_success_keeps_the_folder_in_bake_kept(self):
         folder, record = self.fail_at_8o()
-        done = self.release("--resume=" + folder)
+        done = self.release("--resume=" + folder, "--kept-record=" + record)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced(), ["8o", "8i", "8x", "8g", "8f", "8t", "8tp", "8te", "8c", "8ce", "9", "10", "11", "12"])
+        self.assertEqual(self.traced(), ["8o", "8i", "8x", "8y", "8g", "8f", "8t", "8tp", "8te", "8c", "8ce", "9", "10", "11", "12"])
         self.assertFalse(os.path.exists(folder))
+        self.assertEqual(self.scratch_left(), [])
+        self.assertEqual(self.kept(), [])
+        kept = os.listdir(os.path.join(self.scratch, "bake-kept"))
+        self.assertEqual(len(kept), 1)
+        with open(record) as handle:
+            self.assertEqual(handle.read().strip(), os.path.join(self.scratch, "bake-kept", kept[0]))
 
     def test_resume_from_an_earlier_step(self):
         folder, _ = self.fail_at_8o()
-        done = self.release("--resume=" + folder, "--from=6e")
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced()[:4], ["6e", "6c", "6w", "7"])
-        self.assertNotIn("5", self.traced())
+        done = self.release("--resume=" + folder, "--from=6e", fail="7")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.traced(), ["6e", "6c", "6w", "7"])
+
+    def test_a_red_verify_stops_the_bake_at_its_own_step(self):
+        folder, _ = self.fail_at_8o()
+        order, start = [tag for tag in recipe.RELEASE_STEPS if tag != "1t"], ("--from=3y",)
+        before = order.index("3y")
+        for tag in JUDGES:
+            with self.subTest(tag=tag):
+                done = self.release("--resume=" + folder, *start, fail=tag)
+                self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+                self.assertEqual(self.failed(folder)["tag"], tag)
+                self.assertEqual(self.traced(), order[before:order.index(tag) + 1])
+                before, start = order.index(tag), ()
 
     def test_a_resume_that_fails_again_updates_failed_json_in_place(self):
         folder, _ = self.fail_at_8o()
-        done = self.release("--resume=" + folder, fail="10")
+        done = self.release("--resume=" + folder, fail="8i")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertEqual(self.kept(), [folder])
-        self.assertEqual(self.failed(folder)["tag"], "10")
-        self.assertNotIn("11", self.traced())
+        self.assertEqual(self.failed(folder)["tag"], "8i")
+        self.assertEqual(self.traced(), ["8o", "8i"])
 
     def test_a_changed_early_file_runs_that_step_again(self):
         folder, _ = self.fail_at_8o()
         with open(os.path.join(self.project, "bake/s_3.py"), "a") as handle:
             handle.write("changed = 1\n")
-        done = self.release("--resume=" + folder)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced()[:2], ["3", "8o"])
+        done = self.release("--resume=" + folder, fail="8i")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.traced(), ["3", "8o", "8i"])
 
     def test_manual_takes_the_steps_before_its_start_as_the_folder_holds_them(self):
         folder, _ = self.fail_at_8o()
         with open(os.path.join(self.project, "bake/s_3.py"), "a") as handle:
             handle.write("changed = 1\n")
-        done = self.release("--resume=" + folder, "--from=8o", "--manual")
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced()[0], "8o")
+        done = self.release("--resume=" + folder, "--from=8o", "--manual", fail="8i")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.traced(), ["8o", "8i"])
         self.assertIn("--manual", done.stdout)
 
     def test_manual_goes_with_from(self):
@@ -414,39 +522,9 @@ class ReleaseResume(StubRelease):
 
 
 
-class ReleaseSuccess(StubRelease):
-    """A release that succeeds keeps its folder in bake-kept and names it in the kept record."""
-
-    def test_success_keeps_the_folder_in_bake_kept_and_names_it_in_the_record(self):
-        record = os.path.join(self.tmp, "bake-kept")
-        with open(record, "w") as handle:
-            handle.write("an old run\n")
-        done = self.release("--kept-record=" + record)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced()[-2:], ["11", "12"])
-        self.assertEqual(self.scratch_left(), [])
-        self.assertEqual(self.kept(), [])
-        kept = os.listdir(os.path.join(self.tmp, "scratch", "bake-kept"))
-        self.assertEqual(len(kept), 1)
-        with open(record) as handle:
-            self.assertEqual(handle.read().strip(), os.path.join(self.tmp, "scratch", "bake-kept", kept[0]))
-
-
 class Tiers(unittest.TestCase):
     steps = dict(arda="/a")
     paths = dict(steps, workers=8, dump="/d/inputs.pkl")
-
-    def test_release_stage_two_ships_the_ledges_from_the_notch(self):
-        two = recipe.command("release-world", MAP, "/o", **self.steps)
-        self.assertIn("--ledges", two)
-        self.assertIn("--snapshot-store", two)
-        self.assertNotIn("--snapshot-run", two)
-        self.assertIn("--kept-store", two)
-        self.assertFalse(two[two.index("--ledges") + 1].endswith(".json"))
-        self.assertEqual(two[two.index("--from-stage") + 1], "fine_field")
-        one = recipe.command("release-land", MAP, "/o", **self.steps)
-        self.assertNotIn("--ledges", one)
-        self.assertIn("--keep-store", one)
 
     def test_baseline_tiers_keep_their_flags(self):
         fast = recipe.command("baseline-fast", MAP, "/o", **self.paths)
@@ -455,18 +533,14 @@ class Tiers(unittest.TestCase):
         self.assertIn("--surface-dump", fast)
         self.assertEqual(full[full.index("--surface") + 1], "release")
         self.assertIn("--planes-faces=all", full)
-        self.assertNotIn("--ledges", full)
-
-    def test_quick_runs_with_quick_surface(self):
-        quick = recipe.command("quick", MAP, "/o", **self.steps)
-        self.assertEqual(quick[quick.index("--surface") + 1], "quick")
+        self.assertNotIn("--tile-pieces", full)
 
     def test_no_tier_hands_the_bake_a_step_file_it_reads_from_the_store(self):
         for tier in recipe.TIERS:
             argv = recipe.command(tier, MAP, "/o", **self.paths)
             for flag in ("--people", "--front-stairs", "--edges"):
                 self.assertNotIn(flag, argv, (tier, flag))
-        for tag in ("5", "6e", "6w", "7", "8s", "8"):
+        for tag in ("5", "6e", "6w", "8s", "8"):
             reads = recipe.RELEASE_STEPS[tag].reads
             self.assertIn(("store", "people"), reads, tag)
             self.assertIn(("store", "layout_stair"), reads, tag)
@@ -482,7 +556,7 @@ class Tiers(unittest.TestCase):
         from bake.shared import manifest
         self.assertIn("layout", recipe.RELEASE_STEPS["8"].rows)
         self.assertIn("edge_land", recipe.RELEASE_STEPS["6e"].rows)
-        overlay_rel = next(rel for rel in manifest.step_row("layout").data if rel.endswith("_overlay.json"))
+        overlay_rel = next(rel for rel in manifest.step_row("layout").data if rel.startswith("data/overlays/") and rel.endswith("_hand.json"))
         with tempfile.TemporaryDirectory() as tmp:
             full = Path(tmp, overlay_rel)
             full.parent.mkdir(parents=True, exist_ok=True)
@@ -511,7 +585,7 @@ class OneResolver(unittest.TestCase):
                 self.assertEqual(store_paths.arda(), os.path.join(tmp, "pulled"), "the store holds none: where pull copies them")
 
     def test_the_scripts_do_not_find_the_arda_or_beside_themselves(self):
-        for name in ("bake/release.sh", "bake/baseline.sh", "tools/height_quick_world.sh", "map.conf"):
+        for name in ("bake/release.sh", "bake/baseline.sh", "map.conf"):
             with open(os.path.join(ROOT, name), encoding="utf-8") as handle:
                 text = handle.read()
             for needle in ("default_root", "git-common-dir"):

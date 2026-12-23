@@ -2,20 +2,24 @@
 
     python3 -m bake.shared.step_record ENTRY ARGS...     the step's Python entry run in this fresh process, its record begun before its imports
 
-The launcher pins the string hash seed, begins the record and runs ENTRY (a module name, a tools/ script by its name) as __main__ with ARGS,
-the module kept as sys.modules["__main__"] to the end so the record closes the values it reads (code_ran.run_main()).
+The launcher pins the string hash seed, turns numpy's wish for huge pages off for the step and every process it starts (HUGE_PAGES, read when
+numpy is imported; it decides no output, so it is no knob), begins the record and runs ENTRY (a module name, a tools/
+script by its name) as __main__ with ARGS, the module kept as sys.modules["__main__"] to the end so the record closes the values it reads
+(code_ran.run_main()).
 Without MUME_STEP_RECORD (any run but the release's) it only runs ENTRY. With it, the run records its data reads (bake/shared/reads.py, the
 process's own recording, so the entry's imports count), the code it ran (bake/shared/code_ran.py, a span: the files of every step run inside it)
 and the piece kinds it read and wrote (bake/shared/store.py), and at exit writes them as JSON to the file the variable names.
 MUME_STEP_NAMES (JSON, {path: name}) names the paths the run was handed, so a read of a file of the release's scratch folder is by name, not by
 where the folder is. A Python process the step starts goes through the same launcher (command()): it appends its own record to the file's
 CHILDREN twin, and the step merges them into its record when it ends: their reads (less what the step wrote for them), the files they wrote
-(what the step reads of them is no input), their code and their kinds. The wrapper keeps the file only for a run that ended well."""
+(what the step reads of them is no input), their code and their kinds. The step's last line in its log is seconds_line().
+The wrapper keeps the file only for a run that ended well."""
 from __future__ import annotations
 
 import atexit
 import json
 import os
+import resource
 import sys
 import types
 
@@ -25,6 +29,7 @@ INPUT_SUMS = "MUME_STEP_INPUT_SUMS"
 PARENT = "MUME_STEP_PARENT"
 CHILDREN = ".children"
 SEED = "PYTHONHASHSEED"
+HUGE_PAGES = "NUMPY_MADVISE_HUGEPAGE"
 _BEGUN = []
 
 
@@ -65,6 +70,12 @@ def _merged_code(code, other):
     return code
 
 
+def seconds_line():
+    """The user and system seconds this process and its ended descendants took; a child counts once its parent has waited for it."""
+    used = [resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
+    return "step seconds, child processes included: user %.1f, system %.1f" % (sum(one.ru_utime for one in used), sum(one.ru_stime for one in used))
+
+
 def begin():
     path = os.environ.get(ENV)
     if not path or _BEGUN:
@@ -85,6 +96,7 @@ def begin():
         reads.stop(reading)
         code = run.code()
         data = run.tables()
+        layers = set(run.layers())
         code[code_ran.INTERPRETER] = code_ran.interpreter()
         run.__exit__(None, None, None)
         recording.__exit__(None, None, None)
@@ -94,12 +106,13 @@ def begin():
         if child:
             rows = [[kind, name, list(stamp) if stamp is not None else None] for (kind, name), stamp in reading.reads.items()
                     if not reads.ignored(name, kind)]
-            _append(path + CHILDREN, json.dumps({"reads": rows, "created": sorted(reading.created), "code": code, "data": data, "kinds": sorted(kinds), "written": sorted(wrote), "transformers": sorted(ran)}))
+            _append(path + CHILDREN, json.dumps({"reads": rows, "created": sorted(reading.created), "code": code, "data": data, "layers": sorted(layers), "kinds": sorted(kinds), "written": sorted(wrote), "transformers": sorted(ran)}))
             return
         for record in _children(path):
             reading.adopt([(kind, name, tuple(stamp) if stamp is not None else None) for kind, name, stamp in record["reads"]], record["created"])
             _merged_code(code, record["code"])
             _merged_code(data, record["data"])
+            layers.update(record["layers"])
             kinds.update(record["kinds"])
             wrote.update(record.get("written", ()))
             ran.update(record.get("transformers", ()))
@@ -113,11 +126,12 @@ def begin():
                 seqs = handle.reader().seqs(sorted(kinds))
             finally:
                 handle.close()
-        record = {"reads": fingerprint, "code": code, "data": data, "kinds": seqs, "written": sorted(wrote), "transformers": sorted(ran),
+        record = {"reads": fingerprint, "code": code, "data": data, "layers": sorted(layers), "kinds": seqs, "written": sorted(wrote), "transformers": sorted(ran),
                   "rewritten": sorted({row[1] for row in fingerprint if row[2] == reads.REWRITTEN})}
         with open(path + ".part", "w") as handle:
             json.dump(record, handle, sort_keys=True)
         os.replace(path + ".part", path)
+        print(seconds_line(), flush=True)
 
     atexit.register(write)
     return run
@@ -148,6 +162,7 @@ def main(argv=None):
         raise SystemExit("usage: python3 -m bake.shared.step_record ENTRY ARGS...")
     if os.environ.get(SEED) != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, **{SEED: "0"}))
+    os.environ[HUGE_PAGES] = "0"
     entry, args = words[0], words[1:]
     from bake.shared import code_ran
     if "." in entry:

@@ -33,6 +33,7 @@ as SIGTERM.
 from __future__ import annotations
 
 import ctypes
+import gc
 import os
 import signal
 import threading
@@ -89,7 +90,9 @@ def die_with_parent(signum, parent):
 
 def as_worker(parent):
     """A pool's forked worker (bake/shared/piece_runner.py): it holds nothing to commit, so a stop (SIGINT, SIGTERM) ends it at once
-    whatever handler it inherited from its step (stop_on()), and it dies with its step `parent`."""
+    whatever handler it inherited from its step (stop_on()), and it dies with its step `parent`. Its collections pass over what it inherited:
+    a collection writes into every object it looks at, and so copies the parent's whole heap into each worker."""
+    gc.freeze()
     for signum in (signal.SIGINT, signal.SIGTERM):
         signal.signal(signum, signal.SIG_DFL)
     die_with_parent(signal.SIGKILL, parent)
@@ -277,22 +280,6 @@ class Dirty:
 
     def line(self, read_back, redone):
         return self.code.line(read_back, redone)
-
-    def base_current(self, step):
-        """Whether step `step` (a base whose pieces this step copies into its own kinds) last ran with its current code and tables. The one freshness owner
-        (Kept.fresh()) validates both channels; a copied piece brings both into the destination record."""
-        row = self.store.db.execute("SELECT code FROM step WHERE name=?", (step,)).fetchone()
-        if row is None:
-            return False
-        from bake.shared import manifest
-        base = code_ran.Kept(self._read, step, row[0], self.code.static, manifest.step_data(step), join=False)
-        if not base.fresh():
-            return False
-        self.run.take(base.recorded)
-        data = {code_ran.path_of(name): sha for name, sha in base.dynamic.items()}
-        data.update((os.path.join(manifest.PROJECT, name), sha) for name, sha in base.declared.items())
-        code_ran._data_held(self.run, data)
-        return True
 
     def close(self):
         """End the run; a run that holds (checkpoint()) and stopped before done() commits what it finished first."""

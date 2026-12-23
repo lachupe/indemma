@@ -243,7 +243,7 @@ class TransformEdges(unittest.TestCase):
         self.assertEqual(table_text(path, given), table_text(cold_store, given))
 
     def test_an_instances_hand_mouth_edit_wakes_its_portal_and_equals_the_cold_run(self):
-        from bake.edges import portal_look
+        from bake.edges import hand_entrances
         folder = os.path.join(self.tmp, "hand_mouth")
         os.makedirs(folder)
         given = inputs(os.path.join(folder, "inputs"))
@@ -274,7 +274,7 @@ class TransformEdges(unittest.TestCase):
         path = os.path.join(folder, "s.sqlite")
         put_portals(path)
         write_inst([{"room": 7, "side": "e", "mouth": "outcrop"}])
-        with mock.patch.object(portal_look, "hand_sites", read_sites):
+        with mock.patch.object(hand_entrances, "spaces", read_sites):
             store = Store(path)
             try:
                 transform.run(transform_edges, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
@@ -362,7 +362,7 @@ class StepKey(unittest.TestCase):
     HELD = ("bake/edges/land_ask.py", "bake/edges/land_if.py", "bake/edges/checks.py", "bake/room_rules/wall_kits.py")
     FOLDERS = ("bake/room_rules/side_records/", "bake/room_rules/room_facts/")
     DATA = ("data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",
-            "data/props/rules.json", "data/vocab/room_words.json", "data/world/rule_settings.json")
+            "data/vocab/room_words.json", "data/world/rule_settings.json")
 
     def test_the_key_holds_the_python_graph_and_its_data_and_no_godot(self):
         row = manifest.STEP_CODE[transform_edges.NAME]
@@ -372,19 +372,19 @@ class StepKey(unittest.TestCase):
         for folder in self.FOLDERS:
             self.assertTrue(any(f.startswith(folder) for f in files), folder)
         self.assertEqual(row.godot, ())
-        self.assertNotIn(transform_edges.NAME, manifest.GODOT_CODE)
         for rel in self.DATA:
             self.assertIn(rel, row.data)
         for rel in keyed_table.TABLES:
-            self.assertNotIn(rel, row.data, "a keyed table is keyed by the parts the step's record read, never whole")
+            self.assertNotIn(rel, row.data, "a table file is keyed by the parts the step's record read, never whole")
         self.assertEqual([rel for rel in row.data if not os.path.isfile(os.path.join(ROOT, rel))], [])
 
 
 class OneWriter(unittest.TestCase):
     """By the syntax tree (Python) and by the call (GDScript, shell): no open()/gzip.open()/GzipFile() for writing of a path naming
-    edges.json.gz outside the two writers; no def or call of merge/carry_marks outside coarse_bodies; no EdgeTable.patch(),
+    edges.json.gz outside the two writers; no def of lay_marks outside coarse_bodies and no call but step 7's; no EdgeTable.patch(),
     touched_faces() or --rooms anywhere; no Godot edge producer."""
     WRITERS = {os.path.join("bake", "coarse_plan", "coarse_bodies.py"), os.path.join("bake", "tools", "fixture_edges.py")}
+    MARKS_BY = os.path.join("bake", "edge_land", "answered_sides.py")
     OPENERS = ("open", "GzipFile")
     DOOR_PATCH = re.compile(r"door_rebake|DoorRebake|edge_patch|door_patch|lay_patch|lay_refit|refit_header|side_refit|PATCH_PATH")
     ROOMS_MODE = re.compile(r"EdgeTable\.(patch|touched_faces)\(|^\s*static func (patch|touched_faces)\(|bake_edges\.gd\b.*--rooms")
@@ -404,12 +404,12 @@ class OneWriter(unittest.TestCase):
                 with open(path, encoding="utf-8") as handle:
                     tree = ast.parse(handle.read())
                 for node in ast.walk(tree):
-                    if isinstance(node, ast.FunctionDef) and node.name == "carry_marks":
+                    if isinstance(node, ast.FunctionDef) and node.name == "lay_marks":
                         out.append("%s:%d defines %s" % (rel, node.lineno, node.name))
                     if not isinstance(node, ast.Call):
                         continue
                     name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
-                    if name == "carry_marks":
+                    if name == "lay_marks" and rel != self.MARKS_BY:
                         out.append("%s:%d calls %s" % (rel, node.lineno, name))
                     named = ast.unparse(node.args[0]) if node.args else ""
                     if name in self.OPENERS and re.search(r"(?<![A-Za-z_])edges\.json", named) and self.writes(node):
@@ -464,7 +464,7 @@ class OneWriter(unittest.TestCase):
             given = inputs(os.path.join(tmp, "in"))
             store_path = os.path.join(tmp, "pieces.sqlite")
             Store(store_path).close()
-            args = SimpleNamespace(map=given[0], edge_land=None, tile_pieces=None)
+            args = SimpleNamespace(map=given[0])
             ctx = SimpleNamespace(args=args)
             with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_path}):
                 with self.assertRaises(LookupError):
@@ -480,7 +480,6 @@ class OneWriter(unittest.TestCase):
                 self.assertEqual(world_bake.edges_houses_of(ctx2)["houses"], table["houses"])
                 ctx3 = SimpleNamespace(args=args)
                 self.assertEqual(world_bake.edges_houses_of(ctx3), {"houses": table["houses"]})
-                self.assertIsNotNone(world_bake.edges_digest_of(args))
 
 
 if __name__ == "__main__":

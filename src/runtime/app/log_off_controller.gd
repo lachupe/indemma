@@ -24,7 +24,6 @@ const PLACE_UNSURE: PackedStringArray = ["busy", "not in the game"]
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
 
-## The dialog, and the game menu's entry (FEAT.59; also under the system buttons' "…"); once.
 func setup() -> void:
 	if dialog != null:
 		return
@@ -34,7 +33,9 @@ func setup() -> void:
 	dialog.drop_pressed.connect(drop_link)
 	dialog.quit_confirmed.connect(quit)
 	dialog.cancelled.connect(func() -> void: _asked_id = "")
-	ports.ui.hud.menu.registry.add(&"character.log_off", "Game", "Log off…", open, 35).when(can_log_off)
+	ports.ui.hud.menu.windows.add("logoff", "Log off", open, dialog.cancel, func() -> bool: return dialog.visible) \
+		.when(can_log_off, "Log off needs a character of this client in the game")
+	ports.ui.hud.menu.registry.add(&"character.log_off", "Game", "Log off…", ports.ui.hud.menu.windows.open.bind("logoff"), 35).when(can_log_off)
 	var trade: TradeState = trade_state()
 	if trade != null:
 		trade.inn_offer_changed.connect(on_offer)

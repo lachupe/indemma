@@ -6,6 +6,7 @@ const MapElevationScript = preload("res://tools/found_gd/ground/map_elevation.gd
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const RAISED: float = 4.0
+const SHARED_PLACE: String = "res://tests/fixtures/parity/shared_place.json"
 
 var failed: bool = false
 
@@ -43,6 +44,7 @@ func run() -> void:
 	check_order()
 	check_hand_footprints()
 	check_shared_cells()
+	check_shared_places()
 	check_skies()
 	check_rules_key()
 	check_level_and_dark_tower()
@@ -250,6 +252,27 @@ func check_shared_cells() -> void:
 	check("Space pair has 2 rooms in one cell" in said and "(90, 90, 0)" in said, "and so are two rooms of a space in one cell: %s" % [map.layout.warnings])
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"pair": {"rooms": ["40", "41"], "front": "1 north", "origin": "hand"}}))
 	check(map.layout.warnings.is_empty(), "and nothing where each has its own: %s" % [map.layout.warnings])
+
+func check_shared_places() -> void:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(SHARED_PLACE))
+	var rows: Array = (doc as Dictionary)["rows"] if doc is Dictionary else []
+	check(not rows.is_empty(), "the shared-place rows are read")
+	for row: Dictionary in rows:
+		var dry: Dictionary = row["dry"]
+		var under: Dictionary = row["under"]
+		var at: Array = dry["at"]
+		var exits: Dictionary = {"down": "2"} if bool(row["down"]) else {}
+		var map := MapCatalogue.new()
+		add_room(map, "1", Vector3i.ZERO, str(dry["terrain"]), exits, {}, str(dry["name"]))
+		add_room(map, "2", Vector3i.ZERO, str(under["terrain"]), {}, {}, str(under["name"]))
+		LayoutSpaces.apply_spaces(map.layout, {}, null, {"1": {"at": [at[0], at[1], 0], "size": {"cells": dry["size"]}}})
+		var dry_rect: Rect2 = map.layout.rect_of("1")
+		var under_rect: Rect2 = map.layout.rect_of("2")
+		var ways: Array[bool] = [SpaceNesting.shares_by_design(map.layout, "1", "2", dry_rect, under_rect),
+			SpaceNesting.shares_by_design(map.layout, "2", "1", under_rect, dry_rect)]
+		var wanted: bool = bool(row["by_design"])
+		check(ways[0] == wanted and ways[1] == wanted, "%s: by design %s, wanted %s" % [row["case"], ways, wanted])
+		check(map.layout.warnings.size() == int(row["warns"]), "%s: warned of %s, wanted %d" % [row["case"], map.layout.warnings, int(row["warns"])])
 
 
 static func sky_map() -> MapCatalogue:

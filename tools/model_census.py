@@ -108,23 +108,46 @@ def json_label(path, trail):
     return stem + (":" + keys[0] if keys else "")
 
 
-def walk_json(node, path, lookup, out, trail=()):
-    """Every string (key or value) of a parsed JSON that is a name: out[label] counts."""
+def names_of(text, lookup):
+    found = (lookup.get(t) or lookup.get(EXT.sub("", t)) for t in map(str.lower, TOKEN.findall(text)))
+    return [n for n in found if n]
+
+
+def walk_json(node, path, lookup, out, trail=(), named=None):
+    """Every string (key or value) of a parsed JSON that is a name: out[label] counts. `named` holds the names each text of this walk gave."""
+    named = {} if named is None else named
     if isinstance(node, dict):
         for k, v in node.items():
-            names = {lookup[t.lower()] for t in TOKEN.findall(k) if t.lower() in lookup} if isinstance(k, str) else set()
+            names = named.get((k,))
+            if names is None:
+                names = named[(k,)] = {lookup[t.lower()] for t in TOKEN.findall(k) if t.lower() in lookup}
             for n in names:
                 out[(n, json_label(path, trail + (k,)))] += 1
-            walk_json(v, path, lookup, out, trail + (k,) if len(trail) < 2 else trail)
+            kind = type(v)
+            if kind is str:
+                names = named.get(v)
+                if names is None:
+                    names = named[v] = names_of(v, lookup)
+                for n in names:
+                    out[(n, json_label(path, trail + (k,) if len(trail) < 2 else trail))] += 1
+            elif (kind is dict or kind is list) and v:
+                walk_json(v, path, lookup, out, trail + (k,) if len(trail) < 2 else trail, named)
     elif isinstance(node, list):
+        if set(map(type, node)).isdisjoint((str, dict, list)):
+            return
         for v in node:
-            walk_json(v, path, lookup, out, trail)
+            kind = type(v)
+            if kind is str:
+                names = named.get(v)
+                if names is None:
+                    names = named[v] = names_of(v, lookup)
+                for n in names:
+                    out[(n, json_label(path, trail))] += 1
+            elif kind is dict or kind is list:
+                walk_json(v, path, lookup, out, trail, named)
     elif isinstance(node, str):
-        for t in TOKEN.findall(node):
-            low = t.lower()
-            n = lookup.get(low) or lookup.get(EXT.sub("", low))
-            if n:
-                out[(n, json_label(path, trail))] += 1
+        for n in names_of(node, lookup):
+            out[(n, json_label(path, trail))] += 1
 
 
 def kind_of(path):

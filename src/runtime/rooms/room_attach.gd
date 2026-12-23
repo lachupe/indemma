@@ -56,10 +56,10 @@ static func frontage(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 	var street := HouseKitCrown.street_widths(view.id) if view.terrain == "CITY" else Vector4.ZERO
 	for side: int in Grid.SIDES.size():
 		var neighbours := layout.beside(view.id, side)
-		var face := HouseDoor.entry_face(catalogue, view.id, Grid.SIDES[side])
+		var face := HouseDoor.known_face(catalogue, view.id, Grid.SIDES[side])
 		var target := TypedRead.text(face, "far")
 		if street.y > 0.0:
-			var access := doorway(face, side, rect.size)
+			var access := doorway(StreetDressing.way_on(catalogue, view.id, side), side, rect.size)
 			centres[side] = access.x
 			widths[side] = access.y
 		for id: String in neighbours:

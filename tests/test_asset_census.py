@@ -117,6 +117,35 @@ class ScratchTree(unittest.TestCase):
         self.assertEqual(statuses["assets/p/Drake_Image_0.jpg"], "unreferenced")
         self.assertEqual(statuses["assets/p/Wolf_0.jpg"], "used", "no picture bears the embedded name: the stem decides")
 
+    def test_a_model_without_a_picture_owns_none(self):
+        """FIX.1395: a far level drawn with the near model's pictures; its old ones in the library are not in use."""
+        doc = json.dumps({"meshes": []}).encode()
+        self.put("src/a.gd", 'const A: String = "res://assets/p/Bush_LOD1.glb"\nconst B: String = "res://assets/p/Torn.glb"\n', True)
+        self.put("assets/p/Bush_LOD1.glb", b"glTF" + struct.pack("<IIII", 2, 20 + len(doc), len(doc), 0x4E4F534A) + doc)
+        self.put("assets/p/Bush_LOD1_leaves.png", b"old")
+        self.put("assets/p/Torn.glb", b"glTF")
+        self.put("assets/p/Torn_leaves.png", b"")
+        statuses, _ = self.census()
+        self.assertEqual(statuses["assets/p/Bush_LOD1_leaves.png"], "unreferenced")
+        self.assertEqual(statuses["assets/p/Torn_leaves.png"], "used", "a model nobody can read: the stem decides")
+
+    def test_a_file_named_in_a_models_bytes_is_used(self):
+        self.put("src/a.gd", 'const A: String = "res://assets/p/Hut.fbx"\n', True)
+        self.put("assets/p/Hut.fbx", b"\x00Skin.PNG\x00Roof\x00")
+        for name in ("Skin.PNG", "Wall.PNG", "Roof.jpg"):
+            self.put("assets/p/" + name, b"")
+        statuses, _ = self.census()
+        self.assertEqual({name: statuses["assets/p/" + name] for name in ("Skin.PNG", "Wall.PNG", "Roof.jpg")},
+                         {"Skin.PNG": "used", "Wall.PNG": "unreferenced", "Roof.jpg": "unreferenced"})
+
+    def test_every_string_of_nested_and_mixed_json_is_read(self):
+        node = {"key": ["a", 1, ["b", 2.5, {"c": "d"}]], "numbers": [1, 2], "record": "left out", "one": [["e"]]}
+        self.assertEqual(ac.strings_of("x.json", json.dumps(node)), ["key", "a", "b", "c", "d", "numbers", "record", "one", "e"])
+
+    def test_a_path_in_prose_is_a_candidate_and_a_plain_word_is_none(self):
+        self.assertIn(("assets/p/told.glb", False), ac.candidates("See res://assets/p/Told.glb, then go"))
+        self.assertEqual(ac.candidates("Go on. Then rest"), [("go on. then rest", True)])
+
     def test_a_material_the_models_import_names_is_used(self):
         """ADR 0196: a used model ships what its .import names (use_external/path), not only what its glb names."""
         self.put("src/a.gd", 'const MODEL: String = "res://assets/p/Axe.glb"\n', True)
@@ -139,6 +168,14 @@ class ScratchTree(unittest.TestCase):
         self.assertEqual(statuses["assets/p/by_read.glb"], "used")
         self.assertEqual(statuses["assets/p/by_record.glb"], "unreferenced", "a record key is not a use")
         self.assertEqual(statuses["assets/p/by_tool.glb"], "unreferenced", "a data file no game file names is no root")
+
+    def test_a_piece_names_its_picture_for_rock(self):
+        rows = {"mural_a": {"path": "res://assets/p/a.tscn", "on_rock": "res://assets/p/a_rock.png"}, "mural_b": {"path": "res://assets/p/b.tscn"}}
+        self.put("data/props/imported_pieces.json", json.dumps({"pieces": rows}), True)
+        for name in ("a_rock.png", "b_rock.png"):
+            self.put("assets/p/" + name, b"png")
+        statuses, _rows = self.census()
+        self.assertEqual((statuses["assets/p/a_rock.png"], statuses["assets/p/b_rock.png"]), ("used", "unreferenced"))
 
     def test_bare_names(self):
         # a distinctive stem names a model as a whole string; a common word does not; a sentence does not

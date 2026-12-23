@@ -1,6 +1,8 @@
 class_name CommandRunner
 extends RefCounted
 
+signal config_imported(files: PackedStringArray)
+
 # Where a Command meets the game (TODO 9.7, FEAT.365; CONTEXT.md: Command, Alias, Binding, Client command, Prompted
 # binding, Core/Character profile). The language itself is CommandEngine's; this gives it the game's sinks and the one
 # registry of its built-in Client commands (add(): name, help, handler, group, label), keeps the profiles in Godot's
@@ -39,6 +41,8 @@ var holding: HeldKeys.Hold = null
 var dialog: KeysDialog = null
 var copy_reset: CharCopyResetDialog = null
 var docs_dialog: ClientDocsDialog = null
+var setup_dialog: SetupDialog = null
+var open_path: Callable = func(path: String) -> void: OS.shell_open(ProjectSettings.globalize_path(path))
 ## Opens the editor where it stands: the Settings window's Keys and aliases tab (MainMenu.build_places()).
 var open_keys: Callable
 ## The rules' folder: Godot's user folder, a test's, or a script run's scratch one (ScriptRun, FIX.697).
@@ -55,6 +59,8 @@ var _target_synced: bool = false
 ## The label of the alias button being edited in the Prompted field, "" when one is added.
 var _editing_button: String = ""
 var _stamps: Dictionary[String, String] = {}
+var _reload_waits: bool = false
+var _reload_says: bool = false
 var _mirrored: bool = false
 var _poll := Timer.new()
 const POLL_S: float = 1.0
@@ -73,23 +79,23 @@ func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
 	audio = AudioCommand.new(explorer_ports)
 	engine.send = send_line
+	places.engine = engine
 	engine.game_var = game_var
 	engine.var_set = on_var_set
+	engine.rule_starts = _begin
 	engine.said.connect(func(text: String, bad: bool) -> void:
 		ports.ui.console.write_reply(text, HudStyle.markup_colour(&"danger") if bad else ""))
 	engine.changed.connect(on_changed)
+	engine.tree.saved.connect(rules_saved)
 	prompt.answered.connect(answer)
 	add("dismiss", "#dismiss: Close dialog, the top-most one open", func(_a: String, _c: Dictionary) -> void: close_dialog(), "Windows", "Close dialog")
 	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
 	add("back", "#back: Play escape: the large map, then the first-person look, then the camera", func(_a: String, _c: Dictionary) -> void: input_controller.escape(), "Windows", "Play escape")
-	add("window", "#window map|inventory|sheet|skills|keys|keymap|settings|group|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
-		var why: String = input_controller.window(args)
-		if not why.is_empty():
-			engine.said.emit("#window: " + why, true), "Windows", "Window")
+	add("window", "#window NAME [on|off]: opens or closes a window", window, "Windows", "Window")
 	add("comms", "#comms [CHANNEL|all|only CHANNEL]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
 		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone",
 		func(args: String, _c: Dictionary) -> void:
-			var why: String = input_controller.comms(args)
+			var why: String = comms(args)
 			if not why.is_empty():
 				engine.said.emit("#comms: " + why, true), "Windows", "Communications")
 	add("walk", "#walk forward|back|left|right|up|down: a step the way the camera faces in first and third person (north, west ... by the compass)", func(args: String, _c: Dictionary) -> void:
@@ -164,7 +170,7 @@ func _init(explorer_ports: Contexts) -> void:
 			ports.ui.hud.stats.press_stat(), "Things", "Stat")
 	add("rescue", "#rescue [worst|WORD]: rescue the ally picked (worst: the member worst off; WORD: the one MUME knows by it)", func(args: String, _c: Dictionary) -> void:
 		input_controller.rescue(args), "Things", "Rescue")
-	add("dev", "#dev editor|mobs|collector: a developer window (with Settings › Profiles & Data › Developer menu ticked)", func(args: String, _c: Dictionary) -> void:
+	add("dev", "#dev editor|mobs|collector: a developer window (with %s ticked)" % MenuRegistry.DEVELOPER_PLACE, func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
@@ -198,14 +204,14 @@ func _init(explorer_ports: Contexts) -> void:
 	add("scouting", "#scouting [here|ZONE|status|missing|stop]: the zone scouting", func(args: String, _c: Dictionary) -> void:
 		session_controller.scouting(args), "Developer", "Scouting")
 	add("rules", "#rules: open the rules folder", func(_a: String, _c: Dictionary) -> void: open_folder(), "Rules", "Rules folder")
-	add("loadmap", "#loadmap [FILE]: play on another MMapper XML map (no FILE: pick one); at launch, --map=FILE", func(args: String, _c: Dictionary) -> void:
-		load_map(args), "Developer", "Load map XML")
+	add("loadmap", "#loadmap [FOLDER]: play on another map folder (no FOLDER: pick one); at launch, --map=FOLDER", func(args: String, _c: Dictionary) -> void:
+		load_map(args), "Developer", "Load a map folder")
 	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
 		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
-	add("slot", "#slot N: press cell N of the action bar (F1-F12 and 1-4 bind it) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; Settings › Client Settings › Slots & Quick does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
-	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
-	add("quick", QuickButtons.QUICK_HELP, func(args: String, context: Dictionary) -> void: quick_reply(ports.ui.hud.quick.quick_command(args, kept_values(context))), "Slots", "Quick button")
-	add("unquick", QuickButtons.UNQUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.unquick_command(args)), "Slots", "Remove a quick button")
+	add("slot", "#slot N: press cell N of the action bar (bind a key to it: #bind 1=#slot 1) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; Settings › Client Settings › Slots & Quick does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ... · #slot N NAME=#action !LABEL: a switch, the cell shows on or off (#gag, #level, #mark, #event too) · put by an action it is never saved: it lasts until the game closes or you put something on that cell", func(args: String, context: Dictionary) -> void: put_slot(args, context), "Slots", "Cell")
+	add("unslot", "#unslot N: empty cell N of the action bar (by an action: until the game closes)", func(args: String, context: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT, context), "Slots", "Empty a cell")
+	add("quick", QuickButtons.QUICK_HELP, quick, "Slots", "Quick button")
+	add("unquick", QuickButtons.UNQUICK_HELP, unquick, "Slots", "Remove a quick button")
 	add("calls", "#calls: the group's six calls (flee, rescue, disengage, wait, ride, go) in a list over the fight bar; again closes it",
 		func(_a: String, _c: Dictionary) -> void: toggle_calls(), "Group", "Calls")
 	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
@@ -220,13 +226,37 @@ func _init(explorer_ports: Contexts) -> void:
 	scripts.remember = func() -> void: ports.ui.remember_settings()
 	scripts.said.connect(engine.said.emit)
 	engine.line_heard.connect(scripts.hear_line)
+	timers.engine = engine
+	timers.said.connect(engine.said.emit)
+	add(RuleTimers.IN, RuleTimers.ABOUT_IN, timers.run_in, "Rules", "Timer")
+	add(RuleTimers.AT, RuleTimers.ABOUT_AT, timers.run_at, "Rules", "Timer at a time")
 	add("script", ClientScripts.ABOUT, func(args: String, _c: Dictionary) -> void: scripts.run_command(args), "Scripts", "Script")
 	add("gd", ClientScripts.ABOUT_EXPRESSION, func(args: String, _c: Dictionary) -> void: scripts.run_expression(args), "Scripts", "Run GDScript")
+	add("inspect", InspectCommand.ABOUT, func(args: String, _c: Dictionary) -> void: inspect(args), "Developer", "Inspect")
 
 const EDITS: PackedStringArray = ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
 var audio: AudioCommand
 var scripts := ClientScripts.new()
+var places := QuickPlaces.new()
+var timers := RuleTimers.new()
 var land_zones: ZoneController
+var inspector: Inspector = null
+
+func use_inspector(reader: Inspector) -> void:
+	inspector = reader
+	scripts.ask_inspector = reader.ask
+	scripts.record_flow = reader.start_recording.bind(&"scripts")
+	scripts.unheard = reader.unheard
+	reader.flowed.connect(scripts.hear_flow)
+
+func inspect(args: String) -> void:
+	var words: PackedStringArray = args.strip_edges().split(" ", false, 1)
+	if words.is_empty():
+		engine.said.emit(InspectCommand.ABOUT, false)
+		return
+	var told: Dictionary = await inspector.ask(words[0].to_lower(), words[1].strip_edges() if words.size() > 1 else "")
+	if inspector != null:
+		inspector.unheard(func() -> void: engine.said.emit(InspectCommand.text_of(told), told.has("error")))
 
 func toggle_calls() -> void:
 	var hud: Hud = ports.ui.hud
@@ -239,6 +269,39 @@ static func kept_values(context: Dictionary) -> Dictionary:
 		var values: Dictionary = held
 		return values
 	return {}
+
+func quick(args: String, context: Dictionary) -> void:
+	var place: String = QuickLine.head_of(args).place
+	if place.is_empty():
+		quick_reply(ports.ui.hud.quick.quick_command(args, kept_values(context)))
+	else:
+		quick_reply(places.save(args) if engine.rule.is_empty() else QuickPlaces.refused_rule("#quick", place))
+	if args.strip_edges().is_empty():
+		engine.said.emit(places.listing(), false)
+
+func unquick(args: String, _context: Dictionary) -> void:
+	var place: String = QuickLine.head_of(args).place
+	if place.is_empty():
+		quick_reply(ports.ui.hud.quick.unquick_command(args))
+	else:
+		quick_reply(places.take(args) if engine.rule.is_empty() else QuickPlaces.refused_rule("#unquick", place))
+
+func start_places() -> void:
+	places.playing = func() -> bool: return ports.session.gate.playing()
+	places.names_of = room_names
+	places.chars = func() -> RoomChars: return ports.session.room_chars
+	places.objects = func() -> GroundItems: return ports.session.room_objects
+	places.start(ports.ui.hud.quick, func() -> Array: return [ports.body_view.body_room, ports.body_view.body_placed(),
+		ports.map.loading(), ports.map.catalogue().get_instance_id() if ports.map.catalogue() != null else 0])
+
+func room_names(word: String) -> PackedStringArray:
+	var map: MapCatalogue = ports.map.catalogue()
+	if map == null or ports.map.loading() or session_controller == null:
+		return PackedStringArray()
+	if word != QuickLine.HERE:
+		return QuickPlaces.room_names(map, session_controller.navigator.room_of_reference(word))
+	var known: bool = ports.body_view.body_placed() or not ports.session.gate.playing()
+	return QuickPlaces.room_names(map, ports.body_view.body_room if known else "")
 
 func quick_reply(reply: QuickButtons.Reply) -> void:
 	if not reply.text.is_empty():
@@ -288,24 +351,17 @@ func ask_button(initial: String, option: String, section: bool = false) -> void:
 	else:
 		prompt.ask("button (label=command):", "#button %s$0" % layer, initial)
 
-## #slot N [SKILL] (8.11): a skill or spell put in the cell of slot N, as Slots & Quick puts it: in that very cell,
-## whatever cells before it are free (FIX.238); no name empties the slot. `#slot N =COMMAND` or
-## `#slot N LABEL=COMMAND` (FEAT.60) puts a command cell there instead: a click sends the line as a Binding does, with the
-## label made from the line where none is given. Slots 13-24 are the commands row, which has no keys.
-## `#slot N -ask [ASK:] [LABEL]=COMMAND` (decision 6) makes that cell ask for input: a click opens the Prompted field
-## under ASK (a word ending in ":", the cell's label where none is given) and runs COMMAND with the text as $0, $1 ...
-func put_slot(args: String) -> void:
+func put_slot(args: String, context: Dictionary) -> void:
 	var text: String = args.strip_edges()
 	var digits: int = 0
 	while digits < text.length() and text[digits] >= "0" and text[digits] <= "9":
 		digits += 1
 	var number: int = text.left(digits).to_int()
 	var rest: String = text.substr(digits).strip_edges()
-	# A bare `#slot N` presses the cell, so a key bound to it follows whatever stands there (spec, "Slots").
 	if digits > 0 and rest.is_empty():
 		var fight: FightKeys = ports.ui.hud.fight_keys()
 		if fight != null and fight.playing() and not fight.press_slot(number):
-			engine.said.emit("#slot %d: the cells are 1 to %d." % [number, FightKeys.SLOTS], true)
+			engine.said.emit("#slot %d: the cells are 1 to %d." % [number, FightKeys.last_slot(cell_rows())], true)
 		return
 	if rest == EMPTY_SLOT:
 		rest = ""
@@ -315,6 +371,9 @@ func put_slot(args: String) -> void:
 	for row: ActionButtons in cell_rows():
 		if digits > 0 and row.cells and number >= row.first_slot and number < row.first_slot + row.places:
 			var place: int = number - row.first_slot
+			if not engine.rule.is_empty():
+				exchange_slot(row, place, rest, ask_label, context)
+				return
 			var equals: int = rest.find("=")
 			if equals >= 0:
 				var parts: Array[String] = CommandEngine.split_assignment(rest)
@@ -334,7 +393,49 @@ func put_slot(args: String) -> void:
 			row.put(place, skill)
 			engine.said.emit("Slot %d: %s." % [number, skill if not skill.is_empty() else "empty"], false)
 			return
-	engine.said.emit("#slot wants a slot number, 1 to %d, while the skill cells stand." % (FightKeys.SLOTS + ActionButtons.EXTRAS_PLACES), true)
+	engine.said.emit("#slot wants a slot number, 1 to %d, while the skill cells stand." % FightKeys.last_slot(cell_rows()), true)
+
+func exchange_slot(row: ActionButtons, place: int, rest: String, ask_label: String, context: Dictionary) -> void:
+	var number: int = row.first_slot + place
+	if not "=" in rest:
+		if not ask_label.is_empty() or "$" in rest:
+			engine.said.emit("#slot %d: %s." % [number, "-ask is for a command cell (NAME=COMMAND)" if not ask_label.is_empty() \
+				else "a skill or a spell is named as it is, without a variable"], true)
+			return
+		row.exchange(place, rest.to_lower())
+		return
+	var parts: Array[String] = CommandEngine.split_assignment(rest)
+	var line: String = parts[1] if parts.size() > 1 else ""
+	if line.is_empty():
+		engine.said.emit("#slot %d: a command is wanted after '='." % number, true)
+		return
+	var label: String = engine.substitute(parts[0], context, true).strip_edges()
+	if engine.stopped():
+		return
+	if label.is_empty():
+		label = ActionButtons.command_label(line)
+	var asks: bool = not ask_label.is_empty()
+	var ask: String = label.to_lower() + ":" if ask_label == ASK_OWN else engine.substitute(ask_label, context, true)
+	if engine.stopped():
+		return
+	row.exchange(place, {"label": label, "command": line, "ask": ask, "values": held_values(line, context, asks)})
+
+func held_values(line: String, context: Dictionary, asks: bool) -> Dictionary:
+	var values: Dictionary = {}
+	var at: int = line.find("$")
+	while at >= 0:
+		var found: Array = CommandEngine.variable_at(line, at)
+		var named: String = found[0]
+		var next: int = found[1]
+		if line.substr(at + 1, 1) == "$":
+			next = at + 2
+		elif "$" in named:
+			values.merge(held_values(named, context, asks))
+			named = engine.substitute(named, context, false)
+		if context.has(named) and not (asks and named.length() == 1 and named.is_valid_int()):
+			values[named] = str(context[named])
+		at = line.find("$", next)
+	return values
 
 ## `-ask` of #slot, taken off the front of `rest`: [the input label ("" for none, ASK_OWN for the cell's own), the rest].
 ## The label is the next word where it ends in ":" and holds no "="; "tell:" in `-ask tell: Tell=tell $0`.
@@ -365,6 +466,8 @@ func add(name: String, about: String, handler: Callable, group: String = "Rules"
 ## to the front each time it asks (PromptField.ask(), ask_search()).
 func setup() -> void:
 	ports.ui.hud.mount(prompt, Hud.Mount.OVERLAY, prompt.cancel)
+	ports.ui.hud.menu.windows.changed.connect(refresh_window_help)
+	refresh_window_help()
 	ports.ui.hud.bindings.group_of = engine.group_of
 	camera_pointer.bindings = bindings()
 	ports.body.rig.map_pointer = camera_pointer.mapped
@@ -373,9 +476,12 @@ func setup() -> void:
 	for cells: ActionButtons in cell_rows():
 		cells.run = func(command: String) -> void: run(command)
 		cells.run_cell = run_cell
+		cells.engine = engine
+		cells.bindings = bindings()
 		cells.edit_slot = open_slot
 	ports.ui.hud.action_bar.engine = engine
 	ports.ui.hud.quick.run = func(command: String, values: Dictionary) -> void: run(command, values)
+	start_places()
 	ports.ui.hud.frame.run = func(command: String) -> void: run(command)
 	ports.ui.console.dismiss_foreground = escape_contexts
 	_poll.name = "RulesPoll"
@@ -384,6 +490,7 @@ func setup() -> void:
 	ports.ui.hud.mount(_poll, Hud.Mount.ROOT)
 	_poll.start()
 	ports.ui.hud.mount(scripts, Hud.Mount.ROOT)
+	ports.ui.hud.mount(timers, Hud.Mount.ROOT)
 
 ## Lets go of everything that holds this runner, as the game is freed (MapExplorer, NOTIFICATION_PREDELETE). The
 ## engine keeps the runner's lambdas and methods (its Client commands, sinks and signal connections), and a lambda
@@ -391,10 +498,12 @@ func setup() -> void:
 ## frees: the runner, its engine and profiles were alive at exit (console_lines_smoke's leak count).
 func release() -> void:
 	engine.handlers.clear()
+	places.release()
 	engine.help.clear()
 	engine.send = Callable()
 	engine.game_var = Callable()
 	engine.var_set = Callable()
+	engine.rule_starts = Callable()
 	# The resolver and the engine hold each other's callables (lay_bindings()): a cycle reference counting never frees.
 	engine.check_bind = Callable()
 	engine.developer = Callable()
@@ -408,6 +517,8 @@ func release() -> void:
 	for connection: Dictionary in engine.changed.get_connections():
 		var changed_callable: Callable = connection["callable"]
 		engine.changed.disconnect(changed_callable)
+	if engine.tree.saved.is_connected(rules_saved):
+		engine.tree.saved.disconnect(rules_saved)
 	holding = null
 	# A key still held keeps its end handlers (lambdas of the input controller's): let go of them.
 	if input_controller != null:
@@ -422,6 +533,7 @@ func release() -> void:
 	ground_loot = null
 	land_zones = null
 	examine_popup = null
+	inspector = null
 	# A cell's question still open holds a lambda of this runner (run_cell()).
 	prompt.handler = Callable()
 	if _poll.timeout.is_connected(poll_rules):
@@ -434,8 +546,14 @@ func release() -> void:
 	scripts.send_raw = Callable()
 	scripts.package_of = Callable()
 	scripts.remember = Callable()
+	scripts.ask_inspector = Callable()
+	scripts.record_flow = Callable()
+	scripts.unheard = Callable()
 	if not scripts.is_inside_tree():
 		scripts.free()
+	timers.release()
+	if not timers.is_inside_tree():
+		timers.free()
 
 ## Escape in the dialog and text contexts, as the command line asks for it (ConsolePanel.dismiss_foreground). FIX.240
 ## (the user, 2026-10-17, over FEAT.57's decision 8: "escape does not stop scroll back, it first closes the dialogs. Even
@@ -505,7 +623,7 @@ func wire_alias_row(row: AliasButtons) -> void:
 	row.engine = engine
 	row.run = func(command: String) -> void: run(command)
 	row.ask = ask_button
-	row.moved = save
+	row.moved = func(layer: InputProfile) -> void: engine.tree.save(layer)
 
 ## A button's, a cell's or a prompt's Command (they guard themselves, or are the player's typing).
 func run(command: String, context: Dictionary = {}) -> void:
@@ -543,13 +661,8 @@ const GUARDED: Dictionary[String, String] = {"flee": "flee", "escape": "escape",
 ## The directions a bound line steps by.
 const STEPS: Array[String] = ["north", "west", "south", "east", "up", "down"]
 
-## An action bar cell's click (FEAT.60 decision 6; the user, 2026-10-17: "it should be possible to set that alias or
-## commands needs input or variable"). The variables the line reads ($target, $mob, the player's own #var; those of the
-## Aliases it calls too, CommandEngine.variables_of()) are filled now, at the click, and kept for the run; one that is
-## unset or empty opens the Prompted field under its name ("mob:") instead of sending a broken line, and the text typed
-## stands for it in this run only. Then a cell with `ask` opens the Prompted field under that label, and Enter runs the
-## line with the text as $0, $1 ...; Escape, at any of the fields, sends nothing. `filled` holds what was given so far.
 func run_cell(command: String, ask_label: String, filled: Dictionary = {}) -> void:
+	_begin()
 	var context: Dictionary = filled.duplicate()
 	for name: String in engine.variables_of(command):
 		if context.has(name):
@@ -586,7 +699,7 @@ func _begin() -> void:
 	if targets == null:
 		return
 	var pick: int = targets.selected
-	if pick == _target_pick and not _target_synced:
+	if pick == _target_pick and not _target_synced and engine.vars.has("target"):
 		return
 	_target_pick = pick
 	var word: String = targets.target_word()
@@ -597,10 +710,13 @@ func _begin() -> void:
 		engine.vars["target"] = word
 		_target_synced = true
 
+func withheld() -> String:
+	return engine.withheld
+
 ## One line of a Command on its way: run as a typed line is. From a Binding, a bare direction is a step (free travel,
 ## a ghost, offline: Navigator.move_key(), as the keypad always was) and a guarded verb asks the action model.
 func send_line(text: String) -> void:
-	if _bound_run:
+	if _bound_run and engine.rule.is_empty():
 		var word: String = text.strip_edges().to_lower()
 		if word in STEPS:
 			session_controller.navigator.move_key(word, false)
@@ -645,7 +761,8 @@ func read_only_value(name: String) -> Variant:
 	if GmcpValues.is_ours(name):
 		return session_controller.readers.gmcp.value(name) if session_controller.readers != null else null
 	var parts: PackedStringArray = name.split(".")
-	# `${map.door.$1}` with no $1 (`oe` alone) reads as the bare word too.
+	if parts[0] != "map":
+		return null
 	if parts.size() >= 2 and parts[1] == "door" and (parts.size() == 2 or (parts.size() == 3 and parts[2].is_empty())):
 		return session_controller.secret_door_word()
 	if parts.size() == 3 and parts[1] == "door":
@@ -1149,7 +1266,12 @@ static func over_gui(viewport: Viewport) -> bool:
 # -- Profiles ------------------------------------------------------------------------------------------------------
 
 func load_rules(character: String, display_name: String = "") -> void:
+	engine.tree.finish()
 	var switched: bool = character != character_name
+	if switched:
+		engine.forget_fired()
+		if not character_name.is_empty():
+			timers.forget()
 	character_name = character
 	character_display_name = display_name.strip_edges()
 	if character_display_name.is_empty() and not character.is_empty():
@@ -1168,32 +1290,58 @@ func load_rules(character: String, display_name: String = "") -> void:
 	engine.character = mine
 	problems.append_array(engine.restack())
 	engine.start_vars(switched)
+	mark_cells()
 	_stamps = rules_stamps()
 	for line: String in problems:
 		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
 	if dialog != null:
 		dialog.character_label = character_display_name
 
+func mark_cells() -> void:
+	if ports.ui.hud == null:
+		return
+	for row: ActionButtons in cell_rows():
+		if row != null:
+			row.touched()
+
 func lay_bindings() -> PackedStringArray:
 	var resolver: InputBindings = bindings()
 	resolver.group_of = engine.group_of
-	engine.shipped = ConfigTree.system()
+	engine.shipped = engine.tree.system()
+	resolver.shipped = engine.tree.system()
+	places.read()
 	engine.check_bind = resolver.refusal
 	engine.developer = func() -> bool: return resolver.developer
 	return resolver.lay(engine.own_layers())
 
-func on_changed(_kind: String, layer: InputProfile) -> void:
-	save(layer)
-	if _kind == "includes":
+func on_changed(kind: String, layer: InputProfile) -> void:
+	if kind in ["tripped", "edited"]:
+		return
+	engine.tree.save(layer)
+	if kind == "quicks":
+		places.read()
+	if kind == "includes":
+		IoQueue.hurry_shared()
 		for line: String in engine.restack():
 			ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
-	if _kind in ["bindings", "includes"]:
+	if kind in ["bindings", "includes"]:
 		main_menu.lay_keys(main_menu.key_profile())
 
-func save(layer: InputProfile) -> void:
-	for line: String in engine.tree.save(layer):
+func rules_saved(answer: RuleSave.Answer) -> void:
+	for line: String in answer.said:
 		engine.said.emit("Rules: " + line, true)
-	_stamps = rules_stamps()
+	if answer.written:
+		_stamps[answer.path] = answer.stamp
+	if not answer.applied or (answer.taken.is_empty() and not answer.relaid):
+		return
+	engine.restack()
+	if not answer.taken.is_empty():
+		engine.start_vars()
+		mark_cells()
+		ports.ui.console.write_to("info", "Rules: %s was changed outside too and is read again." % answer.path.get_file())
+	main_menu.lay_keys(main_menu.key_profile())
+	if not answer.taken.is_empty() and dialog != null and dialog.visible:
+		dialog.refresh.call_deferred()
 
 func rules_stamps() -> Dictionary[String, String]:
 	var stamps: Dictionary[String, String] = {}
@@ -1203,21 +1351,26 @@ func rules_stamps() -> Dictionary[String, String]:
 	for layer: InputProfile in engine.own_layers():
 		if layer.path.begins_with(root) and layer.path not in paths:
 			paths.append(layer.path)
+	for path: String in engine.tree.missing_paths():
+		if ConfigTree.has(path):
+			paths.append(path)
 	for path: String in paths:
-		var stamp: String = ""
-		if FileAccess.file_exists(path):
-			var file := FileAccess.open(path, FileAccess.READ)
-			stamp = "%d:%d" % [FileAccess.get_modified_time(path), file.get_length() if file != null else -1]
-		stamps[path] = stamp
+		stamps[path] = ConfigTree.stamp_of(path)
 	return stamps
 
 func poll_rules() -> bool:
+	if engine.tree.saving():
+		return false
 	FrameBudget.begin(&"session.rules")
 	var now: Dictionary[String, String] = rules_stamps()
 	if _stamps.is_empty():
 		_stamps = now
 		FrameBudget.end(&"session.rules")
 		return false
+	for path: String in now:
+		if now[path].ends_with(ConfigTree.UNREADABLE):
+			if _stamps.has(path):
+				now[path] = _stamps[path]
 	if now == _stamps:
 		FrameBudget.end(&"session.rules")
 		return false
@@ -1225,6 +1378,10 @@ func poll_rules() -> bool:
 	for path: String in now:
 		if now[path] != _stamps.get(path, ""):
 			changed.append(path.get_file())
+	for layer: InputProfile in owned_layers():
+		var path: String = engine.tree.own_path(layer)
+		if path.get_file() in changed:
+			IoQueue.ask(CharConfigCopy.keep_lost.bind(path, layer.seen), "", tell_lost)
 	main_menu.load_key_layers()
 	_stamps = rules_stamps()
 	ports.ui.console.write_to("info", "Rules: %s read again%s." % [", ".join(changed),
@@ -1232,10 +1389,29 @@ func poll_rules() -> bool:
 	FrameBudget.end(&"session.rules")
 	return true
 
+func tell_lost(words: String) -> void:
+	if not words.is_empty():
+		engine.said.emit("Rules: " + words, true)
+
 func reload(say: bool = false) -> void:
+	if engine.tree.saving():
+		_reload_says = _reload_says or say
+		if not _reload_waits:
+			_reload_waits = true
+			engine.tree.settled.connect(reload_settled, CONNECT_ONE_SHOT)
+			IoQueue.hurry_shared()
+		return
 	main_menu.load_key_layers()
 	if say:
 		engine.said.emit("Rules read again%s." % (": " + "; ".join(problems) if not problems.is_empty() else ""), not problems.is_empty())
+
+func reload_settled() -> void:
+	var say: bool = _reload_says
+	_reload_waits = false
+	_reload_says = false
+	reload(say)
+	if dialog != null:
+		dialog.refresh()
 
 func file_in_folder(args: String, fallback: String) -> String:
 	var name: String = args.strip_edges()
@@ -1267,18 +1443,20 @@ func import_file(args: String) -> void:
 	for label: String in trial.buttons:
 		into.button_icons.erase(label)
 	into.buttons.merge(trial.buttons, true)
+	into.quicks.merge(trial.quicks, true)
 	into.button_icons.merge(trial.button_icons, true)
 	for named: String in trial.includes:
 		if named != ConfigTree.CORE and not into.includes.has(named):
 			into.includes[named] = -1
-	save(into)
+	engine.tree.save(into)
 	for variable: String in trial.vars:
 		engine.vars.erase(variable)
 	errors.append_array(engine.restack())
 	engine.start_vars()
+	mark_cells()
 	main_menu.lay_keys(main_menu.key_profile())
-	engine.said.emit("Imported %d aliases, %d bindings, %d variables, %d actions, %d buttons and %d lists into %s from %s.%s" % [
-		trial.aliases.size(), trial.bindings.size(), trial.vars.size(), trial.actions.size(), trial.buttons.size(), trial.lists.size(),
+	engine.said.emit("Imported %d aliases, %d bindings, %d variables, %d actions, %d buttons, %d quick buttons and %d lists into %s from %s.%s" % [
+		trial.aliases.size(), trial.bindings.size(), trial.vars.size(), trial.actions.size(), trial.buttons.size(), trial.quicks.size(), trial.lists.size(),
 		into.name, path.get_file(), ("\n" + "\n".join(errors)) if not errors.is_empty() else ""], not errors.is_empty())
 
 ## #export [FILE]: every rule of both profiles to one file of Client commands.
@@ -1294,21 +1472,54 @@ func export_file(args: String) -> void:
 		return
 	engine.said.emit("Rules written to %s." % ProjectSettings.globalize_path(path), false)
 
-## #loadmap: the map file `path` played (as the picker's choice is, the overlay editor asked first), or the picker.
 func load_map(path: String) -> void:
 	var map_picker: FileDialog = ports.ui.map_picker
 	if map_picker == null:
 		return
 	if path.strip_edges().is_empty():
 		map_picker.popup_centered_ratio(0.7)
-	elif not FileAccess.file_exists(path.strip_edges()):
-		engine.said.emit("#loadmap: no file %s." % path.strip_edges(), true)
+	elif not MapSeed.is_seed(path.strip_edges()):
+		engine.said.emit("#loadmap: no map in %s (a map is a folder with %s in it)." % [path.strip_edges(), MapSeed.MAP_FILE], true)
 	else:
-		map_picker.file_selected.emit(path.strip_edges())
+		map_picker.dir_selected.emit(path.strip_edges())
+
 
 func open_folder() -> void:
 	DirAccess.make_dir_recursive_absolute(ConfigTree.folder(root))
-	OS.shell_open(ProjectSettings.globalize_path(ConfigTree.folder(root)))
+	open_path.call(ConfigTree.folder(root))
+
+func open_rules_file(path: String) -> void:
+	for layer: InputProfile in [engine.core, engine.character]:
+		if engine.tree.own_path(layer) == path and not engine.tree.saving(path) and not ConfigTree.has(path):
+			engine.tree.save(layer)
+	IoQueue.ask(stands.bind(path), path, open_standing.bind(path))
+
+static func stands(path: String) -> bool:
+	return FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path)
+
+func open_standing(there: bool, path: String) -> void:
+	if not there:
+		engine.said.emit("Rules: there is no file %s." % ProjectSettings.globalize_path(path), true)
+		return
+	open_path.call(path)
+
+func window(args: String, _values: Dictionary) -> void:
+	var windows: WindowRegistry = ports.ui.hud.menu.windows
+	if args.strip_edges().is_empty():
+		engine.said.emit(windows.listing(), false)
+		return
+	var why: String = windows.run(args)
+	if not why.is_empty():
+		engine.said.emit("#window: " + why, true)
+
+func refresh_window_help() -> void:
+	engine.help["window"] = ports.ui.hud.menu.windows.help_text()
+
+func comms(args: String) -> String:
+	if args.strip_edges().is_empty():
+		return ports.ui.hud.menu.windows.toggle("comms")
+	var feed: CommsFeed = ports.session.readers.comms_feed
+	return feed.show_command(args) if feed != null else "no Communications feed"
 
 func open_dialog() -> void:
 	if open_keys.is_valid():
@@ -1324,6 +1535,7 @@ func keys_page() -> KeysDialog:
 		dialog = KeysDialog.new()
 		dialog.bindings = ports.ui.hud.bindings
 		dialog.asked.connect(on_dialog_asked)
+		dialog.file_asked.connect(open_rules_file)
 	dialog.engine = engine
 	dialog.character_label = character_display_name
 	dialog.slots_page.bind(cell_rows(), engine, ports.ui.hud.bindings, ports.ui.hud.quick)
@@ -1338,22 +1550,39 @@ func on_dialog_asked(what: String) -> void:
 	match what:
 		"ai_docs": open_client_docs()
 		"copy_reset": open_copy_reset()
+		"setup": ports.ui.hud.menu.windows.open("setup")
 		"export": export_file("")
 		"reload": reload(true)
-		"reset": reset_bindings()
 
-func open_client_docs() -> void:
+func open_client_docs(tab_index: int = 0) -> void:
 	if docs_dialog == null:
 		docs_dialog = ClientDocsDialog.new()
 		docs_dialog.config_root = func() -> String: return root
+		docs_dialog.folder_asked.connect(func(path: String) -> void: open_path.call(path))
 		docs_dialog.imported.connect(func(files: PackedStringArray) -> void:
 			reload(true)
 			if dialog != null:
 				dialog.refresh()
+			if setup_dialog != null and setup_dialog.visible:
+				setup_dialog.page.imported(files)
+			config_imported.emit(files)
 			ports.ui.console.write_to("info", "Imported config files: %s" % ", ".join(files)))
 		ports.ui.hud.add_popup(docs_dialog)
 		DialogStack.join(docs_dialog, docs_dialog.close)
-	docs_dialog.open()
+	docs_dialog.open(tab_index)
+
+func open_setup() -> void:
+	if setup_dialog == null:
+		setup_dialog = SetupDialog.new()
+		ports.ui.hud.add_popup(setup_dialog)
+		DialogStack.join(setup_dialog, setup_dialog.close)
+		setup_dialog.own_asked.connect(open_client_docs.bind(ClientDocsDialog.IMPORT_TAB))
+		setup_dialog.done.connect(func(_words: String) -> void:
+			reload(true)
+			if dialog != null:
+				dialog.refresh())
+	var played: Dictionary = main_menu.key_profile()
+	setup_dialog.open(root, engine.character.character, str(played.get("class", "")), str(played.get("race", "")))
 
 func character_labels() -> Dictionary:
 	var labels: Dictionary = {}
@@ -1374,36 +1603,59 @@ func open_copy_reset() -> void:
 		copy_reset = CharCopyResetDialog.new()
 		ports.ui.hud.add_popup(copy_reset)
 		DialogStack.join(copy_reset, copy_reset.close)
-		copy_reset.chosen.connect(restart_character)
+		copy_reset.changed.connect(rules_file_changed)
 		copy_reset.bindings_reset_asked.connect(func() -> void:
-			reset_bindings()
-			if dialog != null:
-				dialog.refresh()
-			copy_reset.done("Bindings reset to shipped defaults."))
+			reset_bindings(func(words: String) -> void:
+				if dialog != null:
+					dialog.refresh()
+				copy_reset.done(words)))
 		copy_reset.ai_docs_asked.connect(func() -> void:
 			copy_reset.close()
 			open_client_docs())
-	copy_reset.open(engine.character.character, CharConfigCopy.characters(root), ConfigTree.template_classes(),
-		character_display_name, character_labels())
+	var played: Dictionary = main_menu.key_profile()
+	copy_reset.open(root, engine.character.character, character_display_name, str(played.get("class", "")),
+		str(played.get("race", "")), character_labels())
 
-func restart_character(class_id: String, from_character: String) -> void:
-	var played: String = engine.character.character
-	var shown_played: String = character_display_name if not character_display_name.is_empty() else played.capitalize()
-	var written: PackedStringArray = CharConfigCopy.restart(root, played, class_id, from_character)
-	if written.is_empty():
-		copy_reset.done("Nothing changed: %s's rules cannot be written here." % shown_played)
+func rules_file_changed(character: String, _words: String) -> void:
+	if InputProfile.slug(character) != InputProfile.slug(engine.character.character):
 		return
 	reload(true)
 	if dialog != null:
 		dialog.refresh()
-	var kept: String = CharConfigCopy.backup_path(ConfigTree.character_path(root, played)).get_file()
-	copy_reset.done(("Done; the rules before are kept in %s." % kept) if written.size() > 1 else "Done.")
 
-func reset_bindings() -> void:
-	engine.core.bindings.clear()
-	save(engine.core)
+func reset_bindings(then: Callable = Callable()) -> void:
+	var stood: Dictionary[String, Dictionary] = {}
+	for layer: InputProfile in owned_layers():
+		stood[engine.tree.own_path(layer)] = layer.bindings.duplicate()
+	var paths := PackedStringArray(stood.keys())
+	IoQueue.ask(CharConfigCopy.keep_all.bind(paths), ConfigTree.folder(root), clear_bindings.bind(stood, then))
+
+func owned_layers() -> Array[InputProfile]:
+	var owned: Array[InputProfile] = [engine.core]
 	if not engine.character.character.is_empty():
-		engine.character.bindings.clear()
-		save(engine.character)
-	main_menu.lay_keys(main_menu.key_profile())
-	engine.said.emit("Keys and clicks back to their defaults.", false)
+		owned.append(engine.character)
+	return owned
+
+func clear_bindings(made: CharConfigCopy.Outcome, stood: Dictionary[String, Dictionary], then: Callable) -> void:
+	var names: PackedStringArray = []
+	for path: String in made.files:
+		names.append(path.get_file())
+	var words: String = "Keys and clicks back to their defaults; %s." % (
+		"there was no file to keep" if names.is_empty() else "kept as it was before: %s" % ", ".join(names))
+	if not made.why.is_empty():
+		words = made.refused("Nothing was reset")
+	else:
+		for layer: InputProfile in owned_layers():
+			var path: String = engine.tree.own_path(layer)
+			if not stood.has(path):
+				continue
+			for key: String in stood[path]:
+				var command: String = stood[path][key]
+				if layer.bindings.has(key) and layer.bindings[key] == command:
+					layer.bindings.erase(key)
+			engine.tree.save(layer)
+		engine.restack()
+		main_menu.lay_keys(main_menu.key_profile())
+	engine.said.emit(words, not made.why.is_empty())
+	if then.is_valid():
+		then.call(words)

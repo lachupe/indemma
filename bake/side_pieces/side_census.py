@@ -5,7 +5,7 @@ the side's line (side_pieces.blocking_spans()) passed a scatter of rocks stagger
 117226: "north is still traversible", two boulders two units apart in depth with 1.2 units of grass between them).
 
 bake/side_pieces/side_pieces.py run() calls open_gaps() on what it laid; its header carries the sides with a gap (bake/side_pieces/side_frames.py, `open_sides`), and
-tests/test_side_listing.py holds their count to tests/open_sides_ratchet.json. The user, 2026-11-13 (MAPEDIT.622-703): "north is fully open,
+the check `side_rows` of release step 7sy counts them. The user, 2026-11-13 (MAPEDIT.622-703): "north is fully open,
 though there is no exit at all" -- exits decide passage, so a side with none is closed along its whole length, by the land or by what stands.
 """
 from __future__ import annotations
@@ -14,7 +14,7 @@ import math
 
 import numpy as np
 
-from bake.side_pieces import gap_rule
+from bake.side_pieces import gap_rule, side_kits, side_rim
 
 
 def exempt_spans(g, ways):
@@ -42,22 +42,39 @@ LINEAR = ("wall", "fence", "log", "block", "post", "wall_broken", "fence_fallen"
 ON_LINE = 0.4
 
 
-def closing(sp, ps, k=1.0):
+def closing(sp, ps, k=1.0, floor=None):
     """The pieces that close (blocking_spans()'s rule) as columns: u, v (from their place), ar, wr, linear."""
-    keep = [p for p in ps if p.h + p.cap >= gap_rule.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in sp.NONBLOCK_ROLES
-            and p.mesh not in sp.sparse.MESHES]
+    keep = [p for p in ps if sp.closes(p, k, floor)]
     return keep, np.array([p.ar for p in keep]), np.array([max(p.wr, 1e-3) for p in keep]), \
         np.array([p.mesh in LINEAR or p.mesh.startswith("kit:") or p.role.startswith("kit_") for p in keep], bool)
 
 
+def body(g, p):
+    u, v = g.uv(p.x, p.y)
+    kind, _, name = getattr(p, "mesh", "").partition(":")
+    file, _, made = name.partition(":")
+    if kind != "kit" or file.startswith(side_kits.LOOK) or made in (side_kits.BOX, side_kits.LINED):
+        return u, v, 0.0
+    lo, hi = side_kits.box(file)
+    along = 2.0 * p.ar / max(hi[0] - lo[0], 0.01) * (-1.0 if made == "m" else 1.0)
+    cos, sin = math.cos(p.yaw), math.sin(p.yaw)
+    ends = [g.uv(p.x + x * along * cos + z * p.deep * sin, p.y + x * along * sin - z * p.deep * cos) for x in (lo[0], hi[0]) for z in (lo[2], hi[2])]
+    us, vs = [end[0] for end in ends], [end[1] for end in ends]
+    return (min(us) + max(us)) / 2.0, (min(vs) + max(vs)) / 2.0, (max(vs) - min(vs)) / 2.0
+
+
+def bodies(g, ps):
+    return np.array([body(g, p) for p in ps], float).reshape(-1, 3).T
+
+
 def line_spans(g, cols, curve):
     """The spans of a line across the side (`curve`: v at each piece's u) that the closing pieces cover: a round piece by its footprint's chord
-    on the line, a linear one wholly where the line passes ON_LINE of it."""
+    on the line, a linear one wholly where the line passes ON_LINE of its body (body(): a house reaches from its back to its front)."""
     keep, ar, wr, lin = cols
     if not keep:
         return []
-    u, v = g.uv(np.array([p.x for p in keep]), np.array([p.y for p in keep]))
-    dv = np.abs(v - curve(u))
+    u, v, deep = bodies(g, keep)
+    dv = np.maximum(0.0, np.abs(v - curve(u)) - deep)
     half = np.where(lin, np.where(dv <= ON_LINE, ar, 0.0), ar * np.sqrt(np.clip(1.0 - (dv / wr) ** 2, 0.0, 1.0)))
     return [(float(a - h), float(a + h)) for a, h in zip(u, half) if h > 0.05]
 
@@ -79,17 +96,17 @@ def graph(g, cols, land, exempt, k=1.0):
     keep, ar, wr, lin = cols
     gap = gap_rule.GAP_MOST * k
     if keep:
-        pu, pv = g.uv(np.array([p.x for p in keep]), np.array([p.y for p in keep]))
+        pu, pv, deep = bodies(g, keep)
         half, rad = np.where(lin, ar, 0.0), np.where(lin, THIN, wr)
     else:
-        pu = pv = half = rad = np.zeros(0)
+        pu = pv = deep = half = rad = np.zeros(0)
     spans = list(land) + list(exempt)
     a0 = np.concatenate([pu - half - rad, [s[0] for s in spans]])
     a1 = np.concatenate([pu + half + rad, [s[1] for s in spans]])
     n, m = len(pu), len(a0)
     du = np.maximum(0.0, np.abs(pu[:, None] - pu[None, :]) - half[:, None] - half[None, :])
     dist = np.full((m, m), np.inf)
-    dist[:n, :n] = np.hypot(du, pv[:, None] - pv[None, :]) - rad[:, None] - rad[None, :]
+    dist[:n, :n] = np.hypot(du, np.maximum(0.0, np.abs(pv[:, None] - pv[None, :]) - deep[:, None] - deep[None, :])) - rad[:, None] - rad[None, :]
     span_d = np.maximum(a0[None, :] - a1[:, None], a0[:, None] - a1[None, :])
     dist[:, n:] = span_d[:, n:]
     dist[n:, :] = span_d[n:, :]
@@ -100,13 +117,13 @@ def graph(g, cols, land, exempt, k=1.0):
         if (more == reach).all():
             break
         reach = more
-    return pu, pv, half, rad, a0, a1, n, dist, reach
+    return pu, pv, half, rad, a0, a1, n, dist, reach, deep
 
 
 def barrier(g, cols, land, exempt, k=1.0):
     """(closed, reach): whether the closing pieces (with the land's and the exempt spans, each across the whole band) make one barrier from end
     to end of the side, two of them joined where less than GAP_MOST of open ground lies between their footprints (a round piece a disc of its
-    visible radius, a linear one a strip along the side's line) and an end shut where it lies under GAP_MOST from a piece; and how far along the
+    visible radius, a linear one a strip along the side's line, as deep as its body stands across it: body()) and an end shut where it lies under GAP_MOST from a piece; and how far along the
     side the barrier from the first end reaches."""
     a0, a1, reach = (graph(g, cols, land, exempt, k)[i] for i in (4, 5, 8))
     if not len(a0):
@@ -169,7 +186,7 @@ def bridge(g, cols, land, exempt, hops=12):
 
 def hop(g, cols, land, exempt):
     """One hop of bridge()."""
-    pu, pv, half, rad, a0, a1, n, dist, reach = graph(g, cols, land, exempt)
+    pu, pv, half, rad, a0, a1, n, dist, reach, deep = graph(g, cols, land, exempt)
     far = float(a1[reach].max()) if reach.any() else 0.0
     best = (g.L - far, None, None)
     for i in np.nonzero(reach)[0]:
@@ -183,7 +200,8 @@ def hop(g, cols, land, exempt):
         if node >= n:
             return (a0[node] if toward is None or toward[0] < a0[node] else a1[node], toward[1] if toward is not None else g.centre(0.0))
         u = min(max(toward[0], pu[node] - half[node]), pu[node] + half[node]) if toward is not None else pu[node]
-        return (u, pv[node])
+        v = min(max(toward[1], pv[node] - deep[node]), pv[node] + deep[node]) if toward is not None else pv[node]
+        return (u, v)
     if i is None:
         far_i = int(np.argmax(np.where(reach, a1, -np.inf))) if reach.any() else None
         p = point(far_i, None) if far_i is not None else (0.0, g.centre(0.0))
@@ -197,20 +215,21 @@ def hop(g, cols, land, exempt):
     return [(p[0] + (q[0] - p[0]) * (t + 0.5) / steps, p[1] + (q[1] - p[1]) * (t + 0.5) / steps) for t in range(steps)]
 
 
-def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, whole=False):
+def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, whole=False, band=None):
     """(free, bridge, widest) of a side as T0 fills it: the free spans of the pieces' shadow on its line (blocking_spans()); with `kind`, FIX.496b:
     where the shadow closes but the closing pieces make no barrier (a scatter staggered in depth), the course line's gaps of GAP_MOST or more
-    (`kind`'s line: side_pieces.line()), or where there are none the points to bridge the break (bridge()); and the widest gap as the census
+    (`kind`'s line: side_pieces.line(), on `band` where the closing course stands behind the side's own: side_rise.behind()), or where there are none the points to bridge the break (bridge()); and the widest gap as the census
     measures it."""
     us = np.arange(0.25, g.L, 0.5)
     vs = np.arange(g.lo, g.hi + 0.01, 0.5)
-    land = gap_rule.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if len(vs) > 1 else []
+    land = [] if len(vs) < 2 else gap_rule.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if g.floor is None \
+        else side_rim.land_over(ground, g.xy, us, vs, g.floor)
     ex = exempt_spans(g, ways) + list(extra)
-    free = gap_rule.gaps(sp.blocking_spans(ps), 0.0, g.L, land, ex)
-    cols = with_ways(g, closing(sp, ps), ways)
+    free = gap_rule.gaps(sp.blocking_spans(ps, floor=g.floor), 0.0, g.L, land, ex)
+    cols = with_ways(g, closing(sp, ps, floor=g.floor), ways)
     if kind is None or gap_rule.widest(free) >= gap_rule.GAP_MOST or barrier(g, cols := cols if whole else with_water(g, cols, ground), land, ex)[0]:
         return free, [], gap_rule.widest(free)
-    line = [(a, b) for a, b in gap_rule.gaps(line_spans(g, cols, course_curve(g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, ex) if b - a >= gap_rule.GAP_MOST]
+    line = [(a, b) for a, b in gap_rule.gaps(line_spans(g, cols, course_curve(band or g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, ex) if b - a >= gap_rule.GAP_MOST]
     if line and not bridge_first:
         return line, [], gap_rule.widest(line)
     return line, bridge(g, cols, land, ex), max(gap_rule.GAP_MOST, gap_rule.widest(line))
@@ -244,7 +263,7 @@ def open_gaps(sp, world, by_key, sides, geos, pieces, ground, index, extra, held
             continue
         k = sp.sm.scale_of(world, e)
         us, vs = np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)
-        land = gap_rule.land_closed(ground, g.xy, us, vs) if len(vs) > 1 else []
+        land = gap_rule.land_closed(ground, g.xy, us, vs, gap_rule.CLOSE_H * k) if len(vs) > 1 else []
         near = sp.corridors_near(index, *sp.box_of(g))
         ex = exempt_spans(g, near) + list(extra.get(key) or ())
         shadow = gap_rule.widest(gap_rule.gaps(sp.blocking_spans(pieces.get(key) or [], k), 0.0, g.L, land, ex))

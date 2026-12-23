@@ -28,14 +28,13 @@ def local_points(laid, rid, points):
 
 def walked(way):
     section = list(way["profile"])
-    course = list(way.get("course") or [])
-    face = way.get("face") or []
-    if len(course) < 2 or len(face) != 2:
+    legs = way.get("legs") or []
+    if len(legs) != 2:
         return section
-    first, last = int(face[0]), int(face[1])
-    if section[first][1] > section[last][1]:
-        course.reverse()
-    return section[:first] + course + section[last + 1:]
+    route = list(legs[0]) + list(way["course"][1:-1]) + list(reversed(legs[1]))
+    if section[int(way["face"][0])][1] > section[int(way["face"][1])][1]:
+        route.reverse()
+    return route
 
 
 def ground_route(laid, rid, way):
@@ -82,7 +81,7 @@ def ground_support(laid, rid, way):
         if "deck_ladder" in way:
             ladder = way["deck_ladder"]
             found["pier"] = bool(ladder["pier"])
-            found["line"] = [_plain(head), _plain(ladder["foot"])]
+            found["line"] = [_plain(head), _plain(ladder.get("base", ladder["foot"]))]
             deck_middle = v.mul(middle_of(laid, str(ladder["deck"])), CELL)
             found["deck"] = [snapped(deck_middle[0], 0.01), snapped(deck_middle[1], 0.01)]
         return found

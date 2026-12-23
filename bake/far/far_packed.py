@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import time
+import zlib
+
 import numpy as np
 
 from bake.shared import bc3
 from bake.far import far_levels_file as flf
-from bake.shared import tile_pieces
+from bake.shared import piece_runner, tile_pieces
 from bake.shared.tile_pieces import digest_of
 
 PACKED = "far_packed"
@@ -47,16 +50,23 @@ def pack_step(levels, drawn, store=None, say=print):
     names = {key: flf.tile_name(key) for key in keys}
     record = tile_pieces.TileRecords(PACKED, store=store)
     try:
+        started = time.monotonic()
+        digests = piece_runner.compute(PACKED, keys, lambda key: digest_of(zlib.decompress(drawn[key])))
         dirty = record.plan([names[k] for k in keys], ctx={"encoder": "%s %d" % (bc3.NAME, bc3.VERSION), "format": flf.VERSION, "mips": MIP_RULE},
-                            tile_in={names[k]: {"drawn": digest_of(drawn[k])} for k in keys})
+                            tile_in={names[k]: {"drawn": digests[k]} for k in keys})
         kept = record.kept_bytes([names[k] for k in keys if names[k] not in dirty])
         todo = [k for k in keys if names[k] not in kept]
-        blobs = {k: pack_drawn(levels[k[0]], drawn[k]) for k in todo}
+        say("  far levels: %d drawn tiles compared in %.1f s on %d workers" % (len(keys), time.monotonic() - started, piece_runner.RUNS[-1][2]))
+        started = time.monotonic()
+        blobs = piece_runner.compute(PACKED, todo, lambda key: pack_drawn(levels[key[0]], zlib.decompress(drawn[key])))
+        say("  far levels: %d of %d tiles packed in %.1f s on %d workers" % (len(todo), len(keys), time.monotonic() - started, piece_runner.RUNS[-1][2]))
         replayed = [k for k in keys if k not in blobs]
         say("  far levels (pieces, %s): %s" % (PACKED, tile_pieces.summary(record, {names[k] for k in todo}, replayed)))
         outcomes = {names[k]: blobs[k] for k in todo}
-        outcomes.update({names[k]: None if record.source == PACKED else kept[names[k]] for k in replayed})
+        outcomes.update({names[k]: None for k in replayed})
+        started = time.monotonic()
         record.finish(outcomes)
+        say("  far levels: %d packed tiles kept in the store in %.1f s" % (len(todo), time.monotonic() - started))
         blobs.update({k: kept[names[k]] for k in replayed})
         return blobs
     finally:

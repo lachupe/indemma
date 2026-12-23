@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import collections
+import functools
+import gzip
+import json
+import os
+import sys
+
+sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
+
+import house_census  # noqa: E402
+
+from bake.inputs import hand_layers  # noqa: E402
+from bake.room_rules.side_records.kit_house import RUIN_NAMES  # noqa: E402
+from bake.shared import game_file  # noqa: E402
+from bake.shared import paths as store_paths
+from bake.tools import place_walls_census as walls  # noqa: E402
+
+ROOT = store_paths.ROOT
+
+KIT, OLD, MODEL, STAYS = "kit", "old", "model", "stays"
+DRAWERS = {
+    "kit_crown": (KIT, "HouseKitCrown.build over a plot"),
+    "kit_portal": (KIT, "HouseKitCrown.build_portal, one building in the land or a city's miniature"),
+    "kit_street": (KIT, "HouseKitCrown.stand_house, sealed houses of the ring, plots and lanes"),
+    "standing": (KIT, "sentry_box.gd, a hand-built house of boxes"),
+    "roof_older": (OLD, "MapRoof lids over wall-kit rooms (Kenney, elven, stone)"),
+    "hobbit_hill": (OLD, "Smial and SmialModel in place"),
+    "icon_code": (OLD, "PortalIcon house, hut, cabin and town shapes built in code"),
+    "icon_hobbit": (OLD, "PortalIcon hobbit homes without a named model"),
+    "legend_home": (OLD, "LegendHouse, wall-kit walls under an older lid"),
+    "rooms_small": (OLD, "a building's rooms drawn small in place, without a roof"),
+    "roof_model": (MODEL, "a whole named model over the rooms (MapRoof.build_turf_model)"),
+    "icon_model": (MODEL, "a whole model at the way in (PortalIcon.build_model, build_entrance)"),
+    "row_model": (MODEL, "rows and lone houses beside the way (side_houses, props)"),
+    "roof_stays": (STAYS, "orcish and troll places, forts, crypts, trees, tents under a lid"),
+    "icon_stays": (STAYS, "the same at a way in"),
+}
+STAY_KINDS = {"tower", "crypt", "tree home", "hive", "tent", "dugout"}
+STAY_PEOPLE = {"orcish", "orc", "trollish"}
+BUILDING_ICONS = {"house", "hut", "chapel", "town", "village"}
+FORT_ICONS = {"tower", "dark_tower"}
+CONTAINERS = {"town", "village"}
+HOUSE_PROPS = {"house", "hut", "barn", "stable"}
+BATTLEMENT = ("battlement", "parapet", "crenel")
+
+
+
+def dict_rows(table, only=None):
+    starts, held = table["starts"], table["bytes"]
+    return {key: game_file.decode(held[starts[at]:starts[at + 1]]) for key, at in table["index"].items() if only is None or key in only}
+
+
+class Baked:
+    def __init__(self, root=ROOT):
+        world = os.path.join(root, "data", "world")
+        self.kit = kit = os.path.join(root, "data", "house_kit")
+        self.rooms = self.read(os.path.join(world, "rooms.json.gz"))["rooms"]
+        edges = self.read(os.path.join(world, "edges.json.gz"))
+        self.edges = edges["edges"]
+        self.plot_rooms = {room for plot in edges.get("plots", ()) for room in plot["rooms"]}
+        seats = self.read(os.path.join(world, "mouth_seats.json"))
+        self.fronts, self.entrances = seats["buildings"], seats["entrances"]
+        tables = game_file.read_file(os.path.join(world, "layout.var"))["tables"]
+        kept = dict_rows(tables["fields"], {"layout/buildings", "layout/frames", "layout/doors", "layout/space_facts", "layout/rects"})
+        value = {name: next(iter(row.values())) for name, row in kept.items()}
+        ids = {str(value[name]["@"]) for name in ("layout/frames", "layout/doors", "layout/rects")}
+        objects = dict_rows(tables["objects"], ids)
+        self.clusters = value["layout/buildings"]["clusters"]
+        self.facts = value["layout/space_facts"]
+        frames = objects[str(value["layout/frames"]["@"])]
+        self.spaces, self.frame_of = frames["spaces"], frames["frame_of"]
+        self.ways = objects[str(value["layout/doors"]["@"])]["front_ways"]
+        self.drawn_in = objects[str(value["layout/rects"]["@"])]["realised"]
+        self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
+        self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
+        self.outer = self.read(os.path.join(kit, "outer_crowns.json"))["spaces"]
+        self.settlements = {row["space"] for row in hand_layers.gems() if row.get("settlement")}
+        self.plots = self.read(os.path.join(kit, "street_plots.json"))
+        self.lanes = self.read(os.path.join(kit, "street_widths.json"))
+        self.standing = self.read(os.path.join(kit, "standing.json"))
+        head, record = walls.read_pieces(os.path.join(world, "side_pieces.bin"))
+        self.ring = head["ring_houses"]
+        self.pieces = collections.Counter(str(head["meshes"][at]) for at in record["mesh"])
+
+    @functools.cached_property
+    def lids(self):
+        return self.read(os.path.join(self.kit, "elven_roofs.json"))["roofs"]
+
+    @functools.cached_property
+    def houses(self):
+        return self.read(os.path.join(self.kit, "elven_roofs.json"))["houses"]
+
+    @functools.cached_property
+    def walls(self):
+        return self.read(os.path.join(self.kit, "elven_roofs.json")).get("walls", {})
+
+    @staticmethod
+    def read(path):
+        with (gzip.open(path, "rt", encoding="utf-8") if path.endswith(".gz") else open(path, encoding="utf-8")) as handle:
+            return json.load(handle)
+
+    def words(self, room):
+        name, _, description = self.rooms[room]["text"].partition(" . ")
+        return name, description
+
+
+def building_type(world, rooms):
+    words = [world.words(room) for room in rooms if room in world.rooms]
+    named = house_census.kind_of([name for name, _ in words], [])
+    return named if named != "other" else house_census.kind_of([], [text for _, text in words])
+
+
+def named_type(world, rooms):
+    return house_census.kind_of([world.words(room)[0] for room in rooms if room in world.rooms], [])
+
+
+def ruined(world, rooms):
+    return any(word in world.words(room)[0].split() for room in rooms if room in world.rooms for word in RUIN_NAMES)
+
+
+FAMILIES = {
+    "roofs": ("kit_crown", "roof_older", "hobbit_hill", "roof_model", "roof_stays"),
+    "ways in": ("kit_portal", "icon_code", "icon_hobbit", "legend_home", "rooms_small", "icon_model", "icon_stays"),
+    "streets": ("kit_street", "standing", "row_model"),
+}
+
+
+def drawn(cluster):
+    capped = cluster.get("capped") or []
+    return bool((cluster["roof"].get("house") or {}).get("model")) or len(capped) < len(cluster["cells"]) or not all(capped)
+
+
+def lidded(cluster, lids):
+    capped = cluster.get("capped") or []
+    under_sky = [room for i, room in enumerate(cluster["rooms"]) if i >= len(capped) or not capped[i]]
+    return bool(under_sky) and all(room in lids for room in under_sky)
+
+
+def row(drawer, place, rooms, world, people, frame, cells=0, reason=""):
+    return {"reason": reason, "drawer": drawer, "place": place, "rooms": rooms, "people": people or "unknown", "frame": str(frame), "type": building_type(world, rooms),
+            "ruined": ruined(world, rooms), "cells": cells or len(rooms)}
+
+
+def roofs(world):
+    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
+    planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
+    found = []
+    for key, cluster in world.clusters.items():
+        if not drawn(cluster):
+            continue
+        members = list(dict.fromkeys(cluster["rooms"]))
+        roof = cluster["roof"]
+        people = roof["culture_around"]
+        frame = world.frame_of.get(key, "")
+        for drawer, rooms in split(world, members, roof, people, kit | set(members) if lidded(cluster, world.lids) else kit, planned):
+            sites = {cell for room, cell in zip(cluster["rooms"], cluster["cells"], strict=False) if room in rooms}
+            found.append(row(drawer, rooms[0], rooms, world, people, frame, len(sites), stay_reason(world, "", rooms, people) if drawer == "roof_stays" else ""))
+    return found
+
+
+def split(world, members, roof, people, kit, planned):
+    owned = [room for room in members if room in kit]
+    rest = [room for room in members if room not in kit]
+    if owned:
+        yield "kit_crown", owned
+    if not rest:
+        return
+    if (roof.get("house") or {}).get("model"):
+        yield "roof_model", rest
+    elif roof["smial"]:
+        yield "hobbit_hill", rest
+    elif not planned.issuperset(rest) and stay_reason(world, "", rest, people):
+        yield "roof_stays", rest
+    else:
+        yield "roof_older", rest
+
+
+def icons(world):
+    found = []
+    for space, record in world.spaces.items():
+        way = world.ways.get(space) or {}
+        rooms = [str(room) for room in record.get("claimed") or []] or [str(room) for room in record.get("members") or []]
+        front = [str(way["to"])] if str(way.get("to", "")) in world.rooms else rooms[:1]
+        facts = world.facts.get(space) or {}
+        people = world.rooms[front[0]]["people"] if front and front[0] in world.rooms else ""
+        inside = [room for room in rooms if room in world.rooms and world.rooms[room]["sky"] == "roofed"]
+        drawer = icon_drawer(world, space, record, way, front, facts, people)
+        if drawer:
+            held = front if record.get("icon") in CONTAINERS else inside or front
+            reason = stay_reason(world, str(record.get("icon")), front, people) if drawer == "icon_stays" else ""
+            found.append(row(drawer, space, held, world, people, record.get("parent", ""), reason=reason))
+    return found
+
+
+def icon_drawer(world, space, record, way, front, facts, people):
+    display, icon = str(record.get("display")), str(record.get("icon"))
+    if display == "hidden" or not front or str(record.get("outside", "")) == "none":
+        return ""
+    if display == "legendhome":
+        return "legend_home" if facts.get("lh") else ""
+    if way.get("dir") in ("up", "down"):
+        return ""
+    if space in world.outer or space in world.settlements:
+        return "kit_portal"
+    if icon not in BUILDING_ICONS | FORT_ICONS:
+        return ""
+    if display == "miniature":
+        if record.get("model"):
+            return "icon_model"
+        if icon in CONTAINERS:
+            return ""
+        return "icon_stays" if stay_reason(world, icon, front, people) else "rooms_small"
+    key = "%s:%s" % (way.get("room", ""), way.get("dir", ""))
+    model = record.get("model") if record.get("model") != "built" else ""
+    if model or (world.fronts.get(key) or {}).get("model"):
+        return "icon_model"
+    if facts.get("sm") or facts.get("hm"):
+        return "icon_hobbit"
+    if world.entrances.get(key):
+        return "icon_model"
+    return "icon_stays" if stay_reason(world, icon, front, people) else "icon_code"
+
+
+def stay_reason(world, icon, rooms, people):
+    kind = named_type(world, rooms)
+    return "people: " + people if people in STAY_PEOPLE else "drawn as: " + icon if icon in FORT_ICONS else "named: " + kind if kind in STAY_KINDS else ""
+
+
+def streets(world):
+    found = [{"drawer": "kit_street", "place": key} for key in list(world.ring) + list(world.plots)]
+    found += [{"drawer": "kit_street", "place": room + ":" + side} for room, lane in world.lanes.items() for side in lane.get("fronts") or {}]
+    found += [{"drawer": "standing", "place": path} for path in world.standing]
+    for room, facts in world.rooms.items():
+        for prop in facts["look"].get("baked_props") or []:
+            if str(prop["prop"]).split(":")[0].split("@")[0] in HOUSE_PROPS:
+                found.append({"drawer": "row_model", "place": "%s:%s" % (room, prop["prop"])})
+    for mesh, count in world.pieces.items():
+        if mesh.startswith("kit:town/meshy-"):
+            found += [{"drawer": "row_model", "place": "%s#%d" % (mesh, at)} for at in range(count)]
+    return [dict(row, reason="", rooms=[], people="", frame="", type="", ruined=False, cells=0) for row in found]
+
+
+def wall_kits(world):
+    faces = collections.defaultdict(collections.Counter)
+    for edge in world.edges:
+        for end, facts in (("a", edge.get("kit_a")), ("b", edge.get("kit_b"))):
+            room = edge.get(end)
+            if facts and room in world.rooms and world.rooms[room]["sky"] == "roofed":
+                faces[room][str(facts.get("kit") or facts.get("masonry") or "")] += 1
+    return collections.Counter(count.most_common(1)[0][0] for count in faces.values())
+
+
+def census(world):
+    return roofs(world) + icons(world) + streets(world)
+
+
+def totals(rows):
+    table = {name: {"places": 0, "rooms": 0} for name in DRAWERS}
+    for each in rows:
+        table[each["drawer"]]["places"] += 1
+        table[each["drawer"]]["rooms"] += len(each["rooms"])
+    return table
+
+
+def shares(rows):
+    found = {}
+    for family, drawers in FAMILIES.items():
+        counts = collections.Counter(DRAWERS[each["drawer"]][0] for each in rows if each["drawer"] in drawers)
+        every = sum(counts.values()) or 1
+        found[family] = {"old": 100.0 * counts[OLD] / every, "old_and_stays": 100.0 * (counts[OLD] + counts[STAYS]) / every}
+    return found
+
+
+def rooms_on(rows):
+    found = {}
+    for family, drawers in FAMILIES.items():
+        for status in (OLD, STAYS):
+            rooms = {room for each in rows if each["drawer"] in drawers and DRAWERS[each["drawer"]][0] == status for room in each["rooms"]}
+            if rooms:
+                found["%s, %s" % (family, status)] = rooms
+    return found
+
+
+def spans(rooms):
+    runs = []
+    for number in sorted(map(int, rooms)):
+        if runs and runs[-1][1] == number - 1:
+            runs[-1][1] = number
+        else:
+            runs.append([number, number])
+    return " ".join("%d" % low if low == high else "%d-%d" % (low, high) for low, high in runs)
+
+
+def spanned(text):
+    ends = [(run.split("-")[0], run.split("-")[-1]) for run in text.split()]
+    return {str(number) for low, high in ends for number in range(int(low), int(high) + 1)}
+
+
+def risen(now, record):
+    known = spanned(record["map"])
+    held = {name: spanned(text) for name, text in record["rooms"].items()}
+    allowed = {name: rooms | held.get(name.replace(STAYS, OLD), set()) for name, rooms in held.items()}
+    return {name: sorted((rooms & known) - allowed.get(name, set()), key=int) for name, rooms in now.items() if (rooms & known) - allowed.get(name, set())}
+
+
+def roofed_off_kit(world):
+    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
+    kit |= {room for space in world.outer.values() if space.get("way") for room in space["rooms"]}
+    return sorted((room for room, facts in world.rooms.items() if facts["sky"] == "roofed" and room not in kit), key=int)
+
+
+def wanted_types(world, rows):
+    houses = [each for each in rows if each["rooms"] and DRAWERS[each["drawer"]][0] in (OLD, MODEL)]
+    tops = [room for room, facts in world.rooms.items() if facts["sky"] == "open" and any(word in facts["text"] for word in BATTLEMENT)]
+    return {
+        "ruined house": [each["place"] for each in houses if each["ruined"]],
+        "barn, stable, farm": [each["place"] for each in houses if named_type(world, each["rooms"]) == "farm"],
+        "house of several rooms": [each["place"] for each in houses if len(each["rooms"]) > 1],
+        "one room of several cells": [each["place"] for each in houses if each["drawer"].startswith(("roof", "hobbit")) and len(each["rooms"]) == 1
+                                      and each["cells"] > 1],
+        "battlement top named in the words": sorted(tops, key=int),
+    }
+
+
+def report(world, rows):
+    lines = ["drawer         status  places  rooms  draws"]
+    for name, count in totals(rows).items():
+        lines.append("%-14s %-6s %7d %6d  %s" % (name, DRAWERS[name][0], count["places"], count["rooms"], DRAWERS[name][1]))
+    lines.append("roofed rooms: %d, off the kit: %d" % (sum(facts["sky"] == "roofed" for facts in world.rooms.values()), len(roofed_off_kit(world))))
+    lines.append("wall kit of roofed rooms: " + ", ".join("%s %d" % item for item in wall_kits(world).most_common()))
+    for family, share in shares(rows).items():
+        lines.append("%s: old %.1f percent, old and stays %.1f percent" % (family, share["old"], share["old_and_stays"]))
+    reasons = collections.Counter(each["reason"] for each in rows if DRAWERS[each["drawer"]][0] == STAYS)
+    lines.append("stays because: " + ", ".join("%s %d" % item for item in reasons.most_common()))
+    for name in ("people", "type", "frame"):
+        for status in (OLD, MODEL):
+            count = collections.Counter(each[name] for each in rows if DRAWERS[each["drawer"]][0] == status and each["rooms"])
+            lines.append("%s, %s places: %s" % (status, name, ", ".join("%s %d" % (key or "the land", n) for key, n in count.most_common(16))))
+    for name, places in wanted_types(world, rows).items():
+        lines.append("%s: %d (%s)" % (name, len(places), ", ".join(places[:8])))
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Which code draws each house of the baked world, by rooms and places")
+    parser.add_argument("--root", default=ROOT)
+    parser.add_argument("--json", metavar="FILE", help="write every row")
+    args = parser.parse_args()
+    world = Baked(args.root)
+    rows = census(world)
+    print(report(world, rows))
+    if args.json:
+        with open(args.json, "w", encoding="utf-8") as handle:
+            json.dump(rows, handle, indent=1)
+
+
+if __name__ == "__main__":
+    main()

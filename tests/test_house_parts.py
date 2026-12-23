@@ -1,0 +1,107 @@
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from tools.house_lab import part_mesh
+
+ROOT = Path(__file__).resolve().parents[1]
+TABLE = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))
+MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
+FOLDER = ROOT / TABLE["folder"].removeprefix("res://")
+NAMES = {"body", "trim", "accent"}
+CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "door_leaf": 600, "door_leaf_wide": 600,
+        "chimney": 700, "inn_sign": 850, "eave_run": 500, "eave_corner": 250, "ridge_run": 300, "hip_run": 200, "valley_run": 200, "verge_run": 250,
+        "verge_foot_left": 250, "verge_foot_right": 250, "spire": 200, "gable_light": 500}
+
+
+def files_of(name: str, spec: dict) -> list[str]:
+    return spec["files"] if "files" in spec else [spec[key] for key in ("head", "course", "foot")]
+
+
+def slots() -> dict:
+    return {**TABLE["bays"]["slots"], **TABLE["pieces"], **TABLE["stacks"]}
+
+
+class HouseParts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.meshes = {file: part_mesh.read(FOLDER / f"{file}.glb") for name, spec in slots().items() for file in files_of(name, spec)}
+
+    def test_each_slot_names_its_surfaces(self):
+        for name, spec in slots().items():
+            for file in files_of(name, spec):
+                found = {each["surface"] for each in self.meshes[file]}
+                self.assertLessEqual(found, NAMES, file)
+                if "surfaces" in spec:
+                    self.assertLessEqual(found - ({"accent"} if name in TABLE["pieces"] else set()), set(spec["surfaces"]), file)
+                else:
+                    self.assertEqual(found, {"body"}, file)
+            for finish in spec.get("surfaces", {}).values():
+                if isinstance(finish, dict):
+                    self.assertIn(finish["material"], MATERIALS)
+
+    def test_meshes_are_closed_outward_and_within_their_cap(self):
+        for name, spec in slots().items():
+            for file in files_of(name, spec):
+                mesh = self.meshes[file]
+                self.assertEqual(part_mesh.open_edges(mesh), 0, file)
+                self.assertEqual(part_mesh.turned_away(mesh), 0, file)
+                self.assertLessEqual(part_mesh.triangles(mesh), CAPS[name], file)
+                for each in mesh:
+                    self.assertTrue(np.allclose(np.linalg.norm(each["normals"], axis=1), 1.0, atol=1e-3), file)
+                    self.assertTrue(np.isfinite(each["coords"]).all(), file)
+
+    def test_bars_and_leaves_fill_the_box_they_are_stretched_from(self):
+        for name in ("beam", "post", "door_leaf", "door_leaf_wide"):
+            spec = TABLE["pieces"][name]
+            for file in spec["files"]:
+                low, high = part_mesh.bounds(self.meshes[file])
+                made = np.array(spec["made"])
+                self.assertTrue(np.allclose((low + high)[:2] / 2, 0.0, atol=0.01), file)
+                self.assertTrue(np.allclose((high - low)[:2], made[:2], atol=0.02), file)
+
+    def test_openings_leave_their_clear_middle_free(self):
+        slot = TABLE["bays"]["slots"]["door"]
+        for each in self.meshes[slot["files"][0]]:
+            for corner in each["vertices"]:
+                inside = abs(corner[0]) < slot["made"][0] / 2 - slot["hold"][0] and abs(corner[1]) < slot["made"][1] / 2 - slot["hold"][1]
+                self.assertFalse(inside, tuple(corner))
+
+    def test_doors_start_on_the_floor_line(self):
+        for spec in [TABLE["bays"]["slots"]["door"], TABLE["pieces"]["door_leaf"], TABLE["pieces"]["door_leaf_wide"]]:
+            for file in spec["files"]:
+                low, _ = part_mesh.bounds(self.meshes[file])
+                self.assertAlmostEqual(float(low[1]), -spec["made"][1] / 2, places=5, msg=file)
+
+    def test_a_stack_joins_its_courses(self):
+        for name, spec in TABLE["stacks"].items():
+            low, high = part_mesh.bounds(self.meshes[spec["course"]])
+            self.assertAlmostEqual(float(high[1] - low[1]), spec["rise"], places=4, msg=name)
+            self.assertAlmostEqual(float(part_mesh.bounds(self.meshes[spec["foot"]])[0][1]), -spec["root"], places=4, msg=name)
+
+    def test_a_middle_level_drops_small_parts_only(self):
+        for name, spec in slots().items():
+            for file in files_of(name, spec):
+                every = part_mesh.triangles(self.meshes[file])
+                bold = part_mesh.bold(self.meshes[file])
+                self.assertTrue(bold == every or every * 0.3 <= bold <= every * 0.75, "%s: %d of %d" % (file, bold, every))
+
+    def test_the_held_ends_leave_a_middle_to_stretch(self):
+        for name, spec in {**TABLE["bays"]["slots"], **TABLE["pieces"]}.items():
+            for made, hold in zip(spec["made"], spec["hold"], strict=False):
+                self.assertGreater(made / 2, hold, name)
+
+    def test_each_accepted_size_outgrows_the_held_ends(self):
+        for name, spec in TABLE["pieces"].items():
+            least = [low + 2 * spec.get("grow", 0) * (axis != 1) for axis, low in enumerate(spec["size"][0])]
+            for deep in list(spec.get("deep", {}).values()) or [None]:
+                want = least[:2] + [deep if deep is not None else max(least[2], 0.04)]
+                self.assertTrue(all(w >= 2 * h - 1e-9 for w, h in zip(want, spec["hold"], strict=False)), name)
+
+
+if __name__ == "__main__":
+    unittest.main()

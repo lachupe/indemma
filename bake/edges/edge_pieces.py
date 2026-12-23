@@ -15,7 +15,7 @@ never a bare map id; the VALUES keep the map ids the file holds (a, b, key, far,
 | world_moved | `K(room)`                                            | `world[room]`                                 |
 | model       | `K(room)`                                            | `models[room]`                                |
 | edge_land   | the edge's piece key                                 | `land_if[edge key]`: the record under each land answer (FEAT.517) |
-| edge_table  | order / kit_table / models_inside / houses / shells / unplaced / meta | edge piece keys in the table's order (D7) / ... / {schema, rooms, sides_schema} |
+| edge_table  | order / kit_table / models_inside / houses / plots / shells / unplaced / meta | edge piece keys in the table's order (D7) / ... / {schema, rooms, sides_schema} |
 `counts` is no piece: join() counts the edges by kind. The file's text is json.dumps(sort_keys, no spaces, UTF-8): every dict of the
 table is sorted by Godot's encoder too, and the one list whose order is the table's own (`edges`) is the `order` piece.
 """
@@ -29,7 +29,7 @@ SCHEMA = 2
 TABLE = "edge_table"
 LAND = "edge_land"
 KINDS = ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", LAND, TABLE)
-SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "exit_doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "houses", "shells", "sides",
+SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "exit_doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "houses", "plots", "shells", "sides",
             "land_if")
 
 
@@ -110,6 +110,7 @@ def split(table, keys):
     put(TABLE, "kit_table", table["kit_table"])
     put(TABLE, "models_inside", table["models_inside"])
     put(TABLE, "houses", table["houses"])
+    put(TABLE, "plots", table["plots"])
     put(TABLE, "shells", table["shells"])
     put(TABLE, "unplaced", table["unplaced"])
     put(TABLE, "meta", {"schema": table["schema"], "rooms": table["rooms"], "sides_schema": table["sides"]["schema"]})
@@ -152,7 +153,7 @@ def table_of(pieces, keys):
             "exit_doors": exit_doors, "unplaced": table["unplaced"], "kit_table": table["kit_table"], "frames": dict(by["frame"]),
             "world": {room_of(k): v for k, v in by["world_moved"].items()},
             "models": {room_of(k): v for k, v in by["model"].items()}, "models_inside": table["models_inside"],
-            "houses": table["houses"], "shells": table["shells"], "sides": {"schema": meta["sides_schema"], "rows": rows}, "land_if": land_if}
+            "houses": table["houses"], "plots": table["plots"], "shells": table["shells"], "sides": {"schema": meta["sides_schema"], "rows": rows}, "land_if": land_if}
 
 
 def text(table):

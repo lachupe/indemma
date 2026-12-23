@@ -12,7 +12,7 @@ OUTPUTS  every file a bake writes into its out folder, with where it is kept (`w
 
 A bake writes OUT/manifest.json (write()): every input's sha256, the knobs seen, every output's sha256 and bytes; the release's (step 9)
 also each release step's record of the code it ran (ADR 0355). bake/needs.py holds it against the tree (the one NEEDS BAKE answer). Consumers: the quick tile cache (surface_tile), the surface and stamp resume
-(surface_resume), the Arda cache (arda_cache), gate_auto.kind_of, store_check's world pack, height_quick_world.sh's stamp,
+(surface_resume), the Arda cache (arda_cache), gate_auto.kind_of, store_check's world pack, bake_inputs.py stamp,
 and bake/needs.py, the one NEEDS BAKE answer."""
 from __future__ import annotations
 
@@ -41,12 +41,6 @@ NO_BYTES = step_rows.runner(_DECLARED)
 _CODES = step_rows.codes(_DECLARED)
 CODE = {name: tuple(record["python"]) for name, record in _CODES.items()}
 CODE_STOP = {name: tuple(record.get("stop", ())) + ("bake.needs",) + NO_BYTES for name, record in _CODES.items()}
-GODOT_CODE = {
-    "far_tiles": ("bake/steps/far_tiles.gd",),
-    "far_rasters_produce": ("bake/steps/far_rasters.gd",),
-    "room_tiles_produce": ("bake/room_tiles/produce.gd",),
-}
-
 STOP = ("bake.needs",) + NO_BYTES
 BAKE_TOOLS = "bake/tools/"
 
@@ -228,11 +222,11 @@ KNOBS = (
     "PF_WORD_CLIFFS",
     "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_CALL_CACHE",
     "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_JOIN_CASE",
-    "MUME_CUTS", "BAKE_LOCK", "BAKE_LOCK_HELD", "BAKE_STEP_SCRATCH",
+    "MUME_CUTS", "BAKE_LOCK", "BAKE_LOCK_HELD", "BAKE_STEP_SCRATCH", "BAKE_LOOK_AHEAD",
 )
 RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_ARDA_CACHE",
              "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS", "MUME_BAKE_JOIN_CASE", "BAKE_LOCK", "BAKE_LOCK_HELD",
-             "BAKE_STEP_SCRATCH")
+             "BAKE_STEP_SCRATCH", "BAKE_LOOK_AHEAD")
 
 WAYS_RECORDS = "ways.json.gz"
 OUTPUTS = {
@@ -257,7 +251,6 @@ OUTPUTS = {
     "height.bin": ("world", True),
     "height_fine.bin": ("world", True),
     "heights.json": ("world", True),
-    "ledges.json": ("world", True),
     "front_stairs.json": ("git", True),
     "rooms.json.gz": ("world", True),
     "ways.json.gz": ("world", True),
@@ -551,7 +544,7 @@ def gd_files(*scripts, root=PROJECT):
     limit, sorted (paths under `root`): a class by its class_name (outside comments and strings), an autoload by its name, `extends`
     and preload/load by a res:// literal (a scene or resource by the scripts its `path=` lines name). The autoloads project.godot names
     are entries too (the engine starts them with any script run). This is what the steps run, so a change in it is a change the Godot
-    outputs (settle, census, ledges) may show, so it needs a bake (bake/needs.py). A load by a computed path cannot be followed: tests/test_godot_reach.py
+    outputs may show, so it needs a bake (bake/needs.py). A load by a computed path cannot be followed: tests/test_godot_reach.py
     forbids it in the reach. A data file is never code: the files the reach names under data/ are gd_data()'s."""
     return _gd_reach(scripts, root)[0]
 
@@ -603,10 +596,15 @@ def _gd_reach(scripts, root):
     return sorted(rel for rel in seen if rel not in data), sorted(data)
 
 
+def godot_scripts():
+    """{row: the scripts a Godot step runs, its shaders with their includes} of the rows of STEP_CODE that start Godot."""
+    return {name: row.godot for name, row in STEP_CODE.items() if row.godot}
+
+
 def godot_reach():
-    """Every path under the project whose change can change what the Godot steps write: _godot_step() of GODOT_CODE's scripts and the data
-    files they read (gd_data())."""
-    scripts = sorted({rel for scripts in GODOT_CODE.values() for rel in scripts})
+    """Every path under the project whose change can change what the Godot steps write: _godot_step() of godot_scripts() and the data files
+    they read (gd_data())."""
+    scripts = sorted({rel for named in godot_scripts().values() for rel in named})
     return set(_godot_step(scripts)) | set(gd_data(*scripts))
 
 
@@ -784,8 +782,8 @@ def module_trigger_paths(*entries):
 
 @code_ran.for_caller
 def stamp_code(manifest_path):
-    """What the quick world's stamp (height_quick_world.sh) holds of the code: the Python steps' code keys, and for each Godot step not its
-    script keys but the output it made, as the release's manifest records it (the `arg:settle|census|ledges` input sums of
+    """What bake_inputs.py stamp holds of the code: the Python steps' code keys, and for each Godot step not its
+    script keys but the output it made, as the release's manifest records it (the `arg:settle|census` input sums of
     data/world/manifest.json, `missing` where it has none). Freshness follows the outputs (FIX.358: a Godot change that
     leaves the outputs unchanged stales nothing). The outputs themselves cannot be read without running Godot, which the stamp must
     not do (it is asked before every test run); so the recorded sums stand for them, and a release bake that changes a Godot output
@@ -796,7 +794,7 @@ def stamp_code(manifest_path):
             held = json.load(handle).get("inputs", {})
     except (OSError, ValueError):
         held = {}
-    for name in ("settle", "census", "ledges"):
+    for name in ("settle", "census"):
         keys["godot " + name] = held.get("arg:" + name, "missing")
     return keys
 

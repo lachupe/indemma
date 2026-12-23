@@ -127,6 +127,24 @@ class Tier(unittest.TestCase):
                          "machinery: quick_gate.sh")
         self.assertEqual(preflight.classify("def test_sum(self): self.assertEqual(1 + 1, 2)", names), "no data")
 
+    def test_before_a_bake_every_module_without_a_baked_world_runs(self):
+        wide = set(preflight.modules(names=self.names, bake=True))
+        self.assertLessEqual(set(self.tier), wide)
+        for module, why in preflight.classes(names=self.names).items():
+            with open(os.path.join(ROOT, "tests", module), encoding="utf-8") as handle:
+                world = "# reads: world" in handle.read().splitlines()
+            self.assertFalse(world and module in wide, module)
+            if why == "no data" or (why.startswith("baked: ") and not world):
+                self.assertIn(module, wide)
+
+    def test_no_module_waits_for_a_baked_world_it_never_names(self):
+        self.assertEqual(preflight.declared_in_vain(names=self.names), [], "take `# reads: world` out: the module then runs before the bake")
+        with tempfile.TemporaryDirectory() as folder:
+            for name, body in (("test_reads.py", "PATH = 'data/world/ways.json.gz'\n"), ("test_vain.py", "TOTAL = 2\n")):
+                with open(os.path.join(folder, name), "w", encoding="utf-8") as handle:
+                    handle.write("# reads: world\n" + body)
+            self.assertEqual(preflight.declared_in_vain(folder, self.names), ["test_vain.py"])
+
     def test_the_baked_names_come_from_the_bake_manifest(self):
         from bake.shared import manifest
         self.assertLessEqual(set(manifest.OUTPUTS), set(self.names))
@@ -213,6 +231,47 @@ class DryRun(unittest.TestCase):
         self.assertIn("map-bound", done.stdout)
         self.assertIn("place_by_hand.py check " + spec, done.stdout)
         self.assertEqual(os.listdir(out), [], "a dry run writes nothing")
+
+
+class SpecReports(unittest.TestCase):
+    CLOSING = "stale, lost and clashing lines, exits that do not meet and unbound hand spaces: 0"
+
+    def preflight(self, reports):
+        """(exit code, output) of preflight.sh in a tree of its own where every other part passes and the spec check leaves `reports` {spec: lines}."""
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        files = {"tools/machine.sh": "NICE=0\nPYTHON_JOBS=1\nexport TMPDIR=%s\n" % root,
+                 "tools/py_tests.sh": "#!/bin/sh\necho 'py_tests.sh: 1 modules, 0 failed'\n",
+                 "tools/preflight.py": "import sys\nprint('test_one.py' if sys.argv[1] == 'modules' else 'map-bound: held')\n",
+                 "tools/input_guards.py": "print('input guards: held')\n",
+                 "tools/place_by_hand.py": "import json, sys\nout = sys.argv[-1][len('--logs='):]\nfor name, lines in json.load(open('reports.json')).items():\n"
+                                           "    open('%s/check-%s.log' % (out, name), 'w').write('\\n'.join(lines) + '\\n')\n",
+                 "bake/needs.py": "", "bake/__init__.py": "", "reports.json": json.dumps(reports)}
+        files.update({"%s.json" % name: "{}" for name in reports})
+        for name, text in files.items():
+            path = os.path.join(root, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(text)
+        os.chmod(os.path.join(root, "tools", "py_tests.sh"), 0o755)
+        shutil.copy(os.path.join(ROOT, "tools", "preflight.sh"), os.path.join(root, "tools", "preflight.sh"))
+        done = subprocess.run([os.path.join(root, "tools", "preflight.sh"), "--out=" + os.path.join(root, "out"), *("%s.json" % name for name in reports)],
+                              cwd=root, capture_output=True, text=True, timeout=60)
+        return done.returncode, done.stdout + done.stderr
+
+    def test_a_hand_space_that_binds_no_room_fails_and_is_said_once(self):
+        code, said = self.preflight({"one": [self.CLOSING], "two": [self.CLOSING]})
+        self.assertEqual(code, 0, said)
+        gone = "UNBOUND hand space space:gone"
+        code, said = self.preflight({"one": [gone, self.CLOSING], "two": [gone, self.CLOSING]})
+        self.assertEqual(code, 1, said)
+        self.assertEqual(said.count(gone), 1, said)
+
+    def test_a_stale_line_or_a_report_without_its_closing_line_fails(self):
+        for lines in (["        STALE its frame is gone", self.CLOSING], ["        LOST OR CLASH 1 and 9", self.CLOSING], ["1 A Room"]):
+            code, said = self.preflight({"one": [self.CLOSING], "two": lines})
+            self.assertEqual(code, 1, said)
+            self.assertIn("two.json", said)
 
 
 if __name__ == "__main__":

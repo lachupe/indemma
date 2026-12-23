@@ -18,7 +18,7 @@ RULE = re.compile(r"^\*\*(\d+)\.(\d+) ")
 NAMED = re.compile(r"`(test_\w+)((?:\.\w+)*)`")
 
 WORKS_ON_FINISHED_FILES = ("bake.bake_inputs", "bake.tools.verify")
-FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 25, "8": 64, "8o": 4, "8i": 4, "8g": 27, "8f": 28, "8t": 29}
+FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 22, "8": 56, "8o": 4, "8i": 4, "8g": 25, "8f": 26, "8t": 28}
 
 HAND_KEPT = {
     ("bake/inputs/layout_members.py", "tokens.index_version"),
@@ -27,9 +27,6 @@ HAND_KEPT = {
     ("bake/shared/call_cache.py", "VERSION"),
     ("bake/shared/manifest.py", "VERSION"),
     ("bake/shared/surface_resume.py", "VERSION"),
-    ("bake/surface/surface_tile.py", "VERSION"),
-    ("bake/water/water_pieces.py", "VERSION"),
-    ("bake/ways/way_trace.py", "dependencies.index_version"),
 }
 FILE_FORMATS = {
     ("bake/far/far_levels_file.py", "VERSION"): "far_levels.N.bin",
@@ -46,6 +43,16 @@ FILE_FORMATS = {
 RAISED = re.compile(r"version|epoch|revision|generation", re.I)
 OWN_PROCESSES = {"bake/planes/planes_faces_stage.py", "bake/shared/piece_runner.py"}
 STARTS = ("Process", "fork", "forkpty", "Pool", "ThreadPool", "ProcessPoolExecutor", "ThreadPoolExecutor", "Thread")
+MAKING = "bake/shared/surface_resume.py"
+RUNNER = "bake/step_folders.py"
+NAMES_A_DAY = {
+    "bake/inputs/room_reading.py": "who read a room, and when",
+    "bake/layout_py/found_review.py": "when a person looked at a place",
+    "bake/shared/paths.py": "the record of a source file",
+    "bake/shared/snapshots.py": "the name of a run",
+    "bake/step_folders.py": "the name of a run",
+}
+DAY = re.compile(r"\b(date|datetime)\.(today|now|utcnow|fromtimestamp)$|\.(strftime|localtime|gmtime|ctime|asctime)$")
 
 
 def page():
@@ -205,6 +212,42 @@ class OwnProcesses(unittest.TestCase):
         for line in ("os.fork()", "ctx.Process(target=f).start()", "Thread(target=f)", "mp.Pool(4)", "futures.ThreadPoolExecutor(2)"):
             self.assertTrue(starts_a_process(ast.parse(line)), line)
         self.assertFalse(starts_a_process(ast.parse("piece_runner.imap(f, items)")))
+
+
+def called(tree, name):
+    return any(isinstance(node, ast.Call) and ast.unparse(node.func) == name for node in ast.walk(tree))
+
+
+def functions(tree):
+    return [node for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
+
+
+class KeptResults(unittest.TestCase):
+    def test_the_making_of_a_kept_result_is_recorded_one_way(self):
+        found = sorted(rel for rel, tree in bake_modules() if called(tree, "reads.recording"))
+        self.assertEqual(found, [MAKING], "rule 4.9: record it with surface_resume.making(), which also names the files that came from memory")
+
+    def test_a_result_read_back_hands_its_files_on(self):
+        silent = sorted("%s %s" % (rel, node.name) for rel, tree in bake_modules() if rel != RUNNER for node in functions(tree)
+                        if called(node, "reads.unchanged") and not called(node, "reads.hand_on"))
+        self.assertEqual(silent, [], "rule 4.9: a result made with this one inside it must name its files too")
+
+
+def asks_the_day(tree):
+    return any(isinstance(node, ast.Call) and DAY.search(ast.unparse(node.func)) for node in ast.walk(tree))
+
+
+class Days(unittest.TestCase):
+    def test_no_result_names_the_day_it_was_made(self):
+        found = {rel for rel, tree in bake_modules() if asks_the_day(tree)}
+        self.assertEqual(sorted(found - set(NAMES_A_DAY)), [], "rule 2.5: the same input gives the same bytes on another day, or every later step runs again")
+        self.assertEqual(sorted(set(NAMES_A_DAY) - found), [], "gone: take it out of NAMES_A_DAY")
+
+    def test_a_day_is_seen_in_every_form(self):
+        for line in ("datetime.date.today()", "date.today().isoformat()", "datetime.datetime.now()", "time.strftime('%Y')", "time.localtime()"):
+            self.assertTrue(asks_the_day(ast.parse(line)), line)
+        for line in ("time.monotonic()", "time.perf_counter()", "needs.now(1)"):
+            self.assertFalse(asks_the_day(ast.parse(line)), line)
 
 
 class Contract(unittest.TestCase):

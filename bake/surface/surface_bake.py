@@ -60,7 +60,7 @@ from bake.surface.surface_features import (drop_kind, open_sides_sets, open_wate
                                    summit_features, water_areas)
 from bake.surface import canyon_gorge  # noqa: E402
 from bake.surface import house_pads
-from bake.sockets import socket_bed, socket_fit  # noqa: E402
+from bake.sockets import socket_bed, socket_fit, waterway  # noqa: E402
 from bake.surface.surface_window import (BAND_OFF_WALK, COVER_LOOK, JOIN_FLOORS, JOIN_REACH, bilinear_pts, cut_cover, cut_joins,  # noqa: E402,F401
                                  objects_for_window, raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits,
                                  river_distance, strip_coords, tension_window, tile_weight, window_B, window_of)
@@ -68,10 +68,9 @@ from bake.surface.surface_window import block_of  # noqa: E402,F401
 from bake.surface.surface_solve import lap, quick_solve, release_solve  # noqa: E402,F401
 from bake.surface.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WALK_SKIRT, BLADE_WAYS, CRAG_CLEAR, CRAG_HIGH,  # noqa: E402,F401
                                  CRAG_HIGH_MOST, CRAG_MOST, CRAG_SCALES, CRAG_STEEP, FIN_WAYS, GLOBAL_BLADE_DROP,
-                                 GLOBAL_BLADE_WIDTH, NOTCH_BACK, NOTCH_FLAT, NOTCH_OUT, NOTCH_SIDE, NOTCH_UNDER,
-                                 NOTCH_WALL, WATER_FIN_DROP, _keep_job, blade_skirt, crag_all, held_points, notch_ledges, unblade,
+                                 GLOBAL_BLADE_WIDTH, WATER_FIN_DROP, _keep_job, blade_skirt, crag_all, held_points, unblade,
                                  unblade_all)
-from bake.surface.surface_tile import VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
+from bake.surface.surface_tile import encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
 from bake.shared import surface_pieces  # noqa: E402
 from bake.surface import constraint_pieces  # noqa: E402
 from bake.shared.solver import GRID, on_grid  # noqa: E402
@@ -231,7 +230,7 @@ def fill_coarse(C, inputs, covers_rooms, pieces=None):
         y0, y1, x0, x1 = hole_window(hole, known.shape)
         sub_known = known[y0:y1, x0:x1]
         key = "%d/%d" % first
-        stamps[key] = hashlib.sha256(repr((VERSION, "fill", FILL_MARGIN, (y0, y1, x0, x1))).encode() + sub_known.tobytes()
+        stamps[key] = hashlib.sha256(repr(("fill", FILL_MARGIN, (y0, y1, x0, x1))).encode() + sub_known.tobytes()
                                      + np.where(sub_known, coarse[y0:y1, x0:x1], 0.0).tobytes()).hexdigest()
     got = constraint_pieces.take(pieces, constraint_pieces.FILL, stamps)
     for first, hole in holes:
@@ -613,7 +612,7 @@ def blend_blocks(C, results, old, pieces, say):
         ob = old[j0:j1, i0:i1].astype(np.float32)
         stamp = None
         if pieces is not None:
-            stamp = hashlib.sha256(repr((VERSION, "land_block", ctx.CORE, ctx.OVERLAP, GRID, (j0, j1, i0, i1),
+            stamp = hashlib.sha256(repr(("land_block", ctx.CORE, ctx.OVERLAP, GRID, (j0, j1, i0, i1),
                                          [(k, results[k][2]) for k in over])).encode() + ob.tobytes()).hexdigest()
             if key in kept and stamps.get(key) == stamp.encode() and all(results[k][2] for k in over):
                 out[j0:j1, i0:i1] = decode_block(kept[key])
@@ -647,8 +646,9 @@ def blend_blocks(C, results, old, pieces, say):
     return out
 
 
-def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
-    """build() up to the ledges' notch, which nothing before it reads: the state the rest of build() goes on from (FEAT.107)."""
+def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None):
+    """(state, timing, cpu): the surface solved and finished, the state the rest of build() goes on from and all that is kept of it between runs
+    (`resume`, FEAT.107), so it holds no clock and no count of what this run read back; those are in `timing` and `cpu`."""
     pieces = surface_pieces.Pieces(keep.get("store"), calculation=__file__) if keep and mode == "release" else None
     C = constraint_pieces.constraints(inputs, workers, say, "surface", pieces)
     pairs = C.pairs
@@ -663,7 +663,7 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     held = held_points(C, workers)
     borders = border_relief(C, h, cutbits, pairs, workers, say, pieces, keep=held > 0)
     trace(say, "borders", h)
-    timing["borders"] = borders["seconds"]
+    timing["borders"] = borders.pop("seconds")
     laps.lap("borders")
     t = time.time()
     rivers_report = finish_rivers(C, h, pieces)
@@ -695,15 +695,21 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
         pieces.done(say)
     timing["crags, unblade"] = round(time.time() - t, 1)
     laps.lap("crags, unblade")
-    return {"cpu": laps.cpu, "h": h, "cutbits": cutbits, "stats": stats, "pairs": pairs, "borders": borders, "rivers_report": rivers_report,
-            "timing": timing, "water": water, "held": held, "t": t}
+    timing["tiles_cached"] = sum(1 for s_ in stats if s_.get("cached"))
+    timing["tile_seconds_sum"] = round(sum(s["seconds"] for s in stats), 1)
+    if mode == "release":
+        timing["cg_iterations_mean"] = round(sum(s.get("cg", 0) for s in stats) / max(len(stats), 1), 1)
+        timing["cg_residual_max"] = max((s.get("residual", 0.0) for s in stats), default=0.0)
+    for name in ("timing", "cpu", "solved_water"):
+        vars(C).pop(name, None)
+    return ({"h": h, "cutbits": cutbits, "tiles": [s["tile"] for s in stats], "borders": borders, "rivers_report": rivers_report,
+             "water": {"runs": water["runs"], "document": water["document"], "label": water.get("label")}}, timing, laps.cpu)
 
 
 def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None, resume=None, keep=None):
     """The surface of the whole map. inputs: see world_bake.surface_inputs(). Returns {"fine" (float16), "cuts" (uint8 bits: 1 cut to the east,
     2 cut to the south), "rock" (rows_t x cols_t x 2 uint8), "owned" (bool cells), "document" (surface.json), "corridors", "timing", "tiles"}.
-    resume: the surface_resume.Keep where the state before the ledges' notch is kept by its inputs' hash (stage 1, in its out/) and read
-    back (stage 2, from its in/: it solves only the notch and what follows it)."""
+    resume: the surface_resume.StoreKeep the solved surface is kept in by its inputs' hash, and read back from where they did not move."""
     C = ctx.fork_context()
     if mode not in ("quick", "release"):
         raise ValueError("mode quick or release")
@@ -716,29 +722,17 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     read_back = state is not None
     if state is None:
         with surface_resume.making("surface state") as (made, record):
-            state = before_notch(inputs, mode, workers, say, tiles, cache, keep)
+            state, timing, cpu = solved_surface(inputs, mode, workers, say, tiles, cache, keep)
         if resume:
             t = time.time()
             resume.save(key, dict(state, C=C.snapshot()), parts, reads=reads.data_fingerprint(made), code=record.code())
-            say("  surface: the state before the notch kept for stage 2 (%s, %.1fs)" % (key[:12], time.time() - t))
+            say("  surface: the solved surface kept (%s, %.1fs)" % (key[:12], time.time() - t))
     else:
         C.install(state.pop("C"))
-        state["t"] = time.time()
-        say("  surface: the state before the notch read back (%s, made by the same code from the same inputs but the ledges)" % key[:12])
-    h, cutbits, stats, pairs, borders, rivers_report, timing, water, held, t = (state[k] for k in (
-        "h", "cutbits", "stats", "pairs", "borders", "rivers_report", "timing", "water", "held", "t"))
-    if read_back:
-        timing = dict(timing, read_back=round(time.time() - t0, 1))
-        for name in ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water", "crags, unblade"):
-            timing.pop(name, None)
-    laps = CpuLaps({} if read_back else state.get("cpu"))
-    t_notch = time.time()
-    notch_ledges(C, h, inputs.get("ledges") or [], held, water.get("label"), say)
-    trace(say, "notches", h)
-    timing["blades"] = round(time.time() - t, 1)
-    timing["notch"] = round(time.time() - t_notch, 1)
-    laps.lap("notch")
-    trace(say, "blades", h)
+        timing, cpu = {"read_back": round(time.time() - t0, 1), "tiles_cached": len(state["tiles"])}, {}
+        say("  surface: the solved surface read back (%s, made by the same code from the same inputs)" % key[:12])
+    h, cutbits, solved_tiles, borders, water = (state[k] for k in ("h", "cutbits", "tiles", "borders", "water"))
+    laps = CpuLaps(cpu)
     fine = h.astype(np.float16)
     t = time.time()
     rock = rock_channels(C, fine.astype(np.float32))
@@ -750,13 +744,8 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     timing["paint"] = paint["seconds"] if paint else 0.0
     laps.lap("paint")
     timing["total"] = round(time.time() - t0, 1)
-    timing["tiles"] = len(stats)
-    timing["tiles_cached"] = sum(1 for s_ in stats if s_.get("cached"))
-    timing["tile_seconds_sum"] = round(sum(s["seconds"] for s in stats), 1)
-    if mode == "release":
-        timing["cg_iterations_mean"] = round(sum(s.get("cg", 0) for s in stats) / max(len(stats), 1), 1)
-        timing["cg_residual_max"] = max((s.get("residual", 0.0) for s in stats), default=0.0)
-    doc, corridors = surface_documents(C, mode, pairs, stats, rivers_report)
+    timing["tiles"] = len(solved_tiles)
+    doc, corridors = surface_documents(C, mode, state["rivers_report"])
     doc["lips"] = getattr(C, "lips", [])
     doc["borders"] = {"what": "FEAT.67: what borders each room side (n e s w), by the land: R ridge, S step, B bank, G gully, V stream bed; else X an exit (the gap), "
                               "W water, T a town, F a feature (a deathtrap, a bridge, a portal, a place of a space), P a place sharing its cell, N no room for it, - none",
@@ -784,17 +773,18 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     for rid in water["document"].get("vessels", []):
         if rid in doc["plates"]:
             doc["plates"][rid]["afloat"] = True
-    say("  surface: %s solved in %.1fs (%d tiles, %d of them from the tile cache; the tiles' seconds summed %.1f%s)" % (
-        mode, timing["total"], len(stats), timing["tiles_cached"], timing["tile_seconds_sum"],
-        "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
-        if mode == "release" else ""))
-    solved_tiles = len(stats) - timing["tiles_cached"]
+    waterway.mark(getattr(C, "sockets", []), C.rooms, doc["plates"])
+    if not read_back:
+        say("  surface: %s solved in %.1fs (%d tiles, %d of them from the tile cache; the tiles' seconds summed %.1f%s)" % (
+            mode, timing["total"], len(solved_tiles), timing["tiles_cached"], timing["tile_seconds_sum"],
+            "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
+            if mode == "release" else ""))
     shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
                                               "crags, unblade")
-    say(durations_line("surface (%s; %s)" % (mode, "the state before the notch read back" if read_back else "%d of %d tiles solved" % (solved_tiles, len(C.active))), {
-        k: timing.get(k) for k in shown + ("notch", "outputs", "paint")}, timing["total"], laps.cpu, None))
-    return {"fine": fine, "cuts": cutbits, "rock": rock, "owned": owned, "paint": paint, "document": doc, "corridors": corridors, "timing": timing, "tiles": stats,
-            "water": {"runs": water["runs"], "document": water["document"], "label": water.get("label")}}
+    say(durations_line("surface (%s; %s)" % (mode, "read back" if read_back else "%d of %d tiles solved" % (len(solved_tiles) - timing["tiles_cached"], len(C.active))), {
+        k: timing.get(k) for k in shown + ("outputs", "paint")}, timing["total"], laps.cpu, None))
+    return {"fine": fine, "cuts": cutbits, "rock": rock, "owned": owned, "paint": paint, "document": doc, "corridors": corridors, "timing": timing,
+            "tiles": solved_tiles, "water": water}
 
 
 def synthetic(box, rooms, land=10.0, rivers=(), summits=(), lakes=()):

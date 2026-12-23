@@ -54,6 +54,7 @@ var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector2i, bool] = {}
 var _renewing: Dictionary[Vector2i, bool] = {}
 var _shadows_stale: bool = true
+var _levels := ChunkLevels.new()
 
 func _init() -> void:
 	name = "MapFiller"
@@ -79,6 +80,8 @@ func process_frame_work() -> void:
 		visible = false
 		return
 	visible = shown and window.details_shown and window.active_frame == MapLayout.WORLD
+	if visible:
+		_levels.follow(window, DistanceDial.numbers(_catalogue))
 	if visible and not window.budget.yield_scenery():
 		take_posed()
 		if window.budget.yield_scenery():
@@ -297,6 +300,7 @@ func build_all(window: MapWindow) -> void:
 		return
 	build_near(window, 1 << 20, true)
 	cover_beyond(window)
+	_levels.follow(window, DistanceDial.numbers(_catalogue))
 
 func ask_chunk(chunk: Vector2i, wanted: Dictionary) -> void:
 	FrameBudget.begin(&"map_filler.ask")
@@ -415,6 +419,7 @@ func free_chunk(chunk: Vector2i) -> void:
 			_totals[key] = maxi(0, int(_totals.get(key, 0)) - own)
 			_extras[key] = maxi(0, int(_extras.get(key, 0)) - (layer.multimesh.instance_count - own))
 	chunks.erase(chunk)
+	_levels.drop(node)
 	capped.erase(chunk)
 	remove_child(node)
 	node.queue_free()
@@ -466,6 +471,7 @@ func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 		_extras[key] = int(_extras.get(key, 0)) + extras
 	add_child(node)
 	chunks[chunk] = node
+	_levels.take(node)
 	if left_out > 0:
 		capped[chunk] = left_out
 	chunk_builds += 1
@@ -484,12 +490,15 @@ func _renew_chunk(chunk: Vector2i, id: int) -> void:
 	took(pose_now(chunk, wanted), chunk)
 
 func add_layer(node: Node3D, key: String, made: Array, on: bool) -> void:
-	var layer := make_layer(key, on)
+	var layer := make_layer(key, TypedRead.num_of(made[3]), on)
 	layer.multimesh.instance_count = int(made[1])
 	layer.multimesh.buffer = made[0]
 	layer.set_meta(DialRanks.BASE, int(made[2]))
 	var poses: Array = made[4]
-	DrawReach.far(layer, float(made[3]), FarLevels.plan_of(poses))
+	var plan: Rect2 = FarLevels.plan_of(poses)
+	DrawReach.far(layer, float(made[3]), plan)
+	if DialLevels.keep(layer, float(made[6])):
+		layer.set_meta(DialRanks.FEET, AABB(Vector3(plan.position.x, 0.0, plan.position.y), Vector3(plan.size.x, 0.0, plan.size.y)))
 	BatchPoses.keep(layer, poses)
 	if bool(made[5]):
 		layer.name = "Beyond_" + key.get_slice("|", 1)
@@ -515,15 +524,14 @@ func cover_beyond(window: MapWindow) -> void:
 func _detail_word() -> String:
 	return detail if DETAIL.has(detail) else GraphicsSettings.live_prop_detail()
 
-func make_layer(key: String, dial: bool = false) -> MultiMeshInstance3D:
+func make_layer(key: String, largest_scale: float, dial: bool = false) -> MultiMeshInstance3D:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.use_custom_data = dial
 	multi.use_colors = dial
 	multi.mesh = mesh_for(key)
-	var layer := MultiMeshInstance3D.new()
+	var layer: MultiMeshInstance3D = DrawReach.batch(multi, largest_scale)
 	layer.name = "Filler_" + key.get_slice("|", 1)
-	layer.multimesh = multi
 	if _shadows != "all":
 		DrawReach.none(layer)
 	elif NatureKit.is_tree(key.get_slice("|", 1)):
@@ -581,14 +589,17 @@ func lay_shadows(cells: int) -> void:
 			shadow_layers[key].multimesh.instance_count = 0
 			shadow_layers[key].visible = false
 	for key: String in by_key:
+		var poses: Array = by_key[key]
+		var largest_scale: float = FarLevels.bias_of(poses.map(func(row: Array) -> Transform3D: return row[0]))
 		var layer: MultiMeshInstance3D = shadow_layers.get(key)
 		if layer == null:
-			layer = make_layer(key, DistanceDial.on(_dial) and DialRanks.palette_drawn(mesh_for(key), null))
+			layer = make_layer(key, largest_scale, DistanceDial.on(_dial) and DialRanks.palette_drawn(mesh_for(key), null))
 			layer.name = "Shadows_" + key.get_slice("|", 1)
 			DrawReach.shadow_only(layer)
 			add_child(layer)
 			shadow_layers[key] = layer
-		var poses: Array = by_key[key]
+		else:
+			DrawReach.levels(layer, largest_scale)
 		layer.multimesh.instance_count = poses.size()
 		for k: int in range(poses.size()):
 			layer.multimesh.set_instance_transform(k, poses[k][0])

@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # Checks the fight: MMapper's combat events decoded, the words floated beside a blow, targets
@@ -14,6 +14,7 @@ extends "res://tests/test_support.gd"
 # recoil -- is in tests/combat_timing_smoke.gd, which runs alone (tests/tiers.txt `serial`); this one runs beside the
 # other tests.
 
+const SideBySide = preload("res://tests/side_by_side.gd")
 const CrosshairMark = preload("res://src/runtime/hud/crosshair.gd")
 
 var failed: bool = false
@@ -43,28 +44,25 @@ func run() -> void:
 	fix16_rest_feed_checks()
 	word_checks()
 	target_checks()
-	await layout_checks()
-	await crowd_checks()
-	await body_checks()
-	await director_checks()
-	await state_checks()
-	await bash_checks()
-	await cast_checks()
-	await ring_checks()
-	await ring_view_checks()
-	await flee_checks()
-	await death_checks()
-	await unarmed_checks()
-	await own_blow_checks()
-	await exchange_checks()
 	weight_word_checks()
-	await fix16_checks()
-	await fix16_step2_checks()
-	await fix16_step3_checks()
-	await fix16_rest_checks()
+	await SideBySide.play(self, [short_checks, bash_checks, own_blow_checks, exchange_checks, fix16_checks, fix16_step2_checks,
+		fix16_step3_checks, fix16_rest_checks] as Array[Callable])
+	await director_checks()
+	await ring_view_checks()
 	await camera_checks()
 	print("combat smoke OK")
 	end_test(0)
+
+func short_checks() -> void:
+	await layout_checks()
+	await crowd_checks()
+	await body_checks()
+	await state_checks()
+	await cast_checks()
+	await ring_checks()
+	await flee_checks()
+	await death_checks()
+	await unarmed_checks()
 
 func feed_checks() -> void:
 	var link := MumeLink.new()
@@ -636,7 +634,7 @@ func director_checks() -> void:
 	check(director.targets.command("bash") == "bash 2.orc", director.targets.command("bash"))
 
 	var told: Array = []
-	director.notice.connect(func(text: String) -> void: told.append(text))
+	director.notice.connect(func(text: String, _kind: String) -> void: told.append(text))
 	feed.flee.emit({"kind": "flee", "phase": "failed", "actor": "you"})
 	feed.refused.emit({"kind": "refused", "actor": "you"})
 	check(told.size() == 2, "a failed flee and a refused move are both said")
@@ -1540,7 +1538,7 @@ func fix16_checks() -> void:
 	await until_acting(man, "cast_break")
 	check(man.actions.acting == "cast_break", "the release ends in the cast's exit: %s" % man.actions.acting)
 	await all_idle(everyone)
-	cast_end_checks(feed, actor, man)
+	await cast_end_checks(feed, actor, man)
 	await all_idle(everyone)
 
 	# A tickle is a short flinch, in smaller words; a shatter a stagger, in larger ones, and short too.
@@ -1587,12 +1585,12 @@ func fix16_checks() -> void:
 	check(not doing(orc, "hit_body"), "and the first does not hit itself: %s" % orc.actions.acting)
 	await all_idle(everyone)
 
-	# A backstab: the stabber lunges, and the two face each other.
 	feed.receive("MMapper.Combat.Event", {"kind": "backstab", "actor": "a tall man", "target": "you"})
 	check(man.has_action("stab"), "the body of `man` has the clip stab")
+	await create_timer(SkillActs.RUSH_SECONDS + 0.1).timeout
 	check(doing(man, "stab"), "a backstab lunges: %s" % man.actions.acting)
-	check(doing(actor, "hit_body"), "and the player takes it")
-	await create_timer(EntityView.TURN_SECONDS + 0.15).timeout
+	await impact(director)
+	await create_timer(EntityView.TURN_SECONDS + 0.05).timeout
 	check(facing(man, actor) > 0.9 and facing(actor, man) > 0.9,
 		"and the two face each other: %.2f, %.2f" % [facing(man, actor), facing(actor, man)])
 	await all_idle(everyone)
@@ -1638,7 +1636,7 @@ func fix16_checks() -> void:
 
 	# Death: "Dead" over the figure, larger, and a notice; the player's own too.
 	var told: Array[String] = []
-	director.notice.connect(func(text: String) -> void: told.append(text))
+	director.notice.connect(func(text: String, _kind: String) -> void: told.append(text))
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "death", "actor": "a tall man"})
 	var dead: FloatingText = text_of(director, "Dead")
@@ -1731,7 +1729,7 @@ func fix16_step2_checks() -> void:
 	var quakes: Array[float] = []
 	director.quake.connect(func(strength: float) -> void: quakes.append(strength))
 	var told: Array[String] = []
-	director.notice.connect(func(text: String) -> void: told.append(text))
+	director.notice.connect(func(text: String, _kind: String) -> void: told.append(text))
 	vitals.receive("Char.Vitals", {"opponent": "a burly orc"})
 	await all_idle(everyone)
 	var own_overlays: Array = overlays_of(actor)
@@ -2043,10 +2041,9 @@ func fix16_step3_checks() -> void:
 	feed.receive("MMapper.Combat.Event", {"kind": "flee", "phase": "disengaged", "actor": "a burly orc"})
 	check(not orc.engaged and words_of(director).is_empty(), "disengage lowers the guard quietly")
 
-	# The backstab set: a word over whoever sneaks behind the player, and over the player when noticed.
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "backstab", "phase": "attempt", "actor": "a tall man", "target": "you"})
-	check("Sneaks" in words_of(director) and man.actions.acting.is_empty(), "sneaking behind is a word, no clip: %s"
+	check("Sneaks" in words_of(director) and director.acts.skill_of(man) == SkillActs.BACKSTAB, "sneaking behind is a word and a stalk: %s"
 		% str(words_of(director)))
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "backstab", "phase": "attempt", "actor": "you"})

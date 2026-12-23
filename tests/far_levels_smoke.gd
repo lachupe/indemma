@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
+
 
 var failed: bool = false
 var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY]
@@ -9,6 +11,8 @@ func run() -> void:
 	check_levels_rule()
 	check_bias()
 	check_full_points()
+	check_batches()
+	check_surround()
 	var checked: int = 0
 	var missing: Array[String] = []
 	for kit: String in DirAccess.get_directories_at("res://assets/wallkits"):
@@ -22,7 +26,7 @@ func run() -> void:
 			checked += check_mesh(path, mesh, missing)
 			checked += check_mesh(path + " mirrored", SideKitDraw.new().mesh_of("kit:far_levels_smoke/%s:m" % path, {"path": path, "mirror": true}), missing)
 	var pieces: Dictionary = {}
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	for kind: String in kinds:
 		for piece: Variant in (kinds[kind] as Dictionary).get("pieces", []):
 			if piece is Dictionary and (piece as Dictionary).has("piece"):
@@ -268,3 +272,37 @@ func check_bias() -> void:
 	var poses: Array = [Transform3D(Basis.from_scale(Vector3(0.5, 0.5, 0.5)), Vector3.ZERO), Transform3D(Basis.from_scale(Vector3(1.0, 2.5, 1.0)), Vector3.ONE)]
 	check(is_equal_approx(FarLevels.bias_of(poses), 2.5), "a MultiMesh's lod_bias is its largest instance scale")
 	check(is_equal_approx(FarLevels.bias_of([Transform3D(Basis.from_scale(Vector3(0.5, 0.5, 0.5)), Vector3.ZERO)]), 1.0), "never under 1")
+
+func check_surround() -> void:
+	var piece: String = "grass_large"
+	if NatureMeshes.mesh(piece) == null:
+		return
+	var surround := InstanceSurround.new()
+	surround.body = Node3D.new()
+	surround.add_child(surround.body)
+	surround.tufts.add_cover({piece: [Transform3D.IDENTITY, Transform3D(Basis.from_scale(Vector3.ONE * 1.5), Vector3(1.5, 0.0, 0.0))]})
+	check(surround.body.get_child_count() == 1, "the surround's tufts are drawn in one batch (%d)" % surround.body.get_child_count())
+	for child: Node in surround.body.get_children():
+		var tufts := child as MultiMeshInstance3D
+		var want: float = maxf(1.0, 1.5 * SurroundCover.size_of(piece))
+		check(tufts != null and is_equal_approx(tufts.lod_bias, want), "the surround's tufts carry their largest piece's scale: %.2f" % want)
+	surround.free()
+
+func check_batches() -> void:
+	var sized: Callable = func(scale: float) -> Transform3D: return Transform3D(Basis.from_scale(Vector3.ONE * scale), Vector3(scale, 0.0, 0.0))
+	var clutter: CoverClutterScript = CoverClutterScript.new()
+	(clutter.get("_meshes") as Dictionary)["clump|one"] = BoxMesh.new()
+	var cover: MultiMeshInstance3D = clutter.batch_of("clump|one", [[sized.call(12.0), Color(0, 0, 0, 0)], [sized.call(20.0), Color(0, 0, 0, 0)]])
+	check(cover.multimesh.instance_count == 2 and is_equal_approx(cover.lod_bias, 20.0),
+		"the ground cover's batch carries its largest piece's scale: %.2f" % cover.lod_bias)
+	var instances := MultiMesh.new()
+	instances.mesh = BoxMesh.new()
+	var ringed: MultiMeshInstance3D = DrawReach.batch(instances, 3.0)
+	check(ringed.multimesh == instances and is_equal_approx(ringed.lod_bias, 3.0), "a batch is born with its scale")
+	DrawReach.far(ringed, 3.0, Rect2())
+	check(is_equal_approx(ringed.lod_bias, 3.0), "the far ring takes a batch's scale once: %.2f" % ringed.lod_bias)
+	DrawReach.tree(ringed, "near")
+	check(ringed.get_child_count() == 1 and is_equal_approx((ringed.get_child(0) as GeometryInstance3D).lod_bias, 3.0),
+		"a tree's shadow twin is drawn at the tree's own level")
+	for made: Node in [clutter, cover, ringed]:
+		made.free()

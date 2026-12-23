@@ -18,7 +18,7 @@ class, spread over areas and over what is drawn today). The study's CENSUS.md
 Inputs read: the MMapper XML (terrain, coord, area, flags, door names, descriptions), TODAY.json (exits_today.gd:
 the client's boundary per side, door name and family, ways up and down, side props, portals, spaces),
 data/world/heights.json (the drawn floor of world rooms and their sides' letters F/S/T/C), data/world/steps.json
-(up/down pairs laid as a step in the land), data/world/ledges.json (ledge courses), data/world/readings/*.jsonl.gz
+(up/down pairs laid as a step in the land), data/world/ways.json.gz (the ways drawn as a ledge), data/world/readings/*.jsonl.gz
 (the reading's exit kind, by overlay key, through tools/pandora_match.py's overlay_keys()).
 
 Place types (instance classes) come from the inner space's room names by whole word (place_type()); a hyphenated
@@ -576,6 +576,12 @@ def build_rows(rooms, today, heights, step_pairs, ledge_pairs, reads):
     return rows
 
 
+def ledge_pairs_of(folder):
+    from bake.ways import way_records
+    drawn = [way_records.ground_way(end) for _room, _direction, end in way_records.ends(way_records.read(way_records.path_in(folder)))]
+    return {frozenset((way["lo"], way["hi"])) for way in drawn if way and way.get("piece") == "ledge"}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--indemma", default=REPO, help="the checkout whose data/world is read (default: this one)")
@@ -591,8 +597,7 @@ def main():
     heights = json.load(open(os.path.join(a.indemma, "data/world/heights.json")))["rooms"]
     steps = json.load(open(os.path.join(a.indemma, "data/world/steps.json")))["pairs"]
     step_pairs = {frozenset((p["hi"], p["lo"])): p for p in steps}
-    ledges = json.load(open(os.path.join(a.indemma, "data/world/ledges.json")))["ledges"]
-    ledge_pairs = {frozenset(l["rooms"]) for l in ledges}
+    ledge_pairs = ledge_pairs_of(os.path.join(a.indemma, "data/world"))
     reads = load_reading_kinds(a.indemma, a.map)
 
     rows = build_rows(rooms, today, heights, step_pairs, ledge_pairs, reads)

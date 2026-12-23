@@ -1,6 +1,6 @@
 """The land surface rasters and binary tables as pieces of the bake store (FEAT.586): kind `land_surface.<stage>`, keyed by filename
 (the .bin rasters and .var Godot Variant tables that bake/layout_py/world_surface.py and bake/layout/land_layout.py read). Producer:
-step 5 (`tools/world_bake.py --tile-pieces land`, owner `land.land_surface`). Reader: open_store(stage, store_file=None) or
+step 5 (`tools/world_bake.py --tile-pieces`, owner `land.land_surface`). Reader: open_store(stage, store_file=None) or
 of_reader(reader, stage) -> StoreSurface."""
 from __future__ import annotations
 
@@ -112,10 +112,7 @@ def main(argv=None):
     parser.add_argument("--stage", required=True)
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
-    files = list(LAND_FILES)
-    if a.stage == "world":
-        files.append("ledges.var")
-    total, changed = put_folder(a.store or paths.bake_store(), a.stage, a.land, files=tuple(files))
+    total, changed = put_folder(a.store or paths.bake_store(), a.stage, a.land)
     print("land_surface.%s: %d pieces (%d changed) from %s" % (a.stage, total, changed, a.land))
     return 0
 

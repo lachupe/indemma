@@ -5,6 +5,9 @@ the bake (exits3 attempt 2: found.json without facts.masonry, 13 minutes into th
     python3 -m unittest tests.test_input_guards
 """
 import ast
+import atexit
+import functools
+import gc
 import json
 import os
 import sys
@@ -19,8 +22,11 @@ import input_guards  # noqa: E402
 BAKE = os.path.join(ROOT, "bake")
 
 
+@functools.cache
 def bake_modules():
-    """{module name: parsed tree} of every Python file under bake/."""
+    """{module name: parsed tree} of every Python file under bake/, parsed once."""
+    gc.disable()
+    atexit.register(gc.freeze)
     out = {}
     for folder, _dirs, files in os.walk(BAKE):
         for name in files:
@@ -72,9 +78,9 @@ NOT_INPUT_GUARDS = {
     "bake.place:place": "a release folder's own check: place.py copies a finished release, no tree input",
     "bake.world_bake:bake_from": "the command line's --from-stage needs a snapshot of an earlier run, no tree input",
     "bake.world_bake:hold_people": "reads the people step's output of this run",
-    "bake.world_bake:planes_stage": "the command line's --tail-steps and the planes step's own output",
+    "bake.world_bake:planes_stage": "the planes step's own output",
     "bake.world_bake:settle_of": "reads the settle step's output of this run",
-    "bake.world_bake:tail_pieces": "reads the surface inputs pickled earlier in this run",
+    "bake.world_bake:hand_over": "reads the surface inputs pickled earlier in this run",
     "bake.edge_land.transform_edge_land:run_step": "reads the edges step's table in the store, made earlier in the release",
     "bake.far.far_levels:GodotDraw.__call__": "the far levels' Godot run failed: an output check",
     "bake.far.far_levels:GodotDraw.driver": "the far levels' Godot run failed: an output check",

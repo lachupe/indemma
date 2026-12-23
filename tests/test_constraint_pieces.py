@@ -15,13 +15,14 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.surface import constraint_pieces as cp  # noqa: E402
-from bake.shared import ctx  # noqa: E402
+from bake.shared import code_ran, ctx  # noqa: E402
 from bake.surface import surface_bake as sb  # noqa: E402
 from bake.shared import surface_pieces as sp  # noqa: E402
 from bake.surface.ridge_lips import line_cuts, lip_lines  # noqa: E402
@@ -245,6 +246,19 @@ class Pieces(unittest.TestCase):
             self.assertLessEqual(built[cp.CUTS], len(ring), "... and only the cuts whose reach holds one of those plates")
             self.assertLess(len(ring), len(C.rooms) * 3 // 4)
 
+    def test_the_inputs_of_the_store_stamp_every_object_as_the_inputs_the_land_was_made_of(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(os.path.join(tmp, "a.sqlite"))
+            self.addCleanup(store.close)
+
+            def two_ways_to_one_target(rooms):
+                return [dict(r, exits=r["exits"] + [("up", r["exits"][0][1], [])]) if r["exits"] else r for r in rooms]
+            inputs = made_up(two_ways_to_one_target)
+            cold, _ = self.build(store, inputs)
+            cp.put_inputs(store, inputs, "world")
+            again, built = self.build(store, cp.inputs_of(store.reader(), "world"))
+            self.assertEqual(again, cold)
+            self.assertEqual(sum(built.values()), 0)
 
     def test_a_step_that_does_not_own_them_reads_them_back_and_puts_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -264,6 +278,31 @@ class Pieces(unittest.TestCase):
             self.assertGreater(built[cp.PLATE], 0)
             self.assertLess(built[cp.PLATE], len(cold["plates"]), "only the objects whose stamp moved are built")
             self.assertEqual(a.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone(), seq, "nothing put")
+
+    def test_a_step_that_does_not_own_them_reads_none_of_other_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "a.sqlite")
+            store = Store(path)
+            cold, _ = self.build(store, made_up())
+
+            def read():
+                reader = cp.Readback(path)
+                try:
+                    got = objects(sb.build_constraints(made_up(), 1, lambda m: None, pieces=reader))
+                    return got, dict(reader.built), len(reader.kept(cp.PLATE))
+                finally:
+                    reader.close()
+            got, built, held = read()
+            self.assertEqual((got, built[cp.PLATE], held), (cold, 0, len(cold["plates"])))
+            sums = code_ran._sum_of
+            other = "bake/surface/surface_plates.py"
+            with mock.patch.object(code_ran, "_sum_of", lambda file, *rest: "0" * 64 if str(file).endswith(other) else sums(file, *rest)):
+                got, built, held = read()
+            self.assertEqual((got, built[cp.PLATE], held), (cold, len(cold["plates"]), 0))
+
+    def test_the_steps_that_read_them_declare_the_owners_code(self):
+        from bake import recipe
+        self.assertIn(code_ran.kind_of(cp.OWNER), recipe.CONSTRAINT_KINDS)
 
 
 class FillReach(unittest.TestCase):

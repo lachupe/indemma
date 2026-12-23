@@ -12,19 +12,20 @@ extends "res://tests/test_support.gd"
 #   the world or in a space a hand stood it in (MapHorizon.space_rooms()), so it has no tile; the window builds no room
 #   for it: no floor, no walls, no ceiling.
 # - The post (RoomExits.death_post(), stand_death_post()): in the room that has the exit, at the side's edge, to the
-#   right of the way's line, on the ground; the warnings' diamond with a skull painted on it on a taller, darker post
+#   right of the way's line, on the ground; the warnings' board with a skull painted on it on a taller, darker post
 #   with a skull on its top (SignKit.warning_sign()), no words, no light; no bar across the way; the words "⚠ DEATH" as before; beside the
 #   mouth of a way down to death; shown and hidden with the floor marks.
 # - Discovery mode (FEAT.9's options): a post at a deadly exit of a room entered while "Show deathtraps anyway" is on,
 #   else only once the deathtrap is known; road signs once the way was used (kept in the profile's knowledge), or at
 #   once with "Exit signs before learning" on; everything outside the mode.
-# - The warning signs (FEAT.11; the user, 2026-10-29: one shape, special and recognisable at once): a diamond on a short
+# - The warning signs (FEAT.11; the user, 2026-10-29: one shape, special and recognisable at once): a level board on a short
 #   sturdy post, one painted symbol -- a climb, a fall, a way that hurts, no fleeing at their exit; no riding, the sun's
 #   death (a troll's only), no portal (an option, off) at the way into that room -- beside the way to the left of one
 #   who leaves, shown only near the body; sober. A one-way has no sign; a climb no floor ladder; no return keeps its
 #   bar. The death post shows as far as its room is drawn.
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
+const WARNING_BOARD: String = "ks2_sign_board_wall"
 var failed: bool = false
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary = {}, terrain: String = "FIELD", deathtrap: bool = false,
@@ -107,6 +108,8 @@ func sober_sign(thing: Node3D) -> bool:
 		return false
 	for piece: Node in thing.find_children("*", "MeshInstance3D", true, false):
 		var part := piece as MeshInstance3D
+		if part.material_override == null and part.mesh == NatureMeshes.mesh(WARNING_BOARD):
+			continue
 		var look := part.material_override as StandardMaterial3D
 		if look == null or look.emission_enabled or look.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or part.mesh is SphereMesh:
 			return false
@@ -172,13 +175,11 @@ func check_signs(window: MapWindow) -> void:
 		check(road.basis.z.dot(-normal) > 0.99, "%s faces the room" % road.name)
 		check(sober_sign(road), "%s is sober: wood and worn paint, shaded, no glow, floating words, light or skull" % road.name)
 		var high: float = bounds_of(road).end.y
-		check(high > SignKit.WARNING_CENTRE + SignKit.DIAMOND * 0.4 and high < SignKit.WARNING_CENTRE + SignKit.DIAMOND * 0.6,
-			"%s's diamond tops it at about %.2f: %.2f" % [road.name, SignKit.WARNING_CENTRE + SignKit.DIAMOND * 0.5, high])
-		# One silhouette for every warning: the diamond, banded, as wide as it is tall.
+		check(high > SignKit.WARNING_CENTRE + 0.2 and high < SignKit.WARNING_CENTRE + 0.5, "%s's board tops it at about breast height: %.2f" % [road.name, high])
 		var band := road.find_child("Band", true, false) as MeshInstance3D
-		var board: AABB = band.mesh.get_aabb() if band != null else AABB()
-		check(band != null and band.mesh is ArrayMesh and absf(board.size.x - board.size.y) < 0.05 and road.find_child("Board", true, false) != null,
-			"%s is the warnings' diamond: %s" % [road.name, board.size])
+		var board := road.find_child("Board", true, false) as MeshInstance3D
+		check(band != null and board != null and board.mesh == NatureMeshes.mesh(WARNING_BOARD),
+			"%s is painted on the installed medieval board" % road.name)
 	check((fall.find_child("Band", true, false) as MeshInstance3D).material_override.albedo_color.is_equal_approx(SignKit.MADDER)
 		and (climb.find_child("Band", true, false) as MeshInstance3D).material_override.albedo_color.is_equal_approx(SignKit.OCHRE),
 		"Harm is banded in madder, advice in ochre")
@@ -278,7 +279,7 @@ func run() -> void:
 		check(stake != null and (stake.material_override as StandardMaterial3D).albedo_color.is_equal_approx(SignKit.DEATH_POST)
 			and band != null and (band.material_override as StandardMaterial3D).albedo_color.is_equal_approx(SignKit.MADDER),
 			"on the darker post, banded in madder")
-		var painted: Node3D = post.find_child("Board", true, false) as Node3D
+		var painted: Node3D = post.find_child("Symbol", true, false) as Node3D
 		check(painted != null and sober_sign(painted) and post.find_children("*", "Label3D", true, false).is_empty()
 			and post.find_children("*", "Light3D", true, false).is_empty() and post.find_children("*", "RoomObjectView", true, false).size() == 1
 			and str(post.find_children("*", "RoomObjectView", true, false)[0].get_meta("warning", "")) == SignKit.DEATH,

@@ -5,8 +5,8 @@ A one-off helper for placements the user asked for by hand (TODO FIX.49-59, the 
 the map-wide pass of FIX.52. Nothing of it runs at load time: what it writes are ordinary hand lines (`position`,
 `size`, spaces with `origin: hand` and an `evidence`), which the layout reads as any other.
 
-    tools/place_by_hand.py apply tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json] [--dry-run] [--force]
-    tools/place_by_hand.py check tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json]
+    tools/place_by_hand.py apply tools/place_by_hand/grey_havens.json [SPEC ...] [--overlay=EMPTY.json] [--dry-run] [--force]
+    tools/place_by_hand.py check SPEC... [--logs=FOLDER]     # all on one layout; FOLDER gets check-<spec>.log for each
     tools/place_by_hand.py check --drift [SPEC]      # every spec of tools/place_by_hand/ (or SPEC): where it and the layer disagree
     tools/place_by_hand.py check --kinds             # hand spaces whose family and icon disagree (the icon wins), placement words no field carries (FIX.797 step 4)
     tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence=WORDS --carry=ID,..|all --keep=ID,.. --drop=ID,.. [--dry-run]
@@ -34,7 +34,7 @@ The spec (JSON; tools/place_by_hand/grey_havens.json is a whole one):
      "watch": [1747]}                             # more rooms `check` looks at
 
 `map:<adra id>` anywhere (a room, an anchor, inside a space's or a frame's id) is written as the key the overlay files
-use: mume:<server id>, else fp:<fingerprint> (tools/place_by_hand_probe.gd --keys). A room's `at` is the middle of its
+use: mume:<server id>, else mm:<id> (stable_keys()). A room's `at` is the middle of its
 rectangle in cells of the frame, and its storey; `size` its width east and depth north (the layer is schema 2, which
 grows a sized room east and north from its `at`: the tool writes the `at` that gives the middle asked for). A spec
 needs no `was` nor `queries` (FIX.501; older specs still state them, and they are ignored with a note): `was` is the room's base, read from the layout (tools/place_by_hand_probe.gd `base`:
@@ -46,7 +46,7 @@ reads the bases; once written, a room of the spec left lost (OpsWhere.lost(), bu
 or in a clash (OpsClashes.find()) puts the layer back as it was and exits 1 (tests/hand_edits_hold_smoke.gd's rule); so
 does a line that separates two rooms whose exit met on the map where the layer did not already keep them apart
 (guard(), tools/hand_exits_meet.py, MAPEDIT.1432: move the neighbour with them).
-`check` (tools/place_by_hand_probe.gd --probe, the shipped layers alone) prints each room's rectangle, frame, the space
+`check` (tools/place_by_hand_probe.gd, the shipped layers alone) prints each room's rectangle, frame, the space
 and storey of it it is in, its stale and lost lines (a place data/lost_places_known.json names is said as KNOWN LOST and
 not counted, as apply's guard does), and every exit whose two rooms do not meet across the side or over and
 under, and every hand space entry of the shipped layers that binds no room of the map (UNBOUND, FIX.660: one asking for
@@ -97,6 +97,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import map_seed  # noqa: E402
 import space_numbers  # noqa: E402  (a new space's number, FEAT.106)
 import hand_exits_meet  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402  (the laid-out form of an entry, ARCH.30)
@@ -489,7 +490,7 @@ def strip_own(layer, spec):
 
 
 def bases(ids):
-    """{map id: the room's base and the frame its lines are read in} (tools/place_by_hand_probe.gd --probe `base`,
+    """{map id: the room's base and the frame its lines are read in} (tools/place_by_hand_probe.gd `base`,
     `base_frame`: RoomPositions.base_cell(), the base the editor writes and the layout checks a line against)."""
     answer = probe(ids)
     return {id: {"base": room["base"], "frame": room["base_frame"]} for id, room in answer["rooms"].items() if "error" not in room}
@@ -518,18 +519,10 @@ def space_rooms(spec):
     return ids
 
 
-def take_out_dead(spec, layer, keys, tag):
-    """FIX.593: a spec's space takes its rooms out of the frame their older lines were made in (MAPEDIT.854's Rivendell
-    legend homes left nine places made in Rivendell and the Northern Entrance, FIX.52, listed lost on every load). Once
-    the spaces are written, each line of the hand layer that the layout calls dead (tools/place_by_hand_probe.gd `dead`)
-    for a room of the spec's spaces, made in a frame the room is no longer in and not the spec's own, is taken out, and
-    listed. A line of another layer (the Pandora seed) is not this tool's to write. [(room key, field, line in words)]."""
-    ids = space_rooms(spec)
-    if not ids:
-        return []
-    answer = probe(ids)
-    taken = []
-    for id in sorted(ids, key=int):
+def dead_lines(spec, layer, keys, answer):
+    """The lines take_out_dead() takes out, by what the probe `answer` says of the layer: [(room key, field, line in words)]."""
+    tag, found = tag_of(spec), {}
+    for id in sorted(space_rooms(spec), key=int):
         entry = layer.get("rooms", {}).get(keys.get(id, ""))
         if not isinstance(entry, dict):
             continue
@@ -540,12 +533,25 @@ def take_out_dead(spec, layer, keys, tag):
             if not isinstance(held, dict) or str(held.get("evidence", "")).endswith(tag):
                 continue
             made_in = local if field == "local" or (field == "size" and held.get("in") == "local") else ""
-            if made_in != line["frame"]:
-                continue
-            del entry[field]
-            taken.append((keys[id], field, "rooms %s %s (made in %s: %s)" % (keys[id], field, line["frame"] or "the world", line["reason"])))
-        if not entry:
-            del layer["rooms"][keys[id]]
+            if made_in == line["frame"]:
+                found.setdefault((keys[id], field), "rooms %s %s (made in %s: %s)" % (keys[id], field, line["frame"] or "the world", line["reason"]))
+    return [(key, field, words) for (key, field), words in found.items()]
+
+
+def take_out_dead(spec, layer, keys):
+    """FIX.593: a spec's space takes its rooms out of the frame their older lines were made in (MAPEDIT.854's Rivendell
+    legend homes left nine places made in Rivendell and the Northern Entrance, FIX.52, listed lost on every load). Once
+    the spaces are written, each line of the hand layer that the layout calls dead (tools/place_by_hand_probe.gd `dead`)
+    for a room of the spec's spaces, made in a frame the room is no longer in and not the spec's own, is taken out, and
+    listed. A line of another layer (the Pandora seed) is not this tool's to write. [(room key, field, line in words)]."""
+    ids = space_rooms(spec)
+    if not ids:
+        return []
+    taken = dead_lines(spec, layer, keys, probe(ids))
+    for key, field, _words in taken:
+        del layer["rooms"][key][field]
+        if not layer["rooms"][key]:
+            del layer["rooms"][key]
     if taken:
         write_layer(layer)
         print("took out %d older lines the spec's spaces leave dead:\n  %s" % (len(taken), "\n  ".join(line for _, _, line in taken)))
@@ -557,7 +563,7 @@ def guard(spec, before=None, after=None):
     spaces list, once written: what tests/hand_edits_hold_smoke.gd and an Edit pack's close refuse; and, given the layer
     `before` and `after` the apply, each exit of those rooms that met on the map and the new lines separate
     (tools/hand_exits_meet.py, MAPEDIT.1432). [line in words]."""
-    ids = {move["room"][4:] for move in spec.get("rooms", []) if "room" in move} | space_rooms(spec)
+    ids = guard_rooms(spec)
     if not ids:
         return []
     found = []
@@ -572,6 +578,45 @@ def guard(spec, before=None, after=None):
             if "clash: " + line not in found:
                 found.append("clash: " + line)
     return found
+
+
+def guard_rooms(spec):
+    return {move["room"][4:] for move in spec.get("rooms", []) if "room" in move} | space_rooms(spec)
+
+
+def placing_rooms(spec):
+    ids = set()
+    for entry in spec.get("spaces", {}).values():
+        footprint = entry.get("footprint")
+        if isinstance(footprint, dict) and "at" in footprint:
+            named(entry, ids)
+    return ids
+
+
+def held_ok(spec, layer, keys, answer):
+    rooms = answer.get("rooms", {})
+    for move in spec.get("rooms", []):
+        if "room" not in move or "at" not in move:
+            continue
+        id = move["room"][4:]
+        frame = space_id(move["frame"], keys) if move.get("frame") else ""
+        entry = layer.get("rooms", {}).get(keys.get(id, ""), {})
+        line = entry.get("local" if frame else "position")
+        room = rooms.get(id, {})
+        if not isinstance(line, dict) or "error" in room or room.get("base_frame") != frame or line.get("space", "") != frame:
+            return False
+        base, was = room.get("base"), line.get("was")
+        if not isinstance(base, list) or not isinstance(was, list) or [float(value) for value in base] != [float(value) for value in was]:
+            return False
+    for id in guard_rooms(spec):
+        room = rooms.get(id)
+        if not isinstance(room, dict) or "error" in room:
+            return False
+        if room.get("lost") and not known_lost(id, room):
+            return False
+        if room.get("clashes"):
+            return False
+    return not dead_lines(spec, layer, keys, answer)
 
 
 def empty_overlay():
@@ -596,15 +641,16 @@ def named(value, found):
 
 
 def stable_keys(ids):
-    """{map id: the key the overlay files name it by} (tools/place_by_hand_probe.gd)."""
+    """{map id: the key the overlay files name it by} (bake/shared/map_seed.py)."""
     if not ids:
         return {}
-    command = ["nice", "-n", store_paths.nice(), os.path.join(ROOT, "run.sh"), "--headless", "--no-header", "--script",
-               "tools/place_by_hand_probe.gd", "--", "--map=" + MAP, "--keys"] + sorted(ids, key=int)
-    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-    if done.returncode != 0:
-        sys.exit("place_by_hand_probe failed: %s" % done.stderr[-2000:])
-    return json.loads(done.stdout)
+    rooms = {str(room.id): room.key for room in map_seed.read_cached(MAP).rooms}
+    found = {}
+    for id in sorted(ids, key=int):
+        if id not in rooms:
+            sys.exit("No room %s in this map." % id)
+        found[id] = rooms[id]
+    return found
 
 
 def keyed(value, keys):
@@ -704,19 +750,19 @@ def restore_backup():
     return True
 
 
-def apply(spec, overlay, dry_run, force=False, drift=False):
+def apply(spec, overlay, dry_run, force=False, drift=False, answer=None):
     """Writes the spec into the layer. The probes read the layer on disk, so it is written part-way (the spec's own lines
     taken out, then the spaces) before they run; a failure, an interrupt or a kill in between must never leave that state
     behind (FIX.567: a cut-off apply of arrows.json left 257 other lines of the layer gone and its own not written). The
     file is kept beside the layer while the apply runs, and put back on any exit but a finished one (and by the next apply
     after a kill nothing could catch)."""
     if dry_run:
-        return apply_into(spec, overlay, dry_run, force, drift)
+        return apply_into(spec, overlay, dry_run, force, drift, answer)
     restore_backup()
     shutil.copyfile(LAYER, backup_path())
     finished = False
     try:
-        apply_into(spec, overlay, dry_run, force, drift)
+        apply_into(spec, overlay, dry_run, force, drift, answer)
         finished = True
     finally:
         if finished:
@@ -725,7 +771,14 @@ def apply(spec, overlay, dry_run, force=False, drift=False):
             restore_backup()
 
 
-def apply_into(spec, overlay, dry_run, force=False, drift=False):
+def spec_references(spec):
+    references = named(spec.get("spaces", {}), set())
+    for move in spec.get("rooms", []):
+        named([move.get("room"), move.get("frame")], references)
+    return references
+
+
+def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None):
     tag = tag_of(spec)
     wrong = front_models(spec)
     if wrong:
@@ -761,10 +814,7 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False):
     taken_out = []
     if not dry_run:
         write_layer(layer)
-    references = named(spec.get("spaces", {}), set())
-    for move in spec.get("rooms", []):
-        named([move.get("room"), move.get("frame")], references)
-    keys = stable_keys(references)
+    keys = stable_keys(spec_references(spec))
     # The spaces first: they take rooms out of the frame the positions below are made in.
     placing = {}
     replaced = set()  # the spaces whose line says `replace`: written whole, as the spec states them
@@ -806,7 +856,7 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False):
     if spec.get("spaces") and not dry_run:
         write_layer(layer)
         if not drift:
-            taken_out = take_out_dead(spec, layer, keys, tag)
+            taken_out = take_out_dead(spec, layer, keys)
     # Each room's `was` is its base as the layout gives it (bases()), never one a spec states: a spec's `was` was the
     # room's drawn place or its line's old `at` (FIX.501: Rope Bridge 104816, the Blue Mountains stair 48 and 18059 lost
     # as soon as written). A drift (`check --drift`) leaves `was` out of its comparison, and reads no base.
@@ -888,7 +938,8 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False):
     write_layer(layer)
     if placing:
         # A footprint measured from its anchor's middle (schema 3), absolute now round where that room stands.
-        answer = probe({key_id(front.rsplit(" ", 1)[0], keys) for front, _ in placing.values()})
+        if answer is None:
+            answer = probe({key_id(front.rsplit(" ", 1)[0], keys) for front, _ in placing.values()})
         for id, (front, relative) in placing.items():
             room = answer["rooms"][key_id(front.rsplit(" ", 1)[0], keys)]
             centre = room["at"]
@@ -915,9 +966,9 @@ def key_id(key, keys):
 
 
 def probe(ids):
-    """The layout of the shipped layers for these rooms (tools/place_by_hand_probe.gd --probe)."""
+    """The layout of the shipped layers for these rooms (tools/place_by_hand_probe.gd)."""
     command = ["nice", "-n", store_paths.nice(), os.path.join(ROOT, "run.sh"), "--headless", "--no-header", "--script",
-               "tools/place_by_hand_probe.gd", "--", "--map=" + MAP, "--probe"] + sorted(ids, key=int)
+               "tools/place_by_hand_probe.gd", "--", "--map=" + MAP] + sorted(ids, key=int)
     done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     if done.returncode != 0:
         sys.exit("place_by_hand_probe failed: %s" % done.stderr[-2000:])
@@ -935,19 +986,37 @@ def room_id(value):
         sys.exit("watch names no room id: %r" % (value,))
 
 
-def check(spec, overlay):
-    """Where every room the spec names stands, with the shipped layers alone: its rectangle, storey, frame, stale
-    lines, its lost lines and clashes, and every exit whose rooms do not meet (across the side, or over and under). The
-    number of problems."""
-    named = set()
-    for move in spec.get("rooms", []):
-        named.add(move["room"][4:])
+def rooms_checked(spec):
+    named = {move["room"][4:] for move in spec.get("rooms", [])}
     for entry in spec.get("spaces", {}).values():
-        for key in entry.get("rooms", []):
-            if key.startswith("map:"):  # a room named by its overlay key (mume:..., fp:...) is not probed
-                named.add(key[4:])
+        named.update(key[4:] for key in entry.get("rooms", []) if key.startswith("map:"))
     named.update(room_id(id) for id in spec.get("watch", []))
-    answer = probe(named)
+    return named
+
+
+def check_files(paths, logs=""):
+    specs = {}
+    for path in paths:
+        name = os.path.splitext(os.path.basename(path))[0]
+        if name in specs:
+            sys.exit("place_by_hand.py check: two specs are named %s, their reports would be one file" % name)
+        with open(path) as handle:
+            specs[name] = json.load(handle)
+    answer = probe(set().union(*(rooms_checked(spec) for spec in specs.values())))
+    if logs:
+        os.makedirs(logs, exist_ok=True)
+    bad = 0
+    for name, spec in specs.items():
+        if not logs:
+            bad += check(spec, answer)
+            continue
+        with open(os.path.join(logs, "check-%s.log" % name), "w") as handle, contextlib.redirect_stdout(handle):
+            bad += check(spec, answer)
+    return bad
+
+
+def check(spec, answer):
+    named = rooms_checked(spec)
     bad = 0
     for id in sorted(named, key=int):
         room = answer["rooms"][id]
@@ -957,8 +1026,6 @@ def check(spec, overlay):
         print("%-7s %-30s at %-22s size %-12s %s%s%s" % (id, room["name"][:30], [round(v, 3) for v in room["at"]],
               [round(v, 3) for v in room["size"]], room["frame"], "" if room["space"] in ("", room["frame"]) else " in " + room["space"],
               " (storey %s of it)" % room["sub_storey"] if room["sub_storey"] is not None else ""))
-        # A known lost place (known_lost()) is said and not counted: the spec did not lose it, and preflight fails only on
-        # STALE and LOST OR CLASH lines. A clash always counts.
         known = known_lost(id, room)
         for line in room["stale"] + (room.get("lost", []) if known else []):
             if known:
@@ -974,12 +1041,11 @@ def check(spec, overlay):
                 print("        %s to %s %s at %s in %s: do not meet" % (exit["dir"], exit["to"], exit["name"][:24],
                       [round(v, 3) for v in exit["at"]], exit["frame"]))
                 bad += 1
-    for id, space in sorted(answer["spaces"].items()):
+    own = {answer["rooms"][id].get("space", "") for id in named}
+    for id, space in sorted((id, space) for id, space in answer["spaces"].items() if id in own):
         print("space %s: %s" % (id, space))
     for line in answer["warnings"]:
         print("warning: %s" % line)
-    # A hand space entry of the shipped layers that binds no room (FIX.660): the layout ignores it, so the space a hand
-    # asked for is not drawn. An error, whichever spec is checked.
     for line in answer.get("unbound", []):
         print("UNBOUND hand space %s" % line)
         bad += 1
@@ -1056,7 +1122,7 @@ def differences(held, wrote, ignore=("was",)):
     return found
 
 
-def drift(spec, overlay):
+def drift(spec, overlay, answer=None):
     """Where the hand layer and the spec disagree: the spec applied with --force over a copy of the layer, against the
     layer. Each is "layer only" (the layer holds it, the spec does not state it: a hand note, a later tool), "spec
     only" (the spec writes what the layer lacks) or "differs". [(kind, section, id, field)]; the layer is untouched."""
@@ -1068,7 +1134,7 @@ def drift(spec, overlay):
         try:
             held = load_layer()
             with contextlib.redirect_stdout(io.StringIO()):
-                apply(spec, overlay, False, True, True)
+                apply(spec, overlay, False, True, True, answer)
             wrote = load_layer()
         finally:
             LAYER = saved
@@ -1161,6 +1227,57 @@ def changed_specs(base, head="HEAD", root=ROOT):
     return out
 
 
+def why_not_held(spec, overlay, layout):
+    """"" where the layer holds all `spec` states, on the places its rooms have now, so that an apply would write nothing; else the reason.
+    `layout()` is what the probe says of the layer as it stands. A fault while judging is a reason too: the file is applied, and stops there if it must."""
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            if not stated(spec) <= (written_by(spec) or set()):
+                return "not all of it was applied before"
+            asked = placing_rooms(spec)
+            found = [] if asked else drift(copy.deepcopy(spec), overlay)
+            if not found and asked:
+                found = drift(copy.deepcopy(spec), overlay, layout())
+            if found:
+                return "%d entries of the layer differ, first %s %s %s" % (len(found), *found[0][1:])
+            if not held_ok(spec, load_layer(), stable_keys(spec_references(spec)), layout()):
+                return "a room it names has another base or frame now, or a lost, dead or clashing line"
+    except (SystemExit, Exception) as stop:
+        if isinstance(stop, SystemExit) and isinstance(stop.code, int) and stop.code >= 128:
+            raise
+        return "not judged: %s" % (str(stop).split("\n")[0][:200] or type(stop).__name__)
+    return ""
+
+
+def apply_files(paths, overlay="", dry_run=False, force=False):
+    """Applies the specs in their order. Each is judged in its turn, on the layer the ones before it left: one the layer holds already is not written.
+    The layout is asked once for all specs still to come, and again only after a spec was applied."""
+    if not dry_run:
+        restore_backup()
+    loaded = []
+    for path in paths:
+        with open(path) as handle:
+            loaded.append((path, json.load(handle)))
+    if dry_run:
+        for _path, spec in loaded:
+            apply(spec, overlay, True, force)
+        return
+    said = {}
+    for index, (path, spec) in enumerate(loaded):
+        def layout(rest=loaded[index:]):
+            if "answer" not in said:
+                said["answer"] = probe(set().union(*(guard_rooms(spec) | placing_rooms(spec) for _path, spec in rest)))
+            return said["answer"]
+        why = why_not_held(spec, overlay, layout)
+        if not why:
+            print("%s: held already" % path, flush=True)
+            continue
+        print("%s: applying (%s)" % (path, why), flush=True)
+        apply(spec, overlay, False, force)
+        said.clear()
+        print("%s: applied" % path, flush=True)
+
+
 def main(arguments):
     if arguments and arguments[0] == "changed":  # the specs a landing applies (tools/land_package.sh step 4)
         if len(arguments) < 2:
@@ -1195,20 +1312,18 @@ def main(arguments):
     # A terminate or hang-up unwinds as an exit, so that apply() puts the layer back (FIX.567).
     for named_signal in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(named_signal, lambda number, frame: sys.exit(128 + number))
-    with open(names[0]) as handle:
-        spec = json.load(handle)
+    if arguments[0] == "check":
+        logs = next((flag[len("--logs="):] for flag in flags if flag.startswith("--logs=")), "")
+        sys.exit(1 if check_files(names, logs) else 0)
     overlay = ""
-    for argument in arguments[2:]:
+    for argument in flags:
         if argument.startswith("--overlay="):
             overlay = argument[len("--overlay="):]
     made = not overlay
     if made:
         overlay = empty_overlay()
     try:
-        if arguments[0] == "apply":
-            apply(spec, overlay, "--dry-run" in arguments, "--force" in arguments)
-        else:
-            sys.exit(1 if check(spec, overlay) else 0)
+        apply_files(names, overlay, "--dry-run" in flags, "--force" in flags)
     finally:
         if made:
             os.unlink(overlay)

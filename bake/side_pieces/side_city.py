@@ -8,10 +8,10 @@ footprint that are not the city's) is left bare.
 """
 from __future__ import annotations
 
-import json
 import math
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+from bake.sockets import waterway
 CITY_TERRAIN = "CITY"
 CITY_LANDMARKS = ("settlement", "fortress")
 TOWN_ICONS = ("town", "village")
@@ -132,10 +132,9 @@ def town_edges(map_path, overlays_dir):
     """({room: area} of the map's rooms with an area, {area: edge} of the areas regions.json states a town edge for, MapOverlay.town_edge()):
     the stated town edges of outer_faces() and the town's ring (city_ring.towns())."""
     import os
-    from bake.shared import mapxml
-    with open(os.path.join(overlays_dir, "regions.json"), encoding="utf-8") as handle:
-        areas = json.load(handle).get("areas") or {}
-    stated = {name: str(a["town_edge"]) for name, a in areas.items() if isinstance(a, dict) and a.get("town_edge")}
+    from bake.shared import keyed_table, mapxml
+    areas = keyed_table.load(os.path.join(overlays_dir, "regions.json"))["areas"]
+    stated = {name: str(edge) for name, edge in keyed_table.column(areas, "town_edge").items() if edge}
     return {m.id: m.area for m in mapxml.rooms_of(map_path) if m.area}, stated
 
 
@@ -180,6 +179,7 @@ def footprints(world, out_dir):
     world["town_cells"] = town_cells(world_io.as_folder(out_dir).meta)
     sockets = ((world_io.surface_of(out_dir) or {}).get("sockets") or {}).get("list") or ()
     world["gem_sides"] = gem_sides(sockets)
+    world["gem_openings"] = waterway.portal_sides(sockets)
     world["gem_rings"] = gem_rings(sockets)
 
 
@@ -207,7 +207,8 @@ def gem_keys(world, edges):
     outside it, and from inside nothing else closes it (93651, Tharbad's sentry box, south onto the Swanfleet cabin's gem: open to the land,
     2026-11-30)."""
     from bake.coarse_plan import plan_world as pw
-    out = set()
+    openings = world.get("gem_openings") or ()
+    out = {e["key"] for e in edges if openings and any((str(e.get(k)), e.get("dir_" + k)) in openings for k in ("a", "b"))}
     gems = world.get("gem_sides") or ()
     if not gems:
         return out

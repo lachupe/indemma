@@ -17,7 +17,6 @@ class Options:
 	var search_placements: bool = false
 	var found_land: Dictionary = {}
 	var apply_story: bool = true
-	var plan_ledges: bool = false
 	var rules: SpaceRules = null
 	var live_edits: bool = false
 	var hand_spaces: bool = true
@@ -75,7 +74,6 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 		return _failed(result, "map", catalogue.error)
 	result.layout = catalogue.layout
 	GroundChoice.of(result.layout)
-	result.layout.plan_ledges = opts.plan_ledges
 	_end(result, "map", "parse_ms", at)
 	var layers: Array[String] = overlay_paths if not overlay_paths.is_empty() else OverlayMerge.stack(opts.edited_path)
 	at = _begin("overlay")
@@ -105,7 +103,7 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	result.surface = surface
 	at = _begin("place")
 	_set_decks(result, opts)
-	var on_land: bool = surface.loaded and surface.fits(catalogue)
+	var on_land: bool = surface.loaded and MapBake.fits(surface, catalogue)
 	if on_land:
 		LayoutLand.set_land(result.layout, surface.height_at)
 	_end(result, "place", "place_ms", at)
@@ -174,7 +172,6 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 	catalogue.laid_floors = RoomLook.laid_floors(overlay)
 	result.layout = MapLayout.new(catalogue)
 	GroundChoice.of(result.layout)
-	result.layout.plan_ledges = opts.plan_ledges
 	result.surface = opts.surface
 	result.layout.share_caches(old)
 	result.layout.story = old.story if old != null else null

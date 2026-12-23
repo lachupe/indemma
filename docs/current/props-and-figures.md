@@ -105,6 +105,10 @@ keeps the region's default.
 | `span` | The room as a deck: a bridge, `bridge_cross`, `drawbridge` |
 | `water` | On water (`water_slot()`, `moorings()`): a boat afloat |
 
+A standing piece at a side of stone keeps its whole footprint in front of the wall's inner face, half a unit in at the
+room's drawn size (`wall_backs()`, FIX.1424). The bake's plan and the game's search ask the same function, so a baked
+place is the drawn one; what hangs keeps to the wall's line, and a hedge, rock or fence line keeps `ROUGH_INSET`.
+
 A kind with a `length` (a wagon, a mine cart, a clothesline) stands lengthwise along a side in a corner square. A hand's
 `at` and `facing` win (`pinned_slot()`). Nothing stands in the middle or the approaches, where the player and the mobs
 are staged; props keep out of the scatter already placed (`occupied()`), out of each other's footprints (`MARGIN`), the
@@ -114,6 +118,13 @@ off a room is as it was.
 
 `PropArrangement.read()` counts what the words say of columns and pillars (`plural`, `count`, `kind`: flank, corners,
 rows, walls, ring, centre) and `spots()` lays them out; a singular with no place keeps the kind's own slot.
+A place word counts only in the thing's own clause (FIX.1389: "pillars hold up a vault, with a sun in the middle" puts the sun
+there, not the pillars). `clauses()` cuts the sentence at punctuation, at "while", "where" and "but", at "and" before a new subject
+and at "with", unless a participle governs it ("lined with pillars") or the thing's verb follows ("pillars with carved heads line
+the walls"). Only where the own clause places nothing do its neighbours count: a bare place phrase ("in the middle, a ring of
+pillars"), a phrase that goes on about the thing ("standing along the walls") and, for a clause starting with "where", all before
+it. A reading's `where` is about the thing alone and is read whole (`place_of()`). Still misread: a comma between adjectives ("the
+high, arched walls"), a second noun joined by "and" without an article, and a place of what stands between the pillars.
 
 **A place the words state is evidence** (the user, 2026-10-03: the Orkish Camp's lumber "against the northern wall" stood
 elsewhere). A prop read from the words keeps their place: a compass side becomes its side (`kind@north`); a corner, the back,
@@ -205,7 +216,13 @@ at his counter stays there anywhere in the picture clear of the bottom bars. A c
 (`FigurePick`) is picked after the heap's pictures and before the heap and the room, and does nothing.
 
 A place once given is kept while its holder stays; whoever moves walks. Fighters stand by their opponents
-(`fight_places()`); the player's group stands to one side and the followers on the other, marked with a ring
+(`fight_places()`), never in a well (FIX.1323): a fighter that had to be moved keeps its place while that is clear and its
+foe has not moved away from it, but one round the player closes in to its reach once everyone left fits the first row
+and a place there is clear (`held_or_nearer()`); else one whose wanted place is clear gets it; any other goes through
+`RoomOccupantsFight.stand_by()`: the place it has against the same foe while that is clear, else the
+nearest clear point round the foe, in view first, at its own reach and then on the rows of `MELEE_ROWS`, else the nearest
+clear floor. Where no floor is `PROP_CLEARANCE` off every well, `FEET_RADIUS` will do; where there is none at all it
+stands on the player's own place. Where a well is, only `RoomOccupantsFloor.in_well()` says. The player's group stands to one side and the followers on the other, marked with a ring
 (`party_places()`); a hand's crowd spot puts them in rings round it (`RING_SLOTS`, `RING_RADIUS`). Heights come from the
 drawn ground: `ground_field().stand_y()` (`GroundField`), refreshed by `settle_heights()`; a figure's own stand goes
 through `Placement` with `STAND` (`EntityView`). Figures in water swim at the water's surface.

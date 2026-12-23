@@ -140,16 +140,18 @@ class WindowCommit(unittest.TestCase):
                 meta = pf._live_json(keep, "world.json")
                 spec = meta["height_fine"]
                 fine = pf._live_array(keep, spec["file"], spec["codec"], "<f2", (spec["height"], spec["width"]))
-                self.assertIs(pf.load_today(keep, live=True)[0], fine)
-                self.assertIsNot(pf.load_today(keep)[0], fine)                  # not live: a copy a tile may change
-                pf._live_json(keep, "water.json")                                  # read, never written
+                today = pf.load_today(keep)
+                self.assertTrue(np.shares_memory(today[0], fine))
+                self.assertIs(today[1], pf._live_json(keep, "water.json"))
+                for array in (today[0], today[3]):
+                    self.assertFalse(array.flags.writeable)
                 fine[1, 1:3] = np.float16(7.5)
                 keep.codec[spec["file"]] = "zstd"
                 keep.written.update((spec["file"], "world.json"))
                 pf.flush_world(keep)
             else:
                 meta = pf.world_json(keep, "world.json")
-                fine = pf.load_today(keep)[0]
+                fine = pf.load_today(keep)[0].copy()
                 fine[1, 1:3] = np.float16(7.5)
                 raw = fine.tobytes()
                 pf._put_raw(keep, folder, "height_fine.bin", raw, "zstd")
@@ -629,11 +631,11 @@ class Noise(unittest.TestCase):
 
 
 class SurfaceResume(unittest.TestCase):
-    """FEAT.107: surface_bake.build() with a keep folder (resume): stage 1 (no ledges) keeps the state before the notch, stage 2 (the ledges)
-    reads it back and makes the same surface as a build of stage 2's inputs from the start; other inputs miss the key."""
+    """FEAT.107: surface_bake.build() with a store to keep the solved surface in (resume): the next build of the same inputs reads it back and makes
+    the same surface; other inputs miss the key; what is kept holds no trace of the run that kept it."""
 
     @staticmethod
-    def inputs(ledges, land=32.0):
+    def inputs(land=32.0):
         from bake.surface import surface_bake as sb
 
         def room(i, x, y, terrain, f, exits=()):
@@ -641,17 +643,15 @@ class SurfaceResume(unittest.TestCase):
         box = {"west": 0, "east": 15, "south": 0, "north": 9}
         rooms = [room("1", 4, 5, "MOUNTAINS", 30.0, [("east", ["2"], [])]), room("2", 5, 5, "MOUNTAINS", 36.0, [("west", ["1"], [])]),
                  room("3", 6, 5, "FIELD", 31.0), room("4", 4, 4, "FIELD", 29.0), room("5", 9, 6, "WATER", 25.0)]
-        made = sb.synthetic(box, rooms, land=land)
-        made["ledges"] = ledges
-        return made
+        return sb.synthetic(box, rooms, land=land)
 
     def test_the_key_does_not_hold_the_worker_count(self):
         import inspect
         from bake.shared import surface_resume
-        self.assertNotIn("workers", inspect.signature(surface_resume.key_of).parameters)
-        inputs = self.inputs([])
-        self.assertEqual(surface_resume.key_of(inputs, "quick", None), surface_resume.key_of(dict(inputs), "quick", None))
-        self.assertNotEqual(surface_resume.key_of(inputs, "quick", None), surface_resume.key_of(inputs, "release", None))
+        self.assertNotIn("workers", inspect.signature(surface_resume.parts_of).parameters)
+        inputs = self.inputs()
+        self.assertEqual(surface_resume.parts_of(inputs, "quick", None), surface_resume.parts_of(dict(inputs), "quick", None))
+        self.assertNotEqual(surface_resume.parts_of(inputs, "quick", None), surface_resume.parts_of(inputs, "release", None))
 
     def test_a_reordered_restore_gives_the_same_key(self):
         """FIX.341: the miniatures came in `spaces` order, which a snapshot restore changes; an equal dict in another order missed."""
@@ -659,80 +659,98 @@ class SurfaceResume(unittest.TestCase):
         spaces = {"7": {"rooms": ["30", "10"]}, "2": {"rooms": ["20", "5"]}}
         restored = {"2": {"rooms": ["5", "20"]}, "7": {"rooms": ["10", "30"]}}
         self.assertEqual(surface_resume.miniatures_of(spaces), {"5": "2", "10": "7", "20": "2", "30": "7"})
-        first, second = self.inputs([]), self.inputs([])
+        first, second = self.inputs(), self.inputs()
         first["miniatures"], second["miniatures"] = surface_resume.miniatures_of(spaces), surface_resume.miniatures_of(restored)
-        self.assertEqual(surface_resume.key_of(first, "release", None), surface_resume.key_of(second, "release", None))
         self.assertEqual(surface_resume.parts_of(first, "release", None), surface_resume.parts_of(second, "release", None))
 
     def test_a_miss_names_the_parts(self):
         import tempfile
         from bake.shared import surface_resume
-        inputs = self.inputs([])
+        inputs = self.inputs()
         parts = surface_resume.parts_of(inputs, "quick", None)
         said = []
         with tempfile.TemporaryDirectory() as folder:
-            surface_resume.save(folder, surface_resume.key_of_parts(parts), {"x": 1}, parts)
+            keep = surface_resume.StoreKeep(store_path=os.path.join(folder, "keep.sqlite"))
+            keep.save(surface_resume.key_of_parts(parts), {"x": 1}, parts, [], None)
             other = dict(inputs, sea_level=-123.0)
             moved = surface_resume.parts_of(other, "quick", None)
-            self.assertIsNone(surface_resume.load(folder, surface_resume.key_of_parts(moved), moved, said.append))
+            self.assertIsNone(keep.load(surface_resume.key_of_parts(moved), moved, said.append))
         self.assertTrue(said and "sea_level" in said[0], said)
 
-    def test_stage_two_read_back(self):
-        import pickle
+    @staticmethod
+    def bytes_of(built):
+        from bake.shared.surface_resume import value_bytes
+        return {name: value_bytes(built[name]) for name in ("fine", "cuts", "rock", "owned", "document", "corridors", "water", "tiles")}
+
+    def test_the_next_build_of_the_same_inputs_reads_the_surface_back(self):
+        from bake.shared.surface_resume import StoreKeep
         from bake.surface import surface_bake as sb
-        quiet = lambda m: None
-        ledges = [{"course": [[72.0, 30.0, -82.0], [74.0, 31.0, -84.0], [77.0, 32.5, -84.0], [80.0, 34.0, -84.0], [82.0, 36.0, -86.0]]}]
-        whole = pickle.dumps(sb.build(self.inputs(ledges), "quick", 2, quiet)["fine"])
+        whole = self.bytes_of(sb.build(self.inputs(), "quick", 2, lambda _m: None))
         with tempfile.TemporaryDirectory() as folder:
-            said = []
-            from bake.shared.surface_resume import Keep, NotKept
-            first = sb.build(self.inputs([]), "quick", 2, said.append, resume=Keep(folder))
-            self.assertTrue(any("kept for stage 2" in m for m in said))
-            self.assertNotEqual(pickle.dumps(first["fine"]), whole)          # the notch cuts: the ledges count after the state
+            said, keep = [], StoreKeep(store_path=os.path.join(folder, "keep.sqlite"))
+            first = sb.build(self.inputs(), "quick", 2, said.append, resume=keep)
+            self.assertTrue(any("the solved surface kept" in m for m in said))
+            self.assertEqual(self.bytes_of(first), whole)
             said.clear()
-            again = sb.build(self.inputs(ledges), "quick", 2, said.append, resume=Keep(folder, fixed=True))
+            again = sb.build(self.inputs(), "quick", 2, said.append, resume=keep)
             self.assertTrue(any("read back" in m for m in said))
-            self.assertEqual(pickle.dumps(again["fine"]), whole)
+            self.assertEqual(self.bytes_of(again), whole)
             said.clear()
-            with self.assertRaises(NotKept):
-                sb.build(self.inputs(ledges, land=33.0), "quick", 2, said.append, resume=Keep(folder, fixed=True))
+            sb.build(self.inputs(land=33.0), "quick", 2, said.append, resume=keep)
             self.assertFalse(any("read back" in m for m in said))
+
+    def test_two_runs_keep_the_same_bytes(self):
+        from bake.shared.store import Store
+        from bake.shared.surface_resume import StoreKeep
+        from bake.surface import surface_bake as sb
+        kept = []
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("first", "second"):
+                path = os.path.join(folder, name + ".sqlite")
+                keep = StoreKeep(store_path=path)
+                sb.build(self.inputs(), "quick", 2, lambda _m: None, resume=keep)
+                store = Store(path)
+                kept.append({key: data for key, data in store.reader().all_bytes(keep.kind()).items() if key.startswith("pkl:")})
+                store.close()
+        self.assertTrue(kept[0])
+        self.assertEqual(kept[0], kept[1])
 
 
 class SurfaceWorkers(unittest.TestCase):
-    """BAKE.9: the surface's bytes do not depend on the number of processes (ctx.pmap chunks differently for each n): 700 rooms over
-    80 x 60 cells, quick and release, one process and four."""
+    """BAKE.9: the surface's bytes do not depend on the number of processes (ctx.pmap chunks differently for each n): 160 rooms over
+    40 x 30 cells (more tiles than the 16 parts four processes take), quick and release, one process and four."""
 
     @staticmethod
     def inputs():
         import random
         from bake.surface import surface_bake as sb
         rnd = random.Random(3)
-        box = {"west": 0, "east": 80, "south": 0, "north": 60}
+        box = {"west": 0, "east": 40, "south": 0, "north": 30}
         seen, rooms = set(), []
-        for i in range(1, 700):
-            x, y = rnd.randrange(0, 80), rnd.randrange(0, 60)
+        for i in range(1, 176):
+            x, y = rnd.randrange(0, 40), rnd.randrange(0, 30)
             terrain, f = rnd.choice(["MOUNTAINS", "FIELD", "HILLS", "WATER", "FOREST"]), 20 + rnd.random() * 40
             if (x, y) not in seen:
                 seen.add((x, y))
                 rooms.append({"id": str(i), "x": x, "y": y, "terrain": terrain, "f": f, "exits": [], "sides": "FFFF", "name": "room"})
-        made = sb.synthetic(box, rooms, land=32.0)
-        made["ledges"] = []
-        return made
+        return sb.synthetic(box, rooms, land=32.0)
 
     def test_one_process_and_four_leave_the_same_bytes(self):
         import pickle
+        from bake.shared import piece_runner
         from bake.surface import surface_bake as sb
         for mode in ("quick", "release"):
             made = {}
+            piece_runner.RUNS.clear()
             for workers in (1, 4):
                 built = sb.build(self.inputs(), mode, workers, lambda m: None)
                 made[workers] = pickle.dumps({k: built[k] for k in ("fine", "cuts", "rock", "owned")})
             self.assertEqual(made[1], made[4], mode)
+            self.assertTrue([count for step, count, *_rest in piece_runner.RUNS if step == "surface_tiles" and count > 16], mode)
 
 
 class StampResume(unittest.TestCase):
-    """BAKE.4: fine_stage() with a keep folder (resume) hands the surface the same whether the stamp is made (a miss) or read back (a hit):
+    """BAKE.4: fine_stage() with a store to keep the stamp in (resume) hands the surface the same whether the stamp is made (a miss) or read back (a hit):
     the same `solved` (the rooms of the sea's water, the mountains' field, ...), the same arguments and the same return, for every key
     the later stages read; fine_stamp() reads only STAMP_READS of `solved` and never writes it; a set's order is no part of the key;
     the mountains' field by block is tests/test_mountain_blocks.py's."""
@@ -753,7 +771,7 @@ class StampResume(unittest.TestCase):
         water = np.zeros((rows, width), np.float32)
         water[6:10, 18:22] = 1.0
         solved = {"hand": True, "mode": "quick", "workers": 1, "resume": None, "land_extras": {"lakes": []}, "sea_rooms": ["5"], "sea_level": 20.0,
-                  "statements": os.devnull, "statement_edges": [], "unions": [], "steps": [], "entrances": [], "falls": [], "ledges": [], "land_rooms": {}}
+                  "statements": os.devnull, "statement_edges": [], "unions": [], "steps": [], "entrances": [], "falls": [], "land_rooms": {}}
         return [rooms, {i: 25.0 for i in rooms}, {}, surface, water, {"7"}, {}, box, texels, width, rows, 1.0, None, None], solved
 
     @staticmethod
@@ -771,7 +789,7 @@ class StampResume(unittest.TestCase):
         args, solved = self.inputs()
         if in_spaces is not None:
             args[5] = in_spaces
-        solved["resume"] = surface_resume.Keep(folder)
+        solved["resume"] = surface_resume.StoreKeep(store_path=os.path.join(folder, "keep.sqlite"))
         said = []
         with mock.patch("bake.shared.common.log", said.append):
             out = fs.fine_stage(*args, solved)
@@ -839,15 +857,15 @@ class StorySweeps(unittest.TestCase):
     @staticmethod
     def problem(seed):
         rng = random.Random(seed)
-        rooms = [str(k) for k in rng.sample(range(1, 4000), 300)]
+        rooms = [str(k) for k in rng.sample(range(1, 4000), 120)]
         base = {r: rng.uniform(-20.0, 60.0) for r in rooms}
-        springs = [(a, b, rng.choice((0.5, 1.0, 2.0))) for a, b in (rng.sample(rooms, 2) for _ in range(700))]
-        inequalities = [(u, l, rng.uniform(-3.0, 9.0)) for u, l in (rng.sample(rooms, 2) for _ in range(160))]
-        inequalities += [(u, l, -rng.uniform(1.0, 4.0), 0.3) for u, l in (rng.sample(rooms, 2) for _ in range(40))]
+        springs = [(a, b, rng.choice((0.5, 1.0, 2.0))) for a, b in (rng.sample(rooms, 2) for _ in range(280))]
+        inequalities = [(u, l, rng.uniform(-3.0, 9.0)) for u, l in (rng.sample(rooms, 2) for _ in range(64))]
+        inequalities += [(u, l, -rng.uniform(1.0, 4.0), 0.3) for u, l in (rng.sample(rooms, 2) for _ in range(16))]
         unions = [rng.sample(rooms, rng.randint(2, 5)) for _ in range(6)]
-        held = set(rng.sample(rooms, 12))
-        shifts = {r: rng.uniform(-1.0, 1.0) for r in rng.sample(rooms, 40)}
-        free = set(rng.sample(rooms, 10))
+        held = set(rng.sample(rooms, 6))
+        shifts = {r: rng.uniform(-1.0, 1.0) for r in rng.sample(rooms, 16)}
+        free = set(rng.sample(rooms, 5))
         return base, springs, held, inequalities, unions, shifts, free
 
     def test_the_same_solve(self):

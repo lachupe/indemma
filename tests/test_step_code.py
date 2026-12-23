@@ -42,14 +42,14 @@ class Rows(unittest.TestCase):
                 store.close()
 
     def test_a_dotted_step_takes_its_prefix_row(self):
-        self.assertIs(manifest.step_row("planes.world.join.banks"), manifest.STEP_CODE["planes"])
+        self.assertIs(manifest.step_row("planes.land.join.banks"), manifest.STEP_CODE["planes"])
         self.assertIs(manifest.step_row("land.land.real"), manifest.STEP_CODE["land"])
 
     def test_a_name_has_a_row_in_one_table(self):
         self.assertEqual(sorted(set(manifest.STEP_CODE) & set(manifest.TOOL_CODE)), [])
         with mock.patch.dict(manifest.TOOL_CODE, {"planes": manifest.StepCode(("bake.tools.verify",))}):
             with self.assertRaises(manifest.UnknownStep):
-                manifest.code_row("planes.world")
+                manifest.code_row("planes.land")
 
     def test_a_check_is_no_step_and_a_step_no_check(self):
         for name in manifest.TOOL_CODE:

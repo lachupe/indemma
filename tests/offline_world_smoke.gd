@@ -82,6 +82,12 @@ func run() -> void:
 
 	world.set_darkness(true)
 	check(weather.darkness != "none", "World › The Darkness")
+	registry.set_developer(true)
+	registry.run(&"sky.time.noon")
+	registry.run(&"sky.weather.storm")
+	registry.set_developer(false)
+	check(clock.previewing() and weather.previewing() and world.ground.previewing(),
+		"offline, the hour, the sky and the ground stay the World menu's when the developer options go off")
 	world.set_on(false)
 	hud.menu.ensure_built()
 	await settle()
@@ -93,7 +99,7 @@ func run() -> void:
 
 	registry.set_developer(true)
 	hud.menu.ensure_built()
-	check("Developer" in menu_labels(hud.menu.popup_of("Game")), "the Developer submenu still hangs from the Game menu")
+	check(not "Developer" in menu_labels(hud.menu.popup_of("Game")), "the developer options add nothing to the Game menu")
 
 	if failed:
 		print("offline world smoke FAILED")

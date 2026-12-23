@@ -121,6 +121,9 @@ func open_profiles() -> void:
 		ports.ui.profile_screen().rules_root = commands.root
 		ports.ui.profile_screen().chosen.connect(apply_profile)
 		ports.ui.profile_screen().edited.connect(on_profile_edited)
+		ports.ui.profile_screen().rules_changed.connect(commands.rules_file_changed)
+		ports.ui.profile_screen().own_config_asked.connect(commands.open_client_docs.bind(ClientDocsDialog.IMPORT_TAB))
+		commands.config_imported.connect(ports.ui.profile_screen().own_config_imported)
 		ports.ui.profile_screen().chosen.connect(on_profile_chosen)
 		ports.ui.profile_screen().cancelled.connect(on_profile_cancelled)
 		ports.ui.hud.add_popup(ports.ui.profile_screen(), true)
@@ -145,7 +148,7 @@ var _pending_play: Dictionary = {}
 const SEXES: PackedStringArray = ["male", "female"]
 const NEW_SEX: String = "male"
 const OUT_OF_GAME: PackedStringArray = ["menu", "rented", "quit"]
-const MADE_LINE: String = "Made the profile %s from what MUME says of the character. Game › Profile… changes its looks."
+const MADE_LINE: String = "Made the profile %s from what MUME says of the character. Game › Profile… changes its looks and chooses its keys and aliases."
 
 func mume_facts(race_word: String, subrace_word: String, class_id: String, kept_race: String = "", sex_word: String = "") -> Dictionary:
 	var table: ProfileRacesScript = ports.session.race_table()
@@ -243,7 +246,7 @@ func manage_character(character: String) -> void:
 	open_profiles()
 	var screen: ProfileScreenScript = ports.ui.profile_screen()
 	screen.show_picker()
-	var at: int = screen._slugs.find(str(found.get("slug", "")))
+	var at: int = screen.slugs.find(str(found.get("slug", "")))
 	if at >= 0:
 		screen.list.select(at)
 		screen.update_picker_buttons()

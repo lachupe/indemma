@@ -13,6 +13,8 @@ import json
 import os
 import re
 
+from bake.shared.words import home_named
+
 DIRS = {'n': 'north', 'e': 'east', 's': 'south', 'w': 'west'}
 NAME_DIR = {v: k for k, v in DIRS.items()}
 CONF = {'stated': 0.9, 'implied': 0.7, 'context': 0.5, 'guess': 0.3, 'lore': 0.5, 'flag': 0.85, 'hand': 1.0}
@@ -560,6 +562,9 @@ def exit_field(ctx, direction, field, value):
         hit = any(e['edge'].get('way_kind') and e['edge'].get('way_kind') != 'open' for e in way)
         return 'entrances', d('drawn' if hit else 'n/a', 'edges.json.gz:edges', way[0]['edge'].get('way_kind') if way else None)
     if field == 'seen':
+        doorway = next((e['edge']['doorway'] for e in ctx.edge_rows if e['dir'] == direction and e['edge'].get('doorway')), None)
+        if doorway and home_named(text(value)):
+            return 'land', d('drawn', 'edges.json.gz:doorway', doorway.get('file'))
         if direction in NAME_DIR:
             ok = ctx.letter(direction) not in ('', 'F')
             return 'land', d('drawn' if ok else 'missing', 'heights.json:sides', ctx.letter(direction))

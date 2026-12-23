@@ -80,6 +80,14 @@ class Portals:
     def of_entered(self, rid, at):
         return self.step.facts.of("%s.%d" % (ENTERED, at), rid, lambda: told_of_entered(self.step, rid, at))
 
+    def hobbit_house(self, edge):
+        portal = edge["portal"]
+        rid, direction = self.face(edge, portal)
+        space = str(portal.get("space", ""))
+        front = self.entered(rid, direction, space).get("front", {})
+        return (str(front.get("room", "")), str(front.get("dir", ""))) == (rid, direction) \
+            and self.of_entered(rid, self.entered_at(rid, direction, space))["hobbit_house"]
+
     def name(self, rid):
         return str(self.step.catalogue.name(rid))
 

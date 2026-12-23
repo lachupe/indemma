@@ -177,9 +177,6 @@ def _surface_of_doc(spec):
             for rid in (row.get("rooms") or {}):
                 surface._socket_rooms[str(rid)] = row
     surface.massif_rooms = {str(k): str(v) for k, v in (spec.get("massif_rooms") or {}).items()}
-    surface.ledges_shipped = bool(spec.get("ledges_shipped", False))
-    for key, pts in (spec.get("ledges") or {}).items():
-        surface.ledges[str(key)] = gv.PackedVector3Array(gv.Vector3(*(vec32.r(float(n)) for n in p[:3])) for p in pts)
     levels = [vec32.r(float(v)) for v in (spec.get("water_levels") or ())]
     surface.water_levels = gv.PackedFloat32Array(levels)
     surface.water_rooms = {str(k): int(v) for k, v in (spec.get("water_rooms") or {}).items()}
@@ -357,10 +354,16 @@ def write_overlay(state_path, folder):
     return overlay_bake.write(overlay, catalogue, folder)
 
 
+def _unrecorded(_kept, _tx, _run):
+    """The record of the code that ran, left out: the store of a made-up map is thrown away, so no later run reads it."""
+    return ""
+
+
 def _write_ways_state(layout_state, world, land, folder):
     import shutil
     import tempfile
-    from bake.shared import paths
+    from unittest import mock
+    from bake.shared import code_ran, paths
     from bake.shared.store import Store
     from bake.ways import land_ways, wall_pieces, way_export
     quiet = lambda _m: None
@@ -370,7 +373,7 @@ def _write_ways_state(layout_state, world, land, folder):
         store = Store(os.path.join(scratch, "pieces.sqlite"))
         try:
             land_ways.put(store, layout_state)
-            with store.tx() as tx:
+            with store.tx() as tx, mock.patch.object(code_ran.Kept, "settle", _unrecorded):
                 land_ways.decided(tx, land_ways.ways_on(tx, world, land, {}),
                                   land_ways.sides_of(paths.read_json(edges_file)), say=quiet)
             table_doc = pw.read_edges(edges_file)
@@ -420,6 +423,15 @@ def write_layout(given, folder, land=None):
     return transform_layout.pack_state(state, os.path.join(folder, transform_layout.OUT))
 
 
+def _shell_rooms(land_dir):
+    from bake.layout_py import world_surface as ws
+    from bake.tiles import pack
+    path = os.path.join(land_dir, "cave_shell.bin")
+    if not os.path.isfile(path):
+        raise ws.NoLand("no cave_shell.bin at %s" % land_dir)
+    return [str(room) for frame in json.loads(pack.read_header(path)[0])["frames"].values() for room in frame["rooms"]]
+
+
 def _select_land(rooms, land_dir, explicit):
     from bake.layout_py import world_surface as ws
     if not land_dir:
@@ -448,7 +460,7 @@ def _select_land(rooms, land_dir, explicit):
 def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, explicit_land=False, story_on=True, project=None):
     from bake.edges import land_ask
     from bake.layout import land_layout, transform_layout
-    from bake.layout_py import (land_input, layout_load, map_elevation, map_layout as ml,
+    from bake.layout_py import (land_input, layout_load, map_layout as ml,
                                 overlay_bake, overlay_load, world_surface as ws)
     from bake.layout_rooms import layout_emit, seat_vertical, solve
     from bake.room_rules.room_facts import catalogue as cat_mod
@@ -475,7 +487,8 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
             raise ws.NoLand("no front stairs record at %s" % front_path)
         front = ws.pack_cached(front_path)
         ends_pass1 = way_records.game_ends(selected_land)
-        land_in1 = land_input.of_step("8", selected_land, heights_on=story_on, ends=ends_pass1, people=people, front=front)
+        shell = _shell_rooms(selected_land)
+        land_in1 = land_input.of_step("8", selected_land, heights_on=story_on, ends=ends_pass1, people=people, front=front, shell=shell)
         ground = land_layout.Land.of_surface(land_in1.surface, selected_land)
     else:
         ground = land_layout.SampledLand(solve.no_land())
@@ -501,9 +514,8 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
         world.prepare()
         made = solve.Laid(state, readers, emit, world, rooms, ground, positions)
         made.front = pass_front
-        shell = map_elevation.shell_store(state.catalogue).owned if (land_in is not None and land_in.shell) else ()
         seat_vertical.commit_seat(state.layout, state.overlay,
-                                  placed_ways.Ways(world, land_ask.Live(state.layout), solve.ways_laid(made), shell,
+                                  placed_ways.Ways(world, land_ask.Live(state.layout), solve.ways_laid(made), land_in.shell if land_in is not None else (),
                                                    ground_placed.Ground(), pass_front, ends))
         return made, transform_layout.baked(made)
 
@@ -531,7 +543,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     edges_text = edge_pieces.text(edges_table)
     fixture_edges.write(edges_text, os.path.join(folder, transform_edges.FILE))
     if on_land:
-        land_in2 = land_input.of_step("8s", selected_land, edges=edges_table, heights_on=story_on, people=people, front=front)
+        land_in2 = land_input.of_step("8s", selected_land, edges=edges_table, heights_on=story_on, people=people, front=front, shell=shell)
         made2, baked2 = run_pass(land_in2, None, None)
     else:
         made2, baked2 = run_pass(None, gv.parse_json(edges_text), None)

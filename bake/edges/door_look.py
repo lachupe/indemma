@@ -28,6 +28,8 @@ KIND_FAMILIES = {"gate": "gate", "gate_in_fence": "gate", "wicket": "gate", "gra
                  "tent_flap": "curtain", "hole_in_fence": "gap_in_hedge"}
 BARS_WORDS = "iron|bars|barred|grate|grating|grille|portcullis"
 OPEN_KINDS = ("door", "gate", "gate_in_fence", "wicket", "grate", "portcullis")
+NAMED_OPENINGS = ("doorway", "curtain")
+CLOTH_OPENING_WORDS = "curtain|drape|flap"
 CITY_PIECES = ("town", "village")
 PALISADE_RING_GATE = 3
 EARTH = "earth"
@@ -134,6 +136,27 @@ def read_of(facts):
     return {"family": family, "by": "the reading's exit kind %s (%s)" % (kind, row_words.strip())}
 
 
+def stated(row, kinds):
+    return str(row.get("kind", "")) in kinds and str(row.get("said", "")) == "stated"
+
+
+def named_opening(facts):
+    door = facts.get("door", {})
+    rows = facts.get("words", [])
+    own = rows[0] if rows else {}
+    if not door.get("secret", False) or str(facts.get("vertical", "")) or str(door.get("named", "")) or not stated(own, NAMED_OPENINGS):
+        return {}
+    return own
+
+
+def opening_leaf(facts):
+    own = named_opening(facts)
+    if not own or facts.get("far_door", False) or any(stated(row, OPEN_KINDS) for row in facts.get("words", [])):
+        return ""
+    cloth = str(own["kind"]) == "curtain" or words.compiled(CLOTH_OPENING_WORDS).search(str(own.get("look", "")).lower())
+    return "cloth" if cloth else "none"
+
+
 def arch_leaf(facts, made, called, secret, by):
     door = facts.get("door", {})
     kit = str(facts.get("face_kit", facts.get("kit", {}).get("kit", "")))
@@ -238,7 +261,10 @@ def leaf_of(facts, by):
     walled = kit_walled(facts)
     kind = str(facts.get("side_kind", ""))
     if facts.get("city_gate", False):
-        by["leaf"] = "a way into a town or village drawn as its model: the city draws its own gate (bake/planes/building_fronts.py), no leaf of the side's"
+        by["leaf"] = "a way into a town or village drawn as its model: the model has a gate in its own wall, no leaf of the side's"
+        return {"leaf": "none"}
+    if facts.get("hand_open", False):
+        by["leaf"] = "a hand's entrance states no door (instances_hand `door` none): the mouth stands open, the way is walked through"
         return {"leaf": "none"}
     if facts.get("stated_open", False):
         by["leaf"] = "a hand states the hidden door's side open (`boundaries` none): no leaf, the way is walked through"
@@ -246,6 +272,10 @@ def leaf_of(facts, by):
     if str(door.get("leaf_said", "")) == "plank":
         by["leaf"] = "a hand's door_leaves: plank (MapPresentation.stated_leaf())"
         return {"leaf": "plank"}
+    opening = opening_leaf(facts)
+    if opening:
+        by["leaf"] = "the room's own words name the opening: %s, no door (named_opening())" % ("a hanging" if opening == "cloth" else "a doorway")
+        return {"leaf": opening}
     if made in INLAID_LOOKS:
         by["leaf"] = "the look %s: a hidden door in a smooth rock face (MAPEDIT.77 c)" % made
         return {"leaf": made}
@@ -386,12 +416,15 @@ def material_of(facts, leaf, by):
 def described_openly(facts, by):
     if not facts.get("door", {}).get("secret", False) or str(facts.get("vertical", "")):
         return False
+    if facts.get("hand_open", False):
+        by["described"] = "ADR 0504: a hand's entrance states no door: drawn open from the start, unfound in every other respect"
+        return True
     if facts.get("seen_gate", False):
         by["described"] = "ADR 0145: a hand says the gate is in plain sight (MapPresentation.seen_gate())"
         return True
     rows = facts.get("words", [])
-    row = rows[0] if rows and isinstance(rows[0], dict) else {}
-    if str(row.get("kind", "")) in OPEN_KINDS and str(row.get("said", "")) == "stated":
+    row = rows[0] if rows else {}
+    if stated(row, OPEN_KINDS) or named_opening(facts):
         by["described"] = "ADR 0145: the room's words state a %s there (%s)" % (str(row["kind"]), str(row.get("look", "")).strip())
         return True
     return False
@@ -463,7 +496,7 @@ def of(facts):
     look["walled"] = kit_walled(facts)
     by["walled"] = "KitFace.of() of the face: %s" % (str(facts.get("kit", {}).get("cause", "")) if look["walled"] else "no kit wall")
     cover = str(door.get("cover", ""))
-    if not cover or facts.get("city_gate", False):
+    if not cover or facts.get("city_gate", False) or facts.get("hand_open", False) or opening_leaf(facts):
         look["cover"] = ""
     else:
         by["cover"] = "EdgeRules.cover_of() of the hidden door's look and name%s" % (
@@ -474,7 +507,7 @@ def of(facts):
     by["hidden"] = "HIDDEN in the door's flags"
     look["hidden"] = "HIDDEN" in door.get("flags", ())
     look["described"] = described_openly(facts, by)
-    found = found_of(facts, leaf, by)
+    found = {} if facts.get("hand_open", False) or opening_leaf(facts) else found_of(facts, leaf, by)
     look["found_leaf"] = str(found.get("leaf", ""))
     look["found_material"] = str(found.get("material", ""))
     look["palisade"] = int(facts.get("palisade", 0))

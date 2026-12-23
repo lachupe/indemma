@@ -30,13 +30,18 @@ static func build_ground(view: MapRoomView, well: Node3D, direction: String, anc
 				var two: PackedVector3Array = WayShape.local_points(catalogue.layout, view.id, PackedVector3Array([stage[0], stage[1]]))
 				stages.append([two[0], two[1]])
 			var ladder: Dictionary = planned.get("deck_ladder", {})
+			if ladder.has("base"):
+				points = WayShape.local_points(catalogue.layout, view.id, sunk_ladder(ladder))
 			var out_dir: Vector3 = ladder.get("out", Vector3.ZERO) if ladder.get("out") is Vector3 else Vector3.ZERO
 			var rope_across: Vector3 = Vector3(-out_dir.z, 0.0, out_dir.x) if out_dir.length() > 0.001 else Vector3.RIGHT
 			GroundWayBuilder.build(land, points, piece, WayShape.local_faces(view.id, planned),
 				WayShape.width(), WayShape.local_points(catalogue.layout, view.id, planned.get("course", PackedVector3Array())),
-				GroundWayBuilder.rock_for(view, piece), stages, str(planned.get("look", "")), str(planned.get("look_by", "")),
-				view.kit_tint, rope_across)
+				GroundWayBuilder.rock_for(view, points), stages, str(planned.get("look", "")), str(planned.get("look_by", "")),
+				view.kit_tint, rope_across, GroundWayBuilder.local_legs(catalogue.layout, view.id, planned))
 	return WayShape.point(anchor) + Vector3.UP * 0.35 + WayShape.exit_pivot(direction)
+
+static func sunk_ladder(ladder: Dictionary) -> PackedVector3Array:
+	return PackedVector3Array([ladder["base"], ladder["head"]])
 
 static func build_room(view: MapRoomView, stairs: Node3D, direction: String, anchor: Dictionary) -> Vector3:
 	var catalogue: MapCatalogue = view.room_build.catalogue

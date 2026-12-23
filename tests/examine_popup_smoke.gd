@@ -509,9 +509,12 @@ func run() -> void:
 	check(inventory_feature.give_active() == -1, "pressed again, it leaves give mode")
 	inventory_feature.close()
 	popup.close()
-	# Opening the inventory asked MUME for the equipment and the inventory: two prompts to come (ExamineCapture).
 	mud(PROMPT, true)
-	mud(PROMPT, true)
+	check(quiet_command() == "inventory", "opening the inventory reads it quietly: %s" % quiet_command())
+	link.feed([[Protocol.MMAPPER_CHAR_INVENTORY, {"owner": "you", "peek": false, "complete": true, "items": []}],
+		[Protocol.MMAPPER_INPUT_REPLY, {"id": app.session_controller.quiet.out.get("id", ""), "text": "inventory", "status": "done",
+			"reason": "", "lines": [], "paged": false, "complete": true}]])
+	await settle(3)
 
 	# FEAT.58 step 2, the mouse buttons as bindings: a right click on a figure runs its binding, the details dialog.
 	app.commands.root = ROOT
@@ -528,9 +531,7 @@ func run() -> void:
 	# FIX.239: the same mouse on a figure in every view and on its row of the room info panel. Room view (the camera
 	# preset): the figure is large on screen, and a right click anywhere on its body opens the dialog.
 	app.camera_controller.focus_room()
-	# Close in, as the Room view's camera stands on a large window or where it moves in past the land: the figure many
-	# times the old fixed reach of 42 px.
-	app.zoom_base = 5.0
+	app.rig.follow_enabled = false
 	app.rig.camera.size = 5.0 * app.camera_controller.view_scale()
 	app.rig.update_camera()
 	await settle(4)
