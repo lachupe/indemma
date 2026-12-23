@@ -417,16 +417,16 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
   deletes the stamp. Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
   offline never waits.
-- `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins, then Game > Graphics…, then
-  `default_on()`, which is on for Mobile and Forward+ on every adapter.
+- `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins for that run, then the launcher's
+  Shader warm-up row (on by default). Nothing else turns it off (ADR 0536).
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
   adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`,
   `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`.
 - The twins (see-through and faded copies that play swaps onto standing pieces, and kept materials on guessed
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
-  died in it comes up with the warm-up off.
-- Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
+  died in it is tried once more, then on safer graphics, always with the warm-up on.
+- Caps: the load is let go only when no kind was shown and no pipeline asked for `SET_CAP_MS` = 300 s (`stalled()`), however long the whole pass takes (ADR 0536); the first view is held at most `VIEW_CAP_MS` = 120 s. A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 - Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the

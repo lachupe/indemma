@@ -70,6 +70,11 @@ SPECS = (
     'elif a[:1] == ["apply"]:\n'
     '    names = [word for word in a[1:] if not word.startswith("--")]\n'
     '    open(os.environ["CALLS"], "a").write("apply:" + ",".join(names) + "\\n")\n'
+    '    refused = [name for name in names if name in os.environ.get("STUB_REFUSED", "").split()]\n'
+    '    for name in names:\n'
+    '        print(name + ": applying (stub)")\n'
+    '        print(name + (": FAILED: stub" if name in refused else ": applied"))\n'
+    '    sys.exit(1 if refused else 0)\n'
 )
 GATE_RED_LAND = (
     '#!/usr/bin/env bash\necho land >> "$CALLS"\n'
@@ -370,6 +375,60 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(calls, [])
         steps = (self.storage / "packages/pkg-res-conflict/steps.log").read_text()
         self.assertIn("resume branch feat/conflict has unresolved conflicts in shared.txt", steps)
+
+    def steps(self, name):
+        return (self.storage / "packages" / name / "steps.log").read_text()
+
+    def test_every_missing_branch_is_named_at_once(self):
+        self.branch("feat/a", **{"notes.md": "a\n"})
+        done, calls = self.run_package("pkg-missing-two", "--alone", "feat/gone", "feat/a", "feat/lost")
+        self.assertEqual((done.returncode, calls), (1, []), done.stdout + done.stderr)
+        for name in ("feat/gone", "feat/lost"):
+            self.assertIn(f"branch origin/{name} does not exist", self.steps("pkg-missing-two"))
+
+    def test_a_branch_that_cannot_be_merged_hides_no_fault_of_a_later_one(self):
+        self.branch("feat/err", **{"notes.md": "e\n"})
+        self.env["STUB_UNTRAILED_ERROR"] = "feat/err"
+        orphan = self.tmp / "branch-orphan"
+        git(self.home, "worktree", "add", "-q", "--orphan", "-b", "feat/unrelated", str(orphan))
+        self.put(orphan, "unrelated.txt", "orphan\n")
+        self.commit(orphan, "unrelated root")
+        git(orphan, "push", "-q", "origin", "feat/unrelated")
+        done, calls = self.run_package("pkg-two-faults", "--alone", "feat/err", "feat/unrelated")
+        self.assertEqual((done.returncode, calls), (1, []), done.stdout + done.stderr)
+        self.assertIn("feat/err: untrailed check failed (exit 1, trailers.log)", self.steps("pkg-two-faults"))
+        self.assertIn("merge of origin/feat/unrelated failed without conflicts", self.steps("pkg-two-faults"))
+
+    def test_every_resume_branch_in_conflict_is_named_at_once(self):
+        self.branch("feat/a", **{"shared.txt": "from-a\n"})
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg-conflicts", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        (self.tmp / "land-red").unlink()
+        for name in ("feat/one", "feat/two"):
+            self.branch(name, **{"shared.txt": f"from {name}\n"})
+        done, calls = self.run_package("--resume", "pkg-conflicts", "feat/one", "feat/two")
+        self.assertEqual((done.returncode, calls), (1, []), done.stdout + done.stderr)
+        for name in ("feat/one", "feat/two"):
+            self.assertIn(f"resume branch {name} has unresolved conflicts in shared.txt", self.steps("pkg-conflicts"))
+
+    def test_a_red_import_does_not_hide_an_id_given_twice(self):
+        self.branch("feat/a", **{"tools/hand_ids.py": "import sys\nsys.exit(1)\n"})
+        for code in ("1", "75"):
+            self.env["STUB_SYNC"] = code
+            name = f"pkg-sync-{code}"
+            done, calls = self.run_package(name, "--alone", "feat/a")
+            self.assertEqual((done.returncode, calls), (1, ["sync"]), done.stdout + done.stderr)
+            self.assertIn("an id twice (hand_ids.log)", self.steps(name))
+            self.assertEqual("sync_checkout (sync.log)" in self.steps(name), code == "1")
+
+    def test_every_refused_spec_is_named_at_once(self):
+        self.spec_package("one", "two", "three")
+        self.env["STUB_REFUSED"] = "tools/place_by_hand/one.json tools/place_by_hand/two.json"
+        done, calls = self.run_package("pkg-specs", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("preflight", calls)
+        self.assertIn("apply tools/place_by_hand/one.json tools/place_by_hand/two.json (apply.log)", self.steps("pkg-specs"))
 
     def processes_in_the_scratch(self):
         found = []
