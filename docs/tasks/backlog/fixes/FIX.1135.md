@@ -43,3 +43,7 @@ Implemented: nothing yet
 Validation: none
 Next action: fix as above
 Blockers / unverified: none
+
+## Note 2026-12-23
+
+Cause: the stamps end in .key, a crypto key to Godot, so all_resources packs them. All game presets now leave out native/bin/*; libraries ship through the .gdextension. Shown on a small made-up project, not on a full release: at the next build check that each platform's libraries are there.
