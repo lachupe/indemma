@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Red on main 2026-12-23
+
+Test: tests/instance_cache_smoke.gd. Red on main c63e3ed04 (source A: rented machine, session c330392c, board 398f74604f84) and main 0206afb274 (source B: arch map tier). Failing: node count 11366 against 9861. B also logs 'Parameter "material" is null'; FIX.1564 landed at 9035799eb6 to fix ore-vein material nulls, so check whether B's null is another source. Related: PERF.206 (open, its own instance_cache red at room 117616), FIX.1484.
