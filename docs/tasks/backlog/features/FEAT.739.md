@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## The dyke rings the whole city
+
+The user, 2026-12-23, on the draft bree-hedge-A.png: "The bree image \"fixes\" one thing - the bridge goes south, over the dyke, but the dyke should go around the city". Today the dyke starts under the bridge 117068 and runs round the south and west only; the north-east, north and north-west are missing. It becomes a closed ring, the hedge on its inner lip.
