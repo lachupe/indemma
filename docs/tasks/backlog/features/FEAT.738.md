@@ -11,12 +11,12 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/mmapper_commands_smoke.gd"
 deep_check: "Not needed: the lines are compared with the client's own commands"
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "e09a0b82de", "verdict": "land", "check": ["mmapper_commands_smoke"], "source": "review.md of 2026-12-23, second look at e09a0b82de", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
-implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync: finish and land"]
 stage: "handed-over"
 branch: "feat/client-port-1223"
 worktree: "cpp-libs-sync-67c3e0"
 assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cpp-libs-sync-67c3e0", "branch": "feat/client-port-1223", "started": "2026-12-23T10:29:12Z"}
+implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync: finish and land"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "e07f6d7d87", "verdict": "land", "check": ["mmapper_commands_smoke"], "source": "review.md of 2026-12-23, third look at e07f6d7d87", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
 ---
 
 # FEAT.738 — MMapper commands: _open, _close and the others run as the client's own, a setting switches them
@@ -77,3 +77,14 @@ Fact and owner: new: input.mmapper_commands, `src/runtime/session/mmapper_comman
 ## Note 2026-12-23
 
 2026-12-23: _timer list and the typed confirmation show the timer's command with $0 in place of the text (RuleTimers.line_of); cosmetic, open.
+
+## Independent review 2026-12-23 · e07f6d7d87 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: claude-opus-5-6
+- day: 2026-12-23
+- sha: e07f6d7d87
+- verdict: land
+- check: mmapper_commands_smoke
+- source: review.md of 2026-12-23, third look at e07f6d7d87
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
