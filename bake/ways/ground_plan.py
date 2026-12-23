@@ -52,8 +52,7 @@ def floor_step(w, laid, way):
 
 def mark(way, w, laid, lo, hi, hand):
     if not hand and not mapped_door(w, lo, hi) and side_joined(w, laid, lo, hi):
-        way["piece"] = "arrow"
-        way["chosen_by"] = "side"
+        ground_between.as_piece(way, "arrow", "side")
 
 
 def _model_way(w, laid, lo, hi, a, b, hand, model):
@@ -104,7 +103,7 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
     decked = bool(ladder) or (beside < 0 and _decked(laid, lo, hi))
     result = ground_between.between(laid, a, b, ground_ends.on_land(laid, lo, hi), hand, decked, False,
                                     laid.has_land() and laid.land_holds(lo), laid.has_land() and laid.land_holds(hi), said,
-                                    ground_ends.wide_enough(laid, lo, hi), key)
+                                    ground_ends.wide_enough(laid, lo, hi))
     if beside >= 0:
         result["beside"] = beside
     if ladder:
@@ -114,8 +113,7 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
     if not result["land"] and not hand and result["piece"] == "arrow" and float(result["run"]) >= SAMPLE:
         return {}
     if not hand and laid.reach_of(lo) > 0 and laid.reach_of(lo) == laid.reach_of(hi):
-        result["piece"] = "arrow"
-        result["chosen_by"] = "water"
+        ground_between.as_piece(result, "arrow", "water")
     mark(result, w, laid, lo, hi, hand)
     result["lo"] = lo
     result["hi"] = hi

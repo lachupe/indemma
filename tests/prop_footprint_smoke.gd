@@ -21,11 +21,12 @@ func run() -> void:
 	var normal: Vector3 = room.normals[0]
 	var tangent := Vector3(-normal.z, 0, normal.x)
 	var seat := {"side": 0, "position": normal * 7.25}
-	check(is_equal_approx(PropSlots.furniture_position(room, seat, 1.1).dot(normal), 6.4), "Furniture uses the same face without a finish assignment")
+	check_eq(PropSlots.room_faces(room), PropSlots.UNIT_FACES, "A room off the map has walls a cell apart")
 	check(PropSlots.clear_of_opening(room, [], seat, 1.1), "The middle of the side is solid")
 	seat["position"] += tangent * 1.5
 	check(not PropSlots.clear_of_opening(room, [], seat, 1.1), "A footprint must clear the displaced jamb")
 	room.free()
+	check_standing_poses()
 	var area := ActiveArea.inside(Rect2(-8, -8, 16, 16), [])
 	var way := {"states": ["open", "closed"], "leaf": {"kind":"plank", "size":[3.0, 3.5]},
 			"faces": {"b":{"room":"house", "dir":"north", "window":{"at":[3.5, 8.0]}}}}
@@ -40,8 +41,8 @@ func run() -> void:
 	check(PropSlots.clear_lane(area, Vector3(0, 0, -7.0), 0.25, false), "The swing follows the displaced opening")
 	check(not PropSlots.clear_lane(area, Vector3(1.9, 0, -7.0), 0.25, false), "The footprint must clear the whole door")
 	var checked := 0
-	for kind: String in PropNames.kinds():
-		var spec: Dictionary = PropNames.kinds()[kind]
+	for kind: String in PropNames.kind_rows():
+		var spec: Dictionary = PropNames.kind_row(kind)
 		if spec.get("place") != "edge" or not spec.has("length"):
 			continue
 		var group := Node3D.new()
@@ -59,3 +60,38 @@ func run() -> void:
 		group.free()
 	check(checked > 0, "The fixture exercised a long prop")
 	end_test()
+
+func check_standing_poses() -> void:
+	check_eq(PropSlots.WALL_FACE, CaveKit.FACE_DEPTH, "A wall's face is one depth for furniture and kit")
+	var course: Dictionary = SideKitDraw.course_spans({}, "1")[0]
+	check(is_equal_approx(float(course["face"]), PropSlots.UNIT_FACES[0]), "A planned house's wall has the same face")
+	var area := ActiveArea.inside(Rect2(-8, -8, 16, 16), [])
+	var closed: Array[Dictionary] = []
+	for side: int in Grid.SIDES.size():
+		closed.append({"kind": "stone", "opening": false})
+	var bed: Dictionary = {"place": "wall", "footprint": 1.1, "depth": 2.0}
+	var narrow: Array[float] = [7.0, 7.5, 7.0, 7.5]
+	var taken: Array[Vector3] = []
+	var rng := RandomNumberGenerator.new()
+	for faces: Array[float] in [PropSlots.UNIT_FACES, narrow]:
+		for turn: int in range(12):
+			rng.seed = turn
+			var pose: Dictionary = PropSlots.placement(bed, closed, area, taken, rng, faces)
+			check(not pose.is_empty(), "A bed finds a wall")
+			if pose.is_empty():
+				continue
+			var slot: Dictionary = pose["slot"]
+			var side: int = slot["side"]
+			var reach: float = (slot["position"] as Vector3).dot(ActiveArea.SIDE_NORMALS[side]) + 1.1
+			check(is_equal_approx(reach, faces[side]), "The baked bed ends at the wall's face: %.2f of %.2f" % [reach, faces[side]])
+	var picture: Dictionary = {"place": "wall", "footprint": 1.1, "pieces": [{"hang": 2.0}]}
+	check_eq(PropSlots.wall_backs(picture, narrow), PropSlots.NO_BACKS, "What hangs keeps to the wall's line")
+	var doored: Array[Dictionary] = []
+	for side: int in Grid.SIDES.size():
+		doored.append({"kind": "stone" if side == 1 else "none", "opening": side == 1})
+	for turn: int in range(12):
+		rng.seed = turn
+		var pose: Dictionary = PropSlots.placement(bed, doored, area, taken, rng)
+		if not pose.is_empty():
+			var at: Vector3 = (pose["slot"] as Dictionary)["position"]
+			check(absf(at.x) - 1.1 >= PropSlots.OPENING_HALF, "A bed stands clear of the opening: %.2f" % at.x)

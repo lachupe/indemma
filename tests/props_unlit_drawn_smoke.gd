@@ -12,7 +12,7 @@ func run() -> void:
 		check(burning > 0, "A whole %s draws its fire" % kind)
 		for state: String in PropNames.unlit_states():
 			check_eq(parts_drawn(kind, str(state)), 0, "A %s %s draws no fire" % [state, kind])
-	var spec: Dictionary = MapProps.standing(PropNames.kinds()["torch"], PropNames.kinds()["torch"])
+	var spec: Dictionary = MapProps.standing(PropNames.kind_row("torch"), PropNames.kind_row("torch"))
 	check(flames_of(spec, "") > 0, "A whole torch draws a flame")
 	for state: String in PropNames.unlit_states():
 		check_eq(flames_of(spec, state), 0, "A %s torch burns no flame" % state)
@@ -30,7 +30,7 @@ func stand(spec: Dictionary, state: String) -> Node3D:
 	return holder
 
 func parts_drawn(kind: String, state: String) -> int:
-	var holder: Node3D = stand(PropNames.kinds()[kind], state)
+	var holder: Node3D = stand(PropNames.kind_row(kind), state)
 	var count: int = holder.find_children("*", "RoomObjectView", true, false).size()
 	holder.get_parent().free()
 	return count

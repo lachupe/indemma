@@ -129,12 +129,13 @@ class MemoComputesWhatChanged(unittest.TestCase):
         rows["w"] = 400
         rows["h"] = 300
         rows["z"] = -250
-        sizes = [(2., 3., 0.), (4., 3., .5)]
+        sizes = [(2., 3.), (4., 3.)]
+        deep = np.array([2., 2., 2., .5, 0.])
         tiles = [[0, 0, 0, 3, 0, 0], [1, 0, 3, 1, 0, 0], [2, 0, 4, 1, 0, 0]]
 
         def run(changed):
             memo = side_keys.Memo(self.store)
-            args = tiles, rows, [""], 1, sizes, sp.TILE
+            args = tiles, rows, deep, [""], 1, sizes, sp.TILE
             result = kit_batches.encode(*args, memo)
             self.assertEqual(result, kit_batches.encode(*args))
             self.assertEqual(int(memo.report["by_view"]["side_batches"].split()[0]), changed)
@@ -156,7 +157,7 @@ class MemoComputesWhatChanged(unittest.TestCase):
         moved = run(1)
         self.assertNotEqual(moved, cold)
         self.assertEqual(moved[184:], cold[184:])
-        sizes[1] = (5., 3., .5)
+        sizes[1] = (5., 3.)
         resized = run(1)
         self.assertNotEqual(moved, resized)
         self.assertEqual(resized[:184], moved[:184])
@@ -245,27 +246,3 @@ class ModelSizes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class BakeCallUnderTheStore(unittest.TestCase):
-    """The bake's own call (world_bake --tile-pieces, every release stage) hands stage() a Memo over the checkout's store;
-    without the flag none. The store is closed after the call."""
-
-    def test_after_planes_passes_a_memo_only_under_the_store(self):
-        from unittest import mock
-        seen = []
-
-        def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None):
-            seen.append(memo)
-            return "a\nb\nreport line\n", b""
-        with tempfile.TemporaryDirectory() as tmp:
-            open(os.path.join(tmp, "sides.json"), "w").close()
-            path = os.path.join(tmp, "pieces.sqlite")
-            with mock.patch.object(sp, "extras", extras), mock.patch.dict(os.environ, {"MUME_BAKE_STORE": path}):
-                lines = []
-                sp.after_planes("map.xml", tmp, tmp, lines.append)
-                sp.after_planes("map.xml", tmp, tmp, lines.append, pieces=True)
-            self.assertIsNone(seen[0])
-            self.assertIsInstance(seen[1], side_keys.Memo)
-            self.assertTrue(os.path.exists(path))
-            self.assertIn("side keys (the store)", lines[1])

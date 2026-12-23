@@ -238,7 +238,7 @@ def run(spec_paths, options):
         for path in spec_paths:
             log = os.path.join(logs, "apply-%s.log" % os.path.basename(path))
             run_logged(pbh + ["apply"] + (["--force"] if "--force" in options else []) + [os.path.abspath(path)], log)
-            report["apply"][path] = [line.rstrip() for line in open(log, errors="replace") if "refused" in line or "dropped" in line or line.startswith("wrote")]
+            report["apply"][path] = [line.rstrip() for line in open(log, errors="replace") if "refused" in line or "dropped" in line or line.startswith("wrote") or line.rstrip().endswith(": held already")]
         report["check"] = {}
         for path in spec_paths:
             log = os.path.join(logs, "check-%s.log" % os.path.basename(path))

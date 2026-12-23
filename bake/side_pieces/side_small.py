@@ -19,7 +19,7 @@ from collections import defaultdict
 import numpy as np
 
 from bake.edges import edge_pieces
-from bake.shared import common
+from bake.shared import common, side_key
 from bake.layout_py.overlay_check import MODEL_BUILT
 from bake.planes.building_size import drawn_box, model_size, named_fit
 from bake.side_pieces import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
@@ -656,7 +656,7 @@ def virtual(P, g, s):
     lv = g.L / s
     mx, my = g.xy(g.L / 2.0, 0.0)
     p, q = (mx - g.dx * lv / 2.0, my - g.dy * lv / 2.0), (mx + g.dx * lv / 2.0, my + g.dy * lv / 2.0)
-    return P.Geo(g.key, p, q, (g.nx, g.ny), g.lo / s, g.hi / s, g.course, g.lo_t / s, g.lo_t / s + lv, g.forward)
+    return P.Geo(g.key, p, q, (g.nx, g.ny), g.lo / s, g.hi / s, g.course, g.lo_t / s, g.lo_t / s + lv, g.forward).seen(g.look)
 
 
 def in_units(P, g, gv, rec, s):
@@ -705,6 +705,10 @@ class Scaled:
         the scale (a side standing level at its floor keeps the depth of the water over the land under it: in_water() reads the same, T9)."""
         RX, RY = self.real(X, Y)
         return self.at(X, Y) + (self.ground.water_at(RX, RY) - self.ground.at(RX, RY)) / self.s
+
+    def cut_span(self, X, Y):
+        low, high = self.ground.cut_span(*self.real(X, Y))
+        return self.z0 + (low - self.mid) / self.s, self.z0 + (high - self.mid) / self.s
 
     def cut_at(self, X, Y):
         return self.ground.cut_at(*self.real(X, Y))
@@ -797,7 +801,7 @@ def doorway_clear(gv, mine, ways):
 
 def rooms_of(e):
     """The rooms of edge or way `e` (its faces, else its key's)."""
-    return {r for r in ((e.get("a"), e.get("b")) if "a" in e else [h.split(":")[0] for h in str(e.get("key") or "").split("|")]) if r}
+    return {r for r in ((e.get("a"), e.get("b")) if "a" in e else side_key.rooms_of(e.get("key") or "")) if r}
 
 
 def grown(g, gv, w, s):
@@ -810,8 +814,9 @@ def grown(g, gv, w, s):
 
 def shrink(g, ps, s, z0):
     """Pieces laid on the room-unit side of `g` (virtual(), on Scaled land), shrunk by the scale `s` onto `g` itself about its middle and the land's
-    height `z0` there: places and sizes, heights, lifts and the height each stands at."""
+    height `z0` there: places and sizes, heights, depths, lifts and the height each stands at."""
     for p in ps:
+        p.deep *= s
         p.u, p.v, p.r, p.wr, p.ar, p.h, p.lift = p.u * s, p.v * s, p.r * s, p.wr * s, p.ar * s, p.h * s, p.lift * s
         p.z, p.cap = z0 + (p.z - z0) * s, p.cap * s
         p.x, p.y = g.xy(p.u, p.v)
@@ -837,6 +842,12 @@ def room_units_side(P, world, e, g, rec, ground, near):
     mine = doorway_clear(gv, mine, others)
     own = mine + [w for w in others if not on_own(gv, w, mine)]
     return gv, rv, land, own
+
+
+def ways_beside(world, e, g, gv, near, s):
+    """The ways of other rooms at side `g` of edge `e` that its course does not clear (in_way() False) though they are drawn with it, on its
+    room-unit side `gv`."""
+    return [grown(g, gv, w, s) for w in near if w["key"] != g.key and not in_way(world, e, w, g) and not way_unseen(world, e, w)]
 
 
 def kit_index(P, ways):
@@ -880,7 +891,14 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     ps, _ = P.stand_across(gv, land, ps, counts)
     ps, _ = P.clear_ways(ps, own, land)
     ps, _ = sw.out_of_water(ps, land)
-    ps, left = P.close_side(gv, rng, main, ps, land, own, counts, sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else [], rec.get("by") == "hand")
+    floor = P.rise.floor_of(world, e)
+    floor = None if floor is None else land.z0 + (floor - land.z0) / s
+    ps, _ = P.clear_ways(P.rise.raised(P, gv, ps, land, floor), own, land)
+    beside = ways_beside(world, e, g, gv, near, s)
+    doorway = P.exempt_spans(gv, [w for w in beside if crosses(gv, w)]) if "entrance" in rec else []
+    ps, left = (ps, 0.0) if fr.free_arch(rec) else \
+        P.close_side(gv, rng, main, ps, land, own, counts, (sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else []) + doorway,
+                     rec.get("by") == "hand", None, floor, beside)
     ps = P.stack_walls(gv, ps)
     ps, _ = sw.out_of_water(ps, land)
     if gaps is not None:
@@ -920,12 +938,11 @@ def room_units(world, entrances):
     Room b's own (`along_b`, the row's sixth) is written where b is such a room."""
     scales, rooms, plates = world.get("scales") or {}, world["rooms"], world.get("plates") or {}
     for key, row in entrances.items():
-        halves = (key.split("|") + [""])[:2]
         along = [row[0], row[5] if len(row) > 5 else row[0]]
-        for i, half in enumerate(halves):
-            rid, _, side = half.partition(":")
+        faces = side_key.sides_of(key)
+        for i, (rid, side) in enumerate(faces):
             room = rooms.get(rid) or plates.get(rid)
-            if rid not in scales or not room or "rect" not in room or side not in ("north", "south", "east", "west"):
+            if rid not in scales or not room or "rect" not in room:
                 continue
             x0, y0, x1, y1 = room["rect"]
             extent = (x1 - x0) if side in ("north", "south") else (y1 - y0)
@@ -933,7 +950,7 @@ def room_units(world, entrances):
                 continue
             if i == 0:
                 row[0] = round(along[0] / extent, 3)
-                if halves[1] and len(row) == 5:
+                if len(faces) > 1 and len(row) == 5:
                     row.append(along[1])
             elif len(row) >= 5:
                 row[5:] = [round(along[1] / extent, 3)]
@@ -1003,7 +1020,7 @@ def deck_spans(bridges, e, g):
     return out
 
 
-def emptied(P, g, rec, kind, ground, counts):
+def emptied(P, g, rec, kind, ground, counts, floor=None, k=1.0):
     """The pieces of a small room's side whose own pieces all fell (FEAT.210, 297 the Nan Duin's river edges; the study of 2026-11-11, cause B):
     the shore's fine course on the side's line, each piece moved to the dry land of its band (side_water.nudge_dry()), as a full side whose
     band lies under water (S4b B7). [] where the land closes it or no piece finds dry footing."""
@@ -1012,12 +1029,12 @@ def emptied(P, g, rec, kind, ground, counts):
     rng = random.Random(P.seed_of(g.key, "emptied"))
     ps = P.sw.nudge_dry(g, P.lay_course(g, rng, rec.get("fine") or kind if (rec.get("fine") or kind) in P.SPEC else P.DEFAULT_KIND, 0.0, g.L), ground, counts)
     ps, _ = P.stand(ground, ps)
-    ps, _ = P.sw.out_of_water(ps, ground)
+    ps, _ = P.sw.out_of_water(P.rise.raised(P, g, ps, ground, floor, k), ground)
     counts["small_emptied_relaid"] += 1 if ps else 0
     return ps
 
 
-def settle(P, g, rec, laid, kind, ground, counts):
+def settle(P, g, rec, laid, kind, ground, counts, floor=None, k=1.0):
     """A small room's side as side_pieces.run() keeps it: (pieces, how). A closed side whose own pieces all fell runs the full side's chain (K2):
     the shore's course on its dry line (emptied()); else `land` where the land closes it, `water` where the water covers its whole line, else
     `small_room`. A way's empty side keeps `small_room` (its doorway is the room's). `how` "" where pieces stand."""
@@ -1025,7 +1042,7 @@ def settle(P, g, rec, laid, kind, ground, counts):
         return laid, ""
     if "entrance" in rec or "blocker" not in rec:
         return [], "small_room"
-    laid = emptied(P, g, rec, kind, ground, counts)
+    laid = emptied(P, g, rec, kind, ground, counts, floor, k)
     if laid:
         return laid, ""
     return [], "land" if P.sb.land_closes(P, g, ground) else "water" if P.sw.wholly_wet(g, ground) else "small_room"

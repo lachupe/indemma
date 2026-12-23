@@ -729,9 +729,7 @@ var _layers: Array[CanvasLayer] = []
 
 func pieces() -> void:
 	var names: Array = NatureKit.PIECES.keys()
-	var imported: JSON = load(ImportedPieces.PATH) as JSON
-	if imported != null and imported.data is Dictionary:
-		names.append_array(((imported.data as Dictionary).get("pieces", {}) as Dictionary).keys())
+	names.append_array(ImportedPieces.names())
 	var totals: Dictionary = {}
 	for piece: String in names:
 		var path: String = NatureKit.path_of(piece)

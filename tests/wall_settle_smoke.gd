@@ -74,6 +74,24 @@ func place(camera: Camera3D, focus: Vector3, size: float) -> void:
 	camera.size = size
 	camera.look_at_from_position(focus + Vector3(4.0, 40.0, 32.0), focus)
 
+func lid_follows_kit_wall(window: MapWindow, camera: Camera3D, focus: Vector3) -> void:
+	var fade := window.wall_fade
+	for lid: MapRoof in window.roofing.roofs.values():
+		if lid.faded or lid.holds(window.current) or lid.has_meta("turf_model") or window.roofing.over_body(lid):
+			continue
+		var changes := window.roofing.roof_changes
+		fade.kit_faded_rooms[lid.rooms[0]] = 1
+		fade.kit_walls_changed()
+		fade.update_walls(camera, focus)
+		check(lid.faded, "The camera still, a kit wall that fades takes its lid with it")
+		fade.kit_faded_rooms.erase(lid.rooms[0])
+		fade.kit_walls_changed()
+		fade.update_walls(camera, focus)
+		check(not lid.faded, "and the lid comes back with the wall")
+		check_eq(window.roofing.roof_changes, changes, "without counting as a change of the lids")
+		return
+	check(false, "The town has a lid that stands unfaded")
+
 func run() -> void:
 	var catalogue: MapCatalogue = town()
 	var window := MapWindow.new()
@@ -125,6 +143,7 @@ func run() -> void:
 			differ.append(key)
 	check(settled.size() == exact.size() and differ.is_empty(),
 		"Once the camera stops, the walls and lids are as faded from scratch: %s" % [differ])
+	lid_follows_kit_wall(window, camera, end)
 
 	window.refresh("305")
 	await await_frames_until(func() -> bool: return window.drawn_whole() and window.roofing.roofs_dirty.is_empty() and window._owners_dirty.is_empty())

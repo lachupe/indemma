@@ -12,10 +12,8 @@ A region's `land` (or an area's, over its region's where the area is unlike its 
 """
 from __future__ import annotations
 
-import json
 import os
-from bake.shared import keys
-from bake.shared import code_ran
+from bake.shared import code_ran, keyed_table, keys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
@@ -26,14 +24,20 @@ FORM_RANGE = {"ridge": (0.0, 2.0), "spires": (0.0, 2.0), "knolls": (0.0, 2.0), "
 
 @code_ran.memo()
 def load(path=REGIONS):
-    """regions.json, read once a path ({} where it is missing)."""
-    return json.load(open(path)) if os.path.exists(path) else {}
+    """What the bake takes of regions.json, one read a column, once a path ({} where it is missing): the terrains' ground colours, the regions'
+    `land`, and the region and `land` of each area and room that states one."""
+    try:
+        doc = keyed_table.load(path)
+    except FileNotFoundError:
+        return {}
+    return {"terrain": keyed_table.columns(doc["terrain"], "ground_color"), "regions": keyed_table.columns(doc["regions"], "land"),
+            "areas": keyed_table.columns(doc["areas"], "region", "land"), "rooms": keyed_table.columns(doc["rooms"], "region", "land")}
 
 
 def region_of_areas(data=None):
-    """{area name: its region} ("" for an area with none)."""
+    """{area name: its region} of the areas that name one."""
     data = load() if data is None else data
-    return {name: str(a.get("region") or "") for name, a in (data.get("areas") or {}).items()}
+    return {name: str(a["region"]) for name, a in (data.get("areas") or {}).items() if a.get("region")}
 
 
 def land_of_room(area, key, data=None):

@@ -222,11 +222,11 @@ KNOBS = (
     "PF_WORD_CLIFFS",
     "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_CALL_CACHE",
     "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_JOIN_CASE",
-    "MUME_CUTS", "BAKE_LOCK", "BAKE_LOCK_HELD", "BAKE_STEP_SCRATCH",
+    "MUME_CUTS", "BAKE_LOCK", "BAKE_LOCK_HELD", "BAKE_STEP_SCRATCH", "BAKE_LOOK_AHEAD",
 )
 RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_ARDA_CACHE",
              "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS", "MUME_BAKE_JOIN_CASE", "BAKE_LOCK", "BAKE_LOCK_HELD",
-             "BAKE_STEP_SCRATCH")
+             "BAKE_STEP_SCRATCH", "BAKE_LOOK_AHEAD")
 
 WAYS_RECORDS = "ways.json.gz"
 OUTPUTS = {
@@ -251,7 +251,6 @@ OUTPUTS = {
     "height.bin": ("world", True),
     "height_fine.bin": ("world", True),
     "heights.json": ("world", True),
-    "ledges.json": ("world", True),
     "front_stairs.json": ("git", True),
     "rooms.json.gz": ("world", True),
     "ways.json.gz": ("world", True),
@@ -545,7 +544,7 @@ def gd_files(*scripts, root=PROJECT):
     limit, sorted (paths under `root`): a class by its class_name (outside comments and strings), an autoload by its name, `extends`
     and preload/load by a res:// literal (a scene or resource by the scripts its `path=` lines name). The autoloads project.godot names
     are entries too (the engine starts them with any script run). This is what the steps run, so a change in it is a change the Godot
-    outputs (settle, census, ledges) may show, so it needs a bake (bake/needs.py). A load by a computed path cannot be followed: tests/test_godot_reach.py
+    outputs may show, so it needs a bake (bake/needs.py). A load by a computed path cannot be followed: tests/test_godot_reach.py
     forbids it in the reach. A data file is never code: the files the reach names under data/ are gd_data()'s."""
     return _gd_reach(scripts, root)[0]
 
@@ -784,7 +783,7 @@ def module_trigger_paths(*entries):
 @code_ran.for_caller
 def stamp_code(manifest_path):
     """What bake_inputs.py stamp holds of the code: the Python steps' code keys, and for each Godot step not its
-    script keys but the output it made, as the release's manifest records it (the `arg:settle|census|ledges` input sums of
+    script keys but the output it made, as the release's manifest records it (the `arg:settle|census` input sums of
     data/world/manifest.json, `missing` where it has none). Freshness follows the outputs (FIX.358: a Godot change that
     leaves the outputs unchanged stales nothing). The outputs themselves cannot be read without running Godot, which the stamp must
     not do (it is asked before every test run); so the recorded sums stand for them, and a release bake that changes a Godot output
@@ -795,7 +794,7 @@ def stamp_code(manifest_path):
             held = json.load(handle).get("inputs", {})
     except (OSError, ValueError):
         held = {}
-    for name in ("settle", "census", "ledges"):
+    for name in ("settle", "census"):
         keys["godot " + name] = held.get("arg:" + name, "missing")
     return keys
 

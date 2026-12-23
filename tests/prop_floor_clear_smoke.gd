@@ -28,7 +28,7 @@ func run() -> void:
 	if not NatureKit.available():
 		skip("the nature kit is not installed")
 		return
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var on_floor: Array[String] = []
 	var lifted_far: Array[String] = []
 	var sunk: Array[String] = []

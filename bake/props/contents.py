@@ -6,7 +6,7 @@ import sys
 
 from bake.inputs import room_reading as rr
 from bake.props import registry as pr
-from bake.shared import code_ran
+from bake.shared import code_ran, keyed_table
 
 EXCLUDED_AREAS = ('Valinor',)
 
@@ -25,8 +25,7 @@ def load_contents():
 
 @code_ran.memo()
 def contents_patterns():
-    with open(os.path.join(rr.ROOT, 'data/props/rules.json'), encoding='utf-8') as handle:
-        policy = json.load(handle)['frozen_contents']
+    policy = keyed_table.load(pr.RULES)['frozen_contents']
     return re.compile(policy['dropped']), re.compile(policy['fixed']), re.compile('|'.join(policy['unfixed']))
 
 

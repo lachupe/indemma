@@ -133,8 +133,8 @@ func run() -> void:
 		and PiecePlacer.of_words("", 0)["class"] == PiecePlacer.COUNTED and not PiecePlacer.of_words("", 0)["stated"]
 		and PiecePlacer.of_words("one", 1)["stated"] and PiecePlacer.of_words("littered", 0)["class"] == PiecePlacer.LITTERED
 		and PiecePlacer.of_words("few", 1)["class"] == PiecePlacer.FEW, "The layer's words map onto the one scale")
-	check(int(PropNames.kinds()["bones"].get("scatter_max", 1)) >= int(PiecePlacer.amount_row(PiecePlacer.MANY)["least"]), "Bones may be many")
-	check(int(PropNames.kinds()["statue"].get("scatter_max", 1)) <= 3, "A statue caps at a small count")
+	check(int(PropNames.kind_row("bones").get("scatter_max", 1)) >= int(PiecePlacer.amount_row(PiecePlacer.MANY)["least"]), "Bones may be many")
+	check(int(PropNames.kind_row("statue").get("scatter_max", 1)) <= 3, "A statue caps at a small count")
 	var item: Dictionary = {"id": "baked:bones#0", "prop": "bones", "origin": "reading", "amount": "many"}
 	var expanded: Array[Dictionary] = PropAmounts.expand([item] as Array[Dictionary], "mume:1", 1.0)
 	var ids: Dictionary = {}

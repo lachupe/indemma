@@ -30,7 +30,7 @@ def rows_of(blob):
 
 
 class BakedPosesAreGodotPoses(unittest.TestCase):
-    def test_every_yaw_with_and_without_model_depth(self):
+    def test_every_yaw_at_each_pieces_own_depth(self):
         yaws = [0, 5000, 16384, 30000, 45000, 65535]
         rows = np.zeros(len(yaws) * 2, sp.RECORD)
         rows["mesh"] = [1] * len(yaws) + [2] * len(yaws)
@@ -40,8 +40,9 @@ class BakedPosesAreGodotPoses(unittest.TestCase):
         rows["z"] = np.arange(len(rows)) * 37 - 200
         rows["w"] = 350
         rows["h"] = 275
-        sizes = [(2., 2.5, 0.), (4., 5., .75)]
-        blob = kit_batches.encode([[0, 0, 0, len(rows), 0, 0]], rows, [""], 1, sizes, sp.TILE)
+        sizes = [(2., 2.5), (4., 5.)]
+        deep = np.linspace(.08, 1., len(rows))
+        blob = kit_batches.encode([[0, 0, 0, len(rows), 0, 0]], rows, deep, [""], 1, sizes, sp.TILE)
         self.assertEqual(blob[:4], b"KTB1")
         end = struct.unpack_from("<I", blob, 8)[0]
         drawn = {}
@@ -52,9 +53,9 @@ class BakedPosesAreGodotPoses(unittest.TestCase):
             at += 4 + count * 52
         self.assertEqual(sorted(drawn), list(range(len(rows))))
         for i, row in enumerate(rows):
-            width, height, depth = sizes[row["mesh"] - 1]
+            width, height = sizes[row["mesh"] - 1]
             along = row["w"] / 100 / width
-            scale = np.diag([along, row["h"] / 100 / height, depth if depth > 0 else along])
+            scale = np.diag([along, row["h"] / 100 / height, deep[i]])
             basis = godot_turn(row["yaw"] / 65535 * math.tau) @ scale
             origin = [float(row["x"]) / 65535 * sp.TILE, float(row["z"]) / 100, -float(row["y"]) / 65535 * sp.TILE]
             np.testing.assert_allclose(drawn[i][:, :3], basis, atol=1e-5, err_msg="piece %d basis" % i)
