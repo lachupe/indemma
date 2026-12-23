@@ -12,10 +12,10 @@ fast_check: "figure_states_smoke"
 deep_check: "warm_kinds_smoke, tools/warm_kinds.sh --check"
 implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
 stage: "handed-over"
-branch: "perf/18-figure-kinds-1223@967807889829ae727362ff24438053489f06ecd0"
+branch: "perf/18-figure-kinds-1223@b03f239a6a0aeaf17547c08df8449fcd3265c7d1"
 worktree: "mume3d-figure-kinds"
-stage_note: "ready for the coordinator: gate 30 of 30, second cold every-place tour green (mobile)"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-figure-kinds", "branch": "perf/18-figure-kinds-1223@967807889829ae727362ff24438053489f06ecd0", "started": "2026-12-23T21:16:17Z"}
+stage_note: "ready for the coordinator: landing gate 25 of 25 and 27 Python modules PASSED on the exact tip; contains FIX.1498 and FIX.1183"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-figure-kinds", "branch": "perf/18-figure-kinds-1223@b03f239a6a0aeaf17547c08df8449fcd3265c7d1", "started": "2026-12-23T21:51:51Z"}
 ---
 
 # FIX.1596 — A hidden or sneaking figure compiles a shader in play: the veil's depth pass is held on no skinned format; close the gap for every state of a figure
