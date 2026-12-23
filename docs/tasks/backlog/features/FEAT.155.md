@@ -1,12 +1,13 @@
 ---
 id: "FEAT.155"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/exits"
 legacy_id: "FEAT.155"
 owner: "unassigned"
-blocked_on: "user"
+user_word: {"quote": "This looks good, very good", "day": "2026-12-24", "source": "chat with House kit, after looking at #goto 3185, 3188, 3192 (Old Forest) and 3239 (hills room) in the game", "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+closed: "2026-12-24"
 ---
 
 # FEAT.155 — Exits package 3: no closed side over a through-way, no border where none is named (FEAT.141)
@@ -99,3 +100,9 @@ The user requested that tickets waiting for confirmation be tracked as awaiting 
 ## 2026-12-23 not seen yet
 
 The user, asked whether the open edge exits look right (3185, 3188, 3192, 3239): "I haven't seen it yes, or haven't realized it". No verdict, stays open. To look in the game: #goto 3185, #goto 3188, #goto 3192, #goto 3239.
+
+## Closed by the user, 2026-12-24
+
+> This looks good, very good
+
+Source: chat with House kit, after looking at #goto 3185, 3188, 3192 (Old Forest) and 3239 (hills room) in the game. Recorded by 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a.
