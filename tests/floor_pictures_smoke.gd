@@ -113,6 +113,7 @@ func run() -> void:
 	two_threads(pictures, specs)
 	the_job()
 	late_pictures()
+	fitted_in_either_order()
 	numbers_cost()
 	one_bad_picture()
 	print("floor_pictures_smoke: " + ("FAILED" if failed else "ok"))
@@ -360,6 +361,34 @@ func late_pictures() -> void:
 	check(not gone.picture.settled, "a room freed before its picture is there takes none")
 	check(plans.late.is_empty() and plans.late_dropped >= 1, "and its job is dropped")
 	view.free()
+
+func settled_data() -> FloorPictureData:
+	var data := FloorPictureData.new()
+	data.flags = 4
+	data.kinds = PackedInt32Array([0, 1, 2, 0])
+	data.colours = PackedColorArray([Color(0.3, 0.4, 0.2), Color(0.2, 0.3, 0.1), Color(0.5, 0.5, 0.5), Color(0.1, 0.4, 0.1)])
+	return data
+
+func held_slots(material: ShaderMaterial) -> Array:
+	return [material.get_shader_parameter(&"slot_tile"), material.get_shader_parameter(&"slot_wet"), material.get_shader_parameter(&"own_sloped"),
+		material.get_shader_parameter(&"where_roads")]
+
+func fitted_in_either_order() -> void:
+	var facts: Dictionary = {"terrain_type": 0, "floor_kind": 0, "culture_floor": 0, "ground_color": Color(0.3, 0.4, 0.2)}
+	var early := FloorPicture.new()
+	var before: ShaderMaterial = RoomAttach.ground_material(null, facts, false, early)
+	FloorSlots.set_fact(before, &"terrain_type", 3)
+	FloorSlots.set_fact(before, &"floor_kind", 4)
+	early.settle(null, settled_data())
+	var late := FloorPicture.new()
+	late.settle(null, settled_data())
+	var after: ShaderMaterial = RoomAttach.ground_material(null, facts, false, late)
+	FloorSlots.set_fact(after, &"terrain_type", 3)
+	FloorSlots.set_fact(after, &"floor_kind", 4)
+	check_eq(held_slots(before), held_slots(after), "a fact set before the picture settles and one set after give the same slots")
+	var plain: ShaderMaterial = RoomAttach.ground_material(null, facts)
+	check(held_slots(plain) != held_slots(after), "the changed floor is not the plain one")
+	check_eq(after.get_shader_parameter(&"own_sloped"), false, "the street floor is not sloped")
 
 func attach_and_free(picture: FloorPicture) -> WeakRef:
 	var material := ShaderMaterial.new()
