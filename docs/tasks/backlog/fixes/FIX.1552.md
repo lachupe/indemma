@@ -24,23 +24,21 @@ Levels: the switch reads a model's height, so a bed 5 cm high would always show 
 Scope: only the lilies. The other small plants of FEAT.113 wait for the user's answer. Needs a bake.
 Source: <storage>/topics/vegetation-1221/small-plants/PROPOSAL.md
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Depends on: fix/1544-three-bushes-out-1223 (the branch stands on it). The colour waits for FIX.1554 (Graphics).
+Constraints: ADR 0012, ADR 0212.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: plant.level_switch
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No rule, release list or stand-in names lily_large or lily_small.
+- Rooms with lilies show a bed of round pads with white flowers lying on the water; the pool shows a smaller bed inside its rock rim, dyed when murky, none when frozen.
+- A flat plant changes level by its longest side, a tall one by its height.
+- The user sees it in the game before it is called done. Its colour is FIX.1554.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+far_levels_smoke, props_smoke, meshy_looks_smoke, prop_floor_clear_smoke. A picture of one lily room and one pool, close and at the high view.
 
 ## Decisions and evidence
 
