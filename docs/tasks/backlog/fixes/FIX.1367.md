@@ -88,3 +88,7 @@ Review of ae32f7d28c: HOLD. The land drops, but room_floor (ground_choice.py and
 ## Note 2026-12-24
 
 Review of 274a1d1df4: the fixed-floor rule (kind aloft) is cleared; HOLD because two hollow trunks would hang (109989:north room 109988, 17882:west house-1983). Decided by the Bugfixing session: the trunk stands on the ground and its way in is at the deck's height. Not in the next bake's group until reviewed.
+
+## Note 2026-12-24
+
+Acceptance, corrected wording: land goes from under 26 of the 44 rooms; the other 18 are drawn in their own space. At 7c36e557ef the two trunks stand on the ground, their way in at the deck's height; in review.
