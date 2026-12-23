@@ -12,36 +12,23 @@ verification: {}
 # FIX.1562 — Twenty planned houses do not fit their rooms and are not drawn as planned (16 in Bree)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23, pasted the warnings from the laptop's start at main 0206afb274: "WARNING: the planned house of 117649 does not fit its rooms and is not drawn", twenty times.
+Outcome: each of these houses stands as planned, or its plan is withdrawn on purpose, and the start says nothing.
+The same twenty come in arch test logs of 2026-12-23 12:17 and 12:47, so it is main's state, not the laptop's files.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- Bree: 117649 Bill Ferny's House, 117650 Armour Shop, 117654 Fletcher's Workshop, 117657 Bazaar, 117658 Brightly Lit Bakery, 117660 Dainty Home,
+  117681 Shaded Stone Building, 117682 Bree Official Planning Office, 117684 Clint's Small House, 117685 Poor House, 117690 A Small House,
+  117693 Heavy Wool Marquee, 117703 Woodsman's Roofed Yard, 117705 White Timber House, 123195 Harpstone Haven
+- 117716 Curlybraid's Beauty Salon (beside them), 119385 Cebol's Shelter, 119479 Scylhiun's Shelter (the Shire), 119754 Wrong-looking House, 119755 Theilthol's House (Lorien)
+
+Fact and owner: the houses in use, `BuildingIndex.resolve()` (src/runtime/map/building_index.gd); the warning is FEAT.692's (249da1d275), so when they first failed is not known.
+Not looked at: which of its tests refuses each (`compatible_plans()`/`fits()`, or anchor and room count in `resolve()`), and what the player sees in their place.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A start on the full map prints no "does not fit its rooms" line.
+- A test on the committed plans and the baked world is red for a drawn house whose plan is refused.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Fast: BuildingIndex.refused() over the committed plans and the baked world. Deep: a look at the Bree streets.
