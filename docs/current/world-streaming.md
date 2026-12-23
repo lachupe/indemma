@@ -418,7 +418,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   deletes the stamp. Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
   offline never waits.
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins for that run, then the launcher's
-  Shader warm-up row (on by default). Nothing else turns it off (ADR 0535).
+  Shader warm-up row (on by default). Nothing else turns it off (ADR 0536).
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
   adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`,
   `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`.

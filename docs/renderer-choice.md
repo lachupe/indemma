@@ -199,7 +199,7 @@ the adapter's type) and FEAT.556's `AdapterRule` are both folded into it; neithe
   of which must hold: `adapter` (pieces of the name, any one found in it, case ignored), `adapter_not` (none found), `os`,
   `kind`, `ram_below_mb` (memory known and below), `ram_from_mb` (memory known and at least). "GPU generation" is the
   adapter names: a few per vendor, plain text, no patterns. No row
-  turns the shader warm-up off (ADR 0535).
+  turns the shader warm-up off (ADR 0536).
 - **Tiers, most cautious first**: `fragile` (a card known to fail: the bar Mac's Radeon Pro 5300M on macOS, Minimum on
   Mobile, ADR 0292), then `careful` (a software renderer, little memory, an integrated chip by kind or by name, an older
   card), then `strong` (a recent upper-range card with 16 GB of memory or more: the top preset on Forward+). A row of an
@@ -250,7 +250,7 @@ starts never die in the same stage on the same settings (the warm-up alone is tr
 | Stage that stopped | Rungs, in order |
 | --- | --- |
 | `renderer` | back to the renderer a restart came from; else Mobile (from Forward+); Compatibility |
-| `warm_pass` | the first death: the same settings once more; a second in a row (`warm_deaths` in the record, 0 again once a pass is through): Minimum; Mobile; Compatibility. The warm-up is never turned off (ADR 0535) |
+| `warm_pass` | the first death: the same settings once more; a second in a row (`warm_deaths` in the record, 0 again once a pass is through): Minimum; Mobile; Compatibility. The warm-up is never turned off (ADR 0536) |
 | `land_variants`, `land_draw` | Land detail off; Minimum; Mobile; Compatibility |
 | `world_frame`, `first_minute` | Minimum on the same renderer; Mobile (from Forward+); Compatibility (FEAT.556's order) |
 
@@ -275,7 +275,7 @@ starts never die in the same stage on the same settings (the warm-up alone is tr
 The launcher (Compatibility, so it starts where the game does not) offers the start settings before Play: the preset
 (Auto, Minimum, Laptop, Balanced, Full) and, each changeable on its own, the renderer, the shader warm-up, land detail,
 render scale, frame cap and the three texture rows. It is the only place that turns the shader warm-up off
-(`[indemma] shader_warm_up`, on by default; ADR 0535). `LauncherGraphics` (src/runtime/launcher/launcher_graphics.gd) holds it.
+(`[indemma] shader_warm_up`, on by default; ADR 0536). `LauncherGraphics` (src/runtime/launcher/launcher_graphics.gd) holds it.
 
 - **Pre-selected.** The same owners the game runs at its start are run on a scratch copy of the file, so the panel shows
   what the game would write and the game's file is not touched until Play: first start, `StartPick.settle` (the pick of
