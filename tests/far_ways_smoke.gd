@@ -93,6 +93,13 @@ func flight_checks(feature: FarWays, window: MapWindow) -> void:
 	view.bake_sides = [] as Array[Dictionary]
 	var open_side: Vector2 = FarWays.opening(view, 0, RectIndex.side_normal(0) * Grid.SIZE * 0.5)
 	check(is_equal_approx(open_side.y - open_side.x, FarWays.PASSAGE_WIDTH), "Where no wall stands the flight keeps its width: %s" % open_side)
+	view.set_meta(BedStair.SIDES, [1])
+	for held: bool in [true, false]:
+		if not held:
+			view.remove_meta(BedStair.SIDES)
+		var way: Node3D = feature.target(window, "10", "north", "30", "north: A High Gallery")
+		check(way.has_node("Passage") != held and way.has_meta("extent"), "Where the ramp's stair stands no second flight is drawn: %s" % held)
+		way.free()
 	view.masonry = before[0]
 	view.hewn = before[1]
 	view.wall_kit = before[2]

@@ -128,12 +128,15 @@ static func straight_height(from: float, to: float, middle: float, at_from: floa
 static func built_floor(relief: PackedFloat32Array) -> bool:
 	return relief.size() > LAND_AT and (int(relief[LAND_AT]) >> BUILT_AT) & 1 == 1
 
+static func ramp_reach(middle: float) -> float:
+	return clampf(ceilf(2.0 * middle - 0.001), WALL_REACH, RAMP_REACH)
+
 static func ramp_height(relief: PackedFloat32Array, k: int, local: Vector2) -> float:
 	var side: int = int(relief[k]) % ABUTMENT_CODE
 	var middle: float = relief[k + 3]
 	var toward: float = [-local.x, -local.y, local.x, local.y][side]
 	var along: float = local.y if side % 2 == 0 else local.x
-	var reach: float = clampf(ceilf(2.0 * middle - 0.001), WALL_REACH, RAMP_REACH)
+	var reach: float = ramp_reach(middle)
 	var rise: float = clampf(1.0 - (Grid.SIZE * 0.5 - toward) / reach, 0.0, 1.0)
 	var t: float = absf(along - (relief[k + 1] + relief[k + 2]) * 0.5) / maxf((relief[k + 2] - relief[k + 1]) * 0.5, 0.0001)
 	return middle * rise * clampf((RAMP_LEVEL + RAMP_CHEEK - t) / RAMP_CHEEK, 0.0, 1.0)

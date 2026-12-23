@@ -30,6 +30,13 @@ static func step_of(kit: String) -> Mesh:
 	var kits := TypedRead.arr(table(), "kits")
 	return parts_of(kit if kits.has(kit) else TypedRead.text_of(kits[0]))[0]
 
+static func stone_of(view: MapRoomView) -> Color:
+	return view.wall_rock(view.masonry if WallKits.packs().has(view.masonry) else "worked")
+
+static func material(view: MapRoomView) -> Material:
+	var step: Mesh = step_of(view.wall_kit)
+	return view.kit_material(step) if TypedRead.arr(table(), "kits").has(view.wall_kit) else Palette.as_colour(step, 0, stone_of(view))
+
 static func draws(kit: String, kind: String, material: String, finish: String, reach: float, size: Vector2, up: bool) -> bool:
 	return kind == "stairs" and material == "stone" and finish == WayShape.FINISHED and TypedRead.arr(table(), "kits").has(kit) \
 		and steps(reach, run_of(size, up)) > 0 and files().all(func(path: String) -> bool: return ResourceLoader.exists(path))

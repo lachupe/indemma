@@ -216,8 +216,8 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 		var river_drop := storeys < 0 and (LandRead.under_bridge(layout, to) == id or (
 				BakedRooms.flag(window.catalogue, id, "bridge") and layout.rect_of(id).intersects(layout.rect_of(to))
 				and FrameLandFile.sheet_room(layout, to)))
-		if storeys != 0 and not river_drop:
-			var view: MapRoomView = window.views.get(id)
+		var view: MapRoomView = window.views.get(id)
+		if storeys != 0 and not river_drop and not BedStair.stands(view, side):
 			if built(view):
 				build_flight(node, view, side, door, storeys > 0)
 			else:
@@ -311,9 +311,6 @@ func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, ris
 func _draw_again() -> void:
 	_version = -1
 
-static func stone_of(view: MapRoomView) -> Color:
-	return view.wall_rock(view.masonry if WallKits.packs().has(view.masonry) else "worked")
-
 func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	var size := Vector2(wide, PASSAGE_FROM - PASSAGE_TO)
 	var foot: float = floor_span(flight, view, wide, -PASSAGE_FROM, -PASSAGE_FROM).y
@@ -325,7 +322,7 @@ func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	var body: String = "body|%s|%.3f|%d" % [of_kit, wide, courses]
 	var solid: ArrayMesh = ModelMeshes.keep(_laid, body, func() -> ArrayMesh:
 		return KitStair.solid_flight(KitStair.step_of(view.wall_kit), PASSAGE_RISE, size, PASSAGE_TO, courses, of_kit))
-	add_part(flight, "Body", solid, Vector3(0.0, foot, -PASSAGE_FROM), Palette.as_colour(step, 0, stone_of(view)))
+	add_part(flight, "Body", solid, Vector3(0.0, foot, -PASSAGE_FROM), Palette.as_colour(step, 0, KitStair.stone_of(view)))
 	if not of_kit:
 		return
 	var key: String = "%s|%.3f" % [view.wall_kit, wide]
@@ -334,7 +331,7 @@ func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
 
 func lay_falling(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	var step: Mesh = KitStair.step_of(view.wall_kit)
-	var stone: Color = stone_of(view)
+	var stone: Color = KitStair.stone_of(view)
 	var tread: float = PASSAGE_FROM / PASSAGE_STEPS
 	for index: int in range(PASSAGE_STEPS):
 		var from: float = -PASSAGE_FROM + tread * index
