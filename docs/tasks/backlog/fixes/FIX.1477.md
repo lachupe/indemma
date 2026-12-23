@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "quiet_read_smoke"
 deep_check: "landing gate"
 implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "FIX.1477, 1520: lost hidden reads, quaff and draw", "Laptop Stabilization"]
-stage: "in-progress"
-branch: "fix/1477-hidden-reads-1223"
+stage: "handed-over"
+branch: "fix/1477-hidden-reads-1223@40486f6a32"
 worktree: "mume3d"
-assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1477-hidden-reads-1223", "started": "2026-12-23T20:09:04Z"}
+stage_note: "PLEASE LAND sent; also in the bundle land/small-fixes-1223"
+assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1477-hidden-reads-1223@40486f6a32", "started": "2026-12-23T20:09:07Z"}
 ---
 
 # FIX.1477 — A hidden read that waited its turn is refused by the core as not idle and lost, the player's Refresh skills too
