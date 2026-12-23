@@ -673,12 +673,16 @@ static func timber_frame(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var model := BakedRooms.word(catalogue, id, "house_model")
 	if bears(name_of(id, catalogue), stony) or bears(model.get_file().get_basename(), stony):
 		return false
-	if not model.is_empty() or bears(name_of(id, catalogue), homely) or HouseKitCrown.owns_room(id) \
+	var patch: Dictionary = overlay.resolve(catalogue, id)
+	var roof: Array = roof_of(patch.get("materials"))
+	if not model.is_empty() or bears(name_of(id, catalogue), homely) \
 			or BuildingIndex.resolved(catalogue, "sockets").has(id) or under_lifted_gate(catalogue, id):
 		return true
 	var names := building_names(catalogue, id)
-	if names.any(bears.bind(stony)) or walls_of(overlay.resolve(catalogue, id)) in TypedRead.arr(doc, "stone_walls"):
+	if names.any(bears.bind(stony)) or walls_of(patch) in TypedRead.arr(doc, "stone_walls") or str(roof[0]) == VAULT:
 		return false
+	if HouseKitCrown.owns_room(id):
+		return true
 	return names.any(bears.bind(homely)) or not stronghold(catalogue, catalogue.layout.space_of(id))
 
 static func under_lifted_gate(catalogue: MapCatalogue, id: String) -> bool:
@@ -710,7 +714,11 @@ static func building_names(catalogue: MapCatalogue, id: String) -> Array:
 	var held := TypedRead.dict_of(catalogue.layout.buildings)
 	var building := TypedRead.dict(TypedRead.dict(held, "clusters"), TypedRead.text(TypedRead.dict(held, "keys"), id))
 	var rooms: Array = [id] if building.is_empty() else TypedRead.arr(building, "rooms")
-	return rooms.map(name_of.bind(catalogue))
+	var names: Array = rooms.map(name_of.bind(catalogue))
+	for member: String in HouseKitCrown.owned_in(PackedStringArray([id])):
+		if not rooms.has(member):
+			names.append(name_of(member, catalogue))
+	return names
 
 static func bears(title: String, words: Array) -> bool:
 	var plain := title.to_lower()

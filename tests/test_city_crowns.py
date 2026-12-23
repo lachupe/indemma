@@ -354,13 +354,27 @@ class GarrisonBodiesTest(unittest.TestCase):
         north = [p for p in roof if p["key"].startswith("battlement/north/")]
         south = [p for p in roof if p["key"].startswith("battlement/south/")]
         self.assertEqual([p["part"] for p in north], ["parapet"])
-        self.assertFalse(south)
+        self.assertEqual(south[0]["part"], "parapet")
+        self.assertGreater(len([p for p in south if p["part"] == "merlon"]), 1)
+        self.assertTrue(all(p["part"] in ("parapet", "merlon") for p in south))
         self.assertFalse(any(p["key"].startswith(("battlement/east/", "battlement/west/")) for p in roof))
         north_top = max(box_of(p)[1][1] for p in north) + float(city_crowns.P.LEVEL)
         self.assertGreater(north_top, top)
         north_boxes = [box_of(p) for p in north]
         self.assertAlmostEqual(min(b[0][0] for b in north_boxes), -8.0, places=4)
         self.assertAlmostEqual(max(b[1][0] for b in north_boxes), 40.0, places=4)
+        south_boxes = [box_of(p) for p in south]
+        self.assertTrue(all(b[0][1] + float(city_crowns.P.LEVEL) >= top - 1e-4 for b in south_boxes))
+        breast = box_of(south[0])
+        self.assertAlmostEqual(breast[0][1] + float(city_crowns.P.LEVEL), top, places=4)
+        self.assertAlmostEqual(breast[0][0], -8.0, places=4)
+        self.assertAlmostEqual(breast[1][0], 40.0, places=4)
+        merlons = [box_of(p) for p in south if p["part"] == "merlon"]
+        self.assertTrue(all(b[0][0] >= -8.0 - 1e-4 and b[1][0] <= 40.0 + 1e-4 for b in merlons))
+        self.assertTrue(all(b[0][1] + float(city_crowns.P.LEVEL) >= top + float(city_crowns.P.BREAST) - 1e-4 for b in merlons))
+        self.assertGreater(min(b[0][0] for b in merlons), -8.0)
+        self.assertLess(max(b[1][0] for b in merlons), 40.0)
+        self.assertGreater(max(b[0][0] for b in merlons) - min(b[0][0] for b in merlons), 30.0)
 
     def test_building_body_is_a_two_storey_stone_house_with_high_small_windows(self):
         from tools.house_lab import city_crowns
@@ -387,15 +401,9 @@ class GarrisonBodiesTest(unittest.TestCase):
             self.assertGreater(low[1] + float(city_crowns.P.LEVEL), float(city_crowns.P.LEVEL))
             self.assertLessEqual(max(high[0] - low[0], high[2] - low[2]), 0.6)
         self.assertFalse(any(p["part"] in ("blind_glass", "arrow_slit", "door") and "west" in p["key"] for p in crown["placements"]))
-        wall_parts = {"ashlar", "ashlar_half", "ashlar_end", "pier_corner", "pier_wall", "pier_inner", "plinth",
-                      "rock_backing", "arrow_slit", "blind_glass"}
-        for p in crown["placements"]:
-            if p["layer"] == "roof" or p["part"] not in wall_parts:
-                continue
-            low, high = box_of(p)
-            overlaps_span = high[0] > -8.0 + 1e-4 and low[0] < 40.0 - 1e-4
-            centre_z = (low[2] + high[2]) * 0.5
-            self.assertFalse(overlaps_span and centre_z > 6.5, p["key"])
+        for storey in ("", "s1/"):
+            south = [p for p in crown["placements"] if p["key"].startswith(storey + "south-") and p["part"] in city_crowns.WALL_BODY_PARTS]
+            self.assertTrue(south, storey)
 
     def test_wall_and_building_touch_in_one_wall_without_a_slit(self):
         from tools.house_lab import city_crowns
@@ -474,6 +482,43 @@ class GarrisonBodiesTest(unittest.TestCase):
         self.assertEqual(city_crowns._window_sides("Small windows high on the northern wall."), {"north"})
         self.assertEqual(city_crowns._window_sides("Small windows high on the southern wall. A door is in the northern wall."), {"south"})
         self.assertEqual(city_crowns._window_sides("A door is in the northern wall."), set())
+
+    def test_a_house_touching_a_wall_keeps_its_own_south_wall_on_both_storeys(self):
+        from tools.house_lab import city_crowns
+        cells = [(10, 0), (11, 0), (12, 0)]
+        touch = (("south", city_crowns.q(0), city_crowns.q(48)),)
+        walls = []
+        for held in ((), touch):
+            fixture = city_crowns._building_fixture(
+                "madeup-house", "Made up stone house", cells, touch=held,
+            )
+            crown = city_crowns._extract_crown(
+                fixture, city_crowns._anchor_at(cells, cells[0]), ["10", "11", "12"],
+                stone_colour=city_crowns.FORNOST_HOUSE_TONE, shutter_colour=city_crowns.FORNOST_SHUTTER_TONE,
+                placements_of=city_crowns._building_placements,
+            )
+            walls.append([p for p in crown["placements"]
+                          if p["part"] in city_crowns.WALL_BODY_PARTS
+                          and any(part.split("-")[0] == "south" for part in p["key"].split("/"))])
+        self.assertTrue(walls[0])
+        self.assertTrue(any(p["key"].startswith("s1/") for p in walls[0]))
+        self.assertTrue(any(not p["key"].startswith("s1/") for p in walls[0]))
+        self.assertEqual(walls[1], walls[0])
+
+    def test_a_fornost_houses_look_is_chosen_by_its_key_not_by_list_position(self):
+        from tools.house_lab import city_crowns
+        keys = ["mume:1", "mume:2", "mume:3", "mm:4"]
+        first = {key: city_crowns._fornost_look(key) for key in keys}
+        second = {key: city_crowns._fornost_look(key) for key in reversed(keys)}
+        self.assertEqual(first, second)
+        for look in first.values():
+            self.assertIn(look["stone_tone"], city_crowns.FORNOST_STONE_TONES)
+            self.assertIn(look["shutter_tone"], city_crowns.FORNOST_SHUTTER_TONES)
+            self.assertIn(look["storeys"], (2, 3))
+            self.assertIn(look["roof_form"], ("flat", "gable"))
+            self.assertEqual(look["covering"], "slab" if look["roof_form"] == "flat" else "thatch")
+            self.assertEqual(look["roof_axis"], "x" if look["roof_form"] == "flat" else "z")
+            self.assertTrue(isinstance(look["old"], bool))
 
 
 if __name__ == "__main__":

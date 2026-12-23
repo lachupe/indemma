@@ -230,13 +230,19 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
-tower cell 3863 included with its tower top above its storeys and no gap beside gate passage 3855, a wall walk and a
-low north parapet, its pale stone, open at every open frame way crossing the body and blank at a hidden way; the
-northern house is a two-storey castle-kit stone house with a slate gable roof, upper-storey arrow-slit windows on the
-sides its rooms' words name, no opening for a hidden way, and its south wall omitted where it meets the wall row.
+tower cell 3863 included with its tower top above its storeys and no gap beside gate passage 3855, a wall walk, its own
+south battlements along the whole south edge above the walk (breastwork 1 m and merlons 0.9 m), its pale stone, open at
+every open frame way crossing the body and blank at a hidden way; the northern house is a two-storey castle-kit stone
+house with a slate gable roof, upper-storey arrow-slit windows on the sides its rooms' words name, no opening for a
+hidden way, and its own south wall on both storeys where it meets the wall row.
 The city wall of `feat/fornost-walls-1223` stands as its own piece outside the row's south face (inner face on y -13.5,
-9 m) with its own parapet walkway; the row therefore keeps no south battlements and only its north low parapet, 0.6 m
-over the 9 m walk, above the house's wall top at 8.75 m and eave top at 9.17 m, leaving no slit at the shared wall.
+9 m) with no battlements, so nothing is doubled; the row keeps its north low parapet, 0.6 m over the 9 m walk, above
+the house's wall top at 8.75 m and eave top at 9.17 m, leaving no slit at the shared wall. `CITY_WALL_HEIGHT` is the
+height of the wall walk above the ground. A Fornost house's look (tone, storeys, roof) is chosen by its room key. With
+Discovery on, the outline may stand whole when one room is known, but no portal, door or window of an unknown room shows
+and nothing marks a hidden way; a secret way is cut once known or with Discovery off and blank while unknown. The stone
+wall readings of the Fornost houses 3898, 3932 and 102588 are hand rows of their own in `data/overlays/layout_hand.json`
+(`dressed_stone`); `plain_houses.json` `read_walls` holds only the base table's readings.
 The one city-wall height is `bake/shared/grid.py:CITY_WALL_HEIGHT`.
 
 The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks by people and wall, and `own_plans`: the towns that draw their houses from a plan

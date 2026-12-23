@@ -827,8 +827,96 @@ static func _append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, 
 		_emit_quad(tool, a + deep, b + deep, b, a, facing.normalized())
 
 
+const OPENING_PARTS: Array[String] = [
+	"portal", "gate_arch", "lintel_heavy", "door", "gate", "window", "arrow_slit",
+	"blind_glass", "window_hood", "window_sill", "window_pane", "window_board",
+	"door_leaf", "secret_leaf", "shutter", "mullion",
+]
+
+static func _room_offset(catalogue: MapCatalogue, anchor: String, room: String) -> Vector3:
+	var layout: MapLayout = catalogue.layout if catalogue != null else null
+	if layout == null or not layout.rooms.has(anchor) or not layout.rooms.has(room):
+		return Vector3.ZERO
+	var delta: Vector2 = layout.centre_of(room) - layout.centre_of(anchor)
+	return Vector3(delta.x * Grid.SIZE, 0.0, -delta.y * Grid.SIZE)
+
+static func _secret_side(catalogue: MapCatalogue, room: String, side: String) -> bool:
+	var row: Dictionary = WayRecords.side_row(catalogue, room, side)
+	for face: Variant in TypedRead.dict(row, "faces").values():
+		if TypedRead.flag(TypedRead.dict_of(face), "secret"):
+			return true
+	return false
+
+static func _owner_room(piece: Dictionary, centres: Dictionary) -> String:
+	var origin := _as_vec3(piece.get("origin"))
+	var best := ""
+	var best_distance := INF
+	for member: Variant in centres:
+		var centre: Vector3 = centres[member]
+		var distance := Vector2(origin.x - centre.x, origin.z - centre.z).length_squared()
+		if best.is_empty() or distance < best_distance:
+			best = str(member)
+			best_distance = distance
+	return best
+
+static func _in_homes(key: String, homes: Dictionary) -> bool:
+	for home: Variant in homes:
+		var held := str(home)
+		if key == held or key.begins_with(held + "/"):
+			return true
+	return false
+
+static func _discovery_crown(catalogue: MapCatalogue, crown: Dictionary, anchor: String) -> Dictionary:
+	var members := TypedRead.arr(crown, "rooms")
+	if members.is_empty():
+		return crown
+	var rows := TypedRead.arr(crown, "placements")
+	var centres := {}
+	var unknown_rooms := {}
+	for member_v: Variant in members:
+		var member := str(member_v)
+		centres[member] = _room_offset(catalogue, anchor, member)
+		if catalogue != null and catalogue.discovering() and not catalogue.drawn(member):
+			unknown_rooms[member] = true
+	if unknown_rooms.is_empty():
+		var shown: Array = []
+		for piece_v: Variant in rows:
+			var piece := TypedRead.dict_of(piece_v)
+			if not TypedRead.flag(piece, "shut"):
+				shown.append(piece)
+		return crown.merged({"placements": shown}, true)
+	var kept: Array = []
+	var homes: Dictionary = {}
+	for piece_v: Variant in rows:
+		var piece := TypedRead.dict_of(piece_v)
+		var owner := _owner_room(piece, centres)
+		if TypedRead.flag(piece, "shut"):
+			if unknown_rooms.has(owner):
+				kept.append(piece)
+		elif unknown_rooms.has(owner) and OPENING_PARTS.has(TypedRead.text(piece, "part")):
+			homes[TypedRead.text(piece, "key").get_base_dir()] = true
+	for piece_v: Variant in rows:
+		var piece := TypedRead.dict_of(piece_v)
+		if TypedRead.flag(piece, "shut"):
+			continue
+		var owner := _owner_room(piece, centres)
+		if not unknown_rooms.has(owner):
+			kept.append(piece)
+		elif not OPENING_PARTS.has(TypedRead.text(piece, "part")) and not _in_homes(TypedRead.text(piece, "key"), homes):
+			kept.append(piece)
+	return crown.merged({"placements": kept}, true)
+
 static func storey_target(catalogue: MapCatalogue, crown: Dictionary, room: String, offset: Vector3) -> Dictionary:
-	return storey_plan(crown, offset, storey_openings(catalogue, room), storey_blind(catalogue, room))
+	var members := TypedRead.arr(crown, "rooms")
+	var anchor: String = str(members[0]) if not members.is_empty() else room
+	var openings: Array[AABB] = []
+	for member_v: Variant in members:
+		var member := str(member_v)
+		var unknown: bool = catalogue != null and catalogue.discovering() and not catalogue.drawn(member)
+		var delta := _room_offset(catalogue, anchor, member)
+		for gap: AABB in storey_openings(catalogue, member, unknown):
+			openings.append(AABB(gap.position + delta, gap.size))
+	return storey_plan(_discovery_crown(catalogue, crown, anchor), offset, openings, storey_blind(catalogue, room))
 
 
 static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB], blind := PackedStringArray()) -> Dictionary:
@@ -956,13 +1044,15 @@ static func storey_blind(catalogue: MapCatalogue, room: String) -> PackedStringA
 	return blind
 
 
-static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB]:
+static func storey_openings(catalogue: MapCatalogue, room: String, secret_only := false) -> Array[AABB]:
 	var openings: Array[AABB] = []
 	if catalogue == null or not WayRecords.ours(catalogue):
 		return openings
 	for side: String in Grid.SIDES:
-		var face := HouseDoor.entry_face(catalogue, room, side)
-		if face.is_empty() or TypedRead.flag(face, "secret"):
+		if secret_only and not _secret_side(catalogue, room, side):
+			continue
+		var face := HouseDoor.known_face(catalogue, room, side)
+		if face.is_empty():
 			continue
 		var window := TypedRead.dict(face, "window")
 		var size := Vector2(TypedRead.num(window, "width"), TypedRead.num(window, "height"))

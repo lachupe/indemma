@@ -88,11 +88,15 @@ func join_crown_groups() -> void:
 		var members := TypedRead.arr(groups, anchor)
 		if not members.all(func(room: Variant) -> bool: return keys.has(room) and clusters.has(str(keys[room]))):
 			continue
-		var joined := crown_cluster(anchor, members, keys, clusters)
+		var joined := crown_cluster(anchor, members, keys, clusters, catalogue.layout if catalogue != null else null)
 		if joined.is_empty():
 			continue
 		planned_clusters[anchor] = joined
 		for room: Variant in TypedRead.arr(joined, "rooms"):
+			var id := str(room)
+			planned_keys[id] = anchor
+			covered[id] = true
+		for room: Variant in TypedRead.arr(joined, "own"):
 			var id := str(room)
 			planned_keys[id] = anchor
 			covered[id] = true
@@ -107,7 +111,7 @@ func join_crown_groups() -> void:
 			if not covered.has(id):
 				planned_keys[id] = ""
 
-static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clusters: Dictionary) -> Dictionary:
+static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clusters: Dictionary, layout: MapLayout = null) -> Dictionary:
 	var wanted := {}
 	for room: Variant in members:
 		wanted[str(room)] = true
@@ -156,7 +160,23 @@ static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clus
 		if not rooms.has(str(room)):
 			return {}
 	roof["ways"] = ways
-	var joined := {"anchor": anchor, "rooms": rooms, "cells": cells, "eaves": eaves, "capped": capped, "roof": roof,
+	var own: Array[String] = []
+	for room: Variant in rooms:
+		own.append(str(room))
+	if layout != null and not rooms.is_empty():
+		var frame := layout.frame_of(rooms[0])
+		for cell: Variant in cells:
+			var step := 1
+			while true:
+				var found := layout.rooms_at(frame, (cell as Vector3i) + Vector3i(0, 0, step))
+				if found.is_empty():
+					break
+				for room: Variant in found:
+					var id := str(room)
+					if not own.has(id):
+						own.append(id)
+				step += 1
+	var joined := {"anchor": anchor, "rooms": rooms, "cells": cells, "eaves": eaves, "capped": capped, "roof": roof, "own": own,
 			"house": {"rooms": members, "front": front_of(roof, cells)}}
 	if over.any(func(found: Array) -> bool: return not found.is_empty()):
 		joined["over"] = over
@@ -740,6 +760,8 @@ static func footprint_part(cluster: Dictionary, best: Array) -> Dictionary:
 	var span: Vector3i = high - low
 	var part := {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
 		"house": cluster.get("house", {}), "roof": cluster.get("roof", {})}
+	if cluster.has("own"):
+		part["own"] = cluster["own"]
 	if cluster.has("over"):
 		part["over"] = best.map(func(i: int) -> Array: return TypedRead.arr_of(TypedRead.arr(cluster, "over")[i]))
 	return part
@@ -787,5 +809,8 @@ static func level_part(cluster: Dictionary, level: int, top: int, covered: Array
 		low = low.min(cell)
 		high = high.max(cell)
 	var span: Vector3i = high - low
-	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
+	var part := {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
 		"house": cluster.get("house", {}), "roof": cluster.get("roof", {})}
+	if cluster.has("own"):
+		part["own"] = cluster["own"]
+	return part
