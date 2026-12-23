@@ -85,3 +85,7 @@ Tried on bake1300's kept run: 'bake.tools.verify 5/out --stage=land' (58 s, a st
 ## Note 2026-12-23
 
 Seconds of the checks in the bake of 2026-12-23 (bake2, step logs 20261223-051624-world, user + system): 7y 36.8 (32 checks, all run), 7sy 5.7 (6), 7ky 3.0 (1), 8y 23.9 (7), 3y 0.7 (its one check reused, not a full time). Together about 70 s. The checks stopped the bake at 7sy on a real fault, and the look-ahead found the red of 8y while the bake stood at 8. The bake passed; the landing has not (three reds of the after-bake tests, none of this ticket). 10g, recommendation of Tests: not now; the after-bake tests already open the release in the game before anything is pushed, and no red of this night was one a bare opening would have found. The user decides.
+
+## Note 2026-12-23
+
+2026-12-23 11:36: on main with bake2 (be9342e04f holds bfa1af6bb8). The new world's height_invariants_smoke is green. The checks 3y, 7y, 7sy, 7ky and 8y ran in this bake; the look-ahead found one more red (8y) in the failed 05:00 run and did not start when a bake was stopped from outside (09:57). Open: 10g (the game opens each release once) waits for the user's word; recommendation: not now.
