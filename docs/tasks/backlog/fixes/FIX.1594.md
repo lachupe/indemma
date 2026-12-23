@@ -12,23 +12,21 @@ verification: {}
 # FIX.1594 — forest_filler_smoke fails on a busy machine: its 1000 rounds run inside one shared frame budget
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-23: the smoke fails on a busy machine because its 1000 rounds run inside one shared frame budget.
+Outcome: the smoke waits for finished work over frames. No game code changes.
+Depends on: FIX.1582 (the same fault, one commit)
+Constraints: the comparison of FIX.1582 stays as strict as it was.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changed
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The smoke is green on a quiet and on a busy machine.
+- It starts from a spent frame slice, so every run has to cross frames.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast and deep: `forest_filler_smoke`.
 
 ## Decisions and evidence
 

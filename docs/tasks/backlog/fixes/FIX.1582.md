@@ -12,23 +12,21 @@ verification: {}
 # FIX.1582 — Forest chunks posed on a worker differ from chunks built at once (forest_filler_smoke red on main)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the coordinator, 2026-12-23: forest_filler_smoke red on main 0206afb274, worker-posed chunks differ from at-once chunks.
+Outcome: find whether the worker poses other trees; if it does not, the smoke compares finished work only. No game code changes.
+Depends on: FIX.1594 (the same fault, one commit)
+Constraints: PERF.14 14a: a chunk posed on a worker equals the chunk built at once.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changed
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The smoke tells apart another tree from a chunk that is not finished, and the worker's band equals the band built at once.
+- The comparison is not weakened: same layers, poses, counts and totals.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast and deep: `forest_filler_smoke`.
 
 ## Decisions and evidence
 
