@@ -186,7 +186,7 @@ def fault(courses):
 
 def course_fault(course):
     """Why `course` is refused ("" when sound): its parts' kinds, reasons and points, axis-aligned sides, a whole chain that closes or says it is
-    open, a stone wall, the town on the right of the walk."""
+    open, a wall, a closed one's town on the right of the walk (an open one may bend either way round: city_ring.check_course() holds its side)."""
     if not isinstance(course, dict):
         return "ring_course has a course that is not an object"
     if any(key not in COURSE_KEYS for key in course):
@@ -196,8 +196,8 @@ def course_fault(course):
     raw = course.get("parts")
     if not isinstance(raw, list) or not raw:
         return "ring_course parts is not a list of parts"
-    if not any(isinstance(p, dict) and p.get("kind") == "stone" for p in raw):
-        return "ring_course has no stone wall part"
+    if not any(isinstance(p, dict) and p.get("kind") in WALL_KINDS for p in raw):
+        return "ring_course has no wall part"
     made = []
     for part in raw:
         if not isinstance(part, dict) or any(key not in PART_KEYS for key in part):
@@ -236,8 +236,7 @@ def course_fault(course):
         nxt_kind, nxt = made[(i + 1) % len(made)]
         if not _at(pts[-1], nxt[0]):
             return "ring_course parts are not chained: %s ends at %s, %s starts at %s" % (kind, pts[-1], nxt_kind, nxt[0])
-    around = turning(chained(course))
-    if around > AXIS_EPS or (not is_open(course) and around > -AXIS_EPS):
+    if not is_open(course) and turning(chained(course)) > -AXIS_EPS:
         return "ring_course is walked the wrong way round: the town lies on the right of the walk"
     towers = course.get("towers", [])
     if not isinstance(towers, list):

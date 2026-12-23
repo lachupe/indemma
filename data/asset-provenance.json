@@ -239,7 +239,7 @@
 				"glb"
 			],
 			"notes": [
-				"Bridge tiles (wood and stone), a canoe, water lilies, mushrooms, flowers, wheat and corn, flat",
+				"Bridge tiles (wood and stone), a canoe, mushrooms, flowers, wheat and corn, flat",
 				"stepping stones, a tall rock stood as a menhir, and a broken column and plinth for ruins --",
 				"all asked for by the room-content survey (docs/room-content-survey.md).",
 				"The pack is flat-coloured, one surface per colour, with no colormap; NatureKit merges a",
@@ -32809,6 +32809,51 @@
 			]
 		},
 		{
+			"id": "tevy-water-lily-pads",
+			"name": "Tevy: Water Lily Patch",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"Tevy models.json entry 'water-lily-pads' version 1 (2026-10-26), CC0-1.0, fetched 2026-12-22: /models/water-lily-pads/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/lilies-2026-12-22."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads.glb",
+					"bytes": 2011464,
+					"sha256": "184d9d9f26cd0746cb435ccba0d48c5b32270290fc5854052c7b2a60856ad9b3"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads_LOD1.glb",
+					"bytes": 114556,
+					"sha256": "caaf0164027b062fc27e11d4cf654f4eb91b94944c39711abba679a871236099"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads_LOD2.glb",
+					"bytes": 2172,
+					"sha256": "47fb6861fa8a42fffc57720fae8897ca64a397827ed925c7b1fa948a31ffc167"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads_lily_levels_color.png",
+					"bytes": 494372,
+					"sha256": "3b733b25b867535b015a0cee402f1d73dc4c16e867c44463660e2349256695e7"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads_lily_levels_normal.png",
+					"bytes": 955553,
+					"sha256": "b9a6629605b6f53402426448914439dee9e4226c05dd9ae476899dfd140aa4b5"
+				}
+			]
+		},
+		{
 			"id": "tripo-creatures-2026-12-21",
 			"name": "Tripo: 25 creature bodies of their own (FEAT.662): birds, beasts, wood folk, Arwen and Galadriel, Mithnaur, the kraken, three spiders, the tall orc, the huorn",
 			"author": "generated with Tripo (tripo3d.ai) on the user's Studio subscription through the Tripo Studio MCP (picture or four pictures to model, smart_mesh Nexus-v2.0, Tripo's rigs, FBX export) from pictures drawn by the Codex CLI from Indemma's prompts",
@@ -33304,6 +33349,24 @@
 			"added": "2026-12-22",
 			"notes": [
 				"Every leaf and flower is drawn by the script, no picture of another pack. leaves.png is the one picture of all pieces, named by each GLB. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_green.py -- --out assets/house_parts/rivendell_green"
+			]
+		},
+		{
+			"id": "house-parts-bree-line",
+			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the palisade with its timber gate and post",
+			"author": "modelled by the project with tools/house_lab/ring_parts.py and hedge_parts.py; the leaf pictures drawn with tools/blender/bree_line.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree_line",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"green.png and green_normal.png are the hedge's leaves, modelled and rendered by the script; the other parts carry no picture and wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_line.py -- --out assets/house_parts/bree_line; python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line; python3 -m tools.house_lab.hedge_parts --out assets/house_parts/bree_line"
 			]
 		},
 		{

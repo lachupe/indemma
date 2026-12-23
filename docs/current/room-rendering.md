@@ -205,6 +205,12 @@ wandering line, its ends run on past the course as falling rock that reaches the
 ends at it. A cave the shell draws under it keeps the hill whole while the ground is shown; while the cave's storey is shown the whole hill over it
 is the shell's rock (`shell_plane()`, `FrameLandFile.kinds_on()`), so no land is drawn through the cave. An `open` part without `rise` leaves the land as it lies. In the space a palisade names as `beyond` the ground is
 level under the wall and on both its sides at the floor of the rooms beside it (`beyond_ground()`). A town with no `ring_course` keeps its ring exactly as before.
+A town may state a great hedge beside its dike: `hedge` in its space's `earthworks` (`bake/inputs/town_hedge.py`, FEAT.739; Bree alone has one): `height`,
+`width`, the turf `bank` it stands on, the `gap` a way cuts in it, its models and its `lines` in the frame's cells. `hedge_ring.py` lays the models end to end along
+a soft, slightly wandering curve through those points, their roots in the land, in ring keys of four, so the hedge shows and turns see-through before the
+player as a town wall does. It leaves `gap` metres open where a way crosses it, within that way's two rooms. A side straight out of which it stands, with no room between
+and at most `REACH` cells away, stays open: the great hedge closes it, no low hedge is laid. Garden hedges inside the town and every other town keep theirs.
+Its stone and timber walls are open courses of `ring_course` with the assemblies `bree-east` and `bree-west`. The bank and the dike are dug after a course's level strip.
 Not yet the ring's: the symbols a town or a
 palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`).
 

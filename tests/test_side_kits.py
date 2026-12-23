@@ -1102,7 +1102,7 @@ class DoorwayBesideItsCourse(unittest.TestCase):
 
     def test_a_raised_doors_gate_follows_the_lifted_course_a_little_below_its_floor(self):
         for drop in (0.02, 0.08, sstand.FLOOR_AGREE / 2.0):
-            door, walls, shift = self.gate("h:north|", lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, np.where(np.abs(X - CELL) < 1.5, 10.0, 10.0 - drop)),
+            door, walls, shift = self.gate("h:north|", lambda X, Y, drop=drop: np.where(Y > 0.5 * CELL, 0.0, np.where(np.abs(X - CELL) < 1.5, 10.0, 10.0 - drop)),
                                            door=True)
             self.assertTrue(all(w.lift > 0.0 for w in walls), "the made side has no lower course")
             with self.subTest(drop=drop):

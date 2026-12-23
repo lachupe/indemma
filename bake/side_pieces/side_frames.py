@@ -38,13 +38,13 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from bake.inputs.spaces import off_storeys
-from bake.inputs import gate_assembly, ring_course
+from bake.inputs import gate_assembly, ring_course, town_hedge
 from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid, meet, side_key
 from bake.side_pieces import side_city
-from bake.side_pieces.frame_rect import lattice_rect as rect_of
+from bake.room_rules.side_records.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
 from bake.side_plan import side_hand
 from bake.side_pieces import side_compose as sc
@@ -95,7 +95,8 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     Its `closed` (side_water.WATER, PIT; FIX.418) marks, under the room that wins there, a water room (SURFACE_WATER) and a deathtrap
     (never drawn: a hole with no floor, the falls among them): the map's facts, as the land's water sheet and chasms are, so T9 and the footing
     keep a frame's pieces dry and off the drop. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too, whose
-    floor stays its deck: a house's wall beside the bridge stands level."""
+    floor stays its deck: a house's wall beside the bridge stands level. The ground's `land` is that land alone, without the floors' spread: a
+    town's hedge stands on it, a cellar's floor beside it notwithstanding."""
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import side_water as sw
     xs = [r["rect"][0] for r in rooms.values()] + [r["rect"][2] for r in rooms.values()]
@@ -141,6 +142,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     ground = sp.Ground(grid.astype(np.float32), west, north, wide, deep, PER)
     ground.closed = closed if closed.any() else None
     ground.land_wet = land.water_points(west, north, grid.shape) if land is not None else None
+    ground.land = sp.Ground(lies.astype(np.float32), west, north, wide, deep, PER) if land is not None else ground
     return ground
 
 
@@ -293,6 +295,7 @@ def storey_world(base, frame_rooms, rids, models=()):
                  gem_walls=base.get("gem_walls") or {},
                  ring_courses=base.get("ring_courses") or {},
                  gate_assemblies=base.get("gate_assemblies"),
+                 town_hedges=base.get("town_hedges") or {},
                  legend_homes=base.get("legend_homes") or {},
                  open_world=bool(base.get("open_world")),
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))
@@ -426,7 +429,7 @@ def over_drop(here, e):
 
 
 def over_dike(here, e, land):
-    """Whether a town's dike (Land.dug) runs under more than half of edge `e`'s line: the dike is the edge there, and what is left of a course
+    """Whether a town's dike (Land.dug) runs under half or more of edge `e`'s line: the dike is the edge there, and what is left of a course
     beside it would stand alone and close nothing."""
     if land is None or land.dug is None:
         return False
@@ -438,7 +441,7 @@ def over_dike(here, e, land):
     cols = np.floor((x0 + (x1 - x0) * along - land.west) * PER).astype(int)
     rows = np.floor((land.north + 1 - y0 - (y1 - y0) * along) * PER).astype(int)
     inside = (rows >= 0) & (rows < land.dug.shape[0]) & (cols >= 0) & (cols < land.dug.shape[1])
-    return bool((land.dug[rows[inside], cols[inside]] > 0.0).sum() > DIKE_SAMPLES / 2)
+    return bool((land.dug[rows[inside], cols[inside]] > 0.0).sum() >= DIKE_SAMPLES / 2)
 
 
 def state_tower(result, key, edge):
@@ -653,6 +656,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     base["ring_courses"] = ring_course.read(overlays_dir)
     base["gate_assemblies"] = gate_assembly.read(sk.box)
+    base["town_hedges"] = town_hedge.read(overlays_dir)
     base["legend_homes"] = legend_home_cells(table)
     from bake.shared import world_io
     sockets = ((world_io.surface_of(land_dir) or {}).get("sockets") or {}).get("list") or () if land_dir is not None else ()

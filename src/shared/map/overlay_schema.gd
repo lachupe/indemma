@@ -206,6 +206,12 @@ const RING_COURSE_KINDS: Array[String] = ["stone", "palisade", "open"]
 const RING_EPS: float = 0.000001
 const RING_COURSE_KEYS: Array[String] = ["parts", "towers", "open"]
 const RING_COURSE_FIELDS: Array[String] = ["kind", "points", "reason", "rise", "assembly", "beyond"]
+const TOWN_HEDGE_SIZES: Dictionary[String, Vector2] = {
+	"height": Vector2(1.0, 9.0),
+	"width": Vector2(0.5, 9.0),
+	"bank": Vector2(0.0, 2.0),
+	"gap": Vector2(2.0, 16.0),
+}
 const ENVELOPE_PRESETS: Array[String] = ["cavern", "hall", "chasm"]
 const ENVELOPE_EDGES: Array[String] = ["dark", "rock", "drop"]
 const ENVELOPE_DRESSING: Array[String] = ["stalagmite", "boulder", "rubble", "pillar_row", "water"]
@@ -1187,7 +1193,7 @@ static func valid_earthworks(value: Variant) -> bool:
 		return false
 	var works: Dictionary = value
 	for key: Variant in works:
-		if not str(key) in ["storey", "bank", "fosse", "spans", "evidence"]:
+		if not str(key) in ["storey", "bank", "fosse", "spans", "landings", "hedge", "evidence"]:
 			return false
 	if works.has("storey") and not (finite_number(works["storey"]) and is_equal_approx(float(works["storey"]), roundf(float(works["storey"])))):
 		return false
@@ -1207,11 +1213,44 @@ static func valid_earthworks(value: Variant) -> bool:
 		for point: Variant in line:
 			if not point is Array or (point as Array).size() != 2 or not finite_number(point[0]) or not finite_number(point[1]):
 				return false
+	if works.has("landings"):
+		if not works["landings"] is Array:
+			return false
+		for box: Variant in works["landings"]:
+			if not box is Array or (box as Array).size() != 4 or not (box as Array).all(finite_number):
+				return false
+			if float(box[0]) >= float(box[2]) or float(box[1]) >= float(box[3]):
+				return false
+	if works.has("hedge") and not valid_town_hedge(works["hedge"]):
+		return false
 	if works.has("spans"):
 		if not works["spans"] is Array:
 			return false
 		for key: Variant in works["spans"]:
 			if not valid_room_key(key):
+				return false
+	return true
+
+static func valid_town_hedge(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var hedge: Dictionary = value
+	if not hedge.has_all(TOWN_HEDGE_SIZES.keys() + ["pieces", "lines"]) or hedge.size() != TOWN_HEDGE_SIZES.size() + 2:
+		return false
+	for key: String in TOWN_HEDGE_SIZES:
+		var span: Vector2 = TOWN_HEDGE_SIZES[key]
+		if not finite_number(hedge[key]) or float(hedge[key]) < span.x or float(hedge[key]) > span.y:
+			return false
+	if not hedge["pieces"] is Array or (hedge["pieces"] as Array).is_empty() or not hedge["lines"] is Array or (hedge["lines"] as Array).is_empty():
+		return false
+	for name: Variant in hedge["pieces"]:
+		if not name is String or str(name).is_empty():
+			return false
+	for line: Variant in hedge["lines"]:
+		if not line is Array or (line as Array).size() < 2:
+			return false
+		for point: Variant in line:
+			if not point is Array or (point as Array).size() != 2 or not finite_number(point[0]) or not finite_number(point[1]):
 				return false
 	return true
 
@@ -1232,7 +1271,7 @@ static func valid_ring_course(value: Variant) -> bool:
 		return false
 	var parts: Array = course["parts"]
 	var made: Array = []
-	var has_stone := false
+	var has_wall := false
 	for part: Variant in parts:
 		if not part is Dictionary:
 			return false
@@ -1242,8 +1281,8 @@ static func valid_ring_course(value: Variant) -> bool:
 				return false
 		if not entry.get("kind") is String or not str(entry["kind"]) in RING_COURSE_KINDS:
 			return false
-		if str(entry["kind"]) == "stone":
-			has_stone = true
+		if str(entry["kind"]) != "open":
+			has_wall = true
 		if entry.has("rise") and (str(entry["kind"]) != "open" or not finite_number(entry["rise"]) or float(entry["rise"]) <= 0.0):
 			return false
 		if not valid_wall_fields(entry):
@@ -1262,15 +1301,14 @@ static func valid_ring_course(value: Variant) -> bool:
 			if ring_same_point(a, b) or not ring_axis_side(a, b):
 				return false
 		made.append(points)
-	if not has_stone:
+	if not has_wall:
 		return false
 	for index: int in range(made.size() - 1):
 		if not ring_same_point((made[index] as Array).back(), (made[index + 1] as Array).front()):
 			return false
 	if ring_same_point((made.back() as Array).back(), (made.front() as Array).front()) != closes:
 		return false
-	var around: float = ring_turning(made)
-	if around > RING_EPS or (closes and around > -RING_EPS):
+	if closes and ring_turning(made) > -RING_EPS:
 		return false
 	if course.has("towers"):
 		if not course["towers"] is Array:

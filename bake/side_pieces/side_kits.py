@@ -58,6 +58,7 @@ from bake.side_pieces import side_one_wall as one_wall
 from bake.side_pieces.ruined_kits import RUINED_KITS
 from bake.side_plan import side_stand as sstand
 from bake.room_rules import wall_kits
+from bake.room_rules.side_records import split_way
 from bake.shared import code_ran, glb
 
 KIT = "kit_wall"
@@ -324,7 +325,7 @@ def lone_face(world, e, way=False):
     f = e["kit_" + k]
     if f.get("cause", "cave") == "stone" and grounded(world, e) or not packed(f) or full[o] and e.get("kit_" + o):
         return None
-    if crossing_way and (not full[o] or not shared(rooms[e["a"]], e["dir_a"], rooms[e["b"]], e.get("dir_b") or sc.opposite(e["dir_a"]))):
+    if crossing_way and (not full[o] or not split_way.share_a_line(rooms[e["a"]], e["dir_a"], rooms[e["b"]], e.get("dir_b") or sc.opposite(e["dir_a"]))):
         return None
     here = e[k]
     side = e["dir_a"] if k == "a" else (e.get("dir_b") or sc.opposite(e["dir_a"]))
@@ -335,16 +336,6 @@ def lone_face(world, e, way=False):
     if st is not None:
         one["stretch"] = [list(st[0]), list(st[1])]
     return one
-
-
-def shared(room, side, other, other_side):
-    """Whether `room`'s side `side` and `other`'s side `other_side` lie on one line and overlap along it (coarse_bodies.corners_of())."""
-    (p, q), (r, t) = pw.corners_of(room, side), pw.corners_of(other, other_side)
-    axis = 1 if side in ("north", "south") else 0
-    if max(p[axis], q[axis], r[axis], t[axis]) - min(p[axis], q[axis], r[axis], t[axis]) > 0.05:
-        return False
-    lo, hi = sorted((p[1 - axis], q[1 - axis])), sorted((r[1 - axis], t[1 - axis]))
-    return min(lo[1], hi[1]) - max(lo[0], hi[0]) > 0
 
 
 def ruined_of(world, room, kit):
@@ -1063,7 +1054,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, course, blind=False):
     deep, shift = fit_of(rec, g.key, name[4:], blind)
     foot = lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2])
     across, lifted, stands = 0.0, raised, False
-    if course and (foot < course[0] - sstand.FLOOR_AGREE or raised and course[0] > course[1]):
+    if course and (foot < course[0] - sstand.FLOOR_AGREE or (raised and course[0] > course[1])):
         level = bool(g.key.split("|")[-1]) and abs(lows[0] - lows[1]) <= sstand.FLOOR_AGREE
         across = 0.0 if level else course[2]
         foot, lifted, stands = model_floor.seated(name[4:], course[0], course[0]), True, True

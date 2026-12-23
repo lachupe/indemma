@@ -775,9 +775,9 @@ func house_wall_rule() -> void:
 		var fittings := MapProps.extent_of(oak)
 		check(fittings.size.x <= 1.251 and fittings.size.z <= 0.121 and fittings.size.y <= 2.401, "Planks and ironwork keep the leaf envelope")
 		oak.free()
-	var gate_model := HouseKitCrown.gate_model("120214:west|120219:east")
+	var gate_model := HouseKitCrown.gate_model("3373:north|3855:south")
 	var bars := int(gate_model.get("bars", 0))
-	check(bars >= 2 and HouseKitCrown.gate_model("117700:west|123191:east").is_empty(), "Only the planned city gate gets reinforced bars")
+	check(bars >= 2 and HouseKitCrown.gate_model("120214:west|120219:east").is_empty(), "Only the planned city gate gets reinforced bars")
 	if bars >= 2:
 		var iron := WallKits.iron_gate_leaf()
 		var grille := HouseKitCrown.ironwork(iron.size, bars)

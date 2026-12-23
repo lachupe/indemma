@@ -46,6 +46,7 @@ class GateAssembly(NamedTuple):
     leaf: str
     leaf_offset: tuple[float, float, float]
     leaves: tuple[GateLeaf, ...]
+    others: tuple[str, ...] = ()
 
     @property
     def whole(self):
@@ -71,7 +72,7 @@ def _loaded(path, pieces):
 
 def laid_files(table):
     """The files the town ring lays of the assemblies of `table`, sorted: every piece but the leaves, which the way hangs."""
-    return sorted({file for a in table.values() for file in (a.wall, a.tower, a.joint and a.joint.file, *(part.file for part in a.parts)) if file})
+    return sorted({file for a in table.values() for file in (a.wall, *a.others, a.tower, a.joint and a.joint.file, *(part.file for part in a.parts)) if file})
 
 
 def table_of(doc, pieces, box):
@@ -97,7 +98,10 @@ def _parsed(name, row, pieces):
         raise ValueError("gate_assembly: an assembly has no name")
     _keys(row, name, "the assembly", ("opening", "wall", "parts", "leaves"), ("joint", "tower", "corners"))
     opening = _keys(row["opening"], name, "opening", ("width", "height"))
-    wall = _keys(row["wall"], name, "wall", ("piece", "length", "handed"))
+    wall = _keys(row["wall"], name, "wall", ("piece", "length", "handed"), ("others",))
+    others = wall.get("others", [])
+    if not isinstance(others, list):
+        raise ValueError("gate_assembly %s: wall others is no list of pieces" % name)
     leaves = _keys(row["leaves"], name, "leaves", ("piece", "offset", "left", "right"))
     parts = row["parts"]
     if not isinstance(parts, dict) or not parts:
@@ -126,7 +130,8 @@ def _parsed(name, row, pieces):
     width = _length(name, opening["width"], "width")
     return GateAssembly(name, width, _length(name, opening["height"], "height"), _file(name, wall["piece"], pieces),
                         _length(name, wall["length"], "wall length"), wall["handed"], joint,
-                        tower, corners, tuple(laid), _file(name, leaves["piece"], pieces), _triple(name, leaves["offset"], "leaves offset"), tuple(hung))
+                        tower, corners, tuple(laid), _file(name, leaves["piece"], pieces), _triple(name, leaves["offset"], "leaves offset"), tuple(hung),
+                        tuple(_file(name, piece, pieces) for piece in others))
 
 
 def closing_half(assembly, module, box):
