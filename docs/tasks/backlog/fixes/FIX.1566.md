@@ -55,3 +55,7 @@ The four pictures are in <storage>/topics/feat-633/review-43/claude-1221/picture
 ## Note 2026-12-23
 
 Cause found 2026-12-23 (study <storage>/topics/bake-house-workers/1566-study.md, checked by the session Bake and house workers). Each side is a one-face side: the wall takes the higher of the two floors minus 0.35 and stands 1 unit into that room (side_kits.py tiers(), lifted_in()); the gate takes the lowest ground and stays on the line (way_piece()). So the gate sinks 3.1 to 10.9 under the wall's foot. By rule, 5 of 2834 gate records have it, exactly these five. In pictures 96472, 96684, 37879 and 102725 look broken; 37881 looks sound, its arch is stretched. Not new with the joint bake: a pack of 2026-12-21 has the same heights. Smallest cure, not built, waits for Bake: the gate takes foot and offset from the wall beside it; steps from 7s on. The slit under the walls is FIX.1585 and is not cured by it.
+
+## The user's words 2026-12-23
+
+On gate96684-straight.png and gate37881-straight.png: "the two archways are quite broken". 37881 counts too.
