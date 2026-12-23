@@ -10,6 +10,7 @@ verification: {"measurement": "ns per pixel before and after on the weak stand-i
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
 deep_check: "glbench and the before/after pictures"
+worker_size: "medium"
 ---
 
 # PERF.186 — Props and rocks pay for noise they do not need: gloss noise at any distance, and the old rock noise laid over the scanned rock
