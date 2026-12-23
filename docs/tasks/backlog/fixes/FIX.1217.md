@@ -1,7 +1,7 @@
 ---
 id: "FIX.1217"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"test": "headless_gpu_run never claims user desktop X display :1"
 topic_plan: "self"
 fast_check: "tests/test_headless_gpu_run.py"
 deep_check: "none: off-screen display selection"
-implementers: ["agy-ca702afd"]
 landed: "5189b94ba180 2026-12-20"
-stage: "shots"
-branch: "fix/1217-headless-gpu-display-clash-1220"
-stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FIX.1217 (no pictures)"
 prove_by: "test_headless_gpu_display.py,test_headless_gpu_run.py"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_headless_gpu_run.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "5189b94ba180 2026-12-20", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1217 — headless_gpu_run: an off-screen run clashed on X display :1, the user's desktop display
@@ -61,3 +60,14 @@ Blockers / unverified: the exact clash is not yet traced
 ## Refresh 2026-12-22
 
 Landed 2026-12-20: 5189b94ba1 (headless_gpu_run stays off the desktop's X display). The handoff above ("nothing yet") is older than the landing. Test-only. Reviewed before landing (the record did not say so): PASS (status board, 2026-12-20). Open: the named check (tests/test_headless_gpu_run.py).
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_headless_gpu_run.py
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
