@@ -109,9 +109,9 @@
    "layer": 11,
    "period": 16.0,
    "gain": [
-    0.9962,
-    0.9967,
-    0.9977
+    0.9954,
+    0.9957,
+    0.9962
    ]
   },
   "wet_gravel": {
@@ -213,7 +213,8 @@
    },
    "layer": 0,
    "period": 8.0,
-   "stain": 0
+   "stain": 0,
+   "stain2": 0
   },
   "paving": {
    "scale": 1.0,
@@ -237,7 +238,8 @@
    },
    "layer": 0,
    "period": 8.0,
-   "stain": 0
+   "stain": 0,
+   "stain2": 0
   },
   "setts": {
    "scale": 1.0,
@@ -261,7 +263,8 @@
    },
    "layer": 1,
    "period": 8.0,
-   "stain": 0
+   "stain": 0,
+   "stain2": 0
   },
   "setts_road": {
    "scale": 1.0,
@@ -285,7 +288,8 @@
    },
    "layer": 1,
    "period": 8.0,
-   "stain": 1
+   "stain": 1,
+   "stain2": 1
   },
   "field": {
    "scale": 1.0,
@@ -309,7 +313,8 @@
    },
    "layer": 2,
    "period": 8.0,
-   "stain": 1
+   "stain": 1,
+   "stain2": 1
   },
   "flags": {
    "scale": 1.8,
@@ -333,7 +338,8 @@
    },
    "layer": 3,
    "period": 8.0,
-   "stain": 2
+   "stain": 2,
+   "stain2": 2
   },
   "marble": {
    "scale": 0.8,
@@ -357,7 +363,8 @@
    },
    "layer": 3,
    "period": 8.0,
-   "stain": 1
+   "stain": 1,
+   "stain2": 1
   },
   "broken_flags": {
    "scale": 1.0,
@@ -381,7 +388,8 @@
    },
    "layer": 4,
    "period": 16.0,
-   "stain": 2
+   "stain": 2,
+   "stain2": 2
   },
   "dwarven_tiles": {
    "scale": 1.0,
@@ -405,7 +413,8 @@
    },
    "layer": 5,
    "period": 19.2,
-   "stain": 3
+   "stain": 3,
+   "stain2": 3
   },
   "dwarven_grand": {
    "scale": 1.0,
@@ -429,7 +438,8 @@
    },
    "layer": 6,
    "period": 12.8,
-   "stain": -1
+   "stain": -1,
+   "stain2": -1
   },
   "planks": {
    "scale": 1.0,
@@ -453,7 +463,8 @@
    },
    "layer": 7,
    "period": 16.0,
-   "stain": 5
+   "stain": 5,
+   "stain2": 5
   },
   "rushes": {
    "scale": 1.0,
@@ -477,7 +488,8 @@
    },
    "layer": 8,
    "period": 16.0,
-   "stain": 5
+   "stain": 5,
+   "stain2": 5
   },
   "earth": {
    "scale": 1.0,
@@ -501,7 +513,8 @@
    },
    "layer": 9,
    "period": 16.0,
-   "stain": 5
+   "stain": 5,
+   "stain2": 5
   },
   "gravel": {
    "scale": 1.0,
@@ -525,7 +538,8 @@
    },
    "layer": 10,
    "period": 8.0,
-   "stain": 5
+   "stain": 5,
+   "stain2": 5
   },
   "wet_gravel": {
    "scale": 1.0,
@@ -553,7 +567,8 @@
    },
    "layer": 12,
    "period": 8.0,
-   "stain": 5
+   "stain": 5,
+   "stain2": 5
   },
   "rock": {
    "scale": 1.0,
@@ -577,7 +592,8 @@
    },
    "layer": 11,
    "period": 16.0,
-   "stain": 9
+   "stain": 10,
+   "stain2": 9
   },
   "trail": {
    "scale": 1.0,
@@ -601,7 +617,8 @@
    },
    "layer": 13,
    "period": 8.04348,
-   "stain": 8
+   "stain": 8,
+   "stain2": 8
   },
   "dirt": {
    "scale": 1.0,
@@ -625,7 +642,8 @@
    },
    "layer": 14,
    "period": 8.04348,
-   "stain": 8
+   "stain": 8,
+   "stain2": 8
   },
   "stony": {
    "scale": 1.0,
@@ -649,7 +667,8 @@
    },
    "layer": 15,
    "period": 8.04348,
-   "stain": 8
+   "stain": 8,
+   "stain2": 8
   },
   "sand": {
    "scale": 1.0,
@@ -673,7 +692,8 @@
    },
    "layer": 16,
    "period": 16.0,
-   "stain": 5
+   "stain": 5,
+   "stain2": 5
   },
   "grass": {
    "scale": 1.0,
@@ -697,7 +717,8 @@
    },
    "layer": 17,
    "period": 8.0,
-   "stain": 6
+   "stain": 6,
+   "stain2": 6
   },
   "forest": {
    "scale": 1.0,
@@ -721,7 +742,8 @@
    },
    "layer": 18,
    "period": 16.0,
-   "stain": 4
+   "stain": 4,
+   "stain2": 4
   },
   "bottom_pebbles": {
    "scale": 1.0,
@@ -745,7 +767,8 @@
    },
    "layer": 19,
    "period": 8.0,
-   "stain": 7
+   "stain": 7,
+   "stain2": 7
   }
  },
  "stain": {
@@ -761,7 +784,8 @@
    "stain_grass": 6,
    "stain_bottom": 7,
    "stain_track": 8,
-   "stain_rock": 9
+   "stain_rock": 9,
+   "stain_plates": 10
   }
  }
 }
