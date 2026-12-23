@@ -10,11 +10,12 @@ verification: {"test": "test_named_walls"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_named_walls"
 deep_check: "120206 and 11404 show timber walls after the next bake"
-implementers: ["House kit worker"]
 stage: "in-progress"
 branch: "fix/1370-barn-tree-walls-1223"
 worktree: "mume3d-fix1370"
 assignment: {"session": "House kit worker", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1370", "branch": "fix/1370-barn-tree-walls-1223", "started": "2026-12-23T00:44:07Z"}
+implementers: ["House kit worker"]
+review: {"reviewer": "indemma-reviewer", "model": "Claude Sonnet 5.5 (Medium)", "day": "2026-12-23", "sha": "aecfe6da12", "verdict": "land", "check": ["test_named_walls.py"], "remaining": "120206 and 11404 on pictures after the next bake", "source": "subagent review e180159d-2655-4227-80c2-488d9e1b3e7e", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1370 — Barns and the insides of trees are drawn with the town's stone kit
@@ -71,3 +72,15 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Independent review 2026-12-23 · aecfe6da12 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: Claude Sonnet 5.5 (Medium)
+- day: 2026-12-23
+- sha: aecfe6da12
+- verdict: land
+- check: test_named_walls.py
+- remaining: 120206 and 11404 on pictures after the next bake
+- source: subagent review e180159d-2655-4227-80c2-488d9e1b3e7e
+- recorded_by: unregistered
