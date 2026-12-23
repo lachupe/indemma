@@ -210,3 +210,7 @@ The landing 76c289aa2671 names it in a `Fixes:` trailer, but its rooms (284) pri
 ## Note 2026-12-23
 
 2026-12-23: in land/shaders-nobake-1223 @ 24950b19b045ca0068cf96bba6973af3fcba9dbd (PLEASE LAND sent, gate 9 of 9). Ticket stays open: PERF.18 needs its GPU batch (18b-run.md); PERF.186 needs ns per pixel and the user's look. The user: 'Land everything you have', so the change lands before the pictures.
+
+## Note 2026-12-23
+
+Landed on main 4b3e586670, 2026-12-23. Ticket stays open: PERF.18 for its GPU batch and guard; PERF.186 for ns per pixel and the user's look.
