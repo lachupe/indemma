@@ -55,3 +55,7 @@ Asked for by the session House kit (2026-12-23 20:50, its decision, not the user
 ## Built 2026-12-23 (not closed, not for landing yet)
 
 Branch fix/1608-arch-per-face-1223@d7b61a05b2 on 3632ca663f (rebase if that commit changes). Study and comparison: <storage>/topics/bake-house-workers/1608-study.md. NEEDS A DECISION (House kit): besides the eight ways with a wider own gate (119734 keeps its arch), three Catacombs halves change by the same rule: 17518:south, 95211:south, 95287:north, cave arch -> look/earth/gate, opening 2.7x3.4 -> 2.7x3.41. Steps, by reading (bake.needs on this world names nearly all): 3 (kit_face, side_portals changed), then what reads the edge and side pieces: 3y, 5 (gem_fronts in coarse_bodies), 6e (gem_fronts in answered_sides), 6c, 7, 7s, and what follows 7s. Change: side_pieces.bin 11 keys, face_walls near depth on 4 ways; way rows equal. Smokes that cover this, not run: side_kit_lining, doorway_openings, way_openings, way_object, way_object_rows, catacomb_entrance, structure_dial. Python: gate_of_its_wall, gem_fronts and neighbours OK; test_edges_kits 5 errors are kit_face.available (House kit's). This worktree lacked the meshy-fornost-gate and meshy-havens-gate models; copied from another worktree for the run, removed after. No Godot, no bake.
+
+## Branch tip
+
+fix/1608-arch-per-face-1223@19f12f18ae (adds only the Mirror-checked line)
