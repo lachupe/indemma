@@ -5,13 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["Shader"]
+owner: "Shader"
 review: {"reviewer": "Shaders fresh reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "7917ebb153c8", "verdict": "land", "check": ["view_modes_smoke"], "source": "storage topics/shaders-1221/1540-review.md round 2", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
 verification: {"test": "a high view left at 5000 comes back at 5000"}
 topic_plan: "self"
 fast_check: "tests/view_modes_smoke.gd"
 deep_check: "tests/instance_surround_smoke.gd"
+implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
+stage: "handed-over"
+branch: "fix/1540-zoom-limit-1223@7917ebb153c83c51e6101556d4eb2588196665de"
+worktree: "mume3d-zoom-1540"
+stage_note: "PLEASE LAND sent 2026-12-23, no bake; review LAND; gate 5 of 5"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-zoom-1540", "branch": "fix/1540-zoom-limit-1223@7917ebb153c83c51e6101556d4eb2588196665de", "started": "2026-12-23T10:56:13Z"}
 ---
 
 # FIX.1540 — A profile's high view farther out than 400 comes back at 400
