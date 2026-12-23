@@ -1,12 +1,13 @@
 # 0534 — Another client may connect to the running game, and MMapper's commands come back as a layer
 Status: accepted
 Date: 2026-12-23   Decided by: the user
-Tags: client, input, protocol, testing   Tickets: FEAT.737, FEAT.738, FEAT.720
+Tags: client, input, protocol, testing   Tickets: FEAT.737, FEAT.738, FEAT.720, FEAT.744
 Changes: 0470 items 4 and 14
 
 ## Evidence
 - 2026-12-23: "normal connection for normal client, which you can also use for deep debugging though the normal tools we offer."
 - 2026-12-23: "a sort of compatibility mode with some mmapper commands ... a layer they enable / disable in settings."
+- 2026-12-23: "you need some access to the direct mume link data, as it comes and without client interference."; on the plan of `Indemma.Wire`: "Build it"
 
 ## Context
 FEAT.720 gave an agent a way into the running game of its own: a call file, tokens, a protocol, bound to the developer options.
@@ -24,6 +25,10 @@ It carries the same text and the same typed lines a MUD client's connection carr
 4. MMapper's `_` commands are a layer of the client, off as shipped: a line is turned into the client's own command before it
    runs. The core still knows none (0470 item 4). Door lines follow 0481 items 8 and 9. Commands that edit MMapper's map are not carried.
 
+5. A connected client may also ask for MUME's bytes, both ways, as they pass and before the client reads them (GMCP `Indemma.Wire`, base64). They are
+   taken where MMapper's core has undone MUME's compression, for a listener that comes later could not. They are exact, but a piece that holds the pass
+   phrase or the account's name is masked, marked and keeps its place and size. It only listens. Test sessions keep the same form.
+
 ## Why
 One way in, the way every MUD client knows, in place of two; and players who come from MMapper keep the lines on their keys.
 
@@ -34,4 +39,4 @@ One way in, the way every MUD client knows, in place of two; and players who com
 - The off-as-shipped default of both settings is the implementer's choice; the user may overturn it.
 
 ## Sources
-FEAT.720, FEAT.737, FEAT.738; MMapper `src/parser/AbstractParser-Commands.cpp`, `src/proxy/connectionlistener.cpp`.
+FEAT.720, FEAT.737, FEAT.738, FEAT.744; MMapper `src/parser/AbstractParser-Commands.cpp`, `src/proxy/connectionlistener.cpp`.
