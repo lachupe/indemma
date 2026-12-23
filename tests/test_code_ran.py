@@ -2,6 +2,7 @@
 memo hides code from a record."""
 import ast
 import importlib
+import itertools
 import json
 import os
 import subprocess
@@ -17,11 +18,19 @@ sys.path.insert(0, ROOT)
 
 from bake.shared import code_ran, store  # noqa: E402
 
+SECONDS = itertools.count(1)
+
+
+def timed(path):
+    second = next(SECONDS)
+    os.utime(path, (second, second))
+
 
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as handle:
         handle.write(textwrap.dedent(text))
+    timed(path)
     importlib.invalidate_caches()
 
 
@@ -84,6 +93,7 @@ class Fixture(unittest.TestCase):
             text = handle.read()
         with open(self.path(name), "w") as handle:
             handle.write(text.replace(old, new))
+        timed(self.path(name))
 
 
 class Record(Fixture):
@@ -100,6 +110,8 @@ class Record(Fixture):
             stamp = os.stat(path)
             write(path, '"""Documentation"""\ndef step(x):\n    return x + 2\n')
             os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+            while os.stat(path).st_ctime_ns == stamp.st_ctime_ns:
+                os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
             self.assertFalse(code_ran.unchanged(recorded, self.root))
         os.unlink(os.path.join(self.root, "source-sums.json"))
         with unittest.mock.patch.dict(code_ran._FILE_SUMS, {}, clear=True), code_ran.source_cache(self.root):
