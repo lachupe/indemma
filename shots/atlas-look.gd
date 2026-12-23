@@ -47,6 +47,7 @@ func serve(_map_path: String, _plan: Dictionary, out: String, fixed: bool, boote
 	app.main_menu.graphics.refresh()
 	print("ATLAS ready ", Time.get_ticks_msec() - booted, " build=", build)
 	await view("road-600-auto", 600.0, 1.00, true, "part")
+	await view("road-1500-auto", 1500.0, 1.00, true, "full")
 	for place: Array in [["spur", "7058"], ["celebrant", "21490"]]:
 		var reply: Dictionary = await console.run("#view %s:%s:orbit:28:0.60:34" % place)
 		if not reply.get("ok", false):
