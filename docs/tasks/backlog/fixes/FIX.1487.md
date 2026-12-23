@@ -5,16 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "FIX.1486 and FIX.1487 capture refusals"
+owner: "FIX.1487, 1135, 1136: capture smoke, release export"
 verification: {"test": "the smoke fails when a hidden layer comes back within the shot's frames (tests/capture_console_smoke.gd)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/capture_console_smoke.gd"
 deep_check: "none: a test's own robustness, no picture involved"
-implementers: ["3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "FIX.1486 and FIX.1487 capture refusals"]
-stage: "in-progress"
+implementers: ["3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "FIX.1486 and FIX.1487 capture refusals", "FIX.1487, 1135, 1136: capture smoke, release export"]
+stage: "handed-over"
 branch: "fix/1486-capture-refusal-1223"
 worktree: "trusting-kalam-d3638b"
-assignment: {"session": "3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "name": "FIX.1486 and FIX.1487 capture refusals", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "trusting-kalam-d3638b", "branch": "fix/1486-capture-refusal-1223", "started": "2026-12-23T16:19:24Z"}
+assignment: {"session": "3d54c1ec-5f31-4473-9c35-af5d5eddfd7d", "name": "FIX.1487, 1135, 1136: capture smoke, release export", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "trusting-kalam-d3638b", "branch": "fix/1486-capture-refusal-1223", "started": "2026-12-23T16:19:24Z"}
 ---
 
 # FIX.1487 — The capture console smoke checks #hide right after it is applied, not in the frames a shot draws
