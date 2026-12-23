@@ -79,3 +79,7 @@ Proposal, not decided and not built: a blue hour on each side of MUME's day. Ove
 ## Note 2026-12-23
 
 The user decided on 2026-12-23, his exact words: "Add blue hour". The question he answered: should the sky lighten a little during the 1.5 hours before MUME's dawn and after its dusk, faintly, although MUME still calls it night. Passed on by the lead session Laptop Stabilization. This overrules the recommendation of 2026-12-17. Building it on fix/637-twilight-1223: at most 0.25 of the day's light, only adding light, midnight and noon unchanged, phase(), ticks_to_night() and Event.Sun unchanged.
+
+## Note 2026-12-23
+
+Independent review (opus, 2026-12-23): HOLD at bb212dadbf (the blue hour dimmed window and lamp glow by up to 10% under a full moon), mended, then LAND at cada5a351b. Still open against the acceptance: (1) no pictures yet at 5.2 and 19.2, asked of the coordinator for after the landing; (2) the lit horizon on the sun's side is not met at 5.2: warmth is 0 there, so the horizon lifts evenly all round; whether the user's "Add blue hour" replaces that line is not decided; (3) in the month with dusk at 22 the blue hour ends at 00:30, so midnight is slightly lighter there (ADR 0538). Not covered by a test: the glow's refresh during play (_skies()), only through snap().
