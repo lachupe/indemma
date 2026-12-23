@@ -47,6 +47,15 @@ class Wraps(unittest.TestCase):
                     shifted = floor_tiles.render(spec["draw"], period, 96, origin=origin)
                     self.assertLessEqual(np.abs(base - shifted).max(), 1e-4, origin)
 
+    def test_every_stain_repeats_exactly(self):
+        for name in floor_tiles.STAINS:
+            with self.subTest(stain=name):
+                draw = floor_tiles.stain_draw(name)
+                base = floor_tiles.render(draw, floor_tiles.STAIN_PERIOD, 64)
+                for origin in ((floor_tiles.STAIN_PERIOD, 0.0), (0.0, -floor_tiles.STAIN_PERIOD)):
+                    shifted = floor_tiles.render(draw, floor_tiles.STAIN_PERIOD, 64, origin=origin)
+                    self.assertLessEqual(np.abs(base - shifted).max(), 1e-4, origin)
+
     def test_the_unwrapped_formulas_do_not_repeat(self):
         for name in ("street_flags", "dwarven_tiles", "gravel"):
             with self.subTest(material=name):
@@ -134,10 +143,17 @@ class Constants(unittest.TestCase):
 class Committed(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        missing = [rel for rel in (floor_tiles.ALBEDO, floor_tiles.NORMALS, floor_tiles.STAIN, floor_tiles.ALBEDO + ".import",
+                                   floor_tiles.NORMALS + ".import", floor_tiles.STAIN + ".import")
+                   if not os.path.isfile(os.path.join(ROOT, rel))]
+        if missing:
+            raise AssertionError("the floors pack is not installed (missing %s): pull it with tools/store.sh, or write it with python3 tools/floor_tiles.py"
+                                 % ", ".join(missing))
         cls.albedo, cls.normals = floor_tiles.build()
+        cls.stain = floor_tiles.build_stain()
 
     def test_the_pictures_are_what_the_tool_builds(self):
-        for rel, built in ((floor_tiles.ALBEDO, self.albedo), (floor_tiles.NORMALS, self.normals)):
+        for rel, built in ((floor_tiles.ALBEDO, self.albedo), (floor_tiles.NORMALS, self.normals), (floor_tiles.STAIN, self.stain)):
             self.assertTrue(np.array_equal(np.asarray(floor_tiles.committed(rel)), built), "%s is stale: run python3 tools/floor_tiles.py" % rel)
 
     def test_the_table_and_imports_are_what_the_tool_writes(self):
@@ -145,9 +161,18 @@ class Committed(unittest.TestCase):
         rows = self.albedo.shape[0] // floor_tiles.TEXELS
         for rel in (floor_tiles.ALBEDO, floor_tiles.NORMALS):
             self.assertEqual(read(rel + ".import"), floor_tiles.import_text(rel, rows))
+        self.assertEqual(read(floor_tiles.STAIN + ".import"), floor_tiles.import_text(floor_tiles.STAIN, self.stain.shape[0] // floor_tiles.STAIN_TEXELS))
+
+    def test_the_stains_keep_the_mean_of_today(self):
+        for name in floor_tiles.STAINS:
+            with self.subTest(stain=name):
+                tile = floor_tiles.stain_channels(name)[..., :3].mean((0, 1))
+                today = np.mean([floor_tiles.stain_full(name, wrapped=False, origin=(500.0 + 64.0 * i, 700.0 + 64.0 * j), texels=256)[..., :3].mean((0, 1))
+                                 for i in range(3) for j in range(3)], axis=0)
+                self.assertLess(np.abs(tile - today).max(), 0.04)
 
     def test_the_layers_are_in_range(self):
-        for name, index in ((n, i) for i, n in enumerate(floor_tiles.MATERIALS)):
+        for name, index in ((n, i) for i, n in enumerate(floor_tiles.MATERIALS) if n not in floor_tiles.NOTES or n == "rock"):
             look = floor_tiles.unpack(self.albedo, index, floor_tiles.TEXELS)
             slope = floor_tiles.unpack(self.normals, index, floor_tiles.TEXELS)
             with self.subTest(material=name):

@@ -13,8 +13,8 @@
     0.41
    ],
    "gain": [
-    0.9964,
-    0.9978,
+    0.9987,
+    0.9991,
     0.9997
    ]
   },
@@ -41,9 +41,9 @@
     0.41
    ],
    "gain": [
-    0.9998,
-    0.9999,
-    1.0
+    1.0018,
+    1.0021,
+    1.0024
    ]
   },
   "flags": {
@@ -55,9 +55,9 @@
     0.355
    ],
    "gain": [
-    1.0054,
-    1.0075,
-    1.0107
+    1.0028,
+    1.005,
+    1.0081
    ]
   },
   "broken_flags": {
@@ -76,30 +76,30 @@
   },
   "dwarven_tiles": {
    "layer": 5,
-   "period": 9.6,
+   "period": 19.2,
    "base_srgb": [
     0.383,
     0.373,
     0.354
    ],
    "gain": [
-    1.0144,
-    1.0145,
-    1.0145
+    1.0097,
+    1.0097,
+    1.0097
    ]
   },
   "dwarven_grand": {
    "layer": 6,
-   "period": 6.4,
+   "period": 12.8,
    "base_srgb": [
     0.352,
     0.357,
     0.372
    ],
    "gain": [
-    0.9821,
-    0.9822,
-    0.9823
+    0.9992,
+    0.9993,
+    0.9992
    ]
   },
   "planks": {
@@ -114,7 +114,8 @@
     1.0079,
     1.0079,
     1.007
-   ]
+   ],
+   "channels": "normals.b is the plank's lot (its wrapped id hashed)"
   },
   "rushes": {
    "layer": 8,
@@ -128,7 +129,8 @@
     1.0013,
     1.0013,
     1.0015
-   ]
+   ],
+   "channels": "look.rgb straw colour; normals.b the stalks' share"
   },
   "earth": {
    "layer": 9,
@@ -156,10 +158,71 @@
     1.0004,
     1.0,
     0.9997
-   ]
+   ],
+   "channels": "look.rgb pebble colour over base; normals.b cover: result = bed * (1 - b) + base * rgb * b"
+  },
+  "rock": {
+   "layer": 11,
+   "period": 16.0,
+   "base_srgb": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "gain": [
+    0.9962,
+    0.9967,
+    0.9977
+   ],
+   "channels": "look.rgb the factor on the ground colour (tint, shade, seams); broad term at 0.5 and rotations dropped, see W1.md"
+  },
+  "wet_gravel": {
+   "layer": 12,
+   "period": 8.0,
+   "base_srgb": [
+    0.75,
+    0.5,
+    0.35
+   ],
+   "gain": [
+    0.9983,
+    0.997,
+    0.9971
+   ],
+   "channels": "as gravel (the wet bed's pebbles, drifted by noise)"
+  },
+  "road_track": {
+   "layer": 13,
+   "period": 8.043478260869565,
+   "base_srgb": [
+    0.32,
+    0.31,
+    0.275
+   ],
+   "gain": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "channels": "look.rgb pebble colour over base; look.a = 0.5 + fleck / 2 (fleck in -1..1); normals.r = the stone's rank: a stone is drawn when rank <= chance (chance 0.1 trail, 0.14 dirt, 0.42 stony; the small stones' rank is already divided by 1.6); normals.b cover"
+  },
+  "ground_fine": {
+   "layer": 14,
+   "period": 8.0,
+   "base_srgb": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "gain": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "channels": "look.r * 2 = noise(p * 5); look.g * 2 = forest litter share (before the 0.14); no height or slope"
   },
   "bottom_pebbles": {
-   "layer": 11,
+   "layer": 15,
    "period": 8.0,
    "base_srgb": [
     0.29,
@@ -170,7 +233,24 @@
     1.0004,
     1.0004,
     1.0004
-   ]
+   ],
+   "channels": "as gravel"
+  }
+ },
+ "stain": {
+  "texels": 256,
+  "period": 64.0,
+  "layers": {
+   "stain_street": 0,
+   "stain_stone": 1,
+   "stain_patch": 2,
+   "stain_dwarven": 3,
+   "stain_earth": 4,
+   "stain_ground": 5,
+   "stain_grass": 6,
+   "stain_bottom": 7,
+   "stain_track": 8,
+   "stain_rock": 9
   }
  }
 }

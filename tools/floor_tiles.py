@@ -28,6 +28,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 from bake.shared import noise as lattice  # noqa: E402
+import fbm_tile  # noqa: E402
 
 LOOK_RANGE = 2.0
 ALBEDO = "assets/floors/floor_albedo_height.webp"
@@ -59,8 +60,11 @@ def fract(x):
     return x - np.floor(x)
 
 
+LOT = [0, 0]
+
+
 def cell_hash(ix, iy):
-    return lattice.cell_hash(np.asarray(ix, dtype=np.int64), np.asarray(iy, dtype=np.int64))
+    return lattice.cell_hash(np.asarray(ix, dtype=np.int64) + LOT[0], np.asarray(iy, dtype=np.int64) + LOT[1])
 
 
 def wrap(i, n):
@@ -358,7 +362,7 @@ def stone_at(sp, x, y, lay, wear, world_pixel):
         face = np.where(gone, 0.0, face)
         h = np.where(gone, fill * 0.8, h)
     foot = (1.0 - smoothstep(0.0, 0.05, sd)) * (1.0 - face)
-    return dict(h=h, stone=face, crack=crack, hash=(h0, h1, h2), edge=edge_in, foot=foot)
+    return dict(h=h, stone=face, crack=crack, hash=(h0, h1, h2), edge=edge_in, foot=foot, gone=gone, cracked=(crack > 0.2) if kind == FLAGS else np.zeros(x.shape, bool))
 
 
 def stones_look(sp, x, y, lay, wear, pixel):
@@ -434,15 +438,17 @@ def grid(period, texels, rows):
     return x, y
 
 
-def render(draw, period, texels=TEXELS, wrapped=True, stones_noise=None, chunk=64, origin=(0.0, 0.0), pixel_override=None):
+def render(draw, period, texels=TEXELS, wrapped=True, stones_noise=None, chunk=64, origin=(0.0, 0.0), pixel_override=None, lot=(0, 0)):
     sp = Space(period, wrapped, stones_noise or NOISE)
     out = None
+    LOT[:] = lot
     for start in range(0, texels, chunk):
         x, y = grid(period, texels, slice(start, min(texels, start + chunk)))
         parts = draw(sp, x + origin[0], y + origin[1], pixel_override or period / texels)
         if out is None:
             out = np.zeros((texels, texels, parts.shape[-1]), np.float32)
         out[start:start + x.shape[0]] = parts
+    LOT[:] = (0, 0)
     return out
 
 
@@ -483,7 +489,7 @@ SINE_DTYPE = np.float64
 
 
 def dw_hash(a, b):
-    a, b = np.asarray(a, SINE_DTYPE), np.asarray(b, SINE_DTYPE)
+    a, b = np.asarray(a, SINE_DTYPE) + LOT[0], np.asarray(b, SINE_DTYPE) + LOT[1]
     s = np.sin(a * SINE_DTYPE(127.1) + b * SINE_DTYPE(311.7)) * SINE_DTYPE(43758.5453)
     return (s - np.floor(s)).astype(np.float64)
 
@@ -492,7 +498,7 @@ def dwarven_tiles(sp, x, y, pixel):
     band_size = 4.8
     band = np.floor(y / band_size)
     fy = y - band * band_size
-    bw = wrap(band, 2 if sp.wrapped else None)
+    bw = wrap(band, int(np.rint(sp.P / band_size)) if sp.wrapped else None)
     hb = dw_hash(bw, 3.0)
     low, mid = hb < 0.34, hb < 0.67
     tall = fy < 3.2
@@ -528,7 +534,8 @@ def dwarven_grand(sp, x, y, pixel):
     slab = 1.6
     cell_x, cell_y = np.floor(x / slab), np.floor(y / slab)
     inside_x, inside_y = x / slab - cell_x, y / slab - cell_y
-    cx, cy = wrap(cell_x, 4 if sp.wrapped else None), wrap(cell_y, 4 if sp.wrapped else None)
+    slabs = int(np.rint(sp.P / slab)) if sp.wrapped else None
+    cx, cy = wrap(cell_x, slabs), wrap(cell_y, slabs)
     dxs = np.minimum(inside_x, 1.0 - inside_x) * slab
     dys = np.minimum(inside_y, 1.0 - inside_y) * slab
     far = smoothstep(0.04, 0.16, pixel)
@@ -572,13 +579,18 @@ def planks(sp, x, y, pixel):
 
 
 def loose_stones(sp, x, y, cell, chance, pixel):
+    return loose_cells(sp, x, y, cell, chance, pixel)[:3]
+
+
+def loose_cells(sp, x, y, cell, chance, pixel):
     nc = sp.cells(cell)
     if sp.wrapped:
         cell = sp.P / nc
     qx, qy = x / cell, y / cell
     cx, cy = np.floor(qx), np.floor(qy)
     ci, cj = wrap(cx.astype(np.int64), nc), wrap(cy.astype(np.int64), nc)
-    present = cell_hash(ci + 31, cj + 17) <= chance
+    rank = cell_hash(ci + 31, cj + 17)
+    present = rank <= chance
     fx, fy = qx - cx, qy - cy
     centre_x = 0.3 + cell_hash(ci, cj) * 0.4
     centre_y = 0.3 + cell_hash(ci + 7, cj + 3) * 0.4
@@ -591,7 +603,7 @@ def loose_stones(sp, x, y, cell, chance, pixel):
     covered = 1.0 - smoothstep(radius - soft, radius + soft, reach)
     lit = np.clip(0.55 - (dx / radius * 0.45 + dy / radius * 0.45), 0.0, 1.0)
     cover = covered * (1.0 - smoothstep(0.2, 0.5, pixel / cell))
-    return np.where(present, cover, 0.0), np.where(present, lit, 0.0), np.where(present, cell_hash(ci + 13, cj + 29), 0.0)
+    return np.where(present, cover, 0.0), np.where(present, lit, 0.0), np.where(present, cell_hash(ci + 13, cj + 29), 0.0), rank
 
 
 def earth(sp, x, y, pixel):
@@ -642,6 +654,180 @@ def bottom_pebbles(sp, x, y, pixel):
     return colour, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), alpha
 
 
+def drift_noise(sp, x, y, scale, shift=(0.0, 0.0)):
+    if sp.wrapped:
+        count = max(1, int(np.rint(sp.P * scale)))
+        scale = count / sp.P
+    else:
+        count = None
+    qx, qy = x * scale + shift[0], y * scale + shift[1]
+    fx, fy = np.floor(qx), np.floor(qy)
+    tx, ty = qx - fx, qy - fy
+    tx, ty = tx * tx * (3.0 - 2.0 * tx), ty * ty * (3.0 - 2.0 * ty)
+    ix, iy = fx.astype(np.int64), fy.astype(np.int64)
+
+    def h(a, b):
+        return cell_hash(wrap(ix + a, count), wrap(iy + b, count))
+    return mix(mix(h(0, 0), h(1, 0), tx), mix(h(0, 1), h(1, 1), tx), ty)
+
+
+def wet_gravel(sp, x, y, pixel):
+    px = x + (drift_noise(sp, x, y, 1.2) - 0.5) * 0.37
+    py = y + (drift_noise(sp, x, y, 1.2, (3.1, 7.7)) - 0.5) * 0.37
+    keep = np.ones(x.shape)
+    premult = np.zeros(x.shape + (3,))
+    for layer, cell in enumerate((0.46, 0.21)):
+        cover, lit, z = loose_stones(sp, px + layer * 17.3, py + layer * 17.3, cell, 0.78, pixel)
+        pebble = mix(np.array([0.26, 0.20, 0.16]), np.array([0.75, 0.41, 0.27]), z[..., None])
+        pebble = mix(pebble, np.array([0.94, 0.79, 0.52]), smoothstep(0.52, 0.93, z)[..., None]) * (0.85 + lit * 0.3)[..., None]
+        a = cover * 0.85
+        premult = premult * (1.0 - a)[..., None] + pebble * a[..., None]
+        keep = keep * (1.0 - a)
+    alpha = 1.0 - keep
+    colour = np.where(alpha[..., None] > 1e-6, premult / np.maximum(alpha, 1e-6)[..., None], np.nan)
+    return colour, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), alpha
+
+
+def ground_fine(sp, x, y, pixel):
+    fine = noise_at(sp, x, y, 5.0)
+    litter = smoothstep(0.55, 0.85, noise_at(sp, x, y, 1.3) * 0.7 + noise_at(sp, x, y, 4.1) * 0.3)
+    colour = np.stack([fine, litter, np.zeros(x.shape)], -1)
+    return colour, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), 0.5
+
+
+TRACK_PERIOD = 185.0 / 23.0
+TRACK_LATTICE = np.array([[148, -111], [111, 148]], dtype=np.int64)
+
+
+def lattice_noise(qx, qy, period):
+    fx, fy = np.floor(qx), np.floor(qy)
+    tx, ty = qx - fx, qy - fy
+    tx, ty = tx * tx * (3.0 - 2.0 * tx), ty * ty * (3.0 - 2.0 * ty)
+    ix, iy = fx.astype(np.int64), fy.astype(np.int64)
+
+    def h(a, b):
+        jx, jy = ix + a, iy + b
+        if period is not None:
+            jx, jy = fbm_tile.wrapped(jx, jy, period)
+        return cell_hash(jx, jy)
+    return mix(mix(h(0, 0), h(1, 0), tx), mix(h(0, 1), h(1, 1), tx), ty)
+
+
+def road_track(sp, x, y, pixel):
+    if sp.wrapped:
+        turned_period, flat_period, flat_scale = TRACK_LATTICE, np.array([[298, 0], [0, 298]], dtype=np.int64), 298.0 / sp.P
+    else:
+        turned_period, flat_period, flat_scale = None, None, 37.0
+    tx = 0.8 * x - 0.6 * y
+    ty = 0.6 * x + 0.8 * y
+    first = smoothstep(0.3, 0.7, lattice_noise(tx * 23.0, ty * 23.0, turned_period))
+    second = smoothstep(0.35, 0.75, lattice_noise(y * flat_scale + 5.0, x * flat_scale + 5.0, flat_period))
+    fleck = first - second
+    cover = np.zeros(x.shape)
+    colour = np.zeros(x.shape + (3,))
+    rank = np.zeros(x.shape)
+    for layer, (cell, chance) in enumerate(((0.45, 0.42), (0.19, 0.42 * 1.6))):
+        c, lit, z, r = loose_cells(sp, x + layer * 31.7, y + layer * 31.7, cell, chance, pixel)
+        pebble = mix(np.array([0.25, 0.24, 0.21]), np.array([0.4, 0.38, 0.34]), z[..., None]) * (0.82 + lit * 0.34)[..., None]
+        top = c >= cover
+        top = top & (c > 0.0)
+        cover = np.where(top, c, cover)
+        colour = np.where(top[..., None], pebble, colour)
+        rank = np.where(top, r / (1.6 if layer else 1.0), rank)
+    colour = np.where(cover[..., None] > 0.0, colour, np.nan)
+    return colour, 0.5 + fleck * 0.5, (rank - 0.5) * SLOPE_RANGE, np.zeros(x.shape), cover
+
+
+def rotated(matrix, x, y):
+    return matrix[0][0] * x + matrix[1][0] * y, matrix[0][1] * x + matrix[1][1] * y
+
+
+ROCK_TURN = {
+    "warp": ((0.798636, 0.601815), (-0.601815, 0.798636)), "broad": ((0.920505, -0.390731), (0.390731, 0.920505)),
+    "medium": ((0.484810, 0.874620), (-0.874620, 0.484810)), "fine": ((0.656059, -0.754710), (0.754710, 0.656059)),
+    "grit": ((0.974370, 0.224951), (-0.224951, 0.974370))}
+
+
+def rock_term(sp, x, y, name, scale, offset, second=False, scale_y=None):
+    if sp.wrapped:
+        kx = max(1, int(np.rint(sp.P * scale / fbm_tile.SPAN)))
+        ky = kx if scale_y is None else max(1, int(np.rint(sp.P * scale_y / fbm_tile.SPAN)))
+        sx, sy = kx * fbm_tile.SPAN / sp.P, ky * fbm_tile.SPAN / sp.P
+        ux, uy = x * sx + offset[0], y * sy + offset[1]
+        grad_scale = (sx, sy)
+        turn = ((1.0, 0.0), (0.0, 1.0))
+    else:
+        ux, uy = rotated(ROCK_TURN[name], x * scale, y * (scale if scale_y is None else scale_y)) if name else (x * scale, y * scale)
+        ux, uy = ux + offset[0], uy + offset[1]
+        grad_scale = (scale, scale)
+        turn = ROCK_TURN[name]
+    value, gx, gy = fbm_tile.fbm_at(ux, uy, fbm_tile.SECOND if second else (0, 0))
+    return value, (gx * turn[0][0] + gy * turn[0][1]) * grad_scale[0], (gx * turn[1][0] + gy * turn[1][1]) * grad_scale[1]
+
+
+def rock_cells(sp):
+    return int(np.rint(sp.P * 0.62)) if sp.wrapped else None
+
+
+def rock(sp, x, y, pixel):
+    warp_r = rock_term(sp, x, y, "warp", 1.1, (2.1, 7.3))[0]
+    warp_a = rock_term(sp, x, y, "warp", 1.1, (2.1, 7.3), second=True)[0]
+    wx, wy = warp_r - 0.5, warp_a - 0.5
+    cells = rock_cells(sp)
+    rate = cells / sp.P if sp.wrapped else 0.62
+    qx, qy = x * rate + wx * 0.32, y * rate + wy * 0.32
+    base_x, base_y = np.floor(qx), np.floor(qy)
+    fx, fy = qx - base_x, qy - base_y
+    bi, bj = base_x.astype(np.int64), base_y.astype(np.int64)
+    d1 = np.full(x.shape, 8.0)
+    d2 = np.full(x.shape, 8.0)
+    best = [bi.copy(), bj.copy()]
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            ci, cj = wrap(bi + dx, cells), wrap(bj + dy, cells)
+            ox = cell_hash(ci + 11, cj + 3) * 0.78 + 0.11
+            oy = cell_hash(ci + 29, cj + 17) * 0.78 + 0.11
+            rx, ry = dx + ox - fx, dy + oy - fy
+            d = rx * rx + ry * ry
+            first = d < d1
+            second_ = ~first & (d < d2)
+            d2 = np.where(first, d1, np.where(second_, d, d2))
+            d1 = np.where(first, d, d1)
+            best[0] = np.where(first, ci, best[0])
+            best[1] = np.where(first, cj, best[1])
+    plate_tone = cell_hash(best[0] + 53, best[1] + 71)
+    edge = np.sqrt(d2) - np.sqrt(d1)
+    detail_fade = 1.0 - smoothstep(0.08, 0.28, pixel)
+    seam = (1.0 - smoothstep(0.015, 0.055 + pixel * 0.9, edge)) * detail_fade
+    bevel = smoothstep(0.03, 0.14, edge)
+    broad = rock_term(sp, x, y, "broad", 0.45, (4.1, 9.3))[0] if not sp.wrapped else 0.5
+    strata_x, strata_y = x * 1.3 + wx * 0.5, y * 2.4 + wy * 0.5
+    if sp.wrapped:
+        strata = rock_term_xy(sp, x, y, 1.3, 2.4, (3.7 + wx * 0.5, 11.2 + wy * 0.5))
+    else:
+        strata = fbm_tile.fbm_at(strata_x + 3.7, strata_y + 11.2, fbm_tile.SECOND)[0]
+    medium = rock_term(sp, x, y, "medium", 3.6, (11.7, 2.9))
+    fine = rock_term(sp, x, y, "fine", 10.5, (1.3, 6.4))
+    micro = medium[0] * 0.65 + fine[0] * 0.35
+    grit = rock_term(sp, x, y, "grit", 22.0, (6.2, 4.7), second=True)[0]
+    sm = medium[1] * 0.65, medium[2] * 0.65
+    sf = fine[1] * 0.35, fine[2] * 0.35
+    slope_x = -(sm[0] + sf[0]) * 0.22 * detail_fade
+    slope_y = -(sm[1] + sf[1]) * 0.22 * detail_fade
+    shade = 0.80 + broad * 0.18 + (plate_tone - 0.5) * 0.18 + (strata - 0.5) * 0.22 + (micro - 0.5) * 0.30 * detail_fade + (grit - 0.5) * 0.16 * detail_fade
+    tint = mix(np.array([0.95, 0.96, 0.99]), np.array([1.06, 1.03, 0.98]), (plate_tone * 0.6 + strata * 0.4)[..., None])
+    factor = tint * (shade * (1.0 - seam * 0.68 * 0.48))[..., None]
+    height = np.clip(0.45 + bevel * 0.28 + (micro - 0.5) * 0.25 - seam * 0.32, 0.12, 0.92)
+    return factor, height, slope_x, slope_y
+
+
+def rock_term_xy(sp, px, py, scale_x, scale_y, offset):
+    offset = (offset[0], offset[1])
+    kx = max(1, int(np.rint(sp.P * scale_x / fbm_tile.SPAN)))
+    ky = max(1, int(np.rint(sp.P * scale_y / fbm_tile.SPAN)))
+    return fbm_tile.fbm_at(px * kx * fbm_tile.SPAN / sp.P + offset[0], py * ky * fbm_tile.SPAN / sp.P + offset[1], fbm_tile.SECOND)[0]
+
+
 def absolute(fn, base):
     def draw(sp, x, y, pixel):
         out = fn(sp, x, y, pixel)
@@ -650,22 +836,26 @@ def absolute(fn, base):
     return draw
 
 
-def street_material(lay, wear, base, period=8.0):
-    return dict(draw=street_draw(lay, wear), period=period, base=base)
+def street_material(lay, wear, base, period=8.0, lot=(0, 0)):
+    return dict(draw=street_draw(lay, wear), period=period, base=base, lot=lot)
 
 
 MATERIALS = {
-    "street_flags": street_material(STREET_FLAGS, STREET_WEAR, (0.455, 0.442, 0.41)),
+    "street_flags": street_material(STREET_FLAGS, STREET_WEAR, (0.455, 0.442, 0.41), lot=(61913, 34941)),
     "setts": street_material(COBBLES, STREET_WEAR, (0.45, 0.437, 0.405)),
-    "field": street_material(FIELD, STREET_WEAR, (0.455, 0.442, 0.41)),
-    "flags": street_material(FLAGS, TILE_WEAR, (0.42, 0.405, 0.355)),
+    "field": street_material(FIELD, STREET_WEAR, (0.455, 0.442, 0.41), lot=(1515, 855)),
+    "flags": street_material(FLAGS, TILE_WEAR, (0.42, 0.405, 0.355), lot=(7070, 3990)),
     "broken_flags": street_material(STREET_FLAGS, BROKEN_WEAR, (0.455, 0.442, 0.41)),
-    "dwarven_tiles": dict(draw=absolute(dwarven_tiles, (0.383, 0.373, 0.354)), period=9.6, base=(0.383, 0.373, 0.354)),
-    "dwarven_grand": dict(draw=absolute(dwarven_grand, (0.352, 0.357, 0.372)), period=6.4, base=(0.352, 0.357, 0.372)),
+    "dwarven_tiles": dict(draw=absolute(dwarven_tiles, (0.383, 0.373, 0.354)), period=19.2, lot=(2205, 4095), base=(0.383, 0.373, 0.354)),
+    "dwarven_grand": dict(draw=absolute(dwarven_grand, (0.352, 0.357, 0.372)), period=12.8, base=(0.352, 0.357, 0.372)),
     "planks": dict(draw=absolute(planks, (0.449, 0.372, 0.283)), period=8.0, base=(0.449, 0.372, 0.283)),
     "rushes": dict(draw=absolute(rushes, (0.63, 0.565, 0.395)), period=8.0, base=(0.63, 0.565, 0.395)),
     "earth": dict(draw=absolute(earth, (0.495, 0.435, 0.345)), period=8.0, base=(0.495, 0.435, 0.345)),
     "gravel": dict(draw=absolute(gravel, (0.517, 0.507, 0.488)), period=8.0, base=(0.517, 0.507, 0.488)),
+    "rock": dict(draw=absolute(rock, (0.8, 0.8, 0.8)), period=16.0, base=(0.8, 0.8, 0.8)),
+    "wet_gravel": dict(draw=absolute(wet_gravel, (0.75, 0.5, 0.35)), period=8.0, base=(0.75, 0.5, 0.35)),
+    "road_track": dict(draw=absolute(road_track, (0.32, 0.31, 0.275)), period=TRACK_PERIOD, base=(0.32, 0.31, 0.275)),
+    "ground_fine": dict(draw=absolute(ground_fine, (1.0, 1.0, 1.0)), period=8.0, base=(1.0, 1.0, 1.0)),
     "bottom_pebbles": dict(draw=absolute(bottom_pebbles, (0.29, 0.285, 0.26)), period=8.0, base=(0.29, 0.285, 0.26)),
 }
 
@@ -680,23 +870,158 @@ def population_mean(name, windows=3, texels=TEXELS):
     return total / windows ** 2
 
 
-def calibrate():
+def calibrate(names=None):
     gains = {}
     for name, spec in MATERIALS.items():
-        tile = render(spec["draw"], spec["period"], TEXELS)[..., :3].mean((0, 1))
+        if names and name not in names:
+            continue
+        tile = render(spec["draw"], spec["period"], TEXELS, lot=spec.get("lot", (0, 0)))[..., :3].mean((0, 1))
         gains[name] = [round(float(v), 4) for v in population_mean(name) / tile]
         print(name, gains[name], flush=True)
     return gains
 
 
+NOTES = {
+    "planks": "normals.b is the plank's lot (its wrapped id hashed)",
+    "rushes": "look.rgb straw colour; normals.b the stalks' share",
+    "gravel": "look.rgb pebble colour over base; normals.b cover: result = bed * (1 - b) + base * rgb * b",
+    "bottom_pebbles": "as gravel",
+    "wet_gravel": "as gravel (the wet bed's pebbles, drifted by noise)",
+    "road_track": "look.rgb pebble colour over base; look.a = 0.5 + fleck / 2 (fleck in -1..1); normals.r = the stone's rank: a stone is drawn when rank <= chance (chance 0.1 trail, 0.14 dirt, 0.42 stony; the small stones' rank is already divided by 1.6); normals.b cover",
+    "ground_fine": "look.r * 2 = noise(p * 5); look.g * 2 = forest litter share (before the 0.14); no height or slope",
+    "rock": "look.rgb the factor on the ground colour (tint, shade, seams); broad term at 0.5 and rotations dropped, see W1.md",
+}
+
+STAIN_PERIOD = 64.0
+STAIN_TEXELS = 256
+STAIN_OVERSAMPLE = 4
+STAIN = "assets/floors/floor_stain.webp"
+
+
+def lerp3(a, b, t):
+    return mix(np.array(a), np.array(b), np.asarray(t)[..., None])
+
+
+def stain_street(mottled):
+    def draw(sp, x, y, pixel):
+        macro = noise_at(sp, x, y, 0.13, (4.7, 11.3))
+        damp = smoothstep(0.45, 0.82, noise_at(sp, x, y, 0.31, (23.1, 7.9)))
+        factor = lerp3((0.95, 0.96, 1.02), (1.05, 1.01, 0.94), macro) * mix(1.0, 0.88, damp * 0.45)[..., None]
+        if mottled:
+            factor = factor * (0.9 + sp.sn(x, y, 9.0, (0.29, 0.61))[..., 0] * 0.2)[..., None]
+        return factor, smoothstep(0.58, 0.84, noise_at(sp, x, y, 0.24, (17.3, 9.1)))
+    return draw
+
+
+def stain_patch(sp, x, y, pixel):
+    patch = smoothstep(0.42, 0.72, noise_at(sp, x, y, 0.3, (2.7, 2.7)) * 0.7 + noise_at(sp, x, y, 1.1) * 0.3)
+    return np.stack([patch] * 3, -1), np.zeros(x.shape)
+
+
+def stain_dwarven(sp, x, y, pixel):
+    worn = smoothstep(0.45, 0.8, noise_at(sp, x, y, 0.4) * 0.7 + noise_at(sp, x, y, 2.1) * 0.3)
+    return lerp3((1.0, 1.0, 1.0), (1.12, 1.1, 1.06), worn * 0.4), np.zeros(x.shape)
+
+
+def stain_earth(sp, x, y, pixel):
+    patch = smoothstep(0.55, 0.8, noise_at(sp, x, y, 0.35))
+    return lerp3((1.0, 1.0, 1.0), (1.06, 1.04, 1.0), patch * 0.5), np.zeros(x.shape)
+
+
+def stain_ground(sp, x, y, pixel):
+    f = 0.82 + noise_at(sp, x, y, 0.11) * 0.26
+    return np.stack([f] * 3, -1), np.zeros(x.shape)
+
+
+def stain_grass(sp, x, y, pixel):
+    tint = lerp3((1.0, 1.0, 1.0), (1.03, 1.0, 0.94), noise_at(sp, x, y, 0.055) * 0.55)
+    dark = lerp3((1.0, 1.0, 1.0), (0.84, 0.88, 0.82), smoothstep(0.62, 0.87, noise_at(sp, x, y, 0.34)) * 0.35)
+    return tint * dark, np.zeros(x.shape)
+
+
+BOTTOM_MEAN = (0.25, 0.245, 0.2)
+
+
+def stain_bottom(sp, x, y, pixel):
+    n = noise_at(sp, x, y, 0.5) * 0.7 + noise_at(sp, x, y, 2.1) * 0.3
+    ground = lerp3((0.22, 0.22, 0.18), (0.30, 0.29, 0.23), n)
+    weed = smoothstep(0.58, 0.72, noise_at(sp, x, y, 0.7, (4.0, 4.0)) * 0.7 + noise_at(sp, x, y, 2.9) * 0.3)
+    ground = mix(ground, np.array([0.13, 0.17, 0.11]), (weed * 0.7)[..., None])
+    return ground / np.array(BOTTOM_MEAN), np.zeros(x.shape)
+
+
+def stain_track(sp, x, y, pixel):
+    stretch = drift_noise(sp, x, y, 0.06, (3.7, 3.7))
+    dry = smoothstep(0.58, 0.8, drift_noise(sp, x, y, 0.33, (5.1, 5.1))) * 0.5
+    damp = smoothstep(0.62, 0.86, drift_noise(sp, x, y, 0.47, (11.7, 11.7))) * 0.45
+    factor = (0.92 + stretch * 0.14)[..., None] * lerp3((1.0, 1.0, 1.0), (1.09, 1.07, 1.0), dry) * mix(1.0, 0.8, damp)[..., None]
+    return factor, np.zeros(x.shape)
+
+
+def stain_rock(sp, x, y, pixel):
+    broad = rock_term(sp, x, y, "broad", 0.45, (4.1, 9.3))[0]
+    f = (0.80 + broad * 0.18) / 0.89
+    return np.stack([f] * 3, -1), np.zeros(x.shape)
+
+
+STAINS = {
+    "stain_street": stain_street(True), "stain_stone": stain_street(False), "stain_patch": stain_patch, "stain_dwarven": stain_dwarven,
+    "stain_earth": stain_earth, "stain_ground": stain_ground, "stain_grass": stain_grass, "stain_bottom": stain_bottom,
+    "stain_track": stain_track, "stain_rock": stain_rock,
+}
+
+
+def stain_draw(name):
+    def draw(sp, x, y, pixel):
+        rgb, share = STAINS[name](sp, x, y, pixel)
+        return channels(rgb, share, np.zeros(x.shape), np.zeros(x.shape), 0.5)
+    return draw
+
+
+def stain_full(name, wrapped=True, origin=(0.0, 0.0), texels=STAIN_TEXELS * STAIN_OVERSAMPLE, size=STAIN_PERIOD):
+    return render(stain_draw(name), size, texels, wrapped=wrapped, origin=origin, chunk=32)
+
+
+def stain_channels(name):
+    full = stain_full(name)
+    k = STAIN_OVERSAMPLE
+    return full.reshape(STAIN_TEXELS, k, STAIN_TEXELS, k, -1).mean((1, 3))[..., [0, 1, 2, 3]]
+
+
+def stain_lost(name):
+    full = stain_full(name)
+    k = STAIN_OVERSAMPLE
+    boxed = full.reshape(STAIN_TEXELS, k, STAIN_TEXELS, k, -1).mean((1, 3))
+    ref = full[..., [0, 1, 2, 3]]
+    kept = np.var(boxed[..., [0, 1, 2, 3]], axis=(0, 1))
+    total = np.var(ref, axis=(0, 1))
+    return (1.0 - kept / np.maximum(total, 1e-12)).tolist()
+
+
+def build_stain():
+    layers = []
+    for name in STAINS:
+        c = stain_channels(name)
+        rgba = np.dstack([np.clip(c[..., :3] / LOOK_RANGE, 0.0, 1.0), np.clip(c[..., 3], 0.0, 1.0)])
+        layers.append(np.rint(rgba * 255.0).astype(np.uint8))
+    rows = -(-len(layers) // COLUMNS)
+    sheet = np.zeros((rows * STAIN_TEXELS, COLUMNS * STAIN_TEXELS, 4), np.uint8)
+    for index, layer in enumerate(layers):
+        r, c = divmod(index, COLUMNS)
+        sheet[r * STAIN_TEXELS:(r + 1) * STAIN_TEXELS, c * STAIN_TEXELS:(c + 1) * STAIN_TEXELS] = layer
+    return sheet
+
+
 GAIN = {
-    "street_flags": (0.9964, 0.9978, 0.9997),
+    "wet_gravel": (0.9983, 0.997, 0.9971),
+    "rock": (0.9962, 0.9967, 0.9977),
+    "street_flags": (0.9987, 0.9991, 0.9997),
     "setts": (1.0005, 1.002, 1.0041),
-    "field": (0.9998, 0.9999, 1.0),
-    "flags": (1.0054, 1.0075, 1.0107),
+    "field": (1.0018, 1.0021, 1.0024),
+    "flags": (1.0028, 1.005, 1.0081),
     "broken_flags": (0.9957, 0.9968, 0.9987),
-    "dwarven_tiles": (1.0144, 1.0145, 1.0145),
-    "dwarven_grand": (0.9821, 0.9822, 0.9823),
+    "dwarven_tiles": (1.0097, 1.0097, 1.0097),
+    "dwarven_grand": (0.9992, 0.9993, 0.9992),
     "planks": (1.0079, 1.0079, 1.007),
     "rushes": (1.0013, 1.0013, 1.0015),
     "earth": (1.0, 1.0, 1.0002),
@@ -711,7 +1036,7 @@ def layer_names():
 
 def tile_channels(name, texels=TEXELS):
     spec = MATERIALS[name]
-    out = render(spec["draw"], spec["period"], texels)
+    out = render(spec["draw"], spec["period"], texels, lot=spec.get("lot", (0, 0)))
     out[..., :3] *= np.array(GAIN.get(name, (1.0, 1.0, 1.0)), dtype=np.float32)
     return out
 
@@ -745,8 +1070,10 @@ def build(texels=TEXELS):
 def table():
     return {
         "texels": TEXELS, "columns": COLUMNS, "look_range": LOOK_RANGE, "slope_range": SLOPE_RANGE,
-        "layers": {name: {"layer": i, "period": spec["period"], "base_srgb": list(spec["base"]), "gain": list(GAIN.get(name, (1.0, 1.0, 1.0)))}
-                   for i, (name, spec) in enumerate(MATERIALS.items())}}
+        "layers": {name: {"layer": i, "period": spec["period"], "base_srgb": list(spec["base"]), "gain": list(GAIN.get(name, (1.0, 1.0, 1.0))),
+                          **({"channels": NOTES[name]} if name in NOTES else {})}
+                   for i, (name, spec) in enumerate(MATERIALS.items())},
+        "stain": {"texels": STAIN_TEXELS, "period": STAIN_PERIOD, "layers": {name: i for i, name in enumerate(STAINS)}}}
 
 
 def webp_bytes(pixels):
@@ -782,15 +1109,17 @@ def main() -> int:
         print(json.dumps(calibrate(), indent=1))
         return 0
     albedo, normals = build()
+    stain = build_stain()
     rows = albedo.shape[0] // TEXELS
     files = {ALBEDO: webp_bytes(albedo), NORMALS: webp_bytes(normals), ALBEDO + ".import": import_text(ALBEDO, rows).encode(),
-             NORMALS + ".import": import_text(NORMALS, rows).encode(), TABLE: (json.dumps(table(), indent=1) + "\n").encode()}
+             NORMALS + ".import": import_text(NORMALS, rows).encode(), STAIN: webp_bytes(stain),
+             STAIN + ".import": import_text(STAIN, stain.shape[0] // STAIN_TEXELS).encode(), TABLE: (json.dumps(table(), indent=1) + "\n").encode()}
     stale = []
     for rel, data in files.items():
         path = os.path.join(ROOT, rel)
         if args.check:
             same = os.path.exists(path) and (open(path, "rb").read() == data if not rel.endswith(".webp") else
-                                              np.array_equal(np.asarray(committed(rel)), albedo if rel == ALBEDO else normals))
+                                              np.array_equal(np.asarray(committed(rel)), {ALBEDO: albedo, NORMALS: normals, STAIN: stain}[rel]))
             if not same:
                 stale.append(rel)
         else:
