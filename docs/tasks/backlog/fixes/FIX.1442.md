@@ -10,11 +10,12 @@ verification: {"scenario": "MapInfoGlyphs.shape() gives parts for every kind the
 topic_plan: "self"
 fast_check: "tests/map_info_glyphs_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["862c21b6-ee0a-4aad-bbcc-c475b95e7ddd", "fix-1534-drag"]
 stage: "in-progress"
 branch: "fix/1442-1446-client-1223"
 worktree: "strange-wright-b66be2"
 assignment: {"session": "862c21b6-ee0a-4aad-bbcc-c475b95e7ddd", "name": "fix-1534-drag", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "strange-wright-b66be2", "branch": "fix/1442-1446-client-1223", "started": "2026-12-23T16:24:33Z"}
+implementers: ["862c21b6-ee0a-4aad-bbcc-c475b95e7ddd", "fix-1534-drag"]
+review: {"reviewer": "Fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "57b682268c0b", "verdict": "land", "check": ["map_info_glyphs_smoke"], "source": "storage/topics/stabilize-1223/review-1442-1446.md", "topic": {}, "recorded_by": "862c21b6-ee0a-4aad-bbcc-c475b95e7ddd"}
 ---
 
 # FIX.1442 — map_info_glyphs fills a const dictionary, which is read-only at run time
@@ -61,3 +62,14 @@ Found by Client, 2026-12-22, by reading; not run. src/runtime/hud/map_info_glyph
 ## Note 2026-12-23
 
 Cause: a const Dictionary filled at run time is read-only, so shape() had no parts. Fix: shape() builds the one kind asked for (a match), the shapes unchanged; tests/map_info_glyphs_smoke.gd.
+
+## Independent review 2026-12-23 · 57b682268c0b · Fresh Opus reviewer
+
+- reviewer: Fresh Opus reviewer
+- model: opus
+- day: 2026-12-23
+- sha: 57b682268c0b
+- verdict: land
+- check: map_info_glyphs_smoke
+- source: storage/topics/stabilize-1223/review-1442-1446.md
+- recorded_by: 862c21b6-ee0a-4aad-bbcc-c475b95e7ddd
