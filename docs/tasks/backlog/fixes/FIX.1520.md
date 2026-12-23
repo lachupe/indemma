@@ -5,13 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["FIX.1477, 1520: lost hidden reads, quaff and draw"]
-review: {"reviewer": "independent Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "c3abe68f62ad", "verdict": "land", "check": ["indemma-libs:TestItemLines", "indemma-libs:TestCommandList", "char_items_smoke"], "source": "storage/topics/stabilize-1223/review-1477-1520.md", "topic": {}, "recorded_by": "412d9d25-47c6-4343-bc8b-0c49261fa238"}
+owner: "Laptop Stabilization"
 verification: {"scenario": "A quaffed potion leaves the carried list"}
 topic_plan: "self"
 fast_check: "char_items_smoke"
 deep_check: "landing gate"
+implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "FIX.1477, 1520: lost hidden reads, quaff and draw", "Laptop Stabilization"]
+stage: "in-progress"
+branch: "fix/1520-quaff-draw-1223"
+worktree: "mume3d"
+assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1520-quaff-draw-1223", "started": "2026-12-23T20:09:13Z"}
 ---
 
 # FIX.1520 — MMapper does not follow quaff, so the carried list keeps a potion that was drunk
