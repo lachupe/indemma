@@ -203,6 +203,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0134 — An open-world building is a model on a level socket, never kit walls on the land](0134-open-world-houses-are-models-on-sockets.md) · accepted · houses, walls, models
 - [0135 — A settlement's own side on the open land is a row of houses, its words' course, or open; never a kit wall](0135-town-side-on-open-land-is-houses-not-kit.md) · accepted · walls, sides, houses, cities
 - [0163 — A house stands outside its doorway; inside its room only against the wall, clear of the core](0163-house-fronts-stand-outside.md) · accepted · houses, placement
+- [0542 — A house standing from the water may stand partly over its own water, by a hand's line](0542-a-house-standing-from-the-water-may-stand-partly-over-its-own-water-by.md) · accepted · houses, placement, water
 - [0208 — The Kenney and Quaternius kits are retired; their seven animals stay only as clip sources](0208-the-kenney-and-quaternius-kits-are-retired-their-seven-animals-stay-on.md) · accepted · models, kits, animation, assets
 - [0210 — Hand items are exact and never dropped; wall lights and banners by a wall-bay rule](0210-hand-items-are-exact-and-never-dropped.md) · accepted · props, placement, hand
 - [0222 — A ticket that changes only tests or tools closes on its evidence, not on the acceptance page](0222-a-ticket-that-changes-only-tests-or-tools-closes-on-its-evidence.md) · accepted, revised in part by 0371, 0521 · verify, tickets
@@ -341,7 +342,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0332, 0487
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471
 - **hills**: 0443, 0499
-- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531
+- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534
@@ -376,7 +377,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **pandora**: 0005, 0471
 - **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532
 - **performance**: 0031, 0484
-- **placement**: 0133, 0151, 0163, 0210, 0425, 0498
+- **placement**: 0133, 0151, 0163, 0210, 0425, 0498, 0542
 - **privacy**: 0250, 0296, 0438
 - **process**: 0019, 0022, 0051, 0139, 0154, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0365, 0367, 0374, 0386, 0437, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526, 0533
 - **profile**: 0486
@@ -434,6 +435,6 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verifier**: 0513
 - **verify**: 0216, 0220, 0222, 0332, 0511, 0521
 - **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531
-- **water**: 0033, 0050, 0108, 0171, 0414, 0494
+- **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542
 - **ways**: 0330, 0497, 0504, 0506, 0523
 - **windows**: 0433, 0491
