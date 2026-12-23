@@ -1240,7 +1240,7 @@ class TownCourse(unittest.TestCase):
 
     def floors(self, **floors):
         from bake.edges import doorway_openings
-        return mock.patch.object(doorway_openings, "document", lambda: {"floors": floors})
+        return mock.patch.object(doorway_openings, "document", return_value={"floors": floors})
 
     def test_an_assembly_with_its_own_floor_goes_down_whole_and_its_wall_stays(self):
         from bake.side_pieces import model_floor
