@@ -1094,7 +1094,7 @@ static func warm_drawn() -> Array[Dictionary]:
 		if file.get_extension() != "json":
 			continue
 		var plan: Dictionary = JsonFile.fixed(PLAIN_FOLDER + file)
-		for part: Array in plan_parts(plan, Panes.new("", false)):
+		for part: Array in plan_parts(plan, Pour.new()):
 			if str(part[3]).is_empty():
 				continue
 			var mesh: Mesh = part[0]
