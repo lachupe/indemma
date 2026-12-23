@@ -93,3 +93,7 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: the fence is not t
 ## Map-edit package 2026-12-21
 
 A fresh picture comes first; no fix is filed yet. 38005, 2026-11-18: "remove the fence to the south!" Not the room's archway prop (tried on 2026-11-27) and no side piece in the data. Suspected: the rim of the tower's seat in the snow. A picture from 38005 to the south with a dump of the nodes must name it.
+
+## Session 2026-12-23
+
+No change made: the data at hand lays no fence south of 38005; a picture must decide. Read from the laptop's bake (12-23 12:31): no side piece on the lines of 38004-38007 (38004's four lines are held 'model'), the line 38004|38005 has no arch record, no ledge or front stair names the rooms. Model rendered offline from Durins_Tower.glb: a tower on a dark rock skirt with snow, no fence or posts. Not proven: what the workers of 11-27 and 12-01 saw as dark posts (no picture of it was found), and runtime-only geometry. If only the rock skirt reads as a fence, changing it is the user's call (FIX.627 look accepted 11-25). Views: m989:38005:eyes:180 and m989_2:38005:orbit:180:0.45:60 with a node dump. No branch commit (base 240a21927b).
