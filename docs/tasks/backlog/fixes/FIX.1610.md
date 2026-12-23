@@ -28,4 +28,6 @@ Fact and owner: `prop.arch`; the client's edge arch: side_frame.arch_stands().
 
 ## Validation
 
+Capture rooms: 7013
+
 test_side_frame.py, test_never_a_lone_arch.py, test_lone_arches_baked.py (after the bake). Picture: 7013 from the south, looking north at the natural bridge.
