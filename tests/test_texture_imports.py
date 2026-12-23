@@ -2,10 +2,13 @@
 
     python3 -m unittest tests.test_texture_imports
 """
+import contextlib
 import hashlib
+import io
 import json
 import os
 import pathlib
+import re
 import struct
 import sys
 import tempfile
@@ -14,7 +17,11 @@ import unittest.mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools" / "meshy"))
 import texture_imports as rule  # noqa: E402
+import stale_imports  # noqa: E402
+import texture_variants  # noqa: E402
+from compression import zstd  # noqa: E402
 
 FLOOR_CODE = 'const F := "res://assets/murals/floor.jpg"\n'
 ROOMS_CODE = ('const A := "res://assets/floors/stone.jpg"\nconst B := "res://assets/murals/%s.jpg"\n'
@@ -284,6 +291,185 @@ class Shipped(unittest.TestCase):
         findings, _, _ = rule.scan(assets)
         self.assertEqual([], [str(p.relative_to(ROOT)) for p, _, _ in findings][:20],
                          "model pictures break the rule: run tools/texture_imports.py fix, then import")
+
+    def test_every_texture_variant_picture_carries_a_valid_image_uid(self):
+        variants = ROOT / "assets" / "texture_variants"
+        if not variants.is_dir() or not any(variants.rglob("*.glb")):
+            self.skipTest("the store is not pulled: no texture variants under assets/")
+        bad = []
+        for model in sorted(variants.rglob("*.glb")):
+            pictures, _ = rule.model_pictures(model)
+            for picture in pictures:
+                settings = picture.with_name(picture.name + ".import")
+                if not settings.exists() or not re.search(r'(?m)^uid="uid://[a-y0-8]+"$', settings.read_text()):
+                    bad.append(str(picture.relative_to(ROOT)))
+        self.assertEqual([], bad[:20])
+
+
+class TextureVariants(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.project = pathlib.Path(self.tmp.name)
+        (self.project / "project.godot").write_text("")
+        self.assets = self.project / "assets"
+        self.source = self.assets / "props" / "Crate.glb"
+        self.output = self.assets / "texture_variants" / "low" / "props" / "Crate.glb"
+        self.textured_glb(self.source)
+
+    @staticmethod
+    def textured_glb(path, pixels=(b"normal", b"colour")):
+        binary = b"".join(pixels)
+        doc = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"byteLength": len(binary)}],
+            "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": len(pixels[0])},
+                            {"buffer": 0, "byteOffset": len(pixels[0]), "byteLength": len(pixels[1])}],
+            "images": [{"name": "Image_2", "mimeType": "image/jpeg", "bufferView": 0},
+                       {"name": "Image_0", "mimeType": "image/jpeg", "bufferView": 1}],
+            "textures": [{"source": 0}, {"source": 1}],
+            "materials": [{"normalTexture": {"index": 0}, "pbrMetallicRoughness": {"baseColorTexture": {"index": 1}}}],
+        }
+        encoded = json.dumps(doc).encode()
+        encoded += b" " * (-len(encoded) % 4)
+        padded = binary + b"\0" * (-len(binary) % 4)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(encoded) + len(padded))
+                         + struct.pack("<II", len(encoded), 0x4E4F534A) + encoded
+                         + struct.pack("<II", len(padded), 0x004E4942) + padded)
+
+    def test_write_model_writes_a_valid_image_uid_for_each_sidecar(self):
+        texture_variants.write_model(self.source, self.output, [(b"normal", "image/jpeg"), (b"colour", "image/jpeg")])
+        for name, normal in (("Image_2", True), ("Image_0", False)):
+            picture = self.output.with_name("Crate_%s.jpg" % name)
+            self.assertTrue(picture.is_file())
+            settings = picture.with_name(picture.name + ".import")
+            self.assertTrue(settings.is_file(), picture)
+            text = settings.read_text()
+            self.assertRegex(text, r'(?m)^uid="uid://[a-y0-8]+"$')
+            if normal:
+                self.assertIn("compress/normal_map=1", text)
+            else:
+                self.assertNotIn("compress/normal_map=1", text)
+            self.assertIn('source_file="%s"' % rule.res_path(picture), text)
+        before = {p.name: p.read_text() for p in self.output.parent.glob("Crate_*.jpg.import")}
+        texture_variants.write_model(self.source, self.output, [(b"other-normal", "image/jpeg"), (b"other-colour", "image/jpeg")])
+        self.assertEqual(before, {p.name: p.read_text() for p in self.output.parent.glob("Crate_*.jpg.import")})
+
+    def test_existing_uid_is_kept_and_a_missing_uid_is_written(self):
+        self.output.parent.mkdir(parents=True, exist_ok=True)
+        kept = self.output.with_name("Crate_Image_2.jpg.import")
+        kept.write_text('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\nuid="uid://keep"\n')
+        texture_variants.write_model(self.source, self.output, [(b"normal", "image/jpeg"), (b"colour", "image/jpeg")])
+        self.assertIn('uid="uid://keep"', kept.read_text())
+        other = self.output.with_name("Crate_Image_0.jpg.import").read_text()
+        self.assertRegex(other, r'(?m)^uid="uid://[a-y0-8]+"$')
+
+    def test_a_variants_image_uid_is_the_same_on_another_checkout(self):
+        first = texture_variants.image_uid(self.output.with_name("Crate_Image_2.jpg"))
+        other_project = pathlib.Path(tempfile.mkdtemp(dir=self.project))
+        (other_project / "project.godot").write_text("")
+        other = other_project / "assets" / "texture_variants" / "low" / "props" / "Crate_Image_2.jpg"
+        self.assertEqual(first, texture_variants.image_uid(other))
+        self.assertRegex(first, r'^uid://[a-y0-8]+$')
+
+
+def scene_body(pictures):
+    def text(value):
+        raw = value.encode() + b"\0"
+        return struct.pack("<I", len(raw)) + raw
+
+    body = struct.pack("<IIIII", 0, 1, 4, 7, 6) + text("PackedScene") + struct.pack("<QIQ", 0, 3, 2 ** 64 - 1)
+    body += b"\0" * 44 + struct.pack("<I", 0) + struct.pack("<I", len(pictures))
+    for path, number in pictures:
+        body += text("Texture2D") + text("res://" + path) + struct.pack("<Q", number)
+    return body
+
+
+def scene_file(pictures):
+    body = scene_body(pictures)
+    half = len(body) // 2 + 1
+    blocks = [zstd.compress(body[:half]), zstd.compress(body[half:])]
+    head = b"RSCC" + struct.pack("<IIII", 2, half, len(body), len(blocks[0]))
+    return head + struct.pack("<I", len(blocks[1])) + b"".join(blocks)
+
+
+class StaleScenes(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = self.dir.name
+        os.makedirs(os.path.join(self.root, ".godot", "imported"))
+        os.makedirs(os.path.join(self.root, "assets", "kit"))
+        self.number = 0x261dd043d2ee8931
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def model(self, name, named):
+        pictures = os.path.join("assets", "kit", name + ".png")
+        with open(os.path.join(self.root, pictures + ".import"), "w") as handle:
+            handle.write('[remap]\n\nimporter="texture"\nuid="%s"\n' % stale_imports.uid_text(self.number))
+        scene = name + ".glb-0123456789abcdef0123456789abcdef.scn"
+        with open(os.path.join(self.root, ".godot", "imported", scene), "wb") as handle:
+            handle.write(scene_file([(pictures, named)]))
+        with open(os.path.join(self.root, ".godot", "imported", scene[:-4] + ".md5"), "w") as handle:
+            handle.write("source_md5=\"1\"\n")
+        with open(os.path.join(self.root, "assets", "kit", name + ".glb.import"), "w") as handle:
+            handle.write('[remap]\n\nimporter="scene"\npath="res://.godot/imported/%s"\n' % scene)
+        return scene
+
+    def test_the_uid_text_is_the_one_godot_wrote(self):
+        self.assertEqual(stale_imports.uid_text(self.number), "uid://bfep1ocoayyvh")
+
+    def test_a_scene_naming_the_pictures_uid_is_current(self):
+        self.model("fresh", self.number)
+        self.assertEqual(stale_imports.stale_scenes(self.root), ([], []))
+        self.assertEqual(stale_imports.main(["--root=" + self.root, "--scenes"]), 0)
+
+    def test_a_scene_naming_another_uid_is_stale_and_the_files_to_delete_are_named(self):
+        scene = self.model("old", self.number + 1)
+        self.model("fresh", self.number)
+        self.assertEqual(stale_imports.stale_scenes(self.root),
+                         ([("assets/kit/old.glb", "assets/kit/old.png", scene)], []))
+        self.assertEqual(stale_imports.deletions(self.root, scene),
+                         [os.path.join(".godot", "imported", scene),
+                          os.path.join(".godot", "imported", scene[:-4] + ".md5")])
+        self.assertEqual(stale_imports.main(["--root=" + self.root, "--scenes"]), 1)
+        self.assertEqual(stale_imports.main(["--root=" + self.root, "--quiet"]), 0)
+        self.assertTrue(os.path.exists(os.path.join(self.root, ".godot", "imported", scene)))
+
+    def test_a_scene_that_is_missing_is_not_judged(self):
+        scene = self.model("gone", self.number + 1)
+        os.remove(os.path.join(self.root, ".godot", "imported", scene))
+        self.assertEqual(stale_imports.stale_scenes(self.root), ([], []))
+        self.assertEqual(stale_imports.main(["--root=" + self.root, "--scenes"]), 0)
+
+    def test_a_corrupt_scene_is_named_and_the_others_are_still_judged(self):
+        broken = self.model("broken", self.number)
+        cut = self.model("cut", self.number)
+        old = self.model("old", self.number + 1)
+        imported = os.path.join(self.root, ".godot", "imported")
+        with open(os.path.join(imported, broken), "r+b") as handle:
+            handle.seek(40)
+            handle.write(b"\xff" * 30)
+        with open(os.path.join(imported, cut), "r+b") as handle:
+            handle.truncate(30)
+        found, unreadable = stale_imports.stale_scenes(self.root)
+        self.assertEqual((found, unreadable), ([("assets/kit/old.glb", "assets/kit/old.png", old)], sorted([broken, cut])))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(stale_imports.main(["--root=" + self.root, "--scenes"]), 1)
+        self.assertIn(os.path.join(".godot", "imported", broken), out.getvalue())
+        self.assertIn("old.glb", out.getvalue())
+
+    def test_a_scene_whose_size_is_an_exact_multiple_of_the_block_size_has_one_more_empty_block(self):
+        body = scene_body([("assets/kit/exact.png", self.number)])
+        body += b"\0" * (-len(body) % 64)
+        block = len(body) // 2
+        blocks = [zstd.compress(body[:block]), zstd.compress(body[block:]), zstd.compress(b"")]
+        head = b"RSCC" + struct.pack("<IIII", 2, block, len(body), len(blocks[0])) + struct.pack("<II", len(blocks[1]), len(blocks[2]))
+        self.assertEqual(len(body) // block, 2)
+        self.assertEqual(stale_imports.scene_pictures(head + b"".join(blocks)), {"assets/kit/exact.png": stale_imports.uid_text(self.number)})
 
 
 if __name__ == "__main__":
