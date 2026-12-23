@@ -1,7 +1,7 @@
 ---
 id: "FIX.1403"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"test": "An edit of a rule that ran beside the sheets runs its ch
 topic_plan: "self"
 fast_check: "tests/test_verify_pieces.py"
 deep_check: "after the next bake verify.land.code names the files verify.sheet.code names"
-implementers: ["Test review", "Tests", "fea6116c-d17f-5648-b5c1-8cdff82eab75"]
 landed: "4f2c10f09f7c 2026-12-22"
 landed_work: "fdd4c76a84be"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+implementers: ["Test review", "Tests", "fea6116c-d17f-5648-b5c1-8cdff82eab75"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_verify_pieces.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "4f2c10f09f7c 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1403 — The release check keeps old verdicts when its own rules change: a second code record takes 57 of its files away
@@ -57,3 +57,14 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then fix; a fresh reviewer checks the record first (ADR 0371)
 Blockers / unverified: see the evidence
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_verify_pieces.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
