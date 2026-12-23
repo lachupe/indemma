@@ -32,6 +32,7 @@ func run() -> void:
 	surface_inside_and_after_the_warm_up(budget)
 	canvas_counted_not_red()
 	surface_rises_by_cause()
+	the_walk_waits_for_the_start()
 	budget.unshare()
 	if shared_before != null:
 		shared_before.share()
@@ -167,6 +168,26 @@ func surface_rises_by_cause() -> void:
 		"a rise beside a new piece of a known kind is not laid on that piece: %s" % rises.words())
 	rises.end()
 	stage.free()
+	warm.free()
+
+
+func the_walk_waits_for_the_start() -> void:
+	var warm := ShaderWarmup.new()
+	check(SurfaceRises.waiting_for(warm, false).is_empty(), "a warm-up that is skipped or never begins holds no tour")
+	check(not SurfaceRises.waiting_for(warm, true).is_empty(), "a start that has not settled holds the walk")
+	warm.stage = ShaderWarmup.Stage.PUMP
+	check(not SurfaceRises.waiting_for(warm, false).is_empty(), "a running warm-up holds the walk")
+	warm.stage = ShaderWarmup.Stage.OFF
+	warm.seal.step = PipelineCacheSeal.Step.WAIT
+	check(not SurfaceRises.waiting_for(warm, false).is_empty(), "the pipeline cache's save after the pass holds the walk")
+	warm.seal.step = PipelineCacheSeal.Step.SEALED
+	check(SurfaceRises.waiting_for(warm, false).is_empty(), "with all of it over the walk begins")
+	warm.begun = true
+	warm.shown = 5
+	warm.total = 7
+	warm.capped = true
+	check(SurfaceRises.start_words(warm, 0).contains("kinds=5/7") and SurfaceRises.start_words(warm, 0).contains("capped=1"),
+		"the start line shows a pass its time cap ended: %s" % SurfaceRises.start_words(warm, 0))
 	warm.free()
 
 

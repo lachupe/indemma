@@ -427,7 +427,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 - Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
-  setting, an adapter rule): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice
+  setting): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice
   (Compatibility, headless) there are no such counters and nothing starts. A DRAW compile is always an escape; a SURFACE one is an escape
   outside the warm-up's pass; in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
   CANVAS is counted (tally `play_canvas`) but never an escape; MESH is not read. The tour prints one `TOUR_WARM` line
@@ -441,9 +441,10 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   and tells them to the owner of "drawn but not held". The cause is `added` (a piece came complete with such a kind),
   `late` (a standing piece got one after it was added) or `other` (no such kind: a held kind asked for another
   pipeline, or a piece `kinds_of()` cannot read). `TOUR_WARM` then also carries, in frames, `rise_added`, `rise_late`,
-  `rise_other`, `rise_with_new` and `rise_without_new` (whether any piece was added in that frame) and `rise_warming`
-  (frames in which the warm-up still ran; its rises are not counted), with `rise_before` (pipelines before the walk) and
-  `rise_look_ms`.
+  `rise_other`, `rise_with_new` and `rise_without_new` (whether any piece was added in that frame), with `rise_before`
+  (pipelines before the walk) and `rise_look_ms`. The walk begins only once the warm-up, the pipeline cache's save after
+  it and the start are over; `RISES_START` says so (`ended`, `kinds`, `capped`, `settled_ms`). After `SET_CAP_MS` +
+  `VIEW_CAP_MS` of waiting the tour ends red instead. A skipped warm-up is not waited for.
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never

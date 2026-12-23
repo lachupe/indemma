@@ -68,6 +68,8 @@ func run() -> void:
 	var warmup: ShaderWarmup = app.startup_watch.warmup
 	var rises: SurfaceRises = null
 	if HeadlessWorld.flag("rises"):
+		if not await start_ended(warmup):
+			return
 		rises = SurfaceRises.new()
 		rises.begin(root, warmup, label)
 	_total = new_stats()
@@ -87,6 +89,19 @@ func run() -> void:
 		quit(1)
 		return
 	quit(0)
+
+func start_ended(warmup: ShaderWarmup) -> bool:
+	var began: int = Time.get_ticks_msec()
+	var reason: String = SurfaceRises.waiting_for(warmup, app.startup.is_active())
+	while not reason.is_empty() and Time.get_ticks_msec() - began < SurfaceRises.WAIT_MOST_MS:
+		await process_frame
+		reason = SurfaceRises.waiting_for(warmup, app.startup.is_active())
+	print("RISES_START %s ended=%d waited_ms=%d %s" % [label, int(reason.is_empty()), Time.get_ticks_msec() - began,
+		SurfaceRises.start_words(warmup, int(app.startup.snapshot()["settled_ms"]))])
+	if not reason.is_empty():
+		push_error("perf_tour: --rises walks only once the start is over; still waiting for %s after %d s" % [reason, SurfaceRises.WAIT_MOST_MS / 1000])
+		quit(1)
+	return reason.is_empty()
 
 ## Writes the preset into the tour's own user:// (never the user's) and sets what the start already read (the scale).
 ## The sun's shadow cascades every tour runs with (GraphicsSettings.CASCADES_KEY), whatever the preset says.

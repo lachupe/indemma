@@ -1,9 +1,10 @@
 extends RefCounted
 
 const NAMED_MOST: int = 8
+const WAIT_MOST_MS: int = ShaderWarmup.SET_CAP_MS + ShaderWarmup.VIEW_CAP_MS
 
 var label: String = ""
-var frames: Dictionary[String, int] = {"added": 0, "late": 0, "other": 0, "with_new": 0, "without_new": 0, "warming": 0}
+var frames: Dictionary[String, int] = {"added": 0, "late": 0, "other": 0, "with_new": 0, "without_new": 0}
 var before: int = 0
 var look_usec: int = 0
 var _root: Node = null
@@ -14,6 +15,19 @@ var _added: Array[Dictionary] = []
 var _new: int = 0
 var _surface: int = 0
 var _surface_long: int = 0
+
+
+static func waiting_for(warm: ShaderWarmup, starting: bool) -> String:
+	if not warm.done():
+		return "the warm-up"
+	if warm.seal.running():
+		return "the pipeline cache's save"
+	return "the start to settle" if starting else ""
+
+
+static func start_words(warm: ShaderWarmup, settled_ms: int) -> String:
+	return "warm_up=%s kinds=%d/%d skipped=%d capped=%d warm_start=%d settled_ms=%d" % ["on" if warm.begun else "off",
+		warm.shown, warm.total, warm.skipped, int(warm.capped), int(warm.warm_start), settled_ms]
 
 
 func begin(root: Node, warm: ShaderWarmup, run_label: String) -> void:
@@ -42,8 +56,6 @@ func before_draw() -> void:
 		_tell(surface - _surface, surface_long > _surface_long)
 	_surface = surface
 	_surface_long = surface_long
-	if _warm.stage != ShaderWarmup.Stage.OFF:
-		frames["warming"] += 1
 	_added.clear()
 	_new = 0
 	for id: int in _arrived:
