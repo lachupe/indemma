@@ -5,17 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "mume-14"
+owner: "Shader"
 verification: {"test": "capture_console_smoke: after a #graphics change to an uncompiled feature, shaders_ready stays false until FeatureWarm is done and no choice is held"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/capture_console_smoke.gd"
 deep_check: "none"
-stage: "in-progress"
-branch: "fix/1507-shaders-ready-1223"
-worktree: "mume3d-shaders-ready-1507"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "mume-14", "machine": "archalpha", "worktree": "mume3d-shaders-ready-1507", "branch": "fix/1507-shaders-ready-1223", "started": "2026-12-23T08:15:55Z"}
-implementers: ["a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
 review: {"reviewer": "fresh reviewer agent of the Shaders track (round 2)", "day": "2026-12-23", "sha": "67258947f9f6", "verdict": "land", "check": ["capture_console_smoke"], "remaining": "capture_console_smoke not run in Godot yet", "source": "storage/topics/shaders-1221/batch-1223-review.md", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
+implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
+stage: "handed-over"
+branch: "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd"
+worktree: "mume3d-counter-land"
+stage_note: "PLEASE LAND sent 2026-12-23 11:30, no bake; gate 9 of 9"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-counter-land", "branch": "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd", "started": "2026-12-23T10:27:20Z"}
 ---
 
 # FIX.1507 — A capture's shaders_ready waits for neither FeatureWarm nor a held Graphics choice, so a #shot after a #graphics change can show the old look

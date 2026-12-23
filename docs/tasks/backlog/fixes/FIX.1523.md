@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-14"
+owner: "Shader"
 verification: {"test": "tests/test_perf_tour.py refuses a late model read passed through perf_tour.sh's filter"}
 topic_plan: "self"
 fast_check: "tests/test_perf_tour.py"
 deep_check: "one perf tour on the test machine whose log holds a late model read is refused"
-stage: "in-progress"
-branch: "fix/1523-tour-line-kinds-1223"
-worktree: "mume3d-tourlines-1523"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "mume-14", "machine": "archalpha", "worktree": "mume3d-tourlines-1523", "branch": "fix/1523-tour-line-kinds-1223", "started": "2026-12-23T08:15:52Z"}
-implementers: ["a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
 review: {"reviewer": "fresh reviewer agent of the Shaders track (round 2)", "day": "2026-12-23", "sha": "5507cb2b0055", "verdict": "land", "check": ["test_perf_tour.py"], "remaining": "one real perf tour on the test machine", "source": "storage/topics/shaders-1221/batch-1223-review.md", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
+implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
+stage: "handed-over"
+branch: "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd"
+worktree: "mume3d-counter-land"
+stage_note: "PLEASE LAND sent 2026-12-23 11:30, no bake; gate 9 of 9"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-counter-land", "branch": "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd", "started": "2026-12-23T10:27:20Z"}
 ---
 
 # FIX.1523 — A model read after Play never fails a tour: perf_tour.sh keeps a hand list of line kinds that leaves out MODELS_LATE

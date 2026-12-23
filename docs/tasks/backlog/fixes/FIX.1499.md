@@ -5,17 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "mume-14"
+owner: "Shader"
 verification: {"test": "after build, rebatch and free of a chunk with a model kind that is not palette-drawn and has rank-fill poses, every clutter total equals the pieces its batches hold"}
 topic_plan: "self"
 fast_check: "a new smoke beside tests/cover_plan_smoke.gd (the fixer names it): totals against the batches' instance counts after each step"
 deep_check: "none beyond the smoke; optional: one view after a long camera path reports the same totals as from a fresh start (FIX.1493's shot reply)"
-stage: "in-progress"
-branch: "fix/1499-clutter-totals-1223"
-worktree: "mume3d-clutter-1499"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "mume-14", "machine": "archalpha", "worktree": "mume3d-clutter-1499", "branch": "fix/1499-clutter-totals-1223", "started": "2026-12-23T08:15:57Z"}
-implementers: ["a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
 review: {"reviewer": "fresh reviewer agent of the Shaders track (round 3)", "day": "2026-12-23", "sha": "349491be1e30", "verdict": "land", "check": ["cover_clutter_totals_smoke", "distance_dial_smoke"], "remaining": "both smokes not run in Godot yet", "source": "storage/topics/shaders-1221/batch-1223-review.md", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
+implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
+stage: "handed-over"
+branch: "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd"
+worktree: "mume3d-counter-land"
+stage_note: "PLEASE LAND sent 2026-12-23 11:30, no bake; gate 9 of 9"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-counter-land", "branch": "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd", "started": "2026-12-23T10:27:20Z"}
 ---
 
 # FIX.1499 — Ground clutter's totals add every pose a chunk builds but subtract only the drawn ones, so they creep up and the clutter caps close early

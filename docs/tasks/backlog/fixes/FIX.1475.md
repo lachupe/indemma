@@ -5,17 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Shaders track"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "in-progress"
-branch: "fix/1475-land-clock-1222"
-worktree: "mume3d-land-clock-1475"
-stage_note: "worker on the far land's clock"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-land-clock-1475", "branch": "fix/1475-land-clock-1222", "started": "2026-12-22T07:33:18Z"}
+owner: "Shader"
 verification: {"measurement": "two captures of one list on one commit with far land and sea in view after a camera move: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/test_land_bind.py (only the far pin writes land_clock)"
 deep_check: "pinA and pinA2 with far land and sea after a camera move: every view max 0 or a scattered 1"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
+stage: "handed-over"
+branch: "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd"
+worktree: "mume3d-counter-land"
+stage_note: "PLEASE LAND sent 2026-12-23 11:30, no bake; gate 9 of 9"
+assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-counter-land", "branch": "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd", "started": "2026-12-23T10:27:21Z"}
 ---
 
 # FIX.1475 — The far land's shader clock runs on real time: captures of far land and sea differ between runs
