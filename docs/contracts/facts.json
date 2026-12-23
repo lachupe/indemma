@@ -9676,6 +9676,7 @@
    ],
    "forbid": [],
    "guards": [
+    "tests/test_building_rooms.py",
     "tests/test_edges_houses.py",
     "tests/test_side_small.py"
    ],

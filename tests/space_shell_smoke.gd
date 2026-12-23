@@ -6,6 +6,8 @@ const MapSource = preload("res://tests/map_source.gd")
 const TOWER_ROOM: String = "117641"
 const GATE: String = "120219"
 const MODEL_REACH: float = 2.5
+const OPEN_MOST: float = 0.9
+const OPEN_SLACK: float = 0.5
 
 enum Stand {INSIDE, OUTSIDE, EITHER}
 
@@ -53,39 +55,55 @@ func inner_walls(space: StringName) -> Vector2i:
 	outer_walls_missing.clear()
 	if under == null:
 		return found
+	var walls: Dictionary[StringName, Array] = {}
 	for tile: Vector4i in app.window.sides.built:
 		for holder: Node in app.window.sides.built[tile].get_children():
 			var rooms: PackedStringArray = holder.get_meta("rooms", PackedStringArray())
-			if not Array(rooms).any(func(room: String) -> bool: return room in under.wanted):
-				continue
-			found.x += 1
-			var drawn: bool = (holder as Node3D).is_visible_in_tree() and holder.get_children().any(func(layer: Node) -> bool:
-				var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh if layer is MultiMeshInstance3D else null
-				return (layer as Node3D).visible and multi != null and multi.instance_count > 0 and multi.visible_instance_count != 0)
-			found.y += 1 if drawn else 0
-			var stands: Stand = stand_of(under, holder as Node3D, rooms)
-			if drawn and stands == Stand.INSIDE:
-				hidden_walls_drawn.append("%s of %s" % [holder.name, rooms])
-			elif not drawn and stands == Stand.OUTSIDE:
-				outer_walls_missing.append("%s of %s" % [holder.name, rooms])
+			if Array(rooms).any(func(room: String) -> bool: return room in under.wanted):
+				walls.get_or_add(holder.name, []).append(holder)
+				found += Vector2i(1, 1 if is_wall_drawn(holder as Node3D) else 0)
+	for wall: StringName in walls:
+		var stands: Stand = stand_of(under, walls[wall])
+		if stands == Stand.INSIDE and walls[wall].any(is_wall_drawn):
+			hidden_walls_drawn.append(wall)
+		elif stands == Stand.OUTSIDE and not walls[wall].all(is_wall_drawn):
+			outer_walls_missing.append(wall)
 	return found
 
-func stand_of(under: LocalSpaceRoot, holder: Node3D, rooms: PackedStringArray) -> Stand:
-	var own: Array[String] = under.wanted.filter(func(room: String) -> bool: return room in rooms)
-	var outer: bool = rooms.size() < 2 or own.size() < rooms.size()
-	if under.shell == null or not outer or own.any(func(room: String) -> bool: return app.catalogue.layout.storey_of(room) != 0):
+func is_wall_drawn(holder: Node3D) -> bool:
+	return holder.is_visible_in_tree() and holder.get_children().any(func(layer: Node) -> bool:
+		var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh if layer is MultiMeshInstance3D else null
+		return (layer as Node3D).visible and multi != null and multi.instance_count > 0 and multi.visible_instance_count != 0)
+
+func stand_of(under: LocalSpaceRoot, holders: Array) -> Stand:
+	var rooms: PackedStringArray = (holders[0] as Node3D).get_meta("rooms")
+	var own: Array = Array(rooms).filter(func(room: String) -> bool: return room in under.wanted)
+	var upstairs: bool = own.any(func(room: String) -> bool: return RectIndex.authored_cell(app.catalogue.layout, room).z != 0)
+	if under.shell == null or upstairs or (rooms.size() > 1 and own.size() == rooms.size()):
 		return Stand.INSIDE
-	if not holder.has_meta("plane_span"):
+	var ends: PackedVector3Array = []
+	for holder: Node3D in holders:
+		for end: Vector3 in holder.get_meta("plane_span", []):
+			ends.append(holder.global_transform * end)
+	if ends.is_empty():
 		return Stand.EITHER
-	var span: Array = holder.get_meta("plane_span")
-	var model: AABB = (under.shell.global_transform * under.shell.extent).grow(MODEL_REACH)
-	var from: Vector3 = holder.global_transform * (span[0] as Vector3)
-	var to: Vector3 = holder.global_transform * (span[1] as Vector3)
-	from.y = model.get_center().y
-	to.y = from.y
-	if model.has_point(from) and model.has_point(to):
-		return Stand.INSIDE
-	return Stand.EITHER if model.intersects_segment(from, to) != null or model.has_point(from) else Stand.OUTSIDE
+	var open: float = open_stretch(under.shell.global_transform * under.shell.extent, ends)
+	if absf(open - OPEN_MOST) < OPEN_SLACK:
+		return Stand.EITHER
+	return Stand.INSIDE if open < OPEN_MOST else Stand.OUTSIDE
+
+func open_stretch(model: AABB, ends: PackedVector3Array) -> float:
+	var along: int = Vector3.AXIS_X if absf(ends[1].x - ends[0].x) > absf(ends[1].z - ends[0].z) else Vector3.AXIS_Z
+	var across: int = Vector3.AXIS_Z if along == Vector3.AXIS_X else Vector3.AXIS_X
+	var first: float = ends[0][along]
+	var last: float = first
+	for end: Vector3 in ends:
+		first = minf(first, end[along])
+		last = maxf(last, end[along])
+	var off: float = maxf(model.position[across] - ends[0][across], ends[0][across] - model.end[across])
+	if off > MODEL_REACH or model.end[along] <= first or model.position[along] >= last:
+		return last - first
+	return maxf(model.position[along] - first, last - model.end[along])
 
 func walls_after(room: String, space: StringName) -> Vector2i:
 	app.navigator.request_room(room, true)
