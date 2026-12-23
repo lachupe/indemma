@@ -429,13 +429,16 @@ class RoomTilesTables(unittest.TestCase):
             path = Path(self.table_path(rel))
             path.parent.mkdir(parents=True, exist_ok=True)
             fresh = path.with_suffix(".new")
-            fresh.write_text(json.dumps(doc))
-            self.written += 1
-            os.utime(fresh, ns=(self.written, self.written))
+            self.timed(fresh, json.dumps(doc))
             fresh.replace(path)
-        (self.world / "edges.var").write_text(repr(sorted(self.doors.items())))
-        (self.world / "heights.var").write_text(repr(sorted(self.heights.items())))
-        (self.world / "overlay.var").write_text(repr(sorted(self.uses.items())))
+        self.timed(self.world / "edges.var", repr(sorted(self.doors.items())))
+        self.timed(self.world / "heights.var", repr(sorted(self.heights.items())))
+        self.timed(self.world / "overlay.var", repr(sorted(self.uses.items())))
+
+    def timed(self, path, text):
+        path.write_text(text)
+        self.written += 1
+        os.utime(path, ns=(self.written, self.written))
 
     def gathered(self, rid):
         return repr((self.uses[rid], self.heights[rid], [state for pair, state in sorted(self.doors.items()) if rid in pair]))
@@ -492,7 +495,7 @@ class RoomTilesTables(unittest.TestCase):
                         self.models["unused" if change == "unused" else "birch"] += 1.0
                     self.run_step()
                     self.assertEqual(self.run_step(), 0)
-                (self.world / "water.bin").write_text(repr((order, self.code)))
+                self.timed(self.world / "water.bin", repr((order, self.code)))
                 self.assertEqual(self.run_step(), 0)
 
     def test_a_model_changed_after_a_kept_run_reaches_its_rooms(self):

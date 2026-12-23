@@ -2487,15 +2487,44 @@
      "file": "bake/shared/relief_height.py",
      "of": "src/shared/map/height/relief_height.gd",
      "parity": "tests/test_relief_height.py"
+    },
+    {
+     "file": "native/band_body/src/terrain.cpp",
+     "of": "src/shared/map/height/relief_height.gd",
+     "parity": "tests/native_bands_smoke.gd"
     }
    ],
    "forbid": [],
    "guards": [
     "tests/relief_height_smoke.gd",
-    "tests/test_relief_height.py"
+    "tests/test_relief_height.py",
+    "tests/built_floor_smoke.gd"
    ],
    "drawn_check": "tests/relief_height_smoke.gd (the game's ReliefHeight.drawn_height, which draws the room's ground, on the shared rows of tests/fixtures/parity/relief_height.json taken from stage-1 ground records)",
    "ticket": "FEAT.586",
+   "state": "settled"
+  },
+  {
+   "id": "floor.built",
+   "sees": "whether a room's floor is built (indoors, no water, and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; a side whose way is secret from either room is laid as a closed one, and its ramp is kept apart until the way is found (BuildingIndex.approaches() adds it by MapCatalogue.side_unknown()); natural ground keeps its soft shape",
+   "stage": "3 layout",
+   "owner": "bake/layout_py/built_floor.py:built",
+   "record": "the ground record's relief `rl`, bit BUILT_AT of its land number; `hr`, the same relief with the ramps of its secret ways behind",
+   "readers": [
+    "bake/layout_py/map_elevation.py",
+    "bake/layout_py/terrain_facts.py",
+    "src/runtime/map/building_index.gd",
+    "src/shared/map/height/relief_height.gd",
+    "src/shared/rooms/ground_producer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_built_floor.py",
+    "tests/built_floor_smoke.gd"
+   ],
+   "drawn_check": "tests/built_floor_smoke.gd (the floor GroundProducer.relief_arrays draws from a built relief: flat, straight ramp, sharp edges, at the walking height)",
+   "ticket": "FIX.1589",
    "state": "settled"
   },
   {
@@ -4153,7 +4182,7 @@
   },
   {
    "id": "space.ground_level",
-   "sees": "how high a space standing in the world draws its ground and stands: a miniature on its FIX.366 level, a space by its front room on that room's floor, a footprint with a hand's ground room (a non-front Portal with stands room) on that room's floor, else a footprint on the land where rooms meet it openly (the front room's floor where it is open toward it, else the open rooms' median where they agree within a step), never a mean of the land across a face",
+   "sees": "how high a space standing in the world draws its ground and stands: a miniature on its FIX.366 level, a space by its front room on that room's floor, a footprint with a hand's ground room (a non-front Portal with stands room) on that room's floor, else a footprint on the land where rooms meet it openly (the front room's floor where it stands on the footprint or is open toward it, else the open rooms' median where they agree within a step), never a mean of the land across a face",
    "stage": "planes",
    "owner": "bake/planes/footprint_levels.py:levels",
    "record": "heights.json `spaces` {space id: {\"level\"}}",
@@ -4695,7 +4724,8 @@
     "bake/surface/land_looks.py",
     "bake/surface/land_trench.py",
     "bake/shared/vocab.py",
-    "src/shared/core/vocab.gd"
+    "src/shared/core/vocab.gd",
+    "bake/layout_py/built_floor.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -4746,7 +4776,8 @@
       "tools/found_gd/ground/water_flow.gd",
       "src/runtime/map/flee_risk.gd",
       "bake/layout_py/layout_facts.py",
-      "tools/found_gd/layout/storeys.gd"
+      "tools/found_gd/layout/storeys.gd",
+      "bake/layout_py/built_floor.py"
      ],
      "known": [
       "bake/edges/frames.py",
@@ -5189,6 +5220,22 @@
    ],
    "drawn_check": "tests/test_plant_levels.py (each level's UVs, read from the full model's sheet, give the picture the level was made with; no installed level holds a picture or a name of its own, and each covers the full model's outline) and tests/far_levels_smoke.gd (each piece with authored levels as the game builds it: its authored levels and no other)",
    "ticket": "FIX.1395",
+   "state": "settled"
+  },
+  {
+   "id": "plant.level_switch",
+   "sees": "at what sizes on the screen a plant with authored distance levels changes level: by its height, and by its longest side where it lies flat (lower than half that side), so a flat bed is not at its far card while it is still large on the screen",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/nature_meshes.gd:level_size",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/far_levels_smoke.gd"
+   ],
+   "drawn_check": "tests/far_levels_smoke.gd check_level_size (a flat shape is measured by its longest side whichever way it lies, a standing one by its height)",
+   "ticket": "FIX.1552",
    "state": "settled"
   },
   {
@@ -6800,6 +6847,7 @@
    "record": "data/house_kit/dwarven_stairs.json",
    "readers": [
     "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/features/far_ways.gd",
     "src/runtime/rooms/cave_kit.gd"
    ],
    "mirrors": [],
@@ -6809,6 +6857,41 @@
    ],
    "drawn_check": "tests/kit_stair_smoke.gd lays the parts for every footprint and climb the dwarven rooms have and measures them against the way",
    "ticket": "FEAT.729",
+   "state": "settled"
+  },
+  {
+   "id": "floor.bed_stair",
+   "sees": "whether steps lie on the straight ramp of a built floor (floor.built): where the ramp takes more than BedStair.LEAST_GAP, treads as wide as the ramp from the lower floor to the upper with closed cheeks, of the wall kit's step (KitStair.step_of()) in the room's stone (KitStair.material()); none where the room's own way up or down stands on the ramp, none on a secret side until its way is found (the ramp is not there), and no flight to a far room (way.far_flight) on a side that has them",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/rooms/bed_stair.gd:flights",
+   "record": "",
+   "readers": [
+    "src/runtime/features/far_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/built_floor_smoke.gd",
+    "tests/far_ways_smoke.gd"
+   ],
+   "drawn_check": "tests/built_floor_smoke.gd one_stair() measures the drawn stair against the ramp on four sides",
+   "ticket": "FIX.1589",
+   "state": "settled"
+  },
+  {
+   "id": "way.far_flight",
+   "sees": "how wide the flight in a side's doorway to a room on another storey is, and what it is made of: in a finished room (WayShape.finish()) the opening of the room's own wall on that side (RoomBuild.side(), the gate or gap stretch nearest the way), jamb to jamb and through the wall to the side's line, solid to under the drawn floor, laid of dressed blocks in the colour of the room's wall kit, with the dwarven kits' step, cheek and newel where they lay a stair (way.kit_stair); a natural or hewn room keeps the plain steps",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/features/far_ways.gd:build_flight",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/far_ways_smoke.gd"
+   ],
+   "drawn_check": "tests/far_ways_smoke.gd flight_checks() measures the drawn flight against the opening for four kits, four sides, both ways",
+   "ticket": "FIX.1590",
    "state": "settled"
   },
   {
@@ -7973,6 +8056,25 @@
    "drawn_check": "tests/room_tiles_smoke.gd checks actual PropSlots.find_slot results after a room tile round trip, with occupied space, an edited corner and a changed opening",
    "ticket": "PERF.36",
    "state": "open"
+  },
+  {
+   "id": "prop.afloat",
+   "sees": "where a floating prop (a rules.json kind with `floats`, the water lilies) lies: at the drawn water's surface and only where its whole footprint is over water that is level under it; a room with no such place draws none",
+   "stage": "runtime props",
+   "owner": "src/runtime/rooms/prop_slots.gd:floating_slot",
+   "record": "water_sheet.bin and water.bin (the world's water), frame_land.bin (a frame's water); the bake searches no place for a floating kind",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "bake/room_tiles/room_emit.gd:prop_plan"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/props_placed_smoke.gd"
+   ],
+   "drawn_check": "tests/props_placed_smoke.gd check_floating() (every floating prop of the built map lies at its water's surface, its footprint over water)",
+   "ticket": "FIX.1552",
+   "state": "settled"
   },
   {
    "id": "prop.wall_back",
@@ -12001,7 +12103,7 @@
   },
   {
    "id": "side.wall_span",
-   "sees": "how far the one wall beside a way through a kit side stands into each of the two rooms from the side's line: the owner face's module at the depth it is laid at, the other face's lining, nothing where rock stands behind it. The doorway's piece, the leaf in it, an unfound secret's cover and the way's window all stand in this span (FIX.1195)",
+   "sees": "how far the one wall beside a way through a kit side stands into each of the two rooms from the side's line: the owner face's module at the depth it is laid at, the other face's lining, nothing where rock stands behind it. The doorway's piece takes its depth and middle from this span (side_kits.fit_of()), and the leaf, an unfound secret's cover and the way's window are measured in it from the side's line (FIX.1195). A doorway that stands on a course lifted off the line (FIX.1566) is this span's piece shifted by that course's offset (side_kits.moved_in()): its reach and the leaf in it are measured from the line with the shift added, while the wall's own depth past the line and its whole depth (side_pieces.kit_across() `depth`, `through`) are still the span's, read from the line",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_kits.py:wall_span",
    "record": "data/world/ways.json.gz#sides (faces.*.window.depth: the wall past the line; faces.*.window.near: how far into the room a leaf in it stands, side_kits.jambs_of(); faces.*.cover.reach)",
@@ -12022,8 +12124,31 @@
    "state": "settled"
   },
   {
+   "id": "doorway.model",
+   "sees": "which arch stands in a doorway of a kit side. A way's opening belongs to the way: where a hall's own arch is narrower than the rock's, a wider one stands (FIX.794). Where the wall that stands in the side is built, that wider arch is its own kit's (the wide gate where the narrow one is too narrow), never the cave's rock arch; where the standing wall is rock it keeps its rock arch; a way laid apart (split_way.apart()) is asked face by face, so where the way's arch is the rock's, a built half wears its own wall's instead (`doorway_a`, `doorway_b` where a half differs; a door's gate, its owner's, stays on both halves) and the way's own `doorway`, which its window, leaf and frame follow, is the narrower half's, the passage; a kit with no gate as wide as the rock's keeps the rock's, so no way narrows; the rooms drawn off their land are not asked here, so such a way keeps one arch (FIX.1566 and FIX.1608, ordered by the session House kit, 2026-12-23, not the user's words)",
+   "stage": "4 edges",
+   "owner": "bake/edges/kit_face.py:doorways",
+   "record": "data/world/edges.json.gz#edges (doorway, doorway_a, doorway_b, climb_doorway)",
+   "readers": [
+    "bake/side_pieces/side_kits.py",
+    "bake/edges/way_sides.py",
+    "bake/edges/checks.py",
+    "bake/side_pieces/city_ring.py",
+    "bake/side_pieces/side_portals.py",
+    "bake/sockets/gem_fronts.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_gate_of_its_wall.py"
+   ],
+   "drawn_check": "tests/test_gate_of_its_wall.py (every gate a built kit can name, read from its model file, spans the wall's gap and height)",
+   "ticket": "",
+   "state": "settled"
+  },
+  {
    "id": "side.doorway_depth",
-   "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side and where: its middle on the middle of the one wall laid beside it, as deep as that wall where the model is deeper, so it stands past neither face (FIX.1195, FIX.1221). The wall is the owner face's module and the other face's lining (side_kits.wall_span()), read for each piece laid, so one file two kits lay fits each kit's wall. A blind arch, an ornament on a whole wall, stands out of the far face as deep as the owner's module",
+   "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side and where: its middle on the middle of the one wall laid beside it, as deep as that wall where the model is deeper, so it stands past neither face (FIX.1195, FIX.1221). The wall is the owner face's module and the other face's lining (side_kits.wall_span()), read for each piece laid, so one file two kits lay fits each kit's wall. A blind arch, an ornament on a whole wall, stands out of the far face as deep as the owner's module. A doorway that would stand below the floor of every course beside it (side_kits.course_beside()) by more than floors agree (side_stand.FLOOR_AGREE) stands on the lowest of those floors, held there so that no seating stretches it down, at that course's place across; between two level rooms it stands on their floor and keeps its place on the line (side_kits.way_piece(), FIX.1566). A door's gate raised to its room's floor takes the lifted course's floor and place however little lower that floor is. The leaf's and cover's places follow it (side_kits.moved_in())",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:doorway_fit",
    "record": "data/world/side_pieces.bin (the KTB1 pose of the kit_door/kit_mouth piece: its scale and place across, laid by side_kits.way_piece())",

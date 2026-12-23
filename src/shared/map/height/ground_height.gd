@@ -796,6 +796,13 @@ func water_sheet(x: float, z: float, id: String) -> float:
 	var at: Vector2 = quad_index(x, z)
 	return land.surface.water_sheet_at(at.x, at.y, reach)
 
+func water_over(x: float, z: float) -> float:
+	if land.surface == null or land.source != Source.FINE:
+		return NAN
+	var spot: Vector2 = quad_index(x, z)
+	var level: float = land.surface.water_over(spot.x, spot.y)
+	return level if at(x, z) < level else NAN
+
 func relief_scale(id: String) -> float:
 	return float(_record(id).get("s", 1.0))
 
@@ -815,6 +822,11 @@ func baked_relief(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):
 		return PackedFloat32Array()
 	return _floats(id, "rl")
+
+func found_relief(id: String) -> PackedFloat32Array:
+	if building_sockets.has(id):
+		return PackedFloat32Array()
+	return _floats(id, "hr")
 
 func edge(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):

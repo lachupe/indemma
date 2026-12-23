@@ -44,7 +44,7 @@ from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid, meet, side_key
 from bake.side_pieces import side_city
-from bake.side_pieces.frame_rect import lattice_rect as rect_of
+from bake.room_rules.side_records.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
 from bake.side_plan import side_hand
 from bake.side_pieces import side_compose as sc
