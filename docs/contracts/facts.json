@@ -2026,6 +2026,26 @@
    "state": "settled"
   },
   {
+   "id": "gem.enclosure",
+   "sees": "what ring stands round a drawn special place (palisade, hedge), and so which gate a fence inside its space hangs: a palisade's gate where the gem states a palisade",
+   "stage": "4 edges",
+   "owner": "bake/sockets/gem_layout.py:enclosure_of",
+   "record": "data/world/surface.json#sockets.list[].enclosure",
+   "readers": [
+    "bake/sockets/socket_bed.py:resolve",
+    "bake/edges/doors.py:gem_palisade"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_socket_bed.py",
+    "tests/test_town_gate.py"
+   ],
+   "drawn_check": "tests/test_socket_bed.py test_gate_faces_the_room_it_is_entered_from (the resolved socket row carries the ring and its gates)",
+   "ticket": "FIX.1356",
+   "state": "settled"
+  },
+  {
    "id": "door.state_key",
    "sees": "which room a door's open or shut state belongs to, and how it joins what the player has found there",
    "stage": "6 game",
@@ -4407,7 +4427,7 @@
   },
   {
    "id": "room.hollow",
-   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web; and whether a cave or tunnel room is a hollow at all or a building: a hollow unless its sky is roofed, and always a hollow up a tree",
+   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web; and whether a cave or tunnel room is a hollow at all or a building: a hollow unless its sky is roofed or it is the cellar of the house its way up leads into (worked masonry and that house's walls; where it has no builders of its own its walls and record take the house's culture and read_culture; unless its own words or a hand say cave or uncut walls), and always a hollow up a tree",
    "stage": "2 found layer",
    "owner": "",
    "record": "",
@@ -8907,16 +8927,17 @@
   },
   {
    "id": "place.hobbit_house",
-   "sees": "a hobbit's house drawn as its own hill or small model (a Shire smial, named or not, or a hobbit's home outside the Shire), never a Meshy entrance",
+   "sees": "a hobbit's house drawn as its own hill or small model (a Shire smial, named or not, or a hobbit's home outside the Shire), never a Meshy entrance; on the edge's portal as `hole`, a way that composes no wall course",
    "stage": "edges (the bake's Godot step) and the game",
    "owner": "tools/found_gd/rooms/settlements.gd:hobbit_house",
-   "record": "data/world/edges.json.gz (a portal's entrance_model: none for a hobbit's house; a side row's drawer: the house at its front, whose round door is the way's)",
+   "record": "data/world/edges.json.gz (a portal's `hole`; its entrance_model: none for a hobbit's house; a side row's drawer: the house at its front, whose round door is the way's)",
    "readers": [
     "tools/found_gd/edges/door_look.gd",
     "src/runtime/rooms/portal_icon.gd",
     "src/shared/map/settle_read.gd:smial",
     "bake/edges/portals.py:hobbit_house",
     "bake/edges/way_sides.py:hobbit_door",
+    "bake/side_pieces/side_compose.py:dug_front",
     "tools/model_usage.gd"
    ],
    "mirrors": [

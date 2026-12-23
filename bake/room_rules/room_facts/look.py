@@ -63,7 +63,47 @@ def hollow(terrain, sky, up_a_tree):
 
 def hollow_room(w, rid):
     terrain = w.catalogue.field(rid, "terrain", "FIELD")
-    return cave(terrain) and hollow(terrain, w.sky.look_sky(rid), w.up_a_tree(rid))
+    if not cave(terrain) or cellar_house(w.catalogue, w.overlay, w.sky, rid):
+        return False
+    return hollow(terrain, w.sky.look_sky(rid), w.up_a_tree(rid))
+
+
+def said_a_cave(catalogue, overlay, rid):
+    description = catalogue.field(rid, "description").replace("\n", " ")
+    if words.rx("masonry_rule.INDOOR_CAVE").search(catalogue.name(rid)):
+        return True
+    if words.rx("complex_rule.CAVE_NAMES").search(description) or words.rx("complex_rule.NATURAL_WORDS").search(description):
+        return True
+    if words.rx("cellar.DUG_WORDS").search(description):
+        return True
+    entry = overlay.data["rooms"].get(rid)
+    if not isinstance(entry, dict):
+        return False
+    materials = entry.get("materials")
+    if str(entry.get("masonry", "")) == "natural":
+        return True
+    return walls_said_uncut(materials, description) and str(materials.get("walls", "")) in UNCUT_WALLS
+
+
+def house_above(catalogue, sky, rid):
+    terrain = catalogue.field(rid, "terrain", "FIELD")
+    name = catalogue.name(rid)
+    if cave(terrain) or words.rx("masonry_rule.INDOOR_CAVE").search(name) or words.rx("cellar.NO_HOUSE").search(name):
+        return False
+    if terrain != "INDOORS" and (words.rx("cellar.HOUSE_NAMES").search(name) is None or words.rx("cellar.OUTSIDE_NAMES").search(name)):
+        return False
+    if words.rx("cellar.ROCK_HOUSE").search(catalogue.field(rid, "description").replace("\n", " ")):
+        return False
+    return sky.sky(rid) != sky_mod.UNDERGROUND
+
+
+def cellar_house(catalogue, overlay, sky, rid):
+    if not cave(catalogue.field(rid, "terrain", "FIELD")):
+        return ""
+    above = next((target for target in catalogue.targets(rid, "up") if house_above(catalogue, sky, target)), "")
+    if not above or said_a_cave(catalogue, overlay, rid) or trees.up_a_tree(catalogue, overlay, rid):
+        return ""
+    return above
 
 
 def default_family(terrain, sky="", up_a_tree=False):
@@ -383,15 +423,32 @@ def hand_kit(room_patch):
     return str(room_patch.get("wall_kit", "")) if isinstance(room_patch, dict) else ""
 
 
-def resolve(catalogue, overlay, people, floors, rid):
+def own_or_house(said, catalogue, overlay, sky, rid):
+    own = said(rid)
+    if own:
+        return own
+    house = cellar_house(catalogue, overlay, sky, rid)
+    return said(house) if house else ""
+
+
+def kit_culture(catalogue, overlay, people, sky, rid):
+    return own_or_house(people.kit_culture, catalogue, overlay, sky, rid)
+
+
+def read_culture(catalogue, overlay, people, sky, rid):
+    return own_or_house(people.read_culture, catalogue, overlay, sky, rid)
+
+
+def resolve(catalogue, overlay, people, floors, sky, rid):
     data = overlay.data
     terrain = floors.terrain_of(rid)
     area = catalogue.field(rid, "area")
     name = catalogue.name(rid)
     patches = overlay_mod.look_patches(data, rid, area, terrain)
     region_patch, room_patch = patches[1], patches[2]
-    builders = people.kit_culture(rid)
-    read_builders = people.read_culture(rid)
+    house = cellar_house(catalogue, overlay, sky, rid)
+    builders = kit_culture(catalogue, overlay, people, sky, rid)
+    read_builders = read_culture(catalogue, overlay, people, sky, rid)
     area_patch = data["areas"].get(area)
     street = street_floor(terrain, area_patch, room_patch, read_builders)
     complex_ = complex_culture(area_patch) if terrain in WALLED else ""
@@ -403,11 +460,16 @@ def resolve(catalogue, overlay, people, floors, rid):
     found = {}
     if complex_:
         found = verdict(complex_, terrain, name, description, result.get("materials"), stated, read_builders)
-        lay(result, complex_, found)
+        if house and found["wears"] == NATURAL:
+            found = {}
+        else:
+            lay(result, complex_, found)
     region_states = isinstance(region_patch, dict) and "masonry" in region_patch
     masonry = masonry_answer(merged_masonry, stated, room_patch.get("materials") if isinstance(room_patch, dict) else None, before_lay,
                              description, cave(terrain) or region_states, found, complex_, builders, read_builders,
                              in_rock(terrain, bool(complex_) or region_states, name))
+    if house and found.get("wears") != COMPLEX:
+        masonry = {"masonry": "worked", "hewn": False, "cut_kit": "", "stated": "worked"}
     if not masonry["masonry"]:
         result.pop("masonry", None)
     else:
