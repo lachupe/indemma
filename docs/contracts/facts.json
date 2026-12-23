@@ -5170,6 +5170,22 @@
    "state": "settled"
   },
   {
+   "id": "plant.level_switch",
+   "sees": "at what sizes on the screen a plant with authored distance levels changes level: by its height, and by its longest side where it lies flat (lower than half that side), so a flat bed is not at its far card while it is still large on the screen",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/nature_meshes.gd:level_size",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/far_levels_smoke.gd"
+   ],
+   "drawn_check": "tests/far_levels_smoke.gd check_level_size (a flat shape is measured by its longest side whichever way it lies, a standing one by its height)",
+   "ticket": "FIX.1552",
+   "state": "settled"
+  },
+  {
    "id": "mesh.arrays",
    "sees": "that building rooms never waits for the GPU to give a mesh's vertices or a batch's rows back (a long frame; on a Mac with a GPU watchdog a lost device): every mesh the game makes in code is born through GpuReadback, which says what is kept of its arrays: made() / add_held() hold the arrays it was made from until first read (then what the renderer would give back, or the arrays as made where that cannot be worked out: custom channels, Compatibility), commit() / add_surface() keep them as given with their levels, shown() / add_shown() keep none for a sheet nothing reads (land, water, the far ground: a read of one is an error in a debug build). A copy (copy()) is made from the kept arrays. A batch's rows are read from BatchPoses, never from the MultiMesh",
    "stage": "game runtime",
@@ -7958,6 +7974,25 @@
    "drawn_check": "tests/room_tiles_smoke.gd checks actual PropSlots.find_slot results after a room tile round trip, with occupied space, an edited corner and a changed opening",
    "ticket": "PERF.36",
    "state": "open"
+  },
+  {
+   "id": "prop.afloat",
+   "sees": "where a floating prop (a rules.json kind with `floats`, the water lilies) lies: at the drawn water's surface and only where its whole footprint is over water that is level under it; a room with no such place draws none",
+   "stage": "runtime props",
+   "owner": "src/runtime/rooms/prop_slots.gd:floating_slot",
+   "record": "water_sheet.bin and water.bin (the world's water), frame_land.bin (a frame's water); the bake searches no place for a floating kind",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "bake/room_tiles/room_emit.gd:prop_plan"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/props_placed_smoke.gd"
+   ],
+   "drawn_check": "tests/props_placed_smoke.gd check_floating() (every floating prop of the built map lies at its water's surface, its footprint over water)",
+   "ticket": "FIX.1552",
+   "state": "settled"
   },
   {
    "id": "prop.wall_back",
