@@ -10,12 +10,13 @@ verification: {"scenario": "8552 east keeps its hand-lined pieces"}
 topic_plan: "self"
 fast_check: "test_side_hand.py"
 deep_check: "landing gate"
-implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "Laptop Stabilization"]
 stage: "handed-over"
 branch: "fix/1547-hand-sides-lay-1223@fc231f8afc"
 worktree: "mume3d"
 stage_note: "PLEASE LAND sent; needs a bake"
 assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1547-hand-sides-lay-1223@fc231f8afc", "started": "2026-12-23T20:09:26Z"}
+implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "Laptop Stabilization"]
+review: {"reviewer": "fresh review subagent of 2026-12-23, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "fc231f8afc64", "verdict": "land", "check": ["test_side_hand.py"], "source": "storage/topics/stabilize-1223/review-1547-1548.md, started by the session that built it", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1547 — A hand-lined side becomes the twin of a held bridge side and loses its pieces (8552 east, 10 pieces to 0)
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-23 (Stabilize, comparison after bake1300)
 
 Regression from 114119614f (HS.1017, MAPEDIT.1336): the river rose to the bridge deck's line, so side_compose.compose() makes the hand face of MAPEDIT.1305 same_as a side held 'bridge' and nothing is laid. Same on prep/bake2-all-1223. Done when a face with a hand line is never a twin and 8552 east lays its cliff again. No picture taken.
+
+## Independent review 2026-12-23 · fc231f8afc64 · fresh review subagent of 2026-12-23, wrote none of it
+
+- reviewer: fresh review subagent of 2026-12-23, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: fc231f8afc64
+- verdict: land
+- check: test_side_hand.py
+- source: storage/topics/stabilize-1223/review-1547-1548.md, started by the session that built it
+- recorded_by: unregistered
