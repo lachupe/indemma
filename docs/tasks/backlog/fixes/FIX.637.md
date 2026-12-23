@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Fix 637 twilight"
-implementers: ["Fix 637 twilight", "fd712138-7c73-4c6f-90d3-3db67da0901c"]
 stage: "in-progress"
 branch: "fix/637-twilight-1223"
 worktree: "hungry-cray-27da40"
 assignment: {"session": "fd712138-7c73-4c6f-90d3-3db67da0901c", "name": "Fix 637 twilight", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "hungry-cray-27da40", "branch": "fix/637-twilight-1223", "started": "2026-12-23T16:22:59Z"}
+implementers: ["Fix 637 twilight", "fd712138-7c73-4c6f-90d3-3db67da0901c"]
+review: {"reviewer": "independent reviewer agent (opus)", "model": "opus", "day": "2026-12-23", "sha": "cada5a351b6f", "verdict": "land", "check": ["twilight_light_smoke"], "remaining": "pictures at 2434 and 3373 at hours 5.2 and 19.2; the lit horizon on the sun's side at 5.2 (it lifts evenly), unless the user's 'Add blue hour' replaces that line", "source": "reviewer agent's report of 2026-12-23, first HOLD at bb212dadbf mended; summary in the ticket's notes", "topic": {}, "recorded_by": "fd712138-7c73-4c6f-90d3-3db67da0901c"}
 ---
 
 # FIX.637 — No twilight: dawn (hour 5.2) and dusk (19.2) look like full night
@@ -83,3 +84,15 @@ The user decided on 2026-12-23, his exact words: "Add blue hour". The question h
 ## Note 2026-12-23
 
 Independent review (opus, 2026-12-23): HOLD at bb212dadbf (the blue hour dimmed window and lamp glow by up to 10% under a full moon), mended, then LAND at cada5a351b. Still open against the acceptance: (1) no pictures yet at 5.2 and 19.2, asked of the coordinator for after the landing; (2) the lit horizon on the sun's side is not met at 5.2: warmth is 0 there, so the horizon lifts evenly all round; whether the user's "Add blue hour" replaces that line is not decided; (3) in the month with dusk at 22 the blue hour ends at 00:30, so midnight is slightly lighter there (ADR 0538). Not covered by a test: the glow's refresh during play (_skies()), only through snap().
+
+## Independent review 2026-12-23 · cada5a351b6f · independent reviewer agent (opus)
+
+- reviewer: independent reviewer agent (opus)
+- model: opus
+- day: 2026-12-23
+- sha: cada5a351b6f
+- verdict: land
+- check: twilight_light_smoke
+- remaining: pictures at 2434 and 3373 at hours 5.2 and 19.2; the lit horizon on the sun's side at 5.2 (it lifts evenly), unless the user's 'Add blue hour' replaces that line
+- source: reviewer agent's report of 2026-12-23, first HOLD at bb212dadbf mended; summary in the ticket's notes
+- recorded_by: fd712138-7c73-4c6f-90d3-3db67da0901c
