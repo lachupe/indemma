@@ -1,21 +1,20 @@
 ---
 id: "FIX.1345"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 verification: {"scenario": "A package whose gate got no slot says so, keeps its branches and holds the queue"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms in play or a real package"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "baking"
-branch: "fix/1345-no-slot-package-1222@1bdb679f78"
-worktree: "mume3d-f1310"
-stage_note: "package nb5"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1310", "branch": "fix/1345-no-slot-package-1222@1bdb679f78", "started": "2026-12-22T08:03:44Z"}
+landed: "356831ce0f36 2026-12-23"
+landed_work: "356831ce0f36"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A package whose gate got no slot says so, keeps its branches and holds the queue"
 ---
 
 # FIX.1345 — land.sh reports a gate that found no slot (exit 75) as failed tests, so a package can drop good branches for lack of memory
