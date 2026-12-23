@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
+implementers: ["3c62fd97-50b1-44a3-9966-0f198f3d4c4e", "Mapedits"]
+stage: "in-progress"
+branch: "claude/me-city-gaps-67db41"
+worktree: "me-city-gaps-67db41"
+assignment: {"session": "3c62fd97-50b1-44a3-9966-0f198f3d4c4e", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-city-gaps-67db41", "branch": "claude/me-city-gaps-67db41", "started": "2026-12-23T22:24:36Z"}
 ---
 
 # MAPEDIT.580 — Ost-in-Edhil: filler buildings in every empty cell of the 3x3 block west of 13303 Cobblestone Street
