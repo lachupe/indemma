@@ -110,6 +110,30 @@ Taken as well:
 - ADR 0464 point 11 needs an exception for the GDScript packer.
 - Heap can be measured after commit 3, before the file is built; the file then has to earn only the `map` stage.
 
+## Round on de3a8f09d9 against main 89cca6448a (2026-12-23)
+
+Logs: `<storage>/perf/world-store-1221/perf168/run8` (ours, with `map.var` and from the seed's text) and `main1` (the same five on main). FAIL, FAILED CHECK, ERROR and summary lines compared with paths, node numbers and timings normalised.
+
+| Check | main | ours, `map.var` | ours, seed text | Lines red only on ours |
+|---|---|---|---|---|
+| buildings | red | red | red | none |
+| local_spaces | red | red | red | `the map: beside differs from the grid for 99204 rooms, first 0` (both ways) |
+| overlay_keys | red | red | red | none |
+| room_entrances | green | red | red | 6 x `At 10140 (side door) the window holds space:<name>, which no room it holds wants` (darkbottom-ravine, dirty-hollow, mossy-den, pitch-black-squalor, a-deep-hole, dark-hole; both ways) |
+| small_town | red | red | red | none |
+
+The engine error `index_count >= index_array_len` in local_spaces shows 3 times fewer in the `map.var` run than on main, and as often as on main in the text run.
+
+Heap, peak and map stage, two runs each (`main1/measure*.log` with `rt_measure_old.gd`, `run8/*measure*.log` with `rt_measure.gd`; 30,057 rooms):
+
+| | map stage ms | heap MB | peak MB |
+|---|---|---|---|
+| before (main) | 497 / 525 | 375.9 / 375.9 | 400.2 / 398.5 |
+| after, `map.var` | 264 / 197 | 48.1 / 48.1 | 73.1 / 73.1 |
+| after, seed text (checkout before a bake) | 1545 / 1514 | 49.9 / 49.9 | 210.9 / 210.9 |
+
+Terrain of every room: 31.6 / 30.3 ms before, 3.6 / 3.7 after (`map.var`). Every exit: 172.9 / 174.3 ms before asked by id, 49.5 / 50.8 after asked by number, so not the same question.
+
 ## Handoff / resume
 
 Updated: 2026-12-22
