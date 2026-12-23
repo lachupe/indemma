@@ -887,6 +887,26 @@ def open_way_out(w, rid, side, neighbours, result):
     return way_out(w, rid, side, neighbours) and not gate_named(w, rid, side, neighbours)
 
 
+FLIGHTS = ("stairs", "winding", "slope")
+
+
+def flight_beside(w, rid, neighbours):
+    found = False
+    for other in neighbours:
+        if not w.catalogue.drawn(other) or not (p.is_indoor(w, rid) and p.is_indoor(w, other)):
+            continue
+        for mine, theirs in ((rid, other), (other, rid)):
+            for direction in ("up", "down"):
+                entry = w.catalogue.exits_of(mine).get(direction, {})
+                if theirs not in entry.get("outgoing", ()) or not p.visible_exit(entry):
+                    continue
+                if "DOOR" in entry.get("flags", ()):
+                    return False
+                said = (w.layout.of(mine).get("ways") or {}).get(direction) or {}
+                found = found or said.get("kind") in FLIGHTS
+    return found
+
+
 def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     c, layout = w.catalogue, w.layout
     neighbours = across if across is not None else layout.beside(rid, side)
@@ -925,6 +945,8 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
         if other.get("town_edge", False):
             result["town_edge"] = True
         sea_across = sea_across or bool(other.get("sea", False))
+    if not result["door"] and result["kind"] != "none" and flight_beside(w, rid, neighbours):
+        result["opening"] = True
     closed = not result["opening"] and not result["door"]
     if closed and hand_none(w, rid, side, neighbours):
         result.update({"kind": "none", "unstated": False, "open_by": "hand"})
