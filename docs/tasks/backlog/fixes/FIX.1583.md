@@ -17,7 +17,7 @@ assignment: {"session": "10891b12-1c87-4741-ab79-29a7d9ac4a96", "name": "FIX.146
 requests: []
 dropped_requests: ["FIX.1131"]
 implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466"]
-review: {"reviewer": "fresh indemma-reviewer", "model": "opus", "day": "2026-12-23", "sha": "5a1699d21bfb", "verdict": "land", "check": ["room_around_smoke", "room_entrances_smoke"], "source": "reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, three rounds", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
+review: {"reviewer": "fresh indemma-reviewer", "model": "opus", "day": "2026-12-23", "sha": "afdae6206c13", "verdict": "land", "check": ["room_around_smoke", "room_entrances_smoke"], "source": "reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, four rounds", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
 ---
 
 # FIX.1583 — The room print leaves out what the window draws round a room, so a baked change there reads as unchanged
@@ -117,4 +117,15 @@ FIX.1131 is only quoted as the case that showed the gap; this is a tool fix with
 - verdict: land
 - check: room_around_smoke, room_entrances_smoke
 - source: reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, three rounds
+- recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
+
+## Independent review 2026-12-23 · afdae6206c13 · fresh indemma-reviewer
+
+- reviewer: fresh indemma-reviewer
+- model: opus
+- day: 2026-12-23
+- sha: afdae6206c13
+- verdict: land
+- check: room_around_smoke, room_entrances_smoke
+- source: reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, four rounds
 - recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
