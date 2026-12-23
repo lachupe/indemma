@@ -161,6 +161,8 @@ swept, with knobs on the ridge and curled verge feet). Foot and lift together ar
 `shape` and run `python3 -m tools.house_lab.elven_roofs`; to compare first, add `--shape slender --out FILE`.
 `tools/house_lab/block_roof.py` plans a block of any outline: the longest runs of cells carry the ridges, a run that ends on another joins it, runs side by side share a
 gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most.
+Each strip's row says where it lies in its whole slope (`fall`: the heights of eave and ridge, the length already run from the ridge, the way to a valley), so the tile courses and the weathering run on over the bends.
+The white tile is a pale, weathered silver-grey with courses of 0.2 m (`white_tile` in `data/house_kit/materials.json`).
 Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.
 Only rooms with nothing above them get a roof; a room under another storey has none, whatever place that storey belongs to: the baked buildings say so (`capped`, `over`).
 A lower roof whose gable would stand in an upper storey's wall ends there. An eave or a gable ends on the wall where its tiles would come up through the floor of a higher room beside it.

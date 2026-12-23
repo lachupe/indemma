@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass
 from itertools import pairwise
@@ -14,6 +15,7 @@ CORNER_YAW = {("east", "south"): 0.0, ("east", "north"): 90.0, ("north", "west")
 STEPS = (0.0, 0.18, 0.36, 0.53, 0.68, 0.8, 0.9, 1.0)
 RUN = 2.0
 ROUND = 4
+VALLEY = 2.0
 NEAR = 0.01
 
 
@@ -180,6 +182,8 @@ class Rows:
         self.run = set(cover.ridge) | set(cover.gables)
         self.half = cover.half
         self.breaks = [s * self.half for s in STEPS]
+        spots = [(t, self.height(t)) for t in self.breaks]
+        self.runs = [0.0, *itertools.accumulate(math.dist(a, b) for a, b in pairwise(spots))]
         self.rows: list[dict] = []
 
     def height(self, t: float) -> float:
@@ -251,11 +255,22 @@ class Rows:
                 (left, a, b), (right, c, d) = pieces
                 polys = [[self.point(fall, left, a[1], t0), self.point(fall, right, c[1], t0),
                           self.point(fall, right, d[1], t1), self.point(fall, left, b[1], t1)]]
+                valleys = [""]
             else:
                 polys = [[self.point(fall, half, a[0], t0), self.point(fall, half, a[1], t0),
                           self.point(fall, half, b[1], t1), self.point(fall, half, b[0], t1)] for half, a, b in pieces]
-            for n, poly in enumerate(polys):
+                valleys = [half if fall in self.run and half in self.run else "" for half, _a, _b in pieces]
+            for n, (poly, valley) in enumerate(zip(polys, valleys, strict=True)):
                 self.sheet(f"{fall}-{i}-{n}", fall, poly, t0, t1)
+                if self.rows and self.rows[-1]["key"] == f"roof/{fall}-{i}-{n}":
+                    self.rows[-1]["fall"] = self.fall_of(fall, valley, self.rows[-1]["origin"], self.runs[i])
+
+    def fall_of(self, fall: str, valley: str, origin: list[float], run: float) -> dict:
+        said = {"eave": round(self.height(self.far(fall)) - origin[1], ROUND), "ridge": round(self.height(0.0) - origin[1], ROUND), "run": round(run, ROUND)}
+        if valley:
+            x, z = ((a - b) / math.sqrt(2.0) for a, b in zip(SIDES[fall], SIDES[valley], strict=True))
+            said["valley"] = [round(v, ROUND) for v in (VALLEY + x * origin[0] + z * origin[2], x, z)]
+        return said
 
     def plane(self, fall: str, t0: float, h0: float, t1: float, h1: float) -> tuple[float, float, float]:
         tan = (h1 - h0) / (t1 - t0)

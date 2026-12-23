@@ -37,7 +37,7 @@
       "gable": {"material": "white_plaster", "colour": "f0ede6"}
     },
     "white_tile": {
-      "covering": {"material": "white_tile", "colour": "ece8df"},
+      "covering": {"material": "white_tile", "colour": "dcdedb"},
       "trim": {"material": "carved_wood", "colour": "e4dfd2"},
       "gable": {"material": "white_plaster", "colour": "f0ede6"}
     }

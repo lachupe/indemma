@@ -429,6 +429,21 @@ class LegendHomes(unittest.TestCase):
             for along, up, high in look["lights"]:
                 self.assertLess(own.wall_top + up + high / 2, own.height(math.fabs(along) + look["sizes"]["gable_light"][0] / 2, CELL_UNITS / 2) - own.thick, (rise, along))
 
+    def test_a_slope_counts_its_courses_and_its_weather_over_the_whole_fall(self):
+        for form in self.said["forms"]:
+            planes = [row for row in self.plan({"1": home(0, 0, form=form)})["1"]["placements"] if row["part"] == "roof_plane"]
+            slopes = {}
+            for row in planes:
+                slopes.setdefault((row["key"].split("/")[1].split("-")[0]), []).append(row)
+            self.assertEqual(any("valley" in row["fall"] for row in planes), form == "wing")
+            for rows in slopes.values():
+                self.assertEqual(len({(round(row["origin"][1] + row["fall"]["eave"], 3), round(row["origin"][1] + row["fall"]["ridge"], 3)) for row in rows}), 1)
+                steps = {int(row["key"].split("-")[1]): row for row in rows}
+                for i, row in steps.items():
+                    self.assertGreaterEqual(max(p[1] for p in row["points"]), row["fall"]["eave"])
+                    if i + 1 in steps:
+                        self.assertGreater(steps[i + 1]["fall"]["run"], row["fall"]["run"])
+
     def test_two_homes_wall_to_wall_share_a_ridge_or_close_their_ends(self):
         roofs = self.plan({"1": home(0, 0), "2": home(1, 0)})
         self.assertEqual((roofs["1"]["beside"], roofs["2"]["beside"]), ({"east": "2"}, {"west": "1"}))
