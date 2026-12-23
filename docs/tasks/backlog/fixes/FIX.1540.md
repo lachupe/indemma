@@ -61,3 +61,7 @@ CONFIRMED 2026-12-23 by the probe, run at ca0eda53cd (camera_controller.gd is th
 ## Note 2026-12-23
 
 Not begun here; the UX & UI track's landings are done (main 53801977dd), so nothing is in flight that touches the camera.
+
+## Note 2026-12-23
+
+The user, 2026-12-23: 'I don't know, i do not want another a zoom limit in outer world. Instance zoom limit was there an is ok.' So: the 400 in restore_view() goes, nothing replaces it; the open world keeps only the limit play already has (12000 or 2.5 times the map), instances keep theirs (FIX.15).
