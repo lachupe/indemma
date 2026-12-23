@@ -353,14 +353,18 @@ func late_pictures() -> void:
 	check(forced.picture.settled and forced.picture.found, "a room forced to finish still gets its picture")
 	check_eq(forced.digest, FloorNumbers.digest(numbers), "computed once, on a worker")
 	var gone := FloorPictureJob.new(numbers, shelf, FloorPicture.new())
-	var short_lived := ShaderMaterial.new()
-	gone.picture.attach(short_lived)
+	var kept: WeakRef = attach_and_free(gone.picture)
+	check(kept.get_ref() == null, "the picture does not keep its room's material alive")
 	plans.late_picture(gone)
-	short_lived = null
 	plans.finish_all()
 	check(not gone.picture.settled, "a room freed before its picture is there takes none")
 	check(plans.late.is_empty() and plans.late_dropped >= 1, "and its job is dropped")
 	view.free()
+
+func attach_and_free(picture: FloorPicture) -> WeakRef:
+	var material := ShaderMaterial.new()
+	picture.attach(material)
+	return weakref(material)
 
 func numbers_cost() -> void:
 	var rooms: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "5": "SHALLOW", "7": "FOREST", "8": "HILLS"}
