@@ -1,21 +1,20 @@
 ---
 id: "FIX.1477"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Laptop Stabilization"
+owner: "unassigned"
 verification: {"scenario": "A hidden read that waited its turn is answered"}
 topic_plan: "self"
 fast_check: "quiet_read_smoke"
 deep_check: "landing gate"
 implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "FIX.1477, 1520: lost hidden reads, quaff and draw", "Laptop Stabilization"]
-stage: "handed-over"
-branch: "fix/1477-hidden-reads-1223@40486f6a32"
-worktree: "mume3d"
-stage_note: "PLEASE LAND sent; also in the bundle land/small-fixes-1223"
-assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1477-hidden-reads-1223@40486f6a32", "started": "2026-12-23T20:09:07Z"}
+landed: "40486f6a32d0 2026-12-23"
+landed_work: "40486f6a32d0"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A hidden read that waited its turn is answered"
 ---
 
 # FIX.1477 — A hidden read that waited its turn is refused by the core as not idle and lost, the player's Refresh skills too

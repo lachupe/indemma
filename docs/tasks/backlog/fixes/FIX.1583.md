@@ -1,24 +1,24 @@
 ---
 id: "FIX.1583"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Landed tickets wrongly reopened by the room check"
+owner: "unassigned"
 verification: {"test": "room_around_smoke"}
 topic_plan: "self"
 fast_check: "tests/room_around_smoke.gd,tests/room_entrances_smoke.gd"
 deep_check: "none"
 requests: []
 dropped_requests: ["FIX.1131"]
-review: {"reviewer": "fresh indemma-reviewer", "model": "opus", "day": "2026-12-23", "sha": "afdae6206c13", "verdict": "land", "check": ["room_around_smoke", "room_entrances_smoke"], "source": "reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, four rounds", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
 implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466", "Landed tickets wrongly reopened by the room check"]
-stage: "handed-over"
-branch: "fix/print-room-surround-1223"
-worktree: "cool-mccarthy-658afc"
-stage_note: "Branch fix/print-room-surround-1223 @ afdae6206c; reviewed LAND; landing gate passed on arch (5 of 5 tests, 9 Python modules). No bake needed."
-assignment: {"session": "10891b12-1c87-4741-ab79-29a7d9ac4a96", "name": "Landed tickets wrongly reopened by the room check", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cool-mccarthy-658afc", "branch": "fix/print-room-surround-1223", "started": "2026-12-23T18:39:15Z"}
+landed: "f1aa9ba769a0 2026-12-23"
+landed_work: "afdae6206c13"
+review: {"reviewer": "fresh indemma-reviewer", "model": "opus", "day": "2026-12-23", "sha": "afdae6206c13", "verdict": "land", "check": ["room_around_smoke", "room_entrances_smoke"], "source": "reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, four rounds", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96", "landed": "f1aa9ba769a0 2026-12-23"}
+proven: "76182e72ec91 2026-12-23 room_around_smoke,room_entrances_smoke"
+proof_landing: "f1aa9ba769a0 2026-12-23"
+closed: "2026-12-23"
 ---
 
 # FIX.1583 — The room print leaves out what the window draws round a room, so a baked change there reads as unchanged

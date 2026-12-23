@@ -1,18 +1,17 @@
 ---
 id: "FIX.637"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "FIX.637, 638: twilight, stray lines in the sky"
-review: {"reviewer": "independent reviewer agent (opus)", "model": "opus", "day": "2026-12-23", "sha": "cada5a351b6f", "verdict": "land", "check": ["twilight_light_smoke"], "remaining": "pictures at 2434 and 3373 at hours 5.2 and 19.2; the lit horizon on the sun's side at 5.2 (it lifts evenly), unless the user's 'Add blue hour' replaces that line", "source": "reviewer agent's report of 2026-12-23, first HOLD at bb212dadbf mended; summary in the ticket's notes", "topic": {}, "recorded_by": "fd712138-7c73-4c6f-90d3-3db67da0901c"}
+owner: "unassigned"
 implementers: ["FIX.637, 638: twilight, stray lines in the sky", "Fix 637 twilight", "fd712138-7c73-4c6f-90d3-3db67da0901c"]
-stage: "handed-over"
-branch: "fix/637-twilight-1223@cada5a351b"
-worktree: "hungry-cray-27da40"
-stage_note: "ready for the coordinator: landing gate passed on arch, review LAND; pictures asked for after the landing"
-assignment: {"session": "fd712138-7c73-4c6f-90d3-3db67da0901c", "name": "FIX.637, 638: twilight, stray lines in the sky", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "hungry-cray-27da40", "branch": "fix/637-twilight-1223@cada5a351b", "started": "2026-12-23T19:36:24Z"}
+landed: "cada5a351b6f 2026-12-23"
+landed_work: "cada5a351b6f"
+review: {"reviewer": "independent reviewer agent (opus)", "model": "opus", "day": "2026-12-23", "sha": "cada5a351b6f", "verdict": "land", "check": ["twilight_light_smoke"], "remaining": "pictures at 2434 and 3373 at hours 5.2 and 19.2; the lit horizon on the sun's side at 5.2 (it lifts evenly), unless the user's 'Add blue hour' replaces that line", "source": "reviewer agent's report of 2026-12-23, first HOLD at bb212dadbf mended; summary in the ticket's notes", "topic": {}, "recorded_by": "fd712138-7c73-4c6f-90d3-3db67da0901c", "landed": "cada5a351b6f 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures at 2434 and 3373 at hours 5.2 and 19.2; the lit horizon on the sun's side at 5.2 (it lifts evenly), unless the user's 'Add blue hour' replaces that line"
 ---
 
 # FIX.637 — No twilight: dawn (hour 5.2) and dusk (19.2) look like full night
