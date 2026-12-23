@@ -103,7 +103,7 @@ func one_stair(kit: String, side: int, gap: float) -> void:
 	var flight: BedStair.Flight = flights[0]
 	var count: int = BedStair.steps_of(flight)
 	var rise: float = gap / count
-	var mesh: ArrayMesh = BedStair.mesh_of(kit, flight)
+	var mesh: Mesh = BedStair.mesh_of(kit, flight)
 	var box: AABB = mesh.get_aabb()
 	var faces: TriangleMesh = GpuReadback.triangles(mesh)
 	if side == 0:

@@ -7,8 +7,6 @@ const LEAST_GAP: float = ReliefMaths.RAMP_REACH * 0.5
 const COURSE_STEPS: int = 3
 const CHEEK_BLOCK: float = 1.25
 
-static var _meshes: Dictionary[String, ArrayMesh] = {}
-
 class Flight:
 	extends RefCounted
 
@@ -76,9 +74,9 @@ static func steps_of(flight: Flight) -> int:
 	var count: int = KitStair.steps(flight.gap, flight.reach)
 	return count if count > 0 else floori(flight.reach / KitStair.number("in_rooms", "least_tread") + 0.001)
 
-static func mesh_of(kit: String, flight: Flight) -> ArrayMesh:
-	var key: String = "%s|%.3f|%.3f|%.3f" % [kit, flight.gap, flight.reach, flight.wide]
-	return ModelMeshes.keep(_meshes, key, func() -> ArrayMesh: return laid(KitStair.step_of(kit), flight))
+static func mesh_of(kit: String, flight: Flight) -> Mesh:
+	var key: String = "bed_stair|%s|%.3f|%.3f|%.3f" % [kit, flight.gap, flight.reach, flight.wide]
+	return ModelMeshes.of(key, func() -> Mesh: return laid(KitStair.step_of(kit), flight))
 
 static func laid(part: Mesh, flight: Flight) -> ArrayMesh:
 	var tool := SurfaceTool.new()
