@@ -190,7 +190,7 @@ def ramp_row(layout, rid, side, other, ends, heights):
 
 def side_code(view, layout, rid, side, other, heights):
     own = built_floor.built(view, rid)
-    if not own and not (other and built_floor.built(view, other)) or all(abs(height) <= 0.0001 for height in heights):
+    if (not own and not (other and built_floor.built(view, other))) or all(abs(height) <= 0.0001 for height in heights):
         return side
     ramped = own and heights[0] > 0.0 and er.joined_across(view.rooms, rid, side, other) and not concealed(view, layout, rid, side, other)
     return side + rm.STRAIGHT_CODE + (rm.RAMP_CODE if ramped else 0)
