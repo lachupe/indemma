@@ -1,0 +1,620 @@
+"""The inventory of everything generated (FEAT.746, ADR 0540): what each made model shows, its one state and what uses it,
+worked out from the records that own those facts, never kept as a list of its own.
+
+    tools/assets.py made    inventory (a): every generation job and picture, one state each
+    tools/assets.py used    inventory (b): every model file the game uses, and what draws it
+    tools/assets.py find    the search over both
+
+Where each fact comes from:
+  the jobs         keep/meshy, keep/tripo, keep/tripo-studio, keep/hi3d (scan_keep()): a folder with a tasks.jsonl or a model;
+                   a Tripo Studio batch with a finished/ folder counts each GLB in it
+  what it shows    the thing record's model row (`shows`, `names`, tools/thingsdb/core.py) or a piece's `what`
+                   (data/props/imported_pieces.json)
+  its files        the record's `installed`, a kit catalogue's `source_file` (data/props/meshy_kits), the texture tiers' `source`
+                   (data/character_texture_tiers.json), a provenance file row's `source`
+  used or not      the asset census (tools/asset_census.py): `used` is a chain from the game's code or data to the file
+  which mobs       data/mobs/made_for.json, a hand entry of mobs.json or notables.json, or the archetype pool that picks it
+  pictures         data/images/library.json, the picture files of keep/images and of the Tripo Studio batches
+
+States (one each, the first that holds):
+  used             a file made from it is reached by the game
+  installed        a file made from it is in the library or the release, and nothing draws it
+  rejected         the record rejects it, it lies in a rejected/ folder, or no model came back
+  earlier          the record names a better take (`take_of`), or another take of the same record is the installed one
+  kept             recorded, good or not judged, never installed
+  picture          a picture no model was made from
+  unrecorded       no record names it
+"""
+from __future__ import annotations
+
+import collections
+import glob
+import hashlib
+import json
+import os
+import re
+import subprocess
+
+from bake.shared import paths
+from thingsdb import core
+
+STORES = ("meshy", "tripo", "tripo-studio", "hi3d")
+STATES = ("used", "installed", "kept", "earlier", "rejected", "picture", "unrecorded")
+STATE_WORDS = {"used": "used in the game", "installed": "installed, drawn by nothing", "kept": "kept, not installed",
+               "earlier": "earlier take or duplicate", "rejected": "rejected or broken", "picture": "picture, never a model",
+               "unrecorded": "unrecorded"}
+MODEL_FILES = (".glb", ".gltf", ".fbx", ".obj")
+JOB_FILES = (*MODEL_FILES, ".zip")
+PICTURE_FILES = (".png", ".jpg", ".jpeg", ".webp")
+PICTURE_STEPS = {"image", "image2image"}
+NOT_JOBS = {"rejected", "tools", "scripts", "raw", "finished", "superseded", "pictures", "installed"}
+BODIES = ("assets/creatures/meshy/", "assets/creatures/tripo/")
+RES = "res://"
+PIECES = "data/props/imported_pieces.json"
+KITS = "data/props/meshy_kits/*.json"
+TIERS = "data/character_texture_tiers.json"
+PROVENANCE = "data/asset-provenance.json"
+LIBRARY = "data/images/library.json"
+CATALOGUE = "data/creature_catalogue.json"
+MADE_FOR = "data/mobs/made_for.json"
+MOBS = "data/mobs/mobs.json"
+NOTABLES = "data/mobs/notables.json"
+
+
+def read(root, rel, default=None):
+    try:
+        with open(os.path.join(root, rel), encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return {} if default is None else default
+
+
+def bare(path):
+    return path[len(RES):] if path.startswith(RES) else path
+
+
+def is_body(asset):
+    return asset.startswith(BODIES) and asset.endswith(MODEL_FILES) and "/low/" not in asset
+
+
+
+def tasks_of(folder):
+    out = []
+    try:
+        with open(os.path.join(folder, "tasks.jsonl"), encoding="utf-8") as handle:
+            for line in handle:
+                try:
+                    out.append(json.loads(line))
+                except ValueError:
+                    continue
+    except OSError:
+        pass
+    return out
+
+
+def files_under(folder):
+    return [os.path.join(where, name) for where, _dirs, names in os.walk(folder) for name in names]
+
+
+def job_row(keep, store, path):
+    whole = os.path.join(keep, path)
+    single = os.path.isfile(whole)
+    names = [whole] if single else files_under(whole)
+    tasks = [] if single else tasks_of(whole)
+    steps = {str(t.get("step")) for t in tasks}
+    models = [n for n in names if n.lower().endswith(JOB_FILES)]
+    if not models and (not steps or steps <= PICTURE_STEPS):
+        return None
+    pictures = sorted(os.path.relpath(n, keep) for n in names if n.lower().endswith(PICTURE_FILES))
+    sent = [str(v) for t in tasks for v in (t.get("sent") or {}).values() if isinstance(v, str) and v.lower().endswith(PICTURE_FILES)]
+    words = " ".join(str((t.get("sent") or {}).get(k, "")) for t in tasks for k in ("prompt", "texture_prompt"))
+    return {"source": path, "tool": "meshy-page" if store == "meshy" and not tasks else store, "models": len(models),
+            "pictures": pictures, "tasks": [str(t.get("id") or t.get("task_id")) for t in tasks if t.get("id") or t.get("task_id")],
+            "at": str(tasks[0].get("at", ""))[:10] if tasks else "", "sent": sent, "words": words.strip()}
+
+
+def job_folders(folder):
+    """The job folders under one folder of a store: itself when it holds a job, else those below that do, else itself."""
+    def holds(names):
+        return "tasks.jsonl" in names or "model.glb" in names
+    if holds(os.listdir(folder)):
+        return [folder]
+    return sorted(where for where, _dirs, names in os.walk(folder) if holds(names)) or [folder]
+
+
+def scan_keep(keep):
+    """[job row] of every generation job in keep/, by source path."""
+    found = []
+    for store in STORES:
+        top = os.path.join(keep, store)
+        for name in sorted(os.listdir(top)) if os.path.isdir(top) else ():
+            folder = os.path.join(top, name)
+            if not os.path.isdir(folder) or name == "tools":
+                continue
+            if store != "tripo-studio":
+                found += [(store, f) for f in job_folders(folder)]
+            elif os.path.isdir(os.path.join(folder, "finished")):
+                found += [(store, f) for f in sorted(glob.glob(os.path.join(glob.escape(folder), "finished", "*.glb")))]
+            else:
+                found += [(store, os.path.join(folder, n)) for n in sorted(os.listdir(folder))
+                          if os.path.isdir(os.path.join(folder, n)) and n not in NOT_JOBS and not n.startswith("_")]
+    rows = (job_row(keep, store, os.path.relpath(path, keep)) for store, path in found)
+    return [r for r in rows if r]
+
+
+
+class Links:
+    """What the committed records say of each source path and each installed file."""
+
+    def __init__(self, root, sources, tasks):
+        self.root = root
+        self.sources = set(sources)
+        self.tasks = tasks
+        self.rows = collections.defaultdict(list)
+        self.assets = collections.defaultdict(set)
+        self.asset_rows = {}
+        self.asset_source = {}
+        self.named = collections.defaultdict(set)
+        self.pieces = read(root, PIECES).get("pieces", {})
+        self.piece_of = {bare(str(p.get("path", ""))): key for key, p in self.pieces.items()}
+        self.records = core.records(root=os.path.join(root, "data", "things"))
+        self.read_records()
+        self.read_kits()
+        self.read_tiers()
+        self.read_provenance()
+
+    def resolve(self, ref):
+        """The job a record's `job`, `source` or file path means: the path itself or the nearest folder above it that is one."""
+        ref = re.sub(r"^(keep|storage)/", "", str(ref or "").strip().strip("/"))
+        if not ref:
+            return None
+        if not self.sources:
+            return ref if ref.startswith(tuple(s + "/" for s in STORES)) else None
+        for start in (ref, *(store + "/" + ref for store in STORES)):
+            path = start
+            while "/" in path:
+                if path in self.sources:
+                    return path
+                path = os.path.dirname(path)
+        return None
+
+    def link(self, source, asset):
+        if source and asset:
+            self.assets[source].add(asset)
+            self.asset_source.setdefault(asset, source)
+
+    def read_records(self):
+        for tid, record in self.records.items():
+            for row in record.get("models", []):
+                installed = row.get("installed") if isinstance(row.get("installed"), dict) else {}
+                asset = bare(str(installed.get("asset") or installed.get("path") or ""))
+                source = self.resolve(row.get("source")) or self.tasks.get(str(row.get("task"))) or self.resolve(row.get("job"))
+                if asset:
+                    self.asset_rows[asset] = (tid, row)
+                if source:
+                    self.rows[source].append((tid, row))
+                    self.link(source, asset)
+            for job in record.get("jobs", []):
+                source = self.tasks.get(str(job.get("task"))) or self.resolve(job.get("job"))
+                if source:
+                    self.named[source].add(tid)
+
+    def read_kits(self):
+        for path in sorted(glob.glob(os.path.join(self.root, KITS))):
+            kit = read(self.root, os.path.relpath(path, self.root))
+            for item in (kit.get("items") or {}).values():
+                where = item.get("source_file") or kit.get("source_file")
+                source = self.resolve(where.get("path") if isinstance(where, dict) else where)
+                piece = self.pieces.get(kit.get("piece_prefix", "") + str(item.get("piece", "")))
+                if source:
+                    self.named[source].add("kit:" + str(kit.get("kit", "")))
+                    self.link(source, bare(str((piece or {}).get("path", ""))))
+
+    def read_tiers(self):
+        for model, body in read(self.root, TIERS).get("bodies", {}).items():
+            self.link(self.resolve(body.get("source")), bare(model))
+
+    def read_provenance(self):
+        for pack in read(self.root, PROVENANCE).get("packs", []):
+            for row in pack.get("files", []):
+                asset = str(row.get("path", ""))
+                if asset.endswith(MODEL_FILES) and "texture_variants" not in asset and asset not in self.asset_source:
+                    self.link(self.tasks.get(str(row.get("task_id"))) or self.resolve(row.get("source")), asset)
+
+
+
+def git_line(root, *args):
+    try:
+        return subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def stamp_of(root):
+    import asset_census
+    listed = asset_census.default_asset_list()
+    changed = git_line(root, "diff", "HEAD", "--", "data", "src", "bake", "scenes", ":!data/things")
+    parts = [git_line(root, "rev-parse", "HEAD:data", "HEAD:src", "HEAD:bake", "HEAD:scenes"), changed,
+             str(os.path.getmtime(listed)) if os.path.exists(listed) else ""]
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()
+
+
+def census_uses(root):
+    """({model file: (census status, reason)}, "") of the library's models, kept beside the scratch files until the data or the
+    code changes; ({}, why not) without a store checkout or the asset list a verdict needs."""
+    import asset_census
+    kept = os.path.join(paths.storage(), "tmp", "made-inventory", "uses-%s.json" % os.path.basename(root))
+    stamp = stamp_of(root)
+    old = read("", kept)
+    if old.get("stamp") == stamp:
+        return {k: tuple(v) for k, v in old["files"].items()}, ""
+    lacking = asset_census.missing_manifests(root)
+    listed = asset_census.default_asset_list()
+    if lacking is None or lacking:
+        return {}, "no store checkout with the packs data/store.json names (tools/store.sh pull)"
+    if not os.path.exists(listed):
+        return {}, "no asset list on this machine (tools/asset_list.py build)"
+    packs, world, not_in = asset_census.store_packs()
+    rows, _notes = asset_census.census_of(root, packs, world, not_in, asset_list=asset_census.json_of(listed),
+                                          library=asset_census.library_files(root))
+    files = {rel: (row["status"], str(row.get("reason") or "")) for rel, row in rows.items()
+             if rel.endswith((*MODEL_FILES, ".tscn")) and "texture_variants" not in rel}
+    os.makedirs(os.path.dirname(kept), exist_ok=True)
+    with open(kept + ".new", "w", encoding="utf-8") as handle:
+        json.dump({"stamp": stamp, "files": files}, handle)
+    os.replace(kept + ".new", kept)
+    return files, ""
+
+
+class Drawn:
+    """Which mobs a creature body is drawn for."""
+
+    def __init__(self, root):
+        self.bound = collections.defaultdict(list)
+        taken = set()
+        for row in read(root, MADE_FOR).get("bindings", []):
+            asset = bare(row["model"])
+            self.bound[asset] += row.get("mobs", []) + ["notable " + n for n in row.get("notables", [])]
+            taken.update(row.get("mobs", []))
+        mobs = read(root, MOBS).get("mobs", {})
+        for key, mob in mobs.items():
+            hand = mob.get("model") if isinstance(mob.get("model"), dict) else {}
+            if hand.get("model"):
+                self.bound[bare(hand["model"])].append(key)
+                taken.add(key)
+        for key, notable in read(root, NOTABLES).get("notables", {}).items():
+            for model in notable.get("models") or []:
+                self.bound[bare(model)].append("notable " + key)
+        self.free = {key: (set(re.findall(r"[a-z'-]+", key.lower())), (mob.get("model") or {}).get("archetype") if isinstance(mob.get("model"), dict) else "")
+                     for key, mob in mobs.items() if key not in taken}
+        self.archetypes = read(root, CATALOGUE).get("archetypes", {})
+
+    def pool(self, name):
+        entry = self.archetypes.get(name) or {}
+        words = {str(w).lower() for k in ("names", "plain_names", "weak_names") for w in entry.get(k, [])}
+        return sorted(key for key, (said, kind) in self.free.items() if kind == name or (not kind and words & said))
+
+    def of(self, asset, reason=""):
+        """(mobs bound to the body, the pool that may pick it, that pool's mobs)."""
+        pool = re.search(r"archetype '([^']+)'", reason)
+        return sorted(set(self.bound.get(asset, []))), pool.group(1) if pool else "", self.pool(pool.group(1)) if pool else []
+
+
+
+def tool_of(asset):
+    if asset.startswith("assets/creatures/tripo/") or "/tripo" in asset or "_Tripo" in asset:
+        return "tripo-studio"
+    if "/hi3d" in asset:
+        return "hi3d"
+    return "meshy" if "/meshy" in asset or "_Meshy" in asset else ""
+
+
+def state_of(entry, uses):
+    """The one state of an entry: STATES, the first that holds."""
+    if any(uses.get(a, ("",))[0] == "used" for a in entry["files"]):
+        return "used"
+    if entry["files"]:
+        return "installed"
+    rows = [row for _tid, row in entry["rows"]]
+    if "/rejected/" in entry["source"] or entry["models"] == 0 or (rows and all(r.get("verdict") == "rejected" for r in rows)):
+        return "rejected"
+    if any(r.get("take_of") for r in rows) or entry["replaced"]:
+        return "earlier"
+    return "kept" if entry["record"] else "unrecorded"
+
+
+def described(entry, links):
+    """Fills what the entry shows, its search names and its picture from the first record that says so."""
+    rows = [links.asset_rows[a] for a in entry["files"] if a in links.asset_rows] + entry["rows"]
+    pieces = [links.pieces[links.piece_of[a]] for a in entry["files"] if a in links.piece_of]
+    for tid, row in rows:
+        entry["record"] = entry["record"] or tid
+        for key in ("shows", "names", "picture", "why"):
+            entry[key] = entry[key] or row.get(key) or entry[key]
+    whats = list(dict.fromkeys(str(p.get("what", "")) for p in pieces if p.get("what")))
+    entry["shows"] = entry["shows"] or "; ".join(whats)
+    entry["pieces"] = sorted(links.piece_of[a] for a in entry["files"] if a in links.piece_of)
+    entry["piece_picture"] = next((p["picture"] for p in pieces if p.get("picture")), "")
+    return entry
+
+
+def entry_of(source, tool, models=1):
+    return {"source": source, "tool": tool, "models": models, "files": [], "rows": [], "record": "", "replaced": False, "shows": "",
+            "names": [], "picture": "", "why": "", "pictures": [], "tasks": [], "at": "", "sent": [], "words": "", "library": []}
+
+
+def model_entries(root, keep, uses):
+    """One entry per job, and one per installed generated model whose job no record names."""
+    jobs = scan_keep(keep) if keep else []
+    links = Links(root, [j["source"] for j in jobs], {t: j["source"] for j in jobs for t in j["tasks"]})
+    installed = {tid for tid, r in links.records.items() if any(m.get("installed") for m in r.get("models", []))}
+    out = []
+    for job in jobs:
+        entry = {**entry_of(job["source"], job["tool"]), **job}
+        entry["rows"] = links.rows.get(job["source"], [])
+        entry["files"] = sorted(links.assets.get(job["source"], ()))
+        named = {tid for tid, _row in entry["rows"]} | links.named.get(job["source"], set())
+        entry["record"] = next(iter(sorted(named)), "")
+        entry["replaced"] = bool(named & installed)
+        out.append(described(entry, links))
+    linked = {a for e in out for a in e["files"]}
+    loose = {a for a in (*uses, *links.asset_rows, *links.piece_of) if a.endswith(MODEL_FILES) and tool_of(a) and "/low/" not in a}
+    for asset in sorted(loose - linked):
+        if uses and asset not in uses:
+            continue
+        entry = entry_of(links.asset_source.get(asset, ""), tool_of(asset))
+        entry["files"] = [asset]
+        out.append(described(entry, links))
+    drawn = Drawn(root)
+    for entry in out:
+        entry["state"] = state_of(entry, uses)
+        entry["mobs"], entry["pool"], entry["pool_mobs"] = [], "", []
+        for asset in entry["files"]:
+            if is_body(asset):
+                mobs, pool, more = drawn.of(asset, uses.get(asset, ("", ""))[1])
+                entry["mobs"] += mobs
+                entry["pool"], entry["pool_mobs"] = entry["pool"] or pool, entry["pool_mobs"] or more
+    return out, links
+
+
+def picture_entries(root, keep, models, links):
+    """One entry per generated picture no model was made from, and the library's words added to the models made from the others."""
+    library = read(root, LIBRARY).get("images", [])
+    by_source = {e["source"]: e for e in models if e["source"]}
+    by_name = collections.defaultdict(set)
+    for e in models:
+        for sent in e["sent"]:
+            by_name[os.path.basename(sent)].add(e["source"])
+    recorded = collections.defaultdict(set)
+    for tid, record in links.records.items():
+        for picture in record.get("pictures", []):
+            if record.get("models") or record.get("jobs"):
+                recorded[str(picture.get("id"))].add(tid)
+    shown = {p["picture"]: key for key, p in links.pieces.items() if p.get("picture")}
+    parents = {str(p.get("id") if isinstance(p, dict) else p) for i in library for p in i.get("from", [])}
+    out, hashes = [], set()
+    for image in library:
+        pid = image["id"]
+        hashes.add(image.get("sha256"))
+        jobs = {links.resolve(u.get("job")) for u in image.get("used_by", []) if isinstance(u, dict)} | by_name.get(str(image.get("file")), set())
+        jobs = [by_source[j] for j in jobs if j in by_source]
+        for entry in jobs:
+            entry["library"].append(pid)
+            entry["words"] = " ".join([entry["words"], str(image.get("subject", "")), str(image.get("subject_prompt") or image.get("prompt", ""))]).strip()
+        if jobs or pid in recorded or image.get("used_by"):
+            continue
+        entry = {**entry_of("images/" + pid, "picture", 0), "record": "image:" + pid, "library": [pid], "shows": str(image.get("subject", "")),
+                 "words": str(image.get("subject_prompt") or image.get("prompt", "")), "at": str(image.get("made", "")),
+                 "why": str(image.get("verdict", "")), "mobs": [], "pool": "", "pool_mobs": [], "pieces": []}
+        entry["state"] = "used" if pid in shown else "rejected" if entry["why"].lower().startswith("rejected") else "earlier" if pid in parents else "picture"
+        if pid in shown:
+            entry["pieces"], entry["files"] = [shown[pid]], [bare(links.pieces[shown[pid]]["path"])]
+        out.append(entry)
+    for rel in loose_pictures(keep, {i["id"] for i in library}, hashes) if keep else ():
+        stem = os.path.splitext(os.path.basename(rel))[0]
+        batch = os.path.dirname(os.path.dirname(rel))
+        made = any(e["source"].startswith(batch + "/") and (stem + "-").startswith(os.path.splitext(os.path.basename(e["source"]))[0] + "-")
+                   for e in models if e["tool"] == "tripo-studio" and rel.startswith("tripo-studio/"))
+        if not made:
+            entry = {**entry_of(rel, "picture", 0), "picture": rel, "shows": re.sub(r"[-_]+", " ", stem), "mobs": [], "pool": "", "pool_mobs": [], "pieces": []}
+            entry["state"] = "rejected" if "/rejected/" in rel else "earlier" if "-take" in stem else "picture"
+            out.append(entry)
+    return out
+
+
+def loose_pictures(keep, ids, hashes):
+    """The picture files of keep/images the library does not name (by id or content), and the Tripo Studio batches' pictures."""
+    out, seen = [], set(hashes)
+    tops = [os.path.join(keep, "images"), *sorted(glob.glob(os.path.join(glob.escape(keep), "tripo-studio", "*", "pictures")))]
+    for top in tops:
+        for where, dirs, names in os.walk(top):
+            dirs[:] = sorted(d for d in dirs if d != ".thumbs")
+            for name in sorted(names):
+                whole = os.path.join(where, name)
+                rel = os.path.relpath(whole, keep)
+                if not name.lower().endswith(PICTURE_FILES) or os.path.splitext(rel)[0][len("images/"):] in ids:
+                    continue
+                with open(whole, "rb") as handle:
+                    digest = hashlib.sha256(handle.read()).hexdigest()
+                if digest not in seen:
+                    seen.add(digest)
+                    out.append(rel)
+    return out
+
+
+def keep_folder():
+    keep = paths.keep()
+    return keep if keep and os.path.isdir(os.path.join(keep, "meshy")) else ""
+
+
+def inventory(root, keep=None, uses=None):
+    """([entry], note): every generated thing this machine can see; `note` says what is missing here."""
+    keep = keep_folder() if keep is None else keep
+    note = ""
+    if uses is None:
+        uses, note = census_uses(root)
+    models, links = model_entries(root, keep, uses)
+    pictures = picture_entries(root, keep, models, links)
+    return models + pictures, note
+
+
+
+FIELDS = (("names", 8), ("shows", 5), ("mobs", 4), ("file", 3), ("pool", 2), ("words", 1))
+
+
+def fields_of(entry):
+    return {"names": " | ".join(entry["names"]), "shows": entry["shows"], "mobs": " | ".join(entry["mobs"]),
+            "file": " ".join([entry["source"], entry["record"], *entry["files"], *entry["pieces"]]),
+            "pool": " | ".join([entry["pool"], *entry["pool_mobs"]]), "words": entry["words"]}
+
+
+def spoken(text):
+    return re.sub(r"[_/.:-]+", " ", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)).lower()
+
+
+def score(entry, words):
+    """How well an entry answers the words: every word must stand whole (or in the plural) in one of its fields; 0 for no."""
+    fields = {k: spoken(v) for k, v in fields_of(entry).items()}
+    whole = " ".join(words)
+    total = 12 if whole in (n.lower() for n in entry["names"]) else 0
+    for word in words:
+        find = re.compile(r"\b%s(s|es)?\b" % re.escape(spoken(word)))
+        best = max((weight for name, weight in FIELDS if find.search(fields[name])), default=0)
+        if not best:
+            return 0
+        total += best
+    return total
+
+
+def search(entries, words, deep=False):
+    """The entries that answer the words, best first; those that only a prompt matches come only with `deep`."""
+    words = [w.lower() for w in words]
+    order = {s: n for n, s in enumerate(STATES)}
+    hits = [(score(e, words), e) for e in entries]
+    least = 1 if deep else len(words) + 1
+    return [e for s, e in sorted(((s, e) for s, e in hits if s >= least), key=lambda h: (-h[0], order[h[1]["state"]], h[1]["source"]))]
+
+
+
+RENDERS = ("model-rendered", "render", "preview", "still", "sheet", "view")
+
+
+def picture_file(entry, keep):
+    """The best picture of an entry on this machine: the one it was judged by, a render of the model, the picture it was made from."""
+    if not keep:
+        return ""
+    images = os.path.join(keep, "images")
+    named = [entry["picture"], *(p for word in RENDERS for p in entry["pictures"] if word in os.path.basename(p).lower())]
+    ids = [*entry["library"], entry.get("piece_picture", "")]
+    named += ["images/%s%s" % (i, ext) for i in ids if i for ext in PICTURE_FILES] + entry["pictures"][:1]
+    for stem in (os.path.splitext(os.path.basename(e))[0] for e in entry["files"]):
+        named += ["images/things/mob/%s-model.png" % stem.replace("_Tripo", "").replace("_Meshy", "").lower().replace("_", "-")]
+    for name in named:
+        if name and os.path.isfile(os.path.join(keep, name)):
+            return os.path.join(keep, name)
+        if name and os.path.isfile(os.path.join(images, name)):
+            return os.path.join(images, name)
+    return ""
+
+
+def contact_sheet(tiles, out, columns=6, size=256):
+    """Writes the tiles [(label, second line, picture file)] as one sheet; a tile without a picture says so. Returns how many had one."""
+    from PIL import Image, ImageDraw
+    head = 32
+    rows = max(1, (len(tiles) + columns - 1) // columns)
+    sheet = Image.new("RGB", (columns * size, rows * (size + head)), "white")
+    draw, drawn = ImageDraw.Draw(sheet), 0
+    for n, (label, second, picture) in enumerate(tiles):
+        x, y = (n % columns) * size, (n // columns) * (size + head)
+        draw.text((x + 3, y + 3), label[:42], fill="black")
+        draw.text((x + 3, y + 17), second[:42], fill="dimgray")
+        if not picture:
+            draw.text((x + 60, y + head + size // 2), "no picture here", fill="gray")
+            continue
+        with Image.open(picture) as image:
+            tile = image.convert("RGB")
+        tile.thumbnail((size, size))
+        sheet.paste(tile, (x, y + head))
+        drawn += 1
+    sheet.save(out, quality=85)
+    return drawn
+
+
+
+def title(entry):
+    if entry["names"]:
+        return entry["names"][0]
+    return entry["shows"].split(";")[0][:60] or os.path.basename(entry["source"]) or os.path.basename(entry["files"][0])
+
+
+def used_for(entry):
+    if entry["mobs"]:
+        return "drawn for " + short(entry["mobs"], 6)
+    if entry["pool_mobs"]:
+        return "pool '%s', may draw %s" % (entry["pool"], short(entry["pool_mobs"], 8))
+    return "piece " + short(entry["pieces"], 4) if entry["pieces"] else ""
+
+
+def short(names, most):
+    return ", ".join(names[:most]) + (" and %d more" % (len(names) - most) if len(names) > most else "")
+
+
+def lines_of(entry, keep=""):
+    out = ["%s  [%s, %s]" % (title(entry), entry["tool"], STATE_WORDS[entry["state"]])]
+    if entry["shows"]:
+        out.append("    shows: " + entry["shows"][:200])
+    out += ["    file: " + f for f in entry["files"][:4]]
+    if len(entry["files"]) > 4:
+        out.append("    ... and %d more files" % (len(entry["files"]) - 4))
+    use = used_for(entry)
+    if use:
+        out.append("    use: " + use)
+    if entry["source"]:
+        out.append("    source: keep/%s%s" % (entry["source"], "" if not entry["record"] else "  record: " + entry["record"]))
+    picture = picture_file(entry, keep)
+    if picture:
+        out.append("    picture: keep/" + os.path.relpath(picture, keep))
+    return out
+
+
+def totals(entries):
+    return {tool: dict(collections.Counter(e["state"] for e in entries if e["tool"] == tool)) for tool in sorted({e["tool"] for e in entries})}
+
+
+def show_totals(entries):
+    table = totals(entries)
+    print("%-14s" % "tool" + "".join("%12s" % s for s in STATES) + "%9s" % "total")
+    for tool, row in table.items():
+        print("%-14s" % tool + "".join("%12d" % row.get(s, 0) for s in STATES) + "%9d" % sum(row.values()))
+    whole = collections.Counter(e["state"] for e in entries)
+    print("%-14s" % "all" + "".join("%12d" % whole[s] for s in STATES) + "%9d" % len(entries))
+
+
+def plain(entry):
+    keys = ("source", "tool", "state", "record", "shows", "names", "files", "pieces", "mobs", "pool", "at", "why", "library", "picture")
+    return {k: entry[k] for k in keys if entry.get(k)}
+
+
+def used_files(entries, uses):
+    """Inventory (b): one row per model file the game uses, with what made it, what it shows and what draws it."""
+    by_file = {a: e for e in entries for a in e["files"]}
+    out = []
+    for asset, (status, reason) in sorted(uses.items()):
+        if status != "used" or "/low/" in asset:
+            continue
+        entry = by_file.get(asset)
+        out.append({"file": asset, "made_by": entry["tool"] if entry else "not generated", "shows": entry["shows"] if entry else "",
+                    "names": entry["names"] if entry else [], "source": entry["source"] if entry else "", "record": entry["record"] if entry else "",
+                    "use": (used_for(entry) if entry else "") or reason})
+    return out
+
+
+def undescribed_bodies(root, released):
+    """The released creature bodies we generated that no record describes (`shows` and `names`): the gate's failures."""
+    rows = {}
+    for tid, record in core.records(root=os.path.join(root, "data", "things")).items():
+        for row in record.get("models", []):
+            installed = row.get("installed") if isinstance(row.get("installed"), dict) else {}
+            if row.get("shows") and row.get("names"):
+                rows[bare(str(installed.get("asset") or installed.get("path") or ""))] = tid
+    return sorted(a for a in released if is_body(a) and a not in rows)
