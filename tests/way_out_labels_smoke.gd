@@ -25,13 +25,15 @@ func add_room(id: String, name: String, cell: Vector3i, exits: Dictionary, secre
 func made_up_overlay() -> MapOverlay:
 	add_room("1", "A Hidden Trail", Vector3i(0, 0, 0), {"east": "60"})
 	add_room("60", "Deep Hall", Vector3i(1, 0, 0), {"west": "1", "east": "61", "up": "5"})
-	add_room("61", "Far Hall", Vector3i(2, 0, 0), {"west": "60", "east": "3", "north": "4"}, ["north"])
+	add_room("61", "Far Hall", Vector3i(2, 0, 0), {"west": "60", "east": "3", "north": "4", "down": "70"}, ["north"])
+	add_room("70", "The Pit", Vector3i(2, 0, -1), {"up": "61"})
 	add_room("3", "The Far Field", Vector3i(3, 0, 0), {"west": "61"})
 	add_room("4", "The Back Lane", Vector3i(2, 1, 0), {"south": "61"}, ["south"])
 	add_room("5", "An Open Hill", Vector3i(1, 0, 1), {"down": "60"})
 	var path: String = "user://way-out-labels-%d.json" % OS.get_process_id()
 	check(AtomicFile.write_text(path, OverlayIO.layout(SpaceFixture.file({
-		"cave:test": {"rooms": ["60", "61"], "front": "1 east", "origin": "hand", "display": "instance"}}))) == OK, "the overlay is written")
+		"cave:test": {"rooms": ["60", "61"], "front": "1 east", "origin": "hand", "display": "instance"},
+		"pit:test": {"rooms": ["70"], "front": "61 down", "origin": "hand", "display": "instance"}}))) == OK, "the overlay is written")
 	var overlay := MapOverlay.new()
 	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(path), map), "the overlay loads: " + overlay.error)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -64,6 +66,7 @@ func run() -> void:
 	var overlay: MapOverlay = made_up_overlay()
 	bake_made_up(map, overlay)
 	check(map.layout.frame_of("60") != MapLayout.WORLD and map.layout.frame_of("1") == MapLayout.WORLD, "rooms 60 and 61 are an instance")
+	check(map.layout.parent_of(map.layout.frame_of("70")) == map.layout.frame_of("61"), "and room 70 an instance inside it")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.link.free()
@@ -81,13 +84,14 @@ func run() -> void:
 	var nothing: Array[String] = []
 	await standing("60", hall, "Discovery off: each way out of the room stood in names what is outside, and no other room's")
 	await standing("61", far, "walked on, the next room's ways out are named and the first's are gone")
+	await standing("70", ["70 up → Far Hall"] as Array[String], "an instance inside another names its way out to the outer place")
 	await standing("1", nothing, "a room of the world names no way out")
 
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
-	for id: String in ["1", "60", "61"]:
+	for id: String in ["1", "60", "61", "70"]:
 		policy.visit(id)
-	app.window.rebuild_rooms(["60", "61"])
+	app.window.rebuild_rooms(["60", "61", "70"])
 	await standing("60", ["60 west → A Hidden Trail"] as Array[String], "Discovery on: an unvisited place outside is not named")
 	await standing("61", nothing, "nor is any of the far room's")
 	policy.visit("3")

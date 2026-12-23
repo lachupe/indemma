@@ -79,12 +79,20 @@ const WAY_OUT: String = "ExitWayOut_"
 const WAY_OUT_LIFT: float = 1.8
 const SHOWN_WHEN: StringName = &"shown_when"
 
+static func leads_out(layout: MapLayout, from: StringName, to: StringName) -> bool:
+	var at: StringName = from
+	while at != MapLayout.WORLD:
+		at = layout.parent_of(at)
+		if at == to:
+			return true
+	return false
+
 static func way_out_far(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> String:
 	var frame: StringName = catalogue.layout.frame_of(view.id)
-	if frame == MapLayout.WORLD or catalogue.layout.miniature_space(frame):
+	if catalogue.layout.miniature_space(frame):
 		return ""
 	var far: String = KnownExits.target(catalogue, view.id, direction)
-	return far if catalogue.rooms.has(far) and catalogue.layout.frame_of(far) == MapLayout.WORLD else ""
+	return far if catalogue.rooms.has(far) and leads_out(catalogue.layout, frame, catalogue.layout.frame_of(far)) else ""
 
 static func may_name(catalogue: MapCatalogue, id: String, direction: String, far: String) -> bool:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
