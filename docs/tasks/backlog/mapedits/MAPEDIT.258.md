@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-258"
+owner: "unassigned"
 request_id: "0a2e68ad704f5576879e26a84075e556"
 requested_at: "2026-10-31T23:07:50Z"
 implementers: ["3e61842e-db1f-42a2-aa45-ac94872de9fd", "mapedit-258"]
-stage: "in-progress"
-branch: "claude/mapedit-258-fba417"
-worktree: "mapedit-258-fba417"
-assignment: {"session": "3e61842e-db1f-42a2-aa45-ac94872de9fd", "name": "mapedit-258", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-258-fba417", "branch": "claude/mapedit-258-fba417", "started": "2026-12-23T19:50:42Z"}
 ---
 
 # MAPEDIT.258 — again, rocks in front of the bridge
