@@ -45,7 +45,13 @@ static func make(text: String, point: Vector3, colour: Color, pixels: float = 15
 	return label
 
 static func warm_drawn() -> Array[Dictionary]:
-	return [{"piece": make("A", Vector3.ZERO, Color.WHITE)}]
+	var over: SteadyLabel = make("A", Vector3.ZERO, Color.WHITE)
+	over.draw_over()
+	return [{"piece": make("A", Vector3.ZERO, Color.WHITE)}, {"piece": over}]
+
+func draw_over() -> void:
+	no_depth_test = true
+	render_priority = 2
 
 func _ready() -> void:
 	add_to_group(LabelKinds.WORDS)

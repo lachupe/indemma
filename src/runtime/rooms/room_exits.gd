@@ -109,8 +109,7 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	var label: Label3D = way_marker(view, catalogue, far, point + Vector3.UP * WAY_OUT_LIFT, holder)
 	label.set_meta(SHOWN_WHEN, may_name.bind(catalogue, view.id, direction, far))
 	(label as SteadyLabel).yields = true
-	label.no_depth_test = true
-	label.render_priority = 2
+	(label as SteadyLabel).draw_over()
 	label.outline_render_priority = 1
 	label.outline_size = WAY_OUT_OUTLINE
 	label.visible = false
