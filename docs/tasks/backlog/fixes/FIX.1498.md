@@ -52,3 +52,7 @@ Updated: 2026-12-22
 Implemented: nothing
 Next action: log why each named room goes stale outside `rebuilt_for_sides_rooms`, then bisect if that does not show it
 Blockers / unverified: cause unknown; heavy runs on the test machine wait for the end of the 13:00 bake
+
+## Note 2026-12-23
+
+Order agreed with Performance 2026-12-23: lands after PERF.212 (perf/idle-scans-1223), main merged before the gate, with wall_idle, land_idle and filler_idle smokes; before PERF.206. The fix corrects the count of side rebuilds, it does not make them fewer.
