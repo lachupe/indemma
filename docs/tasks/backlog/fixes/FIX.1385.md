@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "FIX.1385: rooms beside a hill"
+owner: "FIX.1385: a hill in a room's name lifts the room"
 verification: {"measurement": "before/after floor solve of all rooms: 120824 has no lift and stands above 120823 and 120825 by a walked step"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_land_compile tests.test_land_reading_first tests.test_crest_compile"
 deep_check: "none: the before/after solve of all rooms covers the real map"
-stage: "in-progress"
-branch: "fix/1385-beside-a-hill-1223"
-worktree: "happy-chaum-46033a"
-assignment: {"session": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf", "name": "FIX.1385: rooms beside a hill", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "happy-chaum-46033a", "branch": "fix/1385-beside-a-hill-1223", "started": "2026-12-23T16:34:45Z"}
-implementers: ["FIX.1385: rooms beside a hill", "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"]
 review: {"reviewer": "Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)", "model": "opus", "day": "2026-12-23", "sha": "dde5120e610a", "verdict": "land", "check": ["test_land_compile.py"], "source": "subagent report to session FIX.1385, 2026-12-23: LAND for dde5120e61 (84fd77540f plus two blank lines in a test); proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground; follow-ups are FIX.1584 and FIX.1576", "topic": {}, "recorded_by": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"}
+implementers: ["FIX.1385: a hill in a room's name lifts the room", "FIX.1385: rooms beside a hill", "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"]
+stage: "handed-over"
+branch: "fix/1385-beside-a-hill-1223@dde5120e61"
+worktree: "happy-chaum-46033a"
+stage_note: "Needs the bake after tonight's, together with branch A (mapedit/me1223-a-land-water). Gate on dde5120e61 RED only on room_windows_smoke, the three known walls of FIX.1551 (117677|120172, 117725|120173, 1699 north), the same three the base 240a21927b was handed over with; 131 Python modules and 10 of 11 Godot tests pass; handover_check refuses for that red alone. Review LAND at dde5120e61. After the bake look at 120824 from the south."
+assignment: {"session": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf", "name": "FIX.1385: a hill in a room's name lifts the room", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "happy-chaum-46033a", "branch": "fix/1385-beside-a-hill-1223@dde5120e61", "started": "2026-12-23T19:27:46Z"}
 ---
 
 # FIX.1385 — A room whose name only mentions a hill is lifted as the hill itself
