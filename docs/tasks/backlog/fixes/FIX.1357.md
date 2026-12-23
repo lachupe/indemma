@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedit workers session"
 verification: {"scenario": "13163 has worked walls, the same room under a hill stays a cave, and the changed rooms are listed"}
 topic_plan: "self"
 fast_check: "unit rule test"
 deep_check: "bake and picture"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session"]
+stage: "in-progress"
+branch: "fix/me1223-cellar"
+worktree: "mume3d-me1223-cellar"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-cellar", "branch": "fix/me1223-cellar", "started": "2026-12-23T16:15:19Z"}
 ---
 
 # FIX.1357 — An underground room under a house reads as a cave, not a cellar
