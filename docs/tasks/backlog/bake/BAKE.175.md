@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and acceptance
+
+Cause: bake/ways/shell_ways.py:94-103 (_spot) looks only at the doorways of the lower room (the upper room gives wall depths only, :121-123), so a ladder or stairs can land on the threshold of a doorway of the room above. Today's cases, same spot on base and on 77d20713b9: 112320 (hole on the threshold of its north doorway to 112321), 4020, 37847, 38112, 112172. Mending it moves ways that FIX.1355 does not judge, so it is its own rule. Acceptance: no final way spot of any of these five rooms lies on a doorway of either room it joins (a test on the kept store or a made-up pair, red on today's code); a room with no free corner says so (refusal) instead of keeping the first corner. Source: checks/morning/REVIEW-STAIRS.md (findings 1, 5) and SECOND LOOK point 2.
