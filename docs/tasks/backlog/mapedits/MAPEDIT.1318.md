@@ -1,13 +1,18 @@
 ---
 id: "MAPEDIT.1318"
 kind: "mapedit"
-status: "blocked"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "12661a4a83435e01caee4e79b7986144"
 requested_at: "2026-11-29T14:57:04Z"
+implementers: ["Mapedits", "db435289-2b2c-4487-84a3-18a69660c81f"]
+stage: "in-progress"
+branch: "claude/me-793-walls-0939a7"
+worktree: "pb29-tusks-37d0ab"
+assignment: {"session": "db435289-2b2c-4487-84a3-18a69660c81f", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "pb29-tusks-37d0ab", "branch": "claude/me-793-walls-0939a7", "started": "2026-12-23T22:25:35Z"}
 ---
 
 # MAPEDIT.1318 — take a look at the wall to the north. It consists of two walls. souther, this rooms ruined wall and 
