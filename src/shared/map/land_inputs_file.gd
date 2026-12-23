@@ -28,15 +28,15 @@ func read_in(folder: String) -> String:
 	var why: String = read(folder.path_join(FILE))
 	if why.is_empty():
 		return ""
-	return "%s %s: the world was baked for another client; bake it again" % [folder.path_join(FILE), why]
+	return "%s %s" % [folder.path_join(FILE), why]
 
 func read(path: String) -> String:
-	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
-	if file == null:
-		return "cannot be read"
-	var value: Variant = file.get_var()
+	var file: CompressedFile = CompressedFile.read(path)
+	if not file.error.is_empty():
+		return file.error
+	var value: Variant = file.value
 	if not value is Dictionary or (value as Dictionary).get("format") != FORMAT or (value as Dictionary).get("version") != VERSION:
-		return "not version %d of %s" % [VERSION, FORMAT]
+		return "is not version %d of %s: the world was baked for another client; bake it again" % [VERSION, FORMAT]
 	var made: Dictionary = value
 	var box: Rect2 = made["box"]
 	west = roundi(box.position.x)
@@ -56,7 +56,7 @@ func read(path: String) -> String:
 	_rock = made["rock"]
 	_owned = made["owned"]
 	if _country.size() != width * height or _owned.size() != width * height or not (_rock.is_empty() or _rock.size() == width * height * 4):
-		return "its images are not %d x %d cells" % [width, height]
+		return "holds images that are not %d x %d cells: bake it again" % [width, height]
 	return ""
 
 func held_in(frame: StringName) -> Dictionary[String, bool]:
