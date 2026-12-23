@@ -15,7 +15,7 @@ implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-
 stage: "handed-over"
 branch: "feat/named-trees-717-bake2@d34f7258e5"
 worktree: "mume3d-trees717"
-stage_note: "For bake2 on the package's own gate, together with Vegetation 471a154972. Own three smokes pass on this SHA; full gate not run. No picture."
+stage_note: "Missed bake2 (started 02:00 without Vegetation 471a154972, which this branch holds). Goes into the next bake together with it; merge main again after bake2 lands. Own three smokes pass on this SHA; full gate not run. No picture."
 assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trees717", "branch": "feat/named-trees-717-bake2@d34f7258e5", "started": "2026-12-23T00:53:34Z"}
 ---
 
