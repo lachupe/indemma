@@ -72,6 +72,7 @@ var drawn: float = 0.0
 var liftable: bool = true
 ## The lift drawn now, in font units (the label's and the mark's offset up): what word_box() takes back off.
 var lift_units: float = 0.0
+var _seen: Array = []
 
 func _init() -> void:
 	label.font_size = FONT_SIZE
@@ -117,6 +118,11 @@ func set_title(text: String) -> void:
 	label.text = "\n".join(wrapped(text, label_font(), most_lines)) if most_lines > 1 else text
 	visible = not text.is_empty()
 	place_mark()
+	LabelKinds.words_changed()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_EXIT_TREE:
+		LabelKinds.words_changed()
 
 ## Shows the mark after the name, or hides it.
 func set_marked(on: bool) -> void:
@@ -190,7 +196,6 @@ func _process(delta: float) -> void:
 func process_frame_work(delta: float) -> void:
 	frame(delta)
 
-## One frame of the plate: its size and fade for the camera as it stands (the tests call it).
 func frame(delta: float) -> void:
 	if label.text.is_empty():
 		return
@@ -211,6 +216,12 @@ func frame(delta: float) -> void:
 	label.outline_modulate = Color(label.outline_modulate, 0.85 * alpha)
 	mark.modulate = Color(MARK_COLOUR, alpha)
 	mark.outline_modulate = label.outline_modulate
+	var parent := get_parent() as Node3D
+	var seen: Array = [label.global_position, label.global_transform.basis.get_scale().y, drawn, label.text,
+		parent == null or parent.is_visible_in_tree()]
+	if seen != _seen:
+		_seen = seen
+		LabelKinds.words_changed()
 
 ## Whether the plate's anchor stands on screen inside `covered`, the HUD's cells.
 func under_cells(camera: Camera3D) -> bool:

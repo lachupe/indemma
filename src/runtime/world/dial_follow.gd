@@ -22,6 +22,8 @@ var _band: int = -1
 var _levels: bool = false
 var _focus_counted := Vector3(INF, INF, INF)
 var _square_sent := Rect2()
+var _framed: Array = []
+var _held: Array = []
 
 ## `dial`'s reach of every kind of words over the world with the camera seen at `size` (LabelKinds.frame()).
 static func label_reaches(dial: Dictionary, size: float) -> Dictionary:
@@ -45,24 +47,33 @@ static func window_square(window: MapWindow) -> Rect2:
 func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, third: bool = false, camera: Camera3D = null,
 		delta: float = 0.0) -> void:
 	var dial: Dictionary = DistanceDial.numbers(window.catalogue if window != null else null)
-	LabelKinds.frame(label_reaches(dial, size), DistanceDial.label_fade(dial), focus, third and not first_person)
-	LabelKinds.declutter(camera, delta)
 	if not is_same(dial, _numbers):
 		_numbers = dial
 		RenderingServer.global_shader_parameter_set("dial_reach", DistanceDial.reach(dial))
 		RenderingServer.global_shader_parameter_set("dial_grow", DistanceDial.grow(dial))
 		_revision = -1
+		_framed = []
 	if not focus.is_equal_approx(_focus_sent):
 		_focus_sent = focus
 		window.set_meta(FOCUS_META, focus)
 		RenderingServer.global_shader_parameter_set("focus_point", focus)
 	var zoom: float = DistanceDial.zoom_of(dial, size, first_person)
 	var holding: bool = not first_person and holds_here(window)
-	LabelKinds.dial_frame(held_rule(dial, focus, zoom) if holding else Callable())
-	hold_landmarks(window, dial, focus, zoom, camera if holding else null)
-	hold_thinned(window, dial, focus, zoom)
-	if window != null:
-		BuildingFront.hold_structures(window.space_roots_drawn().values(), dial, focus, zoom)
+	var framed: Array = [size, focus, third, first_person, holding, LabelKinds.live]
+	if framed != _framed:
+		_framed = framed
+		_held = []
+		LabelKinds.frame(label_reaches(dial, size), DistanceDial.label_fade(dial), focus, third and not first_person)
+		LabelKinds.dial_frame(held_rule(dial, focus, zoom) if holding else Callable())
+	LabelKinds.declutter(camera, delta)
+	var held: Array = [LabelKinds.live.held_version, window.get_instance_id() if window != null else 0,
+		window.revision if window != null else 0] + LabelKinds.view_of(camera if holding else null)
+	if held != _held:
+		_held = held
+		hold_landmarks(window, dial, focus, zoom, camera if holding else null)
+		hold_thinned(window, dial, focus, zoom)
+		if window != null:
+			BuildingFront.hold_structures(window.space_roots_drawn().values(), dial, focus, zoom)
 	if absf(zoom - _zoom_sent) > 0.0005:
 		_zoom_sent = zoom
 		window.set_meta(ZOOM_META, zoom)
@@ -89,9 +100,13 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 	window.set_meta(COUNT_META, [dial, focus, float(band) / DialLevels.BANDS, levels])
 	for view: Variant in window.views.values():
 		if is_instance_valid(view) and view is Node3D:
-			arrive(window, view)
+			recount(window, view)
 
 static func arrive(window: MapWindow, room: Node3D) -> void:
+	LabelKinds.held_changed()
+	recount(window, room)
+
+static func recount(window: MapWindow, room: Node3D) -> void:
 	var last: Array = window.get_meta(COUNT_META, [])
 	if not last.is_empty() and room.is_inside_tree():
 		count(last[DIAL], room, last[FOCUS], last[ZOOM], last[LEVELS])
