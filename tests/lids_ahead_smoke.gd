@@ -148,6 +148,10 @@ func half_built_ahead(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	window.free()
 
 func measured_on_arrival() -> void:
+	arrives_over_walls("")
+	arrives_over_walls("soft")
+
+func arrives_over_walls(grid: String) -> void:
 	var catalogue := made_up_map()
 	var overlay := MapOverlay.new()
 	bake_made_up(catalogue, overlay)
@@ -157,13 +161,20 @@ func measured_on_arrival() -> void:
 		pass
 	var cottage: LocalSpaceRoot = street.state.space_roots.get(COTTAGE)
 	check(cottage != null and cottage.roofs.size() == 1, "the plain cottage has its lid built ahead")
+	if not grid.is_empty():
+		window.grid_mode = grid
 	window.refresh(DOOR)
 	cottage = window.space_root(COTTAGE)
 	var lid: MapRoof = cottage.roofs.values()[0] if cottage != null and cottage.roofs.size() == 1 else null
-	check(lid != null and not lid.measured.is_empty(), "on arrival the lid built ahead has measured its rooms' walls")
-	if lid != null:
+	var when: String = "on arrival%s" % (" with the grid changed" if not grid.is_empty() else "")
+	if lid == null:
+		check(false, "%s the cottage has its lid" % when)
+	else:
+		var top: float = 0.0
 		for room: String in lid.rooms:
 			var view: MapRoomView = window.views.get(room) as MapRoomView
-			check(view == null or view.wall_shells.size() < 4 or lid.measured.has(str(view.get_instance_id())), "room %s of the lid is measured once on arrival" % room)
+			for side: int in range(view.wall_shells.size() if view != null and view.wall_shells.size() >= 4 else 0):
+				top = maxf(top, lid.wall_top(view, side))
+		check(top > 0.0 and is_equal_approx(lid.base, top), "%s the lid's eave stands at its walls' tops: %.3f, %.3f" % [when, lid.base, top])
 	root.remove_child(window)
 	window.free()
