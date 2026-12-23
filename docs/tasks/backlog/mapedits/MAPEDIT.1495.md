@@ -5,15 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "744068ae93557028f3e3b1efd5ad2f13"
 requested_at: "2026-12-19T23:44:18Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Trace the gate and south connection to 3373."
 deep_check: "Revisit 3855 at the reported camera and from adjacent rooms after exit and return. The south way reads clearly and works in both directions. Preserve the exterior entrance."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "7c4a451e-0873-4d92-a545-1ee16629f816", "House kit", "Mapedits"]
+stage: "in-progress"
+branch: "claude/me-failed-three-059ab7"
+worktree: "me-failed-three-059ab7"
+assignment: {"session": "7c4a451e-0873-4d92-a545-1ee16629f816", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-failed-three-059ab7", "branch": "claude/me-failed-three-059ab7", "started": "2026-12-23T22:27:45Z"}
 ---
 
 # MAPEDIT.1495 — Exit south is missing
