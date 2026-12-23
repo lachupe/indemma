@@ -1,7 +1,7 @@
 ---
 id: "FIX.1186"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,13 +10,12 @@ verification: {"test": "tests.test_status_workers and tests.test_status_reconcil
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_status_workers tests.test_status_reconcile"
 deep_check: "tools-only board change: the landing gate's Python selection is the deeper check"
-implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
 landed: "b3419188bf0a 2026-12-20"
 proven: "acfc9005fb02 2026-12-20 test_status_reconcile.py,test_status_workers.py"
 proof_landing: "b3419188bf0a 2026-12-20"
-stage: "live"
-branch: "fix/1186-1219"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1186"
+implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_status_workers.py", "test_status_reconcile.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "b3419188bf0a 2026-12-20", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1186 — A finished board worker run leaves its ticket assigned, so the ticket cannot be queued again
@@ -62,3 +61,14 @@ Blockers / unverified: none
 ## Left open by the review 2026-12-22
 
 A second reviewer found nothing against b3419188bf, but the HOLD 4b47dbc47894 has no recorded answer from the reviewer's side. Missing: that answer. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 00
+
+- reviewer: Stabilize evidence review, Sonnet worker list 00
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_status_workers.py, test_status_reconcile.py
+- source: storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
