@@ -12,23 +12,22 @@ verification: {}
 # FIX.1600 — An exit through a fence gets the jambs of an arch nobody named (3028 east)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: from MAPEDIT.1384, see Scope below.
+Outcome: a way through a fence, a hedge or a wood is a gap in the course unless the words or the name of either room, or the door, name an arch or a doorway.
+Depends on: a bake, before it shows in the game
+Constraints: ADR 0493 (doorways and arches)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `prop.arch` in docs/contracts/facts.json, bake/side_pieces/side_compose.py
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 3028 east and its far side 3029 west have no arch frame and no arch piece.
+- A fence, hedge or wood exit whose words, room name or door name an arch or a doorway keeps its arch.
+- No other exit of the map changes; the changed ones are listed here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `test_side_compose`. Deep: an old and a new side plan of the whole map compared record by record.
 
 ## Decisions and evidence
 

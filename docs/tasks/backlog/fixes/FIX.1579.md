@@ -12,23 +12,22 @@ verification: {}
 # FIX.1579 — Rope ladder up in Golden Wood room 21570 runs into a tree (stairs_smoke red on main)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: from the full suite red on main 2026-12-23 (board 398f74604f84): "Room 21570 (Golden Wood) rope_ladder up ... into the prop tree".
+Outcome: the stairs check judges a way up beside a tree by the tree's trunk, as the game does; no change to the map or the client.
+Depends on: none
+Constraints: ADR 0506 (ways up and down); principle 2 (tests guard rules, not map state)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: what a standing tree blocks, `TreeStand.solid_of`; no new fact
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `stairs_smoke` passes on the current map with 21570's ladder measured, and no room is excepted by its number.
+- Every rope or rope ladder up in a room that names a tree is measured, and each one is clear of the trunk.
+- A way that stands in a tree's trunk still fails the check.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast and deep: `stairs_smoke` (its made-up tree and the map's own rope ladders).
 
 ## Decisions and evidence
 
