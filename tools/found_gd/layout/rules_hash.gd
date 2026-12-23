@@ -16,7 +16,7 @@ const RULE_WORDS: Array[String] = ["space_rules_map.DEATH_FIRE", "space_rules_ma
 
 const RULES_VERSION: int = 15
 
-const RULES_CODE: String = "41afca710fcacf230d9c78364b391f4c"
+const RULES_CODE: String = "95f4d480dc65382321230e0ca7c117c5"
 
 static func stamp(settings: RuleSettings = null) -> String:
 	return ("%d|%s" % [RULES_VERSION, rules_constants(settings)]).md5_text()
