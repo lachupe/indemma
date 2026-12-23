@@ -6,11 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "Each health level has its own colour in every palette"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/unit_frame_smoke.gd or the vital bar's own smoke"
 deep_check: "tools/quick_gate.sh --landing"
+verification: {"scenario": "Each health level has its own colour in every palette, the same on the frame and the fight bar; the enemy bar stays red"}
 ---
 
 # FIX.1398 — Health bars: one colour per health level, never back to normal red near death, on the frame and the fight bar
