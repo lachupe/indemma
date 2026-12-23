@@ -154,6 +154,17 @@ class Facing(unittest.TestCase):
             self.assertEqual(list(laid), [side_key.shared_rest_key("n", "west", "s", "east")], house)
             self.assertTrue(all(p.role.startswith("kit_") for ps in laid.values() for p in ps), house)
 
+    def test_a_hall_that_shares_the_stretch_with_a_cave_keeps_its_own_wall_there(self):
+        for house, inner in (("s", "s"), ("n", "n"), ("", None), ("sn", None)):
+            table, _ = crossing("sn")
+            for edge in table["edges"]:
+                for end in "ab":
+                    if edge.get("kit_" + end) and edge[end] not in house:
+                        edge["kit_" + end] = dict(edge["kit_" + end], family="natural", kit="")
+            rest = self.left(table)[0]
+            self.assertEqual([rest[end] for end in "ab" if rest["kit_" + end].get("inner")], [inner] if inner else [], house)
+            self.assertFalse([e["key"] for e in table["edges"] for end in "ab" if (e.get("kit_" + end) or {}).get("inner")], house)
+
     def test_what_faces_nobody_stays_the_rooms_own(self):
         table, _ = crossing("s")
         table["frames"][HALL]["rooms"]["n"][1:4] = [90.375, 1.0, 1.125]
