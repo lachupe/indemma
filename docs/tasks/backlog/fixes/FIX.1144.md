@@ -6,6 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+verification: {"scenario": "space_dump.gd --all --overlay completes and names the moved rooms with --against"}
+topic_plan: "self"
+fast_check: "test_space_dump_overlay.py"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1144 — space_dump.gd --overlay fails on main: fixture bake failed, front stair records do not fit this map
