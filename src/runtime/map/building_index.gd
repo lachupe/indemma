@@ -207,7 +207,10 @@ func approaches(sockets: Dictionary) -> Dictionary:
 
 func add_found_ramps(sockets: Dictionary, result: Dictionary) -> void:
 	var layout := catalogue.layout
-	var secrets := BakedEdges.secret_sides(catalogue)
+	var ways := BakedEdges.of(catalogue)
+	if ways == null:
+		return
+	var secrets := ways.secret_sides()
 	var near: Dictionary[String, bool] = {}
 	for key: String in secrets:
 		var id := key.get_slice(":", 0)

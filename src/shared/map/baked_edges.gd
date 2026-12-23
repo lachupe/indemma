@@ -102,17 +102,14 @@ static func exit_door_named_from(catalogue: MapCatalogue, id: String, direction:
 static func secret_exit(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return TypedRead.flag_of(exit_door_value(catalogue, id, direction, "secret"))
 
-static func secret_sides(catalogue: MapCatalogue) -> Dictionary[String, int]:
-	var ways: BakedEdges = of(catalogue)
-	if ways == null or ways.rows == null:
-		return {}
-	if not ways._secret_sides_read:
-		ways._secret_sides_read = true
-		for key: String in ways.rows.keys(EXIT_DOORS):
+func secret_sides() -> Dictionary[String, int]:
+	if rows != null and not _secret_sides_read:
+		_secret_sides_read = true
+		for key: String in rows.keys(EXIT_DOORS):
 			var side: int = SIDE_DIRS.find(key.get_slice(":", 1))
-			if side >= 0 and TypedRead.flag_of(ways.rows.value(EXIT_DOORS, key, "secret")):
-				ways._secret_sides[key] = side
-	return ways._secret_sides
+			if side >= 0 and TypedRead.flag_of(rows.value(EXIT_DOORS, key, "secret")):
+				_secret_sides[key] = side
+	return _secret_sides
 
 static func seamless(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return TypedRead.flag_of(exit_door_value(catalogue, id, direction, "seamless"))
