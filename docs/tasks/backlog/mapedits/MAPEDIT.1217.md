@@ -88,3 +88,7 @@ Covered by FIX.793 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.793 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+No change: the column meant is not identified (no stored picture). Room 109774's column props are all textured models drawn in the wall's stone, and since FIX.793 S5a (71de9c0079, after the request) that is Rock050, so it may already be met (not proven). Second candidate, a guess: the south side's 109773 face and door arch are plain cavekit pieces. Views: pillars:109774:orbit:180:0.6:30, pillars-north:109774:orbit:0:0.6:30, south-door:109774:eyes:180, centre-n:109774:eyes:0. Branch unchanged @ 240a21927b.
