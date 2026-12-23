@@ -8,12 +8,13 @@ renamed_from: []
 owner: "Mapedits"
 request_id: "b96575265296ae67ab3d9abb8281cf59"
 requested_at: "2026-11-18T21:18:54Z"
-implementers: ["37f7f222-2881-44e8-99bb-5bc440550733", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-981"]
 stage: "in-progress"
 branch: "mapedit/me1223-all"
 worktree: "mume3d-me1223-opens"
 stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:09:48Z"}
+implementers: ["37f7f222-2881-44e8-99bb-5bc440550733", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-981"]
+review: {"reviewer": "independent Opus review, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "8cc60566ed1a", "verdict": "land", "check": ["way_records_smoke"], "remaining": "bake, then a picture of 17932 east: one door, the castle's own", "source": "<storage>/mapedit-batch/1223/sessions/review-c.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # MAPEDIT.981 — there should be no second entrance, this house entrance may go
@@ -111,3 +112,15 @@ A fresh picture comes first; no fix is filed yet. 17932, 2026-11-18: "there shou
 ## Session 2026-12-23
 
 Cause: the castle model (gem.savage-garden, cell east of 17932) has its own door on that face (leaf_east_17932), and the game still hung the kit gate arch and door at the middle of the same side (ways.json row 17932:east|66714:west, frame laid), so the trail saw two entrances. The 11-19 line had removed only the portal's house piece. Fix: a gem model's own leaf now takes over its way, as a palisade ring gate already does (bake/ways/way_records.py gem_doors()). Also moves 15757 west, 111503 east, 111659 west. Not seen in the game. Branch claude/mapedit-981-4be63e @ 7a2ab2e2ef. Views: 17932 east, 15757 west, 111503 east, 111659 west.
+
+## Independent review 2026-12-23 · 8cc60566ed1a · independent Opus review, fresh context
+
+- reviewer: independent Opus review, fresh context
+- model: claude-opus-5-6
+- day: 2026-12-23
+- sha: 8cc60566ed1a
+- verdict: land
+- check: way_records_smoke
+- remaining: bake, then a picture of 17932 east: one door, the castle's own
+- source: <storage>/mapedit-batch/1223/sessions/review-c.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
