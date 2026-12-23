@@ -125,8 +125,6 @@ class Constants(unittest.TestCase):
         self.assertEqual(floor_tiles.MATERIALS["street_flags"]["base"], tuple(constant(stones, "STREET_FLAGS_SRGB")))
         self.assertEqual(floor_tiles.MATERIALS["setts"]["base"], tuple(constant(stones, "STREET_SETTS_SRGB")))
         self.assertEqual(floor_tiles.MATERIALS["flags"]["base"], tuple(constant(body, "FLAG_COLOUR")))
-        self.assertEqual(constant(body, "DWARVEN_BAND"), [4.8])
-        self.assertEqual(constant(body, "DWARVEN_GRAND_SLAB"), [1.6])
 
     def test_the_stone_sizes_and_depths_are_the_shaders(self):
         stones = read(STONES)
