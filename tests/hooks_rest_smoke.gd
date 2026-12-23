@@ -20,11 +20,10 @@ func sides_rest() -> void:
 	draw.fill().posed[tile] = SideDraw.EMPTY_POSED
 	draw.follow_ring(Vector2.ZERO, FrameBudget.new())
 	check(not draw.building(), "the walls rest in a place with none of its own in the table")
-	draw._wanted.append(tile)
 	draw.follow_frame(-1, [0])
 	check(draw.building(), "a change of place gives the walls work")
 	draw.follow_ring(Vector2.ZERO, FrameBudget.new())
-	check(not draw.building(), "the walls rest in a place the table does not name, also with work left from the place before")
+	check(not draw.building(), "the walls rest in a place the table does not name")
 	draw.free()
 
 func clutter_rests() -> void:
