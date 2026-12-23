@@ -96,3 +96,7 @@ Moved misfiled `owner: FIX.246` (status `superseded`) out of `owner` and reset `
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.295 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Pit: still in today's baked data, a dry slot at the south edge of 901's cell (bed -1.84, water level 0; proven). Cause (read in code): the planes stage cuts the water room's bed on its cell, water.bin's rounded shape leaves the row dry, and the bank rule (LEVEE_MOST) takes it for a real drop. Fixed: fill_dry_slots() in bake/water/water_bake.py, unit test DrySlots (not proven by a bake); branch claude/mapedit-215-34339c @ d0da6e2630. Wakes bake step 5 and after. Square blue corner: NOT fixed, the water between 900 and 964 is still a straight band with right angles (proven in data); that is FIX.295 (open). Views: tributary-900:900:orbit:0:0.9:24, pit-901:901:orbit:180:0.9:20
