@@ -48,7 +48,7 @@ from mathutils.kdtree import KDTree
 import os
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.getcwd(), "tools", "blender"))
-from clip_kit import decimate, own_skin  # noqa: E402
+from clip_kit import own_skin  # noqa: E402
 
 FORWARD = Vector((0.0, -1.0, 0.0))  # Blender -Y is glTF +Z: where the Quaternius animals look
 LEFT = Vector((1.0, 0.0, 0.0))      # the animal's left when it faces -Y with +Z up
@@ -84,7 +84,6 @@ def arguments():
     p.add_argument("--no-plant", action="store_true", help="skip the foot-height correction (plain world deltas)")
     p.add_argument("--reference", default="Idle",
                    help="the source clip whose first frame counts as standing still ('' for the source's rest)")
-    p.add_argument("--max-tris", type=int, default=0, help="triangle budget (0: keep all)")
     p.add_argument("--rebuild", default="", choices=["", "front.L", "front.R", "hind.L", "hind.R"],
                    help="a leg to rebuild as its twin's mirror though it has as many bones: its skin is torn")
     p.add_argument("--midline", action="store_true",
@@ -669,8 +668,7 @@ def main():
         if m.data.shape_keys:
             m.shape_key_clear()
     report["scale"] = round(k, 4)
-    report["triangles_before_budget"] = sum(len(q.vertices) - 2 for m in t_meshes for q in m.data.polygons)
-    decimate(t_meshes, args.max_tris)
+    report["triangles"] = sum(len(q.vertices) - 2 for m in t_meshes for q in m.data.polygons)
 
     # 2-3. Skeleton by shape, plain names, short leg mirrored.
     raw = read_tripo_skeleton(t_arm, t_meshes, args.midline)

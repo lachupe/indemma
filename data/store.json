@@ -1,7 +1,7 @@
 {
 	"_comment": "tools/store.sh (tools/store_check.py): every file of the store repository indemma-store, by its path there, sha256 and bytes, as its commit `commit` holds them, but the packs' (packs/); and in `packs` the version of each pack this Indemma commit uses: the checkout folder, the store name, the sha256 of its manifest (packs/<store name>.json), its file count and bytes. pull and check compare this machine against it; push rewrites it. On a merge conflict here, take either side (in `packs`, the newer pack; for the world pack the one the world branch holds, which tools/store.sh check names), run tools/store.sh pull, then tools/store.sh record. A push writes only the entries of the packs it sent. FEAT.47, docs/setup.md",
 	"store": "https://github.com/lachupe/indemma-store",
-	"commit": "2c25b83be958e582e799b20ff9835dc8b77005e4",
+	"commit": "51db980bc6236623c5e9d313313cc02a3f264454",
 	"files": {
 		"arda/arda-dem/2026-09-20-32k-dem.md": {"sha256": "de309bc820891dd65cfccd0c9da76af3a7de0f1ff37c3fc83c4dd7124c0b3bc0", "bytes": 5079},
 		"arda/arda-dem/README.md": {"sha256": "27f5adb08d36fc5ba01bb69aca93371ba6713e311e995ab90ed283b20a2f25cc", "bytes": 6472},
@@ -142,7 +142,7 @@
 	},
 	"packs": {
 		"animations": {"folder": "assets/animations", "store": "packs/animations", "sha256": "84f171cc76aa41c452190f7b16e5914948adefc53dd49e8dbe1d8a50a6cb61b0", "files": 87, "bytes": 104019941},
-		"creatures": {"folder": "assets/creatures", "store": "packs/creatures", "sha256": "12cb923cebb87be80045ff824c6623f0fbd1eb2a766fc87194ad7db2319cfcc5", "files": 2416, "bytes": 836768116},
+		"creatures": {"folder": "assets/creatures", "store": "packs/creatures", "sha256": "8474db715fa54db74908e35c03cfe836725df82221273da693cb296a4623e9d9", "files": 2416, "bytes": 840609273},
 		"creatures_stock": {"folder": "assets/creatures_stock", "store": "packs/creatures_stock", "sha256": "9d614cf55d67e6d713a2107a2f652ae15d289d9e931c7cfae576c9fb03266c14", "files": 1, "bytes": 0},
 		"emaceart": {"folder": "assets/emaceart", "store": "packs/emaceart", "sha256": "63f735d23c5d382b04536326b2d970b60b0f4fb7246cf6f5392a21875fef3d35", "files": 431, "bytes": 19379692},
 		"ground": {"folder": "assets/ground", "store": "packs/ground", "sha256": "5088c8ced07146e4fd8325a0fdf92ec0ee839438f39a53a8aa5863e6928d8972", "files": 4, "bytes": 37982827},

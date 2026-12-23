@@ -10943,13 +10943,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Bat_Tripo.glb",
-					"bytes": 150604,
-					"sha256": "2d8a9622de4f4babf8224ced9ba2cec475ac2c81edb2ba3a1fe9e9faab4569b7"
+					"bytes": 398476,
+					"sha256": "0e0641fd449fe9fbb0d75d3111a6f676ae6ffc48bb000a2546d2bbc7cd1bc684"
 				},
 				{
 					"path": "assets/creatures/tripo/Bat_Tripo_Color_badd9a6c-7519-4014-b185-5dd9f400da8c.jpg",
-					"bytes": 22706,
-					"sha256": "de0ff6e53dba767af16d27a8c809f2a8bf65cb5313b44655ec3aedbe812f4b14"
+					"bytes": 113550,
+					"sha256": "72685d64af56a27495cd635aed184682c50f12f1cb62bdc7b2fe0dd2959e9733"
 				},
 				{
 					"path": "assets/creatures/tripo/Bear_Tripo.glb",
@@ -10963,13 +10963,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Beetle_Tripo.glb",
-					"bytes": 181568,
-					"sha256": "0b5de11572c123eab3fd974a63f91af0865126679b84ebe0d76c4b3b21c40764"
+					"bytes": 437868,
+					"sha256": "d283cc9009c8cf1a427df23200d2d3a68113346dcf676e61e14eb029302eb416"
 				},
 				{
 					"path": "assets/creatures/tripo/Beetle_Tripo_Color_5d63da1f-02e5-4939-8036-d923b8cac2a1.jpg",
-					"bytes": 21005,
-					"sha256": "61581b9087273b1a766083fb792d9a3c88aa330000ce535768bbb140280fcfa9"
+					"bytes": 101768,
+					"sha256": "5686631cb4cf920a0585e7e8c54ccefd734642445310d1f5e795c07026ea60e1"
 				},
 				{
 					"path": "assets/creatures/tripo/Boar_Tripo.glb",
@@ -10983,23 +10983,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Crow_Tripo.glb",
-					"bytes": 160836,
-					"sha256": "9dee183f619c88a7fd55115dc7ed2777e96c8f566ea44929991b4cf1e12020e4"
+					"bytes": 308208,
+					"sha256": "e11a4bc881ded771ce823c77025ff4394303e47b4e6b3e3dbd290e5c0af77e1a"
 				},
 				{
 					"path": "assets/creatures/tripo/Crow_Tripo_Color_ffead00b-8736-4009-9162-d4f77ec79c74.jpg",
-					"bytes": 18984,
-					"sha256": "3d0d5156f5798dcbf0017889911ce80b68ef2c22fa5ed82b6cb9fd4031355225"
+					"bytes": 85693,
+					"sha256": "30efd66f972128e781f3c8e0025561ac59252b7263205388d15b50d5a6269b98"
 				},
 				{
 					"path": "assets/creatures/tripo/Duck_Mallard_Tripo.glb",
-					"bytes": 217348,
-					"sha256": "e20c3d302a54f6eef0a4233b16acc39dbf22b1aef5d5ebf4176f435aa71ab00a"
+					"bytes": 466416,
+					"sha256": "52455ba42b4a62c4cef55ce3a3ba75dce2b3572edff2ad0b29d6942cb9a94505"
 				},
 				{
 					"path": "assets/creatures/tripo/Duck_Mallard_Tripo_Color_72bcf3e0-261c-47e8-a672-15f47295f8b2.jpg",
-					"bytes": 26544,
-					"sha256": "34b06fc43291efd2eb8bfaf3a7504fd9bf4bb75efb22bcbca00127b7249ac059"
+					"bytes": 122076,
+					"sha256": "49efd0f658d43df260ceffe44dd1f31d29730e51a9ddb69b1818442efa77d21d"
 				},
 				{
 					"path": "assets/creatures/tripo/Duck_Mallard_Tripo_Color_e02663ff-027f-47bf-90e4-387d2165ac0d.jpg",
@@ -11028,13 +11028,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Fish_Tripo.glb",
-					"bytes": 111376,
-					"sha256": "dd11eb5a6b916bf6d58a7457cdc3644f6dd99892aa95f2f1cc2b0d50fff42bd1"
+					"bytes": 322556,
+					"sha256": "0ae225831f3f07042be56afac77da7b112df50f9a2414187e85c790af9e6944e"
 				},
 				{
 					"path": "assets/creatures/tripo/Fish_Tripo_Color_a5e6872d-d045-45f9-90dc-b3376cc642a5.jpg",
-					"bytes": 35619,
-					"sha256": "4410e2ddc32f5ffc893327db13651ef5f6b4756d4b903ab8fea5c4806333e4bb"
+					"bytes": 159409,
+					"sha256": "f6285ee94365ff0bd4792cc37b6e28da0ee046daa482ef32547b7fde14985227"
 				},
 				{
 					"path": "assets/creatures/tripo/Great_Warg_Tripo.glb",
@@ -11078,13 +11078,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Lizard_Tripo.glb",
-					"bytes": 398668,
-					"sha256": "4b09768359a7a5aa4435e34d2475a99fa25e333eb475a910c434590e0b3283fd"
+					"bytes": 571096,
+					"sha256": "770e576a452e346bf081cc122a667dbf4f7022a34ebf3037b498bf7534598ee7"
 				},
 				{
 					"path": "assets/creatures/tripo/Lizard_Tripo_Color_3f39544e-b5ec-4eae-adf4-d8121e097206.jpg",
-					"bytes": 21952,
-					"sha256": "d2712a3f5bf6e1f21d5e8b09746f0cafaf19c25f62701ccdd97f3175c34c5890"
+					"bytes": 106797,
+					"sha256": "cb31f7bff94608d783228810666c79281a7c85638fa4f2b075a56deb390d5064"
 				},
 				{
 					"path": "assets/creatures/tripo/Lynx_Tripo.glb",
@@ -11108,33 +11108,33 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Mouse_Tripo.glb",
-					"bytes": 379240,
-					"sha256": "02a1050d1bee1a218870288888446f3c4c0ee9d4db8d1fb685fbfe7bf08f86f0"
+					"bytes": 517056,
+					"sha256": "ee6957445aee23447f61f9a9212fb397b251127e0f8b52eecb0b51d56d5360fc"
 				},
 				{
 					"path": "assets/creatures/tripo/Mouse_Tripo_Color_5fccfd1f-e294-42b7-a651-c3c25fc31a4b.jpg",
-					"bytes": 16587,
-					"sha256": "bd5aae539293ca01a543d0155de6c57a7d2eaadb18efa567b25954988a8c69c6"
+					"bytes": 77046,
+					"sha256": "69cc28cf7e7ab05e1f7d27164cb7a366796c87fbb054cda8e5345fd450c5ca57"
 				},
 				{
 					"path": "assets/creatures/tripo/Pig_Tripo.glb",
-					"bytes": 322012,
-					"sha256": "4327bbb61ff0cc4818506b332e2474bfde6af9445e731032889672afede98026"
+					"bytes": 452916,
+					"sha256": "52b52865ef151ed86b3d6024963ba29201746f309f6a37f406b4bb204cd97e5e"
 				},
 				{
 					"path": "assets/creatures/tripo/Pig_Tripo_Color_e9350f8c-7d90-4b46-a3f5-c66083d93941.jpg",
-					"bytes": 22090,
-					"sha256": "4dd3bf7426ec92a4f7dfac39f0909112acf7a1e39ede6d92d0e03d5956bae298"
+					"bytes": 114948,
+					"sha256": "cbc294a973b2035cc7155615515c29ab26cbe7a301c3d2ecba66d9a9646289eb"
 				},
 				{
 					"path": "assets/creatures/tripo/Rabbit_Tripo.glb",
-					"bytes": 404980,
-					"sha256": "c63e665ebbb14c787b97e057d1ca7f6c5e40528f434fbfb84f693b8ea717ac48"
+					"bytes": 655908,
+					"sha256": "e8977128cec9fa4ed1ccd9d90f0cc580c0864de8988b4d1ecad737e757484719"
 				},
 				{
 					"path": "assets/creatures/tripo/Rabbit_Tripo_Color_33119199-af55-495d-a5c7-2022c54b3539.jpg",
-					"bytes": 28618,
-					"sha256": "644a18fcd070a5bed79a2be22eebdd0f4f7f82b3da4c6f0e611b50136baf0cd6"
+					"bytes": 126557,
+					"sha256": "fef48709819987e5c1d4853620fa27f174181d52fd657fb1795ae08d921cffb4"
 				},
 				{
 					"path": "assets/creatures/tripo/Ranger_Tripo.glb",
@@ -11148,28 +11148,28 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Sheep_Tripo.glb",
-					"bytes": 375924,
-					"sha256": "0e7cf110ca3b90c03afa5d7ae0d931b4e801425b098018e5c2a02a0785b7bf90"
+					"bytes": 493732,
+					"sha256": "e34f9ce15046c2490185a5e2d5da9e56613cc9840901dde854479d2dfe004207"
 				},
 				{
 					"path": "assets/creatures/tripo/Sheep_Tripo_Color_593261eb-0f7b-41e8-815f-fb6fefe434e0.jpg",
-					"bytes": 24597,
-					"sha256": "36f490c10a67e6c0f3d80b2040988df64364c24db6e297b1e06cd85fcebe2850"
+					"bytes": 106666,
+					"sha256": "e32900f191ca4c77df223e487c02c6b2cbc7ed65ed9a13668fd45a40df7e5aca"
 				},
 				{
 					"path": "assets/creatures/tripo/Snake_Tripo.glb",
-					"bytes": 103392,
-					"sha256": "5efe28d2079d4d64bfdc43ccd42ef95f47e5ee1b7fd15b4d2d544895293054b5"
+					"bytes": 234360,
+					"sha256": "b97a59867a3633c1b01159b221ddd15c4817022c9518aa7e0e54f9e8d9a85bdf"
 				},
 				{
 					"path": "assets/creatures/tripo/Snake_Tripo_Color_4ee7726e-5548-4235-9d5c-bd1abef59230.jpg",
-					"bytes": 16292,
-					"sha256": "3828210fb8ffa3d1325adaf0d042704ea18952f19eec6800e2f2a1c43504fd4e"
+					"bytes": 77709,
+					"sha256": "51f782c9fa4b5b20578c5ef6580cb781c1272990cf028f49ee4a607f6fbdefa3"
 				},
 				{
 					"path": "assets/creatures/tripo/Songbird_Tripo.glb",
-					"bytes": 178964,
-					"sha256": "1565c5e164533f8f05379ea442455631ac884d82989ef287be851a283b8d7655"
+					"bytes": 448120,
+					"sha256": "980455b6e993947aec30273693a6f0ec7763422fc50dcdf04dbef62ee8b478ba"
 				},
 				{
 					"path": "assets/creatures/tripo/Songbird_Tripo_Color_596185f3-8bb5-4911-9c27-f1baf305640b.jpg",
@@ -11178,28 +11178,28 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Songbird_Tripo_Color_dac9f5b0-e206-45a0-b7a7-84501ae99b03.jpg",
-					"bytes": 20204,
-					"sha256": "8a93eee08976b78e0e2796310341669c903ff31cdc973d963bb9283c8dae5424"
+					"bytes": 102922,
+					"sha256": "e4a741dc0eb89ba468ba0a4cb029baa53eed1df39473ee2d847cf0153430c0f0"
 				},
 				{
 					"path": "assets/creatures/tripo/Squirrel_Tripo.glb",
-					"bytes": 546516,
-					"sha256": "97d53a3a65f2f02ac6374e9d556d2e777103674c263232dcf1eacee37e16e983"
+					"bytes": 742600,
+					"sha256": "d2bae1894fbc8cb6f3750faa2b15c6e05bcd462a43f1c9a9fc05ad7d0f6dbdfd"
 				},
 				{
 					"path": "assets/creatures/tripo/Squirrel_Tripo_Color_f03354b0-76f8-49f9-8ade-947bdb2fcac1.jpg",
-					"bytes": 24941,
-					"sha256": "89fb5b0b27aa456f6c5ba9a1011b998b082dc9dbbfbb5d15a1b5727c7da74c18"
+					"bytes": 131537,
+					"sha256": "4466a3e0e015aab55e0696ac7c0d9b27144b3dd3e6ecaa369a38d013caad4d9b"
 				},
 				{
 					"path": "assets/creatures/tripo/Swan_Tripo.glb",
-					"bytes": 83880,
-					"sha256": "4a0e4d4739f7ecf651544c5d5abd9ace37e50920e7188b9d095d61b3f43fdf3f"
+					"bytes": 220564,
+					"sha256": "fdc56b17b47ac40ee7cc694fd5454798da9f8a36d604758412caf26c38d88f54"
 				},
 				{
 					"path": "assets/creatures/tripo/Swan_Tripo_Color_e8068d04-9b76-4af1-bf06-52fe8119ba94.jpg",
-					"bytes": 18858,
-					"sha256": "6448174a2f1c8494664e6278bcfcde667cbc70156644cb682c541a76821dcb4b"
+					"bytes": 78908,
+					"sha256": "5f3ff50ab03dbaf60612324d25831bc7449faca55aceb99103aeae4fe0cc2ea0"
 				},
 				{
 					"path": "assets/creatures/tripo/Warg_Tripo.glb",
