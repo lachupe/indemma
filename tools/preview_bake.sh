@@ -279,8 +279,8 @@ restore_found() { [[ -n "$found_back" && -f "$found_back" ]] && cp -f "$found_ba
 if (( ! nobake && ! only_verify )) && (( land || edges || sides )); then
   fbase="$(git merge-base HEAD origin/main 2>/dev/null)"
   fx=(':(exclude)data/overlays/found.json')
-  if { [[ -n "$fbase" ]] && git diff --name-only "$fbase" -- data/overlays "${fx[@]}" | grep -q .; } \
-     || git status --porcelain -- data/overlays "${fx[@]}" | grep -q .; then
+  if { [[ -n "$fbase" ]] && grep -q . <(git diff --name-only "$fbase" -- data/overlays "${fx[@]}"); } \
+     || grep -q . <(git status --porcelain -- data/overlays "${fx[@]}"); then
     if ! git diff --quiet -- data/overlays/found.json; then
       echo "preview_bake: found.json has changes here already; left as it is (not refreshed, not put back)"
     else

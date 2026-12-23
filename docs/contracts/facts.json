@@ -924,7 +924,7 @@
   },
   {
    "id": "room_shell.facts",
-   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again. A reader gets a RoomWalls; the kept ones are number columns over shared read-only records (WallColumns), a changed room written again in its own row",
+   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, in batches collected by later frames; a batch out is halted and its rooms remade before the knowledge, the listed openings or the buildings are written), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again. A reader gets a RoomWalls; the kept ones are number columns over shared read-only records (WallColumns), a changed room written again in its own row",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/shell_facts.gd:ShellFacts",
    "record": "",
@@ -2284,7 +2284,7 @@
   },
   {
    "id": "way.gate_piece",
-   "sees": "a way through a gem's palisade ring gate drawn by the gem (its drawer model:gem:<space>)",
+   "sees": "a way through a gem's palisade ring gate, or on an exit its model has a leaf of its own, drawn by the gem (its drawer model:gem:<space>)",
    "stage": "3 bake Python",
    "owner": "bake/ways/gate_pieces.py:put",
    "record": "piece way_gate, key the side row (bake/shared/store.py); laid by way_records.lay_gates()",
@@ -2596,6 +2596,27 @@
    "state": "settled"
   },
   {
+   "id": "way.into_town",
+   "sees": "where a road that leads into a town or site drawn as a miniature beside its rooms ends on the land, and that it is the most used road there: every way the map marks ROAD, that is not HIDDEN, from a room of the land into a laid site whose opening is proven (a gate of its enclosure, the exit entry's `at`, or a door measured on its model) runs on, unbroken and at its whole width, to the opening in the site's outer line, or onto the outer lip of a ditch that runs whole before it, under the bridge's end and wider than it. The place is worked out from the site's own row, so a changed miniature moves the road's end. A way into a `settlement` is worn deeper than an earth road of the country (road_surfaces.used_most()), in the cells of the road and the town alone (way_cells()); an unmarked walk, a secret way and an unproven opening get no road",
+   "stage": "3 bake Python",
+   "owner": "bake/paint/site_roads.py:roads_into",
+   "record": "data/world/world.json surface.paint.site_roads (the room, the town's cell, whether it is a town: paint_files.site_roads()); drawn by paint.bin and paint_ways.bin, the wear by the cover's road surface",
+   "readers": [
+    "bake/paint/surface_paint.py",
+    "bake/paint/paint_stage.py",
+    "bake/surface/road_surfaces.py",
+    "bake/surface/cover_stage.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_town_roads.py"
+   ],
+   "drawn_check": "tests/test_town_roads.py Shipped (the painted line and the bytes of paint.bin of every such road over the shipped sites: no gap, whole width, no grass up to the entrance)",
+   "ticket": "FIX.1591",
+   "state": "settled"
+  },
+  {
    "id": "side.border",
    "sees": "what borders a side of a room where nothing is built, for each run of the side (the rooms across it): the place (field, ruins, hills, mountains, forest, swamp, water, town), the accent each class of side takes (hedge, fence, wall, cairns, rocks, a lip at a drop, trees, reeds), a stated style, growth, a wall the words name, and the opening a way leaves through each barrier (gate, gateway, stile, cleft, gap, ford, door, arch, portal); the edge record's `runs_a` / `runs_b`",
    "stage": "4 edges",
@@ -2810,7 +2831,7 @@
   },
   {
    "id": "land.coast_stands_back",
-   "sees": "where the sea may stand beside the rooms of the world: never inside the rectangle of a room on storey 0 that keeps no water (keeps_water(): a room of water, a deck over the water, a settle floor: bridges and decks keep theirs); round a room the sea stood in the land reaches out into the sea with a wandering, soft outline (STAND_BACK), never into the rectangle of a room that keeps its water; lakes and rivers are not the sea's and are left",
+   "sees": "where the sea may stand beside the rooms of the world: never inside the rectangle of a room on storey 0 that keeps no water (keeps_water(): a room of water, a deck over the water, a settle floor: bridges and decks keep theirs); round a room the sea stood in the land reaches out into the sea with a wandering, soft outline (STAND_BACK), never into the rectangle of a room that keeps its water and never across a side the hand lists as open sea (FIX.1375); lakes and rivers are not the sea's and are left",
    "stage": "5 land",
    "owner": "bake/land/land_blend.py:stand_back",
    "record": "classes.bin's water (blue) as the land stage leaves it, read by bake/land/sea.py into sea_mask.bin; the land stage's report `coast_stands_back`",
@@ -2913,7 +2934,7 @@
       "bake/ways/way_records.py"
      ],
      "known": [],
-     "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate by bake/sockets/socket_bed.py gates_of() alone, written into the carried rows by bake/ways/way_records.py ring_gates() (the Coordinator, 2026-12-03)"
+     "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate or model leaf by bake/sockets/socket_bed.py gates_of() and leaves_of() alone, written into the carried rows by bake/ways/way_records.py ring_gates() (the Coordinator, 2026-12-03)"
     },
     {
      "pattern": "WaySides\\.rows\\(",
@@ -3754,7 +3775,9 @@
    "readers": [
     "src/runtime/world/building_front.gd",
     "src/runtime/rooms/room_exits.gd",
-    "src/runtime/rooms/cave_mouth.gd"
+    "src/runtime/rooms/cave_mouth.gd",
+    "src/shared/rooms/kept_clear.gd",
+    "bake/side_pieces/side_takers.py"
    ],
    "game_reads": [
     "along",
@@ -6486,7 +6509,7 @@
   },
   {
    "id": "prop.arch",
-   "sees": "an arch prop (an archway, a portcullis, a grown or root arch) stands only as a side's opening, `kind@side` in that side's wall: over the way where the side has a way out, as a blind arch where it has none (bake/edges/kit_face.py blind(): the kit's gate piece, laid by bake/side_pieces/side_kits.py blind_of() with wall across its gap, the user 2026-12-18 \"Blind arch in wall\"); one with no side is never placed, and no ring of arches nor hand gem arch stands free (ADR 0427, the user 2026-12-17: \"Never put a single archway anywhere. Never\"; 2026-12-18: \"thats archway with a wall, not without it\"); the way's frame only with wall on both sides (side.frame); the client's edge arch only where bake/side_pieces/side_frame.py arch_stands() finds wall course on both sides of the side's middle, written as side_pieces.bin's header `arches` (side_pieces.run(), side_frames.encode) and only read by room_arches.gd through RoomBuild.arch_stands",
+   "sees": "an arch prop (an archway, a portcullis, a grown or root arch) stands only as a side's opening, `kind@side` in that side's wall: over the way where the side has a way out, as a blind arch where it has none (bake/edges/kit_face.py blind(): the kit's gate piece, laid by bake/side_pieces/side_kits.py blind_of() with wall across its gap, the user 2026-12-18 \"Blind arch in wall\"); one with no side is never placed, and no ring of arches nor hand gem arch stands free (ADR 0427, the user 2026-12-17: \"Never put a single archway anywhere. Never\"; 2026-12-18: \"thats archway with a wall, not without it\"); the way's frame only with wall on both sides (side.frame); the client's edge arch only where bake/side_pieces/side_frame.py arch_stands() finds wall course on both sides of the side's middle, written as side_pieces.bin's header `arches` (side_pieces.run(), side_frames.encode) and only read by room_arches.gd through RoomBuild.arch_stands; in a fence, a hedge or a wood only where the words, a room's name or a door name an arch or a doorway or a wall kit carries the way (bake/side_pieces/side_compose.py unnamed_arch(), FIX.1600), else the way is a plain gap in its course",
    "stage": "props bake",
    "owner": "bake/props/decide.py:one",
    "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props, an arch kind always `kind@side`",
@@ -7057,7 +7080,7 @@
   },
   {
    "id": "group.leader",
-   "sees": "who leads the player's group (GroupState.leader_id): MMapper's groupLeader first (MUME's group sentences, FEAT.681), and where it says there is no group (a leave or disband) nobody leads at once, which counts as not known; else MMapper.Char.Followers leader; either names the player (you) or the member of that name; where neither names anybody of the group, a member's own GMCP leader flag; 0 while nobody is known to lead, and then nothing guesses one from the list's order: Assist names no leader (GroupState.leader_member is empty, so with nobody picked nothing is offered or sent) and the frames treat the group as led by nobody",
+   "sees": "who leads the player's group (GroupState.leader_id): MMapper's groupLeader first (MUME's group sentences, FEAT.681), and where it says there is no group (a leave or disband) nobody leads at once, which counts as not known; only when groupLeader is absent does MMapper.Char.Followers leader speak (it is never consulted while groupLeader is present); whichever speaks names the player (you) or the member of that name; where it names nobody of the group, a member's own GMCP leader flag; 0 while nobody is known to lead, and then nothing guesses one from the list's order: Assist names no leader (GroupState.leader_member is empty, so with nobody picked nothing is offered or sent) and the frames treat the group as led by nobody",
    "stage": "game runtime",
    "owner": "src/runtime/session/group_state.gd:leader_id",
    "record": "",
@@ -7095,7 +7118,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\"group (%s|me\")|\"group \" *\\+",
+     "pattern": "(?:[\"']group (?:[%{\\d]|me[\"']))|(?:[\"']group [\"']\\s*\\+)|(?:\\bstr\\(\\s*[\"']group [\"'])|(?:[\"']group[\"']\\s*\\+)|(?:\\.(?:join|format)\\([^\\n]*[\"']group[\"'])",
      "paths": [
       "src/**/*.gd"
      ],
@@ -7103,7 +7126,14 @@
       "src/runtime/session/group_state.gd"
      ],
      "known": [],
-     "removed_by": "FEAT.482 (every group command built by GroupState)"
+     "removed_by": "FEAT.482 (every group command built by GroupState)",
+     "sample": [
+      "const COMMAND: String = 'group %s remove'",
+      "var command: String = str(\"group \", word)",
+      "var command: String = \"group {0}\".format(word)",
+      "var command: String = \" \".join([\"group\", word])",
+      "var command: String = \"group\" + \" \" + word"
+     ]
     }
    ],
    "guards": [
@@ -10890,7 +10920,7 @@
   },
   {
    "id": "ground.owner",
-   "sees": "who draws the ground at every point of a frame's storey (the world's land storey, every storey of a frame): the land, a frame's surround, a room's own floor, a place's footprint ground or a place's model, exactly one in every state (a room seen or not, its floor drawn or hidden under a house model, a place shown or not, the body inside a place that stands a model over its rooms or not); a cut is made only where the record names another drawer, so nothing is cut for a drawer that does not draw; a room whose building's lid may stand a house model over it (roof `model_over`, fact house.model_over) owns its rect only while its floor draws (`floor:<room>`), the land or the surround otherwise",
+   "sees": "who draws the ground at every point of a frame's storey (the world's land storey, every storey of a frame): the land, a frame's surround, a room's own floor, a place's footprint ground or a place's model, exactly one in every state (a room seen or not, its floor drawn or hidden under a house model, a place shown or not, the body inside a place that stands a model over its rooms or not); a cut is made only where the record names another drawer, so nothing is cut for a drawer that does not draw; a room whose building's lid may stand a house model over it (roof `model_over`, fact house.model_over) owns its rect only while its floor draws (`floor:<room>`), the land or the surround otherwise; a room under a place's own model (`inside:<place>`) owns its rect only while the body is inside the place, and the place's footprint ground, or the land where the place lays none, otherwise",
    "stage": "bake (after found land, release step 8)",
    "owner": "bake/ground_owners/ground_owners.py:compose",
    "record": "data/world/ground_owners.json.gz#frames",
@@ -11068,6 +11098,28 @@
    "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the drain on made-up land under the 1-unit rule; Contract: no raw masked write of the land outside the ratchet tests/land_mask_ratchet.json)",
    "ticket": "FEAT.517 (needles: the masked writes)",
    "state": "open"
+  },
+  {
+   "id": "land.hill_member",
+   "sees": "which rooms are the hill itself and are lifted with it: a room whose name says it is on a hill, ridge or slope, or whose own words read as one; a name that puts the room beside a hill (foot of, below, between, along some hills) leaves the hill out of its name, so only its own words can still put it on one (or on the top of a cliff or a plateau, where the name's hill counts), and the hand can take a room out",
+   "stage": "3 bake Python",
+   "owner": "bake/surface/land_hills.py:members_of",
+   "record": "landform_groups.json hill[].members; the words are data/vocab/landform_words.json hill_forms and hill_beside (bake/shared/lexicon.py beside_hill), the hand's rooms data/overlays/land_hand.json not_hill",
+   "readers": [
+    "bake/land/landform_field.py:hill_rooms",
+    "bake/surface/land_sides.py:room_rows",
+    "bake/surface/land_edges.py:word_label",
+    "bake/surface/land_crest.py:crests"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_compile.py",
+    "tests/test_land_reading_first.py"
+   ],
+   "drawn_check": "tests/test_land_compile.py checks the members. After baking look at 120824 from the south: the path falls gently to the east and south.",
+   "ticket": "FIX.1385",
+   "state": "settled"
   },
   {
    "id": "land.summit",
@@ -12283,7 +12335,7 @@
   },
   {
    "id": "house.model_over",
-   "sees": "which rooms a house model may stand over and hide (their ground, walls and ceiling while the body is outside, MapWindow.turf_walled()): the rooms of a building whose roof is a Shire smial or names a house model; the lid only tries a model there (MapRoof.build_turf_model(): a named file, or a smial model picked from the pool when one fits), and the ground owner record holds the land under exactly these rooms until their floor draws (fact ground.owner `floor:<room>`), so a pool pick that fails or succeeds at run time leaves no hole either way",
+   "sees": "which rooms a house model may stand over and hide (their ground, walls and ceiling while the body is outside, MapWindow.turf_walled()): the rooms of a building whose roof is a Shire smial or names a house model; the lid only tries a model there (MapRoof.build_turf_model(): a named file, or a smial model picked from the pool when one fits), and the ground owner record holds the land under these rooms until their floor draws (fact ground.owner `floor:<room>`), so a pool pick that fails or succeeds at run time leaves no hole either way",
    "stage": "bake (layout: the buildings' roof facts)",
    "owner": "tools/found_gd/rooms/map_buildings.gd:model_over",
    "record": "data/world/layout.var buildings.clusters[key].roof.model_over (MapBuildings.roof_facts)",
@@ -12296,7 +12348,7 @@
    "guards": [
     "tests/test_ground_owners.py"
    ],
-   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: the held rooms, exactly these on the world's land, leave no point cut with nothing drawn with their floors hidden or drawn)",
+   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: the held rooms, these among them, leave no point cut with nothing drawn with their floors hidden or drawn)",
    "ticket": "FIX.998",
    "state": "settled"
   },
@@ -14010,7 +14062,7 @@
   },
   {
    "id": "land.owned_cells",
-   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it through the detail mask only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible), never through the 16-rect cut list; in a frame with land the same holds per frame: land_inputs.bin `held_rooms` names that frame's modelled rooms (`floor:<room>` with no shell standing over them) and InstanceSurround keeps the frame's land under such a room until its floor draws (InstanceSurround.left_to_land(), claimed_cut(), FrameLand.floors_of()), rebuilding when a floor's state changes, never by layout membership; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
+   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it through the detail mask only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible), never through the 16-rect cut list; a room under a place's own model (`inside:<place>`) is held the same way where the place lays no ground of its own over it (ground_owners.land_waits(): a tree or tower that stands on the land), since its floor is hidden while the model stands; in a frame with land the same holds per frame: land_inputs.bin `held_rooms` names that frame's modelled rooms (`floor:<room>` with no shell standing over them) and InstanceSurround keeps the frame's land under such a room until its floor draws (InstanceSurround.left_to_land(), claimed_cut(), FrameLand.floors_of()), rebuilding when a floor's state changes, never by layout membership; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
    "stage": "3 bake step land_inputs",
    "owner": "bake/land_inputs/land_inputs.py:owned_image",
    "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin (version 3) with `plate_cuts` and `held_rooms` per frame (\"\" the world)",
@@ -14033,7 +14085,7 @@
     "tests/instance_surround_smoke.gd"
    ],
    "drawn_check": "tests/drawn_ground_smoke.gd (map tier: no land point under a plate cut with nothing drawn; a held room cut only while its floor draws, by GroundTextures.left_to_land(), with the held floors hidden and drawn)",
-   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms a house model may hide: the land keeps them until their floor draws); FIX.1070 (the same hold in frames with land)",
+   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms a house model may hide: the land keeps them until their floor draws); FIX.1070 (the same hold in frames with land); FIX.1541 (rooms under a place's own model that stands on the land)",
    "state": "open"
   },
   {
@@ -15752,6 +15804,26 @@
    ],
    "drawn_check": "tests/lighting_smoke.gd (warm_lights_checks verifies ModelWindows.specs_for on Prancing_Pony_Inn vs House_Ruined)",
    "ticket": "FEAT.612",
+   "state": "settled"
+  },
+  {
+   "id": "render.hour_light",
+   "sees": "how light the open sky, the ambient light and the distant map are at each hour: night, a faint blue hour for an hour and a half before MUME's dawn hour and after its dusk hour (at most a quarter of the way to day, only adding light), MUME's own dawn and dusk hours, and day; MUME's word for the hour (phase) never follows it",
+   "stage": "runtime: lighting",
+   "owner": "src/runtime/session/world_clock.gd:twilight",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/render/sky_model.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/twilight_light_smoke.gd",
+    "tests/weather_smoke.gd"
+   ],
+   "drawn_check": "tests/twilight_light_smoke.gd (the environment's ambient light and the carried light at hours 0.0, 5.2, 6.5, 12.0 and 19.2, in both atmospheres)",
+   "ticket": "FIX.637",
    "state": "settled"
   },
   {

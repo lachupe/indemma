@@ -46,6 +46,13 @@ const FACE := Color(0.54, 0.51, 0.46)
 const FACE_WIDTH: float = 0.9
 const FACE_BACK: float = 0.06
 const REACH_BEHIND: float = 0.3
+const WALL_HIGH: float = 2.6
+const WALL_SINK: float = 0.6
+const WALL_SEEK: float = 0.4
+const WALL_LEVEL: float = 0.8
+const POOL_DEPTH: float = 1.1
+const POOL_SPREAD: float = 0.8
+const POOL_SEGMENTS: int = 16
 
 var shown: bool = true
 var falls: Array[Dictionary] = []
@@ -226,6 +233,8 @@ func place(window: MapWindow, field: GroundField, id: String, entry: Dictionary)
 		sides = [named]
 	if partner != "across" and named < 0:
 		return {"why": "a fall between storeys with no side"}
+	if partner == "wall":
+		return wall_fall(window, field, id, named, entry)
 	var best: Dictionary = {}
 	var why: String = "no room across the side drawn"
 	for side: int in sides:
@@ -423,6 +432,42 @@ func measure(window: MapWindow, field: GroundField, id: String, other: String, s
 		"foot_unseen": unseen and top_is_here, "unseen": unseen,
 		"tint": window.catalogue.layout.ground.ground_colour(id if is_water(window.catalogue, id) else other)}
 
+func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, entry: Dictionary) -> Dictionary:
+	if not window.catalogue.known_targets(id, Grid.SIDES[side]).is_empty():
+		return {"why": "a way leaves by that side"}
+	if not window.views.has(id):
+		return {"why": "not built in detail"}
+	var placed: Transform3D = window.placement(id)
+	var normal: Vector3 = NORMALS[side]
+	var along := Vector3(-normal.z, 0.0, normal.x)
+	var out: Vector3 = placed.basis * -normal
+	out.y = 0.0
+	if out.length() < 0.001:
+		return {"why": "a room with no extent"}
+	out = out.normalized()
+	var scale: float = window.drawn_scale(id)
+	var half: float = Grid.SIZE * 0.5
+	var shift: Vector3 = along * hand_shift(entry, side)
+	var middle_y: float = ground_y(window, field, id, placed * Vector3.ZERO)
+	var foot := Vector3(NAN, NAN, NAN)
+	var from: float = half - WALL_SINK
+	while from > half * 0.25:
+		var point: Vector3 = placed * (normal * from + shift)
+		var y: float = ground_y(window, field, id, point)
+		if not is_nan(y) and (is_nan(middle_y) or absf(y - middle_y) <= WALL_LEVEL * scale):
+			foot = Vector3(point.x, y, point.z)
+			break
+		from -= WALL_SEEK
+	if is_nan(foot.y):
+		return {"why": "no drawn ground found"}
+	var lip: Vector3 = foot + Vector3.UP * WALL_HIGH * scale
+	var side_length: float = (placed * (normal * half + along * half) - placed * (normal * half - along * half)).length()
+	var width: float = minf(float(entry.get("width", WIDTH_LAND)) * scale, side_length * SIDE_SHARE)
+	return {"top": id, "foot": id, "side": side, "lip": lip, "out": out, "drop": WALL_HIGH * scale, "width": width,
+		"scale": scale, "profile": PackedVector3Array([lip, foot]), "hanging": true, "wall": true, "reaches": false,
+		"reach_lip": Vector3(NAN, NAN, NAN), "reach_out": Vector3.ZERO, "foot_unseen": false, "unseen": false,
+		"tint": STREAM_TINT}
+
 func foot_beyond(window: MapWindow, field: GroundField, foot: String, section: PackedVector3Array, down: Vector3,
 		step: float, scale: float) -> PackedVector3Array:
 	var end: Vector3 = section[section.size() - 1]
@@ -544,6 +589,15 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 		node.add_child(sheet)
 	if spray and own:
 		node.add_child(crash_of(fall))
+	if bool(fall.get("wall", false)):
+		node.add_child(face_of(fall))
+		var pool := MeshInstance3D.new()
+		pool.name = "Pool"
+		pool.mesh = pool_mesh(fall)
+		pool.material_override = pool_material()
+		DrawReach.none(pool)
+		DrawReach.camera_end(pool, SHEET_REACH)
+		node.add_child(pool)
 	if str(fall.get("behind", "")) == "opening":
 		var hole := MeshInstance3D.new()
 		hole.name = "Opening"
@@ -553,14 +607,46 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 		DrawReach.camera_end(hole, SHEET_REACH)
 		node.add_child(hole)
 		if not own:
-			var face := MeshInstance3D.new()
-			face.name = "Face"
-			face.mesh = face_mesh(fall)
-			face.material_override = face_material()
-			DrawReach.none(face)
-			DrawReach.camera_end(face, SHEET_REACH)
-			node.add_child(face)
+			node.add_child(face_of(fall))
 	return node
+
+static func face_of(fall: Dictionary) -> MeshInstance3D:
+	var face := MeshInstance3D.new()
+	face.name = "Face"
+	face.mesh = face_mesh(fall)
+	face.material_override = face_material()
+	DrawReach.none(face)
+	DrawReach.camera_end(face, SHEET_REACH)
+	return face
+
+static func pool_material() -> Material:
+	return MaterialLibrary.standard(Color.WHITE, 0.1, MaterialLibrary.CULL_OFF | MaterialLibrary.VERTEX_COLOURS)
+
+static func pool_mesh(fall: Dictionary) -> ArrayMesh:
+	var out: Vector3 = fall["out"]
+	var along := Vector3(-out.z, 0.0, out.x)
+	var scale: float = float(fall["scale"])
+	var section: PackedVector3Array = fall["profile"]
+	var reach: float = POOL_DEPTH * scale
+	var centre: Vector3 = section[section.size() - 1] + out * reach * 0.8 + Vector3.UP * LIFT * 0.5 * scale
+	var half: float = float(fall["width"]) * POOL_SPREAD
+	var tint: Color = fall["tint"]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_color(Color(tint.r * DEEP.r, tint.g * DEEP.g, tint.b * DEEP.b))
+	tool.set_normal(Vector3.UP)
+	tool.add_vertex(centre)
+	for k: int in range(POOL_SEGMENTS):
+		var angle: float = TAU * k / POOL_SEGMENTS
+		var ragged: float = 1.0 + (hashed(centre, 1300 + k) - 0.5) * RAGGED
+		tool.set_color(Color(tint.r * DEEP.r, tint.g * DEEP.g, tint.b * DEEP.b))
+		tool.set_normal(Vector3.UP)
+		tool.add_vertex(centre + (along * cos(angle) * half + out * sin(angle) * reach) * ragged)
+	for k: int in range(POOL_SEGMENTS):
+		tool.add_index(0)
+		tool.add_index(1 + k)
+		tool.add_index(1 + (k + 1) % POOL_SEGMENTS)
+	return GpuReadback.shown(tool)
 
 static func warm_drawn() -> Array[Dictionary]:
 	var fall: Dictionary = {"out": Vector3.LEFT, "lip": Vector3.ZERO, "scale": 1.0, "width": 2.0, "drop": 1.6, "tint": Color.WHITE,

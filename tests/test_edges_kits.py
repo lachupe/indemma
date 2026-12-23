@@ -181,6 +181,21 @@ class OneWallASide(MadeUpKits):
                 got = self.side_by_a_cave({"masonry": own}, {"masonry": across})
                 self.assertEqual((got["family"], got["cause"]), (own, "cave"))
 
+    def test_a_hand_gives_one_way_its_doorway_whoever_owns_the_wall(self):
+        faces = {"1": face(kit="hall"), "2": face(family="natural", cause="cave", **stands(rock=True))}
+        ruled = self.worn(side("open"), faces)
+        self.assertEqual(ruled["owned_by"], {"room": "2", "by": "cave"})
+        self.assertNotEqual((ruled.get("doorway") or {}).get("kit"), "hall")
+        for hand in ({"1": {"doorway_kits": {"east": "hall"}}}, {"2": {"doorway_kits": {"west": "hall"}}}):
+            with self.subTest(hand=hand):
+                got = self.worn(side("open"), faces, world(OPEN_PAIR, PAIR, hand=hand))
+                self.assertEqual((got["doorway"]["piece"], got["doorway"]["kit"], got["doorway"]["file"]), ("gate", "hall", wall_kits.kit_file("hall/gate")))
+                self.assertEqual(got["owned_by"], ruled["owned_by"])
+        other = self.worn(side("open"), faces, world(OPEN_PAIR, PAIR, hand={"1": {"doorway_kits": {"west": "hall"}}}))
+        self.assertEqual(other["doorway"], ruled["doorway"])
+        with self.assertRaises(ValueError):
+            self.worn(side("open"), faces, world(OPEN_PAIR, PAIR, hand={"1": {"doorway_kits": {"east": "no such kit"}}}))
+
     def test_a_way_towards_rock_is_never_narrower_than_the_rocks_own(self):
         rock, hall = "rockpack/arch", wall_kits.kit_file("hall/gate")
         for narrow, wide, laid in ((1.5, 2.7, rock), (2.7, 2.7, hall), (3.0, 2.7, hall)):

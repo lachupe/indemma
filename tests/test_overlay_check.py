@@ -56,6 +56,7 @@ PATCH_VALUES = {
     "door_sizes": ({"west": 0.25}, {"west": 2.5}),
     "door_leaves": ({"south": "oak"}, {"south": " "}),
     "one_sided_doors": ({"north": "in"}, {"north": 1.0}),
+    "doorway_kits": ({"north": "numenorean"}, {"up": "numenorean"}),
     "side_kinds": ({"north": {"kind": "fence", "gate": True, "seen": True}}, {"north": {"kind": "cliff", "gate": True}}),
     "ways": ({"up": WAY}, {"up": "no such way"}),
     "house_model": (MODEL, "res://nothing/here.glb"),
@@ -121,12 +122,17 @@ SPACE_VALUES = {
     "space_walls": ("dungeon", "stone"),
     "space_land": ("seat", "land"),
     "way": ("12 north", "12 inside"),
-    "portals": ({"front": {"at": [1.0, 2.0], "icon": "gate", "sized": 4.0, "sink": 1.0}, "4 up": {"look": "door"}},
+    "portals": ({"front": {"at": [1.0, 2.0], "icon": "gate", "sized": 4.0, "sink": 1.0, "size": [0.5, 0.25], "over_line": 4.0},
+                 "4 up": {"look": "door"}},
                 {"4 up": {"icon": "gate"}}),
 }
 
 
 class PatchChecks(unittest.TestCase):
+    def test_a_front_stands_over_its_line_only_by_a_sized_front_and_a_real_distance(self):
+        for said in ({"over_line": 4.0}, {"size": [0.5, 0.25], "over_line": 0.0}, {"size": [0.5, 0.25], "over_line": "4"}):
+            self.assertFalse(oc.valid_portals({"front": said}), said)
+
     def test_a_dikes_landings_are_boxes(self):
         works = {"fosse": {"line": [[0.0, 0.0], [1.0, 1.0]], "depth": 2.0}}
         self.assertTrue(oc.valid_earthworks(dict(works, landings=[[0.0, 0.0, 0.5, 0.25]])))
@@ -158,6 +164,10 @@ class PatchChecks(unittest.TestCase):
         rails = {row["rail"] for row in wall_kits.table()["kits"].values() if row.get("rail")}
         self.assertEqual(set(oc.RAIL_MAKES), rails)
         self.assertLessEqual(rails, side_kits.RAILS)
+
+    def test_a_waterfall_down_a_wall_names_its_side(self):
+        self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))
+        self.assertFalse(oc.valid_waterfall({"side": "", "partner": "wall"}))
 
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))

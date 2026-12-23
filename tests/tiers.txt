@@ -120,6 +120,7 @@ grip_hold_smoke fast
 attachment_teardown_smoke fast
 carried_light_smoke fast
 weather_smoke fast
+twilight_light_smoke fast
 call_lightning_smoke fast
 xml_stream_smoke fast
 xp_floor_smoke fast
@@ -841,5 +842,15 @@ body_ties_worker_smoke fast
 round_segments_smoke fast
 broken_roof_board_smoke fast
 face_rows_smoke map
+filler_idle_smoke fast
+wall_idle_smoke fast
+land_idle_smoke fast
 thing_sounds_smoke fast
+room_around_smoke fast
+rules_roundtrip_smoke fast
+water_front_cover_smoke fast
+compressed_file_smoke fast
+map_info_glyphs_smoke fast
+fill_facts_wait_smoke fast
 built_floor_smoke fast
+dry_bridge_floor_smoke fast
