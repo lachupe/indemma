@@ -1,25 +1,34 @@
 #!/usr/bin/env python3
-"""Publishes a delta (tools/release/delta.py's folder) to the R2 bucket's delta/ (FEAT.424, ADR 0193).
+"""Publishes a delta (tools/release/delta.py's folder) to the R2 bucket's delta/ (FEAT.424, ADR 0193, ADR 0537).
 
     python3 tools/release/publish.py DELTA_DIR [--apply] [--bucket indemma-releases] [--url WORKER_URL/delta]
         [--budget-gb 5] [--over-budget]
 
-Dry run by default: reads the delta published now (delta/manifest.json in the bucket), says what would be uploaded and
-deleted, and changes nothing. With --apply, in this order:
-  1. the delta manifest's signature is verified against the keys the launcher trusts (sign.py), its kind is "delta",
-     and every chunk it names is in DELTA_DIR with its size and sha256, none over R2's 300 MiB per upload;
-  2. the chunk objects the published delta does not name are uploaded (chunk names carry the whole file's sha, so a
-     chunk the old delta names is the same bytes and stays);
-  3. manifest.json.sig, then manifest.json LAST: the switch. Until then launchers read the old delta whole;
-  4. the objects the old delta named that the new one does not, and the uploads of a publish that broke before its
-     switch (the journal), are deleted: one delta, never a chain ("Old gone, new uploaded", the user, 2026-11-30);
-  5. manifest and signature are read back (from the bucket, and through the Worker with --url) and checked again.
+The folder holds one or more delta manifests (manifests.txt names them): manifest-<platform>.json, the delta a launcher
+on that platform reads, and manifest.json, the one launchers from before ADR 0537 read on every platform. Dry run by
+default: reads the manifests published now (manifest.json and manifest-<platform>.json for every platform the folder's
+manifests name), says what would be uploaded, switched and deleted, and changes nothing. With --apply, in this order:
+  1. every manifest's signature is verified against the keys the launcher trusts (sign.py), its kind is "delta", and
+     every chunk it names is in DELTA_DIR with its size and sha256, none over R2's 300 MiB per upload;
+  2. refused: a manifest whose serial is below the published one of its name, or equal with other bytes (never
+     backwards); a folder without manifest.json while the published one is missing or was made before ADR 0537 (no
+     `platforms`): launchers from before it read only manifest.json, on every platform, and must get a launcher that
+     reads its own platform's manifest first; delta.py --refresh-held makes that manifest.json;
+  3. the chunk objects no published manifest names are uploaded (chunk names carry the whole file's sha, so a chunk
+     another manifest names is the same bytes and stays);
+  4. each manifest-<platform>.json (its signature first), then manifest.json LAST: the switch. Until then launchers read
+     the old manifests whole; a manifest the folder does not hold (a platform held on its release) stays as it is;
+  5. the objects no manifest published after the switch names, and the uploads of a publish that broke before its
+     switch (the journal), are deleted: one delta per platform, never a chain ("Old gone, new uploaded", the user,
+     2026-11-30). The budget counts every chunk the published manifests name;
+  6. every manifest written and its signature are read back (from the bucket, and through the Worker with --url) and
+     checked again.
 One publish at a time: a lock file (<storage>/release-delta/publish.lock) is held for the whole run; the journal
 (<storage>/release-delta/publish-journal.json) lists the objects uploaded and not yet switched.
 
 The bucket is written with wrangler (`npx --yes wrangler r2 object put|get|delete <bucket>/<key> --remote`), signed in
 with the Cloudflare login already on the release machine (wrangler's OAuth; the user, 2026-12-02: no other key). wrangler
-has no listing of a bucket's objects, so what the bucket holds is known from the published manifest and the journal.
+has no listing of a bucket's objects, so what the bucket holds is known from the published manifests and the journal.
 WRANGLER (an environment variable, words split on spaces) names another command; the tests use a stand-in over a local
 folder, never the real bucket.
 """
@@ -41,7 +50,7 @@ import delta as delta_tool  # noqa: E402
 import sign  # noqa: E402
 from bake.shared import paths  # noqa: E402
 
-MANIFEST = "manifest.json"
+MANIFEST = delta_tool.MANIFEST
 SIGNATURE = MANIFEST + sign.SUFFIX
 BUCKET = "indemma-releases"  # made 2026-12-02 with the user's go
 PREFIX = "delta"
@@ -94,11 +103,25 @@ class Bucket:
                 return handle.read()
 
 
-def check_local(folder, pem=None):
-    """The delta manifest of `folder`, verified: its signature, its kind, every chunk there with its sums and size."""
-    manifest_path = os.path.join(folder, MANIFEST)
+def listed_manifests(folder):
+    """The manifest names of `folder` (manifests.txt), manifest.json last."""
+    path = os.path.join(folder, delta_tool.MANIFEST_LIST)
+    if not os.path.isfile(path):
+        raise Refused(f"publish.py: {folder} has no {delta_tool.MANIFEST_LIST} (tools/release/delta.py writes it)")
+    with open(path) as handle:
+        names = [line.strip() for line in handle if line.strip()]
+    bad = [n for n in names if n != MANIFEST and not (n.startswith("manifest-") and n.endswith(".json") and "/" not in n)]
+    if not names or bad:
+        raise Refused(f"publish.py: {path} names no manifest or names {', '.join(bad)}")
+    return sorted(names, key=lambda n: (n == MANIFEST, n))
+
+
+def check_one(folder, name, pem=None):
+    """The delta manifest `name` of `folder`, verified: its signature, its kind, every chunk there with its sums and
+    size."""
+    manifest_path = os.path.join(folder, name)
     if not os.path.isfile(manifest_path) or not os.path.isfile(manifest_path + sign.SUFFIX):
-        raise Refused(f"publish.py: {folder} has no {MANIFEST} and {SIGNATURE} (tools/release/delta.py makes them)")
+        raise Refused(f"publish.py: {folder} has no {name} and {name}{sign.SUFFIX} (tools/release/delta.py makes them)")
     if not sign.verify(manifest_path, pem):
         raise Refused(f"publish.py: {manifest_path}: the signature is not good with the keys the launcher trusts")
     with open(manifest_path) as handle:
@@ -121,14 +144,55 @@ def check_local(folder, pem=None):
     return manifest
 
 
-def plan(manifest, published, pending=()):
-    """(uploads, deletes): chunk names to upload, object names to delete after the switch. `published` is the delta
-    manifest in the bucket now (or None), `pending` the uploads of a publish that broke before its switch."""
-    new = {c["file"] for c in delta_tool.chunks_of(manifest["packs"])}
-    old = {c["file"] for c in delta_tool.chunks_of(published["packs"])} if published else set()
-    uploads = sorted(new - old)
-    deletes = sorted((old | set(pending)) - new)
-    return uploads, deletes
+def check_local(folder, pem=None):
+    """Every manifest of `folder` by name, verified (check_one), manifest.json last."""
+    return {name: check_one(folder, name, pem) for name in listed_manifests(folder)}
+
+
+def live_names(manifests):
+    """The manifest names to read from the bucket: manifest.json and the per-platform one of every platform the
+    manifests name."""
+    platforms = set()
+    for manifest in manifests.values():
+        platforms.update(manifest.get("platforms") or [])
+        platforms.update(manifest.get("base_platforms") or [])
+    return sorted({MANIFEST, *(delta_tool.platform_manifest(p) for p in platforms)}, key=lambda n: (n == MANIFEST, n))
+
+
+def chunk_names(manifests):
+    return {c["file"] for m in manifests if m for c in delta_tool.chunks_of(m["packs"])}
+
+
+def plan(local, published, pending=(), local_bytes=None, published_bytes=None):
+    """(writes, uploads, deletes): manifest names to write, chunk names to upload, object names to delete after the
+    switch; or Refused. `local` and `published` map manifest names to manifests (None when none is published),
+    `pending` holds the uploads of a publish that broke before its switch; the bytes maps tell an unchanged manifest."""
+    local_bytes, published_bytes = local_bytes or {}, published_bytes or {}
+    problems, writes = [], []
+    for name, manifest in local.items():
+        live = published.get(name)
+        serial, live_serial = int(manifest.get("serial", 0)), int(live.get("serial", 0)) if live else -1
+        if serial < live_serial:
+            problems.append(f"{name}: serial {serial} (release {manifest.get('release')}) is below the published "
+                            f"{live_serial} (release {live.get('release')})")
+        elif serial == live_serial and local_bytes.get(name) != published_bytes.get(name):
+            problems.append(f"{name}: serial {serial} is published already with other bytes")
+        elif serial > live_serial:
+            writes.append(name)
+    after = dict(published)
+    after.update(local)
+    legacy = after.get(MANIFEST)
+    if MANIFEST not in local and (legacy is None or "platforms" not in legacy):
+        problems.append(f"a release without {MANIFEST} while the published one is "
+                        f"{'missing' if legacy is None else 'from before ADR 0537'}: launchers that read only it need "
+                        f"the launcher refresh (delta.py --refresh-held)")
+    if problems:
+        raise Refused("publish.py: refused:\n  " + "\n  ".join(problems))
+    before = chunk_names(published.values())
+    kept = chunk_names(after.values())
+    uploads = sorted(chunk_names(local[n] for n in writes) - before)
+    deletes = sorted((before | set(pending)) - kept)
+    return writes, uploads, deletes
 
 
 def lock(path):
@@ -172,25 +236,41 @@ def fetch_url(url):
         return answer.read()
 
 
+def describe(manifest):
+    return f"release {manifest['release']} (serial {manifest.get('serial', 0)})" if manifest else "nothing"
+
+
 def publish(folder, bucket, apply=False, pem=None, url=None, budget_gb=delta_tool.BUDGET_GB, over_budget=False,
             state=None, say=print):
     """Publishes `folder` to `bucket` (a Bucket); returns (uploads, deletes). `state` holds the lock and journal."""
-    manifest = check_local(folder, pem)
-    size = delta_tool.download_bytes(manifest["packs"])
-    if size > budget_gb * 1e9 and not over_budget:
-        raise Refused(f"publish.py: the delta is {size / 1e9:.2f} GB, over the {budget_gb:g} GB budget")
+    local = check_local(folder, pem)
+    local_bytes = {}
+    for name in local:
+        with open(os.path.join(folder, name), "rb") as handle:
+            local_bytes[name] = handle.read()
     state = state or os.path.join(paths.storage(), "release-delta")
     held = lock(os.path.join(state, "publish.lock"))
     journal = os.path.join(state, "publish-journal.json")
     try:
-        body = bucket.read(MANIFEST)
-        published = json.loads(body) if body else None
+        published, published_bytes = {}, {}
+        for name in live_names(local):
+            body = bucket.read(name)
+            published_bytes[name] = body
+            published[name] = json.loads(body) if body else None
         pending = read_journal(journal)
-        uploads, deletes = plan(manifest, published, pending)
-        say(f"publish.py: release {manifest['release']} over base {manifest['base']} (published now: "
-            f"{published['release'] if published else 'nothing'}): {len(uploads)} chunks to upload "
-            f"({sum(os.path.getsize(os.path.join(folder, n)) for n in uploads) / 1e6:.1f} MB), then the signature and "
-            f"the manifest, then {len(deletes)} old objects deleted")
+        writes, uploads, deletes = plan(local, published, pending, local_bytes, published_bytes)
+        after = dict(published)
+        after.update({name: local[name] for name in writes})
+        size = sum(c["bytes"] for c in {c["file"]: c for m in after.values() if m
+                                        for c in delta_tool.chunks_of(m["packs"])}.values())
+        if size > budget_gb * 1e9 and not over_budget:
+            raise Refused(f"publish.py: the published deltas would be {size / 1e9:.2f} GB, over the {budget_gb:g} GB "
+                          f"budget")
+        for name in live_names(local):
+            change = f"-> {describe(local[name])}" if name in writes else "stays"
+            say(f"publish.py: {name}: {describe(published.get(name))} {change}")
+        say(f"publish.py: {len(uploads)} chunks to upload ({sum(os.path.getsize(os.path.join(folder, n)) for n in uploads) / 1e6:.1f} MB), "
+            f"then {len(writes)} signatures and manifests ({MANIFEST} last), then {len(deletes)} old objects deleted")
         if not apply:
             for name in deletes:
                 say(f"  would delete {name}")
@@ -199,28 +279,28 @@ def publish(folder, bucket, apply=False, pem=None, url=None, budget_gb=delta_too
         uploaded = set(pending)
         for name in uploads:
             uploaded.add(name)
-            write_journal(journal, uploaded)  # before the upload: a broken one is cleaned up by the next publish
+            write_journal(journal, uploaded)
             bucket.put(os.path.join(folder, name), name)
             say(f"  uploaded {name}")
-        bucket.put(os.path.join(folder, SIGNATURE), SIGNATURE)
-        bucket.put(os.path.join(folder, MANIFEST), MANIFEST)
+        for name in writes:
+            bucket.put(os.path.join(folder, name + sign.SUFFIX), name + sign.SUFFIX)
+            bucket.put(os.path.join(folder, name), name)
+            say(f"  switched: {name} names {describe(local[name])}")
         write_journal(journal, set(pending) - set(uploads))
-        say(f"  switched: {MANIFEST} names release {manifest['release']}")
         for name in deletes:
             bucket.delete(name)
             say(f"  deleted {name}")
         write_journal(journal, [])
-        with open(os.path.join(folder, MANIFEST), "rb") as handle:
-            local = handle.read()
-        sources = [("the bucket", bucket.read(MANIFEST), bucket.read(SIGNATURE))]
-        if url:
-            sources.append((url, fetch_url(url.rstrip("/") + "/" + MANIFEST),
-                            fetch_url(url.rstrip("/") + "/" + SIGNATURE)))
-        for where, body, signature in sources:
-            if body != local or signature is None:
-                raise Refused(f"publish.py: the manifest read back from {where} is not the one published (a cache?)")
-            verify_bytes(body, signature, pem, where)
-        say(f"publish.py: published release {manifest['release']}; read back and verified")
+        for name in writes:
+            sources = [("the bucket", bucket.read(name), bucket.read(name + sign.SUFFIX))]
+            if url:
+                sources.append((url, fetch_url(url.rstrip("/") + "/" + name),
+                                fetch_url(url.rstrip("/") + "/" + name + sign.SUFFIX)))
+            for where, body, signature in sources:
+                if body != local_bytes[name] or signature is None:
+                    raise Refused(f"publish.py: {name} read back from {where} is not the one published (a cache?)")
+                verify_bytes(body, signature, pem, where)
+        say(f"publish.py: published {', '.join(writes) or 'nothing new'}; read back and verified")
         return uploads, deletes
     finally:
         held.close()

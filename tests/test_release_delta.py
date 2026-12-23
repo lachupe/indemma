@@ -1,7 +1,8 @@
 """FEAT.424 slice 4: a release's files go out as standalone zstd chunks (tools/release/compress.py) and a delta is made
 from the base and the new release's manifests (tools/release/delta.py): only the changed entries, signed, with the
 chunks to upload; its refusals (a base mismatch, an engine for a platform the base lacks, a dropped pack, missing
-chunks, over the budget).
+chunks, over the budget). FEAT.740 (ADR 0537): one manifest per platform, a partial release for some platforms, and the
+launcher refresh for the held ones.
 
     python3 -m unittest tests.test_release_delta        (or tests/run_all.sh python_unittests)
 """
@@ -62,6 +63,14 @@ def unzstd(path):
     return subprocess.run(["zstd", "-d", "-c", "--long=27", path], check=True, capture_output=True).stdout
 
 
+def engine(platform, mark):
+    program = "indemma.exe" if platform.startswith("windows") else "indemma." + platform.split(".")[1]
+    return (f"engine-{mark}", [(f"{platform}/{program}", mark.encode() * 300), (f"{platform}/override.cfg", b"[x]\n")])
+
+
+PLATFORMS = ("linux.x86_64", "macos.universal", "windows.x86_64")
+
+
 class FakeReleases:
     """A base release r1 of small files and a signing key (also tests/test_release_publish.py's)."""
 
@@ -87,6 +96,115 @@ class FakeReleases:
         return delta.make(self.base, manifest, os.path.join(folder, compress.FOLDER), os.path.join(self.tmp, "delta"),
                           key=self.key, pem=self.pem, say=lambda _line: None, **kw)
 
+
+class ThreePlatforms(FakeReleases):
+    """A base r1 for linux, macOS and Windows, with a launcher."""
+
+    def setUp(self):
+        super().setUp()
+        self.base_files = {"code": ("code-1", b"c" * 2100), "world": ("world-1", b"w" * 3000),
+                           "props": ("props-1", b"p" * 500), "launcher": ("launcher-1", b"l" * 700)}
+        for platform in PLATFORMS:
+            self.base_files[f"engine-{platform}"] = engine(platform, platform[:3] + "1")
+        self.base = release(os.path.join(self.tmp, "r1"), "r1", 100, self.base_files)
+
+    def build(self, name, serial, changes, platforms=PLATFORMS):
+        files = {k: v for k, v in self.base_files.items() if not k.startswith("engine-") or k[7:] in platforms}
+        files.update(changes)
+        folder = os.path.join(self.tmp, name)
+        return folder, release(folder, name, serial, files)
+
+    def make_in(self, out, folder, manifest, **kw):
+        return delta.make(self.base, manifest, os.path.join(folder, compress.FOLDER), os.path.join(self.tmp, out),
+                          key=self.key, pem=self.pem, say=lambda _line: None, **kw)
+
+    def read(self, out, name):
+        path = os.path.join(self.tmp, out, name)
+        self.assertTrue(sign.verify(path, self.pem), f"{name} is signed")
+        with open(path, "rb") as handle:
+            return handle.read()
+
+    def listed(self, out):
+        with open(os.path.join(self.tmp, out, delta.MANIFEST_LIST)) as handle:
+            return handle.read().split()
+
+
+@unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")
+class PlatformDeltaTest(ThreePlatforms, unittest.TestCase):
+    def test_a_full_release_writes_every_platform_and_the_legacy_manifest_alike(self):
+        folder, manifest = self.build("r2", 200, {"world": ("world-2", b"W" * 3000)})
+        made = self.make_in("d", folder, manifest)
+        names = [delta.MANIFEST] + [delta.platform_manifest(p) for p in PLATFORMS]
+        self.assertEqual(sorted(self.listed("d")), sorted(names))
+        self.assertEqual(len({self.read("d", n) for n in names}), 1, "one manifest, the same bytes under every name")
+        self.assertEqual((made["platforms"], made["base_platforms"]), (list(PLATFORMS), list(PLATFORMS)))
+
+    def test_a_partial_release_writes_only_its_platforms(self):
+        changes = {"world": ("world-2", b"W" * 3000), "engine-linux.x86_64": engine("linux.x86_64", "lin2"),
+                   "engine-windows.x86_64": engine("windows.x86_64", "win2"), "launcher": ("launcher-2", b"L" * 700)}
+        folder, manifest = self.build("r2", 200, changes, ("linux.x86_64", "windows.x86_64"))
+        made = self.make_in("d", folder, manifest, platforms=["linux", "windows.x86_64"])
+        self.assertEqual(self.listed("d"), ["manifest-linux.x86_64.json", "manifest-windows.x86_64.json"])
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "d", delta.MANIFEST)))
+        self.assertEqual(self.read("d", "manifest-linux.x86_64.json"), self.read("d", "manifest-windows.x86_64.json"))
+        self.assertEqual(made["platforms"], ["linux.x86_64", "windows.x86_64"])
+        self.assertEqual(made["base_platforms"], list(PLATFORMS))
+        self.assertEqual(sorted(e["name"] for e in made["packs"]),
+                         ["engine-linux.x86_64", "engine-windows.x86_64", "launcher", "world"])
+
+    def test_a_named_platform_without_its_engine_or_unknown_and_a_dropped_pack_are_refused(self):
+        folder, manifest = self.build("r2", 200, {}, ("linux.x86_64", "windows.x86_64"))
+        with self.assertRaisesRegex(delta.Refused, "no engine for macos.universal"):
+            self.make_in("d1", folder, manifest)
+        with self.assertRaisesRegex(delta.Refused, "not one of the base"):
+            self.make_in("d2", folder, manifest, platforms=["linux", "android"])
+        folder, manifest = self.build("r3", 300, {}, ("linux.x86_64",))
+        os.remove(manifest)
+        files = {k: v for k, v in self.base_files.items() if k not in ("props", "engine-macos.universal",
+                                                                         "engine-windows.x86_64")}
+        manifest = release(folder, "r3", 300, files)
+        with self.assertRaisesRegex(delta.Refused, "props: the base has it"):
+            self.make_in("d3", folder, manifest, platforms=["linux"])
+
+    def test_the_refresh_gives_held_platforms_only_the_new_launcher(self):
+        changes = {"world": ("world-2", b"W" * 3000), "launcher": ("launcher-2", b"L" * 700)}
+        folder, manifest = self.build("r2", 200, changes, ("linux.x86_64", "windows.x86_64"))
+        self.make_in("d", folder, manifest, platforms=["linux", "windows"], refresh_held="base")
+        self.assertEqual(sorted(self.listed("d")), sorted([delta.MANIFEST, "manifest-linux.x86_64.json",
+                                                           "manifest-macos.universal.json",
+                                                           "manifest-windows.x86_64.json"]))
+        legacy = json.loads(self.read("d", delta.MANIFEST))
+        self.assertEqual(self.read("d", delta.MANIFEST), self.read("d", "manifest-macos.universal.json"))
+        self.assertEqual([e["name"] for e in legacy["packs"]], ["launcher"])
+        self.assertEqual((legacy["release"], legacy["base"], legacy["serial"], legacy["kind"]), ("r1", "r1", 200, "delta"))
+        self.assertEqual(legacy["platforms"], list(PLATFORMS))
+        with open(os.path.join(self.tmp, "d", delta.UPLOAD_LIST)) as handle:
+            uploads = set(handle.read().split())
+        self.assertTrue({c["file"] for c in delta.chunks_of(legacy["packs"])} <= uploads)
+
+    def test_the_refresh_over_a_held_delta_keeps_its_content_and_name(self):
+        folder, manifest = self.build("r2", 200, {"props": ("props-2", b"P" * 500)})
+        self.make_in("d2", folder, manifest)
+        held = os.path.join(self.tmp, "d2", delta.MANIFEST)
+        with open(held) as handle:
+            held_manifest = json.load(handle)
+        changes = {"world": ("world-3", b"V" * 3000), "launcher": ("launcher-3", b"M" * 700)}
+        folder3, manifest3 = self.build("r3", 300, changes, ("linux.x86_64",))
+        self.make_in("d3", folder3, manifest3, platforms=["linux"], refresh_held=held,
+                     held_chunks=os.path.join(folder, compress.FOLDER))
+        fresh = json.loads(self.read("d3", "manifest-windows.x86_64.json"))
+        self.assertEqual(sorted(e["name"] for e in fresh["packs"]), ["launcher", "props"])
+        self.assertEqual((fresh["release"], fresh["serial"]), (held_manifest["release"], 300))
+        self.assertEqual(next(e for e in fresh["packs"] if e["name"] == "launcher")["version"], "launcher-3")
+        for chunk in delta.chunks_of(fresh["packs"]):
+            self.assertTrue(os.path.isfile(os.path.join(self.tmp, "d3", chunk["file"])))
+        with self.assertRaisesRegex(delta.Refused, "chunks missing"):
+            self.make_in("d4", folder3, manifest3, platforms=["linux"], refresh_held=held)
+
+    def test_the_refresh_with_every_platform_named_is_refused(self):
+        folder, manifest = self.build("r2", 200, {"launcher": ("launcher-2", b"L" * 700)})
+        with self.assertRaisesRegex(delta.Refused, "every platform"):
+            self.make_in("d", folder, manifest, refresh_held="base")
 
 
 @unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")
