@@ -2,6 +2,7 @@ class_name MapLighting
 extends Node3D
 
 signal lightning(strength: float)
+signal thundered(far: bool)
 signal bolt_called(point: Vector3, strength: float)
 signal settings_changed
 signal said(text: String)
@@ -336,9 +337,10 @@ func on_weather_event(event: Dictionary) -> void:
 		return
 	var side: String = str(event.get("direction", ""))
 	if side.is_empty():
-		strike()
+		sky_strike()
 	else:
 		distant_strike(side)
+		thundered.emit(true)
 
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
@@ -844,7 +846,11 @@ func follow_flash(delta: float) -> void:
 	_next_strike -= delta
 	if _next_strike <= 0.0:
 		_next_strike = randf_range(STRIKE_INTERVAL.x, STRIKE_INTERVAL.y)
-		strike()
+		sky_strike()
+
+func sky_strike() -> void:
+	if strike():
+		thundered.emit(false)
 
 func distant_strike(side: String, strength: float = 0.8) -> void:
 	var shown_strength: float = clampf(strength, 0.0, 1.0) * flash_scale()

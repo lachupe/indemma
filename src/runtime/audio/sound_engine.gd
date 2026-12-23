@@ -160,7 +160,7 @@ func bind_contexts(contexts: Contexts) -> void:
 		fights.mobs = MobVoices.shipped(contexts.session.mob_db)
 	fights.bind(contexts.ui.combat, contexts.session.vitals)
 	skills.bind(contexts.ui.combat)
-	things.bind(contexts.session.readers.char_moments, contexts.session.readers.trade)
+	things.bind(contexts.session.readers.trade)
 	spells.bind(contexts.ui.combat.fx if contexts.ui.combat != null else null)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)

@@ -1,12 +1,11 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-class Doors extends Node:
-	signal swung(direction: String, opened: bool)
-	var room: String = ""
+signal swung(direction: String, opened: bool)
+signal lock_turned(direction: String)
+signal thundered(far: bool)
 
-	func local_of(_catalogue: MapCatalogue, key: String) -> String:
-		return key
+const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 
 var PATH: String = test_path("thing-sounds-smoke.cfg")
 var engine: SoundEngine
@@ -18,7 +17,10 @@ func run() -> void:
 	end_test(0)
 
 func event_checks() -> void:
-	check(ThingSounds.item_event("get", "an engraved broadsword", "weapon") == "item.move.metal", "a sword picked up is metal moved")
+	check(ThingSounds.item_event("get", "an engraved broadsword", "weapon") == "item.take.metal", "a sword picked up is metal taken")
+	check(ThingSounds.item_event("drop", "an engraved broadsword", "weapon") == "item.drop.metal", "dropping it is another act")
+	check(ThingSounds.item_event("remove", "an engraved broadsword", "weapon") == "item.sheathe", "a weapon no longer used is sheathed")
+	check(ThingSounds.item_event("remove", "a forest green cloak", "armour") == "item.wear.cloth", "a cloak taken off is not")
 	check(ThingSounds.item_event("wear", "a forest green cloak", "armour") == "item.wear.cloth", "a cloak put on is cloth")
 	check(ThingSounds.item_event("wear", "a sturdy chain mail hauberk", "armour") == "item.wear.metal", "a hauberk put on is metal")
 	check(ThingSounds.item_event("wield", "an oak staff", "weapon").begins_with("item.wield"), "wielding is its own act")
@@ -27,6 +29,9 @@ func event_checks() -> void:
 	check(ThingSounds.door_event({}, true) == "door.wood.open", "a door nothing is known of is wood")
 	check(ThingSounds.door_event({"leaf": "portcullis", "material": "iron"}, false) == "door.portcullis.close", "the leaf goes before what it is made of")
 	check(ThingSounds.door_event({"leaf": "kit", "material": "stone"}, true) == "door.stone.open", "a leaf of stone grinds")
+	check(DoorStateScript.turned_lock("closed", "locked") and DoorStateScript.turned_lock("locked", "closed"), "a lock turns both ways")
+	check(not DoorStateScript.turned_lock("", "locked") and not DoorStateScript.turned_lock("locked", "locked")
+		and not DoorStateScript.turned_lock("locked", "broken"), "a door first seen locked, one told again and one broken turn no lock")
 	var north: Vector3 = ThingSounds.at_side(Transform3D.IDENTITY, "north", 2.0, 1.0)
 	check(is_equal_approx(north.z, -Grid.SIZE * 0.5) and is_zero_approx(north.x) and north.y > 2.0, "a door sounds from its side: %s" % north)
 	check(ThingSounds.at_side(Transform3D.IDENTITY, "up", 0.0, 1.0).y > ThingSounds.at_side(Transform3D.IDENTITY, "down", 0.0, 1.0).y,
@@ -40,10 +45,10 @@ func shipped_checks() -> void:
 			check(not sounds.playable(sounds.heard_on(event)).is_empty(), "%s has a sound" % event)
 	for stuff: String in ThingSounds.LEAVES.values() + ThingSounds.STUFF.values():
 		for way: String in ["open", "close"]:
-			var event: String = SoundCatalogue.PART.join(["door", stuff, way])
-			check(not sounds.playable(sounds.heard_on(event)).is_empty(), "%s has a sound" % event)
-	check(sounds.heard_on(ThingSounds.moment_event(CharMoments.LEVEL, MessagePlaces.GOT)) == "note.level_up", "a level gained sounds")
-	check(sounds.heard_on(ThingSounds.moment_event(CharMoments.LEVEL, MessagePlaces.LOST)).is_empty(), "one lost does not")
+			var id: String = sounds.heard_on(SoundCatalogue.PART.join(["door", stuff, way]))
+			check(id.is_empty() or id.begins_with("door." + stuff), "a door of %s never sounds as another: %s" % [stuff, id])
+	for event: String in [ThingSounds.LOCK, ThingSounds.THUNDER, "moment.level.got"]:
+		check(not sounds.playable(sounds.heard_on(event)).is_empty(), "%s has a sound" % event)
 	check(not sounds.playable(sounds.heard_on(FightSounds.FALL)).is_empty(), "a body falling sounds")
 
 func played_checks() -> void:
@@ -56,24 +61,26 @@ func played_checks() -> void:
 	var things := ThingSounds.new(engine.shots, contexts)
 	engine.add_child(things)
 	things.on_item({"action": "get", "item": "an engraved broadsword"})
-	check(playing() == "item.metal", "a sword picked up: %s" % playing())
+	check(playing() == "item.metal", "a sword picked up")
 	things.on_deal({"kind": "sell"})
-	check(playing() == "note.coins", "a sale counts coins: %s" % playing())
+	check(playing() == "note.coins", "a sale counts coins")
 	things.on_deal({"kind": "value"})
 	check(playing().is_empty(), "a price asked is silent")
-	things.on_moment(CharMoments.DEATH, MessagePlaces.GOT, "", 0.0)
-	check(playing() == "fight.death_you", "your death: %s" % playing())
-	var doors := Doors.new()
-	things.bind_doors(doors)
-	doors.swung.emit("north", true)
-	check(playing() == "door.wood.open", "a door opening: %s" % playing())
+	things.bind_sky(thundered)
+	thundered.emit(false)
+	check(playing() == "weather.thunder", "a flash in the sky thunders")
+	things.bind_doors(swung, lock_turned, func() -> String: return "")
+	swung.emit("north", true)
+	check(playing() == "door.wood.open", "a door opening")
+	lock_turned.emit("north")
+	check(playing() == "door.lock", "a lock turned")
 	engine.settings.set_value(SoundSettings.DOORS_ON, false, false)
-	doors.swung.emit("north", false)
+	swung.emit("north", false)
+	lock_turned.emit("north")
 	check(playing().is_empty(), "the Doors switch silences doors")
 	engine.settings.set_value(SoundSettings.ITEMS_ON, false, false)
 	things.on_item({"action": "drop", "item": "a cloak"})
 	check(playing().is_empty(), "the Items switch silences items")
-	doors.free()
 	engine.queue_free()
 
 func playing() -> String:

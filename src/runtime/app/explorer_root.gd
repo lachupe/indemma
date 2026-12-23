@@ -7,6 +7,7 @@ const AccountScreenScript = preload("res://src/runtime/hud/account_screen.gd")
 const ProfileKnowledgeScript = preload("res://src/runtime/profile/profile_knowledge.gd")
 const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
 const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
+const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
 static func add_features(explorer: MapExplorer) -> void:
@@ -28,7 +29,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	var inventory: Node = preload("res://src/runtime/hud/inventory.gd").new()
 	explorer.add_feature(inventory)
 	var char_items: CharItemsScript = inventory.get("char_items")
-	explorer.contexts.ui.sound.things.bind_items(char_items)
+	explorer.contexts.ui.sound.things.bind_items(char_items.item_event)
 	char_items.equipment_changed.connect(func(items: Array) -> void:
 		var light: Dictionary = RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost], explorer.readers.classifier())
 		explorer.lighting.set_carried_light_color(MapExplorer.CarriedLight.light_color(light)))
@@ -42,10 +43,12 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.thing_card.bind_keepers(keepers, trade_windows, explorer.keeper_roles)
 	trade_windows.state.keeper_answered.connect(func(_keeper: String, _role: String, _refused: bool, _words: String) -> void:
 		explorer.refresh_present.call_deferred())
-	var door_state: Node = preload("res://src/runtime/features/door_state.gd").new()
+	var door_state: DoorStateScript = DoorStateScript.new()
 	explorer.add_feature(door_state)
 	explorer.readers.doors = door_state
-	explorer.contexts.ui.sound.things.bind_doors(door_state)
+	explorer.contexts.ui.sound.things.bind_doors(door_state.swung, door_state.lock_turned,
+		func() -> String: return door_state.local_of(explorer.contexts.map.catalogue(), door_state.room))
+	explorer.contexts.ui.sound.things.bind_sky(explorer.lighting.thundered)
 	explorer.readers.use_clock()
 	explorer.add_feature(FarWays.new())
 	var live_capture := LiveCapture.new()
