@@ -79,3 +79,7 @@ Cured already by FIX.1564 (19d63b797c). Two old logs of this test on arch hold f
 - check: side_release_smoke
 - source: session fix-1581-instance-cache, 2026-12-23
 - recorded_by: 65796ba6-f995-4fdd-8b11-f0c03eff6f91
+
+## Both machines 2026-12-23
+
+instance_cache_smoke on 8d5bac9620: green on arch and on the rented machine, 53 checks each, 9860 against 9860, no null material.
