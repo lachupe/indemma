@@ -71,3 +71,7 @@ Fix round @ 0433c405c9 (one commit on 3841e59e88): F1 applied exactly as the rev
 ## Verification 2026-12-23: failed
 
 The landing 5e8290b9a6e2 names it in a `Fixes:` trailer, but its rooms (110683) printed the same before and after the package (tools/room_changes.py show PERF.185): an unchanged room cannot pass, so it is open again.
+
+## Note 2026-12-23: the failed verification above is void
+
+FIX.1571: the room check counted landings that baked nothing, so 'Verification 2026-12-23: failed' says nothing about this ticket.

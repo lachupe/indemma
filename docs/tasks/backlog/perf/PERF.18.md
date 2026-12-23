@@ -238,3 +238,14 @@ Specializations, read 2026-12-23 (storage topics/shaders-1221/specializations.md
 ## Note 2026-12-23
 
 Correction 2026-12-23: the laptop's frames.history.jsonl shows long frames beside specialization rises: 812-842 s rises 29, 52, 6, 78 with 7, 20, 12, 16 frames of 100 ms and more and draw p99 up to 265 ms; 732-772 s no rise and 5, 0, 1, 0, 1. Not a proof of cause: 712 s and 782 s rose by 39 and 57 with 2 and 1 such frames, and new places loaded at the same time.
+
+## Note 2026-12-23: the failed verification above is void
+
+FIX.1571: the room check counted landings that baked nothing, so 'Verification 2026-12-23: failed' says nothing about this ticket.
+
+## The user's goals, 2026-12-23
+
+Direct, verbatim: "So there are two goals A) find a way to pre-compile all shader before normal player logs into the game. B) review and simplify all heavy shader." Also: "We have to make sure issues like todays test do not happen anymore, when I had to recompile shaders during play".
+
+- A: perf/18-no-early-open-1223 @ fd25cfbe8e (gate 17 of 17, holds the every-place tour); lands after one real cold tour. Open question to the user: whether every way into MUME waits (typed play, MMapper's login, text clients).
+- B: perf/18-water-floor-split-1223 @ 779e5bad9e, in review; then PERF.181, PERF.193, PERF.194, each with pictures for the user's look.
