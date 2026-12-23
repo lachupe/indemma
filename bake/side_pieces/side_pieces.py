@@ -2018,7 +2018,13 @@ def covered_span(row, face, own_key, pieces, recs, home):
     return (lo, hi) if sign >= 0 else (-hi, -lo)
 
 
-def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset()):
+def plot_doorways(plots, rows):
+    """The way rows that lead into a plot house (the edge table's `plots`) from outside it: the house's own wall stands there, its doorway as wide as the edge step's window."""
+    home = {room: made["design"] + ":" + made["rooms"][0] for made in plots for room in made["rooms"]}
+    return {key for key, row in rows.items() if len({home.get(str(face.get("room", ""))) for face in (row.get("faces") or {}).values()}) > 1}
+
+
+def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset(), house_doorways=frozenset()):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
     pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home, shown = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}, {}
@@ -2127,7 +2133,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             got = model_faces.of(key, faces[f]) if model_faces is not None and walls[f].startswith("model:") else None
             if got:
                 answers[key]["faces"][f]["model"] = got
-        if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")):
+        if key not in house_doorways and not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")):
             cut = cut_of(row, entrances, pieces, max(a["through"] for a in stands.values()), gate_cuts)
             if cut:
                 answers[key]["opening"] = cut
@@ -2210,7 +2216,8 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell)
     result["way_through"] = through
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
-                                                                    model_doors.Faces(table), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()))
+                                                                    model_doors.Faces(table), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()),
+                                                                    plot_doorways(table.get("plots") or (), world["way_sides"]))
     result["seat_unlaid"] = unlaid
     result["failures"]["T0"] += city_ring.towerless([(r.get("ring") or {}).get("plan") or {} for r in [result] + [f["result"] for f in framed]], table["edges"])
     result["failures"]["T8"] += unlaid
