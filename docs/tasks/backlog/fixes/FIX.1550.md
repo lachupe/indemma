@@ -15,7 +15,7 @@ branch: "fix/1550-face-rows"
 worktree: "mume3d-fix1550"
 assignment: {"session": "worker-fixer-PERF.206-ed06f680", "name": "Claude fixer PERF.206", "machine": "archalpha", "worktree": "mume3d-fix1550", "branch": "fix/1550-face-rows", "started": "2026-12-23T09:28:09Z"}
 implementers: ["600aa1f2-7b96-4f46-aa5f-1519bc1db401", "Claude fixer PERF.206", "worker-fixer-PERF.206-ed06f680"]
-review: {"reviewer": "Claude reviewer FIX.1550", "model": "claude-sonnet-5-6", "day": "2026-12-23", "sha": "ab578446b5", "verdict": "hold", "check": ["face_rows_smoke"], "source": "/home/aza/mume/storage/tmp/claude/Claude-reviewer-FIX.1550/FIX.1550/review.md: tests/face_rows_smoke.gd.uid not committed, landing gate fails; code and test otherwise pass", "holders": ["Claude reviewer FIX.1550"], "topic": {}, "recorded_by": "worker-reviewer-FIX.1550-96df09e2"}
+review: {"reviewer": "Claude reviewer FIX.1550", "model": "claude-sonnet-5-6", "day": "2026-12-23", "sha": "ab578446b5", "verdict": "hold", "check": ["face_rows_smoke"], "source": "<storage>/tmp/claude/Claude-reviewer-FIX.1550/FIX.1550/review.md: tests/face_rows_smoke.gd.uid not committed, landing gate fails; code and test otherwise pass", "holders": ["Claude reviewer FIX.1550"], "topic": {}, "recorded_by": "worker-reviewer-FIX.1550-96df09e2"}
 ---
 
 # FIX.1550 — A room's face is drawn from rows prepared by RoomFill or worked out live, and the two disagree (room 117616, 6 mm)
@@ -57,6 +57,6 @@ Blockers / unverified: which input differs; how many faces differ on the whole m
 - sha: ab578446b5
 - verdict: hold
 - check: face_rows_smoke
-- source: /home/aza/mume/storage/tmp/claude/Claude-reviewer-FIX.1550/FIX.1550/review.md: tests/face_rows_smoke.gd.uid not committed, landing gate fails; code and test otherwise pass
+- source: <storage>/tmp/claude/Claude-reviewer-FIX.1550/FIX.1550/review.md: tests/face_rows_smoke.gd.uid not committed, landing gate fails; code and test otherwise pass
 - holders: Claude reviewer FIX.1550
 - recorded_by: worker-reviewer-FIX.1550-96df09e2
