@@ -48,7 +48,7 @@ func run() -> void:
 		if room.is_empty():
 			continue
 		app.navigator.request_room(room, true)
-		check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "The window at %s (%s) draws whole" % [room, kind])
+		check(await await_frames_until(func() -> bool: return app.window.settled()), "The window at %s (%s) settles" % [room, kind])
 		var window: MapWindow = app.window
 		var wanted: Array[Dictionary] = SpaceRoots.wanted(catalogue, room)
 		var held: Array[String] = []
