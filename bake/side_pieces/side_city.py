@@ -4,7 +4,7 @@ An edge touches a city when a room it borders is a CITY room (a map room of the 
 or fortress landmark; and so does every edge of a town_wall chain that has such an edge (the chain is one wall): city_keys(). Every side of a city
 is the bake's, composed and laid as anywhere else: its walls, gates and entrances too (the hunt of 2026-12-09: the game drew 115 of them itself
 from a port of boundary(), a second decider of what stands on a side). The interface (interface_keys(): sides within MARGIN of a town's
-footprint that are not the city's) is left bare.
+footprint that are not the city's and that no hand line names) is left bare.
 """
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import json
 import math
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+from bake.side_plan.side_hand import hand_of
 from bake.sockets import waterway
 CITY_TERRAIN = "CITY"
 CITY_LANDMARKS = ("settlement", "fortress")
@@ -153,7 +154,7 @@ LAND_HELD = False
 
 
 def interface_keys(world, edges):
-    """The keys of the interface: the sides within MARGIN of a city's footprint that are not the city's own. Nothing is drawn on them (no bake
+    """The keys of the interface: the sides within MARGIN of a city's footprint that are not the city's own and that no sides_hand line names. Nothing is drawn on them (no bake
     piece, and the client's old builders stand down too; the user, 2026-11-05: "this bush south of Bree is not required, the city has walls").
     FIX.532 (decided by Fable, 2026-11-15; the user, 2026-11-13: "north is fully open, though there is no exit at all"): inside a place (a
     frame's storey, `framed`: a town's own space, a hall, a cave) only a WAY's side, never a side with no exit. Exits decide passage beside a
@@ -165,7 +166,9 @@ def interface_keys(world, edges):
     LAND_HELD True would hold the land back again."""
     closed = {e["key"] for e in edges if e.get("kind") in NO_EXIT} if world.get("framed") or not LAND_HELD else set()
     doors = {e["key"] for e in edges if isinstance(e.get("door"), dict) and e["door"] and (e.get("exit_a") or e.get("exit_b"))}
-    return near_keys(world, edges) - city_keys(world, edges) - closed - doors
+    hand = world.get("hand_sides")
+    named = {e["key"] for e in edges if hand_of(hand, [(e.get(k), None, e.get("dir_" + k)) for k in ("a", "b")])}
+    return near_keys(world, edges) - city_keys(world, edges) - closed - doors - named
 
 
 def town_cells(meta):

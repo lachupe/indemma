@@ -1087,6 +1087,25 @@ class SecondLook(unittest.TestCase):
         for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
 
+    def test_a_way_a_hand_line_names_beside_a_city_is_no_interface_side(self):
+        from bake.side_pieces import side_city
+        rooms = {"c": room(0, 0, "CITY"), "o": room(0, 1), "n": room(0, 2)}
+        way = opening("o", "north", "n", "south")
+        world = pw.make_world(rooms)
+        world["plates"] = {}
+        self.assertEqual(side_city.interface_keys(world, [way]), {way["key"]})
+        for face in (("o", "north"), ("n", "south")):
+            world["hand_sides"] = {face: ("ruined_wall", "test-wall")}
+            self.assertEqual(side_city.interface_keys(world, [way]), set(), face)
+        composed = sc.compose(world, [way])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, [way], doc, flat_ground()), world, [way], doc, flat_ground())
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+        uc, w = sp.entrance_gap(result["geos"][way["key"]], composed["sides"][way["key"]])
+        walls = [p for p in result["pieces"][way["key"]] if p.kind == "ruined_wall"]
+        self.assertTrue([p for p in walls if p.u < uc - w / 2.0] and [p for p in walls if p.u > uc + w / 2.0], "the wall runs either side of the way")
+
     def test_a_citys_walls_gates_and_entrances_are_the_bakes_as_any_side(self):
         # the hunt of 2026-12-09: the game drew a city's own walls, gates and entrances itself from a port of boundary() (two deciders of one
         # side); every side of a city is composed and laid here, a town wall chain, a gate or door in its edge and a way out to a room the
