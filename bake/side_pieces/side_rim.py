@@ -4,7 +4,7 @@ import re
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
-from bake.shared import vocab
+from bake.shared import side_key, vocab
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import gap_rule, piece_footing
 from bake.side_pieces import side_compose as sc
@@ -28,6 +28,7 @@ SINK = 0.03
 LIE = 0.3
 AREA = 4.0
 AREA_KEEP = 0.4
+OPEN_BY = "drop"
 WET = frozenset(vocab.table("terrain_kinds")["water_and_under"])
 CLIFF_STANDS = {"up": "crag", "down": "boulder_field"}
 MOVED = "a cliff's rim"
@@ -75,6 +76,8 @@ def says(kind, text, side):
 
 
 def kind_of(world, rec, room, side):
+    if rec.get("rest"):
+        return rec["blocker"]
     if rec.get("by") == sc.HAND_BY:
         line = (world.get("hand_sides") or {}).get((room, side))
         if line is None:
@@ -139,6 +142,101 @@ def upper(world, e):
     faces = [(rid, side, sign) for rid, side, sign in ((e.get("a"), e.get("dir_a"), 1.0), (e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a")), -1.0))
              if rid in rooms and side in pw.SIDES and rooms[rid].get("floor") is not None]
     return max(faces, key=lambda f: (rooms[f[0]]["floor"], f[2])) if faces else (None, "", 1.0)
+
+
+def open_sides(P, world, edges, doc, ground):
+    if world.get("framed"):
+        return []
+    from bake.side_pieces import side_frames
+    rooms, off, lines = world["rooms"], world.get("off") or (), climbs(world, edges)
+    own, along = {}, {}
+    for e in edges:
+        stretch = pw.stretch_of(rooms, e) if e.get("dir_a") in pw.SIDES else None
+        if stretch is None:
+            continue
+        k = 1 if e["dir_a"] in ("north", "south") else 0
+        span = (stretch[0][1 - k], stretch[1][1 - k])
+        high = max((rooms[r]["floor"] for r, _ in side_frames.faces(e) if r in rooms and rooms[r].get("floor") is not None), default=None)
+        along.setdefault((k, round(stretch[0][k], 4)), []).append((span, high))
+        for room, side in side_frames.faces(e):
+            if room in rooms and side in pw.SIDES:
+                own.setdefault((room, side), []).append((span, e))
+    rects = {rid: pw.drawn_rect(room) for rid, room in rooms.items()}
+    near = {}
+    for rid, rect in rects.items():
+        if rect:
+            for side, edge in zip(("east", "south", "west", "north"), (rect[0], rect[3], rect[2], rect[1]), strict=True):
+                near.setdefault((side, round(edge, 4)), []).append(rid)
+    out = []
+    for (rid, side), found in sorted(own.items()):
+        room = rooms[rid]
+        if rid in off or room.get("floor") is None or room.get("scale", 1.0) < pw.FULL or room.get("terrain") in WET | set(sc.KITS):
+            continue
+        if any(e.get("kind") not in ("closed", "void") or e.get("exit_a") or e.get("exit_b") for _, e in found):
+            continue
+        p, q = sorted(pw.corners_of(room, side))
+        k = 1 if side in ("north", "south") else 0
+        beside = along.get((k, round(p[k], 4)), ())
+        covered = [span for span, _ in found] + [span for span, high in beside if high is None or room["floor"] - high < gap_rule.CLOSE_H]
+        for low, high in gap_rule.gaps(covered, p[1 - k], q[1 - k]):
+            if (high - low) * CELL < gap_rule.GAP_MOST:
+                continue
+            across = [rooms[o] for o in near.get((side, round(p[k], 4)), ())
+                      if o != rid and rooms[o].get("z") == room.get("z") and min(rects[o][3 - k], high) - max(rects[o][1 - k], low) > 0.1]
+            if any(o.get("terrain") in WET for o in across) or not any(_under(o, room) for o in across):
+                continue
+            first = [e for _, e in sorted(found, key=lambda f: f[0][0] - f[0][1])]
+            kind = material(world, doc["sides"], rid, side, first)
+            key = side_key.rest_key(rid, side, sum(1 for e, _ in out if (e["a"], e["dir_a"]) == (rid, side)))
+            e = dict(side_frames.rest_edge(key, (k, p[k]), low, high, [(rid, side, first[0])]), rim_only=True)
+            rec = open_record(key, kind, (high - low) * CELL)
+            if wanted(P, world, e, rec, P.geo_of(world, e, rec, {}), ground, lines):
+                out.append((e, rec))
+    return out
+
+
+def _under(low, room):
+    return low.get("floor") is not None and room["floor"] - low["floor"] >= gap_rule.CLOSE_H
+
+
+def material(world, sides, room, side, edges):
+    for e in edges:
+        rec = sides.get(e["key"]) or {}
+        kind = kind_of(world, rec, room, side) if "blocker" in rec else None
+        if kind is None and rec.get("blocker") in STANDING:
+            kind = rec["blocker"]
+        if kind in STANDING:
+            return kind
+    terrain = world["rooms"][room].get("terrain")
+    table = {k: w for k, w in sc.TERRAIN_KINDS.get(terrain, sc.OTHER_TERRAIN).items() if k in STANDING}
+    return max(sorted(table or sc.OTHER_TERRAIN), key=lambda k: ((table or sc.OTHER_TERRAIN)[k], k != "boulder_field"))
+
+
+def open_record(key, kind, length):
+    family, _, land, closing = sc.CATALOGUE[kind]
+    return {"at": [0.0, round(length, 3)], "blocker": kind, "by": OPEN_BY, "closing": closing, "family": family, "land": land, "rest": True,
+            "depth": {"a": BAND, "b": BAND, "beyond": 0.0, "total": 2.0 * BAND}, "run": "", "forward": True, "plate": False,
+            "seed": sc.seed_of(key, kind), "secondary": [], "i": 0, "fallback": False}
+
+
+def shut_already(P, g, floor, ps):
+    near = [p for p in ps if abs(float(g.uv(p.x, p.y)[1])) <= DEEPEST]
+    spans = []
+    for p, u in ((p, float(g.uv(p.x, p.y)[0])) for p in near):
+        if p.z + p.h >= floor - RIM and p.role not in P.NONBLOCK_ROLES:
+            spans.append((u - p.wr, u + p.wr))
+    return gap_rule.widest(gap_rule.gaps(spans, 0.0, g.L)) < gap_rule.GAP_MOST
+
+
+def leave_shut(P, c):
+    for key in sorted(c.rims):
+        if not c.sides[key].get("rest"):
+            continue
+        others = [p for k, ps in c.pieces.items() if k != key and not c.sides.get(k, {}).get("rest") for p in ps]
+        if shut_already(P, c.geos[key], c.rims[key]["floor"], others):
+            c.pieces[key], c.held[key] = [], "wall"
+            del c.rims[key]
+            c.counts["open_sides_shut_already"] += 1
 
 
 def wanted(P, world, e, rec, g, ground, lines):
