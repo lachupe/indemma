@@ -248,3 +248,7 @@ The user, asked about the two recut sounds and the silent own lock: 'Land'. Both
 ## Freesound previews allowed, 2026-12-23 (verbatim)
 
 Asked whether Freesound's preview files (CC0, no account) may be used: 'Yes whatever you need. Are you using the sound LLM model we had on arch? because disk free session just deleted it. If needed, install it on the remote rented machine', then: 'May be we should use it?' The model was Stable Audio Open; no sound in the game was made with it.
+
+## New recordings to judge, 2026-12-23
+
+feat/sound-recordings-1223 @ 467de02fce: 14 sounds, 40 or so takes from Freesound previews and OpenGameArt (all CC0, keep/audio-libraries/SOURCES.md), on the listening page https://claude.ai/artifact/QMHxbnpnBazSXj2R7SKth6. Nothing lands before the user's verdicts. After them: reactions lines for mob.notice.troll, mob.idle.troll, mob.notice.beast.wolf, mob.idle.beast, mob.idle.undead; a trigger for fight.arrow.land; fight.death_you (the game says fight.death.you); a night stinger row for pt.owl; push the sounds pack.
