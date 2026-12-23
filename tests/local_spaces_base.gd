@@ -44,13 +44,13 @@ static func old_pick(map: MapCatalogue, hit: Vector3, origin: Vector3i, level: i
 	if current in candidates: return current
 	return str(candidates[0]) if not candidates.is_empty() else ""
 
-## The explorer's can_animate() before the layout.
-static func old_can_animate(map: MapCatalogue, from: String, to: String) -> bool:
+## Walker.meeting_side() worked out on the map's own cells, for rooms no layout has moved.
+static func meets_by_cell(map: MapCatalogue, from: String, to: String) -> bool:
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
 		if not to in ExitRule.of_room(map.rooms, from, direction): continue
 		var flags: Array = map.rooms[from]["exits"][direction]["flags"]
-		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags: return false
+		if "RANDOM" in flags or "FALL" in flags: continue
 		if map.coordinate(to) - map.coordinate(from) == Grid.OFFSETS[side]:
 			return true
 	return false

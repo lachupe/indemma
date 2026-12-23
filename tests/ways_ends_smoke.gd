@@ -386,8 +386,11 @@ func run() -> void:
 				if aside != Vector3.ZERO and not way.has("model"):
 					edge = GroundWays.shifted_end(layout, str(pair[0]), edge, aside)
 				edges.append(edge)
+			var on_land: Array[Vector3] = edges
 			if not way.has("model"):
 				edges = GroundWays.over_the_water(layout, lo, hi, edges[0], edges[1])
+			# Only a way between two waters stands on their surfaces; one from a water to dry land still starts on the bed.
+			var on_water: bool = edges != on_land
 			for end: Array in [[lo, way["a"], edges[0]], [hi, way["b"], edges[1]]]:
 				var expected: Vector3 = end[2]
 				# A flight beside a deck has its own ends (GroundWays.beside_ends()).
@@ -400,7 +403,7 @@ func run() -> void:
 				if expected.distance_to(at_end) > 0.01 and not (hung and not ground.is_fixed(str(end[0]))):
 					why.append("%s end off its edge point by %.2f" % [end[0], expected.distance_to(at_end)])
 				var floor_there: float = ground.at(at_end.x, at_end.z)
-				if ground.reach_of(str(end[0])) > 0:
+				if on_water:
 					floor_there = maxf(floor_there, ground.stand_height(str(end[0])))
 				if bool(way["land"]) and absf(floor_there - at_end.y) > END_TOLERANCE:
 					why.append("%s end %.2f off the ground" % [end[0], at_end.y - floor_there])

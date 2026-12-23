@@ -54,6 +54,7 @@ PATCH_VALUES = {
     "door_sizes": ({"west": 0.25}, {"west": 2.5}),
     "door_leaves": ({"south": "oak"}, {"south": " "}),
     "one_sided_doors": ({"north": "in"}, {"north": 1.0}),
+    "doorway_kits": ({"north": "numenorean"}, {"up": "numenorean"}),
     "side_kinds": ({"north": {"kind": "fence", "gate": True, "seen": True}}, {"north": {"kind": "cliff", "gate": True}}),
     "ways": ({"up": WAY}, {"up": "no such way"}),
     "house_model": (MODEL, "res://nothing/here.glb"),
