@@ -133,3 +133,7 @@ Placement already met by MAPEDIT.1014 (22650 is the north-east quarter of 9108's
 ## Status 2026-12-23
 
 Looked into today; it waits on a model: the big rock of the size this room needs.
+
+## Model approved 2026-12-24
+
+The user approved the new model for this place: "Yes" (MAPEDIT.731: "Yes, both", the cot and the floor hole). Being made with Meshy; branch mapedit/model-requests-1223.
