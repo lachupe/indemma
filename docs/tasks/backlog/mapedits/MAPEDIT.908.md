@@ -108,3 +108,7 @@ Waits on the user: a small label at each way out saying where it leads.
 ## Question for the user
 
 - A small label at each way out, shown while you stand in the room, saying where it leads (such as A Hidden Trail)? Recommended: yes.
+
+## Answer 2026-12-23
+
+The user, 2026-12-23, on a small label at each way out saying where it leads, shown only while you stand in the room, in every instance: "2 Yes, please." FEAT.325 builds it.
