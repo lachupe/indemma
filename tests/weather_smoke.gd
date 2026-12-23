@@ -43,6 +43,7 @@ func run() -> void:
 	await lighting_follows_the_weather()
 	await weather_transitions()
 	await lightning()
+	await thunder()
 	await sky_dome()
 	await weather_view()
 	await ground_cover()
@@ -355,6 +356,39 @@ func lightning() -> void:
 	run_for(lighting, clock, 40.0, 0.25)
 	check(seen.size() > count, "A storm strikes of its own accord")
 	for node: Node in made: node.queue_free()
+	await process_frame
+
+func thunder() -> void:
+	var heard: Array[bool] = []
+	for way: String in ["strike", "strike_at", "sky_strike", "distant"]:
+		var lighting := MapLighting.new()
+		root.add_child(lighting)
+		await process_frame
+		lighting.thundered.connect(func(far: bool) -> void: heard.append(far))
+		heard.clear()
+		match way:
+			"strike":
+				check(lighting.strike(), "a strike is made")
+				check(heard.is_empty(), "a flash that is no sky's (a spell, a blow) makes no thunder")
+			"strike_at":
+				check(lighting.strike_at(Vector3.ZERO), "a bolt is called down")
+				check(heard.is_empty(), "a bolt called at a point makes no thunder")
+			"sky_strike":
+				lighting.sky_strike()
+				check(heard == [false], "the sky's own strike thunders once, near: %s" % [heard])
+			"distant":
+				lighting.on_weather_event({"kind": "lightning", "direction": "north", "text": "Lightning lights the sky."})
+				check(heard == [true], "lightning seen far off thunders once, far: %s" % [heard])
+		lighting.queue_free()
+	var quiet := MapLighting.new()
+	root.add_child(quiet)
+	await process_frame
+	quiet.thundered.connect(func(far: bool) -> void: heard.append(far))
+	heard.clear()
+	quiet.set_flashes("off")
+	quiet.sky_strike()
+	check(heard == [false], "thunder still sounds with the flashes off: %s" % [heard])
+	quiet.queue_free()
 	await process_frame
 
 func weather_view() -> void:

@@ -6,6 +6,8 @@ signal command_submitted(text: String)
 signal expand_toggled(expanded: bool)
 signal summoned
 signal notice_written
+signal shown(text: String, go_ahead: bool)
+signal line_shown(text: String)
 signal settings_requested
 signal settings_changed
 signal link_clicked(kind: String, payload: String)
@@ -538,6 +540,7 @@ func _exit_tree() -> void:
 		save_history()
 
 func write(text: String, go_ahead: bool = false) -> void:
+	shown.emit(text, go_ahead)
 	var body: String = text.replace("\r", "")
 	if _ended_at_ga and not body.is_empty():
 		_ended_at_ga = false
@@ -558,6 +561,7 @@ func write(text: String, go_ahead: bool = false) -> void:
 		queue_render()
 
 func write_notice(text: String, color: String = "") -> void:
+	line_shown.emit(text)
 	_ended_at_ga = false
 	if not _pending.is_empty():
 		commit_line()
@@ -571,6 +575,7 @@ func write_notice(text: String, color: String = "") -> void:
 
 func write_viewed(title: String, text: String) -> void:
 	if show_boards:
+		line_shown.emit("── %s ──\n%s" % [title, text.strip_edges(false, true)])
 		_ended_at_ga = false
 		if not _pending.is_empty():
 			commit_line()
@@ -594,6 +599,7 @@ func write_reply(text: String, color: String = "") -> void:
 		"tags": ["client"]})
 
 func echo(text: String, color: String = "") -> void:
+	line_shown.emit(text)
 	_ended_at_ga = false
 	if not _pending.is_empty():
 		commit_line()

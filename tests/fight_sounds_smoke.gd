@@ -12,6 +12,7 @@ func run() -> void:
 	await tell_checks()
 	await blow_checks()
 	await burst_checks()
+	await fall_checks()
 	await voice_checks()
 	await cap_checks()
 	await timing_checks()
@@ -210,6 +211,20 @@ func burst_checks() -> void:
 	engine.fights.tick()
 	check(ids_of(sounding(engine)) == PackedStringArray(["fight.hit.slash", "fight.hurt"]),
 		"and plays only its most important contact: %s" % [ids_of(sounding(engine))])
+	engine.queue_free()
+	await end_fight(room)
+
+func fall_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var orc: EntityView = room["occupants"].views[10]
+	var engine: SoundEngine = bound(room)
+	engine.fights.set_process(false)
+	engine.shots.stop_all()
+	var other: ShotVoices.Shot = engine.fights.fall_shot(orc)
+	check(other != null and other.id == engine.fights.sounds.heard_on(FightSounds.FALL) and other.id == "fight.fall", "somebody else's body falling has its sound")
+	check(other != null and other.place.placed, "and it falls where that body is")
+	check(engine.fights.fall_shot(room["actor"]) == null, "your own body falling plays no fall")
+	check(engine.fights.fall_shot(null) == null, "and a body nobody has plays none")
 	engine.queue_free()
 	await end_fight(room)
 

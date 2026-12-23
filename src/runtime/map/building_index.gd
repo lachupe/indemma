@@ -209,7 +209,9 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		if cluster.is_empty():
 			continue
 		var part := on_level(cluster, level, level, catalogue.layout)
-		var rooms := TypedRead.arr(part, "rooms")
+		var rooms := {}
+		for room: String in TypedRead.arr(part, "rooms"):
+			rooms[room] = true
 		if TypedRead.text(part, "anchor") != anchor or rooms.size() != members.size():
 			continue
 		if not members.all(func(id: String) -> bool: return rooms.has(id) and key_held(id) == key_held(anchor)):
