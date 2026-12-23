@@ -8,7 +8,8 @@ from dataclasses import replace
 from pathlib import Path
 
 from bake.edges import plots
-from bake.room_rules.side_records import kit_house
+from bake.shared.keys import room_key
+from bake.room_rules.side_records import kit_house, plot_house
 from tools.house_lab import bree, broken_roof, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
@@ -47,14 +48,82 @@ def _load_rooms() -> dict:
         return json.load(handle)["rooms"]
 
 
-def _open_door_side(comp: list[str], rooms: dict, frooms: dict) -> str:
+def _room_cell(row: list) -> tuple[int, int]:
+    x, y, _w, _h = row[:4]
+    return round((x - 0.5) * 2) // 2 + 1, round((y - 0.5) * 2) // 2 + 1
+
+
+def _open_door(comp: list[str], rooms: dict, frooms: dict) -> tuple[str, tuple[int, int] | None]:
     for rid in comp:
         exs = (rooms.get(rid) or {}).get("exits") or {}
         for side in ("south", "north", "east", "west"):
             target = str((exs.get(side) or {}).get("target", ""))
             if target in frooms and frooms[target][8] == "open":
-                return side
-    return "south"
+                return side, _room_cell(frooms[rid])
+    return "south", None
+
+
+def _open_door_side(comp: list[str], rooms: dict, frooms: dict) -> str:
+    return _open_door(comp, rooms, frooms)[0]
+
+
+def _whole_cells(comp: list[str], frooms: dict) -> list[tuple[int, int]] | None:
+    units: set[tuple[int, int]] = set()
+    for rid in comp:
+        x, y, w, h = frooms[rid][:4]
+        edges = [(x - 0.5) * 2, (x + w - 0.5) * 2, (y - 0.5) * 2, (y + h - 0.5) * 2]
+        snapped = [round(edge) for edge in edges]
+        if any(abs(edge - value) > 1e-6 for edge, value in zip(edges, snapped, strict=True)):
+            return None
+        a0, a1, b0, b1 = snapped
+        if a1 <= a0 or b1 <= b0:
+            return None
+        for a in range(a0, a1):
+            for b in range(b0, b1):
+                if (a, b) in units:
+                    return None
+                units.add((a, b))
+    cells: dict[tuple[int, int], set[tuple[int, int]]] = {}
+    for a, b in units:
+        cells.setdefault((a // 2, b // 2), set()).add((a % 2, b % 2))
+    if not cells or any(len(half) != 4 for half in cells.values()):
+        return None
+    return [(cell[0] + 1, cell[1] + 1) for cell in sorted(cells)]
+
+
+def _has_room_above(cell: tuple[int, int], frooms: dict) -> bool:
+    x, y = cell[0] - 0.5, cell[1] - 0.5
+    for row in frooms.values():
+        if row[4] <= 0:
+            continue
+        ox, oy, w, h = row[:4]
+        if min(x + 1.0, ox + w) - max(x, ox) > 0.01 and min(y + 1.0, oy + h) - max(y, oy) > 0.01:
+            return True
+    return False
+
+
+def _roof_cells(comp: list[str], frooms: dict) -> list[tuple[int, int]]:
+    cells = _whole_cells(comp, frooms) or []
+    return [cell for cell in cells if not _has_room_above(cell, frooms)]
+
+
+def _anchor_at(cells: list[tuple[int, int]], anchor_cell: tuple[int, int]) -> tuple[float, float]:
+    min_x = min(cell[0] for cell in cells)
+    max_y = max(cell[1] for cell in cells)
+    return (anchor_cell[0] - min_x) * 16.0 + 8.0, (max_y - anchor_cell[1]) * 16.0 + 8.0
+
+
+def _stable_key(rid: str, rooms: dict) -> str:
+    server = str((((rooms.get(rid) or {}).get("look") or {}).get("server_id")) or "")
+    return room_key(rid, server or None)
+
+
+def _blocked_keys() -> set[str]:
+    table = plot_house.table()
+    blocked = {key for plan in (table.get("own_plans") or {}).values() for key in (plan.get("leaves") or {})}
+    for row in (table.get("joined") or {}).get("houses", ()):
+        blocked.update(row.get("rooms", ()))
+    return blocked
 
 
 def _component_cells(comp: list[str], rooms: dict) -> list[tuple[int, int]]:
@@ -94,6 +163,7 @@ def _build_fixture(
     face: plan.Face | None = None,
     chimney: bool = True,
     old: bool = False,
+    door_cell: tuple[int, int] | None = None,
 ) -> tuple[plan.Fixture, tuple[float, float]]:
     min_x = min(c[0] for c in cells)
     max_y = max(c[1] for c in cells)
@@ -117,7 +187,7 @@ def _build_fixture(
                 ("west", -1, 0, z0 + 8),
             ):
                 if (cx + dx, cy + dy) not in cell_set:
-                    if st == 0 and not door_placed and side == door_side:
+                    if st == 0 and not door_placed and side == door_side and (door_cell is None or (cx, cy) == door_cell):
                         openings.append(bree._w(rk, side, at, "door", source=f"way:{key}"))
                         door_placed = True
                     else:
@@ -193,7 +263,27 @@ def _compact_placement(
     return out
 
 
-def _is_ground_exterior(p: dict, w: float, d: float) -> bool:
+def _outer_edges(fixture: plan.Fixture) -> list[tuple[int, float, float, float]]:
+    rooms = [room for room in fixture.rooms if room.storey == 0]
+    edges = []
+    for room in rooms:
+        x0, z0, x1, z1 = float(room.x0), float(room.z0), float(room.x1), float(room.z1)
+        west = any(other is not room and abs(float(other.x1) - x0) < 1e-6 and min(z1, float(other.z1)) - max(z0, float(other.z0)) > 1e-6 for other in rooms)
+        east = any(other is not room and abs(float(other.x0) - x1) < 1e-6 and min(z1, float(other.z1)) - max(z0, float(other.z0)) > 1e-6 for other in rooms)
+        north = any(other is not room and abs(float(other.z1) - z0) < 1e-6 and min(x1, float(other.x1)) - max(x0, float(other.x0)) > 1e-6 for other in rooms)
+        south = any(other is not room and abs(float(other.z0) - z1) < 1e-6 and min(x1, float(other.x1)) - max(x0, float(other.x0)) > 1e-6 for other in rooms)
+        if not west:
+            edges.append((0, x0, z0, z1))
+        if not east:
+            edges.append((0, x1, z0, z1))
+        if not north:
+            edges.append((2, z0, x0, x1))
+        if not south:
+            edges.append((2, z1, x0, x1))
+    return edges
+
+
+def _is_ground_exterior(p: dict, w: float, d: float, outer: list[tuple[int, float, float, float]] | None = None) -> bool:
     if p["layer"] in ("floor", "ceiling", "roof") or p["role"] not in EXTERIOR_ROLES:
         return False
     if p["part"] in ("backing", "door_leaf", "threshold"):
@@ -202,7 +292,15 @@ def _is_ground_exterior(p: dict, w: float, d: float) -> bool:
     if "/interior" in key or "partition" in key:
         return False
     ox, oz = float(p["origin"][0]), float(p["origin"][2])
-    return ox < 1.2 or ox > w - 1.2 or oz < 1.2 or oz > d - 1.2
+    if outer is None:
+        return ox < 1.2 or ox > w - 1.2 or oz < 1.2 or oz > d - 1.2
+    for axis, at, low, high in outer:
+        if axis == 0:
+            if abs(ox - at) <= 1.2 and low - 1.2 <= oz <= high + 1.2:
+                return True
+        elif abs(oz - at) <= 1.2 and low - 1.2 <= ox <= high + 1.2:
+            return True
+    return False
 
 
 def _extract_crown(
@@ -217,6 +315,7 @@ def _extract_crown(
     ox, oz = anchor_xz
     oy = float(P.LEVEL)
     w, d = float(fixture.size[0]), float(fixture.size[1])
+    outer = _outer_edges(fixture)
     kept = []
     win_lintels: dict[str, dict] = {}
     win_sills: dict[str, dict] = {}
@@ -239,7 +338,7 @@ def _extract_crown(
                 win_hoods[key[:-5]] = (cp, False)
             elif p["part"] == "window_sill" and key.endswith("/sill-ledge"):
                 win_ledges[key[:-11]] = cp
-        elif _is_ground_exterior(p, w, d):
+        elif _is_ground_exterior(p, w, d, outer):
             cp = _compact_placement(p, ox, oy, oz, True, stone_colour, roof_colour, shutter_colour)
             kept.append(cp)
             key = str(p.get("key", ""))
@@ -330,11 +429,13 @@ def _extract_crown(
     })
 
 
-def _collect_components(ed: dict, rooms: dict, space_id: str) -> tuple[dict, list[list[str]]]:
+def _collect_components(ed: dict, rooms: dict, space_id: str, whole_cells: bool = False) -> tuple[dict, list[list[str]]]:
     frooms = ed["frames"][space_id]["rooms"]
     roofed = {rid: row for rid, row in frooms.items() if row[4] == 0 and row[8] == "roofed"}
     seen: set[str] = set()
     components: list[list[str]] = []
+    extra: list[list[str]] = []
+    blocked = _blocked_keys() if whole_cells else set()
     for rid in sorted(roofed, key=int):
         if rid in seen:
             continue
@@ -351,9 +452,12 @@ def _collect_components(ed: dict, rooms: dict, space_id: str) -> tuple[dict, lis
                     seen.add(t)
                     q_bfs.append(t)
         comp.sort(key=int)
-        if any(frooms[m][2] < 0.99 or frooms[m][3] < 0.99 for m in comp):
+        if all(frooms[m][2] >= 0.99 and frooms[m][3] >= 0.99 for m in comp):
+            components.append(comp)
             continue
-        components.append(comp)
+        if whole_cells and _whole_cells(comp, frooms) is not None and not any(_stable_key(m, rooms) in blocked for m in comp):
+            extra.append(comp)
+    components.extend(extra)
     return frooms, components
 
 
@@ -363,7 +467,7 @@ RED_BARN = {
 }
 
 
-def _fornost_spec(anchor: str, idx: int, cells: list[tuple[int, int]], door_side: str) -> tuple[plan.Fixture, tuple[float, float], str, str]:
+def _fornost_spec(anchor: str, idx: int, cells: list[tuple[int, int]], door_side: str, door_cell: tuple[int, int] | None = None) -> tuple[plan.Fixture, tuple[float, float], str, str]:
     stone_tone = FORNOST_STONE_TONES[idx % len(FORNOST_STONE_TONES)]
     shutter_tone = FORNOST_SHUTTER_TONES[idx % len(FORNOST_SHUTTER_TONES)]
     if anchor in RED_BARN:
@@ -386,7 +490,7 @@ def _fornost_spec(anchor: str, idx: int, cells: list[tuple[int, int]], door_side
     if anchor == "3863":
         fix, axz = _build_fixture(
             "fornost-garrison", "Fornost Garrison (3863)", cells, 2, "x", "flat", "slab", 1.5,
-            door_side=door_side, chimney=False, old=False,
+            door_side=door_side, chimney=False, old=False, door_cell=door_cell,
         )
         return fix, axz, "a8a49c", "4a4640"
     if anchor == "3916":
@@ -514,15 +618,19 @@ def build_fornost_crowns() -> dict:
         ed = json.load(handle)
     rooms = _load_rooms()
     _made, world = laid_town.laid()
-    frooms, components = _collect_components(ed, rooms, "space:fornost-erain")
+    frooms, components = _collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
     crowns = {}
     for idx, comp in enumerate(components):
         anchor = comp[0]
         if anchor in FORNOST_SKIP:
             continue
-        cells = _component_cells(comp, rooms)
-        door_side = _open_door_side(comp, rooms, frooms)
-        fix, axz, stone_tone, shutter_tone = _fornost_spec(anchor, idx, cells, door_side)
+        cells = _roof_cells(comp, frooms) if _whole_cells(comp, frooms) is not None else _component_cells(comp, rooms)
+        if not cells:
+            continue
+        anchor_cell = _room_cell(frooms[anchor]) if anchor in frooms else cells[0]
+        door_side, door_cell = _open_door(comp, rooms, frooms)
+        fix, _axz, stone_tone, shutter_tone = _fornost_spec(anchor, idx, cells, door_side, door_cell=door_cell)
+        axz = _anchor_at(cells, anchor_cell)
         fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz),
                       broken=plots.roof_mark(kit_house.roof_over(world, comp), world.catalogue.keys[anchor]))
         crowns[anchor] = _extract_crown(fix, axz, comp, stone_colour=stone_tone, shutter_colour=shutter_tone)

@@ -66,6 +66,7 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 
 	if map_data != null:
 		map_data.derived_drop(PLANS)
+		join_crown_groups()
 		connect_hillsides()
 		var plans_in_use := resolve(candidates)
 		for anchor: String in refused(map_data, plans, plans_in_use):
@@ -76,6 +77,21 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 		if map_data.layout != null:
 			map_data.layout.ground.building_sockets = plans_in_use["sockets"]
 			map_data.layout.ground.building_approaches = approaches(TypedRead.dict(plans_in_use, "sockets"))
+
+func join_crown_groups() -> void:
+	var keys: Dictionary = TypedRead.dict(_held(), "keys")
+	var clusters: Dictionary = TypedRead.dict(_held(), "clusters")
+	var groups := HouseKitCrown.crown_groups()
+	for anchor: String in groups:
+		var members := TypedRead.arr(groups, anchor)
+		if not members.all(func(room: Variant) -> bool: return keys.has(room) and clusters.has(str(keys[room]))):
+			continue
+		var joined := join_planned_rooms(members, keys, clusters)
+		if joined.is_empty():
+			continue
+		planned_clusters[anchor] = joined
+		for room: Variant in TypedRead.arr(joined, "rooms"):
+			planned_keys[str(room)] = anchor
 
 func renew_approaches() -> void:
 	if catalogue != null and catalogue.layout != null:

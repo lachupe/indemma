@@ -219,6 +219,7 @@ shutters; a wall has it only where the room's words name it. `own` holds what on
 
 `data/house_kit/house_types.json` holds the words that say what a building is; `house_type.py` reads the names first, then the first sentence.
 Where the words mislead or say only "a building", its `decided` row names the type and quotes the text it rests on, by the room's stable key.
+A place that is open by its own whole text (a street, a garden) has an `open` row with its quote; `MapBuildings.under_no_lid` gives it no stone deck or lid. A canopy of a street corner waits for its model: it is listed in `docs/model-requests.md`, and none is drawn.
 A building seen from open ground takes one of two footings (`plot_house.py`):
 
 - **Plot**: rooms of a whole or half cell at full scale on one floor. The house is as large as its rooms and its walls are their walls, so on entering only

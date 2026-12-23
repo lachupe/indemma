@@ -55,6 +55,17 @@ static func _room_groups() -> Dictionary:
 	return TypedRead.dict(doc, "room_groups")
 
 
+static func crown_groups() -> Dictionary:
+	var doc: Dictionary = JsonFile.fixed(FORNOST_PATH)
+	var crowns := TypedRead.dict(doc, "crowns")
+	var groups := {}
+	for anchor: String in crowns:
+		var rooms := TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms")
+		if rooms.size() > 1:
+			groups[anchor] = rooms
+	return groups
+
+
 static func wall_plans(map_data: MapCatalogue) -> Dictionary:
 	var plans := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "crowns").duplicate()
 	for row: Variant in BakedEdges.plots_on(map_data):

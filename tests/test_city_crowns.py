@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORNOST_PATH = os.path.join(ROOT, "data", "house_kit", "fornost_crowns.json")
@@ -82,22 +83,39 @@ class CityCrownsTest(unittest.TestCase):
             houses = dict(json.load(handle)["crowns"])
         with open(os.path.join(ROOT, "data", "house_kit", "ring_houses.json"), encoding="utf-8") as handle:
             houses.update(json.load(handle))
+        def side_of(key: str) -> str:
+            for part in key.split("/"):
+                name = part.split("-")[0]
+                if name in ("north", "south", "east", "west"):
+                    return name
+            return ""
+
         for name, house in houses.items():
             ground = [box_of(p) for p in house["placements"] if p.get("ground") and p["shape"] == "box" and p["part"] != "plinth"]
-            walls = [box_of(p) for p in house["placements"] if p["part"] in WALLS and p["role"] == "exterior"]
+            walls = [(p, box_of(p)) for p in house["placements"] if p["part"] in WALLS and p["role"] == "exterior"]
             under = max(high[1] for (_, high), p in ((box_of(p), p) for p in house["placements"]) if p.get("ground") and p["role"] == "exterior" and p["part"] in WALLS) - 0.05
-            for axis, along in ((0, 2), (2, 0)):
-                for hand in (-1, 1):
-                    face = max(hand * box[hand > 0][axis] for box in walls)
-                    self.assertAlmostEqual(face % (2 * half), half, places=3, msg=f"{name} stands off its cell")
-                    inside = hand * (face - 0.02)
-                    spans = sorted((low[along], high[along]) for low, high in ground
-                                   if low[axis] < inside < high[axis] and low[1] < under < high[1])
-                    reach = min(low[along] for low, _ in walls)
-                    for start, end in spans:
-                        self.assertLessEqual(start, reach + 1e-3, f"{name} has a slit in its wall")
-                        reach = max(reach, end)
-                    self.assertAlmostEqual(reach, max(high[along] for _, high in walls), places=3, msg=name)
+            for axis, along, sides in ((0, 2, ("west", "east")), (2, 0, ("north", "south"))):
+                for hand, side in zip((-1, 1), sides, strict=True):
+                    faces: dict[float, list] = {}
+                    for p, box in walls:
+                        if side_of(p["key"]) != side:
+                            continue
+                        face = round(box[1][axis] if hand > 0 else box[0][axis], 3)
+                        faces.setdefault(face, []).append(box)
+                    for face, own in faces.items():
+                        self.assertAlmostEqual(face % (2 * half), half, places=3, msg=f"{name} stands off its cell")
+                        inside = face - hand * 0.02
+                        first = min(low[along] for low, _ in own)
+                        last = max(high[along] for _, high in own)
+                        spans = sorted((low[along], high[along]) for low, high in ground
+                                       if low[axis] < inside < high[axis] and low[1] < under < high[1]
+                                       and high[axis] - low[axis] <= 1.5 and high[along] > first and low[along] < last)
+                        self.assertTrue(spans, f"{name} has no ground wall on its {side} face")
+                        reach = first
+                        for start, end in spans:
+                            self.assertLessEqual(start, reach + 1e-3, f"{name} has a slit in its wall")
+                            reach = max(reach, end)
+                        self.assertGreaterEqual(reach, last - 1e-3, name)
 
     def test_requested_street_plots_have_sealed_fronts(self) -> None:
         from tools.house_lab import city_crowns
@@ -164,6 +182,86 @@ class CityCrownsTest(unittest.TestCase):
                 self.assertGreaterEqual(pane_bottom, ledge_top - 0.05, (anchor, pane["key"]))
                 self.assertLessEqual(pane_top, hood_bottom + 0.05, (anchor, pane["key"]))
                 self.assertLess(pane_bottom, pane_top, (anchor, pane["key"]))
+
+
+class FilledComponentsTest(unittest.TestCase):
+    def row(self, x, y, w, h, storey=0, sky="roofed"):
+        return [x, y, w, h, storey, 0.0, 1.0, "kkkk", sky, "CITY", "", ""]
+
+    def frame(self, rows, exits, space="space:fornost-erain"):
+        rooms = {rid: {"exits": {side: {"target": target} for side, target in ways.items()}, "look": {"server_id": None}}
+                 for rid, ways in exits.items()}
+        return {"frames": {space: {"rooms": rows}}}, rooms
+
+    def test_two_halves_and_a_whole_cell_in_one_component_are_kept(self):
+        from tools.house_lab import city_crowns
+        ed, rooms = self.frame(
+            {"1": self.row(217.5, -13.5, 1.0, 1.0), "2": self.row(218.5, -13.5, 0.5, 1.0), "3": self.row(219.0, -13.5, 0.5, 1.0)},
+            {"1": {"east": "2"}, "2": {"west": "1", "east": "3"}, "3": {"west": "2"}},
+        )
+        _, kept = city_crowns._collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
+        self.assertEqual(kept, [["1", "2", "3"]])
+
+    def test_a_component_with_a_hole_or_a_lone_half_is_dropped(self):
+        from tools.house_lab import city_crowns
+        hole = self.frame(
+            {"1": self.row(217.5, -13.5, 0.5, 0.5), "2": self.row(218.0, -13.5, 0.5, 0.5), "3": self.row(217.5, -13.0, 0.5, 0.5)},
+            {"1": {"east": "2"}, "2": {"west": "1", "east": "3"}, "3": {"west": "2"}},
+        )
+        lone = self.frame({"1": self.row(217.5, -13.5, 0.5, 1.0)}, {"1": {}})
+        for ed, rooms in (hole, lone):
+            with self.subTest(rows=ed["frames"]["space:fornost-erain"]["rooms"]):
+                _, kept = city_crowns._collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
+                self.assertEqual(kept, [])
+
+    def test_tharbad_still_drops_the_filled_half_cell_component(self):
+        from tools.house_lab import city_crowns
+        ed, rooms = self.frame(
+            {"1": self.row(217.5, -13.5, 1.0, 1.0), "2": self.row(218.5, -13.5, 0.5, 1.0), "3": self.row(219.0, -13.5, 0.5, 1.0)},
+            {"1": {"east": "2"}, "2": {"west": "1", "east": "3"}, "3": {"west": "2"}},
+            "space:tharbad",
+        )
+        _, kept = city_crowns._collect_components(ed, rooms, "space:tharbad")
+        self.assertEqual(kept, [])
+
+    def test_a_component_with_a_leaves_or_joined_row_is_skipped(self):
+        from tools.house_lab import city_crowns
+        ed, rooms = self.frame(
+            {"1": self.row(217.5, -13.5, 1.0, 1.0), "2": self.row(218.5, -13.5, 0.5, 1.0), "3": self.row(219.0, -13.5, 0.5, 1.0)},
+            {"1": {"east": "2"}, "2": {"west": "1", "east": "3"}, "3": {"west": "2"}},
+        )
+        for table in ({"own_plans": {"space:fornost-erain": {"leaves": {"mm:2": {"room": "2"}}}}},
+                      {"joined": {"houses": [{"rooms": ["mm:1", "mm:3"]}]}}):
+            with self.subTest(table=table), mock.patch.object(city_crowns.plot_house, "table", return_value=table):
+                _, kept = city_crowns._collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
+                self.assertEqual(kept, [])
+
+    def test_a_new_component_leaves_the_specs_of_the_old_ones_unchanged(self):
+        from tools.house_lab import city_crowns
+        ed, rooms = self.frame(
+            {"4": self.row(217.5, -13.5, 0.5, 1.0), "5": self.row(218.0, -13.5, 0.5, 1.0),
+             "20": self.row(220.5, -13.5, 1.0, 1.0)},
+            {"4": {"east": "5"}, "5": {"west": "4"}, "20": {}},
+        )
+        _, kept = city_crowns._collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
+        self.assertEqual([comp[0] for comp in kept], ["20", "4"])
+
+    def test_no_roof_cell_stands_under_a_room_above(self):
+        from tools.house_lab import city_crowns
+        ed, _ = self.frame(
+            {"1": self.row(217.5, -13.5, 1.0, 1.0), "2": self.row(218.5, -13.5, 1.0, 1.0),
+             "3": self.row(217.5, -13.5, 1.0, 1.0, storey=1)},
+            {},
+        )
+        frooms = ed["frames"]["space:fornost-erain"]["rooms"]
+        self.assertEqual(city_crowns._roof_cells(["1", "2"], frooms), [(219, -13)])
+        with open(FORNOST_PATH, encoding="utf-8") as handle:
+            crown = json.load(handle)["crowns"]["3863"]
+        for p in crown["placements"]:
+            if p["layer"] != "roof":
+                continue
+            low, high = box_of(p)
+            self.assertFalse(low[0] < 8.0 and high[0] > -8.0 and low[2] < 8.0 and high[2] > -8.0, p["key"])
 
 
 if __name__ == "__main__":

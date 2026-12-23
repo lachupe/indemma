@@ -278,7 +278,9 @@ turf and its model for a hobbit hole (`build_turf()`, `build_turf_model()`). Its
 (`COVERINGS`), weighted by area (`COVERING_WEIGHTS`) and size; a small thatched or shingled house has a chimney 45% of
 the time. Its base starts at `BASE` (4.15) and, once the rooms are built, lifts clear of the tallest wall, arch or door
 frame under or beside it (`fit()`), up to `MAX_BASE` (6.5); its eaves overhang (`EAVE`) with a fascia over the slot. A
-cell with a room directly over it gets no lid of its own.
+cell with a room directly over it gets no lid of its own. A Fornost crown that covers several rooms (the Garrison)
+joins their buildings in `BuildingIndex.join_crown_groups()`: one lid stands over all of them and opens whole when the
+player stands in any of their rooms.
 
 **Taking it off.** `WindowRoofs.update_roofs()`: the building the character is in has no lid (`take_off()`); a smial
 keeps its front. With see-through walls on, any other lid fades only where it stands between the camera and the character
