@@ -29024,8 +29024,8 @@
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD2.glb",
-					"bytes": 27488,
-					"sha256": "70493cecec95b853d173a569760ea5fb04cee7b04ea412d4ac6762729af490af"
+					"bytes": 28056,
+					"sha256": "99d4b42c481bb0943434c1ade7f0526b2aa4d8bcc38d349a5c1be112c49c0c93"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_Image_0.jpg",
@@ -29044,8 +29044,8 @@
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD2.glb",
-					"bytes": 27840,
-					"sha256": "93e17e5dc905760ef162c4acb00927829b73555a1978211419cc5ff4427d01e5"
+					"bytes": 28948,
+					"sha256": "affb6d08f23852f3864424969db329892ef8a353486e751bbe12f38db67633e6"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_Image_0.jpg",
@@ -29059,13 +29059,13 @@
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak_LOD1.glb",
-					"bytes": 120484,
-					"sha256": "897ebeba04358c596a92c34bebc5f4917c0d407e066cb6945aa7316a19e78542"
+					"bytes": 115188,
+					"sha256": "afd744b9a42456b52f25025b73b1c784b4baae152b1f5547f59b868e10141a1c"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak_LOD2.glb",
-					"bytes": 21988,
-					"sha256": "52dea53a8333079e666dfa270bd599a5dd141d4fe290046fef39ce149e809f68"
+					"bytes": 21452,
+					"sha256": "c65ed38eb2c5f258141a437c2a9eb13af1488ff887cbb9e80376ba28fb8bfc15"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak_Image_0.jpg",
