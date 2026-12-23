@@ -463,6 +463,7 @@ static func closed(path: String = RECORD) -> void:
 		return
 	if str((record["open"] as Dictionary).get("by", "")) == BY_GAME:
 		record["open"] = {}
+		record[WARM_DEATHS] = 0
 	record["watch"] = {}
 	write(path, record)
 

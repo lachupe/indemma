@@ -187,8 +187,7 @@ func check_players_choice() -> void:
 	var before: String = text()
 	check(StartPick.settle("auto", mac, path, rules, verdicts) == "auto" and text() == before,
 		"a renderer set in the file that is not the pick's is the player's: kept, the file untouched")
-	for write: Callable in [func() -> void: GraphicsSettings.write_warm_up("on", path),
-			func() -> void: GraphicsSettings.write_land_detail("high", path), func() -> void: RendererChoice.write_fps(60, path),
+	for write: Callable in [func() -> void: GraphicsSettings.write_land_detail("high", path), func() -> void: RendererChoice.write_fps(60, path),
 			func() -> void: RendererChoice.write_scale(0.85, path), func() -> void: GraphicsSettings.write_shadows(false, path),
 			func() -> void: GraphicsSettings.write_full_textures(false, path)]:
 		fresh()
@@ -196,6 +195,10 @@ func check_players_choice() -> void:
 		before = text()
 		check(StartPick.settle("auto", mac, path, rules, verdicts) == "auto" and text() == before,
 			"a row the player wrote is kept and the file untouched")
+	fresh()
+	GraphicsSettings.write_warm_up("off", path)
+	check(StartPick.settle("auto", mac, path, rules, verdicts) == picked and GraphicsSettings.warm_up_in(path) == "off",
+		"the launcher's warm-up Off alone keeps no pick away, and the pick leaves it off")
 	fresh()
 	RendererChoice.write(picked, path)
 	RendererChoice.write_fps(0, path, true)

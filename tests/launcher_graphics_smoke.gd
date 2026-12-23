@@ -239,6 +239,19 @@ func check_auto_takes_the_rows_away() -> void:
 	auto.choose_preset("auto")
 	auto.apply()
 	check(not FileAccess.file_exists(cfg), "Auto takes every row and mark away: the game decides again")
+	auto.choose("warm_up", "off")
+	check(auto.selection["preset"] == "auto", "the warm-up turned off leaves the preset's name")
+	for preset: String in ["minimum", "auto"]:
+		auto.choose_preset(preset)
+		auto.apply()
+		ran_clean()
+		write_clean(OTHER)
+		StartPick.settle("auto", StartPick.machine(OTHER, "discrete", 16384, "macOS"), cfg, RULES, record)
+		check(GraphicsSettings.warm_up_in(cfg) == "off" and state(OTHER).selection["warm_up"] == "off"
+			and state(OTHER).selection["preset"] == preset, "the launcher's warm-up Off is kept over %s and a start" % preset)
+	auto.choose("warm_up", "on")
+	auto.apply()
+	check(GraphicsSettings.warm_up_in(cfg) == "on", "and the launcher turns it on again")
 
 
 func check_performance_switches() -> void:
