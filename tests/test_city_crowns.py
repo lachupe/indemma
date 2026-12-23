@@ -1,3 +1,4 @@
+# reads: world
 from __future__ import annotations
 
 import gzip
@@ -614,6 +615,12 @@ class GarrisonBodiesTest(unittest.TestCase):
             self.assertEqual(storeys, look["storeys"], anchor)
             held += 1
         self.assertGreater(held, 1)
+
+    def test_the_stored_fornost_crowns_are_what_the_generator_builds_from_todays_world(self):
+        from tools.house_lab import city_crowns
+        with open(FORNOST_PATH, encoding="utf-8") as handle:
+            stored = json.load(handle)
+        self.assertEqual(stored, json.loads(json.dumps(city_crowns.build_fornost_crowns())))
 
 
 if __name__ == "__main__":

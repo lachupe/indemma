@@ -12638,7 +12638,7 @@
   },
   {
    "id": "house.reach",
-   "sees": "which houses there are and from where each is seen: a planned house, and any other building of which a room touches a room under the open sky; each is seen from its own rooms, from a room that touches it by a side or a corner, and from a room across one open room, two cells at most. The same reach round its footprint brings up a house that is a small place of its own, unless its front way is hidden and not found. All of it is asked once for a layout, on the loader's thread",
+   "sees": "which houses there are and from where each is seen: a planned house, and any other building of which a room touches a room under the open sky; each is seen from its own rooms, from a room that touches it by a side or a corner, and from a room across one open room, two cells at most. A neighbour on the same level counts, and so does one that lies lower than the house, however far lower (a house on the slope above a street is seen from the street); a room on a higher level than the house, and one on another storey, never does. The same reach round its footprint brings up a house that is a small place of its own, unless its front way is hidden and not found. All of it is asked once for a layout, on the loader's thread",
    "stage": "6 game",
    "owner": "src/runtime/map/house_reach.gd:sights",
    "record": "none stored; HouseReach.table() (`houses`, `homes`, `sights`, `heard`, `indoor_ways`, handed on by BuildingIndex.resolve()) and HouseReach.places(), each kept for one version of the layout; StartupWatch.prepared() makes both before the main thread asks",

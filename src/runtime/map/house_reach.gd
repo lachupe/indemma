@@ -42,7 +42,7 @@ func touching(room: String) -> Array:
 
 func _beside(rect: Rect2, room: String, except: Array) -> Array[String]:
 	return layout.taken_by(rect.grow(MapLayout.BESIDE_GAP), layout.frame_of(room), layout.storey_of(room), except) \
-			.filter(func(other: String) -> bool: return layout.ground.same_band(room, other))
+			.filter(func(other: String) -> bool: return layout.ground.same_band(room, other) or layout.ground.band_lift(other) < layout.ground.band_lift(room))
 
 
 func open(room: String) -> bool:

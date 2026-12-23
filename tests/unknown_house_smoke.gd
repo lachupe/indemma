@@ -49,6 +49,7 @@ func run() -> void:
 	still_while_walls_fade()
 	real_fronts()
 	stands_from_beside_a_corner_and_across_a_street()
+	a_house_on_the_slope_above_the_street()
 	houses_of_every_kind()
 	a_place_of_its_own()
 	secret_houses()
@@ -635,6 +636,18 @@ func stands_from_beside_a_corner_and_across_a_street() -> void:
 			["shop", true, "in the next house"], ["far", false, "three cells away"], ["back", false, "behind another house"], ["above", false, "a storey higher"]]:
 		check_eq(stands_when_known(map, str(asked[0]), "house"), asked[1], "a known room %s: whether the house stands" % asked[2])
 	check(not map.drawn("house"), "its room stays unknown")
+
+func a_house_on_the_slope_above_the_street() -> void:
+	var rooms: Dictionary[String, Vector3i] = {"house": Vector3i(0, 0, 0), "street": Vector3i(0, 1, 0), "loft": Vector3i(0, 1, 1)}
+	var map := town_of(rooms, ["house"], {"house": {"rooms": ["house"]}})
+	map.layout.lifted.lifts["house"] = Grid.LEVEL_HEIGHT
+	BuildingIndex.new().configure(map)
+	check(stands_when_known(map, "street", "house"), "a known street below a house one hill step up: the house stands")
+	var below := town_of(rooms, ["house"], {"house": {"rooms": ["house"]}})
+	below.layout.lifted.lifts["street"] = Grid.LEVEL_HEIGHT
+	BuildingIndex.new().configure(below)
+	check(not stands_when_known(below, "street", "house"), "a known room on the height above a house one hill step down: that house stays unknown")
+	check(not stands_when_known(map, "loft", "house"), "a known room a storey up over the slope: the house stays unknown")
 
 func houses_of_every_kind() -> void:
 	var fornost := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.FORNOST_PATH)), "crowns")
