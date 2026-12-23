@@ -209,6 +209,7 @@ ARCH_FLANK = 2.5
 GATE_SAID = re.compile(r"\b(?:gates?|wickets?)\b")
 STILE_SAID = re.compile(r"\bstiles?\b")
 ARCH_SAID = re.compile(r"\b(?:arch\w*|gateways?)\b")
+DOORWAY_SAID = re.compile(r"\b(?:door\w*|portals?)\b")
 FREE_SAID = re.compile(r"\b(?:free-?\s?standing|stands? (?:alone|free|by itself|on its own)|alone|by itself|on its own)\b")
 RUIN_SAID = re.compile(r"\b(?:ruin\w*|broken|crumbl\w*|collapsed|fallen|shattered|tumbled)\b")
 WOOD_SAID = re.compile(r"\b(?:wooden|timber|wood|log|carved wood\w*)\s+(?:[a-z-]+\s+)?(?:arch|archway|gateway|gate)\b")
@@ -1084,6 +1085,17 @@ def entrance_rule(etype, state, family, said, words, closure_kinds=(), by=""):
     return etype, state, family, None
 
 
+def unnamed_arch(world, e, etype, family, said):
+    """Whether way `e` was typed an archway that nothing names, in a course that grows or is fenced (FIELD_FAMILIES): no arch and no doorway in
+    `said` (the way's own words and its door's names), nor in the words or the name of either room. A way a wall kit carries (`e["doorway"]`) is
+    never one: its opening is cut in a built wall, whatever course the side has. A reading that only guessed a doorway from the room across is no
+    name; such a way is a plain gap in its course (FIX.1600)."""
+    if etype != "archway" or family not in FIELD_FAMILIES or e.get("doorway"):
+        return False
+    told = [said] + [("%s %s" % (room.get("name") or "", room.get("text") or "")).lower() for _, room, _ in faces_of(world, e)]
+    return not any(ARCH_SAID.search(text) or DOORWAY_SAID.search(text) for text in told)
+
+
 OPEN_COURSED = ("rock", "hedge", "stone", "fence")
 
 
@@ -1169,11 +1181,13 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             state = "locked"
         if wk == "door" and by in ("terrain", "neighbours"):
             etype = "doorway"
-        flank, free = None, False
+        flank, free, unnamed = None, False, False
         if not secret and walled != "lay":
             said = " ".join([words_of(world, e)[1], door.get("called") or "", door.get("named") or ""] + [n or "" for n in door.get("names") or ()]).lower()
             kinds = [(e.get(cl) or {}).get("kind") for cl in ("closure_a", "closure_b")]
             before = family
+            unnamed = unnamed_arch(world, e, etype, family, said)
+            etype = "gap" if unnamed else etype
             etype, state, family, flank = entrance_rule(etype, state, family, said, words_of(world, e)[0], kinds, by)
             terr = terrain_pair(world, e)
             if etype in ARCH_TYPES and all(k == "none" for k in kinds) and len(terr) == 2 and all(t == "CITY" for t in terr):
@@ -1226,6 +1240,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                "secret": secret, "plate": plate_pair(world, e)}
         if flank:
             rec["enclosure"]["flank"] = flank
+        if unnamed and etype == "gap":
+            rec["unnamed_arch"] = True
         if e.get("through"):
             rec["through"] = True
         rec = dict(sk.way_through(world, e, rec), lone=True) if lone else sk.way_through(world, e, rec) if walled == "lay" else rec
