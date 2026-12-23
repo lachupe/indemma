@@ -509,11 +509,11 @@ static func singles(mesh: Mesh) -> Array[Mesh]:
 		parts.append(mesh)
 		return parts
 	if mesh.has_meta(SINGLES):
-		parts.assign(mesh.get_meta(SINGLES) as Array)
+		parts.assign(TypedRead.arr_of(mesh.get_meta(SINGLES)))
 		return parts
 	for surface: int in range(mesh.get_surface_count()):
 		var single := ArrayMesh.new()
-		add_held(single, mesh.surface_get_primitive_type(surface), arrays(mesh, surface))
+		add_held(single, _primitive(mesh, surface), arrays(mesh, surface))
 		parts.append(single)
 	mesh.set_meta(SINGLES, parts)
 	return parts

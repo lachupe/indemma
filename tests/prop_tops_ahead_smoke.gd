@@ -8,6 +8,14 @@ func run() -> void:
 		skip("the nature kit is not installed")
 		end_test(0)
 		return
+	var kept: PackedStringArray = ModelPreload.listed()
+	var held: Array[Resource] = []
+	for name: String in SmialModel.models():
+		var path: String = str(TypedRead.dict_of(SmialModel.models()[name]).get("path", ""))
+		if not ResourceLoader.exists(path):
+			continue
+		check(path in kept, "Loading keeps the house model %s in memory, and what was read of it with it" % name)
+		held.append(load(ModelTextures.resolve(path)))
 	PropPrefabs.choose(true)
 	var prefabs: PropPrefabs = PropPrefabs.held()
 	var kinds: Dictionary = PropNames.kinds()
