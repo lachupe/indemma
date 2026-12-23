@@ -1,14 +1,18 @@
 ---
 id: "MAPEDIT.1359"
 kind: "mapedit"
-status: "blocked"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "926bb249254353c658f11fca12376efc"
 requested_at: "2026-12-05T01:17:52Z"
-implementers: ["991cde2c-fe01-4750-a860-a25dcb327362", "mapedit-1359"]
+implementers: ["991cde2c-fe01-4750-a860-a25dcb327362", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972", "mapedit-1359"]
+stage: "in-progress"
+branch: "claude/me-272-ways-up-f498ca"
+worktree: "me-272-ways-up-f498ca"
+assignment: {"session": "aa82079d-2d62-4806-aa7d-f30a19e14972", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-272-ways-up-f498ca", "branch": "claude/me-272-ways-up-f498ca", "started": "2026-12-23T22:34:02Z"}
 ---
 
 # MAPEDIT.1359 — exit down is quite broken
