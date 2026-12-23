@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Fix 1483 1462 tests"
 verification: {"test": "waterfront_smoke is red with water_sides taken out of the baked records and with no ship member off storey 0; a failed made-up bake leaves no folder"}
 topic_plan: "self"
 fast_check: "waterfront_smoke"
 deep_check: "none: test code only, the planted faults are the proof"
+implementers: ["831f49c8-e68b-4b24-ac67-fa1bd734af9f", "Fix 1483 1462 tests"]
+stage: "in-progress"
+branch: "fix/1483-1462-tests-1223"
+worktree: "strange-mirzakhani-3ffbf4"
+assignment: {"session": "831f49c8-e68b-4b24-ac67-fa1bd734af9f", "name": "Fix 1483 1462 tests", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "strange-mirzakhani-3ffbf4", "branch": "fix/1483-1462-tests-1223", "started": "2026-12-23T16:22:49Z"}
 ---
 
 # FIX.1483 — Three gaps in tests: the bulwarks' expected sides, a ship's lower storeys, and the made-up world's folder after a failed bake
