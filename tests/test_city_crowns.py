@@ -397,6 +397,72 @@ class GarrisonBodiesTest(unittest.TestCase):
         self.assertLess(max(b[1][0] for b in merlons), 40.0)
         self.assertGreater(max(b[0][0] for b in merlons) - min(b[0][0] for b in merlons), 30.0)
 
+    COURSE = {"parts": [
+        {"kind": "stone", "points": [[5.5, -2.5], [20.5, -2.5], [20.5, 6.5]], "reason": "quoted"},
+        {"kind": "palisade", "points": [[20.5, 6.5], [5.5, 6.5], [5.5, -2.5]], "reason": "quoted"}], "towers": []}
+
+    def walked(self, cells, course):
+        from tools.house_lab import city_crowns
+        crown = city_crowns._extract_crown(
+            city_crowns._wall_fixture(cells), (0.0, 0.0), ["2"], stone_colour=city_crowns.FORNOST_WALL_TONE,
+            placements_of=lambda rows: city_crowns._wall_placements(cells, rows, city_crowns._ring_runs(cells, course)),
+        )
+        level = float(city_crowns.P.LEVEL)
+        boxes = [(p["key"], *box_of(p)) for p in crown["placements"] if p["layer"] == "roof" or p["part"] in city_crowns.WALL_BODY_PARTS]
+        return [(key, low, high, high[1] + level) for key, low, high in boxes]
+
+    def tops_at(self, boxes, x, z):
+        return [top for _key, low, high, top in boxes if low[0] < x < high[0] and low[2] < z < high[2]]
+
+    def test_the_ring_wall_owns_the_merlons_where_it_runs_along_the_row_and_the_walks_meet(self):
+        from tools.house_lab import city_crowns
+        cells = [(10, -2), (11, -2), (12, -2)]
+        self.assertEqual(city_crowns._ring_runs(cells, self.COURSE), {"south": ((0.0, 48.0),)})
+        boxes = self.walked(cells, self.COURSE)
+        self.assertFalse([b[0] for b in boxes if b[0].startswith("battlement/south")])
+        self.assertTrue([b[0] for b in boxes if b[0].startswith("battlement/north")])
+        walk = float(city_crowns.CITY_WALL_HEIGHT)
+        for x in (0.2, 0.6, 1.5, 20.3, 46.5, 47.4, 47.9):
+            for z in (1.3, 8.1, 14.9, 15.2, 15.5, 15.8, 15.99):
+                tops = self.tops_at(boxes, x, z)
+                self.assertTrue(tops, (x, z))
+                self.assertAlmostEqual(max(tops), walk, places=4, msg=(x, z))
+        flat = [(low, high) for _key, low, high, top in boxes if abs(top - walk) < 1e-3]
+        for i, (low, high) in enumerate(flat):
+            for other_low, other_high in flat[i + 1:]:
+                over = [min(high[k], other_high[k]) - max(low[k], other_low[k]) for k in (0, 2)]
+                self.assertLessEqual(min(over), 1e-3, (low, high, other_low, other_high))
+
+    def test_a_row_the_ring_wall_leaves_half_way_keeps_its_battlement_on_the_rest(self):
+        from tools.house_lab import city_crowns
+        cells = [(19, -2), (20, -2), (21, -2), (22, -2)]
+        self.assertEqual(city_crowns._ring_runs(cells, self.COURSE), {"south": ((0.0, 32.0),)})
+        south = [b for b in self.walked(cells, self.COURSE) if b[0].startswith("battlement/south")]
+        self.assertAlmostEqual(min(b[1][0] for b in south), 32.0, places=4)
+        self.assertAlmostEqual(max(b[2][0] for b in south), 64.0, places=4)
+        self.assertGreater(len(south), 10)
+
+    def test_only_a_stone_run_on_the_rows_own_edge_joins_it(self):
+        from tools.house_lab import city_crowns
+        for cells in ([(10, -1), (11, -1)], [(10, -3), (11, -3)], [(10, 6), (11, 6)]):
+            self.assertEqual(city_crowns._ring_runs(cells, self.COURSE), {}, cells)
+        self.assertEqual(city_crowns._ring_runs([(10, -2)], None), {})
+
+    def test_the_written_rows_battlements_leave_the_ring_courses_edge_free(self):
+        from tools.house_lab import city_crowns
+        crowns = json.loads(city_crowns.FORNOST_OUT.read_text(encoding="utf-8"))["crowns"]
+        course = city_crowns.ring_course.read(city_crowns.OVERLAYS)[city_crowns.FORNOST]
+        with gzip.open(city_crowns.EDGES_PATH, "rt", encoding="utf-8") as handle:
+            frooms = json.load(handle)["frames"][city_crowns.FORNOST]["rooms"]
+        rows = [c for c in crowns.values() if c["key"] == "fornost-wall-row"]
+        self.assertTrue(rows)
+        for crown in rows:
+            cells = sorted({city_crowns._room_cell(frooms[rid]) for rid in crown["rooms"]})
+            for side, runs in city_crowns._ring_runs(cells, course).items():
+                sides = [p["key"] for p in crown["placements"] if p["key"].startswith(f"battlement/{side}")]
+                width = (cells[-1][0] - cells[0][0] + 1) * 16
+                self.assertEqual(bool(sides), bool(city_crowns._free_runs(width, runs)), sides)
+
     def test_building_body_is_a_two_storey_stone_house_with_high_small_windows(self):
         from tools.house_lab import city_crowns
         cells = [(10, 0), (11, 0), (12, 0), (13, 0)]

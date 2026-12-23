@@ -229,14 +229,17 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
-tower cell 3863 included with its tower top above its storeys and no gap beside gate passage 3855, a wall walk, its own
-south battlements along the whole south edge above the walk (breastwork 1 m and merlons 0.9 m), its pale stone; the
+tower cell 3863 included and no gap beside gate passage 3855, with a wall walk to its outer edges and its pale stone; the tower
+top above 3863's storeys is the parapet of its own top room 17856. Where a stone run of the ring course stands along the row's
+edge (`_ring_runs()`), that edge has no parapet of the row's: the city wall owns the breastwork and the merlons on the outside, and the
+row's walk runs on to the city wall's, both 9.0 m high, as one broad walk. An edge the course does not run along keeps the row's own
+battlement (breastwork 1 m and merlons 0.9 m on the south, a low parapet on the north), on the part it leaves free; the
 northern house is a two-storey castle-kit stone house with a slate gable roof, upper-storey arrow-slit windows on the
 sides its rooms' words name, and its own south wall on both storeys where it meets the wall row. The generator lays a
 door bay in the wall of either body at every way that leaves the building from a member room, hidden ways too, on that
 way's storey and at the middle of the room's real rectangle; the rest of the south wall is solid.
-The city wall of `feat/fornost-walls-1223` stands as its own piece outside the row's south face (inner face on y -13.5,
-9 m) with no battlements, so nothing is doubled; the row keeps its north low parapet, 0.6 m over the 9 m walk, above
+The city wall stands as its own piece outside the row's south face (inner face on y -13.5, walk at 9 m, its model's rounded inner
+rim 0.16 m over the walk); the row keeps its north low parapet, 0.6 m over the 9 m walk, above
 the house's wall top at 8.75 m and eave top at 9.17 m, leaving no slit at the shared wall. `CITY_WALL_HEIGHT` is the
 height of the wall walk above the ground. A Fornost house's look (tone, storeys, roof) is chosen by its room key. The stone
 wall readings of the Fornost houses 3898, 3932 and 102588 are hand rows of their own in `data/overlays/layout_hand.json`

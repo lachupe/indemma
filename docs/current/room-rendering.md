@@ -167,7 +167,8 @@ the course is judged on each face's own room words by the existing secret rule (
 the wall across it stands as its found gate or opening with the wall closed above to full height, and a covered way gets its own cover
 (`side_pieces.cover_of()`, `way_records` `face.cover`, `of` `ring`) while it is unknown. The closure above and the cover are the wall's
 own model at the wall's one scale, cut to their place (`side_kits.cut_name()`, `WayObject.cut_to_window()`), never a piece scaled
-apart in width, height and depth. The cover of a stone gate fills the wall's whole depth, flush with both its faces; the cover of
+apart in width, height and depth. Where the room at the way has a kit wall of its own with a gap there (3855), the gap is closed with
+that kit's own wall behind the ring's cover (the cover's `bay`, `side_pieces.own_bays()`), so the inner wall shows no niche. The cover of a stone gate fills the wall's whole depth, flush with both its faces; the cover of
 a palisade gate is as high as the gate's opening and as deep as the gate's model, one row of logs behind another. Both faces of the
 way carry the same cover in the same place while either is unfound. No tower, height or stone marks it, and found or with Discovery off the cover goes and
 the arch and its opening show. The
@@ -179,8 +180,10 @@ never to a room Discovery can hide or by a way's name. `city_ring.check_course()
 room, a home cell or a way. The ground inside the course and under its walls and towers to their whole depth belongs to the town:
 `frame_land.make()` levels it at the town's floor with a short bank outside down to the land, open and dry, with grass and rubble
 cover (`course_ground()`, `cover_ground()`), leaving rock and shell cells inside as they are. A course part stated `open` with a
-`rise` is a cliff of that height: `course_cliffs()` raises the land outward from the foot of the rooms beside the whole stretch, and
-the palisade ends at it; an `open` part without `rise` leaves the land as it lies. A town with no `ring_course` keeps its ring exactly as before.
+`rise` is a cliff of that height: `course_cliffs()` raises the land outward from the foot of the rooms beside the whole stretch along a
+wandering line, its ends run on past the course as falling rock that reaches the ground before the first room beyond, and the palisade
+ends at it. A cave the shell draws under it keeps the hill whole while the ground is shown; while the cave's storey is shown the whole hill over it
+is the shell's rock (`shell_plane()`, `FrameLandFile.kinds_on()`), so no land is drawn through the cave. An `open` part without `rise` leaves the land as it lies. A town with no `ring_course` keeps its ring exactly as before.
 Not yet the ring's: the symbols a town or a
 palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`).
 

@@ -135,6 +135,8 @@ func run() -> void:
 	check_model_keeps_cover()
 	check_kit_fronts()
 	check_ring_covers()
+	check_own_bay()
+	check_cuts_of_stand_ins()
 	check_leaf_by_the_jamb()
 	check_both_secret()
 	check_course_halves()
@@ -443,6 +445,43 @@ func check_ring_covers() -> void:
 	var open_cut: ArrayMesh = WayObject.cut_to_window(wall, Vector2(1.0, low), across)
 	var closed_cut: ArrayMesh = WayObject.cut_to_window(wall, Vector2(1.0, low), across, 0.0, 1, true)
 	check(closed_cut.get_faces().size() > open_cut.get_faces().size() and closed_cut.get_aabb().is_equal_approx(open_cut.get_aabb()), "a closed cut has caps inside the same box")
+
+func check_own_bay() -> void:
+	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
+	const DEEP: float = 3.1
+	const REACH: float = 0.5
+	var row: Dictionary = ring_row(false, 7.4, 6.5, [[-DEEP, 0.0], [0.0, DEEP]], 2.4, PATH)
+	row["faces"]["b"]["cover"]["bay"] = {"of": "kit", "family": "worked", "kit": "numenorean", "reach": [REACH, 0.15], "width": 4.0, "height": 4.15}
+	for f: String in ["a", "b"]:
+		var way: WayObject = WayObject.make(row, f)
+		root.add_child(way)
+		way.draw_state(false, false)
+		var own: Node = way.find_child("OwnBay", true, false)
+		check((own != null) == (f == "b"), "face %s: the room with a gap in its own kit wall sees its own bay, the other face the ring's wall" % f)
+		var piece: MeshInstance3D = own.find_child("CoverPiece", true, false) as MeshInstance3D if own != null else null
+		if f == "b":
+			check(piece != null, "the bay is a piece of the room's kit")
+		if piece != null:
+			var box: AABB = piece.transform * piece.mesh.get_aabb()
+			check(absf(box.size.x - 4.0) < 0.02 and absf(box.position.y) < 0.02 and box.end.y > 4.0 and box.end.y < 4.17, "the bay fills the wall's gap: %s" % box)
+			check(box.position.z >= -REACH - 0.02 and box.end.z <= 0.02, "the bay stands in the wall's own line, the ring's wall outside it: %s" % box)
+			check(front_coverage(piece.mesh, Vector2(4.0, 4.15)) >= 0.95, "no niche is left open in the bay")
+		way.draw_state(false, true)
+		check(way.find_child("OwnBay", true, false) == null or way.shown != WayObject.COVER, "face %s: once found the bay is gone" % f)
+		way.free()
+
+func check_cuts_of_stand_ins() -> void:
+	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
+	var key: String = CaveKit.DRAWN_KEY + PATH.trim_prefix("res://assets/").trim_suffix(".glb")
+	var real: Mesh = CaveKit.loaded(key, PATH)
+	var cover: Dictionary = {"of": "ring", "path": PATH, "scale": 2.4, "width": 5.3, "height": 5.9, "foot": -0.25, "span": [0.0, 3.1], "turned": false, "shade": 2}
+	CaveKit._cache[key] = KitLoad.stand_in_mesh(PATH)
+	var early: Array = WayObject.ring_cut(cover)
+	CaveKit._cache[key] = real
+	var late: Array = WayObject.ring_cut(cover)
+	check(early.size() == 3 and KitLoad.paths_of(early[1] as Mesh).has(PATH), "a cut made from a stand-in says which model it waits for")
+	check(late.size() == 3 and late[0] == real and late[1] != early[1] and not ModelMeshes.is_stand_in(late[1] as Mesh), "the model's own cut follows the stand-in's")
+	check(WayObject.ring_cut(cover)[1] == late[1], "the model's cut is kept")
 
 func check_leaf_by_the_jamb() -> void:
 	check(is_equal_approx(WayLooks.seat_depth({"near": -0.1, "opening": {"depth": 1.3}}), -0.2) and is_equal_approx(WayLooks.seat_depth({"opening": {"depth": 1.3}}), 1.3),

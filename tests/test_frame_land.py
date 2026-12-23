@@ -14,7 +14,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.side_pieces import frame_land as fl
 from bake.side_pieces import shell_rock  # noqa: E402
 from bake.side_pieces import side_frames as sf  # noqa: E402
-from bake.shared import surface_rank  # noqa: E402
+from bake.planes import face_kinds as fk  # noqa: E402
+from bake.shared import cover_codecs, surface_rank  # noqa: E402
 
 UNDER_ROOM = -surface_rank.offset("frame_land")
 
@@ -887,29 +888,68 @@ class CourseGround(unittest.TestCase):
         self.assertGreater(bank, far + 0.05)
         self.assertLess(far, -1.0)
 
-    def test_a_cliff_stands_along_the_whole_open_side_with_the_rooms_spread_beside_it(self):
-        rise = 40.0
+    RISE = 40.0
+
+    def cliffed(self, shelled=None, more=None):
         course = {"parts": [
             {"kind": "stone", "points": [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5]], "reason": "quoted"},
-            {"kind": "open", "points": [[-2.5, 2.5], [-2.5, -2.5]], "reason": "quoted", "rise": rise}]}
+            {"kind": "open", "points": [[-2.5, 2.5], [-2.5, -2.5]], "reason": "quoted", "rise": self.RISE}]}
         rows = {"a": row(-1, 0, 0, sky="open", terrain="CITY"), "b": row(1, 1, 0, sky="open", terrain="CITY"),
-                "u": row(-2, 1, 1, floor=4.6, sky="underground", terrain="INDOORS"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
-        land = fl.make(rows, town_course=course)
-        px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+                "u": row(-2, 1, 1, floor=0.0, sky="underground", terrain="INDOORS"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
+        rows.update(more or {})
+        land = fl.make(rows, town_course=course, shelled=shelled)
+        return rows, land, *fl.point_axes(land.west, land.north, land.wide, land.deep)
+
+    def test_a_cliff_stands_along_the_whole_open_side_and_over_a_cave_the_shell_draws(self):
+        rows, land, px, py = self.cliffed({"u"})
         level = float(np.float32(surface_rank.offset("frame_land")))
         x0, y0, _x1, y1 = fl.lattice_rect(rows["a"])
         wander = 3.5 / 16.0
         stretch = (py > -2.0) & (py < 3.0)
-        cliff = np.ix_(stretch, (px >= -2.0) & (px < x0 - wander))
-        self.assertTrue(np.all(land.kind[cliff] == fl.OPEN), "the runtime draws no rock point")
-        self.assertGreater(float(land.height[cliff].min()), level + rise - 1.0)
+        cliff = np.ix_(stretch, (px >= -2.0 + wander) & (px < x0 - wander))
+        self.assertTrue(np.all(land.kind[cliff] == fl.OPEN), "the ground storey's cliff has a hole over the cave")
+        self.assertGreater(float(land.height[cliff].min()), level + self.RISE - 1.0)
         feet = np.ix_(stretch, (px > x0) & (px < x0 + 1.0))
         self.assertLessEqual(float(land.height[feet].max()), 0.0)
-        edge = np.ix_(stretch, (px >= x0 - wander - 0.2) & (px <= x0 + 0.2))
-        self.assertTrue(np.all(land.face[edge].max(axis=1) > 0), "a face in every row of the stretch")
+        strip = land.face[np.ix_(stretch, (px >= x0 - wander - 0.2) & (px <= x0 + 0.2))]
+        self.assertTrue(np.all(strip.max(axis=1) == 1 + fk.ROCK), "a face of rock in every row of the stretch")
+        self.assertTrue(np.all(land.cover[land.hill] == cover_codecs.LAYERS.index("rock")), "the rock is covered as a street")
         room = np.ix_((py > y0) & (py < y1), (px > x0) & (px < x0 + 1.0))
         self.assertTrue(np.all(land.kind[room] == fl.ROOM))
         self.assertEqual(float(np.abs(land.height[room]).max()), 0.0)
+
+    def test_a_cave_that_no_shell_draws_keeps_its_rock_under_the_cliff(self):
+        rows, land, _px, _py = self.cliffed()
+        self.assertTrue(np.all(land.kind[mask(land, rows["u"])] == fl.ROCK))
+
+    def test_the_whole_hill_over_a_cave_is_the_shells_rock_on_the_caves_storey_and_the_lands_on_no_other(self):
+        for more in ({}, {"tower": row(-1, -2, 1, sky="roofed", terrain="CITY")}):
+            rows, land, _px, _py = self.cliffed({"u"}, more)
+            plane = fl.shell_plane(rows, {"u"}, (), land)
+            for storey, rock in plane.planes.items():
+                over = fl.on_lattice(rock, plane, land.west, land.north, land.height.shape)
+                hill = land.hill & (land.height > storey * fl.LEVEL_HEIGHT)
+                self.assertTrue(hill.any())
+                if storey == 1:
+                    self.assertTrue(np.all(over[hill]), "hill stands round the cave while its own storey is shown")
+                else:
+                    self.assertFalse(np.any(over[hill]), "storey %d lost the hill" % storey)
+
+    def test_the_cliffs_ends_run_on_as_falling_rock_and_leave_the_rooms_beyond_free(self):
+        beyond = {"n": row(-3, 6, 0, sky="open", terrain="CITY")}
+        _rows, land, px, py = self.cliffed({"u"}, beyond)
+        level = float(np.float32(surface_rank.offset("frame_land")))
+        for x in (-3.0, -2.5):
+            line = land.height[:, int(np.argmin(abs(px - x)))]
+            for end, sign in ((3.0, 1), (-2.0, -1)):
+                near = line[(sign * (py - end) > 0.0) & (sign * (py - end) < 1.0)]
+                self.assertGreater(float(near.max()), level + self.RISE / 2.0, "a bare cut at the end of the cliff")
+            north = line[(py > 3.0) & (py < 6.0)]
+            self.assertLess(float(np.abs(np.diff(north)).max()), self.RISE / 4.0, "a sheer step in the falling rock")
+        free = np.ix_((py > 6.0) & (py < 7.0), (px > -3.0) & (px < -2.0))
+        self.assertLessEqual(float(land.height[free].max()), 0.0, "the rock lies over the room beyond")
+        town = np.ix_((py > -2.0) & (py < 6.0), (px > 0.0) & (px < 3.0))
+        self.assertLessEqual(float(land.height[town].max()), 0.0, "the rock lies in the town")
 
     def test_rock_and_shell_cells_inside_the_course_stay_and_an_open_side_keeps_its_cliff(self):
         stone = {"parts": [

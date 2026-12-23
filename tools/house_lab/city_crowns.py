@@ -10,6 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from bake.edges import plots
+from bake.inputs import ring_course
 from bake.shared.grid import CITY_WALL_HEIGHT
 from bake.shared.keys import room_key
 from bake.room_rules.side_records import kit_house, plot_house
@@ -22,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
 ROOMS_PATH = ROOT / "data" / "world" / "rooms.json.gz"
 FALLBACK_ROOMS_PATH = ROOT.parent / "mume3d" / "data" / "world" / "rooms.json.gz"
+OVERLAYS = ROOT / "data" / "overlays"
+FORNOST = "space:fornost-erain"
 FORNOST_OUT = ROOT / "data" / "house_kit" / "fornost_crowns.json"
 THARBAD_OUT = ROOT / "data" / "house_kit" / "tharbad_crowns.json"
 
@@ -50,6 +53,7 @@ FORNOST_HOUSE_TONE = "a8a49c"
 FORNOST_SHUTTER_TONE = "4a4640"
 WALL_WALK_THICKNESS = q("0.25")
 WALL_LOW_PARAPET = q("0.6")
+WALL_BATTLEMENT_DEPTH = 1.0
 BUILDING_STOREYS = 2
 HOUSE_DOOR = P.Opening(q("1.1"), q(0), q("2.6"))
 BUILDING_ROOF_PITCH = 45.0
@@ -204,7 +208,9 @@ def _wall_fixture(cells: list[tuple[int, int]], openings: tuple[plan.Opening, ..
     )
 
 
-def _wall_placements(cells: list[tuple[int, int]], placements: list[dict]) -> list[dict]:
+def _wall_placements(
+    cells: list[tuple[int, int]], placements: list[dict], joined: dict[str, tuple[tuple[float, float], ...]] | None = None,
+) -> list[dict]:
     width = (max(cell[0] for cell in cells) - min(cell[0] for cell in cells) + 1) * 16
     depth = (max(cell[1] for cell in cells) - min(cell[1] for cell in cells) + 1) * 16
     old_top = (2 - 1) * float(P.LEVEL) + float(P.STOREY)
@@ -224,28 +230,72 @@ def _wall_placements(cells: list[tuple[int, int]], placements: list[dict]) -> li
                 p = dict(p, origin=[p["origin"][0], (bottom + height) / 2, p["origin"][2]],
                          size=[p["size"][0], height - bottom, p["size"][2]])
         out.append(p)
-    low = float(WALL_LOW_PARAPET)
-    out.append({
-        "key": "battlement/north/parapet", "part": "parapet", "shape": "box", "role": "solid", "layer": "roof",
-        "origin": [width / 2, height + low / 2, 0.5], "size": [float(width), low, 1.0],
-        "yaw": 0.0, "pitch": 0.0, "material": "stone",
-    })
-    breast, merlon, crenel, high = (float(P.BREAST), float(P.MERLON), float(P.CRENEL), float(P.MERLON_HIGH))
-    out.append({
-        "key": "battlement/south/parapet", "part": "parapet", "shape": "box", "role": "solid", "layer": "roof",
-        "origin": [width / 2, height + breast / 2, depth - 0.5], "size": [float(width), breast, 1.0],
-        "yaw": 0.0, "pitch": 0.0, "material": "stone",
-    })
-    count = max(1, int((width + crenel) // (merlon + crenel)))
-    gap = (width - count * merlon) / (count + 1)
-    for i in range(count):
-        a = gap + i * (merlon + gap)
-        out.append({
-            "key": f"battlement/south/merlon-{i}", "part": "merlon", "shape": "box", "role": "solid", "layer": "roof",
-            "origin": [a + merlon / 2, height + breast + high / 2, depth - 0.5], "size": [merlon, high, 1.0],
-            "yaw": 0.0, "pitch": 0.0, "material": "stone",
-        })
+    joined = joined or {}
+    out += _walk_edges(width, depth, height, joined)
+    for side in ("north", "south"):
+        out += _battlement(side, _free_runs(width, joined.get(side, ())), depth, height)
     return out
+
+
+def _ring_runs(cells: list[tuple[int, int]], course: dict | None) -> dict[str, tuple[tuple[float, float], ...]]:
+    west, east = min(cell[0] for cell in cells) - 0.5, max(cell[0] for cell in cells) + 0.5
+    south, north = min(cell[1] for cell in cells) - 0.5, max(cell[1] for cell in cells) + 0.5
+    found: dict[str, list[tuple[float, float]]] = {}
+    for segment in ring_course.wall_segments(course or {}):
+        a, b = segment["a"], segment["b"]
+        if segment["kind"] != "stone" or abs(a[1] - b[1]) > ring_course.AXIS_EPS:
+            continue
+        out = ring_course.outward(course, a, b)
+        for side, line in (("north", north), ("south", south)):
+            lo, hi = max(west, min(a[0], b[0])), min(east, max(a[0], b[0]))
+            if abs(a[1] - line) <= ring_course.AXIS_EPS and out[1] * DIR_DELTA[side][1] > 0 and hi - lo > ring_course.AXIS_EPS:
+                found.setdefault(side, []).append(((lo - west) * 16, (hi - west) * 16))
+    return {side: tuple(sorted(runs)) for side, runs in found.items()}
+
+
+def _free_runs(width: float, joined: tuple[tuple[float, float], ...]) -> list[tuple[float, float]]:
+    free, at = [], 0.0
+    for lo, hi in (*joined, (float(width), float(width))):
+        if lo - at > 1e-6:
+            free.append((at, lo))
+        at = max(at, hi)
+    return free
+
+
+def _walk_edges(width: float, depth: float, height: float, joined: dict[str, tuple[tuple[float, float], ...]]) -> list[dict]:
+    skin, thick, reach = float(P.SKIN), float(WALL_WALK_THICKNESS), WALL_BATTLEMENT_DEPTH - float(P.SKIN)
+    boxes = [("west", (skin + reach / 2, depth / 2), (reach, depth - 2 * WALL_BATTLEMENT_DEPTH)),
+             ("east", (width - skin - reach / 2, depth / 2), (reach, depth - 2 * WALL_BATTLEMENT_DEPTH))]
+    for side, runs in joined.items():
+        z = skin + reach / 2 if side == "north" else depth - skin - reach / 2
+        for lo, hi in runs:
+            a, b = max(lo, WALL_BATTLEMENT_DEPTH), min(hi, width - WALL_BATTLEMENT_DEPTH)
+            if b > a:
+                boxes.append((f"{side}-{lo:g}", ((a + b) / 2, z), (b - a, reach)))
+    return [{"key": f"walk/{name}", "part": "roof_walk", "shape": "box", "role": "solid", "layer": "roof",
+             "origin": [at[0], height - thick / 2, at[1]], "size": [size[0], thick, size[1]],
+             "yaw": 0.0, "pitch": 0.0, "material": "stone"} for name, at, size in boxes]
+
+
+def _battlement(side: str, runs: list[tuple[float, float]], depth: float, height: float) -> list[dict]:
+    half = WALL_BATTLEMENT_DEPTH / 2
+    z, low = (half, float(WALL_LOW_PARAPET)) if side == "north" else (depth - half, float(P.BREAST))
+    out = []
+    for n, (lo, hi) in enumerate(runs):
+        key = f"battlement/{side}/" + (f"{n}/" if n else "")
+        out.append(_edge_box(key + "parapet", "parapet", (lo + hi) / 2, hi - lo, height, low, z))
+        if side == "south":
+            merlon, crenel = float(P.MERLON), float(P.CRENEL)
+            count = max(1, int((hi - lo + crenel) // (merlon + crenel)))
+            gap = (hi - lo - count * merlon) / (count + 1)
+            out += [_edge_box(f"{key}merlon-{i}", "merlon", lo + gap + i * (merlon + gap) + merlon / 2, merlon, height + low, float(P.MERLON_HIGH), z)
+                    for i in range(count)]
+    return out
+
+
+def _edge_box(key: str, part: str, x: float, long: float, foot: float, tall: float, z: float) -> dict:
+    return {"key": key, "part": part, "shape": "box", "role": "solid", "layer": "roof", "origin": [x, foot + tall / 2, z],
+            "size": [long, tall, WALL_BATTLEMENT_DEPTH], "yaw": 0.0, "pitch": 0.0, "material": "stone"}
 
 
 def _window_sides(text: str) -> set[str]:
@@ -857,7 +907,8 @@ def build_fornost_crowns() -> dict:
         ed = json.load(handle)
     rooms = _load_rooms()
     _made, world = laid_town.laid()
-    frooms, components = _collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
+    frooms, components = _collect_components(ed, rooms, FORNOST, whole_cells=True)
+    course = ring_course.read(OVERLAYS).get(FORNOST)
     crowns = {}
     for comp in components:
         bodies = _split_bodies(comp, frooms)
@@ -888,7 +939,7 @@ def build_fornost_crowns() -> dict:
             if kind == "wall":
                 fix = _wall_fixture(cells, _way_doors("wall-row", body, cells, frooms, rooms))
                 stone_tone, shutter_tone = FORNOST_WALL_TONE, ""
-                extra = {"placements_of": lambda placements, cells=cells: _wall_placements(cells, placements)}
+                extra = {"placements_of": lambda placements, cells=cells: _wall_placements(cells, placements, _ring_runs(cells, course))}
             else:
                 touch = _touch_span(cells, wall_cells)
                 hidden = _hidden_outer_sides(body, ed)

@@ -126,8 +126,8 @@ class Land:
     """One frame's land: `height` (deep * PER, wide * PER) float32 in the frame's units, `kind`, `face`, `water` uint8 on the same points,
     `storey` int8 on them (storey_plane()), the cells `west`, `north`, `wide`, `deep`, its `base` and `bodies` (frame_land.bin's frame entry)."""
 
-    def __init__(self, west, north, wide, deep, height, kind, face, water, base, bodies, storeys, storey, shell=False, cover=None, dug=None, spans=()):
-        self.cover, self.dug, self.spans = cover, dug, tuple(spans)
+    def __init__(self, west, north, wide, deep, height, kind, face, water, base, bodies, storeys, storey, shell=False, cover=None, dug=None, spans=(), hill=None):
+        self.cover, self.dug, self.spans, self.hill = cover, dug, tuple(spans), hill
         self.west, self.north, self.wide, self.deep = west, north, wide, deep
         self.height, self.kind, self.face, self.water, self.storey = height, kind, face, water, storey
         self.base, self.bodies, self.storeys, self.shell = base, bodies, storeys, shell
@@ -149,10 +149,7 @@ class Land:
         """Whether the land is dug under its own ground (a town's fosse: frame_earthworks.lay()) on another grid of the same lattice, as at_points()."""
         if self.dug is None:
             return np.zeros(shape, bool)
-        rows = np.arange(shape[0]) + (self.north - north) * PER
-        cols = np.arange(shape[1]) + (west - self.west) * PER
-        held = ((rows >= 0) & (rows < self.dug.shape[0]))[:, None] & ((cols >= 0) & (cols < self.dug.shape[1]))[None, :]
-        return held & (self.dug[np.ix_(np.clip(rows, 0, self.dug.shape[0] - 1), np.clip(cols, 0, self.dug.shape[1] - 1))] > 0.0)
+        return on_lattice(self.dug > 0.0, self, west, north, shape)
 
 
 class ShellPlane:
@@ -524,9 +521,14 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height)
     lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, height, tops)
     dug = frame_earthworks.lay(works, rows, rects, tops, footing, ways, kind, height, water, px, py, (ROCK, SHELL)) if works else None
-    filled = course_ground(town_course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py) if town_course else None
+    filled = None
+    if town_course:
+        caves = np.any(list(storey_rock(rows, rects, shell, order, px, py).values()), axis=0) if shell else np.zeros(shape, bool)
+        filled = course_ground(town_course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py, caves, ways)
     lay_faces(faces or {}, rows, rects, tops, kind, height, px, py)
     fam = faces_of(height, water, source, order, facts, rows, described)
+    if filled is not None:
+        fam[filled[1] & (fam > 0)] = 1 + fk.ROCK
     storeys = [min(int(r[4]) for r in rows.values()), max(int(r[4]) for r in rows.values())]
     layers = np.array([ground_layer(row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
     cover = layers[source]
@@ -534,12 +536,14 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         cover[dug > 0.0] = ground_layer("")
     if filled is not None:
         cover_ground(cover, filled[0], px, py)
+        cover[filled[1]] = cover_codecs.LAYERS.index("rock")
     land = Land(west, north, wide, deep, height.astype(np.float32), kind, fam, water, round(base, 3), described, storeys,
-                storey_plane(source, order, rows, storeys[0]), bool(shell), cover, dug, [rid for rid in (works or {}).get("spans", ()) if rid in rects])
+                storey_plane(source, order, rows, storeys[0]), bool(shell), cover, dug, [rid for rid in (works or {}).get("spans", ()) if rid in rects],
+                filled[1] if filled is not None and filled[1].any() else None)
     return land
 
 
-def course_ground(course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py):
+def course_ground(course, rows, order, footing, rects, spreads, owner, water, kind, height, source, px, py, caves, ways):
     from bake.inputs import ring_course
     ground_rooms = [rid for rid in footing if int(rows[rid][4]) == 0]
     if not ground_rooms:
@@ -568,38 +572,51 @@ def course_ground(course, rows, order, footing, rects, spreads, owner, water, ki
         kind[mask] = OPEN
         water[mask] = 0
         source[mask] = rep
-    rise = course_cliffs(course, [rects[rid] for rid in ground_rooms], x, y)
-    cliff = (rise > 0.0) & (owner < 0) & (water == 0) & (kind != SHELL)
-    height[cliff] = level + rise[cliff]
+    beyond = [outside_box(rects[rid], side) for rid, side in ways if rid in ground_rooms and side in OUT_SIDES]
+    lift = course_cliffs(course, [rects[rid] for rid in ground_rooms], beyond, x, y)
+    buried = (kind == ROCK) & caves
+    cliff = np.isfinite(lift) & ((level + lift > height) | buried) & (owner < 0) & (water == 0) & (kind != SHELL) & ((kind != ROCK) | buried)
+    height[cliff] = np.maximum(height[cliff], level + lift[cliff])
     kind[cliff] = OPEN
     source[cliff] = rep
-    return (mask | bank_mask) & ~cliff, rep
+    return (mask | bank_mask) & ~cliff, cliff
 
 
-def course_cliffs(course, rects, x, y):
+def course_cliffs(course, rooms, beyond, x, y):
     from bake.inputs import ring_course
     from bake.land import face_line
     cell = grid.FINE * grid.UNIT
-    rise = np.zeros(np.shape(x))
+    lift = np.full(np.shape(x), -np.inf)
     for seg in ring_course.cliff_segments(course):
         a, b = ring_course.lattice(seg["a"]), ring_course.lattice(seg["b"])
         nx, ny = ring_course.outward(course, seg["a"], seg["b"])
-        letter = ("e" if nx > 0 else "w") if abs(nx) > 0.5 else ("n" if ny > 0 else "s")
+        upright = abs(nx) > 0.5
+        letter = ("e" if nx > 0 else "w") if upright else ("n" if ny > 0 else "s")
         out = (x - a[0]) * nx + (y - a[1]) * ny
-        run = y if abs(nx) > 0.5 else x
-        lo, hi = sorted((a[1], b[1]) if abs(nx) > 0.5 else (a[0], b[0]))
-        before = []
-        for x0, y0, x1, y1 in rects:
-            r0, r1 = (y0, y1) if abs(nx) > 0.5 else (x0, x1)
+        run = y if upright else x
+        lo, hi = sorted((a[1], b[1]) if upright else (a[0], b[0]))
+
+        def spans(rect, a=a, nx=nx, ny=ny, upright=upright):
+            x0, y0, x1, y1 = rect
             depth = max((px - a[0]) * nx + (py - a[1]) * ny for px, py in ((x0, y0), (x1, y1)))
-            if r0 < hi and r1 > lo and depth <= 0.0:
-                before.append(depth)
+            return (y0, y1, depth) if upright else (x0, x1, depth)
+
+        before = [depth for r0, r1, depth in map(spans, rooms) if r0 < hi and r1 > lo and depth <= 0.0]
         foot = max(before) if before else 0.0
-        lip = face_line.bounded(face_line.toward(x * cell, y * cell, letter), 0.0, face_line.WANDER)
+        lip = (face_line.WANDER + face_line.toward(x * cell, y * cell, letter)) / 2.0
         past = (out - foot) * cell - lip
-        on = (run >= lo) & (run <= hi) & (past > 0.0)
-        rise = np.where(on, np.maximum(rise, face_step(seg["rise"], past)), rise)
-    return rise
+        by = np.full(np.shape(x), seg["rise"])
+        reach = [span for span in map(spans, [*rooms, *beyond]) if span[2] >= -1e-6]
+        for sign, end, low, far in ((1.0, hi, "n" if upright else "e", float(run.max())), (-1.0, lo, "s" if upright else "w", float(run.min()))):
+            stops = [far] + [r0 if sign > 0 else r1 for r0, r1, _depth in reach if (r1 > hi if sign > 0 else r0 < lo)]
+            free = max(min((stop - end) * sign for stop in stops), 0.0) * cell
+            wander = np.minimum((face_line.WANDER + face_line.toward(x * cell, y * cell, low)) / 2.0, free)
+            gone = np.maximum((run - end) * sign * cell - wander, 0.0)
+            fall = max(FACE_BACK, seg["rise"] / max(free - face_line.WANDER, 1e-6))
+            by = np.where((gone > 0.0) & (out * cell <= lip), -np.inf, by - gone * fall)
+        rock = np.where(past > 0.0, by - np.maximum(past - FACE_HOLD, 0.0) * FACE_BACK, np.minimum(by, 0.0))
+        lift = np.where(out > foot, np.maximum(lift, rock), lift)
+    return lift
 
 
 def course_outer(course, x, y, ring_course):
@@ -736,7 +753,7 @@ def inside_rock(rows, order, source):
     return (source < 0) | under[np.clip(source, 0, None)]
 
 
-def shell_plane(rows, shelled, ways=()):
+def shell_plane(rows, shelled, ways=(), land=None):
     """The ShellPlane of a frame the cave shell draws, None where no room of it is the shell's. One plane a storey the frame has rooms on,
     by that storey's rooms alone (FIX.974): a point is the shell's rock where it is nearer a shell room of the storey than any other room of
     the storey (shell_rock()), so a kept room of another storey never takes the shell's rock nor gives it; a storey with no shell room has
@@ -756,7 +773,22 @@ def shell_plane(rows, shelled, ways=()):
     for storey, plane in storey_rock(rows, rects, shell, order, px, py).items():
         here = [rid for rid in order if int(rows[rid][4]) == storey]
         planes[storey] = plane & ~outside(rects, [w for w in ways if w[0] in here], px, py)
+        if land is not None and land.hill is not None and any(holds(land, rects[rid]) for rid in shell if rid in here):
+            planes[storey] |= on_lattice(land.hill, land, west, north, plane.shape)
     return ShellPlane(west, north, wide, deep, planes)
+
+
+def holds(land, rect):
+    px, py = point_axes(land.west, land.north, land.wide, land.deep)
+    x0, y0, x1, y1 = rect
+    return bool(land.hill[np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))].any())
+
+
+def on_lattice(mask, land, west, north, shape):
+    rows = np.arange(shape[0]) + (land.north - north) * PER
+    cols = np.arange(shape[1]) + (west - land.west) * PER
+    held = ((rows >= 0) & (rows < mask.shape[0]))[:, None] & ((cols >= 0) & (cols < mask.shape[1]))[None, :]
+    return held & mask[np.ix_(np.clip(rows, 0, mask.shape[0] - 1), np.clip(cols, 0, mask.shape[1] - 1))]
 
 
 def storey_rock(rows, rects, shell, order, px, py):
@@ -1234,7 +1266,8 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     def one(fid):
         values = inputs(fid)
         rows, shell = values[0], values[4]
-        return make(*values), (shell_plane(rows, shell, ways.get(fid, ())) if shells is not None and shell else None)
+        land = make(*values)
+        return land, (shell_plane(rows, shell, ways.get(fid, ()), land) if shells is not None and shell else None)
     if memo is not None:
         from bake.side_pieces import side_keys
 

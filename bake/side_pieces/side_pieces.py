@@ -42,7 +42,7 @@ from bake.room_rules import model_doors
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
-from bake.shared import gate_tower, walk_opening
+from bake.shared import gate_tower, side_key, walk_opening
 from bake.side_pieces import closer_band
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
@@ -1900,9 +1900,7 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0
     if str(face.get("room", "")) in shell_rooms:
         return {"of": "shell"}
     if wall == "kit":
-        faces = rec.get("faces") or {}
-        kit = str((faces.get(f) or {}).get("kit") or next((str(x.get("kit")) for x in faces.values() if isinstance(x, dict) and x.get("kit")), ""))
-        return {"of": "kit", "family": family or "worked", "kit": kit, "reach": list(reach)}
+        return kit_cover(f, family, rec, reach)
     kind = wall.split(":", 1)[1] if wall.startswith("course:") else ""
     spec = SPEC.get(kind)
     if spec:
@@ -1914,7 +1912,30 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0
     return {"of": "leaf"}
 
 
-def ring_covers(faces, answers, info, out):
+def kit_cover(f, family, rec, reach):
+    faces = rec.get("faces") or {}
+    kit = str((faces.get(f) or {}).get("kit") or next((str(x.get("kit")) for x in faces.values() if isinstance(x, dict) and x.get("kit")), ""))
+    return {"of": "kit", "family": family or "worked", "kit": kit, "reach": list(reach)}
+
+
+def own_bays(key, faces, pieces, recs, home, entrances):
+    bays = {}
+    for f, face in faces.items():
+        room = str(face.get("room", ""))
+        for k in (key, "%s:%s|" % (room, face.get("dir", ""))):
+            rec, gap = recs.get(k) or {}, entrances.get(k)
+            g = ((home.get(k) or {}).get("geos") or {}).get(k)
+            walls = [p.h for p in pieces.get(k, ()) if p.role == "kit_wall"]
+            if not (walls and gap and g is not None and rec.get("blocker") == sk.KIT):
+                continue
+            own = "a" if side_key.rooms_of(k)[0] == room else "b"
+            family = str(((rec.get("faces") or {}).get(own) or {}).get("family") or rec.get("family") or "")
+            bays[f] = dict(kit_cover(own, family, rec, kit_across(rec, k, g, face["dir"])["reach"]), width=round(float(gap[1]), 3), height=round(max(walls), 3))
+            break
+    return bays
+
+
+def ring_covers(faces, answers, info, out, bays):
     if not (info["row"].get("cover_wall") and concealing(faces)):
         return
     for f, face in faces.items():
@@ -1924,7 +1945,10 @@ def ring_covers(faces, answers, info, out):
         near, far = cover["span"]
         side = pw.SIDES[face["dir"]]
         turned = side[0] * out[0] + side[1] * out[1] < 0
-        answers[f]["cover"] = dict(cover, of="ring", turned=turned, span=[-far, -near] if turned else [near, far])
+        span = [-far, -near] if turned else [near, far]
+        answers[f]["cover"] = dict(cover, of="ring", turned=turned, span=span)
+        if f in bays and not (span[0] <= -bays[f]["reach"][0] and span[1] >= 0.0):
+            answers[f]["cover"]["bay"] = bays[f]
 
 
 def concealing(faces):
@@ -2181,7 +2205,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         if ring_faces and str(((row.get("frame") or {}).get("kind")) or "") == "gate_towers":
             answers[key]["frame"] = {"kind": "none", "file": "", "piece": ""}
         if gate:
-            ring_covers(faces, answers[key]["faces"], gate, (gate["geo"].nx, gate["geo"].ny))
+            ring_covers(faces, answers[key]["faces"], gate, (gate["geo"].nx, gate["geo"].ny), own_bays(key, faces, pieces, recs, home, entrances))
         for f, flanks in flanked.items():
             answers[key]["faces"][f]["flanks"] = flanks
             answers[key]["framed"] = framed

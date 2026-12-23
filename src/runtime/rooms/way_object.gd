@@ -1026,7 +1026,19 @@ func cover_node() -> Node3D:
 			course_cover(node, cover, size, view)
 		"ring":
 			ring_cover(node, cover)
+			own_bay(node, TypedRead.dict(cover, "bay"), view)
 	return node
+
+func own_bay(node: Node3D, bay: Dictionary, view: MapRoomView) -> void:
+	if bay.is_empty():
+		return
+	var own := Node3D.new()
+	own.name = "OwnBay"
+	node.add_child(own)
+	kit_cover(own, bay, bay_size(bay), view)
+
+static func bay_size(bay: Dictionary) -> Vector3:
+	return Vector3(TypedRead.num(bay, "width"), TypedRead.num(bay, "height"), 0.0)
 
 func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView) -> void:
 	var family: String = str(cover.get("family", ""))
@@ -1056,10 +1068,14 @@ static func cover_cut(row_in: Dictionary, f: String, cover: Dictionary, size: Ve
 	if mesh == null:
 		return []
 	var span: Vector2 = cover_span(row_in, f, float((cover["reach"] as Array)[0]))
-	var key: String = "cut:%s:%.3f:%.3f:%.3f:%.3f" % [mesh.resource_path if not mesh.resource_path.is_empty() else str(mesh.get_instance_id()), size.x, size.y,
-			span.x, span.y]
-	var cut: Mesh = ModelMeshes.keep(_made, key, cut_to_window.bind(mesh, Vector2(size.x, size.y), span))
+	var key: String = "cut:%.3f:%.3f:%.3f:%.3f" % [size.x, size.y, span.x, span.y]
+	var cut: Mesh = cut_of(mesh, key, cut_to_window.bind(mesh, Vector2(size.x, size.y), span))
 	return [] if cut == null else [mesh, cut, span]
+
+static func cut_of(source: Mesh, key: String, make: Callable) -> Mesh:
+	if ModelMeshes.is_stand_in(source):
+		return ModelMeshes.derived(source, make)
+	return ModelMeshes.keep(_made, "%s:%s" % [key, source.resource_path if not source.resource_path.is_empty() else str(source.get_instance_id())], make)
 
 static func board_of(row_in: Dictionary, f: String, catalogue: MapCatalogue = null) -> Vector3:
 	var open: Dictionary = opening_of(row_in, f, catalogue)
@@ -1090,6 +1106,9 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 	var ring: Dictionary = ring_cover_of(row_in, f)
 	if not ring.is_empty():
 		ring_cut(ring)
+		var bay: Dictionary = TypedRead.dict(ring, "bay")
+		if WallKits.available(TypedRead.text(bay, "family")):
+			cover_cut(row_in, f, bay, bay_size(bay))
 	var leaf: Dictionary = seated_leaf(row_in, f)
 	var kind: String = str(leaf.get("kind", ""))
 	if not str(leaf.get("file", "")).is_empty():
@@ -1234,8 +1253,8 @@ static func ring_cut(cover: Dictionary) -> Array:
 	var span: Vector2 = ring_span(cover)
 	var deep: Vector2 = (Vector2(-span.y, -span.x) if TypedRead.flag(cover, "turned") else span) / scale_to
 	var layers: int = maxi(1, ceili((deep.y - deep.x) / maxf(mesh.get_aabb().size.z, 0.001) - LAYER_SLACK))
-	var key: String = "ring:%s:%.4f:%.4f:%.4f:%.4f" % [path, size.x, size.y, deep.x, deep.y]
-	var cut: Mesh = ModelMeshes.keep(_made, key, cut_to_window.bind(mesh, size, deep, 0.0, layers, true))
+	var key: String = "ring:%.4f:%.4f:%.4f:%.4f" % [size.x, size.y, deep.x, deep.y]
+	var cut: Mesh = cut_of(mesh, key, cut_to_window.bind(mesh, size, deep, 0.0, layers, true))
 	return [] if cut == null else [mesh, cut, scale_to]
 
 static func ring_span(cover: Dictionary) -> Vector2:

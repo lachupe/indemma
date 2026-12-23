@@ -318,6 +318,12 @@ class SetWallsWritesTheCover(unittest.TestCase):
             with self.assertRaises(ValueError, msg=wrong):
                 self.closed_by(dict(RING, **wrong), True)
 
+    def test_a_ring_cover_with_a_bay_that_is_no_kit_wall_is_refused(self):
+        bay = {"of": "kit", "family": "worked", "kit": "", "reach": [0.5, 0.15], "width": 4.0, "height": 4.15}
+        self.assertTrue(way_records.cover_ok(dict(RING, bay=bay), "kit"))
+        for wrong in (dict(bay, of="leaf"), dict(bay, reach=[0.5]), dict(bay, width=0.0), {"of": "kit"}, 3):
+            self.assertFalse(way_records.cover_ok(dict(RING, bay=wrong), "kit"), wrong)
+
 
 if __name__ == "__main__":
     unittest.main()

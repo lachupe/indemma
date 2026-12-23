@@ -365,6 +365,10 @@ def wall_ok(wall):
     return wall in WALLS or (wall.startswith(("course:", "model:")) and len(wall.split(":", 1)[1]) > 0)
 
 
+def bay_ok(bay):
+    return bay is None or (isinstance(bay, dict) and bay.get("of") == "kit" and cover_ok(bay, "kit") and bay.get("width", 0.0) > 0.0 and bay.get("height", 0.0) > 0.0)
+
+
 def cover_ok(cover, wall):
     if cover is None:
         return True
@@ -373,7 +377,8 @@ def cover_ok(cover, wall):
     reach = cover.get("reach", [0.0, 0.0])
     if not (isinstance(reach, list) and len(reach) == 2 and all(isinstance(x, (int, float)) and x >= 0.0 for x in reach)):
         return False
-    if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover["span"][0] < cover["span"][1]):
+    if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover["span"][0] < cover["span"][1]
+                                      and bay_ok(cover.get("bay"))):
         return False
     return {"kit": wall == "kit", "course": wall == "course:%s" % cover.get("kind")}.get(cover["of"], True)
 
