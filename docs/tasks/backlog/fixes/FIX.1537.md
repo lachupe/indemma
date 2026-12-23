@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["229bb89084b6efee1cd65b11607e4f56"]
+verification: {"scenario": "A house, hut or tower icon that is seen through shows no porch glow, and shows it again when solid"}
+topic_plan: "self"
+fast_check: "tests/portal_icons_smoke.gd"
+deep_check: "none: the rule test covers every icon kind with a porch lantern"
 ---
 
 # FIX.1537 — A plain white ball hangs beside the player on Windblown Jetty (1732)
