@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## The dyke rings the whole city
 
 The user, 2026-12-23, on the draft bree-hedge-A.png: "The bree image \"fixes\" one thing - the bridge goes south, over the dyke, but the dyke should go around the city". Today the dyke starts under the bridge 117068 and runs round the south and west only; the north-east, north and north-west are missing. It becomes a closed ring, the hedge on its inner lip.
+
+## The user's answers 2026-12-23 evening
+
+Moving the road rooms 117070 and 117067 east so the dyke closes: "Whatever you as as useful!" -> half a cell east (bree-line.md), no exit and no portal changes. Length of the stone wall: "I dont know. SO bree does have a stone wall in the lore?" -> House kit's ruling: it stays as built, since 120214 and 120219 say it stretches "far both north and south"; The Lord of the Rings itself names only a deep dike with a thick hedge and gates, the stone wall is MUME's.
