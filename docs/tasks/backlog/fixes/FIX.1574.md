@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "After a bake the picture t11540.png shows one floor in the gatehouse passage with no ragged patches and no hole"}
+topic_plan: "self"
+fast_check: "tests/test_model_floor.py"
+deep_check: "bake of the side pieces, picture t11540.png"
 ---
 
 # FIX.1574 — Tharbad gatehouse 11540: the model's slabs and the room's cobbles lie at one height and show through each other
