@@ -528,7 +528,7 @@ func run() -> void:
 	say("Char.Vitals", {"ride": true, "mount-moves": "tired"})
 	hud.hints.hold_seconds = 0.0
 	await settle(3)
-	hud.hints.look_up()
+	hud.hints.settle()
 	var texts: PackedStringArray = hud.hints.texts()
 	var stood: Array[Rect2] = hud.hints.rects()
 	var drawn: Array[Button] = cells().filter(func(cell: Button) -> bool: return cell.visible and cell.modulate.a > 0.0)

@@ -1,0 +1,265 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const SECRET: String = "correct\"horse\\battery"
+
+var failed: bool = false
+var app: MapExplorer
+var link: OfflineLink
+var number: int = 0
+var visitor: StreamPeerTCP = null
+var heard: Array[Dictionary] = []
+var telnet := TelnetLines.new()
+var asked: int = 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func free_port() -> int:
+	var probe := TCPServer.new()
+	probe.listen(0, "127.0.0.1")
+	var found: int = probe.get_local_port()
+	probe.stop()
+	return found
+
+func read_visitor() -> void:
+	if visitor == null:
+		return
+	visitor.poll()
+	if visitor.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+		return
+	var waiting: int = visitor.get_available_bytes()
+	if waiting > 0:
+		var got: Array = visitor.get_data(waiting)
+		var bytes: PackedByteArray = got[1]
+		telnet.feed(bytes)
+	for message: PackedStringArray in telnet.messages:
+		var fields: Variant = JSON.parse_string(message[1])
+		if fields is Dictionary:
+			var told: Dictionary = fields
+			heard.append({"flow": told} if message[0] == GameHands.FLOW else told)
+	telnet.messages.clear()
+
+func wait_until(met: Callable, seconds: float) -> bool:
+	var deadline: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	while not met.call():
+		if Time.get_ticks_msec() > deadline:
+			return false
+		await process_frame
+		read_visitor()
+	return true
+
+func ask(word: String, rest: String = "") -> Dictionary:
+	asked += 1
+	visitor.put_data(TelnetLines.message(GameHands.ASK, {"id": asked, "word": word, "rest": rest}))
+	var found: Array[Dictionary] = []
+	await wait_until(func() -> bool:
+		for message: Dictionary in heard:
+			if int(str(message.get("id", 0)).to_float()) == asked:
+				found.append(message)
+				return true
+		return false, 10.0)
+	return found[0] if not found.is_empty() else {}
+
+func let_in() -> bool:
+	heard.clear()
+	telnet = TelnetLines.new()
+	telnet.gmcp = true
+	visitor = StreamPeerTCP.new()
+	visitor.connect_to_host("127.0.0.1", number)
+	if not await wait_until(func() -> bool: return visitor.get_status() == StreamPeerTCP.STATUS_CONNECTED, 3.0):
+		return false
+	visitor.put_data(PackedByteArray([TelnetLines.IAC, TelnetLines.DO, TelnetLines.GMCP]))
+	return bool((await ask("flow", "on")).get("ok", false))
+
+func refused(word: String, rest: String) -> bool:
+	return not bool((await ask(word, rest)).get("ok", true))
+
+func flows(words: String) -> bool:
+	return heard.any(func(message: Dictionary) -> bool: return message.has("flow") and JSON.stringify(message).contains(words))
+
+func run() -> void:
+	root.size = Vector2i(1600, 900)
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+	var registry: MenuRegistry = app.hud.menu.registry
+	registry.set_developer(false)
+	await settle()
+	number = free_port()
+	check(not app.inspector.recording and app.inspector.record.entries.is_empty(), "nobody connected: nothing is recorded")
+	app.client_port.use(true, number)
+	check(await let_in(), "a client asks beside the text: %s" % [heard])
+	if not app.client_port.connected():
+		finish()
+		return
+	check(app.inspector.recording, "while it hears the flow, the record runs")
+
+	link.attached = true
+	link.set_state("connected")
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}],
+		["Char.Name", {"name": "Tester"}], [Protocol.CHAR_VITALS, {"hp": 41, "maxhp": 100}]])
+	check(await wait_until(func() -> bool: return flows("Char.Vitals") and flows("vitals.hp"), 5.0), "a package and the state it changed are told")
+	link.feed([[Protocol.ROOM_CHARS_SET, {"not": "a list"}]])
+	check(await wait_until(func() -> bool: return flows("bad-shape"), 5.0), "a dropped package is told with its reason")
+
+	for word: String in ["about", "state", "errors", "frames", "dialogs", "story", "engine", "windows"]:
+		var told: Dictionary = await ask(word)
+		check(bool(told.get("ok", false)), "%s answers: %s" % [word, JSON.stringify(told).left(200)])
+	check(str((await ask("look", "readers.vitals")).get("object", "")) == "CharVitals", "look reads an object")
+	var found: Dictionary = await ask("find", "ConsolePanel")
+	check(JSON.stringify(found.get("found", [])).contains("ConsolePanel"), "find finds a node by its kind: %s" % [found])
+
+	check(bool((await ask("send", "look")).get("ok", false)) and link.sent.has("look"), "a line is sent for the visitor: %s" % [link.sent])
+	check(JSON.stringify(Array(app.console.all_lines())).contains("the other client: send look"), "the player sees what the visitor sends")
+	link.feed([["MMapper.Session.State", {"role": "observing", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
+	link.driving = false
+	await settle()
+	check(await refused("send", "score") and not link.sent.has("score"), "while the client only observes, nothing is sent")
+	link.driving = true
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
+	await settle()
+	check(bool((await ask("feed", "Char.Vitals {\"hp\":17}")).get("ok", false)) and int(app.readers.vitals.vitals.get("hp", 0)) == 17, "a package is fed")
+	check(bool((await ask("hold")).get("ok", false)) and not app.link.is_processing(), "the link is held")
+
+	check(await refused("set", "game_hands.own_client true") and await refused("own", "") and await refused("own", "guess") and not app.game_hands.own_client, "a visit cannot be made the game's own client")
+	check(await refused("call", "game_hands.set [\"own_client\", true]") and await refused("call", "commands.set_indexed [\"scripts:allowed\", true]"), "nor round it")
+	app.commands.scripts.allowed = false
+	check(await refused("set", "commands.scripts.allowed true") and await refused("call", "commands.scripts.switch [true]"), "Player scripts are the player's")
+	await ask("typed", "#script on")
+	check(not app.commands.scripts.allowed, "typed by a visitor neither")
+	check(bool((await ask("key", "Keypad 8")).get("ok", false)) and bool((await ask("key", "Ctrl+Page Up")).get("ok", false)), "a key is read by the names the bindings use")
+	check(await refused("key", "Nokey") and await refused("key", "Hyper+K") and await refused("key", ""), "a key nobody knows is refused")
+	await changed_with_scripts()
+	check(await refused("call", "no_such.thing") and bool((await ask("about")).get("ok", false)), "after a refusal it still answers")
+
+	app.console.set_secret(true)
+	app.console.input.text = SECRET
+	await ask("follow", "console.input.text")
+	check(str((await ask("look", "console.input.text")).get("value", "")) == Inspector.PASS_PHRASE, "a phrase being typed is not read")
+	check(await refused("set", "console.input.secret false") and await refused("call", "console.input.get_text"), "nor round it")
+	app.console.input.text = SECRET.left(9)
+	await settle(3)
+	app.console.input.text = ""
+	app.console.set_secret(false)
+	check(not JSON.stringify(heard).contains("correct"), "nor told while it is typed or cleared")
+	await ask("unfollow", "console.input.text")
+
+	app.login_dialog.password_field.text = SECRET
+	app.session_controller.sink.on_private.call("Zanzibar", false)
+	heard.clear()
+	await ask("look", "login_dialog.password_field.text")
+	await ask("dialogs")
+	await ask("look", "inspector")
+	app.console.write_notice("Characters in account Zanzibar, %s" % SECRET)
+	await wait_until(func() -> bool: return flows("Characters in account"), 3.0)
+	var all_heard: String = JSON.stringify(heard)
+	check(not all_heard.contains("horse") and not all_heard.contains("correct"), "the pass phrase is in no answer")
+	check(not all_heard.contains("Zanzibar"), "the account name is in no answer")
+	check(not JSON.stringify(app.inspector.masked({"text": "Characters:\nZanzibar\tzanzibar"})).containsn("zanzibar"), "nor after a line break")
+	check(JSON.stringify(app.inspector.masked({"text": "Zanzibars"})).contains("Zanzibars"), "a longer word stays")
+	check(Inspector.replaced("Zanzibar, my zanzibar.", "Zanzibar", "X") == "X, my X.", "every whole word is masked, in any case")
+	check(Inspector.replaced("\u001b[1;33mZanzibar\u001b[0m", "Zanzibar", "X") == "\u001b[1;33mX\u001b[0m", "nor does a colour before it hide it")
+	app.session_controller.sink.on_private.call(SECRET, true)
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": false, "trade": 1}]])
+	await settle()
+	heard.clear()
+	await ask("send", "swordfish-99")
+	check(link.sent.has("swordfish-99") and not JSON.stringify(heard).contains("swordfish"), "a line sent while MUME hides it is told as a phrase")
+	check(not JSON.stringify(Array(app.console.all_lines())).contains("swordfish"), "nor shown in the terminal")
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
+	await settle()
+	app.console.write_notice("Characters in account Quillon")
+	await settle()
+	check(JSON.stringify(app.inspector.record.entries).contains("Quillon"), "a name not known yet stands in the record")
+	app.inspector.keep_private("zanzibar-rest", true)
+	check(not JSON.stringify(app.inspector.masked({"text": "zanzibar-rest"})).contains("rest"), "a phrase that holds the account's name is masked whole")
+	link.feed([[Protocol.MMAPPER_ACCOUNT_CHARS, {"account": "Quillon", "characters": []}]])
+	await settle()
+	check(not JSON.stringify(app.inspector.masked({"text": "account Quillon"})).contains("Quillon"), "the name MUME gives for the account is masked")
+	check(app.inspector.cut("x".repeat(20) + "Zanzibar", 25) == "x".repeat(20), "a cut leaves no part of a name")
+
+	check(not bool((await ask("save", "../out")).get("ok", true)), "save takes a bare name only")
+	check(int((await ask("moment", "smoke")).get("entries", 0)) > 0, "a moment is kept")
+	var saved: Dictionary = await ask("save", "smoke-%d" % OS.get_process_id())
+	var folder: String = str(saved.get("saved", ""))
+	check(FileAccess.file_exists(folder.path_join("wire.jsonl")), "the record is saved: %s" % [saved])
+	for file: String in DirAccess.get_files_at(folder):
+		var kept: String = FileAccess.get_file_as_string(folder.path_join(file))
+		for secret: String in ["horse", "Zanzibar", "Quillon", "swordfish"]:
+			check(not kept.contains(secret), "%s does not hold %s" % [file, secret])
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)
+
+	visitor.put_data(TelnetLines.message(GameHands.ASK, {"id": 900, "word": "stop"}))
+	check(await wait_until(func() -> bool: return not app.client_port.connected(), 5.0), "the visitor leaves")
+	check(app.link.is_processing(), "and nothing stays held")
+	check(await let_in() and bool((await ask("about")).get("ok", false)), "a second visit is answered")
+	var costs: Dictionary = (await ask("frames")).get("recording_costs", {})
+	print("inspector_smoke: recording costs %s" % [costs])
+
+	app.game_hands.own_token = "mine"
+	check(bool((await ask("own", "mine")).get("ok", false)) and app.game_hands.own_client, "the play server that started the game owns it")
+	app.game_hands.own_token = ""
+	app.client_port.use(false, number)
+	await settle()
+	check(not app.game_hands.own_client, "for that visit alone")
+	registry.set_developer(true)
+	check(app.inspector.recording, "the developer options keep the record without a client")
+	registry.set_developer(false)
+	await commands_typed()
+	check(app.inspector.record.entries.is_empty() and app.inspector.phrases_kept() == 0, "options off: neither record nor phrase is kept")
+	check(not app.inspector.recording, "options off: the record is gone")
+	finish()
+
+func changed_with_scripts() -> void:
+	var was: float = app.hud.hints.hold_seconds
+	check(await refused("set", "hud.hints.hold_seconds 7.5") and is_equal_approx(app.hud.hints.hold_seconds, was), "without Player scripts nothing inside is changed")
+	app.main_menu.open_settings(SettingsWindow.DATA)
+	await settle(3)
+	await ask("press", "Player scripts")
+	check(not app.commands.scripts.allowed, "nor does a press switch them on")
+	asked += 1
+	visitor.put_data(TelnetLines.message(GameHands.ASK, {"id": asked, "word": "press", "rest": "Player scripts"}))
+	await wait_until(func() -> bool: return app.game_hands.for_client > 0, 3.0)
+	visitor.disconnect_from_host()
+	await wait_until(func() -> bool: return not app.client_port.connected() and not app.game_hands.visited(), 3.0)
+	await settle(3)
+	check(not app.commands.scripts.allowed, "nor one that is under way when the client leaves")
+	app.commands.run("#drive press Player scripts")
+	await settle(5)
+	check(not app.commands.scripts.allowed, "nor a key, alias or timer that works the client")
+	app.main_menu.close_settings()
+	check(await let_in(), "the client comes back")
+	asked += 1
+	visitor.put_data(TelnetLines.message(GameHands.ASK, {"id": asked, "word": "wait", "rest": "30"}))
+	await wait_until(func() -> bool: return app.game_hands.for_client > 0, 3.0)
+	visitor.disconnect_from_host()
+	check(await wait_until(func() -> bool: return app.game_hands.for_client == 0, 3.0), "what it had under way ends when it leaves")
+	check(await let_in(), "and it comes back again")
+	app.commands.scripts.allowed = true
+	check(bool((await ask("set", "hud.hints.hold_seconds 7.5")).get("ok", false)) and is_equal_approx(app.hud.hints.hold_seconds, 7.5), "with them on it is")
+	check(await refused("call", "commands.scripts.switch [false]") and await refused("call", "client_port.close"), "but neither the scripts nor the way in")
+	app.commands.scripts.allowed = false
+	app.hud.hints.hold_seconds = was
+
+func commands_typed() -> void:
+	app.commands.run_typed("#drive buttons")
+	await settle(3)
+	check("\n".join(app.console.all_lines()).contains("buttons: "), "the same commands are typed in the game")
+	app.commands.run_typed("#drive hold")
+	await settle(2)
+	check(not app.link.is_processing(), "the link is held by a typed line")
+	app.game_hands.attend(GameHands.HOLD_MOST_S + 1.0)
+	check(app.link.is_processing(), "and goes on by itself")
+	app.commands.run_typed("#drive set hud.hints.hold_seconds 9")
+	await settle(3)
+	check("\n".join(app.console.all_lines()).contains("needs Player scripts"), "a refusal is told")
+
+func finish() -> void:
+	end_test(0)

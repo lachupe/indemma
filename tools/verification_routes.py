@@ -7,6 +7,7 @@ import re
 import subprocess
 from pathlib import Path
 
+import indemma_libs
 from request_cameras import request_cameras
 
 METHODS = ("test", "scenario", "measurement", "live", "visual", "judgement")
@@ -151,7 +152,7 @@ def proof_problem(root, row: dict) -> str:
 
 MEASURED = ("perf", "bake")
 PICTURES = "the picture check (the request stores a camera)"
-CHECK_NAME = re.compile(r"(?:test_[a-z0-9_]+\.py|[a-z0-9_]+_smoke)")
+CHECK_NAME = re.compile(rf"(?:test_[a-z0-9_]+\.py|[a-z0-9_]+_smoke|{indemma_libs.SUITE})")
 WORKING = ("in-progress", "handed-over", "package", "baking")
 FINDING = re.compile(r"^## (?:(?P<failed>Verification)\b[^\n]*\bfailed\b|(?P<broken>Acceptance)\b[^\n]*: broken\b|"
                      r"(?P<reopened>Reopened)\b|(?P<cases>Acceptance)\b[^\n]*: cases\b|(?P<answer>Answer(?:s|ed)?)\b)[^\n]*$", re.M)
@@ -175,7 +176,9 @@ def main_ref(root) -> str:
     return "origin/main" if done.returncode == 0 else "HEAD"
 
 
-def check_on_main(root, name: str) -> bool:
+def check_on_main(root, name: str) -> bool | None:
+    if indemma_libs.named(name):
+        return indemma_libs.has_suite(name)
     path = f"tests/{name}" if name.endswith(".py") else f"tests/{name}.gd"
     inside = subprocess.run(["git", "-C", str(root), "rev-parse", "-q", "--verify", "HEAD"], capture_output=True)
     if inside.returncode:
@@ -220,7 +223,11 @@ def unreviewed(root, judged: str, work: str) -> int | None:
         return 0
     if not task_index.is_ancestor(root, judged, work):
         return None
-    log = task_index.git_out(Path(root), "log", "--no-merges", "--ancestry-path", "--format=%x00", "--name-only", f"{judged}..{work}")
+    where = indemma_libs.repo() if indemma_libs.named(work) else Path(root)
+    log = task_index.git_out(where, "log", "--no-merges", "--ancestry-path", "--format=%x00", "--name-only",
+                             f"{indemma_libs.bare(judged)}..{indemma_libs.bare(work)}")
+    if log.returncode:
+        return None
     return sum(any(not name.endswith(".md") for name in commit.split("\n") if name) for commit in log.stdout.split("\0"))
 
 
@@ -326,10 +333,13 @@ def missing(root, row: dict) -> list[str]:
     else:
         proven = task_index.PROVEN_FIELD.match(str(row.get("proven", "")))
         names = review.get("check") or (proven[3].split(",") if proven else [])
-        gone = [n for n in names if not check_on_main(root, n)]
+        held = {n: check_on_main(root, n) for n in names}
+        gone = [n if there is not None else f"{n}: unknown, no indemma-libs checkout on this machine" for n, there in held.items() if not there]
         if not names:
-            found.append("a named check (a test_*.py or *_smoke that proves it)"
+            found.append("a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
                          + (" or the measured number" if row["kind"] in MEASURED else ""))
+        elif row.get("landed") and not indemma_libs.named(row["landed"]) and all(indemma_libs.named(n) for n in names):
+            found.append(f"a named check of this repository beside {', '.join(names)}")
         elif gone:
             found.append(f"the named check on main ({', '.join(gone)})")
     return found + newer_findings(row, text)

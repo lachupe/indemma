@@ -14,6 +14,10 @@ Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/ag
 
 Commands and traps: docs/manual/landing.md, "Task records"; the tracker: docs/agents/issue-tracker.md; stages: docs/manual/landing.md "Coordinator rules and lessons" and docs/tasks/pipeline.md.
 
+For a track, link the agreed outcome at pickup. The topic lead runs the
+[track check](../../session/indemma-track-check/SKILL.md) after landing or review to reconcile evidence,
+move records and choose the next ready step.
+
 All work with tickets goes through this skill (and the other ticket skills) and underneath them through scripts
 (`tools/task_index.py`, `tools/ticket_review.py`, `tools/verify_tickets.py`, `tools/accept.py`, `tools/finds.py`,
 `tools/status.py`). Never hand-edit ticket frontmatter or stage fields.

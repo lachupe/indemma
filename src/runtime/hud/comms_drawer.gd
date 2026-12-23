@@ -212,12 +212,6 @@ func close() -> void:
 	opened_changed.emit(false)
 	closed.emit()
 
-func toggle() -> void:
-	if visible:
-		close()
-	else:
-		open()
-
 func press_chip(channel: String) -> void:
 	var args: String = channel
 	if run_command.is_valid():

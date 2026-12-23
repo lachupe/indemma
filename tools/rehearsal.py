@@ -79,15 +79,12 @@ class Known(NamedTuple):
 
 POSITION = "the piece holds positions in the store's journal, which another run on the store moves"
 KNOWN = (
-    Known(("again", "edited"), "5", ("land_snapshot",), "FEAT.586", "the piece holds the command line with the work folder, and a pickle that is not the same for equal values"),
-    Known(("edited",), "5", ("land_keep.stamp",), "FEAT.586", "the piece lists the files the land read, one more when it was kept from an earlier run"),
-    Known(("edited",), "5", ("land_keep.surface",), "FEAT.586", "the piece holds clock readings, the files read and what changed since the run before"),
     Known(("edited",), "5", ("mountain_block",), "FEAT.586", "the piece holds two clock readings (clearance_seconds, unpit_seconds)"),
     Known(("edited",), "5", tuple("solve_regions.land.%s.window" % name for name in ("real", "trial-a", "trial-b")), "FEAT.586",
           "the piece lists the files its solve read, which are more in the worker that compiles the native code: another number of workers, another list"),
     Known(("edited",), "6e", ("edge_land.inputs",), "FEAT.586", POSITION),
-    Known(("edited",), "7y", ("verify_land_verdict ledges_parity",), "FEAT.586", POSITION),
     Known(("edited",), "8x", ("baked_export",), "FEAT.586", POSITION),
+    Known(("edited",), "8y", ("verify_pieces_verdict layout_pieces",), "FEAT.586", "the verdict holds the sum of step 8x's baked_export, which holds positions"),
     Known(("again", "edited"), "8te", ("room_tiles.export",), "FEAT.586", POSITION),
     Known(("again", "edited"), "8ce", ("side_chunk.export",), "FEAT.586", POSITION),
 )
@@ -510,7 +507,8 @@ def outcome_of(folder, beside, fresh):
     summed = sums(folder)
     before = "" if fresh else passed_before(summed)
     if before:
-        print("rehearsal: passed before, nothing it copies or runs has changed since: %s" % before)
+        since = time.strftime("%H:%M", time.localtime(os.path.getmtime(os.path.join(passes(), summed))))
+        print("rehearsal: passed before, held from %s, nothing it copies or runs has changed since: %s" % (since, before))
         return PASSED
     rehearse(folder, beside)
     outcome = verdict(folder)

@@ -42,10 +42,10 @@ func run() -> void:
 
 func check_round_trips() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
-	check(GraphicsSettings.warm_up_in(PATH) == "auto" and GraphicsSettings.shadows_in(PATH)
+	check(GraphicsSettings.warm_up_in(PATH) == "on" and GraphicsSettings.shadows_in(PATH)
 		and GraphicsSettings.prop_detail_in(PATH) == "normal" and GraphicsSettings.tree_kit_in(PATH) == ""
 		and GraphicsSettings.window_mode_in(PATH) == "windowed" and GraphicsSettings.window_size_in(PATH) == Vector2i.ZERO,
-		"with nothing stored: warm-up auto, shadows on, props normal, trees the trial's own, windowed, no size")
+		"with nothing stored: warm-up on, shadows on, props normal, trees the trial's own, windowed, no size")
 	var legacy := ConfigFile.new()
 	legacy.set_value("indemma", "character_textures", "low")
 	legacy.save(PATH)
@@ -58,6 +58,11 @@ func check_round_trips() -> void:
 	for word: String in GraphicsSettings.WARM_CHOICES:
 		check(GraphicsSettings.write_warm_up(word, PATH) and GraphicsSettings.warm_up_in(PATH) == word, "warm-up %s round-trips" % word)
 	check(not GraphicsSettings.write_warm_up("maybe", PATH), "a warm-up word not offered is refused")
+	GraphicsSettings.forget(GraphicsSettings.WARM_KEY, PATH)
+	GraphicsSettings.store("warm_up", "off", PATH)
+	check(GraphicsSettings.warm_up_in(PATH) == "on", "an off an older version stored by itself no longer counts")
+	GraphicsSettings.forget("warm_up", PATH)
+	GraphicsSettings.write_warm_up("off", PATH)
 	check(GraphicsSettings.model_textures_in(PATH) == "high", "model textures default to 1024 px")
 	for word: String in GraphicsSettings.TEXTURE_CHOICES:
 		check(GraphicsSettings.write_model_textures(word, PATH) and GraphicsSettings.model_textures_in(PATH) == word,
@@ -219,7 +224,7 @@ func check_minimum_is_lowest() -> void:
 		check(minimum["anti_aliasing"] == "off", "Minimum smooths no edges")
 	check(minimum["land"] == GraphicsSettings.LAND_DETAIL_CHOICES[0] and not minimum.has("warm_up")
 		and minimum["model_textures"] == GraphicsSettings.TEXTURE_CHOICES.back() and minimum["character_textures"] == GraphicsSettings.CHARACTER_TEXTURE_CHOICES[0]
-		and minimum["full_textures"] == false, "Minimum has land detail off, the lowest texture rows, and leaves the warm-up to the machine (PERF.132)")
+		and minimum["full_textures"] == false, "Minimum has land detail off, the lowest texture rows, and leaves the warm-up alone (PERF.132)")
 	check(GraphicsSettings.PRESET_NAMES.has("minimum") and GraphicsSettings.PRESETS.keys().all(func(each: String) -> bool: return GraphicsSettings.PRESET_NAMES.has(each)),
 		"every preset has its name for the dialog")
 	GraphicsSettings.store_preset("minimum", PATH)
@@ -227,11 +232,9 @@ func check_minimum_is_lowest() -> void:
 	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "a start row raised after Minimum reads Custom")
 
 func check_command_line() -> void:
-	check(ShaderWarmup.decided("off", "on", true) == false and ShaderWarmup.decided("on", "off", false) == true,
+	check(not ShaderWarmup.decided("off", "on") and ShaderWarmup.decided("on", "off"),
 		"--warm-up= on the command line wins over the stored setting")
-	check(ShaderWarmup.decided("", "on", false) and not ShaderWarmup.decided("", "off", true),
-		"the stored on or off wins over the default")
-	check(ShaderWarmup.decided("", "auto", true) and not ShaderWarmup.decided("", "auto", false), "auto is the default")
+	check(ShaderWarmup.decided("", "on") and not ShaderWarmup.decided("", "off"), "the stored on or off otherwise")
 	RendererChoice.write_scale(0.75, PATH)
 	check(is_equal_approx(RendererChoice.scale_for_run(PackedStringArray(["--render-scale=0.5"]), PATH), 0.5),
 		"--render-scale= on the command line wins over the stored scale")
@@ -259,7 +262,7 @@ func check_readers() -> void:
 		check(not NatureKit.tree_trial().is_empty() and NatureKit.is_default_wood(wood) and NatureKit.trial_trees("1", 0, own) != own
 			and NatureKit.is_kit_tree(str(NatureKit.trial_trees("1", 0, own)[0])),
 			"trees %s: a wood outside the hand woods draws the kit's trees (the trial's `default`)" % word)
-	var light_models: Dictionary = PropNames.RULES.data["model_set"]["light_of"]
+	var light_models: Dictionary = PropNames.model_set()["light_of"]
 	for full: String in ["trees_1119_broad_oak", "m1121_thicket_dense", "m1121_boulder"]:
 		if not NatureKit.has(str(light_models[full])):
 			continue
@@ -613,7 +616,7 @@ func check_menu() -> void:
 		app.queue_free()
 		return
 	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "vsync", "dim", "scale", "dynamic_scale", "anti_aliasing",
-		"textures", "characters", "full_textures", "warm", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
+		"textures", "characters", "full_textures", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
 		"ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",
 		"props", "trees", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
 		"its rows: %s" % str(dialog.pickers.keys()))

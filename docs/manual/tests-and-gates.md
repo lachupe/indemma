@@ -26,7 +26,7 @@ Ask what the rule is about. The test declares only what it needs; when it runs f
 | The rule is about | Write | It runs |
 |---|---|---|
 | Code, or a committed file | A Python test on made-up input, no header | At night, on the land list if listed, and before every bake |
-| What the bake wrote | A check in `bake/verification/` with its row in `data/verify_bands.json`; its test holds a made-up red and green case | In the bake: land checks at step 7y, the rest at step 10. The test before the bake |
+| What the bake wrote | A check in `bake/verification/` with its place in `STAGES` and its row in `data/verify_bands.json`; its test holds a made-up red and green case | In the bake, right behind the last step that writes what it reads: 3y, 7y, 7sy, 7ky, 8y or 10. The test before the bake |
 | Whether the client behaves | A `# tier: fast` smoke on `tests/small_world.gd` | When changed, and at night |
 | Whether the game reads or draws the baked world | A `# tier: map` smoke with `# world: readonly` on line 2, unless it changes the world | When changed, and at night; all read-only ones share one world |
 | Length, stress or a sweep over every body | `nightly`, or a `NAME@full` variant beside a short default | At night |
@@ -72,8 +72,8 @@ tools/quick_gate.sh --auto                   # the picked tests; a bake change s
 |---|---|
 | 0 | gate passed. Report any shared reds and checks waiting for the package bake (ADR 0285). |
 | 1 | something failed (the failing tests and up to 8 error lines are listed) |
-| 5 | usage or refusal: unknown test name (no cap on changed files since 2026-11-30) |
-| 75 | no Godot slot, no gate token, or the worktree is not ready: **neither pass nor failure**, run it again |
+| 5 | usage or refusal: unknown test name (no cap on changed files since 2026-11-30), or the worktree is not ready (`NOT READY`: nothing ran; `tools/worktree_setup.sh --check` names what is missing) |
+| 75 | no Godot slot or no gate token: **neither pass nor failure**, run it again |
 
 **Gate tokens** (FIX.899): at most `GATE_TOKENS` worker gates (machine.conf, default 3) run their tests at once on a
 machine, one while a package runs (`tools/godot_slot.sh --package-status`); the others wait first come, first served,
@@ -87,11 +87,17 @@ seconds (7200): exit 75. Code: `tools/lib/gate_tokens.sh`.
 Likewise ruff on the changed `.py` files against `tools/ruff_baseline.json`, with `ruff format` as a report:
 [profiling.md](profiling.md#ruff-in-the-quick-gate).
 
+**Quick text check** (FEAT.727, no Godot): `tools/text_check.py [--base=REV]` runs before the gate and does not replace
+it. It checks the working tree against its merge base with origin/main, as last fetched: ruff, gdlint, uid, tiers, the
+fact registry, machine paths, and the layer map and text counts of `tests/architecture_smoke.gd`. Every fault is named as
+`FAULT check: file:line`; what it cannot check is a `SKIP` line, never a pass. Exit 0 no fault, 1 faults, 2 no base,
+3 a whole check could not run. `tools/handover_check.sh` does not call it: it already asks for a passed gate record.
+
 **Traps**: run it once per hand-over (a batch gets one); it leaves a record for HEAD that `tools/handover_check.sh`
 reads, so commit first. Offline: `--no-fetch`. A test unknown to you: `ls tests/*_smoke.gd`. Text-only changes skip the gate and handover check (ADR 0057).
 
 For the proof of test-only tickets (ADR 0222), a clean full gate records passing smoke names and completed Python
-modules, including preflight results reused on that tree. Missing or failed checks never count.
+modules, including those held from an earlier run ([parts held](landing.md#parts-held-bake171)). Missing or failed checks never count.
 A commit that only updates ticket history lacks implementation evidence. See [ticket routing](../agents/issue-tracker.md#evidence-and-closure).
 
 **Stopping a gate** (or a landing): its `xargs -P ... work` loop is left to init and keeps starting smokes. Find it from a
@@ -160,7 +166,7 @@ once more with nothing changed, with an edited map on the kept store, and the ed
 A step that stops, breaks its folder rule or hangs fails it (exit 1), by the step's name. A step that makes something with nothing
 changed, that gives another result than the run from nothing, or that has nothing to make on this map, is a difference (exit 4): the preflight warns of it and passes. The folder of a
 rehearsal that did not pass is kept in `<storage>/rehearsal` (the newest only) and its path printed; `verdict` and `one` look at it again. A pass is remembered
-by the sums of all it copies or runs, so an unchanged tree says "passed before" (`--fresh` runs it all the same). `LEFT_OUT` in that file names the steps it cannot
+by the sums of all it copies or runs, so an unchanged tree says "passed before, held from HH:MM" (`--fresh` runs it all the same). `LEFT_OUT` in that file names the steps it cannot
 run and why (a new step is rehearsed unless it stands there); `KNOWN` names the differences the steps still have, each a fault to mend in its step.
 
 ## run_all.sh tiers

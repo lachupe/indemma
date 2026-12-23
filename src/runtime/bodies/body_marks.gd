@@ -89,6 +89,7 @@ func set_spirit(on: bool) -> void:
 	if view.spirit == on:
 		return
 	view.spirit = on
+	view.fader.lift_veil()
 	var spirit_material: ShaderMaterial = MaterialLibrary.shaded(EntityView.SPIRIT_SHADER)
 	for node: Node in view.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
@@ -104,6 +105,7 @@ func set_spirit(on: bool) -> void:
 			DrawReach.put_back(mesh, kept[1])
 	if not on:
 		_solid.clear()
+		view.fader.lay_veil()
 
 func pulse(colour: Color, rise: float = EntityView.PULSE_RISE, fall: float = EntityView.PULSE_FALL) -> void:
 	if view.model == null or not is_instance_valid(view.model) or not view.is_inside_tree():
@@ -281,14 +283,10 @@ func _show_bond() -> void:
 	if bond_ring == null:
 		bond_ring = MeshInstance3D.new()
 		bond_ring.name = "Bond"
-		bond_ring.mesh = TorusMesh.new()
 		bond_ring.position.y = 0.045
 		view.add_child(bond_ring)
 	var ring: Vector2 = EntityView.BOND_RING_PICKED if view.bond == EntityView.Bond.PICKED or view.peril else EntityView.BOND_RING
-	var disc: TorusMesh = bond_ring.mesh
-	disc.inner_radius = ring.x
-	disc.outer_radius = ring.y
-	disc.rings = 24
+	bond_ring.mesh = MaterialLibrary.shapes().torus(ring.x, ring.y, 24)
 	bond_ring.material_override = MaterialLibrary.standard(bond_colour(), 1.0, MaterialLibrary.UNSHADED)
 	bond_ring.visible = true
 

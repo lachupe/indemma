@@ -282,6 +282,21 @@ class LandBase(unittest.TestCase):
         return subprocess.run(["bash", "tools/land.sh", "--session=test", *args], cwd=wt, capture_output=True, text=True,
                               env={**self.env, **env})
 
+    def look_ahead(self, checkout, free, then):
+        """A stub look-ahead in `checkout`, `free` GB on the disk until it is stopped and `then` after: (the landing's environment, how often it was stopped)."""
+        stubs = Path(self.tmp.name, "stubs")
+        stubs.mkdir(exist_ok=True)
+        disk, stopped = stubs / "free", stubs / "stopped"
+        disk.write_text(str(free))
+        stopped.write_text("")
+        (stubs / "df").write_text('#!/usr/bin/env bash\necho head\necho "disk 0 0 $(( $(cat "$STUB_DISK/free") * 1048576 )) 0% /stub"\n')
+        (stubs / "df").chmod(0o755)
+        (checkout / "bake/look_ahead.py").write_text(
+            "import os, pathlib, sys\nassert sys.argv[1:] == ['stop']\nstubs = pathlib.Path(os.environ['STUB_DISK'])\n"
+            "(stubs / 'free').write_text('%d')\nopen(stubs / 'stopped', 'a').write('x')\n" % then)
+        env = {"PATH": "%s:%s" % (stubs, self.env.get("PATH", os.environ["PATH"])), "STUB_DISK": str(stubs), "DISK_FLOOR_GB": "40", "DISK_FREE_GB": ""}
+        return env, lambda: len(stopped.read_text())
+
     def commit(self, wt, message, **files):
         for name, text in files.items():
             path = wt / name.replace("__", "/").replace("_dot_", ".")
@@ -457,6 +472,59 @@ class LandShTest(LandBase):
         self.assertEqual(git(wt, "diff", "origin/main", "HEAD", "--", "CHANGELOG.md").stdout, "")
         self.assertEqual(self.land(wt, "--gate").returncode, 0)
         self.assertEqual(self.origin_changelog().count("Feature B (T.2)"), 1)
+
+    def refuse(self, wt):
+        slot = wt / "tools/godot_slot.sh"
+        slot.write_text(slot.read_text().replace('case "$1" in\n', 'case "$1" in\n  --refusal=*) printf "tests/shared_runner.gd@map\\tit needs 7.5 GB, 5.8 available\\n"; exit 0 ;;\n'))
+        self.commit(wt, "slots that said why")
+
+    def test_a_gate_without_a_slot_is_no_failed_test_and_the_retry_lands(self):
+        wt = self.worktree("noslot")
+        self.commit(wt, "feature\n\nChangelog: Feature N (T.2)", feature_dot_txt="x")
+        self.refuse(wt)
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        done = self.land(wt, "--gate", STUB_GATE_STATUS="75")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO SLOT (quick gate", done.stderr)
+        self.assertIn("it needs 7.5 GB, 5.8 available", done.stderr)
+        self.assertNotIn("tests failed", done.stdout + done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+        self.assertEqual(self.land(wt, "--gate").returncode, 0)
+
+    def test_a_gate_that_refused_is_5_and_ran_no_test(self):
+        wt = self.worktree("refused")
+        self.commit(wt, "feature\n\nChangelog: Feature R (T.2)", feature_dot_txt="x")
+        done = self.land(wt, "--gate", STUB_GATE_STATUS="5")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertNotIn("tests failed", done.stdout + done.stderr)
+
+    def test_an_unready_worktree_is_5(self):
+        wt = self.worktree("unready")
+        self.commit(wt, "feature\n\nChangelog: Feature U (T.2)", feature_dot_txt="x",
+                    tools__worktree_setup_dot_sh="#!/usr/bin/env bash\necho missing pack\nexit 3\n")
+        (wt / "tools/worktree_setup.sh").chmod(0o755)
+        self.commit(wt, "executable")
+        done = self.land(wt, "--gate", WORKTREE_READY_SKIP="")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("NOT READY", done.stderr)
+
+    def test_an_import_without_a_slot_takes_the_merge_back_and_the_next_run_imports(self):
+        wt = self.worktree("import")
+        self.commit(wt, "feature\n\nChangelog: Feature I (T.2)", feature_dot_txt="x",
+                    run_dot_sh='#!/usr/bin/env bash\necho import >> "$STUB_IMPORTS"\nexit "${STUB_IMPORT:-0}"\n')
+        tip = git(wt, "rev-parse", "HEAD").stdout
+        other = self.worktree("mover")
+        self.commit(other, "an asset", new__thing_dot_png="png")
+        git(other, "push", "-q", "origin", "HEAD:main")
+        imports, gate = Path(self.tmp.name, "imports"), Path(self.tmp.name, "gate-ran")
+        done = self.land(wt, "--gate", STUB_IMPORT="75", STUB_IMPORTS=str(imports), STUB_GATE_MARK=str(gate))
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO SLOT (the import", done.stderr)
+        self.assertFalse(gate.exists())
+        self.assertEqual(git(wt, "rev-parse", "HEAD").stdout, tip)
+        done = self.land(wt, "--gate", STUB_IMPORTS=str(imports))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(imports.read_text().split(), ["import", "import"])
 
     def test_no_tests_reads_the_gate_record(self):
         wt = self.worktree("c")
@@ -819,6 +887,32 @@ class LandFromSha(LandBase):
         self.assertIn("DISK FLOOR", done.stderr)
         self.assertFalse(self.made("x2").exists())
 
+    def test_a_look_aheads_copy_never_keeps_a_landing_under_the_disk_floor(self):
+        """Its copy may leave less than the floor free: whatever the options, it is stopped and the floor asked again (BAKE.173)."""
+        sha = self.branch_sha()
+        for number, (options, ends) in enumerate(((["--no-tests"], 5), (["--gate", "--dry-run"], 0), (["--gate"], 0))):
+            with self.subTest(options):
+                env, stops = self.look_ahead(self.main, free=5, then=500)
+                done = self.land(self.main, f"--sha={sha}", f"--name=y{number}", *options, **env)
+                self.assertEqual(done.returncode, ends, done.stdout + done.stderr)
+                self.assertNotIn("DISK FLOOR", done.stderr)
+                self.assertEqual(stops(), 1)
+
+    def test_the_floor_still_refuses_where_the_look_aheads_copy_was_not_what_filled_the_disk(self):
+        env, stops = self.look_ahead(self.main, free=5, then=30)
+        done = self.land(self.main, f"--sha={self.branch_sha()}", "--name=y", "--no-tests", **env)
+        self.assertEqual(done.returncode, 6, done.stdout + done.stderr)
+        self.assertEqual(done.stderr.count("DISK FLOOR: 30 GB free"), 1, done.stderr)
+        self.assertNotIn("5 GB free", done.stderr)
+        self.assertEqual(stops(), 1)
+        self.assertFalse(self.made("y").exists())
+
+    def test_a_floor_that_holds_leaves_the_look_ahead_alone(self):
+        env, stops = self.look_ahead(self.main, free=500, then=500)
+        done = self.land(self.main, f"--sha={self.branch_sha()}", "--name=y", "--no-tests", **env)
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertEqual(stops(), 0)
+
     def test_no_worktree_while_it_waits_in_the_queue(self):
         sha = self.branch_sha()
         lock = self.main / ".git/landing-queue.lock"
@@ -881,20 +975,21 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
     it (4): both need a bake, never a fresh landing. 0 (verified, unpublished) is publish_pending's. Stub planner, store check and
     release."""
 
-    def land_with(self, pending, *args, foreign=False):
+    def land_with(self, pending, *args, foreign=False, disk=None, release_exit=1, **extra):
         wt = self.worktree("world-%d" % pending)
         copy_lineage_checker(wt)
         map_folder = write_lineage_fixture(wt, foreign=foreign)
         release = wt / "bake/release.sh"
         release.parent.mkdir(exist_ok=True)
-        release.write_text("#!/usr/bin/env bash\necho \"stub release $*\"\nexit 1\n")
+        release.write_text("#!/usr/bin/env bash\necho \"stub release $*\"\nexit %d\n" % release_exit)
         release.chmod(0o755)
+        env, self.stops = self.look_ahead(wt, *disk) if disk else ({"DISK_FREE_GB": "500"}, None)
         self.commit(wt, "a change\n\nChangelog: Change (T.6)", bake__needs_dot_py="import sys\nsys.exit(0)\n",
                     tools__store_check_dot_py="import sys\nprint('world says %d')\nsys.exit(%d)\n" % (pending, pending),
                     change_dot_txt="c")
         before = git(self.scratch.origin, "rev-parse", "main").stdout
         gate = Path(self.tmp.name, "gate-ran")
-        done = self.land(wt, "--gate", *args, DISK_FREE_GB="500", MUME_MAP=str(map_folder), STUB_GATE_MARK=str(gate))
+        done = self.land(wt, "--gate", *args, MUME_MAP=str(map_folder), STUB_GATE_MARK=str(gate), **{**env, **extra})
         return done, git(self.scratch.origin, "rev-parse", "main").stdout != before
 
     def test_not_one_world_needs_a_bake(self):
@@ -909,6 +1004,33 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertIn("stub release --run", done.stdout + done.stderr)
         self.assertIn("world says 4", done.stdout + done.stderr)
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
+    def test_a_dry_run_with_bake_stops_the_look_ahead_only_under_the_disk_floor(self):
+        done, moved = self.land_with(4, "--dry-run", "--bake", disk=(5, 500))
+        self.assertIn("stub release --run", done.stdout + done.stderr)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.stops(), 1)
+        self.assertFalse(moved)
+
+    def test_no_bake_starts_under_the_disk_floor_once_the_look_ahead_is_stopped(self):
+        done, moved = self.land_with(4, "--dry-run", "--bake", disk=(5, 30))
+        self.assertEqual(done.returncode, 6, done.stdout + done.stderr)
+        self.assertNotIn("stub release", done.stdout + done.stderr)
+        self.assertEqual(self.stops(), 1)
+        self.assertFalse(moved)
+
+    def test_a_release_without_a_slot_is_75_and_a_failed_one_1(self):
+        done, moved = self.land_with(4, "--bake", release_exit=75)
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO SLOT (the release bake", done.stderr)
+        self.assertFalse(moved)
+
+    def test_a_gate_before_the_bake_without_a_slot_bakes_nothing(self):
+        done, moved = self.land_with(4, "--bake", STUB_GATE_STATUS="75")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO SLOT (quick gate before the bake", done.stderr)
+        self.assertNotIn("stub release", done.stdout)
         self.assertFalse(moved)
 
     def test_bake_refuses_a_map_of_another_lineage_before_gate_or_release(self):

@@ -28,6 +28,12 @@ An online **profile** uses the MUME character's name. It stores sex, side, race 
 scout, healer, mage), a body chosen in a turning preview, and the map mode. A click on the portrait top left opens
 it. The profile's body is the player's figure, at its race's height.
 
+The first character you make shows a page about keys, aliases and actions: **Use Azazello's** takes the proposed ones,
+**Bring my own…** converts another client's or reads your files, and **Start empty** leaves only the shipped keys.
+Later characters only choose a starter. In **Game › Profile…**, a click on a profile shows what its keys and aliases
+start from; pick another starter, another character's file or nothing, then **Use this**. Lines of your own are asked
+about first and kept as a `.bak` file.
+
 ## The screen
 
 | Where | What |
@@ -37,7 +43,7 @@ it. The profile's body is the player's figure, at its race's height.
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
 | Top right | MUME's time, the magnifier (find a room) and the **game menu**; under them the minimap |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
-| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve cells for skills, spells, commands and aliases (bind your own keys to them), and a commands row; the followers' orders above when you have any |
+| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve slots for skills, spells, commands and aliases (bind your own keys to them), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
 
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
@@ -73,6 +79,8 @@ a moment. Escape frees it until you press Escape again. A crosshair marks the mi
 **Drag with the left mouse button** to pan the main view. Middle drag and Shift + left drag also pan.
 Choose **Reset view** on the quick-action bar to follow your character again. You can also use the minimap’s
 View menu or type `#view reset`. Right click opens the room menu, right drag orbits and the wheel zooms.
+In high view the wheel sets two heights. Turned while you walk or run without pausing, it sets how far out the camera is on the move, for the
+rest of the session. Turned while you stand, it sets the zoom at rest. Reset view puts both back.
 
 When a room has artwork, hover over the thumbnail below the minimap to preview it or click to enlarge it.
 Use the room settings gear to switch between Classic and Modern.
@@ -95,7 +103,7 @@ the keys still play while it is open.
 | Ctrl+Shift + keypad 5 / Ctrl+Shift + keypad direction | Escape / escape that way |
 | Keypad 5 | Peek at exits |
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
-| Alt+1 to Alt+6 | Press the quick action button that shows that key, in the bar above the cells |
+| Alt+1 to Alt+6 | Press the quick action button that shows that key, in the bar above the slots; `#quick -room Pull lever=pull lever` saves one for the room you stand in |
 | Shift+F9 | Rescue the group member worst off |
 | Keypad 9 / keypad . | `look` / `score` |
 | Hold keypad Enter, or Alt+P | Show MUME's `stat` |
@@ -103,8 +111,10 @@ the keys still play while it is open.
 Kill, bash and assist have no key as shipped. Bind them in [Client Settings](#keys-and-aliases). A new character's
 starter file binds F2 to F4 to attacks of its class.
 
-The twelve cells of the action bar have no keys as shipped, but each can be bound: `#bind 1=#slot 1`, or
-[Client Settings](#keys-and-aliases). A key stays with its cell when you change what the cell holds.
+The twelve slots of the action bar have no keys as shipped, but every one can be bound: `#bind 1=#slot 1`, or
+Settings › Client Settings › Bindings. A slot holds a skill, a spell, a command or one of your aliases, and its key stays with
+the slot when you change what it holds. A slot can also be an action's switch (`#slot 2 Idle=#action !idle`): it shows on or off, and a press
+turns it. The commands row's cells are slots 13 to 24, and take a key the same way.
 
 Your followers take orders on Ctrl with a function key: **Ctrl+F1** assist, **F2** hit your target, **F3** kill it,
 **F4** bash it, **F9** rescue you, **F12** stand.
@@ -149,7 +159,8 @@ gets that thing. Double click a thing in the room to take it.
 **I** (or the Inventory button) opens the inventory: your figure with each worn item at its place on the body, two
 Hands marked R and L, and on the right what you carry and each container, with the Room drawer beside them. Drag to
 wear, wield, hold, remove, put, get or drop; each drag sends the MUME command it means, and MUME's refusal is shown
-if it says no. Moves go out in a fight too. **P** (or Info) opens the character sheet from `stat`, `score` and
+if it says no. Moves go out in a fight too. After something you carry changes, things that share a word (two helms)
+wait a moment while the window says "Reading your inventory again…"; a thing with a word of its own works on. **P** (or Info) opens the character sheet from `stat`, `score` and
 `info`; Skills opens your skills and spells in any room. Trading, Inn and Guild open the keepers' windows where a
 keeper stands.
 
@@ -184,6 +195,22 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
 - **Shift+PageUp** and **Shift+PageDown** scroll the Log.
 - `socials on|quiet|off` and `collect on|off|developer|careful|status` are the client's own.
 
+### MMapper commands
+
+Settings › Connection & Proxy › MMapper commands (off as shipped) lets lines from MMapper run here, typed, on keys and in
+aliases: `_open north`, `_close n`, `_lock`, `_unlock`, `_pick`, `_rock`, `_bash`, `_break`, `_block`, `_knock`,
+`_timer countdown NAME SECONDS`, `_map goto ID`. A door is called by the name the client knows; without a direction it is the
+current door. `_help` lists them. The rest of MMapper's commands are answered with where the client has it, and never go to MUME.
+The first character can be changed beside the setting or with `_set prefix`.
+
+### Another client
+
+Settings › Connection & Proxy › Let another client connect (off as shipped) opens a port on this computer, 4242 unless you change
+it. Point a text client such as Powwow or TinTin++ at `localhost 4242`: it shows what the terminal shows, and what you type there
+runs as if typed in the game, `#` commands and aliases included. One client at a time. A password is never shown there. Any
+program of this computer may connect while it is on and play your character; with Player scripts on as well it can run scripts,
+which can do anything on this computer. MMapper uses the same number, so choose another while MMapper runs.
+
 ### Keys and aliases
 
 Press **Shift+/** to see the keymap. To change a key, open **Client Settings…** from the game menu or press
@@ -191,6 +218,10 @@ Press **Shift+/** to see the keymap. To change a key, open **Client Settings…*
 and **Reset to shipped** restores the default. The command line has its own context so a history key can have
 a different job in play. Search for `#edit` to find these shortcuts or `#camera` to change zoom and drag controls.
 You can reopen the editor from the game menu if you change its shortcut.
+
+**From** in each list names the file a line comes from. Choose a file to read it in its own order, or tick
+**Show overridden** to see the lines another file replaces. **Open file** opens it as text, and **Setup…** shows the
+proposed setup again.
 
 ## Menus and settings
 
@@ -206,15 +237,16 @@ Indemma. **Settings** has these pages:
 | Gameplay & Discovery | Discovery mode, automatic examining, lightning flashes, ground mist, spell effects, spiders as ladybirds |
 | Mouse & Controls | Mouse and movement options |
 | Client Settings | Keys, aliases, actions, gags, variables and buttons |
-| Connection & Proxy | The connection to MUME or MMapper |
-| Profiles & Data | Session logs, map requests, the data collection program, run reports, the Developer menu, Player scripts (off as shipped) |
+| Connection & Proxy | The connection to MUME or MMapper; whether another client may connect to the game; MMapper commands |
+| Profiles & Data | Session logs, map requests, the data collection program, run reports, Player scripts (off as shipped) |
 | Log & Transcript | What the Log and the transcript show |
+| Developer | One switch, Developer options, off as shipped; the page's other rows show once it is ticked |
 
 Offline, the World menu and the buttons under the minimap set the time, weather and ground.
 
-The Developer menu adds the overlay editor (Ctrl+Shift+E), sky previews, the mob panel (Ctrl+Shift+B, with a "Save
-database" button; the mob database also saves itself) and the demo studio to the game menu. Another map
-file is played with `#loadmap` (or `--map=FILE` at launch).
+**Developer options** adds the overlay editor (Ctrl+Shift+E), the sky and weather preview, the mob panel (Ctrl+Shift+B,
+with a "Save database" button; the mob database also saves itself) and the demo studio to the Developer page. Another
+map folder is played with `#loadmap` (or `--map=FOLDER` at launch).
 
 ## Reporting a problem
 

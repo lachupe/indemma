@@ -3,7 +3,7 @@ extends RefCounted
 
 const CFG: String = RendererChoice.CFG
 const SECTION: String = RendererChoice.AUTO_SECTION
-const WARM_KEY: String = "warm_up"
+const WARM_KEY: String = "shader_warm_up"
 const SHADOWS_KEY: String = "shadows"
 const PROPS_KEY: String = GraphicsWords.DETAIL_KEY
 const TREES_KEY: String = GraphicsWords.KIT_KEY
@@ -87,11 +87,11 @@ const CHARACTER_TEXTURES_KEY: String = "character_texture_tier"
 const CHARACTER_TEXTURE_CHOICES: Array[String] = ["low", "medium", "high"]
 const CHARACTER_TEXTURES_DEFAULT: String = "medium"
 
-const WARM_CHOICES: Array[String] = ["auto", "on", "off"]
+const WARM_CHOICES: Array[String] = ["on", "off"]
 const PROP_CHOICES: Array[String] = GraphicsWords.DETAILS
 const TREE_CHOICES: Array[String] = GraphicsWords.KIT_CHOICES
 const TREE_SHADOW_CHOICES: Array[String] = ["off", "near", "all"]
-const WARM_DEFAULT: String = "auto"
+const WARM_DEFAULT: String = "on"
 const SHADOWS_DEFAULT: bool = true
 const PROPS_DEFAULT: String = GraphicsWords.DETAIL_DEFAULT
 const TREES_DEFAULT: String = GraphicsWords.KIT_DEFAULT
@@ -141,7 +141,7 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 		ProjectSettings.set_setting("%s/%s" % [SECTION, key], value)
 	return stored(key, null, path) == value
 
-const START_KEYS: Array[String] = [WARM_KEY, SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
+const START_KEYS: Array[String] = [SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
 	ANTI_ALIASING_KEY, LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY,
 	BARRIER_DETAIL_KEY, FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY, CACHE_MAX_KEY]
 
@@ -523,14 +523,14 @@ static func glow_least_side(environment: Environment) -> int:
 			highest = level
 	return 1 << (highest + GLOW_MIPS_PAST_LEVEL)
 
-static func glow_fit(wanted: Vector2i) -> Vector2i:
+static func glow_fit(wanted: Vector2i, scale: float) -> Vector2i:
 	var least: int = 1
 	for enhanced: bool in [false, true]:
 		var environment := Environment.new()
 		apply_atmosphere(environment, enhanced)
 		least = maxi(least, glow_least_side(environment))
-	var long_side: int = maxi(maxi(wanted.x, wanted.y), 1)
-	return wanted * ceili(float(least) / float(long_side))
+	var drawn_side: float = maxf(float(maxi(wanted.x, wanted.y)) * scale, 1.0)
+	return wanted * ceili(float(least) / drawn_side)
 
 static func live_barrier_detail() -> String:
 	var forced: String = OS.get_environment(BARRIER_DETAIL_ENV)
@@ -584,12 +584,17 @@ static func lighting_in(path: String = CFG, method: String = "forward_plus") -> 
 	var file: ConfigFile = RendererChoice._open(path)
 	return lighting_for(str(file.get_value(SECTION, ATMOSPHERE_KEY, ATMOSPHERE_DEFAULT)), method, _lighting_overrides(file))
 
-static func live_lighting() -> Dictionary:
+static func live_lighting(through_hold: bool = true) -> Dictionary:
 	var overrides: Dictionary = {}
 	for key: String in _lighting_keys():
-		if ProjectSettings.has_setting("%s/%s" % [SECTION, key]):
-			overrides[key] = live(key, null)
-	return lighting_for(str(live(ATMOSPHERE_KEY, ATMOSPHERE_DEFAULT)), RenderingServer.get_current_rendering_method(), overrides)
+		var value: Variant = live(key, null) if through_hold else chosen(key, null)
+		if value != null:
+			overrides[key] = value
+	var method: String = RenderingServer.get_current_rendering_method()
+	if through_hold and not overrides.has(LAND_LIGHT_KEY):
+		overrides[LAND_LIGHT_KEY] = lighting_for(str(chosen(ATMOSPHERE_KEY, ATMOSPHERE_DEFAULT)), method)[LAND_LIGHT_KEY]
+	var atmosphere: Variant = live(ATMOSPHERE_KEY, ATMOSPHERE_DEFAULT) if through_hold else chosen(ATMOSPHERE_KEY, ATMOSPHERE_DEFAULT)
+	return lighting_for(str(atmosphere), method, overrides)
 
 static func write_lighting(row: String, value: Variant, path: String = CFG) -> bool:
 	if not row in LIGHTING_ROWS or typeof(lighting_value(row, value)) != typeof(value) or lighting_value(row, value) != value:
@@ -783,8 +788,6 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_cascades(int(preset["cascades"]), path) and held
 	held = write_anti_aliasing(str(preset["anti_aliasing"]), path) and held
 	held = write_cache_max(int(preset["cache_max"]), path) and held
-	if preset.has("warm_up"):
-		held = write_warm_up(str(preset["warm_up"]), path) and held
 	held = write_model_textures(str(preset.get("model_textures", TEXTURES_DEFAULT)), path) and held
 	if preset.has("character_textures"):
 		held = write_character_textures(str(preset["character_textures"]), path) and held

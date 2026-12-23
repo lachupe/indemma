@@ -53,16 +53,16 @@ class OneDefinition(unittest.TestCase):
     def test_the_join_receives_the_values_the_stage_holds(self):
         store = object()
         with mock.patch.object(planes_join, "join_tiles", autospec=True) as join:
-            planes_join.join_tiles("pf", "sb", "folder", **made_up_args({"store": store, "base": "b"}))
+            planes_join.join_tiles("pf", "sb", "folder", **made_up_args({"store": store}))
         bound = inspect.signature(planes_join.join_tiles).bind(*join.call_args.args, **join.call_args.kwargs).arguments
         self.assertEqual(bound, {"pf": "pf", "sb": "sb", "world": "folder", "waded": {"7"}, "descs": {"7": "A ford"},
                                  "rooms_seen": {"7": {"terrain": "shallow"}}, "reaches_before": 3, "door_list": [{"room": "7", "side": "n"}],
                                  "inputs": {"specs": [], "waded": ["7"]}, "falls": [("7", "8")], "map_path": "maps/none.xml",
-                                 "held_faces": [{"rows": [1, 2]}], "people": {"7": "hobbit"}, "levels": None, "store": store, "store_base": "b"})
+                                 "held_faces": [{"rows": [1, 2]}], "people": {"7": "hobbit"}, "levels": None, "store": store})
 
     def test_no_keep_is_no_store(self):
         args = made_up_args()
-        self.assertEqual([args[name] for name in stage.JOIN_RUN_ARGS], [None, None])
+        self.assertEqual([args[name] for name in stage.JOIN_RUN_ARGS], [None])
 
 
 class TheKnob(unittest.TestCase):
@@ -99,7 +99,7 @@ class TheCase(unittest.TestCase):
     def test_the_case_holds_the_folder_as_the_join_finds_it_and_the_arguments(self):
         with tempfile.TemporaryDirectory() as root:
             folder, case = held_world(root), os.path.join(root, "case")
-            args = made_up_args({"store": object(), "base": "b"})
+            args = made_up_args({"store": object()})
             names = stage.write_join_case(case, folder, args)
             self.assertEqual(sorted(names), sorted(os.listdir(case)))
             self.assertEqual(sorted(os.listdir(case)), sorted(["world.json", "water.json", stage.JOIN_ARGS_FILE]))

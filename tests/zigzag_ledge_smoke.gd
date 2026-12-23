@@ -3,8 +3,8 @@ extends "res://tests/test_support.gd"
 
 # The zigzag ledge's planner (GroundLedges.zigzag(), FEAT.103, the user: "Zigzag was supposed to be walkable"; FIX.246's next step) on
 # made-up land: a face straight across the way gives a whole zigzag (every stretch between two lane points no steeper than a lane:
-# GroundLedges.ledge_whole()'s LEDGE_STRETCH_MOST), each tread at its planned height on the face (the land at its point within
-# LEDGE_HOLD under it, so the bake's notch only cuts), each lane rising evenly; a face turned across the way, and one with high ground
+# GroundLedges.ledge_whole()'s LEDGE_STRETCH_MOST), each tread at its planned height on a rock shelf
+# LEDGE_OFF out from the face, neither buried nor off it (GroundLedges.against_face()), each lane rising evenly; a face turned across the way, and one with high ground
 # beside it on one side (the lanes keep to the band where the face is, shifted off the high ground), the same; a face too narrow for
 # a lane, or higher ground all along the line, none (a ladder's). No map is read.
 
@@ -27,11 +27,7 @@ func whole(course: PackedVector3Array) -> bool:
 	return GroundLedges.ledge_whole(course)
 
 func on_land(course: PackedVector3Array, height_at: Callable) -> bool:
-	for k: int in range(1, course.size() - 1):
-		var p: Vector3 = course[k]
-		if float(height_at.call(p.x, p.z)) < minf(p.y, course[course.size() - 1].y - GroundLedges.LEDGE_END_IN) - GroundLedges.LEDGE_HOLD - 0.01:
-			return false
-	return true
+	return course.size() >= 4 and GroundLedges.against_face(height_at, course)
 
 ## A way over a sheer cut (`rise` up within one sample, level either side), as GroundWays.between() hands it to choose().
 static func sheer_way(rise: float, land: bool) -> Dictionary:
@@ -43,7 +39,7 @@ static func sheer_way(rise: float, land: bool) -> Dictionary:
 ## The hand's "ledge" way kind (FIX.246 step 6; the user, 2026-10-25, at 115322 Garbage-strewn Canyon, whose zigzag the planner left a
 ## ladder up a sheer cut: "let go with hand setting for now"): the overlay takes it, the way's own room draws a slope where the way is
 ## not over the ground, and on the land the hand's ledge is chosen up a sheer cut and through narrow rooms, which with no hand are a
-## ladder's; the zigzag up such a cut is whole and held by the face (the notch carves it). Off the land, or with no face, the
+## ladder's; the zigzag up such a cut is whole and held by the face. Off the land, or with no face, the
 ## profile chooses as with no hand.
 func hand_ledge() -> void:
 	check(WayShape.valid_ways({"down": "ledge"}) and RoomWays.OWN_KIND.get("ledge", "") == "slope" and not "ledge" in WayShape.climbed(),
@@ -67,21 +63,21 @@ func hand_ledge() -> void:
 	var course: PackedVector3Array = GroundLedges.zigzag(cut, Vector3(0.0, 0.0, 0.5), Vector3(0.0, 7.0, -1.0), Vector2(0.0, -1.0), Vector2(1.0, 0.0))
 	check(whole(course) and on_land(course, cut), "a zigzag up a sheer cut: whole, every tread held by the face (%d points)" % course.size())
 
-## A shipped course seated on the land the client reads (GroundLedges.seated(), MAPEDIT.796, 15242: the bake planned and notched the
-## lanes, a later pass laid the face sheer again, and the seated treads stood on the cliff's top past a 3-unit jump): on the land it was
-## planned on, whole; on that face laid sheer with no notch, no whole zigzag, so GroundWays.between() draws a ladder there, never the ledge.
-func shipped_seated() -> void:
-	var land: Callable = face(7.0, 4.0)
-	var course: PackedVector3Array = GroundLedges.zigzag(land, Vector3(0.0, 0.0, 0.5), Vector3(0.0, 7.0, -4.5), Vector2(0.0, -1.0), Vector2(1.0, 0.0))
-	check(whole(GroundLedges.seated(course, land)), "a shipped course seated on the land it was planned on: whole")
-	var sheer: Callable = func(_x: float, z: float) -> float: return 7.0 if z < -1.5 else 0.0
-	check(not whole(GroundLedges.seated(course, sheer)), "the same course on its face laid sheer, the notch lost: no whole zigzag (a ladder's)")
-	check(not whole(GroundLedges.seated(PackedVector3Array(), land)), "no course shipped: none")
-	check(GroundLedges.seated_whole(GroundLedges.seated(course, land)), "seated on its own land, the ends' stretches too: whole")
-	var before: Callable = func(_x: float, z: float) -> float: return 7.0 if z < 0.45 else 0.0
-	var on_top: PackedVector3Array = GroundLedges.seated(course, before)
-	check(not GroundLedges.seated_whole(on_top), "the face laid sheer before the first lane, every lane on the top: the foot's one jump, no zigzag (%s)"
-		% GroundLedges.ledge_whole(on_top))
+## The course keeps its planned heights on a face as the height grid holds it, one height each 2 units, so that lanes one over the
+## other all stand (FIX.1305); the same course on a face moved away or laid over it is refused.
+func stacked_lanes() -> void:
+	var sheer: Callable = face(14.0, 1.5)
+	var course: PackedVector3Array = GroundLedges.zigzag(sheer, Vector3(0.0, 0.0, 0.5), Vector3(0.0, 14.0, -4.5), Vector2(0.0, -1.0), Vector2(1.0, 0.0))
+	check(whole(course) and on_land(course, sheer), "stacked lanes up a sheer face 14 tall: whole, against the face (%d points)" % course.size())
+	var stacked: bool = false
+	for a: Vector3 in course.slice(1, -1):
+		for b: Vector3 in course.slice(1, -1):
+			stacked = stacked or (Vector2(a.x - b.x, a.z - b.z).length() < 1.0 and absf(a.y - b.y) > 2.0)
+	check(stacked, "a lane stands over another")
+	var away: Callable = func(x: float, z: float) -> float: return float(sheer.call(x, z + 4.0))
+	var over: Callable = func(x: float, z: float) -> float: return float(sheer.call(x, z - 4.0))
+	check(not on_land(course, away), "the face 4 back from the shelf: off it, refused")
+	check(not on_land(course, over), "the face 4 over the shelf: buried, refused")
 
 func run() -> void:
 	var up := Vector2(0.0, -1.0)            # north: z falling
@@ -90,7 +86,7 @@ func run() -> void:
 	var land: Callable = face(7.0, 4.0)
 	var course: PackedVector3Array = GroundLedges.zigzag(land, Vector3(0.0, 0.0, 0.5), Vector3(0.0, 7.0, -4.5), up, aside)
 	check(whole(course), "a face across the way: a whole zigzag, no stretch steeper than a lane (%d points)" % course.size())
-	check(on_land(course, land), "every tread on the face, the land within LEDGE_HOLD under it")
+	check(on_land(course, land), "every tread on the face, neither buried nor off it")
 	var lows: int = 0
 	var turns: int = 0
 	for k: int in range(2, course.size() - 1):
@@ -117,6 +113,6 @@ func run() -> void:
 	land = func(_x: float, _z: float) -> float: return 9.0
 	check(GroundLedges.zigzag(land, Vector3(0.0, 0.0, 0.5), Vector3(0.0, 7.0, -4.5), up, aside).is_empty(), "no face on the line: none")
 	hand_ledge()
-	shipped_seated()
+	stacked_lanes()
 	print("zigzag_ledge_smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)

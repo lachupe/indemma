@@ -386,17 +386,18 @@ static func local_points(layout: MapLayout, id: String, points: PackedVector3Arr
 
 static func walked(way: Dictionary) -> PackedVector3Array:
 	var section: PackedVector3Array = way["profile"]
-	var course: PackedVector3Array = way.get("course", PackedVector3Array())
-	if course.size() < 2 or (way.get("face", []) as Array).size() != 2:
+	var legs: Array = way.get("legs", [])
+	if legs.size() != 2:
 		return section
-	var first: int = int(way["face"][0])
-	var last: int = int(way["face"][1])
-	var ordered := PackedVector3Array(course)
-	if section[first].y > section[last].y:
-		ordered.reverse()
-	var out := PackedVector3Array(section.slice(0, first))
-	out.append_array(ordered)
-	out.append_array(section.slice(last + 1))
+	var course: PackedVector3Array = way["course"]
+	var back: PackedVector3Array = legs[1]
+	back = back.duplicate()
+	back.reverse()
+	var out := PackedVector3Array(legs[0])
+	out.append_array(course.slice(1, -1))
+	out.append_array(back)
+	if section[int(way["face"][0])].y > section[int(way["face"][1])].y:
+		out.reverse()
 	return out
 
 static func ground_route(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:

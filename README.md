@@ -62,6 +62,6 @@ The art, music, map and MUME-derived data each keep their own terms, and some ma
   and the Meshy community's CC0 models. Emoji by OpenMoji (CC BY-SA 4.0).
 - Item statistics from **Faine**'s lists and MUME wiki contributors.
 - **Godot Engine** (MIT).
-- Meshy and Tripo for model generation, Claude for room analysis.
+- Meshy and Tripo for model generation, OpenAI (gpt-image-2) for the wall paintings, Claude for room analysis.
 
 See [asset provenance](data/asset-provenance.json) for pack sources and terms.

@@ -5,7 +5,8 @@ extends PanelContainer
 signal tab_shown(tab: String)
 signal copy_reset_asked
 
-const PATH: String = "Settings"
+const PATH: String = MenuRegistry.SETTINGS
+const DEVELOPER: String = MenuRegistry.DEVELOPER_PAGE
 const INTERFACE: String = "Interface & HUD"
 const GRAPHICS: String = "Graphics"
 const CAMERA: String = "Camera & View"
@@ -15,7 +16,7 @@ const INPUT: String = "Mouse & Controls"
 const CLIENT: String = "Client Settings"
 const CONNECTION: String = "Connection & Proxy"
 const DATA: String = "Profiles & Data"
-const TABS: PackedStringArray = [INTERFACE, GRAPHICS, CAMERA, SOUND, GAMEPLAY, INPUT, CLIENT, CONNECTION, DATA]
+const TABS: PackedStringArray = [INTERFACE, GRAPHICS, CAMERA, SOUND, GAMEPLAY, INPUT, CLIENT, CONNECTION, DATA, DEVELOPER]
 const RAIL_GROUPS: Dictionary[String, String] = {
 	INTERFACE: "Look",
 	SOUND: "Feel",
@@ -50,7 +51,13 @@ class Row extends VBoxContainer:
 	func set_enabled(on: bool) -> void:
 		HudStyle.tint(words, &"text" if on else &"text_dim")
 
-var registry: MenuRegistry
+var registry: MenuRegistry:
+	set(given):
+		if registry != null:
+			registry.developer_changed.disconnect(rebuild_developer)
+		registry = given
+		if registry != null:
+			registry.developer_changed.connect(rebuild_developer, CONNECT_DEFERRED)
 var words_of: Callable
 var region: Callable
 
@@ -122,6 +129,13 @@ func _init() -> void:
 				rail_gap.custom_minimum_size.y = 4.0
 				rail.add_child(rail_gap)
 			HudStyle.group_heading(rail, RAIL_GROUPS[tab]).name = "Group" + RAIL_GROUPS[tab].replace(" ", "").replace("&", "")
+		elif tab == DEVELOPER:
+			var apart := MarginContainer.new()
+			apart.name = "DeveloperApart"
+			apart.add_theme_constant_override("margin_top", 6)
+			apart.add_theme_constant_override("margin_bottom", 4)
+			apart.add_child(HudStyle.rule())
+			rail.add_child(apart)
 		var button := HudStyle.window_button(null, tab, &"", func() -> void: show_category(tab))
 		button.name = tab
 		button.toggle_mode = true
@@ -150,6 +164,7 @@ func _init() -> void:
 		scroll.add_child(box)
 		tabs.add_child(scroll)
 		_boxes[tab] = box
+	tabs.current_tab = TABS.find(INTERFACE)
 	tabs.tab_changed.connect(func(_index: int) -> void:
 		mark_category()
 		if visible:
@@ -283,8 +298,8 @@ func add_page(tab: String, page: Control) -> void:
 	page.visible = true
 
 func open(tab: String = "") -> void:
-	if not tab.is_empty() and tab in TABS:
-		tabs.current_tab = TABS.find(tab)
+	tabs.current_tab = TABS.find(landing_tab(tab))
+	mark_category()
 	DialogStack.present(self)
 	for other: String in TABS:
 		if other != current() and not pages.has(other):
@@ -292,11 +307,12 @@ func open(tab: String = "") -> void:
 	show_tab_content()
 	place()
 
-func toggle(tab: String) -> void:
-	if visible and current() == tab:
-		close()
-	else:
-		open(tab)
+func landing_tab(asked: String) -> String:
+	if asked in TABS:
+		return asked
+	if current() == DEVELOPER and (registry == null or not registry.developer):
+		return INTERFACE
+	return current()
 
 func close() -> void:
 	visible = false
@@ -355,21 +371,32 @@ func show_tab_content() -> void:
 	tab_shown.emit(tab)
 	place.call_deferred()
 
+func rebuild_developer(_on: bool) -> void:
+	if not visible:
+		return
+	build(DEVELOPER)
+	place.call_deferred()
+
+func forget_rows(box: Container) -> void:
+	for id: StringName in controls.keys():
+		if not is_instance_valid(controls[id]) or box.is_ancestor_of(controls[id]):
+			controls.erase(id)
+	for id: StringName in rows.keys():
+		if not is_instance_valid(rows[id]) or box.is_ancestor_of(rows[id]):
+			rows.erase(id)
+	for id: StringName in row_notes.keys():
+		if not is_instance_valid(row_notes[id]) or box.is_ancestor_of(row_notes[id]):
+			row_notes.erase(id)
 
 func build(tab: String) -> void:
 	var box: Container = _boxes.get(tab)
 	if box == null or registry == null:
 		return
 	_filling = true
+	forget_rows(box)
 	for old: Node in box.get_children():
 		box.remove_child(old)
 		old.queue_free()
-	for id: StringName in controls.keys():
-		if not is_instance_valid(controls[id]) or controls[id].is_queued_for_deletion():
-			controls.erase(id)
-	for id: StringName in rows.keys():
-		if not is_instance_valid(rows[id]) or rows[id].is_queued_for_deletion():
-			rows.erase(id)
 	_column = null
 	start_group(box, "")
 	for entry: MenuRegistry.Entry in registry.entries(PATH + "/" + tab):
@@ -519,6 +546,7 @@ func refresh() -> void:
 	if registry == null:
 		return
 	_filling = true
+	var chosen: Dictionary[OptionButton, int] = {}
 	for id: StringName in controls:
 		var control: Control = controls[id]
 		var entry: MenuRegistry.Entry = registry.find(id)
@@ -531,10 +559,12 @@ func refresh() -> void:
 			box.disabled = not entry.is_enabled()
 		elif picker != null:
 			picker.disabled = not entry.is_enabled()
+			if not chosen.has(picker):
+				chosen[picker] = -1
 			if entry.is_ticked():
 				for index: int in picker.item_count:
 					if picker.get_item_text(index) == entry.label:
-						picker.select(index)
+						chosen[picker] = index
 		elif control is BaseButton and entry.kind == MenuRegistry.Kind.RADIO:
 			(control as BaseButton).set_pressed_no_signal(entry.is_ticked())
 			(control as BaseButton).disabled = not entry.is_enabled()
@@ -544,6 +574,9 @@ func refresh() -> void:
 		var shown: Row = rows.get(id)
 		if shown != null and is_instance_valid(shown) and shown.cell.is_ancestor_of(control):
 			shown.set_enabled(entry.is_enabled())
+	for picker: OptionButton in chosen:
+		if picker.selected != chosen[picker]:
+			picker.select(chosen[picker])
 	for id: StringName in row_notes:
 		var line: Label = row_notes[id]
 		var noted: MenuRegistry.Entry = registry.find(id)

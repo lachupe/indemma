@@ -102,6 +102,7 @@ static func played_files() -> PackedStringArray:
 static func prepared(result: Dictionary, book: ZoneBook) -> Dictionary:
 	var catalogue: MapCatalogue = result["catalogue"]
 	var registry: LandmarkRegistry = result["landmarks"]
+	HouseKitRoofs.read_ahead()
 	result["places"] = place_candidates(catalogue, registry)
 	result["prepared_for"] = layout_mark(catalogue)
 	if catalogue.layout == null:
@@ -143,7 +144,6 @@ static func warm_groups(method: String) -> PackedStringArray:
 
 func begin_warmup() -> void:
 	if warmup.get_parent() == null:
-		warmup.materials_provider = WarmMaterials.of
 		ports.ui.add_node(warmup)
 	warmup.adopt_device()
 	warmup.raise_chunk()

@@ -10,11 +10,13 @@ import struct
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import texture_imports as rule  # noqa: E402
 
+FLOOR_CODE = 'const F := "res://assets/murals/floor.jpg"\n'
 ROOMS_CODE = ('const A := "res://assets/floors/stone.jpg"\nconst B := "res://assets/murals/%s.jpg"\n'
               'const C := "res://assets/ui/button.png"\nconst D := "res://assets/rock/rock_normals.png"\n')
 HUD_CODE = 'const L := "res://assets/brand/logo.png"\n'
@@ -146,6 +148,28 @@ class Rule(unittest.TestCase):
         self.assertEqual(once, {p: p.read_text() for p in self.root.rglob("*.import")})
         sys.argv = ["texture_imports.py", "check", "--root=%s" % self.root]
         self.assertEqual(rule.main(), 0)
+
+    def test_a_wall_painting_imports_lossy_and_keeps_every_other_line(self):
+        self.make("murals/oak.jpg", 9, 1)
+        self.make("murals/oak_rock.png", 10, 1)
+        before = self.text("murals/oak.jpg")
+        self.assertEqual({p.name for p, _, _ in rule.scan(self.root)[0]} & {"oak.jpg", "oak_rock.png"}, {"oak.jpg", "oak_rock.png"})
+        with unittest.mock.patch.object(sys, "argv", ["texture_imports.py", "fix", "--root=%s" % self.root]):
+            rule.main()
+        after = self.text("murals/oak.jpg")
+        self.assertEqual({key: rule.setting(after, key) for key, _ in rule.LOSSY}, dict(rule.LOSSY))
+        self.assertEqual(set(before.splitlines()) - set(after.splitlines()), {"compress/mode=0"})
+        self.assertFalse([p for p, _, _ in rule.scan(self.root)[0] if p.parent.name == "murals"])
+
+    def test_a_floor_the_code_names_in_the_paintings_folder_keeps_the_rule_of_the_3d_code(self):
+        self.make("murals/floor.jpg", 11, 1)
+        code = self.root.parent / "src/runtime/rooms/floors.gd"
+        code.parent.mkdir(parents=True)
+        code.write_text(FLOOR_CODE)
+        with unittest.mock.patch.object(sys, "argv", ["texture_imports.py", "fix", "--root=%s" % self.root]):
+            rule.main()
+        self.assertEqual(rule.setting(self.text("murals/floor.jpg"), "compress/mode"), "2")
+        self.assertEqual(rule.scan(self.root)[0], [])
 
     def test_compress_pictures_writes_a_missing_import(self):
         (self.root / "props/Crate_Image_2.jpg.import").unlink()

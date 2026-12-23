@@ -85,15 +85,16 @@ vec4 top_two() {
 	return vec4(float(a), float(b), w[a], w[b]);
 }
 
-vec4 stone_read(vec3 q, vec3 w, float layer) {
-	return texture(stone_maps, vec3(q.zy / ROCK_TILE, layer)) * w.x + texture(stone_maps, vec3(q.xz / ROCK_TILE, layer)) * w.y
-		+ texture(stone_maps, vec3(q.xy / ROCK_TILE, layer)) * w.z;
+vec4 stone_read(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
+	return textureGrad(stone_maps, vec3(q.zy / ROCK_TILE, layer), qx.zy / ROCK_TILE, qy.zy / ROCK_TILE) * w.x
+		+ textureGrad(stone_maps, vec3(q.xz / ROCK_TILE, layer), qx.xz / ROCK_TILE, qy.xz / ROCK_TILE) * w.y
+		+ textureGrad(stone_maps, vec3(q.xy / ROCK_TILE, layer), qx.xy / ROCK_TILE, qy.xy / ROCK_TILE) * w.z;
 }
 
-vec3 stone_tilt(vec3 q, vec3 w, float layer) {
-	vec2 nx = texture(stone_normals, vec3(q.zy / ROCK_TILE, layer)).rg * 2.0 - 1.0;
-	vec2 ny = texture(stone_normals, vec3(q.xz / ROCK_TILE, layer)).rg * 2.0 - 1.0;
-	vec2 nz = texture(stone_normals, vec3(q.xy / ROCK_TILE, layer)).rg * 2.0 - 1.0;
+vec3 stone_tilt(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
+	vec2 nx = textureGrad(stone_normals, vec3(q.zy / ROCK_TILE, layer), qx.zy / ROCK_TILE, qy.zy / ROCK_TILE).rg * 2.0 - 1.0;
+	vec2 ny = textureGrad(stone_normals, vec3(q.xz / ROCK_TILE, layer), qx.xz / ROCK_TILE, qy.xz / ROCK_TILE).rg * 2.0 - 1.0;
+	vec2 nz = textureGrad(stone_normals, vec3(q.xy / ROCK_TILE, layer), qx.xy / ROCK_TILE, qy.xy / ROCK_TILE).rg * 2.0 - 1.0;
 	return vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z;
 }
 
@@ -157,16 +158,18 @@ void fragment() {
 		vec3 rock_world = rock_parallax_layer(world, rock_normal, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, ROCK_RELIEF * stone_relief(two.x), vec2(1.0, 0.0), false,
 			ground_fine ? rock_parallax_share(rock_away) : 0.0, ground_fine ? rock_parallax_steps(rock_away) : 0);
 		vec3 w = triplanar_weights(rock_normal);
-		vec4 read = stone_read(rock_world, w, two.x);
+		vec3 rock_x = dFdx(rock_world);
+		vec3 rock_y = dFdy(rock_world);
+		vec4 read = stone_read(rock_world, rock_x, rock_y, w, two.x);
 		vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, two.x), 12.0).rgb;
-		vec3 tilt = stone_tilt(rock_world, w, two.x);
+		vec3 tilt = stone_tilt(rock_world, rock_x, rock_y, w, two.x);
 		float own = step(0.001, stone_own(two.x));
 		if (share < 0.995) {
-			vec4 other = stone_read(rock_world, w, two.y);
+			vec4 other = stone_read(rock_world, rock_x, rock_y, w, two.y);
 			float k = smoothstep(-STONE_MEET, STONE_MEET, (other.a + (1.0 - share)) - (read.a + share));
 			read = mix(read, other, k);
 			mean = mix(mean, textureLod(stone_maps, vec3(0.5, 0.5, two.y), 12.0).rgb, k);
-			tilt = mix(tilt, stone_tilt(rock_world, w, two.y), k);
+			tilt = mix(tilt, stone_tilt(rock_world, rock_x, rock_y, w, two.y), k);
 			own = mix(own, step(0.001, stone_own(two.y)), k);
 		}
 		float light = dot(read.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
@@ -175,31 +178,50 @@ void fragment() {
 		albedo = mix(albedo, read.rgb * max(stone_own(two.x), stone_own(two.y)), own);
 		albedo *= mix(1.0, mix(ROCK_HOLLOW, ROCK_CREST, smoothstep(0.12, 0.58, read.a)), ground_fine ? rock_parallax_share(rock_away) : 0.0);
 		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP * mix(stone_relief(two.y), stone_relief(two.x), share));
+		vec3 stain = rock_world * STAIN_SCALE;
+		float n = 0.0;
+		if (surface_dirt_crystal.x != 0.0 || surface_overlays.z != 0.0 || surface_overlays.w != 0.0) {
+			n = detail_noise(stain);
+		}
+		float spot = 0.0;
+		if (surface_overlays.z != 0.0) {
+			spot = detail_noise(stain * 3.1);
+		}
+		float streak = 0.0;
+		if (surface_overlays.w != 0.0) {
+			streak = detail_noise(vec3(rock_world.x * 2.3, rock_world.y * 0.25, rock_world.z * 2.3));
+		}
+		float glint = 0.0;
+		vec3 facet = bent;
+		if (surface_dirt_crystal.y != 0.0) {
+			glint = detail_noise(rock_world * CRYSTAL_SCALE * 0.5);
+			facet = crystal_facet(rock_world);
+		}
 		float moss = surface_overlays.y * smoothstep(0.45, 0.8, 0.55 * bent.y + 0.6 * (1.0 - read.a) + 0.25 * light);
 		albedo = mix(albedo, MOSS * (0.7 + 0.6 * light), moss * 0.85);
 		wet *= 1.0 - moss;
-		float n = detail_noise(rock_world * STAIN_SCALE);
 		float hollow = 1.0 - read.a;
 		float dirt = surface_dirt_crystal.x * smoothstep(0.25, 0.75, 0.55 * hollow + 0.45 * n + 0.35 * surface_dirt_crystal.x);
 		albedo = mix(albedo, DIRT * (0.8 + 0.4 * light), dirt * 0.8);
 		float organic = surface_overlays.z;
 		float slime = organic * smoothstep(0.5, 0.8, 0.6 * hollow + 0.5 * n);
-		float fungus = organic * smoothstep(0.72, 0.9, detail_noise(rock_world * STAIN_SCALE * 3.1) + 0.3 * read.a - 0.15);
+		float fungus = organic * smoothstep(0.72, 0.9, spot + 0.3 * read.a - 0.15);
 		albedo = mix(albedo, SLIME, slime * 0.85);
 		albedo = mix(albedo, FUNGUS * (0.8 + 0.4 * light), fungus * 0.8);
-		float streak = detail_noise(vec3(rock_world.x * 2.3, rock_world.y * 0.25, rock_world.z * 2.3));
 		float crust = surface_overlays.w * smoothstep(0.55, 0.8, mix(streak, n, clamp(bent.y, 0.0, 1.0)) + 0.2 * read.a);
 		albedo = mix(albedo, CRUST * (0.7 + 0.6 * light), crust * 0.75);
-		crystal = surface_dirt_crystal.y * (1.0 - dirt) * smoothstep(0.58, 0.8, detail_noise(rock_world * CRYSTAL_SCALE * 0.5) + 0.3 * hollow);
+		crystal = surface_dirt_crystal.y * (1.0 - dirt) * smoothstep(0.58, 0.8, glint + 0.3 * hollow);
 		albedo = mix(albedo, CRYSTAL * (0.8 + 0.5 * light), crystal * 0.8);
-		bent = normalize(mix(bent, crystal_facet(rock_world), crystal * 0.7));
+		bent = normalize(mix(bent, facet, crystal * 0.7));
 		smooth_share = mix(stone_smooth(two.y), stone_smooth(two.x), share);
 		wet = max(wet * (1.0 - dirt * 0.5), slime * 0.7);
 		bent = normalize(mix(bent, rock_normal, dirt * 0.6));
 		NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
+	} else {
+		albedo = surface_detail(albedo, world, face, eye);
 	}
 	albedo *= mix(1.0, WET_DARK, wet);
-	ALBEDO = to_output(dusting(surface_detail(albedo, world, face, eye), world, face));
+	ALBEDO = to_output(dusting(albedo, world, face));
 	ROUGHNESS = mix(mix(mix(0.94, SMOOTH_ROUGH, smooth_share), WET_ROUGH, wet), CRYSTAL_ROUGH, crystal);
 	SPECULAR = mix(mix(mix(0.12, SMOOTH_SPECULAR, smooth_share), 0.35, wet), CRYSTAL_SPECULAR, crystal);
 }

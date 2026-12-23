@@ -226,10 +226,10 @@ def states(records):
 
 
 def input_files(map_path=None):
-    from bake.surface import road_surfaces
+    """The files record() reads whole. The materials' columns it takes (road_surfaces.load_materials()) join its kept entry as its run reads them."""
     from bake.surface import cover_stage
     from bake.shared import paths as store_paths
-    return [map_path or store_paths.map_path(), cover_stage.READINGS, road_surfaces.MATERIALS, WORDS]
+    return [map_path or store_paths.map_path(), cover_stage.READINGS, WORDS]
 
 
 @code_ran.memo(key=lambda map_path=None, say=None: os.path.realpath(input_files(map_path)[0]))

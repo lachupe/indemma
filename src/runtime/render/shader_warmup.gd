@@ -75,8 +75,6 @@ const WALK: String = "user://warm_walk.json"
 ## Where the stage stands: far under and far beside everything a window draws, so that no camera of the game sees it
 ## and the rooms are not in its sun's shadow passes.
 const STAGE_AT := Vector3(-90000.0, -3000.0, -90000.0)
-## How long the load is held for the set, and the first view for its rooms, at the most (ms): past it the rest
-## compiles when first seen, as without the pass.
 const SET_CAP_MS: int = 300000
 const VIEW_CAP_MS: int = 120000
 ## A pass is cold (cold_by()) where no stamp of a pass gone through exists for this device (a first start, a new
@@ -145,8 +143,6 @@ const SPRITE_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_sid
 	"alpha_cut", "alpha_antialiasing_mode", "texture_filter", "transparent"]
 const PALETTE: String = "res://src/runtime/world/shaders/palette.gdshader"
 const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdshader"
-const SHADER_FOLDER: String = WarmMaterials.FOLDER
-const SHADER_FOLDERS: PackedStringArray = WarmMaterials.FOLDERS
 const SENTINEL_FRAMES: int = 120
 ## The pipeline cache's chunk on an Intel adapter while a start lasts (default_chunk()): what the round of 2026-10-07
 ## ran with. ANV's pipelines are about 0.4 MB each and the cache 135 to 168 MB there.
@@ -183,7 +179,6 @@ const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the 
 	Stage.HOLD: "the first view's rooms being built", Stage.OPEN: "showing the first view",
 	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown"}
 
-var materials_provider: Callable = Callable()
 var record_all: bool = false
 ## `--warm-trace`: the pass says what each long frame followed.
 var trace: bool = false
@@ -210,7 +205,7 @@ var stamp_stale: bool = false
 var shipped_path: String = SHIPPED
 var needs: Dictionary = {}
 var features_on: PackedStringArray = []
-var shader_paths: Callable = WarmMaterials.shader_paths
+var shader_paths: Callable = ShaderCatalogue.spatial
 var dropped: int = 0
 var _heavy_made: Dictionary[String, bool] = {}
 ## The modes (the header), as the command line gives them (_init()) over the adapter's defaults (adopt_device()); a
@@ -235,6 +230,7 @@ var stage: Stage = Stage.OFF
 var kinds: Array[Dictionary] = []
 var shipped_count: int = 0
 var unheld: int = 0
+var play: WarmPlayCount = WarmPlayCount.new()
 ## How the pass went, for the log's line and the tests: the kinds to show, kinds shown, kinds that could not be
 ## made, the frames it ran, the longest of them (ms), the most of one frame its own script took (usec), the pipelines asked for meanwhile.
 var total: int = 0
@@ -279,7 +275,6 @@ var _skeleton: Skeleton3D = null
 var _skin: Skin = null
 ## What is still to be made: the materials' ids, then the kinds.
 var _kick: Array[String] = []
-var _kicked: Array[String] = []
 var _queue: Array[Dictionary] = []
 ## The batch on the stage, hidden, whose pipelines are being compiled, and the one before it, being shown; how many
 ## the next step makes, and the next shows; whether the last frame showed any, and until when none are shown.
@@ -305,6 +300,8 @@ var _materials: Dictionary[String, Material] = {}
 var _held: Array[Resource] = []
 var _meshes: Dictionary[String, Mesh] = {}
 var _started_ms: int = 0
+var _moved_ms: int = 0
+var _moved_mark: Vector2i = Vector2i.ZERO
 var _made: int = 0
 var _pipelines0: int = 0
 var _last_usec: int = 0
@@ -327,6 +324,7 @@ var steps: int = 0
 var step_lines: PackedStringArray = []
 ## Pass.PLAIN: the piece shown in the frame just drawn.
 var _plain_piece: Node3D = null
+var _unfade: Array[Node3D] = []
 var _released_frames: int = -1
 var _released_ms: int = 0
 var _counted: Dictionary[String, int] = {}
@@ -354,24 +352,14 @@ var _kept_looked_ms: int = 0
 var _dirty_since_ms: int = -1
 var _building: bool = false
 
-## Whether this run warms the shaders up here: `--warm-up=on` or `=off` after `--` decides; otherwise the stored
-## setting of Game > Graphics… where it is on or off (decided()); otherwise default_on()
-## for this renderer and this adapter (see the header). Never headless, where nothing is drawn, nor on Compatibility.
 static func wanted() -> bool:
 	if DisplayServer.get_name() == "headless" or RenderPath.srgb_output():
 		return false
-	return decided(forced_by(OS.get_cmdline_user_args()), GraphicsSettings.live_warm_up(),
-		default_on(RenderPath.method(), RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()))
+	return default_on(RenderPath.method(), RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()) \
+		and decided(forced_by(OS.get_cmdline_user_args()), GraphicsSettings.live_warm_up())
 
-## Whether the warm-up runs, from the command line's word `forced` ("on", "off", "" for none), the stored setting
-## `setting` (Game > Graphics…: "auto", "on", "off"; GraphicsSettings) and the renderer's and adapter's default
-## (default_on()): the command line wins, then a setting other than auto, then the default.
-static func decided(forced: String, setting: String, default: bool) -> bool:
-	if forced in ["on", "off"]:
-		return forced == "on"
-	if setting in ["on", "off"]:
-		return setting == "on"
-	return default
+static func decided(forced: String, setting: String) -> bool:
+	return warm_up_word(forced, setting) == "on"
 
 ## What the command line says of the warm-up: "on", "off", or "" where it says nothing (the first that names it).
 static func forced_by(arguments: PackedStringArray) -> String:
@@ -421,11 +409,7 @@ static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.
 	return modes
 
 static func warm_up_word(forced_word: String, setting: String = GraphicsSettings.live_warm_up()) -> String:
-	if not forced_word.is_empty():
-		return forced_word
-	if setting in ["on", "off"]:
-		return setting
-	return "default"
+	return forced_word if not forced_word.is_empty() else setting
 
 static func skip_line(forced_word: String, setting: String = GraphicsSettings.live_warm_up()) -> String:
 	return "Shader warm-up: skipped (warm-up=%s)." % warm_up_word(forced_word, setting)
@@ -939,6 +923,9 @@ func note(kind: Dictionary) -> bool:
 	FrameBudget.tally(&"unheld_kinds", unheld)
 	return true
 
+func count_play(rose: Dictionary[String, int], frame_ms: float) -> PackedStringArray:
+	return play.count_rise(rose, WarmPlayCount.explained_by(stage != Stage.OFF), frame_ms, FrameBudget.long_frame_usec())
+
 func save_walk() -> void:
 	if _dirty_since_ms < 0 or walk_path.is_empty():
 		return
@@ -971,7 +958,7 @@ func begin(force: bool = false) -> void:
 	features_on = FeatureGroups.live_chosen()
 	report_shader("start", "%s %s device=%s groups=%s" % [graphics_context(), flags(), sentinel_key, ",".join(feature_groups)])
 	_enter_pass()
-	var parts: Array = pick(drawn_kinds(), needs, features_on)
+	var parts: Array = pick(drawn_kinds(), needs, features_on, RenderingServer.get_rendering_device() != null)
 	_queue = parts[0]
 	dropped = int(parts[1])
 	total = _queue.size()
@@ -988,6 +975,7 @@ func begin(force: bool = false) -> void:
 	_pipelines0 = pipelines_all()
 	_wait_frames = 0
 	stage = Stage.PUMP
+	add_child(WarmFirst.build(RenderPath.method() == "mobile"))
 	var stamps: Dictionary = read_stamps(stamp_path)
 	_stamped = not sentinel_key.is_empty() and stamps.has(sentinel_key)
 	var saved: Dictionary = TypedRead.dict_of(stamps[sentinel_key]) if _stamped else {}
@@ -1019,10 +1007,11 @@ func _begin_warm() -> void:
 	else:
 		stage = Stage.AWAIT_VIEW
 
-static func pick(drawable: Array[Dictionary], table: Dictionary, given: PackedStringArray) -> Array:
+static func pick(drawable: Array[Dictionary], table: Dictionary, given: PackedStringArray, device: bool) -> Array:
 	var wanted: Array[Dictionary] = []
 	for kind: Dictionary in drawable:
-		if feature_on(need_of(kind, table), given):
+		var need: Dictionary = need_of(kind, table)
+		if feature_on(need, given) and (device or not bool(need.get("device", false))):
 			wanted.append(kind)
 	return [by_cost(wanted, table), drawable.size() - wanted.size()]
 
@@ -1088,7 +1077,7 @@ func _make_view() -> void:
 	_building = true
 	_view = SubViewport.new()
 	_view.name = "WarmView"
-	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128))
+	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128), _view.scaling_3d_scale)
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var camera := Camera3D.new()
@@ -1122,8 +1111,6 @@ func _plain_place() -> Transform3D:
 	var at: Vector3 = camera.project_position(get_viewport().get_visible_rect().size * 0.5, camera.near + PLAIN_AHEAD)
 	return Transform3D(camera.global_basis.orthonormalized().scaled(Vector3.ONE * PLAIN_SCALE), at)
 
-## Frees the pass's own view and stage at once, before this frame is drawn (the modes that take them down early;
-## _close() lets them go as the frame ends).
 func _free_view() -> void:
 	_building = true
 	_batch.clear()
@@ -1146,9 +1133,11 @@ func holding_load() -> bool:
 ## The view is being opened (the frame that builds the window's first rooms): on a cold start the root's 3D goes off
 ## until they are compiled (see the header), or with Hold.HIDDEN its camera sees nothing of them; with Hold.NONE, and
 ## after the plain pass, it opens as after a warm one. `viewport` is the root's.
-func view_opening(viewport: Viewport) -> void:
+func view_opening(viewport: Viewport, device: bool = RenderingServer.get_rendering_device() != null) -> void:
 	report_shader("view_open", "stage=%s cold=%s" % [Stage.keys()[stage], cold])
 	_view_opened = true
+	if not begun and stage == Stage.OFF and device:
+		play.start()
 	if stage != Stage.AWAIT_VIEW:
 		return
 	if cold and not let_in_pressed and viewport != null and hold != Hold.NONE and pass_mode == Pass.BACKGROUND:
@@ -1233,6 +1222,7 @@ func _released() -> void:
 	report_shader("view_shown", "shown=%d of %d capped=%s warm_start=%s" % [shown, total, capped, warm_start])
 	for counter: String in COUNTERS:
 		_counted[counter] = RenderingServer.get_rendering_info(COUNTERS[counter])
+	play.start()
 
 func _after_release(frame_ms: float) -> void:
 	_released_frames += 1
@@ -1293,6 +1283,8 @@ func process_frame_work(_delta: float) -> void:
 	_last_usec = began
 	_frame += 1
 	_examine()
+	if play.running:
+		count_play(play.read(), frame_ms)
 	if seal.running():
 		_tick_seal()
 	if _released_frames >= 0:
@@ -1320,14 +1312,21 @@ func process_frame_work(_delta: float) -> void:
 		_mask()
 		worst_script_usec = maxi(worst_script_usec, Time.get_ticks_usec() - began)
 
+func stalled(now: int, mark: Vector2i) -> bool:
+	if mark != _moved_mark or _moved_ms < _started_ms:
+		_moved_mark = mark
+		_moved_ms = now
+	return now - _moved_ms > SET_CAP_MS
+
 func _advance(frame_ms: float) -> void:
 	var now: int = Time.get_ticks_msec()
-	if not set_done and now - _started_ms > SET_CAP_MS:
+	if not set_done and stalled(now, Vector2i(shown, pipelines_all())):
 		capped = true
 		_kick.clear()
 		_queue.clear()
 		_end_set()
 		return
+	WarmMaterials.unfade(_unfade)
 	match stage:
 		Stage.PUMP:
 			# The view, two frames after the pass began (the program's first frame is long by itself), then two empty
@@ -1346,10 +1345,7 @@ func _advance(frame_ms: float) -> void:
 			for index: int in range(mini(_step, _kick.size())):
 				var id: String = _kick.pop_front()
 				_make_material(id)
-				_kicked.append(id)
 			if _kick.is_empty():
-				_provided(_kicked)
-				_kicked = []
 				_mark(Stage.ATTACH, 1, true)
 		Stage.MARK:
 			if let_in_pressed and _after_mark == Stage.OPEN:
@@ -1398,8 +1394,6 @@ func _advance(frame_ms: float) -> void:
 					break
 			_mark(Stage.REVEAL, 2, _queue.is_empty())
 		Stage.REVEAL:
-			# The batch before the one just bound: its pipelines were asked for a whole batch earlier. A frame that was
-			# long after pieces were shown waited for theirs all the same: the next ones wait a while, and come singly.
 			if _showed and frame_ms > SLOW_MS:
 				_show = 1
 				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
@@ -1414,6 +1408,7 @@ func _advance(frame_ms: float) -> void:
 				report_kind("show", piece.get_meta(&"warm_kind"), shown + 1)
 				_note_shown(piece.get_meta(&"warm_kind"))
 				piece.visible = true
+				_unfade.append(piece)
 				shown += 1
 				_showed = true
 			if _showed:
@@ -1431,14 +1426,14 @@ func _advance(frame_ms: float) -> void:
 					_end_set()
 		Stage.PLAIN:
 			if _plain_piece != null:
-				_plain_piece.visible = false
-				_plain_piece = null
+				if not WarmMaterials.compile_only(_plain_piece as GeometryInstance3D, true):
+					_plain_piece.visible = false
+					_plain_piece = null
 			elif _queue.is_empty():
 				_end_set()
 			else:
 				var kind: Dictionary = _queue.pop_front()
 				_make_material(str(kind["m"]))
-				_provided([str(kind["m"])])
 				_stage_root.global_transform = _plain_place()
 				_plain_piece = _make_piece(kind)
 				if _plain_piece != null:
@@ -1848,35 +1843,13 @@ func _make_material(id: String) -> void:
 	if _materials.has(id):
 		return
 	report_shader("material", "pass=%s id=%s" % ["tail" if tail else "start", id], id)
-	if id.begins_with(STD):
-		var plain: BaseMaterial3D = plain_from(id)
-		if plain != null:
-			MaterialLibrary.keep(plain)
-			_held.append(plain)
-			_materials[id] = plain
-	elif id.begins_with("res://"):
-		var shader := load(id) as Shader if ResourceLoader.exists(id) else null
-		if shader != null and shader.get_mode() == Shader.MODE_SPATIAL:
-			shader.get_rid()
-			_held.append(shader)
+	var made: Material = WarmMaterials.material_of(id)
+	if made is ShaderMaterial:
+		(made as ShaderMaterial).shader.get_rid()
+	if made != null:
+		_held.append(made)
+		_materials[id] = made
 	_piece = _short(id)
-
-func _provided(ids: Array[String]) -> void:
-	if not materials_provider.is_valid():
-		return
-	var asked: Array[String] = []
-	for id: String in ids:
-		if not _materials.has(id) and id.begins_with("res://"):
-			asked.append(id)
-	if asked.is_empty():
-		return
-	for entry: Variant in materials_provider.call(asked):
-		var material := entry as ShaderMaterial
-		if material != null:
-			var id: String = id_of(material)
-			if not id.is_empty() and not _materials.has(id):
-				_materials[id] = material
-				_held.append(material)
 
 func _heavy_first(kind: Dictionary) -> bool:
 	var id: String = str(kind["m"])
@@ -1884,7 +1857,6 @@ func _heavy_first(kind: Dictionary) -> bool:
 		return false
 	_heavy_made[id] = true
 	_make_material(id)
-	_provided([id])
 	_step_name = "one heavy shader alone"
 	_mark(Stage.ATTACH, 1, true)
 	return true
@@ -1899,7 +1871,6 @@ static func _short(id: String) -> String:
 		return "shader made in code"
 	return id.get_file().get_basename()
 
-## Puts a kind on the stage, hidden: null where it cannot be made (counted in `skipped`).
 func _make_piece(kind: Dictionary) -> Node3D:
 	report_kind("bind", kind, _made + 1)
 	var id: String = str(kind["m"])
@@ -1924,6 +1895,7 @@ func _make_piece(kind: Dictionary) -> Node3D:
 		skipped += 1
 		return null
 	piece.visible = false
+	WarmMaterials.compile_only(piece as GeometryInstance3D)
 	piece.set_meta(&"warm_kind", kind)
 	if piece.get_parent() == null:
 		_stage_root.add_child(piece)

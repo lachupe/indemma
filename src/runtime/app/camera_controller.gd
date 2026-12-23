@@ -86,6 +86,7 @@ func rock_between(body: Vector3, from: Vector3, to: Vector3) -> float:
 ## stays on after the camera took the line over.
 var _cut: float = 0.0
 var _cut_hold: float = 0.0
+var _cut_at: Vector3 = Vector3.ZERO
 ## How long the cut stays after the camera keeps the line itself, and how fast it opens and closes, a second.
 ## The cut held on whatever the camera keeps: for a picture of it (the capture console's #cam cut on).
 var cut_forced: bool = false
@@ -97,6 +98,7 @@ const CUT_RATE: float = 5.0
 ## while it does not -- panned or drawn off the body, the body under the land, the lift still on its way. Opened and
 ## closed over a fifth of a second, and held a quarter of one after the camera took over, so a crest does not blink.
 func land_cut(body: Vector3, delta: float) -> float:
+	_cut_at = body
 	if ports.body.first_person():
 		_cut = 0.0
 		_cut_hold = 0.0
@@ -107,6 +109,13 @@ func land_cut(body: Vector3, delta: float) -> float:
 		_cut_hold = CUT_HOLD
 	_cut = move_toward(_cut, 1.0 if _cut_hold > 0.0 else 0.0, CUT_RATE * delta)
 	return _cut
+
+func land_cut_at_rest() -> bool:
+	if ports.body.first_person():
+		return _cut == 0.0
+	if ports.body.rig.keeps(_cut_at) and not cut_forced:
+		return _cut_hold == 0.0 and _cut == 0.0
+	return _cut == 1.0
 
 ## Where the land's cut along the line of sight starts for a body with its feet at `feet`: the feet, and in third person
 ## the figure's middle (SightCone.MIDDLE), its low line's own start (ThirdPersonCamera.CUT_UNDER).
@@ -379,6 +388,7 @@ func set_high_framing(which: StringName) -> void:
 	var chosen: StringName = high_framing_in(which)
 	high_framing = chosen
 	_poses[HIGH_VIEW] = high_preset()
+	ports.body.travel_zoom.forget_choice()
 	if mode() == HIGH_VIEW or (mode() == THIRD_PERSON and _covered):
 		put_view(_poses[HIGH_VIEW])
 	ports.ui.remember_settings()
@@ -404,6 +414,8 @@ func first_person_view() -> void:
 func set_view_mode(which: StringName, as_made: bool = false) -> void:
 	if not which in ORDER:
 		return
+	if as_made and which == HIGH_VIEW:
+		ports.body.travel_zoom.forget_choice()
 	var from: StringName = mode()
 	if from != which and from != FIRST_PERSON and _pose_shown and not (_covered and from == THIRD_PERSON):
 		_poses[from] = shown_pose()
@@ -572,7 +584,6 @@ func saved_view() -> Dictionary:
 		poses[String(which)] = [snappedf(_poses[which].x, 0.001), snappedf(_poses[which].y, 0.01)]
 	return poses
 
-## Takes the tilts and zooms a profile kept (saved_view()); what is missing or unreadable is left as made.
 func restore_view(saved: Variant) -> void:
 	_poses = PRESETS.duplicate()
 	if not saved is Dictionary:
@@ -580,9 +591,9 @@ func restore_view(saved: Variant) -> void:
 	var kept_poses: Dictionary = saved
 	for which: StringName in PRESETS:
 		var pose: Array = TypedRead.arr_of(kept_poses.get(String(which)))
-		if pose.size() == 2:
+		if pose.size() == 2 and is_finite(TypedRead.num_of(pose[1])):
 			var tilt: float = clampf(TypedRead.num_of(pose[0]), least_tilt(which, false), OrbitRig.PITCH_MOST)
-			var size: float = clampf(TypedRead.num_of(pose[1]), closest_zoom(which), 400.0)
+			var size: float = maxf(TypedRead.num_of(pose[1]), closest_zoom(which))
 			_poses[which] = Vector2(tilt, size)
 
 func nearby_view() -> void:
@@ -685,25 +696,17 @@ func view_scale() -> float:
 ## The room and frame the pace's bounds were last worked out for (TravelZoom.place_extent()).
 var _bounds_for: String = ""
 
-## Takes the map camera out while the character is on the move and back in when it stops, while
-## the camera follows it. A zoom somebody else set -- the wheel, a view -- is the player's own and
-## becomes the base the pace works from.
-##
-## A fight is the exception. The combat camera eases in when one starts and back out when it is
-## over, and none of the sizes it shows is the player's choice: taken for one, each frame of its
-## ease would become the base, divided by however far out the pace had the camera, and a fight
-## begun on the move would leave the camera closed in on the character afterwards. So the pace
-## leaves the camera alone from the fight's start until its ease back has had time to finish.
-## Both work from the player's own zoom, the base: the combat camera frames the fight no wider
-## than it and eases back to it, and the pace there was before the fight is dropped at its start.
-## Both used to keep the size the pace had the camera at instead, and a fight begun on the move
-## ended with the camera easing out to that size, and only then, as the pace let go, back in. A
-## camera back at the base afterwards is where the pace takes up again. A camera anywhere else
-## was zoomed or panned by the player during the fight, and the combat camera left it where they
-## put it: that size is theirs, and the pace starts over from it. The base is shown closer in a
-## smaller room (view_scale()), and so is the size a fight is framed within and eased back to
-## (player_zoom()): it was the base itself, and in a miniature at half size a fight zoomed out to
-## the combat camera's closest, eased out to the base afterwards and then snapped back in.
+func set_resting_zoom(shown: float) -> void:
+	var nearest: float = closest_zoom(THIRD_PERSON if ports.body.rig.third else HIGH_VIEW)
+	ports.body.set_zoom_base(maxf(shown / maxf(view_scale(), 0.001), nearest))
+
+func take_wheel(shown: float) -> void:
+	var zoom: TravelZoom = ports.body.travel_zoom
+	if mode() != THIRD_PERSON and zoom.turned(shown, _zoom_shown, ports.body.zoom_base() * view_scale(), Time.get_ticks_msec()):
+		return
+	set_resting_zoom(shown / zoom.scale)
+	zoom.scale = shown / maxf(ports.body.zoom_base() * view_scale(), 0.001)
+
 func pace_zoom(delta: float) -> void:
 	keep_view(delta)
 	follow_regime()
@@ -712,7 +715,6 @@ func pace_zoom(delta: float) -> void:
 	keep_overview()
 	if ports.body.combat_camera.framing:
 		if _fight_size < 0.0:
-			# The fight's middle is followed from where the view looks now, not from the character.
 			ports.body.rig.fold_look()
 			ports.body.travel_zoom.reset()
 			_fight_size = ports.body.zoom_base() * view_scale()
@@ -723,33 +725,26 @@ func pace_zoom(delta: float) -> void:
 	if _fight_size >= 0.0:
 		if not is_equal_approx(ports.body.rig.camera.size, _fight_size):
 			ports.body.travel_zoom.reset()
-			ports.body.set_zoom_base(ports.body.rig.camera.size / maxf(view_scale(), 0.001))
+			set_resting_zoom(ports.body.rig.camera.size)
 		_zoom_shown = ports.body.rig.camera.size
 		_fight_size = -1.0
 	if not ports.body.rig.follow_enabled or ports.body_view.current.is_empty():
 		_zoom_shown = ports.body.rig.camera.size
-		# A view that does not follow looks where it was put; the pace starts afresh once it does.
 		ports.body.travel_zoom.weight = 0.0
 		ports.body.rig.pace_weight = 0.0
 		return
-	if _zoom_shown < 0.0 or not is_equal_approx(ports.body.rig.camera.size, _zoom_shown):
-		ports.body.set_zoom_base(ports.body.rig.camera.size / maxf(ports.body.travel_zoom.scale * view_scale(), 0.001))
 	var screen: Vector2 = ports.ui.hud.screen if ports.ui.hud.screen.x > 0.0 else ports.ui.viewport().get_visible_rect().size
 	ports.body.travel_zoom.set_view(screen, ports.ui.hud.free_rect, ports.body.rig.yaw, ports.body.rig.pitch)
 	ports.body.travel_zoom.room_scale = view_scale()
-	# In a place drawn apart -- an instance, a miniature drawn smaller -- the pace frames no more than the place.
 	var place_key: String = "%s|%s" % [ports.body_view.current, ports.map.window().active_frame]
 	if place_key != _bounds_for:
 		_bounds_for = place_key
 		ports.body.travel_zoom.bounds = TravelZoom.place_extent(ports.map.window(), ports.body_view.current)
-		# Under rock (Moria, a cave) the pace goes out less far (TravelZoom.ROCK_MAX_SIZE).
 		ports.body.travel_zoom.under_rock = TravelZoom.rock_place(ports.map.window(), ports.body_view.current)
-	# Third person walks far less than the high view: out to twice the closest zoom at the most, and not at all from there on;
-	# less again, or not at all, as the Walking camera setting says.
+	if _zoom_shown < 0.0 or not is_equal_approx(ports.body.rig.camera.size, _zoom_shown):
+		take_wheel(ports.body.rig.camera.size)
 	ports.body.travel_zoom.most_size = third_walk_most(ports.body.zoom_base(), walk_camera) if mode() == THIRD_PERSON else INF
-	# In a smaller room -- a miniature's -- the camera closes in as far as the room is smaller (its scale).
 	var size: float = minf(ports.body.travel_zoom.advance(delta, ports.body.zoom_base() * view_scale(), Time.get_ticks_msec()), ports.body.rig.max_zoom)
-	# The view settles on the ground the steps covered while the pace has the camera out.
 	ports.body.rig.pace_look = ports.body.travel_zoom.look
 	ports.body.rig.pace_weight = ports.body.travel_zoom.weight
 	if not is_equal_approx(size, ports.body.rig.camera.size):
@@ -799,7 +794,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 	# chose, and steps taken looking out of the character's eyes do not zoom the map afterwards. That
 	# zoom as the room shows it (view_scale()): the base itself stood the camera at the full-size zoom in
 	# a miniature, which it jumped in from on the first frame back on the map.
-	if on and ports.body.rig.follow_enabled and ports.body.travel_zoom.scale > 1.0:
+	if on and ports.body.rig.follow_enabled and not is_equal_approx(ports.body.travel_zoom.scale, 1.0):
 		ports.body.rig.camera.size = ports.body.zoom_base() * view_scale()
 	ports.body.travel_zoom.reset()
 	ports.body.rig.pace_weight = 0.0
@@ -868,11 +863,6 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 			ports.body.set_facing(fps_forward())
 		ports.session.occupants.relay_view(ports.body.facing(), walker.crowd_look(), on)
 	ports.ui.remember_settings()
-
-## Opens the minimap up large over the world, or puts it back in its corner (M, Map > Large map).
-## The keys still play while it is open: the map follows each step.
-func toggle_large_map() -> void:
-	set_large_map(not ports.ui.hud.map_large)
 
 ## Opens or closes the large map. It is dragged and clicked, so it needs the pointer, which looking
 ## (out of the character's eyes, or third person turned by the mouse) has taken: opening it lets the pointer go, and

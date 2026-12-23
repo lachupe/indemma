@@ -10,6 +10,8 @@ class Part:
 	var mesh: Mesh
 	var look: Material
 	var small: float = -1.0
+	var handed: bool = false
+	var place: Transform3D = Transform3D.IDENTITY
 
 class Prefab:
 	extends RefCounted
@@ -29,6 +31,8 @@ var _reads: Dictionary[String, int] = {}
 var preparing: bool = false
 var made: int = 0
 var made_late: int = 0
+var tops_made: int = 0
+var tops_late: int = 0
 var laid: int = 0
 var folded: int = 0
 var pieces_folded: int = 0
@@ -82,6 +86,11 @@ func shape(view: RoomObjectView, base: String, make: Callable) -> void:
 		swap(view, prefab)
 	folded += 1
 
+func note_tops() -> void:
+	tops_made += 1
+	if not preparing:
+		tops_late += 1
+
 func size() -> int:
 	return _prefabs.size()
 
@@ -93,6 +102,8 @@ func _keyed(base: String, view: RoomObjectView, reads: int) -> String:
 		key += "|t%d" % view.turn
 	if reads & RoomObjectView.READ_OPENINGS:
 		key += "|o%s" % str(view.openings)
+	if reads & RoomObjectView.READ_MODEL:
+		key += "|m%d" % int(view.model != null)
 	return key
 
 func lay(view: RoomObjectView, prefab: Prefab) -> void:
@@ -102,7 +113,7 @@ func lay(view: RoomObjectView, prefab: Prefab) -> void:
 	for key: StringName in prefab.meta:
 		view.set_meta(key, prefab.meta[key])
 	for part: Part in prefab.parts:
-		view.add_child(_drawn(part))
+		view.add_child(_drawn(part, view))
 
 func swap(view: RoomObjectView, prefab: Prefab) -> void:
 	var pieces: Array = []
@@ -112,7 +123,7 @@ func swap(view: RoomObjectView, prefab: Prefab) -> void:
 		node.get_parent().remove_child(node)
 		node.free()
 	for part: Part in prefab.parts:
-		view.add_child(_drawn(part))
+		view.add_child(_drawn(part, view))
 
 func fold(view: RoomObjectView) -> Prefab:
 	var prefab := Prefab.new()
@@ -125,6 +136,13 @@ func fold(view: RoomObjectView) -> Prefab:
 	for entry: Array in pieces:
 		var piece: MeshInstance3D = entry[0]
 		var place: Transform3D = entry[1]
+		if piece.has_meta(RoomObjectView.HANDED_MODEL):
+			var handed := Part.new()
+			handed.handed = true
+			handed.place = place
+			prefab.parts.append(handed)
+			parts_made += 1
+			continue
 		var component: Vector3 = piece.get_meta(RoomObjectView.COMPONENT_SIZE, Vector3.ZERO)
 		var bounds: AABB = place * (AABB(Vector3.ZERO, component) if piece.has_meta(RoomObjectView.COMPONENT_SIZE) else piece.get_aabb())
 		var across: float = maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
@@ -161,13 +179,14 @@ func fold(view: RoomObjectView) -> Prefab:
 	for key: StringName in view.get_meta_list():
 		prefab.meta[key] = view.get_meta(key)
 	for part: Part in prefab.parts:
-		view.add_child(_drawn(part))
+		view.add_child(_drawn(part, view))
 	return prefab
 
-func _drawn(part: Part) -> MeshInstance3D:
+func _drawn(part: Part, view: RoomObjectView) -> MeshInstance3D:
 	var drawn := MeshInstance3D.new()
 	drawn.name = PART
-	drawn.mesh = part.mesh
+	drawn.mesh = view.model if part.handed else part.mesh
+	drawn.transform = part.place
 	drawn.material_override = part.look
 	if part.small >= 0.0:
 		drawn.set_meta(RoomObjectView.COMPONENT_SIZE, Vector3.ONE * part.small)
@@ -275,7 +294,7 @@ static func _plain(node: Node, kind: String) -> bool:
 	if node.get_class() != kind or node.get_script() != null:
 		return false
 	for key: StringName in node.get_meta_list():
-		if key != RoomObjectView.COMPONENT_SIZE:
+		if key != RoomObjectView.COMPONENT_SIZE and key != RoomObjectView.HANDED_MODEL:
 			return false
 	var spot := node as Node3D
 	return spot.visible and not spot.top_level and spot.get_groups().is_empty() and spot.scene_file_path.is_empty() \
@@ -294,7 +313,8 @@ static func _piece(node: Node) -> bool:
 			or piece.visibility_range_begin != 0.0 or piece.visibility_range_end != 0.0 or piece.extra_cull_margin != 0.0 \
 			or piece.lod_bias != 1.0 or piece.ignore_occlusion_culling:
 		return false
-	if not KitLoad.paths_of(shape).is_empty() or not GpuReadback.source_path(shape).is_empty() or not GpuReadback.at_hand(shape):
+	if not piece.has_meta(RoomObjectView.HANDED_MODEL) and (not KitLoad.paths_of(shape).is_empty()
+			or not GpuReadback.source_path(shape).is_empty() or not GpuReadback.at_hand(shape)):
 		return false
 	for surface: int in shape.get_surface_count():
 		if piece.get_surface_override_material(surface) != null:
@@ -304,7 +324,7 @@ static func _piece(node: Node) -> bool:
 	return shape.get_surface_count() > 0
 
 func counts() -> Dictionary:
-	return {"prefabs": size(), "made": made, "made_late": made_late, "laid": laid, "folded": folded, "pieces_folded": pieces_folded,
+	return {"prefabs": size(), "made": made, "made_late": made_late, "tops_made": tops_made, "tops_late": tops_late, "laid": laid, "folded": folded, "pieces_folded": pieces_folded,
 		"parts": parts_made, "mb": snappedf(bytes / 1048576.0, 0.01), "whole": _wholes()}
 
 func reads_variety(base: String) -> bool:

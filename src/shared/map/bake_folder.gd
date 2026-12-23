@@ -1,14 +1,6 @@
 class_name BakeFolder
 extends RefCounted
 
-# A bake is one folder (BAKE.1 of the 2026-10-28 review; docs/tasks/optimize/PLAN.md, R1): every file of the world bake --
-# world.json, the images and documents it names, heights.json, ledges.json, massifs.json, sea_mask.json -- is read from
-# folder(), the trial bake's (MUME_WORLD_FINE) or data/world, never some from one and some from the other. A trial folder is
-# a complete bake (tools/world_bake.py --out writes every file; bake/release.sh --out
-# makes one); one that lacks a file loads without it, it never borrows data/world's. This is the one resolver of the folder,
-# the one reader of world.json and heights.json, and the one reader of the bake's environment overrides
-# (tests/architecture_smoke.gd, kind `bake_read`; tests/bake_folder_smoke.gd holds the readers to the folder).
-#
 # The environment overrides, registered here alone (ENVIRONMENT says what each does):
 #   MUME_WORLD_FINE=DIR   a trial bake's folder: every bake file is read from DIR instead of data/world (DIR without a world.json
 #                         is no bake: the surface does not load). the quick gate's trial sets it.
@@ -26,12 +18,11 @@ extends RefCounted
 const DATA: String = "res://data/world"
 const WORLD: String = "world.json"
 const HEIGHTS: String = "heights.json"
-const LEDGES: String = "ledges.json"
 const MASSIFS: String = "massifs.json"
 const SEA_MASK: String = "sea_mask.json"
 const SIDE_BANKS: String = "side_banks.json"
 ## The bake's files the loader names itself, not through world.json's `file`s (the lint's names besides world.json's own).
-const NAMED: Array[String] = [WORLD, HEIGHTS, LEDGES, MASSIFS, SEA_MASK]
+const NAMED: Array[String] = [WORLD, HEIGHTS, MASSIFS, SEA_MASK]
 
 const CAVE_SHELL: String = "cave_shell.bin"
 const ROOM_TILES: String = "room_tiles.bin"

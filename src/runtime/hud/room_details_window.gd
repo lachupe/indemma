@@ -12,7 +12,7 @@ extends PanelContainer
 # and the saved contents; a value that is only MMapper's own, or a standing rule's, says nothing under itself, while
 # a hand edit or an overlay layer still names itself; every field carries a tooltip that says what it means, its
 # units where it has any, how Indemma uses it and which override decides what is shown. The developer's part is
-# behind the same Game > Developer switch as before, and a useful addition (the room's cell in our frame, after
+# behind the developer options' switch, and a useful addition (the room's cell in our frame, after
 # MMapper's) stands beside the field it belongs to, in the accent colour. Copy and JSON keep every row, source and
 # why; the prose is selectable.
 #
@@ -52,15 +52,13 @@ const SHORT_SECTIONS: PackedStringArray = ["Room", "Nature", "Features & service
 ## and services below, Pin easy to find, Copy formats grouped, Drawn/Missing and the developer data kept within reach"):
 ## the sections that stand in columns right under the exits, before the rest of the short fields.
 const PEOPLE_SECTIONS: PackedStringArray = ["Who is here", "Features & services"]
-## The sections kept within reach but folded until opened (fold()): what the room draws and misses.
-const FOLDED_SECTIONS: PackedStringArray = ["Drawn here"]
 ## The Copy menu's items, by id.
 const COPY_TEXT: int = 0
 const COPY_JSON: int = 1
 ## The developer's part's fold, open to begin with.
 const DEVELOPER_FOLD: String = "for developers"
 const DEV_SHORT_SECTIONS: PackedStringArray = ["Where", "Placement", "Height", "Props", "Live"]
-## FIX.454 (decided by Fable 2026-11-12, user asleep): with the Developer menu off the window shows no file name, id,
+## FIX.454 (decided by Fable 2026-11-12, user asleep): with the developer options off the window shows no file name, id,
 ## package name or internal word: these general sections stand in the developer's part, these rows are left out, a row
 ## says nothing of where its value came from, and an exit names its room without the map's number. The map id the card
 ## shows stays.
@@ -166,8 +164,6 @@ var footer := VBoxContainer.new()
 var developer: bool = false
 ## Whether the window keeps its room while the card moves on.
 var pinned: bool = false
-## Which folded parts are open, by their title ("Drawn here", and DEVELOPER_FOLD, open to begin with), kept while the
-## window lives.
 var open_folds: Dictionary[String, bool] = {DEVELOPER_FOLD: true}
 var dossier: Dictionary = {}
 var art_lightbox: PanelContainer = null
@@ -383,7 +379,7 @@ static func without_numbers(value: String) -> String:
 			at = value.find(" (", at + 2)
 	return value
 
-## The sections a player reads with the Developer menu off (FIX.454): no developer section, no DEVELOPER_SECTIONS or
+## The sections a player reads with the developer options off (FIX.454): no developer section, no DEVELOPER_SECTIONS or
 ## DEVELOPER_ROWS, no source or why, and no map number after an exit's room.
 static func player_sections(sections: Array) -> Array:
 	var kept: Array = []
@@ -466,10 +462,7 @@ func write() -> void:
 		var named: String = str(section.get("title", ""))
 		if named == "Description" or named == "Exits":
 			continue
-		if named in FOLDED_SECTIONS:
-			groups.add_child(fold(named, _prose_group(section), fold_words(section)))
-		else:
-			groups.add_child(_prose_group(section, named == "Note"))
+		groups.add_child(_prose_group(section, named == "Note"))
 
 func _hero_banner(art: Dictionary) -> Control:
 	var card := PanelContainer.new()
@@ -602,16 +595,6 @@ func fold(named: String, content: Control, words: String = "", rule: bool = fals
 
 static func fold_head(label: String, words: String, open: bool) -> String:
 	return ("▾ " if open else "▸ ") + label + ("" if words.is_empty() else "   " + words)
-
-## What a folded section's head says: its rows' counts ("Drawn 3 · Missing 1").
-static func fold_words(section: Dictionary) -> String:
-	var said: PackedStringArray = []
-	for row: Variant in section.get("rows", []):
-		if row is Dictionary:
-			var value: String = str((row as Dictionary).get("value", ""))
-			if not value.is_empty():
-				said.append("%s %d" % [str((row as Dictionary).get("label", "")), value.split(" · ").size()])
-	return " · ".join(said)
 
 ## The short-field sections in columns, each section whole in one column (FEAT.27): the sections are read down each
 ## column in their order, and each goes into the emptiest column, so the columns come out even. `extras` gives words

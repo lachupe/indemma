@@ -6,6 +6,9 @@ const DETAIL_PIECE: float = 0.4
 const READ_VARIETY: int = 1
 const READ_TURN: int = 2
 const READ_OPENINGS: int = 4
+const READ_MODEL: int = 8
+const HANDED_MODEL: StringName = &"handed_model"
+const KIND_MODELS: Dictionary[String, String] = {"trade_sign": SignKit.TRADE_MODEL, "warning": SignKit.WARNING_MODEL}
 
 var shape_kind: String
 var appearance: String
@@ -26,7 +29,10 @@ var variety: int = 0:
 		read |= READ_VARIETY
 		return variety
 var shapes: ShapeLibrary = MaterialLibrary.shapes()
-var model: Mesh
+var model: Mesh:
+	get:
+		read |= READ_MODEL
+		return model
 const COBWEB_HEIGHT: float = 1.6
 const COBWEB_TOP: float = 2.6
 
@@ -66,7 +72,7 @@ func sphere(point: Vector3, radius: float, surface: Material) -> MeshInstance3D:
 
 static func warm_drawn() -> Array[Dictionary]:
 	var kinds: Dictionary[String, bool] = {}
-	named_in(PropNames.RULES.data, kinds)
+	named_in(PropNames.kind_rows(), kinds)
 	return built(kinds)
 
 static func built(kinds: Dictionary[String, bool]) -> Array[Dictionary]:
@@ -156,6 +162,8 @@ func build(kind: String, variant: String = "") -> void:
 			SignKit.fingerpost(self, variety)
 		"trade_sign":
 			SignKit.trade_sign(self, variant)
+		"warning":
+			SignKit.warning_board(self, variant)
 		"barrel":
 			cylinder(Vector3(0, 0.48, 0), 0.38, 0.96, wood)
 			for height: float in [0.18, 0.78]:
@@ -671,9 +679,7 @@ func stand_model(height: float, at: Vector3 = Vector3.ZERO, tint: Color = Color.
 		for i: int in model.get_surface_count():
 			var own := model.surface_get_material(i) as StandardMaterial3D
 			if own != null:
-				var tinted := own.duplicate() as StandardMaterial3D
-				tinted.albedo_color = own.albedo_color * tint
-				drawn.set_surface_override_material(i, tinted)
+				drawn.set_surface_override_material(i, MaterialLibrary.darkened(own, tint))
 	add_child(drawn)
 	return drawn
 

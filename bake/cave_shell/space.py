@@ -5,9 +5,7 @@ them: you see it and cannot go there, since only exits walk. Order of who decide
 `ceiling_unseen`, the ceilings reading (data/overlays/readings_ceilings.json)."""
 from __future__ import annotations
 
-import json
-
-from bake.shared import keys
+from bake.shared import keyed_table, keys
 
 UNSEEN = "unseen"
 CEILING_LAYER = "data/overlays/readings_ceilings.json"
@@ -17,9 +15,12 @@ ACROSS = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
 NOT_REACHED = ("wall",)        # a side the words close: the cave stops at the room
 
 
-def read_rooms(path):
-    with open(path) as handle:
-        return json.load(handle).get("rooms", {})
+def read_ceilings():
+    return keyed_table.columns(keyed_table.load(CEILING_LAYER)["rooms"], "ceiling_unseen", "ceiling_rise")
+
+
+def read_envelopes():
+    return keyed_table.columns(keyed_table.load(ENVELOPE_LAYER)["rooms"], "ceiling_unseen", "envelope")
 
 
 def apply_ceiling(room, value):
@@ -48,8 +49,8 @@ def reach_of(room, envelope, place):
 
 def fill(place, names, pilot, ceilings=None, envelopes=None):
     """Sets each shell room's ceiling, unseen, hall and reach."""
-    ceilings = read_rooms(CEILING_LAYER) if ceilings is None else ceilings
-    envelopes = read_rooms(ENVELOPE_LAYER) if envelopes is None else envelopes
+    ceilings = read_ceilings() if ceilings is None else ceilings
+    envelopes = read_envelopes() if envelopes is None else envelopes
     hand = pilot.get("ceiling", {})
     held = {}
     for room in place.rooms.values():

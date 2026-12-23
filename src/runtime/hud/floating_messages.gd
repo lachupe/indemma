@@ -11,7 +11,6 @@ extends VBoxContainer
 # Fed by the explorer from MUME's XML markup (MMapper.Xml.Element, tag `tell`): the tells the player
 # receives -- the same element the Comms tab copies -- less the player's own ("You tell ..."). The
 # GMCP Comm.Channel.Text copy of the same speech is left to its stub, so a tell does not show twice.
-# Group talk has no tag of its own in the markup that has been seen; it waits for a live session.
 
 const HOLD_SECONDS: float = 12.0
 const FADE_SECONDS: float = 2.0
@@ -22,6 +21,7 @@ const TELL: StringName = &"title"
 
 ## The line -> seconds it has been shown.
 var ages: Dictionary = {}
+var reactions: Reactions = ReactionRules.shipped()
 
 func _init() -> void:
 	name = "FloatingMessages"
@@ -65,7 +65,13 @@ func speech(element: Dictionary) -> void:
 	var text: String = AnsiText.plain(XmlStream.text(element)).strip_edges()
 	if text.is_empty() or text.begins_with("You "):
 		return
-	add_marked(AnsiText.coloured(AnsiText.trim(XmlStream.text(element).replace("\r", ""))))
+	var answer: Reactions.Answer = reactions.answer(Reactions.GROUP_TELL_FLOATING if LastTeller.is_group_tell(text) else Reactions.TELL_FLOATING)
+	if answer.zone != Reactions.FLOAT:
+		return
+	if answer.colour.is_empty():
+		add_marked(AnsiText.coloured(AnsiText.trim(XmlStream.text(element).replace("\r", ""))))
+	else:
+		add(text, HudStyle.told(answer.colour, HudStyle.CLEAR))
 
 ## The lines' words, without their colours.
 func lines() -> PackedStringArray:

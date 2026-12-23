@@ -2,9 +2,9 @@ extends Node
 
 const LandBakePlan = preload("res://src/runtime/world/land_bake_plan.gd")
 const VARIANT_MATERIALS: Dictionary[String, ShaderMaterial] = {
-	"LAND_BAKE": preload("res://src/runtime/world/land_materials/world_terrain_bake.tres"),
-	"LAND_SAMPLED": preload("res://src/runtime/world/land_materials/world_terrain_sampled.tres"),
-	"LAND_SAMPLED LAND_LIT": preload("res://src/runtime/world/land_materials/world_terrain_sampled_lit.tres"),
+	"LAND_BAKE": preload("res://data/render/shader_materials/shared/world/shaders/world_terrain_bake.tres"),
+	"LAND_SAMPLED": preload("res://data/render/shader_materials/runtime/world/shaders/world_terrain_sampled.tres"),
+	"LAND_SAMPLED LAND_LIT": preload("res://data/render/shader_materials/runtime/world/shaders/world_terrain_sampled_lit.tres"),
 }
 const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
 const LEVEL_UNITS: Array[float] = [64.0, 192.0, 512.0]
@@ -157,8 +157,6 @@ static func way_out(catalogue: MapCatalogue, id: String, most: int = 4000) -> St
 static func frame(terrain: Node3D, hidden: bool) -> void:
 	if terrain.rings.is_empty():
 		return
-	var rollover: float = float(ProjectSettings.get_setting("rendering/limits/time/time_rollover_secs", 3600.0))
-	LandBind.clock(fmod(float(Time.get_ticks_msec()) * 0.001, rollover))
 	Prof.begin("terrain.ring0_cut")
 	terrain.ring0_cut_frame()
 	Prof.end("terrain.ring0_cut")
@@ -210,6 +208,7 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 	for index: int in range(materials.size()):
 		_slots.append(slots_for(LandRingsScript.inner_half(index)))
 	_ring_mesh = ring_mesh
+	LandBind.clock(float(LandTable.FAR_GLOBALS["land_clock"]))
 	pick_variants(GraphicsSettings.effective_land_light() == "natural")
 	ShaderWarmup.report_shader("land_warm", "%s variant LAND_BAKE" % ShaderWarmup.id_of(VARIANT_MATERIALS["LAND_BAKE"]), _bake_shader.resource_path)
 	_bake_shader.get_rid()
@@ -245,7 +244,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var piece := MeshInstance3D.new()
 	piece.mesh = LandBind.pass_quad(float(CHUNK), 2)
 	piece.material_override = VARIANT_MATERIALS["LAND_BAKE"]
-	return [{"piece": piece, "needs": {"heavy": true}}]
+	return [{"piece": piece, "needs": {"heavy": true, "device": true}}]
 
 func warmed() -> bool:
 	return not stopped and warm_stage >= 2 and not levels.is_empty() and levels.all(func(level: Level) -> bool:

@@ -58,6 +58,12 @@ class SurfaceRankTest(unittest.TestCase):
         self.assertEqual(sr.offset("land"), -sr.LAND_UNDER)
         self.assertGreater(sr.LAND_UNDER, max(-r * sr.STEP for _, r in sr.LAYERS if r is not None))
 
+    def test_a_foundation_lies_under_the_frame_land_and_the_floor(self):
+        foundation = sr.offset("foundation")
+        self.assertLessEqual(foundation, sr.offset("frame_land") - sr.STEP)
+        self.assertLess(foundation, 0.0)
+        self.assertEqual([name for name, rank in sr.LAYERS if rank == sr.RANKS["foundation"]], ["foundation"])
+
     def test_no_new_private_surface_offset(self):
         allow = json.loads(ALLOW.read_text(encoding="utf-8"))
         for key, reason in allow.items():

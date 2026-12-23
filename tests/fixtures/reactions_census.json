@@ -1,0 +1,601 @@
+{
+ "effects": {
+  "armour": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "toast"
+  },
+  "shield": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "toast"
+  },
+  "strength": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "bless": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "breath of briskness": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "sense life": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "shroud": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "detect magic": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "night vision": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "detect invisibility": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "detect evil": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "watch room": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "invisibility": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "shadow-veil": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "sanctuary": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "toast"
+  },
+  "protection from evil": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "battle glory": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "blood of sauron": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "orkish draught": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "potion": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "miruvor": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "antidote": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "growth": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "second wind": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "anger": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "shadow-link": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "spectral health": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "a pitch-black robe (pale tones)": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "a pure white robe (pale tones)": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "heightened senses": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "dark aura": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "haste": {
+   "got": "change",
+   "refreshed": "change",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "tiredness": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "haggardness": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "lethargy": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "depression": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "disorientation": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "disease": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "chill touch": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "smother": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "winded": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "torpor": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "heavy burden": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "faded senses": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "faded dark aura": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "haste recovery": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "poison": {
+   "got": "toast",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "blindness": {
+   "got": "toast",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "sleep": {
+   "got": "toast",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "paralysis": {
+   "got": "toast",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "entangled": {
+   "got": "toast",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "dreaming": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "blindfolded": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "wound": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "change",
+   "lost": "change"
+  },
+  "bleeding": {
+   "got": "toast",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "hunger": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "thirst": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "noquit": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "novoid": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "nosneak": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "panic": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "heal": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "change",
+   "lost": "none"
+  },
+  "mandos sleep": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "comfortable": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "very comfortable": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "blinded target": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "stored spell": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "follower": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
+  "death": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "level": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "experience": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "achievement": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  },
+  "secret": {
+   "got": "change",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "change"
+  }
+ },
+ "sounds": {
+  "blow.parry.block": "fight.block",
+  "blow.dodge": "fight.dodge",
+  "blow.hit.natural": "fight.hit.beast",
+  "blow.hit": "fight.hit.crush",
+  "blow.hit.crush": "fight.hit.crush",
+  "blow.hit.whip": "fight.hit.crush",
+  "blow.hit.natural.kick": "fight.hit.crush",
+  "blow.hit.natural.butt": "fight.hit.crush",
+  "blow.hit.natural.charge": "fight.hit.crush",
+  "blow.hit.natural.trample": "fight.hit.crush",
+  "blow.hard": "fight.hit.heavy",
+  "blow.hit.pierce": "fight.hit.pierce",
+  "blow.hit.stab": "fight.hit.pierce",
+  "blow.hit.missile": "fight.hit.pierce",
+  "blow.hit.slash": "fight.hit.slash",
+  "blow.hit.cleave": "fight.hit.slash",
+  "you.hurt": "fight.hurt",
+  "skill.bash": "skill.bash",
+  "skill.bash.dodged": "skill.bash_dodged",
+  "skill.backstab": "skill.backstab",
+  "skill.rescue": "skill.rescue",
+  "skill.flee": "skill.flee",
+  "skill.shoot": "skill.shoot_draw",
+  "skill.shoot.aim": "skill.shoot_draw",
+  "skill.shoot.nock": "skill.shoot_draw",
+  "skill.shoot.load": "skill.shoot_load",
+  "skill.use": "skill.use",
+  "skill.use.pick": "skill.pick",
+  "skill.use.hide": "skill.hide",
+  "skill.use.track": "skill.track",
+  "skill.use.butcher": "skill.cut",
+  "skill.use.scalp": "skill.cut",
+  "skill.use.drain": "skill.cut",
+  "skill.use.push": "skill.push",
+  "skill.use.corrupt": "skill.dark_rite",
+  "skill.use.corrupt.done": "skill.dark_rite",
+  "skill.use.focus": "skill.dark_rite",
+  "skill.use.corrupt.lightning": "skill.rite_lightning",
+  "skill.use.focus.light": "skill.rite_light",
+  "skill.use.focus.done": "skill.rite_light",
+  "you.cry": "voice.man.cry",
+  "you.scream": "voice.man.scream",
+  "you.cry.woman": "voice.woman.cry",
+  "you.scream.woman": "voice.woman.scream",
+  "you.cry.woman.shadow": "voice.woman_dark.cry",
+  "you.scream.woman.shadow": "voice.woman_dark.scream",
+  "blow.parry": "fight.parry",
+  "blow.swing.missile": "fight.shoot",
+  "blow.fly.missile": "fight.arrow.fly",
+  "blow.swing": "fight.swing",
+  "mob.idle.beast.wolf": "mob.wolf.idle",
+  "mob.idle.insect": "mob.insect.idle",
+  "mob.idle.orc": "mob.orc.idle",
+  "mob.notice.beast": "mob.beast.notice",
+  "mob.notice.insect": "mob.insect.notice",
+  "mob.notice.orc": "mob.orc.notice",
+  "mob.notice.undead": "mob.undead.notice",
+  "mob.attack.undead": "mob.undead.attack",
+  "mob.hurt.undead": "mob.undead.hurt",
+  "mob.death.undead": "mob.undead.death",
+  "mob.attack.beast": "mob.beast.attack",
+  "mob.hurt.beast": "mob.beast.hurt",
+  "mob.death.beast": "mob.beast.death",
+  "mob.attack.beast.wolf": "mob.wolf.attack",
+  "mob.hurt.beast.wolf": "mob.wolf.hurt",
+  "mob.death.beast.wolf": "mob.wolf.death",
+  "mob.attack.beast.bear": "mob.bear.attack",
+  "mob.attack.beast.boar": "mob.boar.attack",
+  "mob.attack.beast.rat": "mob.rat.attack",
+  "mob.hurt.beast.rat": "mob.rat.hurt",
+  "mob.death.beast.rat": "mob.rat.death",
+  "mob.attack.beast.bat": "mob.bat.attack",
+  "mob.attack.beast.bird": "mob.bird.attack",
+  "mob.attack.insect": "mob.insect.attack",
+  "mob.hurt.insect": "mob.insect.hurt",
+  "mob.death.insect": "mob.insect.death",
+  "mob.attack.orc": "mob.orc.attack",
+  "mob.hurt.orc": "mob.orc.hurt",
+  "mob.death.orc": "mob.orc.death",
+  "mob.attack.troll": "mob.troll.attack",
+  "mob.hurt.troll": "mob.troll.hurt",
+  "mob.death.troll": "mob.troll.death",
+  "mob.attack.person": "mob.person.attack",
+  "mob.hurt.person": "mob.person.hurt",
+  "mob.death.person": "mob.person.death",
+  "comm.gtell": "note.group_tell",
+  "comm.tell": "note.tell",
+  "blow.hard.shatter": "fight.hit.shatter",
+  "spell.group.light": "spell.light",
+  "spell.group.shadow": "spell.shadow",
+  "spell.group.fire": "spell.fire",
+  "spell.group.lightning": "spell.lightning",
+  "spell.group.frost": "spell.frost",
+  "spell.group.earth": "spell.earth",
+  "spell.group.force": "spell.force",
+  "spell.group.bane": "spell.bane",
+  "spell.group.mind": "spell.mind",
+  "spell.group.ward": "spell.ward",
+  "spell.group.mend": "spell.mend",
+  "spell.group.sight": "spell.sight",
+  "spell.group.travel": "spell.travel",
+  "spell.group.make": "spell.make",
+  "spell.group": "spell.other",
+  "spell.land": "spell.land.struck",
+  "spell.received": "spell.land.received",
+  "spell.named.bless": "spell.bless",
+  "spell.named.dispel_evil": "spell.dispel_evil",
+  "spell.named.black_breath": "spell.black_breath",
+  "spell.named.call_lightning": "spell.call_lightning",
+  "spell.named.raise_dead": "spell.raise_dead",
+  "cast.gather": "cast.plain",
+  "cast.gather.west": "cast.west",
+  "cast.gather.elven": "cast.elven",
+  "cast.gather.orc": "cast.orc",
+  "cast.gather.black": "cast.black",
+  "cast.gather.fell": "cast.fell",
+  "cast.fizzle": "cast.fizzle",
+  "cast.backfire": "cast.backfire",
+  "step.foot": "step.foot",
+  "step.foot.grass": "step.foot.grass",
+  "step.foot.stone": "step.foot.stone",
+  "step.foot.wood": "step.foot.wood",
+  "step.foot.leaves": "step.foot.leaves",
+  "step.foot.gravel": "step.foot.gravel",
+  "step.foot.wade": "step.wade",
+  "step.hoof.wade": "step.wade",
+  "step.swim": "step.swim",
+  "step.hoof": "step.hoof",
+  "ui.click": "ui.click",
+  "ui.click.toggle": "ui.toggle",
+  "ui.page": "ui.page",
+  "ui.open": "ui.open",
+  "ui.close": "ui.close",
+  "ui.alert": "ui.alert",
+  "item.take": "item.light",
+  "item.take.metal": "item.metal",
+  "item.take.cloth": "item.cloth",
+  "item.take.coins": "note.coins",
+  "item.drop": "item.light.drop",
+  "item.drop.metal": "item.metal.drop",
+  "item.drop.cloth": "item.cloth",
+  "item.drop.coins": "note.coins",
+  "item.wear": "item.dress",
+  "item.wear.metal": "item.mail",
+  "item.wield": "item.wield",
+  "item.sheathe": "item.sheathe",
+  "item.eat": "note.eat",
+  "item.drink": "note.drink",
+  "door.wood.open": "door.wood.open",
+  "door.wood.close": "door.wood.close",
+  "door.gate.open": "door.gate.open",
+  "door.stone": "door.stone",
+  "door.growth": "door.growth",
+  "door.cloth": "door.cloth",
+  "door.lock": "door.lock",
+  "sky.thunder": "weather.thunder",
+  "body.fall": "fight.fall"
+ }
+}

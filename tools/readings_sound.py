@@ -92,6 +92,8 @@ PLACE_KINDS = (
      ('quay', 'pier', 'dock', 'docks', 'wharf', 'harbour', 'harbor', 'jetty')),
     ('place.graveyard', {'graveyard', 'cemetery', 'burial_ground'}, ('graveyard', 'cemetery', 'churchyard')),
 )
+CITIES = frozenset({'bree', 'fornost', 'grey-havens', 'blue-mountains'})
+LIVED_IN = {'lived_in', 'thriving'}
 GUILD_WORDS = frozenset({'hall', 'guild', 'guildhall', 'training', 'academy', 'school', 'barracks', 'lodge'})
 FERRY_WORDS = frozenset({'water', 'landing', 'quay', 'dock', 'docks', 'pier', 'wharf', 'ferry',
                          'harbour', 'harbor', 'port', 'jetty', 'boathouse', 'slipway'})
@@ -203,15 +205,18 @@ def own_words(name):
     return set(words)
 
 
-def place_of(reading, flags=frozenset()):
+def place_of(reading, flags=frozenset(), area=''):
     kinds = {word(v) for k, v in rows(reading) if k == 'place.kind'}
     name = reading.get('name', '')
     all_named = set(re.findall(r"[a-z]+", name.lower()))
     named = own_words(name)
     state = {word(v) for k, v in rows(reading) if k == 'provenance.state'}
+    users = {word(v) for k, v in rows(reading) if k == 'provenance.used_by'}
     if all_named & LEFT or state & LEFT_STATES:
         return ''
     for sound, by_kind, by_name in PLACE_KINDS:
+        if sound == 'place.barracks' and not ((area in CITIES or 'dwarven' in users) and state & LIVED_IN):
+            continue
         if (kinds & by_kind or named & set(by_name)) and not (sound == 'place.den' and all_named & WEBBED):
             return sound
     if 'camp' in kinds and any(burning(prop) for prop in reading.get('props') or []):
@@ -372,7 +377,7 @@ def table(paths, groups=None, seed=None):
                 heard = points_of(reading)
                 if heard:
                     points[key] = heard
-                place = place_of(reading, flags.get(key, frozenset()))
+                place = place_of(reading, flags.get(key, frozenset()), os.path.basename(path).split('.')[0])
                 if place:
                     places[key] = place
     inputs = {'readings': READINGS, 'files': len(paths), 'sha256': digest.hexdigest(), 'rooms': len(rooms),
