@@ -50,8 +50,11 @@ import zlib
 from collections import Counter
 
 from bake.coarse_plan import plan_world as pw
+from bake.inputs.curtain_spec import WALL_KITS
+from bake.room_rules import wall_kits
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_kits as sk
+from bake.sockets import curtain_walls, gem_layout
 
 STONE, RUINED, PALISADE = "stone", "ruined", "palisade"
 LAID = (STONE, RUINED, PALISADE)
@@ -79,12 +82,14 @@ SLOT = 4.0
 MODULE_OVERLAP = 1.08
 from bake.shared.grid import ROOF_EAVE as EAVE  # noqa: E402
 from bake.shared import code_ran, gate_tower
+from bake.shared.grid import CITY_WALL_HEIGHT
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9}
 MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
           "ruin": ("props/meshy-urgent/Ruin_Wall_Run_Mannish", 4.0, 2.03, 0.49)}
 TOWER = ("props/meshy-urgent/Town_Wall_Corner_Tower", 9.0)
 GATEHOUSE = "props/meshy-mapedits-c/Tharbad_Gate_Tower"
 OUTSIDE_MOST = 1.3
+COURSE_LINE_TOL = 0.01
 RUIN_SHARE = 0.45
 LOOK = ["", -1.0, "", [1.0, 1.0, 1.0]]
 SHADE = 2
@@ -210,7 +215,8 @@ def towns(table, facts, town_edge):
         groups["land:%s/%s" % (areas.get(first, ""), first)] = ({r: moved.get(r) or [float(facts[r]["x"]), float(facts[r]["y"]), 1.0, 1.0, 0] for r in cluster}, ())
     for place in sorted(groups):
         rows, rings = groups[place]
-        sky = lambda r: str(rows[r][8]) if len(rows[r]) > 8 else "open"
+        def sky(r, rows=rows):
+            return str(rows[r][8]) if len(rows[r]) > 8 else "open"
         member = [r for r in rows if sky(r) != "underground" and (facts.get(r, {}).get("terrain") == CITY or sky(r) == "roofed")]
         open_city = [r for r in member if facts.get(r, {}).get("terrain") == CITY and sky(r) == "open"]
         names = [str((facts.get(r) or {}).get("name") or "") for r in rows]
@@ -318,8 +324,109 @@ def ringed(world, room):
 
 def is_ring_piece(p):
     """Whether piece `p` is one of the ring's (its modules, towers, gatehouse, a palisade's gate): not the room's own wall."""
-    files = [m[0] for m in MODULE.values()] + [TOWER[0], GATEHOUSE, "Palisade_Gate"]
+    files = [m[0] for m in MODULE.values()] + [TOWER[0], GATEHOUSE, "Palisade_Gate"] + kit_ring_files()
     return any(f in str(p.mesh) for f in files)
+
+
+KIT_PIECES = ("wall", "tower", "gate")
+_KIT_FILES = None
+
+
+def mesh_path(record):
+    path = str((record or {}).get("path") or "")
+    if path.startswith("res://assets/"):
+        path = path[len("res://assets/"):]
+    return path[:-4] if path.endswith(".glb") else path
+
+
+def curtain_records():
+    return gem_layout.pieces()
+
+
+def kit_ring_files():
+    global _KIT_FILES
+    if _KIT_FILES is None:
+        records = curtain_records()
+        files = set()
+        for kit in WALL_KITS.values():
+            for key in KIT_PIECES:
+                file = mesh_path(records.get(kit.get(key) or ""))
+                if file:
+                    files.add(file)
+        _KIT_FILES = sorted(files)
+    return _KIT_FILES
+
+
+def curtain_wall(spec):
+    """(file, length, tall, thick) of the ring wall of gem curtain `spec`, or None when its kit wall is the stone ring's own module."""
+    if not spec or not spec.get("kit"):
+        return None
+    kit = WALL_KITS.get(str(spec["kit"]))
+    records = curtain_records()
+    rec = records.get((kit or {}).get("wall") or "")
+    if not rec:
+        return None
+    file = mesh_path(rec)
+    if not file or file == MODULE[STONE][0]:
+        return None
+    k, length, thick = curtain_walls.wall_size(spec, records)
+    return (file, length, float(rec["height"]) * k, thick)
+
+
+def curtain_tower(spec):
+    if curtain_wall(spec) is None:
+        return None
+    kit = WALL_KITS.get(str(spec["kit"]))
+    records = curtain_records()
+    wall = records.get((kit or {}).get("wall") or "")
+    rec = records.get((kit or {}).get("tower") or "")
+    if not wall or not rec:
+        return None
+    file = mesh_path(rec)
+    if not file or file == TOWER[0]:
+        return None
+    k = float(spec.get("height", wall["height"])) / float(wall["height"])
+    return (file, float(spec.get("tower_height", float(rec["height"]) * k)))
+
+
+def curtain_gate(spec):
+    if curtain_wall(spec) is None:
+        return None
+    kit = WALL_KITS.get(str(spec["kit"]))
+    records = curtain_records()
+    rec = records.get((kit or {}).get("gate") or "")
+    file = mesh_path(rec)
+    if not rec or not file:
+        return None
+    scale = float(spec.get("gate_scale", 1.0))
+    return {"path": file, "width": float(rec["width"]) * scale, "height": float(rec["height"]) * scale,
+            "depth": float(rec.get("depth", rec["width"])) * scale}
+
+
+def palisade_gate_model():
+    model = wall_kits.ring_gates()["models"]["town"]
+    return {"path": mesh_path({"path": model["path"]}), "width": float(model["width"]), "height": float(model["height"]),
+            "depth": float(model["depth"])}
+
+
+def module_of(row, which):
+    if which == STONE and row.get("ring_wall"):
+        return row["ring_wall"]
+    return MODULE[which]
+
+
+def tower_of(row):
+    return row.get("tower_piece") or TOWER
+
+
+def gate_model_of(row, model=("", None)):
+    gate_model = model[1] if row["gate"] and model[0] == row["side"] else None
+    if row["gate"] and gate_model is None:
+        if row.get("pal_gate"):
+            gate_model = palisade_gate_model()
+        elif row.get("arch_gate") and row.get("kit_gate"):
+            gate_model = row["kit_gate"]
+    return gate_model
 
 
 def hand_open(hand, room, side, e):
@@ -331,6 +438,493 @@ def hand_open(hand, room, side, e):
     return "hand" if given and given[0] not in HAND_BUILT and e.get("kind") in NO_EXIT else ""
 
 
+def course_storey(world, rid):
+    row = (world.get("frame_rows") or {}).get(rid)
+    return row is None or int(row[4]) == 0
+
+
+def course_places(world):
+    courses = dict(world.get("ring_courses") or {})
+    if not courses:
+        return {}
+    ring = world.get("ring") or {}
+    places = set((ring.get("town") or {}).values()) | set((ring.get("places") or {}).keys())
+    return {place: course for place, course in courses.items() if place in places}
+
+
+def room_rect(world, rid):
+    room = (world.get("rooms") or {}).get(rid)
+    if room and room.get("rect"):
+        return tuple(room["rect"])
+    row = (world.get("frame_rows") or {}).get(rid)
+    if isinstance(row, (list, tuple)) and len(row) >= 4:
+        return (float(row[0]) + 0.5, float(row[1]) + 0.5, float(row[0]) + float(row[2]) + 0.5, float(row[1]) + float(row[3]) + 0.5)
+    return pw.drawn_rect(room) if room else None
+
+
+def stretch_lattice(world, e):
+    try:
+        st = pw.stretch_of(world.get("rooms") or {}, e)
+    except (KeyError, TypeError, ValueError):
+        st = None
+    if st is not None:
+        return st
+    for room, side in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b"))):
+        room_data = (world.get("rooms") or {}).get(room)
+        if room_data is not None and side in pw.SIDES:
+            p, q = pw.corners_of(room_data, side)
+            return min(p, q), max(p, q)
+    return None
+
+
+EPS = 1e-6
+
+
+def seg_rect(a, b, rect):
+    x0, y0, x1, y1 = rect
+    if abs(a[0] - b[0]) <= EPS:
+        x = a[0]
+        lo, hi = max(min(a[1], b[1]), y0 + EPS), min(max(a[1], b[1]), y1 - EPS)
+        return x0 + EPS < x < x1 - EPS and hi - lo > EPS
+    y = a[1]
+    lo, hi = max(min(a[0], b[0]), x0 + EPS), min(max(a[0], b[0]), x1 - EPS)
+    return y0 + EPS < y < y1 - EPS and hi - lo > EPS
+
+
+def seg_cross(a, b, c, d):
+    ah = abs(a[1] - b[1]) <= EPS
+    ch = abs(c[1] - d[1]) <= EPS
+    if ah == ch:
+        return False
+    if ah:
+        x, y = c[0], a[1]
+        return min(a[0], b[0]) + EPS < x < max(a[0], b[0]) - EPS and min(c[1], d[1]) + EPS < y < max(c[1], d[1]) - EPS
+    x, y = a[0], c[1]
+    return min(c[0], d[0]) + EPS < x < max(c[0], d[0]) - EPS and min(a[1], b[1]) + EPS < y < max(a[1], b[1]) - EPS
+
+
+def check_course(world, place, course, edges):
+    from bake.inputs import ring_course
+    why = ring_course.fault(course)
+    if why:
+        raise ValueError("ring_course %s: %s" % (place, why))
+    segs = [(ring_course.lattice(s["a"]), ring_course.lattice(s["b"])) for s in ring_course.segments(course)]
+    town = (world.get("ring") or {}).get("town") or {}
+    place_rooms = {rid for rid, p in town.items() if p == place}
+    for rid in sorted(place_rooms):
+        rect = room_rect(world, rid)
+        if rect and any(seg_rect(a, b, rect) for a, b in segs):
+            raise ValueError("ring_course %s crosses room %s" % (place, rid))
+    for room, cells in sorted((world.get("legend_homes") or {}).items()):
+        if place_rooms and room not in place_rooms and town.get(room) != place:
+            continue
+        for cx, cy in cells:
+            rect = (float(cx), float(cy), float(cx) + 1.0, float(cy) + 1.0)
+            if any(seg_rect(a, b, rect) for a, b in segs):
+                raise ValueError("ring_course %s crosses a home at %s,%s" % (place, cx, cy))
+    seen = set()
+    for e in list(edges or ()) + list(world.get("storey_edges") or ()):
+        if e.get("key") in seen or e.get("kind") not in WAY_KINDS:
+            continue
+        seen.add(e.get("key"))
+        if e.get("a") not in place_rooms and e.get("b") not in place_rooms:
+            continue
+        st = stretch_lattice(world, e)
+        if st is None:
+            continue
+        for a, b in segs:
+            if seg_cross(st[0], st[1], a, b):
+                raise ValueError("ring_course %s crosses way %s" % (place, e["key"]))
+
+
+def overlaps_line(a, b, c, d):
+    ah, ch = abs(a[1] - b[1]) <= EPS, abs(c[1] - d[1]) <= EPS
+    if ah != ch:
+        return False
+    if ah:
+        if abs(a[1] - c[1]) > COURSE_LINE_TOL:
+            return False
+        lo, hi = max(min(a[0], b[0]), min(c[0], d[0])), min(max(a[0], b[0]), max(c[0], d[0]))
+    else:
+        if abs(a[0] - c[0]) > COURSE_LINE_TOL:
+            return False
+        lo, hi = max(min(a[1], b[1]), min(c[1], d[1])), min(max(a[1], b[1]), max(c[1], d[1]))
+    return hi - lo > 0.05
+
+
+def course_way_edges(world, edges):
+    from bake.inputs import ring_course
+    courses = course_places(world)
+    if not courses:
+        return set()
+    town = (world.get("ring") or {}).get("town") or {}
+    out = set()
+    for e in edges or ():
+        if e.get("kind") not in WAY_KINDS:
+            continue
+        if not any(course_storey(world, r) for r in (e.get("a"), e.get("b")) if r):
+            continue
+        place = town.get(e.get("a")) or town.get(e.get("b"))
+        course = courses.get(place)
+        if course is None:
+            continue
+        st = stretch_lattice(world, e)
+        if st is None:
+            continue
+        for seg in ring_course.wall_segments(course):
+            if overlaps_line(st[0], st[1], ring_course.lattice(seg["a"]), ring_course.lattice(seg["b"])):
+                out.add(e["key"])
+                break
+    return out
+
+
+def course_open_ground(world, e):
+    from bake.inputs import ring_course
+    courses = course_places(world)
+    if not courses or e.get("kind") not in NO_EXIT or e.get("b"):
+        return False
+    room = (world.get("rooms") or {}).get(e.get("a"))
+    town = (world.get("ring") or {}).get("town") or {}
+    course = courses.get(town.get(e.get("a")))
+    if room is None or course is None or e.get("dir_a") not in pw.SIDES or not course_storey(world, e.get("a")):
+        return False
+    if (e.get("kit_a") or {}).get("roofed") or room.get("sky") == "roofed":
+        return False
+    st = stretch_lattice(world, e)
+    if st is None:
+        return False
+    mid = ((st[0][0] + st[1][0]) / 2.0, (st[0][1] + st[1][1]) / 2.0)
+    return ring_course.inside(ring_course.lattice_points(ring_course.outline(course)), mid[0], mid[1])
+
+
+def course_wall(spec, kind):
+    if kind == PALISADE:
+        return MODULE[PALISADE]
+    base = curtain_wall(spec) if spec else None
+    if base is None:
+        base = MODULE[STONE]
+    file, length, tall, thick = base
+    scale = CITY_WALL_HEIGHT / tall
+    return (file, length * scale, CITY_WALL_HEIGHT, thick * scale)
+
+
+def course_tower(spec):
+    if spec:
+        outer_wall = curtain_wall(spec)
+        outer_tower = curtain_tower(spec)
+        if outer_tower:
+            base_tall = outer_wall[2] if outer_wall else MODULE[STONE][2]
+            return (outer_tower[0], outer_tower[1] * (CITY_WALL_HEIGHT / base_tall))
+    file, tall = TOWER
+    return (file, tall * (CITY_WALL_HEIGHT / MODULE[STONE][2]))
+
+
+def way_stretch_world(P, world, e):
+    st = stretch_lattice(world, e)
+    if st is None:
+        return None
+    return P.plan_to_world(st[0]), P.plan_to_world(st[1])
+
+
+def line_overlap(g, a, b):
+    u1, v1 = g.uv(*a)
+    u2, v2 = g.uv(*b)
+    if abs(v1) > COURSE_LINE_TOL or abs(v2) > COURSE_LINE_TOL:
+        return None
+    lo, hi = max(0.0, min(u1, u2)), min(g.L, max(u1, u2))
+    return (lo, hi) if hi - lo > 0.05 else None
+
+
+def merge_spans(spans):
+    out = []
+    for a, b in sorted(spans):
+        if out and a <= out[-1][1] + 1e-6:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def free_spans(length, gaps):
+    out, at = [], 0.0
+    for a, b in merge_spans(gaps):
+        a, b = max(0.0, a), min(length, b)
+        if a - at > 0.05:
+            out.append((at, a))
+        at = max(at, b)
+    if length - at > 0.05:
+        out.append((at, length))
+    return out
+
+
+def course_gate_model(e, spec):
+    if (e.get("door") or {}).get("leaf") == "palisade_gate":
+        return palisade_gate_model()
+    if (e.get("portal") or {}).get("piece") == "gate" and spec:
+        return curtain_gate(spec)
+    return None
+
+
+def nearest_anchor(anchors, X, Y):
+    return min(anchors, key=lambda item: ((item[1] - X) ** 2 + (item[2] - Y) ** 2, item[0]))[0]
+
+
+def course_way_faces(world, e, place_rooms):
+    """The faces of way edge `e` whose room belongs to the town's frame, with the edge bake's per-face cover answer."""
+    key = e.get("edge") or e.get("key")
+    row = (world.get("way_sides") or {}).get(key) or {}
+    out = []
+    for face in (row.get("faces") or {}).values():
+        if str(face.get("room") or "") in place_rooms:
+            out.append((str(face.get("room") or ""), str(face.get("dir") or ""), bool(face.get("covered"))))
+    if out:
+        return out
+    disc = e.get("discovery") or {}
+    for f, room, side in (("a", e.get("a"), e.get("dir_a")),
+                          ("b", e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a") or "", ""))):
+        if str(room or "") in place_rooms:
+            out.append((str(room), str(side or ""), bool(disc.get("covered_" + f, disc.get("secret_" + f, disc.get("secret"))))))
+    return out
+
+
+def way_face_height(world, e, room, side):
+    key = e.get("edge") or e.get("key")
+    row = (world.get("way_sides") or {}).get(key) or {}
+    for face in (row.get("faces") or {}).values():
+        if str(face.get("room") or "") == str(room) and str(face.get("dir") or "") == str(side):
+            height = float((face.get("window") or {}).get("height") or 0.0)
+            if height > 0.0:
+                return height
+    height = float(((e.get("doorway") or {}).get("opening") or {}).get("height") or 0.0)
+    return height if height > 0.0 else 0.0
+
+
+def room_roofed(world, rid):
+    row = (world.get("frame_rows") or {}).get(rid)
+    if row is not None and len(row) > 8:
+        return str(row[8]) == "roofed"
+    return str(((world.get("rooms") or {}).get(rid) or {}).get("sky") or "") == "roofed"
+
+
+def course_shown_with(world, edges, place_rooms):
+    from collections import defaultdict
+    ring = world.get("ring") or {}
+    kinds, town, streets = ring.get("kind") or {}, ring.get("town") or {}, ring.get("open") or ()
+    beside = defaultdict(set)
+    for e in list(edges or ()) + list(world.get("storey_edges") or ()):
+        a, b = e.get("a"), e.get("b")
+        if a and b and a in place_rooms and b in place_rooms:
+            beside[a].add(b)
+            beside[b].add(a)
+    roofed = {rid for rid in place_rooms if room_roofed(world, rid)}
+
+    def shown_with(room):
+        walk, seen = [room], {room}
+        while walk:
+            nxt = []
+            for r in walk:
+                near = sorted(o for o in beside.get(r, ()) if o in kinds and o not in roofed and (o in world["rooms"] or o in streets))
+                if near:
+                    return near[0]
+                nxt += [o for o in sorted(beside.get(r, ())) if o not in seen and town.get(o) == town.get(room)]
+                seen.update(nxt)
+            walk = nxt
+        return room
+    return shown_with, roofed
+
+
+def tower_normals(course, pt, ring_course):
+    out = []
+    for seg in ring_course.wall_segments(course):
+        a, b = seg["a"], seg["b"]
+        if abs(a[1] - b[1]) <= ring_course.AXIS_EPS:
+            on = abs(pt[1] - a[1]) <= ring_course.AXIS_EPS and min(a[0], b[0]) - ring_course.AXIS_EPS <= pt[0] <= max(a[0], b[0]) + ring_course.AXIS_EPS
+        else:
+            on = abs(pt[0] - a[0]) <= ring_course.AXIS_EPS and min(a[1], b[1]) - ring_course.AXIS_EPS <= pt[1] <= max(a[1], b[1]) + ring_course.AXIS_EPS
+        if on:
+            normal = ring_course.outward(course, a, b)
+            if not any(abs(normal[0] - n[0]) + abs(normal[1] - n[1]) < 1e-6 for n in out):
+                out.append(normal)
+    return out
+
+
+def lay_course_ring(P, world, edges, ground, index, counts):
+    import numpy as np
+    from bake.inputs import ring_course
+    from bake.side_pieces import way_clear
+    courses = course_places(world)
+    if not courses:
+        return None
+    town = (world.get("ring") or {}).get("town") or {}
+    pieces, geos, plan_rows, apart = {}, {}, {}, {}
+    register()
+    for space, course in sorted(courses.items()):
+        place_rooms = sorted(rid for rid, p in town.items() if p == space and rid in world["rooms"] and course_storey(world, rid))
+        if not place_rooms:
+            continue
+        place_set = set(place_rooms)
+        spec = (world.get("gem_walls") or {}).get(space)
+        anchors = []
+        for rid in place_rooms:
+            rect = room_rect(world, rid)
+            if rect is None:
+                continue
+            cx, cy = P.plan_to_world(((rect[0] + rect[2]) / 2.0, (rect[1] + rect[3]) / 2.0))
+            anchors.append((rid, cx, cy))
+        if not anchors:
+            continue
+        shown_with, roofed = course_shown_with(world, edges, place_set)
+
+        def anchor_for(X, Y, anchors=anchors, shown_with=shown_with, roofed=roofed):
+            room = nearest_anchor(anchors, X, Y)
+            return shown_with(room) if room in roofed else room
+
+        all_edges = {}
+        for e in list(edges or ()) + list(world.get("storey_edges") or ()):
+            if e.get("key") not in all_edges and e.get("kind") in WAY_KINDS and (e.get("a") in place_set or e.get("b") in place_set):
+                all_edges[e["key"]] = e
+        runs, clear_ways = [], []
+        for seg in ring_course.wall_segments(course):
+            kind = seg["kind"]
+            file, module_len, tall, thick = course_wall(spec, kind)
+            register_file(file, thick)
+            a, b = ring_course.lattice(seg["a"]), ring_course.lattice(seg["b"])
+            p, q = P.plan_to_world(a), P.plan_to_world(b)
+            outward = ring_course.outward(course, seg["a"], seg["b"])
+            band = thick
+            run_geo = P.Geo("ring:course/%s#%d" % (space, len(runs)), p, q, outward, 0.0, band,
+                            P.sc.run_course("ring:course/%s#%d" % (space, len(runs)), 1, band))
+            ways = P.corridors_near(index, *P.box_of(run_geo))
+            clear_ways.extend(ways)
+            gaps, gates, closures, hidden_spans = [], [], [], []
+            for e in all_edges.values():
+                wst = way_stretch_world(P, world, e)
+                if wst is None:
+                    continue
+                ov = line_overlap(run_geo, wst[0], wst[1])
+                if ov is None:
+                    continue
+                faces = course_way_faces(world, e, place_set)
+                gate_model = course_gate_model(e, spec)
+                own = [w for w in ways if w.get("key") == e["key"] or w.get("key") == "%s:%s|" % (e.get("a"), e.get("dir_a"))]
+                at = (ov[0] + ov[1]) / 2.0
+                wide = float((gate_model or {}).get("width") or 0.0)
+                if not wide:
+                    cap = GATE[STONE if kind == STONE else PALISADE]
+                    way_w = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY)
+                    wide = min(cap, way_w + 2.0 * (SLOT * (MODULE_OVERLAP - 1.0) / 2.0 + GATE_EDGE))
+                lo, hi = max(0.0, at - wide / 2.0), min(run_geo.L, at + wide / 2.0)
+                if hi - lo < 0.1:
+                    continue
+                if any(covered for _room, _side, covered in faces):
+                    hidden_spans.append((lo, hi))
+                    continue
+                gaps.append((lo, hi))
+                edge_room = e.get("a") if e.get("a") in place_set else e.get("b")
+                edge_side = e.get("dir_a") if edge_room == e.get("a") else (e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a") or "", ""))
+                gate_ps = []
+                opening_h = tall
+                if gate_model and gate_model.get("path"):
+                    depth = float(gate_model["depth"])
+                    X, Y = run_geo.xy(at, depth / 2.0)
+                    foot = float(np.min(ground.at(*zip(*[run_geo.xy(at + t * wide, depth / 2.0) for t in (-0.4, 0.0, 0.4)], strict=False)))) - SINK
+                    sk.PROPS[str(gate_model["path"])] = round(depth / max(sk.box(str(gate_model["path"]))[1][2] - sk.box(str(gate_model["path"]))[0][2], 0.01), 4)
+                    gate_ps.append(place(P, run_geo, str(gate_model["path"]), "kit_door", X, Y, outward, (wide, float(gate_model["height"]), depth), foot))
+                    opening_h = min(tall, float(gate_model["height"]))
+                else:
+                    height = way_face_height(world, e, edge_room, edge_side)
+                    opening_h = min(tall, height) if height > 0.0 else tall
+                if opening_h > 0.01 and opening_h < tall - 0.01:
+                    X, Y = run_geo.xy(at, thick / 2.0)
+                    foot = float(np.min(ground.at(*zip(*[run_geo.xy(at + t * wide, thick / 2.0) for t in (-0.4, 0.0, 0.4)], strict=False)))) - SINK
+                    closures.append(place(P, run_geo, file, "kit_wall", X, Y, outward, (wide, tall - opening_h, thick), foot + opening_h, lifted=True))
+                row = {"room": edge_room, "side": edge_side or "", "kind": STONE if kind == STONE else PALISADE, "why": "", "gate": True,
+                       "into": False, "ruined": False, "roofed": False,
+                       "cut": None if gate_ps else {"width": round(wide, 2), "height": round(opening_h, 2), "shape": "open"}}
+                if (e.get("door") or {}).get("leaf") == "palisade_gate":
+                    row["pal_gate"] = True
+                if (e.get("portal") or {}).get("piece") == "gate":
+                    row["arch_gate"] = True
+                gates.append({"edge": e["key"], "row": row, "at": at, "pieces": gate_ps})
+            run_records = []
+            for u0, u1 in free_spans(run_geo.L, gaps):
+                length = u1 - u0
+                if length >= module_len:
+                    tiles = max(1, int(math.ceil(length / module_len - 1e-6)))
+                    step = (length - module_len) / (tiles - 1) if tiles > 1 else 0.0
+                    centers = [u0 + module_len / 2.0 + i * step for i in range(tiles)]
+                    along = module_len
+                else:
+                    centers, along = [u0 + length / 2.0], length
+                for u in centers:
+                    pts = [run_geo.xy(u + t * along, thick / 2.0) for t in (-0.45, -0.2, 0.0, 0.2, 0.45)]
+                    xs, ys = [pt[0] for pt in pts], [pt[1] for pt in pts]
+                    if np.count_nonzero(~np.isnan(ground.water_at(xs, ys))) >= 3:
+                        continue
+                    X, Y = run_geo.xy(u, thick / 2.0)
+                    foot = float(np.sort(np.asarray(ground.at(xs, ys), float))[1]) - SINK
+                    run_records.append((anchor_for(X, Y), place(P, run_geo, file, "kit_wall", X, Y, outward, (along, tall, thick), foot)))
+            for piece in closures:
+                run_records.append((anchor_for(piece.x, piece.y), piece))
+            for gate in gates:
+                for gp in gate["pieces"]:
+                    run_records.append((anchor_for(gp.x, gp.y), gp))
+            runs.append({"geo": run_geo, "p": p, "q": q, "out": outward, "band": band, "records": run_records, "gates": gates,
+                         "hidden": hidden_spans})
+            counts["ring_pieces"] += len(run_records)
+        tower_file, tower_tall = course_tower(spec)
+        sk.PROPS[tower_file] = 0.0
+        lo3, hi3 = sk.box(tower_file)
+        for pt in ring_course.tower_points(course):
+            base_x, base_y = P.plan_to_world(ring_course.lattice(pt))
+            run = min(runs, key=lambda r: min(((r["geo"].xy(0.0, 0.0)[0] - base_x) ** 2 + (r["geo"].xy(0.0, 0.0)[1] - base_y) ** 2),
+                                              ((r["geo"].xy(r["geo"].L, 0.0)[0] - base_x) ** 2 + (r["geo"].xy(r["geo"].L, 0.0)[1] - base_y) ** 2)))
+            g = run["geo"]
+            u, _ = g.uv(base_x, base_y)
+            if any(lo - 1e-6 <= u <= hi + 1e-6 for lo, hi in run["hidden"]):
+                continue
+            s = tower_tall / max(hi3[1] - lo3[1], 0.01)
+            size = [(h - l) * s for l, h in zip(lo3, hi3, strict=False)]
+            normals = tower_normals(course, pt, ring_course) or [run["out"]]
+            shift_x = shift_y = 0.0
+            for nx, ny in normals:
+                extent = size[0] / 2.0 * abs(nx * g.dx + ny * g.dy) + size[2] / 2.0 * abs(nx * g.nx + ny * g.ny)
+                shift_x += extent * nx
+                shift_y += extent * ny
+            X, Y = base_x + shift_x, base_y + shift_y
+            foot = float(ground.at([X], [Y])[0]) - SINK
+            piece = place(P, g, tower_file, "kit_post", X, Y, run["out"], size, foot)
+            ways = P.corridors_near(index, X - 8.0, Y - 8.0, X + 8.0, Y + 8.0)
+            clear_ways.extend(ways)
+            run["records"].append((anchor_for(X, Y), piece))
+            counts["ring_pieces"] += 1
+        kept = {id(p) for p in clear([p for run in runs for _, p in run["records"]], clear_ways, ground)}
+        key_counts = {}
+        for run in runs:
+            groups = {}
+            for room, piece in run["records"]:
+                if id(piece) in kept:
+                    groups.setdefault(room, []).append(piece)
+            keys = []
+            for room, ps in sorted(groups.items()):
+                key = ring_key(room, key_counts.get(room, 0), "course")
+                key_counts[room] = key_counts.get(room, 0) + 1
+                band = run["band"]
+                geos[key] = P.Geo(key, run["p"], run["q"], run["out"], 0.0, band, P.sc.run_course(key, 1, band))
+                pieces[key] = ps
+                keys.append(key)
+            for gate in run["gates"]:
+                if not keys:
+                    continue
+                mid = run["geo"].xy(gate["at"], 0.0)
+                best = min(keys, key=lambda k: min((p.x - mid[0]) ** 2 + (p.y - mid[1]) ** 2 for p in pieces[k]))
+                plan_rows[gate["edge"]] = gate["row"]
+                apart[gate["edge"]] = best
+    if not pieces:
+        return None
+    return {"pieces": pieces, "geos": geos, "plan": plan_rows, "apart": apart}
+
+
 def plan(world, edges):
     """{edge key: {"room", "side", "kind", "why" ("" or why no ring stands), "gate" (a way out), "ruined", "roofed", "out" (+1: the ring stands
     on face a's normal side, -1 the other)}} of the outline's sides among `edges`, for world["ring"] (towns()); {} with none."""
@@ -338,6 +932,9 @@ def plan(world, edges):
     kinds, town, lettered, stacked = ring.get("kind") or {}, ring.get("town") or {}, ring.get("sides") or {}, ring.get("stacked") or ()
     if not kinds:
         return {}
+    courses = course_places(world)
+    for place, course in sorted(courses.items()):
+        check_course(world, place, course, edges)
     every = dict(world.get("plates") or {}, **world["rooms"])
     frame_of = ring.get("frame") or {}
     outside = {}
@@ -354,6 +951,8 @@ def plan(world, edges):
         for here, there, side, closure, kit, sign in faces:
             if here not in kinds or here not in world["rooms"] or e["key"] in out or here in (world.get("aloft") or ()):
                 continue
+            if town.get(here) in courses:
+                continue
             tag = "%s:%s" % (here, side)
             if town.get(here) in (ring.get("ringed") or ()):
                 if tag not in lettered and not (e.get("kind") in WAY_KINDS and (ring.get("gates") or {}).get(here, ("",))[0] == side):
@@ -365,9 +964,26 @@ def plan(world, edges):
             why = exception(e, here, there, side, closure, fact, every.get(there or "")) or hand_open(world.get("hand_sides"), here, side, e)
             into = e.get("kind") in WAY_KINDS and there and frame_of.get(there, "") not in ("", frame_of.get(here, ""))
             kind = kinds[here]
+            door = e.get("door") or {}
+            portal = e.get("portal") or {}
+            spec = (world.get("gem_walls") or {}).get(town.get(here, ""))
+            kit_gate = curtain_gate(spec) if spec else None
+            pal_gate = e.get("kind") in WAY_KINDS and door.get("leaf") == "palisade_gate" and kind in (STONE, PALISADE)
+            arch_gate = e.get("kind") in WAY_KINDS and portal.get("piece") == "gate" and bool(kit_gate)
+            if pal_gate:
+                kind = PALISADE
             ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
-            out[e["key"]] = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
-                             "roofed": bool((kit or {}).get("roofed")), "out": sign}
+            row = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
+                   "roofed": bool((kit or {}).get("roofed")), "out": sign}
+            if pal_gate:
+                row["pal_gate"] = True
+            if arch_gate:
+                row["arch_gate"] = True
+            if spec:
+                row["ring_wall"] = curtain_wall(spec)
+                row["tower_piece"] = curtain_tower(spec)
+                row["kit_gate"] = kit_gate
+            out[e["key"]] = row
             if into:
                 out[e["key"]]["front"] = front_of(e, here)
     return out
@@ -451,7 +1067,7 @@ def fit_ring_houses(world, rows, segs, plots=RING_HOUSES):
             if normal != segs[back][2] or not math.isclose(math.dist(p, q), CELL):
                 continue
             shifted = tuple((x + CELL * normal[0], y + CELL * normal[1]) for x, y in (p, q))
-            if not any({a, b} == set(segs[turn][:2]) and b in segs[back][:2] for a, b in zip((p, q), shifted)):
+            if not any({a, b} == set(segs[turn][:2]) and b in segs[back][:2] for a, b in zip((p, q), shifted, strict=True)):
                 continue
             rect = pw.drawn_rect(world["rooms"][rows[street]["room"]])
             lot = tuple(v + normal[i % 2] for i, v in enumerate(rect))
@@ -490,10 +1106,10 @@ def ends_of(segs):
     return out, corners
 
 
-def place(P, g, file, role, X, Y, out, size, foot):
+def place(P, g, file, role, X, Y, out, size, foot, lifted=False):
     """One model as a Piece of side `g` at world (X, Y), its back turned to `out` (the way out of the town), `size` (along, height, depth)."""
     lo, hi = sk.box(file)
-    native = [max(h - l, 0.01) for l, h in zip(lo, hi)]
+    native = [max(h - l, 0.01) for l, h in zip(lo, hi, strict=True)]
     scale = [size[i] / native[i] for i in range(3)]
     ox, oz = out[0], -out[1]
     turn = math.atan2(ox, oz)
@@ -501,15 +1117,19 @@ def place(P, g, file, role, X, Y, out, size, foot):
     mx = mid[0] * math.cos(turn) + mid[2] * math.sin(turn)
     mz = -mid[0] * math.sin(turn) + mid[2] * math.cos(turn)
     u, v = g.uv(X, Y)
-    p = sk.piece(P, g, sk.mesh_name(file), role, u, v, size[0], size[1], turn, sk.look_of(LOOK), SHADE, foot + mid[1], False, scale[2])
+    p = sk.piece(P, g, sk.mesh_name(file), role, u, v, size[0], size[1], turn, sk.look_of(LOOK), SHADE, foot + mid[1], lifted, scale[2])
     p.x, p.y = X + mx, Y - mz
     return p
+
+
+def register_file(file, thick):
+    sk.PROPS[file] = round(thick / max(sk.box(file)[1][2] - sk.box(file)[0][2], 0.01), 4)
 
 
 def register():
     """The ring's models in the kits table (side_kits.PROPS: each at a size of its own)."""
     for file, _, _, thick in MODULE.values():
-        sk.PROPS[file] = round(thick / max(sk.box(file)[1][2] - sk.box(file)[0][2], 0.01), 4)
+        register_file(file, thick)
     sk.PROPS[GATEHOUSE] = 1.0
     sk.PROPS[TOWER[0]] = 0.0
 
@@ -519,7 +1139,7 @@ def gate_cut(row, kind, wide, k):
     in the ring, as the way's opening (side_pieces.cut_of() reads it, way_records.set_walls() writes it once): {width, height, shape "open"}:
     the gap `wide` between its flanks, as tall as the lower flank module (a ruined ring's broken run where it is ruined; MODULE), open to the
     top (no lintel). A gate model or a gatehouse is a model's opening, not this one: None."""
-    tall = MODULE["ruin"][2] if row.get("ruined") else MODULE[PALISADE if kind == PALISADE else STONE][2]
+    tall = module_of(row, "ruin" if row.get("ruined") else PALISADE if kind == PALISADE else STONE)[2]
     return {"width": round(float(wide), 2), "height": round(float(tall) * float(k), 2), "shape": "open"}
 
 
@@ -538,10 +1158,10 @@ def stand_tower(P, world, e, row, g, ways, ground):
     middle = -gate_tower.SEAT * row["out"]
     X, Y = g.xy(at, middle)
     lo, hi = sk.box(GATEHOUSE)
-    foot = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)])))) - SINK
+    foot = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)], strict=True)))) - SINK
     out = (g.nx * row["out"], g.ny * row["out"])
     row["tower"] = (X, Y, g.dx, g.dy, *out)
-    return place(P, g, GATEHOUSE, "kit_door", X, Y, out, [h - l for l, h in zip(lo, hi)], foot)
+    return place(P, g, GATEHOUSE, "kit_door", X, Y, out, [h - l for l, h in zip(lo, hi, strict=True)], foot)
 
 
 def towerless(plans, edges):
@@ -554,9 +1174,8 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
     pair; `ways`: the corridors near (side_pieces.corridors_near()); `ceded` [(u0, u1)] the stretches of the side another key or a gate tower owns:
     the modules tile up to each, one that reaches the side's end takes the ring's corner there with it. A gate under a tower (stand_tower()) cuts
     nothing of its own: the tower is the gate, the ring runs into its stubs."""
+    import numpy as np  # noqa: I001
     from bake.side_pieces import side_stretches as stretches, way_clear
-    import numpy as np
-    register()
     k = P.sm.scale_of(world, e)
     out = (g.nx * row["out"], g.ny * row["out"])
     off = (OUT * k + (CELL if row.get("house") else 0.0)) * row["out"]
@@ -576,10 +1195,13 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
             wide = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             row["cut"] = course_cut(ps, wide)
         return ps
-    reach = [OUT if t > 0 else min(OUT - MODULE[PALISADE if kind == PALISADE else STONE][3] / 2.0, INWARD_MOST) if t < 0 else 0.0 for t in ends]
+    register()
+    if kind == STONE and row.get("ring_wall") and not row.get("ruined"):
+        register_file(row["ring_wall"][0], row["ring_wall"][3])
+    reach = [OUT if t > 0 else min(OUT - module_of(row, PALISADE if kind == PALISADE else STONE)[3] / 2.0, INWARD_MOST) if t < 0 else 0.0 for t in ends]
     lo, hi = -ends[0] * reach[0] * k, g.L + ends[1] * reach[1] * k
     spans, pieces = [(lo, hi)], []
-    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED)):
+    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED) or gate_model):
         own = [w for w in ways if w["key"] == e["key"]]
         at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
@@ -591,7 +1213,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
         if gate_model and gate_model.get("path"):
             X, Y = g.xy(at, off)
-            foot = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)])))) - SINK * k
+            foot = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)], strict=True)))) - SINK * k
             sk.PROPS[str(gate_model["path"])] = round(float(gate_model["depth"]) / max(sk.box(str(gate_model["path"]))[1][2] - sk.box(str(gate_model["path"]))[0][2], 0.01), 4)
             pieces.append(place(P, g, str(gate_model["path"]), "kit_door", X, Y, out, (wide, float(gate_model["height"]) * k, float(gate_model["depth"])), foot))
     others = stretches.merged([(lo if a <= 1e-6 else a, hi if b >= g.L - 1e-6 else b) for a, b in ceded])
@@ -612,7 +1234,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
                 row["wet"] = row.get("wet", 0) + 1
                 continue
             which = "ruin" if row["ruined"] and unit(e["key"] + tag, "ruin", i) < RUIN_SHARE else PALISADE if kind == PALISADE else STONE
-            file, _, tall, thick = MODULE[which]
+            file, _, tall, thick = module_of(row, which)
             X, Y = at(u)
             foot = float(np.sort(np.asarray(ground.at(xs, ys), float))[1])
             pieces.append(place(P, g, file, "kit_wall", X, Y, facing, (each * MODULE_OVERLAP, tall * k, thick), foot - SINK * k))
@@ -664,7 +1286,7 @@ def shared_ways(world, row, edges):
     if here is None:
         return []
     rect = pw.drawn_rect(here)
-    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[r]), rect)) for r in rooms_near_rect(rooms, rect)):
+    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[r]), rect, strict=True)) for r in rooms_near_rect(rooms, rect)):
         return []
     out = []
     for e in list(world.get("storey_edges") or ()) + list(edges):
@@ -672,7 +1294,7 @@ def shared_ways(world, row, edges):
             continue
         for room, side in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a"), ""))):
             if room and room != row["room"] and side == row["side"] and room in rooms \
-                    and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[room]), rect)):
+                    and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[room]), rect, strict=False)):
                 out.append(e["key"])
                 break
     return out
@@ -697,8 +1319,9 @@ def clear(pieces, ways, ground):
     """`pieces` without those that stand in a way's corridor (verify()'s T3; a gate's own piece is the way's), each way at its own clear height:
     a bridge's deck and approaches at BRIDGE_CLEAR_H (T9, side_pieces.bridges_of()), as side_pieces.clear_ways() and verify() read them. Before
     2026-12-05 every way was cleared at CLEAR_H, so a course's tuft stood on a bridge's approach (bridge:2434, the FIX.922 slice 5 trial)."""
-    from bake.side_pieces import way_clear
     import numpy as np
+
+    from bake.side_pieces import way_clear
     keep = []
     for p in pieces:
         hit = p.role != "kit_door" and any(len(way_clear.corridor_hits(np.array([p.x]), np.array([p.y]), np.array([p.wr]), np.array([p.h]), np.array([p.z]), ground.at,
@@ -766,12 +1389,20 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
     more = [e for e in world.get("ring_edges") or () if e["key"] not in by_key]
     edges, by_key = list(edges) + more, dict({e["key"]: e for e in more}, **by_key)
     rows = plan(world, edges)
+    course = lay_course_ring(P, world, edges, ground, index, counts) if course_places(world) else None
     result = {"plan": rows, "laid": [], "flanks": [], "apart": {}, "towns": header_towns(world), "ring_town": (world.get("ring") or {}).get("town") or {}}
     gem_pieces, gem_geos = {}, {}
     result["gems"] = lay_gems(P, world, gem_pieces, gem_geos, ground, index, counts)
     R = {"result": result, "stones": {}, "towers": [], "cover": {}, "gate_side": set(), "tower_rooms": {}, "gate_yield": set(), "rows": rows, "by_key": by_key,
          "edges": edges, "gem_pieces": gem_pieces, "gem_geos": gem_geos, "segs": [], "lay": {}}
+    R["course"] = course
     if not rows:
+        if course:
+            rows.update(course["plan"])
+            result["plan"] = rows
+            result["apart"].update(course["apart"])
+            result.setdefault("tower_gate", [])
+            R["rows"] = rows
         return R
     gates = (world.get("ring") or {}).get("gates") or {}
     segs = {}
@@ -853,18 +1484,22 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
             if not any(w.get("key") in (other, "%s:%s|" % (other.split("|")[0].split(":")[0], row["side"])) for w in ways):
                 ways = ways + [way_apart(P, g, other, P.leaf_way(world, by_key.get(other) or {"key": other}))]
         model = gates.get(row["room"], ("", None))
-        given = (g, ends[key], ground, ways, model[1] if row["gate"] and model[0] == row["side"] else None)
+        gate_model = gate_model_of(row, model)
+        given = (g, ends[key], ground, ways, gate_model)
         ps = ([stood[key]] if key in stood else []) + lay_side(P, world, e, row, *given, ceded=R["cover"][key])
         R["lay"][key] = (world, e, dict(row), *given)
         tw = []
         for (cx, cy), o, eaves in towers.get(key, ()):
             k = P.sm.scale_of(world, e)
             n = math.hypot(*o) or 1.0
-            lo3, hi3 = sk.box(TOWER[0])
-            s = TOWER[1] * k / max(hi3[1] - lo3[1], 0.01)
+            tower_file, tower_tall = tower_of(row)
+            if tower_file != TOWER[0]:
+                sk.PROPS[tower_file] = 0.0
+            lo3, hi3 = sk.box(tower_file)
+            s = tower_tall * k / max(hi3[1] - lo3[1], 0.01)
             push = max(0.0, ((hi3[0] - lo3[0]) * s / 2.0 + EAVE * k * n) / (OUT * k * n) - 1.0) if eaves else 0.0
             X, Y = cx + o[0] * OUT * k * (1.0 + push), cy + o[1] * OUT * k * (1.0 + push)
-            tw.append(place(P, g, TOWER[0], "kit_post", X, Y, (o[0] / n, o[1] / n), [(h - l) * s for l, h in zip(lo3, hi3)], float(ground.at([X], [Y])[0]) - SINK * k))
+            tw.append(place(P, g, tower_file, "kit_post", X, Y, (o[0] / n, o[1] / n), [(h - l) * s for l, h in zip(lo3, hi3, strict=False)], float(ground.at([X], [Y])[0]) - SINK * k))
         tw = clear(tw, ways, ground)
         counts["ring_pieces"] += len(ps) + len(tw); counts["ring_sides"] += 1; counts["ring_gates"] += 1 if row["gate"] else 0
         R["stones"][key] = (ps + tw, g)
@@ -895,6 +1530,11 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         keep, fell = P.ss.unrested(keep)
         counts["stones_unrested"] += fell
         R["stones"][key] = (ps, keep, g)
+    if course:
+        rows.update(course["plan"])
+        result["plan"] = rows
+        result["apart"].update(course["apart"])
+        R["rows"] = rows
     return R
 
 
@@ -936,6 +1576,9 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
     hold)."""
     result, rows, by_key = R["result"], R["rows"], R["by_key"]
     out = {"pieces": dict(R["gem_pieces"]), "geos": dict(R["gem_geos"]), "owned": set()}
+    if R.get("course"):
+        out["pieces"].update(R["course"]["pieces"])
+        out["geos"].update(R["course"]["geos"])
     from bake.side_pieces import side_houses
 
     def shown_with(room):

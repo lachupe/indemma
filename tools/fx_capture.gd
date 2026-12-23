@@ -51,6 +51,8 @@ const SHOTS: Array = [
 	["shell-sanctuary", "", 0.0, false, {"shell": "sanctuary"}],
 	["shell-armour", "", 0.0, false, {"shell": "armour"}],
 	["shell-shield", "", 0.0, false, {"shell": "shield"}],
+	["stealth-hidden", "", 0.0, false, {"stealth": "hidden"}],
+	["stealth-sneaking", "", 0.0, false, {"stealth": "sneaking"}],
 ]
 
 var fake: Array = [0.0]
@@ -129,6 +131,26 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("%s/fx-%s.png" % [out, label])
 			target.marks.clear_affects()
+			await create_timer(0.7).timeout
+			taken += 1
+			print("FX shot %s" % label)
+			continue
+		if extra.has("stealth"):
+			var hidden: bool = str(extra["stealth"]) == "hidden"
+			var figure: EntityView = caster if hidden else target
+			var stood: Vector3 = target.position
+			figure.set_veiled(true)
+			figure.set_hiding(hidden)
+			figure.set_sneaking(not hidden)
+			if not hidden:
+				figure.move_to(stood + Vector3(0.0, 0.0, 1.6), 2.0)
+			await create_timer(1.0).timeout
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/fx-%s.png" % [out, label])
+			figure.set_veiled(false)
+			figure.set_hiding(false)
+			figure.set_sneaking(false)
+			target.snap(stood)
 			await create_timer(0.7).timeout
 			taken += 1
 			print("FX shot %s" % label)

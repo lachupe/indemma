@@ -20,20 +20,11 @@ static func map_argument() -> String:
 static func argument(name: String) -> String:
 	return preload("res://bake/steps/bake_step.gd").argument(name)
 
-## The map at `map_path` laid out over the shipped layers and committed (main thread). `story`: the bake's storeys
-## (heights.json) put right after the positions, as the game does; off for the bake's own inputs, which must hold the
-## layers' storeys and not the last bake's choice (circular otherwise). `plan_ledges`: the ledges' courses planned on the
-## land (the bake's planner) rather than read from the bake's shipped ones. The result's `error` says why where it failed;
-## the caller keeps the result while it reads the layout (it holds the WorldSurface the land's sampler reads). `edited_overlay`: a
-## user's overlay file laid over the shipped layers (the door re-bake of a hand edit, FEAT.207 step 3); never the full bake's.
-## The ways up and down stand where the bake folder's records say (WayRecords, as the game reads them); `rules` (bake_ways.gd, which
-## writes those records), or a folder with none yet, lays the map out with the rules themselves (WayRules.use_rules()).
-static func load(map_path: String, story: bool, plan_ledges: bool, edited_overlay: String = "", rules: bool = false, layers: Array[String] = [], edges: Dictionary = {}, found_land: Dictionary = {}) -> LayoutPipeline.LayoutResult:
+static func load(map_path: String, story: bool, edited_overlay: String = "", rules: bool = false, layers: Array[String] = [], edges: Dictionary = {}, found_land: Dictionary = {}) -> LayoutPipeline.LayoutResult:
 	WayRules.use_rules(rules or not WayRecords.present(BakeFolder.folder()))
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
 	options.apply_story = story
-	options.plan_ledges = plan_ledges
 	options.edge_table = edges
 	options.found_land = found_land
 	var stack: Array[String] = layers.duplicate() if not layers.is_empty() else OverlayMerge.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.shipped()

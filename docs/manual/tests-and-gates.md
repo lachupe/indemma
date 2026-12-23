@@ -26,7 +26,7 @@ Ask what the rule is about. The test declares only what it needs; when it runs f
 | The rule is about | Write | It runs |
 |---|---|---|
 | Code, or a committed file | A Python test on made-up input, no header | At night, on the land list if listed, and before every bake |
-| What the bake wrote | A check in `bake/verification/` with its row in `data/verify_bands.json`; its test holds a made-up red and green case | In the bake: land checks at step 7y, the rest at step 10. The test before the bake |
+| What the bake wrote | A check in `bake/verification/` with its place in `STAGES` and its row in `data/verify_bands.json`; its test holds a made-up red and green case | In the bake, right behind the last step that writes what it reads: 3y, 7y, 7sy, 7ky, 8y or 10. The test before the bake |
 | Whether the client behaves | A `# tier: fast` smoke on `tests/small_world.gd` | When changed, and at night |
 | Whether the game reads or draws the baked world | A `# tier: map` smoke with `# world: readonly` on line 2, unless it changes the world | When changed, and at night; all read-only ones share one world |
 | Length, stress or a sweep over every body | `nightly`, or a `NAME@full` variant beside a short default | At night |
@@ -72,8 +72,8 @@ tools/quick_gate.sh --auto                   # the picked tests; a bake change s
 |---|---|
 | 0 | gate passed. Report any shared reds and checks waiting for the package bake (ADR 0285). |
 | 1 | something failed (the failing tests and up to 8 error lines are listed) |
-| 5 | usage or refusal: unknown test name (no cap on changed files since 2026-11-30) |
-| 75 | no Godot slot, no gate token, or the worktree is not ready: **neither pass nor failure**, run it again |
+| 5 | usage or refusal: unknown test name (no cap on changed files since 2026-11-30), or the worktree is not ready (`NOT READY`: nothing ran; `tools/worktree_setup.sh --check` names what is missing) |
+| 75 | no Godot slot or no gate token: **neither pass nor failure**, run it again |
 
 **Gate tokens** (FIX.899): at most `GATE_TOKENS` worker gates (machine.conf, default 3) run their tests at once on a
 machine, one while a package runs (`tools/godot_slot.sh --package-status`); the others wait first come, first served,

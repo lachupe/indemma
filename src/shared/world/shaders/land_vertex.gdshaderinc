@@ -346,6 +346,7 @@ float ring0_height(vec2 xz) {
 }
 
 uniform float ring0_step = 0.5;
+#ifndef LAND_BAKE
 #define RING0_STEP ring0_step
 #define RING0_REACH (ring0_step * 1.4144)
 const float SIDE_READ = 0.005;
@@ -380,9 +381,11 @@ void snap_line(vec2 v, vec2 p0, vec2 a, vec2 b, float h[4], int b00, int b10, in
 		inout vec2 e1, inout bool k0, inout bool k1, inout float best, inout vec2 nearest) {
 	vec2 mid = (a + b) * 0.5;
 	vec2 n = normalize(vec2(-(b - a).y, (b - a).x)) * SIDE_READ;
-	float one = split_height(h, b00, b10, b01, clamp(mid + n, vec2(0.0), vec2(1.0)), even);
-	float other = split_height(h, b00, b10, b01, clamp(mid - n, vec2(0.0), vec2(1.0)), even);
-	if (abs(one - other) <= 0.01) {
+	float side[2];
+	for (int s = 0; s < 2; s++) {
+		side[s] = split_height(h, b00, b10, b01, clamp(s == 0 ? mid + n : mid - n, vec2(0.0), vec2(1.0)), even);
+	}
+	if (abs(side[0] - side[1]) <= 0.01) {
 		return;
 	}
 	vec2 wa = p0 + a * spacing;
@@ -430,12 +433,15 @@ void snap_quad(vec2 v, vec2 cell, ivec3 bits, inout int count, inout vec2 e0, in
 	vec2 cl = vec2(0.0, cut_south_crossing(b00));
 	vec2 cr = vec2(1.0, cut_south_crossing(b10));
 	bool corner = false;
-	if (top && left) { snap_line(v, p0, ct, cl, h, b00, b10, b01, even, count, e0, e1, k0, k1, best, nearest); corner = true; }
-	if (top && right) { snap_line(v, p0, ct, cr, h, b00, b10, b01, even, count, e0, e1, k0, k1, best, nearest); corner = true; }
-	if (left && bottom) { snap_line(v, p0, cl, cb, h, b00, b10, b01, even, count, e0, e1, k0, k1, best, nearest); corner = true; }
-	if (right && bottom) { snap_line(v, p0, cr, cb, h, b00, b10, b01, even, count, e0, e1, k0, k1, best, nearest); corner = true; }
-	if (!corner && top && bottom) { snap_line(v, p0, ct, cb, h, b00, b10, b01, even, count, e0, e1, k0, k1, best, nearest); corner = true; }
-	if (!corner && left && right) { snap_line(v, p0, cl, cr, h, b00, b10, b01, even, count, e0, e1, k0, k1, best, nearest); }
+	for (int k = 0; k < 6; k++) {
+		bool pair = k == 0 ? (top && left) : k == 1 ? (top && right) : k == 2 ? (left && bottom) : k == 3 ? (right && bottom) : k == 4 ? (top && bottom) : (left && right);
+		if (pair && (k < 4 || !corner)) {
+			vec2 a = (k == 0 || k == 1 || k == 4) ? ct : (k == 3 ? cr : cl);
+			vec2 b = k == 0 ? cl : ((k == 1 || k == 5) ? cr : cb);
+			snap_line(v, p0, a, b, h, b00, b10, b01, even, count, e0, e1, k0, k1, best, nearest);
+			corner = true;
+		}
+	}
 }
 vec2 ring0_snap(vec2 v, out vec2 read, out vec2 cell, out ivec3 bits) {
 	read = v;
@@ -455,10 +461,12 @@ vec2 ring0_snap(vec2 v, out vec2 read, out vec2 cell, out ivec3 bits) {
 	bool k1 = true;
 	float best = 1e9;
 	vec2 nearest = v;
-	snap_quad(v, cell, bits, count, e0, e1, k0, k1, best, nearest);
-	if (on_x) { snap_quad(v, cell - vec2(1.0, 0.0), quad_bits(cell - vec2(1.0, 0.0)), count, e0, e1, k0, k1, best, nearest); }
-	if (on_y) { snap_quad(v, cell - vec2(0.0, 1.0), quad_bits(cell - vec2(0.0, 1.0)), count, e0, e1, k0, k1, best, nearest); }
-	if (on_x && on_y) { snap_quad(v, cell - vec2(1.0, 1.0), quad_bits(cell - vec2(1.0, 1.0)), count, e0, e1, k0, k1, best, nearest); }
+	for (int k = 0; k < 4; k++) {
+		if (((k & 1) == 0 || on_x) && ((k & 2) == 0 || on_y)) {
+			vec2 c = k == 0 ? cell : cell - vec2(float(k & 1), float(k >> 1));
+			snap_quad(v, c, k == 0 ? bits : quad_bits(c), count, e0, e1, k0, k1, best, nearest);
+		}
+	}
 	if (count == 0) {
 		return v;
 	}
@@ -471,6 +479,7 @@ vec2 ring0_snap(vec2 v, out vec2 read, out vec2 cell, out ivec3 bits) {
 	read = distance(v, on) > 1e-5 ? on + normalize(v - on) * 1e-3 : v;
 	return on;
 }
+#endif
 
 float lift_of(vec2 xz, float h) {
 	return world_on > 0.5 ? (h - world_focus_height) * world_ramp(xz) : 0.0;
@@ -536,6 +545,10 @@ float footprint_sunk(vec2 xz) {
 void vertex() {
 	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 made = at.xz;
+#ifdef LAND_BAKE
+	world_xz = at.xz;
+	float h = ring0_height(at.xz);
+#else
 	vec2 read = at.xz;
 	vec2 own_cell = vec2(-1e9);
 	ivec3 own_bits = ivec3(0);
@@ -546,8 +559,6 @@ void vertex() {
 	}
 	world_xz = at.xz;
 	float h = split_on ? ring0_height_known(read, own_cell, own_bits) : ring_height(at.xz, spacing);
-#ifdef LAND_BAKE
-	h = ring0_height(at.xz);
 #endif
 	float lifted = lift_of(at.xz, h);
 	vec2 local = at.xz - ring_centre;

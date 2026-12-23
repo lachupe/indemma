@@ -943,6 +943,9 @@ func hooks_building() -> bool:
 			return true
 	return false
 
+func building() -> bool:
+	return not settled() or surround.building or horizon.building or hooks_building()
+
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1
 	house_fronts.clear()

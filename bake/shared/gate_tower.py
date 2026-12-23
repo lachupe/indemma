@@ -39,7 +39,7 @@ def covered(tower, x, y, dx, dy):
     spans = []
     for half, inner, outer in FOOT:
         lo, hi = float("-inf"), float("inf")
-        for at, move, near, far in zip(start, step, (-half, inner), (half, outer)):
+        for at, move, near, far in zip(start, step, (-half, inner), (half, outer), strict=True):
             if abs(move) < 1e-9:
                 if at <= near or at >= far:
                     lo, hi = 1.0, 0.0

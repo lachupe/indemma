@@ -168,10 +168,10 @@ class SampledCells(unittest.TestCase):
 
 
 class LandFolder(unittest.TestCase):
-    def test_the_folder_files_answer_fixed_reaches_plates_and_courses(self):
+    def test_the_folder_files_answer_fixed_reaches_and_plates(self):
         with tempfile.TemporaryDirectory() as folder:
             for name, doc in (("heights.json", {"fixed": {"5": {"floor": 1.0}}}), ("water.json", {"rooms": {"6": 3}}),
-                              ("surface.json", {"plates": {"7": {"c": [0, 0]}}}), ("ledges.json", {"ledges": [{"rooms": ["9", "8"], "course": [[1, 2, 3]]}]})):
+                              ("surface.json", {"plates": {"7": {"c": [0, 0]}}})):
                 with open(os.path.join(folder, name), "w") as handle:
                     json.dump(doc, handle)
             land = land_layout.Land(folder)
@@ -181,30 +181,16 @@ class LandFolder(unittest.TestCase):
             self.assertEqual(laid.reach_of("6"), 3)
             self.assertEqual(laid.reach_of("5"), 0)
             self.assertEqual(laid.plate("7"), {"c": [0, 0]})
-            self.assertEqual(land.ledges, {"8|9": [(1.0, 2.0, 3.0)]})
 
     def test_missing_land_packs_refuse_on_disk_and_in_store(self):
         with tempfile.TemporaryDirectory() as folder:
             land = land_layout.Land(folder)
-            for prop in ("plates", "fixed", "water_rooms", "water_levels", "ledges", "ledges_shipped"):
+            for prop in ("plates", "fixed", "water_rooms", "water_levels"):
                 with self.assertRaises(FileNotFoundError, msg=prop):
                     getattr(land, prop)
-            with open(os.path.join(folder, "world.json"), "w", encoding="utf-8") as handle:
-                json.dump({"schema": 1}, handle)
-            stage_one = land_layout.Land(folder)
-            self.assertFalse(stage_one.ledges_shipped)
-            with self.assertRaises(FileNotFoundError):
-                _ = stage_one.ledges
-            with open(os.path.join(folder, "world.json"), "w", encoding="utf-8") as handle:
-                json.dump({"schema": 1, "ledges": {"file": "ledges.json", "count": 0}}, handle)
-            with open(os.path.join(folder, "ledges.json"), "w", encoding="utf-8") as handle:
-                json.dump({"schema": 1, "ledges": []}, handle)
-            stage_two = land_layout.Land(folder)
-            self.assertTrue(stage_two.ledges_shipped)
-            self.assertEqual(stage_two.ledges, {})
         empty_surface = land_surface_pieces.StoreSurface("land", {})
         store_land = land_layout.Land(empty_surface)
-        for prop in ("plates", "fixed", "water_rooms", "water_levels", "ledges", "ledges_shipped"):
+        for prop in ("plates", "fixed", "water_rooms", "water_levels"):
             with self.assertRaises(FileNotFoundError, msg=prop):
                 getattr(store_land, prop)
 

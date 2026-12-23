@@ -475,10 +475,8 @@ def write_report(path, rows):
 
 
 def apply(sides, world, say=print):
-    """Every strong side on the world folder's land, in place. `world`: its path or a WorldFolder (bake/shared/world_io.py; the planes stage's,
-    held)."""
-    from bake.shared.world_io import as_folder, read_raster
-    world = as_folder(world)
+    """Every strong side on the world folder's land, in place. `world`: the planes stage's folder (bake/planes/stage_folder.py StageFolder)."""
+    from bake.shared.world_io import read_raster
     if world.exists("word_cliffs.json"):                # where the report was written until 2026-10-22
         world.remove("word_cliffs.json")
     if not sides:
@@ -549,7 +547,7 @@ def apply(sides, world, say=print):
                 counts["letters_c"] += 1
     from bake.shared import piece_runner
     piece_runner.in_order("word_cliffs", sides, lambda st: {"fine": st.win}, compute, commit, {"fine": fine})
-    world.put_fine(fine, meta)
+    world.keep_fine(fine)
     world.put_raster(cspec["file"], cuts, 6)
     world.put_raster(rspec["file"], rock, 6)
     world.dump("heights.json", heights)

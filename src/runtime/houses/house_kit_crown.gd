@@ -20,6 +20,10 @@ const PROUD: float = 0.46
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
+const WALL_BODY_PARTS: Array[String] = [
+	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
+	"pier_corner", "pier_wall", "pier_inner",
+]
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -1072,6 +1076,46 @@ static func _vertical_span(p: Dictionary, origin: Vector3) -> Vector2:
 	return Vector2(origin.y - size.y * 0.5, origin.y + size.y * 0.5)
 
 
+static func warm_drawn() -> Array[Dictionary]:
+	var doc: Dictionary = JsonFile.fixed(PATH)
+	var crowns := TypedRead.dict(doc, "crowns")
+	var designs: Dictionary = JsonFile.fixed(RING_PATH)
+	var drawn: Array[Dictionary] = []
+	for faded: bool in [false, true]:
+		var holder := Node3D.new()
+		for anchor: String in crowns:
+			var roof := MapRoof.new()
+			holder.add_child(roof)
+			draw_plans(roof, anchor, [{"crown": TypedRead.dict(crowns, anchor), "shift": Vector3.ZERO}])
+		for design: String in designs:
+			stand_house(holder, design, Vector3.ZERO, design)
+		for node: Node in holder.find_children("*", "Node3D", true, false):
+			if node is MapRoof:
+				(node as MapRoof).set_faded(faded)
+		drawn.append({"piece": holder, "bare": true})
+	var leaves := Node3D.new()
+	for file: String in DirAccess.get_files_at(PLAIN_FOLDER):
+		if file.get_extension() != "json":
+			continue
+		var plan: Dictionary = JsonFile.fixed(PLAIN_FOLDER + file)
+		for part: Array in plan_parts(plan, Pour.new()):
+			if str(part[3]).is_empty():
+				continue
+			var mesh: Mesh = part[0]
+			var material: Material = part[2]
+			var leaf := MeshInstance3D.new()
+			leaf.mesh = mesh
+			leaf.material_override = material
+			leaves.add_child(leaf)
+	drawn.append({"piece": leaves})
+	var portal := PortalIcon.new()
+	for space_id: String in _outer_spaces():
+		build_portal(portal, space_id)
+	portal.set_faded(true)
+	drawn.append({"piece": portal})
+	return drawn
+
+
 static func frame_of(finish: Dictionary, room: String, side: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(TypedRead.dict(TypedRead.dict(finish, "plan"), "frames"), room), side)
 
@@ -1125,15 +1169,19 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		var shift: Vector3 = entry["shift"]
 		if src.get("old", false) == true:
 			is_old = true
-		for item: Variant in TypedRead.arr(src, "placements"):
+		var rows := TypedRead.arr(src, "placements")
+		var ground_crown: bool = rows.any(func(item: Variant) -> bool:
+			return item is Dictionary and TypedRead.flag(item as Dictionary, "ground"))
+		for item: Variant in rows:
 			if not item is Dictionary:
 				continue
 			var piece: Dictionary = item
-			if not TypedRead.flag(piece, "ground"):
+			if not ground_crown and not TypedRead.flag(piece, "ground"):
 				continue
-			grounded = true
+			if TypedRead.flag(piece, "ground"):
+				grounded = true
 			var part: String = str(piece.get("part", ""))
-			if part in ["wall", "wall_half", "base_course"]:
+			if part in WALL_BODY_PARTS:
 				wall_top = maxf(wall_top, _vertical_span(piece, _as_vec3(piece.get("origin")) + shift).y)
 	var bounds := AABB()
 	var first: bool = true

@@ -34,7 +34,6 @@ class Measures:
     wall_depth: Fraction
     skin: Fraction
     corner: Fraction
-    proud: Fraction
     column: Fraction
     floor_depth: Fraction
     ridge: Fraction
@@ -56,19 +55,23 @@ class Measures:
     between: Fraction | None = None
 
     @property
+    def proud(self) -> Fraction:
+        return max(q(0), self.corner - self.wall_depth)
+
+    @property
     def surround_gap(self) -> Fraction:
         return self.between or self.corner
 
 
-TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q("0.3"), column=q("1.3"),
+TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), column=q("1.3"),
                         floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
                         lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
                                                               owner="roof.numbers"), trim=q("0.3"), face=q("0.4"),
                         jetty=(q("0.3"), q("0.6")), between=q("0.5"))
-DWARVEN_HALL = replace(TIMBER_HOUSE, between=None, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None, jetty=None)
+DWARVEN_HALL = replace(TIMBER_HOUSE, between=None, corner=TIMBER_HOUSE.wall_depth, trim=None, face=None, jetty=None)
 CASTLE_WALL = replace(DWARVEN_HALL)
-NARROW_HOUSE = replace(TIMBER_HOUSE, between=None, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
+NARROW_HOUSE = replace(TIMBER_HOUSE, between=None, corner=TIMBER_HOUSE.wall_depth, column=TIMBER_HOUSE.wall_depth,
                        plot=(q(5), q(8)), trim=q("0.3"), face=q("0.3"))
 COUNTRY_HOUSE = replace(NARROW_HOUSE, plot=None, corner=q("0.8"), column=q("0.8"), between=q("0.3"))
 DEFAULT_FAMILY = "timber_house"
@@ -152,7 +155,7 @@ def wears(family: str, form: str, covering: str, ends: str) -> bool:
 MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE, "dwarven": DWARVEN_HALL, "castle": CASTLE_WALL,
                                   NARROW_FAMILY: NARROW_HOUSE, COUNTRY_FAMILY: COUNTRY_HOUSE}
 SHARED = TIMBER_HOUSE
-WALL_DEPTH, SKIN, FLOOR_DEPTH = SHARED.wall_depth, SHARED.skin, SHARED.floor_depth
+SKIN, FLOOR_DEPTH = SHARED.skin, SHARED.floor_depth
 RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = (SHARED.ridge, SHARED.leaf, SHARED.course, SHARED.riser, SHARED.tread,
                                                          SHARED.plinth, SHARED.header)
 LEAN_MIN_PITCH = SHARED.lean_min_pitch

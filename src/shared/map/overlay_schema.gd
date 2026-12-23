@@ -183,6 +183,7 @@ const SPACE_FIELDS: Dictionary = {
 	"model_ruins": "space_flag", "house_model": "space_flag", "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag",
 	"town_gate": "town_gate",
 	"earthworks": "earthworks",
+	"ring_course": "ring_course",
 	"frame": "frame", "parent": "space_parent",
 	"number": "space_number",
 	"aliases": "aliases",
@@ -196,6 +197,7 @@ const MODEL_BUILT: String = "built"
 const HEIGHTS: Array[String] = ["stated"]
 const FOOTINGS: Array[String] = ["cut", "draped"]
 const TOWN_GATES: Array[String] = ["great"]
+const RING_COURSE_KINDS: Array[String] = ["stone", "palisade", "open"]
 const ENVELOPE_PRESETS: Array[String] = ["cavern", "hall", "chasm"]
 const ENVELOPE_EDGES: Array[String] = ["dark", "rock", "drop"]
 const ENVELOPE_DRESSING: Array[String] = ["stalagmite", "boulder", "rubble", "pillar_row", "water"]
@@ -427,6 +429,8 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 			return value is Array and (value as Array).size() == 2 and finite_number(value[0]) and finite_number(value[1])
 		"earthworks":
 			return valid_earthworks(value)
+		"ring_course":
+			return valid_ring_course(value)
 		"way":
 			return valid_way(value)
 		"portals":
@@ -1006,11 +1010,11 @@ static func valid_filler(value: Variant) -> bool:
 
 static func valid_prop(entry: Variant) -> bool:
 	if entry is String:
-		return PropNames.kinds().has(PropNames.kind_of(entry))
+		return PropNames.has_kind(PropNames.kind_of(entry))
 	if not entry is Dictionary:
 		return false
 	var placed: Dictionary = entry
-	if not placed.get("prop") is String or not PropNames.kinds().has(PropNames.kind_of(placed["prop"])):
+	if not placed.get("prop") is String or not PropNames.has_kind(PropNames.kind_of(placed["prop"])):
 		return false
 	if placed.has("origin") and not placed["origin"] in ORIGINS:
 		return false
@@ -1057,7 +1061,7 @@ static func exact_hand_error(line: Dictionary) -> String:
 	for key: Variant in line:
 		if not str(key) in wanted:
 			return "`%s` is not a field of a %s line" % [key, anchor]
-	if not line["prop"] is String or not PropNames.kinds().has(PropNames.kind_of(line["prop"])):
+	if not line["prop"] is String or not PropNames.has_kind(PropNames.kind_of(line["prop"])):
 		return "`prop` names no known kind"
 	var pieces: Variant = line["pieces"]
 	if not pieces is Array or (pieces as Array).is_empty():
@@ -1103,7 +1107,7 @@ static func valid_baked(entry: Variant) -> bool:
 	if not entry is Dictionary:
 		return false
 	var baked: Dictionary = entry
-	if not baked.get("prop") is String or not PropNames.kinds().has(PropNames.kind_of(baked["prop"])):
+	if not baked.get("prop") is String or not PropNames.has_kind(PropNames.kind_of(baked["prop"])):
 		return false
 	for key: Variant in baked:
 		if not key in BAKED_KEYS:
@@ -1112,7 +1116,7 @@ static func valid_baked(entry: Variant) -> bool:
 		return false
 	if baked.has("amount") and not str(baked["amount"]) in BAKED_AMOUNTS:
 		return false
-	if baked.has("on") and (not baked["on"] is String or not PropNames.kinds().has(PropNames.kind_of(str(baked["on"])))):
+	if baked.has("on") and (not baked["on"] is String or not PropNames.has_kind(PropNames.kind_of(str(baked["on"])))):
 		return false
 	return not baked.has("n") or (finite_number(baked["n"]) and float(baked["n"]) >= 1.0 and float(baked["n"]) <= 99.0)
 
@@ -1191,6 +1195,72 @@ static func valid_earthworks(value: Variant) -> bool:
 			if not valid_room_key(key):
 				return false
 	return true
+
+static func valid_ring_course(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var course: Dictionary = value
+	for key: Variant in course:
+		if not str(key) in ["parts", "towers"]:
+			return false
+	if not course.get("parts") is Array or (course["parts"] as Array).is_empty():
+		return false
+	var parts: Array = course["parts"]
+	var made: Array = []
+	var has_stone := false
+	for part: Variant in parts:
+		if not part is Dictionary:
+			return false
+		var entry: Dictionary = part
+		for key: Variant in entry:
+			if not str(key) in ["kind", "points", "reason"]:
+				return false
+		if not entry.get("kind") is String or not str(entry["kind"]) in RING_COURSE_KINDS:
+			return false
+		if str(entry["kind"]) == "stone":
+			has_stone = true
+		if not entry.get("reason") is String or (entry["reason"] as String).strip_edges().is_empty():
+			return false
+		if not entry.get("points") is Array or (entry["points"] as Array).size() < 2:
+			return false
+		var points: Array = entry["points"]
+		for point: Variant in points:
+			if not point is Array or (point as Array).size() != 2 or not finite_number(point[0]) or not finite_number(point[1]):
+				return false
+		for index: int in range(points.size() - 1):
+			var a: Array = points[index]
+			var b: Array = points[index + 1]
+			if ring_same_point(a, b) or not ring_axis_side(a, b):
+				return false
+		made.append(points)
+	if not has_stone:
+		return false
+	for index: int in range(made.size()):
+		var here: Array = made[index]
+		var nxt: Array = made[(index + 1) % made.size()]
+		if not ring_same_point(here[here.size() - 1], nxt[0]):
+			return false
+	if course.has("towers"):
+		if not course["towers"] is Array:
+			return false
+		for tower: Variant in course["towers"]:
+			if not tower is Dictionary:
+				return false
+			var tower_row: Dictionary = tower
+			for key: Variant in tower_row:
+				if not str(key) in ["at", "reason"]:
+					return false
+			if not tower_row.get("at") is Array or (tower_row["at"] as Array).size() != 2 or not finite_number(tower_row["at"][0]) or not finite_number(tower_row["at"][1]):
+				return false
+			if not tower_row.get("reason") is String or (tower_row["reason"] as String).strip_edges().is_empty():
+				return false
+	return true
+
+static func ring_same_point(a: Array, b: Array) -> bool:
+	return absf(float(a[0]) - float(b[0])) <= 0.000001 and absf(float(a[1]) - float(b[1])) <= 0.000001
+
+static func ring_axis_side(a: Array, b: Array) -> bool:
+	return (absf(float(a[0]) - float(b[0])) <= 0.000001) != (absf(float(a[1]) - float(b[1])) <= 0.000001)
 
 static func finite_number(value: Variant) -> bool:
 	return (value is float or value is int) and is_finite(float(value))

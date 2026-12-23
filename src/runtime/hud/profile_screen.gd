@@ -5,6 +5,8 @@ extends PanelContainer
 signal chosen(profile: Dictionary)
 signal cancelled
 signal edited(profile: Dictionary)
+signal rules_changed(character: String, words: String)
+signal own_config_asked
 
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
 const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
@@ -57,7 +59,7 @@ var confirm_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"warning")
 var confirm_yes := Button.new()
 var confirm_no := Button.new()
 var asked_slug: String = ""
-var _slugs: Array[String] = []
+var slugs: Array[String] = []
 
 var creation := VBoxContainer.new()
 var creation_body := HBoxContainer.new()
@@ -85,6 +87,15 @@ const CAMERA_VIEWS: Array[StringName] = [&"high", &"third", &"first"]
 const CAMERA_NAMES: Array[String] = ["High view", "Third person", "First person"]
 const OFFLINE_NAME_PROMPT: String = "Optional: an offline character may be nameless."
 const NO_CLASS_FILE: String = "None"
+const LEFT_OUT_SHOWN: int = 5
+const GROUP_KINDS: Dictionary[String, String] = {"aliases": ProfileStoreScript.GROUP_ALIASES,
+	"bindings": ProfileStoreScript.GROUP_BINDINGS, "vars": ProfileStoreScript.GROUP_VARIABLES, "buttons": ProfileStoreScript.GROUP_ACTION_BAR}
+const SETUP_TITLE: String = "Keys, aliases and actions"
+var setup_page := SetupPage.new()
+var picker_rules := RulesChoice.new()
+var form_rules := RulesChoice.new()
+var _form_title: String = ""
+var _template_touched: bool = false
 var offline: bool = false
 var template_class := OptionButton.new()
 var _template_class_ids: Array[String] = []
@@ -147,6 +158,15 @@ func _init() -> void:
 	column.add_child(picker)
 	column.add_child(creation)
 	creation.visible = false
+	column.add_child(setup_page)
+	setup_page.visible = false
+	setup_page.use_asked.connect(func(class_id: String) -> void: finish_setup(class_id, false))
+	setup_page.empty_asked.connect(func() -> void: finish_setup("", true))
+	setup_page.own_done.connect(func() -> void: finish_setup("", false))
+	setup_page.own_asked.connect(func() -> void: own_config_asked.emit())
+	setup_page.back_asked.connect(leave_setup)
+	for choice: RulesChoice in [picker_rules, form_rules]:
+		choice.changed.connect(func(character: String, words: String) -> void: rules_changed.emit(character, words))
 	build_picker()
 	build_creation()
 
@@ -193,6 +213,7 @@ func build_picker() -> void:
 	HudStyle.window_button(delete_button, "Move aside…", &"danger", ask_delete)
 	selection_row.add_child(delete_button)
 	picker.add_child(selection_row)
+	picker.add_child(picker_rules)
 	picker.add_child(confirm_row)
 	confirm_row.visible = false
 	confirm_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -259,6 +280,8 @@ func build_creation() -> void:
 	options.add_child(discovery)
 	build_look_choices()
 	var start_heading: Control = HudStyle.text(RULES_HEADING, HudStyle.SMALL_SIZE, &"title")
+	options.add_child(form_rules)
+	form_rules.visible = false
 	options.add_child(start_heading)
 	_start_controls.append(start_heading)
 	var grid := GridContainer.new()
@@ -270,6 +293,7 @@ func build_creation() -> void:
 	add_field(grid, "Start from", start_from)
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), start_from])
 	other_profile.item_selected.connect(func(_index: int) -> void: update_start(true))
+	other_profile.tooltip_text = "All its rules come along, whatever is ticked"
 	add_field(grid, "Profile", other_profile)
 	_other_controls.append_array([grid.get_child(grid.get_child_count() - 2), other_profile])
 	template_class.name = "TemplateClass"
@@ -278,6 +302,7 @@ func build_creation() -> void:
 	for id: String in ConfigTree.template_classes():
 		template_class.add_item(id.capitalize())
 		_template_class_ids.append(id)
+	template_class.item_selected.connect(func(_index: int) -> void: _template_touched = true)
 	add_field(grid, "Class template", template_class)
 	_template_controls.append_array([grid.get_child(grid.get_child_count() - 2), template_class])
 	var parts := HFlowContainer.new()
@@ -300,7 +325,9 @@ func build_creation() -> void:
 	import_path.name = "ImportPath"
 	import_path.placeholder_text = "A file of Client commands (import.txt in the config folder)"
 	import_path.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	import_path.text_changed.connect(func(_text: String) -> void: validate())
+	import_path.text_changed.connect(func(_text: String) -> void:
+		update_start()
+		validate())
 	add_field(grid, "Config file", import_path)
 	_import_controls.append_array([grid.get_child(grid.get_child_count() - 2), import_path])
 	_start_controls.append_array(_import_controls)
@@ -505,17 +532,18 @@ func show_picker() -> void:
 	title.text = "Profiles"
 	picker.visible = true
 	creation.visible = false
+	setup_page.visible = false
 	fit_width()
 	confirm_row.visible = false
 	name_field.release_focus()
 	clear_preview()
 	list.clear()
-	_slugs.clear()
+	slugs.clear()
 	var wanted: String = active_slug if not active_slug.is_empty() else store.last_slug()
 	for entry: Dictionary in store.list():
 		list.add_item(describe(entry))
-		_slugs.append(str(entry.get("slug", "")))
-	var index: int = maxi(_slugs.find(wanted), 0)
+		slugs.append(str(entry.get("slug", "")))
+	var index: int = maxi(slugs.find(wanted), 0)
 	list.select(index)
 	cancel_button.visible = not active_slug.is_empty()
 	update_picker_buttons()
@@ -557,6 +585,8 @@ func show_creation() -> void:
 	preview_pose = "Stand"
 	title.text = "New profile"
 	picker.visible = false
+	setup_page.visible = false
+	form_rules.visible = false
 	creation.visible = true
 	fit_width()
 	cancel_button.visible = false
@@ -656,13 +686,79 @@ func fill_starts() -> void:
 				_other_slugs.append(str(entry.get("slug", "")))
 	start_from.set_item_disabled(STARTS.find(ProfileStoreScript.START_OTHER), _other_slugs.is_empty())
 	start_from.select(STARTS.find(ProfileStoreScript.START_TEMPLATES))
-	template_class.select(maxi(0, _template_class_ids.find(current(klass, class_ids))))
+	_template_touched = false
+	suggest_template()
 	if not _other_slugs.is_empty():
 		other_profile.select(0)
 	for group: String in copies:
 		copies[group].set_pressed_no_signal(true)
 	copy_knowledge.button_pressed = false
 	update_start(true)
+
+func suggest_template() -> void:
+	if not _template_touched:
+		var wanted: String = ConfigTree.template_for(current(klass, class_ids), current(race, race_ids))
+		template_class.select(maxi(0, _template_class_ids.find(wanted)))
+
+func other_labels() -> Dictionary:
+	var labels: Dictionary = {}
+	if store == null:
+		return labels
+	for entry: Dictionary in store.list():
+		labels[InputProfile.slug(str(entry.get("name", "")))] = str(entry.get("name", ""))
+	for entry: Dictionary in store.list_offline():
+		labels[InputProfile.slug(str(entry.get("slug", "")))] = "%s (offline)" % ProfileStoreScript.label_of(entry)
+	return labels
+
+func show_rules_of(choice: RulesChoice, profile: Dictionary) -> void:
+	choice.show_for(rules_root, ProfileStoreScript.plays_of(profile) if not profile.is_empty() else "",
+		ProfileStoreScript.label_of(profile) if not profile.is_empty() else "", str(profile.get("class", "")),
+		str(profile.get("race", "")), other_labels(), store != null and store.persist)
+
+func needs_setup() -> bool:
+	return store != null and store.persist and editing_slug.is_empty() and start_choice() == ProfileStoreScript.START_TEMPLATES \
+		and _start_controls[0].visible and not ConfigTree.has(ConfigTree.core_path(rules_root))
+
+func show_setup() -> void:
+	_form_title = title.text
+	title.text = SETUP_TITLE
+	creation.visible = false
+	setup_page.open("", "", true, true)
+	setup_page.starter.select(template_class.selected)
+	setup_page.explain()
+	setup_page.visible = true
+	fit_width()
+
+func leave_setup() -> void:
+	setup_page.visible = false
+	creation.visible = true
+	title.text = _form_title
+	fit_width()
+
+func finish_setup(class_id: String, empty: bool) -> void:
+	if not empty:
+		make_set_up(class_id)
+		return
+	setup_page.wait(true)
+	IoQueue.ask(CharConfigCopy.set_up.bind(rules_root, "", "", true), ConfigTree.folder(rules_root), emptied)
+
+func emptied(made: CharConfigCopy.Outcome) -> void:
+	setup_page.wait(false)
+	if not made.why.is_empty():
+		setup_page.say(made.refused("Nothing changed"))
+	elif setup_page.visible:
+		make_set_up("")
+
+func make_set_up(class_id: String) -> void:
+	template_class.select(maxi(0, _template_class_ids.find(class_id)))
+	leave_setup()
+	make_profile()
+
+func own_config_imported(files: PackedStringArray) -> void:
+	if setup_page.visible:
+		setup_page.imported(files)
+	elif picker.visible:
+		update_picker_buttons()
 
 func start_choice() -> String:
 	return STARTS[clampi(start_from.selected, 0, STARTS.size() - 1)]
@@ -689,10 +785,22 @@ func update_start(refill: bool = false) -> void:
 	for control: Control in _take_over_controls:
 		control.visible = start != ProfileStoreScript.START_IMPORT and _start_controls[0].visible
 	start_note.text = {ProfileStoreScript.START_TEMPLATES: "The ticked parts of the class template, with the shipped keys.",
-		ProfileStoreScript.START_IMPORT: "The Core defaults first, then the lines of the file."}.get(start, "")
+		ProfileStoreScript.START_IMPORT: import_words()}.get(start, "")
 	start_note.visible = not start_note.text.is_empty() and _start_controls[0].visible
 	if refill:
 		fill_discovery()
+
+func import_words() -> String:
+	var words: String = "The Core defaults first, then the lines of the file."
+	if import_path.text.strip_edges().is_empty() or not FileAccess.file_exists(import_file()):
+		return words
+	var cleaned: Dictionary = ConfigText.cleaned(FileAccess.get_file_as_string(import_file()), import_file().get_file())
+	var left_out: PackedStringArray = cleaned["left_out"]
+	if left_out.is_empty():
+		return words
+	var more: int = left_out.size() - LEFT_OUT_SHOWN
+	return "%s Left out:\n%s%s" % [words, "\n".join(left_out.slice(0, LEFT_OUT_SHOWN)),
+		"\nand %d more; all stand in the file as comments." % more if more > 0 else ""]
 
 func fill_discovery() -> void:
 	var source: String = record_source()
@@ -709,9 +817,9 @@ func describe(entry: Dictionary) -> String:
 
 func selected_slug() -> String:
 	var chosen_rows: PackedInt32Array = list.get_selected_items()
-	if chosen_rows.is_empty() or chosen_rows[0] >= _slugs.size():
+	if chosen_rows.is_empty() or chosen_rows[0] >= slugs.size():
 		return ""
-	return _slugs[chosen_rows[0]]
+	return slugs[chosen_rows[0]]
 
 func update_picker_buttons() -> void:
 	var slug: String = selected_slug()
@@ -723,6 +831,9 @@ func update_picker_buttons() -> void:
 	selection_row.visible = not slug.is_empty()
 	selection_label.text = str(store.row(slug).get("name", slug)) + (" (playing now)" if slug == active_slug else "") \
 		if not slug.is_empty() and store != null else ""
+	picker_rules.visible = not slug.is_empty()
+	if store != null and not slug.is_empty():
+		show_rules_of(picker_rules, store.load_profile(slug))
 
 
 func continue_selected() -> void:
@@ -762,6 +873,8 @@ func edit_selected() -> void:
 	for control: Control in _fixed_controls:
 		control.visible = true
 	identity_line.text = identity_words()
+	form_rules.visible = true
+	show_rules_of(form_rules, profile)
 	avatar_picker.configure(values(), str(profile.get("avatar_id", "")), str(profile.get("model", "")))
 	show_body()
 
@@ -774,6 +887,7 @@ func identity_words() -> String:
 
 func refresh_avatars() -> void:
 	avatar_picker.configure(values(), avatar_picker.selected_id)
+	suggest_template()
 	if first_login:
 		fill_first_login_facts()
 	show_body()
@@ -932,6 +1046,12 @@ func create_profile() -> void:
 		close()
 		edited.emit(saved)
 		return
+	if needs_setup():
+		show_setup()
+		return
+	make_profile()
+
+func make_profile() -> void:
 	var profile: Dictionary = store.create_offline(values()) if offline else store.create(values())
 	if profile.is_empty():
 		problem.text = store.error
@@ -964,13 +1084,15 @@ func look_prefs() -> Dictionary:
 		prefs["ornament"] = String(ornament)
 	return prefs
 
+static func kinds_of(groups: PackedStringArray) -> Array[String]:
+	var out: Array[String] = []
+	for kind: String in InputProfile.KINDS:
+		if GROUP_KINDS.get(kind, "") in groups or not GROUP_KINDS.has(kind):
+			out.append(kind)
+	return out
+
 func start_config(profile: Dictionary, groups: PackedStringArray, source: String) -> PackedStringArray:
-	var kinds: Array[String] = []
-	var by_group: Dictionary[String, String] = {ProfileStoreScript.GROUP_ALIASES: "aliases", ProfileStoreScript.GROUP_BINDINGS: "bindings",
-		ProfileStoreScript.GROUP_VARIABLES: "vars", ProfileStoreScript.GROUP_ACTION_BAR: "buttons"}
-	for group: String in by_group:
-		if group in groups:
-			kinds.append(by_group[group])
+	var kinds: Array[String] = kinds_of(groups)
 	if start_choice() == ProfileStoreScript.START_IMPORT:
 		return ConfigTree.start_character_text(rules_root, ProfileStoreScript.plays_of(profile), FileAccess.get_file_as_string(import_file()))
 	if start_choice() == ProfileStoreScript.START_TEMPLATES:
@@ -1062,11 +1184,17 @@ func clear_preview() -> void:
 
 
 func escape() -> void:
-	if creation.visible and back_button.visible:
+	if setup_page.visible:
+		leave_setup()
+	elif form_rules.asking():
+		form_rules.keep_it()
+	elif creation.visible and back_button.visible:
 		back()
 	elif picker.visible:
 		if confirm_row.visible:
 			close_confirmation()
+		elif picker_rules.asking():
+			picker_rules.keep_it()
 		else:
 			cancel()
 
@@ -1078,7 +1206,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match key.keycode:
 		KEY_ENTER, KEY_KP_ENTER:
-			if picker.visible and asking_delete():
+			if setup_page.visible or picker_rules.asking() or form_rules.asking() or (picker.visible and asking_delete()):
 				pass
 			elif picker.visible:
 				continue_selected()

@@ -29,7 +29,7 @@ func start() -> void:
 		return
 	app.auto_load = false
 	app.persist_settings = false
-	# The game's Game > Demo studio… item is not offered inside the studio (src/runtime/features/demo_entry.gd).
+	# The Developer page's Demo studio… button is not offered inside the studio (src/runtime/features/demo_entry.gd).
 	app.set_meta("demo_studio", true)
 	root.add_child(app)
 	current_scene = app

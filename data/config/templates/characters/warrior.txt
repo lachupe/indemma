@@ -7,6 +7,6 @@
 #bind F4=bash dis $target
 
 # --- Action bar
-# Select a target with Tab, then use the bash button. Drag it to choose its slot.
+# Select a target with Tab, then use the bash button. Right click a slot to change what it holds.
 #button Bash=bash $target
 #button Flee=flee

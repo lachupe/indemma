@@ -30,7 +30,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
-	var spec: Dictionary = PropNames.kinds()["mural"]
+	var spec: Dictionary = PropNames.kind_row("mural")
 	var looks: Dictionary = spec["appearances"]
 	for look: String in looks:
 		var entry: Dictionary = looks[look]
@@ -451,7 +451,7 @@ func check_readings(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictiona
 			% [side, size.x, size.y, size.z, foot, head, top])
 	check(sides.size() == 2, "13353 draws murals on the north and south walls only: %s" % [sides.keys()])
 	check(bench == "east", "13353's bench stands against the eastern wall (%s)" % bench)
-	var spec: Dictionary = PropNames.kinds()[PropWallArt.MURAL]
+	var spec: Dictionary = PropNames.kind_row(PropWallArt.MURAL)
 	var look: Dictionary = spec["appearances"].get(PropLooks.facet_appearance(spec, view, catalogue, overlay, "mume:13057693"), {})
 	var fallback: Array[Dictionary] = PropWallArt.art_choices(spec, {}, view, catalogue, overlay, "mume:13057693")
 	var drawn: Array = fallback.map(func(choice: Dictionary) -> String: return str(choice["piece"]))

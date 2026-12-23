@@ -48,8 +48,7 @@ def piece_by(name):
 
 
 def put_files(store, files, stage):
-    """The world bake's files of stage `stage` that release steps after it read, {name: bytes} (names of PIECES), each one piece: what
-    steps 7p, 7v, 7c, 7s, 7k and 8o read (WorldFolder(given=...), file_of(), StoredFile) in place of the file in step 7's folder."""
+    """`files`, {name: bytes} (names of PIECES), each one piece of `stage`: what later steps read by WorldFolder(given=...), file_of() or StoredFile."""
     with store.tx() as tx:
         for name, data in files.items():
             tx.put_bytes(piece_kind(name, stage), name, bytes(data), piece_by(name))

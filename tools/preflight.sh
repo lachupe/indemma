@@ -11,7 +11,8 @@
 #      through tools/py_tests.sh, the one Python runner; when a bake follows (bake/needs.py), every Python module that needs no baked world;
 #   2. every map-bound file made from the map (tools/preflight.py map-bound; --map, else the store's map, as the found step uses);
 #   3. each SPEC (the hand specs the package applied) through `tools/place_by_hand.py check` (one Godot probe of the shipped layers for all of them):
-#      a STALE, LOST or CLASH line fails, the hand line did not take; exits that do not meet are counted, not failed (layout state);
+#      a STALE, LOST or CLASH line fails, the hand line did not take, and so does a hand space that binds no room (UNBOUND, FIX.660, said once);
+#      exits that do not meet are counted, not failed (layout state);
 #   4. the bake's input guards (python3 tools/input_guards.py, under a second): every stage's refusal of an input it cannot trust, run on
 #      the tree as the found step left it (Fable's exits3 review R4 (a): attempt 2 stopped 13 minutes into its bake on found.json
 #      without facts.masonry, which this says at once);
@@ -94,8 +95,8 @@ else
   echo "preflight: FAILED: map-bound files ($out/map-bound.log):"
   sed 's/^/preflight:   /' "$out/map-bound.log" | tail -n 12
 fi
+rm -f "$out"/check-*.log
 if (( ${#specs[@]} )); then
-  rm -f "$out"/check-*.log
   python3 tools/place_by_hand.py check "${specs[@]}" "--logs=$out" > "$out/specs-check.log" 2>&1
 fi
 for s in "${specs[@]+"${specs[@]}"}"; do
@@ -113,6 +114,11 @@ for s in "${specs[@]+"${specs[@]}"}"; do
     echo "preflight: spec $s: no stale, lost or clashing line; $meet exits that do not meet (noted)"
   fi
 done
+unbound="$(cat "$out"/check-*.log 2>/dev/null | grep '^UNBOUND hand space ' | sort -u)"
+if [[ -n "$unbound" ]]; then
+  status=1; echo "preflight: FAILED: $(wc -l <<< "$unbound") hand spaces of the layers bind no room of the map, so they are not drawn:"
+  head -n 8 <<< "$unbound" | sed 's/^/preflight:   /'
+fi
 sides_code=0 sides_not_run="" sides_layout=""
 [[ -z "$sides_pid" ]] || { wait "$sides_pid"; sides_code=$?; }
 if [[ -z "$sides_pid" ]]; then :

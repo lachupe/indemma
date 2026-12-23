@@ -145,7 +145,7 @@ class Broken(unittest.TestCase):
             self.assertLess(len(self.bare_spots(made, half)), 0.65 * 64 * half[0] * half[1])
 
     def test_no_two_faces_of_the_broken_parts_lie_in_one_plane(self):
-        for made, whole, half in self.each():
+        for made, whole, _half in self.each():
             old, planes = [str(row) for row in whole["placements"]], {}
             for row in [*made["placements"], *made["board"]]:
                 for normal, off, points in faces(row) if row["shape"] == "hull" else ():
@@ -166,7 +166,7 @@ class Broken(unittest.TestCase):
             self.assertLess(board["origin"][1] + board["size"][1] / 2, min(row["origin"][1] + row["size"][1] / 2 for row in parts(made, "roof_plane", "bare_rafter")))
 
     def test_all_that_is_no_roof_cover_stands_as_in_the_whole_house(self):
-        for made, whole, half in self.each():
+        for made, whole, _half in self.each():
             rows, before = ([row for row in house["placements"] if row["part"] not in CUT | BARE] for house in (made, whole))
             self.assertEqual([row for row in before if row not in rows and "/gable-" not in row["key"]], [])
             self.assertEqual([row for row in rows if row not in before], [])

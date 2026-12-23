@@ -15,7 +15,7 @@ measuring tools: captures, probes, the map report and the audits. Code structure
 | Check an edit | `tools/quick_gate.sh` | File checks, direct Python tests and focused Godot checks while working. Before handover run it once with `--landing`. Use `--add-test=NAME` to extend it. |
 | Exercise one behaviour | `tests/run_all.sh NAME_smoke test_example.py` | Just the named scripts or modules. A named Python run cannot supply a cached pass or a duration for the aggregate suite. |
 | Catch bad inputs before a package bake | `tools/preflight.sh` after sync, applied specs and found refresh | Committed inputs, map binding, input guards, applied specs and the side probe where available. Inspect the probe log for a skip. |
-| Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Step 7y checks the finished land and stops the bake there, step 10 the rest (both `bake/tools/verify.py`) on the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
+| Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Steps 3y (edges), 7y (land), 7sy (sides), 7ky (caves) and 8y (ways and layout) check what is finished and stop the bake there, step 10 the rest (all `bake/tools/verify.py`) on the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
 | Exercise the broad suites | `tests/run_all.sh --tier=fast` or `--tier=map` | Fast includes the regular Python suite, which can read the world. Map exercises real loading, traversal, geometry and drawing. The full verifier is a separate overnight or requested run. |
 | Measure performance | `tools/perf_quick.sh`, `tools/perf_tour.sh` | Compare the same route, build and machine. A smoke should fail for wrong work, lost state or leaked resources. Use idle timing warnings for noisy wall time. |
 | Check expensive or special cases | Explicit nightly, capture or live tier | Extended sampling and stress, a real renderer, or a connected session. Check machine and user permissions first. |
@@ -185,7 +185,7 @@ and no Godot runs), `own` (a fast test that needs its own Godot), `timeout=SECON
 - Each test's line in `OUT/results.txt` is
   `name code SECONDSs [TIMEOUT | LEAK n>limit | NOSLOT | UNPAIR n | CACHED] [errors=N] [late=N] [wait=SECONDSs]`.
   A test that passed but left more objects than `tests/leaks.txt` allows fails with `LEAK`.
-- Exit codes: 0 all passed, 1 a failure, 75 a test got no slot (NOSLOT: not a failure), 5 bad arguments.
+- Exit codes: 0 all passed, 1 a failure, 75 a test got no slot (NOSLOT: not a failure), 5 bad arguments or the worktree is not ready.
 - `--record-deps` runs each test with the engine under strace and keeps what it touched in
   `<git common dir>/test-deps/NAME.txt`. The verifier records; sessions do not.
 
@@ -235,7 +235,7 @@ including compilation. File checks still run. `--auto --dry-run` previews an opt
 broader plan.
 
 1. **Worktree readiness.** `tools/worktree_setup.sh --check`. If the worktree is not ready it runs the setup once;
-   still not ready, it exits 75 with `NOT READY (not a test failure)`.
+   still not ready, it exits 5 with `NOT READY (not a test failure)`.
 2. Every changed `*.json` parses.
 3. Every changed `.sh` passes `bash -n` and every changed `.py` compiles.
 4. No untracked `*.uid`.
@@ -252,8 +252,8 @@ broader plan.
    `ERROR`, `SCRIPT ERROR`, `test_support: FAIL`, `FAILED CHECK` or `  at:` are printed as
    `quick_gate:   NAME: ...`. A pass with `errors=N` prints `WARN NAME: N error lines (first: ...)`.
 
-The last line is `quick_gate: PASSED|NO SLOT|FAILED in N s; logs in DIR`. Exit codes: 0 passed, 1 failed, 75 no slot
-or not ready (run again; not a failure), 5 usage. The broad tiers are the verifier's, not the gate's.
+The last line is `quick_gate: PASSED|NO SLOT|NOT READY|FAILED in N s; logs in DIR`. Exit codes: 0 passed, 1 failed, 75 no slot
+(run again; not a failure), 5 usage or the worktree is not ready. The broad tiers are the verifier's, not the gate's.
 `tests/test_quick_gate_cache.py`, `tests/test_quick_gate_gate.py`, `tests/test_quick_gate_verifier.py` (one scratch repository, `tests/quick_gate_support.py`) and `tests/test_gate_syntax.py` check the gate without Godot.
 
 ## The verifier
@@ -289,7 +289,7 @@ required or explicitly named. `--all-fast` selects fast plus regular Python. `--
   A worker record covers handover only.
 - A lock left by a dead land.sh is moved aside. A hand-made lock is never removed.
 - Each landing adds a line to `.git/landing.log`.
-- Exit codes: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict, 4 push refused, 5 usage, 75 not ready.
+- Exit codes: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict, 4 push refused, 5 usage or not ready, 75 no slot.
 
 `tools/claim.sh --session=NAME <paths>`, `--release`, `--list`, `--check`. Claims live in `<git common dir>/claims/`.
 They inform and do not lock; land.sh names a clash.
@@ -332,7 +332,7 @@ A landing that claims "no change of behaviour" cites a before/after check.
   (a seeded 400, or all with `--build`) the sides' steps, the boxes and the room signature. Run
   `./run.sh --headless --script tools/land_signatures.gd -- --map=MAP --out=BEFORE [--build] [--level=all]`, then
   the same with `--out=AFTER --against=BEFORE`. It exits 1 and names each room that differs.
-  `tests/land_signatures_smoke.gd` (map) keeps it from going vacuous.
+  `tests/land_signatures_smoke.gd` (fast) holds its reading and comparing on made-up rows.
 - `LayoutPipeline.fingerprint()` names a whole layout; `tests/layout_pipeline_smoke.gd` compares them.
 - None of these sees a picture: shader and mesh looks need captures.
 
@@ -366,13 +366,43 @@ requested, and is named as off-screen in the report.
   `xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --fixed-fps 30 --script
   tools/capture_console.gd -- --map=MAP --out=DIR --capture-script=FILE` (or `--capture-inbox=DIR`, a live queue).
   A line `#view name:room:eyes|orbit|overview|side|outside|way|prop|look:...` is one picture; set-ups are `#hour`,
-  `#season`, `#weather`, `#hud`, `#open`, `#mobs`, `#doors`, `#profile`; diagnostics `#hide`, `#dial`, `#fine`,
-  `#accent`, `#stats` (draw calls, frame time, memory) and `#dump sides|near` (tools/lib/capture_looks.gd). Every
-  command is listed at the top of tools/lib/capture_console.gd. `tools/verify_capture.sh VIEWS OUT` runs a view list on
-  the GPU. Add `--rendering-method gl_compatibility --rendering-driver opengl3` before `--script` for the Compatibility
-  look. The HUD and the prop tooltip are hidden.
+  `#season`, `#weather`, `#hud`, `#open`, `#mobs`, `#doors`, `#profile`. Every command is listed at the top of
+  tools/lib/capture_console.gd. Add `--rendering-method gl_compatibility --rendering-driver opengl3` before `--script`
+  for the Compatibility look. The HUD and the prop tooltip are hidden. The diagnostics (tools/lib/capture_looks.gd):
+  - `#hide LAYER,...` leaves those layers out of every later `#shot` and puts them back after each picture;
+    `#hide none` brings every layer back. Layers: `land`, `distant`, `horizon`, `spaces`, `rooms`, `bake`, `edges`,
+    `surround`, `water`; `figure` (every drawn part of the player's figure, its mount and the peek's ghost, so their
+    shadows go too; the carried lantern stays, it lights the room), `particles` (every GPUParticles3D and
+    CPUParticles3D, and the weather's rain, snow and bolts) and `boats` (every boat afloat). These three move on the
+    wall clock or from an unseeded start, so no two runs draw them alike (FIX.1478). `cover` leaves out the ground
+    clutter, both CoverClutter layers (cover and grass) only, not PlaceCover's ground cover or MapFiller's trees, through
+    CoverClutter.shown (never `visible`, which its frame step sets): hidden, each layer keeps its chunks and totals undrawn
+    (its frame step sets `visible` false) and stops building; shown again, it draws the same chunks and goes on from
+    where it stood (FIX.1493). Each `#shot` reply carries `clutter`: per layer its totals (CoverClutter.totals()) and
+    the caps in force for its tier (with `fill_share`), as they stand at the picture's frame (hidden: as they stood at
+    the hide), so a list tells whether a cap was reached at a view.
+  - `#hide pieces ACCENT,...|none`: a side's barrier pieces of those accents (rocks, lip, cairns...), `face` (every
+    face_* dressing), `terrain-rock` (the rooms' own rock dressing): which draws a rock along a rim.
+  - `#dial on|off|all|levels-off`: the distance dial as data/render/distance_dial.json has it, off (the pictures of
+    before), every rank drawn (no saving), or the dial without its lighter levels; the rooms are drawn again.
+  - `#fine on|off`: Graphics > Fine ground (off as the laptop preset has it). `#water plain|low|high`: Graphics >
+    Water. `#grid off|full|soft`: the room grid's mode (FEAT.385).
+  - `#accent NAME`: the look every accent takes (PropLooks.ACCENT_LOOKS), to picture each.
+  - `#stats [FRAMES]`: draw calls, primitives and ms a frame over FRAMES (10), resident memory, the dressing.
+  - `#dump sides ID,...|near X0 Z0 X1 Z1`: what stands on a room's sides (SideNodes), or every drawn node in a box.
+- `tools/verify_capture.sh VIEWS OUT` runs a view list on the GPU: a view a line (`name:room:...`, as `#view` takes
+  it), `#` lines for comments, and set-up lines `@hour`, `@season`, `@weather`, `@hud`, `@open`, `@close`, `@mobs`,
+  `@ground`, `@discovery`, `@doors`, `@grid` and `@hide`, each with its words. A set-up line becomes its `#` command
+  where it stands and is replayed at the top of each later run where the list is split; any other `@` line stops the
+  script. A list shot twice to compare pictures carries `@hide figure,particles,boats`. A layer `#hide` does not know is
+  an error reply in the run's log, not a stop.
 - `tools/batch_captures.sh OUT [fp|gl] [--views=...]`: the fixed batching poses (`p1-*`) through the slots.
   `tools/capture_diff.py` compares two sets, and `tools/render_capture_set.sh` takes a renderer set.
+- `#wait` and `#shot` read tools/lib/capture_events.gd, never a clock: `settled` is every part at once: the body in
+  the room asked for; the window building nothing (`MapWindow.building()`: settled, the surround, the distant map, the
+  window's hooks), no plan, view or mob body waiting; no kit read, barrier or land bake pending; the shader warm-up
+  through; the camera, the words over the world, the exit lines' strength and the land's cut at rest; one laid-out
+  frame of the interface.
 - Repeatable pictures (FEAT.381): every capture run passes `--fixed-fps 30` (the three scripts above do; CAPTURE_FPS
   changes it). Under it the console pins the clock at each `#shot`:
   - no step smoothing;

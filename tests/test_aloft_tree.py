@@ -72,7 +72,7 @@ class LoneTreeRoom(unittest.TestCase):
         from bake.shared import keyed_table
         name = aloft_tree.installed_model()
         self.assertTrue(name, "data/props/aloft_tree.json names a model that is installed")
-        piece = keyed_table.load(keyed_table.path_of(keyed_table.PIECES))[name]
+        piece = keyed_table.load(keyed_table.path_of(keyed_table.PIECES))["pieces"][name]
         self.assertLess(aloft_tree.platform_of(name), float(piece["height"]))
 
 

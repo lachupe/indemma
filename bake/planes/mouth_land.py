@@ -1313,10 +1313,9 @@ class _Laying:
         if pieces is not None:
             dig = digest_of(m, plate, win, box, before, keep, stands, walks, band, parts, roof[j0:j1, i0:i1], part_, others,
                             banked, shut, floor, w_, l_, row)
-            source, data = pieces.find(key, dig)
-            out.update(key=key, dig=dig, source=source)
-            if source is not None:
-                out["data"] = data
+            data = pieces.find(key, dig)
+            out.update(key=key, dig=dig, data=data)
+            if data is not None:
                 return out
         m_before = dict(m)
         first = not banked and mouth_relief.hill_first(m, plate, before, win, box)
@@ -1360,7 +1359,7 @@ class _Laying:
         j0, j1, i0, i1 = win = out["win"]
         before, part_, floor = out["before"], out["part"], out["floor"]
         if self.pieces is not None:
-            payload = self.pieces.took(out["key"], out["source"], out.get("data"))
+            payload = self.pieces.took(out["key"], out["data"])
             if payload is None:
                 payload = out["payload"]
                 self.pieces.put(out["key"], out["dig"], payload)

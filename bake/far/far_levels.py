@@ -330,7 +330,7 @@ def draw_step(reads, keys, draw, folder, store=None, say=print, plan_only=False)
         replayed = [k for k in keys if k not in todo]
         say("  far levels (pieces, %s): %s" % (STEP, tile_pieces.summary(record, {names[k] for k in todo}, replayed)))
         outcomes = {names[k]: data for k, data in drawn.items()}
-        outcomes.update({names[k]: None if record.source == STEP else kept[names[k]] for k in replayed})
+        outcomes.update({names[k]: None for k in replayed})
         for k in drawn:
             record.new["tile_in"][names[k]]["field"] = files.digests[k]
         started = time.monotonic()

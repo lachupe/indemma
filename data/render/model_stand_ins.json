@@ -1439,6 +1439,8 @@
     "res://assets/props/meshy-trees-1119/Tree_Beech.glb": ["broadleaf",[-4.4692,0.0,-4.2808],[8.9385,15.0,8.5615],"90d9174bf73deb33"],
     "res://assets/props/meshy-trees-1119/Tree_Birch.glb": ["broadleaf",[-2.4086,0.0,-1.8547],[4.8171,10.0,3.7094],"0197ca041ece4dac"],
     "res://assets/props/meshy-trees-1119/Tree_Broad_Oak.glb": ["broadleaf",[-6.8319,0.0,-4.6482],[13.6638,12.0,9.2964],"2061a53e861697f5"],
+    "res://assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD1.glb": ["broadleaf",[-6.8014,0.0,-4.663],[13.6062,11.9781,9.3478],"3af26d6ecf2ca098"],
+    "res://assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD2.glb": ["broadleaf",[-6.5451,0.0,-4.8816],[13.4625,12.1171,9.6204],"058392019c6b13a9"],
     "res://assets/props/meshy-trees-1119/Tree_Elm.glb": ["broadleaf",[-7.0149,0.0,-5.8403],[14.0299,16.0,11.6806],"a2517cabcbbd9d22"],
     "res://assets/props/meshy-trees-1119/Tree_Fir.glb": ["conifer",[-2.1727,0.0,-2.3022],[4.3453,14.0,4.6043],"7c53b5a3348c409c"],
     "res://assets/props/meshy-trees-1119/Tree_Holly.glb": ["broadleaf",[-2.5374,0.0,-1.8735],[5.0748,6.0,3.7469],"6e291816a397a78e"],

@@ -9,7 +9,7 @@ extends Control
 #     └───────────────────────────┘
 #     ( Flee  )( Bash  )( Rescue  )     <- the main action in the title colour, then the two alternatives
 #
-# It is a second face of the smart panel, not a second set of rules: what it shows is SmartPanel's ranking as last
+# It is the face of the smart panel, not a second set of rules: what it shows is SmartPanel's ranking as last
 # taken (shown_large, shown_alts: ActionModel.ranked() and choose() over data/ui/smart_panel.json), and a press is
 # the panel's own press (press_large(), press_alt()): the same question to the action model, the same send, the
 # same wait. So **nothing is ever sent from here without a press**, as there.
@@ -22,7 +22,7 @@ extends Control
 # - Places do not move: the main action is always the first cell, the alternatives the second and the third. An
 #   absent one leaves its place empty; a lone alternative with no main action ("Rest" with the pools not full)
 #   stands in the second place.
-# - A cell whose action is not possible now is dim; one waiting for MUME's answer fades as the panel's button does.
+# - A cell whose action is not possible now is dim; one waiting for MUME's answer fades.
 # - Armed (a right click on a band button whose action is not possible now, or on a dim cell here; a right click
 #   on an armed cell takes it back): the cell is outlined warm, and the moment the model calls the action available
 #   it is the first cell, lit, pulsing for the model's lit_seconds, and waits for the press. No pills.

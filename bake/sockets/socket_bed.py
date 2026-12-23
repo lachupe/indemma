@@ -259,7 +259,7 @@ def gem_pieces(path=PIECES):
     """{piece: its `gem` block} of the installed pieces (data/props/imported_pieces.json; tools/meshy_kit/install.py writes the block from
     the kit's item): the bake's only knowledge of a gem model."""
     try:
-        pieces = keyed_table.load(path)
+        pieces = keyed_table.load(path)["pieces"]
     except OSError:
         return {}
     return {name: dict(gem, model_height=float(pieces[name].get("height") or 0.0))
@@ -411,6 +411,8 @@ def resolve(rows, id_of, pieces, works=None):
                     "base": row.get("base", "pad"), "share": row.get("share", "auto"), "size": (float(size[0]), float(size[1])),
                     "floor": float((gem or {}).get("floor", 0.0)), "sink": float((gem or {}).get("sink", 0.0)) if row.get("base") == "sunk" else 0.0,
                     "model_height": float((gem or {}).get("model_height", 0.0))})
+        if isinstance(row.get("curtain"), dict):
+            out[-1]["curtain"] = dict(row["curtain"])
         if row.get("settlement"):
             out[-1]["settlement"] = True
         if turn_auto:
@@ -696,6 +698,8 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             row["ditch"] = dict(s["ditch"])         # (socket_fit.hold_beds() digs it, held_box() leaves it out of post()'s reading)
         if s.get("also"):
             row["also"] = list(s["also"])           # the other spaces whose outside this gem is (one model over two places: Fornost)
+        if isinstance(s.get("curtain"), dict):
+            row["curtain"] = dict(s["curtain"])
         if s.get("settlement"):
             row["settlement"] = True
         if s.get("leaves"):

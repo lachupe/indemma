@@ -16,7 +16,7 @@ func run() -> void:
 	var db := MobDatabase.new()
 	db.persist = false
 	var said: Array[String] = []
-	db.noted.connect(func(text: String) -> void: said.append(text))
+	db.noted.connect(func(text: String, _kind: String) -> void: said.append(text))
 	db.room = "100"
 	db.record_seen(1, {"name": "a stray dog", "type": "npc"})
 	db.record_seen(2, {"name": "a woman", "type": "npc"})

@@ -51,6 +51,37 @@
    "state": "settled"
   },
   {
+   "id": "grid.city_wall",
+   "sees": "how high a city's wall stands: the ring's wall walk and the wall body of its south row",
+   "stage": "shared numbers",
+   "owner": "bake/shared/grid.py:CITY_WALL_HEIGHT",
+   "record": "",
+   "readers": [
+    "bake/side_pieces/city_ring.py",
+    "tools/house_lab/city_crowns.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*[A-Z_]*WALL_HEIGHT\\s*=\\s*9(?:\\.0)?\\b",
+     "allow": [
+      "bake/shared/grid.py"
+     ],
+     "known": [],
+     "sample": [
+      "INSIDE_WALL_HEIGHT = 9.0"
+     ],
+     "removed_by": "feat/fornost-walls-1223"
+    }
+   ],
+   "guards": [
+    "tests/test_city_crowns.py"
+   ],
+   "drawn_check": "tests/test_city_crowns.py",
+   "ticket": "FEAT.633",
+   "state": "settled"
+  },
+  {
    "id": "layout_editor.moves",
    "sees": "the browser layout editor's unsaved room placements in the opened frame: one move per changed room with its cell, storey and dimensions, removed when they match the opened layout again",
    "stage": "layout editor draft",
@@ -828,24 +859,39 @@
   },
   {
    "id": "room_shell.facts",
-   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again",
+   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again. A reader gets a RoomWalls; the kept ones are number columns over shared read-only records (WallColumns), a changed room written again in its own row",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/shell_facts.gd:ShellFacts",
    "record": "",
    "readers": [
     "src/runtime/rooms/room_fill.gd",
+    "src/runtime/rooms/wall_columns.gd",
+    "src/runtime/rooms/room_walls.gd",
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_sides.gd",
-    "src/runtime/rooms/room_materials.gd"
+    "src/runtime/rooms/room_materials.gd",
+    "src/runtime/rooms/room_town.gd",
+    "src/runtime/rooms/room_hedges.gd",
+    "src/runtime/houses/street_dressing.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "(Dictionary|Array)\\[(\\w+, *)?ShellFacts\\]|Dictionary\\[\\w+, *RoomWalls\\]",
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.167 (a record a room: 652 MB of heap)",
+     "sample": [
+      "var _closures: Dictionary[String, ShellFacts] = {}"
+     ]
+    }
+   ],
    "guards": [
     "tests/room_tiles_smoke.gd",
     "tests/place_envelope_smoke.gd",
     "tests/unclaimed_strips_smoke.gd"
    ],
-   "drawn_check": "tests/room_tiles_smoke.gd fill_prepares_shell_facts (switched on, the fill prepares the facts, the build takes them, they equal the ones made on demand, a secret found or new knowledge makes them anew)",
+   "drawn_check": "tests/room_tiles_smoke.gd fill_prepares_shell_facts (switched on, the fill prepares the facts, the build takes them, they equal the ones made on demand, also after a secret found and after new knowledge, which make them anew) and finds_change_the_facts (a room entered or a secret door found changes the facts of the rooms beside it) and columns_hold_changed_rooms (a changed room answers its new facts, the others keep theirs)",
    "ticket": "FEAT.664",
    "state": "open"
   },
@@ -1095,9 +1141,11 @@
    "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is no deathtrap (a hidden door's once it is found), off a level road (a deck that arches, or one whose model has no look for arms in DeckArms.MODEL_LOOKS, gets none); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/deck_arms.gd:ways_of",
-   "record": "ShellFacts.deck_ways; the deck slot's `openings` rows Vector3(from, to, z): the sign of z is the deck's edge; |z| of 1 (DeckSpans.RAIL_ONLY_REACH) opens the rail only, for a way down beside the deck; |z| over 1 is an arm and its reach from the deck's middle (DeckSpans.is_arm())",
+   "record": "RoomWalls.deck_ways, kept in WallColumns; the deck slot's `openings` rows Vector3(from, to, z): the sign of z is the deck's edge; |z| of 1 (DeckSpans.RAIL_ONLY_REACH) opens the rail only, for a way down beside the deck; |z| over 1 is an arm and its reach from the deck's middle (DeckSpans.is_arm())",
    "readers": [
     "src/runtime/rooms/shell_facts.gd",
+    "src/runtime/rooms/room_walls.gd",
+    "src/runtime/rooms/wall_columns.gd",
     "src/runtime/rooms/prop_slots.gd",
     "src/runtime/bodies/object_bridges.gd",
     "src/runtime/rooms/bridge_model.gd"
@@ -2026,7 +2074,7 @@
   },
   {
    "id": "way.ground",
-   "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (its notch lost), its lanes and its stages, standing on the land the game loads",
+   "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (no whole course on the face), its lanes, a rock shelf against the face, the two legs walked to them over the land, and its stages, standing on the land the game loads",
    "stage": "8s ways seated on the final land",
    "owner": "bake/ways/seat_queue.py:seated",
    "record": "data/world/ways.json.gz (the ends over the ground, seated on the final land after the world bake: pieces way_ground_seat and way_height put by bake/ways/seat_pieces.py, release step 8s; exported by bake/ways/way_export.py)",
@@ -2037,7 +2085,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\bGroundLedges\\.(seated_whole|ledge_whole)\\(",
+     "pattern": "\\bGroundLedges\\.(against_face|ledge_whole|leg_walks|planned)\\(",
      "paths": [
       "src/**/*.gd",
       "tools/**/*.gd"
@@ -2054,7 +2102,7 @@
     "tests/test_way_records_contract.py"
    ],
    "drawn_check": "tests/float_smoke.gd",
-   "ticket": "FIX.987, FIX.533",
+   "ticket": "FIX.987, FIX.533, FIX.1305",
    "state": "settled"
   },
   {
@@ -2240,7 +2288,7 @@
    "sees": "how high a way up or down stands and how far it reaches: its foot on its own room's drawn floor at its spot (floor_rise, foot_by), its top the far end's foot (reach, reach_by), one number per pair written on both ends; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
    "stage": "4 ways (bake)",
    "owner": "bake/ways/way_heights.py:row_of",
-   "record": "way_end pieces, fields floor_rise, reach, foot_by, reach_by (bake/ways/land_ways.py on stage 1's land; the seat on the final land, bake/ways/seat_pieces.py, way_height pieces), exported into ways.json.gz (bake/ways/way_export.py)",
+   "record": "way_end pieces, fields floor_rise, reach, foot_by, reach_by (bake/ways/land_ways.py on step 5's land; the seat on the same land with the cave shells, bake/ways/seat_pieces.py, way_height pieces), exported into ways.json.gz (bake/ways/way_export.py)",
    "readers": [
     "src/shared/map/way_shape.gd:reach_of",
     "src/shared/map/way_records.gd:decode",
@@ -2484,7 +2532,7 @@
   },
   {
    "id": "edge.land_if",
-   "sees": "what a side or way becomes once the land is known: the edge step reads no land, so for each record whose rules asked the land (a river's bank at the side, land beside a water room's free side, the sea at a shore, a raised face) it lists the questions, every set of answers under which the record or its side row is another (`if`: the answers, the record, the row) and every set under which it stays the table's (`base`); after stage 1 the land's own answers pick one, and a set nobody listed stops the bake",
+   "sees": "what a side or way becomes once the land is known: the edge step reads no land, so for each record whose rules asked the land (a river's bank at the side, land beside a water room's free side, the sea at a shore, a raised face) it lists the questions, every set of answers under which the record or its side row is another (`if`: the answers, the record, the row) and every set under which it stays the table's (`base`); after step 5 the land's own answers pick one, and a set nobody listed stops the bake",
    "stage": "4 edges",
    "owner": "bake/edges/land_if.py:entry",
    "record": "the edge step's table `land_if` ({edge key: {questions, if [{answers, record, row}], base [answers]}}; pieces of kind edge_land, bake/edges/edge_pieces.py); answered and dropped by bake/edge_land/transform_edge_land.py before data/world/edges.json.gz ships",
@@ -3194,17 +3242,17 @@
   {
    "id": "ledge.steep",
    "sees": "whether a ledge is steep",
-   "stage": "6w ways on the land",
+   "stage": "8s ways seated on the final land",
    "owner": "bake/ways/ledge_course.py:ledge_whole",
-   "record": "ledge_course pieces, field whole (bake/ways/ledge_courses.py, put by bake/ways/way_pieces.py in release step 6w)",
+   "record": "data/world/ways.json.gz (a way over the ground is a ledge only where its course is whole, else a ladder: way.ground)",
    "readers": [
-    "bake/world_bake.py:ledges_of",
-    "bake/verification/checks.py:planned_courses"
+    "bake/ways/ground_between.py",
+    "bake/verification/checks.py:verify_ground_ways"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\b(def|func) (ledge_whole|seated_whole)\\(",
+     "pattern": "\\b(def|func) ledge_whole\\(",
      "paths": [
       "bake/**/*.py",
       "bake/**/*.gd",
@@ -3223,7 +3271,7 @@
    ],
    "guards": [
     "tests/test_ledge_rule_owner.py",
-    "tests/test_ledge_courses.py"
+    "tests/test_ledge_points.py"
    ],
    "drawn_check": "",
    "ticket": "FEAT.586",
@@ -3699,6 +3747,7 @@
     "bake/shared/course_heights.py",
     "src/runtime/rooms/course_heights.gd",
     "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_rise.py",
     "bake/side_pieces/side_bodies.py",
     "bake/sockets/socket_fit.py:hedge_line",
     "src/runtime/rooms/room_borders.gd"
@@ -5737,6 +5786,38 @@
    "state": "settled"
   },
   {
+   "id": "carried.word",
+   "sees": "the word a carried thing is named by in every command the client sends (\"helm\", \"2.helm\"), and whether there is one: after any change MUME counts anew, so until the inventory is listed again only a thing whose word no other carried thing answers to keeps it, and the inventory and shop windows say \"Reading your inventory again…\" for the rest",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/char_items.gd:carried_word",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory_model.gd",
+    "src/runtime/hud/trade_windows.gd",
+    "src/runtime/hud/fixture_verbs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "target_in\\((model\\.|char_items\\.)?inventory\\b",
+     "allow": [
+      "src/runtime/hud/inventory_model.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1512"
+    }
+   ],
+   "guards": [
+    "tests/char_items_smoke.gd",
+    "tests/inventory_actions_smoke.gd",
+    "tests/inventory_model_smoke.gd",
+    "tests/shop_window_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_actions_smoke.gd check_counted_anew() (every button that names a carried thing, pressed after each kind of change, against a small MUME that counts for itself)",
+   "ticket": "FIX.1512",
+   "state": "settled"
+  },
+  {
    "id": "link.edge_limits",
    "sees": "how much of the network one frame of the game takes (packages and bytes per frame, bytes from MUME per read), the largest message, the queues' caps, the deepest body, and which packages a flood never drops (ADR 0223, FIX.824)",
    "stage": "game runtime",
@@ -6673,7 +6754,14 @@
     "src/runtime/app/command_runner.gd",
     "src/runtime/hud/profile_screen.gd",
     "src/runtime/hud/keys_dialog.gd",
-    "src/runtime/hud/alias_buttons.gd"
+    "src/runtime/hud/alias_buttons.gd",
+    "src/runtime/hud/rule_rows.gd",
+    "src/runtime/hud/rules_choice.gd",
+    "src/runtime/hud/setup_page.gd",
+    "src/runtime/hud/setup_dialog.gd",
+    "src/runtime/hud/char_config_copy.gd",
+    "src/runtime/hud/rule_save.gd",
+    "src/runtime/hud/client_docs_dialog.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -6694,10 +6782,15 @@
     }
    ],
    "guards": [
+    "tests/rule_save_smoke.gd",
     "tests/config_include_smoke.gd",
     "tests/profile_creation_smoke.gd",
     "tests/command_engine_smoke.gd",
-    "tests/client_blocks_smoke.gd"
+    "tests/client_blocks_smoke.gd",
+    "tests/client_import_smoke.gd",
+    "tests/first_setup_smoke.gd",
+    "tests/rules_choice_smoke.gd",
+    "tests/rule_editor_smoke.gd"
    ],
    "drawn_check": "tests/alias_buttons_smoke.gd (in the running game a typed #button is drawn in the row and stands in config/core.txt in its order, a character's in config/characters/NAME.txt); tests/config_include_smoke.gd (order, an include where it stands, a line written back, the mirror, the move, a new character)",
    "ticket": "FEAT.575",
@@ -6727,6 +6820,45 @@
    ],
    "drawn_check": "tests/client_blocks_smoke.gd (a block holding comment rows with ; { } reads, unbraces, splits and runs the same way)",
    "ticket": "FEAT.579",
+   "state": "settled"
+  },
+  {
+   "id": "client.event_rules",
+   "sees": "which events a player's #event rule may name and when it runs: the client's own events, every package the decoder knows, a kind of line by its id; once per event, its fields as $event.FIELD, after the readers hold the package; not for what an event rule itself caused; outside play only connected, disconnected and left, with nothing sent to MUME",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/event_names.gd:is_known",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/input_profile.gd",
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/app/client_events.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/client_events_smoke.gd"
+   ],
+   "drawn_check": "tests/client_events_smoke.gd (a made package runs its rule once with its fields; an unknown name is refused; a target rule that targets does not loop; with the link down client commands run and nothing is sent)",
+   "ticket": "FEAT.541",
+   "state": "settled"
+  },
+  {
+   "id": "client.rule_timers",
+   "sees": "whether and when a #in or #at timer runs its command: once, only while the character plays and this client drives, never after link down or after the character leaves",
+   "stage": "6 game",
+   "owner": "src/runtime/app/rule_timers.gd:tick",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/client_timers_smoke.gd"
+   ],
+   "drawn_check": "tests/client_timers_smoke.gd (a timer runs once at its time; none runs after link down or out of the game; the cap holds across actions and timers)",
+   "ticket": "FEAT.545",
    "state": "settled"
   },
   {
@@ -7602,6 +7734,26 @@
    "state": "settled"
   },
   {
+   "id": "figure.veil",
+   "sees": "how a figure at stealth is drawn: a little see-through, its name whole and never harder to find than that; the player's own while Char.Vitals says hidden, another's from its sneaking arrival or departure until that walk ends or it leaves its hiding place; the dead are whole; beside a figure's coming into sight and going out of it, never in place of it",
+   "stage": "6 game",
+   "owner": "src/runtime/bodies/body_fade.gd:veil",
+   "record": "",
+   "readers": [
+    "src/runtime/world/skill_acts.gd",
+    "src/runtime/bodies/entity_view.gd",
+    "src/runtime/bodies/body_marks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/skill_acts_smoke.gd"
+   ],
+   "drawn_check": "tests/skill_acts_smoke.gd (veil_checks reads the opacity of every material the body draws with: hidden, found, dead, a new body, what it takes in hand, a lost link)",
+   "ticket": "FEAT.524",
+   "state": "settled"
+  },
+  {
    "id": "figure.gait",
    "sees": "a figure's gait while it moves (sneak, walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
    "stage": "6 game",
@@ -7743,9 +7895,49 @@
    "guards": [
     "tests/warm_kinds_smoke.gd"
    ],
-   "drawn_check": "tests/warm_kinds_smoke.gd (owners answer, no owner entry left unread, no spatial shader file held on no format beyond tests/unheld_kinds_ratchet.json)",
+   "drawn_check": "tests/warm_kinds_smoke.gd (owners answer, no owner entry left unread, the shipped file current, no spatial shader file under src/ held on no format, no shader file of another mode without an owner saying how it is warmed, canvas_item ones aside, which WarmFirst draws on Forward+ and Mobile and which compile at first draw on Compatibility, where the warm-up does not run; the gate's logic on a planted tree)",
    "ticket": "PERF.126",
    "state": "settled"
+  },
+  {
+   "id": "render.play_compiles",
+   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise after the warm-up's pass (while it runs, its own; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS ones counted, MESH ones left out; logged and tallied in play, red in the tours, and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/warm_play_count.gd:escapes_of",
+   "record": "the log's 'compiled in play' lines, FrameBudget tallies play_draw, play_surface, play_canvas, and the tour's TOUR_WARM line",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd",
+    "tools/perf_tour.gd",
+    "tools/perf_tour.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/warm_counter_smoke.gd",
+    "tests/test_perf_tour.py"
+   ],
+   "drawn_check": "tests/warm_counter_smoke.gd (the first view shown starts the counter; each frame of the warm-up reads the running counter (a planted rise through process_frame_work); a planted DRAW compile after the start counted and logged, even while the warm-up runs; a SURFACE rise while the warm-up runs not counted, after it counted as a freeze or a warn by the frame's length); tests/test_perf_tour.py (DRAW red in every tour; long SURFACE after the warm-up and drawn but not held red in the warm-cache tour; a Forward+ or Mobile tour with no running counter red, a Compatibility one said unmeasured); the counts themselves on a GPU in the tours",
+   "ticket": "PERF.18",
+   "state": "open"
+  },
+  {
+   "id": "render.first_draws",
+   "sees": "what the start draws once during the warm-up's pass: every canvas_item shader of the catalogue in the root canvas, under the loading panel, and on Mobile two views that switch the sticky post-pass bits (one at render scale 0.5 for the separate post pass, as glow, a render scale under 1.0 or a screen-reading water switch it, one at 1.0 for the subpass), so no owner says how a canvas shader is warmed; the exception: the census skips canvas_item shaders on every renderer, and on Compatibility the warm-up does not run, so there a canvas shader compiles at its first draw as every shader does on GL (PERF.18)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/warm_first.gd:build",
+   "record": "none (built from the shader catalogue at each start)",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd",
+    "tools/warm_kinds_census.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/warm_counter_smoke.gd"
+   ],
+   "drawn_check": "tests/warm_counter_smoke.gd (the canvas list covers every canvas_item shader, on the tree and on a planted one, and a list that leaves one out is caught; the sticky views' settings); whether the bits are set before the pass needs a Mobile GPU",
+   "ticket": "PERF.18",
+   "state": "open"
   },
   {
    "id": "start.warm_verdict",
@@ -7864,15 +8056,25 @@
   },
   {
    "id": "render.shader_files",
-   "sees": "which spatial shaders the game draws with: every one a .gdshader file (variants by #define and #include), loaded by path, so the warm-up's held set and the release's shader baker can name and make it; none built from text in code",
+   "sees": "which shaders the game draws with: every one a .gdshader file anywhere under src/ (variants by #define and #include), found from the tree with its mode, loaded by path, so the warm-up, the census and the release's shader baker can name and make it; none built from text in code",
    "stage": "game runtime",
-   "owner": "src/runtime/render/warm_materials.gd:made",
-   "record": "src/runtime/world/shaders/*.gdshader",
+   "owner": "src/runtime/render/shader_catalogue.gd:files",
+   "record": "src/**/*.gdshader",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
-    "tests/shader_compile_smoke.gd"
+    "src/runtime/render/warm_materials.gd",
+    "tools/warm_kinds_census.gd",
+    "tests/shader_compile_smoke.gd",
+    "tools/release/packer.py:unbaked",
+    "tools/shader_inputs.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "tools/shader_materials.py:shader_files",
+     "of": "src/runtime/render/shader_catalogue.gd:files",
+     "parity": "tests/test_shader_materials.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "\\bShader\\.new\\(\\)",
@@ -7889,6 +8091,25 @@
    ],
    "drawn_check": "tests/shader_compile_smoke.gd (every .gdshader under src/ and every include they reach compiles, drawn under xvfb on each renderer in the capture tier)",
    "ticket": "PERF.18 (a shader made in code has a hash for an id, which no held set can name or make again)",
+   "state": "settled"
+  },
+  {
+   "id": "render.shader_materials",
+   "sees": "which saved material carries each shader file of the game into the release export, so the shader baker bakes it for Forward+ and Mobile (the baker visits exported Materials only, never a bare shader): one ShaderMaterial a shader file, at the shader's path under data/render/shader_materials/",
+   "stage": "release build",
+   "owner": "tools/shader_materials.py:wanted",
+   "record": "data/render/shader_materials/ (one .tres a shader file of src/, written by tools/shader_materials.py)",
+   "readers": [
+    "src/runtime/world/land_bake.gd",
+    "tools/release/packer.py:unbaked"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_shader_materials.py"
+   ],
+   "drawn_check": "tools/release/packer.py unbaked (a release build fails when an exported shader file has no exported saved material); tests/test_shader_materials.py (none missing, stale or left over)",
+   "ticket": "FIX.1418",
    "state": "settled"
   },
   {
@@ -7982,6 +8203,26 @@
    ],
    "drawn_check": "tests/arrival_hold_smoke.gd (the start, steps and relocations keep the view shown and never take FrameBudget.Mode.HOLD)",
    "ticket": "PERF.154",
+   "state": "settled"
+  },
+  {
+   "id": "window.building",
+   "sees": "whether the map's window is still building what a view of it draws: not settled(), the surround, the distant map's level or a window hook (SideDraw tiles, CoverClutter chunks, MapFiller trees, ExitLines' prepare of its lines); one predicate for the capture console's rooms_ready, HeadlessWorld.busy() and the instance cache smoke's settle (FIX.1484)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/map_window.gd:building",
+   "record": "",
+   "readers": [
+    "tools/lib/capture_events.gd",
+    "tools/lib/headless_world.gd",
+    "tests/instance_cache_smoke.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/capture_console_smoke.gd"
+   ],
+   "drawn_check": "tests/capture_console_smoke.gd (rooms_ready fires only with the window building nothing)",
+   "ticket": "FIX.1484",
    "state": "settled"
   },
   {
@@ -8525,7 +8766,8 @@
      ],
      "allow": [
       "src/runtime/render/render_scale.gd",
-      "src/runtime/render/figure_stage.gd"
+      "src/runtime/render/figure_stage.gd",
+      "src/runtime/render/warm_first.gd"
      ],
      "known": [],
      "removed_by": "PERF.24 (RendererChoice.apply_scale(), ShaderWarmup's --warm-scale and the probes' own writes moved to the owner or deleted; FigureStage sets its own SubViewport, not the main view)"
@@ -8713,6 +8955,41 @@
    ],
    "drawn_check": "tools/bree_houses_probe.gd (the bridge's bed lies in the drawn dike)",
    "ticket": "MAPEDIT.1493 (the wall and fosse of a space that states a bank too are still src/runtime's SurroundMesh, which no frame with a land draws)",
+   "state": "open"
+  },
+  {
+   "id": "town.ring_course",
+   "sees": "a town's ring course and the ground inside it: the corner points, palisade line, open sides and extra towers its space states in ring_course (bake/inputs/ring_course.py: reason quoted from the rooms for every part), laid in straight runs with each wall's inner face on the course line and its thickness outward, towers outside the corners where wall runs meet and the stated towers, ways judged per face by the secret rule (door_look.described_openly, way_sides cover): a covered secret way's wall runs whole at full height with no gap, tower or arch, an openly described way may show its gate and every gate or cover closes the wall above it to full height (the palisade gate keeping its opening free for later leaves with today's stand-in tower); the ashlar wall and tower scaled evenly inside to about 9 m with gate arch and palisade gate at their kit sizes, course pieces anchored by shown_with() to visible town rooms, the bake stopped when a course crosses a room, a home cell or a way; the ground between the outermost rooms or homes and the course is level at the town's floor, open, dry, grass and rubble, no walkable room; a town with no row keeps today's ring byte for byte",
+   "stage": "1 the hand and 3 bake Python",
+   "owner": "bake/side_pieces/city_ring.py:lay_course_ring",
+   "record": "data/overlays/layout_hand.json#spaces.ring_course",
+   "readers": [
+    "bake/inputs/ring_course.py:read",
+    "bake/layout_py/overlay_check.py:valid_ring_course",
+    "bake/side_pieces/city_ring.py:check_course",
+    "bake/side_pieces/city_ring.py:course_places",
+    "bake/side_pieces/city_ring.py:course_way_edges",
+    "bake/side_pieces/city_ring.py:course_open_ground",
+    "bake/side_pieces/city_ring.py:plan",
+    "bake/side_pieces/city_ring.py:place_rings",
+    "bake/side_pieces/frame_land.py:make",
+    "bake/side_pieces/side_compose.py:_course_open_ground",
+    "bake/side_pieces/side_frames.py:lay",
+    "bake/side_pieces/side_frames.py:lay_storey",
+    "bake/side_pieces/side_frames.py:storey_world",
+    "bake/side_pieces/side_frames.py:legend_home_cells",
+    "bake/side_pieces/side_city.py:gem_walls"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_city_ring.py",
+    "tests/test_frame_land.py",
+    "tests/test_overlay_check.py",
+    "tests/test_socket_bed.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FEAT.633",
    "state": "open"
   },
   {
@@ -9089,6 +9366,7 @@
    "record": "data/house_kit/house_types.json (the words, and the fitted design kind each type builds)",
    "readers": [
     "bake/room_rules/side_records/kit_house.py:told_by",
+    "bake/room_rules/room_facts/sky.py",
     "tools/house_types.py"
    ],
    "mirrors": [],
@@ -10051,7 +10329,7 @@
   },
   {
    "id": "way.front_stair",
-   "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
+   "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before the land, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
    "stage": "3l",
    "owner": "bake/layout_rooms/front_stairs.py:made",
    "record": "front_stairs.json (the layout step's export, bake/layout_rooms/transform_layout_rooms.py, from its `layout_stair` pieces; shipped as data/world/front_stairs.json)",
@@ -10100,7 +10378,7 @@
   },
   {
    "id": "land.masked_write",
-   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the ledges' notches, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip): no point left more than a unit over or under all eight round it (a needle, a pit, bake/shared/needles.py) that was not so before",
+   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip): no point left more than a unit over or under all eight round it (a needle, a pit, bake/shared/needles.py) that was not so before",
    "stage": "3 bake Python",
    "owner": "bake/shared/land_mask.py:write",
    "record": "the land grid (height_fine.bin) as each pass leaves it",
@@ -10112,7 +10390,6 @@
     "bake/water/water_verdict.py:sheet_beds",
     "bake/water/fall_beds.py:plunge_pools",
     "bake/water/fall_beds.py:lip_beds",
-    "bake/surface/surface_blades.py:notch_ledges",
     "bake/surface/surface_blades.py:crag_all",
     "bake/surface/surface_blades.py:unblade_all",
     "bake/land/valleys.py:cut",
@@ -10123,7 +10400,7 @@
    "guards": [
     "tests/test_land_mask.py"
    ],
-   "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the notch and the drain on made-up land under the 1-unit rule; Contract: no raw masked write of the land outside the ratchet tests/land_mask_ratchet.json)",
+   "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the drain on made-up land under the 1-unit rule; Contract: no raw masked write of the land outside the ratchet tests/land_mask_ratchet.json)",
    "ticket": "FEAT.517 (needles: the masked writes)",
    "state": "open"
   },
@@ -10169,7 +10446,7 @@
   },
   {
    "id": "world.pack_twins",
-   "sees": "everything the game loads from the bake's JSON outputs (the world surface, heights, ledges, massifs, sea mask, plates, water, edge table, way records, people, play zones, room floors, cave-mouth seats): read from their Godot-binary twins",
+   "sees": "everything the game loads from the bake's JSON outputs (the world surface, heights, massifs, sea mask, plates, water, edge table, way records, people, play zones, room floors, cave-mouth seats): read from their Godot-binary twins",
    "stage": "release world pack",
    "owner": "bake/shared/godot_variant.py:write_twin",
    "record": "data/world/NAME.var beside NAME.json / NAME.json.gz (bake/shared/godot_variant.py TWINNED), world-pack outputs of bake/shared/manifest.py, carried by the store push",
@@ -10658,7 +10935,7 @@
    "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
-   "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (on, files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.* (on); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.*; data/config/system/reactions.txt (the sound of each event); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_place.gd",
@@ -10701,7 +10978,7 @@
    "sees": "which step sounds and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps.",
    "stage": "game runtime",
    "owner": "src/runtime/audio/step_sounds.gd:step_shot",
-   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds)",
+   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.*; data/config/system/reactions.txt step.* (the sound of each event); assets/sounds/step (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd",
@@ -10752,7 +11029,7 @@
    "sees": "which sound the interface makes, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds.",
    "stage": "game runtime",
    "owner": "src/runtime/audio/ui_sounds.gd:watch",
-   "record": "data/audio/sound_catalogue.json ui.* (on); assets/sounds/ui (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json ui.*; data/config/system/reactions.txt ui.* (the sound of each event); assets/sounds/ui (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd"
@@ -10773,7 +11050,7 @@
    "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",
    "owner": "src/runtime/audio/skill_sounds.gd:skill_shot",
-   "record": "data/audio/sound_catalogue.json skill.* (on); assets/sounds/skill (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json skill.*; data/config/system/reactions.txt skill.* (the sound of each event); assets/sounds/skill (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd"
@@ -11539,6 +11816,36 @@
    "state": "settled"
   },
   {
+   "id": "bake.table_parts_read",
+   "sees": "nothing in the game directly: which part of a table file (the pieces, the prop rules, seven hand layers) a step read, by the part's name `<file>#<section>/<key>.<field>`, and so which edit of that file wakes the step. A part a reader takes without telling is a stale piece in the game; a read past the loader counts as the whole file",
+   "stage": "piece store",
+   "owner": "bake/shared/keyed_table.py:load",
+   "record": "the data of a step's done record and of the store's kinds <step>.code; the parts files a Godot step writes",
+   "readers": [
+    "bake/shared/code_ran.py",
+    "bake/shared/reads.py",
+    "bake/step_folders.py",
+    "bake/far/far_levels.py",
+    "bake/far/far_rasters.py",
+    "bake/room_tiles/produce.py"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/core/table_parts.gd",
+     "of": "bake/shared/keyed_table.py",
+     "parity": "tests/test_keyed_table.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_keyed_table.py",
+    "tests/test_step_folders.py"
+   ],
+   "drawn_check": "tests/test_keyed_table.py (a changed value moves the parts that hold it and no other, no code opens a table past the loader or its recorder script, no step's row names a table whole, and both sides escape the same marks of a name)",
+   "ticket": "BAKE.105",
+   "state": "settled"
+  },
+  {
    "id": "bake.height_window_key",
    "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
    "stage": "3-4 bake",
@@ -11647,6 +11954,26 @@
    ],
    "drawn_check": "tests/test_jobs_wait.py",
    "ticket": "FIX.967",
+   "state": "settled"
+  },
+  {
+   "id": "machine.landing_hold",
+   "sees": "whether the landing queue is held and why: a package got no slot or no memory, or its wait for the bake lock ran out; its line is first, nothing starts from the queue until the job landing-hold has found room twice running, a person starts it (`start --now`), or that package is started by hand; the held line itself lies in the record, not in landing-queue.txt (FIX.1345)",
+   "stage": "machine tools",
+   "owner": "tools/landing_queue.py",
+   "record": "<storage>/landing-queue.hold",
+   "readers": [
+    "tools/package_status.py",
+    "tools/status.py:snapshot_now"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_landing_queue.py",
+    "tests/test_land_queue.py"
+   ],
+   "drawn_check": "tests/test_land_queue.py test_a_package_without_a_slot_holds_the_queue_and_all_land_once_there_is_room",
+   "ticket": "FIX.1345",
    "state": "settled"
   },
   {
@@ -12703,19 +13030,24 @@
   },
   {
    "id": "hud.quick_buttons",
-   "sees": "the session buttons of the quick action bar (the band over the cells, beside the fight line): which stand, in what order (priority, then newest), at most six, how long each stays, the number (1 to 6) each keeps while it stands and `#quick N` presses, and what a click runs; put by `#quick`, never saved, gone with the link",
+   "sees": "the buttons of the quick action bar (the band over the cells, beside the fight line), of the session and of the present places: which stand, in what order (priority, then newest), at most six, how long each stays, the number (1 to 6) each keeps while it stands and `#quick N` presses, and what a click runs; put by `#quick`, the session's never saved and gone with the link; the saved ones (`-room`, `-mob`, `-item`; `QuickPlaces` says which place is present) only while their room is the current one or their mob or item is there",
    "stage": "game runtime",
    "owner": "src/runtime/hud/quick_buttons.gd:put",
    "record": "",
    "readers": [
     "src/runtime/hud/hud.gd",
     "src/runtime/app/command_runner.gd",
-    "src/runtime/app/session_controller.gd"
+    "src/runtime/app/quick_places.gd",
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/camera_controller.gd",
+    "src/runtime/hud/rescue_offers.gd",
+    "src/runtime/hud/slots_page.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/quick_buttons_smoke.gd"
+    "tests/quick_buttons_smoke.gd",
+    "tests/quick_places_smoke.gd"
    ],
    "drawn_check": "tests/quick_buttons_smoke.gd run() (the buttons as drawn on the HUD: over the cells, in order, on one line, the lowest left out of a narrow band)",
    "ticket": "FEAT.370",
@@ -12914,6 +13246,7 @@
    "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin",
    "readers": [
     "src/shared/map/land_inputs_file.gd",
+    "src/runtime/rooms/land_rock.gd",
     "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
@@ -12921,7 +13254,7 @@
    "guards": [
     "tests/test_land_inputs.py"
    ],
-   "drawn_check": "tests/test_land_inputs.py (a region's hill or mountain cell is its rock and eases into the palette's rock; a range is whole over its summits; a spot paints whole near its middle; the rooms start the walk in one order whatever order they come in; the tiles assemble to the whole box)",
+   "drawn_check": "tests/test_land_inputs.py (a region's hill or mountain cell is its rock and eases into the palette's rock; a range is whole over its summits; a spot paints whole near its middle; the rooms start the walk in one order whatever order they come in; the tiles assemble to the whole box); tests/ledge_rock_smoke.gd check_land_rock (a way's rock and a face's are drawn the colour the land has at their cell)",
    "ticket": "PERF.62 (piece A, inputs baked)",
    "state": "open"
   },
@@ -12989,6 +13322,67 @@
    ],
    "drawn_check": "tests/ceilings_smoke.gd (rounds on the real map as the game opens it: no ceiling hangs over a mouth, looking up from the floor always shows a ceiling, a read rise drawn under its cap)",
    "ticket": "FIX.1019",
+   "state": "settled"
+  },
+  {
+   "id": "side.closed_height",
+   "sees": "how high what closes a side without an exit stands: its top at eye height or more over the higher of its own foot and the room's floor, with no gap a body passes; where the land itself closes the side, an unbroken steep face of that height; a side mostly fallen away is measured from its foot (FIX.1350's drop)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/gap_rule.py:CLOSE_H",
+   "record": "data/world/side_pieces.bin (the pieces' height, cap and CLOSES_BIT)",
+   "readers": [
+    "bake/side_pieces/side_rise.py",
+    "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_sparse.py",
+    "bake/side_pieces/side_rim.py",
+    "bake/side_pieces/side_census.py",
+    "bake/side_pieces/side_takers.py",
+    "bake/tools/doors_census.py",
+    "bake/tools/place_walls_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_closed_sides_look.py"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_closing_unhidden: every piece the bake marks as closing is drawn; the height itself is checked in the bake, not in the picture)",
+   "ticket": "FIX.375",
+   "state": "settled"
+  },
+  {
+   "id": "side.open_land_height",
+   "sees": "how high a side's course may stand on open land (every room of it field, road or brush, no drop): no piece over a set height above its own foot but trees, a forest's edge and rock faces; a drystone wall nobody named stays low with bramble closing the side behind it, a named one or one beside an exit stands a little higher; a fence keeps its own height (course.height) on every land; a foot far under the floor is raised by a set depth at most",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_rise.py:OPEN_MOST",
+   "record": "data/world/side_pieces.bin (the pieces' height and cap)",
+   "readers": [
+    "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_small.py",
+    "bake/side_pieces/side_stones.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_closed_sides_look.py"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_closing_unhidden: every piece the bake marks as closing is drawn; the height itself is checked in the bake, not in the picture)",
+   "ticket": "FIX.375",
+   "state": "settled"
+  },
+  {
+   "id": "side.piece_depth",
+   "sees": "how thick a side piece is drawn across its side's line, as a share of its length: a fence's posts and rails, a ruined wall and ice by the table, a lintel and a limb a thickness of their own, every other piece as its model is",
+   "stage": "6 game",
+   "owner": "src/runtime/world/side_draw.gd:DEEPER",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/side_draw_smoke.gd"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_fence_depth: a panel's drawn pose keeps the bake's length and height and is thicker across the line)",
+   "ticket": "FIX.375",
    "state": "settled"
   },
   {
@@ -14186,6 +14580,51 @@
    "state": "settled"
   },
   {
+   "id": "client.reactions",
+   "sees": "what the client does by itself on an event: the place it is shown in, its colour, its sound and its Log level, by a dotted id; the shipped line, the player's line of the same id over it field by field, a later file before an earlier one and a longer id before a shorter one in the same file; off is no place and no sound",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/reactions.gd:Reactions",
+   "record": "data/config/system/reactions.txt; the player's #reaction lines (InputProfile.actions)",
+   "readers": [
+    "src/runtime/hud/effect_notices.gd",
+    "src/runtime/hud/reaction_places.gd",
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/audio/mob_voices.gd",
+    "src/runtime/hud/group_calls.gd",
+    "src/runtime/hud/floating_messages.gd",
+    "src/runtime/hud/text_dialogs.gd",
+    "src/runtime/session/comms_feed.gd",
+    "src/runtime/audio/sound_catalogue.gd",
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/zone_controller.gd",
+    "tools/reactions.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bplace_of\\(.*phase|\\.heard\\[|signal alerted\\b",
+     "sample": [
+      "signal alerted"
+     ],
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/reactions_smoke.gd",
+    "tests/test_message_places.py",
+    "tests/test_sound_catalogue.py"
+   ],
+   "drawn_check": "tests/reactions_smoke.gd (every shipped id against the values before the table; a made HUD shows each zone, a group call, a tell and a spell moved or switched off)",
+   "ticket": "FEAT.547",
+   "state": "settled"
+  },
+  {
    "id": "log.line_fate",
    "sees": "whether a line of MUME's is in the Log, at which level, in which colour and zone, with which sound, and which actions it fires",
    "stage": "game runtime",
@@ -14381,7 +14820,9 @@
    "readers": [
     "src/runtime/render/map_lighting.gd",
     "src/runtime/world/land_bake.gd",
-    "src/runtime/hud/graphics_dialog.gd"
+    "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/render/feature_groups.gd",
+    "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -14576,10 +15017,10 @@
   },
   {
    "id": "land.surface_pieces",
-   "sees": "the land surface rasters and binary variant tables stored as piece kinds land_surface.land (stage 1, 17 files) and land_surface.world (stage 2 preview, with ledges.var when present), decoded through godot_variant.whole_numbers so store and folder reads produce identical number types",
+   "sees": "the land surface rasters and binary variant tables stored as pieces of the kind land_surface.land, decoded through godot_variant.whole_numbers so store and folder reads produce identical number types",
    "stage": "5 land",
    "owner": "bake/shared/land_surface_pieces.py:put_folder",
-   "record": "store kinds land_surface.land (written by bake/world_bake.py at step 5) and land_surface.world (written by bake/shared/land_surface_pieces.py CLI in tools/preview_bake.sh)",
+   "record": "store kind land_surface.land (bake/world_bake.py hand_over() at the end of step 5; in tools/preview_bake.sh bake/shared/land_surface_pieces.py's own call, into the preview's store)",
    "readers": [
     "bake/edge_land/transform_edge_land.py",
     "bake/layout/land_layout.py",
@@ -15085,7 +15526,7 @@
   },
   {
    "id": "render.warm_features",
-   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
+   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere, terrain lighting, its word the effective one lighting_for resolves) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
    "stage": "game runtime",
    "owner": "src/runtime/render/feature_groups.gd:FeatureGroups",
    "record": "user graphics settings: warm_scope",
@@ -15095,7 +15536,8 @@
     "src/runtime/render/map_lighting.gd",
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/render/water_shaders.gd",
-    "src/runtime/app/startup_watch.gd"
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -15113,10 +15555,11 @@
    ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
-    "tests/lighting_smoke.gd"
+    "tests/lighting_smoke.gd",
+    "tests/warm_pick_smoke.gd"
    ],
    "drawn_check": "tools/feature_probe.gd --at=feature_warm (a GPU run: a feature compiled by FeatureWarm, then switched on in the main view, compiles nothing more)",
-   "ticket": "PERF.132 (a lighting feature switched on in play compiled 30-90 pipelines in one frame, 8-24 s on the test machine)",
+   "ticket": "PERF.132 (a lighting feature switched on in play compiled 30-90 pipelines in one frame, 8-24 s on the test machine), PERF.190",
    "state": "settled"
   },
   {
@@ -15154,7 +15597,6 @@
       "src/runtime/editor/selection_marker.gd",
       "src/runtime/features/container_view.gd",
       "src/runtime/ground/palette.gd",
-      "src/runtime/render/warm_materials.gd",
       "src/runtime/render/weather_view.gd",
       "src/runtime/rooms/terrain_dressing.gd",
       "src/runtime/rooms/town_kit.gd",
@@ -15614,20 +16056,23 @@
   },
   {
    "id": "release.baked_shaders",
-   "sees": "which renderers' shaders a release ships baked (Forward+ and Mobile, Vulkan): one export per renderer, the second export's baked shader caches joined into the code pack, a path baked by both holding the same bytes",
+   "sees": "which shaders a release ships baked (Forward+ and Mobile, Vulkan): one export per renderer, the second export's baked shader caches joined into the code pack, a path baked by both holding the same bytes; every exported shader file baked through its exported saved material, none failed by the baker",
    "stage": "release build",
-   "owner": "tools/release/packer.py:with_baked",
+   "owner": "tools/release/packer.py:unbaked",
    "record": "the code pack's .godot/shader_cache/",
    "readers": [
-    "tools/release/build.sh"
+    "tools/release/build.sh",
+    "tools/release/packer.py:with_baked",
+    "tools/release/packer.py:baker_failures"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_release_packer.py"
+    "tests/test_release_packer.py",
+    "tests/test_shader_materials.py"
    ],
-   "drawn_check": "tools/release/build.sh (a release build fails unless the code pack holds SceneForwardClusteredShaderRD and SceneForwardMobileShaderRD caches)",
-   "ticket": "PERF.135 (the weak machines run Mobile, which no release baked)",
+   "drawn_check": "tools/release/packer.py unbaked (a release build fails when an exported shader file has no exported saved material, or Forward+ or Mobile holds no caches, or an export log holds one of the shader baker's two failures); tests/test_release_packer.py",
+   "ticket": "PERF.135 (the weak machines run Mobile, which no release baked); FIX.1418 (the baker bakes exported materials only, so our shaders compiled on the first start)",
    "state": "settled"
   },
   {
@@ -16441,6 +16886,75 @@
    "state": "open"
   },
   {
+   "id": "window.name",
+   "sees": "which windows a player can open by name, what each is called, whether it is open and why it does not open: the same answer for a key, a button, a menu entry, #window, its help and its completion",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/window_registry.gd:run",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/main_menu.gd",
+    "src/runtime/features/console_panel.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\btoggle_(news|reader|comms|intel|trophies|large_map)\\(",
+     "paths": [
+      "src/runtime/*/*.gd",
+      "src/runtime/*/*/*.gd"
+     ],
+     "allow": [],
+     "sample": [
+      "text_dialogs.toggle_news()"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/window_registry_smoke.gd"
+   ],
+   "drawn_check": "tests/window_registry_smoke.gd (opens and closes every name in a headless client, nothing open after)",
+   "ticket": "FEAT.548",
+   "state": "settled"
+  },
+  {
+   "id": "window.letters",
+   "sees": "who may take a bare letter first: a text field with the caret, then a key bound to #window, then the open inventory or sheet, which keeps the rest from the play keys",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/dialog_stack.gd:keeps_letter",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/character_sheet.gd",
+    "src/runtime/hud/trade_windows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "is_bound_to\\(\\w+, \"#window",
+     "paths": [
+      "src/runtime/*/*.gd",
+      "src/runtime/*/*/*.gd"
+     ],
+     "allow": [],
+     "sample": [
+      "bindings.is_bound_to(key, \"#window sheet\")"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/window_registry_smoke.gd",
+    "tests/trade_windows_smoke.gd"
+   ],
+   "drawn_check": "tests/window_registry_smoke.gd (presses window keys, play keys and typed letters over the open inventory and sheet)",
+   "ticket": "FEAT.548",
+   "state": "settled"
+  },
+  {
    "id": "water.waterway",
    "sees": "the river led through a composed place (Tharbad's Greyflood): where its channel runs, its water's level on each stretch and its bed",
    "stage": "3 bake Python",
@@ -16478,23 +16992,27 @@
    "id": "water.slab",
    "sees": "a house whose floor is a slab over a place's river: its floor is not the land under it, and its way down opens on dry ground",
    "stage": "3 bake Python",
-   "owner": "bake/sockets/waterway.py:mark",
-   "record": "data/world/surface.json plates[].channel (the river under the room) and plates[].slab (its floor is built: layout_hand.json built_floor, settle_input `built_floors`)",
+   "owner": "bake/sockets/waterway.py:slabs",
+   "record": "data/world/surface.json plates[].slab (its floor is a slab, the land at its centre the river's bed), true or false on every plate with plates[].built_floor, decided on the plates' centres as the surface step leaves them (waterway.mark()) and again as the planes stage does (planes_faces_stage.contract()), from plates[].channel and plates[].built_floor (waterway.mark(): the river under the room, and layout_hand.json built_floor of a room over it)",
    "readers": [
     "bake/planes/planes_faces_stage.py",
     "bake/water/water_verdict.py",
     "bake/ways/plate_fit.py",
     "bake/verification/checks.py",
     "bake/shape_checks.py",
+    "bake/layout_py/ground_choice.py",
+    "src/shared/map/height/ground_height.gd",
     "tools/height_invariants.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/ground_height_smoke.gd",
+    "tests/test_layout_land_ground.py",
     "tests/test_place_checks.py",
     "tests/test_way_plate_fit.py"
    ],
-   "drawn_check": "bake/verification/checks.py surface_floors(): every plate's floor is the land at its centre unless waterway.on_slab(); bake/verification/place_checks.py standing_house_faults(): no way down over the river",
+   "drawn_check": "bake/verification/checks.py surface_floors(): every plate's floor is the land at its centre unless it carries `slab`; bake/verification/place_checks.py standing_house_faults(): no way down over the river",
    "ticket": "MAPEDIT.1505",
    "state": "settled"
   },

@@ -426,7 +426,7 @@ def seat(pieces, ground):
     slopes under a lifted wall). A lower course then ends at its slot's lifted course as tiers() ends it, TIER_SINK into the lifted one's foot
     wherever seating drew that foot down (ADR 0403: one module a slot; under_lifted()). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
     from bake.side_pieces import piece_footing
-    ps = [p for key in sorted(pieces) for p in pieces[key] if p.role.startswith("kit_")]
+    ps = [p for key in sorted(pieces) for p in pieces[key] if p.role.startswith("kit_") and p.lift <= 0.0]
     if not ps:
         return 0
     x, y, yaw = np.array([p.x for p in ps]), np.array([p.y for p in ps]), np.array([p.yaw for p in ps])

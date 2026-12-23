@@ -325,7 +325,7 @@ func check_furniture() -> void:
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
-	var chest: Dictionary = (PropNames.kinds()["chest"] as Dictionary)
+	var chest: Dictionary = PropNames.kind_row("chest")
 	var chest_men: float = float(((chest.get("pieces", [{}]) as Array)[0] as Dictionary).get("height", 0.75))
 	var chest_dwarf: float = float((chest.get("appearances", {}).get("dwarven", {}) as Dictionary).get("height", chest_men * 0.735))
 	var heights: Dictionary = {"table": [0.85, 0.62], "chair": [0.95, 0.7], "chest": [chest_men, chest_dwarf], "bench": [0.9, 0.66]}
@@ -364,5 +364,5 @@ func check_furniture() -> void:
 	check(beds.size() == 2 and absf(beds[1] / beds[0] - 0.735) < 0.01, "The dwarven bed is the bed at 0.735 of its length: %s" % [beds])
 	var found: int = 0
 	for kind: String in heights:
-		found += int((PropNames.kinds()[kind] as Dictionary).get("appearances", {}).has("dwarven"))
-	check(found == 4 and (PropNames.kinds()["bed"] as Dictionary).get("appearances", {}).has("dwarven"), "The five kinds have a dwarven appearance")
+		found += int(PropNames.kind_row(kind).get("appearances", {}).has("dwarven"))
+	check(found == 4 and PropNames.kind_row("bed").get("appearances", {}).has("dwarven"), "The five kinds have a dwarven appearance")

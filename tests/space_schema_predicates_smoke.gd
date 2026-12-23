@@ -30,6 +30,7 @@ func run() -> void:
 			and not SpaceIds.hand_owned(odd, "a", {}), "a value that is no entry says nothing: %s" % [odd])
 	check_displays()
 	check_literals()
+	check_ring_course()
 	end_test(0)
 
 func check_displays() -> void:
@@ -74,3 +75,20 @@ func scan(folder: String, others: Dictionary, found: Array[String]) -> void:
 			if code.contains("\"rejected\"") and (code.contains("state") or code.contains("== \"rejected\"")):
 				found.append(path.get_file())
 				break
+
+
+func check_ring_course() -> void:
+	var good: Dictionary = {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "quoted"}],
+		"towers": [{"at": [1.0, 1.0], "reason": "stated"}]}
+	check(OverlaySchema.valid_ring_course(good), "a closed square ring course is valid")
+	for bad: Variant in [
+		null, [],
+		{"parts": []},
+		{"parts": [{"kind": "stone", "points": [[0.0, 0.0]], "reason": "quoted"}]},
+		{"parts": [{"kind": "wood", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "r"}]},
+		{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 1.0], [0.0, 0.0]], "reason": "r"}]},
+		{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]},
+		{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "r"}],
+			"towers": [{"at": [0.0, 0.0], "reason": ""}]},
+	]:
+		check(not OverlaySchema.valid_ring_course(bad), "a bad ring course is refused: %s" % [bad])

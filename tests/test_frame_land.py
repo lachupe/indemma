@@ -839,3 +839,32 @@ class DecksOverDikes(unittest.TestCase):
     def test_a_room_on_the_same_level_is_no_dike(self):
         done, _ = self.lay("On the Bridge", "Under the Bridge", 0)
         self.assertEqual(done, [])
+
+
+class CourseGround(unittest.TestCase):
+    """The ground between the outermost rooms or homes and a stated ring course belongs to the town: level, open, dry, grass and
+    rubble (the user's plan, 23 Dec 2026); before, the land past the rooms' spread fell to the frame's base as a hole."""
+
+    COURSE = {"parts": [{"kind": "stone", "points": [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5]],  # noqa: RUF012
+                         "reason": "quoted from the rooms"}]}
+
+    def test_the_course_interior_is_level_open_grass_and_rubble_not_the_low_base(self):
+        from bake.shared import cover_codecs as cc
+        rows = {"a": row(0, 0, 0, sky="open", terrain="CITY", w=0.5, h=0.5),
+                "b": row(5, 5, -2, sky="roofed", terrain="CITY")}
+        land = fl.make(rows, town_course=self.COURSE)
+        self.assertLess(land.base, -5.0)
+        px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+        ix, iy = int(np.argmin(abs(px - 0.8))), int(np.argmin(abs(py - 0.8)))
+        self.assertEqual(int(land.kind[iy, ix]), fl.OPEN)
+        self.assertEqual(int(land.water[iy, ix]), 0)
+        self.assertAlmostEqual(float(land.height[iy, ix]), surface_rank.offset("frame_land"), delta=0.05)
+        allowed = {cc.LAYERS.index(name) for name in ("grass_short", "stony", "scree")}
+        self.assertIn(int(land.cover[iy, ix]), allowed)
+        inside = np.ix_((py >= 0.0) & (py <= 1.0), (px >= 0.5) & (px <= 1.0))
+        seen = set(np.unique(land.cover[inside]))
+        self.assertTrue(seen.issubset(allowed))
+        self.assertIn(cc.LAYERS.index("grass_short"), seen)
+        self.assertTrue(seen & {cc.LAYERS.index("stony"), cc.LAYERS.index("scree")})
+        ox, oy = int(np.argmin(abs(px - 4.0))), int(np.argmin(abs(py - 0.5)))
+        self.assertLess(float(land.height[oy, ox]), -5.0)

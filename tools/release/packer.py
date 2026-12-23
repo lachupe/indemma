@@ -42,7 +42,9 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+sys.path.insert(2, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
 import packs as pack_rules  # noqa: E402
+import shader_materials  # noqa: E402
 
 MAGIC = 0x43504447  # "GDPC"
 FORMATS = (3, 4)  # 4.7.2 writes 4; the directory entry is the same in both
@@ -58,6 +60,8 @@ GODOT_DIR = ".godot/"
 BAKED_SHADERS = ".godot/shader_cache/SceneForwardClusteredShaderRD/"
 BAKED_MOBILE = ".godot/shader_cache/SceneForwardMobileShaderRD/"
 SHADER_CACHE = ".godot/shader_cache/"
+RENDERERS = (("Forward+", BAKED_SHADERS), ("Mobile", BAKED_MOBILE))
+BAKER_FAILED = ("Unable to retrieve SPIR-V data for shader.", "Failed to compile code to native for SPIR-V.")
 SHADER_CACHE_HEADER = (b"GDSC", 4)
 SHADER_CONTAINER = (b"GRSC", 2)
 CONTAINER_HEADER_BYTES = 20
@@ -361,6 +365,31 @@ def with_baked(files, other):
     return out
 
 
+def unbaked(files, renderers=RENDERERS):
+    made_from = sources(files)
+    present = {e.path for e in files} | {source_of(e.path, made_from) for e in files}
+    found = [f"{shader} is drawn but its saved material {material} is not exported, so no renderer bakes it "
+             f"(python3 tools/shader_materials.py)"
+             for shader in shader_materials.shader_files(e.path for e in files)
+             if (material := shader_materials.material_of(shader)) not in present]
+    for renderer, folder in renderers:
+        if not any(e.path.startswith(folder) for e in files):
+            found.append(f"the export holds no baked {renderer} shaders ({folder})")
+    return found
+
+
+def baker_failures(logs):
+    """The lines of the exports' logs where Godot's shader baker failed one shader (ShaderBakerExportPlugin's two
+    errors): its version is then missing from the bake, and the export goes on."""
+    found = []
+    for log in logs:
+        with open(log, encoding="utf-8", errors="replace") as handle:
+            for number, line in enumerate(handle, 1):
+                if any(text in line for text in BAKER_FAILED):
+                    found.append(f"{os.path.basename(log)}:{number}: {line.strip()}")
+    return found
+
+
 def content_sum(files):
     """A pack's identity apart from its version stamp and Godot's random node ids (canonical): its paths and bytes,
     order kept."""
@@ -477,6 +506,8 @@ def main(argv):
                         help="the release's serial (a whole number that only grows; default: now, in UTC seconds)")
     parser.add_argument("--baked", action="append", default=[],
                         help="another export of the same project under another renderer: its baked shaders join code")
+    parser.add_argument("--export-log", action="append", default=[],
+                        help="an export's log: the build fails when the shader baker failed a shader in it")
     parser.add_argument("--whole", action="store_true",
                         help="ship every exported store file, not only the release set (a test build)")
     args = parser.parse_args(argv)
@@ -490,6 +521,10 @@ def main(argv):
             entry.data = baked_shader_bytes(entry.path, entry.data)
     for other in args.baked:
         files = with_baked(files, read_pck(other)[1])
+    missing_bakes = unbaked(files, () if args.whole else RENDERERS)
+    missing_bakes += baker_failures(args.export_log)
+    if missing_bakes:
+        raise SystemExit("packer: shaders missing from the bake: " + "; ".join(missing_bakes))
     grouped, left_out, outside = assign(files, rules, extras, release_set)
     made_from = sources(files)
     if release_set is not None:

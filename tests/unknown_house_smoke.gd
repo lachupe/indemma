@@ -327,7 +327,7 @@ func told_side(kit: String) -> Dictionary:
 func sides_in_their_places() -> void:
 	for parted: Array in [[0], [2], [0, 1, 2, 3]]:
 		var view := MapRoomView.new()
-		view.shell_facts = ShellFacts.new()
+		view.shell_facts = RoomWalls.new()
 		for side: int in Grid.SIDES.size():
 			var told := told_side(Grid.SIDES[side])
 			view.shell_facts.sides.append(told.merged({ShellFacts.SEGMENTED: false}) if side not in parted else {ShellFacts.SEGMENTED: true,

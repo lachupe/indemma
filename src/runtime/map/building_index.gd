@@ -66,6 +66,7 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 
 	if map_data != null:
 		map_data.derived_drop(PLANS)
+		join_crown_groups()
 		connect_hillsides()
 		var plans_in_use := resolve(candidates)
 		for anchor: String in refused(map_data, plans, plans_in_use):
@@ -76,6 +77,90 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 		if map_data.layout != null:
 			map_data.layout.ground.building_sockets = plans_in_use["sockets"]
 			map_data.layout.ground.building_approaches = approaches(TypedRead.dict(plans_in_use, "sockets"))
+
+func join_crown_groups() -> void:
+	var keys: Dictionary = TypedRead.dict(_held(), "keys")
+	var clusters: Dictionary = TypedRead.dict(_held(), "clusters")
+	var groups := BakedEdges.crown_groups()
+	var covered := {}
+	var touched := {}
+	for anchor: String in groups:
+		var members := TypedRead.arr(groups, anchor)
+		if not members.all(func(room: Variant) -> bool: return keys.has(room) and clusters.has(str(keys[room]))):
+			continue
+		var joined := crown_cluster(anchor, members, keys, clusters)
+		if joined.is_empty():
+			continue
+		planned_clusters[anchor] = joined
+		for room: Variant in TypedRead.arr(joined, "rooms"):
+			var id := str(room)
+			planned_keys[id] = anchor
+			covered[id] = true
+		for room: Variant in members:
+			var key := TypedRead.text(keys, str(room))
+			if not key.is_empty():
+				touched[key] = true
+	for key: String in touched:
+		var cluster := TypedRead.dict(clusters, key)
+		for room: Variant in TypedRead.arr(cluster, "rooms"):
+			var id := str(room)
+			if not covered.has(id):
+				planned_keys[id] = ""
+
+static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clusters: Dictionary) -> Dictionary:
+	var wanted := {}
+	for room: Variant in members:
+		wanted[str(room)] = true
+	var rooms: Array[String] = []
+	var cells: Array[Vector3i] = []
+	var eaves: Array = []
+	var capped: Array[bool] = []
+	var over: Array = []
+	var ways: Array = []
+	var roof := {}
+	var seen_keys := {}
+	for room: Variant in members:
+		var id := str(room)
+		var key := TypedRead.text(keys, id)
+		if key.is_empty() or seen_keys.has(key):
+			continue
+		seen_keys[key] = true
+		var cluster := TypedRead.dict(clusters, key)
+		if cluster.is_empty() or not own_lid(cluster):
+			return {}
+		var held := TypedRead.arr(cluster, "rooms")
+		var sites := TypedRead.arr(cluster, "cells")
+		if sites.size() != held.size():
+			return {}
+		var edges := TypedRead.arr(cluster, "eaves")
+		var caps := TypedRead.arr(cluster, "capped")
+		var above := TypedRead.arr(cluster, "over")
+		for i: int in held.size():
+			var held_id := str(held[i])
+			if not wanted.has(held_id):
+				continue
+			rooms.append(held_id)
+			cells.append(sites[i])
+			eaves.append(edges[i] if i < edges.size() else [true, true, true, true])
+			capped.append(i < caps.size() and TypedRead.flag_of(caps[i]))
+			over.append(TypedRead.arr_of(above[i]) if i < above.size() else [])
+		var cover := TypedRead.dict(cluster, "roof")
+		if roof.is_empty():
+			roof = cover.duplicate()
+		for way: Array in TypedRead.arr(cover, "ways"):
+			if not wanted.has(str(way[2])):
+				ways.append(way)
+	if cells.is_empty():
+		return {}
+	for room: Variant in members:
+		if not rooms.has(str(room)):
+			return {}
+	roof["ways"] = ways
+	var joined := {"anchor": anchor, "rooms": rooms, "cells": cells, "eaves": eaves, "capped": capped, "roof": roof,
+			"house": {"rooms": members, "front": front_of(roof, cells)}}
+	if over.any(func(found: Array) -> bool: return not found.is_empty()):
+		joined["over"] = over
+	return footprint_part(joined, range(rooms.size()))
 
 func renew_approaches() -> void:
 	if catalogue != null and catalogue.layout != null:
