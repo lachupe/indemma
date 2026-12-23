@@ -1,20 +1,19 @@
 ---
 id: "FIX.1570"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "fix-1570-1595"
+owner: "unassigned"
 verification: {"scenario": "A preloaded shader with a broken include fails the smoke headless and on each renderer; the clean tree passes"}
 topic_plan: "self"
 fast_check: "shader_compile_smoke"
 deep_check: "landing gate"
 implementers: ["efe231ba-d765-4ad5-a890-9e878cce294e", "fix-1570-1595"]
-stage: "in-progress"
-branch: "fix/1570-shader-test-1223"
-worktree: "fix-1570-1595-c03913"
-assignment: {"session": "efe231ba-d765-4ad5-a890-9e878cce294e", "name": "fix-1570-1595", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1570-1595-c03913", "branch": "fix/1570-shader-test-1223", "started": "2026-12-23T20:13:55Z"}
+landed: "3ec99db683af 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A preloaded shader with a broken include fails the smoke headless and on each renderer; the clean tree passes"
 ---
 
 # FIX.1570 — shader_compile_smoke passes although a shader does not compile: shaders loaded with the scripts report their error before the test starts listening
