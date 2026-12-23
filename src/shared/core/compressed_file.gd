@@ -18,17 +18,21 @@ var _parts: Array[PackedByteArray] = []
 
 static func read(path: String) -> CompressedFile:
 	var made := CompressedFile.new()
-	made._packed = FileAccess.get_file_as_bytes(path)
-	if made._packed.is_empty():
-		var why: Error = FileAccess.get_open_error()
-		made.error = "does not open (%s)" % error_string(why) if why != OK else "is damaged: it is empty"
-		return made
-	made.error = made._take_head()
-	if made.error.is_empty():
-		var payload: PackedByteArray = made._inflated()
-		made._packed.clear()
-		made._take_value(payload)
+	made.take_file(path)
 	return made
+
+
+func take_file(path: String) -> void:
+	_packed = FileAccess.get_file_as_bytes(path)
+	if _packed.is_empty():
+		var why: Error = FileAccess.get_open_error()
+		error = "does not open (%s)" % error_string(why) if why != OK else "is damaged: it is empty"
+		return
+	error = _take_head()
+	if error.is_empty():
+		var payload: PackedByteArray = _inflated()
+		_packed.clear()
+		_take_value(payload)
 
 
 func _take_head() -> String:
