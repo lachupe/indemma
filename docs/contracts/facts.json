@@ -11450,7 +11450,7 @@
     "tests/mob_voices_smoke.gd",
     "tests/fight_sounds_smoke.gd"
    ],
-   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; troll, wolf, undead, cat, badger and animal notice and idle with their own, bear, boar, rat, bat and bird with none; FightSounds makes the shot and drops others' cries in a busy fight); tests/fight_sounds_smoke.gd (notice, idle and the missile's flight, from the room's own packages)",
+   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; troll, wolf and undead notice and idle with their own, cat, badger and animal only notice, bear only idles, boar, rat, bat and bird do neither; FightSounds makes the shot and drops others' cries in a busy fight); tests/fight_sounds_smoke.gd (notice, idle and the missile's flight, from the room's own packages)",
    "ticket": "FEAT.551",
    "state": "open"
   },

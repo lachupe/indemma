@@ -403,9 +403,11 @@ user 2026-12-06: "I love fables list!"). The sound engine never looks at figures
   yet: FEAT.543 marks those two lines, and until then `strained` is always false. No line text is read in fx or
   combat code.
 
-A blow's own sounds hang off two signals of the director,
+A blow's own sounds hang off three signals of the director,
 emitted at the blow's times and never for a spell: `blow_swung(event, attacker, defender, lands, catching_up)` as the
-swing starts (`lands` seconds before the impact) and `blow_contact(event, attacker, defender, catching_up)` at the
+swing starts (`lands` seconds before the impact), `blow_timed(event, attacker, defender, wait, catching_up)`
+once it is known how long the contact waits (longer than `lands` where the one struck is still answering an earlier blow;
+an arrow's strike starts from it) and `blow_contact(event, attacker, defender, catching_up)` at the
 impact for a hit or a dodge and at the clang for a parry; a miss has no contact. `catching_up` is true while
 `CombatBlows.flush()` plays stale blows in one frame. Only `FightSounds` (`src/runtime/audio/fight_sounds.gd`, fact
 `sound.world_source`) listens; each event's sound is its line in `data/config/system/reactions.txt`
