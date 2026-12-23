@@ -12,6 +12,7 @@ landed: "304ce086c4ad 2026-12-22"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_request_cameras.py", "test_closing_rule.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "304ce086c4ad 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1438 --session=NAME)"
+implementers: ["session of commit c658181ccf, name not recorded"]
 ---
 
 # FIX.1438 — The closing rule sees a request camera that stands outside the ticket's record
