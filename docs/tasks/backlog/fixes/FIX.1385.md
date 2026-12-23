@@ -114,3 +114,7 @@ Final tip 84fd77540f, solved again after the review's two corrections (113593 st
 - check: test_land_compile.py
 - source: subagent report to session FIX.1385, 2026-12-23: LAND for dde5120e61 (84fd77540f plus two blank lines in a test); proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground; follow-ups are FIX.1584 and FIX.1576
 - recorded_by: d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf
+
+## Hand-over withdrawn, 2026-12-23
+
+The lead withdrew the PLEASE LAND of dde5120e61. Bake (message 24af108cce26): the base 240a21927b is dead, it stops at step 5h and bends the whole map (17054 floors). So every before/after floor noted above (120824 14.6, the 684 moves, the odd steps of FIX.1584) was solved on a bent base and is not reliable as a number. The rule, the hand rows, the list of 51 and the code review do not depend on the base. Next: when FIX.1347's cured tip merge/water-1347-on-bake153-1223 (4350ccc8f3 or its successor) has a green gate and a review, merge it in, solve before and after once on it, check 120824 and 113593, 118185, 120279, 101725/101726, 21636, have the new table reviewed, gate, hand over again.
