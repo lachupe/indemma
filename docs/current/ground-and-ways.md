@@ -262,7 +262,9 @@ bridges and the elevation, before the ground's input. It sets
 
 No path is laid between two rooms that already meet: where any level exit of `a` (not RANDOM, not FALL; SPECIAL counts)
 leads to `b` across the side it names, every exit from `a` to `b` is a step. The walker follows the exit walked (the
-direction sent or pressed): that exit's path, else a straight step.
+direction sent or pressed): that exit's path, else a straight step across its side, else, where the rooms meet by another
+side (`Walker.meeting_side()`), a straight step by that one. With no direction known it takes the meeting side, else the
+first path. A RANDOM or FALL exit walked is no step.
 
 Pre-test: a shown compass exit of the world frame, both rooms on one storey and band, neither a deathtrap nor under
 cover (terrain INDOORS, CAVERN, TUNNEL, UNDERWATER, or a sky not open). A **free cell** holds no room of that storey, no

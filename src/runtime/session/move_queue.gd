@@ -37,13 +37,14 @@ func sent(line: String, now_msec: int) -> bool:
 func arrived(catalogue: MapCatalogue, from: String, to: String, now_msec: int) -> void:
 	if directions.is_empty():
 		return
-	if not answering(catalogue, from, to).is_empty():
+	if not answering(catalogue, from, to, now_msec).is_empty():
 		directions.remove_at(0)
 		_touched_msec = now_msec
 	else:
 		directions.clear()
 
-func answering(catalogue: MapCatalogue, from: String, to: String) -> String:
+func answering(catalogue: MapCatalogue, from: String, to: String, now_msec: int) -> String:
+	forget_old(now_msec)
 	if directions.is_empty() or catalogue == null or not catalogue.rooms.has(from) \
 			or not to in ExitRule.of_room(catalogue.rooms, from, directions[0]):
 		return ""

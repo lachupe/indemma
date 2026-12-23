@@ -160,10 +160,9 @@ func step_way(from: String, to: String, walked: String = "") -> String:
 		return ""
 	if walked in PATH_WAYS and ports.map.catalogue().rooms.has(to) and to in ExitRule.of_room(ports.map.catalogue().rooms, from, walked):
 		return walked_way(from, to, walked)
-	for side: int in range(4):
-		var direction: String = Grid.SIDES[side]
-		if to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction) and can_animate(from, to):
-			return direction
+	var met: String = meeting_side(from, to)
+	if not met.is_empty():
+		return met
 	var along: String = path_way(from, to)
 	if not along.is_empty():
 		return along
@@ -182,8 +181,12 @@ func walked_way(from: String, to: String, walked: String) -> String:
 	if "RANDOM" in flags or "FALL" in flags:
 		return ""
 	var side: int = Grid.SIDES.find(walked)
-	if side >= 0 and RectIndex.adjacent(ports.map.catalogue().layout, from, to, side):
-		return walked
+	if side >= 0:
+		if RectIndex.adjacent(ports.map.catalogue().layout, from, to, side):
+			return walked
+		var met: String = meeting_side(from, to)
+		if not met.is_empty():
+			return met
 	if "SPECIAL" in flags:
 		return walked if side < 0 and paired_special(from, walked, to) else ""
 	return walked if side < 0 or FarWays.inside(ports.map.catalogue().layout, from, to) else ""
@@ -781,15 +784,17 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 				figure.face_towards(off))
 	return off.normalized() if off.length() > 0.01 else facing_of(figure)
 
-func can_animate(from: String, to: String) -> bool:
+func meeting_side(from: String, to: String) -> String:
+	if not ports.map.catalogue().rooms.has(to):
+		return ""
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
-		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction): continue
+		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+			continue
 		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
-		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags: return false
-		if RectIndex.adjacent(ports.map.catalogue().layout, from, to, side):
-			return true
-	return false
+		if not ("RANDOM" in flags or "FALL" in flags) and RectIndex.adjacent(ports.map.catalogue().layout, from, to, side):
+			return direction
+	return ""
 
 
 var land: LandHeight = null

@@ -287,6 +287,20 @@ func run() -> void:
 		"Rooms that already meet by a level exit have no path laid by another")
 	check(walker.step_way("160", "161", "east") == "east" and walker.path_record("160", "161", "east") == null
 		and walker.step_way("161", "160", "west") == "west", "and the exit they meet by is a straight step")
+	check(walker.step_way("160", "161", "north") == "east" and walker.step_way("161", "160", "south") == "west"
+		and walker.path_record("160", "161", "east") == null,
+		"The exit without a path of rooms that meet by another side is a straight step by that side: %s, %s" % [
+			walker.step_way("160", "161", "north"), walker.step_way("161", "160", "south")])
+	check(walker.step_way("160", "161") == "east" and walker.step_way("161", "160") == "west",
+		"and so is a step no direction is known for")
+	for walked: String in ["north", ""]:
+		app.navigator.confirm_room("160", true)
+		await settle_scene()
+		app.navigator.confirm_room("161", false, -1, walked)
+		check(app.actor.moving(), "The body walks from 160 to 161, walked '%s'" % walked)
+		await frames(2)
+	app.navigator.confirm_room("100", true)
+	await settle_scene()
 	check(walker.came_in_by("100", "101", "east") == "east" and walker.came_in_by("101", "100", "west") == "east"
 		and walker.came_in_by("140", "141", "east") == "west", "The X comes into 101 by its east side, round the corner, and back "
 		+ "into 100 by its east side, its named side; the W into 141 by its west side")

@@ -210,7 +210,7 @@ func confirm_room(id: String, relocate: bool = false, received_ms: int = -1, wal
 func take_room(id: String, relocate: bool = false, received_ms: int = -1, walked: String = "") -> bool:
 	if ports.map.loading() or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id):
 		return false
-	var taken: String = walked if not walked.is_empty() else moves.answering(ports.map.catalogue(), ports.body_view.body_room, id)
+	var taken: String = walked if not walked.is_empty() else moves.answering(ports.map.catalogue(), ports.body_view.body_room, id, Time.get_ticks_msec())
 	if ports.body_view.body_confirmed:
 		discovery.note_live_visit(id, ports.body_view.body_room, taken)
 	ports.ui.room_context.hide()
