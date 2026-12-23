@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"scenario": "A made-up beach at 0.54 with an open sea side has water at its edge"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "fix/me1223-sea"
+worktree: "mume3d-me1223-sea"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-sea", "branch": "fix/me1223-sea", "started": "2026-12-23T16:05:18Z"}
 ---
 
 # FIX.1375 — Sand stays above the sea past the open side of a beach
