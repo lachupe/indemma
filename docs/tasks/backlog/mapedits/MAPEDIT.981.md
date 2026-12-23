@@ -106,3 +106,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 A fresh picture comes first; no fix is filed yet. 17932, 2026-11-18: "there should be no second entrance, this house entrance may go". The house is off by hand. The data still has `wallkits/mannish/gate` on 17932:east|66714:west. If the picture shows it: a portal with the look "none" draws no doorway either.
+
+## Session 2026-12-23
+
+Cause: the castle model (gem.savage-garden, cell east of 17932) has its own door on that face (leaf_east_17932), and the game still hung the kit gate arch and door at the middle of the same side (ways.json row 17932:east|66714:west, frame laid), so the trail saw two entrances. The 11-19 line had removed only the portal's house piece. Fix: a gem model's own leaf now takes over its way, as a palisade ring gate already does (bake/ways/way_records.py gem_doors()). Also moves 15757 west, 111503 east, 111659 west. Not seen in the game. Branch claude/mapedit-981-4be63e @ 7a2ab2e2ef. Views: 17932 east, 15757 west, 111503 east, 111659 west.
