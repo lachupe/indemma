@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Made-up land beyond the last row of rooms has no flat plate wider than half a cell beside a riser over 1.0"}
+topic_plan: "self"
+fast_check: "the rule test on the made-up case in Acceptance"
+deep_check: "bake verification of the landing package"
 ---
 
 # FIX.1374 — The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms
