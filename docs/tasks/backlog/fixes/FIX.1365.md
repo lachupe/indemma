@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A made-up hand portal on an exit with no known target stands and the exit's target stays unknown"}
+topic_plan: "self"
+fast_check: "the rule test on the made-up case in Acceptance"
+deep_check: "bake verification of the landing package"
 ---
 
 # FIX.1365 — An exit known but not mapped cannot stand as an entrance
