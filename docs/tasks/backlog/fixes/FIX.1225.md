@@ -1,7 +1,7 @@
 ---
 id: "FIX.1225"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,10 @@ verification: {"measurement": "The log has no \"could not be read twice\" line f
 fast_check: "Test that every release-set model path resolves to a readable file through the game's own function, spaces included"
 deep_check: "A start with the study probe and a picture of a town hall room"
 topic_plan: "docs/plan/loading-track.md"
-implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
 landed: "159e9180a9b4 2026-12-20"
-stage: "live"
-branch: "claude/fix-1225-1237-1230-models-a21b41@09e3a9bf71"
-stage_note: "Coordinator \u00b7 scenario \u00b7 A town room whose kit uses EA03_Town_Building_Administrative _01a draws the model"
+implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 01", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_import_cache.py"], "source": "storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "159e9180a9b4 2026-12-20", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1225 — Two model files with a space in the name never load; their stand-in stays
@@ -75,3 +74,14 @@ tools/verification_routes.py resolves docs/plan (a link into .records) and then 
 ## Independent review
 
 Reviewer: Coordinator 7263952b01b1, 2026-12-19. Judged SHA: 09e3a9bf71. It contains the landed commit 159e9180a9. Verdict: PASSED, for the ownership rule of ADR 0212 only. Original: status board, message b3028610daa0, from Coordinator 7263952b01b1.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 01
+
+- reviewer: Stabilize evidence review, Sonnet worker list 01
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_import_cache.py
+- source: storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
