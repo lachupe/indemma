@@ -31,9 +31,12 @@ func run() -> void:
 		return
 	hands.tell_flow("on")
 	var problem: String = ""
-	if await hands.until(func() -> bool: return app.catalogue != null and app.session_controller.sink.entry_refusal().is_empty(), WORLD_S):
+	if await hands.until(func() -> bool: return not hands.own_client or (app.catalogue != null and app.session_controller.sink.entry_refusal().is_empty()), WORLD_S):
+		if not hands.own_client:
+			quit(0)
+			return
 		app.session_controller.open_link()
-		await hands.until(func() -> bool: return app.link.state == "connected", PROMPT_S)
+		await hands.until(func() -> bool: return not hands.own_client or app.link.state == "connected", PROMPT_S)
 	else:
 		problem = "the world was not ready after %d s, still at: %s" % [int(WORLD_S), unfinished()]
 	app.client_port.tell(READY, {"problem": problem, "link": app.link.state, "seconds": Time.get_ticks_msec() / 1000})

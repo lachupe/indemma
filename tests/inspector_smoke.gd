@@ -236,6 +236,12 @@ func changed_with_scripts() -> void:
 	check(not app.commands.scripts.allowed, "nor a key, alias or timer that works the client")
 	app.main_menu.close_settings()
 	check(await let_in(), "the client comes back")
+	asked += 1
+	visitor.put_data(TelnetLines.message(GameHands.ASK, {"id": asked, "word": "wait", "rest": "30"}))
+	await wait_until(func() -> bool: return app.game_hands.for_client > 0, 3.0)
+	visitor.disconnect_from_host()
+	check(await wait_until(func() -> bool: return app.game_hands.for_client == 0, 3.0), "what it had under way ends when it leaves")
+	check(await let_in(), "and it comes back again")
 	app.commands.scripts.allowed = true
 	check(bool((await ask("set", "hud.hints.hold_seconds 7.5")).get("ok", false)) and is_equal_approx(app.hud.hints.hold_seconds, 7.5), "with them on it is")
 	check(await refused("call", "commands.scripts.switch [false]") and await refused("call", "client_port.close"), "but neither the scripts nor the way in")
