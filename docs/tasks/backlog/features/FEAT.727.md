@@ -1,12 +1,15 @@
 ---
 id: "FEAT.727"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "85c91d6479c1 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FEAT.727 --session=ID"
 ---
 
 # FEAT.727 — One quick text check before a hand-over: lint, layers, paths, uids, tiers, facts and architecture counts in one tool

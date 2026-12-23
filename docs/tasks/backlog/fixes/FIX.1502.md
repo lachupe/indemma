@@ -1,21 +1,20 @@
 ---
 id: "FIX.1502"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Vegetation"
+owner: "unassigned"
 verification: {"scenario": "A ground cover bush changes level at 83 and 28 px of its own height on every preset, and no batch is made without its scale"}
 topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "cover_plan_smoke"
 implementers: ["Cover bias", "Vegetation"]
-stage: "handed-over"
-branch: "fix/1502-cover-alone-1223@7a111fbdf4"
-worktree: "mume3d-coverbias"
-stage_note: "Full bush fix, chosen by the user on 2026-12-23 over the cheaper version (\"Yes, land it\"). Landing gate passed on this commit; no bake. Replaces fix/1502-cover-bias-1222."
-assignment: {"session": "Cover bias", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-coverbias", "branch": "fix/1502-cover-alone-1223@7a111fbdf4", "started": "2026-12-23T08:00:38Z"}
+landed: "b93a4a6085cf 2026-12-23"
+landed_work: "7a111fbdf475"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A ground cover bush changes level at 83 and 28 px of its own height on every preset, and no batch is made without its scale"
 ---
 
 # FIX.1502 — Bushes of the ground cover are drawn in their coarsest shape even close up, on every graphics setting

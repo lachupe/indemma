@@ -1,22 +1,23 @@
 ---
 id: "FIX.1523"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Shader"
+owner: "unassigned"
 verification: {"test": "tests/test_perf_tour.py refuses a late model read passed through perf_tour.sh's filter"}
 topic_plan: "self"
 fast_check: "tests/test_perf_tour.py"
 deep_check: "one perf tour on the test machine whose log holds a late model read is refused"
-review: {"reviewer": "fresh reviewer agent of the Shaders track (round 2)", "day": "2026-12-23", "sha": "5507cb2b0055", "verdict": "land", "check": ["test_perf_tour.py"], "remaining": "one real perf tour on the test machine", "source": "storage/topics/shaders-1221/batch-1223-review.md", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
 implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
-stage: "handed-over"
-branch: "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd"
-worktree: "mume3d-counter-land"
-stage_note: "PLEASE LAND sent 2026-12-23 11:30, no bake; gate 9 of 9"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-counter-land", "branch": "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd", "started": "2026-12-23T10:27:20Z"}
+landed: "d74fa36f7196 2026-12-23"
+landed_work: "18281949d3a7"
+review: {"reviewer": "fresh reviewer agent of the Shaders track (round 2)", "day": "2026-12-23", "sha": "5507cb2b0055", "verdict": "land", "check": ["test_perf_tour.py"], "remaining": "one real perf tour on the test machine", "source": "storage/topics/shaders-1221/batch-1223-review.md", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "landed": "d74fa36f7196 2026-12-23"}
+proven: "5ac364e77a0f 2026-12-23 test_perf_tour.py"
+proof_landing: "d74fa36f7196 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: the rest of the work: one real perf tour on the test machine; a review of what landed (2 commit(s) with changes after the judged 5507cb2b0055)"
 ---
 
 # FIX.1523 — A model read after Play never fails a tour: perf_tour.sh keeps a hand list of line kinds that leaves out MODELS_LATE

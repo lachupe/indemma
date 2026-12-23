@@ -1,22 +1,21 @@
 ---
 id: "PERF.210"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Claude fixer PERF.210"
+owner: "unassigned"
 verification: {"test": "tests/round_segments_smoke.gd passes; a bread shelf falls from 84576 to 5216 triangles with its box unchanged"}
 topic_plan: "self"
 fast_check: "tests/round_segments_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-23", "sha": "5d0787e61bf9", "verdict": "land", "check": ["round_segments_smoke"], "measured": "bread shelf 84576, 5216 triangles", "source": "delta review of ded17248af..5d0787e61b", "topic": {}, "recorded_by": "worker-reviewer-PERF.210-d230037e"}
 implementers: ["Claude fixer PERF.210", "bcaf5a46-2a75-4946-8be9-16358f6f6873", "worker-fixer-PERF.210-7af5e6ee"]
-stage: "handed-over"
-branch: "perf/210-round-shapes-by-size@5d0787e61b"
-worktree: "mume3d-worldstore"
-stage_note: "handed to Performance"
-assignment: {"session": "worker-fixer-PERF.210-7af5e6ee", "name": "Claude fixer PERF.210", "machine": "archalpha", "worktree": "mume3d-worldstore", "branch": "perf/210-round-shapes-by-size@5d0787e61b", "started": "2026-12-23T09:43:58Z"}
+landed: "b2166f42e263 2026-12-23"
+landed_work: "1a5b159c281a"
+review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-23", "sha": "5d0787e61bf9", "verdict": "land", "check": ["round_segments_smoke"], "measured": "bread shelf 84576, 5216 triangles", "source": "delta review of ded17248af..5d0787e61b", "topic": {}, "recorded_by": "worker-reviewer-PERF.210-d230037e", "landed": "b2166f42e263 2026-12-23"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 5d0787e61bf9)"
 ---
 
 # PERF.210 — Code-made props use Godot's default spheres and rings: a bread shelf is 84,480 triangles

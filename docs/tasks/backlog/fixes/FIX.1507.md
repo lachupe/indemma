@@ -1,22 +1,23 @@
 ---
 id: "FIX.1507"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Shader"
+owner: "unassigned"
 verification: {"test": "capture_console_smoke: after a #graphics change to an uncompiled feature, shaders_ready stays false until FeatureWarm is done and no choice is held"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/capture_console_smoke.gd"
 deep_check: "none"
-review: {"reviewer": "fresh reviewer agent of the Shaders track (round 2)", "day": "2026-12-23", "sha": "67258947f9f6", "verdict": "land", "check": ["capture_console_smoke"], "remaining": "capture_console_smoke not run in Godot yet", "source": "storage/topics/shaders-1221/batch-1223-review.md", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
 implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
-stage: "handed-over"
-branch: "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd"
-worktree: "mume3d-counter-land"
-stage_note: "PLEASE LAND sent 2026-12-23 11:30, no bake; gate 9 of 9"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-counter-land", "branch": "land/shaders-nobake-1223@24950b19b045ca0068cf96bba6973af3fcba9dbd", "started": "2026-12-23T10:27:20Z"}
+landed: "67258947f9f6 2026-12-23"
+landed_work: "18281949d3a7"
+review: {"reviewer": "fresh reviewer agent of the Shaders track (round 2)", "day": "2026-12-23", "sha": "67258947f9f6", "verdict": "land", "check": ["capture_console_smoke"], "remaining": "capture_console_smoke not run in Godot yet", "source": "storage/topics/shaders-1221/batch-1223-review.md", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "landed": "67258947f9f6 2026-12-23"}
+proven: "5ac364e77a0f 2026-12-23 capture_console_smoke"
+proof_landing: "67258947f9f6 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: the rest of the work: capture_console_smoke not run in Godot yet; a review of what landed (2 commit(s) with changes after the judged 67258947f9f6)"
 ---
 
 # FIX.1507 — A capture's shaders_ready waits for neither FeatureWarm nor a held Graphics choice, so a #shot after a #graphics change can show the old look

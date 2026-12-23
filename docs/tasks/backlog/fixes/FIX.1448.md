@@ -1,12 +1,15 @@
 ---
 id: "FIX.1448"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "ff12fe9c4933 2026-12-23"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1448 --session=ID"
 ---
 
 # FIX.1448 — tools/readings_skies.py without --dry-run drops the skies of about 200 rooms
