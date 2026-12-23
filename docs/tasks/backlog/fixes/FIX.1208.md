@@ -65,3 +65,7 @@ Still true on main 9bb3d5e71c: `deck_pair()` at tools/found_gd/ways/way_rules.gd
 ## Note 2026-12-23
 
 Decided by the Bugfixing session, 2026-12-23: the found tool's way rules are ported to the bake's behaviour (ADR 0408 names the bake the owner); the rules fallback stays. Accepted change of the --rules path: 99 free climbs and ladders keep their kind, and the pier 110713 is a deck. The shipped game reads the bake's records, so players see no change.
+
+## Note 2026-12-24
+
+Decided 2026-12-24: the side passage question of FIX.1355 in lean() is left to FIX.1624 and recorded as a known difference.
