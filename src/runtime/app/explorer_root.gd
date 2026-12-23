@@ -102,6 +102,8 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.hud.menu.registry.set_developer(TypedRead.flag(kept, "developer", false) or MenuRegistry.machine_developer()))
 	store.section(&"player_scripts", Settings.USER, func() -> Dictionary: return {"player_scripts": explorer.commands.scripts.allowed},
 		func(kept: Dictionary) -> void: explorer.commands.scripts.allowed = TypedRead.flag(kept, "player_scripts", false))
+	store.section(&"client_port", Settings.USER, explorer.client_port.settings, func(kept: Dictionary) -> void: explorer.client_port.restore(kept if explorer.persist_settings else {}))
+	store.section(&"mmapper_commands", Settings.USER, explorer.commands.engine.mmapper.settings, explorer.commands.engine.mmapper.restore)
 	store.section(&"hints", Settings.USER, func() -> Dictionary: return {"hint_hold": explorer.hud.hints.hold_seconds},
 		func(kept: Dictionary) -> void: explorer.hud.hints.hold_seconds = TypedRead.num(kept, "hint_hold", KeyHints.DEFAULT_HOLD))
 	store.section(&"theory_mobs", Settings.USER, func() -> Dictionary: return {"theory_mobs": explorer.theory_mobs()},
@@ -221,6 +223,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.examine_popup = explorer.examine_popup
 	link_session.editor = explorer.editor
 	link_session.main_menu = explorer.main_menu
+	explorer.main_menu.client_port = explorer.client_port
 	link_session.commands = explorer.commands
 	link_session.navigator = explorer.navigator
 	link_session.discovery = explorer.discovery
@@ -231,6 +234,13 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.inspector_attach.root = explorer
 	explorer.inspector_attach.session_controller = explorer.session_controller
 	explorer.inspector_attach.commands = explorer.commands
+	explorer.commands.scripts.visited = func() -> bool: return explorer.inspector_attach.visiting() or explorer.client_port.speaking
+	explorer.client_port.submit = explorer.session_controller.submit_typed
+	explorer.client_port.echoes = explorer.contexts.session.remote_echo
+	explorer.client_port.said.connect(func(text: String, bad: bool) -> void: explorer.console.write_notice(text, "#ef2929" if bad else ""))
+	explorer.console.shown.connect(explorer.client_port.hear)
+	explorer.console.line_shown.connect(explorer.client_port.hear_own)
+	explorer.commands.engine.mmapper.remember = func() -> void: explorer.contexts.ui.remember_settings()
 	var map: Contexts.MapContext = explorer.contexts.map
 	map.host_map_path = func() -> String: return explorer.map_path
 	map.host_overlay_path = func() -> String: return explorer.overlay_path
