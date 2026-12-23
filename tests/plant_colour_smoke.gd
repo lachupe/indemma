@@ -10,6 +10,7 @@ const OAK: String = "trees_1119_broad_oak"
 const OAK_OWN: Color = Color8(109, 116, 51)
 const OAK_IN_MIRKWOOD: Color = Color8(54, 71, 46)
 const OAK_TOLERANCE: float = 5.0 / 255.0
+const MapFillerScript = preload("res://src/runtime/world/map_filler.gd")
 const MIRKWOOD: Dictionary = {"palette": "7a8270", "saturation": 0.15}
 const LORIEN: Dictionary = {"palette": "b9b291", "saturation": 0.22}
 
@@ -200,7 +201,7 @@ func same_look(a: Array, b: Array) -> bool:
 	return same(a[0], b[0]) and absf(float(a[1]) - float(b[1])) < NEAR
 
 func filler_look(region: String, patch: Dictionary, kind: String) -> Array:
-	var filler := MapFiller.new()
+	var filler: Variant = MapFillerScript.new()
 	var overlay := MapOverlay.new()
 	overlay.data["regions"][region] = patch
 	filler._overlay = overlay
