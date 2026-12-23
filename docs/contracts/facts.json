@@ -2026,6 +2026,26 @@
    "state": "settled"
   },
   {
+   "id": "gem.enclosure",
+   "sees": "what ring stands round a drawn special place (palisade, hedge), and so which gate a fence inside its space hangs: a palisade's gate where the gem states a palisade",
+   "stage": "4 edges",
+   "owner": "bake/sockets/gem_layout.py:enclosure_of",
+   "record": "data/world/surface.json#sockets.list[].enclosure",
+   "readers": [
+    "bake/sockets/socket_bed.py:resolve",
+    "bake/edges/doors.py:gem_palisade"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_socket_bed.py",
+    "tests/test_town_gate.py"
+   ],
+   "drawn_check": "tests/test_socket_bed.py test_gate_faces_the_room_it_is_entered_from (the resolved socket row carries the ring and its gates)",
+   "ticket": "FIX.1356",
+   "state": "settled"
+  },
+  {
    "id": "door.state_key",
    "sees": "which room a door's open or shut state belongs to, and how it joins what the player has found there",
    "stage": "6 game",
