@@ -99,8 +99,21 @@ func check_cave_pocket_and_fates() -> void:
 		"MapProps records expanded asked counts per item: %s" % JSON.stringify(asked_map))
 	view.free()
 
+func check_hand_amount_word() -> void:
+	var line: Dictionary = {"prop": "bones", "origin": "hand", "amount": "many"}
+	check(OverlaySchema.valid_prop(line) and not OverlaySchema.valid_prop({"prop": "bones", "amount": "loads"}), "A hand line may say its amount word")
+	var items: Array[Dictionary] = MapOverlay.listed_items("hand", [line], "hand")
+	var stood_out: Array[Dictionary] = PropAmounts.expand(items, "10", 1.0)
+	check(stood_out.size() >= 6, "A hand line saying many stands as many: %d" % stood_out.size())
+	check(stood_out.any(func(item: Dictionary) -> bool: return item.has(PropAmounts.DIAL_END)), "Some of them thin out when zooming out")
+	check(PropAmounts.expand(MapOverlay.listed_items("hand", [{"prop": "bones", "origin": "hand", "n": 12}], "hand"), "10", 1.0)
+		.all(func(item: Dictionary) -> bool: return not item.has(PropAmounts.DIAL_END)), "A stated count never thins")
+	var kept: Dictionary = MapOverlay.stored(MapOverlay.listed_items("hand", [line], "hand")[0])
+	check(str(kept.get("amount", "")) == "many", "The word is kept when the line is stored")
+
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
+	check_hand_amount_word()
 	var counted := func(n: int) -> Dictionary: return PiecePlacer.amount(PiecePlacer.COUNTED, n)
 	var few: Dictionary = PiecePlacer.amount(PiecePlacer.FEW)
 	var many: Dictionary = PiecePlacer.amount(PiecePlacer.MANY)
@@ -169,7 +182,7 @@ func run() -> void:
 		"The layer's schema takes an amount it knows and refuses another")
 	var words: Array[String] = []
 	words.assign((PiecePlacer.layer("amounts").get("words", {}) as Dictionary).keys())
-	check(OverlaySchema.BAKED_AMOUNTS == words, "The schema's amounts are the scale's words")
+	check(OverlaySchema.AMOUNT_WORDS == words, "The schema's amounts are the scale's words")
 	map.layout = LayoutPipeline.relayout(map, overlay).layout
 	var loads: int = stood(map, overlay, "1", "bones")[0]
 	var scatter: int = stood(map, overlay, "2", "bones")[0]
