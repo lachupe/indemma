@@ -45,6 +45,9 @@ static func of(catalogue: MapCatalogue) -> BakedEdges:
 	var held: Object = catalogue.get_meta(HELD)
 	return held as BakedEdges
 
+static func stands(catalogue: MapCatalogue) -> bool:
+	return catalogue.has_meta(HELD) or WorldPack.exists(MapBake.in_map(catalogue, NAME))
+
 static func install(catalogue: MapCatalogue, table: WorldRows) -> BakedEdges:
 	var made := BakedEdges.new()
 	made.attach(catalogue)
