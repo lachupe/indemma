@@ -10,12 +10,13 @@ verification: {"test": "tests/round_segments_smoke.gd passes; a bread shelf fall
 topic_plan: "self"
 fast_check: "tests/round_segments_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "perf/210-round-shapes-by-size"
-worktree: "mume3d-worldstore"
-assignment: {"session": "worker-fixer-PERF.210-7af5e6ee", "name": "Claude fixer PERF.210", "machine": "archalpha", "worktree": "mume3d-worldstore", "branch": "perf/210-round-shapes-by-size", "started": "2026-12-23T09:32:12Z"}
-implementers: ["Claude fixer PERF.210", "bcaf5a46-2a75-4946-8be9-16358f6f6873", "worker-fixer-PERF.210-7af5e6ee"]
 review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-23", "sha": "5d0787e61bf9", "verdict": "land", "check": ["round_segments_smoke"], "measured": "bread shelf 84576, 5216 triangles", "source": "delta review of ded17248af..5d0787e61b", "topic": {}, "recorded_by": "worker-reviewer-PERF.210-d230037e"}
+implementers: ["Claude fixer PERF.210", "bcaf5a46-2a75-4946-8be9-16358f6f6873", "worker-fixer-PERF.210-7af5e6ee"]
+stage: "handed-over"
+branch: "perf/210-round-shapes-by-size@5d0787e61b"
+worktree: "mume3d-worldstore"
+stage_note: "handed to Performance"
+assignment: {"session": "worker-fixer-PERF.210-7af5e6ee", "name": "Claude fixer PERF.210", "machine": "archalpha", "worktree": "mume3d-worldstore", "branch": "perf/210-round-shapes-by-size@5d0787e61b", "started": "2026-12-23T09:43:58Z"}
 ---
 
 # PERF.210 — Code-made props use Godot's default spheres and rings: a bread shelf is 84,480 triangles
