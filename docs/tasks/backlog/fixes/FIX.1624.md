@@ -12,36 +12,20 @@ verification: {}
 # FIX.1624 — The found tool's own way rules let a climb lean inside a side passage
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: none from the user. Found while FIX.1208 brought the found tool's GDScript way rules in line with the bake, 2026-12-24.
+Outcome: WayRules.lean() (`tools/found_gd/ways/way_rules.gd`) refuses a lean-moved spot inside a side passage as `lean()` in `bake/ways/way_lean.py` does since FIX.1355.
+Depends on: FIX.1208
+Constraints: only the `--rules` path without baked way records is touched; the shipped game reads the records.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- GDScript and the bake give the same answer for a climb beside a side passage, one refused and one kept.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `way_rules_smoke` and `test_bridge_one_owner.py`: both cases from the parity fixture, written by the bake's own function.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+GDScript has no function that answers "the side passage of room R, direction D": the plan is built inline in WayRules.placed_own(), which itself calls lean(), so asking it from lean() would never end. Missing: a ground plan that can be called alone, the reach of a lift, and the test whether a climb goes through the passage. The plan is in `<storage>/topics/bugfixing-1223/b5-1208-findings.md`, "Side passage plan".
+Left out of FIX.1208 by the Bugfixing session, because it rebuilds the placement code for a path the game does not use.
