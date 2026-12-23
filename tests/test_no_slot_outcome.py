@@ -165,9 +165,9 @@ class PlaceByHandApply(unittest.TestCase):
 
     def test_no_slot_in_the_apply_of_a_spec_ends_75_and_names_no_failed_spec(self):
         with mock.patch.object(place_by_hand, "why_not_held", return_value="changed"), \
-                mock.patch.object(place_by_hand, "apply", side_effect=SystemExit(75)), mock.patch("sys.stdout") as said:
-            with self.assertRaises(SystemExit) as stop:
-                place_by_hand.apply_files([str(self.spec)])
+                mock.patch.object(place_by_hand, "apply", side_effect=SystemExit(75)), mock.patch("sys.stdout") as said, \
+                self.assertRaises(SystemExit) as stop:
+            place_by_hand.apply_files([str(self.spec)])
         self.assertEqual(stop.exception.code, 75)
         self.assertNotIn("FAILED", "".join(call.args[0] for call in said.write.call_args_list))
 
@@ -176,17 +176,15 @@ class PlaceByHandApply(unittest.TestCase):
         later.write_text("{}")
         with mock.patch.object(place_by_hand, "why_not_held", return_value="changed"), \
                 mock.patch.object(place_by_hand, "apply", side_effect=[SystemExit("a real fault"), SystemExit(75)]), \
-                mock.patch("sys.stdout"):
-            with self.assertRaises(SystemExit) as stop:
-                place_by_hand.apply_files([str(self.spec), str(later)])
+                mock.patch("sys.stdout"), self.assertRaises(SystemExit) as stop:
+            place_by_hand.apply_files([str(self.spec), str(later)])
         self.assertEqual(stop.exception.code, "a real fault")
         self.assertEqual(place_by_hand.end_trial.call_count, 2, "the layer is put back")
 
     def test_no_slot_while_judging_a_spec_ends_75(self):
         with mock.patch.multiple(place_by_hand, stated=lambda spec: set(), written_by=lambda spec: set(),
-                                 placing_rooms=lambda spec: {"1"}):
-            with self.assertRaises(SystemExit) as stop:
-                place_by_hand.why_not_held({}, "", mock.Mock(side_effect=SystemExit(75)))
+                                 placing_rooms=lambda spec: {"1"}), self.assertRaises(SystemExit) as stop:
+            place_by_hand.why_not_held({}, "", mock.Mock(side_effect=SystemExit(75)))
         self.assertEqual(stop.exception.code, 75)
 
 
