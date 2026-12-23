@@ -116,3 +116,7 @@ Reviewer: an independent reviewer (not named), 2026-12-16. Handed over at f49e82
 ## Request link 2026-12-22
 
 two requests the intake held for this ticket, and the eight reports its request quotes; its acceptance asks that these rooms show the named way (requests 0a3dde6a9191faf8795b86227f746bd3, bfdc2930e7edfabb8474c03c6917fbfb, MAPEDIT.1385, MAPEDIT.1391, MAPEDIT.1409, MAPEDIT.1410, MAPEDIT.1429, MAPEDIT.1401, MAPEDIT.1392, MAPEDIT.1456)
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NOT-FIXED fix: 8ef1ceedc7..9983a0f6f3; check: door_ways_down_smoke, way_markers_smoke why: record: 5615's way down "will show it still lit" instead of a dark opening, and the census test of acceptance line 1 (tests/test_way_pieces.py) does not exist; hatches on uneven land were left to FIX.1092. Request stores cameras too. not checked: the ten linked requests one by one.
