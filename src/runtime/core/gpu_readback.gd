@@ -19,6 +19,7 @@ extends RefCounted
 const KEPT: StringName = &"gpu_readback_arrays"
 const BOXES: StringName = &"gpu_readback_boxes"
 const TRIANGLES: StringName = &"gpu_readback_triangles"
+const SINGLES: StringName = &"gpu_readback_singles"
 ## The read backs counted (count()), meshes' surfaces and pictures: static, under a lock, since BarrierPreload reads on a
 ## worker. Never reset: count() is read as a difference (the tests, the long-frame probe). (A RefCounted tally in
 ## Engine's meta crashed Godot on exit.)
@@ -501,6 +502,40 @@ static func _cpu_arrays(mesh: Mesh, surface: int) -> Array:
 			if _fits(mine, mesh, surface):
 				return mine
 	return arrays(mesh, surface)
+
+static func singles(mesh: Mesh) -> Array[Mesh]:
+	var parts: Array[Mesh] = []
+	if mesh.get_surface_count() == 1:
+		parts.append(mesh)
+		return parts
+	if mesh.has_meta(SINGLES):
+		parts.assign(TypedRead.arr_of(mesh.get_meta(SINGLES)))
+		return parts
+	for surface: int in range(mesh.get_surface_count()):
+		var single := ArrayMesh.new()
+		add_held(single, _primitive(mesh, surface), arrays(mesh, surface))
+		parts.append(single)
+	mesh.set_meta(SINGLES, parts)
+	return parts
+
+static func corners(mesh: Mesh) -> PackedVector3Array:
+	var found := PackedVector3Array()
+	for surface: int in range(mesh.get_surface_count()):
+		if _primitive(mesh, surface) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		var read: Array = _held_at(mesh, surface)
+		if read.is_empty() or not _fits(read, mesh, surface):
+			read = _cpu_arrays(mesh, surface)
+		var points: PackedVector3Array = read[Mesh.ARRAY_VERTEX]
+		if not read[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			found.append_array(points)
+			continue
+		var order: PackedInt32Array = read[Mesh.ARRAY_INDEX]
+		var at: int = found.size()
+		found.resize(at + order.size())
+		for i: int in order.size():
+			found[at + i] = points[order[i]]
+	return found
 
 static func _timed(kind: int, usec: int) -> void:
 	_lock.lock()

@@ -59,6 +59,8 @@ var _body_key: String = "-"
 var _here := Vector2(INF, INF)
 var _reach: float = 0.0
 var _frame: int = 0
+var _seen_frame: StringName = MapLayout.WORLD
+var _unsure: Dictionary[StringName, bool] = {}
 var _storeys: Array[int] = [0]
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
@@ -88,6 +90,18 @@ func _exit_tree() -> void:
 	_fill.reset()
 
 func on_released(frame: StringName, _storey: int) -> void:
+	_unsure[frame] = true
+
+func drop_unkept() -> void:
+	if attached.active_frame != _seen_frame:
+		_unsure[_seen_frame] = true
+		_seen_frame = attached.active_frame
+	for frame: StringName in _unsure:
+		if frame != attached.active_frame and not attached.cache.keeps(frame):
+			drop_frame(frame)
+	_unsure.clear()
+
+func drop_frame(frame: StringName) -> void:
 	_shell.forget(str(frame))
 	var at: int = pieces.frames.find(str(frame)) if pieces != null else -1
 	if at <= 0:
@@ -100,6 +114,8 @@ func on_released(frame: StringName, _storey: int) -> void:
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"side_draw")
 	var window: MapWindow = attached
+	if window != null:
+		drop_unkept()
 	if window != null and window.catalogue != null and window.overlay != null:
 		FrameBudget.begin(&"side_draw.table")
 		var ways: BakedEdges = BakedEdges.of(window.catalogue)

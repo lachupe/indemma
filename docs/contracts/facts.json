@@ -807,7 +807,7 @@
   },
   {
    "id": "props.prefab",
-   "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings, whether a model was handed in); a handed model's mesh is a part of its own, shared as it is; a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name, each bridge in its room's own look (PropLooks.bridge_look) and its deck model, made in the Loading step when the performance switch prepare_props is on, else built as before",
+   "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings, whether a model was handed in); a handed model's mesh is a part of its own, shared as it is; a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name, each bridge in its room's own look (PropLooks.bridge_look) and its deck model, with the flat heights their clearance is read from (FloorClear.tops), made in the Loading step when the performance switch prepare_props is on, else built as before",
    "stage": "game runtime",
    "owner": "src/runtime/bodies/prop_prefabs.gd:PropPrefabs",
    "record": "",
@@ -815,6 +815,7 @@
     "src/runtime/rooms/map_props.gd",
     "src/runtime/bodies/sign_kit.gd",
     "src/runtime/rooms/room_fill.gd",
+    "src/runtime/rooms/floor_clear.gd",
     "src/runtime/rooms/props_ahead.gd",
     "src/runtime/rooms/prop_looks.gd",
     "src/runtime/render/material_library.gd",
@@ -8405,6 +8406,24 @@
    ],
    "drawn_check": "tests/kit_load_smoke.gd kept_models_never_released() (a kept model survives the sweep and release(); the released count names only the model not kept; a replaced window keeps it), reads_after_ready_counted() (a read after the step is counted once a file, a kept one is not), late_reads_watched() (a file read past KitLoad after the step is counted once and reaches the startup monitor), reader_reopened_for_a_session() (a closed reader reads again after open()), rig_pool_reads_through_kit_load() (the pool's body read is KitLoad's, close() takes no main-loop turn, a missing file is given up at once and an unarriving one after LOAD_FRAMES), reads_beside_a_busy_pool() (a model read finishes while every low-priority pool lane is busy, FIX.1196); tests/test_perf_tour.py (a tour that read models after Play fails)",
    "ticket": "PERF.127",
+   "state": "settled"
+  },
+  {
+   "id": "side.tiles_kept",
+   "sees": "how long the wall tiles and the cave shell of a frame stay built: while the frame is drawn or the frame cache holds any storey of it; a release of one storey takes nothing from the frame the body is in, so walls are not made again under the body",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/side_draw.gd:drop_unkept",
+   "record": "",
+   "readers": [
+    "src/runtime/world/cave_shell_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/side_release_smoke.gd"
+   ],
+   "drawn_check": "tests/side_release_smoke.gd (another storey let go, or every storey, while the frame is drawn: the tiles stay the same nodes; left, they stay until the last storey goes)",
+   "ticket": "PERF.205",
    "state": "settled"
   },
   {

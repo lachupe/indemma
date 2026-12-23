@@ -323,6 +323,7 @@ static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) ->
 	var view := node as MeshInstance3D
 	if view != null and view.mesh != null:
 		var mesh: Mesh = view.mesh
+		var parts: Array[Mesh] = GpuReadback.singles(mesh)
 		for surface: int in range(mesh.get_surface_count()):
 			var material: Material = view.material_override
 			if material == null:
@@ -331,12 +332,7 @@ static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) ->
 				material = mesh.surface_get_material(surface)
 			if material == null:
 				material = plain_material(TOWER_TINT)
-			var part: Mesh = mesh
-			if mesh.get_surface_count() > 1:
-				var single := ArrayMesh.new()
-				GpuReadback.add_held(single, mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
-				part = single
-			found.append([part, here, material, str(node.name if str(node.name).begins_with(GemLeaves.NODE_PREFIX) else node.get_parent().name) if GemLeaves.is_leaf(node) else ""])
+			found.append([parts[surface], here, material, str(node.name if str(node.name).begins_with(GemLeaves.NODE_PREFIX) else node.get_parent().name) if GemLeaves.is_leaf(node) else ""])
 	for child: Node in node.get_children():
 		model_meshes(child, here, found)
 
