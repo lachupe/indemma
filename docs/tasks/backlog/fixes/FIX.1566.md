@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "A doorway beside the lifted course alone takes its foot and offset; a gate between two level rooms keeps its place"}
+topic_plan: "self"
+fast_check: "test_side_kits unit tests"
+deep_check: "in-memory before/after of all gate records, then the bake after tonight's"
 ---
 
 # FIX.1566 — Five dwarven gates are drawn half a unit clear of their own wall (96472 north, 96684 south, 37879 north, 37881 north, 102725 south)
