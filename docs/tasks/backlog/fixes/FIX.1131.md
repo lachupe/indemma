@@ -88,3 +88,7 @@ The user in play, 2026-12-22, version 0.3.0, at Trail along the Stream (108), ve
 - check: test_trickling_not_ceiling_drips.py
 - source: subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips
 - recorded_by: 4e7c202e-c3e2-4c76-894c-5ab01f42c2c0
+
+## Why 108 printed the same 2026-12-23
+
+The first fix did take effect at 108. Read from the baked data/world/overlay.var of the 0.3.1 bake (2026-12-22 20:24): 108's particles row has no family and says 'not drawn: nothing is overhead under the open sky'; place_particles.gd draws only rows with a family. In v0.3.0 the row had family drips, and the second report came from 0.3.0. The print was equal because tools/room_fingerprint.gd builds the room, its props and entrances but never PlaceParticles, so no change of drips can show in it: it cannot judge this ticket, and would call 108 unchanged after the next landing too. What differs now: the first fix asked only whether something is overhead; fix/1131-outdoor-drips-1223 also asks whether the words say water comes from overhead, so 108 is no drips by its words as well, and 136 roofed or underground rooms with mere trickles stop dripping. The check is test_trickling_not_ceiling_drips.py. Not looked at in the running game.
