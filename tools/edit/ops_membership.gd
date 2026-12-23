@@ -157,7 +157,7 @@ static func add_rooms_to_space(ops: GeometryOps, group: Array[String], id: Strin
 			joined.append(room)
 	var spaces_changed: Dictionary[StringName, Array] = {id: [before, with_frame(ops, id, after)]}
 	reparent(ops, group, id, spaces_changed)
-	return ops.written(label, pin_others(ops, id, staying, joined), spaces_changed, sel)
+	return ops.written(label, leaving_world(ops, group, pin_others(ops, id, staying, joined)), spaces_changed, sel)
 
 static func nested_in(ops: GeometryOps, frame: StringName, id: StringName) -> bool:
 	var up: StringName = frame
@@ -528,7 +528,7 @@ static func make_space(ops: GeometryOps, group: Array[String], given: String, se
 		entry["display"] = "hidden"
 		entry["evidence"] += ", no room outside them leading in"
 		seed_entry(ops, entry, group, group[0], MapLayout.WORLD)
-		var made: GeometryOps.OpResult = ops.written("Make %s a hidden space: no room outside them leads in, so it is drawn only from inside" % title, {}, {id: [{}, entry]}, sel)
+		var made: GeometryOps.OpResult = ops.written("Make %s a hidden space: no room outside them leads in, so it is drawn only from inside" % title, leaving_world(ops, group), {id: [{}, entry]}, sel)
 		if not GeometryOps.diff_empty(made.diff):
 			made.selection.space = id
 		return made
@@ -536,7 +536,7 @@ static func make_space(ops: GeometryOps, group: Array[String], given: String, se
 	seed_entry(ops, entry, group, str(chosen[2]), parent)
 	var spaces_changed: Dictionary[StringName, Array] = {id: [{}, entry]}
 	reparent(ops, group, id, spaces_changed)
-	var result: GeometryOps.OpResult = ops.written("Make %s a local space" % title, {}, spaces_changed, sel)
+	var result: GeometryOps.OpResult = ops.written("Make %s a local space" % title, leaving_world(ops, group), spaces_changed, sel)
 	if not GeometryOps.diff_empty(result.diff):
 		result.selection.space = id
 	return result
@@ -550,6 +550,17 @@ static func positions_in(ops: GeometryOps, id: StringName, rooms: Array[String],
 		var cell: Vector3i = RectIndex.authored_cell(ops.layout, room)
 		var base: Vector3i = stacked.get(room, ops.layout.mmapper_cell(room))
 		SpaceSchema.put_place(after, str(id), {} if cell == base else {"at": [cell.x, cell.y, cell.z], "was": [base.x, base.y, base.z]})
+		SpaceSchema.drop_world_lines(after)
+		after = ops.tidy(room, after)
+		if not OverlayIO.same(before, after):
+			changed[room] = [before, after]
+	return changed
+
+static func leaving_world(ops: GeometryOps, rooms: Array[String], changed: Dictionary[String, Array] = {}) -> Dictionary[String, Array]:
+	for room: String in rooms:
+		var before: Dictionary = changed[room][0] if changed.has(room) else ops.overlay.room_entry(room)
+		var after: Dictionary = (changed[room][1] if changed.has(room) else before).duplicate(true)
+		SpaceSchema.drop_world_lines(after)
 		after = ops.tidy(room, after)
 		if not OverlayIO.same(before, after):
 			changed[room] = [before, after]

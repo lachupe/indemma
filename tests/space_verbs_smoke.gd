@@ -53,6 +53,7 @@ func run() -> void:
 	portal_verbs()
 	names_and_nicknames()
 	squashed()
+	grouped_rooms_leave_world_lines()
 	drawn_and_turned_down()
 	saved_in_schema_4()
 	merged()
@@ -300,6 +301,32 @@ func squashed() -> void:
 	step(world, "sremove", "sremove takes 40, the room its frame was seeded from, out right after")
 	check(not map.layout.space(shed).is_empty(), "the space stays")
 	kept(map.layout, shed, before, ["41"], "40 taken out of the shed")
+
+func grouped_rooms_leave_world_lines() -> void:
+	var rooms: Array[String] = ["30", "31"]
+	for verb: String in ["snew The Cellars", "ssquash", "sinto", "sadd"]:
+		var world: Dictionary = fresh()
+		var overlay: MapOverlay = world["overlay"]
+		var at: int = 5
+		for room: String in rooms:
+			select(world, [room])
+			step(world, "mset %d -6 0" % at, "mset puts %s where a world line holds it" % room)
+			check(overlay.room_entry(room).has("position"), "%s holds a world position line before %s" % [room, verb])
+			at += 1
+		var group: Array = rooms.duplicate()
+		if verb == "sinto":
+			group.push_front("2")
+		if verb == "sadd":
+			select(world, ["10"])
+			var home: StringName = step(world, "snew The Tunnel", "snew makes a space to add to").selection.space
+			world["sel"] = (world["ops"] as GeometryOps).run("sselect %s" % home, world["sel"]).selection
+		select(world, group)
+		step(world, verb, "%s groups them" % verb)
+		for room: String in rooms:
+			var entry: Dictionary = overlay.room_entry(room)
+			check(not entry.has("position"), "%s leaves no position line made in the world for %s: %s" % [verb, room, entry])
+		var layout: MapLayout = (world["map"] as MapCatalogue).layout
+		check(layout.places.stale.is_empty(), "%s leaves no stale hand line: %s" % [verb, layout.places.stale])
 
 # --- sdraw, sreject, srestore, sreset, sdoor ---------------------------------------------------------------------------
 
