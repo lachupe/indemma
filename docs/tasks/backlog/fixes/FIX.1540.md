@@ -65,3 +65,7 @@ Not begun here; the UX & UI track's landings are done (main 53801977dd), so noth
 ## Note 2026-12-23
 
 The user, 2026-12-23: 'I don't know, i do not want another a zoom limit in outer world. Instance zoom limit was there an is ok.' So: the 400 in restore_view() goes, nothing replaces it; the open world keeps only the limit play already has (12000 or 2.5 times the map), instances keep theirs (FIX.15).
+
+## Note 2026-12-23
+
+2026-12-23, on whether a SAVED far zoom comes back: the user, 'Saved - no idea.' So that part is the Shaders lead's decision, not the user's: it comes back as left, since the user wants no further limit in the open world and an instance still pulls it in.
