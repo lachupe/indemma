@@ -46,11 +46,11 @@ class FakeGround extends GroundHeight:
 		return 0.0
 
 class FakeLayout extends MapLayout:
-	var rects: Dictionary = {}
+	var boxes: Dictionary = {}
 	var wet: bool = false
 
 	func rect_of(id: String) -> Rect2:
-		var found: Array = rects[id]
+		var found: Array = boxes[id]
 		return Rect2(float(found[0]), float(found[1]), float(found[2]), float(found[3]))
 
 	func water(_id: String) -> bool:
@@ -170,7 +170,7 @@ func ladder_checks(cases: Array) -> void:
 		ground.held = bool(case.get("held", true))
 		ground.level = NAN if case.get("level") == null else float(case["level"])
 		var layout := FakeLayout.new(MapCatalogue.new())
-		layout.rects = TypedRead.dict(case, "rects")
+		layout.boxes = TypedRead.dict(case, "rects")
 		layout.wet = bool(case.get("water", false))
 		layout.ground = ground
 		var deck: String = TypedRead.text(case, "deck")
@@ -191,7 +191,7 @@ func support_checks(cases: Array) -> void:
 		var case: Dictionary = TypedRead.dict_of(raw)
 		var name: String = TypedRead.text(case, "name")
 		var layout := FakeLayout.new(MapCatalogue.new())
-		layout.rects = TypedRead.dict(case, "rects")
+		layout.boxes = TypedRead.dict(case, "rects")
 		var way: Dictionary = TypedRead.dict(case, "way").duplicate(true)
 		way["a"] = vec3(way["a"])
 		way["b"] = vec3(way["b"])
