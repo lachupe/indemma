@@ -794,6 +794,22 @@ static func picture_aspect(piece: String) -> float:
 	var size: Vector3 = KitLoad.stand_in_box(path).size if path.ends_with(".tscn") else Vector3.ZERO
 	return size.x / size.y if size.y > 0.0 else 0.0
 
+static func art_material(source: StandardMaterial3D) -> StandardMaterial3D:
+	var material := source.duplicate() as StandardMaterial3D
+	material.albedo_color = Color.WHITE
+	material.roughness = 1.0
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	material.texture_repeat = false
+	material.uv1_scale = Vector3.ONE
+	material.uv1_offset = Vector3.ZERO
+	return material
+
+static func warm_drawn() -> Array[Dictionary]:
+	var art := MeshInstance3D.new()
+	art.mesh = ShapeLibrary.make_quad(Vector2.ONE)
+	art.material_override = art_material(MaterialLibrary.standard(Color.WHITE))
+	return [{"piece": art}]
+
 static func lay_art(holder: Node3D, at: Dictionary) -> bool:
 	var laid: bool = false
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
@@ -810,15 +826,8 @@ static func lay_art(holder: Node3D, at: Dictionary) -> bool:
 		var fitted: Dictionary = framed(at, image.x / maxf(image.y, 1.0))
 		var foot: float = float(fitted["foot"])
 		var top: float = float(fitted["top"])
-		var material := source.duplicate() as StandardMaterial3D
-		material.albedo_color = Color.WHITE
-		material.roughness = 1.0
-		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		material.texture_repeat = false
-		material.uv1_scale = Vector3.ONE
-		material.uv1_offset = Vector3.ZERO
 		var art := ShapeLibrary.make_quad(Vector2(float(fitted["width"]), top - foot), Vector3(0.0, (foot + top) / 2.0, 0.0))
-		art.material = material
+		art.material = art_material(source)
 		panel.mesh = art
 		panel.position = Vector3.ZERO
 		panel.scale = Vector3.ONE

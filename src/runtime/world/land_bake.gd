@@ -157,8 +157,6 @@ static func way_out(catalogue: MapCatalogue, id: String, most: int = 4000) -> St
 static func frame(terrain: Node3D, hidden: bool) -> void:
 	if terrain.rings.is_empty():
 		return
-	var rollover: float = float(ProjectSettings.get_setting("rendering/limits/time/time_rollover_secs", 3600.0))
-	LandBind.clock(fmod(float(Time.get_ticks_msec()) * 0.001, rollover))
 	Prof.begin("terrain.ring0_cut")
 	terrain.ring0_cut_frame()
 	Prof.end("terrain.ring0_cut")
@@ -210,6 +208,7 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 	for index: int in range(materials.size()):
 		_slots.append(slots_for(LandRingsScript.inner_half(index)))
 	_ring_mesh = ring_mesh
+	LandBind.clock(float(LandTable.FAR_GLOBALS["land_clock"]))
 	pick_variants(GraphicsSettings.effective_land_light() == "natural")
 	ShaderWarmup.report_shader("land_warm", "%s variant LAND_BAKE" % ShaderWarmup.id_of(VARIANT_MATERIALS["LAND_BAKE"]), _bake_shader.resource_path)
 	_bake_shader.get_rid()

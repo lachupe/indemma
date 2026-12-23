@@ -605,6 +605,10 @@ func rock_albedo(mesh: Mesh) -> float:
 		check(int(plain.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "The palette adds procedural grain to kit stone")
 		check(int(Palette.faded(plain).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
 			"The palette keeps the kit stone's grain when faded")
+		var rock: ShaderMaterial = RockMass.rock_material(Palette.COUNTRY)
+		for twin: ShaderMaterial in [Palette.cut(rock, 4.5), Palette.faded(rock)]:
+			check(int(twin.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
+				"A rock keeps its grain when cut or faded: its twin has none of its pictures")
 	return shaded_albedo(mesh, surface, material)
 
 func luminance(colour: Color) -> float:

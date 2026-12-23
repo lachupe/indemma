@@ -121,11 +121,12 @@ class DocPathsTest(unittest.TestCase):
     def test_home_hits_count_per_file_under_docs(self):
         home = "/ho" + "me"
         write(self.root, "docs/current/a.md", home + "/db/x and " + home + "/aza/y\n")
+        write(self.root, "docs/history/w/run.sh", "W=" + home + "/aza/x\n")
         write(self.root, "docs/tasks/w/run.sh", "W=" + home + "/aza/x\n")
         write(self.root, "src/a.gd", "# " + home + "/db\n")
         write(self.root, "docs/current/clean.md", "~/mume/x\n")
-        files = ["docs/current/a.md", "docs/tasks/w/run.sh", "src/a.gd", "docs/current/clean.md"]
-        self.assertEqual(project_audit.home_hits(self.root, files), {"docs/current/a.md": 2, "docs/tasks/w/run.sh": 1})
+        files = ["docs/current/a.md", "docs/history/w/run.sh", "docs/tasks/w/run.sh", "src/a.gd", "docs/current/clean.md"]
+        self.assertEqual(project_audit.home_hits(self.root, files), {"docs/current/a.md": 2, "docs/history/w/run.sh": 1})
 
     def test_ratchet_fails_only_when_a_count_rises(self):
         counts = {"a.md": 2, "b.md": 1, "new.md": 1}
@@ -150,6 +151,28 @@ class DocPathsTest(unittest.TestCase):
                          [("docs/current/none.md", "checke"), ("docs/current/none.md", "status"),
                           ("docs/manual/bad.md", "checke"), ("docs/manual/bad.md", "status"),
                           ("src/a.gd", "line 1")])
+
+
+class TicketsAreNotAuditedTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+        home = "/ho" + "me"
+        self.body = "path " + home + "/aza/x and [gone](missing.md) and `src/gone.gd`\n"
+        write(self.root, "docs/tasks/backlog/FIX.1.md", self.body)
+        write(self.root, "docs/current/page.md", self.body)
+        self.files = ["docs/tasks/backlog/FIX.1.md", "docs/current/page.md"]
+
+    def test_a_ticket_with_a_machine_path_and_a_dead_link_passes(self):
+        self.assertEqual(project_audit.home_hits(self.root, self.files), {"docs/current/page.md": 1})
+        self.assertEqual([m["file"] for m in project_audit.broken_links(self.root, self.files)], ["docs/current/page.md"])
+        self.assertEqual({m["file"] for m in project_audit.named_paths(self.root, self.files)}, {"docs/current/page.md"})
+        self.assertEqual(project_audit.citation_problems(self.root, self.files), [])
+
+    def test_the_repository_ratchet_names_no_ticket(self):
+        for key, counts in project_audit.load_ratchet().items():
+            self.assertEqual([f for f in counts if f.startswith(project_audit.TICKET_AREA)], [], key)
 
 
 class RuleCitationsTest(unittest.TestCase):
