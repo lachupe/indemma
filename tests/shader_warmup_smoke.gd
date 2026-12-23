@@ -689,7 +689,7 @@ func pass_undrawn(make: Callable, stamp: String, wanted: int) -> void:
 	await frames_with(count, 60)
 	check(shown_before > 0 and shown_before < wanted - 1 and covered.shown == shown_before
 		and covered.shown + covered.skipped + int(covered.progress()["left"]) == wanted,
-		"with nothing drawn in the middle of the pass no kind is ticked off: %d of %d shown, %d left" % [covered.shown, wanted, left_before])
+		"with nothing drawn in the middle of the pass no kind is ticked off: %d of %d shown, %d left" % [covered.shown, wanted, int(covered.progress()["left"])])
 	check(asked[0] > 0 and covered.holding_load() and not covered.capped and not ShaderWarmup.read_stamps(stamp).has("test|device"),
 		"the pass asks for a hidden frame, holds on, gives up on nothing and writes no stamp")
 	RenderingServer.render_loop_enabled = true
