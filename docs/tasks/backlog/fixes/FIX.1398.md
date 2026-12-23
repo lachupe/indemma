@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "tests/unit_frame_smoke.gd or the vital bar's own smoke"
 deep_check: "tools/quick_gate.sh --landing"
 verification: {"scenario": "Each health level has its own colour in every palette, the same on the frame and the fight bar; the enemy bar stays red"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1398-1515-hud-c-1223"
 worktree: "mume3d-bf-hud"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-hud", "branch": "fix/1398-1515-hud-c-1223", "started": "2026-12-23T16:35:35Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "642968fd0485", "verdict": "land", "check": ["unit_frame_smoke"], "source": "<storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1398 — Health bars: one colour per health level, never back to normal red near death, on the frame and the fight bar
@@ -58,3 +59,14 @@ The user, 2026-12-22, answered "Yes" (relayed by the session "Wrapping up", whic
 ## Note 2026-12-23
 
 Read on origin/main 4b883223d7 by a laptop session that then left the ticket to Bugfixing: the bug still exists. VitalBar.fill_colour() (src/runtime/hud/vital_bar.gd) knows only dying, danger (darkened danger ink), below the wimpy marker (darkened warning ink) and the plain token. set_state() returns early when nothing changed and _process stops once the fill has settled, so a pulse needs its own reason to keep processing. UnitFrame.mark_hp() sets danger and dying from the word; UnitFrame and GroupFrames both use VitalBar.
+
+## Independent review 2026-12-23 · 642968fd0485 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 642968fd0485
+- verdict: land
+- check: unit_frame_smoke
+- source: <storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
