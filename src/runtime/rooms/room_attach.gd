@@ -121,12 +121,21 @@ static func face_opening(face: Dictionary, side: int, size: Vector2, scale: floa
 	var width := TypedRead.num(TypedRead.dict(face, "window"), "width")
 	return Vector2((opening.z if side % 2 == 0 else opening.x) * size[1 - side % 2], width * 0.5 * scale)
 
+static func clipped_opening(opening: Vector2, reach: float) -> Vector2:
+	var low := maxf(opening.x - opening.y, -reach)
+	var high := minf(opening.x + opening.y, reach)
+	if high <= low:
+		return Vector2.ZERO
+	if low == opening.x - opening.y and high == opening.x + opening.y:
+		return opening
+	return Vector2((low + high) * 0.5, (high - low) * 0.5)
+
 static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lane: Vector4) -> Vector2:
 	var face := StreetDressing.way_on(search.catalogue, search.id, side) if lane.y > 0.0 \
 		else HouseDoor.known_face(search.catalogue, search.id, Grid.SIDES[side])
 	var opening := face_opening(face, side, search.rect.size, search.scale)
-	if lane.y > 0.0 and side % 2 != int(lane.w):
-		opening.y = minf(opening.y, StreetDressing.open_edge(lane, side, search.units[1 - side % 2]) * search.scale)
+	if lane.y > 0.0 and side % 2 != int(lane.w) and opening.y > 0.0:
+		opening = clipped_opening(opening, StreetDressing.open_edge(lane, side, search.units[1 - side % 2]) * search.scale)
 	for wall: Dictionary in walls:
 		if opening.y == 0.0 and wall["half"] != 0.0:
 			var span: Vector2 = wall["span"]
