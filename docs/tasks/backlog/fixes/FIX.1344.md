@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-9f"
 verification: {"test": "A made-up NO_EXIT row gets no way record and the three kinds are hard rules"}
 topic_plan: "self"
 fast_check: "test_way_rules.py"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
+stage: "in-progress"
+branch: "fix/1344-way-records-1223"
+worktree: "mume3d-bf-1344"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1344", "branch": "fix/1344-way-records-1223", "started": "2026-12-23T22:24:11Z"}
 ---
 
 # FIX.1344 — Ways up and down recorded where the map holds no exit, two lids off the land, six return ways of another kind
