@@ -12,36 +12,26 @@ verification: {}
 # FIX.1615 — Four places' way in stands a lone arch model in the open
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23: "remove the stupid archway in open, i thought we got rid of all of them". Before: "Never put a single archway anywhere. Never" (2026-12-17), "thats archway with a wall, not without it" (2026-12-18).
+Found by the independent review of FIX.1610 in the bake of 2026-12-23 12:31: place fronts (bake/planes/building_fronts.py, entrance_fronts.py) stand an arch model as a place's way in without asking for wall. Four do, with no wall piece on their side. The readings (data/overlays/readings_instances.json) say what each way in is:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+| Way in | Model now | What the words say | Outcome |
+|---|---|---|---|
+| 117802 east, camp in the rolling hills | urgent_stone_arch_mannish, 8 tall | "A path leads to the east": path, open, no frame | the path alone, no model |
+| 18265 west, Fording the Isen | p1_gate_arch | cobbled ford at the water's edge, no frame | the ford's way alone, no model |
+| 117006 south, gates of a ruined farm | single_arch_stone_mossy | "a high wooden fence enclosing the farm, with a wooden gate" | wooden gate in a high wooden fence, no stone arch |
+| 116934 north, gates of a ruined castle | entrance_stone_archway | "its archway collapsed and walls ivy-clad" | broken wall both sides, no whole arch alone |
+
+Rule: a front never stands an arch model without built wall on both sides; a way in read as an open path with no frame stands no gate.
+Not here: Tharbad's gate tower 11543 (FIX.1563), the field gate frame at 18516 north.
+Constraints: ADR 0427.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The four ways in look as the table says.
+- No place front in the bake stands an arch model without built wall on both sides (census test over every front).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+A failing unit test first for the front rule, then the census after the bake.
+Capture rooms: 117802, 18265, 117006, 116934
