@@ -1,0 +1,88 @@
+{
+ "by": "tools/blender/havens_wall_parts.py (FIX.545): the walk, the sockets, the gate openings and hinge sides of the Havens' white wall parts",
+ "crest": 6.0,
+ "curb": 5.55,
+ "end": {
+  "file": "end",
+  "joins_at": "-x",
+  "origin": "bottom centre"
+ },
+ "gates": {
+  "forlond": {
+   "frame": "gate-forlond",
+   "hinge": "+x edge of the right leaf as modelled (leaf spans x 0..1.4); the left leaf is the mirror, hinge on -x",
+   "hung": true,
+   "leaf": "leaf-forlond",
+   "leaf_size": [
+    1.4,
+    4.02,
+    0.12
+   ],
+   "opening": {
+    "depth": 1.4,
+    "height": 4.02,
+    "shape": "arch",
+    "spring": 1.6,
+    "width": 2.8
+   },
+   "pair": true,
+   "sill": 0.0,
+   "wording": "solid oak banded with iron"
+  },
+  "harlond": {
+   "frame": "gate-harlond",
+   "hinge": "+x edge of the right leaf as modelled (leaf spans x 0..1.4); the left leaf is the mirror, hinge on -x",
+   "hung": true,
+   "leaf": "leaf-harlond",
+   "leaf_size": [
+    1.4,
+    4.02,
+    0.12
+   ],
+   "opening": {
+    "depth": 1.4,
+    "height": 4.02,
+    "shape": "arch",
+    "spring": 1.6,
+    "width": 2.8
+   },
+   "pair": true,
+   "sill": 0.0,
+   "wording": "pale wood sheathed with silver and mithril"
+  }
+ },
+ "period": 2.0,
+ "tower": {
+  "file": "tower",
+  "made": [
+   3.9,
+   9.0,
+   3.9
+  ],
+  "origin": "bottom centre, on the axis",
+  "tall": 9.0
+ },
+ "triangles": {
+  "end": 144,
+  "gate-forlond": 362,
+  "gate-harlond": 362,
+  "leaf-forlond": 208,
+  "leaf-harlond": 136,
+  "tower": 904,
+  "wall": 238
+ },
+ "trough": 5.72,
+ "walk": 5.3,
+ "wall": {
+  "file": "wall",
+  "hold": [],
+  "joins": "x",
+  "made": [
+   4.0,
+   6.0,
+   1.48
+  ],
+  "origin": "bottom centre",
+  "overlap": 1.0
+ }
+}

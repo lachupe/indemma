@@ -33271,6 +33271,23 @@
 			]
 		},
 		{
+			"id": "house-parts-havens-wall",
+			"name": "The white town wall of the Grey Havens: wall run, tower, shore end, the gates of Harlond and Forlond with their leaves",
+			"author": "modelled and drawn by the project with tools/blender/havens_wall_parts.py (Blender); the marble and the wood are procedural, no outside picture",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"Remake: blender -b --factory-startup -t 2 -P tools/blender/havens_wall_parts.py -- --out assets/house_parts/havens (also writes data/havens_wall_parts.json). Tested by tests/test_havens_wall_parts.py."
+			]
+		},
+		{
 			"id": "house-parts-rivendell-green",
 			"name": "The living green of Rivendell's great house: ivy, climbing roses, hanging vines, bed and box",
 			"author": "modelled and drawn by the project with tools/blender/rivendell_green.py and drawn_leaves.py (Blender)",

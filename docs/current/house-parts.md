@@ -396,3 +396,17 @@ Each is a piece slot unless said otherwise, and draws nothing until its row and 
 | `rib` 1.0 along the arc, `springer` | as a run | the room's ceiling |
 | `rail` 2.0 of a stair | the flight's line | the way's record, one per way |
 | `arch_front` (hobbit), `quoin`, `parapet` | the way record's radius, a stone corner, a battlement run | the wall plan |
+
+## The white wall of the Grey Havens (FIX.545)
+
+`tools/blender/havens_wall_parts.py` models the Havens' town wall in smooth white marble worn a little at the foot by salt wind (the Havens' grey stays on roofs and quays), and writes `assets/house_parts/havens/*.glb` and `data/havens_wall_parts.json`, the one place the numbers live (`tests/test_havens_wall_parts.py`). The parts are made, not yet laid: `bake/side_pieces/city_ring.py` places them. Pivot: the foot's middle, as the Meshy modules they stand in for. Triangles in brackets; no middle or far level yet.
+
+| Part | Size (x, y, z) | Note |
+| --- | --- | --- |
+| `wall` (238) | 4.0 x 6.0 x 1.48 | one run, laid at length 4.0 with no overlap (the runs join exactly); walk at `walk` = 5.3, inner curb 5.55, outer breastwork a wave line 5.72 to 6.0, period 2.0 |
+| `end` (144) | 2.0 x 6.8 x 1.8 | the shore stop: a wall stub (its -x end joins a run) and a slender pier with a pyramid cap |
+| `tower` (904) | 3.9 x 9.0 x 3.9 | a slender round tower on the axis, wave parapet; closes a corner or a run's end; replaces the Meshy corner tower's two stubs |
+| `gate-harlond`, `gate-forlond` (362 each) | 4.0 x 6.0 x 1.48 | a run with a pointed opening 2.8 x 4.02 (depth 1.4); the walk runs over it |
+| `leaf-harlond` (136), `leaf-forlond` (208) | 1.4 x 4.02 x 0.12 | the right leaf, hinged on +x, spanning x 0..1.4; the left is its mirror. Harlond: pale wood sheathed with silver; Forlond: oak banded with iron |
+
+Gate rows in the data file carry `opening`, `leaf_size`, `hinge`, `pair` and `hung` like the `door_leaf` pieces of `data/house_kit/parts.json`.
