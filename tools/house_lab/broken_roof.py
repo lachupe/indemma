@@ -7,7 +7,6 @@ from typing import NamedTuple
 from bake.edges import plots
 from bake.room_rules.side_records.kit_house import HALF, HOLED
 from tools.house_lab import hull as H
-from tools.house_lab import parts as P
 
 BAND = 0.75
 CLEAR, FROM_CHIMNEY, FROM_END = 1.0, 0.6, 2.4
