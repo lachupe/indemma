@@ -1346,7 +1346,8 @@
 		"mume:10726201": {
 			"elevation": 4.501,
 			"local": {"at": [94.0, -205.0, -3.0], "evidence": "from ways reading S16 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S16 (flat today): \"and slopes down to the south,\" (stated: down gentle, mume:13125421 south mume:11523958) | the run scaled to 90% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (94, -205) at -13.8 to (94, -205) at -9.3, units over the main floor; Pandora's line: pandora:mume2015:16232]", "origin": "reading", "space": "space:moria", "was": [94.0, -205.0, -3.0]},
-			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation"
+			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation",
+			"road_style": "dirt"
 		},
 		"mume:10726293": {
 			"position": {"at": [243.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4604 one north (243,-83) to (243,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [243.0, -83.0, 0.0]}
@@ -1884,7 +1885,8 @@
 		"mume:11485800": {
 			"elevation": 2.7,
 			"local": {"at": [95.0, -206.0, -3.0], "evidence": "from ways reading S16 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S16 (flat today): \"and slopes down to the south,\" (stated: down gentle, mume:13125421 south mume:11523958) | the run scaled to 90% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (95, -206) at -13.8 to (95, -206) at -11.1, units over the main floor; Pandora's line: pandora:mume2015:16234]", "origin": "reading", "space": "space:moria", "was": [95.0, -206.0, -3.0]},
-			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation"
+			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation",
+			"road_style": "dirt"
 		},
 		"mume:11489126": {
 			"elevation": -1.0
@@ -1909,6 +1911,9 @@
 			"masonry": "natural",
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.555 (the user, 2026-11-09, at Gully 14934; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"},
 			"sky": "underground"
+		},
+		"mume:11523958": {
+			"road_style": "dirt"
 		},
 		"mume:11525485": {
 			"local": {"at": [351.0, -34.0, -1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -23.0, -1.0]}
@@ -3200,7 +3205,8 @@
 		"mume:13125421": {
 			"elevation": 0.899,
 			"local": {"at": [97.0, -205.75, -3.0], "evidence": "from ways reading S16 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S16 (flat today): \"and slopes down to the south,\" (stated: down gentle, mume:13125421 south mume:11523958) | the run scaled to 90% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (97, -205.75) at -13.8 to (97, -205.75) at -12.9, units over the main floor; Pandora's line: pandora:mume2015:16236]", "origin": "reading", "space": "space:moria", "was": [97.0, -205.75, -3.0]},
-			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation"
+			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation",
+			"road_style": "dirt"
 		},
 		"mume:13129219": {
 			"position": {"at": [198.0, -76.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [175.0, -103.0, 0.0]},
@@ -6456,6 +6462,9 @@
 		"mume:272145": {
 			"position": {"at": [393.0, -59.0, 0.0], "evidence": "Junction in the Trail (7537) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [394.0, -59.0, 0.0]}
 		},
+		"mume:2723279": {
+			"road_style": "dirt"
+		},
 		"mume:272826": {
 			"boundaries": {"west": "hedge"}
 		},
@@ -6992,6 +7001,9 @@
 		"mume:3511474": {
 			"local": {"at": [165.5, -64, 0.0], "space": "space:the-green-dragon", "was": [164.0, -64.0, 0.0]},
 			"size": {"cells": [2.0, 1.0], "in": "local"}
+		},
+		"mume:3511824": {
+			"road_style": "dirt"
 		},
 		"mume:3515415": {
 			"dressed": true,

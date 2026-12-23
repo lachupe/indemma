@@ -18,6 +18,7 @@ SEA_EDGE, OPEN_WATER = "sea_edge", "open_water"
 DECK_FRONTS = ("pier", "jetty", "dock", "landing", "vessel")
 INLAID_LOOKS = ("inlay", "rockdoor")
 LAID_STONE = (*look.STONE_FLOORS, "broken")
+BARE_FLOORS = ("", "rock")
 ROAD_WIDTH = {"trail": 1.6, "dirt": 3.6, "gravel": 2.8, "paved": 3.8}
 TRAIL = {"classification": "trail", "style": "trail", "width": 1.6}
 CLIMB_RISE = 0.75
@@ -415,6 +416,12 @@ def stands_on_laid_stone(w, rid):
     return isinstance(materials, dict) and str(materials.get("floor", "")) in LAID_STONE and w.sky.look_sky(rid) != sky_mod.OPEN
 
 
+def bare_rock_without_tracks(w, rid):
+    materials = w.resolve(rid).get("materials")
+    floor = str((materials or {}).get("floor", "")) if isinstance(materials, dict) else ""
+    return floor in BARE_FLOORS and w.sky.look_sky(rid) != sky_mod.OPEN and words.rx("map_presentation.CART_TRACK_WORDS").search(text(w, rid)) is None
+
+
 def way_style(w, rid, direction):
     patch = w.resolve(rid)
     said = (patch.get("trodden") or {}).get(direction, patch.get("road_style"))
@@ -425,7 +432,9 @@ def way_style(w, rid, direction):
         return "paved"
     if own in ("HILLS", "MOUNTAINS", "TUNNEL", "CAVERN"):
         return "gravel"
-    return "dirt" if own == "ROAD" else "trail"
+    if own == "ROAD":
+        return "trail" if bare_rock_without_tracks(w, rid) else "dirt"
+    return "trail"
 
 
 def road(w, rid, direction):
