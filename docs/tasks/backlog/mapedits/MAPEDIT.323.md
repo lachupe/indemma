@@ -73,3 +73,11 @@ Pictures:
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1383 (A stone wall course is laid in front of the hobbit holes on Small Street), and this ticket waits for it.
+
+## Aligned with House kit 2026-12-24
+
+Already in House kit's branch (d45b9791ab, FIX.1383); House kit checks 2426-2428 in the game after the bake.
+
+## Aligned with House kit 2026-12-24
+
+Already in House kit's branch (d45b9791ab, FIX.1383); House kit checks 2426-2428 in the game after the bake.
