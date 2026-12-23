@@ -56,9 +56,9 @@ The write of a read is the same bytes; the readers refuse anything the writer wo
 - Python: bake/shared/map_seed.py; bake/shared/mapxml.py makes the bake's views (rooms_of, read_map, raw_rooms, hidden_ways) from it.
 - GDScript: MapSeed (src/shared/map/map_seed.gd) through MapCatalogue.load_map(), one rooms/ file per pool thread, sixteen
   at a time. Only where the bake folder has no `map.var` of this seed's hash: that file is the seed packed by step 8m, so an edited
-  seed is seen at the next start, before any bake. A changed rule is not: who changes in a checkout how a word of a room or an exit is
-  derived (the door rule, the finished flags) runs 8m again (`python3 -m bake.rooms.map_table --out=data/world`, 4.4 s). In a bake the
-  changed code wakes 8m by itself.
+  seed is seen at the next start, before any bake. A changed rule is not: after changing in a checkout the parser or how a word of a
+  room or an exit is derived (the door rule, the finished flags), run 8m again (`python3 -m bake.rooms.map_table --out=data/world`,
+  4.4 s), or run from the text (`rm data/world/map.var`), before judging the result. In a bake the changed code wakes 8m by itself.
 - Parity: tests/fixtures/parity/map_seed/ and map_seed.json (tests/test_map_seed.py, tests/map_seed_smoke.gd).
 - bake/shared/paths.py map_path(), map.conf and the client's default map (res://data/map, in a release's world pack) are the seed.
 
