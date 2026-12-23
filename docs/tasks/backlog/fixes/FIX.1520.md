@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["FIX.1477, 1520: lost hidden reads, quaff and draw"]
 review: {"reviewer": "independent Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "c3abe68f62ad", "verdict": "land", "check": ["indemma-libs:TestItemLines", "indemma-libs:TestCommandList", "char_items_smoke"], "source": "storage/topics/stabilize-1223/review-1477-1520.md", "topic": {}, "recorded_by": "412d9d25-47c6-4343-bc8b-0c49261fa238"}
+verification: {"scenario": "A quaffed potion leaves the carried list"}
+topic_plan: "self"
+fast_check: "char_items_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1520 — MMapper does not follow quaff, so the carried list keeps a potion that was drunk
