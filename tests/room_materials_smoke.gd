@@ -312,7 +312,8 @@ func check_feet() -> void:
 	check(is_equal_approx(StreetDressing.lane_edge(Vector4(0, 7.5, 0, 1), StreetDressing.HALF), 6.21), "The land shader's kerb at an open lane end is the drawn one")
 
 func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0}
+	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0, "owned": 0}
+	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
 	var secret: Array[String] = []
 	var far: Array[String] = []
 	var plain: Array[String] = []
@@ -349,6 +350,9 @@ func wear_of(map: MapCatalogue, overlay: MapOverlay, id: String, seen: Dictionar
 		site = RoomAttach.frontage(view, search)
 		if not seen.is_empty():
 			check_wear_of(view, map, search.houses, site, seen)
+			for next: Array in search.beside:
+				if next.any(func(other: String) -> bool: return search.owners.has(other)):
+					seen["owned"] += 1
 	view.free()
 	return site
 
