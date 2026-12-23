@@ -95,3 +95,7 @@ Moved from `needs-verification` to `needs-decision`: `blocked_on: user` with ope
 ## 2026-12-21 confirmation
 
 The user requested that tickets waiting for confirmation be tracked as awaiting verification. No design decision remains. The Old Forest and hill check above still needs a verdict. No acceptance inferred.
+
+## 2026-12-23 not seen yet
+
+The user, asked whether the open edge exits look right (3185, 3188, 3192, 3239): "I haven't seen it yes, or haven't realized it". No verdict, stays open. To look in the game: #goto 3185, #goto 3188, #goto 3192, #goto 3239.
