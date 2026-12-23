@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A made-up mouth under a one-way drop from a bank 4.5 high is laid"}
+topic_plan: "self"
+fast_check: "the rule test on the made-up case in Acceptance"
+deep_check: "bake verification of the landing package"
 ---
 
 # FIX.1382 — A cave mouth in a stream bank is refused, and a loose rock stands there instead
