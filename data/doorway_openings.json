@@ -25,11 +25,35 @@
    "shape": "arch",
    "width": 3.0
   },
+  "house_parts/bree_line/gate-leaf": {
+   "depth": 0.27,
+   "height": 4.83,
+   "shape": "arch",
+   "width": 2.76
+  },
+  "house_parts/bree_line/iron-leaf": {
+   "depth": 0.16,
+   "height": 4.42,
+   "shape": "arch",
+   "width": 2.16
+  },
   "house_parts/elven/gate-wide-leaf": {
    "depth": 0.12,
    "height": 3.6,
    "shape": "arch",
    "width": 1.4
+  },
+  "house_parts/grey_havens/door-leaf": {
+   "depth": 0.12,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 0.82
+  },
+  "house_parts/rivendell/door-leaf": {
+   "depth": 0.12,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 0.82
   },
   "wallkits/dwarven/door-leaf": {
    "depth": 0.25,
@@ -99,6 +123,12 @@
    "shape": "arch",
    "width": 2.7
   },
+  "house_parts/bree_line/gate-frame": {
+   "depth": 0.42,
+   "height": 4.9,
+   "shape": "square",
+   "width": 5.6
+  },
   "house_parts/dwarven/gate-wide": {
    "depth": 1.1,
    "height": 3.45,
@@ -116,6 +146,18 @@
    "height": 3.6,
    "shape": "arch",
    "width": 2.8
+  },
+  "house_parts/grey_havens/gate": {
+   "depth": 1.2,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.7
+  },
+  "house_parts/rivendell/gate": {
+   "depth": 1.2,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.7
   },
   "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
    "depth": 0.8,

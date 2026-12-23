@@ -271,8 +271,13 @@ func run() -> void:
 		check(kit_textures(lone) == [piece_texture("white_tile", "single")], "One room: the square roof")
 		var own := tiled.pieces[0].material_override as ShaderMaterial
 		check(own != null and int(own.get_shader_parameter("detail_kind")) == Palette.DETAIL_NONE
-			and absf(float(own.get_shader_parameter("saturation")) - float(MapRoof.LID_KITS["white_tile"]["saturation"])) < 0.001,
-			"in the model's own colours, no grain of a covering laid over them")
+			and absf(float(own.get_shader_parameter("saturation"))) < 0.001,
+			"in the model's light and dark alone, no grain of a covering laid over them")
+		var end_mesh: Mesh = NatureMeshes.mesh(str((MapRoof.LID_KITS["white_tile"]["end"] as Dictionary)["piece"]))
+		var tone: Color = Palette.drawn(Palette.mean_colour(end_mesh), own.get_shader_parameter("tint") as Color, 0.0)
+		var slates: Color = MapRoof.slate_tone("white_tile") * tiled.weathering()
+		check(absf(tone.r - slates.r) + absf(tone.g - slates.g) + absf(tone.b - slates.b) < 0.02,
+			"in the colour of the slates on the planned roofs beside it: %s, %s" % [tone, slates])
 		tiled.set_faded(true)
 		check(tiled.pieces[0].material_override != own, "A kit's lid in the way goes see-through")
 		tiled.set_faded(false)

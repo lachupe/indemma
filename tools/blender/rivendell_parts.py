@@ -50,6 +50,7 @@ LEAF = ((0.0, 0.0), (0.05, 0.085), (0.098, 0.13), (0.127, 0.225), (0.06, 0.183),
 LIGHT, CARVED = 0.765, 0.62
 FRIEZE = (-1.222, 0.224, 0.44, 1.176)
 TILE = 1.0
+CUT, ROUGH, GRAIN = 4.0, 6.0, 8.0
 Finish = namedtuple("Finish", "white mottle grain frame waves")
 FINISHES = {
     "rivendell": Finish((0.9, 0.89, 0.868), 0.035, 0.22, (0.69, 0.485, 0.245), False),
@@ -159,16 +160,16 @@ def stone_sheet(gate, finish, carved=(), fine=150, half=False):
     sheet = G.Sheet()
     for kind in carved:
         if not (kind == "palm" and finish.waves):
-            sheet.put(kind, carving(gate, finish, kind))
+            sheet.put(kind, carving(gate, finish, kind), CUT)
     plain = stone(gate, finish, round(C.WIDE * fine), round(C.HIGH * fine))
-    sheet.put("stone", halved(plain) if half else plain)
+    sheet.put("stone", halved(plain) if half else plain, ROUGH)
     sheet.put("stone-shade", shade(finish.white))
     return sheet
 
 
 def window_sheet(gate, finish):
     sheet = stone_sheet(gate, finish, ("frieze",))
-    sheet.put("oak", wood(finish.frame, 256, 256, 60, 1))
+    sheet.put("oak", wood(finish.frame, 256, 256, 60, 1), GRAIN)
     sheet.put("oak-shade", shade(finish.frame))
     y = np.linspace(1.03, 0.95, 128)[:, None, None]
     sheet.put("pane", np.array(PANE) * np.repeat(y, 128, 1))
@@ -178,15 +179,15 @@ def window_sheet(gate, finish):
 
 def panel_sheet(_gate, _finish, half=False):
     sheet, boards = G.Sheet(), wood(PALE, 880, 913, 260, 3)
-    sheet.put("board", boards[:, :440] if half else boards)
+    sheet.put("board", boards[:, :440] if half else boards, GRAIN)
     sheet.put("board-shade", shade(PALE))
-    sheet.put("rail", wood(PALE, 640, 64, 30, 4, True))
+    sheet.put("rail", wood(PALE, 640, 64, 30, 4, True), GRAIN)
     return sheet
 
 
 def strut_sheet(_gate, _finish):
     sheet = G.Sheet()
-    sheet.put("stained", wood(STAINED, 256, 512, 40, 5))
+    sheet.put("stained", wood(STAINED, 256, 512, 40, 5), GRAIN)
     sheet.put("stained-shade", shade(STAINED))
     return sheet
 
@@ -492,27 +493,27 @@ PARTS = {"bay-plain": (bay_plain, lambda gate, finish: stone_sheet(gate, finish,
 FINISHED = {"rivendell": tuple(PARTS), "havens": ("bay-plain", "bay-window", "bay-half", "balustrade-run", "balustrade-post")}
 
 
-def modelled(name, sheet):
-    part = G.Gate(name, sheet, False)
-    PARTS[name][0](part)
-    return part
-
-
-def main():
+def run(parts, finished, about):
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description="Models the elven wall parts of Rivendell and of the Grey Havens (docs/current/house-parts.md) and writes one GLB each")
-    parser.add_argument("--finish", choices=sorted(FINISHED), default="rivendell")
+    parser = argparse.ArgumentParser(description=about)
+    parser.add_argument("--finish", choices=sorted(finished), default="rivendell")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--part", action="append", choices=sorted(PARTS))
+    parser.add_argument("--part", action="append", choices=sorted(parts))
     args = parser.parse_args(argv)
     source = os.path.join(E.KIT, E.FROM + ".glb")
     if not os.path.isfile(source):
         raise SystemExit("rivendell_parts: %s is missing, nothing written (tools/store.sh pull)" % source)
-    names = args.part or list(FINISHED[args.finish])
+    names = args.part or list(finished[args.finish])
     finish = FINISHES[args.finish]
+
+    def modelled(name, sheet):
+        part = G.Gate(name, sheet, False)
+        parts[name][0](part)
+        return part
+
     with tempfile.TemporaryDirectory() as folder:
         gate = G.picture(E.FROM, folder, E.KIT)
-        made = {name: G.write(name, PARTS[name][1](gate, finish), folder, folder, lambda sheet, name=name: modelled(name, sheet)) for name in names}
+        made = {name: G.write(name, parts[name][1](gate, finish), folder, folder, lambda sheet, name=name: modelled(name, sheet)) for name in names}
         os.makedirs(args.out, exist_ok=True)
         for name in names:
             shutil.copyfile(os.path.join(folder, name + ".glb"), os.path.join(args.out, name + ".glb"))
@@ -521,4 +522,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run(PARTS, FINISHED, "Models the elven wall parts of Rivendell and of the Grey Havens (docs/current/house-parts.md) and writes one GLB each")

@@ -9,12 +9,14 @@ from typing import ClassVar
 
 import numpy as np
 
+from bake.room_rules import wall_kits
 from bake.shared.grid import LEVEL_HEIGHT
 from tools.house_lab import part_mesh
 
 FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "rivendell"
 HAVENS = FOLDER.with_name("grey_havens")
-HAVENS_PARTS = ("bay-plain", "bay-half", "bay-window", "balustrade-run", "balustrade-post")
+DOOR_PARTS = ("corner", "gate", "door-leaf", "pillar-foot", "pillar-shaft", "pillar-head")
+HAVENS_PARTS = ("bay-plain", "bay-half", "bay-window", "balustrade-run", "balustrade-post", *DOOR_PARTS)
 GREEN = FOLDER.with_name("rivendell_green")
 GREEN_CAP, GREEN_PICTURE = 500, "leaves.png"
 GREEN_BOXES = {
@@ -32,7 +34,8 @@ GREEN_BOXES = {
     "green-box": ((-0.686, 0.0, -0.507), (0.69, 0.548, 0.0)),
 }
 CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 400, "panel-window": 400,
-        "bay-half": 400, "panel-half": 400, "band": 600, "band-corner": 200, "eave-strut": 300}
+        "bay-half": 400, "panel-half": 400, "band": 600, "band-corner": 200, "eave-strut": 300,
+        "corner": 700, "gate": 1604, "door-leaf": 400, "pillar-foot": 600, "pillar-shaft": 112, "pillar-head": 600}
 BOXES = {
     "bay-plain": ((-2.0, 0.0, -0.6), (2.0, 4.15, 0.0)), "bay-window": ((-2.0, 0.0, -0.6), (2.0, 4.15, 0.0)),
     "panel": ((-2.0, 0.0, -0.15), (2.0, 4.15, 0.0)), "panel-window": ((-2.0, 0.0, -0.15), (2.0, 4.15, 0.0)),
@@ -40,11 +43,16 @@ BOXES = {
     "balustrade-run": ((-1.0, 0.0, -0.15), (1.0, 1.0, 0.15)), "balustrade-post": ((-0.2, 0.0, -0.2), (0.2, 1.15, 0.2)),
     "bay-half": ((-1.0, 0.0, -0.6), (1.0, 4.15, 0.0)), "panel-half": ((-1.0, 0.0, -0.15), (1.0, 4.15, 0.0)),
     "band": ((-2.0, 0.0, -0.08), (2.0, 0.3, 0.0)), "band-corner": ((-0.08, 0.0, -0.08), (0.0, 0.3, 0.0)), "eave-strut": ((-0.07, -1.47, -0.88), (0.07, 0.28, 0.02)),
+    "corner": ((-1.15, 0.0, -1.15), (0.15, 4.3, 0.15)), "gate": ((-2.2, 0.0, -0.7), (2.2, 4.15, 0.7)), "door-leaf": ((-0.41, 0.0, -0.06), (0.41, 3.6, 0.06)),
+    "pillar-foot": ((-0.882, 0.0, -0.861), (0.882, 0.75, 0.861)), "pillar-shaft": ((-0.362, 0.0, -0.362), (0.362, 2.0, 0.362)), "pillar-head": ((-0.655, 0.0, -0.655), (0.655, 0.9, 0.655)),
 }
 FAMILIES = (("bay-plain", "bay-window", "bay-half"), ("panel", "panel-window", "panel-half"), ("band",))
+OLD_KIT = "wallkits/elven/"
+KITS = {"rivendell_house": "rivendell", "rivendell_panel": "rivendell", "havens_house": "grey_havens"}
 OPENINGS = {"bay-window": (-0.41, -0.26), "panel-window": None}
 HALF, SILL, SPRING = 0.9, 1.1, 2.2
 NEAR = 0.005
+PICTURES = ["relief", "stone"]
 RAILS = (0.14, 0.85)
 
 
@@ -113,10 +121,10 @@ class RivendellParts(unittest.TestCase):
             self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), name)
             self.assertLessEqual(part_mesh.triangles(mesh), CAPS[name], name)
 
-    def test_every_part_is_one_mesh_in_one_material_with_one_picture(self):
+    def test_every_part_is_one_mesh_in_one_material_with_one_picture_and_its_relief(self):
         for name, mesh in self.meshes.items():
             doc = header(FOLDER / (name + ".glb"))
-            self.assertEqual((len(doc["meshes"]), len(mesh), len(doc["materials"]), len(doc["images"])), (1, 1, 1, 1), name)
+            self.assertEqual((len(doc["meshes"]), len(mesh), len(doc["materials"]), [image["name"] for image in doc["images"]]), (1, 1, 1, PICTURES), name)
             coords = mesh[0]["coords"]
             self.assertTrue(((coords >= 0.0) & (coords <= 1.0)).all(), name)
 
@@ -159,10 +167,25 @@ class HavensParts(unittest.TestCase):
                 self.assertTrue(np.allclose(found, wanted, rtol=0.0, atol=NEAR), (name, found, wanted))
             self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), name)
             self.assertLessEqual(part_mesh.triangles(mesh), CAPS[name], name)
-            self.assertEqual(len(header(HAVENS / (name + ".glb"))["images"]), 1, name)
+            self.assertEqual([image["name"] for image in header(HAVENS / (name + ".glb"))["images"]], PICTURES, name)
         bays = [name for name in FAMILIES[0] if name in meshes]
         ends = [profile(meshes[name], side * BOXES[name][1][0]) for name in bays for side in (-1, 1)]
         self.assertTrue(all(end == ends[0] for end in ends))
+
+
+class DoorsAndPosts(unittest.TestCase):
+    def test_the_kits_take_every_piece_from_their_own_family(self):
+        for kit, folder in KITS.items():
+            row = wall_kits.table()["kits"][kit]
+            named = [*(file for key, file in row["files"].items() if key != "gate_hewn"), row["own_leaf"]["file"], *row["pillar_parts"].values()]
+            for file in named:
+                self.assertTrue(wall_kits.kit_file(file).startswith("house_parts/%s/" % folder), (kit, file))
+
+    def test_doorway_and_leaf_open_as_the_elven_ones_do(self):
+        openings = json.loads((FOLDER.parents[2] / "data" / "doorway_openings.json").read_text(encoding="utf-8"))
+        for folder in set(KITS.values()):
+            self.assertEqual(openings["openings"]["house_parts/%s/gate" % folder], openings["openings"][OLD_KIT + "gate-open"])
+            self.assertEqual(openings["leaves"]["house_parts/%s/door-leaf" % folder], openings["leaves"][OLD_KIT + "door-leaf"])
 
 
 class RivendellGreen(unittest.TestCase):

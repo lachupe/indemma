@@ -107,16 +107,22 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 `places` in `data/props/wall_kits.json` says who wears them ([bake rule 5.14](../contracts/bake-rules.md)): in Rivendell `rivendell_house`, whose inside partner `rivendell_panel` is the wood, in Harlond and Forlond `havens_house`, stone on both faces.
 Every bay of a side that looks at the open has a window; a wall between two rooms has none. A room whose own words name another material keeps it, and a home (terrain INDOORS, not a room of a larger building) whose words say it is built of wood is wooden outside too (panels or furniture of wood are not enough). The river path, the northern entrance and the tree houses of Rivendell, the White Ship and the coast beyond it have an empty row and stay as they were.
 The closed edge of an open room there gets the kit's balustrade (`rail`) where the room's words name a balcony, balustrade or railing and no other material for it, also on the edge of a town with a low wall, hedge or fence (`side_kits.railed()`). A hand sets one on a single side where the words
-name a railing the rule leaves out (iron, oak) or no place row gives one: `side_kinds` `{"kind": "railing", "make": "rivendell_rail"}` (or `havens_rail`), under a roof too (`kit_face.crest_of()`). Doorways stay the pointed elven gate.
+name a railing the rule leaves out (iron, oak) or no place row gives one: `side_kinds` `{"kind": "railing", "make": "rivendell_rail"}` (or `havens_rail`), under a roof too (`kit_face.crest_of()`).
+Doorway, leaves, corner post and pillar are the same stone and wood (`gate`, `door-leaf`, `corner`, `pillar-foot`, `pillar-shaft`, `pillar-head`, `tools/blender/rivendell_doors.py`): the pointed arch, the carved band and the pair of leaves of the kit `elven`, with its
+opening, its box across the wall and its seats, so no side moves when a kit takes them. Plinth, carved band and cornice of the bays run on over doorway and post. Only the wide doorway of a hall in living rock is still the grey `elven/gate-wide`; no room of either place has one.
 `pier`, `arch`, `balustrade-post`, `band`, `band-corner` and `eave-strut` are laid by nothing yet: the bake has no fact that says a court's walk is roofed.
 
-Each file carries one material and one picture, like the elven gate: the wall drawer gives a mesh one material, so stone, window oak and pane share the picture. The vine, the leaves and the band of the
+Each file carries one material with one picture and one normal map, like the elven gate: the wall drawer gives a mesh one material, so stone, window oak and pane share the picture. The normal map is worked out of the picture itself (`bent()` in `dwarven_gates.py`): carving, plaster and wood grain catch the light. How rough a part is, is one number, 0.8. The vine, the leaves and the band of the
 arch are laid out of the kit's own `gate-open`, lightened to the white of the stone, and so is the fine grain of the plain stone; its soft clouds and the wood are drawn by the script. `closed_solids.py` beside it fills faces round holes and turns every solid outward.
 
 | Part | Size | Stands |
 |---|---|---|
 | `bay-plain`, `bay-window` | 4.0 x 4.15 x 0.6 | as the wall kits' bays: finished face at -Z, back on Z = 0. The band (leaves, or waves in the Havens) is carved in the top 0.30. The window is 1.8 x 2.0 clear, sill at 1.10, open through the wall |
 | `panel`, `panel-window` | 4.0 x 4.15 x 0.15 | the lining of the room's face, seen from -Z; the second leaves the window free |
+| `gate` | 4.4 x 4.15 x 1.4 | on the wall's middle line, clear 1.7 x 3.6, pointed; its field lies 2 mm behind the bays', so the two never fight where they overlap |
+| `door-leaf` | 0.82 x 3.6 x 0.12 | the right one of a pair, hinged on its +X edge, mirrored for the left; oak in Rivendell, silver-grey in the Havens |
+| `corner` | 1.3 x 4.3 x 1.3 | on the corner at -0.5, -0.5, as the kit `elven` has it |
+| `pillar-foot`, `pillar-shaft`, `pillar-head` | 0.75, 2.0 and 0.9 high, shaft 0.72 thick | stacked, the shaft stretched to the ceiling |
 | `pier` | 0.6 x 0.6 x 4.15 | on its own axis, on every joint of the 4 m grid. Above 2.20 a core that the arches cover, seen only at corners and ends |
 | `arch` | 4.0 x 2.32 x 0.6, from 1.83 to 4.15 high | on its own axis, from pier to pier. Clear 2.8, springing at 2.20 on corbels, crown at 3.60 |
 | `balustrade-run`, `balustrade-post` | 2.0 x 1.0 x 0.3; 0.4 x 0.4 x 1.15 | two runs a bay, a post over each joint of the 4 m grid; it covers the last 0.2 of the runs beside it |
@@ -177,6 +183,8 @@ An eave is a `profile` row: the model near by, and from about 30 m its own outli
 those houses: `test_house_drawers_ratchet` plans them anew and names every room whose rows are older than the map or the looks.
 `HouseKitRoofs.over()` draws a lid from it when every open room of the building stands in the plan's `frame`, with the plan's size and neighbours, and leaves the older lid otherwise. Each building draws its own
 share of the block, so entering one house opens only its part.
+A lid the plan leaves out keeps its older model (`MapRoof.LID_KITS`), but its white tile wears the light and dark of that model in the slates' own mean colour, read from the same two tables
+(`MapRoof.slate_tone`), so an old lid never stands beige beside the planned roofs. A pavilion's dark wood stays wood.
 
 **Rooms of one elven house.** A row of `joined` in `plot_houses.json` joins rooms of an elven town too, by the same rules (a town, two cells, one rectangle, one floor, a source and a reason; `plot_house.rooms_of_join` checks both). They stand under one roof: the
 rectangle as one range, its ridge along the longer side and, in a square, from room to room; curve, eave and height are those of a whole cell. `elven_roofs` writes each room's share of it as `joined` on its roof row, beside
