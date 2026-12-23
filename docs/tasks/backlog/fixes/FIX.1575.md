@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "After a bake the picture elf-arch.png shows one look from corner to corner"}
+topic_plan: "self"
+fast_check: "tests/test_side_kits.py"
+deep_check: "bake of the side pieces, picture elf-arch.png"
 ---
 
 # FIX.1575 — Elven wall beside an arch (13338 south): outer panels plain and flat next to textured ones, a visible seam
