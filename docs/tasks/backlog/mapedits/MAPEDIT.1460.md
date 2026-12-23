@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "4d6ce1f63087d4016c50ae310e469c54"
 requested_at: "2026-12-17T21:21:21Z"
 follows: "MAPEDIT.1409"
@@ -13,7 +13,12 @@ verification: {"visual": "Pier at 110713 moved south and room down squeezed nort
 topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
-implementers: ["agy-ca702afd"]
+implementers: ["273c594b-97fc-5638-8515-4529bff7ca6e", "House kit", "agy-ca702afd", "c6c9811a-82aa-45a9-bad3-5069b77dd55f"]
+stage: "in-progress"
+branch: "mapedit/1222-pier-cavern-1222@1bf6154ddd"
+worktree: "mume3d-me1221pkg"
+stage_note: "the user assigned it to House kit, lands with its work"
+assignment: {"session": "273c594b-97fc-5638-8515-4529bff7ca6e", "name": "House kit", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1222-pier-cavern-1222@1bf6154ddd", "started": "2026-12-23T11:07:42Z"}
 ---
 
 # MAPEDIT.1460 — move the pier more to the south, to the ground (almost) and room down shall be squeezed in with it t
