@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "2426, 2427 and 2428 north bake no wall course and show the bank and the holes; the made-up case passes"}
+topic_plan: "self"
+fast_check: "unit rule test"
+deep_check: "bake and picture"
 ---
 
 # FIX.1383 — A stone wall course is laid in front of the hobbit holes on Small Street
