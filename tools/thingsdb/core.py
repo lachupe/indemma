@@ -196,7 +196,7 @@ def describe(known, shows, names, source='', asset='', family='creature', thing=
     """Records what a made model shows in the record that has it, else in `thing`, in the record of the better take, or in
     a new one named after its first name. `known` is records(); returns the changed record, which the caller saves. The same
     asset installed from another job keeps the old row, as an earlier take of the new one."""
-    names = search_names(names)
+    names, asset = search_names(names), asset.removeprefix('res://')
     if not str(shows).strip() or not names:
         raise ValueError('a made model needs plain words for what it shows and at least one search name')
     record, row = owner(known, asset, source)
@@ -221,6 +221,29 @@ def describe(known, shows, names, source='', asset='', family='creature', thing=
     if row.get('verdict') == 'deleted':
         row['was'] = row.pop('source', '') or row.get('was', '')
     return record
+
+
+def body_names(shows, names, keys=()):
+    """The search names of a body about to be installed: those given and the mobs it was made for (a room line is no name).
+    ValueError, which says what to give, when it lacks its plain words or a name."""
+    if not str(shows or '').strip():
+        raise ValueError('say what the body really shows in plain words: --shows "brown trout, side view"')
+    found = search_names([*(names or ()), *(k for k in keys if not k.startswith('line:'))])
+    if not found:
+        raise ValueError('give the ordinary names somebody would search: --names trout,fish')
+    return found
+
+
+def record_body(asset, shows, names, source='', mobs=(), request='', root=None):
+    """Records an installed creature body in the thing it was requested as, else in its only mob's record, else in one of
+    its own; returns the record's id."""
+    known = records(root=root)
+    thing = request
+    if thing not in known and len(mobs) == 1:
+        thing = by_subject('mob', 'data/mobs/mobs.json', root).get(mobs[0], '')
+    record = describe(known, shows, names, source=source, asset=asset, thing=thing, verdict='accepted')
+    save(record, root)
+    return record['id']
 
 
 def model_problems(record):
