@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and acceptance
+
+Cause: bake/layout_py/storey_rule.py TOUCH = 1e-6 is a second owner of the limit by which rooms meet; the other code takes the shared MEET_WITHIN (0.001 cell). The layout leaves gaps up to 0.000992 cell by mixed rounding (7625|7626 and 7626|7627 'Base of a Cliff', 1.6 cm; 1697 with 0.33333; 120170 size 0.66625), just under the limit, and nothing guards the next one from passing it. Left alone on the meet branch because a change there can move storeys in the layout (six thin overlaps join rooms of two authored storeys). Acceptance: one owner of the limit (storey_rule reads it, or the choice is written in the fact row); a check on the layout fails when any gap passes 0.0009 cell or the layout rounds so that none exceeds it; storeys unchanged on the kept layout, shown by comparing. Source: checks/morning/MEET.md, REVIEW-MEET.md (lines 57, 65).
