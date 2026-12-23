@@ -86,3 +86,7 @@ Blockers / unverified: BAKE.102
 - remaining: LAND as row 5h only; rows 5p and 5j; findings 1 and 2; step 5 on real map
 - source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Review notes 2026-12-23 (REVIEW-GROUP.md)
+
+Independent review at 1fcabf728c: LAND as row 5h only (recorded), check test_heights_step.py. Open: rows 5p and 5j; finding 1 (5h names people, layout_stair, room that nothing it calls reads; 5 names area_mask, terrain_fact, terrain_fact_area, relief read only by 5h's code); finding 2 (no test on a made-up map that a moved mural wakes no height window; tests/test_heights_step.py:196-212 checks only sources); step 5 on the real map from 5h's pieces; seconds in the ticket. Source: checks/morning/REVIEW-GROUP.md.
