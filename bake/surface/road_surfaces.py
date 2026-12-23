@@ -25,6 +25,9 @@ and condition (ROAD_CONDITIONS), by the first rule that says one:
   6. "terrain": TERRAIN_DEFAULT (the looks the land drew before: an earth road, the hills' gravel).
 The condition, where nothing says it: the nearest along the road, the area's sure vote, else `kept` on a street and `worn` elsewhere.
 
+The road that runs into a town drawn beside its rooms (world.json `surface.paint.site_roads`, `town`: bake/paint/site_roads.py) is the most used
+there: used_most() wears its earth to deep ruts, whatever rule named it, from the room at the gate to the town's own cell.
+
 cells(): each road room's cell, then the cells round them with none (the corridors between the rooms' plates that a way crosses) take the
 nearest road cell's, over SPREAD rings; cover_stage writes them into the region texel (cover_codecs.pack_region()).
 """
@@ -280,6 +283,24 @@ def floor_condition(surface, condition, state):
         return condition
     order = cc.ROAD_CONDITIONS
     return floor if order.index(floor) > order.index(condition) else condition
+
+
+TRODDEN = ("dirt", "grassy")
+
+
+def used_most(roads, site_roads):
+    """`roads` (decide()'s, changed in place) with the road into each town worn as the most used: earth is `rutted`, and no such road is `kept` or
+    `overgrown`; stone, gravel and a ruined road stay what they are. Returns {town's cell (x, y): its road}, of two roads into one the more ruts."""
+    towns = {}
+    for site in site_roads:
+        rid = site["room"]
+        if not site["town"] or rid not in roads:
+            continue
+        surface, condition, basis = roads[rid]
+        roads[rid] = ("rutted" if surface in TRODDEN else surface, "worn" if condition in ("kept", "overgrown") else condition, basis)
+        cell = tuple(site["cell"])
+        towns[cell] = max(towns.get(cell, roads[rid]), roads[rid], key=lambda road: cc.ROAD_ROWS[road[0]][7])
+    return towns
 
 
 def cells(placed, roads, shape, spread=SPREAD):

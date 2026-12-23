@@ -423,10 +423,13 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 
 - **7p paint** (`bake/paint/paint_stage.py`): the constraints are made again from the pickled surface inputs, each plate
   moved to where the planes stage left it, the paint made on them; `corridors.bin` gets the final floors. Per paint tile.
+  A marked road into a site drawn beside its rooms (Bree) runs up to its entrance (`bake/paint/site_roads.py`, from the sockets of `surface.json`);
+  world.json `surface.paint.site_roads` lists these roads.
 - **7v ring gates** (`bake/ways/gate_pieces.py`): the ways through a gem's ring gate, from the sockets of surface.json's piece `surface_doc.world`.
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its
   area's vote, spread to cells, voted regionally (FEAT.290); then the ground field per tile (PERF.62), and the final
   `world.json`/`.var`.
+  The road into a town, from 7p's `site_roads`, is worn as the most used (`road_surfaces.used_most()`).
 - **7y verify of the land** (`bake/tools/verify.py --stage=land`): every check whose files are finished here, so a bad
   land stops the bake before the side pieces, the cave shell, the far levels and the room tiles. It writes verdicts only.
   **7sy** does the same for the sides and **7ky** for the caves, as **3y** does for the edges before step 5 and **8y** for the ways, the

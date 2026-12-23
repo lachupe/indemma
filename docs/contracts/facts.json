@@ -2433,6 +2433,27 @@
    "state": "settled"
   },
   {
+   "id": "way.into_town",
+   "sees": "where a road that leads into a town or site drawn as a miniature beside its rooms ends on the land, and that it is the most used road there: every way the map marks ROAD, that is not HIDDEN, from a room of the land into a laid site whose opening is proven (a gate of its enclosure, the exit entry's `at`, or a door measured on its model) runs on, unbroken and at its whole width, to the opening in the site's outer line, or to the outer lip of a ditch that runs whole before it. The place is worked out from the site's own row, so a changed miniature moves the road's end. A way into a `settlement` is worn deeper than an earth road of the country (road_surfaces.used_most()); an unmarked walk, a secret way and an unproven opening get no road",
+   "stage": "3 bake Python",
+   "owner": "bake/paint/site_roads.py:roads_into",
+   "record": "data/world/world.json surface.paint.site_roads; drawn by paint.bin and paint_ways.bin, the wear by the cover's road surface",
+   "readers": [
+    "bake/paint/surface_paint.py",
+    "bake/paint/paint_stage.py",
+    "bake/surface/road_surfaces.py",
+    "bake/surface/cover_stage.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_town_roads.py"
+   ],
+   "drawn_check": "tests/test_town_roads.py Shipped (the painted line of every such road over the shipped sites: no gap, whole width, its end at the entrance)",
+   "ticket": "FIX.1591",
+   "state": "settled"
+  },
+  {
    "id": "side.border",
    "sees": "what borders a side of a room where nothing is built, for each run of the side (the rooms across it): the place (field, ruins, hills, mountains, forest, swamp, water, town), the accent each class of side takes (hedge, fence, wall, cairns, rocks, a lip at a drop, trees, reeds), a stated style, growth, a wall the words name, and the opening a way leaves through each barrier (gate, gateway, stile, cleft, gap, ford, door, arch, portal); the edge record's `runs_a` / `runs_b`",
    "stage": "4 edges",

@@ -7,6 +7,7 @@ import time
 
 import numpy as np
 
+from bake.paint import site_roads
 from bake.rooms import trail_rooms
 from bake.shared import ctx
 from bake.shared.common import log
@@ -80,24 +81,26 @@ def path_kind_of(r, way, wear):
 
 
 def painted_walks(C):
-    """The walked corridors the ways graph paints: all but those ending on a `level: "way"` pad (socket_bed.lay()). Such a pad adds nothing to the land
-    round it: its walk, on the terrain its bed takes from the room, painted a road up to the town's gate, and counted as one more way out of the room
-    it wore that room's own path away (117336's stones)."""
+    """The walked corridors the ways graph paints: all but the unmarked walks onto a `level: "way"` pad (socket_bed.lay()). Such a pad adds nothing to the
+    land round it, and its walk, counted as one more way out of the room, wore that room's own path away (117336's stones). A road the map leads
+    into the site (site_roads.roads_into()) is painted up to its entrance."""
     pads = {b for b, r in getattr(C, "beds", {}).items() if r.get("by_way")}
-    return [rec for rec in C.corridor_records if rec["a"] not in pads and rec["b"] not in pads]
+    roads = getattr(C, "site_roads", {})
+    return [rec for rec in C.corridor_records if rec["a"] not in pads and rec["b"] not in pads or frozenset((rec["a"], rec["b"])) in roads]
 
 
 def _edge_lines(C):
     """The walked pairs as edges of the ways graph: each walk's centre line from the centre of one room's plate along its corridor to the other's
     (global points), its kind along it (a's to the middle, b's after, cross-faded over PATH_KIND_FADE units round the middle of its length), its
-    rank (2 a road, 1 a ROAD-flagged trail, 0 an unmarked walk) and whether it is a walk on the water."""
+    rank (2 a road, 1 a ROAD-flagged trail, 0 an unmarked walk), whether it is a walk on the water, and the end ("a" or "b") where it `stops` at a
+    site's entrance (site_roads.py), if one does."""
     rooms = {**C.rooms, **C.bridges, **getattr(C, "beds", {})}
     degree = collections.Counter()
     walks = painted_walks(C)
     for rec in walks:
         degree[rec["a"]] += 1
         degree[rec["b"]] += 1
-    lines = []
+    lines, stops = [], []
     far = trail_rooms.far_records(C, way_of)
     for rec in far:
         degree[rec["a"]] += 1
@@ -121,9 +124,15 @@ def _edge_lines(C):
             continue
         ra, rb = rooms.get(rec["a"]), rooms.get(rec["b"])
         way = way_of(ra, rb)
+        road = getattr(C, "site_roads", {}).get(frozenset((rec["a"], rec["b"])))
+        if road is not None:
+            ra = rb = rooms[road["room"]]
+            way = road["way"]
+            line = site_roads.ended(line, road) if rec["b"] == road["bed"] else site_roads.ended(line[::-1], road)[::-1]
         if not way and trail_rooms.trail_room(ra) and trail_rooms.trail_room(rb):
             way = "trail"
         lines.append((rec, line, ra, rb, way))
+        stops.append(None if road is None else "b" if rec["b"] == road["bed"] else "a")
     trail_ends = _trail_ends(lines, rooms)
     edges = []
     for k, (rec, line, ra, rb, way) in enumerate(lines):
@@ -135,7 +144,7 @@ def _edge_lines(C):
         kind = ka + (kb - ka) * smoothstep(L / 2.0 - PATH_KIND_FADE / 2.0, L / 2.0 + PATH_KIND_FADE / 2.0, arc)
         water = any(r is not None and (r["cls"] == "water" or wet_room(r)) for r in (ra, rb)) and all(r is not None and r.get("kind") != "bridge" for r in (ra, rb))
         edges.append({"a": rec["a"], "b": rec["b"], "line": line, "kind": kind, "rank": 2 if way == "road" else 1 if way == "trail" else 0,
-                      "water": bool(water and ra["cls"] == rb["cls"] == "water")})
+                      "water": bool(water and ra["cls"] == rb["cls"] == "water"), "stops": stops[k]})
     return edges
 
 
@@ -212,11 +221,13 @@ def way_routes(edges):
     """The walked pairs chained into routes (FEAT.55's trails as one line, the user 2026-10-18: "trails are not connected"): at each room the two
     ways that run on through it are one route -- a room walked two ways joins them whatever the turn; at a junction the two most worn ways of
     the same rank (the road through a field's walks), then the straightest pairs (turning less than PATH_STRAIGHT); a walk on the water never
-    joins one on land. Returns [[(edge index, forward), ...]] in order along each route, and the pairing {(edge, end): (edge, end)}."""
+    joins one on land, and one that stops at a site's entrance joins none there and is walked towards it. Returns [[(edge index, forward), ...]] in
+    order along each route, and the pairing {(edge, end): (edge, end)}."""
     at = collections.defaultdict(list)
     for k, e in enumerate(edges):
-        at[e["a"]].append((k, "a"))
-        at[e["b"]].append((k, "b"))
+        for end in ("a", "b"):
+            if e["stops"] != end:
+                at[e[end]].append((k, end))
     partner = {}
     for node in sorted(at, key=int):
         ends = at[node]
@@ -269,7 +280,7 @@ def way_routes(edges):
                 break
             k, forward = nxt[0], nxt[1] == "a"
         return route
-    for k in range(len(edges)):
+    for k in sorted(range(len(edges)), key=lambda k: edges[k]["stops"] is not None):
         if k in seen:
             continue
         for end in ("a", "b"):
@@ -346,7 +357,8 @@ def paint_paths(C):
     """Every walked route as one painted path (way_routes()): its centre line (global points, a sample a unit), one line through the rooms of a
     road and on across the room lines, smoothed over PATH_SMOOTH units so that it never turns a corner at a room's middle or follows a cell line;
     a way that ends at a junction bends over PATH_JOIN_REACH units onto the route it meets there, so the two join at the room's middle as one
-    path. Its half width (units, path_half()) and kind are samples along it; "nodes" the rooms it runs through (global points of their centres)."""
+    path, and one that stops at a site's entrance keeps its whole width to its end there. Its half width (units, path_half()) and kind are samples
+    along it; "nodes" the rooms it runs through (global points of their centres)."""
     edges = _edge_lines(C)
     routes, partner = way_routes(edges)
     degree_of = collections.Counter()
@@ -382,7 +394,8 @@ def paint_paths(C):
         R = np.stack([np.interp(s, arc, P[:, 0]), np.interp(s, arc, P[:, 1])], 1)
         KR = np.interp(s, arc, K)
         R = _gauss_smooth(R, PATH_SMOOTH, closed)
-        ends = [(start_node, (first[0], "a" if first[1] else "b") in partner), (end_node, (last[0], "b" if last[1] else "a") in partner)]
+        tips = [(start_node, first[0], "a" if first[1] else "b"), (end_node, last[0], "b" if last[1] else "a")]
+        ends = [(node, (k, end) in partner or edges[k]["stops"] == end) for node, k, end in tips]
         R = _meander(R, KR, closed)
         rooms_on = [(rid, int(round(arc[i] / max(total, 1e-9) * n))) for rid, i in nodes]
         taper = np.ones(len(R))
@@ -395,7 +408,8 @@ def paint_paths(C):
                     rooms_on = [(r_, i + PATH_RUN_OUT_SAMPLES) for r_, i in rooms_on]
         rec = {"line": R, "kind": KR, "taper": taper, "water": edges[first[0]]["water"], "nodes": rooms_on, "closed": closed, "ends": ends}
         for rid, i in rooms_on:
-            node_at[rid].append((len(out), i))
+            if not any(node == rid and edges[k]["stops"] == end for node, k, end in tips):
+                node_at[rid].append((len(out), i))
         out.append(rec)
     for ri, rec in enumerate(out):
         for which, (rid, joined) in enumerate(rec["ends"]):
