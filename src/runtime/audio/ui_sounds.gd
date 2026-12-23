@@ -6,8 +6,7 @@ const TOGGLE: String = "ui.click.toggle"
 const PAGE: String = "ui.page"
 const OPEN: String = "ui.open"
 const CLOSE: String = "ui.close"
-const ALERT: String = "ui.alert"
-const EVENTS: Array[String] = [CLICK, TOGGLE, PAGE, OPEN, CLOSE, ALERT]
+const EVENTS: Array[String] = [CLICK, TOGGLE, PAGE, OPEN, CLOSE]
 
 var shots: ShotVoices
 var settings: SoundSettings
@@ -19,12 +18,8 @@ func _init(voices: ShotVoices) -> void:
 	name = "Ui"
 	shots = voices
 	settings = voices.engine.settings
-	var ids: Array[String] = []
-	for event: String in EVENTS:
-		var id: String = shots.sounds.heard_on(event)
-		if not id.is_empty() and not ids.has(id):
-			ids.append(id)
-	shots.warm(ids)
+	shots.warm(shots.sounds.reactions.sounds_under(EVENTS))
+	shots.warm(shots.sounds.reactions.sounds_under(Reactions.SHOWN_ROOTS))
 
 func watch(under: Node, window_group: StringName) -> void:
 	if under == null or under == root:
@@ -72,17 +67,18 @@ func seen(window: Control) -> void:
 	shown[key] = now
 	play(shown_event(now))
 
-func alerted() -> void:
-	play(ALERT)
+func notice(id: String) -> bool:
+	return play_id(id, true) if shots.sounds.has(id) and not shots.sounds.looped(id) else false
 
 func play(event: String) -> bool:
-	if not settings.on(SoundSettings.UI_ON):
-		return false
-	var id: String = shots.sounds.heard_on(event)
-	if id.is_empty():
+	return play_id(shots.sounds.heard_on(event), false)
+
+func play_id(id: String, urgent: bool) -> bool:
+	if id.is_empty() or not settings.on(SoundSettings.UI_ON):
 		return false
 	var shot := ShotVoices.Shot.new()
 	shot.id = id
 	shot.rank = int(shots.sounds.number(id, "priority", 1.0))
-	shot.urgent = event == ALERT
+	shot.urgent = urgent
+	shot.notification = shots.sounds.bus_of(id) != SoundMix.NOTIFY
 	return shots.play(shot)

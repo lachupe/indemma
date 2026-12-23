@@ -696,8 +696,16 @@ func examine_checks(link: OfflineLink) -> void:
 		"the reply up to the prompt becomes the description: %s" % str(record.get("description", "")))
 	check("uruk" in record.get("keywords", []), "and the word it answered to is a keyword")
 
+func room_at_rest(hud: Hud) -> void:
+	for _frame: int in range(600):
+		if is_equal_approx(hud.info.size.y, hud.room_target()):
+			return
+		await process_frame
+	check(false, "the room panel comes to rest: %s, wanted %s" % [hud.info.size.y, hud.room_target()])
+
 func offline_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	var console: ConsolePanel = app.console
+	await room_at_rest(hud)
 	var room_rect: Rect2 = hud.info.get_rect()
 	if console.input.has_focus():
 		console.input.release_focus()

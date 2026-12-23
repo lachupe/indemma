@@ -19,7 +19,7 @@ func check_dialogs_and_layouts() -> void:
 		hud.attach(console, [group] as Array[Control])
 
 		var text_reader := TextReaderState.new()
-		var comms_feed := CommsFeed.new()
+		var comms_feed := CommsFeed.new(ReactionRules.shipped())
 		var intel_state := SkillIntelState.new()
 		for n: Node in [text_reader, comms_feed, intel_state]:
 			hud.add_child(n)
@@ -407,7 +407,7 @@ func check_text_dialogs_auto_open() -> void:
 	var hud := Hud.new()
 	root.add_child(hud)
 	var contexts := Contexts.new()
-	var readers: SessionReaders = SessionReaders.build()
+	var readers: SessionReaders = SessionReaders.build(ReactionRules.shipped())
 	var vitals: CharVitals = readers.vitals
 	contexts.ui.hud = hud
 	contexts.session.readers = readers
@@ -444,7 +444,7 @@ func check_text_dialogs_auto_open() -> void:
 	readers.text_reader.feed_terminal("A private note.\no HP:Fine>", true)
 	readers.forget(SessionReaders.LEFT_GAME)
 	dialogs.forget()
-	dialogs.toggle_news()
+	dialogs.open_news_section("")
 	dialogs.open_reader()
 	check(dialogs.global_reader.pane.current_doc.is_empty() and dialogs.global_reader.board_query.text.is_empty()
 		and dialogs.global_reader.pane.find_query.is_empty() and dialogs.room_reader.pane.current_doc.is_empty()

@@ -105,17 +105,19 @@ func focus_search() -> void:
 func build_menu() -> void:
 	var menu: EdgeMenu = ports.ui.hud.menu
 	var entries: MenuRegistry = menu.registry
-	entries.add(&"game.settings", "Game", "Settings…", func() -> void: open_settings(""), 10)
-	entries.add(&"help.keys", "Game", "Client Settings…", func() -> void: open_settings(SettingsWindow.CLIENT), 20)
-	entries.add(&"help.keymap", "Game", "Keymap…", open_keymap, 21, "#window keymap")
+	var windows: WindowRegistry = menu.windows
+	register_windows(windows)
+	entries.add(&"game.settings", "Game", "Settings…", windows.open.bind("settings"), 10)
+	entries.add(&"help.keys", "Game", "Client Settings…", windows.open.bind("keys"), 20)
+	entries.add(&"help.keymap", "Game", "Keymap…", windows.toggle.bind("keymap"), 21, "#window keymap")
 	entries.add_separator("Game", 80)
 	entries.add(&"game.quit", "Game", "Exit Indemma", func() -> void: ports.ui.viewport().get_tree().root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST), 90)
 	build_collector_entries(entries)
 	entries.add_check(&"game.link", "HUD", "Play online", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
-	entries.add(&"game.characters", "HUD", "Characters…", func() -> void: ports.ui.account_screen().reopen(), 20)
-	entries.add(&"game.profile", "HUD", "Profile…", profiles_controller.open_profiles, 21)
+	entries.add(&"game.characters", "HUD", "Characters…", windows.open.bind("characters"), 20)
+	entries.add(&"game.profile", "HUD", "Profile…", windows.open.bind("profile"), 21)
 	entries.add(&"project.report", "HUD", "Report a map problem…", commands.ask_ticket, 30)
-	entries.add(&"help.map_requests", SettingsWindow.PATH + "/" + SettingsWindow.DATA, MapRequestsPage.MENU_WORDS, open_map_requests, 26)
+	entries.add(&"help.map_requests", SettingsWindow.PATH + "/" + SettingsWindow.DATA, MapRequestsPage.MENU_WORDS, windows.open.bind("maprequests"), 26)
 	build_settings_entries(entries)
 	entries.add(&"view.room", "Minimap/View", "High view", camera_controller.focus_room, 50, "#view high")
 	entries.add(&"view.third", "Minimap/View", "Third person", camera_controller.third_person, 50, "#view third")
@@ -125,10 +127,8 @@ func build_menu() -> void:
 	entries.add(&"view.whole", "Minimap/View", "Whole map", camera_controller.overview, 52)
 	entries.add(&"view.face_north", "Minimap/View", "Face north", camera_controller.face_north, 53)
 	entries.add(&"map.recentre", "Minimap/Map", "Recentre", func() -> void: ports.ui.hud.minimap.recentre(), 5)
-	entries.add_check(&"map.large", "Minimap/Map", "Large map", camera_controller.toggle_large_map, func() -> bool: return ports.ui.hud.map_large, 7, "#window map")
-	entries.add_check(&"map.grid", "Minimap/Map", "Show grid", func() -> void:
-		ports.map.window().toggle_grid()
-		ports.ui.remember_settings(),
+	entries.add_check(&"map.large", "Minimap/Map", "Large map", windows.toggle.bind("map"), windows.is_open.bind("map"), 7, "#window map")
+	entries.add_check(&"map.grid", "Minimap/Map", "Show grid", toggle_grid,
 		func() -> bool: return ports.map.window().grid_enabled, 8, "#window grid")
 	entries.add(&"map.find", "Minimap/Map", "Find a room…", focus_search, 10)
 	entries.add_provider(&"map.exits", "Minimap/Map", "Go through", func() -> Array: return exit_entries, 20)
@@ -152,6 +152,7 @@ func build_menu() -> void:
 	build_places(menu)
 	menu.popup_key.connect(input_controller.popup_input)
 	ports.ui.console.completion_words = completion_words
+	ports.ui.console.argument_words = windows.completion
 	ports.ui.hud.bindings.developer = entries.developer
 	entries.developer_changed.connect(func(on: bool) -> void:
 		ports.ui.hud.bindings.developer = on
@@ -164,6 +165,41 @@ func build_menu() -> void:
 	ports.ui.hud.orders.door = input_controller.door_word
 	ports.ui.hud.doors.read_explicit = func() -> String: return commands.engine.vars.get("door", "")
 	ports.ui.hud.doors.write_explicit = func(words: String) -> void: commands.engine.set_var("door", words)
+
+func register_windows(windows: WindowRegistry) -> void:
+	windows.add("map", "Large map", camera_controller.set_large_map.bind(true), camera_controller.set_large_map.bind(false),
+		func() -> bool: return ports.ui.hud.map_large)
+	windows.add("settings", "Settings", open_settings.bind(""), close_settings, settings_open)
+	windows.add("keys", "Client Settings", open_settings.bind(SettingsWindow.CLIENT), close_settings,
+		func() -> bool: return settings_open() and settings.current() == SettingsWindow.CLIENT)
+	windows.add("keymap", "Keymap", open_keymap, func() -> void: keymap.close(),
+		func() -> bool: return keymap != null and keymap.visible)
+	windows.add("characters", "Characters", func() -> void: ports.ui.account_screen().reopen(),
+		func() -> void: ports.ui.account_screen().dismiss(),
+		func() -> bool: return ports.ui.account_screen() != null and ports.ui.account_screen().visible)
+	windows.add("profile", "Profile", profiles_controller.open_profiles, func() -> void: ports.ui.profile_screen().cancel(),
+		func() -> bool: return ports.ui.profile_screen() != null and ports.ui.profile_screen().visible)
+	windows.add("maprequests", MapRequestsPage.TITLE, open_map_requests, func() -> void: map_requests.hide(),
+		func() -> bool: return map_requests != null and map_requests.visible)
+	windows.add("docs", "Client language documents", commands.open_client_docs, func() -> void: commands.docs_dialog.close(),
+		func() -> bool: return commands.docs_dialog != null and commands.docs_dialog.visible)
+	windows.add("copyreset", "Copy or reset a character's rules", commands.open_copy_reset, func() -> void: commands.copy_reset.close(),
+		func() -> bool: return commands.copy_reset != null and commands.copy_reset.visible)
+	windows.add("setup", "Set up keys, aliases and actions", commands.open_setup, func() -> void: commands.setup_dialog.close(),
+		func() -> bool: return commands.setup_dialog != null and commands.setup_dialog.visible)
+	windows.add_word("line", "takes the caret to the command line", ports.ui.console.focus_input)
+	windows.add_word("grid", "the room grid's next mode", toggle_grid)
+
+func settings_open() -> bool:
+	return settings != null and settings.visible
+
+func close_settings() -> void:
+	if settings != null:
+		settings.close()
+
+func toggle_grid() -> void:
+	ports.map.window().toggle_grid()
+	ports.ui.remember_settings()
 
 func build_discovery_entries(entries: MenuRegistry) -> void:
 	var tab: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
@@ -235,7 +271,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		tab.order = 100 + index
 	entries.add(&"game.graphics", SettingsWindow.PATH, SettingsWindow.GRAPHICS, func() -> void: open_settings(SettingsWindow.GRAPHICS), 10)
 	entries.add(&"game.log_settings", SettingsWindow.PATH, LogSettingsDialog.TITLE,
-		func() -> void: session_controller.log_settings.open(), 40)
+		ports.ui.hud.menu.windows.open.bind("logsettings"), 40)
 	build_discovery_entries(entries)
 	var gameplay: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
 	entries.add_separator(gameplay, COMFORT_ORDER, COMFORT)
@@ -296,7 +332,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		func() -> bool: return ports.ui.hud.quick_actions_shown(), 21)
 	entries.add_check(&"view.group_frames", interface, "Group frames", func() -> void: ports.ui.hud.set_group_shown(not ports.ui.hud.group_shown),
 		func() -> bool: return ports.ui.hud.group_shown, 22)
-	entries.add(&"view.group_window", interface, GroupWindow.TITLE + "…", func() -> void: session_controller.group_window.open(), 22, "#window group")
+	entries.add(&"view.group_window", interface, GroupWindow.TITLE + "…", ports.ui.hud.menu.windows.open.bind("group"), 22, "#window group")
 	entries.add_check(&"view.room_description", interface, "Room description", func() -> void:
 		ports.ui.hud.info.set_description_shown(not ports.ui.hud.info.description_shown())
 		ports.ui.remember_settings(),
@@ -316,7 +352,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				UiScale.apply(ports.ui.viewport().get_tree().root, setting)
 				ports.ui.remember_settings(),
 			func() -> bool: return UiScale.setting_of(ports.ui.viewport().get_tree().root) == setting)
-	entries.add_check(&"view.large_map", interface, "Large map", camera_controller.toggle_large_map, func() -> bool: return ports.ui.hud.map_large, 24, "#window map")
+	entries.add_check(&"view.large_map", interface, "Large map", ports.ui.hud.menu.windows.toggle.bind("map"), ports.ui.hud.menu.windows.is_open.bind("map"), 24, "#window map")
 	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void:
 		ports.ui.hud.set_view_mode("world" if ports.ui.hud.view_mode == "log" else "log"),
 		func() -> bool: return ports.ui.hud.view_mode == "log", 25, "#mode log")
@@ -359,9 +395,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add_check(&"view.walls", camera_tab, "See-through walls", camera_controller.toggle_walls, func() -> bool: return ports.map.window().transparent_walls, 45)
 	entries.add_check(&"view.exit_lines", camera_tab, "Exit lines", func() -> void: ports.map.window().exit_lines.toggle(),
 		func() -> bool: return ports.map.window().exit_lines.is_shown(), 50)
-	entries.add_check(&"view.grid", camera_tab, "Room grid", func() -> void:
-		ports.map.window().toggle_grid()
-		ports.ui.remember_settings(),
+	entries.add_check(&"view.grid", camera_tab, "Room grid", toggle_grid,
 		func() -> bool: return ports.map.window().grid_enabled, 55, "#window grid")
 	ports.ui.hud.menu.grid_soft = func() -> bool: return ports.map.window().grid_mode == "soft"
 	entries.add_submenu(camera_tab, "Room grid mode", 60)
@@ -392,7 +426,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		camera_controller.set_third_mouse_look(not camera_controller.third_mouse_look)
 		ports.ui.remember_settings(),
 		func() -> bool: return camera_controller.third_mouse_look, 52)
-	entries.add(&"game.keys", SettingsWindow.PATH, SettingsWindow.CLIENT, commands.open_dialog, 30)
+	entries.add(&"game.keys", SettingsWindow.PATH, SettingsWindow.CLIENT, ports.ui.hud.menu.windows.open.bind("keys"), 30)
 	var log: String = SettingsWindow.PATH + "/" + LogSettingsDialog.TITLE
 	entries.add_check(&"view.transcript_descriptions", log, "Room descriptions in the transcript", func() -> void:
 		session_controller.transcript.set_descriptions_shown(not session_controller.transcript.shown)
@@ -512,7 +546,7 @@ func ensure_settings() -> SettingsWindow:
 	connection_page = ConnectionPage.new()
 	connection_page.bind(ports.session)
 	settings.add_page(SettingsWindow.CONNECTION, connection_page)
-	settings.copy_reset_asked.connect(commands.open_copy_reset)
+	settings.copy_reset_asked.connect(menu.windows.open.bind("copyreset"))
 	settings.tab_shown.connect(func(tab: String) -> void:
 		if tab == SettingsWindow.GRAPHICS:
 			graphics.open(ports.ui.renderer_choice())
@@ -535,12 +569,9 @@ func open_keymap() -> void:
 	if keymap == null:
 		keymap = KeymapOverlay.new()
 		keymap.bindings = ports.ui.hud.bindings
-		keymap.edit_requested.connect(func() -> void: open_settings(SettingsWindow.CLIENT))
+		keymap.edit_requested.connect(ports.ui.hud.menu.windows.open.bind("keys"))
 		ports.ui.hud.add_popup(keymap)
 		DialogStack.join(keymap, keymap.close)
-	if keymap.visible:
-		keymap.close()
-		return
 	keymap.open()
 
 func load_key_layers() -> void:

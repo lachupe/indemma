@@ -865,11 +865,6 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		ports.session.occupants.relay_view(ports.body.facing(), walker.crowd_look(), on)
 	ports.ui.remember_settings()
 
-## Opens the minimap up large over the world, or puts it back in its corner (M, Map > Large map).
-## The keys still play while it is open: the map follows each step.
-func toggle_large_map() -> void:
-	set_large_map(not ports.ui.hud.map_large)
-
 ## Opens or closes the large map. It is dragged and clicked, so it needs the pointer, which looking
 ## (out of the character's eyes, or third person turned by the mouse) has taken: opening it lets the pointer go, and
 ## closing it gives the pointer back to the view that had it, or that was opened while it was up.

@@ -7,15 +7,15 @@ extends "res://tests/test_support.gd"
 # the root, the session's stores fed by hand, the action model bound as the session binds it, a clock of the test's
 # own, and a send that records what would have gone to MUME **and fails the test when it is called outside a press**.
 #
-#   - arming Assist while nobody fights: a pill "armed: Assist Gandalf", nothing sent; a press on the action that
-#     is not yet possible sends nothing; the leader engages: nothing sent, the large button says "Assist Gandalf —
+#   - arming Assist while nobody fights: its cell in the strip outlined, nothing sent; a press on the action that
+#     is not yet possible sends nothing; the leader engages: nothing sent, the first cell says "Assist Gandalf ·
 #     NOW" and pulses for two seconds; ONE press sends `assist gandalf`, and the action is armed no more;
-#   - it ends after 60 s (counting down in the last ten), when the room changes, when its target is gone, on a
-#     click on its pill or its ring, and when the action is sent by the band's own button;
+#   - it ends after 60 s, when the room changes, when its target is gone, on a second right click on its cell,
+#     and when the action is sent by the band's own button;
 #   - at most three at once; never against a player (the fight action at one, an assist against one, the
 #     followers' assist against one); nothing aggressive against a friend;
 #   - Stand armed while asleep is lit once the character sits; Flee armed is a reminder at the wimpy;
-#   - the ring at the large button and a right click on the band's Assist all arm;
+#   - a right click on a cell and one on the band's Assist both arm;
 #   - across the whole test the sender is called only inside a press.
 #
 #   ./run.sh --headless --script tests/armed_actions_smoke.gd
@@ -51,6 +51,7 @@ var notice: ActionNotice
 var bar: TargetBar
 var orders: OrderBar
 var panel: SmartPanel
+var strip: QuickStrip
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -78,6 +79,7 @@ func look() -> void:
 	bar.refresh()
 	orders.refresh()
 	panel.refresh()
+	strip.refresh()
 
 ## Time passes: the model's clock is moved on as the reason line does it, and every control looks again.
 func pass_time(seconds: float) -> void:
@@ -115,26 +117,38 @@ func right_click(control: Control) -> void:
 	control.gui_input.emit(event)
 	look()
 
-func pill_words() -> Array[String]:
-	var found: Array[String] = []
-	for pill: Node in panel.pills.get_children():
-		if not pill.is_queued_for_deletion():
-			found.append((pill as Button).text)
-	return found
-
-func pill(index: int) -> Button:
-	var live: Array[Button] = []
-	for one: Node in panel.pills.get_children():
-		if not one.is_queued_for_deletion():
-			live.append(one as Button)
-	return live[index]
+func large_text() -> String:
+	var offer: Dictionary = strip.shown[0] if strip.visible else {}
+	return "" if offer.is_empty() else str(offer["words"]) + (" — NOW" if bool(offer.get("lit", false)) and panel.pending.is_empty() else "")
 
 func alt_words() -> Array[String]:
 	var found: Array[String] = []
-	for button: Button in panel.alts:
-		if button.visible:
-			found.append(button.text)
+	for index: int in range(1, QuickStrip.CELLS):
+		if strip.visible and strip.cells[index].visible:
+			found.append(str(strip.shown[index]["words"]))
 	return found
+
+func armed_words() -> Array[String]:
+	var found: Array[String] = []
+	for entry: Dictionary in model.armed():
+		found.append(str(entry["words"]))
+	return found
+
+func cell_of(words: String) -> Button:
+	for index: int in range(QuickStrip.CELLS):
+		if str(strip.shown[index].get("words", "")) == words:
+			return strip.cells[index]
+	check(false, "%s stands in no cell: %s %s" % [words, large_text(), alt_words()])
+	return strip.cells[0]
+
+func toggle(words: String) -> Array[String]:
+	sent.clear()
+	right_click(cell_of(words))
+	return sent.duplicate()
+
+func outlined(cell: Button) -> bool:
+	var style := cell.get_theme_stylebox("normal") as StyleBoxFlat
+	return style != null and style.border_color == SmartPanel.WARM and style.get_border_width(SIDE_TOP) == 1
 
 func armed_keys() -> Array[String]:
 	var found: Array[String] = []
@@ -171,6 +185,7 @@ func build() -> void:
 	bar = hud.target
 	orders = hud.orders
 	panel = hud.smart
+	strip = hud.strip
 	hud.bind_bars(director.targets, vitals, sheet, modes, group, record, SessionGate.playing_when(func() -> bool: return playing))
 	# The slots show the character's own skills in the game; here the placeholder list is given by hand.
 	hud.skill_buttons.load_entries(ActionButtons.read_dummy("skills"))
@@ -181,7 +196,6 @@ func build() -> void:
 	model.load_rules()
 	model.armed_changed.connect(func(armed_key: String, why: String) -> void: events.append("%s:%s" % [armed_key, why]))
 	hud.bind_actions(model, SessionGate.playing_when(func() -> bool: return playing))
-	hud.set_band_panel_shown(true) # off as shipped, and the panel on the band is what is tested here
 	notice = hud.notice()
 	notice.clock = now
 
@@ -220,67 +234,53 @@ func run() -> void:
 	print("PASS: armed actions are a highlight: armed, lit as — NOW when possible, sent only by the press; ended by time, room, target, cancel and a send by hand; three at most; never against players or friends")
 	end_test(0)
 
-# -- Assist, armed while nobody fights ----------------------------------------------------------------
-
 func the_assist() -> void:
-	check(panel.large_text() == "Standing · nothing to do" and alt_words() == ["Assist Gandalf"] and not bool(panel.shown_alts[0]["now"])
-		and panel.alt_rings[0].visible and panel.large_ring.visible and is_equal_approx(panel.alts[0].modulate.a, SmartPanel.NOT_YET_ALPHA),
-		"calm, the leader here: Assist Gandalf stands beside the flat button, dim, with the ring that arms it: %s" % [alt_words()])
-	check(click(panel.alts[0]).is_empty() and notice.shown_text().contains("not yet"), "a press on it now sends nothing, and the line says why: '%s'" % notice.shown_text())
-	check(click(panel.alt_rings[0]).is_empty() and armed_keys() == ["assist|gandalf"] and pill_words() == ["armed: Assist Gandalf"]
-		and panel.pills.visible and panel.alt_rings[0].on, "the ring arms it: an outlined pill, nothing sent: %s" % [pill_words()])
-	check(click(panel.alts[0]).is_empty() and click(panel.large).is_empty(), "armed and not yet possible: a press still sends nothing")
-	# The leader engages. Time passes, frames pass: nothing goes by itself.
+	check(large_text().is_empty() and alt_words() == ["Assist Gandalf"] and not bool(strip.shown[1]["now"])
+		and is_equal_approx(strip.cells[1].modulate.a, SmartPanel.NOT_YET_ALPHA),
+		"calm, the leader here: Assist Gandalf stands in the second cell, dim: %s" % [alt_words()])
+	check(click(strip.cells[1]).is_empty() and notice.shown_text().contains("not yet"), "a press on it now sends nothing, and the line says why: '%s'" % notice.shown_text())
+	check(toggle("Assist Gandalf").is_empty() and armed_keys() == ["assist|gandalf"] and outlined(strip.cells[1]) and strip.hint_of(1) == "Assist Gandalf · armed",
+		"a right click arms it: outlined, nothing sent: %s '%s'" % [armed_words(), strip.hint_of(1)])
+	check(click(strip.cells[1]).is_empty() and click(strip.cells[0]).is_empty(), "armed and not yet possible: a press still sends nothing")
 	say("Room.Chars.Update", {"id": 8, "fighting": 21})
 	say("Room.Chars.Update", {"id": 21, "fighting": 8})
 	for frame: int in range(6):
 		pass_time(0.1)
 		await settle(1)
 	check(all_sent.is_empty(), "the leader engages: nothing is sent: %s" % [all_sent])
-	check(panel.large_text() == "Assist Gandalf — NOW" and bool(panel.shown_large.get("lit", false)) and panel.large.self_modulate != Color.WHITE
-		and "assist|gandalf:lit" in events, "the large button says '%s', lit and pulsing" % panel.large_text())
-	check(pill_words() == ["armed: Assist Gandalf"], "and its pill stays, for the cancel")
+	check(large_text() == "Assist Gandalf — NOW" and strip.hint_of(0) == "Assist Gandalf · NOW" and strip.cells[0].self_modulate != Color.WHITE
+		and "assist|gandalf:lit" in events, "the first cell says '%s', lit and pulsing" % strip.hint_of(0))
+	check(armed_words() == ["Assist Gandalf"], "and it stays armed until the press")
 	pass_time(2.5)
 	await settle(2)
-	check(panel.large_text() == "Assist Gandalf — NOW" and panel.large.self_modulate == Color.WHITE and all_sent.is_empty(),
+	check(large_text() == "Assist Gandalf — NOW" and strip.cells[0].self_modulate == Color.WHITE and all_sent.is_empty(),
 		"after two seconds the pulse is over; it still waits for the press, and nothing went")
-	check(click(panel.large) == ["assist gandalf"] and model.armed().is_empty() and "assist|gandalf:sent" in events,
+	check(click(strip.cells[0]) == ["assist gandalf"] and model.armed().is_empty() and "assist|gandalf:sent" in events,
 		"ONE press sends `assist gandalf`, and it is armed no more")
-	check(click(panel.large).is_empty() and all_sent == ["assist gandalf"] and pill_words().is_empty(), "a second press while it waits sends nothing: %s" % [all_sent])
+	check(click(strip.cells[0]).is_empty() and all_sent == ["assist gandalf"], "a second press while it waits sends nothing: %s" % [all_sent])
 	bar.pending.clear()
 	calm_room()
 
-# -- How an armed action ends ---------------------------------------------------------------------------
-
 func the_endings() -> void:
-	# By time, counting down in the last ten seconds.
-	click(panel.alt_rings[0])
-	pass_time(45.0)
-	check(pill_words() == ["armed: Assist Gandalf"], "45 s armed: no count yet")
-	pass_time(10.5)
-	check(pill_words() == ["armed: Assist Gandalf · 5"], "its last ten seconds are counted down: %s" % [pill_words()])
+	toggle("Assist Gandalf")
+	pass_time(55.5)
+	check(armed_keys() == ["assist|gandalf"], "55 s: still armed")
 	pass_time(5.0)
-	check(model.armed().is_empty() and pill_words().is_empty() and events.back() == "assist|gandalf:time", "after 60 s it is armed no more: %s" % events.back())
-	# By the room changing.
-	click(panel.alt_rings[0])
+	check(model.armed().is_empty() and not outlined(cell_of("Assist Gandalf")) and events.back() == "assist|gandalf:time", "after 60 s it is armed no more: %s" % events.back())
+	toggle("Assist Gandalf")
 	room = "101"
 	tell()
 	check(model.armed().is_empty() and events.back() == "assist|gandalf:room", "a room change ends it: %s" % events.back())
-	# By its target going.
-	click(panel.alt_rings[0])
+	toggle("Assist Gandalf")
 	check(armed_keys() == ["assist|gandalf"], "armed again in the new room")
 	say("Room.Chars.Remove", 21)
 	check(model.armed().is_empty() and events.back() == "assist|gandalf:gone", "its target leaving ends it: %s" % events.back())
 	calm_room()
-	# By a click on its pill, and on its ring.
-	click(panel.alt_rings[0])
-	check(click(pill(0)).is_empty() and model.armed().is_empty() and events.back() == "assist|gandalf:cancel", "a click on the pill cancels it, and sends nothing")
-	click(panel.alt_rings[0])
-	check(click(panel.alt_rings[0]).is_empty() and model.armed().is_empty(), "so does a second click on its ring")
-	# By the action being sent by the band's own button.
-	click(panel.alt_rings[0])
+	toggle("Assist Gandalf")
+	check(toggle("Assist Gandalf").is_empty() and model.armed().is_empty() and events.back() == "assist|gandalf:cancel", "a second right click cancels it, and sends nothing")
+	toggle("Assist Gandalf")
 	say("Room.Chars.Update", {"id": 21, "fighting": 8})
-	check(panel.large_text() == "Assist Gandalf — NOW", "lit again")
+	check(large_text() == "Assist Gandalf — NOW", "lit again")
 	check(act(bar.press_assist) == ["assist gandalf"] and model.armed().is_empty() and events.back() == "assist|gandalf:sent",
 		"sent by the fight line's own Assist: armed no more")
 	bar.pending.clear()
@@ -295,8 +295,8 @@ func the_cap_and_the_players() -> void:
 	director.targets.select(7)
 	pass_time(3.0)
 	check(panel.arm_action("assist") and panel.arm_action("fight") and panel.arm_action("order.assist") and model.armed().size() == 3,
-		"three armed: %s" % [pill_words()])
-	check(pill_words() == ["armed: Assist Gandalf", "armed: Bash Orc", "armed: Order assist"], "each a pill with its name")
+		"three armed: %s" % [armed_words()])
+	check(armed_words() == ["Assist Gandalf", "Bash Orc", "Order assist"], "each by its name: %s" % [armed_words()])
 	director.targets.select(8)
 	pass_time(3.0)
 	check(not panel.arm_action("fight") and model.armed().size() == 3 and notice.shown_text().ends_with(ActionModel.ARMED_FULL),
@@ -332,8 +332,8 @@ func the_cap_and_the_players() -> void:
 	# The armed assist is not lit while the leader's opponent is a player.
 	say("Room.Chars.Update", {"id": 21, "fighting": 50})
 	say("Room.Chars.Update", {"id": 50, "fighting": 21})
-	check(armed_keys().has("assist|gandalf") and not bool(panel.shown_large.get("lit", false)) and not panel.large_text().contains("NOW")
-		and panel.large_text() == "Assist Gandalf", "the leader fights a player: the armed assist is not lit ('%s': his own to press)" % panel.large_text())
+	check(armed_keys().has("assist|gandalf") and not bool(panel.shown_large.get("lit", false)) and not large_text().contains("NOW")
+		and large_text() == "Assist Gandalf", "the leader fights a player: the armed assist is not lit ('%s': his own to press)" % large_text())
 	var held: Dictionary = {}
 	for offer: Dictionary in panel.offers:
 		if str(offer["row"]) == "assist":
@@ -343,18 +343,18 @@ func the_cap_and_the_players() -> void:
 	say("Room.Chars.Update", {"id": 50, "fighting": null})
 	say("Room.Chars.Update", {"id": 21, "fighting": 8})
 	say("Room.Chars.Update", {"id": 8, "fighting": 21})
-	check(panel.large_text() == "Assist Gandalf — NOW", "against a creature it is lit: '%s'" % panel.large_text())
+	check(large_text() == "Assist Gandalf — NOW", "against a creature it is lit: '%s'" % large_text())
 	# The followers' assist, armed: lit when the player fights a creature, never against a player.
 	say("Char.Vitals", {"position": "fighting", "opponent": "Grishnakh"})
 	say("Room.Chars.Update", {"id": 50, "fighting": "you"})
 	pass_time(1.0)
-	check(armed_keys().has("order.assist|") and not panel.large_text().contains("NOW"), "fighting a player: the followers' assist is not lit: '%s'" % panel.large_text())
+	check(armed_keys().has("order.assist|") and not large_text().contains("NOW"), "fighting a player: the followers' assist is not lit: '%s'" % large_text())
 	say("Room.Chars.Update", {"id": 50, "fighting": null})
 	say("Room.Chars.Update", {"id": 7, "fighting": "you"})
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc"})
 	pass_time(1.0)
-	check(panel.large_text() == "Order assist — NOW" and all_sent.size() == 2, "fighting a creature: '%s', and nothing went" % panel.large_text())
-	check(click(panel.large) == ["order followers assist"] and not armed_keys().has("order.assist|"), "the press sends the order, once")
+	check(large_text() == "Order assist — NOW" and all_sent.size() == 2, "fighting a creature: '%s', and nothing went" % large_text())
+	check(click(strip.cells[0]) == ["order followers assist"] and not armed_keys().has("order.assist|"), "the press sends the order, once")
 	orders.pending.clear()
 	for armed_key: String in armed_keys():
 		panel.cancel(armed_key)
@@ -369,14 +369,14 @@ func the_cap_and_the_players() -> void:
 func stand_and_flee() -> void:
 	say("Char.Vitals", {"position": "sleeping", "hp": 60})
 	pass_time(1.0)
-	check(panel.large_text() == "Asleep · nothing to do" and alt_words() == ["Wake", "Stand"] and panel.alt_rings[1].visible,
-		"asleep: Wake beside the flat button, Stand not yet: %s" % [alt_words()])
-	check(click(panel.alt_rings[1]).is_empty() and armed_keys() == ["stand|"], "Stand armed")
-	check(click(panel.alts[0]) == ["wake"], "Wake pressed")
+	check(large_text().is_empty() and alt_words() == ["Wake", "Stand"] and not bool(strip.shown[2]["now"]),
+		"asleep: Wake in the second cell, Stand not yet: %s" % [alt_words()])
+	check(toggle("Stand").is_empty() and armed_keys() == ["stand|"], "Stand armed")
+	check(click(strip.cells[1]) == ["wake"], "Wake pressed")
 	say("Char.Vitals", {"position": "sitting"})
 	pass_time(0.5)
-	check(panel.large_text() == "Stand — NOW" and all_sent.back() == "wake", "woken and sitting: '%s', and nothing went by itself" % panel.large_text())
-	check(click(panel.large) == ["stand"] and model.armed().is_empty(), "the press sends `stand`")
+	check(large_text() == "Stand — NOW" and all_sent.back() == "wake", "woken and sitting: '%s', and nothing went by itself" % large_text())
+	check(click(strip.cells[0]) == ["stand"] and model.armed().is_empty(), "the press sends `stand`")
 	say("Char.Vitals", {"position": "standing", "hp": 100})
 	pass_time(6.0)
 	# Flee, armed in a fight: a reminder at the wimpy.
@@ -385,14 +385,14 @@ func stand_and_flee() -> void:
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc", "opponent-hits": "fine"})
 	director.targets.select(7)
 	pass_time(3.0)
-	check(panel.large_text() == "Bash Orc" and alt_words() == ["Flee", "Rescue Gandalf"] and panel.alt_rings[0].visible and panel.alt_rings[1].visible,
-		"fighting: Flee beside the fight action, and Rescue Gandalf not yet, each with a ring: %s" % [alt_words()])
+	check(large_text() == "Bash Orc" and alt_words() == ["Flee", "Rescue Gandalf"],
+		"fighting: Flee beside the fight action, and Rescue Gandalf not yet: %s" % [alt_words()])
 	var before: int = all_sent.size()
-	check(click(panel.alt_rings[0]).is_empty() and armed_keys() == ["flee|"] and pill_words() == ["armed: Flee"], "Flee armed: %s" % [pill_words()])
+	check(toggle("Flee").is_empty() and armed_keys() == ["flee|"] and outlined(cell_of("Flee")), "Flee armed: %s" % [armed_words()])
 	say("Char.Vitals", {"hp": 20})
 	pass_time(0.5)
-	check(panel.large_text() == "Flee — NOW" and all_sent.size() == before, "at the wimpy: '%s', and nothing was sent" % panel.large_text())
-	check(click(panel.large) == ["flee"] and model.armed().is_empty(), "the press flees")
+	check(large_text() == "Flee — NOW" and all_sent.size() == before, "at the wimpy: '%s', and nothing was sent" % large_text())
+	check(click(strip.cells[0]) == ["flee"] and model.armed().is_empty(), "the press flees")
 	say("Char.Vitals", {"hp": 100})
 	say("Room.Chars.Update", {"id": 7, "fighting": null})
 	calm_room()
@@ -400,9 +400,6 @@ func stand_and_flee() -> void:
 # -- The other ways to arm ------------------------------------------------------------------------------
 
 func the_other_ways_to_arm() -> void:
-	check(click(panel.large_ring).is_empty() and armed_keys() == ["assist|gandalf"], "the ring at the large button arms the first alternative that is not yet possible")
-	check(not panel.large_ring.visible, "and with nothing left to arm the ring is gone")
-	panel.cancel("assist|gandalf")
 	arm_assist()
 	check(armed_keys() == ["assist|gandalf"] and all_sent.size() <= presses, "a right click on the band's Assist, not possible now, arms it")
 	check(not panel.arm_action("assist") and notice.shown_text().ends_with(ActionModel.ARMED_ALREADY), "not twice: '%s'" % notice.shown_text())
@@ -410,7 +407,7 @@ func the_other_ways_to_arm() -> void:
 	# Possible now: there is nothing to arm.
 	say("Room.Chars.Update", {"id": 21, "fighting": 8})
 	arm_assist()
-	check(model.armed().is_empty() and panel.large_text() == "Assist Gandalf", "an action that is possible now is not armed: it is on the large button")
+	check(model.armed().is_empty() and large_text() == "Assist Gandalf", "an action that is possible now is not armed: it is in the first cell")
 	calm_room()
 
 # -- A whole fight with three armed ---------------------------------------------------------------------
@@ -444,7 +441,7 @@ func a_fight_with_three_armed() -> void:
 		model.heard("Your head stops stinging.")
 		pass_time(0.6)
 		await settle(2)
-		if panel.large_text().contains("NOW") and not panel.large_text() in lit:
-			lit.append(panel.large_text())
+		if large_text().contains("NOW") and not large_text() in lit:
+			lit.append(large_text())
 	check(all_sent.size() == before, "a whole fight with three armed: nothing was sent: %s" % [all_sent.slice(before)])
 	check(lit.size() >= 2, "and the armed actions were lit as their moments came: %s" % [lit])

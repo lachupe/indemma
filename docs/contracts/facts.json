@@ -5592,6 +5592,38 @@
    "state": "settled"
   },
   {
+   "id": "carried.word",
+   "sees": "the word a carried thing is named by in every command the client sends (\"helm\", \"2.helm\"), and whether there is one: after any change MUME counts anew, so until the inventory is listed again only a thing whose word no other carried thing answers to keeps it, and the inventory and shop windows say \"Reading your inventory again…\" for the rest",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/char_items.gd:carried_word",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory_model.gd",
+    "src/runtime/hud/trade_windows.gd",
+    "src/runtime/hud/fixture_verbs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "target_in\\((model\\.|char_items\\.)?inventory\\b",
+     "allow": [
+      "src/runtime/hud/inventory_model.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1512"
+    }
+   ],
+   "guards": [
+    "tests/char_items_smoke.gd",
+    "tests/inventory_actions_smoke.gd",
+    "tests/inventory_model_smoke.gd",
+    "tests/shop_window_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_actions_smoke.gd check_counted_anew() (every button that names a carried thing, pressed after each kind of change, against a small MUME that counts for itself)",
+   "ticket": "FIX.1512",
+   "state": "settled"
+  },
+  {
    "id": "link.edge_limits",
    "sees": "how much of the network one frame of the game takes (packages and bytes per frame, bytes from MUME per read), the largest message, the queues' caps, the deepest body, and which packages a flood never drops (ADR 0223, FIX.824)",
    "stage": "game runtime",
@@ -6509,7 +6541,14 @@
     "src/runtime/app/command_runner.gd",
     "src/runtime/hud/profile_screen.gd",
     "src/runtime/hud/keys_dialog.gd",
-    "src/runtime/hud/alias_buttons.gd"
+    "src/runtime/hud/alias_buttons.gd",
+    "src/runtime/hud/rule_rows.gd",
+    "src/runtime/hud/rules_choice.gd",
+    "src/runtime/hud/setup_page.gd",
+    "src/runtime/hud/setup_dialog.gd",
+    "src/runtime/hud/char_config_copy.gd",
+    "src/runtime/hud/rule_save.gd",
+    "src/runtime/hud/client_docs_dialog.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -6530,10 +6569,15 @@
     }
    ],
    "guards": [
+    "tests/rule_save_smoke.gd",
     "tests/config_include_smoke.gd",
     "tests/profile_creation_smoke.gd",
     "tests/command_engine_smoke.gd",
-    "tests/client_blocks_smoke.gd"
+    "tests/client_blocks_smoke.gd",
+    "tests/client_import_smoke.gd",
+    "tests/first_setup_smoke.gd",
+    "tests/rules_choice_smoke.gd",
+    "tests/rule_editor_smoke.gd"
    ],
    "drawn_check": "tests/alias_buttons_smoke.gd (in the running game a typed #button is drawn in the row and stands in config/core.txt in its order, a character's in config/characters/NAME.txt); tests/config_include_smoke.gd (order, an include where it stands, a line written back, the mirror, the move, a new character)",
    "ticket": "FEAT.575",
@@ -6563,6 +6607,45 @@
    ],
    "drawn_check": "tests/client_blocks_smoke.gd (a block holding comment rows with ; { } reads, unbraces, splits and runs the same way)",
    "ticket": "FEAT.579",
+   "state": "settled"
+  },
+  {
+   "id": "client.event_rules",
+   "sees": "which events a player's #event rule may name and when it runs: the client's own events, every package the decoder knows, a kind of line by its id; once per event, its fields as $event.FIELD, after the readers hold the package; not for what an event rule itself caused; outside play only connected, disconnected and left, with nothing sent to MUME",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/event_names.gd:is_known",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/input_profile.gd",
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/app/client_events.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/client_events_smoke.gd"
+   ],
+   "drawn_check": "tests/client_events_smoke.gd (a made package runs its rule once with its fields; an unknown name is refused; a target rule that targets does not loop; with the link down client commands run and nothing is sent)",
+   "ticket": "FEAT.541",
+   "state": "settled"
+  },
+  {
+   "id": "client.rule_timers",
+   "sees": "whether and when a #in or #at timer runs its command: once, only while the character plays and this client drives, never after link down or after the character leaves",
+   "stage": "6 game",
+   "owner": "src/runtime/app/rule_timers.gd:tick",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/client_timers_smoke.gd"
+   ],
+   "drawn_check": "tests/client_timers_smoke.gd (a timer runs once at its time; none runs after link down or out of the game; the cap holds across actions and timers)",
+   "ticket": "FEAT.545",
    "state": "settled"
   },
   {
@@ -10418,7 +10501,7 @@
    "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
-   "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (on, files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.* (on); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.*; data/config/system/reactions.txt (the sound of each event); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_place.gd",
@@ -10461,7 +10544,7 @@
    "sees": "which step sounds and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps.",
    "stage": "game runtime",
    "owner": "src/runtime/audio/step_sounds.gd:step_shot",
-   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds)",
+   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.*; data/config/system/reactions.txt step.* (the sound of each event); assets/sounds/step (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd",
@@ -10512,7 +10595,7 @@
    "sees": "which sound the interface makes, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds.",
    "stage": "game runtime",
    "owner": "src/runtime/audio/ui_sounds.gd:watch",
-   "record": "data/audio/sound_catalogue.json ui.* (on); assets/sounds/ui (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json ui.*; data/config/system/reactions.txt ui.* (the sound of each event); assets/sounds/ui (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd"
@@ -10533,7 +10616,7 @@
    "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",
    "owner": "src/runtime/audio/skill_sounds.gd:skill_shot",
-   "record": "data/audio/sound_catalogue.json skill.* (on); assets/sounds/skill (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json skill.*; data/config/system/reactions.txt skill.* (the sound of each event); assets/sounds/skill (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd"
@@ -12188,19 +12271,24 @@
   },
   {
    "id": "hud.quick_buttons",
-   "sees": "the session buttons of the quick action bar (the band over the cells, beside the fight line): which stand, in what order (priority, then newest), at most six, how long each stays, the number (1 to 6) each keeps while it stands and `#quick N` presses, and what a click runs; put by `#quick`, never saved, gone with the link",
+   "sees": "the buttons of the quick action bar (the band over the cells, beside the fight line), of the session and of the present places: which stand, in what order (priority, then newest), at most six, how long each stays, the number (1 to 6) each keeps while it stands and `#quick N` presses, and what a click runs; put by `#quick`, the session's never saved and gone with the link; the saved ones (`-room`, `-mob`, `-item`; `QuickPlaces` says which place is present) only while their room is the current one or their mob or item is there",
    "stage": "game runtime",
    "owner": "src/runtime/hud/quick_buttons.gd:put",
    "record": "",
    "readers": [
     "src/runtime/hud/hud.gd",
     "src/runtime/app/command_runner.gd",
-    "src/runtime/app/session_controller.gd"
+    "src/runtime/app/quick_places.gd",
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/camera_controller.gd",
+    "src/runtime/hud/rescue_offers.gd",
+    "src/runtime/hud/slots_page.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/quick_buttons_smoke.gd"
+    "tests/quick_buttons_smoke.gd",
+    "tests/quick_places_smoke.gd"
    ],
    "drawn_check": "tests/quick_buttons_smoke.gd run() (the buttons as drawn on the HUD: over the cells, in order, on one line, the lowest left out of a narrow band)",
    "ticket": "FEAT.370",
@@ -13627,6 +13715,51 @@
    ],
    "drawn_check": "tests/rescue_call_smoke.gd asking() and hurting() (the labels as the quick action bar stands them, and what a click sends)",
    "ticket": "FEAT.483",
+   "state": "settled"
+  },
+  {
+   "id": "client.reactions",
+   "sees": "what the client does by itself on an event: the place it is shown in, its colour, its sound and its Log level, by a dotted id; the shipped line, the player's line of the same id over it field by field, a later file before an earlier one and a longer id before a shorter one in the same file; off is no place and no sound",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/reactions.gd:Reactions",
+   "record": "data/config/system/reactions.txt; the player's #reaction lines (InputProfile.actions)",
+   "readers": [
+    "src/runtime/hud/effect_notices.gd",
+    "src/runtime/hud/reaction_places.gd",
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/audio/mob_voices.gd",
+    "src/runtime/hud/group_calls.gd",
+    "src/runtime/hud/floating_messages.gd",
+    "src/runtime/hud/text_dialogs.gd",
+    "src/runtime/session/comms_feed.gd",
+    "src/runtime/audio/sound_catalogue.gd",
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/zone_controller.gd",
+    "tools/reactions.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bplace_of\\(.*phase|\\.heard\\[|signal alerted\\b",
+     "sample": [
+      "signal alerted"
+     ],
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/reactions_smoke.gd",
+    "tests/test_message_places.py",
+    "tests/test_sound_catalogue.py"
+   ],
+   "drawn_check": "tests/reactions_smoke.gd (every shipped id against the values before the table; a made HUD shows each zone, a group call, a tell and a spell moved or switched off)",
+   "ticket": "FEAT.547",
    "state": "settled"
   },
   {
@@ -15816,6 +15949,75 @@
    "drawn_check": "tests/test_room_fallbacks.py",
    "ticket": "FEAT.275",
    "state": "open"
+  },
+  {
+   "id": "window.name",
+   "sees": "which windows a player can open by name, what each is called, whether it is open and why it does not open: the same answer for a key, a button, a menu entry, #window, its help and its completion",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/window_registry.gd:run",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/main_menu.gd",
+    "src/runtime/features/console_panel.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\btoggle_(news|reader|comms|intel|trophies|large_map)\\(",
+     "paths": [
+      "src/runtime/*/*.gd",
+      "src/runtime/*/*/*.gd"
+     ],
+     "allow": [],
+     "sample": [
+      "text_dialogs.toggle_news()"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/window_registry_smoke.gd"
+   ],
+   "drawn_check": "tests/window_registry_smoke.gd (opens and closes every name in a headless client, nothing open after)",
+   "ticket": "FEAT.548",
+   "state": "settled"
+  },
+  {
+   "id": "window.letters",
+   "sees": "who may take a bare letter first: a text field with the caret, then a key bound to #window, then the open inventory or sheet, which keeps the rest from the play keys",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/dialog_stack.gd:keeps_letter",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/character_sheet.gd",
+    "src/runtime/hud/trade_windows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "is_bound_to\\(\\w+, \"#window",
+     "paths": [
+      "src/runtime/*/*.gd",
+      "src/runtime/*/*/*.gd"
+     ],
+     "allow": [],
+     "sample": [
+      "bindings.is_bound_to(key, \"#window sheet\")"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/window_registry_smoke.gd",
+    "tests/trade_windows_smoke.gd"
+   ],
+   "drawn_check": "tests/window_registry_smoke.gd (presses window keys, play keys and typed letters over the open inventory and sheet)",
+   "ticket": "FEAT.548",
+   "state": "settled"
   },
   {
    "id": "water.waterway",
