@@ -309,7 +309,7 @@ commit's `Fixes:` trailer names (`tools/land_stages.py`) to stage `shots` and wr
 in one commit beside the CHANGELOG entry. The trailer is the ONLY source of "landed" (FIX.791): an id in a subject, a body, a
 branch field or a file name lands nothing, so an intake, verdict or triage commit can never put a ticket on the page.
 A fix commit carries it in its last paragraph, like `Changelog:` (`Fixes: MAPEDIT.1119, MAPEDIT.795`); name only the tickets
-the branch really changed, never one it left. The package prints those tickets' rooms (tools/room_fingerprint.gd --rooms: the room's view the space roots and side doors a window draws for it, tools/lib/space_roots.gd, and what the bake
+the branch really changed, never one it left. The package prints those tickets' rooms (tools/room_fingerprint.gd --rooms: the room's view, the space roots and side doors a window draws for it, tools/lib/space_roots.gd, and what the bake
 lays round it: particles, ground cover, mist, light, land, water, cave rock and its house, each asked of its owner, tools/lib/room_around.gd; sound, the forest filler,
 the distant map and exit lines are not in it; it holds what was baked to the last step of its rounding, so land that moved by millimetres near a
 rebaked place also reads as changed, which only leaves the word to the pictures) on

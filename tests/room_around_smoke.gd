@@ -13,6 +13,8 @@ const DRAWN: Dictionary[String, Variant] = {
 	"waterfall": {"height": 6.0},
 	"mist": {"density": 0.5, "sides": "all"},
 	"gloom": 0.8,
+	"envelope": {"place": "Cavern", "preset": OverlaySchema.ENVELOPE_PRESETS[0], "edge": OverlaySchema.ENVELOPE_EDGES[0],
+		"origin": OverlaySchema.ENVELOPE_ORIGINS[0], "evidence": "words", "reach": OverlaySchema.ENVELOPE_REACH.x},
 }
 
 var failed: bool = false
@@ -28,6 +30,7 @@ func run() -> void:
 	BakedFixture.bake_input(map)
 	readings()
 	land()
+	water()
 	rock()
 	print("Room around smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -80,9 +83,33 @@ func land() -> void:
 	var here := Vector2i(cell.x, cell.y)
 	var flat: WorldSurfaceScript = land_with(here, 4.0)
 	var raised: WorldSurfaceScript = land_with(here, 5.0)
-	check(printed({}, HOME, flat) == printed({}, HOME, land_with(here, 4.001)), "Land under a step's height apart is the same land")
+	check(printed({}, HOME, flat) == printed({}, HOME, land_with(here, 4.001)), "Land that rounds to the same step is the same land")
 	check(printed({}, HOME, flat) != printed({}, HOME, raised), "Raised land changes the print of the room on it")
 	check(printed({}, FAR, flat) == printed({}, FAR, raised), "Raised land leaves a far room's print alone")
+
+func water_with(cell: Vector2i, flow: Vector2, marsh: int = 0) -> WorldSurfaceScript:
+	var made: WorldSurfaceScript = land_with(cell, 4.0)
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	made.water_levels = PackedFloat32Array([0.0, 5.0])
+	made.water_flows = PackedVector2Array([Vector2.ZERO, flow])
+	made.water_marsh = PackedByteArray([0, marsh])
+	made.water_sea = PackedByteArray([0, 0])
+	var row: int = (made.north - cell.y) * per + 1
+	var column: int = cell.x * per + 1
+	var chunk := Vector2i(floori(float(column) / WorldSurfaceScript.WATER_CHUNK), floori(float(row) / WorldSurfaceScript.WATER_CHUNK))
+	made.water_chunks[chunk] = PackedInt32Array([row, column, 3, 1])
+	made._fill_reach_dense()
+	return made
+
+func water() -> void:
+	var cell: Vector3i = (baked({})[0] as MapCatalogue).layout.cell_of(HOME)
+	var here := Vector2i(cell.x, cell.y)
+	var still: Array[String] = printed({}, HOME, water_with(here, Vector2.ZERO))
+	check(still != printed({}, HOME, land_with(here, 4.0)), "Water on a room's ground changes its print")
+	check(still != printed({}, HOME, water_with(here, Vector2(1.0, 0.0))), "Water that flows another way is another print")
+	check(still != printed({}, HOME, water_with(here, Vector2.ZERO, 1)), "Water that became a marsh is another print")
+	check(printed({}, FAR, water_with(here, Vector2.ZERO)) == printed({}, FAR, water_with(here, Vector2(1.0, 0.0))),
+		"Another flow leaves a far room's print alone")
 
 func batch_of(places: PackedVector3Array) -> Array:
 	var arrays: Array = []

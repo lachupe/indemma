@@ -121,10 +121,14 @@ func water_rows(id: String, points: Rect2i) -> Dictionary[String, Variant]:
 	var sheet := PackedInt32Array()
 	for j: int in range(points.position.y, points.end.y):
 		for i: int in range(points.position.x, points.end.x):
-			if surface.reach_at(i, j) == 0:
+			var reach: int = surface.reach_at(i, j)
+			if reach <= 0 or reach >= surface.water_flows.size():
 				continue
 			var stands: float = surface.sheet_height_at(i, j)
-			sheet.append_array(PackedInt32Array([i, j, 0 if is_nan(stands) else roundi(stands * HEIGHT_STEPS)]))
+			var flow: Vector2 = surface.water_flows[reach]
+			sheet.append_array(PackedInt32Array([i - points.position.x, j - points.position.y,
+				0 if is_nan(stands) else roundi(stands * HEIGHT_STEPS), roundi(flow.x * HEIGHT_STEPS), roundi(flow.y * HEIGHT_STEPS),
+				surface.water_marsh[reach], surface.water_sea[reach]]))
 	if not sheet.is_empty():
 		rows["water sheet"] = digest(sheet.to_byte_array())
 	return rows
@@ -155,7 +159,9 @@ func frame_rows(id: String) -> Dictionary[String, Variant]:
 	rows["frame land"] = digest(told.to_byte_array())
 	var body: Dictionary = land.body_at(frame, catalogue.layout.rect_of(id).get_center())
 	if not body.is_empty():
-		rows["frame water"] = body
+		var told_body: Dictionary = body.duplicate()
+		told_body.erase("id")
+		rows["frame water"] = told_body
 	return rows
 
 
@@ -208,11 +214,14 @@ static func points_in(batch: Array, ground: Rect2) -> PackedInt64Array:
 	var arrays: Array = batch[1]
 	var places: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var faced: Variant = arrays[Mesh.ARRAY_NORMAL]
 	for index: int in range(places.size()):
 		var place: Vector3 = places[index]
 		if not ground.has_point(Vector2(place.x, place.z)):
 			continue
 		var words: Array = [batch[0], place, colours[index]]
+		if faced is PackedVector3Array:
+			words.append((faced as PackedVector3Array)[index])
 		for part: int in CaveShellMeshes.CUSTOM_PARTS:
 			var layers: Variant = arrays[Mesh.ARRAY_CUSTOM0 + part]
 			if layers is PackedByteArray:
