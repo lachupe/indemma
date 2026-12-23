@@ -135,3 +135,7 @@ The user, asked about a new model here: "Align with house kit session". Not orde
 ## House kit 2026-12-24
 
 House kit: a model, no kit part fits. About 15 Meshy credits; waits for the user's yes.
+
+## Model approved 2026-12-24
+
+The user approved the model: "Well, ok". The picture waits for the picture tool's limit (2026-12-26 23:34), then Meshy, about 15 credits.
