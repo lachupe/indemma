@@ -378,7 +378,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 1.4 | Five steps (`5`, `6c`, `6w`, `7`, `8s`) write the whole edge table as text and parse it again; five places parse the whole map only to pair room ids with keys | BAKE.103 |
 | 1.4 | `8f` makes the three small land pictures of `8i` once more | BAKE.104 |
 | 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
-| 1.5 | `8t` writes `room_tiles.floor_numbers`, which no step reads until `8u` | PERF.214 |
+| 1.5 | `8t` writes `room_tiles.floor_numbers` (a row per drawn room and per footprint cell, `space:<id>#x,y,z`), which no step reads until `8u` | PERF.214 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
 | 1.7 | `8f` saves its tiles only after all of them are drawn. Whether a cold run still takes longer than five minutes, the next bake tells | PERF.174 |
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | BAKE.149 |

@@ -1,6 +1,7 @@
 extends "res://bake/steps/bake_step.gd"
 
 const CHUNK: int = 256
+const FEET: String = "shard_0.feet"
 
 var out: String = ""
 var shard: String = ""
@@ -74,6 +75,13 @@ func run() -> void:
 		if chunk.size() >= CHUNK:
 			flush()
 	flush()
+	if shard == "0":
+		var feet: Array = FootNumbers.rows(catalogue, world.overlay)
+		var feet_file := FileAccess.open(out.path_join("feet.part"), FileAccess.WRITE)
+		feet_file.store_buffer(var_to_bytes(feet))
+		feet_file.close()
+		DirAccess.rename_absolute(out.path_join("feet.part"), out.path_join(FEET))
+		print("room_tiles: floor numbers of %d footprint cells need a picture" % feet.size())
 	print("room_tiles: floor numbers: %d rooms need a picture, %d of them ask the player's knowledge, %d change their numbers under another single answer, %d extra pictures (single answers, a lower bound), shard %s" % [
 		pictured, asking, shifting, extra, "/".join(parts)])
 	var dial := FileAccess.open(out.path_join("shard_%s.dial" % shard), FileAccess.WRITE)

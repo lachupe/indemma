@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import recipe  # noqa: E402
@@ -58,6 +59,63 @@ class FloorNumbersKind(unittest.TestCase):
         reader = self.store.reader()
         self.assertIsNone(reader.get(kinds.NUMBERS, "5"))
         self.assertIsNotNone(reader.get(kinds.NUMBERS, "6"))
+
+
+class FootprintNumbers(unittest.TestCase):
+    def setUp(self):
+        self.store = Store(os.path.join(tempfile.mkdtemp(), "pieces.sqlite"))
+        self.addCleanup(self.store.close)
+
+    def cell(self, id_, digest="aa"):
+        return {"id": id_, "frame": "world", "storey": 0, "cell": [3, -4],
+                "numbers": {**entry(digest), "asks": [], "others": []}}
+
+    def test_rows_are_written_once_and_rewritten_only_when_they_change(self):
+        seen, written = produce.put_feet(self.store, [self.cell("space:a#1,2,0"), self.cell("space:a#2,2,0")], CODE, DATA)
+        self.assertEqual((seen, written), ({"space:a#1,2,0", "space:a#2,2,0"}, 2))
+        self.assertEqual(self.store.reader().get(kinds.NUMBERS, "space:a#1,2,0")["cell"], [3, -4])
+        self.assertEqual(produce.put_feet(self.store, [self.cell("space:a#1,2,0"), self.cell("space:a#2,2,0", "bb")], CODE, DATA)[1], 1)
+        self.assertEqual(produce.put_feet(self.store, [self.cell("space:a#1,2,0"), self.cell("space:a#2,2,0", "bb")], CODE, DATA)[1], 0)
+        self.assertEqual(produce.put_feet(self.store, [self.cell("space:a#1,2,0")], CODE, "other")[1], 1)
+
+    def test_rows_whose_footprint_is_gone_are_removed_and_room_rows_stay(self):
+        produce.put_chunk(self.store, [room("5", {**entry("aa"), "others": []})], CODE, set(), DATA, None, set())
+        produce.put_feet(self.store, [self.cell("space:a#1,2,0"), self.cell("space:b#1,2,0")], CODE, DATA)
+        produce.put_feet(self.store, [self.cell("space:b#1,2,0")], CODE, DATA)
+        reader = self.store.reader()
+        self.assertIsNone(reader.get(kinds.NUMBERS, "space:a#1,2,0"))
+        self.assertIsNotNone(reader.get(kinds.NUMBERS, "space:b#1,2,0"))
+        self.assertIsNotNone(reader.get(kinds.NUMBERS, "5"))
+        produce.put_feet(self.store, [], CODE, DATA)
+        self.assertIsNone(self.store.reader().get(kinds.NUMBERS, "space:b#1,2,0"))
+        self.assertIsNotNone(self.store.reader().get(kinds.NUMBERS, "5"))
+
+    def test_the_global_sweep_keeps_the_footprint_rows_it_was_told_about(self):
+        seen, _ = produce.put_feet(self.store, [self.cell("space:a#1,2,0")], CODE, DATA)
+        produce.sweep(self.store, set(), None, None, set(seen))
+        self.assertIsNotNone(self.store.reader().get(kinds.NUMBERS, "space:a#1,2,0"))
+
+    def test_a_missing_feet_file_stops_the_run(self):
+        with self.assertRaises(SystemExit):
+            produce.take_feet(self.store, tempfile.mkdtemp(), CODE, DATA)
+
+    def test_layout_or_room_rows_alone_move_the_global_key_and_the_run_is_global(self):
+        files = {"layout.var": "a", "room_rows.bin": "b", "rooms.var": "r", "data/world/features.json.gz": "f"}
+        read = self.store.reader()
+        with patch.object(produce.step_record, "input_sums", return_value=files):
+            first = produce.proof(read, "unused", CODE, DATA)
+            with self.store.tx() as tx:
+                produce.finish(tx, produce.STEP, first, tx.seq_now(), True)
+            for name in ("layout.var", "room_rows.bin"):
+                moved = dict(files, **{name: "changed"})
+                with patch.object(produce.step_record, "input_sums", return_value=moved):
+                    key = produce.proof(read, "unused", CODE, DATA)
+                self.assertNotEqual(key.partition(":")[0], first.partition(":")[0])
+                self.assertEqual(key.partition(":")[2], first.partition(":")[2])
+                with self.store.tx() as tx:
+                    self.assertEqual(produce.select(tx, produce.STEP, key), (None, "producer, tables or global world input changed"))
+            with self.store.tx() as tx:
+                self.assertEqual(produce.select(tx, produce.STEP, first), (set(), "no input changed"))
 
 
 class FloorNumbersRecipe(unittest.TestCase):

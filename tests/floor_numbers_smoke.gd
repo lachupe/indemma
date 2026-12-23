@@ -29,6 +29,7 @@ func run() -> void:
 	kinds_need_pictures()
 	numbers_decide_the_digest()
 	stored_numbers_hold_plain_arrays()
+	foot_numbers_hold_what_a_footprint_draws()
 	another_answer_can_change_the_numbers()
 	print("floor_numbers_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -127,6 +128,19 @@ func stored_numbers_hold_plain_arrays() -> void:
 	var held: Dictionary = bytes_to_var(made["raw"])
 	check(typeof(held["bank_slope_ends"]) == TYPE_ARRAY and typeof(held["ground_rects"]) == TYPE_ARRAY, "the stored numbers hold plain arrays")
 	check_eq(FloorNumbers.digest(held), str(made["digest"]), "the stored plain form keeps the digest")
+
+func foot_numbers_hold_what_a_footprint_draws() -> void:
+	var cell := Vector3i(3, -2, 0)
+	var shown: Dictionary = {"terrain": "FOREST", "tint": Color(0.2, 0.4, 0.1)}
+	var plain: Dictionary = FootNumbers.held_of(shown, cell, {"widths": Vector4.ZERO, "styles": Vector4.ZERO, "sides": Vector4.ZERO, "grounds": PackedColorArray()})
+	check_eq(plain["key"], GroundProducer.LAND, "a forest footprint is land")
+	check(not FloorNumbers.needs_picture(plain), "a plain footprint cell needs no picture")
+	check_eq(plain["map_origin"], Vector2(3, 2) * Grid.SIZE, "the cell origin is the map origin")
+	var road: Dictionary = FootNumbers.held_of(shown, cell, {"widths": Vector4(1, 0, 0, 0), "styles": Vector4(3, 0, 0, 0), "sides": Vector4.ZERO, "grounds": PackedColorArray()})
+	check(FloorNumbers.needs_picture(road), "a footprint cell with a road needs a picture")
+	var rim: Dictionary = FootNumbers.held_of(shown, cell, {"widths": Vector4.ZERO, "styles": Vector4.ZERO, "sides": Vector4(1, 0, 0, 0), "grounds": PackedColorArray([Color.RED])})
+	check(rim.has("land_sides") and rim.has("cell_grounds") and bool(rim["cell_blend"]), "a blended rim holds its sides and grounds")
+	check_eq(FootNumbers.key_of(&"hut", cell), "space:hut#3,-2,0", "a footprint cell's key")
 
 func numbers_decide_the_digest() -> void:
 	var road: Dictionary = with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0)})

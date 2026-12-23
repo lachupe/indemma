@@ -284,6 +284,7 @@ class RoomTilesStore(unittest.TestCase):
             stamps.append(request["stamps"])
             rows = [sample[key] for key in (request["rooms"] if request["rooms"] is not None else sorted(sample))]
             (folder / "shard_0_000000.emit").write_bytes(game_file.encode(rows, native=True))
+            (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
             (folder / "shard_0.dial").write_text("cd" * 32)
             (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("")
             return Shard()

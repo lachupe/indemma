@@ -973,9 +973,6 @@ func fit_lid(roof: MapRoof, cluster: Dictionary) -> void:
 	placed.origin.y = RectIndex.room_transform(catalogue.layout, anchor, frame, window.origin).origin.y
 	roof.transform = transform.affine_inverse() * placed
 
-static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal") -> bool:
-	return shown_as == "miniature" or str(record.get("icon", "")) != "cave"
-
 func ground_holes(placed: Transform3D) -> Array[Rect2]:
 	var layout: MapLayout = catalogue.layout
 	var holes: Array[Rect2] = []
@@ -997,58 +994,29 @@ func ground_holes(placed: Transform3D) -> Array[Rect2]:
 	return holes
 
 func build_ground() -> void:
-	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space) \
-			or (StringName(record["parent"]) != MapLayout.WORLD and FrameLandFile.has(catalogue, StringName(record["parent"]))):
+	if not FootNumbers.lays(catalogue, space, display) or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space):
 		return
 	var layout: MapLayout = catalogue.layout
-	var outside: String = outside_room()
-	if display == "miniature" and FootRead.stands_on_land(layout, space):
-		return
-	if FootRead.cuts_land(layout, space) or str(record.get("footing", "")) == "draped":
-		return
-	var parent: StringName = record["parent"]
-	var outside_cell: Vector3i = RectIndex.authored_cell(layout, outside)
-	var fit: Dictionary = record["front_fit"]
-	var centre: Vector2 = fit["at"]
-	var half: Vector2 = (fit["size"] as Vector2) * 0.5
 	ground = Node3D.new()
 	ground.name = "Ground"
 	add_child(ground)
 	var placed: Transform3D = layout.frame_transform(space) if display == "miniature" else RectIndex.footprint_transform(layout, space)
 	ground.transform = placed.affine_inverse()
-	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
-	var tint := Color(Vocab.ground_colour(terrain)) if FootRead.stated_ground(record) \
-		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", Vocab.ground_colour(terrain))))
+	var shown: Dictionary = FootNumbers.laid(catalogue, overlay, space, display)
+	var tint: Color = shown["tint"]
+	var terrain: String = shown["terrain"]
+	var cells: Array[Vector3i] = shown["cells"]
 	var holes := ground_holes(placed)
-	var blend: bool = display != "miniature" and FootRead.blends_with_land(layout, space)
-	var cells: Array[Vector3i] = []
-	if record.has("cells"):
-		cells.assign(record["cells"])
-	else:
-		for y: int in range(floori(centre.y - half.y + 0.5), ceili(centre.y + half.y - 0.5) + 1):
-			for x: int in range(floori(centre.x - half.x + 0.5), ceili(centre.x + half.x - 0.5) + 1):
-				cells.append(Vector3i(x, y, outside_cell.z))
-	cells = FootRead.ground_cells(layout, space, cells)
-	var roads: Dictionary = {} if display == "miniature" \
-		else GroundTable.foot_roads(cells, FootRead.beside_rooms(layout, cells, parent), GroundTable.data_roads(catalogue))
+	var blend: bool = shown["blend"]
 	var level: float = float(record.get("land", 0.0)) + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
 	var memo: Dictionary = {}
 	var seated: bool = blend and seated_space(layout, space, memo)
-	var land_owned: bool = parent == MapLayout.WORLD and FootRead.land_owns_foot(layout, space, cells)
 	for cell: Vector3i in cells:
-		if parent == MapLayout.WORLD and display != "miniature" and (land_owned or layout.ground.owns(Vector2i(cell.x, cell.y))):
+		var numbers: Dictionary = FootNumbers.cell_numbers(catalogue, shown, cell)
+		if numbers.is_empty():
 			continue
-		var widths := Vector4.ZERO
-		var styles := Vector4.ZERO
-		var painted: Color = roads.get(cell, Color(0, 0, 0, 0))
-		for side: int in range(4):
-			if painted[side] <= 0.0:
-				continue
-			widths[side] = painted[side]
-			for room: String in layout.rooms_at(parent, cell + Grid.OFFSETS[side]):
-				var road: Dictionary = BakedRooms.exit_record(catalogue, room, Grid.SIDES[(side + 2) % 4], "road")
-				if not road.is_empty():
-					styles[side] = float(RoadLines.STYLE_IDS[road["style"]])
+		var widths: Vector4 = numbers["widths"]
+		var styles: Vector4 = numbers["styles"]
 		var middle: Vector3 = RectIndex.units(cell)
 		var parts: Array[Rect2] = [Rect2(middle.x - Grid.SIZE * 0.5, middle.z - Grid.SIZE * 0.5, Grid.SIZE, Grid.SIZE)]
 		var fills: Array[Rect2] = []
@@ -1060,12 +1028,11 @@ func build_ground() -> void:
 				if shell != null and under.has_area():
 					fills.append(under)
 			parts = left
-		var sides := Vector4.ZERO
+		var sides: Vector4 = numbers["sides"]
 		var rim := PackedFloat32Array()
-		var grounds := PackedColorArray()
+		var grounds: PackedColorArray = numbers["grounds"]
 		if blend:
-			var baked: Dictionary = FootRead.rim(layout, space, cell)
-			sides = baked.get("s", Vector4.ZERO)
+			var baked: Dictionary = numbers["baked"]
 			var targets: Array[PackedFloat32Array] = []
 			var lower: Array[PackedFloat32Array] = []
 			var joined: bool = false
@@ -1090,7 +1057,6 @@ func build_ground() -> void:
 				for value: Variant in TypedRead.arr_of(baked["l"][side]):
 					targets[side].append(float(value) - level)
 				joined = true
-			grounds = baked.get("g", PackedColorArray())
 			if sides != Vector4.ZERO or joined or seated:
 				rim = edge_heights(layout, cell, sides, targets, level, lower, seated)
 		for part: Rect2 in parts + fills:

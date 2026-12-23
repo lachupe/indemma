@@ -22,6 +22,8 @@ POLL_S = 1.0
 FACT = "room_fact"
 ROW = "room_encoded"
 FLOOR = room_floors.KIND
+FEET = "shard_0.feet"
+FEET_LIST = "feet"
 INPUTS = (FACT, ROW, FLOOR, "room", "exit")
 
 
@@ -145,6 +147,34 @@ def numbers_row(room, held, code, data):
     row["others"] = [shown(other) for other in held["others"]]
     row.update({"code": code, "data": data, "frame": room["frame"], "storey": int(room["storey"]), "cell": [int(c) for c in room["cell"]]})
     return row
+
+
+def take_feet(store, folder, code, data, transaction=None):
+    path = os.path.join(folder, FEET)
+    if not os.path.exists(path):
+        raise SystemExit("room_tiles: the first shard wrote no footprint numbers")
+    with open(path, "rb") as handle:
+        cells = game_file.decode(handle.read())
+    os.remove(path)
+    return put_feet(store, cells, code, data, transaction)
+
+
+def put_feet(store, cells, code, data, transaction=None):
+    seen, written = set(), 0
+    with (store.tx() if transaction is None else nullcontext(transaction)) as tx:
+        for cell in cells:
+            row = numbers_row(cell, cell["numbers"], code, data)
+            seen.add(cell["id"])
+            if tx.get(kinds.NUMBERS, cell["id"]) != row:
+                tx.put(kinds.NUMBERS, cell["id"], row, STEP)
+                written += 1
+        held = list(tx.get(kinds.FILE, FEET_LIST) or [])
+        for name in held:
+            if name not in seen:
+                tx.remove(kinds.NUMBERS, name, STEP)
+        if held != sorted(seen):
+            tx.put(kinds.FILE, FEET_LIST, sorted(seen), STEP)
+    return seen, written
 
 
 def put_chunk(store, rooms, code, seen, data, transaction=None, numbers_seen=None):
@@ -275,13 +305,15 @@ def run(world, map_path, shards, store, say=print):
         keyed_table.hand(parts_now)
         with store.tx() as tx:
             produced += take_chunks(store, folder, code, seen, data, tx, numbers_seen)
+            feet_seen, feet_written = take_feet(store, folder, code, data, tx)
+            numbers_seen.update(feet_seen)
             gone = sweep(store, seen, scope, tx, numbers_seen)
             tx.put(kinds.FILE, "code", stamp, STEP)
             tx.put(kinds.FILE, "dial", dial.pop(), STEP)
             tx.put(kinds.FILE, "parts", parts_now, STEP)
             finish(tx, STEP, signature, seq, scope is None)
-    say("room tiles: %d room families seen, %d produced, %d gone, %d floor numbers kept, in %.0f s (%d shards, %d stamps kept)" % (
-        len(seen), produced, len(gone), len(numbers_seen), time.time() - began, shards, len(kept)))
+    say("room tiles: %d room families seen, %d produced, %d gone, %d floor numbers kept (%d footprint cells, %d written), in %.0f s (%d shards, %d stamps kept)" % (
+        len(seen), produced, len(gone), len(numbers_seen), len(feet_seen), feet_written, time.time() - began, shards, len(kept)))
     return produced
 
 
