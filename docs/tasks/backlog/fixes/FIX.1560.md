@@ -12,36 +12,28 @@ verification: {}
 # FIX.1560 — The shader warm-up stays on: only the launcher turns it off
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-23: "Why is shader warm-up again off? Can we make sure this setting is MORE sticky. It is crucial that this happens before play. When do we drop it? Lets NOT drop it, only offer it as an option to turn off in the launcher"
+Outcome: the shader warm-up runs before every play on Mobile and Forward+. Only the launcher's row turns it off.
+Evidence: the laptop's 12:12:01 start ended in the warm-up (its log stops at 12:12:06 with no quit line; crash or kill, not known). The 12:30 start
+took the safe start's "no shader warm-up" and stored `warm_up="off"`, which every later start kept.
+Exclusions: `--warm-up=on|off` stays for one run (tools, tests). Compatibility has no such pass.
+Constraints: ADR docs (revises 0478 items 14 and 15).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `start.stage_record` (StartLadder.decide), `start.graphics` (GraphicsSettings), `start.pick` (StartPick.pick)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A start after one that stopped in the warm-up runs the warm-up again with the same settings; a second in a row takes Minimum, Mobile, Compatibility, the warm-up on.
+- No adapter row, preset or in-game window turns it off; an off an older version stored no longer counts.
+- The launcher's Off is kept over later starts and presets.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/start_ladder_smoke.gd, tests/start_pick_smoke.gd, tests/launcher_graphics_smoke.gd, tests/warmup_default_smoke.gd, tests/graphics_settings_smoke.gd.
+Deep: one start on the laptop that logs warm-up=on.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- The user's words say "only": the Radeon Pro 5300M row (FIX.996) and the processor rows lose their `off` too. FIX.996's logs put the crash
+  in the land bake's first draw, after the compiling, but the tester's working combination had the warm-up off among three changes; not tried since.
+- The retry before safer graphics is this session's: without it one killed start would drop the player to Minimum.

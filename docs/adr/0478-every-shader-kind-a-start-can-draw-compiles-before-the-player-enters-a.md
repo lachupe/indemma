@@ -1,5 +1,5 @@
 # 0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp
-Status: accepted, revised in part by 0527
+Status: accepted, revised in part by 0527 and docs
 Date: 2026-12-21   Decided by: the user (source decisions 2026-12-04 to 2026-12-17); the feature table by its session, from the user's words
 Tags: start-up, render, shaders, perf, graphics   Tickets: FEAT.422, FIX.821, PERF.18, PERF.126, PERF.132, PERF.133
 

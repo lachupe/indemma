@@ -82,6 +82,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted · start-up, release, ui, launcher
 - [0472 — Bake results live in one local piece store; a kept result is keyed by everything it read, and each kind has one writer](0472-bake-results-live-in-one-local-piece-store-a-kept-result-is-keyed-by-e.md) · accepted · bake, architecture, store, release
 - [0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp](0478-every-shader-kind-a-start-can-draw-compiles-before-the-player-enters-a.md) · accepted, revised in part by 0527 · start-up, render, shaders, perf, graphics
+- [0535 — The shader warm-up always runs before play; only the launcher turns it off](0535-the-shader-warm-up-always-runs-before-play-only-the-launcher-turns-it-off.md) · accepted
 - [0527 — Volumetric sky clouds are retired; the sky draws one flat cloud layer](0527-volumetric-sky-clouds-are-retired-the-sky-draws-one-flat-cloud-layer.md) · accepted · render, shaders, sky, graphics, perf
 - [0469 — Models, rooms and the minimap are ready before Play, and stay in memory](0469-models-rooms-and-the-minimap-are-ready-before-play-and-stay-in-memory.md) · accepted · memory, perf, streaming, start-up, hud
 - [0463 — Commands and text come first in every frame; scenery takes what is left, and is judged by both](0463-commands-and-text-come-first-in-every-frame-scenery-takes-what-is-left.md) · accepted · perf, input, streaming, combat, link, architecture
@@ -281,6 +282,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 ## By tag
 
 - **acceptance**: 0509, 0511, 0521
+- **accepted**: 0535
 - **agents**: 0206, 0253, 0437, 0455, 0507, 0511, 0533
 - **alpha**: 0417
 - **animation**: 0208
