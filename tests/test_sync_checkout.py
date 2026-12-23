@@ -32,7 +32,7 @@ def extract_full_log_path(stderr):
     return Path(match.group(1)) if match else None
 
 
-class SyncCheckoutStoreFailureTest(unittest.TestCase):
+class SyncCheckoutRepoTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -65,6 +65,8 @@ class SyncCheckoutStoreFailureTest(unittest.TestCase):
         path.write_text("#!/usr/bin/env bash\n" + body, encoding="utf-8")
         path.chmod(0o755)
 
+
+class SyncCheckoutStoreFailureTest(SyncCheckoutRepoTest):
     def test_failed_pull_prints_all_store_check_reasons_and_keeps_full_log(self):
         report = {
             "ok": False,
@@ -263,6 +265,69 @@ class SyncCheckoutStoreFailureTest(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("store pull done", done.stdout)
         self.assertEqual(list(self.tmpdir.iterdir()), [])
+
+
+class SyncCheckoutStepsTest(SyncCheckoutRepoTest):
+    def commit_files(self, paths):
+        for path in paths:
+            file = self.repo / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("x\n", encoding="utf-8")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "more")
+        return git(self.repo, "rev-parse", "HEAD").stdout.strip()
+
+    def write_stub_native(self, line):
+        (self.repo / "tools/native_libs.py").write_text(
+            "import sys\nprint('native: args', *sys.argv[1:])\n"
+            f"open('native-args', 'w').write(' '.join(sys.argv[1:]))\nprint({line!r})\n",
+            encoding="utf-8",
+        )
+
+    def test_a_large_update_still_finds_its_native_and_asset_files(self):
+        self.write_stub_store("exit 0\n")
+        self.write_stub_native("native: libband_body.so is there, built from these sources")
+        run = self.repo / "run.sh"
+        slot = self.repo / "tools/godot_slot.sh"
+        for script in (run, slot):
+            script.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
+            script.chmod(0o755)
+        filler = [f"zz/{i:05d}_{'long' * 20}.txt" for i in range(6000)]
+        self.commit_files(["assets/a.glb", "native/body.cpp", *filler])
+        done = self.run_sync("--from=HEAD~1")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual((self.repo / "native-args").read_text(encoding="utf-8"), "restore")
+        self.assertIn("import done", done.stdout)
+
+    def test_a_library_that_is_not_there_is_named(self):
+        self.write_stub_store("exit 0\n")
+        self.write_stub_native("native: no libband_body.so for these sources and no build (--no-build)")
+        done = self.run_sync("--no-import")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("native libraries: no libband_body.so", done.stdout)
+        self.assertNotIn("native libraries in place", done.stdout)
+
+    def test_the_code_does_not_move_under_a_running_game(self):
+        self.write_stub_store("exit 0\n")
+        target = self.commit_files(["new.txt"])
+        git(self.repo, "reset", "-q", "--hard", "HEAD~1")
+        before = git(self.repo, "rev-parse", "HEAD").stdout.strip()
+        game = Path(self.tmp.name, "Godot_test")
+        shutil.copy2(shutil.which("python3"), game)
+        wait = "import sys; print('up', flush=True); sys.stdin.read()"
+        with subprocess.Popen(
+            [game, "-c", wait, "--path", str(self.repo)], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+        ) as running:
+            running.stdout.readline()
+            refused = self.run_sync(f"--to={target}", "--no-import")
+            running.stdin.close()
+            running.wait(timeout=10)
+        self.assertEqual(refused.returncode, 75, refused.stdout + refused.stderr)
+        self.assertIn("a game runs from this checkout", refused.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "HEAD").stdout.strip(), before)
+        moved = self.run_sync(f"--to={target}", "--no-import")
+        self.assertEqual(moved.returncode, 0, moved.stdout + moved.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "HEAD").stdout.strip(), target)
 
 
 if __name__ == "__main__":
