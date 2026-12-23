@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "figure_states_smoke"
 deep_check: "warm_kinds_smoke, tools/warm_kinds.sh --check"
 implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/18-figure-kinds-1223@b03f239a6a0aeaf17547c08df8449fcd3265c7d1"
 worktree: "mume3d-figure-kinds"
-stage_note: "ready for the coordinator: landing gate 25 of 25 and 27 Python modules PASSED on the exact tip; contains FIX.1498 and FIX.1183"
+stage_note: "package nb1224"
 assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-figure-kinds", "branch": "perf/18-figure-kinds-1223@b03f239a6a0aeaf17547c08df8449fcd3265c7d1", "started": "2026-12-23T21:51:51Z"}
 ---
 

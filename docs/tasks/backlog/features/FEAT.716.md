@@ -10,12 +10,13 @@ verification: {"visual": "The named rooms, before and after from the play camera
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "room_materials_smoke"
 deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
-stage: "in-progress"
-branch: "feat/bree-ground-716"
-worktree: "mume3d-ground716"
-assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-ground716", "branch": "feat/bree-ground-716", "started": "2026-12-21T23:10:53Z"}
 implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
 review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "d153c871e113", "verdict": "land", "check": ["room_materials_smoke", "hidden_house_side_smoke"], "remaining": "The last small round after the review (one rule for fans between open rooms) was tested, not reviewed again; not measured on the laptop", "source": "storage/topics/bree-finish/1223/ground-look-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
+stage: "baking"
+branch: "feat/bree-ground-716"
+worktree: "mume3d-ground716"
+stage_note: "package nb1224"
+assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-ground716", "branch": "feat/bree-ground-716", "started": "2026-12-21T23:10:53Z"}
 ---
 
 # FEAT.716 — Bree's ground looks walked on from the play camera: dirt at walls and doors, worn grass, broken edges between grounds

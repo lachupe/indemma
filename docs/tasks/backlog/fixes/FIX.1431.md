@@ -12,10 +12,10 @@ fast_check: "a smoke of the arrival spot"
 deep_check: "tools/quick_gate.sh --landing"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "b8edce62b74f", "verdict": "land", "check": ["arrival_off_wells_smoke"], "source": "<storage>/topics/bugfixing-1223/review-edit2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1431-arrivals-1223@16782ffce895e46cf27c9ada5c42000387ba2ef8"
 worktree: "mume3d-bf-edit"
-stage_note: "Reviewed LAND, arrival probe without a fault in 17109, 4770, 98277 and 16350, gate PASSED on the exact tip (rented machine, 2026-12-23), runtime code only."
+stage_note: "package nb1224"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1431-arrivals-1223@16782ffce895e46cf27c9ada5c42000387ba2ef8", "started": "2026-12-23T21:39:52Z"}
 ---
 
