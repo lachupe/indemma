@@ -5,15 +5,11 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1403"
+owner: "unassigned"
 request_id: "01e0e776f70495badc3046ad64a9e80b"
 requested_at: "2026-12-08T21:47:02Z"
 landed: "62ba87491e16 2026-12-09"
 implementers: ["33677f42-2ced-4501-9766-3a1a2a0fdd44", "mapedit-1403"]
-stage: "in-progress"
-branch: "claude/mapedit-1403-15b2d3"
-worktree: "mapedit-1403-15b2d3"
-assignment: {"session": "33677f42-2ced-4501-9766-3a1a2a0fdd44", "name": "mapedit-1403", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1403-15b2d3", "branch": "claude/mapedit-1403-15b2d3", "started": "2026-12-23T18:38:48Z"}
 ---
 
 # MAPEDIT.1403 — this exit north is problematic to recognise from south. 9209 should not draw any walls for open exit
