@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-23 (Mapedits)
+
+Request: MAPEDIT.502, 2026-11-07, 5370 Abandoned Farm: the hills to the north look "molded". Split from FIX.1374 (part B). Cause, read and proven on released data: each room's strip of a border ridge has its own crest (floor + max(rise_at(), EDGE_HILL_RISE)), rasterised in bake/surface/surface_window.py, so the top is one flat level per map column with a narrow riser between. Wanted: neighbouring strips share their crest heights along the ridge. Acceptance: no flat plate wider than half a cell beside a riser over 1.0. Order agreed with Bake: before/after picture on a trial surface, the user's look, then a bake. Does not hold FIX.1374 back.
