@@ -11,7 +11,8 @@ with the Last Bridge fort 5633/5634 as the trial?").
                 sky, KitFace.outdoors() on the edge, or a face the edge bake left unroofed).
   which side    a closed side of such a room (no way through it) faces IN where the strip of one cell beyond it holds a room of the same frame,
                 lower down, open to the sky and named as the place's inside (YARD: its courtyard, bailey, ward, the road inside the walls):
-                there a knee-high kerb (KERB). Every other closed side faces OUT (the land or the road before the gates, the roofs of the fort's
+                there a knee-high kerb (KERB), but in a room whose words say you lean on one (LEAN), whose every closed side is
+                the run. Every other closed side faces OUT (the land or the road before the gates, the roofs of the fort's
                 halls, a drop): there a waist-high crenellated run (RUN).
   the pieces    the run is an installed merlon module laid corner to corner (PIECES, by the face's wall kit and whether it is ruined); the kerb a
                 plain course of the kit's stone (side_kits.parapet()). Never room high: every piece stands at most MOST over the walk's floor.
@@ -96,7 +97,8 @@ def side_of(world, e, k):
     side = e.get("dir_a") if k == "a" else (e.get("dir_b") or OPPOSITE.get(e.get("dir_a") or ""))
     if side not in SIDES or not room_is(world, e[k], e.get("outdoors_" + k), e.get("kit_" + k)):
         return None
-    return KERB if faces_in(world, e[k], side) else RUN
+    leaned = LEAN.search(world["rooms"][e[k]].get("text") or "")
+    return KERB if not leaned and faces_in(world, e[k], side) else RUN
 
 
 def piece_of(kit, ruined):

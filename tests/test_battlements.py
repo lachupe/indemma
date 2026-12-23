@@ -49,7 +49,7 @@ class Rule(unittest.TestCase):
     def test_a_tower_whose_words_say_you_lean_on_the_battlement_is_one(self):
         world, edges = fort(name="Gate Tower")
         world["rooms"]["w"]["text"] = "You proceed with caution as you lean\non the battlement."
-        self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.KERB, bl.RUN])
+        self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.RUN, bl.RUN])
         world["rooms"]["w"]["text"] = "The battlements rise above you."
         self.assertEqual([bl.side_of(world, e, "a") for e in edges], [None, None])
 
