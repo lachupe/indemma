@@ -85,7 +85,7 @@ def called(expression, names):
 
 def run_function(code, name, arguments, names):
     words, body = body_of(code, name)
-    names.update(zip(words, arguments), at=None, lod=None)
+    names.update(zip(words, arguments, strict=True), at=None, lod=None)
     for word, expression in WET_LINES.findall(body):
         names[word] = called(expression, names)
     condition, met, otherwise = RETURN_LINE.search(body).groups()
