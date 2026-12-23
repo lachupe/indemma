@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-23 (Stabilize, comparison after bake1300)
+
+115133: 'A steep, wide slope leads down from the forest'. Both way records say slope; plate_fit.fit_on() shrinks it to the small way 'hole'. MAPEDIT.995 (55e0a88c39) put the room back in the world. Done when a slope by words stays a slope when fitted small. No picture taken.
