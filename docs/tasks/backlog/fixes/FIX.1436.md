@@ -1,7 +1,7 @@
 ---
 id: "FIX.1436"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,9 +10,10 @@ topic_plan: "docs/plan/shader-track.md"
 verification: {"visual": "rooms 109506 (marble against 109507's granite), 109641 (against 109642's limestone) and the one-stone wall 773, PERF.192 tip against FIX.1436 tip: no thin line where the stones meet, and any change on the one-stone wall is shown and judged by the user"}
 fast_check: "shader_compile_smoke on the three renderers; the GPU kit's FIX-against-PERF report with minified textures"
 deep_check: "the look pairs and the bench (textureGrad cost on the weak chip)"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "bfc44c6163c6 2026-12-23"
-stage: "live"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+review: {"reviewer": "independent review agent of Laptop Stabilization", "model": "opus", "day": "2026-12-23", "sha": "49c26510f5a8", "verdict": "land", "check": ["test_shader_branch_sampling.py"], "source": "fresh read-only review 2026-12-23 on origin/main 4b883223d7; named test passes there and fails without the fix", "landed": "bfc44c6163c6 2026-12-23", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1436 — The cave shell reads its second stone with texture() inside a per-pixel branch: an undefined mip level, thin seams possible
@@ -74,3 +75,14 @@ NEEDS-TEST fix: bfc44c6163 (cave_shell_top.gdshader uses textureGrad, read on ma
 ## Note 2026-12-23
 
 The 'Verification 2026-12-23: failed' is void: the landing 5e8290b9a6e2 baked nothing and a shader cannot move a room print (FIX.1571). Still missing: an independent review on the record and a named check.
+
+## Independent review 2026-12-23 · 49c26510f5a8 · independent review agent of Laptop Stabilization
+
+- reviewer: independent review agent of Laptop Stabilization
+- model: opus
+- day: 2026-12-23
+- sha: 49c26510f5a8
+- verdict: land
+- check: test_shader_branch_sampling.py
+- source: fresh read-only review 2026-12-23 on origin/main 4b883223d7; named test passes there and fails without the fix
+- recorded_by: unregistered
