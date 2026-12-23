@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-1285"
 request_id: "a3723ff7ff55854835c0be7e32dca69f"
 requested_at: "2026-11-28T01:02:32Z"
+implementers: ["15ec4e1b-109f-4a15-bb32-a2f7369a0ae7", "mapedit-1285"]
+stage: "in-progress"
+branch: "claude/mapedit-1285-061806"
+worktree: "mapedit-1285-061806"
+assignment: {"session": "15ec4e1b-109f-4a15-bb32-a2f7369a0ae7", "name": "mapedit-1285", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1285-061806", "branch": "claude/mapedit-1285-061806", "started": "2026-12-23T19:27:16Z"}
 ---
 
 # MAPEDIT.1285 — the exits up/down plate to the east of me is flickering. You can see part of the piece
