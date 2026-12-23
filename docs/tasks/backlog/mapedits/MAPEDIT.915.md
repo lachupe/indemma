@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "ab88c9e31a039c4322a9876552b55618"
 requested_at: "2026-11-17T14:03:24Z"
+implementers: ["3c62fd97-50b1-44a3-9966-0f198f3d4c4e", "Mapedits"]
+stage: "in-progress"
+branch: "claude/me-city-gaps-67db41"
+worktree: "me-city-gaps-67db41"
+assignment: {"session": "3c62fd97-50b1-44a3-9966-0f198f3d4c4e", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-city-gaps-67db41", "branch": "claude/me-city-gaps-67db41", "started": "2026-12-23T22:23:46Z"}
 ---
 
 # MAPEDIT.915 — city walls, at least here, do not stack together. there are gaps between them
