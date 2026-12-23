@@ -53,3 +53,7 @@ The user, 2026-12-23, on Vegetation's plant sheets: 'every colour change on your
 ## Vegetation's answer 2026-12-23
 
 Correction: b132139516 did not cause the grey. The removed line served three bushes only, which became built leaves with chosen colours in the same commit; its old gain was about 1/COUNTRY, a hand correction of this same rule. List of plants and starting shares: <storage>/topics/vegetation-1221/plants-1554.md, means in plant-colours.txt. Shares: leafy 0.75, strong yellow-green packs 0.55, flowers 0.9, dead wood and straw 0.7. By the same rule: the tripo trees in nature_kit.gd. Take out hand corrections that would count twice: plant tints in rules.json, the Lorien and Mirkwood rows of tree_trial.json, RoomTrees.TREE_BARK, KitDarken gain. Check FieldFoliage's LEAF_COLOUR. Keep the shares in a runtime table, not in a bake input.
+
+## Order, the user 2026-12-23
+
+Asked whether the plant colours come before the evening step (recommended yes), the user: 'Yes'.
