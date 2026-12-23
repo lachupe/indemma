@@ -194,8 +194,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			fates[str(item["id"])] = "shared: built by the neighbouring room"
 			continue
 		var fixed: bool = item.has("at") and place_kind != "span"
+		var floats: bool = bool(spec.get("floats", false))
 		var slot: Dictionary = on_host.duplicate()
-		if not on_host.is_empty():
+		if not on_host.is_empty() or floats:
 			pass
 		elif fixed and seeded and not bool(item.get("by_hand", false)):
 			slot = PropSlots.tucked_slot(room, sides, item["at"], float(spec.get("footprint", 0.5)), taken)
@@ -219,7 +220,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if slot.is_empty():
 			var rng := RandomNumberGenerator.new()
 			rng.seed = PropPlan.slot_seed(key, item)
-			if place_kind == "water":
+			if floats:
+				slot = PropSlots.floating_slot(room, catalogue, sides, spec, taken, rng, toward, item.get("at", []))
+			elif place_kind == "water":
 				slot = PropSlots.water_slot(room, catalogue, spec, taken, rng)
 			elif item.has("strewn"):
 				slot = PropAmounts.strewn_slot(room, spec, taken, item, key, spaced_memo)
@@ -235,13 +238,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 					slot = other["slot"]
 					spec = other["spec"]
 					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
-			var crowded_out: bool = slot.is_empty() and not seeded and place_kind != "water" and not PropAmounts.spare(item)
+			var crowded_out: bool = slot.is_empty() and not seeded and place_kind != "water" and not floats and not PropAmounts.spare(item)
 			if (bool(spec.get("clears", false)) and (slot.is_empty() or not PropSlots.on_named_side(slot, toward))) or crowded_out:
 				var cleared: Dictionary = PropAmounts.room_for(room, sides, spec, firm, rng, side, toward, item, key, spaced_memo)
 				if not cleared.is_empty() and (slot.is_empty() or PropSlots.on_named_side(cleared, toward)):
 					slot = cleared
 					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
-		var flank: Dictionary = stand.awaited(items, item) if on_host.is_empty() and place_kind in PropAmounts.STREWN_PLACES else {}
+		var flank: Dictionary = stand.awaited(items, item) if on_host.is_empty() and not floats and place_kind in PropAmounts.STREWN_PLACES else {}
 		if not flank.is_empty():
 			slot = stand.between(slot, spec, toward, flank, taken, firm)
 		if on_host.is_empty():
@@ -264,6 +267,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			fates[str(item["id"])] = "left out on a bridge's air or a closed side a city or the bake draws"
 		FrameBudget.end(&"props.slot")
 		if slot.is_empty():
+			if floats:
+				fates[str(item["id"])] = "no open water in the room"
 			PropAmounts.unplaced(item, name, unplaced, fates, "no free place in the room")
 			continue
 		if item.has("facing") and place_kind != "span":
@@ -851,7 +856,7 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 		var deck: Placement.Spot = Placement.spot(Callable())
 		deck.level = holder.position.y + float(slot.get("deck_level", 0.0))
 		Placement.place(holder, deck, Placement.Footing.HANG)
-	elif bool(slot.get("on_top", false)):
+	elif bool(slot.get("on_top", false)) or bool(slot.get("floating", false)):
 		var on_top: Placement.Spot = Placement.spot(Callable())
 		on_top.level = holder.position.y
 		Placement.place(holder, on_top, Placement.Footing.HANG)
