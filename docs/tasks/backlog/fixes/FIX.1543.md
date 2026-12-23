@@ -14,7 +14,6 @@ implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
 landed: "18281949d3a7 2026-12-23"
 landed_work: "18281949d3a7"
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1543 — Wall paintings laid on a wall draw a shader pipeline the warm-up does not hold
