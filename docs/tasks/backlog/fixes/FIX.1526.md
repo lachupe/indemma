@@ -53,3 +53,7 @@ On the package after tonight's since 2026-12-22: 18841 loses its whole roof; 118
 ## Rooms to look at
 
 Capture rooms: 3858, 3859, 9168, 14410, 825, 106417
+
+## Reserved 2026-12-24
+
+House kit takes this ticket (agreed with Laptop Stabilization and Mapedits on the board, 2026-12-24). Work starts after the cities package feat/house-kit-all-1223 has landed; please do not start it elsewhere.
