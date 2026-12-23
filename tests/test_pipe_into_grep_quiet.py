@@ -1,11 +1,12 @@
 import os
 import re
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPTS = sorted([*ROOT.glob("tools/*.sh"), *ROOT.glob("tools/lib/*.sh"), *ROOT.glob("bake/*.sh"), ROOT / "run.sh"])
+SCRIPTS = sorted([*ROOT.glob("tools/*.sh"), *ROOT.glob("tools/lib/*.sh"), *ROOT.glob("bake/*.sh"), *ROOT.glob("tests/*.sh"), ROOT / "run.sh"])
 PIPE_INTO_QUIET_GREP = re.compile(r"(?<![|\\])\|\s*(?:e|f)?grep\b([^;&)]*)")
 QUIET = re.compile(r"\s-[A-Za-z]*q|--quiet|--silent")
 
@@ -36,16 +37,14 @@ class NoPipeIntoQuietGrepTest(unittest.TestCase):
                 self.assertEqual(pipes_into_quiet_grep(path), [])
 
     def test_the_finder_sees_the_forms_it_forbids(self):
-        scratch = ROOT / "tests" / "_pipe_probe.sh"
-        try:
+        with tempfile.TemporaryDirectory() as folder:
+            scratch = Path(folder) / "probe.sh"
             for text in ("printf x | grep -q y\n", "git diff \\\n  | grep -q -v z\n", "a | grep -E 'p|q' --quiet\n", "a |\n grep -qxF b\n"):
                 scratch.write_text(text)
                 self.assertTrue(pipes_into_quiet_grep(scratch), text)
             for text in ("grep -q y <(printf x)\n", "a | grep y\n", "a || grep -q y f\n", "# a | grep -q y\n"):
                 scratch.write_text(text)
                 self.assertFalse(pipes_into_quiet_grep(scratch), text)
-        finally:
-            scratch.unlink(missing_ok=True)
 
 
 class ListHoldsCodeTest(unittest.TestCase):
@@ -124,3 +123,56 @@ class GuardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LibraryMissingStopsTheLandingTest(unittest.TestCase):
+    def land(self, keep):
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder)
+            (repo / "tools" / "lib").mkdir(parents=True)
+            for name in ("tools/land.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/lib/path_lists.sh"):
+                if name in keep:
+                    (repo / name).write_text((ROOT / name).read_text() if keep[name] is None else keep[name])
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            return subprocess.run(["bash", str(repo / "tools/land.sh"), "--session=t", "--no-tests"], capture_output=True, text=True, cwd=repo, env=os.environ)
+
+    def whole(self, **changes):
+        keep = dict.fromkeys(("tools/land.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/lib/path_lists.sh"))
+        keep.update(changes)
+        return {name: text for name, text in keep.items() if text != "absent"}
+
+    def test_a_missing_library_stops_before_any_decision(self):
+        done = self.land(self.whole(**{"tools/lib/path_lists.sh": "absent"}))
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("cannot load tools/lib/path_lists.sh; nothing was decided", done.stderr)
+
+    def test_a_library_without_the_function_stops_before_any_decision(self):
+        done = self.land(self.whole(**{"tools/lib/path_lists.sh": "text_paths_re='x'\n"}))
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("does not define list_holds_code", done.stderr)
+
+    def test_a_broken_library_stops_before_any_decision(self):
+        done = self.land(self.whole(**{"tools/lib/path_lists.sh": "list_holds_code() {\nreturn 1\n", "tools/lib/land_turns.sh": "absent"}))
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("nothing was decided", done.stderr)
+
+    def test_the_whole_library_gets_past_the_source_lines(self):
+        done = self.land(self.whole())
+        self.assertNotIn("nothing was decided", done.stderr)
+
+
+class OnlyZeroAndOneAreAnswersTest(unittest.TestCase):
+    def test_a_grep_that_fails_for_another_reason_ends_the_script_instead_of_answering(self):
+        with tempfile.TemporaryDirectory() as folder:
+            fake = Path(folder) / "grep"
+            fake.write_text("#!/bin/sh\nexit 2\n")
+            fake.chmod(0o755)
+            script = 'source tools/lib/path_lists.sh; moved=0; ! list_holds_code a.md || moved=1; echo reached $moved'
+            done = subprocess.run(["bash", "-c", script], capture_output=True, text=True, cwd=ROOT, env={**os.environ, "PATH": f"{folder}:{os.environ['PATH']}"})
+        self.assertEqual(done.returncode, 70, done.stdout + done.stderr)
+        self.assertNotIn("reached", done.stdout)
+        self.assertIn("no answer", done.stderr)
+
+    def test_the_answers_stay_zero_and_one(self):
+        for paths, code in ((["a.md"], 1), (["tools/x.sh"], 0), ([], 0)):
+            self.assertEqual(bash("source tools/lib/path_lists.sh; list_holds_code \"$@\"", *paths).returncode, code, paths)

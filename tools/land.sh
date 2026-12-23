@@ -142,9 +142,10 @@ fi
 
 common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
 main_checkout="$(dirname "$common")"
-source "$(dirname "${BASH_SOURCE[0]}")/lib/land_turns.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/lib/conflict_resolvers.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/lib/path_lists.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/land_turns.sh" || { echo "land.sh: cannot load tools/lib/land_turns.sh; nothing was decided" >&2; exit 5; }
+source "$(dirname "${BASH_SOURCE[0]}")/lib/conflict_resolvers.sh" || { echo "land.sh: cannot load tools/lib/conflict_resolvers.sh; nothing was decided" >&2; exit 5; }
+source "$(dirname "${BASH_SOURCE[0]}")/lib/path_lists.sh" || { echo "land.sh: cannot load tools/lib/path_lists.sh; nothing was decided" >&2; exit 5; }
+declare -F list_holds_code >/dev/null || { echo "land.sh: tools/lib/path_lists.sh does not define list_holds_code; nothing was decided" >&2; exit 5; }
 
 after_package_until=""
 [[ -z "$after_package_min" ]] || after_package_until=$(( EPOCHSECONDS + after_package_min * 60 ))
