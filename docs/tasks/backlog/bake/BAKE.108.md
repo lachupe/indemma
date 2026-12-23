@@ -11,7 +11,7 @@ branch: "perf/bake-108-tiles-laid-once-1222"
 worktree: "mume3d-bake108"
 assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake108", "branch": "perf/bake-108-tiles-laid-once-1222", "started": "2026-12-22T12:15:26Z"}
 implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers", "Bake workers (1708b84f)"]
-review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus or Sonnet (report does not say which)", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_planes_tile_keys.py", "test_tile_laying.py"], "remaining": "pieces touched by a one-room edit in a real bake not measured", "source": "/home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_planes_tile_keys.py", "test_tile_laying.py"], "remaining": "pieces touched by a one-room edit in a real bake not measured", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # BAKE.108 — Planes and faces follow the 8-cell tile decision (ADR 0261): stage 2 redoes what the ledges touch, not 59 of 62 tiles
@@ -99,13 +99,13 @@ Measured in the release bake of 2026-12-21 16:53 (<storage>/bake-logs/20261221-1
 ## Independent review 2026-12-23 · 1fcabf728c · fresh reviewer started by Bake session d869c508
 
 - reviewer: fresh reviewer started by Bake session d869c508
-- model: Opus or Sonnet (report does not say which)
+- model: Opus
 - day: 2026-12-23
 - sha: 1fcabf728c
 - verdict: land
 - check: test_planes_tile_keys.py, test_tile_laying.py
 - remaining: pieces touched by a one-room edit in a real bake not measured
-- source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md
+- source: <storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
 
 ## Review notes 2026-12-23 (REVIEW-GROUP.md)

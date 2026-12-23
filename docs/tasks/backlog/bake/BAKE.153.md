@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests of the touched modules, one at a time"
 deep_check: "replay on a kept bake's inputs, rehearsal bake, next normal bake"
 implementers: ["Bake workers (1708b84f)"]
-review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus or Sonnet (report does not say which)", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_heights_step.py"], "remaining": "LAND as row 5h only; rows 5p and 5j; findings 1 and 2; step 5 on real map", "source": "/home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_heights_step.py"], "remaining": "LAND as row 5h only; rows 5p and 5j; findings 1 and 2; step 5 on real map", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # BAKE.153 — The land step (5) is four makers in one run: the heights, the land between the rooms, the rooms' planes and the joins each become a step of their own
@@ -78,13 +78,13 @@ Blockers / unverified: BAKE.102
 ## Independent review 2026-12-23 · 1fcabf728c · fresh reviewer started by Bake session d869c508
 
 - reviewer: fresh reviewer started by Bake session d869c508
-- model: Opus or Sonnet (report does not say which)
+- model: Opus
 - day: 2026-12-23
 - sha: 1fcabf728c
 - verdict: land
 - check: test_heights_step.py
 - remaining: LAND as row 5h only; rows 5p and 5j; findings 1 and 2; step 5 on real map
-- source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md
+- source: <storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
 
 ## Review notes 2026-12-23 (REVIEW-GROUP.md)

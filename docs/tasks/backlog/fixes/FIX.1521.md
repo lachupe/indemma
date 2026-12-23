@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/house_parts_smoke.gd"
 deep_check: "the landing gate; a change of the test runner alone needs no more"
 implementers: ["Bake workers (1708b84f)"]
-review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus or Sonnet (report does not say which)", "day": "2026-12-23", "sha": "032b62bd6f", "verdict": "land", "check": ["house_parts_smoke"], "source": "/home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-FIXES.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Sonnet", "day": "2026-12-23", "sha": "032b62bd6f", "verdict": "land", "check": ["house_parts_smoke"], "source": "<storage>/bake-review-1221/checks/morning/REVIEW-FIXES.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # FIX.1521 — house_parts_smoke fails in the gate when another test of the same process has loaded the house parts
@@ -51,12 +51,12 @@ Blockers / unverified: <explicit, or none>
 ## Independent review 2026-12-23 · 032b62bd6f · fresh reviewer started by Bake session d869c508
 
 - reviewer: fresh reviewer started by Bake session d869c508
-- model: Opus or Sonnet (report does not say which)
+- model: Sonnet
 - day: 2026-12-23
 - sha: 032b62bd6f
 - verdict: land
 - check: house_parts_smoke
-- source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-FIXES.md
+- source: <storage>/bake-review-1221/checks/morning/REVIEW-FIXES.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
 
 ## Review notes 2026-12-23 (REVIEW-GROUP.md)

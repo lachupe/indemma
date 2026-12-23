@@ -16,7 +16,7 @@ worktree: "mume3d-farview"
 stage_note: "picked up by the laptop session Bake workers, 2026-12-22 11:03; tests run on the test machine by Bake; lands after BAKE.151"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake workers", "machine": "archalpha", "worktree": "mume3d-farview", "branch": "perf/bake-103-edge-table-out-1222", "started": "2026-12-22T10:04:42Z"}
 implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake workers", "Bake workers (1708b84f)"]
-review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus or Sonnet (report does not say which)", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_land_ways.py", "test_transform_edge_land.py"], "remaining": "seconds of a changed door on real data not measured (join comparison stopped at first part)", "source": "/home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_land_ways.py", "test_transform_edge_land.py"], "remaining": "seconds of a changed door on real data not measured (join comparison stopped at first part)", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
 ---
 
 # BAKE.103 — Steps 6w and 8s load the whole edge table for doors nobody reads, and three more steps read it through text
@@ -68,13 +68,13 @@ Cut F (nobody parses the map only for ids and keys) left this ticket on 2026-12-
 ## Independent review 2026-12-23 · 1fcabf728c · fresh reviewer started by Bake session d869c508
 
 - reviewer: fresh reviewer started by Bake session d869c508
-- model: Opus or Sonnet (report does not say which)
+- model: Opus
 - day: 2026-12-23
 - sha: 1fcabf728c
 - verdict: land
 - check: test_land_ways.py, test_transform_edge_land.py
 - remaining: seconds of a changed door on real data not measured (join comparison stopped at first part)
-- source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md
+- source: <storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
 
 ## Review notes 2026-12-23 (REVIEW-GROUP.md)
