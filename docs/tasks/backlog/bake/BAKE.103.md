@@ -76,3 +76,7 @@ Cut F (nobody parses the map only for ids and keys) left this ticket on 2026-12-
 - remaining: seconds of a changed door on real data not measured (join comparison stopped at first part)
 - source: /home/aza/mume/storage/bake-review-1221/checks/morning/REVIEW-GROUP.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Review notes 2026-12-23 (REVIEW-GROUP.md)
+
+Independent review at 1fcabf728c: LAND, check test_land_ways.py, test_transform_edge_land.py (recorded). Missing: the seconds of 6w and 8s after a changed door on real data. cmp-103-cd.log ends '1 FAULTS / the first part differs; the doors are not tried'; the first part differs only in land_stamp of seat.baked_layout, but it stopped the program, so the changed door was never run. Source: checks/morning/REVIEW-GROUP.md finding 3.
