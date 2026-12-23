@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "FIX.1465, 1466"
 verification: {"test": "room_around_smoke"}
 topic_plan: "self"
 fast_check: "tests/room_around_smoke.gd,tests/room_entrances_smoke.gd"
 deep_check: "none"
+implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466"]
+stage: "in-progress"
+branch: "fix/print-room-surround-1223"
+worktree: "cool-mccarthy-658afc"
+assignment: {"session": "10891b12-1c87-4741-ab79-29a7d9ac4a96", "name": "FIX.1465, 1466", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cool-mccarthy-658afc", "branch": "fix/print-room-surround-1223", "started": "2026-12-23T18:39:15Z"}
 ---
 
 # FIX.1583 — The room print leaves out what the window draws round a room, so a baked change there reads as unchanged
