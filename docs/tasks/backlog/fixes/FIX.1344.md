@@ -10,11 +10,12 @@ verification: {"test": "A made-up NO_EXIT row gets no way record and the three k
 topic_plan: "self"
 fast_check: "test_way_rules.py"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "mume-9f"]
 stage: "in-progress"
 branch: "fix/1344-way-records-1223"
 worktree: "mume3d-bf-1344"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1344", "branch": "fix/1344-way-records-1223", "started": "2026-12-23T22:24:11Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "ba6102c9cbf3", "verdict": "land", "check": ["test_way_records_contract.py"], "source": "<storage>/topics/bugfixing-1223/review-1344.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1344 — Ways up and down recorded where the map holds no exit, two lids off the land, six return ways of another kind
@@ -58,3 +59,14 @@ Blockers / unverified: none
 ## Note 2026-12-23
 
 Review of 8ca5fd1204: NO_EXIT and kinds cleared as hard rules, the lid check held. Decided: lid_faults judges only lids made from the land and stays a note for one bake; make it hard after a clean bake (step 8y). Owed after that bake: the pictures of 120220 and 8806.
+
+## Independent review 2026-12-23 · ba6102c9cbf3 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: ba6102c9cbf3
+- verdict: land
+- check: test_way_records_contract.py
+- source: <storage>/topics/bugfixing-1223/review-1344.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
