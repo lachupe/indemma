@@ -486,6 +486,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   2,048 points (`cover_field.BLOCK`, which 7c uses too); Godot and the card draw the tiles; the pool compresses and packs
   them. The parent hands out, collects and writes the store. The log gives each part its own seconds and units; only the
   line of Godot and the card says "drew". A field made to compare a tile is the one the tile is drawn with.
+- **8f's roads**: a map road is one class texel wide in `classes.bin`, so the land shader (`world_terrain_body.gdshaderinc`,
+  `ROAD_CLASS_LOW` and `ROAD_CLASS_FULL`) counts a thin share as road, and a thinner one the coarser the texel is: the line
+  stays whole on all three levels, and is never narrower than one texel (`tests/test_far_roads.py`, BAKE.186).
 - **8f's reach**: the 17 scripts that `FarTilesReach` (`tests/test_step_folders.py`) names, and no table; one more is red. What
   asks a map's catalogue for its bake lives in `MapBake` (`src/shared/map/map_bake.gd`), which the drawing does not reach.
 - **Hard part**: change detection (ADR 0350). A tile is keyed by the exact bytes of every texture it binds, cut to its

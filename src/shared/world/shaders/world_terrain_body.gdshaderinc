@@ -153,6 +153,9 @@ const float FACE_DROP_HIGH = 12.0;
 const float FACE_REACH_LEAST = 0.45;
 const float FACE_REACH_MOST = 1.6;
 const float FACE_LIP = 0.4;
+const float ROAD_CLASS_LOW = 0.1;
+const float ROAD_CLASS_FULL = 0.35;
+const float CLASS_TEXEL = 8.0;
 float rock_face(vec2 uv, vec2 xz) {
 	vec2 texel = 1.0 / vec2(textureSize(world_height, 0));
 	float here = textureLod(world_height, uv, 0.0).r;
@@ -395,7 +398,10 @@ void fragment() {
 	if (water_detail > 0.5 && sea_kind > 0.001 && sea_kind < 0.999 && surf_near > 0.0) {
 		color = mix(color, SEA_CAP, sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near);
 	}
-	float road_here = smoothstep(0.3, 0.6, kind.a) * (1.0 - sea) * (1.0 - room_share);
+	float road_pixel = max(length(ground_dx), length(ground_dy));
+	float road_thin = sqrt(min(1.0, CLASS_TEXEL / max(road_pixel, 0.001)));
+	float road_class = smoothstep(ROAD_CLASS_LOW * road_thin, ROAD_CLASS_FULL * road_thin, kind.a);
+	float road_here = road_class * (1.0 - sea) * (1.0 - room_share);
 	color = mix(color, srgb_in(road_color), road_here * 0.85);
 	road_here = max(road_here, painted_way);
 	if ((room_share > 0.0 && home_drawn && paint_roads) || home_path) {
