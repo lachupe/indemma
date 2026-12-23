@@ -25,7 +25,7 @@
   "brick": {"infill": "red_brick", "paint": ""},
   "sod": {"infill": "earth", "paint": "sod", "stone_to": 0.8}
  },
- "read_walls": {"timber": "plank", "wattle": "whitewash", "dressed_stone": "stone", "rough_stone": "stone", "brick": "brick", "earth": "sod"},
+ "read_walls": {"timber": "plank", "wattle": "whitewash", "dressed_stone": "stone", "rough_stone": "stone", "hewn_rock": "stone", "granite": "stone", "marble": "stone", "brick": "brick", "earth": "sod"},
  "said_walls": {"sod": "sod", "turf": "sod"},
  "people_walls": {"beorning": "plank"},
  "own_walls": {"cabin": "plank", "hut": "plank", "barn": "plank", "tower": "plank", "ruin": "stone", "shed": "plank", "roundhouse": "daub", "hall": "daub", "byre": "plank", "cottage": "limewash", "farmhouse": "limewash"},

@@ -219,7 +219,7 @@ shutters; a wall has it only where the room's words name it. `own` holds what on
 
 `data/house_kit/house_types.json` holds the words that say what a building is; `house_type.py` reads the names first, then the first sentence.
 Where the words mislead or say only "a building", its `decided` row names the type and quotes the text it rests on, by the room's stable key.
-A place that is open by its own whole text (a street, a garden) has an `open` row with its quote; `MapBuildings.under_no_lid` gives it no stone deck or lid. A canopy of a street corner waits for its model: it is listed in `docs/model-requests.md`, and none is drawn.
+A place that is open by its own whole text (a street, a garden) has an `open` row with its quote; `Sky` reads it as open to the sky and not indoor, so it has no ceiling, stone deck or lid. A canopy of a street corner waits for its model: it is listed in `docs/model-requests.md`, and none is drawn.
 A building seen from open ground takes one of two footings (`plot_house.py`):
 
 
@@ -229,11 +229,16 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   A made model that has a doorway on every way out stands before it; where none has, the plot is asked before a kit house is fitted into the room.
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
-castle-kit wall walk at the shared city wall height (9 m, `FORNOST_CITY_WALL_HEIGHT`), battlements on its south edge and
-a low parapet on its north, its pale stone; the northern house is a two-storey castle-kit stone house with a slate gable
-roof, arrow-slit windows on its upper storey only, no opening for a hidden way, and its south wall omitted where it
-meets the wall row. The wall row's walk is 9 m and its north parapet 9.6 m, over the house's wall top at 8.75 m and
-eave top at 9.17 m, leaving no slit at the shared wall.
+castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
+tower cell 3863 included with its tower top above its storeys and no gap beside gate passage 3855, a wall walk and a
+low north parapet, its pale stone, open at every open frame way crossing the body and blank at a hidden way; the
+northern house is a two-storey castle-kit stone house with a slate gable roof, upper-storey arrow-slit windows on the
+sides its rooms' words name, no opening for a hidden way, and its south wall omitted where it meets the wall row.
+The city wall of `feat/fornost-walls-1223` stands as its own piece outside the row's south face (inner face on y -13.5,
+9 m) with its own parapet walkway; the row therefore keeps no south battlements and only its north low parapet, 0.6 m
+over the 9 m walk, above the house's wall top at 8.75 m and eave top at 9.17 m, leaving no slit at the shared wall.
+The one city-wall height is `bake/shared/grid.py:CITY_WALL_HEIGHT`; the walls branch's `bake/side_pieces/city_ring.py:91`
+`INSIDE_WALL_HEIGHT = 9.0` is to be replaced by an import of it.
 
 The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks by people and wall, and `own_plans`: the towns that draw their houses from a plan
 of their own, each with its reason. A house such a plan leaves out stands in its `leaves`, by the room's stable key, and takes a plot like any other. `towns` says how a

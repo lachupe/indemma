@@ -51,6 +51,37 @@
    "state": "settled"
   },
   {
+   "id": "grid.city_wall",
+   "sees": "how high a city's wall stands: the ring's wall walk and the wall body of its south row",
+   "stage": "shared numbers",
+   "owner": "bake/shared/grid.py:CITY_WALL_HEIGHT",
+   "record": "",
+   "readers": [
+    "bake/side_pieces/city_ring.py",
+    "tools/house_lab/city_crowns.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*[A-Z_]*WALL_HEIGHT\\s*=\\s*9(?:\\.0)?\\b",
+     "allow": [
+      "bake/shared/grid.py"
+     ],
+     "known": [],
+     "sample": [
+      "INSIDE_WALL_HEIGHT = 9.0"
+     ],
+     "removed_by": "feat/fornost-walls-1223"
+    }
+   ],
+   "guards": [
+    "tests/test_city_crowns.py"
+   ],
+   "drawn_check": "tests/test_city_crowns.py",
+   "ticket": "FEAT.633",
+   "state": "settled"
+  },
+  {
    "id": "layout_editor.moves",
    "sees": "the browser layout editor's unsaved room placements in the opened frame: one move per changed room with its cell, storey and dimensions, removed when they match the opened layout again",
    "stage": "layout editor draft",
@@ -9088,6 +9119,7 @@
    "record": "data/house_kit/house_types.json (the words, and the fitted design kind each type builds)",
    "readers": [
     "bake/room_rules/side_records/kit_house.py:told_by",
+    "bake/room_rules/room_facts/sky.py",
     "tools/house_types.py"
    ],
    "mirrors": [],
