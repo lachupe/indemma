@@ -217,15 +217,17 @@ class Folder(OneStep):
         self.assertEqual(held, sorted([paths.OWNER_FILE, rehearsal.NEW]))
         self.assertEqual(os.listdir(self.out), [os.path.basename(live)])
 
-    def test_a_failure_and_a_difference_keep_their_folder_the_newest_only(self):
+    def test_a_failure_and_a_difference_keep_their_folder(self):
         for more, code in (({"cold": {"code": 1}}, rehearsal.FAILED), ({"again": {"moved": ["kind k"]}}, rehearsal.DIFFERS),
                            (rehearsal.Failed("run `first`, step 2 stopped"), rehearsal.FAILED), (KeyError("border"), rehearsal.FAILED)):
             self.more = more
             got, said = self.run_it()
             folder = self.met[-1][0]
-            self.assertEqual((got, os.listdir(self.out)), (code, [os.path.basename(folder)]))
+            self.assertEqual(got, code)
+            self.assertIn(os.path.basename(folder), os.listdir(self.out))
             self.assertIn("rehearsal: kept: " + folder, said)
         self.assertEqual(len(self.met), 4, "a rehearsal that did not pass was remembered as passed")
+        self.assertEqual(len(os.listdir(self.out)), 4)
 
     def test_a_stopped_rehearsal_leaves_nothing(self):
         self.more = SystemExit(143)
@@ -265,27 +267,67 @@ class Folder(OneStep):
             self.assertEqual(sorted(os.listdir(self.out)), sorted([os.path.basename(first), os.path.basename(second)]))
             self.assertEqual(rehearsal.owner(second).get("maker"), "session-b")
 
-    def test_the_same_makers_older_kept_folder_goes(self):
+    def test_the_same_makers_older_green_folder_goes_and_a_red_one_stays(self):
+        self.more = {}
+        self.run_as("session-a", "--fresh", "--keep")
+        green = self.met[-1][0]
         self.more = {"cold": {"code": 1}}
         self.run_as("session-a", "--fresh")
-        first = self.met[-1][0]
+        red = self.met[-1][0]
         self.run_as("session-a", "--fresh")
-        second = self.met[-1][0]
-        self.assertEqual(os.listdir(self.out), [os.path.basename(second)])
-        self.assertFalse(os.path.exists(first))
+        newest = self.met[-1][0]
+        self.assertFalse(os.path.exists(green))
+        self.assertEqual(sorted(os.listdir(self.out)), sorted(os.path.basename(folder) for folder in (red, newest)))
 
-    def test_the_kept_folder_limit_refuses_a_new_keep_and_deletes_nothing(self):
+    def kept_by(self, name, maker, **said):
+        folder = self.left(rehearsal.PREFIX + name, "first", kept=True, **({"maker": maker} if maker else {}), **said)
+        return folder
+
+    def test_at_the_limit_what_has_no_maker_goes_first_then_ended_sessions_and_never_a_live_ones_red_run(self):
         self.more = {"cold": {"code": 1}}
-        with mock.patch.dict(os.environ, {"REHEARSAL_KEEPS": "1"}):
-            self.run_as("session-a", "--fresh")
-            first = self.met[-1][0]
-            code, said = self.run_as("session-b", "--fresh")
+        nobody = self.kept_by("1", "")
+        ended = self.kept_by("2", "gone")
+        alive = self.kept_by("3", "alive")
+        with mock.patch.object(rehearsal, "kept_limit", return_value=3), mock.patch.object(rehearsal, "live_makers", return_value={"alive"}):
+            code, said = self.run_as("session-a", "--fresh")
+        mine = self.met[-1][0]
         self.assertEqual(code, rehearsal.FAILED)
-        self.assertEqual(os.listdir(self.out), [os.path.basename(first)])
-        self.assertIn("keep refused", said)
-        self.assertIn(first, said)
-        self.assertIn("session-a", said)
-        self.assertIn("REHEARSAL_KEEPS=1", said)
+        self.assertEqual(sorted(os.listdir(self.out)), sorted(os.path.basename(folder) for folder in (alive, mine, ended)))
+        self.assertIn("rehearsal: removed: " + nobody, said)
+        self.assertNotIn(ended + ",", said)
+
+    def test_at_the_limit_an_ended_sessions_folder_goes_when_none_lacks_a_maker(self):
+        self.more = {"cold": {"code": 1}}
+        ended = self.kept_by("2", "gone")
+        alive = self.kept_by("3", "alive")
+        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "live_makers", return_value={"alive"}):
+            code, said = self.run_as("session-a", "--fresh")
+        self.assertEqual(sorted(os.listdir(self.out)), sorted([os.path.basename(alive), os.path.basename(self.met[-1][0])]))
+        self.assertIn("rehearsal: removed: " + ended, said)
+
+    def test_without_the_board_a_folder_older_than_two_days_is_an_ended_sessions(self):
+        self.more = {"cold": {"code": 1}}
+        old = self.kept_by("2", "gone")
+        os.utime(old, (0, 0))
+        young = self.kept_by("3", "young")
+        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "live_makers", return_value=None):
+            self.run_as("session-a", "--fresh")
+        self.assertEqual(sorted(os.listdir(self.out)), sorted([os.path.basename(young), os.path.basename(self.met[-1][0])]))
+
+    def test_when_nothing_may_give_way_the_rehearsal_is_refused_before_it_starts(self):
+        first = self.kept_by("1", "alive")
+        second = self.kept_by("2", "alive-too")
+        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "live_makers", return_value={"alive", "alive-too"}):
+            code, said = self.run_as("session-a", "--fresh")
+        self.assertEqual((code, self.met), (rehearsal.NOT_RUN, []))
+        self.assertEqual(sorted(os.listdir(self.out)), sorted(os.path.basename(folder) for folder in (first, second)))
+        for name in (first, second, "alive-too", "rm -r", "REHEARSAL_KEEPS=2"):
+            self.assertIn(name, said)
+
+    def test_the_session_is_the_one_the_status_store_names(self):
+        with mock.patch.object(rehearsal, "maker", wraps=rehearsal.maker), mock.patch.object(rehearsal.status_tool("status_store"), "session", return_value={"session": "from-the-store"}), \
+                mock.patch.dict(os.environ, {"INDEMMA_SESSION_NAME": "a name"}):
+            self.assertEqual(rehearsal.maker(), "from-the-store")
 
 
 class Models(unittest.TestCase):
@@ -298,10 +340,13 @@ class Models(unittest.TestCase):
         world = os.path.join(self.root, "data", "world")
         os.makedirs(world)
         with open(os.path.join(world, "manifest.json"), "w", encoding="utf-8") as handle:
-            handle.write('{"code": {"5": {"reads": [["f", "assets/kit/present.glb", "x"], ["s", "assets/kit/missing.glb", "x"], ["f", "data/table.json", "x"]]}, "8f": {"reads": []}}}')
+            handle.write('{"code": {"5": {"reads": [["f", "assets/kit/present.glb", "x"], ["s", "assets/kit/missing.glb", "x"], ["f", "data/table.json", "x"], ["s", "assets/kit/absent-when-baked.glb", "none"]]}, "8f": {"reads": []}}}')
 
     def test_missing_models_come_from_the_steps_read_records(self):
         self.assertEqual(rehearsal.missing_models(self.root), ["assets/kit/missing.glb"])
+
+    def test_a_row_whose_sum_is_none_is_not_missing(self):
+        self.assertNotIn("assets/kit/absent-when-baked.glb", rehearsal.missing_models(self.root))
 
     def test_a_checkout_without_a_model_is_not_run_before_the_first_step(self):
         out = os.path.join(self.root, "out")
