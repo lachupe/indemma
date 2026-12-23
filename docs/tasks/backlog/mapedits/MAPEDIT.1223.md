@@ -104,3 +104,7 @@ Waits on model: module:barn-wall-timber-interior
 ## Map-edit package 2026-12-21
 
 A cause outside the map data is filed as FIX.1370 (Barns and the insides of trees are drawn with the town's stone kit).
+
+## Session 2026-12-23
+
+City kit: already gone, proven in the bake of 2026-12-23 12:31 (120206 wall_look timber, kit empty; from the hand line of mapedit-20261221-models-ui; FIX.1370 changes nothing here, 11404 is timber too). Better inner kits: still needs the model module:barn-wall-timber-interior; the barn draws the shared timber wall pieces. No code or data change, branch claude/mapedit-1223-540c3e @ 240a21927b. Not checked on a picture. Views: barn:120206:orbit:30:0.5:20, barn-in:120206:eyes:90
