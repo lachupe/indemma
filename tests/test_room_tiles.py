@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import itertools
+import json
 import os
 import sys
 import tempfile
@@ -12,7 +14,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import recipe  # noqa: E402
 from bake.room_tiles import export, kinds, packed, produce  # noqa: E402
-from bake.shared import game_file, keyed_table  # noqa: E402
+from bake.shared import code_ran, game_file, keyed_table, paths  # noqa: E402
 from bake.shared.store import Store, Tx  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 
@@ -339,21 +341,19 @@ class RoomTilesStore(unittest.TestCase):
 
     def test_linked_inputs_do_not_read_files_to_rediscover_their_hashes(self):
         files = {"layout.var": "abc", "rooms.var": "room", "data/world/features.json.gz": "data"}
-        read = self.store.reader()
+
+        def proof():
+            return produce.proof(produce.world_sums(self.folder), CODE, DATA)
+
         with patch.object(produce.step_record, "input_sums", return_value=files), \
                 patch.object(produce.reads, "file_sha", side_effect=AssertionError):
-            before = produce.proof(read, self.folder, CODE, DATA)
-            with self.store.tx() as tx:
-                tx.set_step("rooms", "new path taken while deciding a room")
-                tx.put("rooms.code", "ran", {"more": True}, "rooms")
-            self.assertEqual(produce.proof(read, self.folder, CODE, DATA), before)
+            before = proof()
             files["rooms.var"] = "edit"
-            after = produce.proof(read, self.folder, CODE, DATA)
+            after = proof()
             self.assertNotEqual(before, after)
             self.assertEqual(before.partition(":")[0], after.partition(":")[0])
             files["layout.var"] = "layout"
-            moved = produce.proof(read, self.folder, CODE, DATA)
-            self.assertNotEqual(after.partition(":")[0], moved.partition(":")[0])
+            self.assertNotEqual(after.partition(":")[0], proof().partition(":")[0])
 
     def test_encoded_room_without_a_queued_fact_requires_rebuild(self):
         with self.store.tx() as tx:
@@ -377,15 +377,272 @@ class RoomTilesStore(unittest.TestCase):
 
     def test_resume_after_a_kill_produces_only_what_is_missing(self):
         produce.put_chunk(self.store, self.rooms[:2], CODE, set(), DATA)
-        kept = produce.kept_stamps(self.store, CODE, DATA)
+        kept = produce.kept_stamps(self.store, CODE, {DATA})
         self.assertEqual(kept, {"10|ground": "a10", "10|trees.full": "a10t", "11|ground": "a11"})
-        self.assertEqual(produce.kept_stamps(self.store, "other code", DATA), {})
-        self.assertEqual(produce.kept_stamps(self.store, CODE, "data/vocab/x.json=" + "0" * 16), {})
+        self.assertEqual(produce.kept_stamps(self.store, "other code", {DATA}), {})
+        self.assertEqual(produce.kept_stamps(self.store, CODE, {"data/vocab/x.json=" + "0" * 16}), {})
 
     def test_the_stamps_reach_godot_as_variant_bytes(self):
         self.produce(self.rooms)
-        held = game_file.decode(game_file.encode(produce.kept_stamps(self.store, CODE, DATA)))
+        held = game_file.decode(game_file.encode(produce.kept_stamps(self.store, CODE, {DATA})))
         self.assertEqual(held["13|ground"], "a13")
+
+
+class Ended:
+    def __init__(self, returncode):
+        self.returncode = returncode
+        self.polls = iter((None,))
+
+    def poll(self):
+        return next(self.polls, self.returncode)
+
+
+class RoomTilesTables(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.store = Store(os.path.join(self.folder, "pieces.sqlite"))
+        self.addCleanup(self.store.close)
+        self.world = Path(self.folder) / "in"
+        self.world.mkdir()
+        self.uses = {"10": "oak", "11": "birch", "12": "oak", "13": "lamp"}
+        self.models = {name: 1.0 for name in ("oak", "birch", "lamp", "unused")}
+        self.heights = dict.fromkeys(self.uses, 0.0)
+        self.doors = {("10", "11"): "closed", ("12", "13"): "closed"}
+        self.code = "ab" * 32
+        self.declared = {"data/vocab/words.json": "1" * 64}
+        self.stop_after = None
+        paths.scratch()
+        for target, name, value in ((produce.subprocess, "Popen", self.shard), (kinds, "code_stamp", lambda: {"src/x.gd": self.code}),
+                                    (produce.manifest, "step_data", lambda _step: dict(self.declared)), (keyed_table, "path_of", self.table_path),
+                                    (produce, "POLL_S", 0.0)):
+            patcher = patch.object(target, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.write()
+
+    def table_path(self, rel):
+        return os.path.join(self.folder, "tables", rel)
+
+    def write(self):
+        rows = {name: {"width": width} for name, width in self.models.items()}
+        for rel, doc in ((keyed_table.PIECES, {"pieces": rows}), (keyed_table.RULES, {"kinds": {}, "rules": []})):
+            path = Path(self.table_path(rel))
+            path.parent.mkdir(parents=True, exist_ok=True)
+            fresh = path.with_suffix(".new")
+            fresh.write_text(json.dumps(doc))
+            fresh.replace(path)
+        (self.world / "edges.var").write_text(repr(sorted(self.doors.items())))
+        (self.world / "heights.var").write_text(repr(sorted(self.heights.items())))
+        (self.world / "overlay.var").write_text(repr(sorted(self.uses.items())))
+
+    def gathered(self, rid):
+        return repr((self.uses[rid], self.heights[rid], [state for pair, state in sorted(self.doors.items()) if rid in pair]))
+
+    def shard(self, argv, **kwargs):
+        args = dict(word.split("=", 1) for word in argv if "=" in word)
+        folder = Path(args["--out"])
+        stamps = game_file.decode(Path(args["--stamps"]).read_bytes())["stamps"]
+        rows, read = [], set()
+        for rid in sorted(self.uses)[:self.stop_after]:
+            stamp = self.gathered(rid)
+            family = {"stamp": stamp}
+            if stamps.get(rid + "|ground") != stamp:
+                read.add("%s#pieces/%s.width" % (keyed_table.PIECES, self.uses[rid]))
+                family["emit"] = repr((stamp, self.models[self.uses[rid]], self.code)).encode()
+            rows.append(dict(room(rid, (0, 0), [], ""), families={"ground": family}))
+        (folder / "shard_0_000000.emit").write_bytes(game_file.encode(rows, native=True))
+        if self.stop_after is not None:
+            return Ended(1)
+        (folder / "shard_0.dial").write_text("cd" * 32)
+        (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("\n".join(sorted(read)))
+        return Ended(0)
+
+    def run_step(self):
+        self.write()
+        made = produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+        for rid, model in self.uses.items():
+            self.assertEqual(self.store.reader().get_bytes(kinds.GROUND, rid), repr((self.gathered(rid), self.models[model], self.code)).encode())
+        return made
+
+    def stop(self, rooms):
+        self.write()
+        self.stop_after = rooms
+        with self.assertRaises(SystemExit):
+            produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+        self.stop_after = None
+
+    def test_a_door_makes_its_two_rooms_and_a_height_its_own(self):
+        self.assertEqual(self.run_step(), 4)
+        self.doors["10", "11"] = "open"
+        self.assertEqual(self.run_step(), 2)
+        self.heights["12"] = 2.5
+        self.assertEqual(self.run_step(), 1)
+
+    def test_unchanged_inputs_make_nothing_after_any_order_of_kept_and_full_runs(self):
+        for order in itertools.product(("world", "code", "model", "unused"), repeat=3):
+            with self.subTest(order):
+                for change in order:
+                    if change == "world":
+                        self.heights["12"] += 1.0
+                    elif change == "code":
+                        self.code = "%064x" % (int(self.code, 16) + 1)
+                    else:
+                        self.models["unused" if change == "unused" else "birch"] += 1.0
+                    self.run_step()
+                    self.assertEqual(self.run_step(), 0)
+                (self.world / "water.bin").write_text(repr((order, self.code)))
+                self.assertEqual(self.run_step(), 0)
+
+    def test_a_model_changed_after_a_kept_run_reaches_its_rooms(self):
+        self.run_step()
+        self.heights["12"] = 2.5
+        self.assertEqual(self.run_step(), 1)
+        self.models["birch"] = 2.0
+        self.assertEqual(self.run_step(), 4)
+        self.models["unused"] = 2.0
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_changed_declared_table_makes_every_room_once(self):
+        self.run_step()
+        self.heights["12"] = 2.5
+        self.assertEqual(self.run_step(), 1)
+        self.declared["data/vocab/words.json"] = "2" * 64
+        self.assertEqual(self.run_step(), 4)
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_run_with_nothing_to_do_hands_every_model_part(self):
+        self.run_step()
+        with patch.object(keyed_table, "hand") as hand:
+            self.run_step()
+        hand.assert_called_once_with(["%s#pieces/%s.width" % (keyed_table.PIECES, name) for name in ("birch", "lamp", "oak")])
+
+    def test_a_stopped_run_goes_on_and_its_models_stay_watched(self):
+        self.stop(2)
+        self.assertEqual(self.run_step(), 2)
+        self.models["birch"] = 2.0
+        self.assertEqual(self.run_step(), 4)
+        self.models["unused"] = 2.0
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_model_first_read_by_a_stopped_run_and_then_changed_reaches_its_room(self):
+        self.models["willow"] = 1.0
+        for stops in (1, 2):
+            with self.subTest(stops=stops):
+                self.uses["11"] = "birch"
+                self.run_step()
+                self.uses["11"] = "willow"
+                self.heights["11"] += 1.0
+                for _ in range(stops):
+                    self.stop(2)
+                    self.models["willow"] += 1.0
+                self.run_step()
+                self.assertEqual(self.run_step(), 0)
+
+    def test_a_table_changed_while_the_run_reads_it_makes_the_rooms_again(self):
+        shard = self.shard
+
+        def edited(argv, **kwargs):
+            ended = shard(argv, **kwargs)
+            self.models["oak"] = 3.0
+            self.write()
+            return ended
+
+        with patch.object(produce.subprocess, "Popen", edited):
+            produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+        self.assertEqual(self.run_step(), 4)
+        self.assertEqual(self.run_step(), 0)
+
+    def recorded_run(self):
+        with code_ran.step("room tiles test", root=os.path.join(self.folder, "tables")) as record:
+            made = self.run_step()
+            return made, record.tables()
+
+    def moved(self, tables):
+        return code_ran.tables_now(tables, root=os.path.join(self.folder, "tables")) != tables
+
+    def edit_while_running(self, name, value):
+        shard = self.shard
+
+        def edited(argv, **kwargs):
+            ended = shard(argv, **kwargs)
+            self.models[name] = value
+            self.write()
+            return ended
+
+        return patch.object(produce.subprocess, "Popen", edited)
+
+    def test_a_part_no_room_read_that_a_room_starts_to_read_and_goes_back_reaches_that_room(self):
+        self.run_step()
+        self.models["unused"] = 2.0
+        self.uses["13"] = "unused"
+        self.assertEqual(self.run_step(), 1)
+        self.models["unused"] = 1.0
+        self.run_step()
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_part_changed_while_a_run_reads_it_and_put_back_makes_those_rooms_again(self):
+        with self.edit_while_running("oak", 3.0):
+            produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+        self.models["oak"] = 1.0
+        self.assertEqual(self.run_step(), 4)
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_part_changed_while_a_run_that_stops_reads_it_and_put_back_makes_those_rooms_again(self):
+        self.stop(1)
+        with self.edit_while_running("oak", 3.0):
+            self.stop_after = 4
+            with self.assertRaises(SystemExit):
+                produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+            self.stop_after = None
+        self.models["oak"] = 1.0
+        self.assertEqual(self.run_step(), 4)
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_table_changed_while_the_run_reads_it_wakes_the_step(self):
+        with self.edit_while_running("oak", 3.0):
+            with code_ran.step("room tiles test", root=os.path.join(self.folder, "tables")) as record:
+                produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+                tables = record.tables()
+        self.assertTrue(tables)
+        self.assertTrue(self.moved(tables))
+
+    def test_a_changed_part_wakes_the_step_after_a_run_that_kept_rooms_and_made_some(self):
+        self.run_step()
+        self.heights["12"] = 2.5
+        made, tables = self.recorded_run()
+        self.assertEqual(made, 1)
+        self.assertTrue(tables)
+        self.assertFalse(self.moved(tables))
+        self.models["birch"] = 2.0
+        self.write()
+        self.assertTrue(self.moved(tables))
+
+    def edit_and_put_back_while_running(self):
+        shard = self.shard
+
+        def edited(argv, **kwargs):
+            self.models["oak"] = 3.0
+            self.write()
+            ended = shard(argv, **kwargs)
+            self.models["oak"] = 1.0
+            self.write()
+            return ended
+
+        return patch.object(produce.subprocess, "Popen", edited)
+
+    def test_a_part_edited_read_and_put_back_while_a_finished_run_goes_on_makes_those_rooms_again(self):
+        with self.edit_and_put_back_while_running():
+            produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+        self.assertEqual(self.run_step(), 4)
+        self.assertEqual(self.run_step(), 0)
+
+    def test_a_part_edited_read_and_put_back_while_a_stopped_run_goes_on_makes_those_rooms_again(self):
+        self.stop_after = 4
+        with self.edit_and_put_back_while_running(), self.assertRaises(SystemExit):
+            produce.run(str(self.world), "map", 1, self.store, lambda _line: None)
+        self.stop_after = None
+        self.assertEqual(self.run_step(), 4)
+        self.assertEqual(self.run_step(), 0)
 
 
 if __name__ == "__main__":

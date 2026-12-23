@@ -1692,7 +1692,8 @@
     "bake.room_tiles.export",
     "bake.room_tiles.kinds",
     "bake.room_tiles.packed",
-    "bake.room_tiles.produce"
+    "bake.room_tiles.produce",
+    "bake.room_tiles.table_versions"
    ],
    "imports": {},
    "code": {

@@ -420,7 +420,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 8y | verify the ways, the hand receipts, the layout and the standing houses, before the first Godot step | Python | 3r 5 7 7c 7k 8w 8x; store (layout) | verdict pieces | not timed |
 | 8g | the far land's ground rasters as the far draw binds them: grounds, roads, offsets, cover cells, room mask (the game's GroundRaster) | Godot | 5 7c; store 8 | 2 kinds | |
 | 8f | the far levels drawn and packed: the planner keys every tile by the bytes the far shader samples in its footprint (the stored rasters, heights, classes, sea mask, faces, land layers, its field picture) and Godot draws only the tiles whose bytes changed or have no kept draw on this driver; `python3 -m bake.far.far_levels --plan --in=DIR` lists them with the parts and rooms that changed, drawing nothing | Godot | 5 7c 7s; store 7 8 8i 8g | far_levels.0-3.bin, 12 kinds | 367.9 s |
-| 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 5 7 7c 7s 7k 8w 8 8x, features.json.gz; store 3r | 5 kinds | 177.0 s |
+| 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 5 7 7c 7s 7k 8w 8 8x, features.json.gz; store 3r | 6 kinds | 177.0 s |
 | 8tp | the room tiles packed where a room changed | Python | store 3 | 3 kinds | 38.4 s |
 | 8te | room_tiles.bin from the store | Python | store 4 | room_tiles.bin | 0.7 s |
 | 9 | the release's manifest and the game's binary twins of its JSON files | Python | every release file | manifest.json | 6.8 s |
