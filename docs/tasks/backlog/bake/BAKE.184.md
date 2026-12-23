@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+Found 2026-12-23 by the worker of BAKE.149, by reading only; not shown on a room. Notes: <storage>/bake-review-1221/checks/morning/ROOMTILES-149.md. First step: show it on the made-up map with a height change between the 5x5 points. Comes before the per-row tightening of the room tiles.
