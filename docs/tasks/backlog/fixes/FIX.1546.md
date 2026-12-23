@@ -26,9 +26,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+named_trees_smoke (rule: a flet that rope bridges lead from holds its tree, a room that is itself a rope bridge does not); tests.test_gate_syntax.
 
 ## Decisions and evidence
 
