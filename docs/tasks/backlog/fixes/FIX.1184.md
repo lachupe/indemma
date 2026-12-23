@@ -11,6 +11,7 @@ landed: "1724e36f4539 2026-12-16"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 00", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_store_check.py"], "source": "storage/topics/stabilize-1223/verdicts-00.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "1724e36f4539 2026-12-16", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1184 --session=NAME)"
+implementers: ["session of commit 1724e36f45, name not recorded"]
 ---
 
 # FIX.1184 — Pre-bake sync rejects a package whose map seed edit awaits its bake
