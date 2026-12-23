@@ -26,6 +26,7 @@ import json
 import os
 import sys
 
+from bake.room_rules import wall_kits
 from bake.shared import found_layer
 from bake.side_pieces import side_miniature as smi
 from bake.tools import place_walls_census as pw
@@ -35,7 +36,7 @@ ANY_H = 0.05                    # a piece this tall or more stands on the line (
 NEAR = 1.0                      # units: a way's middle this near the gap (along the line) crosses it
 CLASSES = ("gap_unseen_way", "gap_way", "gap", "window_below")
 WAYS = ("open", "opening", "drawn")     # the edge kinds that are exits across a side's line
-WINDOW_MESHES = ("kit:wallkits/elven_house/wall", "kit:wallkits/elven_house_ruined/wall-window-empty")   # side_kits.WINDOW_PANELS
+WINDOW_MESHES = tuple("kit:" + wall_kits.kit_file(file) for file in wall_kits.windows())
 
 
 def faces(e):

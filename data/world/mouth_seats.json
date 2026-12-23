@@ -4732,12 +4732,10 @@
 			"along": 0,
 			"width": 8,
 			"depth": 3,
-			"gate": "urgent_stone_arch_elven",
-			"tall": 8,
 			"culture": "elven",
 			"state": "intact",
 			"laid": false,
-			"why": "a city's gate stands on the city's own land"
+			"why": "a city stands on its own land, its gate in its own wall"
 		},
 		"112668:south": {
 			"piece": "hut",
@@ -5557,14 +5555,6 @@
 			"state": "",
 			"laid": true
 		},
-		"117087:north": {
-			"piece": "house",
-			"along": 0,
-			"width": 10,
-			"depth": 8,
-			"laid": false,
-			"why": "the room has no plate on the land"
-		},
 		"117141:north": {
 			"piece": "dark_tower",
 			"along": 0,
@@ -6117,12 +6107,10 @@
 			"along": 0,
 			"width": 8,
 			"depth": 3,
-			"gate": "urgent_stone_arch_elven",
-			"tall": 8,
 			"culture": "elven",
 			"state": "ruined",
 			"laid": false,
-			"why": "a city's gate stands on the city's own land"
+			"why": "a city stands on its own land, its gate in its own wall"
 		},
 		"12682:east": {
 			"piece": "hut",
@@ -6510,12 +6498,10 @@
 			"along": 0,
 			"width": 8,
 			"depth": 3,
-			"gate": "urgent_stone_arch_elven",
-			"tall": 8,
 			"culture": "elven",
 			"state": "intact",
 			"laid": false,
-			"why": "a city's gate stands on the city's own land"
+			"why": "a city stands on its own land, its gate in its own wall"
 		},
 		"1482:south": {
 			"piece": "house",
@@ -10485,9 +10471,6 @@
 		"117063:west": {
 			"drawn": "none",
 			"why": "a gem is its front"
-		},
-		"117087:north": {
-			"drawn": "front"
 		},
 		"117097:east": {
 			"drawn": "none",

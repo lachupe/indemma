@@ -50,7 +50,6 @@ static func is_free(boxes: Array[AABB], point: Vector3) -> bool:
 			return false
 	return true
 
-## The world boxes of what the room drew that a body could stand in, kept on the room (with its id: a view is used again).
 static func solids(view: MapRoomView) -> Array[AABB]:
 	var kept: Array = view.get_meta(META, [])
 	if kept.size() == 2 and str(kept[0]) == view.id:
@@ -73,7 +72,7 @@ static func solids(view: MapRoomView) -> Array[AABB]:
 				if pose is Transform3D:
 					keep(boxes, batch.global_transform * (pose as Transform3D) * size)
 		elif shape is MeshInstance3D and (shape as MeshInstance3D).mesh != null:
-			keep(boxes, shape.global_transform * (shape as MeshInstance3D).get_aabb())
+			keep(boxes, TreeStand.solid_of(shape, shape.global_transform * (shape as MeshInstance3D).get_aabb()))
 	view.set_meta(META, [view.id, boxes])
 	return boxes
 

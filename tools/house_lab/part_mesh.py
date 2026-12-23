@@ -36,7 +36,7 @@ def read(path: Path) -> list[dict]:
         surfaces.append({
             "surface": doc["materials"][primitive["material"]]["name"],
             "vertices": values(held_by["POSITION"]), "normals": values(held_by["NORMAL"]), "coords": values(held_by["TEXCOORD_0"]),
-            "tones": values(held_by["COLOR_0"]), "triangles": values(primitive["indices"]).reshape(-1, 3).astype(int),
+            "tones": values(held_by["COLOR_0"]) if "COLOR_0" in held_by else None, "triangles": values(primitive["indices"]).reshape(-1, 3).astype(int),
         })
     return surfaces
 

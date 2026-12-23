@@ -24,6 +24,7 @@ var markers: Array[Dictionary] = []
 var mob_marks: Dictionary[String, PackedStringArray] = {}
 const MARK_REACH: float = 3.5
 var layout: MapLayout
+var land_inputs: LandInputsFile = null
 var discovery: RefCounted = null
 var discovery_lock := Mutex.new()
 var maze: RefCounted = null
@@ -83,8 +84,26 @@ func derived_set(table: StringName, key: Variant, value: Variant) -> void:
 func mapped(id: String) -> bool:
 	return rooms.has(id) and (discovery == null or discovery.mapped(id))
 
+func placed(id: String) -> bool:
+	return rooms.has(id) and not deathtrap(id)
+
 func drawn(id: String) -> bool:
 	return rooms.has(id) and (discovery == null or discovery.drawn(id)) and not deathtrap(id)
+
+func discovering() -> bool:
+	return discovery != null and discovery.discovering()
+
+func side_concealed(row: Dictionary) -> bool:
+	return discovery != null and discovery.side_concealed(row)
+
+func houses_standing() -> Dictionary:
+	return discovery.houses_standing(self) if discovery != null else {}
+
+func house_known(house: Array) -> bool:
+	return house.all(drawn) and (discovery == null or not discovery.house_parted(self, house))
+
+func house_shut(house: Array) -> bool:
+	return discovery != null and discovery.house_shut(self, house)
 
 func deathtrap(id: String) -> bool:
 	return "DEATHTRAP" in ((rooms.get(id, {}) as Dictionary).get("fields", {}) as Dictionary).get("loadflag", [])

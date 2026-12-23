@@ -1,4 +1,4 @@
-"""The rule of the verify's check `way_records` (step 10) on a way down linked to the way up under it, on made-up records."""
+"""The rule of the verify's check `way_records` (step 8y) on a way down linked to the way up under it, on made-up records."""
 import os
 import sys
 import unittest

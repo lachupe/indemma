@@ -61,7 +61,7 @@ def plot_of(front, plates):
 
 
 def _records(path=PIECES):
-    return keyed_table.load(path)
+    return keyed_table.load(path)["pieces"]
 
 
 def facts_of(piece="", model_path="", recs=None):

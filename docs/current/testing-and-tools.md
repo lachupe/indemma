@@ -15,7 +15,7 @@ measuring tools: captures, probes, the map report and the audits. Code structure
 | Check an edit | `tools/quick_gate.sh` | File checks, direct Python tests and focused Godot checks while working. Before handover run it once with `--landing`. Use `--add-test=NAME` to extend it. |
 | Exercise one behaviour | `tests/run_all.sh NAME_smoke test_example.py` | Just the named scripts or modules. A named Python run cannot supply a cached pass or a duration for the aggregate suite. |
 | Catch bad inputs before a package bake | `tools/preflight.sh` after sync, applied specs and found refresh | Committed inputs, map binding, input guards, applied specs and the side probe where available. Inspect the probe log for a skip. |
-| Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Step 7y checks the finished land and stops the bake there, step 10 the rest (both `bake/tools/verify.py`) on the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
+| Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Steps 3y (edges), 7y (land), 7sy (sides), 7ky (caves) and 8y (ways and layout) check what is finished and stop the bake there, step 10 the rest (all `bake/tools/verify.py`) on the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
 | Exercise the broad suites | `tests/run_all.sh --tier=fast` or `--tier=map` | Fast includes the regular Python suite, which can read the world. Map exercises real loading, traversal, geometry and drawing. The full verifier is a separate overnight or requested run. |
 | Measure performance | `tools/perf_quick.sh`, `tools/perf_tour.sh` | Compare the same route, build and machine. A smoke should fail for wrong work, lost state or leaked resources. Use idle timing warnings for noisy wall time. |
 | Check expensive or special cases | Explicit nightly, capture or live tier | Extended sampling and stress, a real renderer, or a connected session. Check machine and user permissions first. |
@@ -401,7 +401,8 @@ requested, and is named as off-screen in the report.
 - `#wait` and `#shot` read tools/lib/capture_events.gd, never a clock: `settled` is every part at once: the body in
   the room asked for; the window building nothing (`MapWindow.building()`: settled, the surround, the distant map, the
   window's hooks), no plan, view or mob body waiting; no kit read, barrier or land bake pending; the shader warm-up
-  through; the camera, the words over the world, the exit lines' strength and the land's cut at rest; one laid-out
+  through, FeatureWarm idle and no Graphics choice held at its old word (`features_idle()`, named in the reply's `busy` as
+  `feature_warm` and `held`); the camera, the words over the world, the exit lines' strength and the land's cut at rest; one laid-out
   frame of the interface.
 - Repeatable pictures (FEAT.381): every capture run passes `--fixed-fps 30` (the three scripts above do; CAPTURE_FPS
   changes it). Under it the console pins the clock at each `#shot`:
@@ -446,7 +447,7 @@ doc text.
 ## Project audit and task index
 
 - `python3 tools/project_audit.py [--json] [--top=N]` is read-only. It reports tracked line counts, whole-file
-  duplicates, effective smoke tiers, and local Markdown links whose target is missing (`docs/history/` is skipped).
+  duplicates, effective smoke tiers, and local Markdown links whose target is missing (`docs/history/` and the ticket records in `docs/tasks/` are skipped: tickets change all day on the ledger branch, so no audit check reads them).
   `python3 -m unittest tests.test_project_audit` keeps the docs' links valid.
 - `python3 tools/task_index.py list|show ID|new --kind=K --title=T|rebuild|check`: task records live in
   `docs/tasks/backlog/`. After editing one, run `rebuild` to regenerate `TODO.md` and the indexes.

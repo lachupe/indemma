@@ -9,11 +9,9 @@ PART = "#"
 
 
 def parted(path):
-    """(file, selector) of a part of a keyed table read in parts (bake/shared/keyed_table.py, `<file>#<selector>`), None for a whole file."""
+    """(file, selector) of a part of a table file read in parts (bake/shared/keyed_table.py, `<file>#<selector>`), None for a whole file."""
     file, mark, selector = str(path).rpartition(PART)
-    if not mark or os.sep in selector or not file.endswith(".json"):
-        return None
-    return file, selector
+    return (file, selector) if mark and file.endswith(".json") else None
 
 
 def file_sha(path, viewed=False):

@@ -13,17 +13,29 @@ var floor_mesh: ArrayMesh = null
 var segment := Transform3D.IDENTITY
 var piece: Dictionary = {}
 
-static func of_room(map: MapCatalogue, overlay: MapOverlay, room: String, steps: Array[Dictionary], floor: ArrayMesh) -> FaceInput:
+static func of_room(map: MapCatalogue, overlay: MapOverlay, room: String, steps: Array[Dictionary], tile_floor: ArrayMesh) -> FaceInput:
 	var made := FaceInput.new()
 	made.id = room
 	made.catalogue = map
 	made.side_steps = steps
-	made.ground_facts = RoomFloor.of(map, overlay, room, DiscoveryPolicy.of(map)).facts
+	var knowledge: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	var ground: RoomFloor = RoomFloor.of(map, overlay, room, knowledge)
+	made.ground_facts = ground.facts
 	var shells: TileStore = TileStore.of(map)
 	made.field = CaveRoomField.in_shell(shells, room) if shells != null and shells.owns(room) else null
-	made.floor_mesh = floor
+	if ground.laid and not BakedRooms.flag(map, room, "aloft"):
+		made.floor_mesh = tile_floor if RoomTiles.ground_row(map, room, overlay, knowledge) >= 0 else grid_of(ground.produce())
 	made.segment = RoomGroundFrame.whole_ground(map.layout.ground.relief_scale(room))
 	return made
+
+static func grid_of(sink: RoomSink) -> ArrayMesh:
+	var mesh: ArrayMesh = null
+	for batch: Dictionary in sink.of_part(RoomSink.GROUND):
+		if bool((batch["record"] as Dictionary).get("relief", false)):
+			GroundProducer.complete(batch)
+			mesh = ArrayMesh.new()
+			RoomRelief.keep_grid(mesh, batch["arrays"])
+	return mesh
 
 func floor_at(local: Vector3) -> float:
 	var at: Vector3 = segment * local

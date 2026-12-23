@@ -6,7 +6,7 @@ from bake.shared import piece_runner
 from bake.shared.data_sums import parted
 from bake.edges import step as edges
 from bake.edges import edge_pieces
-from bake.edges import accents, checks, exits, frames, houses, kit_face, portals, records, runs, way_sides
+from bake.edges import accents, checks, exits, frames, houses, kit_face, plots, portals, records, runs, way_sides
 from bake.room_rules.room_facts import presentation as p, reads
 from bake.room_rules.room_facts.catalogue import STREET
 from bake.room_rules.room_facts.layout import SPACE, WORLD
@@ -335,6 +335,8 @@ def sums(step, held, pieces, kit_table):
            (edge_pieces.TABLE, "kit_table"): kit_table,
            (edge_pieces.TABLE, "unplaced"): exits.unplaced_joined({rid: found["unplaced"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "houses"): stood,
+           (edge_pieces.TABLE, "plots"): plots.built(plots.table(houses.plots(parts), {key: value for (kind, key), value in pieces.items() if kind == FRAME},
+                                                                 [value for (kind, _key), value in sorted(pieces.items(), key=lambda at: at[0]) if kind == "side_row"])),
            (edge_pieces.TABLE, "models_inside"): houses.models_inside(parts, standing),
            (edge_pieces.TABLE, "shells"): houses.shells({rid: found["shell"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "meta"): {"schema": edge_pieces.SCHEMA, "rooms": len(c.rooms), "sides_schema": way_sides.SCHEMA}}

@@ -3,15 +3,20 @@
 
     python3 tools/plant_levels.py FULL.glb LEVEL1.glb [LEVEL2.glb ...] --to=assets/props/tevy-shrubs/Tevy_Bilberry_Bush
 
-Writes <to>.glb, <to>_LOD1.glb, <to>_LOD2.glb ... The game draws every level of a mesh with the full model's materials
+Writes <to>.glb, <to>_LOD1.glb, <to>_LOD2.glb ... and the full model's pictures as <to>_<picture name>.png or .jpg, the files
+Godot draws: it writes them itself only at a model's first import (tools/texture_imports.py drops what makes it do so again).
+A picture's .import file stays as it is. The game draws every level of a mesh with the full model's materials
 (NatureMeshes.with_lod_blocks), so here
 
 - a level's material takes the name of the full model's it stands for,
 - a level whose sheet shows another picture (a far card's) gets a place beside the full model's sheet, and its UVs move there,
 - a level file holds no pictures,
-- two-sided cards made for a one-sided material move apart by SIDE_GAP of the model's size, so the side the viewer sees covers the other.
+- two-sided cards made for a one-sided material move apart by SIDE_GAP of the model's size, so the side the viewer sees covers the other,
+- a level's solid parts (every alphaMode but MASK) are closed or have a back: the game draws those with back faces left out, whatever
+  the file's doubleSided says (Palette.shade()).
 
-It refuses what one material cannot draw. Then: import, tools/model_stand_ins.gd, tools/store.sh push --only=props.
+It refuses what one material cannot draw. The full model is written again too: pack a model that is installed already into a
+scratch folder and copy its levels only. Then: import, tools/model_stand_ins.gd, tools/store.sh push --only=props.
 """
 import argparse
 import io
@@ -29,10 +34,16 @@ SAMPLE = 32
 GUTTER = 8
 SIDE_GAP = 0.01
 UV_SLACK = 1e-3
+VIEW_LIFTS = (4, 40)
+VIEW_TURNS = 8
+VIEW_CELLS = 160
+LEAST_FACING = 0.97
 LEVEL_SUFFIX = re.compile(r"(_lod\d+|_far|_\d+)$")
 TYPES = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 SHEETS = ("color", "normal")
+PICTURE_SUFFIXES = {"image/png": ".png", "image/jpeg": ".jpg"}
+PICTURE_NAME = re.compile(r"[^./\\:]+")
 OTHER_SHEETS = ("occlusionTexture", "emissiveTexture")
 
 
@@ -99,6 +110,16 @@ class Model:
         picture.save(out, format="PNG")
         self.pictures[source] = out.getvalue()
         self.doc["images"][source].update({"name": name, "mimeType": "image/png"})
+
+    def picture_files(self):
+        images = self.doc.get("images", [])
+        names = [image.get("name", "") for image in images]
+        if len(set(names)) != len(names) or not all(PICTURE_NAME.fullmatch(name) for name in names):
+            raise Refused("its pictures need a name each, without a dot (Godot drops what follows it), slash or colon: %s" % names)
+        kinds = [image.get("mimeType") for image in images]
+        if any(kind not in PICTURE_SUFFIXES for kind in kinds):
+            raise Refused("its pictures must say that they are PNG or JPEG: %s" % kinds)
+        return {name + PICTURE_SUFFIXES[kind]: self.image_bytes(index) for index, (name, kind) in enumerate(zip(names, kinds, strict=True))}
 
     def drop_pictures(self):
         for material in self.doc["materials"]:
@@ -274,6 +295,54 @@ def part_sides(level, material):
         level.write(index, points + out * SIDE_GAP * (points.max(0) - points.min(0)).max())
 
 
+def solid_triangles(model):
+    found = [np.empty((0, 3, 3))]
+    for primitive in model.primitives():
+        if model.doc["materials"][primitive["material"]].get("alphaMode", "OPAQUE") != "MASK":
+            points = model.read(primitive["attributes"]["POSITION"]).astype(np.float64)
+            found.append(points[model.read(primitive["indices"]).reshape(-1, 3).astype(np.int64)])
+    return np.concatenate(found)
+
+
+def drawn_cells(triangles, lift, turn):
+    a, e = np.radians(turn), np.radians(lift)
+    right = np.array([np.cos(a), 0.0, -np.sin(a)])
+    up = np.array([-np.sin(a) * np.sin(e), np.cos(e), -np.cos(a) * np.sin(e)])
+    flat = np.stack([triangles @ right, triangles @ up], 2)
+    low = flat.min((0, 1))
+    flat = (flat - low) / max((flat.max((0, 1)) - low).max(), 1e-9) * VIEW_CELLS
+    towards, both = np.zeros((2, VIEW_CELLS, VIEW_CELLS), bool)
+    for corners in flat:
+        first = np.maximum(np.ceil(corners.min(0) - 0.5).astype(int), 0)
+        last = np.minimum(np.floor(corners.max(0) - 0.5).astype(int), VIEW_CELLS - 1)
+        (ax, ay), (bx, by), (cx, cy) = corners.tolist()
+        facing = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+        if (last < first).any() or abs(facing) < 1e-9:
+            continue
+        x = np.arange(first[0], last[0] + 1) + 0.5
+        y = (np.arange(first[1], last[1] + 1) + 0.5)[:, None]
+        one = ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / facing
+        two = ((cx - bx) * (y - by) - (cy - by) * (x - bx)) / facing
+        inside = (one >= 0) & (two >= 0) & (one + two <= 1)
+        where = slice(first[1], last[1] + 1), slice(first[0], last[0] + 1)
+        both[where] |= inside
+        if facing > 0:
+            towards[where] |= inside
+    return towards, both
+
+
+def least_facing(model):
+    triangles = solid_triangles(model)
+    if not len(triangles):
+        return 1.0
+    shares = []
+    for lift in VIEW_LIFTS:
+        for number in range(VIEW_TURNS):
+            towards, both = drawn_cells(triangles, lift, number * 360.0 / VIEW_TURNS)
+            shares.append(towards.sum() / max(both.sum(), 1))
+    return float(min(shares))
+
+
 def pack(files):
     models = [Model(data) for data in files]
     full, levels = models[0], models[1:]
@@ -288,7 +357,17 @@ def pack(files):
         for own, theirs in matched.items():
             level.doc["materials"][own]["name"] = full.doc["materials"][theirs]["name"]
         level.drop_pictures()
+        share = least_facing(level)
+        if share < LEAST_FACING:
+            raise Refused("a level keeps %.0f %% of its outline when back faces are left out, as the game draws a solid material: "
+                          "give its sheets a back" % (share * 100))
     return [model.packed() for model in models]
+
+
+def replace_file(path, data):
+    with open(path + ".new", "wb") as file:
+        file.write(data)
+    os.replace(path + ".new", path)
 
 
 def main(argv=None):
@@ -304,15 +383,17 @@ def main(argv=None):
             sources.append(file.read())
     try:
         made = pack(sources)
+        pictures = Model(made[0]).picture_files()
     except Refused as why:
         print("plant_levels: %s: %s" % (given.to, why), file=sys.stderr)
         return 1
     for number, data in enumerate(made):
         path = given.to + ("_LOD%d.glb" % number if number else ".glb")
-        with open(path + ".new", "wb") as file:
-            file.write(data)
-        os.replace(path + ".new", path)
+        replace_file(path, data)
         print("%s %d bytes (from %d)" % (path, len(data), len(sources[number])))
+    for name, data in pictures.items():
+        replace_file("%s_%s" % (given.to, name), data)
+        print("%s_%s %d bytes" % (given.to, name, len(data)))
     return 0
 
 

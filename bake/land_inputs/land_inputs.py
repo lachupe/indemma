@@ -343,7 +343,7 @@ def build(inputs, store=None, say=print):
         solved = {t: inputs.solve(t) for t in todo}
         say("  land inputs (pieces, %s): %s" % (STEP, tile_pieces.summary(record, {names[t] for t in todo}, [t for t in tiles if t not in solved])))
         outcomes = {names[t]: zlib.compress(solved[t], 6) for t in todo}
-        outcomes.update({names[t]: None if record.source == STEP else kept[names[t]] for t in tiles if t not in solved})
+        outcomes.update({names[t]: None for t in tiles if t not in solved})
         record.finish(outcomes)
         pieces = {t: solved[t] if t in solved else zlib.decompress(kept[names[t]]) for t in tiles}
     finally:

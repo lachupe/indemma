@@ -566,7 +566,7 @@ static func lamp_built() -> void:
 func _skies() -> Array:
 	var key: Array = [informed(), hours["daylight"], hours["warmth"], hours["moon"], mix["cloud"], mix["rain"],
 		mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"], lantern_need(), sky, gloom, first_person,
-		in_instance, looking_out, mouth, over_void]
+		in_instance, looking_out, outside_seen, mouth, over_void]
 	if key != _skies_key or _skies_made.is_empty():
 		var open_now: Dictionary = outdoor()
 		_skies_key = key
@@ -769,8 +769,7 @@ func warm_piece(next: Array) -> void:
 	batch.instance_count = 2
 	batch.set_instance_transform(0, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.5)))
 	batch.set_instance_transform(1, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, 0.5)))
-	var many := MultiMeshInstance3D.new()
-	many.multimesh = batch
+	var many: MultiMeshInstance3D = DrawReach.batch(batch, 1.0)
 	many.material_override = next[0]
 	many.position = WARM_AT + Vector3(x, 0.0, z)
 	if rock:

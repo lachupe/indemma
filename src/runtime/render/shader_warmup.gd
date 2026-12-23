@@ -1091,7 +1091,7 @@ func _make_view() -> void:
 	_building = true
 	_view = SubViewport.new()
 	_view.name = "WarmView"
-	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128))
+	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128), _view.scaling_3d_scale)
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var camera := Camera3D.new()
@@ -1147,9 +1147,11 @@ func holding_load() -> bool:
 ## The view is being opened (the frame that builds the window's first rooms): on a cold start the root's 3D goes off
 ## until they are compiled (see the header), or with Hold.HIDDEN its camera sees nothing of them; with Hold.NONE, and
 ## after the plain pass, it opens as after a warm one. `viewport` is the root's.
-func view_opening(viewport: Viewport) -> void:
+func view_opening(viewport: Viewport, device: bool = RenderingServer.get_rendering_device() != null) -> void:
 	report_shader("view_open", "stage=%s cold=%s" % [Stage.keys()[stage], cold])
 	_view_opened = true
+	if not begun and stage == Stage.OFF and device:
+		play.start()
 	if stage != Stage.AWAIT_VIEW:
 		return
 	if cold and not let_in_pressed and viewport != null and hold != Hold.NONE and pass_mode == Pass.BACKGROUND:

@@ -254,6 +254,21 @@ func check_leaves() -> void:
 	check(warnings.said.is_empty(), "A pair that fits is hung without a warning: %s" % [warnings.said])
 
 	unhang(way)
+	var bronze: Array = [0.5, 0.4, 0.3]
+	var tints: Array[Color] = []
+	for hung: Array in [[false, bronze], [true, bronze], [true, []], [false, []]]:
+		WayLid.hang_own_leaf(hall, surface, turn, hung[0], archway, elven, half, hung[1])
+		var worn: Array[MeshInstance3D] = leaves_of(way)
+		check(worn.size() == 2 and worn[0].material_override == worn[1].material_override, "both leaves of a pair wear one finish")
+		tints.append((worn[0].material_override as ShaderMaterial).get_shader_parameter("tint") if not worn.is_empty() else Color.BLACK)
+		unhang(way)
+	check(tints[0].is_equal_approx(Color(0.5, 0.4, 0.3)), "a leaf with a finish wears it: %s" % tints[0])
+	check(tints[1].is_equal_approx(tints[0]), "a secret door with a finish wears it as any door does, so it is not told by its colour: %s" % tints[1])
+	check(not tints[2].is_equal_approx(tints[0]) and not tints[2].is_equal_approx(tints[3]), "a secret door with none stays greyed: %s" % tints[2])
+	var told: Dictionary = {"kind": "kit", "model": {"kit": "elven", "finish": bronze}}
+	check(not TypedRead.dict(WayObject.unfinished(told), "model").has("finish") and TypedRead.dict(told, "model").has("finish"),
+		"a leaf that covers an unfound door shows no finish, and the way's own row keeps it")
+
 	var big := BoxMesh.new()
 	big.size = Vector3(3.0, 3.6, 0.8)
 	var too_big := WallKits.leaf_from({"file": "dwarven/door-leaf", "size": [3.0, 3.6, 0.8], "pair": false})
@@ -310,7 +325,7 @@ func check_furniture() -> void:
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
-	var chest: Dictionary = (PropNames.kinds()["chest"] as Dictionary)
+	var chest: Dictionary = PropNames.kind_row("chest")
 	var chest_men: float = float(((chest.get("pieces", [{}]) as Array)[0] as Dictionary).get("height", 0.75))
 	var chest_dwarf: float = float((chest.get("appearances", {}).get("dwarven", {}) as Dictionary).get("height", chest_men * 0.735))
 	var heights: Dictionary = {"table": [0.85, 0.62], "chair": [0.95, 0.7], "chest": [chest_men, chest_dwarf], "bench": [0.9, 0.66]}
@@ -349,5 +364,5 @@ func check_furniture() -> void:
 	check(beds.size() == 2 and absf(beds[1] / beds[0] - 0.735) < 0.01, "The dwarven bed is the bed at 0.735 of its length: %s" % [beds])
 	var found: int = 0
 	for kind: String in heights:
-		found += int((PropNames.kinds()[kind] as Dictionary).get("appearances", {}).has("dwarven"))
-	check(found == 4 and (PropNames.kinds()["bed"] as Dictionary).get("appearances", {}).has("dwarven"), "The five kinds have a dwarven appearance")
+		found += int(PropNames.kind_row(kind).get("appearances", {}).has("dwarven"))
+	check(found == 4 and PropNames.kind_row("bed").get("appearances", {}).has("dwarven"), "The five kinds have a dwarven appearance")

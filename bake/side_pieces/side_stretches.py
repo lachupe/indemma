@@ -23,6 +23,7 @@ room's side.
 from __future__ import annotations
 
 from bake.coarse_plan import plan_world as pw
+from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL
 
 EPS = 1e-6
@@ -270,15 +271,16 @@ def merged(spans):
     return out
 
 
-def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, first=lambda key: (), outside=frozenset(), joined=None):
+def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, first=lambda key, a, b: (), outside=frozenset(), joined=None, own=lambda key, a, b: False):
     """{key: [(lo, hi, owner)]}: the spans of each key's line (lattice units along it) another key owns, and that owner (the one answer to
     "who owns this stretch": FIX.793 r8b, Fable's review; spans_of(), owner_of() and outside_of() are its views), decided BEFORE anything is laid (FIX.793
     S4b; Fable's review 2026-12-03: owners asked before laying, each layer lays only the stretches it owns, owners() on the laid pieces the
     assert). `recs` {key: the side record the stage will lay}; `built(rec)`: whether the record lays a built line (plan_rank());
     `spared` {key: [(lo, hi)]} the spans of its line a key has no reason to lay (a plot model's or a mouth's: side_pieces.run()'s `taken`,
     `trimmed`, in lattice units): it owns nothing there. Only keys with an edge in `by_key` and a line take part; `together(e1, e2)` as
-    owners()'s. `first(key)`: the precedence before plan_rank() (side_pieces.owners_before(): a miniature or instance behind, ADR 0234; then
-    the ring where it is the line's closure). side_pieces passes as `spared` the spans its candidate stones stand nothing on (bare()): a key
+    owners()'s. `first(key, a, b)`: the precedence on the stretch (a, b) before plan_rank() (side_pieces.owners_before(): a miniature or instance
+    behind, ADR 0505; the ring where it is the line's closure; a way with a leaf where it hangs, holds_way()). `own(key, a, b)`: among keys plan_rank() holds equal, whether the
+    wall on (a, b) is the key's own (side_pieces.own_wall()); the lower key only after it. side_pieces passes as `spared` the spans its candidate stones stand nothing on (bare()): a key
     owns nothing where it would lay nothing.
     `outside`: the keys whose stretch a drawer outside this pass closes (a way-in or building model, an instance's icon, a gem: held for it
     before the pass, side_pieces.OUTSIDE_HELD; they lay no stone here): each owns its whole stretch before any key of the pass (the user's
@@ -306,7 +308,7 @@ def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, fi
             if len(laying) < 2:
                 continue
             kept = []
-            for k in sorted(laying, key=lambda k: (k in outside,) + tuple(first(k)) + plan_rank(by_key[k], rooms, recs[k], built), reverse=True):
+            for k in sorted(laying, key=lambda k: (k in outside,) + tuple(first(k, a, b)) + plan_rank(by_key[k], rooms, recs[k], built, own(k, a, b)), reverse=True):
                 owner = next((o for o in kept if together(by_key[k], by_key[o])), None)
                 if owner is not None:
                     ceded.setdefault(k, []).append((a, b, owner))
@@ -366,14 +368,14 @@ def bare(rooms, e, ps):
     return minus([(lo, hi)], got)
 
 
-def plan_rank(e, rooms, rec, built):
+def plan_rank(e, rooms, rec, built, own=False):
     """The owner order of a key before laying (higher first), rank()'s with no piece in it: a kit wall (its record), a room drawn smaller than
     its cell, a built line before a heap course (`built(rec)`: a kit or a course kind laid as a line, side_pieces.built()), a two-face edge,
-    then the lower key."""
+    the wall that is its room's own (`own`, plan()), then the lower key."""
     from bake.side_pieces import side_kits as sk
     shared = bool(e.get("a")) and bool(e.get("b"))
     scale = min([(rooms.get(r) or {}).get("scale", 1.0) for r in (e.get("a"), e.get("b")) if r] or [1.0])
-    return (rec.get("blocker") == sk.KIT, -scale, bool(built(rec)), shared, tuple(-ord(c) for c in e["key"]))
+    return (rec.get("blocker") == sk.KIT, -scale, bool(built(rec)), shared, bool(own), tuple(-ord(c) for c in e["key"]))
 
 
 class Lines:
@@ -405,6 +407,18 @@ class Lines:
 def lines_of(rooms, by_key, lines=None, joined=None):
     """`lines` when given (a caller's Lines of the same rooms, by_key and joined), else a fresh Lines."""
     return lines if lines is not None else Lines(rooms, by_key, joined)
+
+
+def way_place(rooms, e, way, run):
+    ln = line_of(rooms, e) if way else None
+    if ln is None:
+        return None
+    t, r = along(ln[0][0], _Pt(way["cx"], way["cy"])), (way["w"] / 2.0 + run) / CELL
+    return t - r, t + r
+
+
+def holds_way(place, a, b):
+    return place is not None and min(b, place[1]) - max(a, place[0]) > EPS
 
 
 def way_spans(rooms, by_key, ways, line, joined=None, lines=None):
@@ -540,14 +554,10 @@ def edges_of(by_key, pieces):
 
 def faces_of(key):
     """The faces [(room, side)] a side's key names ("a:north|b:south", a lone face "a:north|"), or None for any other key. One rule instead of
-    a list of pseudo-key prefixes: a pseudo side the run lays beside a real one ("dress:<key>:top", "steps:<key>", "ring:...", "lip:...",
-    "rest:...") names no face of its own, so it is no second key on its side's line (exits3's release bake, 2026-12-03: 90 T10 were sides
+    a list of pseudo-key prefixes: a pseudo side the run lays beside a real one ("dress:<key>:top", "steps:<key>", "ring:...", "lip:..."
+    or a rest) names no face of its own, so it is no second key on its side's line (exits3's release bake, 2026-12-03: 90 T10 were sides
     read against their own canyon dress and bank steps)."""
-    parts = [f for f in key.split("|") if f]
-    faces = [f.split(":") for f in parts]
-    if not faces or len(faces) > 2 or any(len(f) != 2 or not f[0] or f[1] not in pw.SIDES for f in faces):
-        return None
-    return faces
+    return None if side_key.is_rest(key) else side_key.sides_of(key) or None
 
 
 TWIN = "twin"
