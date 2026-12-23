@@ -139,3 +139,7 @@ The user's words (tools/accept.py, 2026-12-17-2231-4.json):
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.1255 covers it; this place is in its note of 2026-12-21.
+
+## Session 2026-12-23
+
+Already met in the data of 2026-12-23, not seen in a picture. 5621's south way has a kit wall with the arch in it (FIX.1255, landed 2026-12-19, after the 'Still where it wass' of 2026-12-17). The east arch that stood free in a strip (24d2ebd8d5) now sits in one full wall shared with 5620, whose words state that arch. No code or data change. Views: mapedit1438-south:5621:side:south, mapedit1438-east:5621:side:east, mapedit1438-top:5621:orbit:49:76:24, mapedit1438-eyes:5621:eyes:180
