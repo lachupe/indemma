@@ -56,3 +56,7 @@ The user tried Atlas on Auto: 'i tested it, but did not notice much effect, to b
 ## Nearby gets a light touch, 2026-12-23
 
 The acceptance line that Auto leaves Nearby untouched is replaced by the user's newer wish ('Distance where it starts to apply lower and effect stronger'): the blend runs from view size 250 to 800, so Nearby (340) gets about 17 %. Instances, first person and changing frames stay untouched. docs/plan/living-atlas.md still names 340 as plain and 460 to 1500; it follows when the user has accepted the look.
+
+## The user's decision 2026-12-23
+
+The user, 2026-12-23 about 21:17, in the Graphics session, after the before and after pictures: "3 i think so. it looked very vivid to me" (asked: calmer, less yellow open grass, and landing once its tests pass; built as vec3(0.98, 1.1, 0.66) in atlas_colour()).
