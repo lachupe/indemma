@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Review notes 2026-12-23 (REVIEW-GROUP.md)
+
+Independent review at 032b62bd6f: LAND AFTER a run of way_object_rows_smoke in the gate (map tier). NOT recorded as passed: not run (no Godot, no baked map). Weakness: the sampled loop (SAMPLE 200) may never reach the gate edge 3373:north|3855:south, and 'gate counted' is asserted nowhere; the expectation is computed from way.row, the input production draws from. structure_dial_smoke door_rule() guards portal_gate itself. Suggested: a rule-based, unsampled check over the gate_models keys. Source: checks/morning/REVIEW-FIXES.md.
