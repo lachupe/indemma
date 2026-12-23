@@ -4,8 +4,9 @@ The user, 2026-11-19 (FEAT.322's questions): the inner side of a wall walk gets 
 fit. The user, 2026-12-01 ("ok", to "May FEAT.322's bake step (outer side a waist-high crenellated run, inner side a knee-high kerb) be built now
 with the Last Bridge fort 5633/5634 as the trial?").
 
-  which rooms   a battlement room: its NAME names battlements, a rampart, a parapet, crenellations or a wall walk (NAME; the name, not a
-                sentence of its words, which as often look up at the wall: "the battlements above you"), it stands a storey or more over its
+  which rooms   a battlement room: its NAME names battlements, a rampart, a parapet, crenellations or a wall walk (NAME), or its words say
+                that you lean on one (LEAN; no other sentence of its words, which as often look up at the wall: "the battlements above you"),
+                it stands a storey or more over its
                 frame's ground (its frame row's storey > 0: a street called Rampart Road is no walk) and it is open to the sky (its frame row's
                 sky, KitFace.outdoors() on the edge, or a face the edge bake left unroofed).
   which side    a closed side of such a room (no way through it) faces IN where the strip of one cell beyond it holds a room of the same frame,
@@ -27,6 +28,7 @@ from bake.shared import grid, vocab
 
 RUN, KERB = "run", "kerb"
 NAME = re.compile(r"\bbattlements?\b|\bramparts?\b|\bparapets?\b|\bcrenel+ations?\b|\bwall[- ]walks?\b", re.I)
+LEAN = re.compile(r"\byou\s+lean\s+(?:on|against|over)\s+(?:the|a|this)\s+(?:battlements?|ramparts?|parapets?)\b", re.I)
 KERB_LOW = 0.5
 MOST = 1.8
 STOREY, SKY = 4, 8
@@ -54,7 +56,7 @@ def room_is(world, rid, outdoors=False, facts=None):
     `facts` its face's kit facts (an unroofed face is open)."""
     room = (world.get("rooms") or {}).get(rid)
     row = (world.get("frame_rows") or {}).get(rid)
-    if not room or row is None or len(row) <= SKY or int(row[STOREY]) <= 0 or not NAME.search(room.get("name") or ""):
+    if not room or row is None or len(row) <= SKY or int(row[STOREY]) <= 0 or not (NAME.search(room.get("name") or "") or LEAN.search(room.get("text") or "")):
         return False
     return row[SKY] == OPEN or bool(outdoors) or (facts is not None and not facts.get("roofed", True))
 
