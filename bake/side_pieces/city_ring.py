@@ -56,6 +56,7 @@ from bake.inputs.curtain_spec import WALL_KITS
 from bake.room_rules import wall_kits
 from bake.shared import grid, meet
 from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import model_floor
 from bake.side_pieces import side_kits as sk
 from bake.sockets import curtain_walls, gem_layout
 
@@ -772,6 +773,14 @@ def gate_parts(P, g, at, out, assembly, foot):
     return ps
 
 
+def gate_foot(assembly, foot, walked):
+    while True:
+        lowered = min([foot] + [model_floor.seated(part.file, foot + part.position[1], walked) - part.position[1] for part in assembly.parts])
+        if lowered >= foot - EPS:
+            return foot
+        foot = lowered
+
+
 def parts_apart(P, world, space, g, laid, assembly, room):
     for part, p in zip(assembly.parts, laid, strict=True):
         wide, _, deep = box_size(part.file)
@@ -1097,12 +1106,14 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                     sought = any(covered for _room, _side, covered in faces)
                     if sought:
                         hidden_spans.append(gaps[-1])
-                    own_foot = land_foot - float(ground.at(*([v] for v in rect_middle(P, room_rect(world, edge_room))))[0])
+                    own_level = float(ground.at(*([v] for v in rect_middle(P, room_rect(world, edge_room))))[0])
+                    seat = gate_foot(assembly, land_foot, town_level)
                     row = {"room": edge_room, "side": edge_side or "", "kind": seg["kind"], "why": "", "gate": True, "into": False, "ruined": False,
                            "roofed": False, "course": True, "ring_wall": ring_wall, "ring_kit": "",
                            "cut": {"width": assembly.width, "height": assembly.height, "shape": "open"},
-                           "cover_wall": gate_cover(space, assembly, ring_wall, e["key"], own_foot) if sought else None, "hung": hung_gate(assembly, own_foot)}
-                    gate_ps = gate_parts(P, run_geo, at, outward, assembly, land_foot)
+                           "cover_wall": gate_cover(space, assembly, ring_wall, e["key"], land_foot - own_level) if sought else None,
+                           "hung": hung_gate(assembly, seat - own_level)}
+                    gate_ps = gate_parts(P, run_geo, at, outward, assembly, seat)
                     parts_apart(P, world, space, run_geo, gate_ps, assembly, edge_room)
                     gates.append({"edge": e["key"], "row": row, "at": at, "pieces": gate_ps})
                     continue
@@ -1124,9 +1135,12 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                 if gate_model and gate_model.get("path"):
                     depth = float(gate_model["depth"])
                     X, Y = run_geo.xy(at, depth / 2.0)
-                    sk.PROPS[str(gate_model["path"])] = round(depth / max(sk.box(str(gate_model["path"]))[1][2] - sk.box(str(gate_model["path"]))[0][2], 0.01), 4)
-                    gate_ps.append(place(P, run_geo, str(gate_model["path"]), "kit_door", X, Y, outward, (wide, float(gate_model["height"]), depth), town_foot))
-                    opening_h, low = min(tall, float(gate_model["height"])), float(gate_model["height"])
+                    least, most = sk.box(str(gate_model["path"]))
+                    sk.PROPS[str(gate_model["path"])] = round(depth / max(most[2] - least[2], 0.01), 4)
+                    height = float(gate_model["height"])
+                    seat = model_floor.seated(str(gate_model["path"]), town_foot, town_level, height / max(most[1] - least[1], 0.01))
+                    gate_ps.append(place(P, run_geo, str(gate_model["path"]), "kit_door", X, Y, outward, (wide, height, depth), seat))
+                    opening_h, low = min(tall, height), height + seat - town_foot
                     if gate_model.get("opening"):
                         height = way_face_height(world, e, edge_room, edge_side)
                         opening_h = min(tall, height) if height > 0.0 else opening_h
@@ -1477,7 +1491,8 @@ def stand_tower(P, world, e, row, g, ways, ground):
     middle = -gate_tower.SEAT * row["out"]
     X, Y = g.xy(at, middle)
     lo, hi = sk.box(GATEHOUSE)
-    foot = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)], strict=True)))) - SINK
+    walked = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)], strict=True))))
+    foot = model_floor.seated(GATEHOUSE, walked - SINK, walked)
     out = (g.nx * row["out"], g.ny * row["out"])
     row["tower"] = (X, Y, g.dx, g.dy, *out)
     return place(P, g, GATEHOUSE, "kit_door", X, Y, out, [h - l for l, h in zip(lo, hi, strict=True)], foot)
@@ -1532,9 +1547,11 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
         if gate_model and gate_model.get("path"):
             X, Y = g.xy(at, off)
-            foot = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)], strict=True)))) - SINK * k
+            walked = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)], strict=True))))
+            tall = float(gate_model["height"]) * k
+            foot = model_floor.seated(str(gate_model["path"]), walked - SINK * k, walked, tall / sk.bounds(str(gate_model["path"]))[1])
             sk.PROPS[str(gate_model["path"])] = round(float(gate_model["depth"]) / max(sk.box(str(gate_model["path"]))[1][2] - sk.box(str(gate_model["path"]))[0][2], 0.01), 4)
-            pieces.append(place(P, g, str(gate_model["path"]), "kit_door", X, Y, out, (wide, float(gate_model["height"]) * k, float(gate_model["depth"])), foot))
+            pieces.append(place(P, g, str(gate_model["path"]), "kit_door", X, Y, out, (wide, tall, float(gate_model["depth"])), foot))
     others = stretches.merged([(lo if a <= 1e-6 else a, hi if b >= g.L - 1e-6 else b) for a, b in ceded])
 
     def course(p0, p1, facing, tag=""):

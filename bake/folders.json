@@ -1213,6 +1213,7 @@
     "bake.side_pieces.hold_proofs",
     "bake.side_pieces.kit_batches",
     "bake.side_pieces.leaf_frame",
+    "bake.side_pieces.model_floor",
     "bake.side_pieces.piece_footing",
     "bake.side_pieces.ruined_kits",
     "bake.side_pieces.shell_rock",
@@ -1257,6 +1258,7 @@
    ],
    "imports": {
     "bake.coarse_plan.plan_world": "the coarse plan's world: the side pieces stand on its cell grid, its stretches and corners, its decks and the words that say what a side is (one rule with the plan)",
+    "bake.edges.doorway_openings": "the table of what the doorway models measure (document): a model that brings its own floor is seated by that floor's measured heights",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.edges.edge_pieces": "the edges' interface (SCHEMA): the side pieces' small rooms read the edge table's pieces",
     "bake.land.face_line": "the face line's rule (toward, bounded, WANDER): a frame's land lays its faces by the land's one face-line rule",
@@ -1291,6 +1293,7 @@
      "data": [
       "data/props/gate_assembly.json",
       "data/props/way_shapes.json",
+      "data/doorway_openings.json",
       "data/props/aloft_tree.json"
      ]
     },
@@ -1303,6 +1306,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/doorway_openings.json",
       "data/props/aloft_tree.json"
      ]
     },
@@ -1315,6 +1319,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/doorway_openings.json",
       "data/props/aloft_tree.json"
      ]
     },
@@ -1327,6 +1332,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/doorway_openings.json",
       "data/props/aloft_tree.json"
      ]
     },
