@@ -134,6 +134,14 @@ Heap, peak and map stage, two runs each (`main1/measure*.log` with `rt_measure_o
 
 Terrain of every room: 31.6 / 30.3 ms before, 3.6 / 3.7 after (`map.var`). Every exit: 172.9 / 174.3 ms before asked by id, 49.5 / 50.8 after asked by number, so not the same question.
 
+### The two reds of ours, fixed in 5aac14c58d (2026-12-23)
+
+- local_spaces: `rooms_at` returned a new array at every call, so `layout.beside` allocated each time and no longer answered with the grid's own list, which the test asks. The table now keeps one read-only array a cell, as main's grid did. After it the only FAIL line is White Square's, also on main, with main's 7274 checks.
+- room_entrances: a race. The unchanged test failed 1 run in 3 on de3a8f09d9 plus the cell fix. `sync_spaces` built roots for far spaces without recording them in `_far_held`, so `follow_far` never released them. main has the same code; why main's one run did not meet it is not shown. After the fix 6 of 6 runs green.
+- Cost of the cell arrays, two runs each: heap 48.1 to 53.2 MB and peak 73.1 to 75.0 with `map.var` (map stage 263 / 221 ms), heap 49.9 to 54.9 MB from the seed's text (1568 / 1562 ms).
+- Green on the tree: scripts_compile, room_table, room_table_parts, presentation, room_entrances. Logs: `<storage>/perf/world-store-1221/perf168/fix1223/`.
+- Next: merge origin/main (497 commits ahead at de3a8f09d9's tip), Python tests, then hold the full round until Performance says.
+
 ## Handoff / resume
 
 Updated: 2026-12-22
