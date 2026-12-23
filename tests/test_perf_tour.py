@@ -7,6 +7,8 @@ agreeing in sign, a rerun between 1x and 2x noise, no matter under 1x.
 import contextlib
 import io
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -68,24 +70,37 @@ class PerfTourTable(unittest.TestCase):
             self.assertEqual(perf_tour.add(args), 1)
         self.assertFalse(os.path.exists(self.table))
 
-    def through_the_script(self, text: str, read_after_play: int) -> int:
-        log = os.path.join(self.dir.name, "godot.log")
-        tour = os.path.join(self.dir.name, "tour.txt")
+    def run_the_script(self, read_after_play: int) -> tuple[int, str]:
+        root = os.path.join(self.dir.name, "root")
+        tools = os.path.join(root, "tools")
+        os.makedirs(tools)
+        for name in ("perf_tour.sh", "perf_tour.py"):
+            shutil.copy(os.path.join(ROOT, "tools", name), tools)
+        log = os.path.join(root, "game.log")
         with open(log, "w") as file:
-            file.write("Godot Engine v4\n" + text + "MODELS_LATE late read_after_play=%d ready=true\nWARNING: noise\n" % read_after_play)
-        perf_tour.extract(SimpleNamespace(log=log, out=tour))
-        args = SimpleNamespace(run=tour, commit="c", machine="m", mode="gpu", preset="laptop", caches="warm",
-                               method="forward_plus", display="cage", table=self.table)
-        with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            return perf_tour.add(args)
+            file.write("Godot Engine v4\n" + run_text("late", [20.0])
+                       + "MODELS_LATE late read_after_play=%d ready=true\nWARNING: noise\n" % read_after_play)
+        stubs = {"job.sh": "exit 0", "game_renderer.sh": "echo mobile",
+                 "store_paths.py": "#!/usr/bin/env python3\nimport os, sys\nprint(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'store'))",
+                 "godot_slot.sh": 'cat "%s"' % log}
+        for name, body in stubs.items():
+            with open(os.path.join(tools, name), "w") as file:
+                file.write(body if body.startswith("#!") else "#!/bin/bash\n" + body + "\n")
+            os.chmod(os.path.join(tools, name), 0o755)
+        done = subprocess.run(["bash", os.path.join(tools, "perf_tour.sh"), "--mode=headless"], capture_output=True, text=True,
+                              timeout=60, stdin=subprocess.DEVNULL)
+        return done.returncode, os.path.join(root, "docs", "perf", "tour-results.md")
 
-    def test_a_late_model_read_in_the_log_is_refused_after_the_script_s_extract(self) -> None:
-        self.assertEqual(self.through_the_script(run_text("late", [20.0]), 2), 1)
-        self.assertFalse(os.path.exists(self.table))
+    def test_the_script_refuses_a_late_model_read(self) -> None:
+        code, table = self.run_the_script(2)
+        self.assertEqual(code, 1)
+        self.assertFalse(os.path.exists(table))
 
-    def test_no_late_model_read_in_the_log_is_kept_after_the_script_s_extract(self) -> None:
-        self.assertEqual(self.through_the_script(run_text("late", [20.0]), 0), 0)
-        self.assertTrue(os.path.exists(self.table))
+    def test_the_script_keeps_a_run_without_a_late_model_read(self) -> None:
+        code, table = self.run_the_script(0)
+        self.assertEqual(code, 0)
+        with open(table) as file:
+            self.assertEqual(sum(1 for line in file if line.startswith("| 20")), 2)
 
     def add_warm(self, label: str, warm: str, caches: str, method: str = "mobile") -> tuple[int, str]:
         path = os.path.join(self.dir.name, label + ".txt")
