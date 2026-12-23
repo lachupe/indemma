@@ -1,7 +1,7 @@
 ---
 id: "FIX.1389"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "A place word counts only in the pillars' own clause"
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "5dd9771682bd 2026-12-22"
 landed_work: "5dd9771682bd"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A place word counts only in the pillars' own clause"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["props_smoke"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "5dd9771682bd 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1389 — The place words of another noun put the pillars in the middle of the room
@@ -72,3 +72,14 @@ Blockers / unverified: see the proof levels under Cause
 ## Handoff 2026-12-22
 
 Built on fix/1389-pillar-place-words-1222 @ 5d55a34750, no bake input touched. The cause is proved, no longer only read: a Python port of read() over all rooms gives 2088 'centre' from the sun's clause; now it gives no place and the pillars stand at the quarter points. read() has no Python twin. Correction: 2088 has no hand row on main or found under its keys on the map-edit package branch, so none has to be removed. More than one room is touched: 21 rooms' things can draw differently (5 rooms of columns), listed and judged in <storage>/topics/stabilize-1221/plans3/FIX.1389.md. A fact row prop.arrangement is added. Not run: tests/props_smoke.gd (the made-up cases are in check_columns), the script itself in Godot, pictures of 2088, 17950 and 1637.
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: props_smoke
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
