@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "After a bake the picture elf-arch.png shows one look from corner to corner"}
 topic_plan: "self"
 fast_check: "tests/test_side_kits.py"
 deep_check: "bake of the side pieces, picture elf-arch.png"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/gatehouse-1574-1223"
+worktree: "mume3d-gatehouse-1574"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-gatehouse-1574", "branch": "fix/gatehouse-1574-1223", "started": "2026-12-23T17:07:34Z"}
 ---
 
 # FIX.1575 — Elven wall beside an arch (13338 south): outer panels plain and flat next to textured ones, a visible seam
