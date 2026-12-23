@@ -359,7 +359,8 @@ func check_killed_at_each_stage() -> void:
 		var next: Dictionary = StartLadder.settle("auto", seen(), path, record)
 		check(next["died"] and next["stage"] == stage and str(next["note"]).contains(StartLadder.STAGE_WORDS[stage]),
 			"the start after it names the stage: %s" % next["note"])
-		check(text() != before, "and comes up on other settings (%s)" % next["rung"])
+		check((text() == before) == (stage == StartLadder.WARM_PASS) and (next["rung"] == StartLadder.AGAIN) == (stage == StartLadder.WARM_PASS),
+			"and comes up on other settings, but once more on the same after the warm-up (%s)" % next["rung"])
 		check(not StartLadder.unfinished(record) and StartLadder.read(record)["last"]["stage"] == stage,
 			"the record is closed and keeps what it found")
 		if stage == StartLadder.RENDERER:
