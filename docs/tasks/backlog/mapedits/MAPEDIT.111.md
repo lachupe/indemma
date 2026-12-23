@@ -132,3 +132,7 @@ Waits on the user: whether to order a bridge model for 7013.
 ## Question for the user
 
 - Order a bridge model for 7013, whose archway only suggests a bridge? Recommended: yes.
+
+## Answer 2026-12-23
+
+The user, 2026-12-23: "about 4, room 7013 - yes, if needed. And remove the stupid archway in open, i thought we got rid of all of them". The gateway is FIX.1610 (24 such arches in the world). The bridge the words name is the room above, 7014 A Natural Bridge, already drawn as one mass of rock by the client's natural bridge build: no model is ordered now; look at the picture after the bake, order prop:bridge-natural-rock only if it reads badly.
