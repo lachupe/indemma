@@ -125,8 +125,6 @@ class Constants(unittest.TestCase):
         self.assertEqual(floor_tiles.MATERIALS["street_flags"]["base"], tuple(constant(stones, "STREET_FLAGS_SRGB")))
         self.assertEqual(floor_tiles.MATERIALS["setts"]["base"], tuple(constant(stones, "STREET_SETTS_SRGB")))
         self.assertEqual(floor_tiles.MATERIALS["flags"]["base"], tuple(constant(body, "FLAG_COLOUR")))
-        self.assertEqual(constant(body, "DWARVEN_BAND"), [4.8])
-        self.assertEqual(constant(body, "DWARVEN_GRAND_SLAB"), [1.6])
 
     def test_the_stone_sizes_and_depths_are_the_shaders(self):
         stones = read(STONES)
@@ -157,7 +155,7 @@ class Committed(unittest.TestCase):
             self.assertTrue(np.array_equal(np.asarray(floor_tiles.committed(rel)), built), "%s is stale: run python3 tools/floor_tiles.py" % rel)
 
     def test_the_table_and_imports_are_what_the_tool_writes(self):
-        self.assertEqual(json.loads(read(floor_tiles.TABLE)), floor_tiles.table(self.albedo))
+        self.assertEqual(json.loads(read(floor_tiles.TABLE)), floor_tiles.table(self.albedo, self.normals))
         rows = self.albedo.shape[0] // floor_tiles.TEXELS
         for rel in (floor_tiles.ALBEDO, floor_tiles.NORMALS):
             self.assertEqual(read(rel + ".import"), floor_tiles.import_text(rel, rows))
@@ -172,7 +170,7 @@ class Committed(unittest.TestCase):
                 self.assertLess(np.abs(tile - today).max(), 0.04)
 
     def test_every_material_line_names_a_layer_and_at_most_one_stain(self):
-        lines = floor_tiles.table(self.albedo)["materials"]
+        lines = floor_tiles.table(self.albedo, self.normals)["materials"]
         self.assertEqual(set(lines), set(floor_tiles.RAW))
         for name, entry in lines.items():
             with self.subTest(material=name):
@@ -181,6 +179,31 @@ class Committed(unittest.TestCase):
                 for key in ("base", "tint"):
                     self.assertEqual(set(entry[key]), {"ground", "colour"})
                     self.assertEqual(len(entry[key]["colour"]), 3)
+
+    def test_every_slot_kind_and_road_style_names_a_material_row(self):
+        table = json.loads(read("data/render/floor_tiles.json"))
+        for group in ("kinds", "road_styles"):
+            self.assertTrue(table[group])
+            for number, name in table[group].items():
+                self.assertIn(name, table["materials"], "%s %s" % (group, number))
+        self.assertEqual(sorted(table["road_styles"]), ["0", "1", "2", "3"])
+        for kind in ("0", "1", "2", "3", "4", "5"):
+            self.assertIn(kind, table["kinds"])
+
+    def test_the_mean_row_is_the_pictures_real_mean(self):
+        table = json.loads(read("data/render/floor_tiles.json"))
+        ground = np.array([0.32, 0.40, 0.23])
+        names = list(floor_tiles.MATERIALS)
+        for name, row in table["materials"].items():
+            index = names.index(next(k for k, v in table["layers"].items() if v["layer"] == row["layer"]))
+            look = floor_tiles.unpack(self.albedo, index, floor_tiles.TEXELS)[..., :3] / 255.0 * floor_tiles.LOOK_RANGE
+            mask = floor_tiles.unpack(self.normals, index, floor_tiles.TEXELS)[..., 2:3] / 255.0
+            base = ground * row["base"]["ground"] + np.array(row["base"]["colour"])
+            tint = ground * row["tint"]["ground"] + np.array(row["tint"]["colour"])
+            real = (base * (1.0 - mask) + tint * look).mean((0, 1))
+            share = np.array(row["mean"]["ground"])
+            held = ground * share + np.array(row["mean"]["colour"])
+            self.assertTrue(np.all(np.abs(real - held) < 0.5 / 255.0), "%s %s %s" % (name, real, held))
 
     def test_the_layers_are_in_range(self):
         for index, name in enumerate(floor_tiles.MATERIALS):

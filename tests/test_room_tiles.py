@@ -12,6 +12,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import recipe  # noqa: E402
 from bake.room_tiles import export, kinds, packed, produce  # noqa: E402
+from bake.rooms import room_floors  # noqa: E402
 from bake.shared import game_file, keyed_table  # noqa: E402
 from bake.shared.store import Store, Tx  # noqa: E402
 from bake.tiles import pack  # noqa: E402
@@ -354,6 +355,35 @@ class RoomTilesStore(unittest.TestCase):
             files["layout.var"] = "layout"
             moved = produce.proof(read, self.folder, CODE, DATA)
             self.assertNotEqual(after.partition(":")[0], moved.partition(":")[0])
+
+    def test_a_changed_floor_name_wakes_that_room_alone(self):
+        names = {"11": "planks", "12": "earth"}
+        self.assertEqual(room_floors.put(self.store, {"rooms": names})["changed"], 2)
+        with self.store.tx() as tx:
+            produce.finish(tx, produce.STEP, "key:rooms", tx.seq_now(), True)
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, "key:rooms"), (set(), "no input changed"))
+        self.assertEqual(room_floors.put(self.store, {"rooms": names})["changed"], 0)
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, "key:rooms")[0], set())
+        self.assertEqual(room_floors.put(self.store, {"rooms": dict(names, **{"12": "gravel"})})["changed"], 1)
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, "key:rooms")[0], {"12"})
+            self.assertEqual(tx.all(room_floors.KIND), {"11": "planks", "12": "gravel"})
+
+    def test_a_room_losing_its_floor_name_is_woken_and_the_name_is_removed(self):
+        room_floors.put(self.store, {"rooms": {"11": "planks", "12": "earth"}})
+        with self.store.tx() as tx:
+            produce.finish(tx, produce.STEP, "key:rooms", tx.seq_now(), True)
+        self.assertEqual(room_floors.put(self.store, {"rooms": {"11": "planks"}})["removed"], 1)
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, "key:rooms")[0], {"12"})
+            self.assertEqual(tx.all(room_floors.KIND), {"11": "planks"})
+
+    def test_the_floor_names_are_a_declared_store_read_and_a_kind_step_5_writes(self):
+        self.assertIn(room_floors.KIND, produce.INPUTS)
+        self.assertIn(("store", room_floors.KIND), recipe.ROOM_TILES_READS)
+        self.assertIn(room_floors.KIND, recipe.HANDED_KINDS)
 
     def test_encoded_room_without_a_queued_fact_requires_rebuild(self):
         with self.store.tx() as tx:

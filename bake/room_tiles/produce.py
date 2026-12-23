@@ -10,6 +10,7 @@ import time
 from contextlib import nullcontext
 
 from bake.room_tiles import kinds
+from bake.rooms import room_floors
 from bake.shared import code_ran, game_file, keyed_table, manifest, paths, reads, step_record
 from bake.shared.store import Store, canon, store_path
 
@@ -20,7 +21,8 @@ POLL_S = 1.0
 
 FACT = "room_fact"
 ROW = "room_encoded"
-INPUTS = (FACT, ROW, "room", "exit")
+FLOOR = room_floors.KIND
+INPUTS = (FACT, ROW, FLOOR, "room", "exit")
 
 
 def shape(fact):
@@ -67,6 +69,9 @@ def select(tx, step, key):
         return set(), "no input changed"
     rooms = set()
     for kind, token in changes:
+        if kind == FLOOR:
+            rooms.add(token)
+            continue
         if kind != FACT:
             return None, kind + " changed"
         fact = tx.get(FACT, token)
@@ -215,6 +220,9 @@ def run(world, map_path, shards, store, say=print):
         scope, reason = select(tx, STEP, signature)
         if scope is None:
             tx.forget([STEP])
+            floors = tx.all(FLOOR)
+        else:
+            floors = {room: tx.get(FLOOR, room) for room in scope if tx.get(FLOOR, room) is not None}
     say("room tiles: %s (%s)" % (reason, "global" if scope is None else "%d rooms" % len(scope)))
     if scope is not None and not scope:
         return 0
@@ -225,7 +233,7 @@ def run(world, map_path, shards, store, say=print):
         stamps = os.path.join(folder, "stamps.var")
         kept = kept_stamps(store, code, data, scope)
         with open(stamps, "wb") as handle:
-            handle.write(game_file.encode({"stamps": kept, "rooms": sorted(scope) if scope is not None else None}, native=True))
+            handle.write(game_file.encode({"stamps": kept, "rooms": sorted(scope) if scope is not None else None, "floors": floors}, native=True))
         parts_folder = os.path.join(folder, "parts")
         env = keyed_table.godot_env(parts_folder, dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world)))
         runs = []

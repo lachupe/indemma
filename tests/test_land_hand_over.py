@@ -1,3 +1,4 @@
+import json
 import os
 import pickle
 import sys
@@ -11,6 +12,7 @@ sys.path.insert(0, ROOT)
 from bake import recipe, world_bake  # noqa: E402
 from bake.inputs import hand_receipts  # noqa: E402
 from bake.land import side_ground  # noqa: E402
+from bake.rooms import room_floors  # noqa: E402
 from bake.shared import land_surface_pieces, world_io  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
@@ -64,6 +66,8 @@ class HandOver(unittest.TestCase):
             for name in set(recipe.LAND_FILES) | set(land_surface_pieces.LAND_FILES) | {"world.json", "world.var", "edges.json.gz", "sides.json", "corridors.bin"}:
                 with open(os.path.join(out, name), "wb") as handle:
                     handle.write(name.encode())
+            with open(os.path.join(out, room_floors.FILE), "w", encoding="utf-8") as handle:
+                json.dump({"rooms": {"1": "planks", "2": "earth"}}, handle)
             with open(dump, "wb") as handle:
                 pickle.dump({"mode": "release"}, handle)
             ctx = context("--tile-pieces", finished={"receipts": {"rows": []}})
@@ -79,6 +83,7 @@ class HandOver(unittest.TestCase):
             self.addCleanup(store.close)
             held = store.reader()
             self.assertEqual(side_ground.read(held), ({"1": {"floor": 2.0, "landform": "crown"}, "2": {"floor": 3.0, "hill": True}}, {"1|2": {"coarse": "wood"}}))
+            self.assertEqual(held.all(room_floors.KIND), {"1": "planks", "2": "earth"})
             self.assertEqual(constraint_pieces.inputs_of(held, "world"), {"mode": "release"})
             self.assertEqual(hand_receipts.book_of(held, "world"), {"rows": []})
             for name in (world_io.META, world_io.SURFACE):

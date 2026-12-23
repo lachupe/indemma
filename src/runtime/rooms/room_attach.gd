@@ -11,7 +11,6 @@ const FLOOR_NOISE_PARAM: StringName = &"fbm_tile"
 const WARM_FLOORS: Array[int] = [0, GroundKinds.TYPES["WATER"], GroundKinds.TYPES["UNDERWATER"]]
 
 const FLOOR_MAPS: StringName = &"room_floor_maps"
-const PICTURE_META: StringName = &"floor_picture"
 
 static func floor_sample(layer: int) -> Vector4:
 	var mean: Array = CoverCodecs.LAYER_TABLE[layer]
@@ -95,7 +94,7 @@ static func floor_shader(terrain_type: int, cut: bool = false) -> Shader:
 static func is_land_floor(shader: Shader) -> bool:
 	return shader == LAND_FLOOR or shader == LAND_CUT_FLOOR
 
-static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false, picture: Dictionary = {}) -> ShaderMaterial:
+static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false, picture: FloorPicture = null) -> ShaderMaterial:
 	var shader := floor_shader(int(params.get("terrain_type", 0)), params.get("land_sides", Vector4.ZERO) != Vector4.ZERO)
 	if not is_land_floor(shader):
 		var made := MaterialLibrary.of_shader(shader, params) as ShaderMaterial
@@ -108,14 +107,14 @@ static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: b
 			if yard and RenderPath.method() != "gl_compatibility":
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
 	var land := MaterialLibrary.of_shader(shader, FloorSlots.inputs_for(params, picture)) as ShaderMaterial
-	land.set_meta(PICTURE_META, picture)
+	land.set_meta(FloorSlots.FACTS_META, FloorSlots.facts_of(params))
+	if picture != null:
+		picture.attach(land)
 	return land
 
 static func set_land_fact(material: ShaderMaterial, inputs: Dictionary, name: String) -> void:
 	if StringName(name) in FloorSlots.FITTED:
-		var fitted: Dictionary = FloorSlots.fitted(inputs, TypedRead.dict_of(material.get_meta(PICTURE_META, {})))
-		for uniform: String in fitted:
-			material.set_shader_parameter(uniform, fitted[uniform])
+		FloorSlots.set_fact(material, StringName(name), inputs[name])
 	elif StringName(name) in FloorSlots.PASSED:
 		material.set_shader_parameter(name, inputs[name])
 
@@ -138,7 +137,7 @@ static func warm_drawn() -> Array[Dictionary]:
 			drawn.append({"piece": piece})
 	return drawn
 
-static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
+static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture: FloorPicture = null) -> void:
 	var ground_batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
 	if ground_batches.is_empty():
 		return
@@ -167,7 +166,7 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 	node.name = GROUND_NODE
 	node.transform = transform
 	node.mesh = mesh
-	node.material_override = ground_material(view.catalogue_of(), params, yard)
+	node.material_override = ground_material(view.catalogue_of(), params, yard, picture)
 	DrawReach.none(node)
 	for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
 		told.connect(view.floor_changed.emit)

@@ -6,7 +6,7 @@ const GROUND: String = "ground"
 const TREES: String = "trees."
 const PROPS: String = "props"
 
-static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary) -> Dictionary:
+static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary, floors: Dictionary) -> Dictionary:
 	knowledge.take()
 	var own: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, id)
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
@@ -38,20 +38,20 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 	var cell: Vector3i = layout.cell_of(id)
 	var made: Dictionary = {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
 		"asks": knowledge.take(), "overlay": own, "families": families}
-	var held: Dictionary = floor_numbers(catalogue, overlay, id, ground, ground_asks)
+	var held: Dictionary = floor_numbers(catalogue, overlay, id, ground, ground_asks, str(floors.get(id, "")))
 	if not held.is_empty():
 		made["numbers"] = held
 	return made
 
-static func floor_numbers(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor, ground_asks: Array) -> Dictionary:
-	var held: Dictionary = FloorNumbers.entry(ground)
+static func floor_numbers(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor, ground_asks: Array, floor_name: String) -> Dictionary:
+	var held: Dictionary = FloorNumbers.entry(ground, floor_name)
 	if held.is_empty():
 		return {}
 	held["asks"] = ground_asks
 	var others: Array = []
 	var told: Dictionary = {held["digest"]: true}
 	for ask: Array in ground_asks:
-		var other: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, id, FlippedKnowledge.of(ask)))
+		var other: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, id, FlippedKnowledge.of(ask)), floor_name)
 		if other.is_empty() or told.has(other["digest"]):
 			continue
 		told[other["digest"]] = true

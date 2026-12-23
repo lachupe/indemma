@@ -720,6 +720,7 @@ def hand_over(ctx):
     ways and the layout, the surface's inputs, world.json and surface.json for the paint, the cover and the sides, the story's receipt book, the
     ground and the coarse marks for step 7's side plan). The files another step writes leave the folder: the edge table and the side plan the land
     was laid by (step 7's), the corridors (7p's) and world.json with its twin (7c's)."""
+    from bake.rooms import room_floors
     from bake.shared import land_surface_pieces, world_io
     from bake.shared.store import Store
     from bake.surface import constraint_pieces
@@ -744,12 +745,14 @@ def hand_over(ctx):
         hand_receipts.put_book(store, book, stage)
         world_io.put_files(store, files, stage)
         ground = side_ground.put(store, ctx.side_ground, marks)
+        with open(os.path.join(out, room_floors.FILE), encoding="utf-8") as handle:
+            named = room_floors.put(store, json.load(handle))
     finally:
         store.close()
     for name in (world_io.META, godot_variant.twin_name(world_io.META)):
         os.remove(os.path.join(out, name))
-    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed)" % (
-        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(marks), ground["changed"]))
+    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed)" % (
+        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(marks), ground["changed"], named["changed"]))
     return 0
 
 

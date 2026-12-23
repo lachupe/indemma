@@ -13,7 +13,7 @@ const PARAMS: PackedStringArray = [
 	"course", "pool", "edge_kinds", "marsh", "quay_corners"]
 const ORDER: PackedStringArray = LEADING + PARAMS
 
-static func numbers_of_ground_record_before_dressing(room_floor: RoomFloor) -> Dictionary:
+static func numbers_as_drawn(room_floor: RoomFloor, floor_name: String) -> Dictionary:
 	var out: Dictionary = {}
 	if not room_floor.laid:
 		return out
@@ -25,9 +25,8 @@ static func numbers_of_ground_record_before_dressing(room_floor: RoomFloor) -> D
 	for name: String in PARAMS:
 		if params.has(name):
 			out[name] = params[name]
-	for name: String in RELIEF:
-		if inputs.has(name):
-			out[name] = inputs[name]
+	if params.has("terrain_type"):
+		out["terrain_type"] = RoomFloors.drawn_kind(int(params["terrain_type"]), floor_name)
 	return out
 
 static func canonical(held: Dictionary) -> PackedByteArray:
@@ -126,17 +125,32 @@ static func has_border(held: Dictionary) -> bool:
 	return false
 
 static func has_shore(held: Dictionary) -> bool:
+	if is_bottom(held):
+		return false
 	var edges: Vector4 = held.get("water_edges", Vector4.ZERO)
 	var sides: Vector4 = held.get("land_sides", Vector4.ZERO)
 	var cells: int = held.get("land_cells", 0)
 	return bool(held.get("water_near", false)) or bool(held.get("bank_lit", false)) or edges != Vector4.ZERO \
 		or sides != Vector4.ZERO or cells != 0
 
-static func has_water(held: Dictionary) -> bool:
-	return str(held["key"]) != GroundProducer.LAND
+static func is_bottom(held: Dictionary) -> bool:
+	return int(held.get("terrain_type", 0)) == GroundKinds.TYPES["UNDERWATER"]
 
-static func entry(room_floor: RoomFloor) -> Dictionary:
-	var held: Dictionary = numbers_of_ground_record_before_dressing(room_floor)
+static func has_water(held: Dictionary) -> bool:
+	return str(held["key"]) != GroundProducer.LAND and not is_bottom(held)
+
+static func stored(held: Dictionary) -> Dictionary:
+	var out: Dictionary = held.duplicate()
+	for name: String in out:
+		if typeof(out[name]) == TYPE_PACKED_VECTOR4_ARRAY:
+			var quads: PackedVector4Array = out[name]
+			out[name] = Array(quads)
+	return out
+
+static func entry(room_floor: RoomFloor, floor_name: String) -> Dictionary:
+	return entry_of(numbers_as_drawn(room_floor, floor_name))
+
+static func entry_of(held: Dictionary) -> Dictionary:
 	if not needs_picture(held):
 		return {}
-	return {"raw": var_to_bytes(held), "digest": digest(held)}
+	return {"raw": var_to_bytes(stored(held)), "digest": digest(held)}

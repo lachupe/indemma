@@ -264,7 +264,7 @@ func floor_facts(view: MapRoomView) -> Dictionary:
 	for name: String in ["course", "pool", "map_origin", "room_scale", "cell_blend", "world_grid", "rect_count", "cell_grounds",
 			"water_edges", "land_sides", "land_spanned", "land_spans", "land_round", "quay_corners", "land_cells", "water_near", "grid_shift"]:
 		check(inputs.get(name) == params.get(name), "%s: the floor's %s equals the record's" % [view.id, name])
-	if int(params.get("terrain_type", 0)) in RoomMaterials.KEEPS_ITS_WATER:
+	if int(params.get("terrain_type", 0)) in RoomFloors.KEEPS_ITS_WATER:
 		check(inputs.get("terrain_type") == params.get("terrain_type"), "%s: a water floor keeps its terrain type" % view.id)
 	for dressed: String in ["floor_kind", "culture_floor", "wall_grime_sides"]:
 		check(not params.has(dressed) or params[dressed] == view.floor_inputs.get(dressed), "%s: the record's own %s is not changed by dressing" % [view.id, dressed])
@@ -274,6 +274,8 @@ func floor_facts(view: MapRoomView) -> Dictionary:
 	check((material == null) == undrawn, "%s: the floor has a material exactly when it is drawn" % view.id)
 	if material != null:
 		for key: Variant in view.floor_inputs:
+			if RoomAttach.is_land_floor(material.shader) and not StringName(str(key)) in FloorSlots.PASSED:
+				continue
 			check(material.get_shader_parameter(StringName(str(key))) == view.floor_inputs[key], "%s: the material's %s equals the floor's facts" % [view.id, key])
 	return record
 
@@ -341,7 +343,7 @@ func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, she
 	for held: String in ["pool", "deck"]:
 		if view.has_meta(held):
 			probe.set_meta(held, view.get_meta(held))
-	var water: bool = int(params.get("terrain_type", 0)) in RoomMaterials.KEEPS_ITS_WATER
+	var water: bool = int(params.get("terrain_type", 0)) in RoomFloors.KEEPS_ITS_WATER
 	var scale: float = view.ground_facts.relief_scale
 	var compared := Vector2i.ZERO
 	for local: Vector2 in [Vector2.ZERO, Vector2(4.0, 4.0), Vector2(-4.0, 4.0), Vector2(4.0, -4.0), Vector2(-4.0, -4.0), Vector2(0.0, 6.0)]:
