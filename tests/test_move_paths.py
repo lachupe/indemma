@@ -1,5 +1,6 @@
 """ARCH.22b: tools/move_paths.py on a throwaway git repo (never the real tree)."""
 # reads: world
+import json
 import os
 import subprocess
 import sys
@@ -79,6 +80,31 @@ class Mover(unittest.TestCase):
         text = f'preload("res://{OLD}")\n'
         Path(self.root, "src/world/new.gd").write_text(text)
         self.assertEqual(move_paths.branch_files(self.root), {"src/world/user.gd", "src/world/new.gd"})
+
+    def test_a_new_move_repoints_older_entries_to_its_final_path(self):
+        mid, final = NEW, "src/runtime/map/thing.gd"
+        self.assertEqual(move_paths.flatten({OLD: mid, mid: final}), {OLD: final, mid: final})
+        self.assertEqual(move_paths.flatten({OLD: mid}), {OLD: mid})
+        move_paths.apply(self.root, {OLD: mid, mid: final})
+        self.assertTrue(Path(self.root, final).is_file())
+        self.assertIn(f'preload("res://{final}")', Path(self.root, "src/world/user.gd").read_text())
+
+    def test_main_writes_the_repointed_map(self):
+        mid, final = NEW, "src/runtime/map/thing.gd"
+        Path(self.root, mid).parent.mkdir(parents=True, exist_ok=True)
+        os.replace(Path(self.root, OLD), Path(self.root, mid))
+        os.replace(Path(self.root, OLD + ".uid"), Path(self.root, mid + ".uid"))
+        git(self.root, "add", "-A")
+        mapping = Path(self.root, "tools/moved_paths.json")
+        mapping.parent.mkdir(parents=True)
+        mapping.write_text(json.dumps({OLD: mid, mid: final}) + "\n")
+        move_paths.main(["--map", str(mapping), "--root", self.root, "--all"])
+        self.assertEqual(json.loads(mapping.read_text()), {OLD: final, mid: final})
+        self.assertTrue(Path(self.root, final).is_file())
+
+    def test_no_value_in_the_real_map_is_also_a_key(self):
+        mapping = json.loads((ROOT / "tools" / "moved_paths.json").read_text())
+        self.assertEqual(sorted(value for value in mapping.values() if value in mapping), [])
 
 
 if __name__ == "__main__":
