@@ -1,13 +1,18 @@
 ---
 id: "MAPEDIT.1243"
 kind: "mapedit"
-status: "blocked"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "f103ec0a424679bad3811bc9ea748261"
 requested_at: "2026-11-26T21:50:50Z"
+implementers: ["Mapedits", "e9966fd5-5c66-404e-ac2e-473a8f1d8e77"]
+stage: "in-progress"
+branch: "claude/me-1599-hand-lines-263492"
+worktree: "me-1599-hand-lines-263492"
+assignment: {"session": "e9966fd5-5c66-404e-ac2e-473a8f1d8e77", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1599-hand-lines-263492", "branch": "claude/me-1599-hand-lines-263492", "started": "2026-12-23T22:24:51Z"}
 ---
 
 # MAPEDIT.1243 — the skulls and bones here do not seem to react on zooming in and out. Shouldn't they?
