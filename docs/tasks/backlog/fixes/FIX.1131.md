@@ -10,10 +10,11 @@ worker_size: "small"
 landed: "516e10dfbc3d 2026-12-22"
 requests: ["3f3244a9666dbebf1603efff0a3513cf"]
 implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "Fix 1537 and 1131 white ball, drips", "Laptop Stabilization"]
-stage: "in-progress"
-branch: "fix/1131-outdoor-drips-1223"
+stage: "handed-over"
+branch: "fix/1131-outdoor-drips-1223@9a1a57c08b"
 worktree: "mume3d"
-assignment: {"session": "Laptop Stabilization", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1131-outdoor-drips-1223", "started": "2026-12-23T20:06:41Z"}
+stage_note: "PLEASE LAND sent; needs the bake after tonight"
+assignment: {"session": "Laptop Stabilization", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1131-outdoor-drips-1223@9a1a57c08b", "started": "2026-12-23T20:06:45Z"}
 ---
 
 # FIX.1131 — Outdoor rooms with trickling water render ceiling drips from above
