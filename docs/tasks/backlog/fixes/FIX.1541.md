@@ -11,11 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_ground_owners tests.test_land_inputs"
 deep_check: "drawn_ground_smoke on the world of the next bake"
-implementers: ["819225f0-1274-4b78-b599-2859edf6bafd", "Tests role: wrap up and land"]
 stage: "in-progress"
 branch: "fix/1541-land-under-place-models-1223"
 worktree: "tests-role-0992ac"
 assignment: {"session": "819225f0-1274-4b78-b599-2859edf6bafd", "name": "Tests role: wrap up and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "tests-role-0992ac", "branch": "fix/1541-land-under-place-models-1223", "started": "2026-12-23T11:07:20Z"}
+implementers: ["819225f0-1274-4b78-b599-2859edf6bafd", "Tests role: wrap up and land"]
+review: {"reviewer": "indemma-reviewer ae7316d081d062ffb", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "5b6f7efd7d", "verdict": "land", "check": ["test_ground_owners.py", "drawn_ground_smoke"], "remaining": "drawn_ground_smoke must be green on the world of the next bake; the reviewer did not see its result", "source": "side-session note fix1541-review-1223.md (report of the review agent)", "topic": {}, "recorded_by": "819225f0-1274-4b78-b599-2859edf6bafd"}
 ---
 
 # FIX.1541 — The land is cut under a room that a tree or tower model hides: nothing is drawn there (22618, the big oak)
@@ -60,3 +61,15 @@ Blockers / unverified: how much of the hole the trunk hides from the play camera
 ## Tests role 2026-12-23: proven on a trial folder
 
 Branch fix/1541-land-under-place-models-1223 @ 896ea9cc3f. On a trial folder (the landed world of be9342e04f with only land_inputs.bin rebuilt by this branch's step code) drawn_ground_smoke passes: 16 rooms held, 0 points cut with nothing drawn in all 8 states. On the landed world itself it fails with 8 points at 22618. One room changes hands (22618), one plate cut less. Independent review of 5b6f7efd7d: READY, minor findings only. Needs the next bake (8o, 8i, 8f); acceptance is drawn_ground_smoke on that world.
+
+## Independent review 2026-12-23 · 5b6f7efd7d · indemma-reviewer ae7316d081d062ffb
+
+- reviewer: indemma-reviewer ae7316d081d062ffb
+- model: claude-opus-5-6
+- day: 2026-12-23
+- sha: 5b6f7efd7d
+- verdict: land
+- check: test_ground_owners.py, drawn_ground_smoke
+- remaining: drawn_ground_smoke must be green on the world of the next bake; the reviewer did not see its result
+- source: side-session note fix1541-review-1223.md (report of the review agent)
+- recorded_by: 819225f0-1274-4b78-b599-2859edf6bafd
