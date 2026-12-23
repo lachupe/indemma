@@ -547,5 +547,6 @@ with no row has no owner: add the row in the same branch as the code that decide
 | which windows a player can open by name, what each is called, whether it is open and why it does not open: the same answer for a key, a button, a menu entry, #window, its help and its completion (`window.name`) | game runtime | `src/runtime/hud/window_registry.gd:run` | none | settled (FEAT.548) |
 | who may take a bare letter first: a text field with the caret, then a key bound to #window, then the open inventory or sheet, which keeps the rest from the play keys (`window.letters`) | 6 game | `src/runtime/hud/dialog_stack.gd:keeps_letter` | none | settled (FEAT.548) |
 | the river led through a composed place (Tharbad's Greyflood): where its channel runs, its water's level on each stretch and its bed (`water.waterway`) | 3 bake Python | `bake/sockets/waterway.py:window` | none | settled (MAPEDIT.1505) |
+| how smooth a round shape built in code is (balls, rings, capsules, cylinders) (`shape.round_segments`) | the game draws | `src/runtime/render/shape_library.gd:round_segments` | none | settled (PERF.210) |
 | a house whose floor is a slab over a place's river: its floor is not the land under it, and its way down opens on dry ground (`water.slab`) | 3 bake Python | `bake/sockets/waterway.py:mark` | none | settled (MAPEDIT.1505) |
 <!-- end of the facts table -->
