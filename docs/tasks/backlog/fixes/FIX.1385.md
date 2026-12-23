@@ -15,7 +15,7 @@ stage: "in-progress"
 branch: "fix/1385-beside-a-hill-1223"
 worktree: "happy-chaum-46033a"
 stage_note: "ready to hand over at ede953d5e6"
-assignment: {"session": "FIX.1385: a hill in a room's name lifts the room", "name": "FIX.1385: a hill in a room's name lifts the room", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "happy-chaum-46033a", "branch": "fix/1385-beside-a-hill-1223", "started": "2026-12-23T20:06:51Z"}
+assignment: {"session": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf", "name": "FIX.1385: a hill in a room's name lifts the room", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "happy-chaum-46033a", "branch": "fix/1385-beside-a-hill-1223", "started": "2026-12-23T20:37:13Z"}
 ---
 
 # FIX.1385 — A room whose name only mentions a hill is lifted as the hill itself
