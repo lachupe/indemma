@@ -19,8 +19,8 @@ static func material_of(tone: RoomTone, kind: String, mesh: Mesh, toned: bool, c
 	if crown:
 		return null
 	if NatureKit.is_kit_tree(kind):
-		var region_tint := Color(str(TreeSpecies.tone(NatureKit.trial_wood(tone.id), tone.region, "tint", "ffffff")))
-		var shaded: ShaderMaterial = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, tone.tint * region_tint, tone.saturation)
+		var source := mesh.surface_get_material(0) as StandardMaterial3D
+		var shaded: ShaderMaterial = Palette.shade(source, PlantColours.lean(source, tone.tint, tone.region, tone.id), tone.saturation)
 		return Palette.crowned(Palette.canopy(shaded) if deep else Palette.foliage(shaded), mesh, 0)
 	if not toned:
 		return tone.material(mesh)

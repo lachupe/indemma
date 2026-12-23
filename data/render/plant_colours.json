@@ -7,7 +7,7 @@
   },
   "broad_oak": {
    "share": 0.75,
-   "light": 0.9,
+   "light": 0.72,
    "dyed": true
   },
   "willow": {
@@ -37,17 +37,17 @@
   },
   "elm": {
    "share": 0.6,
-   "light": 1.0,
+   "light": 0.8,
    "dyed": true
   },
   "beech": {
-   "share": 0.6,
-   "light": 0.78,
+   "share": 0.75,
+   "light": 0.62,
    "dyed": true
   },
   "birch": {
-   "share": 0.6,
-   "light": 0.75,
+   "share": 0.75,
+   "light": 0.53,
    "dyed": true
   },
   "shrubs": {
@@ -88,6 +88,11 @@
   "mushrooms": {
    "share": 0.7,
    "light": 1.0,
+   "dyed": true
+  },
+  "young_broadleaf": {
+   "share": 0.75,
+   "light": 0.63,
    "dyed": true
   }
  },
@@ -193,7 +198,7 @@
   "meshy-models-1121/Tree_Mirkwood_Oak": "leafy",
   "meshy-models-1121/Tree_Slender_Poplar": "leafy",
   "meshy-models-1121/Tree_Yew": "leafy",
-  "meshy-models-1121/Tree_Young_Broadleaf": "beech",
+  "meshy-models-1121/Tree_Young_Broadleaf": "young_broadleaf",
   "meshy-models-1121/Tree_Young_Fir": "leafy",
   "meshy-models-1121/Tussock": "willow",
   "meshy-models-1121/Wildflowers_Meadow_Patch": "flowers_mild",
