@@ -131,6 +131,7 @@ func _init() -> void:
 	name = "UnitFrame"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = "Experience not reported yet"
+	hp.levels = true
 	hp.name = "HitPoints"
 	hp.configure_token(&"hp", "Hit points · not reported yet")
 	mana.name = "Mana"

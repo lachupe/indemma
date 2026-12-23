@@ -116,7 +116,7 @@ func gandalf_tanks() -> void:
 	var own_frame := UnitFrame.new()
 	own_frame.show_vitals(vitals)
 	check(bar.own_health.fill_colour() == own_frame.hp.fill_colour() and bar.own_health.tier == own_frame.hp.tier
-		and bar.own_health.tier == VitalBar.Tier.HURT, "the fight bar's copy of your health is the colour of the frame's")
+		and bar.own_health.tier == VitalBar.Tier.WOUNDED, "the fight bar's copy of your health is the colour of the frame's")
 	own_frame.free()
 	say("Char.Vitals", {"hp": null, "maxhp": null, "hp-string": "hurt"})
 	check(bar.own_health.visible and bar.own_health.figures.is_empty() and bar.own_health.word == "Hurt" and bar.own_health.estimated,

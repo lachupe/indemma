@@ -110,6 +110,7 @@ func _init() -> void:
 	health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	own_health.name = "OwnHealth"
+	own_health.levels = true
 	own_health.configure_token(&"hp", "")
 	own_health.custom_minimum_size = OWN_HEALTH_SIZE
 	own_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER

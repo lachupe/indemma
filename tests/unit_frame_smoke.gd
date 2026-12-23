@@ -64,6 +64,14 @@ func health_scale_check() -> void:
 	bar.configure_token(&"hp", "")
 	bar.set_state(0.5, "Hurt", "", true, "")
 	check(bar.fill_colour().is_equal_approx(HudStyle.ink(bar, &"hp")), "a bar nobody graded keeps its own ink: the opponent's stays red")
+	bar.grade("hurt", 5.0)
+	check(bar.fill_colour().is_equal_approx(HudStyle.ink(bar, &"hp")), "a bar without levels keeps the red scale at hurt")
+	bar.grade("awful", 5.0)
+	check(bar.fill_colour().is_equal_approx(HudStyle.ink(bar, &"danger").darkened(0.2)) and bar._pulse_tween == null,
+		"a bar without levels: the darker danger red at awful, no pulse")
+	bar.grade("dying", 5.0)
+	check(bar.fill_colour() == VitalBar.DYING_FILL, "a bar without levels: black at dying")
+	bar.levels = true
 	var seen: Array[Color] = []
 	for said: String in ["healthy", "fine", "hurt", "wounded", "bad", "awful", "dying"]:
 		bar.grade(said, 5.0)
@@ -72,6 +80,10 @@ func health_scale_check() -> void:
 	check(seen[1] != seen[2] and seen[2] != seen[3] and seen[3] != seen[4] and seen[4] != seen[6], "every other step changes the colour")
 	bar.grade("awful", 5.0)
 	check(bar.danger and bar._pulse_tween != null and bar._pulse_tween.is_valid() and not bar.is_processing(), "red pulses by a tween, not by a frame callback")
+	bar.hide()
+	check(bar._pulse_tween == null, "the pulse stops while the bar is hidden")
+	bar.show()
+	check(bar._pulse_tween != null, "and starts again when it shows")
 	bar.grade("hurt", 5.0)
 	check(bar._pulse_tween == null and is_zero_approx(bar.pulse), "the pulse stops when health rises")
 	bar.queue_free()

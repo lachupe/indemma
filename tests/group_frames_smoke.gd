@@ -116,6 +116,11 @@ func run() -> void:
 		"a blow eases the member's bar, in the same frame")
 	group.receive("Group.Update", {"id": 10, "hp": 10, "hp-string": "bad"})
 	check(first.hp.danger, "and turns it red at bad, as the player's")
+	check(not first.hp.levels and first.hp.fill_colour().is_equal_approx(HudStyle.ink(first.hp, &"danger").darkened(0.2)) and first.hp._pulse_tween == null,
+		"the member's bar keeps the old look at bad: the darker danger red, no pulse, no level scale")
+	group.receive("Group.Update", {"id": 10, "hp": 30, "hp-string": "wounded"})
+	check(first.hp.fill_colour().is_equal_approx(HudStyle.ink(first.hp, &"hp")), "and the plain red at wounded")
+	group.receive("Group.Update", {"id": 10, "hp": 10, "hp-string": "bad"})
 
 	group.receive("Group.Set", members(7, {3: {"mapid": 200}, 4: {"position": "dead", "hp": 0, "hp-string": "dying"}}))
 	var cores: int = mini(int(column.view.settings()["core_places"]), column.view.fit_cards)

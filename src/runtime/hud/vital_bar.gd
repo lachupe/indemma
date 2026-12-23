@@ -69,6 +69,7 @@ const TIER_INKS: Dictionary[Tier, StringName] = {
 const PULSE_SECONDS: float = 0.7
 const PULSE_DEPTH: float = 0.35
 var tier: Tier = Tier.NONE
+var levels: bool = false
 var danger: bool = false
 var dying: bool = false
 var pulse: float = 0.0
@@ -114,8 +115,10 @@ func repaint() -> void:
 	queue_redraw()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
-		cancel_drag()
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		if not is_visible_in_tree():
+			cancel_drag()
+		sync_pulse()
 	elif what == NOTIFICATION_ENTER_TREE:
 		sync_pulse()
 	elif what == NOTIFICATION_EXIT_TREE:
@@ -255,7 +258,7 @@ func grade(said: String, current: float) -> void:
 	queue_redraw()
 
 func sync_pulse() -> void:
-	if tier == Tier.DANGER and is_inside_tree():
+	if levels and tier == Tier.DANGER and is_visible_in_tree():
 		if _pulse_tween == null:
 			_pulse_tween = create_tween().set_loops()
 			_pulse_tween.tween_method(set_pulse, 0.0, 1.0, PULSE_SECONDS).set_trans(Tween.TRANS_SINE)
@@ -295,8 +298,12 @@ static func shade(ink: Color, level_tier: Tier, beat: float) -> Color:
 func fill_colour() -> Color:
 	if tier == Tier.DYING:
 		return DYING_FILL
-	if TIER_INKS.has(tier):
+	if levels and TIER_INKS.has(tier):
 		return shade(HudStyle.ink(self, TIER_INKS[tier]), tier, pulse)
+	if danger:
+		return HudStyle.ink(self, &"danger").darkened(0.2)
+	if not levels and marker >= 0.0 and level < marker:
+		return HudStyle.ink(self, &"warning").darkened(0.3)
 	return HudStyle.ink(self, fill_token) if not fill_token.is_empty() else fill
 
 func _draw() -> void:
