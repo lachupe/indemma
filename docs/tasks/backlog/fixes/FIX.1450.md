@@ -12,23 +12,22 @@ verification: {}
 # FIX.1450 — Street setts are painted over planks and rushes in six rooms
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user; from the advice on FIX.1408 (ADVICE2.md), 2026-12-22.
+Outcome: In a room whose floor is laid in planks or rushes the paved road's setts are not painted over that floor. Stone streets stay as they are.
+Depends on: none
+Constraints: none beyond AGENTS.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `src/runtime/world/shaders/terrain_body.gdshaderinc` (`floor_is_street()`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The six rooms with planks or rushes show their floor without setts over it.
+- Rooms with flags, setts, tiles, marble or broken paving look as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A Python reading test of the shader's question against the floor kinds, failing before the fix.
+- A picture of one planks room before and after.
 
 ## Decisions and evidence
 

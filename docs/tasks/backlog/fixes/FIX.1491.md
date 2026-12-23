@@ -12,23 +12,21 @@ verification: {}
 # FIX.1491 — On arrival a miniature's lids are measured only over the rooms that changed, so a roof built ahead can keep the default eave height
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user; found in review, words in the title.
+Outcome: A miniature's roof lid is measured against its rooms' walls whenever they stand, also when the lid was built ahead of them. No other roof changes.
+Depends on: none
+Constraints: none beyond AGENTS.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: client.roofs: see `src/runtime/world/window_roofs.gd` (`fit_space_lids()`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A lid built before or beside its rooms ends at the height of their walls after arrival, although its rooms are not in the changed list.
+- Each lid is measured once: no work per frame.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `lids_ahead_smoke` or `lid_seat_smoke`: a case that fails without the fix.
 
 ## Decisions and evidence
 
