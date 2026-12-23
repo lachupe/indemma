@@ -749,3 +749,7 @@ The user, 2026-12-23: "Have you actually straightened city walls? Fornost, bree?
 ## Bree's hedge stays irregular
 
 The user, 2026-12-23: "Ok, bree does NOT have to be fully straight - keep it more irregular." The line of hedge and dike stays; only the look is improved (three drafts ordered).
+
+## Bree's outer line: hedge look A; what the rooms say
+
+The user, 2026-12-23: "Start with A on the hedge, i guess" (A = living hedge, dense clipped thorn on a turf bank). Rooms: hedge and dike all round (117067, 117068, 117096, 117630, 117986), a tall thick stone wall at the east gate (120214, 120219, 117087, 117648), a timber wall at the west gate that runs into the hedge (117094, 117095).
