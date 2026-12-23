@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Red on main 2026-12-23
 
 Test: tests/stairs_smoke.gd. Main c63e3ed04 (source A: full suite, rented machine, session c330392c, board 398f74604f84) and main 0206afb274 (source B: map tier, arch, coordinator). Failing line: 'Room 21570 (Golden Wood) rope_ladder up FOREST: walls inf props 0.00 spots 6.33 top 4.50 bottom 0.00 into the prop tree'. In game terms: the rope ladder going up in room 21570 runs into a tree. Related: FIX.383 (stairs_smoke pins; says none left).
+
+## Cause and change 2026-12-23
+
+By the words the ladder belongs on that tree: 21570 'a thin rope ladder can be seen, its colours merging with the grey bark of the tree', and 21951 above it 'The only entrance into this home is the rope ladder leading up the trunk of the great tree'. The check was wrong: it took the tree by the box of its whole crown, which reaches the room's corner. Change (test only): stairs_smoke takes a tree by TreeStand.solid_of(), as the game does, measures every rope or rope ladder up in a room that names a tree, and a made-up tree shows a way in the trunk still fails. Left as it is: the ladder hangs at its usual place in the room's corner, some units from the trunk, not on it.
