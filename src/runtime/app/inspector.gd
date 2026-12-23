@@ -9,6 +9,7 @@ const BRIEF_MOST: int = 160
 const PAYLOAD_MOST: int = 4000
 const FOUND_MOST: int = 60
 const NODES_A_FRAME: int = 2000
+const SLOW_NOTED_EVERY_MSEC: int = 1000
 const PHRASE_LEAST: int = 4
 const NAME_LEAST: int = 3
 const QUOTED_DEEP: int = 4
@@ -26,6 +27,7 @@ var error_ring: ErrorRing
 var record := InspectorRecord.new()
 var followed: PackedStringArray = []
 var by_hand: bool = false
+var session_attached: bool = false
 var recording: bool = false
 var words: Dictionary[String, Callable] = {}
 var _wanted_by: Dictionary[StringName, bool] = {}
@@ -40,6 +42,7 @@ var _worst_usec: int = 0
 var _all_usec: int = 0
 var _all_frames: int = 0
 var _slow_frame: int = -1
+var _slow_noted_msec: int = -SLOW_NOTED_EVERY_MSEC
 
 func _init(contexts: Contexts) -> void:
 	ports = contexts
@@ -186,8 +189,10 @@ func note_slow_frame() -> void:
 		return
 	var frame: int = Engine.get_process_frames()
 	var usec: int = budget.last_frame.get("frame_usec", 0)
-	if usec > budget.long_frame_usec() and frame != _slow_frame:
+	var now: int = Time.get_ticks_msec()
+	if usec > budget.long_frame_usec() and frame != _slow_frame and (session_attached or now - _slow_noted_msec >= SLOW_NOTED_EVERY_MSEC):
 		_slow_frame = frame
+		_slow_noted_msec = now
 		tell("frame", {"ms": snappedf(usec / 1000.0, 0.1), "frame": plain(budget.last_frame, 3)})
 
 func tell(who: String, what: Dictionary) -> void:

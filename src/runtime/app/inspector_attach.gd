@@ -156,6 +156,7 @@ func dial(port: int, token: String, expected: String = "") -> bool:
 		caller.disconnect_from_host()
 		return false
 	server = caller
+	inspector.session_attached = true
 	inspector.flowed.connect(pass_on)
 	notice.visible = not own_client
 	if not own_client:
@@ -185,6 +186,7 @@ func leave() -> void:
 	outgoing.clear()
 	asks.clear()
 	inspector.flowed.disconnect(pass_on)
+	inspector.session_attached = false
 	inspector.followed.clear()
 	if _holding:
 		go_on("")
