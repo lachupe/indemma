@@ -9,8 +9,6 @@ owner: "unassigned"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
 landed: "8028d9382e12 2026-12-23"
 landed_work: "2a4e1e1af6e7"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.584 — Skill sounds: bash, kick, backstab, rescue, track and the other skills sound when used, on you and on others
