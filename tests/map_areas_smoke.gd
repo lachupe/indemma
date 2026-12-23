@@ -50,6 +50,17 @@ func check_atlas() -> void:
 	window.free()
 	rig.free()
 
+func check_sheet_tint() -> void:
+	for path: String in ["res://src/runtime/world/shaders/water_reach.gdshader", "res://src/runtime/world/shaders/water_reach_ssr.gdshader"]:
+		var sheet: Shader = load(path)
+		var names: Array = sheet.get_shader_uniform_list().map(func(u: Dictionary) -> String: return str(u["name"]))
+		check("atlas_amount" in names, "%s compiles with the atlas blend" % path.get_file())
+		check("#include \"res://src/runtime/world/shaders/water_reach_body.gdshaderinc\"" in sheet.code, "%s draws the shared sheet body" % path.get_file())
+	var body: String = FileAccess.get_file_as_string("res://src/runtime/world/shaders/water_reach_body.gdshaderinc")
+	var live := RegEx.create_from_string("(?s)/\\*.*?\\*/|//[^\n]*").sub(body, "", true)
+	var blend: int = live.find("\tcolor = mix(color, atlas_sheet(color, marsh), atlas_amount);")
+	check(blend >= 0 and blend < live.find("\tALBEDO = to_output(color);"), "the sheet's colour takes the atlas blend before it is drawn")
+
 func run() -> void:
 	check_atlas()
 	var whole: float = 900.0
@@ -66,6 +77,7 @@ func run() -> void:
 	check(is_equal_approx(float(material.get_shader_parameter("area_amount")), 0.5), "the rings are given the strength")
 	var names: Array = material.shader.get_shader_uniform_list().map(func(u: Dictionary) -> String: return str(u["name"]))
 	check("area_amount" in names and "area_tint" in names and "area_line" in names, "the shader has its uniforms")
+	check_sheet_tint()
 	for lighting: bool in [true, false]:
 		terrain.set_land_lit(lighting)
 		terrain.set_atlas_amount(0.78)
