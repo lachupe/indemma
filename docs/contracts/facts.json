@@ -8593,7 +8593,7 @@
   },
   {
    "id": "side.tiles_kept",
-   "sees": "how long the wall tiles and the cave shell of a frame stay built: while the frame is drawn or the frame cache holds any storey of it; a release of one storey takes nothing from the frame the body is in, so walls are not made again under the body",
+   "sees": "how long the wall tiles and the cave shell of a frame stay built: while the frame is drawn or the frame cache holds any storey of it the body has been in (one only built ahead holds none); a release of one storey takes nothing from the frame the body is in, so walls are not made again under the body",
    "stage": "game runtime",
    "owner": "src/runtime/world/side_draw.gd:drop_unkept",
    "record": "",
@@ -8605,7 +8605,7 @@
    "guards": [
     "tests/side_release_smoke.gd"
    ],
-   "drawn_check": "tests/side_release_smoke.gd (another storey let go, or every storey, while the frame is drawn: the tiles stay the same nodes; left, they stay until the last storey goes)",
+   "drawn_check": "tests/side_release_smoke.gd (another storey let go, or every storey, while the frame is drawn: the tiles stay the same nodes; left, they stay until the last storey goes, also when the place is built ahead again at once)",
    "ticket": "PERF.205",
    "state": "settled"
   },

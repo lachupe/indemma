@@ -97,7 +97,7 @@ func drop_unkept() -> void:
 		_unsure[_seen_frame] = true
 		_seen_frame = attached.active_frame
 	for frame: StringName in _unsure:
-		if frame != attached.active_frame and not attached.cache.keeps(frame):
+		if frame != attached.active_frame and not attached.cache.keeps_visited(frame):
 			drop_frame(frame)
 	_unsure.clear()
 
