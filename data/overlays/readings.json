@@ -864,6 +864,7 @@
 			"curated": true,
 			"note": "hand entry, 2026-10-10 (the falls package): the hidden way north to Below a Waterfall (7457), a door with no name, is open: it passes behind the waterfall's curtain, no boulder hung in it (RoomSides.stated_open())"
 		},
+		"mume:1534118": {"waterfall": {"side": "west", "partner": "wall", "origin": "hand", "evidence": "MAPEDIT.517 (the user, 2026-11-07, at The Waterfall 17396: \"waterfall is missing!\"): \"The cave ends in a small waterfall, with rocks preventing anyone from following the stream on its way southwards\"; the cave extends east, so its end is west, where the one-way stream passage from The Underground Beach 95233 comes out. Undo: drop this entry."}, "curated": true},
 		"mume:4061045": {
 			"waterfall": {"side": "west", "partner": "across", "role": "top", "behind": "opening", "origin": "hand", "evidence": "hand entry, 2026-10-10 (MAPEDIT.25, the user: \"12353 and 12354 should look like a normal waterfall falling into 12353. To the east there might be some dark opening behind the waterfall, nothing else\"): the Cascade of the River Glanduin (12354) falls west into At the Bottom of the Falls (12353), the room beside it; a dark opening in the rock behind the curtain"}
 		},
