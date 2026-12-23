@@ -38,6 +38,7 @@ CLOCK_SLACK_NS = 20_000_000
 FRAMING = ("tools/py_tests.sh", "tools/preflight.sh", "tools/part_cache.py", "tools/test_cache.py", "tools/machine.sh",
            "tools/lib/machine.sh")
 SETTINGS = ("MUME_", "INDEMMA_", "PYTHON", "LC_", "LANG", "GODOT_BIN", "BAKE_JOBS", "SHAPE_LAND_ONLY")
+SETTINGS_WHOLE = ("PATH", "HOME")
 KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", "/sys/devices/system/cpu", "/sys/fs/cgroup")
 TRACE = ("%file,clone,clone3,fork,vfork,unshare,setns,kill,pidfd_open,process_vm_readv,fchdir,connect,sendto,sendmsg,"
          "sendmmsg")
@@ -307,6 +308,15 @@ class Trace:
         else:
             self.write(name, paths[0], done, said, False)
         self.write(name, paths[1], done, said, True)
+        if name.startswith("link") or not done:
+            return
+        if "RENAME_EXCHANGE" in words:
+            raise Unproved("it swaps two paths")
+        old, new = paths
+        for key in [k for k in self.links if below(k, new)]:
+            del self.links[key]
+        for key in [k for k in self.links if below(k, old)]:
+            self.links[new + key[len(old):]] = self.links.pop(key)
 
     def enter(self, kind: str, path: str, done: bool | None, said: str) -> None:
         path = self.resolve(path)
@@ -328,6 +338,9 @@ class Trace:
         if below(path, "/proc") or below(path, "/sys"):
             who = path.split("/")[2] if path.count("/") >= 2 else ""
             if who in ("self", "thread-self") or who in self.pids:
+                inner = path.split("/")[3:]
+                if inner and (inner[0] in ("cwd", "root") or (len(inner) > 1 and inner[0] in ("fd", "map_files"))):
+                    raise Unproved(f"it reads through a handle of a process ({path})")
                 return
             if not any(below(path, constant.rstrip("/")) for constant in KERNEL_CONSTANTS):
                 raise Unproved(f"it watches the machine ({path})")
@@ -350,7 +363,7 @@ class Parts(Keys):
         self.coarse_only = os.environ.get("TEST_CACHE_COARSE", "") not in ("", "0")
         self._states: dict[tuple[str, str], str] = {}
         self._fine: dict[str, tuple[str, str, list[tuple[str, str]]]] = {}
-        self.settings = [f"env {k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(SETTINGS)]
+        self.settings = [f"env {k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(SETTINGS) or k in SETTINGS_WHOLE]
 
     def own(self, name: str) -> list[str] | None:
         return ["part", PARTS_VERSION, sys.executable, sys.version, self.commands.get(name, LOAD), *self.settings]

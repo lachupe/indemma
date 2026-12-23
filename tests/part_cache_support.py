@@ -18,6 +18,8 @@ while words and words[0].startswith("-"):
     if word in ("-e", "-o"):
         value = words.pop(0)
         trace = value if word == "-o" else trace
+if os.environ.get("STRACE_ARGS"):
+    open(os.environ["STRACE_ARGS"], "a").write(" ".join(sys.argv[1:]) + "\n")
 if os.environ.get("STRACE_LOG"):
     open(os.environ["STRACE_LOG"], "a").write("called\n")
 code = subprocess.run(words).returncode

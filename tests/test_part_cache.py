@@ -196,6 +196,39 @@ class Modules(Scratch):
             self.assertEqual(self.asked("trees", **{name: "3"}), [], name)
             self.assertEqual(self.asked("trees", **{name: "4"}), ["trees"], name)
 
+    def test_the_key_takes_in_the_search_path_and_the_home_folder_but_not_the_temporary_folder(self):
+        self.asked("trees")
+        for name in ("PATH", "HOME"):
+            other = f"{self.env[name]}:/elsewhere" if name == "PATH" else self.tmp.as_posix() + "/other-home"
+            self.assertEqual(self.asked("trees", **{name: other}), ["trees"], name)
+            self.assertEqual(self.asked("trees", **{name: other}), [], name)
+        self.assertEqual(self.asked("trees", TMPDIR=self.tmp.as_posix() + "/other-temp"), [])
+
+    def test_nothing_is_traced_or_held_unless_the_switch_is_on(self):
+        del self.env["TEST_RECORD"]
+        for _ in range(2):
+            self.assertEqual(self.asked("trees"), ["trees"])
+        self.assertEqual(self.traced(), 0)
+        self.assertNotIn("part: ", self.said)
+        self.env["TEST_RECORD"] = "0"
+        self.assertEqual(self.asked("trees"), ["trees"])
+        self.assertEqual(self.traced(), 0)
+        self.env["TEST_RECORD"] = "1"
+        self.asked("trees")
+        self.assertGreater(self.traced(), 0)
+
+    def test_the_tracer_keeps_the_exit_lines_that_end_a_trace(self):
+        arguments = self.tmp / "strace.args"
+        self.env["STRACE_ARGS"] = str(arguments)
+        self.asked("trees")
+        calls = [line.split() for line in arguments.read_text().splitlines()]
+        self.assertTrue(calls)
+        for words in calls:
+            self.assertIn("-q", words)
+            self.assertNotIn("-qq", words)
+            self.assertIn("-y", words)
+            self.assertIn("--kill-on-exit", words)
+
     def test_a_file_that_moves_while_the_module_runs_is_not_held(self):
         self.module("trees", "data/trees.txt", "        open('data/trees.txt', 'a').write('.')\n")
         self.asked("trees")
@@ -317,6 +350,46 @@ class Reader(unittest.TestCase):
 1 symlink("/repo/data", "link") = 0
 1 openat(AT_FDCWD, "link/rev.json", O_RDONLY) = 3""")
         self.assertEqual(found, {("f", "data/rev.json"): True})
+
+    def test_a_link_the_test_made_and_renamed_is_read_through_its_new_name(self):
+        found = self.read("""
+1 mkdir("/scratch/t", 0700) = 0
+1 symlink("/repo/data", "/scratch/t.new") = 0
+1 rename("/scratch/t.new", "/scratch/t/data") = 0
+1 openat(AT_FDCWD, "/scratch/t/data/rev.json", O_RDONLY) = 3""")
+        self.assertEqual(found, {("f", "data/rev.json"): True})
+
+    def test_a_folder_holding_a_link_that_was_renamed_is_read_through_its_new_name(self):
+        found = self.read("""
+1 mkdir("/scratch/a", 0700) = 0
+1 symlink("/repo/data", "/scratch/a/data") = 0
+1 renameat2(AT_FDCWD, "/scratch/a", AT_FDCWD, "/scratch/b", 0) = 0
+1 openat(AT_FDCWD, "/scratch/b/data/rev.json", O_RDONLY) = 3""")
+        self.assertEqual(found, {("f", "data/rev.json"): True})
+
+    def test_a_relative_link_renamed_into_another_folder_is_read_where_it_now_points(self):
+        found = self.read("""
+1 mkdir("/scratch/a", 0700) = 0
+1 mkdir("/scratch/b", 0700) = 0
+1 mkdir("/scratch/b/c", 0700) = 0
+1 symlink("../../repo", "/scratch/a/l") = 0
+1 rename("/scratch/a/l", "/scratch/b/c/l") = 0
+1 openat(AT_FDCWD, "/scratch/b/c/l/rev.json", O_RDONLY) = 3""")
+        self.assertEqual(found, {("f", "/scratch/repo/rev.json"): True})
+
+    def test_a_renamed_link_that_was_not_made_by_the_test_or_swapped_paths_are_refused(self):
+        self.refused('1 rename("/repo/data", "/scratch/x") = 0', "did not make")
+        self.refused("""
+1 mkdir("/scratch/a", 0700) = 0
+1 mkdir("/scratch/b", 0700) = 0
+1 renameat2(AT_FDCWD, "/scratch/a", AT_FDCWD, "/scratch/b", RENAME_EXCHANGE) = 0""", "swaps")
+
+    def test_a_read_through_the_handles_of_a_process_is_refused(self):
+        for path in ("/proc/self/cwd/data/x.json", "/proc/self/fd/5/x.json", "/proc/self/root/repo/x.json",
+                     "/proc/thread-self/cwd/x.json", "/proc/self/cwd"):
+            with self.subTest(path):
+                self.refused(f'1 openat(AT_FDCWD, "{path}", O_RDONLY) = 3', "handle of a process")
+        self.read('1 openat(AT_FDCWD, "/proc/self/fd", O_RDONLY|O_DIRECTORY) = 3')
 
     def test_a_link_loop_is_refused(self):
         self.refused("""

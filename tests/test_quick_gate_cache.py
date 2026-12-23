@@ -293,13 +293,32 @@ class Resumed(Scratch):
         done, _, ran = self.land("beta_smoke")
         self.assertEqual((done.returncode, ran), (0, ["beta_smoke"]), done.stdout + done.stderr)
 
-    def test_a_test_that_is_red_only_under_the_tracer_passes_and_is_not_held_after_a_change(self):
+    def test_a_test_that_is_red_only_under_the_tracer_passes_noted_and_is_never_held(self):
         self.strace.write_text("#!/bin/sh\nexit 9\n")
-        done, _, ran = self.land("beta_smoke")
+        done, results, ran = self.land("beta_smoke")
         self.assertEqual((done.returncode, ran), (0, ["beta_smoke"]), done.stdout + done.stderr)
+        self.assertIn("beta_smoke failed under strace (exit 9) and passed without it", done.stdout)
+        self.assertIn("TRACED-RED=9", results["beta_smoke"])
+        for _ in range(2):
+            self.assertEqual(self.land("beta_smoke")[2], ["beta_smoke"])
+        self.assertFalse((self.repo / ".git/test-deps/sealed/beta_smoke").exists())
+        self.assertEqual(list((self.repo / ".git/test-results").glob("*")) if (self.repo / ".git/test-results").exists() else [], [])
+
+    def test_without_the_switch_nothing_is_traced_and_the_engine_is_not_wrapped(self):
+        del self.env["TEST_RECORD"]
+        log = self.tmp / "strace.log"
+        self.env["STRACE_LOG"] = str(log)
+        for _ in range(2):
+            done, _, ran = self.land("beta_smoke")
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertNotIn("no strace here", done.stdout)
+        self.assertFalse(log.exists())
+        self.assertEqual(ran, [])
+        self.env["TEST_RECORD"] = "1"
         (self.repo / "src/thing.gd").write_text("# another script\n")
         self.commit("elsewhere")
-        self.assertEqual(self.land("beta_smoke")[2], ["beta_smoke"])
+        self.land("beta_smoke")
+        self.assertTrue(log.exists())
 
     def test_a_pass_older_than_a_day_is_asked_again(self):
         self.land("beta_smoke")
@@ -355,6 +374,81 @@ class Trace(Scratch):
         for name in ("gone.cpython-312.pyc", "helper.pyc", "he.lper.cpython-312.pyc"):
             with self.subTest(name), self.assertRaises(ValueError):
                 pick_tests.touched(trace.replace("helper.cpython-312.pyc", name), root)
+
+    def reading(self, *lines):
+        root = self.tmp / "read-root"
+        (root / "data/sub").mkdir(parents=True, exist_ok=True)
+        text = "".join(f"1 {line.replace('ROOT', str(root))}\n" for line in lines) + "1 +++ exited with 0 +++\n"
+        self.assertEqual(pick_tests.whole(text), "", text)
+        return root, text
+
+    def test_a_read_below_a_folder_handle_is_placed_by_the_name_strace_gives_it(self):
+        root, text = self.reading('openat(5<ROOT/data>, "x.json", O_RDONLY) = 3')
+        self.assertEqual(pick_tests.touched(text, root), [("f", "data/x.json")])
+        root, text = self.reading('openat(5, "x.json", O_RDONLY) = 3')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+        root, text = self.reading('openat(5<pipe:[9]>, "x.json", O_RDONLY) = 3')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_change_of_working_directory_is_unrecorded_unless_it_stays_in_the_root(self):
+        for line in ('chdir("data") = 0', 'fchdir(5<ROOT/data>) = 0', 'fchdir(5) = 0'):
+            with self.subTest(line):
+                root, text = self.reading(line, 'openat(AT_FDCWD, "x.json", O_RDONLY) = 3')
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text, root)
+        root, text = self.reading('chdir("data") = -1 ENOENT (No such file or directory)',
+                                  'chdir("ROOT") = 0', 'openat(AT_FDCWD, "x.json", O_RDONLY) = 3')
+        self.assertEqual(pick_tests.touched(text, root), [("f", "x.json")])
+
+    def test_a_path_through_a_link_that_leaves_the_repository_is_unrecorded(self):
+        root, text = self.reading('openat(AT_FDCWD, "ROOT/data/out/x.json", O_RDONLY) = 3')
+        (self.tmp / "elsewhere").mkdir(exist_ok=True)
+        (root / "data/out").symlink_to(self.tmp / "elsewhere")
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+        (root / "data/out").unlink()
+        (root / "data/out").symlink_to(root / "data/sub")
+        self.assertEqual(pick_tests.touched(text, root), [("f", "data/out/x.json")])
+
+    def test_a_read_by_a_name_outside_that_leads_into_the_repository_is_placed(self):
+        root, text = self.reading('openat(AT_FDCWD, "ALIAS/x.json", O_RDONLY) = 3')
+        alias = self.tmp / "alias-into-root"
+        alias.symlink_to(root / "data")
+        text = text.replace("ALIAS", str(alias))
+        self.assertEqual(pick_tests.touched(text, root), [("f", "data/x.json")])
+
+    def test_a_read_of_the_git_state_is_unrecorded(self):
+        for call in ('openat(AT_FDCWD, "ROOT/.git/HEAD", O_RDONLY) = 3', 'newfstatat(AT_FDCWD, ".git", {}, 0) = 0'):
+            with self.subTest(call):
+                root, text = self.reading(call)
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text, root)
+
+    def test_a_network_connection_is_unrecorded_and_a_socket_outside_the_repository_is_not(self):
+        inet = 'connect(4, {sa_family=AF_INET, sin_port=htons(80), sin_addr=inet_addr("1.2.3.4")}, 16) = 0'
+        root, text = self.reading(inet)
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+        root, text = self.reading('connect(4, {sa_family=AF_UNIX, sun_path="/run/display/X99"}, 20) = 0')
+        self.assertEqual(pick_tests.touched(text, root), [])
+        root, text = self.reading('connect(4, {sa_family=AF_UNIX, sun_path="ROOT/data/s.sock"}, 20) = 0')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_an_unfinished_open_the_reader_cannot_place_is_unrecorded(self):
+        root = self.tmp / "read-root"
+        text = '1 openat(5, "x.json", O_RDONLY <unfinished ...>\n1 <... openat resumed>) = 3\n1 +++ exited with 0 +++\n'
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_the_runner_asks_strace_to_name_folder_handles_and_to_show_connections(self):
+        script = (Path(__file__).resolve().parents[1] / "tests/run_all.sh").read_text()
+        line = next(x for x in script.splitlines() if "INDEMMA_ENGINE_WRAP=strace" in x)
+        for word in (" -y ", " -q ", "%file", "fchdir", "connect"):
+            self.assertIn(word, line)
+        self.assertNotIn("-qq", line)
 
     def test_a_trace_is_kept_only_whole(self):
         whole = '1 clone(child_stack=NULL, flags=SIGCHLD) = 2\n2 openat(AT_FDCWD, "/repo/a.json", O_RDONLY) = 3\n1 +++ exited with 0 +++\n2 +++ exited with 0 +++\n'

@@ -174,10 +174,10 @@ one() {
       *) extra+=("$word") ;;
     esac
   done
-  local trace=() budget=()
+  local trace=() budget=() retried=""
   [[ "$(tier_of "$1")" == map ]] && budget=("INDEMMA_ROOM_BUDGET_GB=${INDEMMA_ROOM_BUDGET_GB:-$TEST_ROOM_BUDGET_GB}")
   if (( record == 1 )) || grep -qxF -- "$1" "$out/traced.txt"; then
-    trace=("INDEMMA_ENGINE_WRAP=strace -f -q --kill-on-exit -e trace=%file -e signal=none -o $out/$1.strace")
+    trace=("INDEMMA_ENGINE_WRAP=strace -f -q -y --kill-on-exit -e trace=%file,fchdir,connect,sendto -e signal=none -o $out/$1.strace")
   fi
   if (( cold )); then
     passes=(cold warm)
@@ -197,6 +197,7 @@ one() {
       case "$code" in 0|75|129|130|143) break ;; esac
       mv "$log" "$out/$1.traced.log" 2> /dev/null
       rm -f "$out/$1.strace" "$out/$1.started"
+      retried=$code
       trace=()
     done
     if [[ -f "$out/$1.started" ]]; then
@@ -232,6 +233,10 @@ one() {
   local mark="" counts objects limit unpaired
   (( code == 124 || code == 137 )) && mark=" TIMEOUT"
   (( code == 141 )) && mark=" RUNAWAY"
+  if [[ -n "$retried" ]] && (( code == 0 )); then
+    mark+=" TRACED-RED=$retried"
+    echo "run_all.sh: NOTE: $1 failed under strace (exit $retried) and passed without it; the pass is not held ($out/$1.traced.log)" >> "$out/notes.txt"
+  fi
   counts="$(cat "$out/$1.log" "$out/$1.warm.log" 2> /dev/null | awk '
     /ObjectDB instances? (were|was) leaked/ { for (i = 1; i < NF; i++) if ($(i + 1) == "ObjectDB") o = ($i > o ? $i : o) }
     /resources? still in use at exit/ { for (i = 1; i < NF; i++) if ($(i + 1) ~ /^resources?$/) r = ($i > r ? $i : r) }
@@ -455,6 +460,7 @@ if [[ -s "$out/cache-hits.txt" ]] && (( cache == 1 )); then awk '{ print $1, "he
 awk '$4 != "CACHED" && $1 != "python_unittests" { print $1, "asked" ($4 == "NOSLOT" ? " (no slot)" : "") }' "$out/results.txt" >> "$out/parts.txt"
 [[ ! -f "$out/not-compiled.txt" ]] || awk '{ print $1, "not run (the scripts do not compile)" }' "$out/not-compiled.txt" >> "$out/parts.txt"
 sort "$out/parts.txt" | sed 's/^/part: /'
+[[ ! -f "$out/notes.txt" ]] || cat "$out/notes.txt"
 waited=$(awk '{ s += $2 } END { print s + 0 }' "$out/waits.txt")
 wall=$(( $(date +%s) - run_began ))
 summary_line="$passed of $total passed in $wall s ($cached of them CACHED, not run; waited for slots: $waited s, summed over the tests); logs in $out"
