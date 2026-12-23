@@ -8,11 +8,12 @@ renamed_from: []
 owner: "Mapedit workers session"
 request_id: "1f2682ff2a83d0ff81f008132ca25b7d"
 requested_at: "2026-11-14T10:16:27Z"
-implementers: ["9202837a-7f98-4ace-89b0-73fb3700c7aa", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "mapedit-712"]
 stage: "in-progress"
 branch: "mapedit/me1223-all"
 worktree: "mume3d-me1223-opens"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T19:47:05Z"}
+implementers: ["9202837a-7f98-4ace-89b0-73fb3700c7aa", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "mapedit-712"]
+review: {"reviewer": "independent Opus review, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "c143702180a0", "verdict": "land", "check": ["test_edges_kits.py"], "remaining": "bake, then the pictures m712hall and m712cave: doorway colour against the hall, the block seen from the cave", "source": "<storage>/mapedit-batch/1223/sessions/review-712.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # MAPEDIT.712 — exit to the north is just plain, non numenorean archway, without wall.
@@ -126,3 +127,15 @@ The user, 2026-12-23, asked whether 3777's way north gets the hall's Numenorean 
 ## 2026-12-23: built
 
 New per-side hand line doorway_kits (bake/edges/kit_face.py stated_kit()); 3777 north = numenorean, square, 1.1 wide, 2.6 high. The south way is untouched. Needs a bake, then the pictures m712hall and m712cave.
+
+## Independent review 2026-12-23 · c143702180a0 · independent Opus review, fresh context
+
+- reviewer: independent Opus review, fresh context
+- model: claude-opus-5-6
+- day: 2026-12-23
+- sha: c143702180a0
+- verdict: land
+- check: test_edges_kits.py
+- remaining: bake, then the pictures m712hall and m712cave: doorway colour against the hall, the block seen from the cave
+- source: <storage>/mapedit-batch/1223/sessions/review-712.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
