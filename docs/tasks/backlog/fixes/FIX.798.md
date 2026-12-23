@@ -507,3 +507,7 @@ For the verifier of this ticket, two more things to look at:
 Two parts have tickets of their own: 11897 as dry land (FIX.1347), and a name that only mentions a hill (FIX.1385). If 11897 fails its picture here, join FIX.1347 to this ticket.
 
 Capture lines: `m959:111644:side:north`, `rim:6057:orbit:0:0.7:60`
+
+## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
+
+NOT-FIXED fix: partial (f2aef37242, 3695962465); check: test_landform_field etc (not read) why: record: 403 of 668 summit floors met, 7776-7778 walk gradients follow-up, MAPEDIT.959 rock peak before 111644's north exit still in the data ("Do not close without it"). No `landed:`; request links unclear. not checked: growth half.
