@@ -46,14 +46,14 @@ Fact and owner: miniature.shell_rooms, bake/edges/houses.py miniature_shell; who
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-23, evening
+Commit: fix/1556-tower-wall-1223 @ f0d2a81af70cf0b9a33449beff13bab0e09c4f23 (reviewed at 8cd6f1330b; only the generated decision page follows)
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: the pass that lays a wall alone says who sees it (side_small.shown_in()); the smoke requires covered and inner walls hidden and uncovered outer walls shown.
+Validation: Python modules of the gate 38 of 38; space_shell_smoke passes on a copy of the current map with the seven walls taken off the hidden list, and on the current map fails on exactly those seven.
+Next action: a stored map-tier result of main for the gate, then the hand-over; needs the bake after tonight's.
+Blockers / unverified: the landing gate is red on space_shell_smoke alone ("no stored result of main at the branch base"), so handover_check refuses. No real bake was run.
 
 ## Found
 
