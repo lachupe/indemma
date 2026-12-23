@@ -15,7 +15,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.shared import hand_layer_files, space_key
+from bake.shared import hand_layer_files, meet, space_key
 
 KINDS = ("stone", "palisade", "open")
 WALL_KINDS = ("stone", "palisade")
@@ -112,7 +112,7 @@ def walls_at(courses, row, side):
     for course in courses or ():
         for s in wall_segments(course):
             a, b = s["a"], s["b"]
-            if outward(a, b)[axis] * out[axis] > 0.5 and abs(a[axis] - line) <= AXIS_EPS \
+            if outward(a, b)[axis] * out[axis] > 0.5 and meet.on_one_line(a[axis], line) \
                     and min(max(a[1 - axis], b[1 - axis]), hi) - max(min(a[1 - axis], b[1 - axis]), lo) > AXIS_EPS:
                 standing.append(s)
     return standing
@@ -131,7 +131,7 @@ def beside(segment, rects):
     axis = 0 if abs(a[0] - b[0]) <= AXIS_EPS else 1
     lo, hi = sorted((a[1 - axis], b[1 - axis]))
     return sorted(rid for rid, rect in rects.items()
-                  if min(abs(rect[axis] - a[axis]), abs(rect[axis + 2] - a[axis])) <= AXIS_EPS
+                  if (meet.on_one_line(rect[axis], a[axis]) or meet.on_one_line(rect[axis + 2], a[axis]))
                   and min(rect[3 - axis], hi) - max(rect[1 - axis], lo) > AXIS_EPS)
 
 
@@ -139,7 +139,7 @@ def stands_outside(segment, rect):
     """Whether the room of lattice rectangle `rect` stands against `segment` on the way out of the town."""
     a, n = lattice(segment["a"]), outward(segment["a"], segment["b"])
     near = min((x - a[0]) * n[0] + (y - a[1]) * n[1] for x, y in ((rect[0], rect[1]), (rect[2], rect[3])))
-    return near >= -AXIS_EPS and bool(beside(segment, {"": rect}))
+    return near >= -meet.MEET_WITHIN and bool(beside(segment, {"": rect}))
 
 
 def walked(course):

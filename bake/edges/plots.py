@@ -15,6 +15,7 @@ FOLDER = os.path.join("data", "house_kit", "plots")
 LETTER = {"north": "n", "east": "e", "south": "s", "west": "w"}
 SIDE = {letter: side for side, letter in LETTER.items()}
 NEAR = 1.01
+WHOLE_WITHIN = 2e-3
 TRIES = 96
 CHOICES = ("roofs", "paints", "accents", "patterns", "ridges")
 RIDGES = ("x", "z")
@@ -88,14 +89,14 @@ class Plot:
     def painted_door(self):
         cell, side = self.painted
         axis = 0 if side in ("north", "south") else 1
-        return PAINTED_DOOR if self.size[axis] * self.span(cell)[axis] > 1.0 - plots_beside.SEAM else NARROW_PAINTED_DOOR
+        return PAINTED_DOOR if self.size[axis] * self.span(cell)[axis] > 1.0 - WHOLE_WITHIN else NARROW_PAINTED_DOOR
 
     def span(self, cell):
         return self.spans.get(cell, ONE_TILE)
 
     @property
     def parted(self):
-        return len(self.cells) > 1 and (bool(self.spans) or any(abs(v - 1.0) > plots_beside.SEAM for v in self.size))
+        return len(self.cells) > 1 and (bool(self.spans) or any(abs(v - 1.0) > WHOLE_WITHIN for v in self.size))
 
     @property
     def tiles(self):
@@ -291,7 +292,7 @@ def tile_of(rows, members):
 def spans_in(rows, members, size):
     spans = {room: tuple(rows[room][axis + 2] / size[axis] for axis in (0, 1)) for room in members}
     found = {room: tuple(map(round, span)) for room, span in spans.items()}
-    if any(abs(a - b) > plots_beside.SEAM for room in members for a, b in zip(spans[room], found[room], strict=True)):
+    if any(abs(a - b) > WHOLE_WITHIN for room in members for a, b in zip(spans[room], found[room], strict=True)):
         raise NoPlot("the rooms %s share no tile" % ", ".join(members))
     return {room: span for room, span in found.items() if span != ONE_TILE}
 
@@ -303,7 +304,7 @@ def house_row(rows, members):
 
 
 def in_parts(rows, members):
-    return len(members) > 1 and any(abs(rows[room][axis] - 1.0) > plots_beside.SEAM for room in members for axis in (2, 3))
+    return len(members) > 1 and any(abs(rows[room][axis] - 1.0) > WHOLE_WITHIN for room in members for axis in (2, 3))
 
 
 def surrounded(rows, houses):
@@ -320,7 +321,7 @@ def cells_in(rows, members, size=()):
     first, size = rows[members[0]], size or tile_of(rows, members)
     cells = {room: tuple((rows[room][axis] - first[axis]) / size[axis] for axis in (0, 1)) for room in members}
     found = {room: (round(x), round(y)) for room, (x, y) in cells.items()}
-    if any(abs(a - b) > plots_beside.SEAM for room in members for a, b in zip(cells[room], found[room], strict=True)) or len(set(found.values())) != len(members):
+    if any(abs(a - b) > WHOLE_WITHIN for room in members for a, b in zip(cells[room], found[room], strict=True)) or len(set(found.values())) != len(members):
         raise NoPlot("the rooms %s lie on no grid" % ", ".join(members))
     west, south = (min(cell[axis] for cell in found.values()) for axis in (0, 1))
     return {room: (x - west, y - south) for room, (x, y) in found.items()}

@@ -14,7 +14,7 @@ from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import world
-from bake.shared import grid, keys, vocab, way_shape
+from bake.shared import dry_ground, grid, keys, vocab, way_shape
 from bake.shared import keyed_table
 from bake.shared.common import PROJECT
 
@@ -41,7 +41,7 @@ FIELDS = {
     "curated": "flag", "landmark": "landmark", "note": "text", "server_id": "text", "ways": "ways", "elevation": "elevation",
     "instance_grade": "instance_grade",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
-    "water_pace": "water_pace", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
+    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "house_inside": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state",
@@ -265,7 +265,8 @@ def valid_model(value):
         return False
     if value == MODEL_BUILT:
         return True
-    return value.startswith(RES) and value.lower().endswith(MODEL_SUFFIX) and resource_exists(value)
+    drawn = value.lower().endswith(MODEL_SUFFIX) or (value.startswith(model_doors.SHELLS) and value.endswith(".json"))
+    return value.startswith(RES) and drawn and resource_exists(value)
 
 
 def valid_portal_field(field, given, said, across):
@@ -400,7 +401,7 @@ def space_error(patch):
             return "Unknown field '%s'" % key
         if not valid_space_value(SPACE_FIELDS[key], value):
             if key == "model":
-                return "Invalid value for 'model': %s is not the res:// path of an existing .glb" % text_of(value)
+                return "Invalid value for 'model': %s is not the res:// path of an existing .glb or shell plan" % text_of(value)
             return "Invalid value for '%s'" % key
     return ""
 
@@ -942,6 +943,11 @@ def valid_water_pace(value):
     return finite_number(value) and 0.0 <= float(value) <= 4.0
 
 
+def valid_water_dry(value):
+    return isinstance(value, dict) and among(value.get("ground", ""), dry_ground.GROUNDS) \
+        and all(part in ("ground", "origin", "evidence") and isinstance(said, str) for part, said in value.items())
+
+
 def valid_house_in_place(value):
     return isinstance(value, dict) and among(value.get("icon", ""), IN_PLACE_ICONS) and value.get("with", "") != "" and len(value) == 2
 
@@ -1025,6 +1031,7 @@ CHECKS = {
     "envelope": lambda value: not envelope_fault(value),
     "lamp": valid_lamp,
     "water_pace": valid_water_pace,
+    "water_dry": valid_water_dry,
     "landmark": lambda value: isinstance(value, dict) and isinstance(value.get("family"), str)
     and ("slot" not in value or among(value["slot"], SLOTS)),
 }

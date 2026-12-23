@@ -54,6 +54,7 @@ from collections import Counter, namedtuple
 from bake.coarse_plan import plan_world as pw
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.room_rules import wall_kits
+from bake.shared import grid, meet
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_kits as sk
 from bake.sockets import curtain_walls, gem_layout
@@ -172,16 +173,11 @@ def fill_between(rows, facts, member, sky, rounds=2):
     """`member` with the open rooms of `rows` (under the sky, on dry land, no road) that meet two or more of the town's rooms side by side: a
     field, a market or a park between the streets is inside the ring, not a hole in it (Bree's woodworkers' cabins 117619)."""
     member = list(member)
-    rect = {r: (float(rows[r][0]), float(rows[r][1]), float(rows[r][0]) + float(rows[r][2]), float(rows[r][1]) + float(rows[r][3]), int(rows[r][4])) for r in rows}
+    rect = {r: tuple(float(v) for v in rows[r][:4]) for r in rows}
 
     def meets(a, b):
-        ax0, ay0, ax1, ay1, az = rect[a]
-        bx0, by0, bx1, by1, bz = rect[b]
-        if az != bz:
-            return False
-        side_x = (abs(ax1 - bx0) < 1e-6 or abs(bx1 - ax0) < 1e-6) and min(ay1, by1) - max(ay0, by0) > 1e-6
-        side_y = (abs(ay1 - by0) < 1e-6 or abs(by1 - ay0) < 1e-6) and min(ax1, bx1) - max(ax0, bx0) > 1e-6
-        return side_x or side_y
+        return int(rows[a][4]) == int(rows[b][4]) and grid.sides_touch(rect[a], rect[b])
+
     for _ in range(rounds):
         inside = set(member)
         more = [r for r in sorted(rows) if r not in inside and sky(r) == "open" and (facts.get(r) or {}).get("terrain") not in WET + ("ROAD",)
@@ -289,7 +285,7 @@ def islands(rects, streets):
             r = walk.pop()
             group.add(r)
             a = rects[r]
-            near = [o for o in left if min(a[2], rects[o][2]) - max(a[0], rects[o][0]) > -1e-6 and min(a[3], rects[o][3]) - max(a[1], rects[o][1]) > -1e-6]
+            near = [o for o in left if grid.rects_meet(grid.sized(a), grid.sized(rects[o]))]
             for o in near:
                 left.discard(o)
                 walk.append(o)
@@ -298,8 +294,8 @@ def islands(rects, streets):
     return out
 
 
-def overlap(a, b, eps=1e-6):
-    return min(a[2], b[2]) - max(a[0], b[0]) > eps and min(a[3], b[3]) - max(a[1], b[1]) > eps
+def overlap(a, b):
+    return grid.rects_overlap(grid.sized(a), grid.sized(b))
 
 
 def exception(e, here, there, side, closure, fact, across):
@@ -1619,7 +1615,7 @@ def shared_ways(world, row, edges):
     if here is None:
         return []
     rect = pw.drawn_rect(here)
-    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[r]), rect, strict=True)) for r in rooms_near_rect(rooms, rect)):
+    if not any(r != row["room"] and all(meet.on_one_line(u, v) for u, v in zip(pw.drawn_rect(rooms[r]), rect, strict=True)) for r in rooms_near_rect(rooms, rect)):
         return []
     out = []
     for e in list(world.get("storey_edges") or ()) + list(edges):
@@ -1627,7 +1623,7 @@ def shared_ways(world, row, edges):
             continue
         for room, side in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a"), ""))):
             if room and room != row["room"] and side == row["side"] and room in rooms \
-                    and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[room]), rect, strict=False)):
+                    and all(meet.on_one_line(u, v) for u, v in zip(pw.drawn_rect(rooms[room]), rect, strict=False)):
                 out.append(e["key"])
                 break
     return out

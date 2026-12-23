@@ -48,6 +48,8 @@ const DOOR_SIZE_RANGE := Vector2(0.25, 2.0)
 const KEYED_FIELDS: Array[String] = ["boundaries", "door_leaves", "door_looks", "door_sizes", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals"]
 const ITEM_KINDS: Array[String] = ["baked", "reading", "list", "hand", "seed", "exit", "spot", "slot"]
 
+const WATER_DRY: Array[String] = ["land", "bed", "water"]
+
 const TERRAINS: Array[String] = [
 	"FIELD", "FOREST", "HILLS", "WATER", "ROAD", "MOUNTAINS", "INDOORS", "CITY",
 	"BRUSH", "SHALLOW", "TUNNEL", "CAVERN", "UNDERWATER", "RAPIDS",
@@ -112,6 +114,7 @@ const FIELDS: Dictionary = {
 	"scale": "room_scale",
 	"relief_scale": "relief_scale",
 	"water_pace": "water_pace",
+	"water_dry": "water_dry",
 	"waterfall": "waterfall",
 	"mist": "mist",
 	"lamp": "lamp",
@@ -194,6 +197,7 @@ const SPACE_FIELDS: Dictionary = {
 }
 const MODEL_PREFIX: String = "res://"
 const MODEL_SUFFIX: String = ".glb"
+const SHELL_PLANS: String = "res://data/house_kit/shells/"
 const MODEL_BUILT: String = "built"
 const HEIGHTS: Array[String] = ["stated"]
 const FOOTINGS: Array[String] = ["cut", "draped"]
@@ -256,7 +260,7 @@ static func space_error(patch: Dictionary) -> String:
 			return "Unknown field '%s'" % key
 		if not valid_space_value(str(SPACE_FIELDS[key]), patch[key]):
 			if key == "model":
-				return "Invalid value for 'model': %s is not the res:// path of an existing .glb" % str(patch[key])
+				return "Invalid value for 'model': %s is not the res:// path of an existing .glb or shell plan" % str(patch[key])
 			return "Invalid value for '%s'" % key
 	return ""
 
@@ -346,6 +350,8 @@ static func valid_model(value: Variant) -> bool:
 	var path: String = value
 	if path == MODEL_BUILT:
 		return true
+	if path.begins_with(SHELL_PLANS) and path.ends_with(".json"):
+		return FileAccess.file_exists(path)
 	return path.begins_with(MODEL_PREFIX) and path.to_lower().ends_with(MODEL_SUFFIX) and ResourceLoader.exists(path)
 
 static func valid_space_value(kind: String, value: Variant) -> bool:
@@ -751,6 +757,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 						return false
 				value = (value as Dictionary).get("pace")
 			return finite_number(value) and float(value) >= 0.0 and float(value) <= 4.0
+		"water_dry":
+			if not value is Dictionary or not (value as Dictionary).get("ground") is String or not (value as Dictionary)["ground"] in WATER_DRY:
+				return false
+			for part: Variant in value:
+				if not part in ["ground", "origin", "evidence"] or not value[part] is String:
+					return false
+			return true
 		"landmark":
 			if not value is Dictionary or not value.get("family") is String:
 				return false

@@ -200,7 +200,7 @@ id | status | used by | note. "UNPLACED" = recorded as installed, placed by noth
 - numenorean ruined tower shell (`mapedit_models_numenorean_tower_ruined_shell`, thing `building:numenorean-tower-ruined-shell` still "briefed") | installed as piece, 7.8 x 11 m, three storeys open, breach at foot | rule: building_fronts.py ("dunedain" ruined) | thing record is stale (status briefed, no model listed).
 - `building:fornost-citadel` | installed | curtain_walls.py, gems_hand, murals.json, rules.json | SQUARE keep-tower, 16 x 18 m, broken crown, in a ring wall with an empty gateway.
 - `building:roofless-watchtower` | installed | layout_hand, rules.json, building_fronts.py | 1 piece, small, Mannish.
-- `building:stone-watchtower`, `overgrown-watchtower`, `bree-east-gate-tower` | installed | layout_hand (hand only) | Mannish.
+- `building:stone-watchtower`, `overgrown-watchtower` | installed | layout_hand (hand only) | Mannish.
 - `building:stonewatch-tower`, `amon-sul-tower-stump`, `amon-sul-tower-stump-tall` (stump-tall: rules.json) | installed | stonewatch + stump UNPLACED.
 - `building:town-wall-corner-tower` | installed | curtain_walls.py, rules.json | grey Mannish town-wall kit tower.
 - `building:dwarven-guard-tower` | installed | layout_hand, gems_hand; `dwarven-guard-tower-arched` modelled, not a record.

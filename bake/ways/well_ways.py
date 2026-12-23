@@ -147,7 +147,7 @@ def slid_south(direction, moving, corner, other_rect, depths, doorways):
     return result
 
 
-def arrange(ways, depths_of, doorways, keep=None):
+def arrange(ways, depths_of, doorways, free, keep=None):
     up, down = ways["up"], ways["down"]
     if ws.arrow_only(up) or ws.arrow_only(down) or "ground_way" in up or "ground_way" in down:
         return
@@ -163,7 +163,7 @@ def arrange(ways, depths_of, doorways, keep=None):
                 continue
             spot = ws.point(placed)
             end = ws.rect_end(room)
-            if spot[0] < room[0] or spot[0] > end[0] or spot[2] < room[1] or spot[2] > end[1]:
+            if spot[0] < room[0] or spot[0] > end[0] or spot[2] < room[1] or spot[2] > end[1] or not free(joining, placed):
                 continue
             moving.update(placed)
             moving["placed_by"] = "well"
@@ -184,7 +184,7 @@ def arrange(ways, depths_of, doorways, keep=None):
         if slot == rs.STEPS_SOUTH:
             for corner in rs.STEPS_SLID:
                 slid = slid_south(direction, moving, corner, other_rect, depths, doorways)
-                if not slid or in_approach(other_direction, other, ws.stairwell_rect(direction, slid)):
+                if not slid or in_approach(other_direction, other, ws.stairwell_rect(direction, slid)) or not free(direction, slid):
                     continue
                 moving.update(slid)
                 moving["stepped"] = corner + " slid"
@@ -194,7 +194,7 @@ def arrange(ways, depths_of, doorways, keep=None):
             at = candidate["at"]
             candidate["at"] = [min(max(float(at[0]), -keep), keep), min(max(float(at[1]), -keep), keep)]
         rect = ws.stairwell_rect(direction, candidate)
-        if ws.rect_intersects(rect, other_rect) or not rs.fits(rect, depths):
+        if ws.rect_intersects(rect, other_rect) or not rs.fits(rect, depths) or not free(direction, candidate):
             continue
         moving.update(candidate)
         moving["stepped"] = slot

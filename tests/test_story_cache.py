@@ -1,10 +1,9 @@
-"""The story cache (bake/shared/story_cache.py, BAKE.10 step 3): the story passes' shifts kept by the inputs they read, the arguments and
+"""The story cache (bake/shared/story_cache.py, BAKE.10 step 3): the story passes' shifts kept by the inputs they read, the
 knobs, and the code they really run. A key that misses a true input hands back stale shifts, so: an edit of a recorded code file or of an
-input tagged read..fine_field misses; an edit of a module the passes do not name (the planes'; a module a run function names counts as a file, ADR 0355), of a later stage's input, of a
+input they read misses; an edit of a module the passes do not name (the planes'; a module a run function names counts as a file, ADR 0355), of a later stage's input, of a
 docstring, or of where the output goes keeps the key; a value a recorded module reads from another module brings that module in."""
 # reads: world
-# guards: tools/world_bake.py
-import argparse
+# guards: bake/land/heights_step.py
 import importlib
 import os
 import sys
@@ -13,6 +12,7 @@ import textwrap
 import unittest
 import unittest.mock
 import uuid
+from functools import partial
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
@@ -58,7 +58,6 @@ class Fixture(unittest.TestCase):
             """)
         sys.path.insert(0, self.root)
         self.story = importlib.import_module(self.pkg + ".story")
-        self.args = argparse.Namespace(story_passes=3, out="/a", map=None, story_shifts=None, surface="release", areas=None)
         self.project = os.path.join(self.root, "project")
         os.makedirs(self.project)
 
@@ -76,8 +75,8 @@ class Fixture(unittest.TestCase):
             self.assertEqual(self.story.run(1), 4.0)
         return record
 
-    def base(self, args=None, arguments=None):
-        return story_cache.base_parts(args or self.args, arguments or {}, environ={}, project=self.project)
+    def base(self, passes=2, arguments=None):
+        return story_cache.base_parts(passes, arguments or {}, {}, {}, environ={}, project=self.project)
 
     def fill(self, folder):
         record = self.record()
@@ -240,7 +239,7 @@ class Record(Fixture):
             self.base(arguments={"people": people})
         self.assertEqual({path for _kind, path in recorded.reads if path.startswith(self.project + os.sep)}, {people})
 
-    def test_an_argument_input_by_its_bytes_and_the_output_folder_not_at_all(self):
+    def test_an_argument_input_by_its_bytes_and_the_number_of_passes(self):
         people = os.path.join(self.project, "people.json")
         write(people, "{}")
         with tempfile.TemporaryDirectory() as folder:
@@ -248,57 +247,63 @@ class Record(Fixture):
             key, _ = story_cache.store(folder, self.base(arguments={"people": people}), record.files, b"{}", [], self.root)
             moved = os.path.join(self.project, "elsewhere", "people.json")
             write(moved, "{}")
-            other = argparse.Namespace(**dict(vars(self.args), out="/b", surface_workers=4))
-            self.assertEqual(story_cache.lookup(folder, self.base(other, {"people": moved}), self.root)[0], key)
+            self.assertEqual(story_cache.lookup(folder, self.base(arguments={"people": moved}), self.root)[0], key)
             write(moved, '{"a": 1}')
-            self.assertIsNone(story_cache.lookup(folder, self.base(other, {"people": moved}), self.root)[0])
-            areas = argparse.Namespace(**dict(vars(self.args), areas="none"))
-            self.assertIsNone(story_cache.lookup(folder, self.base(areas, {"people": people}), self.root)[0])
+            self.assertIsNone(story_cache.lookup(folder, self.base(arguments={"people": moved}), self.root)[0])
+            self.assertIsNone(story_cache.lookup(folder, self.base(3, {"people": people}), self.root)[0])
+
+    def test_another_settle_input_misses(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.fill(folder)
+            other = story_cache.base_parts(2, {}, {"bridges": ["1"]}, {}, environ={}, project=self.project)
+            self.assertIsNone(story_cache.lookup(folder, other, self.root)[0])
 
     def test_a_knob_misses(self):
         with tempfile.TemporaryDirectory() as folder:
             self.fill(folder)
-            knobbed = story_cache.base_parts(self.args, {}, environ={"PYTHONHASHSEED": "1"}, project=self.project)
+            knobbed = story_cache.base_parts(2, {}, {}, {}, environ={"PYTHONHASHSEED": "1"}, project=self.project)
             self.assertIsNone(story_cache.lookup(folder, knobbed, self.root)[0])
 
 
 class Passes(Fixture):
-    """run_passes(): a miss runs the passes and keeps the last shifts; a hit runs none and hands the same bytes back; --story-check
-    runs them and fails when the bytes differ."""
+    """kept_shifts(): a miss runs the passes, each handed the shifts of the one before, and keeps the last shifts; a hit runs none and hands the same
+    back; MUME_BAKE_CALL_CACHE=off keeps nothing and reads nothing back."""
 
-    def run_with(self, folder, check=False, shifts=b'{"shifts":{"1":0.5}}', in_pass=lambda: None):
-        import shutil
-        calls = []
+    def run_with(self, folder, in_pass=lambda: None, environ=None, objects=None):
+        calls, said = [], []
 
-        def main(argv):
-            calls.append(argv)
+        def run(name, before):
+            calls.append((name, before))
             self.story.run(1)
             in_pass()
-            with open(argv[argv.index("--story-shifts-out") + 1], "wb") as handle:
-                handle.write(shifts)
-            return 0
+            return {"2": 0.1 * len(calls), "1": 0.5}
 
-        args = argparse.Namespace(**dict(vars(self.args), story_cache=folder, story_check=check))
-        made, said = [], []
-        try:
-            with unittest.mock.patch.object(story_cache, "base_parts", lambda a, arguments, settle=None, real=story_cache.base_parts: real(a, arguments, environ={}, project=self.project, settle=settle)):
-                path, code = story_cache.run_passes(args, ["--map", "m"], made, main, {}, said.append)
-            with open(path, "rb") as handle:
-                return handle.read(), code, len(calls), said
-        finally:
-            for made_folder in made:
-                shutil.rmtree(made_folder, ignore_errors=True)
+        with unittest.mock.patch.dict(os.environ, {"MUME_CACHE": folder, **(environ or {})}), \
+                unittest.mock.patch.object(story_cache, "base_parts", partial(story_cache.base_parts, environ={}, project=self.project)):
+            return story_cache.kept_shifts({}, {}, objects or {}, ("a", "b"), run, said.append), calls, said
 
-    def test_a_miss_fills_a_hit_skips_and_the_check_compares(self):
+    def test_a_miss_fills_and_a_hit_skips(self):
         with tempfile.TemporaryDirectory() as folder:
-            shifts, code, calls, said = self.run_with(folder)
-            self.assertEqual((code, calls), (0, 2))
+            shifts, calls, said = self.run_with(folder)
+            self.assertEqual(calls, [("a", None), ("b", {"2": 0.1, "1": 0.5})])
             self.assertTrue(any("the shifts kept" in m for m in said))
-            again, code, calls, said = self.run_with(folder)
-            self.assertEqual((again, code, calls), (shifts, 0, 0))
+            again, calls, said = self.run_with(folder)
+            self.assertEqual((again, list(again), calls), (shifts, list(shifts), []))
             self.assertTrue(any("read back from the story cache" in m for m in said))
-            self.assertEqual(self.run_with(folder, check=True)[1:3], (0, 2))
-            self.assertEqual(self.run_with(folder, check=True, shifts=b"{}")[1], 1)
+
+    def test_other_landform_objects_run_the_passes_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(len(self.run_with(folder, objects={"landform_groups.json": "1"})[1]), 2)
+            self.assertEqual(self.run_with(folder, objects={"landform_groups.json": "1"})[1], [])
+            self.assertEqual(len(self.run_with(folder, objects={"landform_groups.json": "2"})[1]), 2)
+
+    def test_the_call_cache_switched_off_keeps_and_reads_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.run_with(folder)
+            kept = os.path.join(folder, "bake-story")
+            before = sorted(os.listdir(kept))
+            self.assertEqual(len(self.run_with(folder, environ={"MUME_BAKE_CALL_CACHE": "off"})[1]), 2)
+            self.assertEqual(sorted(os.listdir(kept)), before)
 
     def test_a_pass_that_forks_a_worker_is_kept_and_its_replay_runs_no_pass(self):
         surface = importlib.import_module(self.pkg + ".surface")
@@ -313,8 +318,8 @@ class Passes(Fixture):
             os.waitpid(child, 0)
 
         with tempfile.TemporaryDirectory() as folder:
-            self.assertEqual(self.run_with(folder, in_pass=fork)[1:3], (0, 2))
-            self.assertEqual(self.run_with(folder, in_pass=fork)[1:3], (0, 0))
+            self.assertEqual(len(self.run_with(folder, in_pass=fork)[1]), 2)
+            self.assertEqual(self.run_with(folder, in_pass=fork)[1], [])
 
 
 if __name__ == "__main__":

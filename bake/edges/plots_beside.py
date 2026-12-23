@@ -3,13 +3,13 @@ from __future__ import annotations
 import math
 
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
+from bake.shared.meet import MEET_WITHIN, on_one_line
 
 SIDES = ("north", "east", "south", "west")
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 STREETS = frozenset(("CITY", "ROAD"))
 WALL_FACE = 0.46
 JETTY = 0.3
-SEAM = 2e-3
 
 
 def concealed(faces: list[dict]) -> bool:
@@ -23,12 +23,12 @@ def _along(rect: list, other: list, side: str) -> tuple[float, float]:
 
 def _beside(rect: list, other: list, side: str) -> float | None:
     low, high = _along(rect, other, side)
-    if high - low < SEAM:
+    if high - low < MEET_WITHIN:
         return None
     ahead = (_edge(other, OPPOSITE[side]) - _edge(rect, side)) * (1 if side in ("east", "north") else -1)
-    if ahead < -SEAM:
+    if ahead < -MEET_WITHIN:
         return None
-    return ahead * CELL_UNITS if ahead > SEAM else 0.0
+    return ahead * CELL_UNITS if ahead > MEET_WITHIN else 0.0
 
 
 def _edge(row: list, side: str) -> float:
@@ -39,7 +39,7 @@ def _edge(row: list, side: str) -> float:
 def _fronts(rows: dict, members: list[str], side: str) -> list[str]:
     edges = {room: _edge(rows[room], side) for room in members}
     outer = (max if side in ("east", "north") else min)(edges.values())
-    return [room for room, edge in edges.items() if abs(edge - outer) < 1e-6]
+    return [room for room, edge in edges.items() if on_one_line(edge, outer)]
 
 
 def held_by(rect: list, other: list, side: str) -> tuple[float, float]:
@@ -52,7 +52,7 @@ def held_by(rect: list, other: list, side: str) -> tuple[float, float]:
 
 def _meets_at_a_corner(rect: list, other: list, side: str) -> bool:
     low, high = _along(rect, other, side)
-    return abs(high - low) < SEAM and abs(_edge(other, OPPOSITE[side]) - _edge(rect, side)) < SEAM
+    return on_one_line(high, low) and on_one_line(_edge(other, OPPOSITE[side]), _edge(rect, side))
 
 
 def surroundings(rows: dict, members: list[str]) -> dict[str, dict]:
@@ -75,7 +75,7 @@ def _spread(rows: dict, members: list[str], room: str, around: dict[str, dict]) 
 
 
 def _met(a: dict, b: dict) -> bool:
-    return all(min(a[high], b[high]) - max(a[low], b[low]) > SEAM for low, high in (("west", "east"), ("south", "north")))
+    return all(min(a[high], b[high]) - max(a[low], b[low]) > MEET_WITHIN for low, high in (("west", "east"), ("south", "north")))
 
 
 def standing(rows: dict, houses: list[list[str]]) -> dict[str, dict[str, dict]]:
@@ -94,7 +94,7 @@ def standing(rows: dict, houses: list[list[str]]) -> dict[str, dict[str, dict]]:
                     for low, high in (("west", "east"), ("south", "north")):
                         for first, second in ((low, high), (high, low)):
                             sign = 1 if first == high else -1
-                            if sign * (_edge(rows[b], second) - _edge(rows[a], first)) < -SEAM:
+                            if sign * (_edge(rows[b], second) - _edge(rows[a], first)) < -MEET_WITHIN:
                                 continue
                             drops = [around[side] for around, side in ((here, first), (there, second)) if around[side]["out"]]
                             choices.append(((sum(side["street"] for side in drops), len(drops), a, b, first), drops))
@@ -129,7 +129,7 @@ def floor_of(row: list) -> float:
 
 
 def _stands_over(row: list, own: list) -> bool:
-    return all(min(row[i] + row[i + 2], own[i] + own[i + 2]) - max(row[i], own[i]) > SEAM for i in (0, 1))
+    return all(min(row[i] + row[i + 2], own[i] + own[i + 2]) - max(row[i], own[i]) > MEET_WITHIN for i in (0, 1))
 
 
 def higher_sides(rows: dict, members: list[str], wall_top: float, own_rooms: set[str] | None = None) -> dict[str, tuple[float, ...]]:
@@ -146,8 +146,8 @@ def higher_sides(rows: dict, members: list[str], wall_top: float, own_rooms: set
         rise = round(floor_of(row) - floor, 2)
         if rise <= wall_top:
             continue
-        sides = [side for side in SIDES if ((gap := _beside(home, row, side)) is not None and gap <= SEAM) or _meets_at_a_corner(home, row, side)]
-        touching = [side for side in sides if (gap := _beside(home, row, side)) is not None and gap <= SEAM]
+        sides = [side for side in SIDES if ((gap := _beside(home, row, side)) is not None and gap <= MEET_WITHIN) or _meets_at_a_corner(home, row, side)]
+        touching = [side for side in sides if (gap := _beside(home, row, side)) is not None and gap <= MEET_WITHIN]
         chosen = touching or sides[:1]
         for side in chosen:
             found.setdefault(side, set()).add(rise)

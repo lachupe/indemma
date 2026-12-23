@@ -63,6 +63,11 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 			holder = StringName(str(map.layout.space(holder).get("parent", MapLayout.WORLD)))
 	return false
 
+static func shell_plan(map: MapCatalogue, id: StringName) -> String:
+	var record: Dictionary = map.layout.space(id)
+	var path := TypedRead.text(record, "model")
+	return path if shelled(record, TypedRead.text(record, "display")) and HouseKitCrown.is_shell(path) else ""
+
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
 	var record: Dictionary = map.layout.space(id)
@@ -72,7 +77,7 @@ static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	if shown == "miniature":
 		if shelled(record, shown):
 			var shell_path: String = str(record["model"])
-			if shell_path.begins_with("res://") and ResourceLoader.exists(shell_path):
+			if not HouseKitCrown.is_shell(shell_path) and shell_path.begins_with("res://") and ResourceLoader.exists(shell_path):
 				files.append(shell_path)
 		return files
 	var way: Dictionary = map.layout.front_way(id)
@@ -835,6 +840,13 @@ func build_shell() -> void:
 	made.space = space
 	add_child(made)
 	made.transform = layout.frame_transform(space).affine_inverse() * RectIndex.footprint_transform(layout, space)
+	if HouseKitCrown.is_shell(path):
+		if made.place_shell(path, window.shell_draft(space) if window != null else null, "Shell"):
+			stand_shell(made)
+		else:
+			remove_child(made)
+			made.free()
+		return
 	var deep: float = size.x if quarter else size.y
 	var tallest: float = float(record.get("model_height", INF))
 	var grown: float = float(record.get("model_scale", 1.0))
@@ -847,6 +859,9 @@ func build_shell() -> void:
 	made.position += made.transform.basis * shift
 	var moved: Vector2 = record.get("model_shift", Vector2.ZERO)
 	made.position += Vector3(moved.x, 0.0, moved.y)
+	stand_shell(made)
+
+func stand_shell(made: PortalIcon) -> void:
 	made.set_meta("shell", true)
 	made.refresh_extent()
 	made.attach_inhabited_porch(str(record.get("icon", record.get("family", "house"))), record)
