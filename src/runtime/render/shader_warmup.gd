@@ -1772,9 +1772,15 @@ func cache_file() -> String:
 func _begin_seal() -> void:
 	if pipeline_cache_state(cache_file()) == "off":
 		if _stamps_anew():
-			write_stamp(stamp_path, sentinel_key, stamp_now())
+			_stamp_through()
 		return
 	_save_cache()
+
+func _stamp_through() -> void:
+	if view_words() == str(_observed.get("view", "")):
+		write_stamp(stamp_path, sentinel_key, stamp_now())
+	else:
+		remove_stamp(stamp_path, sentinel_key)
 
 func _stamps_anew() -> bool:
 	return not warm_start or stamp_stale
@@ -1824,7 +1830,7 @@ func _tick_seal() -> void:
 	if not _stamps_anew() and seal.bytes >= TypedRead.int_of(_saved, "pipeline_cache_bytes", -1):
 		print("Shader warm-up: nothing was compiled from its source; the stamp stays as it was.")
 		return
-	write_stamp(stamp_path, sentinel_key, stamp_now())
+	_stamp_through()
 	pass_note.drop()
 	print("Shader warm-up: the pipeline cache is saved with the pass's pipelines (%.1f MB); stamp written." % (seal.bytes / 1048576.0))
 

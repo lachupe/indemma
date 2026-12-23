@@ -423,8 +423,8 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   (ADR 0242). The text is read and hashed on a worker thread at every start; until it is known the start holds
   (`Stage.JUDGE`). A changed shader text or a feature not compiled yet makes the start hold like a first one. A tail that
   grows the shader cache takes the stamp away and writes a true one once its pipelines are saved, so the next start is
-  warm; a tail that compiled nothing leaves the stamp as it is (PERF.18). Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
-  offline never waits.
+  warm; a tail that compiled nothing leaves the stamp as it is (PERF.18). Online Play waits through `MapContext.world_ready()`, which asks `not holds_play()` (ADR 0209 item 3);
+  offline never waits. Two copies of the game running at once share the pipeline cache and the stamp, and a false warm start is then possible.
 - For now the connection to MUME itself waits for the shaders (ADR 0539, PERF.18). `StartupWatch.holds_link()` decides:
   `ShaderWarmup.holds_play()`, and before the load has begun whether a pass is going to come. A start proven warm, the
   warm-up off, a pass that ended or gave up, and a session in which a character has been in the game do not hold.

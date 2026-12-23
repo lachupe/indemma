@@ -399,7 +399,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	first.queue_free()
 	var warm: ShaderWarmup = make.call()
 	warm.begin(true)
-	check(warm.holds_play() or warm.warm_start, "until the shaders' text is read nothing opens")
+	check(warm.stage == ShaderWarmup.Stage.JUDGE and warm.holds_play() and not warm.warm_start, "until the shaders' text is read nothing opens")
 	await verdict(warm)
 	check(warm.warm_start and not warm.holding_load() and warm.set_done and int(warm.progress()["left"]) == wanted,
 		"a matching stamp: the load is not held once the text is read, all %d kinds left for the tail (%d)" % [wanted, int(warm.progress()["left"])])
@@ -433,6 +433,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	await batch_timed_out(make, stamp)
 	await pass_undrawn(make, stamp, wanted)
 	await pass_hidden(make, stamp, wanted)
+	await view_changed(make, stamp)
 	ShaderWarmup.write_stamp(stamp, "test|device", {"engine": "other"})
 	var changed_build: ShaderWarmup = make.call()
 	changed_build.begin(true)
@@ -742,6 +743,32 @@ func pass_hidden(make: Callable, stamp: String, wanted: int) -> void:
 	root.disable_3d = false
 	RenderingServer.render_loop_enabled = loop_before
 	await process_frame
+
+func view_changed(make: Callable, stamp: String) -> void:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	var debanding: bool = root.use_debanding
+	var changing: ShaderWarmup = make.call()
+	changing.begin(true)
+	root.use_debanding = not debanding
+	await run_through(changing)
+	root.use_debanding = debanding
+	check(changing.done() and not ShaderWarmup.read_stamps(stamp).has("test|device"),
+		"view settings changed during a pass: it writes no stamp that calls the next start warm")
+	changing.queue_free()
+	var next: ShaderWarmup = make.call()
+	next.begin(true)
+	await verdict(next)
+	check(not next.warm_start and next.holding_load(), "so the next start is cold")
+	await run_through(next)
+	check(ShaderWarmup.read_stamps(stamp).has("test|device"), "and its own stamp is written")
+	next.queue_free()
+	var last: ShaderWarmup = make.call()
+	last.begin(true)
+	await verdict(last)
+	check(last.warm_start and not last.holding_load(), "and the start after that is warm again")
+	await run_through(last)
+	last.queue_free()
 
 func fade_steps(stage: Node, shown_frames: Dictionary[Node, int], faded: float) -> Array[String]:
 	var wrong: Array[String] = []
