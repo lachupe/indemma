@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+The placed Tharbad_Gate_Tower is seated by RING_SINK (0.25) alone. The model brings its own passage floor, 0.23 to 0.30 over its foot, so that floor stood at -0.02 to +0.05 round the room floor: among the layers of the walked floor, where the cobble plate lies too. surface.rank had no layer for a floor a model brings and nothing measured one. Cure: the floors of doorway and gate models are measured (data/doorway_openings.json `floors`), and bake/side_pieces/model_floor.py seats a model whose floor would lie among the walked layers so that its top is on MODEL_FLOOR, under them all; the room floor wins. The small black hole was not traced on its own.
