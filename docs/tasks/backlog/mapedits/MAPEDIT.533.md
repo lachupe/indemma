@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-533"
+owner: "unassigned"
 request_id: "da8c725863afc4f35ed5036c3e7586c4"
 requested_at: "2026-11-09T22:42:22Z"
 implementers: ["36800933-679e-4e23-8e82-e5061dd2ef1e", "mapedit-533"]
-stage: "in-progress"
-branch: "claude/mapedit-533-5c0142"
-worktree: "mapedit-533-5c0142"
-assignment: {"session": "36800933-679e-4e23-8e82-e5061dd2ef1e", "name": "mapedit-533", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-533-5c0142", "branch": "claude/mapedit-533-5c0142", "started": "2026-12-23T19:27:08Z"}
 ---
 
 # MAPEDIT.533 — watchhouse should leave openings to actually watch the surroundings
