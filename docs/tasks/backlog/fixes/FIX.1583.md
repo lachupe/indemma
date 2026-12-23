@@ -10,11 +10,12 @@ verification: {"test": "room_around_smoke"}
 topic_plan: "self"
 fast_check: "tests/room_around_smoke.gd,tests/room_entrances_smoke.gd"
 deep_check: "none"
-implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466"]
 stage: "in-progress"
 branch: "fix/print-room-surround-1223"
 worktree: "cool-mccarthy-658afc"
 assignment: {"session": "10891b12-1c87-4741-ab79-29a7d9ac4a96", "name": "FIX.1465, 1466", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cool-mccarthy-658afc", "branch": "fix/print-room-surround-1223", "started": "2026-12-23T18:39:15Z"}
+implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466"]
+review: {"reviewer": "fresh indemma-reviewer", "model": "opus", "day": "2026-12-23", "sha": "82bb25537fa1", "verdict": "land", "check": ["room_around_smoke", "room_entrances_smoke"], "source": "reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, two rounds", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
 ---
 
 # FIX.1583 — The room print leaves out what the window draws round a room, so a baked change there reads as unchanged
@@ -89,3 +90,14 @@ read as changed; no test changes a house plan, a sea flag, a rock's facing, or l
 ## Handoff / resume
 
 Next action: independent review, landing gate, hand-over to the coordinator. No bake needed.
+
+## Independent review 2026-12-23 · 82bb25537fa1 · fresh indemma-reviewer
+
+- reviewer: fresh indemma-reviewer
+- model: opus
+- day: 2026-12-23
+- sha: 82bb25537fa1
+- verdict: land
+- check: room_around_smoke, room_entrances_smoke
+- source: reviewer's hand-back to the session FIX.1465, 1466, 2026-12-23, two rounds
+- recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
