@@ -64,3 +64,7 @@ Asked whether the world should look hand-painted and slightly stylised or as rea
 ## The look in the user's words (2026-12-21)
 
 The user on the player and tree models: 'Well, take a look at our player models, our tree models. What are they? Again, I like how they look. Not photorealistic, muted, not really fantasy. But close to reality. Am i wrong?' Seen on their pictures: the player bodies are realistic in proportion, face and cloth, muted and worn; the trees share the colours and believable shapes, with larger, flatter leaves. So the target for light, materials, houses and ground is the player models. ADR 0077's wording 'stylised, hand-painted, not photoreal' is the coordinator's; the user's quoted words there are only about low-poly.
+
+## The user's order, 2026-12-23
+
+Asked whether to revisit the original eight ideas, with the suggestion: finish the Bree street, then evening together with idea 3 (light as a guide), then materials (4), then daily life (6), the atlas (7) last, and one small set of Bree pictures (street, square, oak crossing, by day and at dusk) once package bake2 and the ground tests are through. The user: 'Sounds good. 3, 4, 5, 6 sounds great! 7 - i tested it, but did not notice much effect, to be honest. Shall we ramp it up a big? Distance where it starts to apply lower and effect stronger?' So that one set of pictures is allowed; idea 7 goes on in FEAT.626.
