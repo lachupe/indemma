@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_named_walls"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_named_walls"
+deep_check: "120206 and 11404 show timber walls after the next bake"
 ---
 
 # FIX.1370 — Barns and the insides of trees are drawn with the town's stone kit
