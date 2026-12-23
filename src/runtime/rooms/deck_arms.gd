@@ -39,9 +39,8 @@ static func deck_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 static func level_road(catalogue: MapCatalogue, id: String) -> bool:
 	if catalogue.layout.ground.deck_arch(id) > 0.0:
 		return false
-	var key: String = OverlayKeys.stable_key(catalogue, id)
-	var model: String = PropLooks.bridge_model(key)
-	return model.is_empty() or (MODEL_LOOKS.has(model) and not PropLooks.bridge_fit(key).has(BridgeModel.FIT_ARCH))
+	var model: String = PropLooks.bridge_model(OverlayKeys.stable_key(catalogue, id))
+	return model.is_empty() or MODEL_LOOKS.has(model)
 
 static func dry(catalogue: MapCatalogue, id: String, other: String) -> bool:
 	return other != id and not catalogue.field(other, "terrain", "") in Vocab.terrain(WET) and not BakedRooms.deathtrap(catalogue, other)

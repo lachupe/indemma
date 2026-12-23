@@ -22,6 +22,7 @@ func run() -> void:
 	arch_checks()
 	imported_profile()
 	high_span()
+	side_ways()
 	mud_crossing()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
@@ -288,6 +289,83 @@ func high_span() -> void:
 	bridge.add_child(span)
 	check(WindowRoofs.shells_of(room).is_empty(), "A high bridge with deep piers is never cut open as a building")
 	room.free()
+
+func side_ways() -> void:
+	const PIECE: String = "br1219_stone_arch"
+	var half: float = TypedRead.num(BridgeModel.walk_of(PIECE), "width") / 2.0
+	var edge: float = ObjectBridges.DECK_LENGTH / 2.0
+	for middles: PackedVector2Array in [PackedVector2Array([Vector2(0.0, 1.0)]),
+			PackedVector2Array([Vector2(0.0, 1.0), Vector2(0.0, -1.0)]), PackedVector2Array([Vector2(3.5, -1.0)])] as Array[PackedVector2Array]:
+		var openings: Array[Vector3] = []
+		for middle: Vector2 in middles:
+			openings.append(Vector3(middle.x - half, middle.x + half, middle.y * edge))
+		var name: String = "An arched deck with ways aside at %s" % [middles]
+		var map: MapCatalogue = made_up_catalogue({"1": {"terrain": "ROAD"}})
+		map.layout = MapLayout.new(map)
+		var room := MapRoomView.new()
+		room.id = "1"
+		root.add_child(room)
+		room.position = Vector3(100.0, 7.0, -40.0)
+		var props := Node3D.new()
+		props.name = "Props"
+		room.add_child(props)
+		var holder := Node3D.new()
+		holder.name = "bridge"
+		holder.rotation.y = PI / 2.0
+		props.add_child(holder)
+		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [], openings)
+		holder.add_child(deck)
+		BridgeArch.settle(room, map)
+		var river := MapRoomView.new()
+		root.add_child(river)
+		river.position = Vector3(103.0, 1.0, -44.0)
+		river.scale = Vector3(1.25, 1.0, 0.8)
+		BridgeArch.link(room, river)
+		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE, PackedFloat32Array())
+		check(deck.get_child_count() == 1 + middles.size() and profile.size() == BridgeModel.INTERVALS + 1 and profile[16] > 1.0,
+			"%s: has its arms and its arched road" % name)
+		if profile.is_empty():
+			room.free()
+			river.free()
+			continue
+		for middle: Vector2 in middles:
+			var worst: float = 0.0
+			var apart: float = 0.0
+			var step: float = 0.0
+			for across: float in [-0.75, -0.4, 0.0, 0.4, 0.75]:
+				var x: float = middle.x + across
+				var previous: float = DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)
+				for n: int in range(33):
+					var out: float = lerpf(half - 0.4, edge - 0.05, n / 32.0)
+					if absf(out - half + 0.03) < 0.05:
+						continue
+					var at := Vector3(x, 0.0, out * middle.y)
+					var world: Vector3 = deck.global_transform * at
+					var walked: float = DrawnGround.deck_lift(room, world)
+					worst = maxf(worst, absf(drawn_top(deck, at) - walked))
+					apart = maxf(apart, absf(DrawnGround.deck_lift(river, world) - walked))
+					step = maxf(step, absf(walked - previous))
+					previous = walked
+				check(absf(previous) < 0.01, "%s: the arm ends at the room's own level: %.3f" % [name, previous])
+			check(worst <= 0.05, "%s: a figure stands on the road and the arm drawn, no parapet in the mouth: %.3f off" % [name, worst])
+			check(step < 0.15, "%s: from the road out to the side there is no step: %.3f in a fifth of a metre" % [name, step])
+			check(apart < 0.001, "%s: seen from the river's room it is as high: %.3f apart" % [name, apart])
+		for x: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
+			var walked: float = DrawnGround.deck_lift(room, deck.global_transform * Vector3(x, 0.0, half - 0.6))
+			check(absf(walked - DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)) < 0.001, "%s: the span keeps its road at %.0f" % [name, x])
+		room.free()
+		river.free()
+
+func drawn_top(deck: Node3D, at: Vector3) -> float:
+	var top: float = -INF
+	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var piece := found as MeshInstance3D
+		var back: Transform3D = BridgeArch.within(piece, deck).affine_inverse()
+		var hit: Dictionary = GpuReadback.triangles(piece.mesh).intersect_segment(back * (at + Vector3.UP * 5.0), back * (at + Vector3.DOWN * 3.0))
+		if not hit.is_empty():
+			var point: Vector3 = hit["position"]
+			top = maxf(top, (back.affine_inverse() * point).y)
+	return top
 
 func mud_crossing() -> void:
 	var slot := {}

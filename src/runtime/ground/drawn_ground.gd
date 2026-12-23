@@ -80,6 +80,18 @@ static func deck_profile(t: float) -> float:
 	var s: float = sin(PI * t)
 	return s * s
 
+static func road_lift(profile: PackedFloat32Array, t: float) -> float:
+	if t <= 0.0 or t >= 1.0:
+		return 0.0
+	var index := t * (profile.size() - 1)
+	var lower := mini(floori(index), profile.size() - 2)
+	return lerpf(profile[lower], profile[lower + 1], index - lower)
+
+static func arm_share(arm: Rect2, z: float) -> float:
+	var out: float = z * signf(arm.get_center().y)
+	var near: float = minf(absf(arm.position.y), absf(arm.end.y))
+	return deck_profile(0.5 + 0.5 * clampf((out - near) / arm.size.y, 0.0, 1.0))
+
 static func deck_lift(view: Node3D, point: Vector3) -> float:
 	if view == null or not view.has_meta(DECK_ARCH):
 		return 0.0
@@ -89,15 +101,18 @@ static func deck_lift(view: Node3D, point: Vector3) -> float:
 		return 0.0
 	var origin: Vector3 = record.get("origin", Vector3.ZERO)
 	var along: Vector3 = record.get("along", Vector3.RIGHT)
-	var from: Vector3 = view.global_transform.affine_inverse() * point - origin
+	var local: Vector3 = view.global_transform.affine_inverse() * point
+	var from: Vector3 = local - origin
 	var t := from.dot(along) / length + 0.5
 	if record.has("profile"):
-		if t <= 0.0 or t >= 1.0:
-			return 0.0
 		var profile: PackedFloat32Array = record["profile"]
-		var index := t * (profile.size() - 1)
-		var lower := mini(floori(index), profile.size() - 2)
-		return lerpf(profile[lower], profile[lower + 1], index - lower)
+		var share: float = 1.0
+		if record.has("arms"):
+			var on_deck: Vector3 = (record["to_deck"] as Transform3D) * local
+			for arm: Rect2 in record["arms"]:
+				if on_deck.x >= arm.position.x and on_deck.x <= arm.end.x:
+					share = minf(share, arm_share(arm, on_deck.z))
+		return road_lift(profile, t) * share
 	return TypedRead.num(record, "rise") * deck_profile(t)
 
 static func catalogue_of(room: Node) -> MapCatalogue:

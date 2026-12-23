@@ -4,6 +4,7 @@ extends RefCounted
 
 const BENT: StringName = &"arch"
 const SEGMENT: float = 0.5
+const STEP: float = 0.05
 
 static func slope(t: float) -> float:
 	if t <= 0.0 or t >= 1.0:
@@ -36,8 +37,13 @@ static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if model != null:
 		if model.has_meta(BridgeModel.PROFILE):
 			var frame := within(model, view)
-			view.set_meta(DrawnGround.DECK_ARCH, {"origin": frame.origin, "along": frame.basis.x.normalized(),
-				"length": ObjectBridges.DECK_LENGTH * frame.basis.x.length(), "profile": model.get_meta(BridgeModel.PROFILE)})
+			var road: Dictionary = {"origin": frame.origin, "along": frame.basis.x.normalized(),
+				"length": ObjectBridges.DECK_LENGTH * frame.basis.x.length(), "profile": model.get_meta(BridgeModel.PROFILE)}
+			var arms: Array[Rect2] = arms_of(model)
+			if not arms.is_empty():
+				road["arms"] = arms
+				road["to_deck"] = frame.affine_inverse()
+			view.set_meta(DrawnGround.DECK_ARCH, road)
 			for other: MapRoomView in siblings(view, MapLayout.river_under(layout, view.id)):
 				link(view, other)
 		return
@@ -55,6 +61,12 @@ static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		if other.has_meta(DrawnGround.DECK_ARCH):
 			link(other, view)
 			return
+
+static func arms_of(model: Node3D) -> Array[Rect2]:
+	var openings: Array = TypedRead.arr_of(model.get_meta(BridgeModel.OPENINGS, []))
+	if openings.is_empty():
+		return []
+	return DeckSpans.deck_rects(0, openings, TypedRead.num_of(model.get_meta(ObjectBridges.WIDTH_META))).slice(1)
 
 static func siblings(view: Node3D, id: String) -> Array[MapRoomView]:
 	var found: Array[MapRoomView] = []
@@ -91,6 +103,8 @@ static func link(bridge_view: MapRoomView, river_view: MapRoomView) -> void:
 	record["origin"] = across * Vector3(record["origin"])
 	record["length"] = float(record["length"]) * along.length()
 	record["along"] = along.normalized()
+	if record.has("to_deck"):
+		record["to_deck"] = (record["to_deck"] as Transform3D) * across.affine_inverse()
 	river_view.set_meta(DrawnGround.DECK_ARCH, record)
 
 static func bend(deck: Node3D, rise: float) -> void:
@@ -102,12 +116,43 @@ static func bend(deck: Node3D, rise: float) -> void:
 		if piece.mesh == null:
 			continue
 		var frame: Transform3D = within(piece, deck)
-		var bent: ArrayMesh = bent_mesh(cut(piece.mesh, frame), frame, rise)
+		var bent: ArrayMesh = bent_mesh(cut(piece.mesh, frame), frame,
+			func(x: float, _z: float) -> float: return rise * DrawnGround.deck_profile(x / ObjectBridges.DECK_LENGTH + 0.5),
+			func(x: float, _z: float) -> Vector2: return Vector2(rise * slope(x / ObjectBridges.DECK_LENGTH + 0.5) / ObjectBridges.DECK_LENGTH, 0.0))
 		if bent != null:
 			piece.mesh = bent
 
-static func cut(mesh: Mesh, frame: Transform3D) -> Mesh:
+static func bend_arms(model: Node3D, profile: PackedFloat32Array) -> void:
+	var arms: Array[Rect2] = arms_of(model)
+	for child: Node in model.get_children():
+		var built := child as RoomObjectView
+		if built == null:
+			continue
+		for arm: Rect2 in arms:
+			if arm.has_point(Vector2(built.position.x, built.position.z)):
+				bend_arm(model, built, arm, profile)
+
+static func bend_arm(model: Node3D, built: RoomObjectView, arm: Rect2, profile: PackedFloat32Array) -> void:
+	var lift: Callable = arm_lift.bind(arm, profile)
+	var steep: Callable = func(x: float, z: float) -> Vector2:
+		return Vector2(arm_lift(x + STEP, z, arm, profile) - arm_lift(x - STEP, z, arm, profile),
+			arm_lift(x, z + STEP, arm, profile) - arm_lift(x, z - STEP, arm, profile)) / (2.0 * STEP)
+	for found: Node in built.find_children("*", "MeshInstance3D", true, false):
+		var piece := found as MeshInstance3D
+		if piece.mesh == null:
+			continue
+		var frame: Transform3D = within(piece, model)
+		var bent: ArrayMesh = bent_mesh(cut(piece.mesh, frame, true), frame, lift, steep)
+		if bent != null:
+			piece.mesh = bent
+
+static func arm_lift(x: float, z: float, arm: Rect2, profile: PackedFloat32Array) -> float:
+	return DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5) * DrawnGround.arm_share(arm, z)
+
+static func cut(mesh: Mesh, frame: Transform3D, both_ways: bool = false) -> Mesh:
 	var along := Vector3(absf(frame.basis.x.x), absf(frame.basis.y.x), absf(frame.basis.z.x))
+	if both_ways:
+		along = along.max(Vector3(absf(frame.basis.x.z), absf(frame.basis.y.z), absf(frame.basis.z.z)))
 	if mesh is BoxMesh:
 		var box := mesh as BoxMesh
 		var runs: Vector3 = box.size * along
@@ -128,7 +173,7 @@ static func cut(mesh: Mesh, frame: Transform3D) -> Mesh:
 		return copy
 	return mesh
 
-static func bent_mesh(mesh: Mesh, frame: Transform3D, rise: float) -> ArrayMesh:
+static func bent_mesh(mesh: Mesh, frame: Transform3D, lift: Callable, steep: Callable) -> ArrayMesh:
 	var result := ArrayMesh.new()
 	var back: Transform3D = frame.affine_inverse()
 	var turn: Basis = frame.basis.inverse().transposed()
@@ -140,12 +185,12 @@ static func bent_mesh(mesh: Mesh, frame: Transform3D, rise: float) -> ArrayMesh:
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
 		for i: int in range(vertices.size()):
 			var at: Vector3 = frame * vertices[i]
-			var t: float = at.x / ObjectBridges.DECK_LENGTH + 0.5
-			at.y += rise * DrawnGround.deck_profile(t)
-			vertices[i] = back * at
+			var rise: float = lift.call(at.x, at.z)
+			vertices[i] = back * (at + Vector3.UP * rise)
 			if i < normals.size():
 				var normal: Vector3 = (turn * normals[i]).normalized()
-				normal.x -= rise * slope(t) / ObjectBridges.DECK_LENGTH * normal.y
+				var tilt: Vector2 = steep.call(at.x, at.z)
+				normal -= Vector3(tilt.x, 0.0, tilt.y) * normal.y
 				normals[i] = (frame.basis.transposed() * normal).normalized()
 		arrays[Mesh.ARRAY_VERTEX] = vertices
 		if not normals.is_empty():

@@ -94,13 +94,15 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 	drawn.position = Vector3(-road.x, -seat - SINK, -road.z)
 	var width: float = TypedRead.num(walk, "width") * grown
 	if not openings.is_empty():
-		drawn.mesh = clip_openings(mesh, drawn.transform, DeckSpans.edge_openings(openings, width), width)
+		drawn.mesh = clip_openings(mesh, drawn.transform, DeckSpans.edge_openings(openings, width), width, profile)
 	deck.name = NODE
 	deck.add_child(drawn)
 	DeckSpans.build_arms(deck, str(DeckArms.MODEL_LOOKS.get(piece, "stone")), openings, width)
 	deck.set_meta(OPENINGS, openings)
-	var level: Array = walk.get("level", []) as Array
 	deck.set_meta(ObjectBridges.WIDTH_META, width)
+	if not profile.is_empty():
+		BridgeArch.bend_arms(deck, profile)
+	var level: Array = walk.get("level", []) as Array
 	if level.size() == 2:
 		var from: float = (drawn.transform.basis * (along_axis * float(level[0]))).x
 		var to: float = (drawn.transform.basis * (along_axis * float(level[1]))).x
@@ -124,7 +126,8 @@ static func make_corner(piece: String, turn: int) -> Node3D:
 	deck.set_meta(OPENINGS, [])
 	return deck
 
-static func clip_openings(mesh: Mesh, xform: Transform3D, openings: Array, width: float) -> Mesh:
+static func clip_openings(mesh: Mesh, xform: Transform3D, openings: Array, width: float,
+		profile: PackedFloat32Array = PackedFloat32Array()) -> Mesh:
 	var result := ArrayMesh.new()
 	var limit: float = width * 0.5 - 0.05
 	for surface: int in range(mesh.get_surface_count()):
@@ -159,14 +162,15 @@ static func clip_openings(mesh: Mesh, xform: Transform3D, openings: Array, width
 				for opening: Variant in openings:
 					var row: Vector3 = opening
 					var side: float = signf(row.z)
+					var foot: Vector2 = mouth_foot(row, profile)
 					var next: Array = []
 					for polygon: Array in pieces:
 						var remaining: Array = polygon
 						for plane: int in range(4):
-							var cut: Array = _clip_polygon(remaining, plane, row, side, limit, da, db, dc, false)
+							var cut: Array = _clip_polygon(remaining, plane, row, side, limit, foot, da, db, dc, false)
 							if cut.size() >= 3:
 								next.append(cut)
-							remaining = _clip_polygon(remaining, plane, row, side, limit, da, db, dc, true)
+							remaining = _clip_polygon(remaining, plane, row, side, limit, foot, da, db, dc, true)
 							if remaining.size() < 3:
 								break
 					pieces = next
@@ -201,17 +205,24 @@ static func clip_openings(mesh: Mesh, xform: Transform3D, openings: Array, width
 				result.surface_set_name(result.get_surface_count() - 1, surface_name)
 	return result if result.get_surface_count() > 0 else mesh
 
-static func _clip_polygon(polygon: Array, plane: int, opening: Vector3, side: float, limit: float,
+static func mouth_foot(row: Vector3, profile: PackedFloat32Array) -> Vector2:
+	if profile.is_empty():
+		return Vector2(0.0, -0.6)
+	var from: float = DrawnGround.road_lift(profile, row.x / ObjectBridges.DECK_LENGTH + 0.5)
+	var rise: float = (DrawnGround.road_lift(profile, row.y / ObjectBridges.DECK_LENGTH + 0.5) - from) / (row.y - row.x)
+	return Vector2(rise, from - rise * row.x - 0.1)
+
+static func _clip_polygon(polygon: Array, plane: int, opening: Vector3, side: float, limit: float, foot: Vector2,
 		da: Vector3, db: Vector3, dc: Vector3, inside: bool) -> Array:
 	var result: Array = []
 	if polygon.is_empty():
 		return result
 	var previous: Vector3 = polygon[polygon.size() - 1]
-	var previous_d: float = _plane_distance(_deck_point(previous, da, db, dc), plane, opening, side, limit)
+	var previous_d: float = _plane_distance(_deck_point(previous, da, db, dc), plane, opening, side, limit, foot)
 	var previous_in: bool = previous_d > 0.0 if inside else previous_d <= 0.0
 	for value: Variant in polygon:
 		var current: Vector3 = value
-		var distance: float = _plane_distance(_deck_point(current, da, db, dc), plane, opening, side, limit)
+		var distance: float = _plane_distance(_deck_point(current, da, db, dc), plane, opening, side, limit, foot)
 		var within: bool = distance > 0.0 if inside else distance <= 0.0
 		if within:
 			if not previous_in:
@@ -226,7 +237,7 @@ static func _clip_polygon(polygon: Array, plane: int, opening: Vector3, side: fl
 		previous_in = within
 	return result
 
-static func _plane_distance(point: Vector3, plane: int, opening: Vector3, side: float, limit: float) -> float:
+static func _plane_distance(point: Vector3, plane: int, opening: Vector3, side: float, limit: float, foot: Vector2) -> float:
 	match plane:
 		0:
 			return point.x - opening.x
@@ -235,7 +246,7 @@ static func _plane_distance(point: Vector3, plane: int, opening: Vector3, side: 
 		2:
 			return point.z * side - limit
 		_:
-			return point.y + 0.6
+			return point.y - foot.x * point.x - foot.y
 
 static func _deck_point(weights: Vector3, da: Vector3, db: Vector3, dc: Vector3) -> Vector3:
 	return da * weights.x + db * weights.y + dc * weights.z
