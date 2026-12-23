@@ -12,17 +12,15 @@ verification: {}
 # FIX.1588 — The game never finishes drawing the remains of an inn: 14409 and 14410 stay busy for ever
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the space of 14409 and 14410 comes to rest, by a cure in the hook and not by a time limit, with a rule test that
+every hook rests in every kind of space (found 2026-12-23, below).
+Outcome: a window hook is at work only while it has work it can do in the place drawn.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Views of 14409 and 14410 are drawn; the capture does not give up waiting for rooms_ready.
+- Every window hook comes to rest in a place that has nothing for it (tests/hooks_rest_smoke.gd).
+- A capture that gives up names the hooks still at work.
 
 ## Validation
 
