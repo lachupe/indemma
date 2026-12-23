@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A miniature roof built before its rooms is measured once they stand, also when they were not in the changed list"}
+topic_plan: "self"
+fast_check: "a case in lids_ahead_smoke or lid_seat_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1491 — On arrival a miniature's lids are measured only over the rooms that changed, so a roof built ahead can keep the default eave height
