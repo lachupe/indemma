@@ -346,7 +346,10 @@ func on_weather_event(event: Dictionary) -> void:
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
 	var wanted: String = BuildingIndex.sky_over(catalogue, id)
+	var was_inside: bool = in_instance
 	in_instance = catalogue.layout != null and catalogue.rooms.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
+	if was_inside and not in_instance:
+		keep_outside_light()
 	mouth = mouth_share(catalogue, id) if wanted == BakedRooms.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id)
@@ -358,6 +361,10 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 		snap(wanted)
 		return
 	sky = wanted
+
+func keep_outside_light() -> void:
+	_outside_sun = lerpf(_outside_sun, float(outdoor()["sun"]), _outside_share)
+	_outside_open = lerpf(_outside_open, 1.0, _outside_share)
 
 static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
 	var own: int = open_mouths(catalogue, id)
@@ -1153,7 +1160,7 @@ func apply_outside(shining: float, open_gain: float) -> void:
 	var open_now: Dictionary = {}
 	if in_instance:
 		open_now = outdoor()
-		extra_sun = maxf(float(open_now["sun"]) * open_gain - shining, 0.0)
+		extra_sun = maxf(float(open_now["sun"]) * open_gain - shining, 0.0) * RenderPath.sun_gain()
 		extra_fill = (float(open_now["ambient"]) - float(shown["ambient"])) * OUTSIDE_FILL
 		extra_sun *= _outside_share
 		extra_fill *= _outside_share
