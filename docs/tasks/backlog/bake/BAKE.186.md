@@ -48,7 +48,7 @@ A bake (8f, then 9 to 12) and a look at the pictures.
 ## Handoff / resume
 
 Updated: 2026-12-24 CET
-Commit: 81df7a977b on `bake/atlas-water-roads-186-1223`, both parts
+Commits: 81df7a977b and be9451f2df (two tests) on `bake/atlas-water-roads-186-1223`, both parts
 Implemented: whole narrow far roads; the baked open-water share
 Validation: Python tests, red without the change; Godot tests on the rented machine: see the numbers file
 Next action: land it together with the next bake (8g, 8f, 9 to 12), then look at the pictures
