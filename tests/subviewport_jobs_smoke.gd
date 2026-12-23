@@ -20,6 +20,8 @@ const ENGINE_GLOW_LEVELS: int = 7
 const ENGINE_GLOW_LEVEL_SEEN: float = 0.01
 const ENGINE_MIPS_PAST_HIGHEST_LEVEL: int = 3
 
+const SCALE_SETTING: String = "rendering/scaling_3d/scale"
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -27,8 +29,12 @@ func _initialize() -> void:
 
 func run() -> void:
 	sizing_pass()
-	await warm_up_pass()
-	await feature_pass()
+	var before: Variant = ProjectSettings.get_setting(SCALE_SETTING)
+	for scale: float in RendererChoice.SCALE_CHOICES:
+		ProjectSettings.set_setting(SCALE_SETTING, scale)
+		await warm_up_pass(scale)
+		await feature_pass(scale)
+	ProjectSettings.set_setting(SCALE_SETTING, before)
 	await game_scene()
 	print("subviewport_jobs_smoke: %s (%d checks)" % ["FAIL" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
@@ -86,13 +92,20 @@ static func most_mips_needed() -> int:
 	return most
 
 
-static func warm_view_faults(view: SubViewport) -> PackedStringArray:
+static func drawn_side(view: SubViewport) -> Vector2i:
+	return Vector2i(Vector2(view.size) * view.scaling_3d_scale)
+
+
+static func warm_view_faults(view: SubViewport, scale: float) -> PackedStringArray:
 	var found := PackedStringArray()
 	var needed: int = most_mips_needed()
-	if mips_of(view.size) < needed:
-		found.append("%s %s has %d mips, needs %d" % [view.name, view.size, mips_of(view.size), needed])
-	if mips_of(view.size / 2) >= needed:
-		found.append("%s %s is larger than the %d mips need" % [view.name, view.size, needed])
+	var side: Vector2i = drawn_side(view)
+	if not is_equal_approx(view.scaling_3d_scale, scale):
+		found.append("%s draws at scale %.2f, the game's is %.2f" % [view.name, view.scaling_3d_scale, scale])
+	if mips_of(side) < needed:
+		found.append("%s %s draws %s: %d mips, needs %d" % [view.name, view.size, side, mips_of(side), needed])
+	if mips_of(side / 2) >= needed:
+		found.append("%s %s draws %s, larger than the %d mips need" % [view.name, view.size, side, needed])
 	return found
 
 
@@ -100,7 +113,7 @@ static func short_of_glow(node: Node) -> PackedStringArray:
 	var found := PackedStringArray()
 	if node is SubViewport and not (node as SubViewport).disable_3d:
 		var view := node as SubViewport
-		var side: Vector2i = Vector2i(Vector2(view.size) * view.scaling_3d_scale)
+		var side: Vector2i = drawn_side(view)
 		var needed: int = glow_mips_needed(drawn_environment(view))
 		if mips_of(side) < needed:
 			found.append("%s %s has %d mips, needs %d" % [view.get_path(), view.size, mips_of(side), needed])
@@ -117,7 +130,7 @@ func sizing_pass() -> void:
 	check(most_mips_needed() > 0, "an atmosphere the game applies has glow on")
 
 
-func feature_pass() -> void:
+func feature_pass(scale: float) -> void:
 	var glowing := Environment.new()
 	GraphicsSettings.apply_atmosphere(glowing, true)
 	var feature := FeatureWarm.new()
@@ -128,14 +141,14 @@ func feature_pass() -> void:
 	var feature_view := feature.find_child("FeatureWarmView", true, false) as SubViewport
 	check(feature_view != null, "FeatureWarm holds its view")
 	if feature_view != null:
-		short.append_array(warm_view_faults(feature_view))
+		short.append_array(warm_view_faults(feature_view, scale))
 	check(feature.running() and short.is_empty(),
-		"FeatureWarm's view is not smaller than its environment's glow needs: %s" % [short])
+		"at render scale %.2f FeatureWarm's view is not smaller than its environment's glow needs: %s" % [scale, short])
 	feature.queue_free()
 	await process_frame
 
 
-func warm_up_pass() -> void:
+func warm_up_pass(scale: float) -> void:
 	var folder: String = "user://subviewport_jobs_smoke-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
 	var list: String = folder + "/shipped.json"
@@ -169,7 +182,7 @@ func warm_up_pass() -> void:
 		viewed = viewed or warmup.find_child("WarmView", true, false) != null
 		var warm_view := warmup.find_child("WarmView", true, false) as SubViewport
 		if warm_view != null:
-			short.append_array(warm_view_faults(warm_view))
+			short.append_array(warm_view_faults(warm_view, scale))
 	warmup.cold = false
 	warmup.view_opening(root)
 	while not warmup.done() and frames < 4000:
@@ -180,11 +193,11 @@ func warm_up_pass() -> void:
 		viewed = viewed or warmup.find_child("WarmView", true, false) != null
 		var warm_view := warmup.find_child("WarmView", true, false) as SubViewport
 		if warm_view != null:
-			short.append_array(warm_view_faults(warm_view))
+			short.append_array(warm_view_faults(warm_view, scale))
 	check(warmup.done(), "the warm-up's pass ends (%d frames)" % frames)
 	check(viewed, "the warm-up held its WarmView")
 	check(during, "its view draws every frame while its pieces are shown")
-	check(short.is_empty(), "with glow on in the world, its view is never smaller than the glow needs: %s" % [short])
+	check(short.is_empty(), "at render scale %.2f, with glow on in the world, its view is never smaller than the glow needs: %s" % [scale, short])
 	world.environment = before
 	await process_frame
 	var left: PackedStringArray = drawing_always(root)
