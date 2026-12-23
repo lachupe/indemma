@@ -109,7 +109,7 @@ class Glsl(unittest.TestCase):
 
     def test_planks_and_loose_stones_as_the_shader_draws_them(self):
         pixel = 0.0094
-        np.testing.assert_allclose(floor_tiles.planks(self.sp, self.x, self.y, pixel)[0], np.array(self.ref["planks"]["colour"]), atol=2e-4)
+        np.testing.assert_allclose(floor_tiles.planks(self.sp, self.x, self.y, pixel, grain=False)[0], np.array(self.ref["planks"]["colour"]), atol=2e-4)
         cover, lit, tone = floor_tiles.loose_stones(self.sp, self.x, self.y, 0.4, 0.3, pixel)
         np.testing.assert_allclose(np.dstack([cover, lit, tone]), np.array(self.ref["loose"]["values"]), atol=2e-4)
 
@@ -171,8 +171,19 @@ class Committed(unittest.TestCase):
                                  for i in range(3) for j in range(3)], axis=0)
                 self.assertLess(np.abs(tile - today).max(), 0.04)
 
+    def test_every_material_line_names_a_layer_and_at_most_one_stain(self):
+        lines = floor_tiles.table()["materials"]
+        self.assertEqual(set(lines), set(floor_tiles.RAW))
+        for name, entry in lines.items():
+            with self.subTest(material=name):
+                self.assertIn(entry["layer"], range(len(floor_tiles.MATERIALS)))
+                self.assertIn(entry["stain"], range(-1, len(floor_tiles.STAINS)))
+                for key in ("base", "tint"):
+                    self.assertEqual(set(entry[key]), {"ground", "colour"})
+                    self.assertEqual(len(entry[key]["colour"]), 3)
+
     def test_the_layers_are_in_range(self):
-        for name, index in ((n, i) for i, n in enumerate(floor_tiles.MATERIALS) if n not in floor_tiles.NOTES or n == "rock"):
+        for index, name in enumerate(floor_tiles.MATERIALS):
             look = floor_tiles.unpack(self.albedo, index, floor_tiles.TEXELS)
             slope = floor_tiles.unpack(self.normals, index, floor_tiles.TEXELS)
             with self.subTest(material=name):

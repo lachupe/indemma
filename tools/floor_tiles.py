@@ -458,7 +458,7 @@ NOISE = Noise()
 def street_draw(lay, wear):
     def draw(sp, x, y, pixel):
         rgb, h, slope = stones_look(sp, x, y, lay, wear, pixel)
-        return channels(np.power(np.maximum(rgb, 0.0), 1.0 / 2.2), h, slope[0], slope[1], 0.5)
+        return channels(np.power(np.maximum(rgb, 0.0), 1.0 / 2.2), h, slope[0], slope[1], 0.0)
     return draw
 
 
@@ -483,6 +483,30 @@ def noise_at(sp, x, y, scale, shift=(0, 0)):
         scale = count / sp.P
         return value_noise(x * scale + shift[0], y * scale + shift[1], count)
     return value_noise(x * scale + shift[0], y * scale + shift[1], None)
+
+
+def fbm_noise(sp, x, y, scale_x, scale_y=None, offset=(0.0, 0.0), second=False):
+    scale_y = scale_x if scale_y is None else scale_y
+    if sp.wrapped:
+        scale_x = max(1, int(np.rint(sp.P * scale_x / fbm_tile.SPAN))) * fbm_tile.SPAN / sp.P
+        scale_y = max(1, int(np.rint(sp.P * scale_y / fbm_tile.SPAN))) * fbm_tile.SPAN / sp.P
+    return fbm_tile.fbm_at(x * scale_x + offset[0], y * scale_y + offset[1], fbm_tile.SECOND if second else (0, 0))[0]
+
+
+def bend(period, scale):
+    return max(1, int(np.rint(period * scale / fbm_tile.SPAN))) * fbm_tile.SPAN / period
+
+
+def lerp3(a, b, t):
+    return mix(np.array(a), np.array(b), np.asarray(t)[..., None])
+
+
+def with_fine(draw, scale, low, span):
+    def fine(sp, x, y, pixel):
+        out = draw(sp, x, y, pixel)
+        out[..., :3] *= (low + fbm_noise(sp, x, y, scale) * span)[..., None]
+        return out
+    return fine
 
 
 SINE_DTYPE = np.float64
@@ -556,7 +580,7 @@ def dwarven_grand(sp, x, y, pixel):
     return colour, 0.64 - joint * 0.1 + inlay * 0.02, np.zeros(x.shape), np.zeros(x.shape)
 
 
-def planks(sp, x, y, pixel):
+def planks(sp, x, y, pixel, grain=True):
     width = 0.32
     rows = int(np.rint(sp.P / width)) if sp.wrapped else None
     if sp.wrapped:
@@ -573,9 +597,13 @@ def planks(sp, x, y, pixel):
     butt = 1.0 - smoothstep(0.012, 0.03 + soft, np.minimum(fx, span - fx))
     tone = cell_hash(cw + 5, rw + 3)
     wood = mix(np.array([0.44, 0.36, 0.27]), np.array([0.56, 0.47, 0.36]), tone[..., None])
+    kx = bend(sp.P, 0.6) if sp.wrapped else 0.6
+    ky = bend(sp.P, 9.0) if sp.wrapped else 9.0
+    if grain:
+        wood = wood * (0.9 + fbm_tile.fbm_at(x * kx + cw * 3.1, y * ky + rw * 3.1, (0, 0))[0] * 0.2)[..., None]
     sharp = 1.0 - smoothstep(0.1, 0.3, pixel / width)
     colour = mix(wood, np.array([0.22, 0.18, 0.14]), (np.maximum(seam, butt) * 0.75 * sharp)[..., None])
-    return colour, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), cell_hash(cw, rw)
+    return colour, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), np.zeros(x.shape)
 
 
 def loose_stones(sp, x, y, cell, chance, pixel):
@@ -606,11 +634,20 @@ def loose_cells(sp, x, y, cell, chance, pixel):
     return np.where(present, cover, 0.0), np.where(present, lit, 0.0), np.where(present, cell_hash(ci + 13, cj + 29), 0.0), rank
 
 
-def earth(sp, x, y, pixel):
+EARTH_LOW, EARTH_HIGH = (0.44, 0.38, 0.30), (0.55, 0.49, 0.39)
+
+
+def earth_colour(sp, x, y, pixel, patch=False):
     cover, _, z = loose_stones(sp, x, y, 0.4, 0.08, pixel)
-    ground = mix(np.array([0.44, 0.38, 0.30]), np.array([0.55, 0.49, 0.39]), 0.5)
+    ground = lerp3(EARTH_LOW, EARTH_HIGH, fbm_noise(sp, x, y, 1.3))
+    if patch:
+        ground = lerp3(1.0, (1.06, 1.04, 1.0), smoothstep(0.55, 0.8, noise_at(sp, x, y, 0.35)) * 0.5) * ground
     stone = mix(np.array([0.42, 0.40, 0.36]), np.array([0.54, 0.52, 0.47]), z[..., None])
-    return mix(ground, stone, (cover * 0.7)[..., None]), np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape)
+    return mix(ground, stone, (cover * 0.7)[..., None])
+
+
+def earth(sp, x, y, pixel):
+    return earth_colour(sp, x, y, pixel), np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape)
 
 
 def rushes(sp, x, y, pixel):
@@ -629,7 +666,15 @@ def rushes(sp, x, y, pixel):
         along = np.abs(fx * dx_ + fy * dy_)
         stalk = (1.0 - smoothstep(0.025, 0.05 + pixel * 2.0, across)) * (1.0 - smoothstep(0.38, 0.48, along))
         strew = np.maximum(strew, stalk * (cell_hash(ci + 3, cj + 9) >= 0.25))
-    return straw, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), strew * (1.0 - smoothstep(0.05, 0.2, pixel))
+    strew = strew * (1.0 - smoothstep(0.05, 0.2, pixel))
+    under = mix(earth_colour(sp, x, y, pixel, patch=False), straw, 0.45)
+    return mix(under, straw, strew[..., None]), np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape)
+
+
+BED_LOW, BED_HIGH = (0.5, 0.48, 0.43), (0.6, 0.57, 0.51)
+
+
+BED_WET = (0.78, 0.8, 0.8)
 
 
 def gravel(sp, x, y, pixel):
@@ -641,17 +686,15 @@ def gravel(sp, x, y, pixel):
         a = cover * 0.85
         premult = premult * (1.0 - a)[..., None] + pebble * a[..., None]
         keep = keep * (1.0 - a)
-    alpha = 1.0 - keep
-    colour = np.where(alpha[..., None] > 1e-6, premult / np.maximum(alpha, 1e-6)[..., None], 0.5)
-    return colour, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), alpha
+    bed = lerp3(BED_LOW, BED_HIGH, fbm_noise(sp, x, y, 3.0)) * 0.55
+    return premult + bed * keep[..., None], np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), 1.0 - keep
 
 
 def bottom_pebbles(sp, x, y, pixel):
     cover, lit, z = loose_stones(sp, x, y, 0.55, 0.22, pixel)
     pebble = mix(np.array([0.24, 0.24, 0.22]), np.array([0.34, 0.33, 0.30]), z[..., None]) * (0.8 + lit * 0.3)[..., None]
     alpha = cover * 0.85
-    colour = np.where(alpha[..., None] > 1e-6, pebble, np.nan)
-    return colour, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), alpha
+    return pebble * alpha[..., None], np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), alpha
 
 
 def drift_noise(sp, x, y, scale, shift=(0.0, 0.0)):
@@ -683,20 +726,13 @@ def wet_gravel(sp, x, y, pixel):
         a = cover * 0.85
         premult = premult * (1.0 - a)[..., None] + pebble * a[..., None]
         keep = keep * (1.0 - a)
-    alpha = 1.0 - keep
-    colour = np.where(alpha[..., None] > 1e-6, premult / np.maximum(alpha, 1e-6)[..., None], np.nan)
-    return colour, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), alpha
+    bed = lerp3(BED_LOW, BED_HIGH, fbm_noise(sp, x, y, 3.0)) * 0.55
+    return (premult + bed * keep[..., None]) * np.array(BED_WET), np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), 1.0 - keep
 
 
-def ground_fine(sp, x, y, pixel):
-    fine = noise_at(sp, x, y, 5.0)
-    litter = smoothstep(0.55, 0.85, noise_at(sp, x, y, 1.3) * 0.7 + noise_at(sp, x, y, 4.1) * 0.3)
-    colour = np.stack([fine, litter, np.zeros(x.shape)], -1)
-    return colour, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), 0.5
-
-
-TRACK_PERIOD = 185.0 / 23.0
-TRACK_LATTICE = np.array([[148, -111], [111, 148]], dtype=np.int64)
+TRACK_PERIOD = 370.0 / 23.0
+TRACK_LATTICE = np.array([[296, -222], [222, 296]], dtype=np.int64)
+TRACK_FLAT = 596
 
 
 def lattice_noise(qx, qy, period):
@@ -713,29 +749,65 @@ def lattice_noise(qx, qy, period):
     return mix(mix(h(0, 0), h(1, 0), tx), mix(h(0, 1), h(1, 1), tx), ty)
 
 
-def road_track(sp, x, y, pixel):
-    if sp.wrapped:
-        turned_period, flat_period, flat_scale = TRACK_LATTICE, np.array([[298, 0], [0, 298]], dtype=np.int64), 298.0 / sp.P
-    else:
-        turned_period, flat_period, flat_scale = None, None, 37.0
-    tx = 0.8 * x - 0.6 * y
-    ty = 0.6 * x + 0.8 * y
-    first = smoothstep(0.3, 0.7, lattice_noise(tx * 23.0, ty * 23.0, turned_period))
-    second = smoothstep(0.35, 0.75, lattice_noise(y * flat_scale + 5.0, x * flat_scale + 5.0, flat_period))
-    fleck = first - second
-    cover = np.zeros(x.shape)
-    colour = np.zeros(x.shape + (3,))
-    rank = np.zeros(x.shape)
-    for layer, (cell, chance) in enumerate(((0.45, 0.42), (0.19, 0.42 * 1.6))):
-        c, lit, z, r = loose_cells(sp, x + layer * 31.7, y + layer * 31.7, cell, chance, pixel)
-        pebble = mix(np.array([0.25, 0.24, 0.21]), np.array([0.4, 0.38, 0.34]), z[..., None]) * (0.82 + lit * 0.34)[..., None]
-        top = c >= cover
-        top = top & (c > 0.0)
-        cover = np.where(top, c, cover)
-        colour = np.where(top[..., None], pebble, colour)
-        rank = np.where(top, r / (1.6 if layer else 1.0), rank)
-    colour = np.where(cover[..., None] > 0.0, colour, np.nan)
-    return colour, 0.5 + fleck * 0.5, (rank - 0.5) * SLOPE_RANGE, np.zeros(x.shape), cover
+def road_surface(chance, low, high):
+    def draw(sp, x, y, pixel):
+        if sp.wrapped:
+            turned_period, flat_period, flat_scale = TRACK_LATTICE, np.array([[TRACK_FLAT, 0], [0, TRACK_FLAT]], dtype=np.int64), TRACK_FLAT / sp.P
+        else:
+            turned_period, flat_period, flat_scale = None, None, 37.0
+        tx = 0.8 * x - 0.6 * y
+        ty = 0.6 * x + 0.8 * y
+        first = smoothstep(0.3, 0.7, lattice_noise(tx * 23.0, ty * 23.0, turned_period))
+        second = smoothstep(0.35, 0.75, lattice_noise(y * flat_scale + 5.0, x * flat_scale + 5.0, flat_period))
+        fleck = (first - second) * 0.1 * (1.0 - smoothstep(0.01, 0.03, pixel))
+        earth_ = lerp3(low, high, fbm_noise(sp, x, y, 1.1)) * (0.88 + fbm_noise(sp, x, y, 9.0, 9.0, (1.3, 1.3)) * 0.24)[..., None]
+        earth_ = earth_ * (1.0 + fleck)[..., None]
+        surface = earth_
+        for layer, (cell, rate) in enumerate(((0.45, chance), (0.19, chance * 1.6))):
+            c, lit, z, _ = loose_cells(sp, x + layer * 31.7, y + layer * 31.7, cell, rate, pixel)
+            pebble = mix(np.array([0.25, 0.24, 0.21]), np.array([0.4, 0.38, 0.34]), z[..., None]) * (0.82 + lit * 0.34)[..., None]
+            surface = mix(surface, mix(earth_, pebble, 0.8), c[..., None])
+        return surface, np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), np.zeros(x.shape)
+    return draw
+
+
+TRACK_LOW, TRACK_HIGH = (0.26, 0.23, 0.18), (0.37, 0.33, 0.26)
+STONY_LOW, STONY_HIGH = (0.30, 0.29, 0.26), (0.43, 0.41, 0.36)
+SAND_LOW, SAND_HIGH = (0.55, 0.51, 0.41), (0.62, 0.58, 0.47)
+LITTER = (0.085, 0.066, 0.042)
+
+
+def sand(sp, x, y, pixel):
+    return lerp3(SAND_LOW, SAND_HIGH, fbm_noise(sp, x, y, 2.5)), np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), np.zeros(x.shape)
+
+
+def grass(sp, x, y, pixel):
+    fine = 1.0 + noise_at(sp, x, y, 5.0) * 0.06 / 0.95
+    return np.stack([fine] * 3, -1), np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), np.zeros(x.shape)
+
+
+def forest(sp, x, y, pixel):
+    share = smoothstep(0.55, 0.85, noise_at(sp, x, y, 1.3) * 0.7 + noise_at(sp, x, y, 4.1) * 0.3)
+    return np.stack([share] * 3, -1), np.full(x.shape, 0.6), np.zeros(x.shape), np.zeros(x.shape), share * 0.14
+
+
+BROKEN_REFERENCE = (0.455, 0.442, 0.41)
+
+
+MUD_MEAN = np.array([0.3465, 0.2915, 0.2139])
+
+
+def broken(sp, x, y, pixel):
+    out = with_fine(street_draw(STREET_FLAGS, BROKEN_WEAR), 3.0, 0.94, 0.12)(sp, x, y, pixel)
+    sub = Space(sp.P * 1.4, sp.wrapped, sp.noise)
+    mud = earth_colour(sub, x * 1.4, y * 1.4, pixel, patch=True) * np.array([0.7, 0.67, 0.62])
+    patch = smoothstep(0.42, 0.72, noise_at(sp, x, y, 0.3, (2.7, 2.7)) * 0.7 + noise_at(sp, x, y, 1.1) * 0.3)
+    low = 1.0 - smoothstep(0.12, 0.45, out[..., 3])
+    wet = np.clip(np.maximum(low * smoothstep(0.05, 0.4, patch + low * 0.3), patch * smoothstep(0.6, 0.9, patch)), 0.0, 1.0) * 0.9
+    out[..., :3] = out[..., :3] * (1.0 - wet)[..., None] + (mud - MUD_MEAN) / np.array(BROKEN_REFERENCE) * wet[..., None]
+    out[..., 4:6] *= (1.0 - wet * 0.8 / 0.9)[..., None]
+    out[..., 6] = 1.0 - wet
+    return out
 
 
 def rotated(matrix, x, y):
@@ -831,13 +903,13 @@ def rock_term_xy(sp, px, py, scale_x, scale_y, offset):
 def absolute(fn, base):
     def draw(sp, x, y, pixel):
         out = fn(sp, x, y, pixel)
-        mask = out[4] if len(out) > 4 else 0.5
+        mask = out[4] if len(out) > 4 else 0.0
         return channels(np.nan_to_num(out[0] / np.array(base), nan=1.0), out[1], out[2], out[3], mask)
     return draw
 
 
 def street_material(lay, wear, base, period=8.0, lot=(0, 0)):
-    return dict(draw=street_draw(lay, wear), period=period, base=base, lot=lot)
+    return dict(draw=with_fine(street_draw(lay, wear), 3.0, 0.94, 0.12), period=period, base=base, lot=lot)
 
 
 MATERIALS = {
@@ -845,19 +917,97 @@ MATERIALS = {
     "setts": street_material(COBBLES, STREET_WEAR, (0.45, 0.437, 0.405)),
     "field": street_material(FIELD, STREET_WEAR, (0.455, 0.442, 0.41), lot=(1515, 855)),
     "flags": street_material(FLAGS, TILE_WEAR, (0.42, 0.405, 0.355), lot=(7070, 3990)),
-    "broken_flags": street_material(STREET_FLAGS, BROKEN_WEAR, (0.455, 0.442, 0.41)),
+    "broken_flags": dict(draw=broken, period=16.0, lot=(77176, 65844), base=BROKEN_REFERENCE),
     "dwarven_tiles": dict(draw=absolute(dwarven_tiles, (0.383, 0.373, 0.354)), period=19.2, lot=(2205, 4095), base=(0.383, 0.373, 0.354)),
     "dwarven_grand": dict(draw=absolute(dwarven_grand, (0.352, 0.357, 0.372)), period=12.8, base=(0.352, 0.357, 0.372)),
-    "planks": dict(draw=absolute(planks, (0.449, 0.372, 0.283)), period=8.0, base=(0.449, 0.372, 0.283)),
-    "rushes": dict(draw=absolute(rushes, (0.63, 0.565, 0.395)), period=8.0, base=(0.63, 0.565, 0.395)),
-    "earth": dict(draw=absolute(earth, (0.495, 0.435, 0.345)), period=8.0, base=(0.495, 0.435, 0.345)),
+    "planks": dict(draw=absolute(planks, (0.449, 0.372, 0.283)), period=16.0, base=(0.449, 0.372, 0.283)),
+    "rushes": dict(draw=absolute(rushes, (0.63, 0.565, 0.395)), period=16.0, base=(0.63, 0.565, 0.395)),
+    "earth": dict(draw=absolute(earth, (0.495, 0.435, 0.345)), period=16.0, base=(0.495, 0.435, 0.345)),
     "gravel": dict(draw=absolute(gravel, (0.517, 0.507, 0.488)), period=8.0, base=(0.517, 0.507, 0.488)),
-    "rock": dict(draw=absolute(rock, (0.8, 0.8, 0.8)), period=16.0, base=(0.8, 0.8, 0.8)),
-    "wet_gravel": dict(draw=absolute(wet_gravel, (0.75, 0.5, 0.35)), period=8.0, base=(0.75, 0.5, 0.35)),
-    "road_track": dict(draw=absolute(road_track, (0.32, 0.31, 0.275)), period=TRACK_PERIOD, base=(0.32, 0.31, 0.275)),
-    "ground_fine": dict(draw=absolute(ground_fine, (1.0, 1.0, 1.0)), period=8.0, base=(1.0, 1.0, 1.0)),
-    "bottom_pebbles": dict(draw=absolute(bottom_pebbles, (0.29, 0.285, 0.26)), period=8.0, base=(0.29, 0.285, 0.26)),
+    "rock": dict(draw=absolute(rock, (1.0, 1.0, 1.0)), period=16.0, base=(1.0, 1.0, 1.0)),
+    "wet_gravel": dict(draw=absolute(wet_gravel, (0.45, 0.4, 0.35)), period=8.0, base=(0.45, 0.4, 0.35)),
+    "trail": dict(draw=absolute(road_surface(0.1, TRACK_LOW, TRACK_HIGH), (0.315, 0.28, 0.22)), period=TRACK_PERIOD, base=(0.315, 0.28, 0.22)),
+    "dirt": dict(draw=absolute(road_surface(0.14, TRACK_LOW, TRACK_HIGH), (0.315, 0.28, 0.22)), period=TRACK_PERIOD, base=(0.315, 0.28, 0.22)),
+    "stony": dict(draw=absolute(road_surface(0.42, STONY_LOW, STONY_HIGH), (0.365, 0.35, 0.31)), period=TRACK_PERIOD, base=(0.365, 0.35, 0.31)),
+    "sand": dict(draw=absolute(sand, (0.585, 0.545, 0.44)), period=16.0, base=(0.585, 0.545, 0.44)),
+    "grass": dict(draw=absolute(grass, (1.0, 1.0, 1.0)), period=8.0, base=(1.0, 1.0, 1.0)),
+    "forest": dict(draw=absolute(forest, (1.0, 1.0, 1.0)), period=8.0, base=(1.0, 1.0, 1.0)),
+    "bottom_pebbles": dict(draw=absolute(bottom_pebbles, (0.29, 0.285, 0.26)), period=8.0, lot=(43452, 65346), base=(0.29, 0.285, 0.26)),
 }
+
+
+FLAG_COLOUR = np.array([0.42, 0.405, 0.355])
+SETT_COLOUR = np.array([0.37, 0.355, 0.315])
+MARBLE_COLOUR = FLAG_COLOUR * 0.4 + np.array([0.66, 0.65, 0.62]) * 0.6
+BED_SILT = np.array([0.285, 0.27, 0.21])
+DWARVEN_TILE = np.array([0.383, 0.373, 0.354])
+DWARVEN_GRAND = np.array([0.352, 0.357, 0.372])
+PLANK_COLOUR = np.array([0.449, 0.372, 0.283])
+RUSH_COLOUR = np.array([0.63, 0.565, 0.395])
+
+
+def part(ground=0.0, colour=(0.0, 0.0, 0.0), ground_stains=(), colour_stains=()):
+    return {"ground": float(ground), "colour": [float(c) for c in colour], "ground_stains": list(ground_stains), "colour_stains": list(colour_stains)}
+
+
+def line(layer, stain, base=None, tint=None, scale=1.0, slope_scale=1.0, wet=None):
+    return {"layer": layer, "scale": scale, "slope_scale": slope_scale, "stain": stain, "wet": wet,
+            "base": base or part(), "tint": tint or part()}
+
+
+G_, S_, D_, K_ = "stain_ground", "stain_stone", "stain_dwarven", "stain_track"
+RAW = {
+    "street_flags": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",))),
+    "paving": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",))),
+    "setts": line("setts", "stain_street", tint=part(0, (0.45, 0.437, 0.405), (), ("stain_street",))),
+    "setts_road": line("setts", "stain_stone", tint=part(0, SETT_COLOUR, (), (S_,))),
+    "field": line("field", "stain_stone", tint=part(0, SETT_COLOUR, (), (S_,))),
+    "flags": line("flags", "stain_tile", tint=part(0.62, FLAG_COLOUR * 0.38, (G_, S_), (S_,)), scale=1.8, slope_scale=1.8),
+    "marble": line("flags", "stain_stone", base=part(0.22, MARBLE_COLOUR * 0.18, (G_,), ()), tint=part(0.33, MARBLE_COLOUR * 0.27, (G_, S_), (S_,)),
+                   scale=0.8, slope_scale=0.48),
+    "broken_flags": line("broken_flags", "stain_tile", base=part(0, MUD_MEAN), tint=part(0.55, FLAG_COLOUR * 0.45, (G_, S_), (S_,))),
+    "dwarven_tiles": line("dwarven_tiles", "stain_dwarven", base=part(0.15, (0, 0, 0), (G_,), ()), tint=part(0, DWARVEN_TILE * 0.85, (), (D_,))),
+    "dwarven_grand": line("dwarven_grand", None, base=part(0.12, (0, 0, 0), (G_,), ()), tint=part(0, DWARVEN_GRAND * 0.88)),
+    "planks": line("planks", "stain_ground_soft", base=part(0.4, (0, 0, 0), (G_,), ()), tint=part(0, PLANK_COLOUR * 0.6)),
+    "rushes": line("rushes", "stain_ground_soft", base=part(0.4, (0, 0, 0), (G_,), ()), tint=part(0, RUSH_COLOUR * 0.6)),
+    "earth": line("earth", "stain_ground_soft", base=part(0.45, (0, 0, 0), (G_,), ()), tint=part(0, np.array([0.495, 0.435, 0.345]) * 0.55)),
+    "gravel": line("gravel", "stain_ground_soft", base=part(0.45, (0, 0, 0), (G_,), ()), tint=part(0, (0.517, 0.507, 0.488))),
+    "wet_gravel": line("wet_gravel", "stain_ground_soft", base=part(0, BED_SILT * 0.45 * np.array(BED_WET), (), (G_,)), tint=part(0, (0.45, 0.4, 0.35)), wet=list(BED_WET)),
+    "rock": line("rock", "stain_rock", tint=part(1.0, (0, 0, 0), (G_,), ())),
+    "trail": line("trail", K_, tint=part(0, (0.315, 0.28, 0.22), (), (K_,))),
+    "dirt": line("dirt", K_, tint=part(0, (0.315, 0.28, 0.22), (), (K_,))),
+    "stony": line("stony", K_, tint=part(0, (0.365, 0.35, 0.31), (), (K_,))),
+    "sand": line("sand", "stain_ground_soft", base=part(0.5, (0, 0, 0), (G_,), ()), tint=part(0, np.array([0.585, 0.545, 0.44]) * 0.5)),
+    "grass": line("grass", "stain_grass", tint=part(1.0, (0, 0, 0), ("stain_grass",), ())),
+    "forest": line("forest", G_, base=part(1.0, (0, 0, 0), (G_,), ()), tint=part(0, np.array(LITTER) * 0.14)),
+    "bottom_pebbles": line("bottom_pebbles", "stain_bottom", base=part(0, (0.25, 0.245, 0.2), (), ("stain_bottom",)), tint=part(0, (0.29, 0.285, 0.26))),
+}
+
+_POP = {}
+
+
+def stain_population(name):
+    if name not in _POP:
+        _POP[name] = np.mean([stain_full(name, wrapped=False, origin=(500.0 + 64.0 * i, 700.0 + 64.0 * j), texels=128)[..., :3].mean((0, 1))
+                              for i in range(8) for j in range(8)], axis=0)
+    return _POP[name]
+
+
+def folded(entry):
+    out = dict(entry)
+    for key in ("base", "tint"):
+        p = entry[key]
+        g, c = np.ones(3), np.ones(3)
+        for n in p["ground_stains"]:
+            g = g * stain_population(n)
+        for n in p["colour_stains"]:
+            c = c * stain_population(n)
+        out[key] = {"ground": round(float(p["ground"] * g.mean()), 4), "colour": [round(float(a * v), 5) for a, v in zip(p["colour"], c)]}
+    return out
+
+
+def lines():
+    return {name: folded(entry) for name, entry in RAW.items()}
 
 
 def population_mean(name, windows=3, texels=TEXELS):
@@ -882,24 +1032,17 @@ def calibrate(names=None):
 
 
 NOTES = {
-    "planks": "normals.b is the plank's lot (its wrapped id hashed)",
-    "rushes": "look.rgb straw colour; normals.b the stalks' share",
-    "gravel": "look.rgb pebble colour over base; normals.b cover: result = bed * (1 - b) + base * rgb * b",
+    "gravel": "mask = pebble cover; look = bed and pebbles together: colour = base * (1 - mask) + tint * look * 2",
+    "wet_gravel": "as gravel (the wet bed's pebbles drifted by noise, BED_WET folded in)",
     "bottom_pebbles": "as gravel",
-    "wet_gravel": "as gravel (the wet bed's pebbles, drifted by noise)",
-    "road_track": "look.rgb pebble colour over base; look.a = 0.5 + fleck / 2 (fleck in -1..1); normals.r = the stone's rank: a stone is drawn when rank <= chance (chance 0.1 trail, 0.14 dirt, 0.42 stony; the small stones' rank is already divided by 1.6); normals.b cover",
-    "ground_fine": "look.r * 2 = noise(p * 5); look.g * 2 = forest litter share (before the 0.14); no height or slope",
-    "rock": "look.rgb the factor on the ground colour (tint, shade, seams); broad term at 0.5 and rotations dropped, see W1.md",
+    "forest": "look.rgb = litter share, mask = 0.14 * share",
+    "broken_flags": "period 16: the stones and the mud in one picture",
 }
 
 STAIN_PERIOD = 64.0
 STAIN_TEXELS = 256
 STAIN_OVERSAMPLE = 4
 STAIN = "assets/floors/floor_stain.webp"
-
-
-def lerp3(a, b, t):
-    return mix(np.array(a), np.array(b), np.asarray(t)[..., None])
 
 
 def stain_street(mottled):
@@ -913,9 +1056,9 @@ def stain_street(mottled):
     return draw
 
 
-def stain_patch(sp, x, y, pixel):
-    patch = smoothstep(0.42, 0.72, noise_at(sp, x, y, 0.3, (2.7, 2.7)) * 0.7 + noise_at(sp, x, y, 1.1) * 0.3)
-    return np.stack([patch] * 3, -1), np.zeros(x.shape)
+def stain_tile(sp, x, y, pixel):
+    stone, share = stain_street(False)(sp, x, y, pixel)
+    return stone * stain_ground(sp, x, y, pixel)[0], share
 
 
 def stain_dwarven(sp, x, y, pixel):
@@ -923,20 +1066,20 @@ def stain_dwarven(sp, x, y, pixel):
     return lerp3((1.0, 1.0, 1.0), (1.12, 1.1, 1.06), worn * 0.4), np.zeros(x.shape)
 
 
-def stain_earth(sp, x, y, pixel):
-    patch = smoothstep(0.55, 0.8, noise_at(sp, x, y, 0.35))
-    return lerp3((1.0, 1.0, 1.0), (1.06, 1.04, 1.0), patch * 0.5), np.zeros(x.shape)
-
-
 def stain_ground(sp, x, y, pixel):
     f = 0.82 + noise_at(sp, x, y, 0.11) * 0.26
     return np.stack([f] * 3, -1), np.zeros(x.shape)
 
 
+def stain_ground_soft(sp, x, y, pixel):
+    return 1.0 + 0.35 * (stain_ground(sp, x, y, pixel)[0] / 0.95 - 1.0), np.zeros(x.shape)
+
+
 def stain_grass(sp, x, y, pixel):
+    ground = stain_ground(sp, x, y, pixel)[0]
     tint = lerp3((1.0, 1.0, 1.0), (1.03, 1.0, 0.94), noise_at(sp, x, y, 0.055) * 0.55)
     dark = lerp3((1.0, 1.0, 1.0), (0.84, 0.88, 0.82), smoothstep(0.62, 0.87, noise_at(sp, x, y, 0.34)) * 0.35)
-    return tint * dark, np.zeros(x.shape)
+    return tint * dark * ground, np.zeros(x.shape)
 
 
 BOTTOM_MEAN = (0.25, 0.245, 0.2)
@@ -960,13 +1103,13 @@ def stain_track(sp, x, y, pixel):
 
 def stain_rock(sp, x, y, pixel):
     broad = rock_term(sp, x, y, "broad", 0.45, (4.1, 9.3))[0]
-    f = (0.80 + broad * 0.18) / 0.89
-    return np.stack([f] * 3, -1), np.zeros(x.shape)
+    f = ((0.80 + broad * 0.18) / 0.89)[..., None] * stain_ground(sp, x, y, pixel)[0]
+    return f, np.zeros(x.shape)
 
 
 STAINS = {
-    "stain_street": stain_street(True), "stain_stone": stain_street(False), "stain_patch": stain_patch, "stain_dwarven": stain_dwarven,
-    "stain_earth": stain_earth, "stain_ground": stain_ground, "stain_grass": stain_grass, "stain_bottom": stain_bottom,
+    "stain_street": stain_street(True), "stain_stone": stain_street(False), "stain_tile": stain_tile, "stain_dwarven": stain_dwarven,
+    "stain_ground": stain_ground, "stain_ground_soft": stain_ground_soft, "stain_grass": stain_grass, "stain_bottom": stain_bottom,
     "stain_track": stain_track, "stain_rock": stain_rock,
 }
 
@@ -1002,6 +1145,7 @@ def build_stain():
     layers = []
     for name in STAINS:
         c = stain_channels(name)
+        c = np.dstack([c[..., :3] / c[..., :3].mean((0, 1)), c[..., 3]])
         rgba = np.dstack([np.clip(c[..., :3] / LOOK_RANGE, 0.0, 1.0), np.clip(c[..., 3], 0.0, 1.0)])
         layers.append(np.rint(rgba * 255.0).astype(np.uint8))
     rows = -(-len(layers) // COLUMNS)
@@ -1013,20 +1157,26 @@ def build_stain():
 
 
 GAIN = {
-    "wet_gravel": (0.9983, 0.997, 0.9971),
-    "rock": (0.9962, 0.9967, 0.9977),
-    "street_flags": (0.9987, 0.9991, 0.9997),
-    "setts": (1.0005, 1.002, 1.0041),
-    "field": (1.0018, 1.0021, 1.0024),
-    "flags": (1.0028, 1.005, 1.0081),
-    "broken_flags": (0.9957, 0.9968, 0.9987),
+    "street_flags": (0.9986, 0.9991, 0.9997),
+    "setts": (1.0004, 1.0019, 1.0039),
+    "field": (1.0018, 1.002, 1.0024),
+    "flags": (1.0027, 1.005, 1.008),
+    "broken_flags": (1.0285, 1.0288, 1.029),
     "dwarven_tiles": (1.0097, 1.0097, 1.0097),
     "dwarven_grand": (0.9992, 0.9993, 0.9992),
-    "planks": (1.0079, 1.0079, 1.007),
-    "rushes": (1.0013, 1.0013, 1.0015),
-    "earth": (1.0, 1.0, 1.0002),
-    "gravel": (1.0004, 1.0, 0.9997),
-    "bottom_pebbles": (1.0004, 1.0004, 1.0004),
+    "planks": (0.9956, 0.9952, 0.9947),
+    "rushes": (1.0003, 0.9999, 0.9999),
+    "earth": (1.0001, 1.0001, 1.0001),
+    "gravel": (1.0016, 1.0012, 1.0016),
+    "rock": (0.9962, 0.9967, 0.9977),
+    "wet_gravel": (1.0008, 0.9986, 0.9986),
+    "trail": (0.9998, 0.9998, 0.9998),
+    "dirt": (0.9997, 0.9997, 0.9997),
+    "stony": (0.9997, 0.9997, 0.9997),
+    "sand": (1.0, 1.0001, 1.0001),
+    "grass": (0.999, 0.999, 0.999),
+    "forest": (0.9226, 0.9226, 0.9226),
+    "bottom_pebbles": (0.9621, 0.964, 0.9645),
 }
 
 
@@ -1068,11 +1218,16 @@ def build(texels=TEXELS):
 
 
 def table():
+    names = list(MATERIALS)
+    stains = list(STAINS)
     return {
         "texels": TEXELS, "columns": COLUMNS, "look_range": LOOK_RANGE, "slope_range": SLOPE_RANGE,
-        "layers": {name: {"layer": i, "period": spec["period"], "base_srgb": list(spec["base"]), "gain": list(GAIN.get(name, (1.0, 1.0, 1.0))),
+        "layers": {name: {"layer": i, "period": round(spec["period"], 5), "gain": list(GAIN.get(name, (1.0, 1.0, 1.0))),
                           **({"channels": NOTES[name]} if name in NOTES else {})}
                    for i, (name, spec) in enumerate(MATERIALS.items())},
+        "materials": {name: {**{k: v for k, v in entry.items() if k != "layer" and k != "stain"}, "layer": names.index(entry["layer"]),
+                             "period": round(MATERIALS[entry["layer"]]["period"], 5), "stain": stains.index(entry["stain"]) if entry["stain"] else -1}
+                      for name, entry in lines().items()},
         "stain": {"texels": STAIN_TEXELS, "period": STAIN_PERIOD, "layers": {name: i for i, name in enumerate(STAINS)}}}
 
 
