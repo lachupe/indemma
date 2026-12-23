@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "hooks_rest_smoke passes, and views of 14409 and 14410 are drawn without giving up"}
 topic_plan: "self"
 fast_check: "tests/hooks_rest_smoke.gd"
 deep_check: "capture of rooms 14409 and 14410 on the rented machine"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/inn-busy-1223"
+worktree: "mume3d-inn-busy"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-inn-busy", "branch": "fix/inn-busy-1223", "started": "2026-12-23T18:08:45Z"}
 ---
 
 # FIX.1588 — The game never finishes drawing the remains of an inn: 14409 and 14410 stay busy for ever
