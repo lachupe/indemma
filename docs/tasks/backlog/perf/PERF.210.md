@@ -143,42 +143,8 @@ Test only: tests/round_segments_smoke.gd and the triangle counts above (a PERF t
 ## Handoff / resume
 
 Updated: 2026-12-23
-Implemented: the rule, the moved builders, the architecture rule, the smoke; committed 63c7f28c79
-Next action: fresh review, landing gate on the tip, hand over to Performance
-Blockers / unverified: no picture taken; prop_tops_ahead_smoke.gd not run
-
-## Independent review 2026-12-23 · ad2ef2187cfb · Claude reviewer PERF.210
-
-- reviewer: Claude reviewer PERF.210
-- model: claude-sonnet-5-6
-- day: 2026-12-23
-- sha: ad2ef2187cfb
-- verdict: land
-- check: round_segments_smoke
-- measured: bread shelf 84576 -> 5216 triangles, box unchanged (builder's run of tests/round_segments_smoke.gd)
-- source: review file PERF.210-review.md in the reviewer's scratch: land; only the ceiling of 32 is asserted per built kind, named counts and transform scale bypass the size rule, none blocking
-- recorded_by: worker-reviewer-PERF.210-b94e761f
-
-## Independent review 2026-12-23 · ded17248af9b · Claude reviewer PERF.210 delta
-
-- reviewer: Claude reviewer PERF.210 delta
-- model: claude-sonnet-5-6
-- day: 2026-12-23
-- sha: ded17248af9b
-- verdict: land
-- check: round_segments_smoke
-- measured: bread shelf 84576, 5216 triangles
-- source: delta review of ad2ef2187c..ded17248af; full review of ad2ef2187c judged LAND; builder's smoke at tip ok, 337 checks
-- recorded_by: worker-reviewer-PERF.210-e3b8359c
-
-## Independent review 2026-12-23 · 5d0787e61bf9 · indemma-reviewer
-
-- reviewer: indemma-reviewer
-- model: claude-sonnet-5-6
-- day: 2026-12-23
-- sha: 5d0787e61bf9
-- verdict: land
-- check: round_segments_smoke
-- measured: bread shelf 84576, 5216 triangles
-- source: delta review of ded17248af..5d0787e61b
-- recorded_by: worker-reviewer-PERF.210-d230037e
+Implemented: perf/210-round-shapes-by-size @ b2166f42e26333550a824efdb2cf484dd0b0d34f, pushed. Fresh Sonnet review: land (judged 5d0787e61b; the one later commit is empty, a Mirror-checked line). Registry row shape.round_segments added.
+Gate: quick_gate --landing on the tip: Godot 6 of 6 (cached from the same tree at 5d0787e61b), one python red, test_project_audit: machine paths in the ledger records BAKE.103, BAKE.108, BAKE.119, BAKE.153, BAKE.156, FIX.1521, none of them this ticket's. handover_check.sh refuses for that alone.
+Next action: Performance decides about the records red, then PLEASE LAND. Bake: no.
+Review notes, not blocking: the fallback blob in portal_icon.gd goes from 64 to 32 segments, about 1 cm off the circle where it is stretched to 2 m radius; the bond ring's tube goes from 32 to 12 segments and the stand-in body shapes are coarser.
+Blockers / unverified: no picture taken; prop_tops_ahead_smoke.gd not run; no frame time measured
