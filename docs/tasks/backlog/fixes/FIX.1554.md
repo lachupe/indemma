@@ -75,3 +75,7 @@ Asked whether the plant colours come before the evening step (recommended yes), 
 ## Left open for the next bake and for region lean
 
 (1) The straw dye f3d98f in data/props/rules.json (kinds hay and crops) is ignored at runtime by a stopgap (PlantColours.takes_dye, group field dyed:false), because rules.json is a bake input (step 8t). The next bake removes the tint, the dyed field and takes_dye together. Likewise the dead lift and saturation keys of Lorien, Mirkwood and Dol Guldur in data/props/tree_trial.json (only the region tint b4d2cc is read again, through TreeSpecies.tone()). (2) Not region-aware, so they take ordinary country in Mirkwood and Lorien while the room's own plants lean (ticket-4 not met there): side thickets, tussocks and logs, side crowns, cover clutter (lcplants_, urgent_, desolation_ plants). Older than this branch. (3) Baked colours unchanged: far land tile accents and side crown rgb.
+
+## Water lilies, when FIX.1552 lands
+
+After fix/1552-water-lilies-1223 lands: add "tevy-plants/Tevy_Water_Lily_Pads": "leafy" to models in data/render/plant_colours.json (the table test refuses it before the model is installed), then check rooms 7434, 104238 and 1625: the same green in all three. Picture order sent to the laptop, board c60e2a04ad49.
