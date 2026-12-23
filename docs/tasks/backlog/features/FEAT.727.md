@@ -11,6 +11,7 @@ landed: "85c91d6479c1 2026-12-23"
 review: {"reviewer": "independent review agent of Laptop Stabilization", "model": "opus", "day": "2026-12-23", "sha": "83a012ad1dc2", "verdict": "land", "check": ["test_text_check.py"], "source": "fresh read-only review 2026-12-23 on origin/main 4b883223d7; named test passes there and fails without the fix", "landed": "85c91d6479c1 2026-12-23", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FEAT.727 --session=NAME)"
+implementers: ["Laptop Stabilization"]
 ---
 
 # FEAT.727 — One quick text check before a hand-over: lint, layers, paths, uids, tiers, facts and architecture counts in one tool
