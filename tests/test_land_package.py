@@ -791,6 +791,21 @@ class LandPackage(unittest.TestCase):
         self.assertIn("no branch would be left to land", done.stdout)
         self.assertEqual(self.standing(), before)
 
+    def test_dropping_the_only_branch_beside_a_listed_untrailed_one_is_refused_and_lands_nothing(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.branch("feat/bare", **{"data/overlays/bare.json": "{}\n"})
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        (self.tmp / "land-red").unlink()
+        self.env["STUB_UNTRAILED"] = "feat/bare"
+        before = self.standing()
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/a", "feat/bare")
+        self.assertEqual((done.returncode, calls), (1, []), done.stdout + done.stderr)
+        self.assertIn("no branch would be left to land", self.steps("pkg"))
+        self.assertEqual(self.standing(), before)
+        self.assertEqual(self.drop_folders(), [])
+
     def test_a_drop_that_fails_half_way_puts_the_head_and_the_merged_log_back(self):
         self.branch("feat/a", **{"shared.txt": "from-a\n"})
         self.branch("feat/bad", **{"data/overlays/bad.json": "{}\n"})

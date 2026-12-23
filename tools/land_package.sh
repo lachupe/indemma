@@ -449,6 +449,7 @@ remake_without_the_dropped() {
   merge_branches
   state="$log_dir"
   fail_all
+  [[ -s "$new/merged" ]] || refuse_drop "--drop=${drop_branches[*]}: no branch would be left to land ($(awk '!seen[$0]++' "$new/dropped" | paste -sd' ') dropped)"
   regenerate_lists
   awk '!seen[$0]++' "$new/merged" > "$new/merged.once" && mv -f "$new/merged.once" "$new/merged" \
     && git rev-parse HEAD > "$new/head" && echo "$old" > "$new/old" && printf '%s\n' "${drop_branches[@]}" > "$new/gone" || refuse_drop "the new state could not be written"
