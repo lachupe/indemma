@@ -111,6 +111,11 @@ func kinds_need_pictures() -> void:
 	check(FloorNumbers.needs_picture(with({"room_scale": Vector2(2.0, 1.0), "road_widths": Vector4(1.0, 0.0, 0.0, 0.0)})), "a stretched room with a road needs a picture")
 	check(not FloorNumbers.needs_picture(with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0), "hidden": true})), "a hidden floor needs none")
 	check(not FloorNumbers.needs_picture(with({"key": GroundProducer.WATER, "hidden": true})), "a hidden water floor needs none")
+	for water: String in ["WATER", "SHALLOW", "RAPIDS"]:
+		check(FloorNumbers.needs_picture(with({"key": GroundProducer.WATER, "terrain_type": GroundKinds.TYPES[water]})), "a %s floor needs a picture" % water)
+	var bottom: Dictionary = with({"key": GroundProducer.WATER, "terrain_type": GroundKinds.TYPES["UNDERWATER"]})
+	check(not FloorNumbers.needs_picture(bottom), "a sea bottom needs no picture")
+	check(FloorNumbers.needs_picture(with({"key": GroundProducer.WATER, "terrain_type": GroundKinds.TYPES["UNDERWATER"], "water_edges": Vector4(0.0, 1.0, 0.0, 0.0)})), "a sea bottom with a water edge still asks through its shore")
 
 func numbers_decide_the_digest() -> void:
 	var road: Dictionary = with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0)})
