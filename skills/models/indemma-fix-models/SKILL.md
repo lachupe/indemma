@@ -10,7 +10,7 @@ description: >-
 
 # Fix models
 
-Runs: a fresh Sonnet worker for a named fix; the look judged in the session ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
+Runs: an Opus subsession for a named fix; the look judged in the session ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
 Request row: the model's row in docs/model-requests.md keeps its status; add what was fixed and when to its status cell (a redo of a `rejected` row goes back through indemma-create-models).
 
@@ -28,4 +28,4 @@ Anything else (a new cut, stretch or reshape: `stretch_band.py`, `reproportion.p
 
 Check: `tools/blender/render_views.py --input OUT --output STEM --views front,quarter,back,top` (off screen) beside the same views of the input; say the triangle counts before and after. Then install (indemma-place-assets).
 
-**Textures (FEAT.148, PERF.47):** every picture a model brings imports VRAM-compressed with mipmaps, a normal map as a normal map, BC7 where `tools/texture_imports.py` names it (banners, foliage cards); lossless only under `assets/ui/` and a listed 2D folder, never a picture drawn in 3D (an orphan `<Model>_Image_N` beside a `.glb` counts as one): one a `.glb` or `.gltf` names (extracted or by uri), or one a material or shader in the 3D code loads; the few lossless exceptions are `KEPT_LOSSLESS`, each with its reason. After the import run `python3 tools/texture_imports.py check` (`fix` repairs the `.import` files); `tools/store.sh push` refuses a pack that breaks it.
+Textures: follow [Textures in indemma-manage-assets](../indemma-manage-assets/SKILL.md#textures) after the import.

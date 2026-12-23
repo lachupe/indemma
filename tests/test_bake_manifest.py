@@ -196,7 +196,7 @@ class Declaration(unittest.TestCase):
         for entries in manifest.CODE.values():
             for name in entries:
                 self.assertIsNotNone(manifest.module_file(name), name)
-        for scripts in manifest.GODOT_CODE.values():
+        for scripts in manifest.godot_scripts().values():
             for rel in scripts:
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, rel)), rel)
 
@@ -317,18 +317,18 @@ class QuickStamp(unittest.TestCase):
 
     def test_a_godot_output_sum_moves_the_stamp_and_godot_code_does_not(self):
         with tempfile.TemporaryDirectory() as root:
-            self.project(root, {"settle": "a", "census": "b", "ledges": "c"})
+            self.project(root, {"settle": "a", "census": "b"})
             held = manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json"))
-            self.assertEqual([held["godot " + n] for n in ("settle", "census", "ledges")], ["a", "b", "c"])
+            self.assertEqual([held["godot " + n] for n in ("settle", "census")], ["a", "b"])
             self.assertEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
-            self.project(root, {"settle": "a", "census": "b", "ledges": "d"})
+            self.project(root, {"settle": "a", "census": "c"})
             self.assertNotEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
 
     def test_no_manifest_is_missing_not_an_error(self):
         with tempfile.TemporaryDirectory() as root:
             stamp = manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json"))
-        self.assertEqual(stamp["godot ledges"], "missing")
-        self.assertEqual(set(stamp), set(manifest.CODE) | {"godot settle", "godot census", "godot ledges"})
+        self.assertEqual(stamp["godot census"], "missing")
+        self.assertEqual(set(stamp), set(manifest.CODE) | {"godot settle", "godot census"})
 
 
 class RecipeInputOnly(unittest.TestCase):
@@ -365,9 +365,7 @@ class TileCache(unittest.TestCase):
         box = {"west": 0, "east": 15, "south": 0, "north": 9}
         rooms = [room("1", 4, 5, "MOUNTAINS", 30.0, [("east", ["2"], [])]), room("2", 5, 5, "MOUNTAINS", 36.0, [("west", ["1"], [])]),
                  room("3", 6, 5, "FIELD", 31.0), room("4", 4, 4, "FIELD", 29.0), room("5", 9, 6, "WATER", 25.0)]
-        made = sb.synthetic(box, rooms, land=land)
-        made["ledges"] = []
-        return made
+        return sb.synthetic(box, rooms, land=land)
 
     @staticmethod
     def cached(out):

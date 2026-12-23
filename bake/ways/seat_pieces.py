@@ -31,8 +31,6 @@ class Seated:
 
 def put(tx, shell_ends, seated):
     from bake.ways import way_records
-    if isinstance(shell_ends, Shell):
-        shell_ends = {rid: shell_ends.get(rid) for rid in seated.woken}
     old, new = way_records.ground_ends(shell_ends), way_records.ground_ends(seated.ground)
     if old != new:
         raise ValueError("way records: over the ground on one land only: %s" % sorted(old ^ new)[:20])
@@ -68,26 +66,6 @@ def lay(doc, tx):
 
 def ground_of(records):
     return {d: e for d, e in records.items() if e.get("ground")}
-
-
-class Shell:
-    def __init__(self, tx):
-        self.tx = tx
-        self.rooms = {}
-
-    def get(self, rid):
-        from bake.ways import shell_pieces, way_pieces, way_records
-        if rid not in self.rooms:
-            ends = {rid: self.tx.get(way_pieces.END, rid) or {}}
-            down = ends[rid].get("down")
-            if down and down.get("far") and way_records.follows_up(down):
-                far = down["far"]
-                ends[far] = self.tx.get(way_pieces.END, far) or {}
-            seats = {(room, direction): anchor for room in ends
-                     for direction, anchor in (self.tx.get(shell_pieces.SEAT, room) or {}).items()}
-            way_records.set_shell({"ends": ends}, seats)
-            self.rooms[rid] = ends[rid]
-        return self.rooms[rid]
 
 
 def reads_change(tx, kind, key):

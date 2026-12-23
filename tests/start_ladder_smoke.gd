@@ -19,6 +19,7 @@ func run() -> void:
 	check_own_start()
 	check_other_adapter_and_off()
 	check_rows_written()
+	check_smoothing_follows()
 	check_players_choice_kept()
 	check_stage_record()
 	check_killed_at_each_stage()
@@ -221,6 +222,24 @@ func check_rows_written() -> void:
 	fresh()
 	check(StartLadder.settle("auto", seen(), path, record)["choice"] == "auto" and text().is_empty() and not FileAccess.file_exists(record),
 		"a start with no record writes nothing")
+
+
+func check_smoothing_follows() -> void:
+	fresh()
+	GraphicsSettings.store_preset("balanced", path)
+	GraphicsSettings.store(StartPick.KEY, StartPick.OFF, path)
+	var view := SubViewport.new()
+	AntiAliasing.lay(view, GraphicsSettings.anti_aliasing_in(path), "forward_plus")
+	check(AntiAliasing.shown(view) == "smaa", "Balanced on Forward+ smooths before the ladder looks")
+	leave_death(StartLadder.FIRST_MINUTE, StartLadder.settings_in(path, "forward_plus"))
+	RendererChoice.settle_start("auto", view, StartPick.machine(ADAPTER, "discrete", 16384, "Linux"), seen(), PackedStringArray(), path, record)
+	check(GraphicsSettings.anti_aliasing_in(path) == "off" and AntiAliasing.shown(view) == "off",
+		"a failed start that writes Minimum draws without smoothing at once: %s" % AntiAliasing.shown(view))
+	leave_death(StartLadder.FIRST_MINUTE, StartLadder.settings_in(path, "forward_plus"))
+	RendererChoice.settle_start("auto", view, StartPick.machine(ADAPTER, "discrete", 16384, "Linux"), seen(),
+		PackedStringArray(["--anti-aliasing=fxaa"]), path, record)
+	check(AntiAliasing.shown(view) == "fxaa", "the command line's choice holds over what the ladder writes")
+	view.free()
 
 
 func check_players_choice_kept() -> void:

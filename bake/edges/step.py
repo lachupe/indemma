@@ -169,8 +169,11 @@ def emitted(held, edge):
         held.portals.lay(edge)
         held.doors.lay_looks(edge)
         kept = records.compact(edge)
+        covers = held.doors.covers(edge)
+        if covers:
+            kept["discovery"] = dict(edge["discovery"], **covers)
         if edge["door"] and edge["passage"] != "vertical":
-            kept["door"] = held.doors.looked(edge)
+            kept["door"] = held.doors.looked(edge, covers)
             held.portals.course(edge, str(kept["door"].get("leaf", "")))
         kit_face.annotate(held.step, kept)
         kept["runs_a"] = runs.segments(held.step, held.doors, edge["a"], edge["dir_a"])
@@ -186,7 +189,7 @@ def kit_table():
         files = {piece: str(row["files"][piece]) for piece in kit_face.TABLE_PIECES if wall_kits.has_piece(kit, piece)}
         variants = {piece: wall_kits.variants_of(kit, piece) for piece in kit_face.TABLE_PIECES if wall_kits.variants_of(kit, piece)}
         share = kit_face.written(float(row.get("detail_share", wall_kits.table()["varied_share"])) / wall_kits.table()["varied_share"])
-        out[kit] = {"base": wall_kits.base(kit), "files": files, "variants": variants,
+        out[kit] = {"base": wall_kits.base(kit), "files": files, "variants": variants, **({"front": row["front"]} if "front" in row else {}),
                     "whole": [piece for piece, file in files.items() if file.startswith(whole_at)], "share": share,
                     "own": kit_face.rgb(wall_kits.tint_of(kit)) if wall_kits.own_colour(kit) else None}
     return out

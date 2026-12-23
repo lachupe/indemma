@@ -35,7 +35,7 @@ static func kept(catalogue: MapCatalogue, id: String, items: Array[Dictionary], 
 	if dressed(catalogue, id):
 		return items
 	return PropFates.lose(items, fates, "the room's play zone has no dressing: the place's model is the room (FEAT.268)",
-		func(item: Dictionary) -> bool: return str(PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {}).get("place", "")) != "span")
+		func(item: Dictionary) -> bool: return not MapOverlay.is_span(PropNames.kind_of(str(item["prop"]))))
 
 ## Draws `view`'s dressing at its play zone's scale (nothing in a room with none, or BARE). Once, after MapProps.build().
 static func lay(view: MapRoomView) -> void:
@@ -75,10 +75,8 @@ static func lay(view: MapRoomView) -> void:
 		if not poses.is_empty():
 			BatchPoses.keep(batch, moved)
 		if batch.has_meta(DialRanks.FEET):
-			var feet := AABB()
-			for i: int in range(moved.size()):
-				feet = AABB((moved[i] as Transform3D).origin, Vector3.ZERO) if i == 0 else feet.expand((moved[i] as Transform3D).origin)
-			batch.set_meta(DialRanks.FEET, feet)
+			batch.set_meta(DialRanks.FEET, DialRanks.feet_of(batch, moved))
+			DialLevels.forget(view)
 		batch.set_meta(META, s)
 	# The landmark is drawn by the dial at a share of its size as built (DialRanks.size_landmark()): as built is now the zone's.
 	var mark: Array = view.get_meta(DialRanks.LANDMARK, [])

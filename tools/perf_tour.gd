@@ -48,7 +48,7 @@ func run() -> void:
 	# Without --legs the tour is the road legs; the "extra" legs (the old wanders in towns) run only when named.
 	legs = legs.filter(func(leg: Dictionary) -> bool:
 		return str(leg["name"]) in only if not only.is_empty() else not bool(leg.get("extra", false)))
-	if not apply_preset(HeadlessWorld.argument("preset", "")):
+	if not HeadlessWorld.apply_preset(get_root(), HeadlessWorld.argument("preset", ""), TOUR_CASCADES):
 		quit(1)
 		return
 	RenderingServer.viewport_set_measure_render_time(get_root().get_viewport_rid(), true)
@@ -68,8 +68,10 @@ func run() -> void:
 	for index: int in range(legs.size()):
 		await run_leg(legs[index], index == 0)
 	print_leg("total", "-", _total)
+	var warmup: ShaderWarmup = app.startup_watch.warmup
+	print("TOUR_WARM %s %s unheld=%d" % [label, warmup.play.words(), warmup.unheld])
 	var late: int = int(KitLoad.counts()["after_ready"])
-	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, KitLoad.is_ready()])
+	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, not KitLoad.models_awaited()])
 	stamp("end")
 	if late > 0:
 		push_error("perf_tour: %d model files were read after Play opened; the Loading step's list misses them (ADR 0404)" % late)
@@ -81,28 +83,10 @@ func run() -> void:
 ## The sun's shadow cascades every tour runs with (GraphicsSettings.CASCADES_KEY), whatever the preset says.
 const TOUR_CASCADES: int = 2
 
-func apply_preset(name: String) -> bool:
-	if name.is_empty():
-		return true
-	var own: String = OS.get_environment("INDEMMA_TOUR_DATA")
-	if own.is_empty() or not OS.get_user_data_dir().begins_with(own):
-		push_error("perf_tour: --preset only in the tour's own user:// (run tools/perf_tour.sh)")
-		return false
-	if not GraphicsSettings.store_preset(name):
-		push_error("perf_tour: no preset " + name)
-		return false
-	# Every tour runs the sun's shadow in TOUR_CASCADES, whatever the preset (PERF.40; the user, 2026-12-05, "For tests - sure").
-	if not GraphicsSettings.write_cascades(TOUR_CASCADES):
-		push_error("perf_tour: shadow cascades not written")
-		return false
-	RenderScale.choose(get_root(), float(HeadlessWorld.argument("scale", str(GraphicsSettings.PRESETS[name]["scale"]))))
-	print("PRESET %s %s cascades=%d" % [name, JSON.stringify(GraphicsSettings.PRESETS[name]), GraphicsSettings.live_cascades()])
-	return true
-
 func new_stats() -> Dictionary:
 	return {"walk": [], "stay": [], "held": [], "send": [], "show": [], "send_late": 0, "heartbeat_gap_worst": 0.0, "gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
 		"kit_usec": 0, "kit_worst": 0, "walk_s": 0.0, "stay_s": 0.0, "arrive_s": 0.0, "settle_s": 0.0, "rooms": 0,
-		"pipelines0": pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "land0": land_numbers()}
+		"pipelines0": ProbeRoute.pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "land0": land_numbers()}
 
 func land_numbers() -> Dictionary:
 	var made: Dictionary = {}
@@ -312,7 +296,7 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		pct(s["lat"], 0.5), pct(s["lat"], 1.0), fps(s["walk"], float(s["walk_s"])), fps(s["stay"], float(s["stay_s"])),
 		pct(frames, 0.5), pct(frames, 0.9), pct(frames, 0.99), pct(frames, 1.0), int(s["over50"]), int(s["over250"]),
 		pct(s["stay"], 0.5), pct(s["gpu"], 0.5), pct(s["draws"], 0.5), pct(s["prims"], 0.5), int(s["kit_usec"]) / 1000.0,
-		int(s["kit_worst"]) / 1000.0, pipelines() - int(s["pipelines0"]), rss_mb(), swap_mb(),
+		int(s["kit_worst"]) / 1000.0, ProbeRoute.pipelines() - int(s["pipelines0"]), rss_mb(), swap_mb(),
 		int(proc["majflt"]) - int(proc0["majflt"]), (io_total_usec() - int(s["io0"])) / 1000000.0,
 		float(proc["main"]) - float(proc0["main"]), float(proc["workers"]) - float(proc0["workers"]),
 		int(bake.warm_stage) if bake != null else -1, held_words(s["held"]), pct(s["scale"], 0.5),

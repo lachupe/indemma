@@ -30,10 +30,8 @@ from bake.shared import paths
 from bake.shared.common import PROJECT
 from bake.inputs.reading_store import load_readings
 from bake.shared.store import Store
-
-sys.path.insert(0, os.path.join(PROJECT, "tools"))
-from bake.facts import terrain_facts as tf  # noqa: E402
-from bake.facts import transform_facts  # noqa: E402
+from bake.facts import terrain_facts as tf
+from bake.facts import transform_facts
 
 READINGS = os.path.join(PROJECT, "data", "world", "readings")
 QUIET = lambda *a, **k: None    # noqa: E731

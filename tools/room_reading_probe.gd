@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(2)
 		return
 	var tool := GeoTool.new()
-	var stack: Dictionary = GeoTool.stack_for(PackedStringArray(["--shipped"]))
+	var stack: Dictionary = GeoTool.stack_for(PackedStringArray())
 	var trouble: String = tool.load_world(map_path, stack["layers"], "")
 	if not trouble.is_empty():
 		printerr(trouble)

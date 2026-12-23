@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Session and protocol
 
@@ -11,7 +11,7 @@ followers, the client's own reads, the keepers' windows, and the rules that deci
 Terms are those of [CONTEXT.md](../../CONTEXT.md) (Transcript, Log, Line rule, Gag, Gag list, Highlight, Stub, Info
 sheet, Refusal, Command, Client command). The wire contract is
 [the MMapper frontend protocol spec](../specs/mmapper_frontend_protocol_spec.md); this page links its sections and does
-not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-s-rules-destinations.md) and [0302](../adr/0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md) for line processing and client syntax.
+not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-s-rules-destinations.md) and [0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) for line processing and client syntax.
 
 ## File map
 
@@ -51,7 +51,10 @@ not a MUD client. Each package is
 MMapper's own table `data/protocol/protocol_vocab.json`, so a package MMapper adds goes through once the table has
 it), its body at most `LinkLimits.MAX_MESSAGE_BYTES`, valid JSON, at most `MAX_DEPTH` deep, and of the package's shape
 (`ProtocolDecoder.SHAPES`: the top value's type, the types of the fields readers read, a list's entries; a null in such
-a field is taken out, so `.get(field, default)` gives the default). Anything else is dropped and counted by kind
+a field is taken out, so `.get(field, default)` gives the default; a field marked `COLOURLESS` loses its colour codes
+here, so no reader strips them: the speaker and words of `MMapper.Comm.Group`, the talker and destination of
+`Comm.Channel.Text`, whose text keeps them because Communications shows it in MUME's colours). Anything else is dropped
+and counted by kind
 (`link.decoder.drops`; unknown names by name too, bounded), with one warning per kind and then at most one every 30 s.
 The router and `GmcpValues` keep entries for known names only. Both transports hand the readers at most
 `LinkLimits.PACKAGES_PER_FRAME` packages and `BYTES_PER_FRAME` bytes a frame (at least one), the rest in order next
@@ -75,7 +78,7 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
   handed to MMapper in the call that sends it: `CoreTransport.send()` hands it to the link thread, which writes the
   core's bytes to MUME's socket within a millisecond whatever the frame does, the WebSocket sends its frame at once, and both sockets run without
   Nagle's delay, as MMapper's own socket to MUME does. Output is drained once a frame in `MumeLink._process`, the first node of every
-  frame (`process_priority` `MumeLink.FIRST`, `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
+  frame (`process_priority` `FrameMarks.FIRST`, `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
   bars in that call, before any streaming, so it is drawn with that frame. The minute line's `heartbeat_gap_worst_ms` is
   the longest gap between two drains. `DelayMeter`
   (`src/runtime/core/delay_meter.gd`, held by the shared `FrameBudget`) times both: from the window's input event to
@@ -194,6 +197,21 @@ command is dropped and asked again by its window's own schedule.
 public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
 the details dialog.
 
+**What is carried, and its words (FIX.1512).** MUME counts namesakes by their place in its own list ("2.helm") and puts
+every gain first, so each change can move a number. `CharItems` (`src/runtime/session/char_items.gd`) owns the carried
+list and its doubt, and `CharItems.carried_word()` is the one way a command names a carried thing. A get, wear, remove,
+drop, put, give, receive, light, eat or shop deal changes the list at once and puts it in doubt; then a thing keeps its
+word only while nothing else carried answers to it, or only its equals among potions and scrolls by those words, food and herbs ("sword",
+three red potions, never "2.helm", two flasks or two letters), and everything else has none: its command is not sent, and the window says "Reading your inventory again…". While a get is under way nothing has a word. Any prompt ends a
+command for MMapper, in a fight often before its answer; a get without its line is waited for until the line comes, at most
+8 s (the slowest recorded answer took 5.5 s). MUME names what a get brings but for a dozen gems and cranks pulled out of a
+wall in 364 logs (FIX.1512), so without a line nothing came; the doubt stays until the listing. `carried_doubt_changed` tells the windows when such a
+command starts and ends, since they keep the word of a drawn row; MMapper ends an unanswered command after 15 seconds. A scroll goes from the list when
+the `cast` event says it dissolved. A deal without a clear answer, and butcher, scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
+ends the doubt; the answer to a quiet read asked before the latest change is passed over, and the read goes again. `CharItems.ask_carried()` is the one asker, with or
+without an open window: 3 s after the change, once the gate for automatic commands is open, as a quiet read (`quiet` >= 1)
+or a plain `inventory`; after two listings cut short it stops, and the window says to type `inventory`.
+
 ## Gags and Highlights
 
 The Log is MMapper's ranked feed (`ImportantLog`, `MMapper.Log.Line`, [spec §37](../specs/mmapper_frontend_protocol_spec.md#37-the-prioritised-log-mmapperlog));
@@ -207,18 +225,31 @@ without `log` >= 1 the Log shows the full stream. Client Line rules apply on top
   The Transcript keeps every line. The player's own echoed commands and the client's own lines are never gagged.
 - **Rules** (the Core's or the character's config file; powwow's pattern syntax, `$n` a word, `&n` a span, `^` the line's start,
   `\x` a literal): `#gag [>label] PATTERN` (level 0), `#level [>label] PATTERN=N` or `KIND=N`, `#mark [>label]
-  PATTERN=COLOUR [bold] [pulse|notice] [{$n}]`, `#reaction KIND [level=N] [zone=log|comms|toast] [colour=C] [sound=ID|off]`
-  (`#reaction KIND off` cuts the earlier reaction rows of a kind), `#action`. The later row wins a field, a later layer
+  PATTERN=COLOUR [bold] [pulse|notice] [{$n}]`, `#reaction ID [level=N] [zone=ZONE] [colour=C] [sound=ID|off]`
+  (`#reaction ID off` shows and sounds it nowhere), `#action`. The later row wins a field, a later layer
   beats an earlier one; every matching `#action` fires. `#gag`, `#level`, `#mark`, `#reaction` list them with their hits and
   `#unlevel`, `#unmark`, `#unreaction`, `#ungag` take one away; a `>label` is a switch.
+- **Shipped reactions** (FEAT.547, fact `client.reactions`). What the client does by itself on an event is a line of
+  `data/config/system/reactions.txt`: an id, its zone and its sound. `Reactions` (`src/runtime/session/reactions.gd`)
+  lays the player's lines of the same id over it, field by field (a later file wins, then the longer id), and answers
+  `answer(id)` once per change of the rules. It reads no file: `ReactionRules` (`src/runtime/hud/reaction_rules.gd`) makes
+  the tables, and one from `ReactionRules.shipped()` is read at its first question. An owner of an event asks it and
+  hands the words to `ReactionPlaces.show()`
+  when they belong elsewhere than in its own place, or calls `ReactionPlaces.tell(words, id)`, which does both. Kinds of
+  line keep the line engine's exact match; one with no shipped line has its place in the Log and leaves it when moved
+  (`ImportantLog.moved`). `link.lost` is never without a place: `off` leaves its Transcript line.
 - **Reaction sounds** (FIX.1160). Use `#reaction comm.tell sound=ui.alert` to replace the direct tell ping,
-  `#reaction comm.gtell sound=off` to silence group tells, or `#reaction comm.tell off` to restore the default.
+  `#reaction comm.gtell sound=off` to silence group tells, or `#unreaction comm.tell` to restore the default.
   Other kinds such as `comm.narrate` have no default reaction sound. Use a one-shot catalogue ID. These
   alerts play on Notifications, including when the recording normally belongs to Effects. The tell setting
   still applies to direct and group tells. Explicit `#audio` actions keep their own routing.
   A live ranked line uses the native sound decision before Log filtering. A structured tell that arrives
   first uses the same engine's kind decision without counting an extra rule hit. LastTeller pairs matching
   copies from different sources by channel, sender and message for two seconds, up to 64 recent messages.
+  `LastTeller.is_group_tell` alone says which line is a group tell (FIX.1440): it plays the group's sound only,
+  whichever way it arrives, and leaves `$tell`, `$tellers` and the reply key as they were.
+  A tell, private or to the group, floats over the world from its markup (`FloatingMessages.speech`); its Log line,
+  routed to the screen or not, does not float again.
   Distinct messages may sound together within the voice limits. Redrawing the Log and evaluating an
   existing entry in the rule editor never trigger playback.
 - **Line start**: a prompt glued to the front of a line (`![ CW HP:Hurt>No way! ...`) is removed before the rules read
@@ -241,10 +272,19 @@ feed is not a quiet fight: MUME's text varies with the player's settings, and on
 
 **Combat messages.** Facts come from GMCP (`Char.Vitals`, `Room.Chars`, `Group`); only events come from text,
 through MMapper. **Glued prefixes**: a prompt with no go-ahead
-before a message is stripped for the Line rules (`LineStart`); a player's blow whose name still resolves to nobody
+before a message is stripped for the Line rules (`LineFates`); a player's blow whose name still resolves to nobody
 plays at the opponent. **Spell lines**: a blow whose `detail` is in `CombatDirector.SPELLS` is released from the
 hands, not swung; `call lightning` flashes the sky (`CombatBlows.call_lightning()`); garbled spell words float as
 MUME gave them.
+
+**Delayed skills** (ADR 0528). `skill` goes to `SkillActs` (`CombatDirector.acts`), which holds the pose, walks the figure to its corpse or
+door and plays a rite's stages from `data/skills/acts.json`; a new skill is a parser line and a row there. `backstab` and
+`backstab_setup` go there too: the way round the victim, the thrust from behind, the turn after it. `Char.Vitals`' sneak and
+hidden set `EntityView.sneaking` and `hiding`; `RoomEventFeed.stealth` does it for others. Both set `EntityView.veiled`: `BodyFade.veil()` draws the figure 30 %
+see-through with `MaterialLibrary.see_through()` twins of its materials (`nearest`, so no far part shows through; a cut-out card without), beside
+the fade at a door, its nameplate whole. Not the meshes' `transparency`: only Forward+ draws that. A veiled
+figure casts no shadow, and a tint, shell or rim on it shows weaker; silhouette creatures (a shader material) and the capsule stay solid. MUME marks others standing in hiding only in the room's text ("(hidden)"), which is not read. Sounds: `skill.use.<name>` and, where
+`data/config/system/reactions.txt` has a row, `skill.use.<name>.<stage>` (`SkillSounds.told_event()`).
 
 ## The fight on the figures
 
@@ -273,7 +313,7 @@ Shaped clips (`EntityView.SHAPED`) play in phases: wind-up, strike to contact, f
 per clip in `EntityView.STRIKES` (e.g. Sword_Regular_A 0.39/0.54). Pace follows power: `HEFT_SHARE` 0.55 of the
 weapon's `HEFT` plus 0.45 of the blow's weight. At contact both stop briefly; the defender recoils by weight; the body
 leans into the blow and drives in, never into the defender (`STRIKE_TRAVEL`). A parry stops the blade, springs it
-back and throws sparks (`CombatBlows.SPARK_COLOUR`). A combo's `_Rec` half recovers the stance.
+back and throws sparks. A combo's `_Rec` half recovers the stance.
 
 ### From the saddle
 
@@ -357,8 +397,8 @@ emitted at the blow's times and never for a spell: `blow_swung(event, attacker, 
 swing starts (`lands` seconds before the impact) and `blow_contact(event, attacker, defender, catching_up)` at the
 impact for a hit or a dodge and at the clang for a parry; a miss has no contact. `catching_up` is true while
 `CombatBlows.flush()` plays stale blows in one frame. Only `FightSounds` (`src/runtime/audio/fight_sounds.gd`, fact
-`sound.world_source`) listens; each sound's event is its `on` list in `data/audio/sound_catalogue.json`
-(`blow.swing`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `tell`, `tell.group`), found by
+`sound.world_source`) listens; each event's sound is its line in `data/config/system/reactions.txt`
+(`blow.swing`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `comm.tell`, `comm.gtell`), found by
 `SoundCatalogue.heard_on()`, the nearest named prefix. To hear a fight without the character:
 `./run.sh --script tools/sound_replay.gd -- --map=data/map --sound [--rounds=N] [--room=ID] [--tell]`.
 
@@ -458,8 +498,8 @@ merged with `MMapper.Char.Followers` where MMapper sends it; paired by label, th
 - **Order bar** (`OrderBar`): Assist, Hit, Kill, Bash, Rescue me, Stand, Rest, Sleep, Wake, Flee, Open/Close at a
   door; `order followers <cmd>`, or `order <label> <cmd>` to the one picked ("Label it" and "Group it" where it lacks
   a label or a group). A button waits for the answer or five seconds; nothing goes to followers all elsewhere.
-- **Keys** (`OrderKeys`): Ctrl+F1 assist, Ctrl+F2 hit, Ctrl+F3 kill, Ctrl+F4 bash, Ctrl+F9 rescue me, Ctrl+F12 stand;
-  rest, sleep, wake, flee and `charmie.next` unbound. Followers stand beside the player (`RoomOccupants` `PARTY_*`)
+- **Keys** (Bindings in `data/config/system/keys.txt`): Ctrl+F1 assist, Ctrl+F2 hit, Ctrl+F3 kill, Ctrl+F4 bash, Ctrl+F9 rescue me, Ctrl+F12 stand;
+  rest, sleep, wake and flee have none. Followers stand beside the player (`RoomOccupants` `PARTY_*`)
   in a green bond ring, gold for the one orders go to.
 
 ## The collector
@@ -509,7 +549,13 @@ answers with `MMapper.Trade.Operation` (running, done, refused, stopped, failed,
 packages: `Shop.List`, `Shop.Deal`, `Guild.Teacher`, `Guild.Practised`, `Inn.Offer`, `Char.Skills`,
 `Char.Trophies`. MUME's viewer (`View.Text`, spec 34.5) is not TradeState's: ViewedTexts
 (`src/runtime/session/viewed_texts.gd`, FIX.847) writes each viewed text whole into the Transcript under its title. Nothing is asked until `MMapper.Session.State` says `trade`; an
-action refused `unsupported` disables its button. No first answer in 10 s, or 60 s quiet, gives a request up.
+action refused `unsupported` disables its button. A costly action (`TradeState.COSTLY`) is given up 6 s after its last
+status: MMapper ends a step 5 s after its command left (ADR 0520). Any other request is given up after 10 s without a
+first answer, or 60 s quiet (360 s for a paged list). A final status that comes later replaces the client's own words.
+**No clear answer**: `TradeState.may_have_gone_through()` alone says whether a buy, sale, mend, resize, practice, rent
+or retirement that ended may still have gone through (spec 34.4, `unanswered`); the windows show
+`TradeState.unclear_words()`. Only the button pressed stays locked while the request runs; another says what is waited for. After an unclear purchase the shop's Buy
+reads "Buy again" for that piece until a clear answer comes or the room is left (`TradeState.unclear_buy`), also after the window was closed and opened again; nothing is sent by itself.
 **The window** (`TradeWindow`): the sheet's panel, the keeper's last words, a status line with Cancel; a window never
 sends a MUME command or answers a pager itself.
 
@@ -518,7 +564,8 @@ sends a MUME command or answers a pager itself.
 Chips and search are MUME's `list` filters (one `shop.list` per choice, never while typing); a local search narrows
 what is listed. Rows keep MUME's number, singular name, count, condition, age and price ceiling; unaffordable rows
 are dimmed. Multi-piece rows open on `shop.pieces`. Buy (`shop.buy`, 1-20), Show (`shop.show`). Yours lists carried
-items the shop may buy; Offer sends `value <item>` as a quiet read; Sell is one `shop.sell`. The closed line
+items the shop may buy; Offer sends `value <item>` as a quiet read; Sell is one `shop.sell`. A row without a word of its
+own (`CharItems.carried_word()`) is held in Yours and Mend until the inventory is read again. The closed line
 disables Buy, Sell and Mend. The purse is `CharSheet`'s, marked stale after a deal.
 
 ### The guild window
@@ -573,7 +620,7 @@ sender: a control asks `ActionModel.press(action, target)`, then sends its own c
 followers and own mount are friends; players by MUME's `type`; NPCs by `data/mobs/mobs.json` `side`, `aggro_group`,
 `do_not_anger` and keeper flags, then by name words (`data/ui/friends.json`). Attacks on a friend or one not to be
 angered take the deliberate pause (`pause_seconds` 0.4-1.2: only a second press in that window sends). Tab
-(`CombatDirector.cycle()`) skips both. The pick is a figure; `target_word()` types its label, an unshared keyword, or
+(`TargetState.cycle()`) skips both. The pick is a figure; `target_word()` types its label, an unshared keyword, or
 `N.keyword` in `Room.Chars` order. For `RoomChars.SETTLE_SECONDS` 0.5 after the room changed under a pick, presses send
 nothing. A lost pick is not silently retargeted. Typed attacks on a friend's word warn and are sent.
 
@@ -586,7 +633,7 @@ row holds, never sent, at most three, 60 s, never against players. Keys `smart.*
 
 ## Place actions and doors
 
-**The door's word** (FEAT.369, [ADR 0162](../adr/0162-read-only-game-data-gmcp-and-map-roots-door-word-by-discovery.md)).
+**The door's word** (FEAT.369, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md)).
 One rule, `MapDoorWord`, gives the word the client puts for a door of the body's room: Discovery off, the map's name,
 secret doors included; Discovery on with Settings › Discovery › "Door commands use the door's name for" on *Doors I have found*, the
 map's name of a door that is not hidden and of a secret door once found (a secret not found is no door); on *Never,
@@ -596,7 +643,7 @@ this session (`DoorState.note_typed()`) or MUME printed (`MMapper.Room.Door` `na
 hidden door"): the user, 2026-11-27, chose a setting instead. `$map.door.<dir>`, the door row, the order row,
 the keys and Tab completion all read it.
 
-- **Door lines** (FEAT.400, [ADR 0164](../adr/0164-doors-by-variable-no-door-command-never-refused.md)): there is no
+- **Door lines** (FEAT.400, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md)): there is no
   `#door`; a door key or alias is a plain line over the variables (`cast quick 'break door' ${map.door.$1} $1`,
   `open $map.door.north north`, `bash $door`). Bare `$map.door` is the word alone of the room's first secret door the
   setting offers, else `exit` (`SessionController.secret_door_word()`, `MapDoorWord.first_secret_way()`); `$door` reads
@@ -617,7 +664,7 @@ the keys and Tab completion all read it.
 
 ## Capture mode and the wishlist
 
-`LiveCapture` (Settings › Data and logs › "Capture everything MUME sends"; on unless the profile says no) writes
+`LiveCapture` (Settings › Profiles & Data › "Capture everything MUME sends"; on unless the profile says no) writes
 every MUME line, command and package with its time to `user://captures/live/all-<date>-<time>.log` (50 MB a file,
 1 GB in all; a pass phrase as `> [not recorded]`), and windows of lines round the triggers of
 `data/ui/capture_wishlist.json` (`need`, `do`, `trigger`, `known`, `before`/`after`, `package`, `status`) to
@@ -639,7 +686,7 @@ shows the golden `Session.State` offering the minimum and `ProtocolFrames.char_a
 (`Account.Reply.prompt`, `Char.Affects`, `Char.Consider`, `Char.Needs`, `Char.Refused`, `Comm.Group`, `Room.Social`,
 `Xml.Element.verb`); `SessionState.packages` holds it and `SessionState.mapper_sends(name)` asks. Nothing in `src/` asks: the
 client keeps no text reading for an older MMapper (the user runs one MMapper build everywhere, 2026-11-03), so each of those
-packages is the only source of what it carries and the gates (`sends_needs()` and its kin) are deleted. The architecture
+packages is the only source of what it carries. The architecture
 smoke's `package_gate` count (allowlist 0) keeps a gate from coming back. `tests/protocol_frames_smoke.gd` checks the golden
 list through `ProtocolFrames.session_state()`.
 
@@ -680,8 +727,8 @@ part 2), `ExaminePopup`'s own `_gear` store.
 ## How to verify
 
 Fast tier (`tests/tiers.txt`; `tools/verifier.sh` and gates): `protocol_smoke`, `xml_stream_smoke`,
-`transcript_filter_smoke`, `char_affects_smoke`, `quiet_read_smoke`, `important_log_smoke`, `gag_engine_smoke`, `client_actions_smoke`,
-`gag_editor_smoke`, `log_rule_editor_smoke`, `collector_smoke`, `mob_gatherer_smoke`, `socials_smoke`,
+`transcript_filter_smoke`, `char_affects_smoke`, `quiet_read_smoke`, `important_log_smoke`, `line_fates_smoke`, `client_actions_smoke`,
+`log_settings_smoke`, `collector_smoke`, `mob_gatherer_smoke`, `socials_smoke`,
 `friends_fight_smoke`, `friend_guard_smoke`, `friend_sides_smoke`, `exact_target_smoke`, `fight_tethers_smoke`,
 `follow_protect_smoke`, `group_sync_smoke`, `group_minimap_smoke`, `followers_state_smoke`, `order_bar_smoke`,
 `trade_windows_smoke`, `shop_window_smoke`, `item_stats_smoke`, `action_rules_smoke`, `action_model_smoke`,

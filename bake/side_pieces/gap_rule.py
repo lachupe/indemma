@@ -4,7 +4,7 @@ from bake.side_pieces.walk_step import WALK_STEP
 
 GAP_MOST = 0.9
 HEAP_CREST = {"scree": 0.6, "rubble": 0.6, "rapids": 0.7, "rock": 0.75, "thicket": 0.75}
-CLOSE_H = 1.0
+CLOSE_H = 1.7
 
 
 def merge(spans):
@@ -37,17 +37,42 @@ def widest(free):
     return max([b - a for a, b in free] or [0.0])
 
 
-def land_closed(ground, E_points, steps_u, steps_v):
-    """Spans along the side where the land across the band is not walkable (a step over WALK_STEP between two samples 0.5 apart), or where the whole
-    band is a face too steep to stand on along the side (a cliff's end running into the side). `E_points(u, v)` maps arrays to world (X, Y).
-    Returns [(a, b)] merged in u."""
+def climbs(D, cut):
+    """The height each step of `D` (differences along axis 1) belongs to: the sum of the unbroken run of steep steps of its own sign round it, 0 for
+    a step a man walks (WALK_STEP or less, and no `cut` at it)."""
+    out = np.zeros(D.shape)
+    for sign in (1.0, -1.0):
+        up = np.where((np.abs(D) > WALK_STEP) | cut, np.maximum(D * sign, 0.0), 0.0)
+        there, back = up.copy(), up.copy()
+        for i in range(1, D.shape[1]):
+            there[:, i] += np.where(up[:, i] > 0, there[:, i - 1], 0.0)
+            j = D.shape[1] - 1 - i
+            back[:, j] += np.where(up[:, j] > 0, back[:, j + 1], 0.0)
+        out = np.maximum(out, there + back - up)
+    return out
+
+
+def sheer(ground, X, Y, least=CLOSE_H):
+    """Whether a planned cut `least` high or more splits the ground under (X, Y): drawn as one upright face, whatever slope the grid reads between
+    its points. The one test both of what cannot carry a piece (side_pieces.stand()) and of what needs none (land_closed())."""
+    if not hasattr(ground, "cut_span"):
+        return np.zeros(np.shape(X), bool)
+    low, high = ground.cut_span(X, Y)
+    return np.nan_to_num(high - low, nan=0.0) >= least
+
+
+def land_closed(ground, E_points, steps_u, steps_v, least=CLOSE_H):
+    """Spans along the side where the land itself reads closed: an unbroken steep face (climbs()) of `least` or more, up or down, across the band, or
+    over the whole band along the side (a cliff's end running into the side), or a sheer() cut anywhere across it. A steep step lower than that is a kerb, not a side (FIX.375).
+    `E_points(u, v)` maps arrays to world (X, Y). Returns [(a, b)] merged in u."""
     U, V = np.meshgrid(steps_u, steps_v, indexing="ij")
     X, Y = E_points(U, V)
     H = ground.at(X, Y)
-    bad = (np.abs(np.diff(H, axis=1)) > WALK_STEP).any(axis=1) if H.shape[1] > 1 else np.zeros(len(steps_u), bool)
-    along = np.abs(np.diff(H, axis=0)) > WALK_STEP if H.shape[0] > 1 else np.zeros((0, H.shape[1]), bool)
+    cut = ground.cut_at(X, Y) if hasattr(ground, "cut_at") else np.zeros(H.shape, bool)
+    bad = (climbs(np.diff(H, axis=1), cut[:, 1:] | cut[:, :-1]) >= least).any(axis=1) if H.shape[1] > 1 else np.zeros(len(steps_u), bool)
+    along = least <= climbs(np.diff(H, axis=0).T, (cut[1:] | cut[:-1]).T).T if H.shape[0] > 1 else np.zeros((0, H.shape[1]), bool)
+    bad |= sheer(ground, X, Y, least).any(axis=1)
     bad |= (np.pad(along, ((0, 1), (0, 0))) | np.pad(along, ((1, 0), (0, 0)))).all(axis=1) if len(along) else False
-    bad |= ground.cut_at(X, Y).any(axis=1) if hasattr(ground, "cut_at") else False
     half = (steps_u[1] - steps_u[0]) / 2.0 if len(steps_u) > 1 else 0.25
     return merge([(float(u - half), float(u + half)) for u, b in zip(steps_u, bad) if b])
 

@@ -24,7 +24,7 @@ the index is merged: a record whose picture is not in this store is kept as it i
 
 new, vary and edit spend Meshy credits (nano-banana 3, nano-banana-2 6, nano-banana-pro 9, gpt-image-* 9 from words
 and 12 from a picture); the caller confirms the cost first, and --dry prints the request without sending it. A
-picture made by hand elsewhere (ChatGPT, Gemini, Midjourney) comes in with import; a FILE.txt beside it is taken as
+picture made by hand elsewhere (ChatGPT, Gemini, Midjourney) or by the OpenAI images API (provider openai) comes in with import; a FILE.txt beside it is taken as
 its prompt. tools/meshy/meshy.py and tools/tripo/tripo.py file what they make and record what they use here.
 """
 
@@ -395,7 +395,7 @@ def main():
     imported = sub.add_parser("import")
     imported.add_argument("file")
     imported.add_argument("id")
-    imported.add_argument("--provider", required=True, help="chatgpt, gemini, midjourney, meshy, tripo, mumedb, ...")
+    imported.add_argument("--provider", required=True, help="chatgpt, openai (the OpenAI images API), gemini, midjourney, meshy, tripo, mumedb, ...")
     imported.add_argument("--model", default="")
     imported.add_argument("--prompt")
     imported.add_argument("--prompt-file")

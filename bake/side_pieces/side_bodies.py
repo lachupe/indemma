@@ -19,13 +19,14 @@ import math
 import random
 import re
 
-from bake.land import course_heights
+from bake.shared import course_heights
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.inputs import sky as room_sky
 from bake.side_pieces import gap_rule
+from bake.side_pieces import tree_heights
 from bake.side_pieces import walk_step
-from bake.shared import code_ran
+from bake.shared import code_ran, side_key
 
 LAND = ("ridge", "escarpment")
 DRAWN = ("forest", "marsh", "town_wall", "ruin") + LAND
@@ -47,7 +48,7 @@ WALL_WORDS = {
 BARE_STONE = re.compile(r"\b(stone)\b")
 GARDEN = re.compile(r"\b(low|little|small|crumbl\w*|broken|borken|ruined|lawns?|gardens?|yards?|houses?|cottages?|courtyards?|fields?|pastures?)\b")
 PALISADE_H = course_heights.height_of("palisade")
-HEDGE_H = 2.2
+HEDGE_H = course_heights.height_of("hedge")
 
 
 def body_of(rec):
@@ -60,7 +61,7 @@ def body_of(rec):
 
 def sub(sp, g, lo, hi):
     """The same side with another band across it (lo, hi), the course and the position along the run kept."""
-    return sp.Geo(g.key, (g.px, g.py), g.xy(g.L, 0.0), (g.nx, g.ny), lo, hi, g.course, g.lo_t, g.hi_t, g.forward)
+    return sp.Geo(g.key, (g.px, g.py), g.xy(g.L, 0.0), (g.nx, g.ny), lo, hi, g.course, g.lo_t, g.hi_t, g.forward).seen(g.look)
 
 
 def geo_of(sp, world, e, body):
@@ -86,7 +87,7 @@ def fine_geo(sp, world, e, g):
     across half the cell (S4b B9: the banks' fingers round the courtyard miniature 105509). The wander stays keyed by the body id along the line."""
     d = sp.sc.band_depth(world, e)
     course = sp.sc.run_course(str(e.get("coarse")), 1, d["total"])
-    return sp.Geo(g.key, (g.px, g.py), g.xy(g.L, 0.0), (g.nx, g.ny), -d["a"], d["b"] + d["beyond"], course, g.lo_t, g.hi_t, g.forward)
+    return sp.Geo(g.key, (g.px, g.py), g.xy(g.L, 0.0), (g.nx, g.ny), -d["a"], d["b"] + d["beyond"], course, g.lo_t, g.hi_t, g.forward).seen(g.look)
 
 
 def corner_hit(sp, g, e):
@@ -120,7 +121,7 @@ def trees(sp, g, rng, band_lo, band_hi, per_area=TREE_AREA):
         u = rng.uniform(0.4, g.L - 0.4)
         v = rng.uniform(band_lo, band_hi)
         t = sp.make(g, rng, "lone_tree", "small", u, 1.0, v)
-        t.h = rng.uniform(5.5, 9.0)
+        t.h = tree_heights.draw("side_piece_wood", rng)
         out.append(t)
     return out
 
@@ -329,12 +330,18 @@ def lay_palisade(sp, g, rng, e, u0=0.0, u1=None, role="core"):
     return out
 
 
-def lay_hedge(sp, g, rng, e):
-    """A dense straight hedge band with a bank and a ditch on the outside (the positive side, away from the city rooms)."""
+def lay_hedge(sp, g, rng, e, mounds=True, height=HEDGE_H):
+    """A dense straight hedge band, `height` tall; with `mounds` a small bank and ditch on the outside (the positive side, away from the city rooms), the stand-in
+    for a dike no hand has stated. A town that states its dike has it in its land (bake/inputs/earthworks_spec.py), and its hedges stand alone."""
     out = []
-    n = max(1, int(math.ceil(g.L / 1.2)))
+    width = course_heights.hedge_width(height)
+    _mesh, wide, tall, *_ = sp.SPEC["hedgerow"]
+    grown = tall * (width / wide) ** 0.6
+    n = max(1, int(math.ceil(g.L / (width / 1.5))))
     for i in range(n):
-        out.append(sp.make(g, rng, "hedgerow", "core", (i + 0.5) * g.L / n, 1.8, 0.0, HEDGE_H / 1.5))
+        out.append(sp.make(g, rng, "hedgerow", "core", (i + 0.5) * g.L / n, width, 0.0, height / grown))
+    if not mounds:
+        return out
     m = max(1, int(math.ceil(g.L / 1.4)))
     for i in range(m):
         u = (i + 0.5) * g.L / m
@@ -413,7 +420,7 @@ def entrances_of(sides, pieces, models=frozenset(), courses=frozenset()):
         ent = rec.get("entrance")
         if ent:
             along = {f.get("room"): f["along"] for f in (ent.get("faces") or {}).values() if "along" in f}
-            ka, kb = (half.split(":")[0] for half in (key.split("|") + [""])[:2])
+            ka, kb = (side_key.rooms_of(key) + [""])[:2]
             mesh = "" if ent.get("frame") == "none" else sk.door_mesh(rec, key)
             row = [round(float(along.get(ka, ent.get("along", 0.0))), 3), round(float(ent["width"]), 3), "model" if model_of(key, models) and key not in courses else ent["type"],
                    mesh, fr.header_look(ent)]
@@ -424,10 +431,12 @@ def entrances_of(sides, pieces, models=frozenset(), courses=frozenset()):
 
 
 def model_of(key, models=frozenset()):
-    """Whether either face of the edge `key` ("room:dir|room:dir") has a way-in model on it: found.json's portals (model_sides()), or `models`, the
+    """Whether either face of the edge `key` has a way-in model on it (never a rest: the model stands in the way the rest lies past):
+    found.json's portals (model_sides()), or `models`, the
     faces a local frame's way-in models stand on (the edge bake's `frames[f].models`, FrameGeometry.models_of(), FEAT.67 S3.4 D1: a cave mouth
     inside an instance is the model's, not a second mouth of the bake's)."""
-    return any(face in model_sides() or face in models for face in key.split("|") if face)
+    faces = [] if side_key.is_rest(key) else ["%s:%s" % face for face in side_key.sides_of(key)]
+    return any(face in model_sides() or face in models for face in faces)
 
 
 def under_model(key, counts, models=frozenset()):

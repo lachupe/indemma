@@ -10,8 +10,8 @@ Per room (every room of the release map has an entry, an empty list included):
      (`exit:<kind>`: an archway or doorway exit is the side's opening). Each carries the reading's count, place and a
      first pass of material, make, size and state from its words (the reread, stage 4, fills the rest);
   2. what the word rules (bake/props/word_rules.py, the port of RoomProps.derive()) name that the reading does not is kept
-     as `origin: words` only where the registry row of the kind says `words_fill: true` (none does: Q1 answered "reading
-     only + features"); a room no reading covers gets no props (Q3);
+     as `origin: words` only where the registry row of the kind says `words_fill: true` (Q1 answered "reading only +
+     features"; the user excepted `roof_timbers` on 2026-12-23) and none of its `words_fill_unless` stands there; a room no reading covers gets no props (Q3);
      where both name a kind the words' record rides on the reading's item as `also`;
   2b. the game's own flags (MMapper mob and load flags: the shops, inns, guilds, stables, mail, clocks, herbs) add the
      furniture set the registry's `flag_sets` gives the flag, `origin: flag` with the flag as its provenance (the
@@ -30,6 +30,7 @@ its kind and verdict (bake/props/amounts.py reread_decision), its closed fields 
 did not answer keeps Y.4b's guard (`decided:unverified`) and the catch-alls' `decided:reread`.
 """
 import collections
+import math
 import re
 import sys
 
@@ -40,14 +41,15 @@ from bake.inputs import room_reading as rr
 from bake.inputs import sky as room_sky
 from bake.props import flag_sets as pfs
 from bake.props.amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: F401
-from bake.props.amounts import REREAD_TALLIES, reread_decision, with_reread
+from bake.props.amounts import REREAD_TALLIES, plant_of, reread_decision, with_reread
 from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields  # noqa: F401
 from bake.props import registry as pr
 from bake.props.drawn import drawn_building
 from bake.props import contents as pc
 from bake.props.where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: F401
-from bake.props.looks import corpse_look, wagon_look, y13_look  # noqa: F401
+from bake.props.looks import BEAMS, corpse_look, wagon_look, y13_look  # noqa: F401
 from bake.props.water import BANKED_TERRAIN, ON_WATER, UNDER_WATER_TERRAIN, WATER_GUARD
+from bake.props.word_rules import NO_KIND, kinds_of
 from bake.side_pieces import town_houses
 from bake.shared import count_bands
 from bake.room_rules import model_pool
@@ -107,6 +109,7 @@ NAMES = {
     'shelf': r'shel(?:f|ves)|bookcase|bookshel|racks?\b|cupboard|cabinet|ledges?\b|niches?\b',
     'stone_blocks': r'blocks?\b|slabs?\b|hewn|masonry|ashlar|stonework|dressed stone|cut stone',
     'column': r'columns?\b|pillars?\b|pilaster|colonnade',
+    'timber_supports': r'columns?\b|pillars?\b|props?\b|posts?\b|supports?\b|timbers?\b|beams?\b|shor(?:es?|ing|ed)\b',
     'fence_run': r'fenc|rails?\b|railing|paling|picket', 'lamp': r'lamps?\b|lantern',
     'wall_painting': r'painting|painted|tapestr|mural|fresco|pictures?\b|portrait|hangings?\b',
     'campfire': r'fires?\b|campfire|embers|ashes|fire ?pit|coals?\b|smoulder|smolder',
@@ -568,7 +571,7 @@ class Baker:
     """The bake over one map: the registry, the rules, the hand layers, the regions, and the tallies of the report."""
 
     def __init__(self, mm, keys, readings, reg, rules, hand=None, regions=None, sets=None, rr7=None, contents=None, people=None):
-        self.mm, self.keys, self.readings, self.reg, self.rules = mm, keys, readings, reg, rules
+        self.mm, self.keys, self.readings, self.reg = mm, keys, readings, reg
         self.people = dict(people or {})
         self.contents = contents or {'lines': {}, 'kinds': {}}
         self.rr7 = rr7 or {}
@@ -576,8 +579,8 @@ class Baker:
         self.hand, self.regions = hand or {}, regions or {}
         self.aliases = aliases_of(reg)
         self.tops = tops_of(reg)
-        self.kinds = rules['kinds']
-        self.on_land = {k for k, v in self.kinds.items() if v.get('on_land')}
+        self.kinds = kinds_of(rules['kinds'])
+        self.on_land = {k for k, v in self.kinds.items() if v.on_land}
         self.max_props = int(rules['limits']['max_props'])
         self.cells = collections.defaultdict(list)
         for room in mm.values():
@@ -615,11 +618,21 @@ class Baker:
             raise BakeError('registry row %r is an alias that ends in no row' % key)
         return end
 
-    def pick_kind(self, key, end, text):
-        """The client kind a drawable row stands for: its `kind`, or of its `kinds` the one the words name (a rack by
-        what it holds, undergrowth by its value); '' when none is named."""
+    def grown(self, ctx, end, said):
+        """Whether the reread's answer `said` is the fruit, berries or roots of the plant the registry row `end` stands for, in a room that
+        neither stores them under a roof nor sells them."""
+        goods = pr.norm(said['kind'])
+        return (pr.harvested(end, self.reg.get(goods)) and said.get('verdict') != 'mismap' and said.get('place') != 'far'
+                and not ctx['roofed'] and not pfs.deals_in(self.sets, ctx['room'], goods))
+
+    def pick_kind(self, key, end, text, quote=''):
+        """The client kind a drawable row stands for: the one its `by_word` gives the words (strawberries are no tree), its `kind`, or of
+        its `kinds` the one the words name (a rack by what it holds, undergrowth by its value); '' when none is named."""
         kinds = pr.drawn_kinds(end)
-        if len(kinds) == 1:
+        worded = pr.worded_kind(end, norm('%s %s' % (text, quote)))
+        if worded:
+            kind = worded
+        elif len(kinds) == 1:
             kind = kinds[0]
         else:
             text = norm(text)
@@ -686,6 +699,9 @@ class Baker:
         said = p.get('_reread')
         pick = regkey.split(':', 1)[-1] if category == 'prop' else regkey
         moved = False
+        if said and self.grown(ctx, end, said):
+            self.reread[REREAD_TALLIES[5]][regkey] += 1
+            p, said = plant_of(p), None
         if said:
             why, said_end, rekind = reread_decision(said, self.row_of, self.reread, category, regkey, end)
             if why:
@@ -710,14 +726,14 @@ class Baker:
             return
         if d != 'draw':
             return
-        kind = self.pick_kind(pick, end, p.get('what', ''))
+        kind = self.pick_kind(pick, end, p.get('what', ''), p.get('e', ''))
         r.kinds[at] = kind
         if not kind:
             decide('skip')
             return
         builder = end['builder']
         spec = self.kinds[kind]
-        if spec.get('place') == 'span':
+        if spec.place == 'span':
             decide('span')
             return
         room, seen, words = ctx['room'], ctx['seen'], ctx['words']
@@ -727,10 +743,15 @@ class Baker:
             if near_at < 0 or not norm(quote):
                 decide('unquoted')
                 return
-        kind, look, unwritten = y13_look(kind, p, room.get('terrain'), ctx['key'])
+        kind, look, unwritten = y13_look(kind, p, room.get('terrain'), ctx['key'], norm(room.get('name', '')) + ' ' + words,
+                                         room_sky.of_room(room) == room_sky.UNDERGROUND, BEAMS.search(words) is not None)
         if unwritten:
             decide('placement')
             return
+        r.kinds[at] = kind
+        spec = self.kinds[kind]
+        if spec.posts_each and isinstance(p.get('n'), (int, float)) and p['n'] > 1:
+            p = dict(p, n=math.ceil(p['n'] / spec.posts_each))
         if category == 'prop' and not said and \
                 not named(kind, words[max(0, near_at - NEAR):near_at + len(norm(quote)) + NEAR], self.aliases):
             self.skipped_guard[kind] += 1
@@ -776,11 +797,11 @@ class Baker:
                 decide('doorway_elsewhere')
                 return
             same = r.find(kind, suffix)
-        elif spec.get('along_way'):
+        elif spec.along_way:
             decide('no_wall')
             return
         else:
-            suffix, how = where_of(p.get('where', ''), bool(spec.get('sided')))
+            suffix, how = where_of(p.get('where', ''), bool(spec.sided))
             same = r.find(kind)
         if hut:
             look, suffix, how = hut['look'], hut['side'], hut['how']
@@ -822,8 +843,8 @@ class Baker:
         """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room) placed on one side (north, east, south,
         west), else (kind, '')."""
         kind = kind_of(item['prop'])
-        spec = self.kinds.get(kind, {})
-        if spec.get('place') not in LANDMARK_PLACES or int(spec.get('max', 0)) != 1:
+        spec = self.kinds.get(kind, NO_KIND)
+        if spec.place not in LANDMARK_PLACES or spec.max != 1:
             return kind, ''
         side = where_of(item.get('where', ''), False)[0]
         return kind, side if side in SIDE_EXIT else ''
@@ -898,6 +919,15 @@ class Baker:
                 continue
             if not self.placement_allowed(ctx, kind):
                 continue
+            if w.get('source') == 'roof' and room_sky.of_room(ctx['room']) != room_sky.ROOFED:
+                self.words['dropped'][(kind, 'no built roof over the room')] += 1
+                r.dropped.append((kind, 'no built roof'))
+                continue
+            beside = next((kind_of(it['prop']) for it in r.items if kind_of(it['prop']) in row.get('words_fill_unless', ())), '')
+            if beside:
+                self.words['dropped'][(kind, 'the room has ' + beside)] += 1
+                r.dropped.append((kind, 'the room has ' + beside))
+                continue
             if self.rekinded(ctx, w):
                 self.words['rekinded'][kind] += 1
                 r.dropped.append((kind, 're-kinded by the reading'))
@@ -944,7 +974,7 @@ class Baker:
     def cap(self, r, region=''):
         """max_props, counted after the merge: the reading's items first (an opening is a side's, not counted); first out, a kind
         kept to its rules' `regions` anywhere else (Durin's Chimney's tower, Moria only: the user, 2026-11-07)."""
-        away = [it for it in r.items if region not in self.kinds.get(kind_of(it['prop']), {}).get('regions', [region])]
+        away = [it for it in r.items if (kept := self.kinds.get(kind_of(it['prop']), NO_KIND).regions) is not None and region not in kept]
         counted_items = [it for it in r.items if it['builder'] != 'opening' and it not in away]
         for it in away + counted_items[self.max_props:]:
             self.drop(r, it, ('placement', 'not in its regions') if it in away else ('over_limit', 'over max_props'))

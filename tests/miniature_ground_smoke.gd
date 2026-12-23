@@ -1,13 +1,26 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 
 const MapSource = preload("res://tests/map_source.gd")
 
 const A015_ROOM: String = "13789"
+const OPEN_ROOM: String = "15599"
+const CAVE_ROOM: String = "12916"
 
 var failed: bool = false
 var a015_id: StringName
+
+## A room being built on the opened map (a finished one has let its catalogue go) asks the land for its rock (LandRock.under()), and a cave does not.
+func rooms_take_the_lands_rock(world: BakedMapLoad.Loaded) -> void:
+	for id: String in [OPEN_ROOM, CAVE_ROOM]:
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.begin_build(world.catalogue, world.overlay, id)
+		check(view.in_rock() == (id == CAVE_ROOM), "%s is the kind of room this check wants" % id)
+		check((LandRock.under(view).a > 0.0) == (id == OPEN_ROOM), "%s takes the land's rock only under the sky: %s" % [id, LandRock.under(view)])
+		view.free()
 
 func run() -> void:
 	wanders()
@@ -25,6 +38,7 @@ func run() -> void:
 	var layout: MapLayout = catalogue.layout
 	a015_id = space_holding(layout, A015_ROOM)
 	check(layout.has_land(), "The world has its land")
+	rooms_take_the_lands_rock(world)
 	var land: SettledLand = SettledLand.of(layout)
 	check(land != null, "The layout's land is a SettledLand")
 	if land == null:

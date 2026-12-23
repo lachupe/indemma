@@ -11,7 +11,7 @@ static func held(catalogue: Object) -> Dictionary:
 	if catalogue == null:
 		return {}
 	if not catalogue.has_meta(HELD):
-		var parsed: Variant = WorldPack.cached(BakeFolder.in_map(catalogue, NAME))
+		var parsed: Variant = WorldPack.cached(MapBake.in_map(catalogue, NAME))
 		var rooms: Dictionary = {}
 		if parsed is Dictionary and int((parsed as Dictionary).get("schema", 0)) == SCHEMA and (parsed as Dictionary).get("rooms") is Dictionary:
 			rooms = (parsed as Dictionary)["rooms"]

@@ -1,27 +1,43 @@
 from __future__ import annotations
 
-import gzip
+import hashlib
 import json
 import math
+import sys
+from collections.abc import Callable
 from dataclasses import replace
+from fractions import Fraction
+from itertools import pairwise
 from pathlib import Path
+from typing import NamedTuple
 
-from tools.house_lab import bree
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from bake.edges import plots_beside
+from bake.edges.plots_beside import SIDES, standing, surroundings
+from tools.house_lab import bree, broken_roof, framing, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
+from tools.house_lab.past_walls import Higher, higher_rooms
+from tools.house_lab.small_form import small_form
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_PATH = ROOT / "data" / "house_kit" / "bree_crowns.json"
-EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
 
 CROWN_PARTS = frozenset((
     "chimney", "chimney_pot", "gable_beam", "gable_post", "bargeboard",
-    "dormer_wall", "dormer_roof", "thatch_eave",
+    "dormer_wall", "dormer_roof", "thatch_eave", "joist_end", "jetty_bracket",
 ))
-EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway"))
-GROUND_EXPAND = 0.06
-
 q = P.q
+EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway"))
+WALL_FACE = P.q(str(plots_beside.WALL_FACE))
+LANE_SKY = 0.4
+BAY, CORNER_BAY, CORNER_LEAST = q(6), q(5), q("3.5")
+WIDEST_RANGE = P.CELL + 2 * (WALL_FACE + P.TIMBER_HOUSE.jetty[0])
+ON_THE_LINE = q(0)
+BESIDE_NEIGHBOUR = WALL_FACE + P.TIMBER_HOUSE.jetty[0]
+BESIDE_DOOR = 4 + P.TIMBER_HOUSE.surround_gap
 
 
 def _multi_room_fixture(key: str, cells: list[tuple[int, int]], storeys: int, roof: str, covering: str,
@@ -118,6 +134,7 @@ LININGS = {
     "117649": {"lining": "boards", "inside_colour": "665043"},
     "117653": {"lining": "red_brick"},
     "117655": {"lining": "plaster", "inside_colour": "589aca"},
+    "117659": {"lining": "plaster", "faces": {"south": {"lining": "plank"}}},
     "117681": {"lining": "stone"},
     "117682": {"lining": "plank", "inside_colour": "eac45c", "faces": {"north": {"lining": "stone"}}},
     "117684": {"lining": "boards"},
@@ -153,34 +170,210 @@ SKIP_ANCHORS = HIGHBLUFF_UNDER_ROCK | frozenset((
     "120172", "117701",
 ))
 
-AUTO_PATTERNS = (
-    "wilder_mann", "andreaskreuz_sill", "kopfband", "raute",
-    "baluster_sill", "k_brace", "close_stud", "strebe",
-    "double_rail", "fussband", "herringbone", "square_grid",
-)
-AUTO_PAINTS = ("warm_cream", "ochre", "pale_blue", "sage", "cream", "yellow", "weathered")
-AUTO_COVERINGS = (("shingle", 56.0, "gable"), ("thatch", 54.0, "gable"), ("shingle", 48.0, "half"), ("thatch", 52.0, "hip"))
+LOOKS = json.loads((ROOT / "data" / "house_kit" / "bree_looks.json").read_text(encoding="utf-8"))
 
 
-def _nudge_ground_outward(o: list[float], w: float, d: float) -> tuple[float, float]:
-    x, z = o[0], o[2]
-    if abs(x) < 1.0:
-        x -= GROUND_EXPAND
-    elif abs(x - w) < 1.0:
-        x += GROUND_EXPAND
-    if abs(z) < 1.0:
-        z -= GROUND_EXPAND
-    elif abs(z - d) < 1.0:
-        z += GROUND_EXPAND
-    return x, z
+def chosen(room: str, choice: str):
+    own = LOOKS["own"].get(room, {})
+    if choice in own:
+        return own[choice]
+    options = LOOKS[choice]
+    return options[int.from_bytes(hashlib.sha256(f"{choice}/{room}".encode()).digest()[:4], "big") % len(options)]
 
 
-def _compact_placement(p: dict, ox: float, oz: float, is_ground: bool, w: float, d: float) -> dict:
+def with_own_look(fixture: plan.Fixture, room: str) -> plan.Fixture:
+    own = LOOKS["own"].get(room, {})
+    if "walls" in own:
+        infill, paint = own["walls"]
+        fixture = replace(fixture, face=replace(fixture.face, infill=infill, paint=paint))
+    if "roofs" in own:
+        covering, pitch, ends = own["roofs"]
+        fixture = replace(fixture, roof_ends=ends, look=replace(fixture.look, covering=covering, pitch=pitch))
+    return fixture
+
+
+def with_accent(fixture: plan.Fixture, room: str) -> plan.Fixture:
+    return replace(fixture, face=replace(fixture.face, accent=chosen(room, "accents")))
+
+
+def stood_out(fixture: plan.Fixture, anchor_xz: tuple[float, float], around: dict[str, dict], size: tuple[float, float] = (1.0, 1.0)) -> tuple[plan.Fixture, tuple[float, float]]:
+    grown = {side: WALL_FACE if around[side]["out"] else q(0) for side in SIDES}
+    more_x, more_z = (q((v - 1) * P.CELL / 2) for v in size)
+    west, east, north, south = grown["west"] + more_x, grown["east"] + more_x, grown["north"] + more_z, grown["south"] + more_z
+    w, d = fixture.size
+
+    def across(v, most, low, high):
+        return v if v == 0 else v + low + high if v == most else v + low
+    rooms = tuple(replace(r, x0=across(r.x0, w, west, east), x1=across(r.x1, w, west, east),
+                          z0=across(r.z0, d, north, south), z1=across(r.z1, d, north, south)) for r in fixture.rooms)
+    openings = tuple(replace(o, at=o.at + (west if o.side in ("north", "south") else north)) for o in fixture.openings)
+    shared = tuple(replace(s, at=s.at + (west if _level_seam(fixture, s) else north)) if s.at is not None else s for s in fixture.shared)
+    upper = max(r.storey for r in rooms)
+    step = float(WALL_FACE + P.TIMBER_HOUSE.jetty[0] + P.COVERINGS[fixture.look.covering or P.DEFAULT_COVERING].eave[1])
+    fronts = [side for side in SIDES if around[side]["out"] and around[side]["street"] and around[side]["free"] >= 2 * step + LANE_SKY] if upper and P.MEASURES[fixture.family].jetty else []
+    roof = fixture.roof
+    if fixture.roof_ends in ("half", "hip"):
+        deep = {side: P.TIMBER_HOUSE.jetty[0] if side in fronts else q(0) for side in SIDES}
+        roof = "x" if w + west + east + deep["west"] + deep["east"] >= d + north + south + deep["north"] + deep["south"] else "z"
+    most, first = (d, north) if roof == "x" else (w, west)
+    bands = tuple(first + at for at in range(int(fixture.roof_span), int(most), int(fixture.roof_span))) or (2 * (d if roof == "x" else w),)
+    whole = (w + west + east, d + north + south)
+    party = tuple(stretch for side in SIDES for stretch in party_walls(side, around, whole)) if sum(r.storey == 0 for r in rooms) == 1 else ()
+    out = replace(fixture, roof=roof, roof_bands=bands, rooms=rooms, openings=openings, shared=shared, size=whole, party=party,
+                  holes=tuple((x0 + west, z0 + north, x1 + west, z1 + north) for x0, z0, x1, z1 in fixture.holes),
+                  chimney=(fixture.chimney[0] + west, fixture.chimney[1] + north) if fixture.chimney else None,
+                  jetty=("small", *["none"] * (upper - 1)) if fronts else (), reach=tuple((side, q(3)) for side in fronts))
+    return (out if size == (1.0, 1.0) else roofed_in_ranges(out, fixture)), (anchor_xz[0] + float(west), anchor_xz[1] + float(north))
+
+
+def joined(spans: list[tuple[Fraction, Fraction]]) -> list[tuple[Fraction, Fraction]]:
+    out: list[tuple[Fraction, Fraction]] = []
+    for low, high in sorted(spans):
+        if out and low - out[-1][1] < CORNER_LEAST:
+            out[-1] = (out[-1][0], max(high, out[-1][1]))
+        else:
+            out.append((low, high))
+    return out
+
+
+def party_walls(side: str, around: dict[str, dict], size: tuple[Fraction, Fraction], beside: Fraction = ON_THE_LINE,
+                corners: tuple[bool, bool] = (False, False)) -> list[tuple[str, Fraction, Fraction]]:
+    level = side in ("north", "south")
+    long = size[0] if level else size[1]
+    ends = [WALL_FACE if around[end]["out"] else q(0) for end in (("west", "east") if level else ("north", "south"))]
+    held = [(q(round(low, 2)) + ends[0], q(round(high, 2)) + ends[0]) for low, high in around[side]["held"]]
+    if not held:
+        return []
+    spans = joined([(q(0), P.TIMBER_HOUSE.corner * corners[0]), *((max(q(0), low - beside), min(long, high + beside)) for low, high in held), (long - P.TIMBER_HOUSE.corner * corners[1], long)])
+    return [(side, low, high) for low, high in spans if low < high and (low, high) != (0, long)]
+
+
+class Foot(NamedTuple):
+    fixture: plan.Fixture
+    anchor_xz: tuple[float, float]
+    held: tuple[tuple[str, Fraction, Fraction], ...]
+    cut: tuple[tuple[str, Fraction, Fraction], ...]
+
+
+def grounded(fixture: plan.Fixture, anchor_xz: tuple[float, float], around: dict[str, dict]) -> Foot | None:
+    stepped = {side for side, _, _ in fixture.party if not around[side]["out"]}
+    while stepped:
+        wide, spot = stood_out(fixture, anchor_xz, {side: {"free": math.inf, "out": side in stepped, "street": False, "held": []} for side in SIDES})
+        both = {side: dict(around[side], out=around[side]["out"] or side in stepped) for side in SIDES}
+        held, cut, party = [], [], []
+        for side in SIDES:
+            if side not in stepped:
+                party += party_walls(side, both, wide.size)
+                continue
+            level = side in ("north", "south")
+            long, deep = wide.size if level else wide.size[::-1]
+            ends = ("west", "east") if level else ("north", "south")
+            corners = tuple(not both[end]["out"] or any((at > 1.0) == bool(far) for at in around[side]["corners"]) for far, end in enumerate(ends))
+            spans = party_walls(side, both, wide.size, BESIDE_NEIGHBOUR, corners)
+            if not spans:
+                break
+            held += spans
+            stretch = (q(0), P.TIMBER_HOUSE.corner) if side in ("north", "west") else (deep - P.TIMBER_HOUSE.corner, deep)
+            cut += [(end, *stretch) for end, met in zip(ends, (spans[0][1] == 0, spans[-1][2] == long), strict=True) if met]
+        else:
+            party = tuple(sorted({*party, *held, *cut}))
+            return Foot(replace(wide, roof_ends="gable", jetty=fixture.jetty, reach=fixture.reach, party=party), spot, tuple(held), tuple(cut))
+        stepped.remove(side)
+    return None
+
+
+def at_the_foot(p: dict, foot: Foot, posts: dict[str, list]) -> dict | None:
+    corner, facing = posts.get("/".join(p["key"].split("/")[:3])), plan.FACING[round(p["yaw"]) % 360]
+    if p["part"] == "joist_head" and any(side == facing for side, _, _ in foot.held):
+        return None
+    stands, place = corner or p["origin"], list(p["origin"])
+    for side, low, high in foot.held + foot.cut:
+        along, across = (0, 2) if side in ("north", "south") else (2, 0)
+        line, inward = (0.0, 1) if side in ("north", "west") else (float(foot.fixture.size[across // 2]), -1)
+        if abs(stands[across] - line) > 1.0 or not low - 0.01 < stands[along] < high + 0.01 or not (corner or facing == side):
+            continue
+        if (side, low, high) in foot.held:
+            place[across] += inward * float(WALL_FACE)
+        elif not corner:
+            return None
+    return dict(p, origin=place)
+
+
+def roofed_in_ranges(fixture: plan.Fixture, model: plan.Fixture) -> plan.Fixture:
+    top = [r for r in plan.jettied(fixture) if r.storey == max(room.storey for room in fixture.rooms)]
+    along_x = fixture.roof == "x"
+    low = min(r.z0 if along_x else r.x0 for r in top)
+    span = max(r.z1 if along_x else r.x1 for r in top) - low
+    count = math.ceil(span / WIDEST_RANGE)
+    out = replace(fixture, roof_bands=tuple(low + span * at / count for at in range(1, count)) or (2 * span,))
+    if fixture.chimney is None:
+        return out
+    across, along = (1, 0) if along_x else (0, 1)
+    spot = [fixture.chimney[0], fixture.chimney[1]]
+    beside = model.chimney[across] - model.size[across] / 2
+    ridges = [low + span * (2 * at + 1) / (2 * count) for at in range(count)]
+    spot[across] = min(ridges, key=lambda ridge: abs(ridge + beside - spot[across])) + beside
+    spot[along] = model.chimney[along] / model.size[along] * fixture.size[along]
+    return replace(out, chimney=(spot[0], spot[1]))
+
+
+def bays_in(room: Fraction) -> int:
+    return max(1, min(math.ceil(room / BAY), int(room / BESIDE_DOOR)))
+
+
+def bay_axes(low: Fraction, high: Fraction, doors: list[Fraction]) -> list[Fraction]:
+    if not doors:
+        room = high - low - 2 * CORNER_BAY
+        if room < BESIDE_DOOR:
+            return [(low + high) / 2] if high - low >= 2 * CORNER_LEAST else []
+        count = bays_in(room)
+        return [low + CORNER_BAY + room * at / count for at in range(count + 1)]
+    found = list(doors)
+    for corner, door in ((low, doors[0]), (high, doors[-1])):
+        hand = 1 if corner < door else -1
+        room = next((space for inset in (CORNER_BAY, CORNER_LEAST) if (space := hand * (door - corner) - inset) >= BESIDE_DOOR), None)
+        if room is not None:
+            count = bays_in(room)
+            found += [door - hand * room * at / count for at in range(1, count + 1)]
+    for a, b in pairwise(doors):
+        count = bays_in(b - a)
+        found += [a + (b - a) * at / count for at in range(1, count)]
+    return sorted(found)
+
+
+def side_length(size: tuple[float, float], side: str) -> float:
+    return float(P.CELL) * size[0 if side in ("north", "south") else 1]
+
+
+def with_bays(fixture: plan.Fixture, around: dict[str, dict], size: tuple[float, float]) -> plan.Fixture:
+    doors = [o for o in fixture.openings if o.kind == "door"]
+    openings = list(doors)
+    for side in SIDES:
+        if around[side]["held"] and not any(word == side for word, _, _ in fixture.party):
+            continue
+        long = fixture.size[0] if side in ("north", "south") else fixture.size[1]
+        at = q(0)
+        for low, high in [*[(low, high) for word, low, high in fixture.party if word == side], (long, long)]:
+            ways = sorted(o.at for o in doors if o.side == side and at < o.at < low)
+            axes = bay_axes(at, low, ways)
+            if not around[side]["street"]:
+                axes = [axis for axis in axes if axis in ways] or axes[1::2] or axes
+            openings += [plan.Opening(r.key, side, axis, "window", q(4), f"window:{r.key}-{side}-{float(axis):g}")
+                         for axis in axes for r in fixture.rooms if r.storey or axis not in ways]
+            at = max(at, high)
+    return replace(fixture, openings=tuple(openings))
+
+
+def _level_seam(fixture: plan.Fixture, shared: plan.Shared) -> bool:
+    rooms = {r.key: r for r in fixture.rooms}
+    a, b = rooms[shared.a], rooms[shared.b]
+    return a.z1 == b.z0 or b.z1 == a.z0
+
+
+def _compact_placement(p: dict, ox: float, oz: float, is_ground: bool) -> dict:
     o = p["origin"]
-    gx, gz = _nudge_ground_outward(o, w, d) if is_ground else (o[0], o[2])
+    gx, gz = o[0], o[2]
     mat = p.get("material", "")
-    if p["part"] == "mid_rail" and mat == "plaster":
-        mat = "timber"
     yaw_deg = round(float(p["yaw"]), 2)
     if p["part"] == "blind_glass" and not is_ground:
         rad = math.radians(yaw_deg)
@@ -212,39 +405,205 @@ def _compact_placement(p: dict, ox: float, oz: float, is_ground: bool, w: float,
     return out
 
 
-def _is_ground_exterior(p: dict, w: float, d: float) -> bool:
+def _outer_keys(doc: dict) -> tuple[str, ...]:
+    return tuple([run["key"] + "/" for run in doc["runs"] if run["kind"] == "exterior" and run["storey"] == 0]
+                 + [f"post/{v['key']}/" for v in doc["vertices"] if v["outer"] and v["storey"] == 0])
+
+
+def _is_ground_exterior(p: dict, outer: tuple[str, ...]) -> bool:
+    if p["role"] == "anchor" and p["part"] in ("window", "door"):
+        return True
     if p["layer"] in ("floor", "ceiling", "roof") or p["role"] not in EXTERIOR_ROLES:
         return False
-    if p["part"] in ("backing", "door_leaf", "threshold"):
+    if p["part"] in ("backing", "door_leaf", "threshold") or "/interior" in p["key"]:
         return False
-    key = str(p.get("key", ""))
-    if "/interior" in key or "partition" in key:
-        return False
-    ox, oz = float(p["origin"][0]), float(p["origin"][2])
-    near_edge = ox < 1.2 or ox > w - 1.2 or oz < 1.2 or oz > d - 1.2
-    return near_edge
+    return f"{p['key']}/".startswith(outer)
 
 
-def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member_rooms: list[str]) -> dict:
-    if len(member_rooms) == 1 and fixture.size != (P.CELL, P.CELL):
-        rooms = tuple(replace(room, x1=P.CELL, z1=P.CELL) for room in fixture.rooms)
-        fixture = replace(fixture, rooms=rooms, size=(P.CELL, P.CELL))
-        anchor_xz = (float(P.CELL / 2), float(P.CELL / 2))
-    doc = plan.build(fixture, 0)
+WIDEST_DOOR, HIGHEST_DOOR = 3.4, 3.7
+GROUND_BAY = ("lintel", "sill", "jamb-left", "jamb-right", "sill-ledge", "hood", "shutter-l", "shutter-r")
+GROUND_FRAME = (*framing.TIMBERS, "joist_head", "sill_beam", *P.POST_PARTS)
+OPENINGS = ("window", "door", "window_sill", "window_hood", "shutter", "mullion")
+
+
+def ways_in(sides: dict, members: list[str]) -> dict[str, dict[str, dict]]:
+    found: dict[str, dict[str, dict]] = {}
+    for key, row in sides.items():
+        faces = list(row["faces"].values())
+        if row["drawer"] != "way_object" or all(face["room"] in members for face in faces) or plots_beside.concealed(faces):
+            continue
+        for face in faces:
+            if face["room"] in members and face.get("exit") and face["dir"] in SIDES:
+                found.setdefault(face["room"], {})[face["dir"]] = {"source": key, **face["window"]}
+    return found
+
+
+class Ground(NamedTuple):
+    east: float | Fraction
+    north: float | Fraction
+    wide: float | Fraction
+    deep: float | Fraction
+
+    def centre(self, anchor_xz: tuple[float, float]) -> tuple[float, float]:
+        return anchor_xz[0] + self.east, anchor_xz[1] - self.north
+
+    def half(self, side: str) -> float:
+        return P.CELL / 2 * (self.wide if side in ("north", "south") else self.deep)
+
+
+class Body(NamedTuple):
+    size: tuple[float, float]
+    rooms: tuple[Ground, ...]
+    blind: tuple[tuple[str, float, float], ...] = ()
+
+    @property
+    def middle(self) -> tuple[Fraction, Fraction]:
+        west, south = min(room.east - room.half("north") for room in self.rooms), min(room.north - room.half("east") for room in self.rooms)
+        return west + P.CELL / 2 * q(self.size[0]), south + P.CELL / 2 * q(self.size[1])
+
+
+def grounds(offsets: list, size: tuple[float, float]) -> tuple[Ground, ...]:
+    return tuple(Ground(16.0 * x, 16.0 * y, *size) for x, y in offsets)
+
+
+def unglazed(fixture: plan.Fixture, body: Body, middle_xz: tuple[float, float]) -> plan.Fixture:
+    def dark(opening: plan.Opening) -> bool:
+        level = opening.side in ("north", "south")
+        share = (float(opening.at) - middle_xz[0 if level else 1]) / (float(P.CELL) * body.size[0 if level else 1]) + 0.5
+        return opening.kind == "window" and any(side == opening.side and low <= share <= high for side, low, high in body.blind)
+    return replace(fixture, openings=tuple(opening for opening in fixture.openings if not dark(opening)))
+
+
+def with_ways(fixture: plan.Fixture, anchor_xz: tuple[float, float], rooms: tuple[Ground, ...], members: list[str], ways: dict) -> plan.Fixture:
+    kept = [o for o in fixture.openings if o.kind != "door"]
+    ground = [room for room in fixture.rooms if room.storey == 0]
+    for rid, own in zip(members, rooms, strict=False):
+        x, z = own.centre(anchor_xz)
+        host = next(room for room in ground if room.x0 < x < room.x1 and room.z0 < z < room.z1)
+        for side, window in ways.get(rid, {}).items():
+            along = q(x + round(window["at"][0] * own.wide, 2)) if side in ("north", "south") else q(z - round(window["at"][1] * own.deep, 2))
+            wide, tall = q(min(window["width"], WIDEST_DOOR)), q(min(window["height"], HIGHEST_DOOR))
+            door = plan.Opening(host.key, side, along, "door", q(4), "way:" + window["source"], opening=P.Opening(wide, q(0), tall))
+            level = {room.key: room for room in fixture.rooms}
+            wall = {"north": host.z0, "south": host.z1, "west": host.x0, "east": host.x1}[side]
+            moved = []
+            for o in kept:
+                room = level[o.room]
+                same = o.side == side and {"north": room.z0, "south": room.z1, "west": room.x0, "east": room.x1}[side] == wall
+                if same and abs(o.at - along) < BESIDE_DOOR:
+                    if o.at == along:
+                        if room.storey == 0:
+                            continue
+                    else:
+                        o = replace(o, at=along + (BESIDE_DOOR if o.at > along else -BESIDE_DOOR))
+                moved.append(o)
+            kept = moved + [door]
+    return replace(fixture, openings=tuple(kept), furnished=False)
+
+
+def ground_frames(doc: dict, anchor_xz: tuple[float, float], rooms: tuple[Ground, ...], members: list[str], ways: dict, party: tuple = ()) -> dict:
+    out: dict[str, dict] = {}
+    if not any(p["part"] == "top_rail" for p in doc["placements"]):
+        return out
+    runs = [r for r in doc["runs"] if r["kind"] == "exterior" and r["storey"] == 0]
+
+    def side_of(run: dict) -> str:
+        yaw = math.radians(run["local"]["yaw"])
+        return {(0, 1): "south", (0, -1): "north", (1, 0): "east", (-1, 0): "west"}[(round(math.sin(yaw)), round(math.cos(yaw)))]
+
+    def in_party(run: dict, spot: list) -> bool:
+        side = side_of(run)
+        at, start = (spot[0], run["local"]["start"][0]) if side in ("north", "south") else (spot[2], run["local"]["start"][1])
+        low, high = sorted((start, start + run["length"] * (1 if side in ("south", "west") else -1)))
+        at = min(max(at, low + 0.01), high - 0.01)
+        return any(word == side and first < at < last for word, first, last in party)
+
+    corner_run = {run["vertices"][1]: run["key"] for run in runs}
+    for run in runs:
+        ending = next((r for r in runs if r["vertices"][1] == run["vertices"][0]), None)
+        spot = [run["local"]["start"][0], 0.0, run["local"]["start"][1]]
+        if ending and in_party(ending, spot) and not in_party(run, spot):
+            corner_run[run["vertices"][0]] = run["key"]
+    for rid, own in zip(members, rooms, strict=False):
+        x, z = own.centre(anchor_xz)
+        for run in runs:
+            yaw = math.radians(run["local"]["yaw"])
+            side = side_of(run)
+            sx, sz = run["local"]["start"]
+            nx, nz = math.sin(yaw), math.cos(yaw)
+            across = "east" if side in ("north", "south") else "north"
+            deep = own.half(across)
+            along = (x - sx) * nz - (z - sz) * nx
+            out_by = -((x - sx) * nx + (z - sz) * nz) - deep
+            if not -0.01 < out_by < 1.0 or not 0 < along < run["length"]:
+                continue
+            window = ways.get(rid, {}).get(side)
+            if window and (window["width"] > WIDEST_DOOR or window["height"] > HIGHEST_DOOR):
+                continue
+            beside = [((mx - sx) * nz - (mz - sz) * nx, room.half(side)) for room in rooms for mx, mz in [room.centre(anchor_xz)]
+                      if -0.01 < -((mx - sx) * nx + (mz - sz) * nz) - room.half(across) < 1.0]
+            corners = (*(f"post/{key}/" for key, owner in corner_run.items() if owner == run["key"]), *(f"post/{v['key']}/" for v in doc["vertices"] if v["storey"] == 0 and v["key"] not in run["vertices"]))
+            keys = []
+            for p in doc["placements"]:
+                key, tail = p["key"], p["key"].rpartition("/")[2]
+                t = (p["local"]["origin"][0] - sx) * nz - (p["local"]["origin"][2] - sz) * nx
+                corner = f"{key}/".startswith(corners) and abs((p["local"]["origin"][0] - sx) * nx + (p["local"]["origin"][2] - sz) * nz) < 1.0 and -0.1 < t < run["length"] + 0.1
+                nearest = min(beside, key=lambda room: (max(0.0, abs(t - room[0]) - room[1]), abs(t - room[0]), room[0]))[0]
+                if not (corner or key.startswith(run["key"] + "/")) or nearest != along or in_party(run, p["local"]["origin"]):
+                    continue
+                opening = p["part"] in OPENINGS and (p["shape"] == "anchor" or tail in GROUND_BAY or tail.startswith("mullion"))
+                if opening or (p["material"] == "timber" and p["part"] in GROUND_FRAME):
+                    keys.append(key)
+            out.setdefault(rid, {})[side] = {"way": [*window["at"], window["width"], window["height"]] if window else [], "out": round(out_by, 4), "rows": keys}
+    return out
+
+
+SIGN_BESIDE, SIGN_HIGH, SIGN_REACH = 1.1, 4.0, 1.1
+
+
+def inn_sign(crown: dict, room: str, side: str, picture: str) -> dict:
+    frame = crown["frames"][room][side]
+    doors = [p for p in (crown["placements"][at] for at in frame["rows"]) if p["part"] == "door" and p["key"].endswith("/lintel")]
+    if len(doors) != 1:
+        raise ValueError(f"{room}: a sign hangs beside the one door of its side")
+    door = doors[0]
+    yaw = math.radians(door["yaw"])
+    along, away = (math.cos(yaw), -math.sin(yaw)), (math.sin(yaw), math.cos(yaw))
+    x, z = crown["offsets"][crown["rooms"].index(room)]
+    aside = door["size"][0] / 2 + SIGN_BESIDE
+    middle = (P.CELL * x, -P.CELL * z)
+    reach = sum((o - m) * a for o, m, a in zip((door["origin"][0], door["origin"][2]), middle, along, strict=False)) + aside + SIGN_REACH
+    half = [float(P.CELL) / 2 * v for v in crown["size"]]
+    level = side in ("north", "south")
+    if reach > half[not level]:
+        raise ValueError(f"{room}: no wall beside the door for a sign")
+    face = half[level] + frame["out"]
+    at = [m + a * (face) + s * (reach - SIGN_REACH) for m, a, s in zip(middle, away, along, strict=False)]
+    return {"key": f"sign/{side}", "part": "inn_sign", "shape": "anchor", "role": "detail", "layer": "wall",
+            "origin": [round(at[0], 4), SIGN_HIGH, round(at[1], 4)], "size": [0.0, 0.0, 0.0], "yaw": door["yaw"], "pitch": 0.0, "material": picture}
+
+
+def outer_rows(doc: dict, anchor_xz: tuple[float, float], foot: Foot | None = None, foot_doc: dict | None = None) -> list[dict]:
     ox, oz = anchor_xz
-    w, d = float(fixture.size[0]), float(fixture.size[1])
+    foot_xz = foot.anchor_xz if foot else anchor_xz
+    foot_doc = foot_doc or doc
+    outer = _outer_keys(foot_doc)
     kept = []
     win_lintels: dict[str, dict] = {}
     win_sills: dict[str, dict] = {}
-    for p in doc["placements"]:
+
+    def of_the_ground(p: dict) -> bool:
+        return not (p["layer"] == "roof" or p["part"] in CROWN_PARTS or int(p.get("storey", 0)) >= 1)
+
+    posts = {p["key"]: p["origin"] for p in foot_doc["placements"] if p["part"].startswith("post_")}
+    planned = [p for p in doc["placements"] if not of_the_ground(p)] + [moved for p in foot_doc["placements"] if of_the_ground(p) and (moved := at_the_foot(p, foot, posts))] if foot else doc["placements"]
+    for p in planned:
         if p["role"] in ("reserve", "clear", "interior", "furnishing"):
             continue
-        is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
-        st = int(p.get("storey", 0))
-        if is_roof or st >= 1:
-            kept.append(_compact_placement(p, ox, oz, False, w, d))
-        elif _is_ground_exterior(p, w, d):
-            cp = _compact_placement(p, ox, oz, True, w, d)
+        if not of_the_ground(p):
+            kept.append(_compact_placement(p, ox, oz, False))
+        elif _is_ground_exterior(p, outer):
+            cp = _compact_placement(p, *foot_xz, True)
             kept.append(cp)
             if p["part"] == "window":
                 key = str(p.get("key", ""))
@@ -291,39 +650,64 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
             "pitch": 0.0,
             "material": "glass",
         })
+    return kept
+
+
+def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member_rooms: list[str], offsets: list | None = None,
+                   ways: dict | None = None, rows: dict | None = None, around: dict[str, dict] | None = None, body: Body | None = None,
+                   higher: Callable[[plan.Fixture], tuple[Higher, ...]] | None = None) -> dict:
+    if len(member_rooms) == 1 and fixture.size != (P.CELL, P.CELL):
+        rooms = tuple(replace(room, x1=P.CELL, z1=P.CELL) for room in fixture.rooms)
+        fixture = replace(fixture, rooms=rooms, size=(P.CELL, P.CELL))
+        anchor_xz = (float(P.CELL / 2), float(P.CELL / 2))
+    size = body.size if body else tuple(rows[member_rooms[0]][2:4]) if rows and len(member_rooms) == 1 else (1.0, 1.0)
+    rooms = body.rooms if body else grounds(offsets or [], size)
+    if rows is not None:
+        around = around or surroundings(rows, member_rooms)
+        fixture, anchor_xz = stood_out(fixture, anchor_xz, around, size)
+        if body:
+            anchor_xz = (q(round(anchor_xz[0], 4)) - body.middle[0], q(round(anchor_xz[1], 4)) + body.middle[1])
+        fixture = replace(fixture, higher=higher(fixture) if higher else higher_rooms(rows, member_rooms[0], member_rooms, float(P.STOREY), anchor_xz))
+    if ways is not None:
+        fixture = with_ways(fixture, anchor_xz, rooms, member_rooms, ways)
+    if size != (1.0, 1.0):
+        fixture = with_bays(fixture, around, size)
+    if body:
+        fixture = unglazed(fixture, body, (anchor_xz[0] + body.middle[0], anchor_xz[1] - body.middle[1]))
+    doc = plan.build(fixture, 0)
+    foot = grounded(fixture, anchor_xz, around) if fixture.party else None
+    foot_doc = plan.build(foot.fixture, 0) if foot else doc
+    if doc["diagnostics"] or foot_doc["diagnostics"]:
+        raise ValueError(f"{fixture.key}: {doc['diagnostics'] or foot_doc['diagnostics']}")
+    kept = outer_rows(doc, anchor_xz, foot, foot_doc)
     linings = {p["material"] for p in doc["placements"]
                if p["role"] == "interior" and p["storey"] == 0 and p["part"] in ("wall", "wall_half")}
     if len(linings) != 1:
         raise ValueError(f"{fixture.key} needs per-room ground linings: {sorted(linings)}")
-    return {
+    return broken_roof.shut({
         "lining": linings.pop(),
         "key": fixture.key,
         "family": fixture.family,
         "old": bool(fixture.old),
         "rooms": member_rooms,
+        "size": list(size),
         "placements": kept,
-    }
+        "frames": ground_frames(foot_doc, foot.anchor_xz if foot else anchor_xz, rooms, member_rooms, ways,
+                                (foot.fixture if foot else fixture).party) if ways is not None else {},
+    })
 
 
-def _auto_single_fixture(rid: str, idx: int) -> plan.Fixture:
-    cov, pitch, ends = AUTO_COVERINGS[idx % len(AUTO_COVERINGS)]
-    pat = AUTO_PATTERNS[idx % len(AUTO_PATTERNS)]
-    paint = AUTO_PAINTS[idx % len(AUTO_PAINTS)]
-    infill = "plaster" if idx % 3 != 0 else "plank"
-    win = "bay" if idx % 4 == 0 else "multipane" if idx % 2 == 0 else "shuttered"
-    storeys = 2 if idx % 3 != 2 else 1
-    base = bree._westhill_house(f"bree-{rid}", f"Bree house {rid}", storeys, infill, paint, pat, win)
-    return replace(
-        base,
-        roof="x" if idx % 2 == 0 else "z",
-        roof_ends=ends,
-        look=plan.Look(pitch=pitch, covering=cov),
-    )
+def _auto_single_fixture(room: str) -> plan.Fixture:
+    covering, pitch, ends = chosen(room, "roofs")
+    infill, paint = chosen(room, "walls")
+    base = bree._westhill_house(f"bree-{room}", f"Bree house {room}", chosen(room, "storeys"), infill, paint, chosen(room, "patterns"),
+                                chosen(room, "windows"))
+    return replace(base, roof=chosen(room, "ridges"), roof_ends=ends, look=plan.Look(pitch=pitch, covering=covering))
 
 
 def building_plots(rows: dict, groups: dict) -> list[list[str]]:
     eligible = {rid for rid, row in rows.items()
-                if row[4] == 0 and row[8] == "roofed" and row[2:4] == [1, 1]}
+                if row[4] == 0 and row[8] == "roofed" and min(row[2:4]) >= 1}
     owners = {}
     for anchor, members in groups.items():
         if not members or members[0] != anchor:
@@ -341,6 +725,8 @@ def plot_cells(rows: dict, members: list[str]) -> list[tuple[int, int]]:
     cells = []
     for rid in members:
         x, y = rows[rid][:2]
+        if len(members) > 1 and rows[rid][2:4] != [1, 1]:
+            raise ValueError(f"{members[0]}: {rid} is not one cell in a plan of several")
         dx, dy = x - first[0], y - first[1]
         cell = (int(dx), int(dy))
         if cell != (dx, dy) or cell in cells or rows[rid][5] != first[5]:
@@ -349,9 +735,12 @@ def plot_cells(rows: dict, members: list[str]) -> list[tuple[int, int]]:
     return cells
 
 
+TOWN_FRAMES = ("space:bree", "space:bree-taphouse")
+
+
 def plan_plots(frames: dict) -> dict:
-    plots = dict(frames["space:bree"]["rooms"])
-    for frame in ("space:bree-taphouse",):
+    plots = dict(frames[TOWN_FRAMES[0]]["rooms"])
+    for frame in TOWN_FRAMES[1:]:
         nested = frames.get(frame, {}).get("rooms", {})
         repeated = plots.keys() & nested.keys()
         if repeated:
@@ -360,61 +749,74 @@ def plan_plots(frames: dict) -> dict:
     return plots
 
 
+def dressed(crown: dict, offsets: list) -> dict:
+    ground = [p for p in crown["placements"] if p.get("ground")]
+    wall = next(p for p in ground if p["part"] in ("wall", "wall_half"))
+    finish = {"lining": crown.pop("lining"), "material": wall["material"], "colour": wall.get("colour", "")}
+    finish["framing"] = sorted({p["part"] for p in ground} & {"stud", "mid_rail", "brace"})
+    paints = {p["colour"] for p in ground if p["part"] in finish["framing"] and p.get("colour")}
+    if len(paints) == 1:
+        finish["frame_colour"] = paints.pop()
+    crown["finish"] = finish
+    crown["offsets"] = offsets
+    at = {p["key"]: i for i, p in enumerate(ground)}
+    for sides_of in crown["frames"].values():
+        for frame in sides_of.values():
+            frame["rows"] = [at[key] for key in frame["rows"] if key in at]
+    if not crown["frames"]:
+        crown.pop("frames")
+    crown["miniature_ground"] = ground
+    crown["placements"] = [p for p in crown["placements"] if not p.get("ground")]
+    upper = [round(p["origin"][1] - p["size"][1] / 2, 4) for p in crown["placements"] if p["part"] in ("wall", "wall_half")]
+    crown["wall_top"] = min(upper) if upper else max(round(p["origin"][1] + p["size"][1] / 2, 4) for p in ground if p["part"] in ("wall", "wall_half"))
+    return crown
+
+
 def build_crowns() -> dict:
-    with gzip.open(EDGES_PATH, "rt", encoding="utf-8") as handle:
-        ed = json.load(handle)
-    bree_rows = plan_plots(ed["frames"])
+    towns, sides = laid_town.laid_out(TOWN_FRAMES)
+    bree_rows = plan_plots(towns)
     components = building_plots(bree_rows, SHARED_PLANS)
+    around = standing(bree_rows, [comp for comp in components if comp[0] not in SKIP_ANCHORS])
     crowns = {}
-    for idx, comp in enumerate(components):
+    for comp in components:
         anchor = comp[0]
         if anchor in SKIP_ANCHORS:
             continue
+        cells = plot_cells(bree_rows, comp)
+        ways = ways_in(sides, comp)
         if anchor in NAMED_ANCHORS:
             fn, axz = NAMED_ANCHORS[anchor]
-            fixture = fn()
+            fixture = with_own_look(fn(), anchor)
             if len(comp) > 1:
-                actual = set(plot_cells(bree_rows, comp))
+                actual = set(cells)
                 planned = {((room.x0 + room.x1 - 2 * axz[0]) / (2 * P.CELL),
                             (2 * axz[1] - room.z0 - room.z1) / (2 * P.CELL))
                            for room in fixture.rooms if room.storey == 0}
                 if planned != actual:
                     raise ValueError(f"{anchor}: ground rooms do not match the authored plan")
-            crowns[anchor] = _extract_crown(fixture, axz, comp)
+            crowns[anchor] = _extract_crown(fixture, axz, comp, cells, ways, bree_rows, around[anchor])
         elif anchor in MULTI_ANCHORS:
             _, st, roof, cov, pitch, face = MULTI_ANCHORS[anchor]
-            cells = plot_cells(bree_rows, comp)
             fix, axz = _multi_room_fixture(f"bree-multi-{anchor}", cells, st, roof, cov, pitch, face)
-            crowns[anchor] = _extract_crown(fix, axz, comp)
+            fix = with_own_look(with_accent(fix, anchor), anchor)
+            crowns[anchor] = _extract_crown(fix, axz, comp, cells, ways, bree_rows, around[anchor])
         elif len(comp) == 1:
-            fix = _auto_single_fixture(anchor, idx)
-            crowns[anchor] = _extract_crown(fix, (8.0, 8.0), comp)
+            fix = with_own_look(with_accent(_auto_single_fixture(anchor), anchor), anchor)
+            crowns[anchor] = _extract_crown(fix, (8.0, 8.0), comp, cells, ways, bree_rows, around[anchor])
 
     for crown in crowns.values():
-        ground = [p for p in crown["placements"] if p.get("ground")]
-        wall = next(p for p in ground if p["part"] in ("wall", "wall_half"))
-        finish = {"lining": crown.pop("lining"), "material": wall["material"], "colour": wall.get("colour", "")}
-        finish["framing"] = sorted({p["part"] for p in ground} & {"stud", "mid_rail", "brace"})
-        paints = {p["colour"] for p in ground if p["part"] in finish["framing"] and p.get("colour")}
-        if len(paints) == 1:
-            finish["frame_colour"] = paints.pop()
-        crown["finish"] = finish
+        dressed(crown, plot_cells(bree_rows, crown["rooms"]))
         linings = {room: LININGS[room] for room in crown["rooms"] if room in LININGS}
         if linings:
             crown["linings"] = linings
-        crown["offsets"] = plot_cells(bree_rows, crown["rooms"])
-        crown["miniature_ground"] = ground
-        crown["placements"] = [p for p in crown["placements"] if not p.get("ground")]
-        upper = [round(p["origin"][1] - p["size"][1] / 2, 4)
-                 for p in crown["placements"] if p["part"] in ("wall", "wall_half")]
-        crown["wall_top"] = min(upper) if upper else max(
-            round(p["origin"][1] + p["size"][1] / 2, 4)
-            for p in ground if p["part"] in ("wall", "wall_half")
-        )
+        sign = LOOKS["own"].get(crown["rooms"][0], {}).get("sign")
+        if sign:
+            crown["placements"].append(inn_sign(dict(crown, placements=crown["miniature_ground"]), *sign))
+        crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])
     east_gate = "120214:west|120219:east"
-    if ed["sides"]["rows"][east_gate]["leaf"]["kind"] != "iron_gate":
+    if sides[east_gate]["leaf"]["kind"] != "iron_gate":
         raise ValueError(f"{east_gate}: expected the paired iron gate")
-    return {"schema": "house-kit-crowns-1", "crowns": crowns,
+    return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
             "gate_models": {east_gate: {"bars": 5}, "11507:south|11602:north": {"arch_radius": 1.35},
                             "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7,
                                                       "outer_pair": "opening_door_leaf_studded_gate"}}}

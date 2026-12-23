@@ -15,6 +15,12 @@ static func mesh(piece: String) -> Mesh:
 		return null
 	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
 
+static func installed(piece: String) -> Mesh:
+	var found: Mesh = mesh(piece)
+	if found == null:
+		KitLoad.missing(piece)
+	return found
+
 static func _make_mesh(piece: String, path: String) -> Mesh:
 	var barrier: bool = barrier_piece(piece)
 	var load_label: StringName = &"kit.load.barrier" if barrier else &"kit.load"
@@ -40,25 +46,7 @@ static func follow_kit(kit: String) -> void:
 
 static func lod_paths_of(entry: Dictionary) -> Array[String]:
 	var paths: Array[String] = []
-	if not entry.has("lod"):
-		return paths
-	var value: Variant = entry["lod"]
-	if value is String:
-		var path: String = str(value)
-		if not path.is_empty():
-			paths.append(path)
-			var far_path: String = path.replace("_Lod.", "_Far.")
-			if far_path != path and not far_path in paths:
-				paths.append(far_path)
-	elif value is Array:
-		for item: Variant in value as Array:
-			var path: String = str(item)
-			if not path.is_empty() and not path in paths:
-				paths.append(path)
-	elif value is PackedStringArray:
-		for item: String in value as PackedStringArray:
-			if not item.is_empty() and not item in paths:
-				paths.append(item)
+	paths.assign(entry.get("lod", []) as Array)
 	return paths
 
 static func _scene_mesh(scene: PackedScene, entry: Dictionary) -> Mesh:
@@ -114,9 +102,6 @@ static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictio
 		if not lod_ready:
 			lod_meshes.clear()
 	if found != null and not lod_meshes.is_empty():
-		var far_level: Mesh = _far_level(lod_meshes[lod_meshes.size() - 1])
-		if far_level != null:
-			lod_meshes.append(far_level)
 		found = KitDarken.of(found, entry)
 		for index: int in range(lod_meshes.size()):
 			lod_meshes[index] = KitDarken.of(lod_meshes[index], entry)
@@ -158,16 +143,7 @@ static func field_replacement(full: Mesh, entry: Dictionary) -> Mesh:
 
 const BUSH_LOD_ERROR: float = 0.012
 const FAR: StringName = &"far_copy"
-const LOD_SWITCH_LOD1: float = 5.0
-const LOD_SWITCH_LOD2: float = 15.0
-const LOD_SWITCH_FAR: float = 40.0
-const LOD_REFERENCE_HEIGHT: float = 1.4
-const LOD_SCREEN_HEIGHT: float = 1080.0
-const LOD_VERTICAL_FOV: float = 75.0
-const LOD_PIXEL_THRESHOLD: float = 1.0
-const FAR_LOD_TRIANGLES: int = 300
-const FAR_LOD_RATIO: float = 0.2
-const FAR_LOD_ANGLES: Array[float] = [60.0, 25.0]
+const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
 
 static func _is_field_source(source: String) -> bool:
 	if source == FieldFoliage.TUSSOCK_FILE or source == FieldFoliage.LARGE_TUFT_FILE \
@@ -202,17 +178,10 @@ const LOD_ATTRIBUTES: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.A
 
 static func lod_keys(height: float, count: int) -> Array[float]:
 	var keys: Array[float] = []
-	var own_height: float = height if height > 0.0 else LOD_REFERENCE_HEIGHT
-	var focal: float = LOD_SCREEN_HEIGHT / (2.0 * tan(deg_to_rad(LOD_VERTICAL_FOV) * 0.5))
-	var factor: float = own_height * LOD_PIXEL_THRESHOLD / (LOD_REFERENCE_HEIGHT * focal)
-	var distances: Array[float] = [LOD_SWITCH_LOD1, LOD_SWITCH_LOD2, LOD_SWITCH_FAR]
-	var distance: float = distances[distances.size() - 1]
+	var pixels: float = LEVEL_PIXELS[0]
 	for index: int in range(count):
-		if index < distances.size():
-			distance = distances[index]
-		else:
-			distance *= 2.0
-		keys.append(distance * factor)
+		pixels = LEVEL_PIXELS[index] if index < LEVEL_PIXELS.size() else pixels * 0.5
+		keys.append(height / pixels)
 	return keys
 
 static func _lod_arrays(source: Array) -> Array:
@@ -268,24 +237,16 @@ static func with_lod_blocks(full_surfaces: Array, level_surfaces: Array, materia
 			result.surface_set_name(surface, name)
 	return result
 
-static func _material_role(material: Material) -> String:
-	if material == null:
-		return ""
-	var role: String = material.resource_name
-	if role.is_empty():
-		return ""
-	for suffix: String in ["_lod1", "_lod2", "_lod3", "_lod4", "_far", "_0", "_1", "_2", "_3", "_4"]:
-		if role.ends_with(suffix) and role.length() > suffix.length():
-			return role.left(role.length() - suffix.length())
-	return role
+static func _material_name(material: Material) -> String:
+	return "" if material == null else material.resource_name
 
 static func _surface_role(mesh: Mesh, surface: int) -> String:
-	var role: String = _material_role(mesh.surface_get_material(surface))
+	var role: String = _material_name(mesh.surface_get_material(surface))
 	if role.is_empty():
 		return ""
 	var seen: int = 0
 	for earlier: int in range(surface):
-		if _material_role(mesh.surface_get_material(earlier)) == role:
+		if _material_name(mesh.surface_get_material(earlier)) == role:
 			seen += 1
 	return "%s#%d" % [role, seen]
 
@@ -322,69 +283,6 @@ static func with_lod_surfaces(full: Mesh, levels: Array[Mesh], keys: Array[float
 	for level: Mesh in levels:
 		level_surfaces.append(_matched_surfaces(full, level))
 	return with_lod_blocks(full_surfaces, level_surfaces, materials, primitives, keys, names)
-
-static func _triangle_count(mesh: Mesh) -> int:
-	var count: int = 0
-	if mesh == null:
-		return count
-	for surface: int in range(mesh.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(mesh, surface)
-		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
-			count += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-		elif arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
-			count += (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
-	return count
-
-static func _simplified_level(source: Mesh, ratio: float) -> Mesh:
-	var importer := ImporterMesh.new()
-	for surface: int in range(source.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(source, surface)
-		if arrays[Mesh.ARRAY_INDEX] == null:
-			arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(range((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
-		importer.add_surface(source.surface_get_primitive_type(surface), arrays, [], {},
-			source.surface_get_material(surface), str(source.surface_get_name(surface)), 0)
-	importer.generate_lods(FAR_LOD_ANGLES[0], FAR_LOD_ANGLES[1], [ratio])
-	var result := ArrayMesh.new()
-	for surface: int in range(source.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(source, surface)
-		if arrays[Mesh.ARRAY_INDEX] == null:
-			arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(range((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
-		if importer.get_surface_lod_count(surface) > 0:
-			var indices: PackedInt32Array = PackedInt32Array(importer.get_surface_lod_indices(surface, 0))
-			if not indices.is_empty():
-				arrays[Mesh.ARRAY_INDEX] = indices
-		GpuReadback.add_surface(result, source.surface_get_primitive_type(surface), arrays)
-		result.surface_set_material(surface, source.surface_get_material(surface))
-		result.surface_set_name(surface, source.surface_get_name(surface))
-	return result
-
-static func _outline_far(source: Mesh) -> Mesh:
-	var result := ArrayMesh.new()
-	var box: AABB = source.get_aabb()
-	for surface: int in range(source.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(source, surface)
-		if arrays[Mesh.ARRAY_INDEX] == null:
-			arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(range((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
-		var far: PackedInt32Array = FarTree.far_rings(arrays, box.get_center())
-		if not far.is_empty() and far.size() < (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size():
-			arrays[Mesh.ARRAY_INDEX] = far
-		GpuReadback.add_surface(result, source.surface_get_primitive_type(surface), arrays)
-		result.surface_set_material(surface, source.surface_get_material(surface))
-		result.surface_set_name(surface, source.surface_get_name(surface))
-	return result
-
-static func _far_level(source: Mesh) -> Mesh:
-	if source == null or _triangle_count(source) <= FAR_LOD_TRIANGLES:
-		return null
-	var made: Mesh = _simplified_level(source, FAR_LOD_RATIO)
-	var count: int = _triangle_count(made)
-	if count > 0 and count <= FAR_LOD_TRIANGLES:
-		return made
-	made = _simplified_level(source, FAR_LOD_RATIO * 0.5)
-	count = _triangle_count(made)
-	if count > 0 and count <= FAR_LOD_TRIANGLES:
-		return made
-	return _outline_far(source)
 
 static func with_lod(full: Mesh, levels: Array[Mesh], material: Material, step: int = 1) -> ArrayMesh:
 	var whole: Array = GpuReadback.arrays(full, 0)
@@ -522,6 +420,17 @@ static func as_rock(whole: Mesh, pack: String, tone: float = 1.0) -> Mesh:
 const TRUNK_BAND: float = 0.25
 const TRUNKS: StringName = &"trunk_bands"
 
+static func full_points(arrays: Array) -> PackedVector3Array:
+	if arrays.size() <= Mesh.ARRAY_VERTEX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+		return PackedVector3Array()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if arrays.size() <= Mesh.ARRAY_INDEX or not arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+		return points
+	var last: int = -1
+	for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+		last = maxi(last, index)
+	return points.slice(0, last + 1) if last >= 0 else points
+
 static func trunk_at(piece: String, height: float) -> Vector2:
 	var model: Mesh = mesh(piece)
 	if model == null:
@@ -535,8 +444,7 @@ static func trunk_at(piece: String, height: float) -> Vector2:
 		var points := PackedVector3Array()
 		for surface: int in range(model.get_surface_count()):
 			var arrays: Array = GpuReadback.arrays(model, surface)
-			if arrays.size() > Mesh.ARRAY_VERTEX and arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
-				points.append_array(arrays[Mesh.ARRAY_VERTEX])
+			points.append_array(full_points(arrays))
 		var box: AABB = model.get_aabb()
 		var reach: float = maxf(box.size.x, box.size.z) * 0.12
 		var middle := Vector2.INF

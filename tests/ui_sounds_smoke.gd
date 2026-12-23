@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/combat_smoke.gd"
 
 var PATH: String = test_path("ui-sounds-smoke.cfg")
@@ -49,7 +49,7 @@ func run() -> void:
 	window.visible = false
 	check(playing(engine) == "ui.close", "hidden, it closes: %s" % playing(engine))
 	engine.shots.stop_all()
-	ui.alerted()
+	ui.notice("ui.alert")
 	check(playing(engine) == "ui.alert", "an alert has its own sound")
 	engine.shots.stop_all()
 	engine.settings.set_value(SoundSettings.UI_ON, false, false)

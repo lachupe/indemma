@@ -311,7 +311,7 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 			var ground := DrawnGround.in_room(other, local)
 			check(absf(ground - local.y) < 0.04, label + " sill misses floor on " + id)
 			var node := way.get_node_or_null(WayObject.LEAF_NODE)
-			if node == null:
+			if node == null or not way.is_visible_in_tree():
 				continue
 			sill = way.global_transform
 			owners += 1
@@ -383,13 +383,15 @@ func passage_hits(sill: Transform3D, leaves: Array[MeshInstance3D]) -> int:
 
 func check_swing(row: Dictionary, frame: StringName, leaves: Array[MeshInstance3D], label: String) -> void:
 	var count := 0
-	for face: Dictionary in TypedRead.dict(row, "faces").values():
+	var faces := TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face := TypedRead.dict(faces, f)
 		var id := TypedRead.text(face, "room")
 		var room := app.window.view_of(id)
 		if room == null or app.catalogue.layout.frame_of(id) != frame:
 			continue
 		var area := RoomArea.dressing_of(room)
-		if area.indoor and TypedRead.text(TypedRead.dict(row, "leaf"), "kind") == "plank":
+		if area.indoor and DoorwayOpenings.reach_in(ActiveArea.leaf_on(row, f)) > 0.0:
 			var centre := WayObject.window_transform(face).origin
 			check(not area.clears_swing(centre, 0.1), label + " indoor furniture ignores the working door in " + id)
 		var furniture := room.get_node_or_null("HouseFurniture")

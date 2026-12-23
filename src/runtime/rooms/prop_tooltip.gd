@@ -175,7 +175,7 @@ static func describe(holder: Node3D, _room_id: String, _catalogue: MapCatalogue,
 	var side: String = PropNames.side_of(str(holder.get_meta("name", kind)))
 	if not side.is_empty():
 		# A span's side is the axis it runs along; anything else stands in that side's doorway.
-		if str(PropNames.kinds().get(kind, {}).get("place", "")) == "span":
+		if MapOverlay.is_span(kind):
 			title += ", running %s" % ("west-east" if side in ["west", "east"] else "north-south")
 		else:
 			title += ", %s side" % side

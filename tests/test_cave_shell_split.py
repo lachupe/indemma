@@ -1,45 +1,55 @@
-"""The cave shell's split tasks (PERF.78, bake/cave_shell/step.py): a storey's rooms baked a few at a time (rooms_part()) and joined give what the
-storey's rooms made in one go give.
+"""The cave shell's split tasks (PERF.78, bake/cave_shell/step.py Bake): a frame baked a room, a storey and a hidden way at a time, its tasks
+ended in any order, gives what the step's own cuts give.
 
-    python3 -m pytest tests/test_cave_shell_split.py
+    python3 -m unittest tests.test_cave_shell_split
 """
-# reads: world
 import os
 import pickle
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from tests.test_cave_shell_identity import EDGES, SMALL  # noqa: E402
+from bake.cave_shell import step  # noqa: E402
+from tests import cave_shell_table  # noqa: E402
 
 
-def whole_rooms(step, place_bytes, spots, storey, plans, aprons):
-    from bake.cave_shell import formations, mesh, packing, zones
-    from bake.cave_shell.field import StoreyField
-    from bake.tiles import pack
-    f = StoreyField(step.placed(place_bytes, spots), storey)
-    f.aprons = aprons
-    out = {"standing": zones.rows_of(f), "maps": [(r.id, *mesh.room_field(f, r), plans[r.id]) for r in f.members if not r.wet], "grown": []}
-    sections = packing.pack_formations([(r.id, r.centre[0], -r.centre[1], r.floor, plans[r.id]) for r in f.members if plans[r.id]], formations.INDEX)
-    for (tx, tz), raw in sorted(sections.items()):
-        out["grown"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
-    return out
+def parted(inputs, last_first, most):
+    """(its bytes, its members a storey, how many tasks ran) of the frame of `inputs` baked by tasks of at most `most` rooms in turn, the newest
+    made ready first or the oldest."""
+    with mock.patch.multiple(step, PLAN_ROOMS=most, ROOMS_PART=most), mock.patch.object(step.room_data, "frame_inputs", return_value=inputs):
+        bake = step.Bake([inputs["frame"]], {inputs["frame"]: 1}, None, None)
+        ran = 0
+        while bake.ready:
+            at = (max if last_first else min)(range(len(bake.ready)), key=lambda i: bake.ready[i][1])
+            _rank, _seq, key, (fn, args) = bake.ready.pop(at)
+            bake.done(key, fn(*args), 0.0)
+            ran += 1
+        frame = bake.frame(inputs["frame"])
+        return laid_out(frame), frame[0]["members"], ran
 
 
-@unittest.skipUnless(os.path.exists(EDGES), "no baked edge table (data/world/edges.json.gz)")
+def laid_out(frame):
+    """A frame's bytes, each storey's results in the order of their names: the step takes them by name."""
+    prep, storeys = frame
+    return pickle.dumps((prep, {storey: (sorted(part.items()), hidden) for storey, (part, hidden) in storeys.items()}), protocol=4)
+
+
 class Split(unittest.TestCase):
-    def test_a_storeys_rooms_in_parts_give_the_rooms_made_whole(self):
-        from bake.cave_shell import step
-        from bake.cave_shell import rooms
-        prep = step.frame_prep(rooms.frame_inputs(SMALL, EDGES, None, step.PILOT))
-        for storey, spots in prep["spots"]:
-            plans, aprons = step.plan_task(prep["place"], spots, storey)
-            whole = whole_rooms(step, prep["place"], spots, storey, plans, aprons)
-            with mock.patch.object(step, "ROOMS_PART", 1):
-                parts = step.rooms_task(prep["place"], spots, storey, plans, aprons)
-            self.assertEqual(pickle.dumps(whole, protocol=4), pickle.dumps(parts, protocol=4), "storey %s" % storey)
+    def test_a_frame_in_parts_ended_in_any_order_is_the_frame_in_whole_storeys(self):
+        with tempfile.TemporaryDirectory() as folder:
+            inputs = cave_shell_table.Table(folder).inputs(cave_shell_table.HOLLOW)
+        whole, members, few = parted(inputs, False, step.ROOMS_PART)
+        most = max(members.values())
+        self.assertLessEqual(most, step.ROOMS_PART)
+        self.assertGreater(most, 2)
+        for last_first in (False, True):
+            made, _members, ran = parted(inputs, last_first, 1)
+            self.assertGreater(ran, sum(members.values()) * 2)
+            self.assertGreater(ran, few)
+            self.assertTrue(made == whole, "the newest first" if last_first else "the oldest first")
 
 
 if __name__ == "__main__":

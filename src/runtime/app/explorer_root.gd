@@ -15,8 +15,12 @@ static func add_features(explorer: MapExplorer) -> void:
 	var keepers: NotableMobsScript = NotableMobsScript.new()
 	explorer.keepers = keepers
 	explorer.add_feature(keepers)
-	explorer.add_feature(explorer.contexts.ui.sound)
-	explorer.contexts.ui.sound.notes.bind(explorer.commands.engine.fates)
+	var sound: SoundEngine = explorer.contexts.ui.sound
+	var reactions: Reactions = explorer.commands.engine.reactions
+	sound.catalogue().reactions = reactions
+	explorer.add_feature(sound)
+	sound.notes.bind(explorer.commands.engine.fates)
+	reactions.rang.connect(sound.notice)
 	explorer.add_feature(preload("res://src/runtime/features/fight_hooks.gd").new())
 	explorer.thing_card.containers = preload("res://src/runtime/features/container_view.gd").new()
 	explorer.thing_card.containers.card = explorer.thing_card
@@ -96,6 +100,8 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.camera_controller.load_settings(kept), PackedStringArray(["third_mouse_look"]))
 	store.section(&"developer", Settings.USER, func() -> Dictionary: return {"developer": explorer.hud.menu.registry.developer},
 		func(kept: Dictionary) -> void: explorer.hud.menu.registry.set_developer(TypedRead.flag(kept, "developer", false) or MenuRegistry.machine_developer()))
+	store.section(&"player_scripts", Settings.USER, func() -> Dictionary: return {"player_scripts": explorer.commands.scripts.allowed},
+		func(kept: Dictionary) -> void: explorer.commands.scripts.allowed = TypedRead.flag(kept, "player_scripts", false))
 	store.section(&"hints", Settings.USER, func() -> Dictionary: return {"hint_hold": explorer.hud.hints.hold_seconds},
 		func(kept: Dictionary) -> void: explorer.hud.hints.hold_seconds = TypedRead.num(kept, "hint_hold", KeyHints.DEFAULT_HOLD))
 	store.section(&"theory_mobs", Settings.USER, func() -> Dictionary: return {"theory_mobs": explorer.theory_mobs()},
@@ -220,6 +226,11 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.discovery = explorer.discovery
 	link_session.camera_controller = explorer.camera_controller
 	link_session.profiles_controller = explorer.profiles_controller
+	explorer.inspector.root = explorer
+	explorer.inspector.error_ring = explorer.error_ring
+	explorer.inspector_attach.root = explorer
+	explorer.inspector_attach.session_controller = explorer.session_controller
+	explorer.inspector_attach.commands = explorer.commands
 	var map: Contexts.MapContext = explorer.contexts.map
 	map.host_map_path = func() -> String: return explorer.map_path
 	map.host_overlay_path = func() -> String: return explorer.overlay_path

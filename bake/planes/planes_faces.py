@@ -39,6 +39,7 @@ import numpy as np
 
 from bake.shared import exit_rule  # noqa: E402
 from bake.planes import abrupt_face, canyon_planes
+from bake.sockets import waterway
 from bake.surface import surface_window
 from bake.surface import surface_plates
 from bake.surface import surface_cuts
@@ -242,26 +243,19 @@ def load_descs(map_path):
     return {r.id: (r.name, r.desc.replace("\n", " "), list(r.loadflags), []) for r in mapxml.rooms_of(map_path)}
 
 
-def load_today(keep, live=False):
-    """Today's world: (the fine land, water.json, the reaches' levels, the water runs), copies a tile may change. `live`: while kept
-    (keep.data), the kept land and water.json themselves, which write_world() patches (the stage's commit)."""
-    kept = keep.data
-    if live and kept is not None:
-        meta = _live_json(keep, "world.json")["height_fine"]
-        fine = _live_array(keep, meta["file"], meta["codec"], "<f2", (meta["height"], meta["width"]))
-        doc = _live_json(keep, "water.json")
-    else:
-        meta = world_json(keep, "world.json")["height_fine"]
-        if kept is not None and isinstance(kept.get(meta["file"]), np.ndarray):
-            fine = kept[meta["file"]].copy()
-        else:
-            fine = np.array(np.frombuffer(world_raw(keep, meta["file"], meta["codec"]), "<f2").reshape(meta["height"], meta["width"]))
-        doc = world_json(keep, "water.json")
+def load_today(keep):
+    """Today's world as a tile reads it: (the fine land, water.json, the reaches' levels, the water runs). While kept (keep.data) the land and
+    water.json are the live ones that write_world() patches, nothing copied: a tile reads its window out of them, and only its result changes the
+    world. The land and the runs are read only, so a tile that writes into them fails, in a process of its own as in the stage's. Asked once before
+    the tiles fork, it unpacks the land for all of them."""
+    meta = _live_json(keep, "world.json")["height_fine"]
+    fine = _live_array(keep, meta["file"], meta["codec"], "<f2", (meta["height"], meta["width"]))[:]
+    fine.flags.writeable = False
+    doc = _live_json(keep, "water.json")
     levels = np.zeros(len(doc["reaches"]) + 1, np.float32)
     for r in doc["reaches"]:
         levels[r["id"]] = r["level"]
-    runs = np.frombuffer(world_raw(keep, "water.bin", "zlib"), "<i4").reshape(-1, 4).copy()
-    return fine, doc, levels, runs
+    return fine, doc, levels, np.frombuffer(world_raw(keep, "water.bin", "zlib"), "<i4").reshape(-1, 4)
 
 
 def world_json(keep, name):
@@ -695,16 +689,24 @@ def opening_sides(C):
     return out
 
 
+def covered(cells, ex_c, ny_c):
+    off = np.full(ex_c.shape, np.inf)
+    for x, y in (c[:2] for c in cells):
+        off = np.minimum(off, np.hypot(np.maximum(np.abs(ex_c - x) - 0.5, 0.0), np.maximum(np.abs(ny_c - y) - 0.5, 0.0)) * 16.0)
+    return 1.0 - smoothstep(0.0, DOOR_OPEN_FADE, off)
+
+
 def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before, decked=()):
     """The openings of the portals' doors in a window (the user, 2026-10-21: "Doors beat side facts"): for every way of opening_sides() on a
     compass side of a room of the world's storey 0 (a portal's door in a face, DOOR_ICONS; a building's front, its pad), a box round its door (surface_bake.door_point(): on the side's line,
     at the footprint's middle along it) DOOR_OPEN_HALF either way along the side, from DOOR_OPEN_IN inside the side to the footprint's middle (DOOR_OPEN_OUT at least) past
-    it, fading out over DOOR_OPEN_FADE; no building's front of a room in `decked` (its floor a deck). Returns (weight 0..1, target: the
+    it, fading out over DOOR_OPEN_FADE, and all of the footprint's cells where the way names a ground room; no building's front of a room in `decked` (its floor a deck). Returns (weight 0..1, target: the
     door's floor, the records). One rule:
     in an opening no side fact's strip, catalogue wall or footprint hold stands; the facts keep the rest of their side."""
     w = np.zeros(ex_c.shape)
     t = np.full(ex_c.shape, np.inf)
     recs = []
+    from bake.edges.door_sites import approach, level_of, out_reach
     from bake.planes import building_fronts as bf
     for (rid, letter), e in sorted(opening_sides(C).items()):
         if rid not in rooms or rid not in planes or any(len(c) > 2 and int(c[2]) != 0 for c in e.get("cells") or []):
@@ -723,21 +725,22 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
         cells = e.get("cells") or []
         mid = (sum(float(c[0] if ex else c[1]) for c in cells) / len(cells)) if cells else None
         side_at = dx if ex else dy
-        from bake.edges.door_sites import out_reach
         deep = min(max(DOOR_OPEN_OUT, ((mid - side_at) * (ex or ny) * 16.0) if mid is not None else 0.0), 16.0) if cells \
             else out_reach(cells, DOOR_OPEN_FADE)[0]
         if front:
             deep = min(max(deep, bf.SIZES[e["icon"]][1] + bf.BACK_PAD), 16.0)
-        reach = (np.abs(along) <= half + DOOR_OPEN_FADE) & (out >= -DOOR_OPEN_IN - DOOR_OPEN_FADE) & (out <= deep + DOOR_OPEN_FADE)
+        spread = covered(cells, ex_c, ny_c) if e.get("ground_room") else np.zeros(ex_c.shape)
+        reach = (spread > 0) | (np.abs(along) <= half + DOOR_OPEN_FADE) & (out >= -DOOR_OPEN_IN - DOOR_OPEN_FADE) & (out <= deep + DOOR_OPEN_FADE)
         if not reach.any():
             continue
-        floor = float(planes[rid][0])
+        level = level_of(e, lambda i: float(planes[i][0]) if i in planes else None)
+        floor = approach(float(planes[rid][0]), level, out, r["w" if ex else "h"] / 2.0)
         wk = ((1.0 - smoothstep(half, half + DOOR_OPEN_FADE, np.abs(along)))
               * smoothstep(-DOOR_OPEN_IN - DOOR_OPEN_FADE, -DOOR_OPEN_IN, out) * (1.0 - smoothstep(deep, deep + DOOR_OPEN_FADE, out)))
-        wk = np.where(reach, wk, 0.0)
+        wk = np.maximum(np.where(reach, wk, 0.0), spread)
         w = np.maximum(w, wk)
         t = np.where(wk > 0, np.minimum(t, floor + 0.05), t)
-        recs.append({"room": rid, "side": letter, "floor": round(floor, 2), "points": int((wk > 0).sum()), "in_region": rid in reg_set,
+        recs.append({"room": rid, "side": letter, "floor": round(level, 2), "points": int((wk > 0).sum()), "in_region": rid in reg_set,
                      "front": e["icon"] if front else ""})
     return w, np.where(np.isfinite(t), t, land_before), recs
 
@@ -875,11 +878,11 @@ def course_levels(pts, win, runs_today, levels_today, fine_today, water_near, ce
     return np.minimum.accumulate(np.minimum(vals, ceiling))
 
 
-def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land, fine_today, runs_today, levels_today, box, keep_off=(None, None), waded=(), walls=None):
+def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land, fine_today, runs_today, levels_today, box, keep_off=(None, None), waded=(), walls=None, waterways=()):
     (j0, j1, i0, i1), (H, W) = win, h.shape
     walls = np.zeros((H, W), bool) if walls is None else np.asarray(walls, bool)
     water_ids = [i for i in win_ids if klass[i] == "water"]
-    if not water_ids and not C.rivers:
+    if not water_ids and not C.rivers and not waterways:
         return h, np.zeros(h.shape, bool), np.full(h.shape, np.nan), {"rooms": 0}
     lvl = {i: planes[i][0] for i in water_ids}
     canyon_room = {i for i in water_ids if CANYON_WORDS.search(descs.get(i, ("", ""))[1] or "") or i in (getattr(C, "canyon_members", None) or ())}
@@ -1111,6 +1114,17 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         nc = keep_off[1] & water_owner
         out = np.where(nc, wl_room, out)
         wet &= ~nc
+    channel = np.zeros((H, W), bool)
+    channel_key = {}
+    for course in waterways:
+        run, run_level = waterway.window(course, win, box["west"], box["north"], FINE)
+        run &= ~(water_owner & wet)
+        channel |= run
+        out = np.where(run, run_level - waterway.BED_DEPTH, out)
+        lev = np.where(run, run_level, lev)
+        wet |= run
+        channel_key.update({(j, i): ("course", course["id"], float(run_level[j, i])) for j, i in zip(*np.nonzero(run), strict=False)})
+    land_held = land_held & ~channel
     union = UnionFind(key=int)
     for i in water_ids:
         union.find(i)
@@ -1130,6 +1144,9 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         return key_idx[k] + 1
     wj, wi = np.nonzero(wet)
     for j, i in zip(wj.tolist(), wi.tolist()):
+        if channel[j, i]:
+            label[j, i] = kid(channel_key[(j, i)])
+            continue
         o = owner[j, i]
         if o not in pid_room and disc_of[j, i] >= 0:
             o = int(disc_of[j, i])
@@ -1179,6 +1196,9 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
             for k in keys:
                 if k[0] == "course" and k[1] == tag[0]:
                     flows[k] += d
+    for course in waterways:
+        for level, run in waterway.flows(course).items():
+            flows[("course", course["id"], level)] += run
     reaches = []
     for n_k, k in enumerate(keys):
         m = label == n_k + 1
@@ -1468,7 +1488,7 @@ def write_world(pc, name, fine_today, wdoc, runs_today, results):
     reaches with their rooms, points, bbox and flow, their steps, the water rooms' reaches; today's runs and steps in the windows gone);
     classes.bin's water channel from the new label; heights.json (the solved rooms' floors, their sides' kinds and flat cores from the new
     planes and faces, the bridges' decks in `fixed`); surface.json's plates (floor and tilt of the solved rooms, the decks); cuts.bin with no
-    cut in the windows; world.json's counts. ledges.json has no course in either window and stays as it is (the client plans the ways up)."""
+    cut in the windows; world.json's counts."""
     import zlib
     from compression import zstd
     folder = pc.world_out or os.path.join(pc.out, "world_" + name)

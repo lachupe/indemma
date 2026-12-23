@@ -4,22 +4,23 @@ extends PanelContainer
 const _TradeWindow = preload("res://src/runtime/hud/trade_window.gd")
 
 signal asked(what: String)
+signal file_asked(path: String)
 
 const TABS: Array[String] = ["bindings", "aliases", "actions", "gags", "vars", "slots"]
 const TAB_WORDS: Array[String] = ["Bindings", "Aliases", "Actions", "Gags & Marks", "Variables", "Slots & Quick"]
 const KIND_WORDS: Dictionary[String, String] = {"bindings": "binding", "aliases": "alias", "actions": "action", "gags": "gag",
 	"vars": "variable"}
 const COLUMNS: Dictionary[String, Array] = {
-	"bindings": ["Input", "Command", "Layer", ""], "aliases": ["Alias", "Summary", "Layer", ""],
-	"vars": ["Variable", "Value", "Layer", ""], "actions": ["Pattern", "Summary", "Layer", "On"],
-	"gags": ["Pattern", "Kept out this session", "Layer", "On"],
+	"bindings": ["Input", "Command", "From", ""], "aliases": ["Alias", "Summary", "From", ""],
+	"vars": ["Variable", "Value", "From", ""], "actions": ["Pattern", "Summary", "From", "On"],
+	"gags": ["Pattern", "Kept out this session", "From", "On"],
 }
 const RATIOS: Dictionary[String, Array] = {"bindings": [2, 4, 1, 0], "aliases": [2, 5, 1, 0], "vars": [2, 4, 1, 0],
 	"actions": [4, 3, 1, 1], "gags": [5, 2, 1, 1]}
 const ON_COLUMN: int = 3
 const CONTEXT_HEADS: Dictionary[String, String] = {
 	InputBindings.PLAY: "Play", InputBindings.LINE: "Command line", InputBindings.TEXT: "While typing in a field", InputBindings.DIALOG: "In a window",
-	InputBindings.GLOBAL: "Everywhere (before text fields)",
+	InputBindings.GLOBAL: "Everywhere (before text fields)", RuleRows.OTHER: "Other lines",
 }
 const COMBOS: String = "combos"
 const NEW_NOTES: Dictionary[String, String] = {
@@ -31,7 +32,9 @@ const NEW_NOTES: Dictionary[String, String] = {
 }
 const INPUT_HINTS: Dictionary[String, String] = {"bindings": "Key…", "aliases": "Alias name",
 	"vars": "Variable name", "actions": "[>label] pattern", "gags": "[>label] pattern"}
-const LAYER_FILTERS: Array[String] = ["all", "char", "core"]
+const SORT_WORDS: Array[String] = ["By name", "By file", "In file order"]
+const LAST_SECTION: String = "Last section"
+const MOVE_WORDS: String = "Move it here"
 const TRIGGER_MODES: Array[String] = ["", "press", "release", "hold"]
 const TRIGGER_LABELS: Array[String] = ["Auto", "On press", "On release", "Hold"]
 const BUILTIN_VARS: PackedStringArray = ["target", "door", "mob", "player", "item", "follower", "me", "0", "1", "2"]
@@ -46,8 +49,18 @@ var shown: Array[Array] = []
 
 var title := HudStyle.text("Client Settings", HudStyle.WINDOW_SIZE, &"title")
 var tabs := TabBar.new()
-var layer_buttons: Dictionary[String, Button] = {}
-var layer_filter: String = "all"
+var file_picker := OptionButton.new()
+var sort_picker := OptionButton.new()
+var overridden_box := CheckBox.new()
+var file_button := Button.new()
+var section_picker := OptionButton.new()
+var layer_filter: String = RuleRows.ALL
+var sort_by: String = RuleRows.BY_NAME
+var picked_from: String = ""
+var picked_key: String = ""
+var raw_line: bool = false
+var move_onto: String = ""
+var file_ids: Array[String] = []
 var filter := LineEdit.new()
 var list: Tree = _TradeWindow.table(4)
 var count_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
@@ -144,18 +157,34 @@ func master_column() -> VBoxContainer:
 	filter.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	filter.text_changed.connect(func(_t: String) -> void: refresh())
 	search.add_child(filter)
-	var group := ButtonGroup.new()
-	for which: String in LAYER_FILTERS:
-		var button: Button = HudStyle.window_button(null, which.capitalize(), &"", func() -> void: set_layer_filter(which))
-		button.name = "Layer" + which.capitalize()
-		button.toggle_mode = true
-		button.button_group = group
-		button.button_pressed = which == layer_filter
-		search.add_child(button)
-		layer_buttons[which] = button
+	file_picker.name = "File"
+	file_picker.tooltip_text = "Every file, or one file in its own order"
+	file_picker.item_selected.connect(func(index: int) -> void: set_layer_filter(file_ids[index]))
+	search.add_child(file_picker)
 	HudStyle.window_button(new_button, "+ New", &"", new_entry)
 	new_button.name = "New"
 	search.add_child(new_button)
+	var order := HFlowContainer.new()
+	order.add_theme_constant_override("h_separation", HudStyle.GAP)
+	order.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	master.add_child(order)
+	sort_picker.name = "Sort"
+	for words: String in SORT_WORDS:
+		sort_picker.add_item(words)
+	sort_picker.item_selected.connect(func(index: int) -> void: set_sort(RuleRows.SORTS[index]))
+	order.add_child(sort_picker)
+	overridden_box.name = "Overridden"
+	overridden_box.text = "Show overridden"
+	overridden_box.tooltip_text = "Also the lines that another file's line replaces, struck through"
+	overridden_box.toggled.connect(func(_on: bool) -> void: refresh())
+	order.add_child(overridden_box)
+	HudStyle.window_button(file_button, "Open file", &"", open_file)
+	file_button.name = "OpenFile"
+	file_button.tooltip_text = "The picked line's file, as text"
+	order.add_child(file_button)
+	for control: Control in [file_picker, sort_picker, overridden_box]:
+		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+		HudStyle.keep_keys_away(control)
 	list.name = "Rules"
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.custom_minimum_size.y = HudStyle.LIST_ROW * (WindowPlace.LEAST_ROWS - 1)
@@ -186,13 +215,19 @@ func detail_column() -> VBoxContainer:
 	detail_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail_title.clip_text = true
 	head.add_child(detail_title)
-	head.add_child(HudStyle.text("Save in:", HudStyle.SMALL_SIZE, &"text_dim"))
+	head.add_child(HudStyle.text("Save to:", HudStyle.SMALL_SIZE, &"text_dim"))
 	layer_picker.add_item("Core")
 	layer_picker.add_item("Character")
 	layer_picker.item_selected.connect(func(_i: int) -> void:
+		fill_sections()
 		show_state()
 		check_syntax())
 	head.add_child(layer_picker)
+	section_picker.name = "Section"
+	section_picker.clip_text = true
+	section_picker.custom_minimum_size.x = 110.0
+	section_picker.tooltip_text = "The section of the file a new line goes to"
+	head.add_child(section_picker)
 	state_label.name = "EditorState"
 	state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(state_label)
@@ -260,16 +295,21 @@ func detail_column() -> VBoxContainer:
 	edit.add_child(save_button)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(note)
-	for control: Control in [press_button, context_picker, trigger_picker, layer_picker]:
+	for control: Control in [press_button, context_picker, trigger_picker, layer_picker, section_picker]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(control)
 	for control: Control in [input_field, command_field]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	return detail
 
-func footer() -> HBoxContainer:
-	var made := HBoxContainer.new()
-	made.add_theme_constant_override("separation", HudStyle.GAP)
+func footer() -> HFlowContainer:
+	var made := HFlowContainer.new()
+	made.add_theme_constant_override("h_separation", HudStyle.GAP)
+	made.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	var setup: Button = HudStyle.window_button(null, "Setup…", &"", func() -> void: asked.emit("setup"))
+	setup.name = "Setup"
+	setup.tooltip_text = "What the proposed setup holds: use it, bring your own, or start empty"
+	made.add_child(setup)
 	var ai_button: Button = HudStyle.window_button(null, "AI Setup & Convert…", &"", func() -> void:
 		asked.emit("ai_docs"))
 	ai_button.name = "AiSetup"
@@ -281,10 +321,6 @@ func footer() -> HBoxContainer:
 	copy_reset.name = "CopyReset"
 	copy_reset.tooltip_text = "Copy from another character, reset to a class template, or wipe rules"
 	made.add_child(copy_reset)
-	var gap := Control.new()
-	gap.name = "Gap"
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	made.add_child(gap)
 	var reload_button: Button = HudStyle.window_button(null, "Reload files", &"", func() -> void:
 		asked.emit("reload")
 		refresh())
@@ -333,10 +369,8 @@ func open() -> void:
 	var label: String = played_label()
 	layer_picker.set_item_disabled(1, not played)
 	layer_picker.set_item_text(1, label if played else "Character")
-	layer_buttons["char"].text = label if played else "Char"
-	layer_buttons["char"].disabled = not played
-	if not played and layer_filter == "char":
-		set_layer_filter("all")
+	if not played and layer_filter == RuleRows.CHARACTER:
+		layer_filter = RuleRows.ALL
 	refresh()
 	if picked_row().is_empty():
 		new_entry()
@@ -367,77 +401,59 @@ func show_slot(number: int) -> void:
 
 func set_layer_filter(which: String) -> void:
 	layer_filter = which
-	for key: String in layer_buttons:
-		layer_buttons[key].set_pressed_no_signal(key == which)
 	refresh()
 
-static func in_layer(origin: String, which: String) -> bool:
-	match which:
-		"char":
-			return origin.begins_with("character")
-		"core":
-			return origin == "core"
-	return true
+func set_sort(by: String) -> void:
+	sort_by = by
+	refresh()
+
+func order_shown() -> String:
+	return sort_by if layer_filter == RuleRows.ALL else RuleRows.IN_ORDER
+
+func fill_files() -> void:
+	var ids: Array[String] = [RuleRows.ALL]
+	var words: PackedStringArray = ["All files"]
+	if engine != null:
+		for layer: InputProfile in RuleRows.files(engine):
+			var id: String = RuleRows.CHARACTER if layer.name.begins_with("character:") else layer.name
+			if id not in ids:
+				ids.append(id)
+				words.append(shown_source(layer.name))
+	if layer_filter not in ids:
+		layer_filter = RuleRows.ALL
+	file_ids = ids
+	file_picker.clear()
+	for at: int in range(ids.size()):
+		file_picker.add_item(words[at])
+	file_picker.select(ids.find(layer_filter))
+	sort_picker.select(RuleRows.SORTS.find(order_shown()))
+	sort_picker.disabled = layer_filter != RuleRows.ALL
+	overridden_box.disabled = layer_filter != RuleRows.ALL
 
 func entries() -> Array[Array]:
-	return rows_of(tab, filter.text, layer_filter)
-
-func rows_of(which: String, search: String, layer: String) -> Array[Array]:
-	var rows: Array[Array] = []
-	if engine == null:
-		return rows
-	match which:
-		"slots":
-			return rows
-		"aliases":
-			var all: Dictionary = engine.effective_aliases()
-			for alias: String in all:
-				rows.append([alias, InputBindings.PLAY, all[alias][0], all[alias][1]])
-		"vars":
-			for variable: String in engine.vars:
-				var origin: String = "this session"
-				for profile: InputProfile in engine.layers():
-					if profile.vars.has(variable):
-						origin = profile.name
-				rows.append([variable, "", engine.vars[variable], origin])
-		"actions", "gags":
-			var tried: Array[Array] = []
-			for action: Dictionary in engine.effective_actions():
-				if (InputProfile.rule_of(action) == "gag") == (which == "gags") and InputProfile.rule_of(action) in ["action", "gag"]:
-					tried.append([written_action(action), "", str(action["commands"]) if which == "actions" else hits_of(action),
-						str(action["layer"]), action])
-			return filtered(tried, search, layer)
-		_:
-			var all: Dictionary = engine.effective_bindings()
-			for key: String in all:
-				rows.append([key.substr(key.find("|") + 1), key.get_slice("|", 0), all[key][0], all[key][1]])
-	rows = filtered(rows, search, layer)
-	if which != "bindings":
-		rows.sort_custom(func(a: Array, b: Array) -> bool: return str(a[0]).naturalnocasecmp_to(str(b[0])) < 0)
-		return rows
-	var order: Array = CONTEXT_HEADS.keys()
-	rows.sort_custom(func(a: Array, b: Array) -> bool:
-		var by: int = order.find(str(a[1])) - order.find(str(b[1]))
-		return by < 0 if by != 0 else str(a[0]).naturalnocasecmp_to(str(b[0])) < 0)
+	var rows: Array[Array] = rows_of(tab, filter.text, layer_filter)
+	RuleRows.sort(rows, order_shown(), CONTEXT_HEADS.keys(), places())
 	return rows
 
-static func written_action(action: Dictionary) -> String:
-	var label: String = str(action.get("label", ""))
-	return (">%s %s" % [label, action["pattern"]]) if not label.is_empty() else str(action["pattern"])
+func rows_of(which: String, search: String, layer: String) -> Array[Array]:
+	if engine == null or which == "slots":
+		return []
+	return RuleRows.shown(RuleRows.every(engine, which, TABS), search, layer, overridden_box.button_pressed)
 
-func hits_of(action: Dictionary) -> String:
-	var hits: int = engine.fates.hits(str(action["key"]))
-	return "%d this session" % hits if hits > 0 else ""
-
-static func filtered(rows: Array[Array], search: String, layer: String) -> Array[Array]:
-	var wanted: String = search.strip_edges().to_lower()
-	return rows.filter(func(row: Array) -> bool:
-		return in_layer(str(row[3]), layer) and (wanted.is_empty()
-			or wanted in " ".join(row.slice(0, 4).map(func(v: Variant) -> String: return str(v))).to_lower()))
+func places() -> Dictionary:
+	var out: Dictionary = {}
+	if engine != null and order_shown() == RuleRows.IN_ORDER:
+		for layer: InputProfile in RuleRows.files(engine):
+			var found: Dictionary[String, Dictionary] = ConfigTree.places_of(layer)
+			found.merge(TypedRead.dict(out, layer.name))
+			out[layer.name] = found
+	return out
 
 static func source_words(origin: String) -> String:
 	if origin == "system":
-		return "shipped"
+		return "system"
+	if origin.begins_with("include:"):
+		return origin.trim_prefix("include:")
 	if origin == "core":
 		return "core"
 	if origin.begins_with("character:"):
@@ -480,6 +496,7 @@ static func joined(text: String) -> String:
 
 func refresh() -> void:
 	var slots_tab: bool = tab == "slots"
+	fill_files()
 	body.visible = not slots_tab
 	slots_page.visible = slots_tab
 	for at: int in range(TABS.size()):
@@ -499,21 +516,55 @@ func refresh() -> void:
 	layers_note.visible = not layers.is_empty()
 	foot.visible = binding_tab
 	fill_table()
+	if picked_row().is_empty():
+		forget_pick()
+	show_fields()
+	update_buttons()
+	show_state()
+	show_conflict()
+	check_syntax()
+
+func show_fields() -> void:
+	var binding_tab: bool = tab == "bindings" and not raw_line
 	input_field.placeholder_text = INPUT_HINTS[tab]
+	input_field.visible = not raw_line
 	context_picker.visible = binding_tab
 	trigger_picker.visible = binding_tab
 	combo_hint.visible = binding_tab
 	press_button.visible = binding_tab
 	reset_button.visible = binding_tab
 	switch_button.visible = tab in ["actions", "gags"]
-	command_field.visible = tab != "gags"
-	command_head.visible = tab != "gags"
-	command_head.text = "Value" if tab == "vars" else "Commands: one step a line (empty: unbound)" if binding_tab else "Commands: one step a line"
+	command_field.visible = tab != "gags" or raw_line
+	command_head.visible = command_field.visible
+	command_head.text = "The whole line, as it stands in the file" if raw_line else "Value" if tab == "vars" \
+		else "Commands: one step a line (empty: unbound)" if binding_tab else "Commands: one step a line"
 	remove_button.text = "Unbind" if binding_tab else "Delete"
-	update_buttons()
-	show_state()
-	show_conflict()
-	check_syntax()
+	section_picker.visible = picked_key.is_empty() and section_picker.item_count > 1
+
+func forget_pick() -> void:
+	move_onto = ""
+	picked = []
+	picked_from = ""
+	picked_key = ""
+	raw_line = false
+	fill_sections()
+
+func target_layer() -> InputProfile:
+	return engine.core if layer_picker.selected == 0 else engine.character
+
+func fill_sections() -> void:
+	var before: String = section_picker.get_item_text(section_picker.selected) if section_picker.selected >= 0 else ""
+	section_picker.clear()
+	section_picker.add_item(LAST_SECTION)
+	if engine != null:
+		for heading: String in ConfigText.headings(target_layer().text_now()):
+			if heading != ConfigText.heading_of(InputProfile.ADDED_HEADING):
+				section_picker.add_item(heading)
+	section_picker.select(0)
+	for at: int in range(section_picker.item_count):
+		if section_picker.get_item_text(at) == before:
+			section_picker.select(at)
+	section_picker.visible = picked_key.is_empty() and section_picker.item_count > 1
 
 func fill_table() -> void:
 	list.clear()
@@ -528,11 +579,15 @@ func fill_table() -> void:
 		list.set_column_title_alignment(at, HORIZONTAL_ALIGNMENT_LEFT)
 	var top: TreeItem = list.create_item()
 	shown = entries()
+	var by: String = order_shown()
+	var in_order: Dictionary = places()
 	var kind_words: String = KIND_WORDS[tab]
-	count_label.text = "Showing %d effective %s%s (shipped < core < character)" % [shown.size(), kind_words,
-		"" if shown.size() == 1 else ("es" if kind_words.ends_with("s") else "s")]
+	var replaced: int = shown.filter(func(row: Array) -> bool: return not str(row[RuleRows.INFO]["over"]).is_empty()).size()
+	var standing: int = shown.size() - replaced
+	count_label.text = "Showing %d effective %s%s%s (system < core < character)" % [standing, kind_words,
+		"" if standing == 1 else ("es" if kind_words.ends_with("s") else "s"), ", %d overridden" % replaced if replaced > 0 else ""]
 	if shown.is_empty():
-		var none: TreeItem = head_item(top, "None yet: + New adds one." if filter.text.strip_edges().is_empty() and layer_filter == "all" else "Nothing matches the filter.")
+		var none: TreeItem = head_item(top, "None yet: + New adds one." if filter.text.strip_edges().is_empty() and layer_filter == RuleRows.ALL else "Nothing matches the filter.")
 		none.set_custom_color(0, HudStyle.ink(list, &"text_dim"))
 	var heads: Dictionary[String, TreeItem] = {}
 	var turned: Dictionary[String, String] = {}
@@ -541,7 +596,15 @@ func fill_table() -> void:
 	for index: int in range(shown.size()):
 		var row: Array = shown[index]
 		var parent: TreeItem = top
-		if tab == "bindings":
+		var over: String = str(row[RuleRows.INFO]["over"])
+		if by != RuleRows.BY_NAME:
+			var section: String = RuleRows.heading_of(row, in_order)
+			var file: String = shown_source(str(row[3]))
+			var words: String = "%s · %s" % [file, section] if not section.is_empty() else file
+			if not heads.has(words):
+				heads[words] = head_item(top, words)
+			parent = heads[words]
+		elif tab == "bindings":
 			var context: String = str(row[1])
 			if context == InputBindings.PLAY and InputBindings.is_combo(InputBindings.parse(str(row[0]))):
 				context = COMBOS
@@ -552,6 +615,10 @@ func fill_table() -> void:
 			parent = heads[context]
 		var item: TreeItem = list.create_item(parent)
 		item.set_metadata(0, index)
+		if not over.is_empty():
+			for at: int in range(2):
+				item.set_cell_mode(at, TreeItem.CELL_MODE_CUSTOM)
+				item.set_custom_draw_callback(at, strike.bind(at))
 		item.set_text(0, str(row[0]))
 		var command: String = str(row[2])
 		var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
@@ -560,16 +627,24 @@ func fill_table() -> void:
 		item.set_text(2, shown_source(str(row[3])))
 		item.set_tooltip_text(0, str(row[0]))
 		item.set_tooltip_text(1, "\n".join(lines_of(command)))
-		if not str(action.get("label", "")).is_empty():
+		if not over.is_empty():
+			item.set_tooltip_text(2, "%s's line for it wins" % shown_source(over))
+		elif not str(action.get("label", "")).is_empty():
 			item.set_cell_mode(ON_COLUMN, TreeItem.CELL_MODE_CHECK)
 			item.set_checked(ON_COLUMN, not off)
 			item.set_editable(ON_COLUMN, true)
 			item.set_tooltip_text(ON_COLUMN, "On or off where it stands (#action +%s / -%s)" % [action["label"], action["label"]])
 		for at: int in range(3):
-			var dim: bool = at == 2 or off or (command.is_empty() and tab == "bindings")
+			var dim: bool = at == 2 or off or not over.is_empty() or (command.is_empty() and tab == "bindings")
 			item.set_custom_color(at, HudStyle.ink(list, &"text_dim" if dim else &"text"))
 		if tab == "bindings" and str(row[1]) == InputBindings.PLAY and turned.has(str(row[0])):
 			warning_item(item, turned[str(row[0])])
+
+func strike(item: TreeItem, rect: Rect2, column: int) -> void:
+	var wide: float = list.get_theme_font(&"font").get_string_size(item.get_text(column), HORIZONTAL_ALIGNMENT_LEFT, -1,
+		list.get_theme_font_size(&"font_size")).x
+	var y: float = roundf(rect.get_center().y)
+	list.draw_line(Vector2(rect.position.x, y), Vector2(rect.position.x + minf(wide, rect.size.x), y), HudStyle.ink(list, &"text_dim"), 1.0)
 
 func on_item_edited() -> void:
 	var item: TreeItem = list.get_edited()
@@ -580,7 +655,12 @@ func on_item_edited() -> void:
 func switch_row(index: int, on: bool) -> void:
 	if engine == null or index < 0 or index >= shown.size() or shown[index].size() < 5 or not shown[index][4] is Dictionary:
 		return
-	engine.run("#action %s%s" % ["+" if on else "-", shown[index][4]["label"]])
+	switch_rule(shown[index][4], on)
+
+func switch_rule(action: Dictionary, on: bool) -> void:
+	if str(action.get("label", "")).is_empty():
+		return
+	engine.run("#%s %s%s" % [InputProfile.rule_of(action), "+" if on else "-", action["label"]])
 	refresh()
 
 func on_release_warnings() -> Dictionary[String, String]:
@@ -616,7 +696,7 @@ func update_buttons() -> void:
 	var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
 	switch_button.disabled = str(action.get("label", "")).is_empty()
 	switch_button.text = "Switch on" if not action.is_empty() and not bool(action.get("on", true)) else "Switch off"
-	remove_button.disabled = tab != "bindings" and (row.is_empty() or (not own(origin) and origin != "this session"))
+	remove_button.disabled = (tab != "bindings" or raw_line) and (row.is_empty() or (not own(origin) and (raw_line or origin != RuleRows.SESSION)))
 	save_button.disabled = not problems.is_empty()
 
 func picked_row() -> Array:
@@ -633,7 +713,7 @@ func binding_input_text() -> String:
 	return raw
 
 func binding_key() -> String:
-	if tab != "bindings" or input_field.text.strip_edges().is_empty():
+	if tab != "bindings" or raw_line or input_field.text.strip_edges().is_empty():
 		return ""
 	return InputBindings.key_of(InputBindings.CONTEXTS[context_picker.selected] + ":" + binding_input_text())
 
@@ -641,7 +721,6 @@ func new_entry() -> void:
 	if tab == "slots":
 		return
 	list.deselect_all()
-	picked = []
 	end_capture()
 	save_button.text = "Save"
 	input_field.text = ""
@@ -649,6 +728,8 @@ func new_entry() -> void:
 	context_picker.select(InputBindings.CONTEXTS.find(InputBindings.PLAY))
 	trigger_picker.select(0)
 	layer_picker.select(1 if not layer_picker.is_item_disabled(1) else 0)
+	forget_pick()
+	show_fields()
 	detail_title.text = "New %s" % KIND_WORDS[tab]
 	note.text = NEW_NOTES[tab] + " (%s)" % layer_picker.get_item_text(layer_picker.selected)
 	update_buttons()
@@ -663,8 +744,13 @@ func pick(index: int) -> void:
 		return
 	var row: Array = shown[index]
 	select_index(index)
+	move_onto = ""
+	picked_from = str(row[3])
+	picked_key = str(row[RuleRows.INFO]["key"])
+	raw_line = bool(row[RuleRows.INFO]["raw"])
+	show_fields()
 	var raw_input: String = str(row[0])
-	if tab == "bindings":
+	if tab == "bindings" and not raw_line:
 		var mode_idx: int = 0
 		for at: int in range(1, TRIGGER_MODES.size()):
 			var prefix: String = TRIGGER_MODES[at] + ":"
@@ -675,9 +761,12 @@ func pick(index: int) -> void:
 		trigger_picker.select(mode_idx)
 		context_picker.select(maxi(InputBindings.CONTEXTS.find(str(row[1])), 0))
 	input_field.text = raw_input
-	command_field.text = "\n".join(lines_of(str(row[2]))) if tab not in ["gags", "vars"] else (str(row[2]) if tab == "vars" else "")
-	layer_picker.select(1 if str(row[3]).begins_with("character") and not layer_picker.is_item_disabled(1) else 0)
-	picked = [binding_input_text(), str(row[1]), command_text()] if tab == "bindings" else []
+	if raw_line or tab == "vars":
+		command_field.text = str(row[2])
+	else:
+		command_field.text = "\n".join(lines_of(str(row[2]))) if tab != "gags" else ""
+	layer_picker.select(1 if str(row[3]) != "core" and not layer_picker.is_item_disabled(1) else 0)
+	picked = [binding_input_text(), str(row[1]), command_text()] if tab == "bindings" and not raw_line else []
 	save_button.text = "Save"
 	detail_title.text = "Edit %s · %s" % [KIND_WORDS[tab], row[0]]
 	note.text = ""
@@ -700,20 +789,19 @@ func select_index(index: int) -> void:
 		item = item.get_next_in_tree()
 
 func command_text() -> String:
-	return joined(command_field.text) if tab != "vars" else command_field.text.strip_edges()
+	return joined(command_field.text) if tab != "vars" and not raw_line else command_field.text.strip_edges()
 
-func entry_line(removing: bool = false) -> String:
-	var layer: String = "-char " if layer_picker.selected == 1 else ""
+func entry_line(removing: bool = false, in_file: bool = false) -> String:
+	var layer: String = "-char " if layer_picker.selected == 1 and not in_file else ""
+	var where: String = "" if in_file else "-char " if layer_picker.selected == 1 else "-core "
 	var name: String = input_field.text.strip_edges()
 	var commands: String = command_text()
 	match tab:
 		"aliases":
 			return "#unalias %s%s" % [layer, name] if removing else "#alias %s%s={%s}" % [layer, name, commands]
 		"vars":
-			var where: String = "-char " if layer_picker.selected == 1 else "-core "
 			return "#unvar %s%s" % [where, name] if removing else "#var %s%s={%s}" % [where, name, commands]
 		"actions", "gags":
-			var where: String = "-char " if layer_picker.selected == 1 else "-core "
 			if removing:
 				var head: Array = InputProfile.label_of(name)
 				var word: String = str(head[0]["label"]) if not str(head[0]["label"]).is_empty() else str(head[1])
@@ -727,7 +815,7 @@ func entry_line(removing: bool = false) -> String:
 	return "#unbind %s%s" % [layer, input] if removing else "#bind %s%s={%s}" % [layer, input, commands]
 
 func update_completion() -> void:
-	if tab in ["gags", "vars", "slots"] or not command_field.has_focus():
+	if raw_line or tab in ["gags", "vars", "slots"] or not command_field.has_focus():
 		return
 	var line_text: String = command_field.get_line(command_field.get_caret_line())
 	var col: int = mini(command_field.get_caret_column(), line_text.length())
@@ -792,6 +880,9 @@ func check_syntax() -> void:
 
 func syntax_problems() -> PackedStringArray:
 	var found: PackedStringArray = []
+	if raw_line:
+		var why: String = raw_problem()
+		return found if why.is_empty() else PackedStringArray([why])
 	var name: String = input_field.text.strip_edges()
 	if tab in ["aliases", "vars"] and not name.is_empty() and not CommandEngine.valid_name(name):
 		found.append("%s is no name (letters, digits, _ . -)" % name)
@@ -830,30 +921,110 @@ func syntax_problems() -> PackedStringArray:
 		found.append("%d { not closed" % depth)
 	return found
 
+func raw_problem() -> String:
+	var trial := InputProfile.new()
+	var why: String = trial.read_line(command_field.text.strip_edges())
+	if why.is_empty() and trial.taken_key.get_slice("|", 0) != picked_key.get_slice("|", 0):
+		return "this line stays a line of its own kind (%s)" % str(picked_row()[0]).get_slice(" ", 0) if not picked_row().is_empty() else "another kind of line"
+	return why
+
+func save_raw() -> void:
+	var line: String = command_field.text.strip_edges()
+	var trial := InputProfile.new()
+	if not trial.read_line(line).is_empty():
+		return
+	var key: String = trial.taken_key
+	var into: InputProfile = target_layer()
+	if stands_already(into, key, trial.line_of(key)):
+		refuse_name(into, key)
+		return
+	if renames(into, key):
+		into.moves.append({"from": picked_key, "key": key, "line": line})
+		into.drop_line(picked_key)
+	into.copy_line(trial, key)
+	engine.hold(into, key, trial.held(key)[RuleRows.id_of(key)])
+	engine.changed.emit(InputProfile.kind_of_key(key), into)
+	refresh()
+	pick(shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == key and str(row[3]) == into.name))
+
+func stands_already(into: InputProfile, key: String, line: String) -> bool:
+	if key.is_empty() or (picked_from == into.name and key == picked_key) or not into.has_line(key):
+		return false
+	return into.line_of(key) != line and not (key.begins_with("bind|") and str(into.held(key)[RuleRows.id_of(key)]).is_empty())
+
+func refuse_name(into: InputProfile, key: String) -> void:
+	note.text = "Not saved: %s already has %s. Pick that line to change it, or choose another name." % [shown_source(into.name),
+		into.line_of(key).get_slice("\n", 0)]
+
+func renames(into: InputProfile, key: String) -> bool:
+	return not picked_key.is_empty() and picked_from == into.name and key != picked_key and not key.is_empty() \
+		and not into.has_line(key) and into.has_line(picked_key)
+
+func run_in_place(moving: String, key: String, line: String) -> void:
+	var into: InputProfile = target_layer()
+	var was: String = picked_key
+	var old: Variant = into.held(was).get(RuleRows.id_of(was)) if not was.is_empty() else null
+	var move: Dictionary = {}
+	var renamed: bool = (tab != "bindings" or not moving.is_empty()) and renames(into, key)
+	if renamed:
+		move = {"from": was, "key": key, "line": line}
+		into.held(was).erase(RuleRows.id_of(was))
+	elif was.is_empty() and section_picker.selected > 0 and not key.is_empty() and not into.has_line(key):
+		move = {"heading": section_picker.get_item_text(section_picker.selected), "key": key, "line": line}
+	if not move.is_empty():
+		into.moves.append(move)
+	engine.run(entry_line())
+	if engine.stopped() and not move.is_empty():
+		into.moves.erase(move)
+		if renamed:
+			into.held(was)[RuleRows.id_of(was)] = old
+
 func save_entry() -> void:
-	if engine == null or input_field.text.strip_edges().is_empty():
+	if engine == null or (input_field.text.strip_edges().is_empty() and not raw_line):
 		return
 	check_syntax()
 	if not problems.is_empty():
 		note.text = "Not saved: " + " · ".join(problems)
 		return
+	var into: InputProfile = target_layer()
+	if raw_line:
+		save_raw()
+		return
+	var trial := InputProfile.new()
+	var key: String = trial.taken_key if trial.read_line(entry_line(false, true)).is_empty() else ""
+	var line: String = trial.line_of(key) if not key.is_empty() else ""
+	var over_character: bool = hides_character_key(key)
+	if (stands_already(into, key, line) or over_character) and (tab != "bindings" or move_onto != key):
+		if tab != "bindings":
+			refuse_name(into, key)
+			return
+		move_onto = key
+		save_button.text = MOVE_WORDS
+		note.text = "Not saved: %s is taken by a line of yours, %s. \"%s\" replaces it." % [InputBindings.shown_key(key),
+			(engine.character if over_character else into).line_of(key).get_slice("\n", 0), MOVE_WORDS]
+		return
 	var moving: String = moved_from()
-	if tab == "bindings" and layer_picker.selected == 0 and not owner_of(input_field.text.strip_edges()).is_empty():
-		var key: String = binding_key()
-		if engine.character.bindings.has(key) and not str(engine.character.bindings[key]).is_empty():
-			engine.run("#unbind -char %s" % InputBindings.shown_key(key))
+	if over_character:
+		engine.run("#unbind -char %s" % InputBindings.shown_key(key.trim_prefix("bind|")))
 	save_button.text = "Save"
 	var saved_name: String = input_field.text.strip_edges()
-	engine.run(entry_line())
+	var saved_to: String = target_layer().name
+	run_in_place(moving, key, line)
 	if not moving.is_empty() and not engine.stopped():
 		var layer: String = "-char " if layer_picker.selected == 1 else ""
 		engine.run("#unbind %s%s" % [layer, moving])
 	picked = []
 	refresh()
 	for index: int in range(shown.size()):
-		if str(shown[index][0]) == saved_name and (tab != "bindings" or str(shown[index][1]) == InputBindings.CONTEXTS[context_picker.selected]):
+		if str(shown[index][0]) == saved_name and (str(shown[index][3]) == saved_to or not overridden_box.button_pressed) and (tab != "bindings" or str(shown[index][1]) == InputBindings.CONTEXTS[context_picker.selected]):
 			pick(index)
 			break
+
+func hides_character_key(key: String) -> bool:
+	if tab != "bindings" or key.is_empty() or layer_picker.selected != 0 or (picked_from == "core" and key == picked_key):
+		return false
+	var id: String = RuleRows.id_of(key)
+	return not str(engine.character.bindings.get(id, "")).is_empty() and engine.character.bindings[id] != command_text()
 
 func moved_from() -> String:
 	if tab != "bindings" or picked.size() < 3 or str(picked[0]).is_empty():
@@ -866,6 +1037,13 @@ func moved_from() -> String:
 	return str(picked[0]) if context == InputBindings.PLAY else context + ":" + str(picked[0])
 
 func remove_entry() -> void:
+	if raw_line and own(picked_from):
+		var from: InputProfile = engine.core if picked_from == "core" else engine.character
+		engine.drop(from, picked_key)
+		engine.changed.emit(InputProfile.kind_of_key(picked_key), from)
+		refresh()
+		new_entry()
+		return
 	if engine == null or input_field.text.strip_edges().is_empty():
 		return
 	engine.run(entry_line(true))
@@ -885,8 +1063,19 @@ func switch_entry() -> void:
 	var row: Array = picked_row()
 	if engine == null or row.size() < 5 or not row[4] is Dictionary or str(row[4].get("label", "")).is_empty():
 		return
-	engine.run("#action %s%s" % ["-" if bool(row[4].get("on", true)) else "+", row[4]["label"]])
-	refresh()
+	switch_rule(row[4], not bool(row[4].get("on", true)))
+
+func open_file() -> void:
+	if engine == null:
+		return
+	var origin: String = picked_from
+	if origin.is_empty() or origin == RuleRows.SESSION:
+		origin = layer_filter if layer_filter not in [RuleRows.ALL, RuleRows.CHARACTER] else target_layer().name
+	for layer: InputProfile in RuleRows.files(engine):
+		if layer.name == origin or (layer_filter == RuleRows.CHARACTER and picked_from.is_empty() and layer == engine.character):
+			file_asked.emit(engine.tree.origin_path(layer, picked_key))
+			return
+	file_asked.emit(engine.tree.own_path(target_layer()))
 
 func start_capture() -> void:
 	capturing = true
@@ -952,7 +1141,8 @@ func take(written: String) -> void:
 	update_buttons()
 	show_conflict()
 	if not owner.is_empty():
-		save_button.text = "Move it here"
+		save_button.text = MOVE_WORDS
+		move_onto = "bind|" + binding_key()
 		note.text = "%s is taken: %s. \"Move it here\" takes it from there%s; Press… for another key." % [written, owner,
 			"" if not command.is_empty() else " (type the command first)"]
 		if is_inside_tree():
@@ -964,7 +1154,8 @@ func take(written: String) -> void:
 			command_field.grab_focus()
 		return
 	save_entry()
-	note.text = "%s now does: %s." % [written, command]
+	if move_onto.is_empty():
+		note.text = "%s now does: %s." % [written, command]
 
 func show_state() -> void:
 	var row: Array = picked_row()
@@ -980,7 +1171,11 @@ func show_state() -> void:
 			for entry: Dictionary in bindings.taken():
 				if str(entry["input"]) == named and str(entry["by"]) == str(row[2]):
 					over = ", over the inherited %s" % str(entry["from"])
-		state_label.text = "Editing %s: yours, in %s%s." % [named, shown_profile(origin), over]
+		var wins: String = str(row[RuleRows.INFO]["over"])
+		state_label.text = "Editing %s: yours, in %s%s.%s" % [named, shown_profile(origin), over,
+			" %s's line for it wins." % shown_source(wins) if not wins.is_empty() else ""]
+		if origin == "character:" + engine.character.character and layer_picker.selected == 0:
+			state_label.text += " Saved to Core, %s's own line still wins." % shown_source(origin)
 	elif origin == "this session":
 		state_label.text = "Editing %s: made this session; Save keeps it in %s." % [named, where]
 	else:

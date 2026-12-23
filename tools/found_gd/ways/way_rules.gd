@@ -104,7 +104,8 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 						aside = float(chosen.y)
 			var planned: Dictionary = GroundWays.plan(layout, id, far, RoomWays.hand_kind(catalogue, overlay, id, direction), laid, bank,
 				pair_words(catalogue, overlay, id, direction, far), pair_text(catalogue, id, far), fall_aside(catalogue, overlay, layout, id, far), how, aside)
-			var passing: bool = not planned.is_empty() and side_passage(catalogue, layout, id, far)
+			var passing: bool = not planned.is_empty() and side_passage(catalogue, layout, planned)
+			var one_storey: bool = layout.storey_of(id) == layout.storey_of(far)
 			var landing: float = NAN
 			if passing:
 				var pair_kind: String = kind if id == str(planned["lo"]) \
@@ -115,7 +116,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 				passing = not is_nan(landing)
 				if passing:
 					planned = through
-				else:
+				elif not one_storey:
 					var climbing: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
 					if not climbing.is_empty():
 						result[direction] = climbing
@@ -125,6 +126,10 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 				anchor = GroundWays.anchor_for(layout, id, planned)
 				if passing:
 					anchor["branch"] = "side passage"
+				if passing and one_storey:
+					if bool(anchor["drawn_here"]):
+						anchor["passage"] = GroundWays.passage_ends(layout, id, planned)
+				elif passing:
 					var upper: bool = layout.ground.stand_height(id) > layout.ground.stand_height(far)
 					anchor["passage"] = GroundWays.passage_ends(layout, id, planned, landing if upper else 0.0)
 					if upper and (1.0 - landing) * float(planned["run"]) >= LANDING_LEAST:
@@ -291,14 +296,14 @@ static func shell_owns(catalogue: MapCatalogue, id: String) -> bool:
 	var file: TileStore = TileStore.of(catalogue)
 	return file != null and file.owns(id)
 
-static func side_passage(catalogue: MapCatalogue, layout: MapLayout, id: String, far: String) -> bool:
-	if layout == null or far.is_empty() or not layout.rooms.has(id) or not layout.rooms.has(far):
+static func side_passage(catalogue: MapCatalogue, layout: MapLayout, planned: Dictionary) -> bool:
+	var id: String = str(planned["lo"])
+	var far: String = str(planned["hi"])
+	if layout.frame_of(id) != layout.frame_of(far) or not shell_owns(catalogue, id) or not shell_owns(catalogue, far):
 		return false
-	if layout.frame_of(id) != layout.frame_of(far) or layout.storey_of(id) == layout.storey_of(far):
-		return false
-	if shell_stacked(layout, id, far, "up" if layout.storey_of(far) > layout.storey_of(id) else "down"):
-		return false
-	return shell_owns(catalogue, id) and shell_owns(catalogue, far)
+	if layout.storey_of(id) == layout.storey_of(far):
+		return SideWays.floor_step(layout, planned)
+	return not shell_stacked(layout, id, far, "up" if layout.storey_of(far) > layout.storey_of(id) else "down")
 
 const LANDING_LEAST: float = 1.0
 

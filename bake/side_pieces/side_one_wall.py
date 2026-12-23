@@ -1,11 +1,13 @@
 """One wall a side (T11; the user, 2026-12-09: "broken walls (mixed type)"): the kit pieces laid on one side's line are one wear's.
 
 A side's wall has one owner (the edge step's `owned_by`, bake/edges/kit_face.py one_wall()) and both faces read its wear. A kit's line is the
-kit with the variants the kit table gives it (under a roof, beside a roof, its outside, its ruin); a pack's module stands in for a kit of the
-pack's family; a look's modelled gate is the look's. What may differ across one line is named here and nowhere else: a wear that states a kit
-and a look (the look its panels, the kit its arch and posts), a building's look inside with its kit outside (`inside_out`), and the
-inner surface a walled room that states its own wear keeps on a wall another room owns (the face's `inner`, `two_insides`: two buildings'
-party wall, a building against a cave)."""
+kit with the variants the kit table gives it (under a roof, beside a roof, its outside, its ruin); a kit and the inside partner its row names
+are one wall too; a pack's module stands
+in for a kit of the pack's family; a look's modelled gate is the look's. What may differ across one line is named here and nowhere else: a
+wear that states a kit and a look (the look its panels, the kit its arch and posts), a building's look inside with its kit outside
+(`inside_out`), and the inner surface a walled room that states its own wear keeps on a wall another room owns (the face's `inner`,
+`two_insides`: two buildings' party wall, a building against a cave), and the arch of the rock across a walled room's lone wall (the face's
+`across`): the way keeps the rock's opening where the room's own arch is narrower, its wall stays the room's."""
 from __future__ import annotations
 
 from bake.room_rules import wall_kits
@@ -122,9 +124,33 @@ def two_insides(faces):
     return any(isinstance(face, dict) and face.get("inner") for face in faces)
 
 
+def arches_across(faces):
+    packs, files = wall_kits.packs(), wall_kits.way_files().values()
+    return {"%s/%s" % (packs[face["across"]], file) for face in faces if isinstance(face, dict) and face.get("across") for file in files}
+
+
+def paired(faces, meshes):
+    kits = {str(face.get("kit", "")) for face in faces if isinstance(face, dict) and face.get("kit")}
+    if len(kits) != 2 or not any(wall_kits.inside_kit(kit) in kits for kit in kits):
+        return False
+    lines = {line_of(kit) for kit in kits}
+    for mesh in meshes:
+        file = file_of(mesh)
+        wear = wear_of(file) if file else None
+        if wear is None:
+            continue
+        if wear[0] != "kit" or not wear[1] <= lines:
+            return False
+    return True
+
+
 def failing(meshes, faces):
-    found = mixed(meshes)
+    across = arches_across(faces)
+    usable = [mesh for mesh in meshes if file_of(mesh) not in across]
+    found = mixed(usable)
     if found == KIT_AND_LOOK and inside_out(faces):
+        return ""
+    if found and paired(faces, usable):
         return ""
     if found and two_insides(faces):
         return ""

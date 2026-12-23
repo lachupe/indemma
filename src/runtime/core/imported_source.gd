@@ -16,12 +16,20 @@ extends RefCounted
 ## Anything else (a text resource, an unknown variant, a big-endian or double-precision file, a mesh with blend shapes)
 ## gives an empty answer, and GpuReadback reads the GPU as before. Thread-safe: plain file reads, no shared state.
 
-## The surfaces of `mesh` as ArrayMesh's `_surfaces` property holds them (one Dictionary a surface: format, primitive,
-## vertex_data, attribute_data, skin_data, vertex_count, index_data, index_count, aabb, uv_scale, lods, bone_aabbs),
-## read from its imported file; materials are left out (null). Empty when the mesh has no imported binary file.
 static func surfaces(mesh: Mesh, from: String = "") -> Array:
-	var path: String = mesh.resource_path if from.is_empty() else from
-	if renderer().is_empty() or not mesh is ArrayMesh or path.is_empty() or (mesh as ArrayMesh).get_blend_shape_count() > 0:
+	return surfaces_at(mesh.resource_path if from.is_empty() else from, lengths_of(mesh))
+
+static func lengths_of(mesh: Mesh) -> PackedInt32Array:
+	var lengths := PackedInt32Array()
+	var array := mesh as ArrayMesh
+	if array == null or array.get_blend_shape_count() > 0:
+		return lengths
+	for surface: int in range(array.get_surface_count()):
+		lengths.append(array.surface_get_array_len(surface))
+	return lengths
+
+static func surfaces_at(path: String, lengths: PackedInt32Array) -> Array:
+	if renderer().is_empty() or path.is_empty() or lengths.is_empty():
 		return []
 	var file: String = path.get_slice("::", 0)
 	var id: String = path.get_slice("::", 1) if path.contains("::") else ""
@@ -35,14 +43,14 @@ static func surfaces(mesh: Mesh, from: String = "") -> Array:
 	if not found is Array:
 		return []
 	var listed: Array = found
-	if listed.size() != mesh.get_surface_count():
+	if listed.size() != lengths.size():
 		return []
 	for surface: int in range(listed.size()):
 		var entry: Variant = listed[surface]
 		if not entry is Dictionary:
 			return []
 		var entry_data: Dictionary = entry
-		if TypedRead.int_of(entry_data, "vertex_count", -1) != (mesh as ArrayMesh).surface_get_array_len(surface):
+		if TypedRead.int_of(entry_data, "vertex_count", -1) != lengths[surface]:
 			return []
 	return listed
 

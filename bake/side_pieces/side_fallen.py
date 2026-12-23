@@ -1,5 +1,6 @@
 """FEAT.318: fallen fences and the people of a ruin course (split from bake/side_pieces/side_pieces.py). The functions take the `side_pieces` module as `sp`."""
 
+from bake.shared import side_key
 from bake.surface import desolation
 from bake.side_pieces import gap_rule
 
@@ -31,11 +32,11 @@ def ruin_makes(edges):
 
 
 def desolation_of(states, key):
-    """The worst desolation state (bake/surface/desolation.py STATES) of the rooms of edge `key` ("room:dir|room:dir") in `states` ({room: (state,
+    """The worst desolation state (bake/surface/desolation.py STATES) of the rooms whose side `key` is in `states` ({room: (state,
     ...)}, the world's desolation record); "kept" for none."""
     worst = "kept"
-    for half in str(key).split("|"):
-        state = (states.get(half.split(":")[0]) or ("kept", ()))[0]
+    for room, _ in side_key.sides_of(key):
+        state = (states.get(room) or ("kept", ()))[0]
         if state in desolation.STATES and desolation.STATES.index(state) > desolation.STATES.index(worst):
             worst = state
     return worst

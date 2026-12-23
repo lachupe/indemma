@@ -63,6 +63,23 @@ class Plan(unittest.TestCase):
         self.assertEqual(lines[1], "in-1:1:eyes:135.0")
         self.assertEqual(len(lines), 2)   # no compass side for the outside view
 
+    def test_perimeter_needs_both_openings_and_crossings(self):
+        west, east = approach("1", [-1, 0]), approach("2", [1, 0])
+        west["side"], east["side"] = "west", "east"
+        gem = row([east], "2")
+        gem.update(laid=True, drawn=True, enclosure={"gates": [
+            {"side": "west", "room": "1", "offset": 0}, {"side": "east", "room": "2", "offset": 0}]},
+            ditch={"side": ["west", "east"], "gaps": [["east", -2, 2]]})
+        with self.assertRaisesRegex(ValueError, "approach"):
+            gem_shots.perimeter(gem, PLATES, ("1", "2"))
+        gem["approaches"].append(west)
+        with self.assertRaisesRegex(ValueError, "crossing"):
+            gem_shots.perimeter(gem, PLATES, ("1", "2"))
+        gem["ditch"]["gaps"].append(["west", -2, 2])
+        views = gem_shots.perimeter(gem, PLATES, ("1", "2"))
+        self.assertEqual(len(views), 4)
+        self.assertTrue(all(v.endswith(":2@0.5") for v in views))
+
     def test_bearing(self):
         self.assertEqual(gem_shots.bearing(0, 1), 0.0)
         self.assertEqual(gem_shots.bearing(1, 0), 90.0)

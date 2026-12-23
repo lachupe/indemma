@@ -1,27 +1,19 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
-# The capture console (FEAT.355) driven through its inbox, on the real map: one command file of twelve commands
-# (tools/lib/capture_inbox.gd), its replies read back from NNN.reply and the command file renamed NNN.done.
-# Checked: one JSON reply a command, in order, each with its id, ok and duration; the goto's events in a sane order
-# (goto_done before rooms_ready, with the counts of the rooms built), every readiness event fired from the engine's state
-# (no wait counts frames or seconds); an unknown command answered with an error, not a stop; and the shot: a picture
-# written under the output folder where the run draws, or a plain error where it is headless.
-#
-#   ./run.sh --headless --script tests/capture_console_smoke.gd -- --map=/path/to/adra.xml
-
-const MapSource = preload("res://tests/map_source.gd")
-const COMMANDS: Array[String] = ["#echo hello", "#goto 4951", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
+const SmallWorld = preload("res://tests/small_world.gd")
+const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
+const CoverClutter = preload("res://src/runtime/world/cover_clutter.gd")
+const COMMANDS: Array[String] = ["#echo hello", "#goto 7", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
 	"#bogus", "#shot smoke-shot", "#open settings graphics", "#feed FEED", "#open program", "#close all", "#mobs off",
-	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none", "#cam pose 3481.07 14.26 1200.4 90 45.8", "#cam pose 1 2"]
+	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none", "#cam pose 18.06 15.04 0 90 45.8", "#cam pose 1 2"]
 
 var failed: bool = false
 var app: MapExplorer
+var fired_moving: Array[String] = []
+var fired_resting: int = 0
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -31,9 +23,8 @@ func run() -> void:
 	root.add_child(app)
 	app.readers.use_clock(offline.clock)
 	current_scene = app
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	while app.loading:
-		await process_frame
+	if not await SmallWorld.load_into(self, app):
+		return
 	var folder: String = ProjectSettings.globalize_path("user://capture_console_smoke_%d" % OS.get_process_id())
 	var inbox: String = folder.path_join("inbox")
 	for old: String in DirAccess.get_files_at(inbox):
@@ -41,6 +32,7 @@ func run() -> void:
 	for old: String in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(old))
 	var console := CaptureConsole.new(app, self, folder)
+	console.events.fired.connect(watch_fired)
 	var channel := CaptureInbox.new(console, inbox)
 	var feed: String = folder.path_join("feed.json")
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -102,11 +94,23 @@ func run() -> void:
 			"#cam pose takes the recorded position and angles and refuses a short line: %s" % [replies[19].get("error", "")])
 		check(is_equal_approx(rad_to_deg(app.rig.pitch), 45.8) and is_equal_approx(rad_to_deg(-app.rig.yaw), 90.0),
 			"#cam pose sets the orbit's heading and pitch as recorded")
+		var pose: PackedStringArray = COMMANDS[18].split(" ")
+		var eye := Vector3(float(pose[2]), float(pose[3]), float(pose[4]))
+		check(app.rig.camera.global_position.distance_to(eye) < 0.1,
+			"and its eye where recorded: %s for %s" % [app.rig.camera.global_position, eye])
+	for frame: int in range(120):
+		await process_frame
+	check_eq(app.world_clock.hour, 21.0, "#hour holds the world's hour while frames pass")
+	check(app.world_clock.moon_zenith == 540.0 and not app.world_clock.moon_up,
+		"and the moon #hour 21 set, down with its zenith at 09:00: %s, up %s" % [app.world_clock.moon_zenith, app.world_clock.moon_up])
+	await check_hidden(console)
+	await check_clutter(console)
 	await check_discovery(console)
+	await check_settle(console)
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])
-	check(int(rooms_ready.get("built", 0)) > 0 and str(rooms_ready.get("room", "")) == "4951",
+	check(int(rooms_ready.get("built", 0)) > 0 and str(rooms_ready.get("room", "")) == "7",
 		"rooms_ready names the room and the rooms built: %s" % [rooms_ready])
 	for dir: String in [inbox, folder]:
 		for left: String in DirAccess.get_files_at(dir):
@@ -115,11 +119,103 @@ func run() -> void:
 	print("Capture console smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
+func check_hidden(console: CaptureConsole) -> void:
+	var sparks := CPUParticles3D.new()
+	var boat: Node3D = AfloatBob.new()
+	root.add_child(sparks)
+	root.add_child(boat)
+	var drawn: Array[Node] = drawn_parts()
+	check(not drawn.is_empty(), "The figure stands drawn before #hide")
+	check(bool((await console.run("#hide figure,particles,boats"))["ok"]), "#hide figure,particles,boats ends ok")
+	for shot: int in range(2):
+		console.looks.apply()
+		check(drawn_parts().is_empty() and app.actor.visible, "Shot %d leaves out every drawn part of the figure, not the figure: %s" % [shot + 1, drawn_parts()])
+		check(not sparks.visible and not app.weather_view.visible and not boat.visible, "and the particles, the weather and the boats afloat")
+		console.looks.show_all()
+		check(drawn_parts() == drawn and sparks.visible and app.weather_view.visible and boat.visible, "and puts each back after it")
+	console.looks.apply()
+	check(bool((await console.run("#hide none"))["ok"]) and console.looks.hidden.is_empty(), "#hide none ends ok and names no layer")
+	check(drawn_parts() == drawn and sparks.visible and app.weather_view.visible and boat.visible, "#hide none brings every layer back")
+	console.looks.apply()
+	check(drawn_parts() == drawn and sparks.visible and app.weather_view.visible and boat.visible, "and a shot after it leaves nothing out")
+	console.looks.show_all()
+	sparks.queue_free()
+	boat.queue_free()
+
+func check_clutter(console: CaptureConsole) -> void:
+	var layers: Array[CoverClutter] = console.looks.clutter_layers()
+	var names: PackedStringArray = []
+	for hook: CoverClutter in layers:
+		names.append(hook.layer)
+	names.sort()
+	check(names == PackedStringArray(["cover", "grass"]), "The window holds both clutter layers, cover and grass: %s" % [names])
+	if names.size() != 2:
+		return
+	check(shown_layers(layers) == 2, "Both clutter layers are shown before #hide cover")
+	check(bool((await console.run("#hide cover"))["ok"]), "#hide cover ends ok")
+	console.looks.apply()
+	for frame: int in range(3):
+		await process_frame
+	check(shown_layers(layers) == 0 and layers.all(func(hook: CoverClutter) -> bool: return not hook.visible) and drawn_clutter(layers).is_empty(),
+		"A shot after #hide cover leaves out every clutter piece of both layers: %s" % [drawn_clutter(layers)])
+	check_clutter_report(console.looks.clutter())
+	console.looks.show_all()
+	check(shown_layers(layers) == 2, "and the shot puts both layers' shown back")
+	check(bool((await console.run("#hide figure"))["ok"]), "#hide figure ends ok")
+	console.looks.apply()
+	check(shown_layers(layers) == 2, "A hide list without cover leaves both clutter layers shown")
+	console.looks.show_all()
+	check(bool((await console.run("#hide cover"))["ok"]), "#hide cover ends ok again")
+	console.looks.apply()
+	check(bool((await console.run("#hide none"))["ok"]) and shown_layers(layers) == 2, "#hide none brings both clutter layers back")
+	for frame: int in range(3):
+		await process_frame
+	var open: bool = app.window.details_shown and app.window.active_frame == MapLayout.WORLD
+	check(open and layers.all(func(hook: CoverClutter) -> bool: return hook.visible),
+		"and their frame step draws both layers again, in the world frame with the window's details shown: open %s" % [open])
+	if DisplayServer.get_name() != "headless":
+		var shot: Dictionary = await console.run("#shot smoke-clutter")
+		check(bool(shot["ok"]) and shot.get("clutter") is Dictionary, "A shot reply carries the clutter layers: %s" % [shot.get("error", "")])
+		if shot.get("clutter") is Dictionary:
+			check_clutter_report(shot["clutter"])
+
+func check_clutter_report(report: Dictionary) -> void:
+	var keys: Array = report.keys()
+	keys.sort()
+	check(keys == ["cover", "grass"], "The clutter report names both layers: %s" % [keys])
+	for layer: String in keys:
+		var row: Dictionary = report[layer] if report[layer] is Dictionary else {}
+		var caps: Dictionary = row.get("caps", {}) if row.get("caps") is Dictionary else {}
+		check(row.get("totals") is Dictionary and caps.has("fill_share") and caps.has("grass" if layer == "grass" else "clump"),
+			"The %s layer's report carries its totals and the caps in force for its tier: %s" % [layer, row])
+
+func shown_layers(layers: Array[CoverClutter]) -> int:
+	var count: int = 0
+	for hook: CoverClutter in layers:
+		count += 1 if hook.shown else 0
+	return count
+
+func drawn_clutter(layers: Array[CoverClutter]) -> Array[String]:
+	var drawn: Array[String] = []
+	for hook: CoverClutter in layers:
+		for node: Node in hook.find_children("*", "VisualInstance3D", true, false):
+			if (node as VisualInstance3D).is_visible_in_tree():
+				drawn.append(str(hook.get_path_to(node)))
+	return drawn
+
+func drawn_parts() -> Array[Node]:
+	var parts: Array[Node] = []
+	for node: Node in app.actor.find_children("*", "VisualInstance3D", true, false):
+		if (node as VisualInstance3D).is_visible_in_tree():
+			parts.append(node)
+	return parts
+
 func check_discovery(console: CaptureConsole) -> void:
 	var secrets: int = 0
 	for id: String in app.catalogue.rooms:
 		for direction: String in TypedRead.dict(app.catalogue.rooms[id], "exits"):
 			secrets += 1 if DiscoveryPolicy.secret_of(app.catalogue, id, direction) else 0
+	check(secrets > 0, "the map has secret exits")
 	check(bool((await console.run("#cam third"))["ok"]), "#cam third ends ok")
 	var kept: Dictionary = app.settings.saved(Settings.CHARACTER, {})
 	check(bool((await console.run("#discovery unfound"))["ok"]), "#discovery unfound ends ok")
@@ -129,7 +225,7 @@ func check_discovery(console: CaptureConsole) -> void:
 	check(app.discovery.discovery_enabled() and found_exits() == secrets,
 		"#discovery found: Discovery mode on and every secret exit found: %d of %d" % [found_exits(), secrets])
 	check(app.view_mode == CameraController.THIRD_PERSON and app.settings.saved(Settings.CHARACTER, {}) == kept,
-		"#discovery keeps the view and every character setting: %s" % [app.settings.saved(Settings.CHARACTER, {})])
+		"#discovery keeps the view and every character setting: %s, before %s" % [app.settings.saved(Settings.CHARACTER, {}), kept])
 	check(not "Playing as" in app.console.transcript.get_parsed_text() + app.console.status.text,
 		"#discovery writes no profile notice where a picture shows it")
 	check(bool((await console.run("#discovery off"))["ok"]) and not app.discovery.discovery_enabled(),
@@ -138,6 +234,30 @@ func check_discovery(console: CaptureConsole) -> void:
 		"#discovery off leaves the view and the character settings as they were")
 	var refused: Dictionary = await console.run("#discovery maybe")
 	check(not bool(refused["ok"]), "#discovery refuses another word: %s" % [refused.get("error", "")])
+
+func watch_fired(event: String, _data: Dictionary) -> void:
+	if event == "rooms_ready" and app.window.building():
+		fired_moving.append("rooms_ready with the window still building")
+	if event == "camera_settled" and not app.window.exit_lines.at_rest():
+		fired_moving.append("camera_settled with the exit lines easing")
+	if event == "camera_settled" and not app.camera_controller.land_cut_at_rest():
+		fired_moving.append("camera_settled with the land's cut easing")
+	if event in ["rooms_ready", "camera_settled"]:
+		fired_resting += 1
+
+func check_settle(console: CaptureConsole) -> void:
+	console.events.mark()
+	check(bool((await console.run("#wait rooms_ready camera_settled"))["ok"]), "#wait rooms_ready camera_settled ends ok")
+	var lines := app.window.exit_lines
+	lines.strength = lines.wanted_strength() + 0.5
+	check(not lines.at_rest() and not console.events.parts()["camera_settled"], "Exit lines still easing hold camera_settled back")
+	console.events.mark()
+	check(bool((await console.run("#wait camera_settled"))["ok"]) and lines.at_rest(), "and it fires once they rest")
+	for word: String in ["on", "off"]:
+		check(bool((await console.run("#cam cut " + word))["ok"]) and bool((await console.run("#wait camera_settled"))["ok"])
+			and app.camera_controller.land_cut_at_rest(), "#cam cut %s: camera_settled fires with the land's cut at rest" % word)
+	check(fired_resting > 0 and fired_moving.is_empty(),
+		"rooms_ready and camera_settled fire only with the window building nothing and the exit lines and the land's cut at rest: %s" % [fired_moving])
 
 func found_exits() -> int:
 	var count: int = 0

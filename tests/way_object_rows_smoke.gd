@@ -1,8 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
-
-## How many secret ways are looked at, spread over the rows.
 const SAMPLE: int = 200
 
 class FakeDoors extends Node:
@@ -36,31 +35,39 @@ func run() -> void:
 				secrets.append(key)
 				break
 	check(not secrets.is_empty(), "the map has secret ways drawn by WayObject")
-	var unseen: Array[String] = []
-	var portal_unseen: Array[String] = []
+	var gaps: Array[String] = []
+	for key: String in records.side_rows:
+		var row: Dictionary = records.side_rows[key]
+		for f: String in TypedRead.dict(row, "faces"):
+			var face := TypedRead.dict(TypedRead.dict(row, "faces"), f)
+			if not WayObject.covered(row, f) or TypedRead.flag(face, "falls") or TypedRead.text(TypedRead.dict(face, "cover"), "of") == "leaf":
+				continue
+			var drawn := WayObject.make(row, f)
+			if drawn == null:
+				gaps.append("%s %s" % [key, f])
+			else:
+				drawn.free()
+	check(gaps.is_empty(), "each hidden face whose wall goes on over it is drawn, a model's way too: %d leave a gap, e.g. %s" % [gaps.size(), gaps.slice(0, 8)])
+	var bare: Array[String] = []
+	var doubled: Array[String] = []
 	for key: String in records.side_rows:
 		var row: Dictionary = records.side_rows[key]
 		if not WayRecords.shuts(row) or str(TypedRead.dict(row, "leaf").get("kind", "none")) in ["none", ""]:
 			continue
-		var drawer: String = str(row.get("drawer", ""))
-		if drawer == WayObject.DRAWER:
-			var seated: Array[String] = WayObject.seats(row)
-			for f: String in (row.get("faces", {}) as Dictionary):
-				var frame: String = str(row["faces"][f].get("frame", ""))
-				if not seated.any(func(s: String) -> bool: return str(row["faces"][s].get("frame", "")) == frame):
-					unseen.append("%s %s" % [key, f])
-		else:
-			var space: String = WayObject.model_space(row)
-			var faces: Dictionary = row.get("faces", {}) as Dictionary
-			if not space.is_empty():
-				for f: String in faces:
-					var frame: String = str(faces[f].get("frame", ""))
-					var cross: bool = faces.keys().any(func(o: String) -> bool: return o != f and str(faces[o].get("frame", "")) != frame)
-					if cross and frame == space:
-						if not WayObject.hangs_leaf(row, f) or WayObject.make(row, f) == null:
-							portal_unseen.append("%s %s" % [key, f])
-	check(unseen.is_empty(), "every frame a door is drawn in shows its leaf: %d faces see none, e.g. %s" % [unseen.size(), unseen.slice(0, 5)])
-	check(portal_unseen.is_empty(), "every cross-frame portal door shows its leaf inside: %d faces see none, e.g. %s" % [portal_unseen.size(), portal_unseen.slice(0, 5)])
+		var faces := TypedRead.dict(row, "faces")
+		if faces.values().any(func(face: Dictionary) -> bool: return TypedRead.flag(face, "falls")):
+			continue
+		for f: String in faces:
+			if WayObject.leafless(row, f):
+				continue
+			var owners := owners_seen(catalogue, row, f)
+			if owners.is_empty():
+				bare.append("%s %s" % [key, f])
+			elif owners.size() > 1:
+				doubled.append("%s %s %s" % [key, f, owners])
+	check(bare.is_empty(), "the rule names an owner for each face of a way with a door, falls aside (it does not ask whether a model carries a leaf): %d faces have none, e.g. %s"
+			% [bare.size(), bare.slice(0, 8)])
+	check(doubled.is_empty(), "the rule names no second owner for a face of a way with a door: %d faces have more, e.g. %s" % [doubled.size(), doubled.slice(0, 8)])
 	var guardroom: Dictionary = records.side_rows.get("103154:east|103155:west", {})
 	if not guardroom.is_empty():
 		check(WayObject.make(guardroom, "a") == null, "103154:east outside portal model gets no WayObject")
@@ -91,7 +98,10 @@ func run() -> void:
 			way.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
 			ways.append(way)
 			var shut: bool = "closed" in (row.get("states", []) as Array)
-			if bool(row["faces"][f]["secret"]) and shut and row["faces"][f].get("cover") is Dictionary:
+			if bool(row["faces"][f]["secret"]) and shut and HouseDoor.walled_up(catalogue, row, str(row["faces"][f]["room"])):
+				check(way.shown == WayObject.WALLED and way.find_child(WayObject.COVER_NODE, true, false) == null,
+						"%s %s: unknown and shut, the house's own wall stands and no cover (%s)" % [key, f, way.shown])
+			elif bool(row["faces"][f]["secret"]) and shut and row["faces"][f].get("cover") is Dictionary:
 				check(way.shown == WayObject.COVER and way.find_child(WayObject.COVER_NODE, true, false) != null,
 						"%s %s: unknown and shut, the cover stands (%s)" % [key, f, way.shown])
 			elif bool(row["faces"][f]["secret"]) and shut:
@@ -102,11 +112,28 @@ func run() -> void:
 		for way: WayObject in ways:
 			var said: String = "%s %s found" % [key, way.face]
 			check(way.shown != WayObject.COVER and way.find_child(WayObject.COVER_NODE, true, false) == null, "%s: no cover left" % said)
-			var leaf: String = str((row.get("leaf", {}) as Dictionary).get("kind", "none")) if row.get("leaf") is Dictionary else "none"
-			var leafed: bool = "closed" in (row.get("states", []) as Array) and not leaf in ["none", ""] and WayObject.seats(row).has(way.face)
+			var leaf := TypedRead.text(TypedRead.dict(way.row, "leaf"), "kind", "none")
+			var leafed: bool = "closed" in (row.get("states", []) as Array) and not leaf in ["none", ""] and WayObject.seats(way.row).has(way.face)
 			check(way.shown == (WayObject.LEAF if leafed else WayObject.NOTHING), "%s: %s (%s)" % [said, "the leaf" if leafed else "nothing", way.shown])
 			way.queue_free()
 		looked += 1
 	print("way_object_rows_smoke: %d secret ways looked at of %d" % [looked, secrets.size()])
 	holder.queue_free()
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
 	end_test(0)
+
+func owners_seen(catalogue: MapCatalogue, row: Dictionary, f: String) -> Array[String]:
+	var out: Array[String] = []
+	var faces := TypedRead.dict(row, "faces")
+	var here := TypedRead.text(TypedRead.dict(faces, f), "room")
+	var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
+	if WayObject.model_face(row) == f:
+		out.append("model")
+	for seat: String in WayObject.seats(row):
+		var side := TypedRead.dict(faces, seat)
+		if TypedRead.text(side, "frame") != frame or not WayObject.hangs_leaf(row, seat) or not WayObject.refusal(row, seat).is_empty():
+			continue
+		if WayObject.behind_model(row, seat) and not here in InsideOnly.roofed(catalogue, TypedRead.text(side, "room")):
+			continue
+		out.append("way_object " + seat)
+	return out

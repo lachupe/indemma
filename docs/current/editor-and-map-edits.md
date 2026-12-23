@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-11-27
+checked: 2026-12-21
 ---
 # Editor and map edits
 
@@ -18,38 +18,36 @@ What the overlay's sections mean is in `docs/current/map-layout.md`.
 | `src/runtime/editor/props/editor_panel.gd` | `OverlayEditorPanel`: the prop editor's panel down the left side |
 | `src/runtime/editor/selection_marker.gd` | The rings drawn on what is selected |
 | `tools/edit/geometry_ops.gd` | `GeometryOps`: every geometry operation once, no scene; `run`, `plan`, `apply`, the verbs and help |
-| `src/runtime/features/edit/ops_*.gd` | The verbs by family: rooms, occupancy, space fields, membership, groups, macros, relax, lift, clashes, where, heights |
+| `tools/edit/ops_*.gd` | The verbs by family: rooms, occupancy, space fields, membership, groups, macros, relax, lift, clashes, where, heights |
 | `src/runtime/features/edit/mapedit_request.gd` | `#createticket` (was `mrequest`): a request's context captured and queued for the Worker |
 | `src/runtime/features/drawn_place.gd` | `DrawnPlace`: where a room is drawn (its space, group, storey) for the room panel and the dossier |
-| `src/runtime/app/overlay_document.gd` | `OverlayDocument`: load, save, watch on disk, adopt a laid-out overlay; the Overlay menu's actions |
+| `src/runtime/app/overlay_document.gd` | `OverlayDocument`: load, save, watch on disk; the Map overlay group's actions |
 | `src/runtime/app/navigator.gd` | `#goto ID` (was `mgoto`) |
-| `src/shared/map/map_overlay.gd` | `dead_positions()` |
+| `tools/found_gd/layout/overlay_positions.gd` | `OverlayPositions.dead_positions()` |
 | `tools/found_gd/layout/room_positions.gd` | Why a hand position is not applied (`frame_reason()`, `stale_entry()`) |
 | `tools/geo.gd`, `tools/geo_tool.gd` | The headless tool: its door, and its logic (`main()`, `run()`) |
-| `tools/spaces.gd`, `tools/elevation.gd` | Retired doors: each prints the geo command to use and edits nothing |
-| `tools/rekey_overlay.gd` | Deprecated wrapper kept for its command line |
 | `tools/finds.py`, `tools/mapedit_inbox.py` | The Worker's request queue; writing MAPEDIT task records |
 | `data/lost_places_known.json` | The lost hand places the shipped layers held when FEAT.79 was built; it only shrinks |
 | `tools/place_by_hand.py`, `tools/place_by_hand/*.json` | Writes a spec of hand placements into `data/overlays/layout_hand.json` |
 | `tools/rooms_where.gd`, `tools/rooms_where_diff.py` | Where rooms stand, before and after a placement |
-| `tools/geometry_check.py` | Compares two `tools/arrow_census.gd` census files |
-| `data/world_overlay.json` | The user's overlay, the default file the editor opens and saves (never written from a worktree) |
-| `data/overlays/layout_hand.json` | The shipped hand layer (`geo --shipped`, `place_by_hand.py`) |
+| `data/world_overlay.json` | The file the game's prop editor opens and saves by default. It is no layer of the world: no bake step reads it (never written from a worktree) |
+| `data/overlays/layout_hand.json` | The shipped hand layer, the one file for a move a person gives (`place_by_hand.py`, `geo` without `--overlay`) |
 | `user://share/outbox/` | Requests and play updates waiting to upload to the Worker |
 | `user://share/sent.txt` | The ids the Worker took from this machine, `<kind>:<id>` a line: an update with the same content id is not queued again (`FindsShare.was_sent()`) |
 | `user://overlay-recovery.json`, `user://geo-journal/` | Unsaved changes after a crash; geo's apply journal |
+
 ## Opening the editor
 
 The editor is a developer's (FEAT.77): its panel and pointer are there only in developer mode, which is
-**Settings › Data and logs › Developer menu** (`MenuRegistry.developer`). A game run by `run.sh` on a machine whose
+**Settings › Developer › Developer options** (`MenuRegistry.developer`). A game run by `run.sh` on a machine whose
 `machine.conf` says `DEV_MODE=1` starts in it whatever the settings say (`MenuRegistry.machine_developer()`, from
 `INDEMMA_DEV_MODE`; docs/setup.md); an exported release never does, and a `--script` run (a test, a tool) is never given
 it, so every test sets it itself. Turning it off shuts the editor. `#createticket` (any player's ticket) and `#goto` (the
 view only) are client commands of every player's, not the editor's.
 
-Tick **Settings › Data and logs › Developer menu**, then **Developer › Edit the overlay** in the game menu, or
-Ctrl+Shift+E (`#dev editor`; developer commands answer only while that menu is on). The panel
-stands down the left side. **Developer › Overlay** holds Load overlay…, Save overlay as…, Default overlay,
+Tick **Settings › Developer › Developer options**, then **Edit the overlay** under Map overlay on the same page, or press
+Ctrl+Shift+E (`#dev editor`; developer commands answer only while the options are on). The panel
+stands down the left side. The Map overlay group also holds Load overlay…, Save overlay as…, Default overlay,
 Indoor / outdoor, Keep room props and Props in this room… (`src/runtime/app/main_menu.gd`).
 The panel has no mode selector: it is the prop editor alone (the Rooms and Spaces modes went with FEAT.364).
 
@@ -85,8 +83,8 @@ The panel's buttons, by section:
   place it") is Put back: it drops the hand position and facing so the rules place the prop again, and **keeps a
   changed scale**. **Remove** takes it out. The turn buttons turn it 15°. **Replace with ↓** swaps the selected prop for
   the kind chosen under Add a prop, keeping where it stands (a hand's prop is changed where written; any other is
-  removed and a hand's prop put in its place). For a way up or down the **Way** chooser picks what the way is, in
-  the order of `RoomWays.KINDS`, or returns it to what the room's words say (the first entry).
+  removed and a hand's prop put in its place). For a way up or down the **Way** chooser picks what the way is
+  (`WayShape.kinds()`), or returns it to what the room's words say (the first entry).
 - **Add a prop:** the search matches the names as shown, so spaces and underscores are the same ("stone bench" finds
   `stone_bench`), and the placement class too; no match says so in the list.
 
@@ -94,8 +92,8 @@ The panel lists the room's things with their origins, then the selected thing's 
 facing and scale as fields, then a filtered list of prop kinds to add (a whole name such as `flowers:red` is added
 as typed). Limits: props move only in rooms built in detail (`MapWindow.radius`, the Graphics preset's row `DrawReach.window_cells()`; fewer
 in first person, `EYES_REACH`); other rooms offer **Go there**. A prop cannot be dragged into another room. Fields
-outside `OverlayEditor.ROOM_FIELDS` (Indoor / outdoor) rebuild the whole window; `LAYOUT_FIELDS` (`position`,
-`size`, `elevation`) lay the map out again.
+outside `OverlayEditor.ROOM_FIELDS` (Indoor / outdoor) rebuild the whole window. A change of `LAYOUT_FIELDS` (`position`,
+`local`, `size`, `elevation`) rebuilds the room; where it stands changes with the next bake.
 
 ## How an edit is written
 
@@ -131,13 +129,13 @@ session places the body by MUME's `serverId` alone and does not compare MMapper'
 
 ## The overlay file
 
-- **Default.** `data/world_overlay.json` (`OverlaySchema.GAME_OVERLAY`), unless another was loaded (`map-loader.json`
+- **Default.** The game's prop editor opens `data/world_overlay.json` (`OverlaySchema.GAME_OVERLAY`), which the bake does not read, unless another was loaded (`map-loader.json`
   in `user://` remembers it). It is read from `res://` only: no build writes the checkout (ADR 0183). A save of a
   project file goes to `user://overlays/<name>` (`OverlayDocument.save_target()`), which is then the open overlay;
   Save overlay as… writes any other path as given. Default overlay goes back to the shipped file.
 - **Watched on disk** about once a second (`OverlayDocument.watch_overlay()`): told by time and size, confirmed by
-  md5. With nothing unsaved a change is taken up ("Overlay reloaded from disk."); with changes unsaved the File
-  section offers **Reload from disk** and **Keep mine**. The game's own saves are noted and never taken for one.
+  md5. With nothing unsaved the game says the map shows the change after the next bake; with changes
+  unsaved the File section offers **Reload from disk** (which drops the changes made here) and **Keep mine**. The game's own saves are noted and never taken for one.
 - **A save that finds the file changed** since it was read writes the game's version beside it,
   `<name>.game-<time>.json`, and keeps the edits unsaved (`save_overlay_beside()`).
 - **Recovery.** Two seconds after a change (`recovery_delay`) the would-be file goes to
@@ -160,8 +158,7 @@ The next cover bake (7c) uses the hand value before the reading for each supplie
 ## The commands
 
 The verbs of `GeometryOps` are the language of map-edit scripts, run from the shell by `tools/geo.gd plan|apply`
-("From the shell" below); the game no longer takes them typed (FEAT.364), and what the sections below say of the
-retired editor's pointer, panel buttons and marks is history. A room command acts on the selected rooms (`mselect`
+("From the shell" below); the game no longer takes them typed (FEAT.364). A room command acts on the selected rooms (`mselect`
 in the script), a space command on the selected space (`sselect`). Refused in Discovery mode and with no map. The
 verbs and their one-line help are `GeometryOps.HELP` and `HELP_KINDS`.
 
@@ -172,7 +169,7 @@ verbs and their one-line help are `GeometryOps.HELP` and `HELP_KINDS`.
 | Footprints | `sincx`/`sincy`/`sdecx`/`sdecy [N]`, `ssetx`/`ssety V`, `sset X Y`, `ssize W H`, `sface DEG`, `sfront [ROOM] DIR`, `sportal [[ROOM] DIR [look\|icon\|model\|size\|sink V\|auto] [reset]]` |
 | Selection | `mselect [ID...]`, `madd [ID...]`, `mdrop [ID...]`, `mclear`, `mcarry on\|off`, `sselect [ID]`, `shere`, `sclear` |
 | Frames | `mlift`, `mput [X Y [Z]] [in SPACE\|world]`, `mput front [SPACE]` |
-| Clashes | `mclashes`, `msqueeze [N]` (FEAT.78, "Rough moves and clashes") |
+| Clashes | `mclashes`, `msqueeze [N]` (FEAT.78, "Clashes") |
 | Heights | `mstorey N`, `mheight [above B [by U] \| level B \| at U \| off]`, each `[-- REASON]` (FEAT.81, "Heights of the world") |
 
 - Bare `mselect` replaces the selection with the room looked at; `madd`/`mdrop` add or take out that room or the ids.
@@ -208,7 +205,7 @@ refusal stops it. `geo apply` writes the same, with a journal entry.
 ### Ways in and Portals (FEAT.83 step 6)
 
 A space is a frame with members and Portals, not an anchored room (docs/tasks/archive/space-model/DESIGN.md 2.9). `snew`,
-`ssquash` and `sinto` mint the id from the name (`space:<slug>`, `SpaceSchema.mint()`), choose the main way once
+`ssquash` and `sinto` mint the id from the name (`space:<slug>`, `SpaceIds.mint()`), choose the main way once
 (`OpsMembership.way_in()`: across a side before up or down, from a room of the frame it stands in, into the first room
 for `ssquash`, then the room stood in or looked at), seed the frame's numbers once from the room that way leads into and
 store the parent. Any room may then be taken out, moved or deleted from the map, that one too: every other room stays
@@ -216,7 +213,7 @@ where it stood (the membership op pins a room that would move as its `local`). `
 from chooses another way in; the Portals stay where a hand put them (membership only: the window does not grow). The
 footprint verbs act on the front Portal (`OpsPortals`), written absolute in the frame round it, so it stays put when
 the way changes; a Portal far from its way in is written with a warning. `salias add|remove NAME` keeps players'
-nicknames ("vellum") in the hand's entry; `sselect`, `mframe`, the Spaces section and the map's search find a space by
+nicknames ("vellum") in the hand's entry; `sselect`, `mframe` and the map's search find a space by
 its name or a nickname, a hand's first (`SpaceNames`). A save writes overlay schema 4 (`OverlayIO.saved()`), the
 shipped hand layer too.
 
@@ -235,18 +232,13 @@ shipped hand layer too.
 - `sportal` lists the space's Portals (the front first); `sportal [ROOM] DIR` selects one; with `look model|none`,
   `icon NAME`, `model PATH`, `size M`, `sink M` (or `auto`), or `reset`, it restyles it: another way's Portal is the
   hand's entrance at that way, the front Portal takes `look none|auto` and `icon`.
-- With another way's Portal selected (`sportal ROOM DIR`, or a click on its mark), the steps (`sincx` ...), `ssetx`,
+- With another way's Portal selected (`sportal ROOM DIR`), the steps (`sincx` ...), `ssetx`,
   `ssety` and `sset` move its model and `sface` turns it: the hand's entrance at that way gets `at` (the model's middle,
   in cells of the frame it stands in) and `facing` (a bearing), its look kept (alone they make the entrance display
   `rule`: the rules' model, placed; schema 4 writes them in the way's Portal with no `look`). `ssize` is refused there
   (`sportal ... size M` sizes a model). Only a Portal drawn as a model moves: one drawn by its room (a door, a stair) or
-  not at all is refused. The model moves; the cell the rules took for it stays taken (`MapLayout._side_cells`), and
-  the bake's doors read the Portal's `at` once found.json is refreshed. No drag of it with the pointer yet.
-- With the pointer, in Spaces: every Portal of the space the commands act on has a mark (the front pale blue, others
-  green, the selected one twice as large); a click on a mark selects that Portal. The selected space's front Portal has
-  a handle at each corner, which a drag stretches with the opposite corner still (`ssize` then `sset`). The Spaces
-  section lists the Portals (a click selects, a double click goes to the room outside, Make front is `sfront`)
-  and has Split off (`ssplit`); the room menu lists the Portals of the ways from the room.
+  not at all is refused. The model moves; the cell the rules took for it stays taken, and
+  the bake's doors read the Portal's `at` once found.json is refreshed.
 
 ### Lift and put (FEAT.80)
 
@@ -260,42 +252,25 @@ shipped hand layer too.
   last rooms of one dissolve it) and join the target, every other room of both standing where it stood (pinned as its
   `local`, as `sadd`/`sremove` pin); each room's place is written in the target, a `local` in a space and a `position`
   in the world, nothing where the target's own layout stands it there anyway, and a size made in the frame it left is
-  made in the target. Into the frame they were lifted from it is a move as `mset`'s. In the editor a drop onto rooms
-  is rough and leaves a Clash (below); refused onto a footprint or a side way's model, onto a taken cell where the ops
-  are strict (a script from the shell), into a group, and for the room a space is entered from put into that space.
+  made in the target. Into the frame they were lifted from it is a move as `mset`'s. Refused onto a footprint or a side
+  way's model, onto a taken cell, into a group, and for the room a space is entered from put into that space.
 - `mput front [SPACE]` puts them down in front of the space's front Portal (the selected space, else the one here), in
   the frame that Portal stands in: beside it on the side its way comes from (toward the room outside, else against the
   way's direction), centred on it, the first place within 8 cells where nothing stands, shifted by whole cells, the
   first lifted room on the storey of the room outside.
-- The panel: Lift and Put down in this frame (`mput`) in Rooms, Put lifted in front (`mput front`) in Spaces.
-- **Put down at the pointer** (Rooms; `PointerDrop`): the next click on the floor puts the lifted rooms down there, the
-  first lifted room's middle under the pointer, snapped to a quarter cell (Ctrl: whole cells), in the frame of the room
-  under the pointer (else the window's), on that room's storey (else the storey lifted at). Until then their outlines
-  follow the pointer: pale where free, amber where the drop stands them on rooms (a Clash: the editor is rough), red
-  where a footprint or a side way's model refuses it. The click runs `mput X Y Z in FRAME`, echoed as typed, and
-  disarms; pressed again, the button disarms; nothing lifted, it is refused.
 
-### Rough moves and clashes (FEAT.78)
+### Clashes (FEAT.78)
 
-A Clash (CONTEXT.md) is two rooms a rough move left standing in the same place: rectangles of one frame, one storey
-and one storey band sharing some area, one of them placed or sized by hand (or written by a step not laid out yet).
-The retired typed editor moved roughly (`GeometryOps.rough`, off everywhere now): `mset`, the steps, `msize`, a drag,
-a corner handle and `mput` could stand a room on another; a space's footprint and a side way's model still refuse
-(`footprint_taken`). A drag's outline is amber where the drop would clash, red where it would be refused. The
-shell's scripts (`tools/geo.gd plan|apply`, `GeometryOps.plan()` outside the editor) are strict, and so are the
-macros, the groups and `mrelax` everywhere (`OpsRooms.place_rects()` is never rough), and the layout's rules: none of
-them makes a clash.
+A Clash (CONTEXT.md) is two rooms left standing in the same place: rectangles of one frame, one storey and one storey
+band sharing some area, one of them placed or sized by hand. The scripts, the macros, the groups, `mrelax` and the
+layout's rules refuse to make one; a layer edited another way can hold one.
 
-- Every clash is found again after each step and layout (`OpsClashes.find()`, reading the steps not laid out yet): a
-  red grid on the floor of both rooms and a floating Squeeze button between them (`ClashMarks`), and the command line
-  says each new one ("Clash N: A and B at x, y, z in FRAME").
-- `mclashes` lists them, numbered; `msqueeze [N]` (and Squeeze) runs `mpack` on the rooms of clash N, or of the one a
-  room selected or looked at is in: the room that stood there first (the one no hand placed, else the larger) keeps
-  its rectangle and the rest share it from west to east, written as `mpack` writes (`origin: macro`). Where another
-  room stands in that rectangle, `mpack` refuses: move a room off by hand instead.
+- `mclashes` lists them, numbered (`OpsClashes.find()`); `msqueeze [N]` runs `mpack` on the rooms of clash N, or of the
+  one a room selected or looked at is in: the room that stood there first (the one no hand placed, else the larger)
+  keeps its rectangle and the rest share it from west to east, written as `mpack` writes (`origin: macro`). Where
+  another room stands in that rectangle, `mpack` refuses: move a room off by hand instead.
 - An Edit pack closes with none (FEAT.76): `tools/geo.gd clashes` lists them and is refused (exit 1) while one stands;
-  on main `tests/hand_edits_hold_smoke.gd` checks the shipped layers have none. Until FEAT.76's runner says when a
-  pack is open, the editor is always rough and these two checks are the guard.
+  on main `tests/hand_edits_hold_smoke.gd` checks the shipped layers have none.
 
 ### Hand positions the map moved
 
@@ -306,7 +281,7 @@ is reported, when:
 3. `room_not_in_frame`: the room is in another frame now;
 4. `moved_by_map`: its frame holds the room, but the layout no longer puts it at `was` (stale, `OpsWhere`).
 
-`RoomPositions.frame_reason()` decides 1-3; `MapOverlay.dead_positions()` adds sizes and a layer's refusals. A
+`RoomPositions.frame_reason()` decides 1-3; `OverlayPositions.dead_positions()` adds sizes and a layer's refusals. A
 position made in a rules' space that a hand's space stands in for is re-pointed (`MapLayout.repointed_positions`).
 `mwhere` lists them, and `mstale move` (shift `at` by now − was), `keep` (write now as was) or `drop` (take the line
 out) answer all or the rooms named; a dead position can only be dropped. Every step that writes a position writes its
@@ -314,15 +289,8 @@ out) answer all or the rooms named; a dead position can only be dropped. Every s
 
 **Lost hand places (FEAT.79).** A position of 1, 2 or 4 is a lost hand place (`OpsWhere.lost()`: off_lines()'s stale and
 dead lines), and one of 3 whose frame is gone. One of 3 whose frame still stands is not: a room put into a space keeps
-where a hand put it in the world, applied again once it is taken out (`kept`, left alone on purpose). While the editor
-edits rooms or spaces:
-- each lost room has an amber outline on its floor and a floating "lost" pin over it (`LostMarks`); a click on the
-  pin selects the room and runs `mwhere`;
-- the panel's header counts them over the whole map ("Lost hand places: N"); a click runs bare `mstale`, which lists
-  them numbered with why, and, where the editor saw it go, the step after which each was lost;
-- after each layout the command line says each newly lost one under the step that lost it ("Lost: ROOM: why, lost
-  after: STEP"; the step is kept in `GeometryOps.lost_after` for the session). The FEAT.76 pack ledger takes this line
-  when its runner is built.
+where a hand put it in the world, applied again once it is taken out (`kept`, left alone on purpose). `mstale` lists
+them numbered with why.
 
 An Edit pack closes with no lost place but the known ones: `tools/geo.gd lost` lists them and is refused (exit 1) while
 one is lost that `data/lost_places_known.json` does not name. That list holds the 368 the shipped layers had when this
@@ -333,36 +301,32 @@ silently) and prints how many on it are answered now, to be taken out.
 ### Heights of the world (FEAT.81)
 
 The world's heights are the bake's (`docs/tasks/archive/height-field/SPEC.md` section 5), so a room of the world's frame is
-raised in words: the editor writes the hand's height statements into `data/overlays/heights_hand.json` (`OpsHeights`),
-which the next bake reads; the room panel's Elevation field stays read-only there and points to these. In a space a
+raised in words: the commands write the hand's height statements into `data/overlays/heights_hand.json` (`OpsHeights`),
+which the next bake reads. In a space a
 room is raised by `mraise` as before; both commands refuse a room of a space (`not_in_frame`).
 
 - `mheight above B [by U]`: the room is higher ground than room B, by at least U units (else the bake's 2.0);
   `mheight level B`: its floor is level with B's; `mheight at U`: its floor is at U, the world's units (kind `at`).
   One statement per room acted on, the next `HS.n`; the same kind for the room (and B) again replaces it. The room's
   storey is kept.
-- `mstorey N`: the room is on storey N (MMapper's is wrong): its `position` on that storey as `msetz` writes it, drawn
-  there now, and a statement `{kind: "storey", rooms: [X], storey: N}` for the bake to sort the land by; a second one
+- `mstorey N`: the room is on storey N (MMapper's is wrong): its `position` on that storey as `msetz` writes it, and a statement `{kind: "storey", rooms: [X], storey: N}` for the bake to sort the land by; a second one
   for the room replaces the first. **The bake does not read kind `storey` yet** (it lists it held false, malformed):
   the bake's owner adds it (`bake/land/story.py` `story_hand()`, a storey reason beside SPEC section 4's).
 - After ` -- ` the words are the statement's `reason`; else the line typed is (`set in the editor: ...`). Each also
   keeps `author` ("the user"), `made` (the date) and `evidence` (the line).
 - `mheight off` takes out the above, level and at statements the room is the first of; bare `mheight` lists the
   statements naming the room, each with what the last bake made of it (held, not held and why) or "needs bake".
-- "Needs bake": a statement whose id `data/world/heights.json` `statements` does not have (no bake has seen it). The
-  Rooms section counts them ("Needs bake: N height statements (HS.40, ...)"). No in-game marker (FEAT.76: one waits
-  until a real pack shows it is needed).
+- "Needs bake": a statement whose id the baked `heights.json` `statements` does not have (no bake has seen it).
 - Each is one step: the file is written at once (not on a save), and an undo writes back the statements as they were
   (the step's diff holds the file's statements before and after: `GeometryOps.write()`). A plan (`geo plan`)
   states them in memory only; `geo apply` writes the file, which its journal does not take back.
 
 ## From the shell: tools/geo.gd
 
-`./run.sh --headless --no-header --script tools/geo.gd -- --map=PATH [--overlay=PATH ...] [--shipped] [--json]
-COMMAND`. It loads the map and the overlay stack as the game does (`GeoTool.load_world()`), so it refuses what the
-game refuses. `--overlay` is repeatable, the last one written; with none, the overlay the explorer last opened, else
-`data/world_overlay.json`; `--shipped` writes `data/overlays/layout_hand.json`. The running explorer takes a write up
-through its file watch.
+`./run.sh --headless --no-header --script tools/geo.gd -- --map=PATH [--overlay=PATH ...] [--json]
+COMMAND`. It loads the map and the overlay stack and lays them out (`GeoTool.load_world()`). `--overlay` is repeatable, the last one written;
+with none, it writes the hand layer, `data/overlays/layout_hand.json`. The game shows a write after
+the next bake.
 
 | Command | What |
 |---|---|
@@ -371,15 +335,14 @@ through its file watch.
 | `plan FILE\|-`, `apply FILE\|- [--area=NAME ...]` | `GeometryOps.plan()` / `apply()` of a script; apply writes atomically with a journal entry |
 | `verify [--area=NAME ...]` | The map report (`tools/edit/map_measures.gd`) |
 | `undo` | Takes the newest journal entry back where the file still is as it left it; a spent entry becomes `.undone` |
-| `rekey [FILE ...] [--dry-run]` | Re-keys overlay files to stable keys; converts schema 2 to 3 (`MapOverlay.convert_v2()`) |
+| `rekey [FILE ...] [--dry-run]` | Re-keys overlay files to stable keys; converts schema 2 to 3 (`OverlayIO.convert_v2()`) |
 | `normalise SPACE [--dry-run]` | `sselect SPACE`, `sdraw group`, with a journal entry |
 | `relax [X0 Y0 X1 Y1] --select=KEYS\|--space=ID\|--area=NAME [...]` | `mselect` and `mrelax` as a script; reports jumps before and after |
 | `render --view=NAME:ROOM:CAMERA[:...] [--out=PATH]` | the capture console (`tools/capture_console.gd`) in a subprocess under `xvfb-run` only; refused without it |
 
 Exit codes: 0 done, 1 refused or failed, 2 usage or load error. Scripts name rooms with their prefix. The journal is
 `user://geo-journal/<unix time>-<n>.json` with the script, the entries before and after, the file written, its
-whole text before and its md5 after. `tools/spaces.gd` and `tools/elevation.gd` print the geo command to use on
-stderr, exit 2 and edit nothing; `tools/rekey_overlay.gd` calls geo's re-keying.
+whole text before and its md5 after.
 
 ## Map-edit requests
 
@@ -401,8 +364,6 @@ task records once per request id and deletes each on the Worker once processed (
   room's rectangle, frame, stale, lost and clashing lines and exits whose rooms do not meet, exit 1 where any is found.
 - `tools/rooms_where.gd --out=FILE [--rooms=...|--box=...|--spaces=...]` writes where rooms stand with the shipped
   layers; `tools/rooms_where_diff.py` compares two runs.
-- `tools/geometry_check.py BEFORE AFTER` compares two census files of `tools/arrow_census.gd` room by room and fails
-  on any change of frame, space, rect, scale or position, or on more arrows.
 
 ## Rules
 
@@ -424,10 +385,10 @@ task records once per request id and deletes each on the Worker once processed (
 | `tests/geometry_ops_smoke.gd` | Every verb and refusal code, plan and apply, no scene | fast |
 | `tests/mapedit_request_smoke.gd`, `tests/test_finds_pull.py`, `tests/test_mapedit_inbox.py` | Request capture; the Worker queue; ticket writing | fast; python_unittests |
 | `tests/editor_move_layout_smoke.gd` | A move laid out again | fast |
-| `tests/editor_smoke.gd` | Origins, `place`/`remove`/`hand`, undo, places, line-per-thing saves, fingerprints, recovery, file watch (parked) | map |
 | `tests/client_verbs_smoke.gd` | No bare client word but `offline-step` and `offline-door`; former m-/s- words go to MUME | fast |
-| `tests/geo_tool_smoke.gd` (`@render`: capture) | The tool in-process; with a map, query and verify | map |
-| `tests/relax_smoke.gd`, `tests/overlay_keys_smoke.gd` | `mrelax`; stable keys and rekey | map |
+| `tests/geo_tool_smoke.gd` (`@render`: capture) | The tool in-process, on a made-up map | fast |
+| `tests/relax_smoke.gd` | `mrelax` | fast |
+| `tests/overlay_keys_smoke.gd` | Stable keys and rekey | parked |
 
 Run them with `tests/run_all.sh NAME ...` or through the quick gate (`docs/current/testing-and-tools.md`).
 

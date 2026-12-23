@@ -123,6 +123,10 @@ def hill_rooms(land):
     return {i for h in land.hills for i in h["members"]}
 
 
+def hill_of(world_dir):
+    return hill_rooms(load(world_dir))
+
+
 def side_forms(land):
     """{room id: "crown" (a summit or the ridge line) | "flank" (any other member)}."""
     out = {}
@@ -324,6 +328,11 @@ def hill_boundaries(land, members=None):
 def face_pairs(land, members=None):
     """Hill boundaries eligible for lift, a steep profile and cliff material."""
     return sorted({(i, j) for i, j, excluded in hill_boundaries(land, members) if not excluded})
+
+
+def side_toward(land, i, j):
+    """The letter of the closed side of room `i` that room `j` lies across (a pair of face_pairs())."""
+    return next(letter for letter, e in land.rows[str(i)]["edges"].items() if e.get("edge") == "face" and str(j) in _targets(e))
 
 
 def faces_beyond(height, land, members=None, face_least=FACE_LEAST, lift_most=FACE_LIFT_MOST):

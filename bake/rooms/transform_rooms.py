@@ -5,7 +5,7 @@ game reads (src/shared/map/baked_rooms.gd).
     python3 -m bake.rooms.transform_rooms --map=SEED --out=FILE [--store=P] [--readings=DIR] [--no-ingest]
 
 Inputs: the map seed, the shipped hand and reading layers (MapOverlay's stack: `entry` pieces are their change queue), the people
-(`people` pieces, bake/people/transform_people.py) and the layout (`layout_room` pieces, bake/layout_rooms/transform_layout_rooms.py). Per edit: a room is
+(`people` pieces, bake/people/transform_people.py) and the layout (`layout_room` and `layout_space` pieces, bake/layout_rooms/transform_layout_rooms.py). Per edit: a room is
 computed again when anything it read changed (its `room_fact_reads` piece lists every room and map cell its rules looked at), when a room
 it leads to or from changed, or when a layer section that is no room's (terrain, regions, areas) changed, or when a part of a keyed table it
 read moved (the pieces list the parts too; transform.moved_parts()); the rest keep their pieces.
@@ -18,7 +18,7 @@ import os
 import sys
 
 from bake.shared import game_file, game_rows, godot_variant
-from bake.room_rules.room_facts.layout import WORLD
+from bake.room_rules.room_facts.layout import SPACE, WORLD
 from bake.inputs import input_view, layout_members
 from bake.inputs.transform import Step, PER_CALL, PART
 from bake.shared.data_sums import parted
@@ -28,12 +28,12 @@ from bake.props import pieces
 NAME = "rooms"
 REACH = PER_CALL
 PROPS = "props_room"
-INPUTS = ("room", "exit", "cell", "entry", "people", "layout_room", PROPS)
+INPUTS = ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", PROPS)
 OUTPUT = "room_fact"
 READS = "room_fact_reads"
 ROW = "room_encoded"
 INDEXES = {READS: iter}
-LAYOUT = "layout_room"
+LAYOUT, LAYOUT_SPACE = "layout_room", "layout_space"
 SCHEMA = 1
 RUN = {"map": None, "out": None}
 
@@ -51,6 +51,7 @@ reads_piece = input_view.reads_non_fact
 
 def wakes(changed, tx, got):
     from bake.room_rules.room_facts.catalogue import Catalogue
+    from bake.room_rules.room_facts.reads import room_token
     catalogue = got.notes[NAME] = Catalogue.read(RUN["map"])
     keys = catalogue.ids
     tx.refresh_index(LAYOUT, layout_members.tokens)
@@ -64,15 +65,18 @@ def wakes(changed, tx, got):
         if kind == PART:
             tokens.add(key)
             continue
+        if kind == LAYOUT_SPACE:
+            tokens.add(room_token(SPACE, key))
+            continue
         if kind == "entry":
             entry_rooms, _space = input_view.entry_targets(tx, key, catalogue)
             if entry_rooms is None:
-                return set(keys)
+                return None
             rooms.update(entry_rooms)
             tokens.update(entry_rooms)
             continue
         if kind == LAYOUT and key == "meta":
-            return set(keys)
+            return None
         rooms.add(key)
         tokens.add(key)
     by_key = catalogue.ids
@@ -98,11 +102,11 @@ def world_of(tx, got, project=None, local=False):
     ids = catalogue.ids
     if local:
         from bake.room_rules.room_facts.stored_layout import StoredLayout
-        layout = StoredLayout(tx, catalogue, tx.get(LAYOUT, "meta") or {})
+        layout = StoredLayout(tx, catalogue, tx.get(LAYOUT, "meta") or {}, tx.all(LAYOUT_SPACE))
     else:
         views = tx.all(LAYOUT)
         meta = views.pop("meta", {}) or {}
-        layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
+        layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)), tx.all(LAYOUT_SPACE))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
     world = World(catalogue, Overlay.load(catalogue, got.project if project is None else project, props=pieces.rooms_of(tx)), people, layout)
     world.prepare()
@@ -111,13 +115,14 @@ def world_of(tx, got, project=None, local=False):
 
 def one(world, rid):
     from bake.room_rules.room_facts import facts, reads
+    from bake.room_rules.room_facts.reads import room_token
     reads.begin()
     try:
         record = facts.room_of(world, rid)
     finally:
         found = reads.end()
     keys = world.catalogue.keys
-    return record, sorted(keys.get(t, t) for t in found if t in keys or t.startswith("cell:") or parted(t))
+    return record, sorted(keys.get(t, t) for t in found if t in keys or t.startswith(("cell:", room_token(SPACE, ""))) or parted(t))
 
 
 def compute(calls, tx, got):

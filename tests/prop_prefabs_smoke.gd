@@ -5,12 +5,14 @@ extends "res://tests/test_support.gd"
 func run() -> void:
 	check_kinds()
 	check_warnings()
+	check_signs_shared()
+	check_named_models()
 	check_glows()
 	PropPrefabs.choose(false)
 	end_test(0)
 
 func check_kinds() -> void:
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var tried: int = 0
 	var whole: int = 0
 	for name: String in kinds:
@@ -58,7 +60,7 @@ func check_warnings() -> void:
 	var made: int = held.size()
 	var signs: Array[Node3D] = []
 	for i: int in range(6):
-		signs.append(SignKit.warning_sign(SignKit.DAMAGE, i))
+		signs.append(RoomExits.warning(SignKit.DAMAGE, i))
 	check(held.size() == made + 1, "six warnings of a kind are one prefab: %d" % (held.size() - made))
 	check(shares(signs[0].get_child(0), signs[5].get_child(0)), "and share its meshes")
 	check(not signs[0].get_child(0).transform.is_equal_approx(signs[5].get_child(0).transform), "each still leans its own way")
@@ -66,15 +68,128 @@ func check_warnings() -> void:
 		sign.free()
 	for kind: String in SignKit.WARNINGS:
 		PropPrefabs.choose(false)
-		var plain := SignKit.warning_sign(kind, kind.hash())
+		var plain := RoomExits.warning(kind, kind.hash())
 		PropPrefabs.choose(true)
-		var prepared := SignKit.warning_sign(kind, kind.hash())
+		var prepared := RoomExits.warning(kind, kind.hash())
 		check(triangles(plain) > 0 and triangles(prepared) == triangles(plain), "%s preserves warning geometry" % kind)
 		check(within(extent(prepared), extent(plain)), "%s keeps warning bounds" % kind)
 		check(looks(prepared) == looks(plain), "%s keeps warning materials" % kind)
 		check(prepared.get_child(0).transform.is_equal_approx(plain.get_child(0).transform), "%s keeps warning placement" % kind)
 		plain.free()
 		prepared.free()
+
+func trade_sign(emblem: String) -> Node3D:
+	var group := Node3D.new()
+	MapProps.place(group, TypedRead.dict_of(PropNames.kind_row("sign_trade")), emblem, {"position": Vector3.ZERO, "yaw": 0.0}, null)
+	return group
+
+func check_signs_shared() -> void:
+	PropPrefabs.choose(true)
+	var held: PropPrefabs = PropPrefabs.held()
+	var makers: Dictionary[String, Callable] = {}
+	for kind: String in SignKit.WARNINGS:
+		makers["warning " + kind] = RoomExits.warning.bind(kind, kind.hash())
+	for emblem: String in SignKit.EMBLEMS:
+		makers["trade sign " + emblem] = trade_sign.bind(emblem)
+	for label: String in makers:
+		var first: Node3D = makers[label].call()
+		var laid: int = held.laid
+		var second: Node3D = makers[label].call()
+		check(held.laid == laid + 1 and shares(first, second), "a second %s is laid from the first, not built" % label)
+		first.free()
+		second.free()
+	var ahead := PropsAhead.new()
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room({"room_id": "1", "server_id": "", "name": "Room", "attributes": {}, "map_position_enu": [0, 0, 0],
+		"fields": {"terrain": ["FIELD"]}, "exits": {}})
+	held = PropPrefabs.new()
+	held.enabled = 1
+	MaterialLibrary.hold(PropPrefabs.HELD, held)
+	ahead.plan(catalogue, MapOverlay.new())
+	ahead.prepare_some(-1)
+	var late: int = held.made_late
+	for kind: String in SignKit.WARNINGS:
+		for seed: int in range(20):
+			RoomExits.warning(kind, seed).free()
+	check(held.made_late == late, "every warning is made ahead, none in play: %d late" % (held.made_late - late))
+	var bare := RoomObjectView.new()
+	PropPrefabs.build(bare, "crystals", "")
+	var given := RoomObjectView.new()
+	given.model = BoxMesh.new()
+	PropPrefabs.build(given, "crystals", "")
+	check(drawn(bare).is_empty() and not drawn(given).is_empty(), "a prop made without its model does not stand for one with it")
+	bare.free()
+	given.free()
+
+func prop_of(spec: Dictionary, look: String) -> Node3D:
+	var group := Node3D.new()
+	MapProps.place(group, spec, look, {"position": Vector3.ZERO, "yaw": 0.0}, null)
+	return group
+
+func piece_model(spec: Dictionary) -> String:
+	for piece: Dictionary in TypedRead.arr_of(spec.get("pieces", [])):
+		if piece.has("procedural") and piece.has("model"):
+			return str(piece["model"])
+	return ""
+
+func check_named_models() -> void:
+	if not NatureKit.available():
+		return
+	var kinds: Dictionary = PropNames.kind_rows()
+	var names: Array[String] = []
+	var own_models: int = 0
+	for kind: String in kinds:
+		var spec: Dictionary = kinds[kind]
+		if piece_model(spec).is_empty():
+			continue
+		names.append(kind)
+		var appearances: Dictionary = TypedRead.dict_of(spec.get("appearances", {}))
+		for look: String in appearances:
+			names.append("%s:%s" % [kind, look])
+			own_models += int(TypedRead.dict_of(appearances[look]).has("model"))
+	check(names.size() > own_models and own_models > 0, "some props name a model, and some of their looks one of their own: %d, %d" % [names.size(), own_models])
+	var held := PropPrefabs.new()
+	held.enabled = 1
+	MaterialLibrary.hold(PropPrefabs.HELD, held)
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room({"room_id": "1", "server_id": "", "name": "Room", "attributes": {}, "map_position_enu": [0, 0, 0],
+		"fields": {"terrain": ["FIELD"]}, "exits": {}})
+	var overlay := MapOverlay.new()
+	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, _id: String) -> Dictionary:
+		return {"props": names}
+	var ahead := PropsAhead.new()
+	ahead.plan(catalogue, overlay)
+	check(ahead.prepare_some(-1), "the props with a named model are prepared")
+	for name: String in names:
+		var spec: Dictionary = kinds[PropNames.kind_of(name)]
+		var look: String = PropNames.appearance_of(name)
+		var late: int = held.made_late
+		PropPrefabs.choose(true)
+		var prepared: Node3D = prop_of(spec, look)
+		check(held.made_late == late, "%s with its model is made ahead, not in play" % name)
+		PropPrefabs.choose(false)
+		var plain: Node3D = prop_of(spec, look)
+		check(triangles(plain) > 0 and triangles(prepared) == triangles(plain), "%s made ahead has its own model's triangles: %d, %d built" % [name, triangles(prepared), triangles(plain)])
+		check(same_box(point_box(prepared), point_box(plain)), "%s made ahead has its own model's shape: %s, %s built" % [name, point_box(prepared), point_box(plain)])
+		prepared.free()
+		plain.free()
+
+func point_box(view: Node3D) -> AABB:
+	var whole := AABB()
+	var first: bool = true
+	for piece: MeshInstance3D in drawn(view):
+		if piece.mesh == null:
+			continue
+		var place: Transform3D = NatureMeshes.relative_transform(piece, view)
+		for surface: int in piece.mesh.get_surface_count():
+			var points: PackedVector3Array = place * (GpuReadback.arrays(piece.mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+			for point: Vector3 in points:
+				whole = AABB(point, Vector3.ZERO) if first else whole.expand(point)
+				first = false
+	return whole
+
+func same_box(a: AABB, b: AABB) -> bool:
+	return a.position.distance_to(b.position) < 0.01 and a.end.distance_to(b.end) < 0.01
 
 func check_glows() -> void:
 	var fires: Array[FireView] = [FireView.new(), FireView.new()]

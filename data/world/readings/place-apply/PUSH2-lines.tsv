@@ -711,7 +711,7 @@ hall-of-celebration-11017434	patch:mume:11017434	P1	masonry	mume:16070344	Well-h
 hall-of-celebration-11017434	patch:mume:11017434	P1	masonry	mume:413728	Dank Passageway	natural	hewn	implied	The tunnel ends abruptly here,		take		applied over a doubt: the Dank Passageways' smooth shiny obsidian-like rock may be natural, hewn or laid; drawn hewn, and Eerie Intersection's walls (only a mural is named) are hewn by context alone.
 hall-of-celebration-11017434	patch:mume:11017434	P1	masonry	mume:7747752	Dank Passageway	natural	hewn	implied	condensing on the walls, this tunnel is		take		applied over a doubt: the Dank Passageways' smooth shiny obsidian-like rock may be natural, hewn or laid; drawn hewn, and Eerie Intersection's walls (only a mural is named) are hewn by context alone.
 hall-of-heroes-5213486	tower:mume:5213486	P1	masonry	mm:17810	The Quarters of Mathias	worked	hewn	implied	Carved from the dense limestone prevalent	over_materials	take		
-hall-of-heroes-5213486	tower:mume:5213486	P1	masonry	mm:17814	Shigalanka's Barracks	worked	hewn	implied	Carved from dense igneous bedrock	over_materials	take		
+hall-of-heroes-5213486	tower:mume:5213486	P1	masonry	mm:17814	Shigalanka's Barracks	worked	hewn	implied	Carved from dense igneous bedrock	over_materials	no		a hand line states its masonry (hewn)
 hall-of-heroes-5213486	tower:mume:5213486	P1	masonry	mm:18913	Slidar's Barracks	worked	hewn	implied	veins of precious ores can be seen	over_materials	take		
 hall-of-heroes-5213486	tower:mume:5213486	P1	masonry	mm:17812	Hall of Heroes	worked	hewn	implied	the walls are solid granite	over_materials	take		
 hidden-burrow-12548235	cave:mume:12548235	P1	masonry	mume:7719495	Hidden Burrow	natural	hewn	stated	Several cracks inhibit the earth above,		take		applied over a doubt: The Hidden Burrow is earth dug out and enlarged but braced with wooden support beams; it is written hewn, and the drawing may add timber props.
@@ -765,44 +765,44 @@ old-mine-tunnel-8251808	cave:mume:8251808	P1	masonry	mume:6058954	Rich Mine	natu
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mm:13365	Coruscate Hall	worked	hewn	stated	the same curved ceiling that arches above	over_materials	take		
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mm:13363	Gemstone Works	worked	hewn	implied	this workshop might lead one	over_materials	take		
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mm:13366	Glass Works	worked	hewn	implied	line the ceiling of this intricate workshop	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:10247342	Inner Aperture	worked	hewn	implied	Along the carved granite walls	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:10279481	Arch of the Jewelsmiths	worked	hewn	stated	ceiling out of the solid granite bluff	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:10377954	Captured Geyser	worked	hewn	stated	into the domed granite ceiling	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:10420886	Threshold to the House of Mirdain	worked	hewn	stated	sweeps down gently northward to the hall below	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:11696219	Court of the Mirdain	worked	hewn	stated	along the granite ceiling	over_materials	take		
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:10247342	Inner Aperture	worked	hewn	implied	Along the carved granite walls	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:10279481	Arch of the Jewelsmiths	worked	hewn	stated	ceiling out of the solid granite bluff	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:10377954	Captured Geyser	worked	hewn	stated	into the domed granite ceiling	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:10420886	Threshold to the House of Mirdain	worked	hewn	stated	sweeps down gently northward to the hall below	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:11696219	Court of the Mirdain	worked	hewn	stated	along the granite ceiling	over_materials	no		a hand line states its masonry (worked)
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:11750858	Cylindrical Stairwell	worked	hewn	implied	firmly planted in the granite flooring	over_materials	take		
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:12116193	Artisan Works	worked	hewn	stated	This spacious, carved granite workshop	over_materials	take		
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:12169501	Metal Works	worked	hewn	stated	this hollowed out workshop	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:12896423	In the Presence of the Eldar	worked	hewn	implied	Along the smooth granite wall to the south	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:13057693	An Ornate Archway	worked	hewn	stated	This hall with its high ceiling	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:13629697	Inside an Engraved Vault	worked	hewn	implied	protrude from the north and east walls	over_materials	take		
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:12896423	In the Presence of the Eldar	worked	hewn	implied	Along the smooth granite wall to the south	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:13057693	An Ornate Archway	worked	hewn	stated	This hall with its high ceiling	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:13629697	Inside an Engraved Vault	worked	hewn	implied	protrude from the north and east walls	over_materials	no		a hand line states its masonry (worked)
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:13655772	Fluvial Aqueduct	worked	hewn	implied	The granite channel walls are nicked	over_materials	take		
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:14270787	Coruscate Hall	worked	hewn	implied	A doorway carved out of the eastern wall	over_materials	take		
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:14400635	Burnished Banister	worked	hewn	implied	this dimly lit corridor	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:15194416	Top of the Serpentine Stairs	worked	hewn	implied	entirely contained in a five-foot wide cylindrical space	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:15578917	Master Repository	worked	hewn	implied	the granite walls that form this room	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:15912542	Concealed Precipice	worked	hewn	stated	a small crack in the dome above	over_materials	take		
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:15194416	Top of the Serpentine Stairs	worked	hewn	implied	entirely contained in a five-foot wide cylindrical space	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:15578917	Master Repository	worked	hewn	implied	the granite walls that form this room	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:15912542	Concealed Precipice	worked	hewn	stated	a small crack in the dome above	over_materials	no		a hand line states its masonry (worked)
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:16215868	Regal Repository	worked	hewn	implied	Carved rectangular holes in the granite walls	over_materials	take		
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:16388816	Candescence Hall	worked	hewn	stated	The ceiling curves upward to an arch	over_materials	take		
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:1673666	Along a Resplendent Corridor	worked	hewn	stated	this far underground	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:2958962	In the Presence of the Valar	worked	hewn	implied	four along the southern wall	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:304110	Before the Silvery Doors	worked	hewn	implied	an arched frame in the western wall	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:3515415	Ledge along a Water Wall	worked	hewn	stated	hitting the domed ceiling above	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:4013899	Hall of the Mirdain	worked	hewn	stated	the grand underground hall	over_materials	take		
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:2958962	In the Presence of the Valar	worked	hewn	implied	four along the southern wall	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:304110	Before the Silvery Doors	worked	hewn	implied	an arched frame in the western wall	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:3515415	Ledge along a Water Wall	worked	hewn	stated	hitting the domed ceiling above	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:4013899	Hall of the Mirdain	worked	hewn	stated	the grand underground hall	over_materials	no		a hand line states its masonry (worked)
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:4583646	Deluged Chute	worked	hewn	stated	There is no air above		take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:4986799	Ledge along a Water Wall	worked	hewn	stated	crashes into the domed roof above	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:5145514	Concourse Amidst the Spray	worked	hewn	stated	hits the domed ceiling above	over_materials	take		
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:4986799	Ledge along a Water Wall	worked	hewn	stated	crashes into the domed roof above	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:5145514	Concourse Amidst the Spray	worked	hewn	stated	hits the domed ceiling above	over_materials	no		a hand line states its masonry (worked)
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:5400703	Candescence Hall Steps	worked	hewn	implied	granite steps that lead into the channel	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:5816697	A Carved Corner	worked	hewn	implied	the sharp edge of two walls meeting	over_materials	take		
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:5816697	A Carved Corner	worked	hewn	implied	the sharp edge of two walls meeting	over_materials	no		a hand line states its masonry (worked)
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:5855973	Coruscate Hall Steps	worked	hewn	implied	from this hall down into the water	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:613069	Before the Bronze Doors	worked	hewn	implied	the large columns that run the course	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:6521529	A Carved Corner	worked	hewn	implied	this partial granite column fills the gap	over_materials	take		
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:613069	Before the Bronze Doors	worked	hewn	implied	the large columns that run the course	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:6521529	A Carved Corner	worked	hewn	implied	this partial granite column fills the gap	over_materials	no		a hand line states its masonry (worked)
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:6709027	Stately Concourse	worked	hewn	stated	common to places deep underground	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:6769187	The East Hall	worked	hewn	implied	the stone picture frames carved into the walls	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:7233083	Councillors Chamber	worked	hewn	implied	line up perfectly with this chambers walls	over_materials	take		
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:6769187	The East Hall	worked	hewn	implied	the stone picture frames carved into the walls	over_materials	no		a hand line states its masonry (worked)
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:7233083	Councillors Chamber	worked	hewn	implied	line up perfectly with this chambers walls	over_materials	no		a hand line states its masonry (worked)
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:8225524	Pool of Light	worked	hewn	stated	Carved out of the granite and polished smooth	over_materials	take		
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:8626052	Fluvial Aqueduct	worked	hewn	implied	rushing through this elven-made conduit	over_materials	take		
-ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:9068073	Inside a Circular Antechamber	worked	hewn	stated	high domed ceiling carved out of the bluff	over_materials	take		
+ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:9068073	Inside a Circular Antechamber	worked	hewn	stated	high domed ceiling carved out of the bluff	over_materials	no		a hand line states its masonry (worked)
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:9101009	The Enchanted Forge	worked	hewn	stated	Carved out of the granite rock	over_materials	take		
 ost-in-edhil-648794	patch:mume:648794	P1	masonry	mume:995650	Candescence Hall	worked	hewn	stated	far below the great elven city	over_materials	take		
 outpost-under-the-hills-15186114	cave:mume:15186114	P1	masonry	mume:9070246	Sleeping Quarters	natural	hewn	implied	This small, rough-walled chamber		take		applied over a doubt: The sleeping quarters' 'rough-walled chamber' does not say natural or hewn; hewn is taken from the outpost round it, so a second look may call it natural.
@@ -831,9 +831,9 @@ sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:16402488	Vast Caver
 sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:201242	Large Corridor	natural	hewn	stated	The large tunnel here slopes up to the east		take		
 sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:3071024	Mineshaft	natural	hewn	stated	it was hewn by picks from the hard grey stone		take		
 sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:3437136	Sloping Corridor	worked	hewn	stated	the corridor delves its way into the mountain	over_materials	take		
-sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:4293754	Grand Entranceway	worked	hewn	stated	the arched ceiling rises high above	over_materials	take		
+sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:4293754	Grand Entranceway	worked	hewn	stated	the arched ceiling rises high above	over_materials	no		a hand line states its masonry (worked)
 sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:5374711	Handsome Cavern	worked	hewn	stated	has been carved and polished with such skill	over_materials	take		
-sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:5905677	Large Corridor	worked	hewn	implied	Ruined statues of Dwarven-lords line the walls	over_materials	take		
+sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:5905677	Large Corridor	worked	hewn	implied	Ruined statues of Dwarven-lords line the walls	over_materials	no		a hand line states its masonry (worked)
 sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:6341363	Vast Cavern	natural	hewn	stated	encased here with you, deep below the earth		take		
 sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:7650017	Sloping Corridor	natural	hewn	stated	the tunnel opens into an enormous cavern		take		
 sloping-corridor-11747211	cave:mume:11747211	P1	masonry	mume:9084288	Handsome Cavern	natural	hewn	stated	A large domed chamber stretches off		take		

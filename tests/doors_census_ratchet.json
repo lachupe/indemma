@@ -15,9 +15,9 @@
  },
  "band": {
   "d_soft_closed": [
-   3000,
+   2000,
    10000
   ]
  },
- "band_what": "The user, 2026-11-15: no near-exact ceiling; a wide band that only catches a broken bake (a side builder gone or doubled). Outside the band fails; inside it the counts are reported only. The user, 2026-11-17 (FIX.546, the mounds gone): \"Yes, lower to 4,000\" (d_soft_closed's floor 5000 -> 4000). The user, 2026-11-30 (caves/b5-close-all, package s1130j): \"Yes, 3,000\" (d_soft_closed's floor 4000 -> 3000): main 4179 -> s1130j 3971, about 200 soft-only sides got real closers (rock, stone, blocks; 16 a laid mouth's footprint) when B5 step 5 closed the sides at their causes; no side went open (d_open_no_exit 6 -> 6)."
+ "band_what": "The user, 2026-11-15: no near-exact ceiling; a wide band that only catches a broken bake (a side builder gone or doubled). Outside the band fails; inside it the counts are reported only. The user, 2026-11-17 (FIX.546, the mounds gone): \"Yes, lower to 4,000\" (d_soft_closed's floor 5000 -> 4000). The user, 2026-11-30 (caves/b5-close-all, package s1130j): \"Yes, 3,000\" (d_soft_closed's floor 4000 -> 3000): main 4179 -> s1130j 3971, about 200 soft-only sides got real closers (rock, stone, blocks; 16 a laid mouth's footprint) when B5 step 5 closed the sides at their causes; no side went open (d_open_no_exit 6 -> 6). The user, 2026-12-22 (FIX.375, closed sides at eye height): \"Yes, 2,000\" (d_soft_closed's floor 3000 -> 2000): bake1300 3881 -> about 2402, measured on the stage's pieces, as low courses now stand at eye height."
 }

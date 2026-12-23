@@ -11,14 +11,18 @@ smoke takes its words from the smoke's header, a smoke with a header and no line
 smoke whose file is gone is dropped.
 
     tools/tiers.py --check     exit 1 when a smoke has no header, a header and a line disagree, or tiers.txt is not
-                               what --write would produce
+                               what --write would produce, or a `map` smoke opens no real map
     tools/tiers.py --write     regenerate tests/tiers.txt from the headers
+    tools/tiers.py --write --tracked
+                               the same from the smokes the index holds and their indexed headers (a landing; a file
+                               that only lies in the folder is left out)
     tools/tiers.py --migrate   one time: put a header on each smoke that has none, from its tiers.txt line (a smoke
                                with no line is `map`)
 """
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -28,10 +32,16 @@ TIERS = TESTS / "tiers.txt"
 HEADER = re.compile(r"^# tier:[ \t]*(.*?)\s*$")
 
 
-def header_words(path: Path) -> list[str] | None:
-    """The words of the `# tier:` line on a smoke's first line, or None."""
+def header_words(path: Path, tracked: bool = False) -> list[str] | None:
+    """The words of the `# tier:` line on a smoke's first line, or None; tracked reads the file as the index holds it."""
     try:
-        first = path.read_text(encoding="utf-8").split("\n", 1)[0]
+        if tracked:
+            done = subprocess.run(["git", "-C", str(ROOT), "show", ":" + path.relative_to(ROOT).as_posix()], capture_output=True, text=True)
+            if done.returncode != 0:
+                return None
+            first = done.stdout.split("\n", 1)[0]
+        else:
+            first = path.read_text(encoding="utf-8").split("\n", 1)[0]
     except OSError:
         return None
     match = HEADER.match(first)
@@ -56,8 +66,38 @@ def world_problems(tests: Path = TESTS) -> list[str]:
     return problems
 
 
-def smokes(tests: Path = TESTS) -> list[str]:
-    return sorted(p.stem for p in tests.glob("*_smoke.gd"))
+MAP_READ = re.compile(r"\bload_real_map\b|\breal_map_path\b|\bopen_baked_map\b|\bopen_baked_parts\b|\bMapSource\b|\bReadonlyWorld\b|\bBakeFolder\b|\bMapBake\b|\bHeadlessWorld\b|"
+                      r"world\.tscn|--map=|--release|data/world/")
+HELPER = re.compile(r"res://tests/(\w+\.gd)")
+
+
+def reads_the_map(name: str, tests: Path = TESTS) -> bool:
+    waits, seen = [f"{name}.gd"], {"test_support.gd"}
+    while waits:
+        script = waits.pop()
+        if script in seen or not (tests / script).is_file():
+            continue
+        seen.add(script)
+        source = (tests / script).read_text(encoding="utf-8")
+        if MAP_READ.search(source):
+            return True
+        waits.extend(HELPER.findall(source))
+    return False
+
+
+def idle_map_problems(declared: dict[str, list[str]], tests: Path = TESTS) -> list[str]:
+    return [f"tests/{name}.gd: tier `map`, but it opens no real map and no baked file: tier `fast`"
+            for name, words in declared.items() if words[:1] == ["map"] and not reads_the_map(name, tests)]
+
+
+def smokes(tests: Path = TESTS, tracked: bool = False) -> list[str]:
+    """The smokes in the folder; tracked: the smokes the index holds, whatever lies in the folder (a landing lists what
+    its commit has: a file only on disk is not listed, one deleted in the index is dropped, one missing on disk stays)."""
+    if not tracked:
+        return sorted(p.stem for p in tests.glob("*_smoke.gd"))
+    folder = tests.relative_to(ROOT).as_posix()
+    done = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", f"{folder}/*_smoke.gd"], capture_output=True, text=True, check=True)
+    return sorted(Path(line).stem for line in done.stdout.split("\n") if line and Path(line).parent.as_posix() == folder)
 
 
 def generate(tiers_text: str, declared: dict[str, list[str]]) -> str:
@@ -87,11 +127,11 @@ def generate(tiers_text: str, declared: dict[str, list[str]]) -> str:
     return "\n".join(out)
 
 
-def declarations(tests: Path = TESTS) -> tuple[dict[str, list[str]], list[str]]:
+def declarations(tests: Path = TESTS, tracked: bool = False) -> tuple[dict[str, list[str]], list[str]]:
     declared: dict[str, list[str]] = {}
     missing: list[str] = []
-    for name in smokes(tests):
-        words = header_words(tests / f"{name}.gd")
+    for name in smokes(tests, tracked):
+        words = header_words(tests / f"{name}.gd", tracked)
         if words:
             declared[name] = words
         else:
@@ -131,6 +171,7 @@ def check(tests: Path = TESTS) -> list[str]:
         if name not in declared and name != "python_unittests" and (tests / f"{name}.gd").is_file():
             problems.append(f"{name}: tests/tiers.txt lists it, its file has no header")
     problems.extend(world_problems(tests))
+    problems.extend(idle_map_problems(declared, tests))
     if not problems and generate(current, declared) != current:
         problems.append("tests/tiers.txt differs from its generation (run tools/tiers.py --write)")
     return problems
@@ -156,8 +197,11 @@ def main(argv: list[str]) -> int:
     if "--migrate" in argv:
         print(f"{migrate()} smokes got a header")
         return 0
+    if "--tracked" in argv and "--write" not in argv:
+        print("tiers: --tracked goes with --write", file=sys.stderr)
+        return 2
     if "--write" in argv:
-        declared, missing = declarations()
+        declared, missing = declarations(tracked="--tracked" in argv)
         if missing:
             print("no header:", ", ".join(missing), file=sys.stderr)
             return 1

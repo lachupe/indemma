@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
+from pathlib import Path
 
 from bake.inputs import folk
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
@@ -32,7 +34,6 @@ class Measures:
     wall_depth: Fraction
     skin: Fraction
     corner: Fraction
-    proud: Fraction
     column: Fraction
     floor_depth: Fraction
     ridge: Fraction
@@ -51,24 +52,31 @@ class Measures:
     jetty: tuple[Fraction, Fraction] | None = None
     joist: tuple[Fraction, Fraction, Fraction] = (q(1), q("0.25"), q("0.2"))
     bracket: tuple[Fraction, Fraction] = (q(4), q("0.2"))
+    between: Fraction | None = None
+
+    @property
+    def proud(self) -> Fraction:
+        return max(q(0), self.corner - self.wall_depth)
 
     @property
     def surround_gap(self) -> Fraction:
-        return self.corner
+        return self.between or self.corner
 
 
-TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q("0.3"), column=q("1.3"),
+TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), column=q("1.3"),
                         floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
                         lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
                                                               owner="roof.numbers"), trim=q("0.3"), face=q("0.4"),
-                        jetty=(q("0.3"), q("0.6")))
-DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None, jetty=None)
+                        jetty=(q("0.3"), q("0.6")), between=q("0.5"))
+DWARVEN_HALL = replace(TIMBER_HOUSE, between=None, corner=TIMBER_HOUSE.wall_depth, trim=None, face=None, jetty=None)
 CASTLE_WALL = replace(DWARVEN_HALL)
-NARROW_HOUSE = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
+NARROW_HOUSE = replace(TIMBER_HOUSE, between=None, corner=TIMBER_HOUSE.wall_depth, column=TIMBER_HOUSE.wall_depth,
                        plot=(q(5), q(8)), trim=q("0.3"), face=q("0.3"))
+COUNTRY_HOUSE = replace(NARROW_HOUSE, plot=None, corner=q("0.8"), column=q("0.8"), between=q("0.3"))
 DEFAULT_FAMILY = "timber_house"
 NARROW_FAMILY = "narrow_house"
+COUNTRY_FAMILY = "country_house"
 JETTY_WORDS = ("none", "small", "large")
 
 
@@ -93,6 +101,7 @@ COVERINGS: dict[str, Covering] = {
     "thatch": Covering("thatch", (50.0, 60.0), q("0.45"), (q("0.6"), q("0.9")), "thatch", q("0.75"), 52.0),
     "shingle": Covering("shingle", (20.0, 62.0), q("0.3"), (q("0.5"), q("0.8")), "shingle", q("0.8"), 50.0),
     "slate": Covering("slate", (15.0, 50.0), q("0.3"), (q("0.3"), q("0.8")), "slate", q("0.55"), 50.0),
+    "tile": Covering("tile", (38.0, 60.0), q("0.3"), (q("0.3"), q("0.8")), "tile", q("0.55"), 50.0),
     "slab": Covering("slab", (0.0, 3.0), q("0.3"), (q(0), q(0)), "stone", q(0), 1.5),
 }
 ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (38.0, 62.0), "low": (15.0, 25.0), "mono": (18.0, 45.0),
@@ -101,6 +110,7 @@ FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 22.0, "flat"
 DEFAULT_COVERING = "shingle"
 WALK_PITCH = 25.0
 ROOF_PARAPET = STOREY / 4
+PARAPET_BACK = q("0.01")
 ROOF_ENDS = ("gable", "half", "hip")
 HALF_HIP_KNEE = 0.6
 SOFFIT_BOARD = q("0.05")
@@ -109,8 +119,8 @@ FACE_PATTERNS = (
     "close_stud", "square_grid", "kopfband", "fussband", "strebe", "wilder_mann",
     "andreaskreuz_sill", "raute", "k_brace", "baluster_sill", "herringbone", "double_rail",
 )
-INFILLS = ("", "plaster", "plank", "clay", "mud_brick", "red_brick", "stone")
-INFILL_MATERIALS = ("plaster", "plank", "clay", "mud_brick", "red_brick")
+INFILLS = ("", "plaster", "plank", "clay", "mud_brick", "red_brick", "stone", "earth")
+INFILL_MATERIALS = ("plaster", "plank", "clay", "mud_brick", "red_brick", "earth")
 WINDOW_STYLES = ("", "plain", "shuttered", "multipane", "boarded", "bay")
 PAINTS: dict[str, str] = {
     "cream": "e8dfcc", "pale_blue": "9ab4c8", "bright_blue": "4a78a8", "yellow": "d8b84c",
@@ -118,8 +128,8 @@ PAINTS: dict[str, str] = {
     "grime": "4e4842", "weathered": "7c7264", "white": "e8e4da", "dark_timber": "32241a",
     "terracotta": "a85640", "warm_grey": "8a857c", "sage": "8c9e7e", "warm_cream": "dfd2b8",
 }
+PAINTS.update(json.loads((Path(__file__).resolve().parents[2] / "data" / "house_kit" / "bree_looks.json").read_text(encoding="utf-8"))["paints"])
 FACE_RELIEF = 0.04
-FACE_BEAM = 0.16
 
 
 def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
@@ -143,13 +153,21 @@ def wears(family: str, form: str, covering: str, ends: str) -> bool:
 
 
 MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE, "dwarven": DWARVEN_HALL, "castle": CASTLE_WALL,
-                                  NARROW_FAMILY: NARROW_HOUSE}
+                                  NARROW_FAMILY: NARROW_HOUSE, COUNTRY_FAMILY: COUNTRY_HOUSE}
 SHARED = TIMBER_HOUSE
-WALL_DEPTH, SKIN, FLOOR_DEPTH = SHARED.wall_depth, SHARED.skin, SHARED.floor_depth
+SKIN, FLOOR_DEPTH = SHARED.skin, SHARED.floor_depth
 RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = (SHARED.ridge, SHARED.leaf, SHARED.course, SHARED.riser, SHARED.tread,
                                                          SHARED.plinth, SHARED.header)
 LEAN_MIN_PITCH = SHARED.lean_min_pitch
 ROOF_STAND_IN = SHARED.roof
+RIDGE_CAP = (q("0.3"), q("0.06"))
+STRAW_BLOCK = 2.4
+STRAW_REACH = 0.62
+STRAW_SCALLOP = ((0.0, 0.0), (0.2, 0.22), (0.5, 0.3), (0.8, 0.22), (1.0, 0.0))
+STRAW_LIFT = 0.12
+SPAR = 0.045
+SPAR_LINES = (0.24, 0.52)
+STRAW_LIP = ((-0.01, 0.06), (-0.02, -0.05), (-0.09, -0.12), (-0.2, -0.1), (-0.5, 0.45))
 
 
 @dataclass(frozen=True)
@@ -205,6 +223,15 @@ NARROW_PARTS = tuple(p for p in TIMBER_PARTS if p.family in ("bay", "infill", "p
     Part("post_slim_tee", "frame", NARROW_HOUSE.corner),
     Part("post_slim_cross", "frame", NARROW_HOUSE.column),
 )
+COUNTRY_PARTS = tuple(p for p in TIMBER_PARTS if p.family in ("bay", "infill", "passage")) + (
+    Part("window_country", "aperture", q("2.0"), opening=Opening(q("1.2"), q("1.3"), q("2.7")), projection=(q("0.1"), q(0))),
+    Part("door_country", "aperture", q("2.4"), opening=Opening(q("1.5"), q(0), q("2.7")), projection=(q("0.1"), q(0))),
+    Part("gate_country", "aperture", q("4.0"), opening=Opening(q("2.9"), q(0), q("3.3")), projection=(q("0.1"), q(0))),
+    Part("post_country_outside", "frame", COUNTRY_HOUSE.corner),
+    Part("post_country_inside", "frame", COUNTRY_HOUSE.corner),
+    Part("post_country_tee", "frame", COUNTRY_HOUSE.corner),
+    Part("post_country_cross", "frame", COUNTRY_HOUSE.column),
+)
 DWARVEN_PARTS = (
     Part("ashlar", "bay", q(4)),
     Part("ashlar_half", "bay", q(2)),
@@ -245,6 +272,7 @@ FAMILY_PARTS: dict[str, dict[str, Part]] = {
     "dwarven": {p.key: p for p in DWARVEN_PARTS},
     "castle": {p.key: p for p in CASTLE_PARTS},
     NARROW_FAMILY: {p.key: p for p in NARROW_PARTS},
+    COUNTRY_FAMILY: {p.key: p for p in COUNTRY_PARTS},
 }
 BREAST, MERLON, CRENEL, MERLON_HIGH = q(1), q("1.2"), q("0.8"), q("0.9")
 THRESHOLD_DROP = q(0)
@@ -285,6 +313,8 @@ KITS: dict[str, Kit] = {
                         "cross": "post_slim_cross", "along": None, "free": None}, "backing", "plain_end", "floor", "stair_tread",
                        ("window_narrow_slit",)),
 }
+KITS[COUNTRY_FAMILY] = replace(KITS[NARROW_FAMILY], posts={"outside": "post_country_outside", "inside": "post_country_inside",
+                               "tee": "post_country_tee", "cross": "post_country_cross", "along": None, "free": None}, apertures={"window": ("window_country",), "door": ("door_country", "gate_country")}, extras=())
 COLUMNS: dict[str, str] = {"square": "column", "round": "column_round", "fluted": "column_fluted", "tree": "column_tree",
                             "ringed": "column_ringed"}
 POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}
@@ -303,15 +333,17 @@ MATERIALS: dict[str, str] = {
     "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "corbel_course": "stone",
     "vault_web": "stone", "flagstones": "stone", "stone_step": "stone",
     "stair_landing": "stone", "stair_arch": "stone",
-    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "joist_end": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
-    "stud": "timber", "top_rail": "timber", "brace": "timber", "shutter": "shutter", "mullion": "timber", "window_board": "plank", "window_pane": "glass",
+    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "storey_course": "plaster", "joist_end": "timber", "joist_head": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
+    "stud": "timber", "top_rail": "timber", "mid_rail": "timber", "brace": "timber", "shutter": "shutter", "mullion": "timber", "window_board": "plank", "window_pane": "glass",
     "dormer_wall": "plaster", "dormer_roof": "shingle", "dormer_window": "glass", "gable_beam": "timber", "gable_post": "timber", "bargeboard": "timber",
-    "window_sill": "stone", "window_hood": "timber", "portcullis": "iron", "chimney_pot": "red_brick", "thatch_eave": "thatch", "thatch_ridge": "thatch",
+    "window_sill": "stone", "window_hood": "timber", "portcullis": "iron", "chimney_pot": "red_brick", "thatch_eave": "thatch_comb", "thatch_ridge": "thatch_comb", "ridge_spar": "timber",
+    "bare_rafter": "timber", "bare_batten": "timber", "bare_ridge": "timber", "dark_board": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",
-    "window_narrow": "timber", "window_narrow_wide": "timber", "window_narrow_slit": "timber", "door_narrow": "timber", "post_slim_outside": "timber", "post_slim_inside": "timber",
+    "window_narrow": "timber", "window_narrow_wide": "timber", "window_narrow_slit": "timber", "door_narrow": "timber", "window_country": "timber", "door_country": "timber", "gate_country": "timber", "post_slim_outside": "timber", "post_slim_inside": "timber",
     "post_slim_tee": "timber", "post_slim_cross": "timber",
+    "post_country_outside": "timber", "post_country_inside": "timber", "post_country_tee": "timber", "post_country_cross": "timber",
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
     "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
     "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",

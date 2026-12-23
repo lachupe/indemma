@@ -72,7 +72,7 @@ def contract(census, world):
         if p.get("kind") == "bridge" or i in losers:
             continue
         water = "water" in p
-        if not water and not is_deck(p) and not p.get("afloat"):
+        if not water and not is_deck(p) and not p.get("afloat") and not p.get("slab"):
             # (a room of water's plate is its water's level, the land under it the bed: not a plate of the land; a dock's is its deck over
             # the water, the land under it the shore: verify.verify_fine() skips both alike)
             plates += 1
@@ -85,7 +85,9 @@ def contract(census, world):
             x, y, z = room["at"]
             # (a room of water at its plate's middle: two halves of one cell may be two reaches, met at the cell's middle)
             # (the land as drawn, GroundHeight.at(): the triangles and a cut's side, not the bilinear patch across a cut)
-            if i in decks:
+            if p.get("slab"):
+                v = p["f"]
+            elif i in decks:
                 v = decks[i]
             elif water:
                 v = land_samples.sample(walked, box, p["c"][0], p["c"][1])
@@ -93,7 +95,7 @@ def contract(census, world):
                 v = land_samples.sample_drawn(fine, cuts, box, x / 16.0, -z / 16.0) + lifted.get(i, 0.0)
             if abs(v - y) > FLOOR_TOL:
                 floors_off.append([round(abs(v - y), 2), i, room["name"][:24]])
-        if i in squeezed or water or is_deck(p) or p.get("afloat"):
+        if i in squeezed or water or is_deck(p) or p.get("afloat") or p.get("slab"):
             continue
         ring += 1
         worst = 0.0

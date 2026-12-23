@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 # Street lamps of neighbouring rooms keep apart across their border (FIX.184; the user, 2026-10-14, at Fornost's
@@ -120,7 +121,7 @@ func check_fornost(map_path: String, spacing: float) -> void:
 
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
-	var lamp: Dictionary = PropNames.kinds().get("lamp", {})
+	var lamp: Dictionary = PropNames.kind_row("lamp")
 	var spacing: float = float(lamp.get("spacing", 0.0))
 	check(spacing >= 6.0, "The street lamp keeps a spacing from its neighbours' lamps: %.1f" % spacing)
 	check(float((lamp.get("indoor", {}) as Dictionary).get("spacing", -1.0)) == 0.0,

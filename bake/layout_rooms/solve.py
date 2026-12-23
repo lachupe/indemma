@@ -116,20 +116,16 @@ def seated(state, map_path, people, props, project=PROJECT, land=None):
     ground = land_layout.Land.of_surface(land.surface, land.source) if land is not None else land_layout.SampledLand(no_land())
     made = Laid(state, readers, emit, world, rooms, ground, positions)
     made.front = land.front if land is not None else {}
-    shell = ()
-    if land is not None and land.shell:
-        from bake.layout_py import map_elevation
-        shell = map_elevation.shell_store(catalogue).owned
-    front, ends = (land.front, land.ends) if land is not None else ({}, None)
+    front, ends, shell = (land.front, land.ends, land.shell) if land is not None else ({}, None, {})
     seat_vertical.commit_seat(layout, overlay, placed_ways.Ways(world, land_ask.Live(layout), ways_laid(made), shell, ground_placed.Ground(), front, ends))
     return made
 
 
-def land_step(mode, map_path, folder, props, people, front, project=PROJECT, edges=None):
+def land_step(mode, map_path, folder, props, people, front, project=PROJECT, edges=None, shell=None):
     """A land step's layout (6e, 6w, 8s) on its own in/ folder `folder` (land_input.of_step: the land, the story, the edge table where the
-    mode reads one, the way records' ends, the front stairs and the people record), laid out through the seat."""
+    mode reads one, the way records' ends, the front stairs, the people record and the cave shell's rooms), laid out through the seat."""
     from bake.layout_py import land_input
-    land = land_input.of_step(mode, folder, edges=edges, people=people, front=front)
+    land = land_input.of_step(mode, folder, edges=edges, people=people, front=front, shell=shell)
     return lay_out(map_path, land.people, props, PROPS_LAYER, project, land)
 
 

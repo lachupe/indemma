@@ -30,11 +30,8 @@ var walls_roofed: bool = false
 var spiral: bool = false
 var whole: bool = false
 var known: Array[Dictionary] = []
-var sides: Array[Dictionary] = []
-var floor: Dictionary = {}
-var own: Dictionary = {}
 
-static func of(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, index: BuildingIndex, listed: Array[bool] = [false, false, false, false]) -> ShellFacts:
+static func of(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, index: BuildingIndex, listed: Array[bool] = [false, false, false, false]) -> RoomWalls:
 	var made := ShellFacts.new()
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	made.id = room_id
@@ -47,12 +44,16 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, in
 	made.spiral = not RoomAnchors.spiral(catalogue, room_id).is_empty()
 	made.whole = MapLayout.unit_room(catalogue.layout, room_id)
 	made.known = KnownWays.side_facts(catalogue, room_id, policy)
-	made.floor = RoomMaterials.floor_look(catalogue, overlay, room_id)
-	made.own = RoomMaterials.own_wear(catalogue, overlay, room_id, made.wall_kit, made.walls_roofed)
+	var walls := RoomWalls.new()
+	if made.bridge:
+		walls.deck_ways = DeckArms.ways_of(catalogue, overlay, room_id, made.known)
+	walls.floor = RoomMaterials.floor_look(catalogue, overlay, room_id)
+	walls.own = RoomMaterials.own_wear(catalogue, overlay, room_id, made.wall_kit, made.walls_roofed)
 	var exits: Dictionary = catalogue.exits_of(room_id)
 	for side: int in range(4):
-		made.sides.append(made.side_of(catalogue, overlay, index, side, exits.has(Grid.SIDES[side]), listed[side]))
-	return made
+		walls.toward.append(made.known[side]["toward"])
+		walls.sides.append(made.side_of(catalogue, overlay, index, side, exits.has(Grid.SIDES[side]), listed[side]))
+	return walls
 
 static func listed_of(room_id: String) -> Array[bool]:
 	var out: Array[bool] = []
@@ -164,7 +165,17 @@ func segments_of(catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIn
 		if rank > summary_rank:
 			summary_rank = rank
 			summary = record
-	return {SEGMENTED: true, PIECES: out, SUMMARY: summary, OPENED: opened, WITH_DOOR: with_door}
+	return {SEGMENTED: true, PIECES: out, SUMMARY: summary, OPENED: opened, WITH_DOOR: with_door, NOBODY: layout_beside.is_empty()}
+
+static func whole_side(told: Dictionary) -> Dictionary:
+	if not bool(told[SEGMENTED]):
+		return told
+	var said := TypedRead.dict(told, SUMMARY)
+	var pieces := TypedRead.arr(told, PIECES)
+	var last := TypedRead.dict_of(pieces.back()) if not pieces.is_empty() else {}
+	return {KIND: TypedRead.text(said, KIND, "none"), CAVE: TypedRead.text(said, CAVE), KIT: TypedRead.text(last, KIT),
+		OPENING: told[OPENED], MOUTH: TypedRead.flag(said, MOUTH), BUILDING: TypedRead.flag(said, BUILDING), WIDE: TypedRead.flag(said, WIDE),
+		DOOR: told[WITH_DOOR], ENTRY: TypedRead.dict(said, ENTRY), FACES: TypedRead.int_val(last.get(FACES, 3)), AWAY: TypedRead.flag(said, AWAY)}
 
 func close_to_frame(catalogue: MapCatalogue, side: int, neighbours: Array, boundary: Dictionary) -> void:
 	var layout: MapLayout = catalogue.layout

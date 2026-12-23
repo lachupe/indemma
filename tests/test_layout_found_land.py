@@ -15,7 +15,7 @@ sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 
 from bake.layout_py import found_tool  # noqa: E402
 from bake.layout_py import map_layout as ml  # noqa: E402
-from bake.layout_py import found_match, layout_found, layout_placement, overlay_bake, overlay_load  # noqa: E402
+from bake.layout_py import found_match, layout_found, layout_placement, overlay_bake  # noqa: E402
 from bake.layout_py import godot_values as gv  # noqa: E402
 from bake.layout_py.godot_values import GodotObject, Vector3i  # noqa: E402
 from bake.shared import game_file, godot_bytes  # noqa: E402
@@ -163,17 +163,10 @@ class TheCheck(unittest.TestCase):
         from bake.layout import transform_layout
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(transform_layout.NoLandHere):
-                transform_layout.produce("unused.mm2", folder, os.path.join(folder, "out"), {}, {}, {})
+                transform_layout.produce("unused.mm2", folder, os.path.join(folder, "out"), {}, {}, {}, ())
 
 
 class TheGameOverlay(unittest.TestCase):
-    def test_the_game_overlay_is_laid_last_and_out_of_its_shipped_place(self):
-        target = overlay_load.shipped()[0]
-        layers = overlay_load.stack(target)
-        self.assertEqual(layers[-1], target)
-        self.assertEqual(layers.count(target), 1)
-        self.assertNotIn(overlay_load.FOUND_LAYER, found_tool.tool_layers())
-
     def test_overlay_var_is_godots_file_typed_room_ids_four_kib_blocks_and_the_magic_at_the_end(self):
         overlay = GodotObject("MapOverlay", {"data": {"rooms": {}}, "sources": ["/x/props.json.gz", "res://a.json"], "found": {},
                                              "found_land": {"format": 1, "spaces": {}}, "unplaced": {}, "warnings": [],

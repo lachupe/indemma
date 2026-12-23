@@ -8,7 +8,7 @@ from bake.layout import land_layout
 from bake.room_rules.room_facts import presentation
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import fposmod
-from bake.ways import room_slots as rs, way_columns as columns
+from bake.ways import ground_plan, room_slots as rs, way_columns as columns
 
 SHELL_REACH = 2.5
 SIDES = presentation.SIDES
@@ -71,15 +71,13 @@ def doorways_of(w, rid):
     return [presentation.visible_exit(exits.get(side, {})) for side in SIDES]
 
 
-def side_passage(ctx, rid, far):
-    laid = ctx.laid
-    if laid is None or not far or rid not in laid.rooms or far not in laid.rooms:
+def side_passage(ctx, planned):
+    laid, rid, far = ctx.laid, str(planned["lo"]), str(planned["hi"])
+    if laid.frame_of(rid) != laid.frame_of(far) or not shell_owns(ctx, rid) or not shell_owns(ctx, far):
         return False
-    if laid.frame_of(rid) != laid.frame_of(far) or laid.storey_of(rid) == laid.storey_of(far):
-        return False
-    if shell_stacked(laid, rid, far, "up" if laid.storey_of(far) > laid.storey_of(rid) else "down"):
-        return False
-    return shell_owns(ctx, rid) and shell_owns(ctx, far)
+    if laid.storey_of(rid) == laid.storey_of(far):
+        return ground_plan.floor_step(ctx.w, laid, planned)
+    return not shell_stacked(laid, rid, far, "up" if laid.storey_of(far) > laid.storey_of(rid) else "down")
 
 
 def shell_placed(ctx, rid, direction, far, kind, over, doorways):

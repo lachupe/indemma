@@ -20,11 +20,12 @@ run follows this checklist and exits after reporting progress, leaving long work
 
 ## Routed verification
 
-After a landing, check `tools/ticket_review.py list`. Run the listed checks and group ready tickets for a
+Before landing, check that each `Fixes:` ticket holds its review and named check (`tools/ticket_review.py closing ID`).
+After a landing `tools/ticket_review.py closing` lists what each open ticket lacks. Group those without a review for a
 fresh reviewer using [indemma-review](../.claude/skills/indemma-review/SKILL.md). Check `tools/status.py capacity`.
 Keep a pending review visible if no reviewer can run. Avoid launching a second run for work already claimed.
 For optional external review of non-visual changes, ask first with `tools/ext_review.py propose --ask` and keep work moving while awaiting a reply ([ADR 0437](adr/0437-third-party-reviews-use-a-paste-and-download-bundle-and-always-ask-the.md)).
-Use [the ticket procedure](agents/issue-tracker.md) for the legacy backlog and individual next actions.
+Use [the ticket procedure](agents/issue-tracker.md#when-a-ticket-closes) for the closing rule and individual next actions.
 
 ## 1. Where things stand
 
@@ -56,9 +57,13 @@ only for the specific local evidence needed.
 - **The list freezes at the first bake** (R1). A resume takes the fix commits for its reds, started within 10 minutes of
   the fix's push. A new branch joins a resume only if it is already gated, has passed the pre-bake probes, and is there
   when the fix is; never wait for one. "More in one bake" is planned before the package starts, not during it.
-- **Bake-pipeline and landing-tool branches never ride a fix package** (R3: bake/release.sh, call_cache, needs.py,
-  recipe.py, manifest.py, the bake's perf/* branches, tools/land*.sh, godot_slot.sh). Each lands alone, between packages,
-  with its own proof (for the bake: one cold and one warm release bake).
+- **Landing-tool branches never ride a package** (R3: tools/land*.sh, tools/lib/land_turns.sh, godot_slot.sh). Each lands
+  alone, between packages, with its own proof.
+- **A bake-pipeline branch rides in the next package that bakes**, once it is gated and independently reviewed (ADR 0524:
+  bake/release.sh, call_cache, needs.py, recipe.py, manifest.py, the bake's perf/* branches). Never put it in a package
+  without a bake: bake/needs.py does not wake for release.sh, needs.py, recipe.py or manifest.py, so the change would land
+  untried. It gets no proof bake of its own. Its handover names the steps that run once and the outputs that must stay the
+  same; its author compares them after the bake.
 - **A wide round lands as two builds, the no-bake one first** (R6): the tickets that need no bake in one gated package
   without a bake, then the bake tickets in one package after the pre-bake probes. Client fixes never wait behind a bake.
 - Send wide lanes' gates out only when no package is in its gate phases; gate tokens (FIX.899, `GATE_TOKENS`) hold the rest to one at a time while a package runs.
@@ -80,7 +85,7 @@ queue it normally with `--bake`.
 - `tools/wait_for.sh package-NAME` (or `preview-WORKTREE`, `props-WORKTREE`, any `tools/job.sh start NAME -- CMD`) as the
   command of ONE background task. It ends when the job ends, fails or dies, and at its timeout; for a package also with
   exit 3 (`WAITING:`) once it has waited 5 min in the landing queue or for slots: it still runs, look at what holds it,
-  then wait again.
+  then wait again. Exit 75 (`NO SLOT`) is no failure: the queue is held and the package resumes by itself once there is room.
 - Never `pgrep -f`, `pkill -f`, `ps | grep`, or an `until grep DONE log` loop. Never stop a job by pattern: by pid.
 - A long remote job is started with `tools/job.sh start` (detached), so closing the ssh does not end it.
 - Before ending a turn with "waiting": `tools/job.sh list` shows what you wait for. After the wait: `tools/job.sh waiters`
@@ -88,6 +93,8 @@ queue it normally with `--bake`.
 
 ## 4. The status board
 
+- The plan is on the board, not in a private file: `tools/status.py plan` for the packages to come, `tools/status.py
+  landings` for open or closed, why and what to send ([Landings](manual/status-board.md#landings)).
 - Use indemma-channel for all project messages including PLEASE LAND and LANDED. The tools send
   package alerts, slot interventions, main failures and acceptance submissions to the coordinator on the board.
 - The other machine's agent takes the user's yes from the user, or passed on by a session of the user's with the
@@ -101,7 +108,7 @@ queue it normally with `--bake`.
 - Two branches that will edit the same hot file (`bake/edges/accents.py`, `building_fronts.py`, a hand spec) go to ONE worker or
   one after the other, the second cut after the first landed. `tools/claim.sh` holds the paths meanwhile.
 - Text-only branches skip gate and handover checks (ADR 0057). For other branches the worker runs
-  `tools/quick_gate.sh` once, then `tools/handover_check.sh`. A green gate may list checks waiting for
+  `tools/quick_gate.sh --landing` once on the tip (ADR 0409), then `tools/handover_check.sh`. A green gate may list checks waiting for
   the package bake. Read those before accepting the branch. A clean merge check allows a branch behind main.
 - Workers never bake. Only the package produces release evidence. Keep explicitly requested trial looks
   outside the landing workflow and respect the package locks.

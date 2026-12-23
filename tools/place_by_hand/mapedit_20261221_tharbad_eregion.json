@@ -1,0 +1,67 @@
+{
+ "name": "mapedit-20261221-tharbad-eregion",
+ "who": "the user, 2026-12-01 and 2026-11-09",
+ "rooms": [
+  {
+   "room": "map:12690",
+   "frame": "space:inside-the-watchtower-2",
+   "fields": {
+    "boundaries": {
+     "east": "none"
+    },
+    "looks_out": {
+     "side": "east",
+     "note": "MAPEDIT.533: Inside the Watchtower: 'This perch affords an excellent view of the surrounding country-side'; its only way is down."
+    }
+   },
+   "evidence": "MAPEDIT.533 (the user, 2026-11-09: \"watchhouse should leave openings to actually watch the surroundings\"): the east side of Inside the Watchtower 12690 stands open and looks out over the land, as the Watchroom of Moria (mume:6167114) does; no exit is on that side. East is the worker's choice, not the user's. Undo: drop boundaries and looks_out of this room"
+  }
+ ],
+ "spaces": {
+  "space:ruins-under-the-bluff": {
+   "rooms": [
+    "mume:4187723",
+    "mume:7658479"
+   ],
+   "display": "instance",
+   "front": "mume:10299570 south",
+   "family": "village",
+   "icon": "village",
+   "model": "res://assets/props/meshy-mapedits/Ruined_Village_Mannish.glb",
+   "name": "Ruins",
+   "portals": {
+    "mume:10299570 south": {
+     "at": [
+      274.0,
+      -168.5
+     ],
+     "evidence": "MAPEDIT.773 (the user, 2026-11-19 list, at Ruins 12403: \"this and western rooms are an instance, instance should be placed exactly in the middle between norther and southern rooms, As special icon, of sort\"): the ruins' mark stands on the line between Heath-covered Land 12216 (its way north) and Brush 12193 (its way south), 0.7 a side: \"the ruins of a group of buildings ... only the foundations remain\", a ruined village of the Men. Pack-1119, 2026-11-19. Undo: drop this line || MAPEDIT.1339 (the user, 2026-12-01, at Heath-covered Land 12216: \"leaving the village from the south leaves you visually still standing in the village. I guess the village icon is too big. scale it down a little\"): the ruins' mark is 0.5 cell a side instead of 0.7, so it reaches 0.25 cell into 12216 instead of 0.35 and stays on the line between its two ways. Undo: size [0.7, 0.7]",
+     "facing": 0.0,
+     "icon": "village",
+     "size": [
+      0.5,
+      0.5
+     ]
+    },
+    "mume:2776709 north": {
+     "at": [
+      274.0,
+      -168.5
+     ],
+     "evidence": "MAPEDIT.773: the way north from Brush 12193 goes into the same mark (one icon for both ways). Pack-1119, 2026-11-19. Undo: drop this line || MAPEDIT.1339 (the user, 2026-12-01, at Heath-covered Land 12216: \"leaving the village from the south leaves you visually still standing in the village. I guess the village icon is too big. scale it down a little\"): the ruins' mark is 0.5 cell a side instead of 0.7, so it reaches 0.25 cell into 12216 instead of 0.35 and stays on the line between its two ways. Undo: size [0.7, 0.7]",
+     "look": "none",
+     "size": [
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.1339 (the user, 2026-12-01, at Heath-covered Land 12216: \"leaving the village from the south leaves you visually still standing in the village. I guess the village icon is too big. scale it down a little\"): the ruins' mark is 0.5 cell a side instead of 0.7, so it reaches 0.25 cell into 12216 instead of 0.35 and stays on the line between its two ways. Undo: size [0.7, 0.7] on both portals"
+  }
+ },
+ "watch": [
+  12216,
+  12193,
+  12702
+ ]
+}

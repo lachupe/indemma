@@ -31,6 +31,11 @@
                                       publish the current topic report
     tools/status.py resolve ID --state=done|blocked|working|superseded [TEXT]
                                       update an actionable request; acknowledgement only means read
+    tools/status.py plan NAME [--bake|--no-bake] [--window=TEXT] [--order=N] [--note=TEXT] [--add] BRANCH[@SHA]...
+    tools/status.py plan --drop NAME [BRANCH...] | plan --list
+                                      the coordinator's planned packages; a branch leaves the plan when it lands
+    tools/status.py landings [open|closed --why=TEXT --send=TEXT]
+                                      whether landings are open, why, and what a session must send (the coordinator sets it)
     tools/status.py workers status | ready --topic=NAME | limit 0..10 | queue ID --topic=NAME
     tools/status.py service install|status|start|restart|stop [--root=CHECKOUT]
                                       persistent board service, independent of agent chats
@@ -88,6 +93,7 @@ import status_wake  # noqa: E402
 import status_harnesses
 import status_capacity
 import status_runtime
+import ticket_ids
 
 BEAT_SECONDS = 120
 WORKTREES_SECONDS = 1800
@@ -298,7 +304,7 @@ def fixes_of(revisions: list[str]) -> list[str]:
                              timeout=5)
             if said.returncode != 0:
                 continue
-            FIXES_SEEN[(main, tip)] = re.findall(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.\d+\b", said.stdout)
+            FIXES_SEEN[(main, tip)] = ticket_ids.TICKET.findall(said.stdout)
         ids += FIXES_SEEN[(main, tip)]
     return list(dict.fromkeys(ids))
 
@@ -688,7 +694,8 @@ def priorities(named: dict) -> int:
     import task_index
 
     store.sync()
-    found = status_priority.to_apply(store.read_events(store.store_root()), task_index.load())
+    rows = task_index.load()
+    found = status_priority.to_apply(task_index.by_id(rows).events(store.read_events(store.store_root())), rows)
     if not found:
         print("status: every priority the user set on the page is in the records here")
         return 0
@@ -794,6 +801,22 @@ def handoff(named: dict, rest: list[str]) -> int:
     return 0
 
 
+def landings(command: str, named: dict, rest: list[str]) -> int:
+    import status_board
+    import status_landings
+    if not rest and not set(named) - {"list", "no-fetch"}:
+        data, now = status_board.collect(fetch=not named.get("no-fetch")), store.now()
+        shown = status_board.plan_lines(status_board.named_places(data, now), now) if command == "plan" else [status_landings.gate_line(data, now)]
+        print("\n".join(shown))
+        return 0
+    try:
+        written = status_landings.set_plan(named, rest) if command == "plan" else status_landings.set_gate(named, " ".join(rest))
+    except ValueError as error:
+        print(f"status: {error}", file=sys.stderr)
+        return 2
+    return 0 if written else 1
+
+
 def note(named: dict, rest: list[str]) -> int:
     text = " ".join(rest).strip()
     topic = field(named, "topic")
@@ -892,7 +915,7 @@ def place() -> str:
 def snapshot_now() -> dict:
     storage = store.storage()
     package = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--package-status"], capture_output=True, text=True)
-    queue = storage / "landing-queue.txt"
+    import landing_queue
     jobs = jobs_here()
     sessions = status_runtime.sessions(store.read_events(), store.machine(), sessions_here(), store.now(), jobs)
     return {"at": store.stamp(), "machine": store.machine(), "place": place(), "boot": boot(), "memory_free_gb": memory_free_gb(),
@@ -901,7 +924,7 @@ def snapshot_now() -> dict:
                 "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
                 "godots": godots_here(), "slots": slots_here(), "capacity": status_capacity.snapshot(store.ours), "sessions": sessions, "jobs": jobs,
                 "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",
-                "queue": [line for line in queue.read_text().splitlines() if line.split()] if queue.is_file() else []}
+                "queue": landing_queue.waiting(storage / "landing-queue.txt")}
 
 
 def board(named: dict, only_lost: bool = False) -> int:
@@ -941,7 +964,7 @@ def page(named: dict) -> int:
             if mine:
                 mine.update(slots=slots_here(), slots_at=store.stamp(), jobs=jobs_here())
             machines = [mine, *(m for m in board["machines"] if m["machine"] != mine.get("machine"))] if mine else board["machines"]
-            return {**board, "machines": machines, "events": store.read_events(), "service": status_service.health()}
+            return {**board, "machines": machines, "events": ticket_ids.ById(board["records"]).events(store.read_events()), "service": status_service.health()}
         mine = snapshot_now()
         kept = next((m for m in board["machines"] if m["machine"] == mine["machine"]), {})
         mine["worktrees"], mine["worktrees_at"] = kept.get("worktrees", []), kept.get("worktrees_at", "")
@@ -1030,6 +1053,8 @@ def main(argv: list[str]) -> int:
             print(f"status: {error}", file=sys.stderr)
             return 2
         return 0 if written else 1
+    if command in ("plan", "landings"):
+        return landings(command, named, rest)
     if command == "notify":
         if len(rest) != 2 or not all(rest) or set(named) - {"report"}:
             print("usage: tools/status.py notify [--report] TOPIC TEXT", file=sys.stderr)
