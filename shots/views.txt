@@ -1,0 +1,7 @@
+#weather clear
+#hour 13
+#view play-117089-h13:117089:orbit:0:0.7:46
+#view play-117078-h13:117078:orbit:0:0.7:46
+#view play-117076-h13:117076:orbit:0:0.7:46
+#view play-117097-h13:117097:orbit:0:0.7:46
+#view play-117711-h13:117711:orbit:0:0.7:46
