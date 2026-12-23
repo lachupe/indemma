@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-1485-house-daylight"
 verification: {"scenario": "lighting_smoke day_strength_checks: outside from a house equals open air at noon, moon, dusk and rain"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "landing gate"
+implementers: ["5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e", "fix-1485-house-daylight"]
+stage: "in-progress"
+branch: "fix/1485-house-daylight-1223"
+worktree: "fix-1485-6b2466"
+assignment: {"session": "5d41b73e-f4e6-4b85-ae2b-9225aafc4f9e", "name": "fix-1485-house-daylight", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1485-6b2466", "branch": "fix/1485-house-daylight-1223", "started": "2026-12-23T20:14:09Z"}
 ---
 
 # FIX.1485 — From inside a house the world outside is drawn half as bright as standing in it
