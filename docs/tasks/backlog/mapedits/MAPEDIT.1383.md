@@ -140,3 +140,7 @@ The user's words (tools/accept.py, 2026-12-16-1807.json):
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.793 covers it; this place is in its note of 2026-12-21.
+
+## Aligned with House kit 2026-12-24
+
+Stays with Mapedits; claude/me-793-walls-0939a7 does not change 118095.
