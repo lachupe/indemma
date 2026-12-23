@@ -341,6 +341,9 @@ wants it (`Inspector.start_recording(wanted, by)`: the developer options, a conn
 an `on_flow` handler shows out of the record, or the record would tell of itself without end.
 While the record runs it also holds MUME's own bytes, both ways and exact but for what is masked (FEAT.744): the core gives them
 (`MumeLink.wire_passed`, only with the built-in core), `Inspector.pass_wire()` masks them (`WireBytes`) and `#inspect wire [SECONDS]` spells them out.
+Beside them it holds each read of the socket (`MumeLink.wire_read`), for each package what the core made it from (`MumeLink.origin`: the cause and the
+places in MUME's bytes) and what the client did with it (`did`: the Log's verdict, matched actions, notices). `#inspect trace WORDS` (`LineTrace`, FEAT.747)
+puts these together for one line: from the screen back to the reads, and from the bytes to all they caused.
 A script's `on_flow` does not hear them; a connected client asks with `flow mume` or `flow all`.
 `#drive WHAT [ARGS]` (`GameHands`, FEAT.737) works the client as hands do: press, click, key, type, a picture, hold and step the
 link. Its acting words are taken from a line typed by hand, or while Player scripts are on; `set` and `call` always need Player

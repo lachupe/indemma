@@ -6037,6 +6037,26 @@
    "state": "settled"
   },
   {
+   "id": "link.origin",
+   "sees": "which of MUME's bytes a package was made from: the cause and the places the core gives with each package while the bytes are kept (indemma-libs mumecore/src/global/MudOrigin.h), never guessed from content or time; the trace of one line puts them together with the reads, the rules and the screen (FEAT.747)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/mume_link.gd:MumeLink",
+   "record": "",
+   "readers": [
+    "src/runtime/app/inspector.gd",
+    "src/runtime/app/line_trace.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/mumecore_godot_smoke.gd",
+    "tests/inspector_smoke.gd"
+   ],
+   "drawn_check": "tests/mumecore_godot_smoke.gd (each Log line's places hold its own words)",
+   "ticket": "FEAT.747",
+   "state": "settled"
+  },
+  {
    "id": "link.heartbeat",
    "sees": "the game's link to MUME reads and writes MUME's socket and runs the embedded core on its own thread whatever the frames do (a held or slow frame still answers MUME and puts typed lines on the wire); the frame's first work is the link's drain to the transcript, under the edge's limits; the longest gap between two drains is the minute line's heartbeat_gap_worst_ms (ADR 0313, PERF.90). The WebSocket to a separate MMapper stays on the main thread: that program holds MUME's socket itself, and the web export has no threads",
    "stage": "game runtime",

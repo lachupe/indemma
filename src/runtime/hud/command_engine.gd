@@ -38,6 +38,8 @@ extends RefCounted
 signal said(text: String, bad: bool)
 signal changed(kind: String, layer: InputProfile)
 signal line_heard(line: String)
+signal action_matched(rule: String, line: String, captures: Dictionary)
+signal rule_ran(source: String, commands: String)
 
 var mmapper := MmapperCommands.new(valid_name)
 
@@ -1739,7 +1741,9 @@ func hear(raw: String) -> int:
 			continue
 		fired += 1
 		var label: String = str(action["label"])
-		run_rule("action %s" % (label if not label.is_empty() else str(action["pattern"])), str(action["commands"]), heard["captures"])
+		var source: String = "action %s" % (label if not label.is_empty() else str(action["pattern"]))
+		action_matched.emit(source, line, heard["captures"])
+		run_rule(source, str(action["commands"]), heard["captures"])
 	return fired
 
 func _still_on(action: Dictionary) -> bool:
@@ -1749,6 +1753,7 @@ func _still_on(action: Dictionary) -> bool:
 	return not now.is_empty() and bool(now["on"]) and now["pattern"] == action["pattern"] and not _tripped.has(key)
 
 func run_rule(source: String, commands: String, context: Dictionary) -> void:
+	rule_ran.emit(source, commands)
 	_run_as(source, _run_line.bind(commands, context, 0, true))
 
 func run_timer(source: String, command: String, values: Dictionary) -> void:

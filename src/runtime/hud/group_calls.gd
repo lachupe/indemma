@@ -1,6 +1,8 @@
 class_name GroupCalls
 extends Control
 
+signal told(words: String, colour: String)
+
 const DATA_PATH: String = "res://data/ui/group_calls.json"
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
 const BANNER_SECONDS: float = 4.0
@@ -455,12 +457,14 @@ func show_call(call: Dictionary, answer: Reactions.Answer) -> void:
 ## A line shown in the banner as a leader's call is, for BANNER_SECONDS (`#show banner TEXT`, FEAT.368: an action's
 ## zone). It shows only; nothing is sent.
 func show_banner(text: String, colour: String = "") -> void:
+	told.emit(text, colour)
 	banner.text = text
 	banner_until = now() + BANNER_SECONDS
 	paint(banner, colour)
 	refresh_shown()
 
 func show_line(text: String, colour: String = "") -> void:
+	told.emit(text, colour)
 	line.text = text
 	line_until = now() + BANNER_SECONDS
 	paint(line, colour)

@@ -37,6 +37,7 @@ signal package_received(package: String, payload: Variant)
 signal package_judged(package: String, body: String, why_dropped: String)
 signal package_read(package: String)
 signal package_sent(package: String, payload: Variant)
+signal wire_read(at: int, size: int, on_the_socket: int, came: float)
 signal wire_passed(way: String, at: int, bytes: PackedByteArray)
 ## Speech as MUME's GMCP gives it, Comm.Channel.Text: the channel, who spoke and what was said.
 signal channel_text(payload: Dictionary)
@@ -111,6 +112,7 @@ var transport: LinkTransport = null
 var map: MapCatalogue = null
 ## The one gate every package passes before a reader sees it (receive_package()); its counts are the session's drops.
 var decoder := ProtocolDecoder.new()
+var origin: Dictionary = {}
 var _keeps_wire: bool = false
 
 func _init() -> void:

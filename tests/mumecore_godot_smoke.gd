@@ -23,6 +23,8 @@ var _noise := CoreNoise.new()
 ## Each package the router delivered: [package, payload].
 var seen: Array[Array] = []
 var wire: Array[Array] = []
+var reads: Array[Array] = []
+var origins: Array[Array] = []
 
 ## Counts the warnings and errors while the library is hidden.
 class CoreNoise extends Logger:
@@ -83,6 +85,8 @@ func with_core() -> void:
 
 	check(link.no_wire().is_empty(), "the core gives MUME's own bytes: %s" % link.no_wire())
 	link.wire_passed.connect(func(way: String, at: int, bytes: PackedByteArray) -> void: wire.append([way, at, bytes]))
+	link.wire_read.connect(func(at: int, size: int, _raw: int, came: float) -> void: reads.append([at, size, came]))
+	link.package_judged.connect(func(package: String, body: String, _why: String) -> void: origins.append([package, body, link.origin]))
 	link.keep_wire(true)
 	transport.feed_from_mud(Bytes.will_gmcp())
 	transport.flush()
@@ -102,6 +106,7 @@ func with_core() -> void:
 	transport.clock.advance(0.4)
 	transport.flush()
 	check(passed(MumeLink.FROM_MUME) == Bytes.will_gmcp() + session, "MUME's bytes come through exact and in their places")
+	origins_hold(passed(MumeLink.FROM_MUME))
 	check(passed(MumeLink.TO_MUME) == greeted + transport.written, "and so do those to MUME")
 	link.keep_wire(false)
 	transport.feed_from_mud(Bytes.prompt())
@@ -135,6 +140,23 @@ func with_core() -> void:
 	check(link.state == "disconnected" and not link.is_open(), "closed by the player: disconnected")
 	link.queue_free()
 	await process_frame
+
+func origins_hold(bytes: PackedByteArray) -> void:
+	var end: int = 0
+	for read: Array in reads:
+		check(int(read[0]) == end, "a read begins where the last one ended: %s, not %d" % [read, end])
+		end = int(read[0]) + int(read[1])
+	check(end == bytes.size() and reads.size() > 2, "every read is told, one by one")
+	var lines: int = 0
+	for told: Array in origins:
+		var origin: Dictionary = told[2]
+		check(origin.has("cause"), "%s says what it was made from" % told[0])
+		if origin.get("cause") != "line" or told[0] != Protocol.MMAPPER_LOG_LINE:
+			continue
+		lines += 1
+		var original: String = bytes.slice(int(origin["from"]), int(origin["to"])).get_string_from_utf8()
+		check(original.contains("Gandalf") == str(told[1]).contains("Gandalf"), "a line's origin is its own bytes: %s made %s" % [original, told[1]])
+	check(lines > 0, "the Log's lines are made from MUME's lines")
 
 func passed(way: String) -> PackedByteArray:
 	var bytes: PackedByteArray = []

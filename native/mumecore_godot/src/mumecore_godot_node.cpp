@@ -146,6 +146,13 @@ PackedByteArray MumeCoreGodot::take_from_mud() {
 	});
 }
 
+int64_t MumeCoreGodot::from_mud_at() {
+	return guarded("from_mud_at", int64_t(-1), [this]() {
+		auto *c = get_core();
+		return c != nullptr ? int64_t(c->fromMudAt()) : int64_t(-1);
+	});
+}
+
 bool MumeCoreGodot::take_close_request() {
 	return guarded("take_close_request", false, [this]() {
 		auto *c = get_core();
@@ -177,6 +184,14 @@ Array MumeCoreGodot::take_packages() {
 				Array pair;
 				pair.push_back(from_utf8(package.name));
 				pair.push_back(from_utf8(package.json));
+				if (!package.cause.empty()) {
+					Dictionary origin;
+					origin["cause"] = from_utf8(package.cause);
+					origin["from"] = package.from;
+					origin["to"] = package.to;
+					origin["since"] = package.since;
+					pair.push_back(origin);
+				}
 				out.push_back(pair);
 			}
 		}
@@ -260,6 +275,7 @@ void MumeCoreGodot::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("take_to_mud"), &MumeCoreGodot::take_to_mud);
 	ClassDB::bind_method(D_METHOD("keep_from_mud", "keep"), &MumeCoreGodot::keep_from_mud);
 	ClassDB::bind_method(D_METHOD("take_from_mud"), &MumeCoreGodot::take_from_mud);
+	ClassDB::bind_method(D_METHOD("from_mud_at"), &MumeCoreGodot::from_mud_at);
 	ClassDB::bind_method(D_METHOD("take_close_request"), &MumeCoreGodot::take_close_request);
 	ClassDB::bind_method(D_METHOD("send_from_frontend", "name", "json"), &MumeCoreGodot::send_from_frontend);
 	ClassDB::bind_method(D_METHOD("type_line", "line"), &MumeCoreGodot::type_line);

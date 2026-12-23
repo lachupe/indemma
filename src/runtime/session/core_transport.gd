@@ -169,7 +169,9 @@ func _deliver(budget: bool) -> void:
 					arrival_noted = true
 				if tap.is_valid():
 					tap.call(told[2], told[3])
+				link.origin = told[5]
 				link.receive_package(str(told[2]), str(told[3]))
+				link.origin = {}
 			LinkThread.Told.CLOSED:
 				if link != null:
 					link.last_error = str(told[2])
@@ -178,6 +180,9 @@ func _deliver(budget: bool) -> void:
 					link.transport_closed(str(told[2]))
 			LinkThread.Told.SYNC:
 				sync_state = str(told[2])
+			LinkThread.Told.READ:
+				if _active and link != null:
+					link.wire_read.emit(int(told[2]), int(told[3]), int(told[4]), float(told[5]))
 			LinkThread.Told.WIRE:
 				if _active and link != null:
 					link.wire_passed.emit(str(told[2]), int(told[3]), told[4] as PackedByteArray)

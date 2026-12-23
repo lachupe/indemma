@@ -65,8 +65,8 @@ earlier gag and highlight matchers; there is no fallback where the library does 
 `MumeCoreGodot` (`native/mumecore_godot/`, `native/bin/libmumecore_godot.so`, loaded by `native/mumecore_godot.gdextension`)
 is MMapper's core library inside the game: telnet, GMCP, MCCP, MUME's XML and the `MMapper.*` packages, with no I/O of its own. It is a Node
 with thin bindings of indemma-libs' `mumecore/src/core/MumeCore.h` (`mumecore/CORE-BACKEND.md` there): `connected()`, `disconnected()`,
-`connection_failed(reason)`, `feed_from_mud(PackedByteArray)`, `take_to_mud() -> PackedByteArray`, `keep_from_mud(bool)` and `take_from_mud()` (MUME's bytes, exact, MCCP undone), `take_close_request()`,
-`send_from_frontend(name, json)`, `type_line(line)`, `take_packages()` (an Array of `[name, json]`: the WebSocket frame
+`connection_failed(reason)`, `feed_from_mud(PackedByteArray)`, `take_to_mud() -> PackedByteArray`, `keep_from_mud(bool)` and `take_from_mud()` (MUME's bytes, exact, MCCP undone), `from_mud_at()` (the place of the next one it gives), `take_close_request()`,
+`send_from_frontend(name, json)`, `type_line(line)`, `take_packages()` (an Array of `[name, json]`, with `{cause, from, to, since}` as a third element while the bytes are kept: the WebSocket frame
 `name + " " + json`, the JSON left as text for the caller to parse as MumeLink does), `take_log()`, `tick(ms)`,
 `next_timer_due_ms()` (-1 for none), `is_core()`. `CoreTransport` (src/runtime/session/core_transport.gd), the game link's
 embedded transport, has one made, called and freed on its link thread (`LinkThread`, src/runtime/session/link_thread.gd,

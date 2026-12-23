@@ -21,13 +21,15 @@ Inside the engine: look [PATH] | set PATH VALUE | call PATH [ARGUMENTS] | engine
               (a PATH starts at the game's MapExplorer: readers.vitals.vitals.hp)
 The data flow: watch [since=N] [from=mume|core|engine|client|guard|server|test|note] [holds=WORD] [limit=N] | status
               wire [SECONDS] (the bytes as the game heard and sent them, spelled out) | exact (are they the stand-in's, byte for byte?)
+              trace WORDS | trace #N | trace byte N (from what is on screen, an entry or a byte: the reads it came in, the original, the
+                  packages made from it, the rules and actions, and where it is on the screen)
               feed PACKAGE JSON (as if the core had made it) | hold | step [N] | go
 The screen: placed (each line of MUME's and the tabs it landed in) | lands [2s] TAB[,TAB] WORDS | lands nowhere WORDS
             read [WINDOW] (the words in the open windows) | reads [5s] WINDOW WORDS
 Inside: about | errors | frames | dialogs [NAME] | story [SECONDS] | find WORD (a node's name or kind) | moment NAME (keep the last ten minutes) | save NAME
 Checks: expect [15s] [from=WHO] PATTERN | is [5s] PATH VALUE | isnt [5s] PATH VALUE | has [5s] PATH WORDS | above [5s] PATH NUMBER
 React: react NAME [from=WHO] /PATTERN/ do COMMAND | unreact NAME | reactions | note WORDS
-The stand-in: world text WORDS | world gmcp PACKAGE JSON | world person NAME | world room ID | world void | world raw HEX
+The stand-in: world text WORDS | world split N WORDS (one line in two reads, cut after N bytes) | world gmcp PACKAGE JSON | world person NAME | world room ID | world void | world raw HEX
               world before|ahead|behind COMMAND LINE (spam around the next answer to it: with a prompt of its own, or in the answer's block)
               world drop-link | world replay FILE
 MUME: attended (is the player here?) | refused LINE (would the relay hold it back? nothing is sent) | line TEXT (with the client gone)        The end: stop"""
@@ -121,7 +123,7 @@ COLOURS = {"mume": "36", "core": "35", "engine": "32", "client": "33", "server":
 
 
 def line_of(entry, colour=True):
-    rest = {k: v for k, v in entry.items() if k not in ("n", "t", "from", "changed", "wire", "after")}
+    rest = {k: v for k, v in entry.items() if k not in ("n", "t", "from", "changed", "wire", "after", "made", "did", "lines")}
     words = rest.get("text") or rest.get("test") or rest.get("note") or ""
     if "gmcp" in rest or rest.get("package"):
         words = "%s %s" % (rest.get("gmcp") or rest["package"], rest.get("payload", ""))

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import zlib
@@ -38,6 +39,7 @@ PRACTICE = "\r\n".join(("You have <status>-1</status> practice sessions left.",
                         "Parry             Fair       Normal      Warrior"))
 VOID = "You have been idle, and are pulled into a void."
 SELF = 1
+SPLIT_S = 0.05
 
 
 def escape(words):
@@ -90,6 +92,10 @@ class Session:
     def package(self, name, payload=None):
         if self.gmcp_on:
             self.write(wire.gmcp(name, payload))
+
+    def end_split(self, rest):
+        self.write(rest)
+        self.prompt()
 
     def end_prompt(self, words):
         if self.xml_on and self.state != "playing":
@@ -455,6 +461,13 @@ class StandIn:
         elif action == "void":
             session.say(VOID + "\r\n")
             session.prompt()
+        elif action == "split":
+            joint, _, words = value.partition(" ")
+            data = wire.text(words + "\r\n")
+            if not joint.isdigit() or not 0 < int(joint) < len(data):
+                return "world split N WORDS: the first read ends after N bytes"
+            session.write(data[:int(joint)])
+            asyncio.get_running_loop().call_later(SPLIT_S, session.end_split, data[int(joint):])
         elif action == "raw":
             session.write(bytes.fromhex(value))
         elif action == "drop-link":
@@ -462,7 +475,7 @@ class StandIn:
         elif action == "replay":
             return self.replay(value)
         else:
-            return "unknown stand-in action %s (text, gmcp, person, room, void, raw, drop-link, replay)" % action
+            return "unknown stand-in action %s (text, split, gmcp, person, room, void, raw, drop-link, replay)" % action
         return ""
 
     def replay(self, path):

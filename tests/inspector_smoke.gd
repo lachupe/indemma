@@ -180,6 +180,7 @@ func run() -> void:
 	await settle()
 	check(JSON.stringify(app.inspector.record.entries).contains("Quillon"), "a name not known yet stands in the record")
 	await bytes_pass()
+	await line_is_traced()
 	app.inspector.keep_private("zanzibar-rest", true)
 	check(not JSON.stringify(app.inspector.masked({"text": "zanzibar-rest"})).contains("rest"), "a phrase that holds the account's name is masked whole")
 	link.feed([[Protocol.MMAPPER_ACCOUNT_CHARS, {"account": "Quillon", "characters": []}]])
@@ -309,6 +310,47 @@ func bytes_pass() -> void:
 	link.wire_passed.emit(MumeLink.FROM_MUME, 354, "LL".to_utf8_buffer())
 	link.wire_passed.emit(MumeLink.FROM_MUME, 356, "ON.".to_utf8_buffer())
 	await settle()
+
+func line_is_traced() -> void:
+	var first: String = "\u001b[31m<<< BAS"
+	var rest: String = "HED >>>\u001b[0m, says Quillon\r\n"
+	var whole: PackedByteArray = (first + rest).to_utf8_buffer()
+	link.wire_read.emit(0, first.length(), first.length(), 1000.25)
+	link.wire_passed.emit(MumeLink.FROM_MUME, 0, first.to_utf8_buffer())
+	link.wire_read.emit(first.length(), rest.length(), 21, 1000.2514)
+	link.wire_passed.emit(MumeLink.FROM_MUME, first.length(), rest.to_utf8_buffer())
+	app.commands.run_typed("#action BASHED={#show notice Get up!}")
+	await settle()
+	link.origin = {"cause": "line", "from": 0, "to": whole.size(), "since": 0, "t": 1000.252}
+	link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": "<<< BASHED >>>, says Quillon", "text": first + rest, "priority": 3, "route": "log", "seq": 90001, "tags": []}],
+		[Protocol.MMAPPER_TERMINAL_OUTPUT, {"text": first + rest, "source": "mume", "go_ahead": false}]])
+	link.origin = {"cause": "timer", "from": -1, "to": -1, "since": -1, "t": 1001.0}
+	link.feed([[Protocol.CHAR_VITALS, {"hp": 77}]])
+	link.origin = {}
+	await settle()
+	var told: Dictionary = await ask("trace", "BASHED >>>")
+	var reads: Array = told.get("reads", [])
+	check(reads.size() == 2 and str(reads[0]["part"]) == "\\e[31m<<< BAS" and str(reads[1]["part"]).begins_with("HED >>>\\e[0m") and int(reads[1]["on_the_socket"]) == 21,
+		"both reads of a line are told with their part: %s" % [told])
+	check(not reads.is_empty() and is_equal_approx(float(str(reads[1]["came"])), 1000.2514), "and when each came")
+	check(str(told.get("line", {}).get("ending", "")) == "\\r\\n" and str(told["line"]["original"]).begins_with("\\e[31m<<< BASHED"), "the original stands joined, with its line ending: %s" % [told.get("line")])
+	var way: String = "\n".join(PackedStringArray(told.get("way", []) as Array))
+	check(way.contains("joined after byte %d" % first.length()), "the joint is named: %s" % way)
+	check(way.contains("matched the action BASHED"), "the action that heard it")
+	check(way.contains("Get up!") and way.contains("a notice beside the player frame"), "what it showed, and where")
+	check(way.contains("judged as"), "the Log's verdict")
+	check(way.contains("on screen, tab main, line "), "the terminal's line")
+	check(way.contains("on screen, tab log, line "), "the Log's line")
+	var by_byte: Dictionary = await ask("trace", "byte 3")
+	check(by_byte.get("made", []) == told.get("made", [1]), "from a byte forward the same things are found: %s" % [by_byte])
+	var place: Dictionary = await ask("trace", "\"hp\":77")
+	check(str(place.get("cause", "")).contains("timer") and not place.has("reads"), "what no byte caused says so: %s" % [place])
+	check(await refused("trace", "no such words") and await refused("trace", ""), "what is nowhere in the record is said to be")
+	app.inspector.keep_private("Quillon", false)
+	var hidden: String = JSON.stringify(await ask("trace", "BASHED >>>"))
+	check(not hidden.contains("Quillon") and hidden.contains("HED >>>"), "a name learnt later is masked in the trace, the rest stays: %s" % hidden.left(600))
+	app.inspector._names.erase("Quillon")
+	app.commands.run_typed("#unaction BASHED")
 
 func cuts_hide_nothing() -> void:
 	var secrets: Array[PackedStringArray] = [PackedStringArray(["natter-box", Inspector.PASS_PHRASE]), PackedStringArray(["Anna", Inspector.ACCOUNT])]

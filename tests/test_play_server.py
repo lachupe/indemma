@@ -383,6 +383,17 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(plain.endswith(b"\xe9\xff\xff\r\n"))
         self.assertEqual(b"".join(data for _, _, data, _ in exact.read(one.record.exact.path, "mume")), plain)
 
+    async def test_a_line_is_sent_in_two_reads(self):
+        one = await self.run_server("y", "stand-in", small_world())
+        reader, writer = await asyncio.open_connection("127.0.0.1", one.game_port)
+        self.addCleanup(writer.close)
+        await asyncio.wait_for(reader.readuntil(stand_in.NAME_PROMPT.encode()), 5)
+        await reader.read(64)
+        self.assertTrue((await one.answer({"command": "world split 7 <<< BASHED >>>"}))["ok"])
+        self.assertEqual(await asyncio.wait_for(reader.read(4096), 5), b"<<< BAS")
+        self.assertTrue((await asyncio.wait_for(reader.read(4096), 5)).startswith(b"HED >>>\r\n"))
+        self.assertFalse((await one.answer({"command": "world split 90 short"}))["ok"])
+
     async def test_a_reaction_answers_without_moving_what_expect_hears(self):
         one = await self.run_server("d", "stand-in", small_world())
         await (await Client(one.game_port).open()).until(stand_in.NAME_PROMPT)

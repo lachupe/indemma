@@ -19,12 +19,14 @@ const NAME_LETTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_-"
 const NAME_MOST: int = 40
 const PASS_PHRASE: String = "<pass phrase>"
 const ACCOUNT: String = "<account>"
+const READ: String = "read"
 const REFLECTING: PackedStringArray = ["set", "set_deferred", "set_indexed", "set_script", "call", "callv", "call_deferred", "call_deferred_thread_group",
 	"call_thread_safe", "set_thread_safe", "set_deferred_thread_group", "propagate_call", "rpc", "rpc_id"]
 
 var ports: Contexts
 var root: Node
 var error_ring: ErrorRing
+var rules: CommandEngine
 var record := InspectorRecord.new()
 var followed: PackedStringArray = []
 var by_hand: bool = false
@@ -35,6 +37,9 @@ var _wanted_by: Dictionary[StringName, bool] = {}
 var _told_to: Dictionary[String, int] = {}
 var _before: Dictionary = {}
 var _open: Dictionary = {}
+var _made: Dictionary = {}
+var _last_lines: Dictionary[String, String] = {}
+var _heard: Array[Array] = []
 var _phrases: Dictionary[String, bool] = {}
 var _names: Dictionary[String, bool] = {}
 var _letters: int = 0
@@ -63,6 +68,7 @@ func _init(contexts: Contexts) -> void:
 		"dialogs": func(args: String) -> Dictionary: return {"dialogs": open_windows(args)},
 		"story": func(args: String) -> Dictionary: return {"story": record.since(seconds_of(args)).map(WireBytes.readable), "recording": recording},
 		"wire": wire,
+		"trace": func(args: String) -> Dictionary: return LineTrace.of(record.entries, args, hidden()),
 		"moment": keep_moment,
 		"save": save,
 	}
@@ -109,8 +115,9 @@ func start_recording(wanted: bool, by: StringName) -> void:
 		return
 	recording = on
 	set_process(on)
-	for pair: Array in [[ports.session.link_now().package_judged, judged], [ports.session.link_now().package_read, read_through], [ports.session.link_now().package_sent, sent],
-			[ports.session.link_now().wire_passed, pass_wire]]:
+	if on:
+		_heard = listened_to()
+	for pair: Array in _heard:
 		var told: Signal = pair[0]
 		var heard: Callable = pair[1]
 		if on:
@@ -124,6 +131,7 @@ func start_recording(wanted: bool, by: StringName) -> void:
 	_all_usec = 0
 	_all_frames = 0
 	_open = {}
+	_made = {}
 	forget_slow_frame()
 	if on:
 		_before = state().duplicate(true)
@@ -132,6 +140,41 @@ func start_recording(wanted: bool, by: StringName) -> void:
 		_before = {}
 		_phrases.clear()
 		record.clear()
+
+func listened_to() -> Array[Array]:
+	var link: MumeLink = ports.session.link_now()
+	var hud: Hud = ports.ui.hud
+		return [[link.package_judged, judged], [link.package_read, read_through], [link.package_sent, sent],
+		[link.wire_read, pass_read], [link.wire_passed, pass_wire],
+		[ports.session.readers.important_log.judged, line_judged],
+		[rules.action_matched, func(rule: String, line: String, captures: Dictionary) -> void: note("matched", {"rule": rule, "line": line, "captures": captures})],
+		[rules.rule_ran, func(rule: String, commands: String) -> void: note("ran", {"rule": rule, "commands": commands})],
+		[hud.highlight_notice.told, said_in("a notice beside the player frame")],
+		[hud.group_calls().told, said_in("a banner over the fight")],
+		[hud.messages.told, said_in("a floating message")],
+		[hud.notices.told, said_in("an effect notice")],
+		[ports.ui.status.told, said_in("the status line")],
+		[hud.reactions.rang, func(sound: String) -> void: note("sound", {"sound": sound})]]
+
+func said_in(place: String) -> Callable:
+	return func(words_shown: String, colour: String) -> void: note(place, {"words": words_shown, "colour": colour})
+
+func note(what: String, fields: Dictionary) -> void:
+	var done: Dictionary = {"did": what, "t": snappedf(Time.get_unix_time_from_system(), 0.001)}
+	done.merge(fields)
+	var steps: Array = _open.get_or_add("did", [])
+	steps.append(done)
+
+func line_judged(fields: Dictionary, verdict: Dictionary) -> void:
+	var decided: Array[Dictionary] = []
+	for decision: Dictionary in verdict.get("decisions", []):
+		decided.append({"field": decision["field"], "source": TypedRead.text(decision, "source"), "rule": TypedRead.text(decision, "rule_id")})
+	var told: Dictionary = {"line": TypedRead.text(fields, "plain"), "kind": TypedRead.text(verdict, "kind_id"), "level": TypedRead.int_of(verdict, "level"),
+		"route": TypedRead.text(fields, "route", "log"), "zone": TypedRead.text(verdict, "zone"), "rules": decided}
+	var style: Dictionary = TypedRead.dict(verdict, "style")
+	if not style.is_empty():
+		told["mark"] = style
+	note("judged", told)
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"session.inspector")
@@ -150,6 +193,7 @@ func _process(_delta: float) -> void:
 func judged(package: String, body: String, why_dropped: String) -> void:
 	var from: int = Time.get_ticks_usec()
 	settle()
+	_made = ports.session.link_now().origin
 	_open = {"package": package, "payload": cut(body, PAYLOAD_MOST), "kept": why_dropped.is_empty()}
 	if body.length() > PAYLOAD_MOST:
 		_open["cut_from"] = body.length()
@@ -162,6 +206,7 @@ func judged(package: String, body: String, why_dropped: String) -> void:
 func read_through(_package: String) -> void:
 	var from: int = Time.get_ticks_usec()
 	settle()
+	_made = {}
 	_frame_usec += Time.get_ticks_usec() - from
 
 func sent(package: String, payload: Variant) -> void:
@@ -176,8 +221,20 @@ func sent(package: String, payload: Variant) -> void:
 	settle()
 	if not recording:
 		return
-	tell("client", {"package": package, "payload": cut(JSON.stringify(payload), PAYLOAD_MOST)})
+	tell("client", with_origin({"package": package, "payload": cut(JSON.stringify(payload), PAYLOAD_MOST)}))
 	_frame_usec += Time.get_ticks_usec() - from
+
+func with_origin(told: Dictionary) -> Dictionary:
+	if not _made.is_empty():
+		told["made"] = _made
+	return told
+
+func pass_read(at: int, size: int, on_the_socket: int, came: float) -> void:
+	settle()
+	if at == 0:
+		tell_rest()
+	var told: Dictionary = {"at": at, "size": size, "raw": on_the_socket, "came": snappedf(came, 0.0001)}
+	wired.emit(record.add(READ, told, JSON.stringify(told).length()))
 
 func pass_wire(way: String, at: int, bytes: PackedByteArray) -> void:
 	var from: int = Time.get_ticks_usec()
@@ -229,7 +286,8 @@ func settle() -> void:
 	if now != _before:
 		InspectorRecord.compare("", _before, now, changed)
 		_before = now.duplicate(true)
-	var fresh: Dictionary = shown()
+	var numbers: Dictionary = {}
+	var fresh: Dictionary = shown(numbers)
 	if _open.is_empty() and changed.is_empty() and fresh.is_empty():
 		return
 	var told: Dictionary = _open
@@ -238,7 +296,8 @@ func settle() -> void:
 		told["changed"] = changed
 	if not fresh.is_empty():
 		told["shown"] = fresh
-	tell("core" if told.has("package") else "engine", told)
+		told["lines"] = numbers
+	tell("core" if told.has("package") else "engine", with_origin(told))
 
 func note_slow_frame() -> void:
 	var now: int = Time.get_ticks_msec()
@@ -516,22 +575,29 @@ static func barred_by(at: Variant) -> String:
 		return "the field is for a pass phrase"
 	return ""
 
-func shown() -> Dictionary:
+func shown(numbers: Dictionary = {}) -> Dictionary:
 	var fresh: Dictionary = {}
 	for tab: String in ports.ui.console.tab_names():
 		var lines: ConsoleLines = ports.ui.console.store_of(tab)
 		var end: int = lines.dropped + lines.size()
 		var from: int = maxi(TypedRead.int_of(_told_to, tab), lines.dropped)
 		_told_to[tab] = end
+		var last: String = lines.line_at(lines.size() - 1) if lines.size() > 0 else ""
+		if end <= from and last != _last_lines.get(tab, "") and not last.is_empty():
+			from = end - 1
+		_last_lines[tab] = last
 		if end <= from:
 			continue
 		var words: Array[String] = []
+		var places: Array[int] = []
 		for at: int in range(from - lines.dropped, lines.size()):
 			var line: String = ports.ui.console.strip_bbcode(lines.line_at(at)).strip_edges()
 			if not line.is_empty():
 				words.append(line)
+				places.append(lines.dropped + at)
 		if not words.is_empty():
 			fresh[tab] = words
+			numbers[tab] = places
 	return fresh
 
 func open_windows(wanted: String) -> Dictionary:

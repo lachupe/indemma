@@ -237,6 +237,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.profiles_controller = explorer.profiles_controller
 	explorer.inspector.root = explorer
 	explorer.inspector.error_ring = explorer.error_ring
+	explorer.inspector.rules = explorer.commands.engine
 	explorer.game_hands.root = explorer
 	explorer.game_hands.session_controller = explorer.session_controller
 	explorer.game_hands.commands = explorer.commands

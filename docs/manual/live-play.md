@@ -83,6 +83,13 @@ Everything is one ordered record. Each line says who it is `from`:
   is dropped when listening stops. As in `wire.jsonl`, the relay masks the account's
   name only until the character is in the game, the pass phrase always. `wire [SECONDS]` spells the game's bytes out; `exact` compares the last connection in both files byte for byte
   (stand-in only) and says how much it could not compare because both sides masked it.
+- Trace one line: `trace WORDS` finds the newest text on the screen that holds the words (or `trace #N` an entry, `trace byte N` a byte of
+  MUME's) and tells its whole way in `way`, a time on every step: each read of the socket it came in with its part of the line, the joint, the original
+  with its colour codes and line ending, every package the core made from those bytes, what the Log's rules and the actions did with it, and each
+  place it reached (terminal tab and line number, notice, banner, floating message, sound). The same in fields: `reads`, `line`, `made`. A read is what the game took from
+  the socket at once, about every millisecond; two network packets that came closer together are one read, and TLS hides where they were cut.
+  What a timer or the client itself caused says so instead of naming bytes. It needs the built-in core and only knows what the record still holds.
+  A saved moment is traced without the game: `./run.sh --headless --script tools/trace_moment.gd -- --record=FOLDER/wire.jsonl "--find=WORDS"`.
 - React: `react NAME from=core /PATTERN/ do COMMAND`, at most once a second and 50 times. On the real MUME a reaction only
   watches (note, state, look, picture, hold): a character that answers by itself is a robot.
 
@@ -96,7 +103,7 @@ For "something is wrong right now": a session connects to the player's own runni
 2. `tools/play_server.py join` (`--port=N` where the setting has another number), then `do --name=joined COMMAND ...`. `stop`
    leaves; the game plays on. One client at a time: the player's own text client leaves first.
 
-- Look: `about`, `state`, `errors`, `frames`, `dialogs [NAME]`, `story [SECONDS]`, `find WORD`, `look PATH`, `rooms WORDS`, and `watch`
+- Look: `about`, `state`, `errors`, `frames`, `dialogs [NAME]`, `story [SECONDS]`, `trace WORDS`, `find WORD`, `look PATH`, `rooms WORDS`, and `watch`
   from the moment of joining. What happened before is in `story`.
 - Keep: `moment NAME` holds the ten minutes before now, `save NAME` writes them with the state beside the game's own data.
 - Act: `send`, `typed`, `press`, `hold` and the like. The player sees a line in the terminal for every such command, cut after 200
