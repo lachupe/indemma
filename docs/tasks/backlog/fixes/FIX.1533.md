@@ -57,3 +57,7 @@ The user in play, 2026-12-22, version 0.3.0, at Under the Bridge (11595), verbat
 Capture rooms: 11595
 
 Done when: the north exit is visible and passable under the bridge.
+
+## Note 2026-12-23
+
+Root cause: the crack north of 11595 is the bake's abutment_opening, which CaveMouth.build_abutment_opening() drew on a face assumed BridgeAbutment.DEPTH (1.4) in from the bank. MAPEDIT.1512 (the user's own bridge choice for 11530) built the high masonry span, whose solid end stands 2.0 in from the bank, so the opening was drawn inside the pier. Cure: the opening stands on the face the drawn bridge really has at the water (BridgeFace.over(), measured on the deck's own meshes). The bridge itself is unchanged. No bake.
