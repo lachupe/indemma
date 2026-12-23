@@ -206,3 +206,7 @@ confirms; perf/143-shared-materials-1219 makes a skipped warm-up show in the log
 ## Verification 2026-12-23: failed
 
 The landing 76c289aa2671 names it in a `Fixes:` trailer, but its rooms (284) printed the same before and after the package (tools/room_changes.py show PERF.18): an unchanged room cannot pass, so it is open again.
+
+## Note 2026-12-23
+
+2026-12-23: in land/shaders-nobake-1223 @ 24950b19b045ca0068cf96bba6973af3fcba9dbd (PLEASE LAND sent, gate 9 of 9). Ticket stays open: PERF.18 needs its GPU batch (18b-run.md); PERF.186 needs ns per pixel and the user's look. The user: 'Land everything you have', so the change lands before the pictures.
