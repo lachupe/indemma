@@ -62,3 +62,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## The user's look
 
 The user, 2026-12-23, on the rendered picture bree-east-tower.png: "1 looks good!" (question: take the new tower as it is, judge the height in the game). Branch feat/bree-east-tower-1223.
+
+## Request and acceptance
+
+Request (the user, 2026-12-23): "this tower at the east gate, it has to go. I mean the old model we are using does not fit the city anymore. Can you check and replace it?" Rooms 117641 to 117647 (space:guard-tower), seen from the East Gate 120219. Acceptance: the old model Bree_East_Gate_Tower.glb is drawn nowhere; a round stone tower with an open railed top stands over 117644 to 117647 and one low kit guardhouse over 117641 to 117643, its door at 120219 north; the inside of the seven rooms and their ways are unchanged; the tower leaves the gate room free below the eaves. Named check: tests/space_shell_smoke.gd tower_checks() after the bake, with tests/test_gate_tower.py. Review 2026-12-23: land with fixes, all cured on the branch.
