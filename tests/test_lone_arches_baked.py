@@ -16,6 +16,7 @@ WORLD = os.path.join(ROOT, 'data', 'world', 'rooms.json.gz')
 SIDE_PIECES = os.path.join(ROOT, 'data', 'world', 'side_pieces.bin')
 LONE_MOST = 90
 LONE_PIECES_MOST = 0
+BEFORE_1610 = 24   # arches the client stood with no built wall in the bake of 2026-12-23 12:31
 
 
 class LoneArchesBaked(unittest.TestCase):
@@ -41,7 +42,7 @@ class LoneArchesBaked(unittest.TestCase):
     @unittest.skipUnless(os.path.exists(SIDE_PIECES), 'no made world here')
     def test_every_arch_the_client_stands_has_built_wall_on_both_sides(self):
         found = rule.client_arches_without_wall(*spf.read(SIDE_PIECES))
-        if '7012:south|7013:north' in found:
+        if len(found) == BEFORE_1610:   # that bake's whole count: a bake with the rule that still stands some of them fails here
             self.skipTest('the world was baked before FIX.1610 (NEEDS BAKE): %d arches in the open' % len(found))
         self.assertEqual(found, [])
 
