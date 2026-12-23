@@ -331,7 +331,7 @@ class LandShTest(LandBase):
         git(self.main, "push", "-q", "origin", "origin/main:refs/heads/nothing-yet")
         part = self.worktree("part")
         self.commit(part, "one part", part_dot_txt="x")
-        git(part, "push", "-q", "origin", "part", "part:moved-on")
+        git(part, "push", "-q", "origin", "part", "part:moved-on", "part:release")
         more = self.worktree("moved-on")
         git(more, "reset", "-q", "--hard", "part")
         self.commit(more, "not landed yet", more_dot_txt="y")
@@ -343,9 +343,10 @@ class LandShTest(LandBase):
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         heads = git(self.scratch.origin, "for-each-ref", "--format=%(refname:short)", "refs/heads").stdout.split()
-        self.assertEqual([name for name in ("main", "nothing-yet", "moved-on", "part", "whole") if name in heads],
-                         ["main", "nothing-yet", "moved-on"])
+        self.assertEqual([name for name in ("main", "release", "nothing-yet", "moved-on", "part", "whole") if name in heads],
+                         ["main", "release", "nothing-yet", "moved-on"])
         self.assertIn("part@", done.stdout)
+        self.assertIn("part ", (self.main / ".git/landed-branches.log").read_text())
 
     def test_a_value_option_with_a_space_is_named_before_anything_runs(self):
         """FIX.856 (land-847c): `--sha d8380d815 --session "Release train"` was refused as an unknown argument with no hint."""

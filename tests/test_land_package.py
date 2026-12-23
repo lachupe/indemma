@@ -351,6 +351,15 @@ class LandPackage(unittest.TestCase):
         self.assertIn("branch origin/feat/does-not-exist does not exist", steps)
         self.assertNotIn("DROPPED", steps)
 
+    def test_a_branch_that_landed_and_was_removed_is_skipped(self):
+        self.branch("feat/a", **{"notes.md": "a\n"})
+        main = git(self.home, "rev-parse", "origin/main").stdout.strip()
+        (self.home / ".git/landed-branches.log").write_text(f"feat/gone {main}\n")
+        done, calls = self.run_package("pkg-gone", "--alone", "feat/gone", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("land", calls)
+        self.assertIn("origin/feat/gone landed already", (self.storage / "packages/pkg-gone/steps.log").read_text())
+
     def test_nonexistent_resume_branch_fails_fast_without_running_land(self):
         self.branch("feat/a", **{"notes.md": "a\n"})
         (self.tmp / "land-red").touch()
