@@ -657,7 +657,7 @@ class Drawn(unittest.TestCase):
                          (["gate-a: quick_gate"], ["handed over fix/a @ aaaaaaaaaa"]))
         self.assertEqual([i["what"] for i in found["job queue"]], ["queued package q fix/c"])
         text = status_page.page(full, NOW)
-        for expected in ("· Testing", ">Caves</a>", "queued package q fix/c", "<b>Waiting</b> for the coordinator to take it", "memory low",
+        for expected in ("· Testing", "by Caves", "queued package q fix/c", "<b>Waiting</b> for the coordinator to take it", "memory low",
                          "1 open · 1 working", "1 of 2 slots, 3 waiting for one", "2 Godot processes, 1 jobs, 1 queued, a package",
                          "Running now · 1", "Waiting on this machine · 1", "Waiting to land · 1",
                          "3 wait for a slot, the longest 11 min, and 1 of 2 are unoccupied"):
