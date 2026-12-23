@@ -10,13 +10,12 @@ verification: {"measurement": "before/after floor solve of all rooms: 120824 has
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_land_compile tests.test_land_reading_first tests.test_crest_compile"
 deep_check: "none: the before/after solve of all rooms covers the real map"
+implementers: ["FIX.1385: a hill in a room's name lifts the room", "FIX.1385: rooms beside a hill", "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"]
 stage: "in-progress"
 branch: "fix/1385-beside-a-hill-1223"
-worktree: "mume3d"
-stage_note: "hand-over withdrawn 2026-12-23: new base ede953d5e6, floors being solved again"
-assignment: {"session": "FIX.1385: a hill in a room's name lifts the room", "name": "FIX.1385: a hill in a room's name lifts the room", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1385-beside-a-hill-1223", "started": "2026-12-23T20:06:51Z"}
-implementers: ["FIX.1385: a hill in a room's name lifts the room", "FIX.1385: rooms beside a hill", "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"]
-review: {"reviewer": "Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)", "model": "opus", "day": "2026-12-23", "sha": "ede953d5e618", "verdict": "land", "check": ["test_land_compile.py"], "source": "subagent report to session FIX.1385, 2026-12-23: LAND for ede953d5e6, subject to its gate; merge and new tables read; proving test Hills.test_a_name_beside_a_hill_counts_on_the_top_of_high_ground; follow-ups are FIX.1584 and FIX.1576", "topic": {}, "recorded_by": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"}
+worktree: "happy-chaum-46033a"
+stage_note: "ready to hand over at ede953d5e6"
+assignment: {"session": "FIX.1385: a hill in a room's name lifts the room", "name": "FIX.1385: a hill in a room's name lifts the room", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "happy-chaum-46033a", "branch": "fix/1385-beside-a-hill-1223", "started": "2026-12-23T20:06:51Z"}
 ---
 
 # FIX.1385 — A room whose name only mentions a hill is lifted as the hill itself
