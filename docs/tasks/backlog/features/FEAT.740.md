@@ -5,12 +5,17 @@ status: "open"
 priority: "P0"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 worker_size: "large"
 topic_plan: "self"
 verification: {"scenario": "delta, publish and worker tests and the launcher smokes pass: a partial delta writes only the named platforms' manifests, publish refuses a partial release without a per-platform-aware manifest.json, the launcher reads manifest-<platform>.json and ignores a delta not for its platform", "judgement": "Design reviewed: a release for some platforms leaves the others on their installed version, still working"}
 fast_check: "tests/test_release_delta.py tests/test_release_publish.py tests/test_releases_worker.py"
 deep_check: "tests/launcher_install_smoke.gd tests/launcher_run_smoke.gd"
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
+stage: "in-progress"
+branch: "feat/740-per-platform-release"
+worktree: "mume3d-feat740"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-feat740", "branch": "feat/740-per-platform-release", "started": "2026-12-23T17:11:09Z"}
 ---
 
 # FEAT.740 — Publish a release per platform: some platforms update while the others stay on their version and keep working
