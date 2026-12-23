@@ -162,6 +162,17 @@ class Hints(unittest.TestCase):
                 json.dump({'schema': 1, 'not_canyon': rows}, handle)
             self.assertEqual(read_land_extras(path)['not_canyon'], ['15267'])
 
+    def test_the_hand_not_hill_list_needs_its_provenance(self):
+        import tempfile
+        from bake.inputs.hand_readers import read_land_extras
+        rows = [{'id': 'NH.1', 'room': '120824', 'reason': 'a path beside the hills', 'author': 'the user', 'made': '2026-11-12'},
+                {'id': 'NH.2', 'room': '1'}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'land_hand.json')
+            with open(path, 'w') as handle:
+                json.dump({'schema': 1, 'not_hill': rows}, handle)
+            self.assertEqual(read_land_extras(path)['not_hill'], ['120824'])
+
     def test_a_river_in_a_gorge_never_walls_its_open_water_side(self):
         # a river (water rooms read trench_floor) leaving its gorge through a side with no exit the hand lists as open water: that side is
         # "water", its other closed sides stay the gorge's walls; with no list every closed side is a wall

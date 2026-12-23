@@ -1,5 +1,5 @@
 {
-	"about": "THE landform lexicon (FEAT.226; Fable terrain rules 2026-11-12 decision 5): every word list that says what land a room is reads this file through bake/lexicon.py; no module keeps a private list (tests/test_one_land_owner.py). Hand-editable. `forms`: room-name words by the landform they name (whole words of the lowercase name, so 'bridge' is not 'ridge'; land_compile name_facts). `hill_forms`: the forms that make a room a hill member. `families`: land families of form names and rr-6 landform verdicts (one land vs different land: land_compile edges). `separators`: the natural separators a name or a side's words may carry (side_compose, tools/separator_audit.py). `canyon_forms`: the forms that make a room a canyon member (FEAT.227, tools/land_trench.py). `canyon_words`: the reading words that set a canyon member's depth (deep, shallow), width (narrow, wide) and overhang; `beside`: name words that put a room by the canyon, not in it (\"Grasslands near a Crevice\", \"Canyon Trail\": the rim). `crest_words` (FEAT.227 Ridges A, tools/land_crest.py): `names` the name words of a crest (ridge, ridgeline, spur, arete...); the cross-section words `knife` (tube-only strip, 70-78 deg faces), `narrow`, `broad` (a wide strip, 45-60 deg), `sheer` (84 deg), `both` (falls away to either side: a face on both hands); `grass` and `stone` a side's material; `top` a pass's highest room; `over` a road crossing a ridge; `drop` a vantage's edge (counted only, Fable R5). `canyon_words` `rocky` and `brook` (FEAT.227 R2, the user's CU2): a gully whose words name a brook is brook-like; its banks are low rock walls where the rooms round it are rocky, hills or mountains (`rocky` words or terrain), else low earth banks. `fall_depths`: a fall's depth class (bake/falls.py drop_kind(): crevice by the crevice and gully forms, cliff by the sheer words, else drop) in units.",
+	"about": "THE landform lexicon (FEAT.226; Fable terrain rules 2026-11-12 decision 5): every word list that says what land a room is reads this file through bake/lexicon.py; no module keeps a private list (tests/test_one_land_owner.py). Hand-editable. `forms`: room-name words by the landform they name (whole words of the lowercase name, so 'bridge' is not 'ridge'; land_compile name_facts). `hill_forms`: the forms that make a room a hill member. `hill_beside` (FIX.1385): the words that put a room by a hill, not on it, when they stand before the name's first hill word (\"Foot of the Hills\", \"Valley below the Ridge\"): such a name names no hill form and the room's own reading decides; `along` does so only for the forms it lists (a way along hills runs beside them, a way along a ridge or a slope runs on it). `families`: land families of form names and rr-6 landform verdicts (one land vs different land: land_compile edges). `separators`: the natural separators a name or a side's words may carry (side_compose, tools/separator_audit.py). `canyon_forms`: the forms that make a room a canyon member (FEAT.227, tools/land_trench.py). `canyon_words`: the reading words that set a canyon member's depth (deep, shallow), width (narrow, wide) and overhang; `beside`: name words that put a room by the canyon, not in it (\"Grasslands near a Crevice\", \"Canyon Trail\": the rim). `crest_words` (FEAT.227 Ridges A, tools/land_crest.py): `names` the name words of a crest (ridge, ridgeline, spur, arete...); the cross-section words `knife` (tube-only strip, 70-78 deg faces), `narrow`, `broad` (a wide strip, 45-60 deg), `sheer` (84 deg), `both` (falls away to either side: a face on both hands); `grass` and `stone` a side's material; `top` a pass's highest room; `over` a road crossing a ridge; `drop` a vantage's edge (counted only, Fable R5). `canyon_words` `rocky` and `brook` (FEAT.227 R2, the user's CU2): a gully whose words name a brook is brook-like; its banks are low rock walls where the rooms round it are rocky, hills or mountains (`rocky` words or terrain), else low earth banks. `fall_depths`: a fall's depth class (bake/falls.py drop_kind(): crevice by the crevice and gully forms, cliff by the sheer words, else drop) in units.",
 	"forms": {
 		"canyon": [
 			"canyon",
@@ -102,6 +102,36 @@
 			"valley",
 			"glen",
 			"dell"
+		]
+	},
+	"hill_beside": {
+		"along": [
+			"hill",
+			"knoll",
+			"tor"
+		],
+		"words": [
+			"foot",
+			"base",
+			"bottom",
+			"below",
+			"beneath",
+			"under",
+			"between",
+			"near",
+			"next",
+			"beside",
+			"by",
+			"before",
+			"behind",
+			"against",
+			"around",
+			"among",
+			"amongst",
+			"amid",
+			"past",
+			"toward",
+			"towards"
 		]
 	},
 	"hill_forms": [

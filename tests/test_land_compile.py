@@ -12,6 +12,7 @@ from bake.surface import land_falls  # noqa: E402
 from bake.surface import land_heights  # noqa: E402
 from bake.surface import land_hills  # noqa: E402
 from bake.surface import land_names  # noqa: E402
+from bake.land import landform_field  # noqa: E402
 from bake.shared import lexicon  # noqa: E402
 from bake.surface import land_patch  # noqa: E402
 import land_report  # noqa: E402
@@ -120,6 +121,44 @@ class Hills(unittest.TestCase):
         self.assertEqual(len(land_compile.compile_world(plateau)['hill']), 1)
         touching = world({1: ('Hill', 'plain', [], None), 2: ('Hill', 'plain', [], None)}, [(1, 'e', 2)])
         self.assertEqual(len(land_compile.compile_world(touching)['hill']), 1)
+
+    def test_a_name_beside_a_hill_is_no_hill(self):
+        beside = ('Path along Some Hills', 'Foot of the Hills', 'Trail along the Base of Low Hills', 'Valley below the Ridge',
+                  'Verdant Valley between Some Hills', 'Plains near a Slope', 'Before a Steep Escarpment', 'Among the Hills')
+        for name in beside:
+            for landform in ('plain', 'valley_floor', 'unknown'):
+                with self.subTest(name=name, landform=landform):
+                    rooms = world({1: (name, landform, [], None), 2: ('Meadow', 'plain', [], None)}, [(1, 'e', 2)])
+                    self.assertEqual(land_compile.compile_world(rooms)['hill'], [])
+
+    def test_a_name_on_a_hill_is_a_hill(self):
+        on = ('Top of a Hill', 'Along the Ridge', 'Along the Green Slope', 'Hill below a Ridge', 'Hills along the Greenway',
+              'Lofty Hill along the Entwash', 'Edge of the Far Downs')
+        for name in on:
+            with self.subTest(name=name):
+                rooms = world({1: (name, 'unknown', [], None), 2: ('Meadow', 'plain', [], None)}, [(1, 'e', 2)])
+                self.assertEqual([h['members'] for h in land_compile.compile_world(rooms)['hill']], [[1]])
+
+    def test_the_words_of_a_room_beside_a_hill_can_still_put_it_on_one(self):
+        rooms = world({1: ('Below the Ridge', 'hillside', [], None), 2: ('Meadow', 'plain', [], None)}, [(1, 'e', 2)])
+        self.assertEqual([h['members'] for h in land_compile.compile_world(rooms)['hill']], [[1]])
+
+    def test_a_hill_stands_over_the_room_at_its_foot(self):
+        rooms = world({1: ('Foot of the Hill', 'plain', [], None), 2: ('Top of a Hill', 'hilltop', [], None)}, [])
+        rooms = {i: r._replace(x=0, y=i, terrain='FIELD') for i, r in rooms.items()}
+        doc = land_compile.compile_world(rooms)
+        rows = land_sides.room_rows(rooms, doc)
+        self.assertEqual(rows['2']['edges']['s']['edge'], 'face')
+        lifts = landform_field.hill_lifts({'1': 0.0, '2': 0.0}, landform_field.from_docs(doc, {'rooms': rows}))
+        self.assertEqual(sorted(lifts), ['2'])
+
+    def test_a_room_the_hand_lists_as_not_hill_leaves_its_hill(self):
+        rooms = world({1: ('Path along Some Hills', 'hillside', [], None), 2: ('Hill', 'hillside', [], None),
+                       3: ('Hill', 'hillside', [], None)}, [(1, 'e', 2), (2, 'e', 3)])
+        whole = land_compile.compile_world(rooms)
+        cut = land_compile.compile_world(rooms, not_hill=['1'])
+        self.assertEqual([h['members'] for h in whole['hill']], [[1, 2, 3]])
+        self.assertEqual([h['members'] for h in cut['hill']], [[2, 3]])
 
     def test_a_hill_can_have_no_summit(self):
         rooms = world({1: ('Before the Peak', 'hillside', [], None), 2: ('Windy Ridge', 'ridge', [], None),

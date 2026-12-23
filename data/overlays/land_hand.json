@@ -7,7 +7,8 @@
 		"`not_canyon` (MAPEDIT.1146): rooms that are never a canyon member whatever their words or land reading: tools/land_compile.py hands them to land_trench.trenches(), so no canyon body, sink, census or room_land edge counts them. Each {id NC.n (tools/hand_ids.py new NC), room, reason, author, made, request}.",
 		"The hand's horns (FEAT.227 Ridges A, bake/horns.py): one row per mountain drawn as one summit with knife-edge aretes; read by nothing in the bake yet (Ridges B lays them, Ridges C deletes the summits a row replaces).",
 		"`walks` (MAPEDIT.1303): the walked way between two rooms at most `grade` steep (rise over run), softer than its rooms' class lets the surface walk it (bake/hand.py walk_grades(): the surface's corridor bends to that grade, the side land lays its band at it). Required: id (LW.n, tools/hand_ids.py new LW), rooms [a, b], grade (over 0, at most 1), reason, author, made.",
-		"`not_crest` (MAPEDIT.1307): rooms that are never a crest room whatever their words (tools/land_crest.py crests(): no ridge line room, no knife faces), each {id NR.n, room, reason, author, made}; read by tools/land_compile.py the way `not_canyon` is."
+		"`not_crest` (MAPEDIT.1307): rooms that are never a crest room whatever their words (tools/land_crest.py crests(): no ridge line room, no knife faces), each {id NR.n, room, reason, author, made}; read by tools/land_compile.py the way `not_canyon` is.",
+		"`not_hill` (FIX.1385): rooms that are never a hill member whatever their words or land reading (bake/surface/land_hills.py members_of(): no hill body, no lift, no hill face), each {id NH.n (tools/hand_ids.py new NH), room, reason, author, made, request}; read by bake/surface/land_compile.py the way `not_canyon` is."
 	],
 	"summits": [
 		{
@@ -1147,6 +1148,64 @@
 			"author": "the user",
 			"made": "2026-11-29",
 			"request": "MAPEDIT.1307"
+		}
+	],
+	"not_hill": [
+		{
+			"id": "NH.1",
+			"room": "120824",
+			"reason": "MAPEDIT.598 (the user, 2026-11-12, at 120824 Path along Some Hills: \"this path goes along hills, its is not the hill itself. hills are apparently to the north. south is some ancient wall\"): its land reading says hillside, so the name rule of FIX.1385 alone leaves it a hill, lifted 8.7 with a face toward the valley north of it. Undo: drop this row",
+			"author": "the user",
+			"made": "2026-11-12",
+			"request": "FIX.1385"
+		},
+		{
+			"id": "NH.2",
+			"room": "113990",
+			"reason": "FIX.1385: Trail along a Slope follows \"the lower end of the slope to the east\" under a cliff that \"is not climbable\"; it is read as a cliff's foot, and only the slope in its name made it a hill. Undo: drop this row",
+			"author": "Claude",
+			"made": "2026-12-23",
+			"request": "FIX.1385"
+		},
+		{
+			"id": "NH.3",
+			"room": "118382",
+			"reason": "FIX.1385: Thickets along a Ridge are \"Sloping fields\" and the ridge is \"A wall of rock\" that \"runs north to south along the west\"; only the ridge in its name made it a hill. Undo: drop this row",
+			"author": "Claude",
+			"made": "2026-12-23",
+			"request": "FIX.1385"
+		},
+		{
+			"id": "NH.4",
+			"room": "4920",
+			"reason": "FIX.1385: A Trail along the Hills is \"the trail near the hills\", \"smooth and without much dangers\"; its hillside reading (0.4) comes from the name. Undo: drop this row",
+			"author": "Claude",
+			"made": "2026-12-23",
+			"request": "FIX.1385"
+		},
+		{
+			"id": "NH.5",
+			"room": "21662",
+			"reason": "FIX.1385: Faint Footpath along the Foot of the Hill \"hugs the foothills\" and \"the hill rises to the west\"; its land reading says hillside, the words put the hill beside it. Undo: drop this row",
+			"author": "Claude",
+			"made": "2026-12-23",
+			"request": "FIX.1385"
+		},
+		{
+			"id": "NH.6",
+			"room": "21638",
+			"reason": "FIX.1385: Fork at the Foot of the Hill: \"To the north, a hill rises swiftly\"; its land reading says hillside, the words put the hill beside it. Undo: drop this row",
+			"author": "Claude",
+			"made": "2026-12-23",
+			"request": "FIX.1385"
+		},
+		{
+			"id": "NH.7",
+			"room": "7321",
+			"reason": "FIX.1385: At the Foot of the Hills is \"slightly undulating terrain\" and the hills \"slope up steeply south of here\"; its land reading says downs, the words put the hills beside it. Undo: drop this row",
+			"author": "Claude",
+			"made": "2026-12-23",
+			"request": "FIX.1385"
 		}
 	],
 	"walks": [
