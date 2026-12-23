@@ -108,8 +108,8 @@ SPACE_VALUES = {
     "space_flag": (False, "yes"),
     "town_gate": ("great", "small"),
     "earthworks": ({"bank": {"line": [[0.0, 0.0], [1.0, 1.0]], "top": 2.0}, "storey": 1.0}, {"bank": {"line": [[0.0, 0.0]], "top": 2.0}}),
-    "ring_course": ({"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "quoted"}],
-                     "towers": [{"at": [0.0, 0.0], "reason": "stated"}]},
+    "ring_course": ({"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]],
+                                "reason": "quoted"}], "towers": [{"at": [0.0, 0.0], "reason": "stated"}]},
                     {"parts": [{"kind": "stone", "points": [[0.0, 0.0]], "reason": "quoted"}]}),
     "frame": ({"base": [1.0, 2.0, 0.0], "toward": [0.0, 1.0, 0.0]}, {"base": [1.5, 2.0, 0.0]}),
     "space_parent": ("p", 1.0),
@@ -212,6 +212,39 @@ class LayerRead(unittest.TestCase):
                 with self.assertRaises(overlay_load.OverlayError) as caught:
                     self.read(self.layer(**groups))
                 self.assertEqual(str(caught.exception), said)
+
+
+
+class RingCourseFault(unittest.TestCase):
+    def test_the_one_validator_holds_the_ring_course_row(self):
+        from bake.inputs import ring_course
+        good = {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "quoted"}],
+                "towers": []}
+        self.assertEqual(ring_course.fault(good), "")
+        self.assertTrue(oc.valid_space_value("ring_course", good))
+        bad = [
+            ("not an object", []),
+            ("key other than", {"parts": [], "other": 1}),
+            ("parts is not", {}),
+            ("no stone wall", {"parts": [{"kind": "open", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]}),
+            ("part is not", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r", "note": "x"}]}),
+            ("kind", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "r"},
+                                 {"kind": "wood", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]}),
+            ("no reason", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": " "}]}),
+            ("points is not", {"parts": [{"kind": "stone", "points": [[0.0, 0.0]], "reason": "r"}]}),
+            ("points is not", {"parts": [{"kind": "stone", "points": [[float("nan"), 0.0], [1.0, 0.0]], "reason": "r"}]}),
+            ("straight axis", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 1.0], [0.0, 0.0]], "reason": "r"}]}),
+            ("not chained", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"},
+                                       {"kind": "stone", "points": [[1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "r"}]}),
+            ("tower at is not", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]],
+                                            "reason": "r"}], "towers": [{"at": [0.0], "reason": "r"}]}),
+            ("tower has no reason", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]],
+                                                "reason": "r"}], "towers": [{"at": [0.0, 0.0], "reason": ""}]}),
+        ]
+        for said, value in bad:
+            with self.subTest(said=said):
+                self.assertIn(said, ring_course.fault(value))
+                self.assertFalse(oc.valid_space_value("ring_course", value))
 
 
 if __name__ == "__main__":

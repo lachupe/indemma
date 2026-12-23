@@ -241,6 +241,18 @@ class Enclosure(unittest.TestCase):
         self.assertEqual(row["curtain"]["kit"], "numenorean-ashlar")
         self.assertEqual(row["curtain"]["height"], 4.5)
 
+    def test_resolve_carries_a_gems_curtain_into_its_row(self):
+        curtain = {"kit": "numenorean-ashlar", "height": 4.5, "tower_height": 6.5, "gate": True}
+        row = {"id": "gem.t", "socket": "land", "gem": "room_model", "space": "space:t", "rooms": {"mm:1": "away"},
+               "cells": [[1, 1]], "turn": 0, "size": [4.0, 4.0], "curtain": curtain}
+        rows, refused = sbed.resolve([row], {"mm:1": "1"}, {}, works={})
+        self.assertEqual(refused, [])
+        self.assertEqual(rows[0]["curtain"], curtain)
+        self.assertIsNot(rows[0]["curtain"], curtain)
+        rows, refused = sbed.resolve([dict(row, curtain=None)], {"mm:1": "1"}, {}, works={})
+        self.assertEqual(refused, [])
+        self.assertNotIn("curtain", rows[0])
+
 
 def camp(north=12.0, table=True, portal=False):
     """A made-up field (rooms 2..8 along y 1..3, floors 9) round an empty cell (5, 2): an instance front AWAY from three rooms, 4 (west), 6

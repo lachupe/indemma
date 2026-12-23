@@ -8717,27 +8717,34 @@
   },
   {
    "id": "town.ring_course",
-   "sees": "a town's ring course and the ground inside it: the corner points, palisade line, open sides and extra towers its space states in ring_course (bake/inputs/ring_course.py: reason quoted from the rooms for every part), laid in straight runs with towers at the corners where wall runs meet and the stated towers, gaps kept for every way through it, the ashlar wall and tower scaled evenly inside to about 9 m with gate arch and palisade gate at their kit sizes, the bake stopped when a course crosses a room, a home cell or a way; the ground between the outermost rooms or homes and the course is level at the town's floor, open, dry, grass and rubble, no walkable room; a town with no row keeps today's ring byte for byte",
+   "sees": "a town's ring course and the ground inside it: the corner points, palisade line, open sides and extra towers its space states in ring_course (bake/inputs/ring_course.py: reason quoted from the rooms for every part), laid in straight runs with each wall's inner face on the course line and its thickness outward, towers outside the corners where wall runs meet and the stated towers, ways judged per face by the secret rule (door_look.described_openly, way_sides cover): a covered secret way's wall runs whole at full height with no gap, tower or arch, an openly described way may show its gate and every gate or cover closes the wall above it to full height (the palisade gate keeping its opening free for later leaves with today's stand-in tower); the ashlar wall and tower scaled evenly inside to about 9 m with gate arch and palisade gate at their kit sizes, course pieces anchored by shown_with() to visible town rooms, the bake stopped when a course crosses a room, a home cell or a way; the ground between the outermost rooms or homes and the course is level at the town's floor, open, dry, grass and rubble, no walkable room; a town with no row keeps today's ring byte for byte",
    "stage": "1 the hand and 3 bake Python",
    "owner": "bake/side_pieces/city_ring.py:lay_course_ring",
    "record": "data/overlays/layout_hand.json#spaces.ring_course",
    "readers": [
     "bake/inputs/ring_course.py:read",
+    "bake/layout_py/overlay_check.py:valid_ring_course",
     "bake/side_pieces/city_ring.py:check_course",
+    "bake/side_pieces/city_ring.py:course_places",
+    "bake/side_pieces/city_ring.py:course_way_edges",
     "bake/side_pieces/city_ring.py:course_open_ground",
     "bake/side_pieces/city_ring.py:plan",
     "bake/side_pieces/city_ring.py:place_rings",
     "bake/side_pieces/frame_land.py:make",
     "bake/side_pieces/side_compose.py:_course_open_ground",
     "bake/side_pieces/side_frames.py:lay",
-    "bake/side_pieces/side_frames.py:storey_world"
+    "bake/side_pieces/side_frames.py:lay_storey",
+    "bake/side_pieces/side_frames.py:storey_world",
+    "bake/side_pieces/side_frames.py:legend_home_cells",
+    "bake/side_pieces/side_city.py:gem_walls"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_city_ring.py",
     "tests/test_frame_land.py",
-    "tests/test_overlay_check.py"
+    "tests/test_overlay_check.py",
+    "tests/test_socket_bed.py"
    ],
    "drawn_check": "",
    "ticket": "FEAT.633",

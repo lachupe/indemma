@@ -794,39 +794,8 @@ def valid_earthworks(value):
 
 
 def valid_ring_course(value):
-    if not isinstance(value, dict):
-        return False
-    if any(key not in ("parts", "towers") for key in value):
-        return False
-    parts = value.get("parts")
-    if not isinstance(parts, list) or not parts:
-        return False
-    if not any(isinstance(part, dict) and part.get("kind") == "stone" for part in parts):
-        return False
-    for part in parts:
-        if not isinstance(part, dict) or any(key not in ("kind", "points", "reason") for key in part):
-            return False
-        if part.get("kind") not in ("stone", "palisade", "open"):
-            return False
-        if not isinstance(part.get("reason"), str) or not part["reason"].strip():
-            return False
-        pts = part.get("points")
-        if not isinstance(pts, list) or len(pts) < 2:
-            return False
-        if any(not isinstance(point, list) or len(point) != 2 or not finite_number(point[0]) or not finite_number(point[1]) for point in pts):
-            return False
-    towers = value.get("towers", [])
-    if not isinstance(towers, list):
-        return False
-    for tower in towers:
-        if not isinstance(tower, dict) or any(key not in ("at", "reason") for key in tower):
-            return False
-        at = tower.get("at")
-        if not isinstance(at, list) or len(at) != 2 or not finite_number(at[0]) or not finite_number(at[1]):
-            return False
-        if not isinstance(tower.get("reason"), str) or not tower["reason"].strip():
-            return False
-    return True
+    from bake.inputs import ring_course
+    return ring_course.fault(value) == ""
 
 
 def valid_side_kinds(value):

@@ -6,6 +6,7 @@ reason quoted from the rooms; an optional `towers` list adds towers beyond those
 from __future__ import annotations
 
 import json
+import math
 import os
 from itertools import pairwise
 
@@ -108,7 +109,9 @@ def fault(course):
         if not isinstance(part.get("reason"), str) or not part["reason"].strip():
             return "ring_course %s part has no reason" % part["kind"]
         pts = part.get("points")
-        if not isinstance(pts, list) or len(pts) < 2 or any(not isinstance(p, list) or len(p) != 2 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in p) for p in pts):
+        if not isinstance(pts, list) or len(pts) < 2 or any(
+                not isinstance(p, list) or len(p) != 2 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)) for v in p)
+                for p in pts):
             return "ring_course %s points is not a list of [x, y] pairs" % part["kind"]
         pts = [(float(p[0]), float(p[1])) for p in pts]
         for a, b in pairwise(pts):
@@ -126,7 +129,7 @@ def fault(course):
         if not isinstance(tower, dict) or any(key not in ("at", "reason") for key in tower):
             return "ring_course tower is not {at, reason}"
         at = tower.get("at")
-        if not isinstance(at, list) or len(at) != 2 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in at):
+        if not isinstance(at, list) or len(at) != 2 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)) for v in at):
             return "ring_course tower at is not [x, y]"
         if not isinstance(tower.get("reason"), str) or not tower["reason"].strip():
             return "ring_course tower has no reason"

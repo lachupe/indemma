@@ -158,13 +158,19 @@ ring's line, behind buildings too; the exceptions are only a pier's, quay's, har
 reason and a side whose own sentence states a way out (the header's `ring_towns`, the census's `town_no_ring`).
 A town's ring may state its course in a hand row on its space: `ring_course` in `data/overlays/layout_hand.json`
 (`bake/inputs/ring_course.py`) gives the corner points of its stone wall and palisade line and its open sides, in the frame's cells, each
-with the reason quoted from the rooms, and any extra towers. `city_ring.py` lays that course in straight runs with towers at every corner
-where two wall runs meet and at its stated towers, in place of the outline round the rooms; inside, the ashlar pieces are scaled evenly
-to about 9 m (`city_ring.INSIDE_WALL_HEIGHT`) with towers higher in proportion, and the kit's gate arch and the first-round palisade
-gate tower stand at their kit sizes. Every way through the course keeps its gap, and `city_ring.check_course()` stops the bake when a
-stated course crosses a room, a home cell or a way; hidden ways keep their concealment from the side pass. The ground inside the course
-belongs to the town: `frame_land.make()` fills it level at the town's floor, open and dry, with grass and rubble cover
-(`course_ground()`, `cover_ground()`). A town with no `ring_course` keeps its ring exactly as before.
+with the reason quoted from the rooms, and any extra towers. `city_ring.py` lays that course in straight runs in place of the outline
+round the rooms: each wall stands with its inner face on the course line and its thickness outward, towers stand outside the corners
+where two wall runs meet and at the stated towers, the ashlar pieces are scaled evenly to about 9 m (`city_ring.INSIDE_WALL_HEIGHT`)
+with towers higher in proportion, and the kit's gate arch and the palisade gate's stand-in tower stand at their kit sizes. A way through
+the course is judged on each face's own room words by the existing secret rule (`door_look.described_openly()`, `way_sides` `cover`):
+a secret way whose face's room does not describe it openly is covered, and the wall runs whole there at full height with no gap,
+tower or arch that marks it; a way the face's room describes openly (Fornost's 3855 and 3902) may show its gate. No gate or cover
+leaves an open slot above it: the wall closes to its full height over the opening; the 3902 palisade gate keeps its opening free for
+the leaves a later step hangs and keeps today's stand-in tower. Course pieces are anchored to a visible town room by the
+`shown_with()` rule, never to a room Discovery can hide or by a way's name. `city_ring.check_course()` stops the bake when a stated
+course crosses a room, a home cell or a way. The ground inside the course belongs to the town: `frame_land.make()` fills it level at
+the town's floor, open and dry, with grass and rubble cover (`course_ground()`, `cover_ground()`). A town with no `ring_course` keeps
+its ring exactly as before.
 Not yet the ring's: the symbols a town or a
 palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`).
 
