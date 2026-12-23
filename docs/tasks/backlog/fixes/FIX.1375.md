@@ -10,11 +10,12 @@ verification: {"scenario": "A made-up beach at 0.54 with an open sea side has wa
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 stage: "in-progress"
 branch: "fix/me1223-sea"
 worktree: "mume3d-me1223-sea"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-sea", "branch": "fix/me1223-sea", "started": "2026-12-23T16:05:18Z"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["test_coast_stands_back.py"], "remaining": "bake, picture 110563 west", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # FIX.1375 — Sand stays above the sea past the open side of a beach
@@ -69,3 +70,15 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Independent review 2026-12-23 · 663aeeb65ae9 · independent Opus review of the corrections, fresh context
+
+- reviewer: independent Opus review of the corrections, fresh context
+- model: claude-opus-5-6
+- day: 2026-12-23
+- sha: 663aeeb65ae9
+- verdict: land
+- check: test_coast_stands_back.py
+- remaining: bake, picture 110563 west
+- source: <storage>/mapedit-batch/1223/reports/review3-corrections.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
