@@ -126,7 +126,7 @@ func looks_and_worn() -> void:
 	for id: String in [ShaderWarmup.id_of(after_pass()), files[0]]:
 		wanted.append(ShaderWarmup.kind_id({"m": id, "f": under["f"], "p": under["p"], "i": under["i"]}))
 	census.read_entry(get_script(), {"piece": piece, "worn": true})
-	census.read_entry(get_script(), {"piece": owned_piece(files[1], Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_COLOR)})
+	census.read_entry(get_script(), {"piece": owned_piece(files[1], Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_COLOR)})
 	census.read_entry(get_script(), {"look": with_pass, "on": [ShaderWarmup.ON_FIGURES]})
 	census.read_entry(get_script(), {"material": MaterialLibrary.shaded(load(files[0]) as Shader), "on": [ShaderWarmup.ON_FIGURES]})
 	census.put_over()
