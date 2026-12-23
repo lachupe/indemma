@@ -865,76 +865,6 @@ class ClosedCut(unittest.TestCase):
         self.assertEqual(wb.land_beside({1: dict(marshy, rect=(0, 0, 1, 1), cx=0.5, cy=0.5, f=0.0)}, {}), {})
 
 
-class DrySlots(unittest.TestCase):
-    def fill(self, land, lev, free=None):
-        return wb.fill_dry_slots(land, lev, np.ones(land.shape, bool) if free is None else free)
-
-    def pool(self, rows=12, columns=12, level=0.0):
-        land = np.full((rows, columns), 0.3, np.float32)
-        lev = np.full((rows, columns), np.nan, np.float32)
-        land[:2] = level - 2.0
-        lev[:2] = level
-        return land, lev
-
-    def test_a_narrow_dry_bed_between_banks_is_raised_and_a_wide_hollow_is_not(self):
-        land, lev = self.pool()
-        land[3] = -1.8
-        land[5:9] = -1.8
-        out, slot = self.fill(land, lev)
-        self.assertTrue(slot[3].all() and (out[3] >= 0.0).all())
-        self.assertFalse(slot[5:9].any() or slot[:2].any())
-
-    def test_a_drop_with_a_bank_on_one_side_only_stays(self):
-        land, lev = self.pool()
-        land[3:] = -1.8
-        out, slot = self.fill(land, lev)
-        self.assertFalse(slot.any())
-        np.testing.assert_array_equal(out, land)
-
-    def test_a_narrow_end_of_a_wider_drop_stays(self):
-        land, lev = self.pool()
-        land[3, 2:] = -1.8
-        land[3:9, 8:] = -1.8
-        _out, slot = self.fill(land, lev)
-        self.assertFalse(slot.any())
-
-    def test_a_held_point_is_left_and_so_is_the_hollow_it_opens(self):
-        land, lev = self.pool()
-        land[3] = -1.8
-        free = np.ones(land.shape, bool)
-        free[3, 0] = False
-        _out, slot = self.fill(land, lev, free)
-        self.assertFalse(slot.any())
-
-    def test_a_slot_takes_the_level_of_its_own_reach(self):
-        land = np.full((14, 6), 2.3, np.float32)
-        lev = np.full((14, 6), np.nan, np.float32)
-        land[0:2], lev[0:2] = -2.0, 0.0
-        land[6:8], lev[6:8] = 0.0, 2.0
-        land[3] = -1.0
-        land[9] = 0.5
-        out, slot = self.fill(land, lev)
-        self.assertTrue(slot[3].all() and slot[9].all())
-        np.testing.assert_allclose(out[3], 0.0 + wb.SHORE_LEAST, atol=0.01)
-        np.testing.assert_allclose(out[9], 2.0 + wb.SHORE_LEAST, atol=0.01)
-
-    def test_a_bank_under_the_slots_own_water_is_no_bank(self):
-        land, lev = self.pool(level=2.0)
-        land[2:] = 0.5
-        land[3] = -0.0
-        _out, slot = self.fill(land, lev)
-        self.assertFalse(slot.any())
-
-    def test_a_hollow_deeper_than_the_cap_stays(self):
-        land, lev = self.pool()
-        land[3] = -(wb.SLOT_RAISE_MOST + 0.5)
-        out, slot = self.fill(land, lev)
-        self.assertFalse(slot.any())
-        np.testing.assert_array_equal(out, land)
-        land[3] = -(wb.SLOT_RAISE_MOST - 0.2)
-        self.assertTrue(self.fill(land, lev)[1][3].all())
-
-
 class DoorHold(unittest.TestCase):
     def test_the_bank_rule_holds_a_doors_threshold_and_not_the_window_round_it(self):
         from bake.edges import door_sites
@@ -949,6 +879,27 @@ class DoorHold(unittest.TestCase):
             threshold[j0:j1, i0:i1] |= weight > 0
         self.assertTrue(threshold.any())
         np.testing.assert_array_equal(mask, threshold)
+
+    def test_the_bank_rule_raises_the_window_points_a_door_does_not_weigh_on(self):
+        from bake.edges import door_sites
+        from bake.water import banks
+        box = {"west": 0, "east": 9, "south": 0, "north": 9}
+        rooms = {"1": {"floor": 0.5, "core": [34, 39, 34, 39], "inset": [1, 1, 1, 1]}}
+        door = {"room": "1", "side": "west", "x": 4.5, "y": 5.0, "cx": 5, "cy": 5}
+        shape = (80, 80)
+        [(_door, _floor, (j0, j1, i0, i1), weight)] = door_sites.thresholds(shape, box, [door], rooms)
+        window = np.zeros(shape, bool)
+        window[j0:j1, i0:i1] = True
+        weighted = np.zeros(shape, bool)
+        weighted[j0:j1, i0:i1] = weight > 0
+        final = np.zeros(shape, np.int32)
+        final[j0 - 2:j0] = 1
+        sheet = np.where(final > 0, 0.0, np.nan).astype(np.float32)
+        land = np.where(final > 0, -0.5, -1.0).astype(np.float16)
+        banks.settle(land, final, sheet, banks.door_mask(shape, box, [door], rooms))
+        rose = land > -1.0
+        self.assertTrue((rose & window & ~weighted).any())
+        self.assertFalse((rose & weighted & (final == 0)).any())
 
 
 if __name__ == "__main__":

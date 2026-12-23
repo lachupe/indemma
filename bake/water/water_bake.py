@@ -37,7 +37,6 @@ checks)."""
 from __future__ import annotations
 
 import collections
-import itertools
 import json
 import math
 import re
@@ -114,9 +113,6 @@ STAND_KEEP = 2.0
 SHAPE_CARVE = 1.0
 SHAPE_CARVE_MOST = 2.5
 LEVEE_MOST = 1.0
-SLOT_MOST = 2
-SLOT_REACH = 2
-SLOT_RAISE_MOST = 2.0
 LINE_PUSH = 0.9
 SHORE_LEAST = 0.04
 SHORE_BAND = 1.5
@@ -160,62 +156,6 @@ def _hash01(*values):
         for ch in str(v):
             h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
     return (h & 0xFFFFFF) / float(0xFFFFFF)
-
-
-def fill_dry_slots(land, lev, free):
-    rows, columns = land.shape
-    pad = max(SLOT_REACH, SLOT_MOST) + 1
-    across = columns + 2 * pad
-    levels = np.pad(lev.astype(np.float32), pad, constant_values=np.nan).ravel()
-    wet = np.isfinite(levels)
-    height = np.pad(land.astype(np.float32), pad, constant_values=np.nan).ravel()
-    dry = np.pad(~np.isfinite(lev), pad, constant_values=False).ravel()
-    near = np.isfinite(lev)
-    for _ in range(SLOT_REACH):
-        near = _dilate(near)
-    at = np.flatnonzero(np.pad(near & ~np.isfinite(lev), pad, constant_values=False))
-    own = np.full(len(at), np.nan, np.float32)
-    reach = range(-SLOT_REACH, SLOT_REACH + 1)
-    for _, group in itertools.groupby(sorted((dy * dy + dx * dx, dy, dx) for dy in reach for dx in reach), key=lambda o: o[0]):
-        level = np.full(len(at), np.nan, np.float32)
-        for _square, dy, dx in group:
-            level = np.fmin(level, levels[at + dy * across + dx])
-        own = np.where(np.isnan(own), level, own)
-    low = height[at] < own - 0.05
-    at, own = at[low], own[low]
-    under = own - 0.05
-    banked = np.zeros(len(at), bool)
-    for step in (across, 1):
-        for width in range(1, SLOT_MOST + 1):
-            for back in range(1, width + 1):
-                ahead = width + 1 - back
-                found = np.ones(len(at), bool)
-                for end in (at + back * step, at - ahead * step):
-                    found &= dry[end] & (height[end] >= under)
-                for k in range(-back + 1, ahead):
-                    found &= dry[at - k * step]
-                banked |= found
-    banked &= np.pad(free, pad, constant_values=False).ravel()[at] & (own - height[at] <= SLOT_RAISE_MOST)
-    at, own, under = at[banked], own[banked], under[banked]
-    slot = np.zeros(height.shape, bool)
-    slot[at] = True
-    opened = np.zeros(height.shape, bool)
-    for dy, dx in N4:
-        beside = at + dy * across + dx
-        opened[at[~wet[beside] & (height[beside] < under) & ~slot[beside]]] = True
-    edge = at[opened[at]]
-    while len(edge):
-        beside = np.unique(np.concatenate([edge + dy * across + dx for dy, dx in N4]))
-        edge = beside[slot[beside] & ~opened[beside]]
-        opened[edge] = True
-    keep = ~opened[at]
-    at, own = at[keep], own[keep]
-    height[at] = np.maximum(height[at], f16_up(own + SHORE_LEAST))
-    inside = (slice(pad, pad + rows), slice(pad, pad + columns))
-    done = np.zeros((rows + 2 * pad) * across, bool)
-    done[at] = True
-    done = done.reshape(rows + 2 * pad, across)[inside]
-    return np.where(done, height.reshape(rows + 2 * pad, across)[inside], land), done
 
 
 def water_rooms(C):
@@ -1316,8 +1256,6 @@ def water_reaches(C, h, say=print, pieces=None):
         land = np.where(ok, np.maximum(land, rise), land)
         shore_out = ok & ~on_walk & (np.where(np.isfinite(sdw), sdw, BANK_BAND) < SHORE_BAND + UNIT) & (land - rise < SHORE_SET)
         land = np.where(shore_out, rise, land)
-        land, slot = fill_dry_slots(land, lev, ~prot & ~cor & ~on_walk & ~open_apron & ~marsh_dry)
-        stats["slots_filled"] += int(slot.sum())
         stats["bank_sunk"] += int((~wet & np.isfinite(need) & (prot | cor) & (land < need - 0.02)).sum())
         low = ~wet & ~prot & ~cor & np.isfinite(sea_apron) & ((land < sea_apron + OS.SEA_LOW_LAND) | (np.isfinite(sea_apron).any() and ~(_rect_raster(rimmed_rects, win) > 0)))
         stats["sea_apron_let_down"] += int(low.sum())
