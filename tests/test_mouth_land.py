@@ -173,7 +173,7 @@ class Drop(unittest.TestCase):
 
     def test_a_second_way_between_the_two_rooms_keeps_the_pair_a_walk(self):
         second = {"a": "100", "b": "200", "exit_a": True, "exit_b": True, "dir_a": "south"}
-        self.assertEqual(ml.drops_of(self.EDGES + [second]), {("400", "300")})
+        self.assertEqual(ml.drops_of((*self.EDGES, second)), {("400", "300")})
 
     def test_a_mouth_under_a_one_way_drop_from_a_bank_is_laid(self):
         row = self.row(4.5, ml.drops_of(self.EDGES))
