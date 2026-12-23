@@ -2,6 +2,7 @@ import os
 import random
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -93,6 +94,14 @@ class SpaceDoorsTest(unittest.TestCase):
     def test_a_hand_front_is_read_along_the_side_and_snapped(self):
         self.assertEqual(space_doors.hand_front("north", Vector2(3.333, 8.0), Vector2(4.0, 2.0)), {"along": 3.33, "width": 4.0, "depth": 2.0})
         self.assertEqual(space_doors.hand_front("up", Vector2(1.0, 1.0), None), {})
+
+    def test_a_hand_portal_on_an_exit_without_a_target_stands_and_invents_none(self):
+        layout = layout_of({"1": (0, 0, 0), "2": (5, 0, 0)})
+        layout.rooms["1"]["exits"] = {"east": {"flags": ["EXIT"], "outgoing": []}, "west": {"flags": ["EXIT"], "outgoing": ["2"]},
+                                    "south": {"flags": [], "outgoing": []}}
+        record = {"hand_ways": [{"room": "1", "side": "east"}, {"room": "1", "side": "west"}, {"room": "1", "side": "north"}, {"room": "1", "side": "south"}]}
+        with mock.patch.object(space_doors.ml, "resolve_key", lambda _layout, key: key):
+            self.assertEqual(space_doors.unmapped_ways(layout, record), [["1", "east", ""]])
 
 
 if __name__ == "__main__":

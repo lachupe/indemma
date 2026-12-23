@@ -10,7 +10,7 @@ from bake.layout_py import map_layout as ml
 from bake.layout_py import overlay_schema
 from bake.layout_py import space_schema
 from bake.layout_py.godot_values import Vector2
-from bake.shared import grid, vocab
+from bake.shared import exit_rule, grid, vocab
 
 SIDE_DOOR_TERRAINS = vocab.terrain("indoor")
 SIDE_DOOR_GROUNDS = ("FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "SHALLOW", "CITY", "WATER", "RAPIDS")
@@ -52,6 +52,20 @@ def crossings_of(layout, frame):
         return gm.text(a) < gm.text(b)
 
     return gm.sorted_by(found, before)
+
+
+def stated_ways(layout, record):
+    return {"%s|%s" % (ml.resolve_key(layout, str(hand.get("room", ""))), gm.text(hand.get("side", ""))): hand
+            for hand in record.get("hand_ways", []) if isinstance(hand, dict)}
+
+
+def unmapped_ways(layout, record):
+    found = []
+    for key in stated_ways(layout, record):
+        room, direction = key.rsplit("|", 1)
+        if room in layout.rooms and exit_rule.exit_of(layout.rooms[room]["exits"].get(direction)) and not ml.of_room(layout, room, direction):
+            found.append([room, direction, ""])
+    return found
 
 
 def fronts_from(layout, id):
@@ -167,12 +181,15 @@ def place_side_doors(layout):
                     plain[said_key] = True
                 elif shown != "rule":
                     said[said_key] = hand_outside
-        for crossing in crossings_of(layout, space):
+        stated = stated_ways(layout, record)
+        for crossing in crossings_of(layout, space) + unmapped_ways(layout, record):
             outside = crossing[0]
             member = crossing[2]
             key = "%s|%s" % (outside, crossing[1])
             side = _find(ml.HORIZONTAL, str(crossing[1]))
-            hand = said.get(key, {})
+            hand = said.get(key, {}) if member else stated[key]
+            if not member and ml.frame_of(layout, outside) == space:
+                continue
             from_water = ml.terrain_of(layout, outside) in space_schema.WATER_GROUNDS
             if key in plain and not from_water:
                 continue
@@ -180,7 +197,7 @@ def place_side_doors(layout):
             drawn_beside = bool(hand) and start != ml.WORLD and ml.miniature_space(layout, start) \
                 and ml.space(layout, start).get("parent", "") == parent
             stands_in = parent if start == parent or start == ml.WORLD or drawn_beside else start
-            if side < 0 or ml.frame_of(layout, member) != space:
+            if side < 0 or (member and ml.frame_of(layout, member) != space):
                 continue
             if start != parent and start != ml.WORLD and space_schema.front_room(ml.space(layout, start)) == member \
                     and space_schema.front_into(ml.space(layout, start)) == outside:
@@ -231,18 +248,15 @@ def list_portals(layout, only=()):
         if only and space not in only:
             continue
         own = {room: True for room in record["claimed"]}
-        hand_of = {}
-        for hand in record.get("hand_ways", []):
-            if isinstance(hand, dict):
-                hand_of["%s|%s" % (ml.resolve_key(layout, str(hand.get("room", ""))), gm.text(hand.get("side", "")))] = hand
+        hand_of = stated_ways(layout, record)
         found = []
         seen = {}
         front_way = ml.front_way(layout, space)
         main_room = str(front_way.get("room", ""))
         front_dir = str(front_way.get("dir", ""))
-        for crossing in crossings_of(layout, space):
+        for crossing in crossings_of(layout, space) + unmapped_ways(layout, record):
             outside, direction, member = crossing[0], crossing[1], crossing[2]
-            if outside in own or member not in own:
+            if outside in own or (member and member not in own):
                 continue
             key = "%s|%s" % (outside, direction)
             if key in seen:

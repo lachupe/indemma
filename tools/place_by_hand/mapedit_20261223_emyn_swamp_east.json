@@ -1,0 +1,18 @@
+{
+ "name": "mapedit-20261223-emyn-swamp-east",
+ "who": "the user, 2026-12-01 (MAPEDIT.1343)",
+ "rooms": [],
+ "spaces": {
+  "space:emyn-foul-swamp": {
+   "portals": {
+    "map:112138 east": {
+     "evidence": "MAPEDIT.1343 (the user, 2026-12-01: \"East is actually more or less mapped. It should be at least an instance entrance\"): the east exit of 112138 has no target in the map, and the Foul Swamp's rooms lead west into 112138, so the swamp's entrance stands on that side. No target is invented. Undo: drop this line"
+    }
+   }
+  }
+ },
+ "watch": [
+  112095,
+  112138
+ ]
+}
