@@ -5,17 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "FIX.1465, 1466"
+owner: "Landed tickets wrongly reopened by the room check"
 verification: {"test": "An unchanged print reopens a ticket only when the landing baked and its work feeds the bake"}
 topic_plan: "self"
 fast_check: "tests/test_reopen_rule.py"
 deep_check: "none"
-stage: "in-progress"
-branch: "fix/reopen-rule-1223"
-worktree: "cool-mccarthy-658afc"
-assignment: {"session": "10891b12-1c87-4741-ab79-29a7d9ac4a96", "name": "FIX.1465, 1466", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cool-mccarthy-658afc", "branch": "fix/reopen-rule-1223", "started": "2026-12-23T16:27:27Z"}
-implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466"]
 review: {"reviewer": "fresh reviewer agent (indemma-reviewer), third round", "model": "opus", "day": "2026-12-23", "sha": "ecbd080c6c7e", "verdict": "land", "check": ["test_reopen_rule.py"], "source": "agent report to session FIX.1465, 1466, 2026-12-23; holds at c2564559ee and 2b13774f1b mended", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
+implementers: ["10891b12-1c87-4741-ab79-29a7d9ac4a96", "FIX.1465, 1466", "Landed tickets wrongly reopened by the room check"]
+stage: "handed-over"
+branch: "fix/reopen-rule-1223@ecbd080c6c7e87e95df268591a886ea6ba911d02"
+worktree: "cool-mccarthy-658afc"
+assignment: {"session": "10891b12-1c87-4741-ab79-29a7d9ac4a96", "name": "Landed tickets wrongly reopened by the room check", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "cool-mccarthy-658afc", "branch": "fix/reopen-rule-1223@ecbd080c6c7e87e95df268591a886ea6ba911d02", "started": "2026-12-23T17:11:23Z"}
 ---
 
 # FIX.1571 — A landed client fix is reopened because its rooms printed the same, though the landing baked nothing
