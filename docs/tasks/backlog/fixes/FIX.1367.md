@@ -84,3 +84,7 @@ The hand-over of ae32f7d28c was sent by a worker by mistake and is withdrawn (20
 ## Note 2026-12-23
 
 Review of ae32f7d28c: HOLD. The land drops, but room_floor (ground_choice.py and ground_height.gd) then puts the deck of a storey-0 room on the land. Repair under way; not for the next bake's group until it is reviewed again.
+
+## Note 2026-12-24
+
+Review of 274a1d1df4: the fixed-floor rule (kind aloft) is cleared; HOLD because two hollow trunks would hang (109989:north room 109988, 17882:west house-1983). Decided by the Bugfixing session: the trunk stands on the ground and its way in is at the deck's height. Not in the next bake's group until reviewed.
