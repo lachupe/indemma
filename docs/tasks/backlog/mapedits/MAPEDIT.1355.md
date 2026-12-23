@@ -142,3 +142,7 @@ shell.side_end. Not the side stage's frame pieces; not changed in fix/flying-doo
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1352 (One cave opening drawn twice: a gate-rock with a plank leaf and a mouth pocket stand in the same side), and this ticket waits for it.
+
+## Session 2026-12-23
+
+Double frame gone in baked data (no side piece on 116749 E). Leaf swings by code; it hung about 0.4 in front of the rock arch (read in code, not seen), fixed in claude/mapedit-1352-266b59 @ 8453a60587 (runtime only, no bake). Floating rocks/slab: nothing baked that would float, not seen. Views: mine-mouth:116749:eyes:90, mine-mouth-side:116749:orbit:90:0.5:16, shut and open. Tests not run: door_leaf_fit_smoke, way_object_smoke.
