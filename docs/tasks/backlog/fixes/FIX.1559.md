@@ -6,42 +6,45 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "the floors solve on the landed inputs gives forest 17534-17538 at 31.85, room 96 at 28.80, river 266 at 31.75", "judgement": "a look after the next bake at the falls 265-266 and 266-267, the north bank 715, steps 96-95 and 96-97"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_shores"
+deep_check: "the next bake's step 5 and a look at room 266 and its neighbours"
 ---
 
 # FIX.1559 — A river lifts the forest beside room 96 by almost 4 units: a bank must not raise land that a walked way places
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the study of why forest 17534-17538 and room 96 rise in the next group's land (2026-12-23): river 266 now shares a side with miniature room 17534 and its bank rule lifts a land room whose story floor the solve no longer uses.
+Outcome: in the plane solve (bake/planes/room_planes.py, the bank loop) a land room whose space a walked way in places is not lifted by a river's bank; the river steps under it. The sea branch stays. Excluded: the hill face 542 to 539 and 7627-7628 (see the note).
+Depends on: none
+Constraints: ADR 0033 (rivers drop where they overflow, banks are not raised into aqueducts), FIX.295 (the river steps down), FIX.798 step 4 (a walked way in places its miniature).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no new fact; the bank rule stays the plane solve's (bake/planes/room_planes.py).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The floors solve on the landed inputs gives forest 17534-17538 at 31.85, room 96 at 28.80, 95 and 97 at 25.79, river 266 at 31.75; 35 rooms move over 0.01 against the group without the cure (measured with the real code).
+- tests.test_shores BankUnderAWalkedWay: a river beside an entered miniature steps under the land, which keeps its way in's height; the same land with no way in keeps its bank; the first fails without the cure.
+- Steps 96-95 and 96-97 stand at 3.02 and 3.01, not 4.58; the way in cap 4.6 holds.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_shores.py (BankUnderAWalkedWay), test_way_in_walk, test_miniature_levels, test_height_grid, test_set_in_sides. Follow-up: a look after the next bake (judgement), see Handoff.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: with the new shared-side limit river 266 (36.0) shares a side with miniature room 17534, and the bank loop lifted it to 0.3 over the water, measured against its story floor (38.09, 2.09 over) which the solve no longer uses because a walked way places the miniature (`entered`, FIX.798 step 4). The way in 96 to 17534 (cap 4.6) then dragged 96 up and the walk caps 95 and 97. The land really solves 4.15 under the river. Cure: no bank for a land room whose space is in `entered` (land_room spaces only, never None); the river steps under it (ADR 0033). It drops 8 of 2963 bank rows.
+Numbers (solver on landed inputs, new limit): forest 35.79 to 31.85, 96 31.22 to 28.80, 95 and 97 26.64 to 25.79, 266 35.66 to 31.75, falls 265-266 0.3 to 4.25 and 266-267 7.4 to 3.52; 35 rooms over 0.01, 14 over 0.3, 7 over 1.
+A look after the bake must check: the two falls at 266 (4.25 then 3.52), its north bank 715 (36.30, about 4.5 over the water, no exit), steps 96-95 and 96-97 (3.02, 3.01).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-23
+Commit: branch fix/bank-under-walked-way-1223
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: the bank loop's exception, the test, one line in docs/current/bake-pipeline.md.
+Validation: focused tests pass; the harness on the landed inputs gives the numbers above. No bake, no gate.
+Next action: land, then look after the next bake.
+Blockers / unverified: no bake and no picture: how the falls at 266 and its north bank 715 look; the steps after step 5 with the cure.
