@@ -208,7 +208,8 @@ The first character can be changed beside the setting or with `_set prefix`.
 Settings › Connection & Proxy › Let another client connect (off as shipped) opens a port on this computer, 4242 unless you change
 it. Point a text client such as Powwow or TinTin++ at `localhost 4242`: it shows what the terminal shows, and what you type there
 runs as if typed in the game, `#` commands and aliases included. One client at a time. A password is never shown there. Any
-program of this computer may connect while it is on. MMapper uses the same number, so choose another while MMapper runs.
+program of this computer may connect while it is on and play your character; with Player scripts on as well it can run scripts,
+which can do anything on this computer. MMapper uses the same number, so choose another while MMapper runs.
 
 ### Keys and aliases
 

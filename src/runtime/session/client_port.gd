@@ -108,6 +108,7 @@ func welcome(caller: StreamPeerTCP) -> void:
 		caller.put_partial_data(BUSY.replace("\n", "\r\n").to_ascii_buffer())
 		caller.disconnect_from_host()
 		return
+	said.emit("Another client has connected.", false)
 	client = caller
 	client.set_no_delay(true)
 	telnet = TelnetLines.new()
@@ -117,7 +118,6 @@ func welcome(caller: StreamPeerTCP) -> void:
 	_line_open = false
 	outgoing.append_array(TelnetLines.offer())
 	outgoing.append_array(telnet.written(HELLO))
-	said.emit("Another client has connected.", false)
 	changed.emit()
 
 func tell_echo() -> void:
@@ -160,9 +160,10 @@ func take(line: String) -> void:
 	_own_echo = ""
 
 func hear(text: String, go_ahead: bool) -> void:
-	if client == null or text.is_empty():
+	if client == null:
 		return
-	put(text)
+	if not text.is_empty():
+		put(text)
 	if go_ahead:
 		outgoing.append_array([TelnetLines.IAC, TelnetLines.GA])
 

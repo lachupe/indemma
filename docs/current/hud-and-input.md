@@ -320,8 +320,9 @@ window says so. An edit keeps the rule's label, its on or off state and a mark's
 **MMapper commands** (FEAT.738, [ADR 0534](../adr/0534-another-client-may-connect-to-the-running-game-and-mmapper-s-commands.md)):
 `MmapperCommands` (`src/runtime/session/mmapper_commands.gd`) turns a line that starts with its prefix into a line of the client's
 own; `CommandEngine` asks it after the aliases, so it works typed, on a key, in an alias and in an action, and runs the result
-itself. Off as shipped. Variables are filled in first and stripped of `;{}$#`, so words of MUME's add no command. A door's word is
-`$map.door.DIR`, never a name MMapper sent. A known MMapper command without a match is answered and not sent.
+itself. Off as shipped. Words of MUME's reach the new line only as a value (`$0`) or a checked name, so they add no command. A door line
+goes to MUME past the aliases; its word is
+`$map.door.DIR`, never a name MMapper sent. A known MMapper command without a match is answered, and no line with the prefix is sent.
 
 **Scripts** (FEAT.580, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) item 16):
 `ClientScripts` (`src/runtime/app/client_scripts.gd`) runs `config/scripts/NAME.gd` for `#script NAME ARGS` and one line for

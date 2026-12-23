@@ -1,7 +1,7 @@
 class_name ConnectionPage
 extends VBoxContainer
 
-const CLIENTS_NOTE: String = "Any program of this computer may then read the terminal and play your character"
+const CLIENTS_NOTE: String = "Any program of this computer may then read the terminal and play your character; with Player scripts on it can also run scripts, which can do anything on this computer"
 
 var session: Contexts.SessionContext = null
 var mode_picker := OptionButton.new()

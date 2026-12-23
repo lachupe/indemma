@@ -38,34 +38,63 @@ func _initialize() -> void:
 	for line: String in ["_cl n", "_open sideways", "_open n e", "_frobnicate", "_room door n", "_dirs bree", "_vote", "_timer add simple x"]:
 		said.clear()
 		check(typed(engine, line).is_empty() and said.size() == 1, "%s is answered, not sent: %s" % [line, said])
-	check(typed(engine, "_") == ["_"] and typed(engine, "__") == ["__"], "a line of prefixes alone is no command")
+	for line: String in ["_", "__", "_1x", "_?", "_ frob", "_ room"]:
+		check(typed(engine, line).is_empty(), "%s is not sent either: %s" % [line, sent])
+	check(typed(engine, "_ open n") == ["open gate n"], "a space after the prefix is no matter: %s" % [sent])
+	engine.run_typed("#alias open=_open $1")
+	check(typed(engine, "open n") == ["open gate n"], "MUME's own verb goes past an alias of its name: %s" % [sent])
+	engine.run_typed("#unalias open")
+	sent.clear()
+	engine.run("_open", {"door": "trapdoor"})
+	check(sent == ["open trapdoor"], "a click's door is the current one: %s" % [sent])
 
 	ran.clear()
 	sent.clear()
-	engine.run_typed("_timer countdown blinded 90 Orc {x} of $door")
-	engine.run_typed("_timer add countdown b 5")
-	engine.run_typed("_timer list")
-	engine.run_typed("_timer remove b")
-	engine.run_typed("_map goto 117621")
-	check(ran[0].begins_with("in blinded (90000) #show notice blinded is over: Orc x of"), "a countdown is a timer: %s" % [ran])
-	check(ran.slice(1) == ["in b (5000) #show notice b is over", "in ", "in b=", "goto 117621"], "and the others: %s" % [ran])
+	for line: String in ["_timer countdown blinded 90 back to $door", "_timer add cou b 5", "_timer li", "_timer rem b", "_map g 117621"]:
+		engine.run_typed(line)
+	check(ran == ["in blinded (90000) #show notice blinded is over: $0", "in b (5000) #show notice b is over", "in ", "in b=", "goto 117621"],
+		"timers and the map: %s" % [ran])
 	check(sent.is_empty(), "nothing of it is sent: %s" % [sent])
-	engine.run_typed("#action You feel &1 on you.={_timer countdown spell 30 $1}")
-	ran.clear()
-	sent.clear()
-	engine.hear("You feel a chill;quit on you.")
-	check(ran.size() == 1 and ran[0].contains("spell is over: a chill") and sent.is_empty(), "an action's words are text of the timer, never a command: %s, %s" % [ran, sent])
+	timers(engine)
 
 	engine.run_typed("_set prefix #")
 	check(engine.mmapper.prefix == "_", "the client's own marks are no prefix")
 	engine.run_typed("_set prefix /")
 	check(engine.mmapper.prefix == "/" and typed(engine, "/open n") == ["open gate n"] and typed(engine, "_open n") == ["_open n"], "the prefix changes")
-	var other := MmapperCommands.new()
+	var other := MmapperCommands.new(CommandEngine.valid_name)
 	other.restore(engine.mmapper.settings())
 	check(other.on and other.prefix == "/", "and is kept")
 	other.restore({"mmapper_commands": {"on": true, "prefix": "#"}})
 	check(other.prefix == "_", "a bad one in the file is not")
 	end_test(1 if failed else 0)
+
+func timers(engine: CommandEngine) -> void:
+	var clock: Array[float] = [100.0]
+	engine.clock = func() -> float: return clock[0]
+	engine.listening = func() -> bool: return true
+	var rules := RuleTimers.new()
+	rules.engine = engine
+	rules.said.connect(func(text: String, _bad: bool) -> void: said.append(text))
+	engine.handlers["in"] = rules.run_in
+	for words: String in ["x(100)quit", "a\nquit", "a;quit", "$foo", "{quit}"]:
+		engine.run("_timer countdown $1 60", {"1": words})
+		engine.run("_timer remove $1", {"1": words})
+		engine.run("_map goto $1", {"1": words})
+		check(rules.timers.is_empty() and sent.is_empty(), "MUME's words as a name start nothing: %s, %s" % [words.c_escape(), sent])
+	for words: String in ["x(100)quit", "one\nquit", "a;quit", "owes $foo", "{quit}", "#gd 1"]:
+		ran.clear()
+		engine.run("_timer countdown spell 1 $1", {"1": words})
+		clock[0] += 2.0
+		rules.tick()
+		check(sent.is_empty() and ran == ["show notice spell is over: " + words], "as a text they are told as they are: %s, %s" % [ran, sent])
+	said.clear()
+	engine.run_typed("_timer countdown spell 60")
+	engine.run_typed("_timer remove spell")
+	engine.run_typed("_timer remove spell")
+	check(said.size() == 3, "typed by hand, a timer answers: %s" % [said])
+	engine.handlers["in"] = func(args: String, _context: Dictionary) -> void: ran.append("in " + args)
+	rules.release()
+	rules.free()
 
 func typed(engine: CommandEngine, line: String) -> Array[String]:
 	sent.clear()

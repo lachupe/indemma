@@ -27,12 +27,20 @@ const SECONDS_MOST: int = 86400
 
 class Turned extends RefCounted:
 	var command: String = ""
+	var values: Dictionary = {}
+	var to_mume: bool = false
 	var answer: String = ""
 	var bad: bool = false
 
-	static func runs(line: String) -> Turned:
+	static func runs(line: String, data: Dictionary = {}) -> Turned:
 		var turned := Turned.new()
 		turned.command = line
+		turned.values = data
+		return turned
+
+	static func sends(line: String) -> Turned:
+		var turned: Turned = runs(line)
+		turned.to_mume = true
 		return turned
 
 	static func says(text: String, wrong: bool = false) -> Turned:
@@ -44,6 +52,10 @@ class Turned extends RefCounted:
 var on: bool = false
 var prefix: String = DEFAULT_PREFIX
 var remember: Callable
+var names: Callable
+
+func _init(valid_name: Callable) -> void:
+	names = valid_name
 
 func settings() -> Dictionary:
 	return {"mmapper_commands": {"on": on, "prefix": prefix}}
@@ -66,7 +78,7 @@ static func may_lead(mark: String) -> bool:
 	return mark.length() == 1 and PREFIXES.contains(mark)
 
 func takes(line: String) -> bool:
-	return on and line.length() > 1 and line.begins_with(prefix) and line.substr(1, 1).to_lower() != line.substr(1, 1).to_upper()
+	return on and line.begins_with(prefix)
 
 static func meant(word: String) -> String:
 	for full: String in ORDER:
@@ -76,6 +88,8 @@ static func meant(word: String) -> String:
 
 func turned(line: String) -> Turned:
 	var words: PackedStringArray = line.substr(1).split(" ", false)
+	if words.is_empty():
+		return Turned.says(help())
 	var word: String = meant(words[0].to_lower())
 	var rest: PackedStringArray = words.slice(1)
 	if word.is_empty():
@@ -86,8 +100,8 @@ func turned(line: String) -> Turned:
 		"timer":
 			return _timer(rest)
 		"map":
-			if rest.size() == 2 and rest[0].length() >= 1 and "goto".begins_with(rest[0].to_lower()):
-				return Turned.runs("#goto " + unmarked(rest[1]))
+			if rest.size() == 2 and shortens(rest[0], "goto"):
+				return Turned.runs("#goto $0", {"0": rest[1]})
 		"set":
 			return _lead(rest)
 		"help":
@@ -98,37 +112,37 @@ func turned(line: String) -> Turned:
 
 func _door(action: String, rest: PackedStringArray) -> Turned:
 	if rest.is_empty():
-		return Turned.runs("%s $door" % DOORS[action])
+		return Turned.sends("%s $door" % DOORS[action])
 	var side: String = rest[0].to_lower()
 	if rest.size() > 1 or not Array(DIRECTIONS).any(func(way: String) -> bool: return way.begins_with(side)):
 		return Turned.says("%s%s [north|south|east|west|up|down]. Nothing was sent." % [prefix, action], true)
-	return Turned.runs("%s ${map.door.%s} %s" % [DOORS[action], side.left(1), side])
+	return Turned.sends("%s ${map.door.%s} %s" % [DOORS[action], side.left(1), side])
 
 func _timer(rest: PackedStringArray) -> Turned:
 	var usage: String = "%stimer countdown NAME SECONDS [TEXT] · %stimer list · %stimer remove NAME" % [prefix, prefix, prefix]
-	var words: PackedStringArray = rest.slice(1) if not rest.is_empty() and rest[0] == "add" else rest
+	var words: PackedStringArray = rest.slice(1) if rest.size() > 1 and shortens(rest[0], "add") else rest
 	if words.is_empty():
 		return Turned.says(usage, true)
-	var what: String = words[0].to_lower()
-	if what.length() >= 2 and "countdown".begins_with(what):
+	if words.size() > 1 and not names.call(words[1]):
+		return Turned.says("A timer's name is letters, digits, _ . and -, a letter first. " + usage, true)
+	if shortens(words[0], "countdown"):
 		if words.size() < 3 or not words[2].is_valid_int() or int(words[2]) < 1 or int(words[2]) > SECONDS_MOST:
 			return Turned.says(usage, true)
-		var text: String = unmarked(" ".join(words.slice(3)))
-		return Turned.runs("#in %s (%d) #show notice %s" % [unmarked(words[1]), int(words[2]) * 1000,
-			"%s is over%s" % [unmarked(words[1]), "" if text.is_empty() else ": " + text]])
-	if what == "list":
+		var text: String = " ".join(words.slice(3))
+		return Turned.runs("#in %s (%d) #show notice %s is over%s" % [words[1], int(words[2]) * 1000, words[1],
+			"" if text.is_empty() else ": $0"], {"0": text})
+	if shortens(words[0], "list"):
 		return Turned.runs("#in")
-	if what == "remove" and words.size() == 2:
-		return Turned.runs("#in %s=" % unmarked(words[1]))
-	if "simple".begins_with(what):
+	if shortens(words[0], "remove") and words.size() == 2:
+		return Turned.runs("#in %s=" % words[1])
+	if shortens(words[0], "clear"):
+		return Turned.says("Timers are taken away one by one here. " + usage, true)
+	if shortens(words[0], "simple"):
 		return Turned.says("A timer that counts up does not exist here. " + usage, true)
 	return Turned.says(usage, true)
 
-static func unmarked(text: String) -> String:
-	var plain: String = text
-	for mark: String in [";", "{", "}", "$", "#"]:
-		plain = plain.replace(mark, "")
-	return plain.strip_edges()
+static func shortens(word: String, full: String) -> bool:
+	return not word.is_empty() and full.begins_with(word.to_lower())
 
 func _lead(rest: PackedStringArray) -> Turned:
 	if rest.is_empty() or not "prefix".begins_with(rest[0].to_lower()):

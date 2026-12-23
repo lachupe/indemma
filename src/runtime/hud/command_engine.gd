@@ -39,7 +39,7 @@ signal said(text: String, bad: bool)
 signal changed(kind: String, layer: InputProfile)
 signal line_heard(line: String)
 
-var mmapper := MmapperCommands.new()
+var mmapper := MmapperCommands.new(valid_name)
 
 const MAX_DEPTH: int = 16
 const MAX_COMMANDS: int = 64
@@ -547,10 +547,10 @@ func _run_one(part: String, context: Dictionary, depth: int, strict: bool, befor
 			inner[str(n)] = words[n - 1] if n <= words.size() else ""
 		_run_line(alias_of(word), inner, depth + 1, true)
 		return Branch.NONE
-	var text: String = substitute(part, context, strict)
-	if not _stopped and mmapper.takes(text):
-		_run_mmapper(text, context, depth, strict)
+	if mmapper.takes(part):
+		_run_mmapper(part, context, depth, strict)
 		return Branch.NONE
+	var text: String = substitute(part, context, strict)
 	if text.strip_edges().begins_with("#"):
 		_fail("A line that starts with # is not sent to MUME: %s" % text.left(60))
 	if not _stopped and _allowed():
@@ -558,17 +558,18 @@ func _run_one(part: String, context: Dictionary, depth: int, strict: bool, befor
 	return Branch.NONE
 
 func _run_mmapper(text: String, context: Dictionary, depth: int, strict: bool) -> void:
-	if depth >= MAX_DEPTH:
-		_fail("%s: more than %d commands deep (does it call itself?)." % [text.left(60), MAX_DEPTH])
-		return
 	var filled: String = substitute(text, context, strict)
 	if _stopped:
 		return
 	var turned: MmapperCommands.Turned = mmapper.turned(filled)
-	if turned.command.is_empty():
+	if not turned.answer.is_empty():
 		said.emit(turned.answer, turned.bad)
+	elif not turned.to_mume:
+		_run_line(turned.command, context.merged(turned.values, true), depth, strict)
 	else:
-		_run_line(turned.command, {}, depth + 1, true)
+		var line: String = substitute(turned.command, context, true)
+		if not _stopped and _allowed():
+			_send(line)
 
 func _run_branch(verb: String, args: String, context: Dictionary, depth: int, strict: bool, before: Branch) -> Branch:
 	var command: String = args

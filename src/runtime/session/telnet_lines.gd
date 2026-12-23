@@ -10,12 +10,11 @@ const SB: int = 250
 const GA: int = 249
 const SE: int = 240
 const ECHO: int = 1
-const GO_AHEAD_OFF: int = 3
 const CHARSET: int = 42
 const CHARSET_REQUEST: int = 1
 const CHARSET_ACCEPTED: int = 2
 const OPTION_MOST: int = 256
-const OFFERED: PackedInt32Array = [ECHO, GO_AHEAD_OFF, CHARSET]
+const OFFERED: PackedInt32Array = [ECHO, CHARSET]
 
 enum Step { TEXT, COMMAND, OPTION, SUB, SUB_COMMAND }
 

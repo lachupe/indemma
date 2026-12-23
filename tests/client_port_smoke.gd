@@ -92,6 +92,8 @@ func run() -> void:
 	app.client_port.use(false, number)
 	check((await call_in()).get_status() != StreamPeerTCP.STATUS_CONNECTED, "off: nobody gets in")
 
+	app.main_menu.open_settings(SettingsWindow.CONNECTION)
+	await settle()
 	var page: ConnectionPage = app.main_menu.connection_page
 	page.clients_port.value = number
 	page.clients_on.button_pressed = true
@@ -100,7 +102,9 @@ func run() -> void:
 	page.mmapper_on.button_pressed = true
 	check(app.commands.engine.mmapper.on, "MMapper commands have their setting")
 	page.mmapper_on.button_pressed = false
+	app.main_menu.close_settings()
 	check(await join(), "on: a client is let in: %s" % words())
+	check(not words().contains("has connected"), "and is not told of itself")
 	link.attached = true
 	link.set_state("connected")
 	link.feed([["Char.Name", {"name": "Tester"}]])
@@ -181,6 +185,9 @@ func codec() -> void:
 	var telnet := TelnetLines.new()
 	check(Array(telnet.feed("one\r\ntwo\nth".to_ascii_buffer())) == ["one", "two"], "lines end as clients end them")
 	check(Array(telnet.feed(PackedByteArray([255, 253]))) == [] and Array(telnet.feed(PackedByteArray([1]) + "ree\r".to_ascii_buffer() + PackedByteArray([0]))) == ["three"], "a command cut in two is no text")
+	telnet.feed(PackedByteArray([255, 253, 3]))
+	check(telnet.replies == PackedByteArray([255, 252, 3]), "what was not offered is declined")
+	telnet.replies.clear()
 	telnet.feed(PackedByteArray([255, 251, 24]))
 	check(telnet.replies == PackedByteArray([255, 254, 24]), "an offer is declined")
 	check(Array(telnet.feed(PackedByteArray([0xE9, 13, 10]))) == ["\u00e9"] and Array(telnet.feed("\u00e9\n".to_utf8_buffer())) == ["\u00e9"], "Latin-1 and UTF-8 are both read")
