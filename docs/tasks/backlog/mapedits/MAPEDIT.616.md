@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit-616"
 request_id: "e7f9997c940e9f2be56237606fdf0e38"
 requested_at: "2026-11-13T19:22:50Z"
+implementers: ["2daaccdb-286e-4226-b5c9-2e67ec1c36b9", "mapedit-616"]
+stage: "in-progress"
+branch: "claude/mapedit-616-b2796c"
+worktree: "mapedit-616-b2796c"
+assignment: {"session": "2daaccdb-286e-4226-b5c9-2e67ec1c36b9", "name": "mapedit-616", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-616-b2796c", "branch": "claude/mapedit-616-b2796c", "started": "2026-12-23T19:49:20Z"}
 ---
 
 # MAPEDIT.616 — this room should be styled as a balcony
