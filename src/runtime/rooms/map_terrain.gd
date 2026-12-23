@@ -1,8 +1,6 @@
 class_name MapTerrain
 extends RefCounted
 
-const GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain.gdshader")
-
 static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, overlay: MapOverlay = null) -> void:
 	var knowledge: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, room.id, knowledge)

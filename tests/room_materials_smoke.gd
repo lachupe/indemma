@@ -10,7 +10,9 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	check_frontage()
+	check_floor_shaders()
 	check_floor_maps()
+	check_floor_noise()
 	check_vocabulary()
 	check_rules()
 	await check_streets()
@@ -40,26 +42,33 @@ func check_frontage() -> void:
 	check_eq(RoomAttach.doorway({}, 2, site.size), Vector2.ZERO, "No door trace on a solid wall")
 
 
+func check_floor_shaders() -> void:
+	for terrain_type: int in [0, 1, 2, 3]:
+		check(RoomAttach.ground_material(null, {"terrain_type": terrain_type}).shader == RoomAttach.LAND_FLOOR, "dry ground %d draws with the land's shader" % terrain_type)
+	for terrain_type: int in [4, 5, 6]:
+		check(RoomAttach.ground_material(null, {"terrain_type": terrain_type}).shader == RoomAttach.WATER_FLOOR, "water %d draws with the water's shader" % terrain_type)
+	check(RoomAttach.ground_material(null, {"terrain_type": 7}).shader == RoomAttach.BOTTOM_FLOOR, "the sea bottom draws with its own shader")
+
 func check_floor_maps() -> void:
 	var catalogue := MapCatalogue.new()
 	var params: Dictionary = {"floor_kind": 2}
 	var maps: Dictionary[String, Texture] = {}
 	RoomAttach.bind_floor_maps(catalogue, maps)
-	var plain := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
+	var plain := RoomAttach.ground_material(catalogue, params)
 	check(plain.get_shader_parameter("floor_grain_on") != true, "missing ground pack keeps ordinary floors")
 	if RenderPath.method() == "gl_compatibility":
 		return
 	for key: String in LandTable.GROUND_MAPS:
 		maps[key] = Texture2DArray.new()
 	RoomAttach.bind_floor_maps(catalogue, maps)
-	var street := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
-	var yard := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params, true) as ShaderMaterial
+	var street := RoomAttach.ground_material(catalogue, params)
+	var yard := RoomAttach.ground_material(catalogue, params, true)
 	check_eq(yard.get_shader_parameter("yard_sample"), RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND), "Yards use the installed worn ground scan")
 	check(street.get_shader_parameter("yard_sample") != yard.get_shader_parameter("yard_sample"), "Yard treatment does not leak into streets")
 	check(not params.has("yard_sample"), "Yards leave the shared ground record intact")
-	var other := RoomAttach.ground_material(MapCatalogue.new(), GroundProducer.LAND, params) as ShaderMaterial
+	var other := RoomAttach.ground_material(MapCatalogue.new(), params)
 	check(other.get_shader_parameter("floor_grain_on") != true, "floor scans stay with the map that supplied them")
-	var river := RoomAttach.ground_material(catalogue, GroundProducer.WATER, params) as ShaderMaterial
+	var river := RoomAttach.ground_material(catalogue, params.merged({"terrain_type": GroundKinds.TYPES["WATER"]}))
 	check(street.get_shader_parameter("floor_grain_on") == true, "room streets enable the installed scans")
 	for key: String in maps:
 		check(street.get_shader_parameter(key) == maps[key], "the floor shares the world's %s" % key)
@@ -72,8 +81,18 @@ func check_floor_maps() -> void:
 	check(params == {"floor_kind": 2} and street.get_shader_parameter("floor_kind") == 2, "drawing preserves room floor facts")
 	maps.clear()
 	RoomAttach.bind_floor_maps(catalogue, maps)
-	plain = RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
+	plain = RoomAttach.ground_material(catalogue, params)
 	check(plain.get_shader_parameter("floor_grain_on") != true, "resetting the pack clears the floor treatment")
+
+func check_floor_noise() -> void:
+	for terrain_type: int in GroundKinds.TYPES.values():
+		var params: Dictionary = {"terrain_type": terrain_type, "floor_kind": 7}
+		var made := RoomAttach.ground_material(MapCatalogue.new(), params)
+		check(made.get_shader_parameter(RoomAttach.FLOOR_NOISE_PARAM) == RoomAttach.FLOOR_NOISE, "ground %d reads the prepared noise tile" % terrain_type)
+		check(made.shader.get_shader_uniform_list().any(func(each: Dictionary) -> bool: return each["name"] == String(RoomAttach.FLOOR_NOISE_PARAM)),
+			"the shader of ground %d has the noise tile" % terrain_type)
+		check(made.get_shader_parameter("floor_kind") == 7 and params == {"terrain_type": terrain_type, "floor_kind": 7},
+			"the floor maker keeps the facts of ground %d" % terrain_type)
 
 func check_vocabulary() -> void:
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_MATERIALS_LAYER))
