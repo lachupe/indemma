@@ -558,9 +558,19 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     return land
 
 
-def gate_strips(courses, rows, rects, ways, px, py):
+def gate_openings(courses):
     from bake.inputs import gate_assembly, ring_course
     from bake.side_pieces import side_kits
+    named = sorted({s["assembly"] for course in courses for s in ring_course.wall_segments(course) if s["assembly"]})
+    if not named:
+        return {}
+    table = gate_assembly.read(side_kits.box)
+    return {name: table[name].width for name in named}
+
+
+def gate_strips(courses, rows, rects, ways, px, py):
+    from bake.inputs import ring_course
+    openings = gate_openings(courses)
     x, y = np.meshgrid(px, py)
     for rid, side in ways:
         name = ring_course.assembly_at(courses, rows[rid], side) if int(rows[rid][4]) == 0 else ""
@@ -570,7 +580,7 @@ def gate_strips(courses, rows, rects, ways, px, py):
         upright = side in ("east", "west")
         past = {"north": y - y1, "south": y0 - y, "east": x - x1, "west": x0 - x}[side]
         across = y - (y0 + y1) / 2.0 if upright else x - (x0 + x1) / 2.0
-        half = gate_assembly.read(side_kits.box)[name].width / 2.0 / (grid.FINE * grid.UNIT)
+        half = openings[name] / 2.0 / (grid.FINE * grid.UNIT)
         yield rid, (past > 0.0) & (past < 1.0 / PER) & (np.abs(across) <= half)
 
 
@@ -1352,7 +1362,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
             opens = {str(row_field(r, "opens")).split(":", 1)[-1] for r in rows.values() if row_field(r, "opens")}
             return side_keys.canon({"rows": rows, "facts": {rid: facts.get(rid) for rid in sorted(rows)}, "kinds": {r: world_kind.get(r) for r in sorted(opens)},
                                     "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces, "works": stated, "plane": shells is not None,
-                                    "ways": ways.get(fid, ()), "courses": own_courses, "beyond": beyond})
+                                    "ways": ways.get(fid, ()), "courses": own_courses, "beyond": beyond, "openings": gate_openings(own_courses)})
         made = memo.by_view("frame_land", frames, lambda fids: {fid: one(fid) for fid in fids}, view=view)
     else:
         made = {fid: one(fid) for fid in frames}

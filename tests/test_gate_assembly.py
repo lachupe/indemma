@@ -1,9 +1,14 @@
 import copy
 import json
+import os
+import tempfile
 import unittest
+from unittest import mock
 
+from bake import step_folders
 from bake.inputs import gate_assembly, ring_course
-from bake.side_pieces import city_ring, side_kits
+from bake.shared import manifest
+from bake.side_pieces import city_ring, frame_land, side_kits
 
 PIECES = {name: {"path": "res://assets/props/logs/%s.glb" % name} for name in ("run", "tower", "leaf", "post", "buttress", "arch")}
 WIDTHS = {"props/logs/run": 4.0, "props/logs/tower": 3.2, "props/logs/arch": 9.0, "props/logs/leaf": 1.7, "props/logs/post": 1.0, "props/logs/buttress": 1.0}
@@ -90,6 +95,51 @@ class Reader(unittest.TestCase):
     def test_the_files_the_ring_lays_are_all_but_the_leaves(self):
         self.assertEqual(gate_assembly.laid_files(gate_assembly.table_of(DOC, PIECES, box)),
                          ["props/logs/buttress", "props/logs/post", "props/logs/run", "props/logs/tower"])
+
+
+class AChangedTableWakesItsReaders(unittest.TestCase):
+    ROWS = ("side_view", "frame_land", "frame_land_view", "frame_storeys", "frame_storeys_view")
+
+    def test_a_changed_table_alone_changes_the_data_key_of_each_step_that_reads_it(self):
+        def keys(project):
+            with mock.patch.object(manifest, "PROJECT", project):
+                return [step_folders.static_data("7s")] + [manifest.step_data(row, project) for row in self.ROWS]
+
+        with tempfile.TemporaryDirectory() as project:
+            table = os.path.join(project, os.path.relpath(gate_assembly.FILE, manifest.PROJECT))
+            os.makedirs(os.path.dirname(table))
+            seen = []
+            for width in (3.4, 3.0):
+                with open(table, "w", encoding="utf-8") as handle:
+                    json.dump(changed("opening", "width", value=width), handle)
+                seen.append(keys(project))
+        for name, before, after in zip(("7s", *self.ROWS), *seen, strict=True):
+            self.assertNotEqual(before, after, name)
+
+    def test_a_changed_width_alone_changes_the_frame_land_view_of_the_town_with_that_gate_only(self):
+        class Views:
+            def by_view(self, _step, keys, compute, view):
+                self.seen = {key: view(key) for key in keys}
+                return compute(keys)
+
+        def course(**gate):
+            return {"parts": [{"kind": "stone", "points": [[-0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]], "reason": "quoted", **gate}]}
+
+        rows = {"a": [-0.5, -0.5, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""]}
+        table = {"frames": {name: {"rooms": rows} for name in ("space:gated", "space:walled", "space:bare")}, "edges": []}
+        courses = {"space:gated": [course(assembly="log-gate")], "space:walled": [course()]}
+
+        def views(width):
+            memo = Views()
+            gates = gate_assembly.table_of(changed("opening", "width", value=width), PIECES, box)
+            with mock.patch.object(gate_assembly, "read", return_value=gates):
+                frame_land.make_all(table, {}, courses=courses, ways={}, memo=memo)
+            return memo.seen
+
+        before, after = views(3.4), views(3.0)
+        self.assertNotEqual(before["space:gated"], after["space:gated"])
+        self.assertEqual(before["space:walled"], after["space:walled"])
+        self.assertEqual(before["space:bare"], after["space:bare"])
 
 
 class Installed(unittest.TestCase):

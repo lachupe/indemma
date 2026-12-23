@@ -1276,6 +1276,7 @@
       "bake.world_bake"
      ],
      "data": [
+      "data/props/gate_assembly.json",
       "data/props/way_shapes.json",
       "data/props/aloft_tree.json"
      ]
@@ -1335,6 +1336,7 @@
       "bake.world_bake"
      ],
      "data": [
+      "data/props/gate_assembly.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1346,6 +1348,7 @@
       "bake.world_bake"
      ],
      "data": [
+      "data/props/gate_assembly.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1357,6 +1360,7 @@
       "bake.world_bake"
      ],
      "data": [
+      "data/props/gate_assembly.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1368,6 +1372,7 @@
       "bake.world_bake"
      ],
      "data": [
+      "data/props/gate_assembly.json",
       "data/props/way_shapes.json"
      ]
     },
