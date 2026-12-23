@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-23
+
+Seen 2026-12-23 (same folder, other-hut-104736-black-sky.png), 12:30, clear, Enhanced; same before and after FIX.1485. Check first whether the room outside is marked sunless in the map (then dark may be right, a black sky not). The picture also shows tall grass growing on the hut floor. Cause not looked for.
