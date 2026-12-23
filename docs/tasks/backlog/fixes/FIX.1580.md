@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "room_entrances_smoke green on main's map"}
+topic_plan: "self"
+fast_check: "tests/room_entrances_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FIX.1580 — Room 10140 window holds six spaces no room wants (room_entrances_smoke red on main)
