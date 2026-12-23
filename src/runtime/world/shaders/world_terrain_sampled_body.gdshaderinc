@@ -236,7 +236,7 @@ vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atl
 	float field = max(smoothstep(0.02, 0.12, yellow), smoothstep(0.02, 0.06, ruddy)) * (1.0 - woods) * (1.0 - bright);
 	vec3 pigment = max(vec3(0.0), mix(vec3(lightness), atlas_base, 1.35));
 	vec3 land = mix(pigment, atlas_base, bright);
-	land = mix(land, lightness * vec3(1.08, 1.17, 0.46), field * 0.6);
+	land = mix(land, lightness * vec3(0.98, 1.1, 0.66), field * 0.6);
 	land = mix(land, lightness * vec3(0.5, 0.86, 0.6), woods * 0.85);
 	land = mix(land, atlas_wetland(lightness, wet * 0.2), atlas_marsh * 0.75);
 	float facing = dot(atlas_slope.xz, normalize(SLOPE_LIGHT_FROM.xz));
