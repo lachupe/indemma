@@ -44,7 +44,8 @@ class TheWaterBed(unittest.TestCase):
         for family in si.FAMILIES:
             found = functions(TERRAIN, family)
             self.assertTrue('bed_floor' in si.reachable(found, ('fragment',)), family)
-            self.assertFalse('built_floor' in si.reachable(found, ('bed_floor',)), family)
+            self.assertTrue('floor_look' in found, family)
+            self.assertFalse('floor_look' in si.reachable(found, ('bed_floor',)), family)
 
 
 if __name__ == '__main__':

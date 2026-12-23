@@ -99,10 +99,12 @@ def returned(shader, name):
 
 
 def drawn(shader, style, floor_kind, terrain_type=CITY_GROUND):
-    scope = {"terrain_type": terrain_type, "culture_floor": 0, "floor_kind": floor_kind, "pass_style": style, "ground": "the floor",
-             **{name: None for name in ("p", "street_at", "SETT_COLOUR", "pixel", "pass_relief", "arm_width", "across", "nearest", "ruts", "pass_water")},
-             "road_cobbles_lay": lambda: None, "cobbles": lambda *_given: "setts", "track": lambda *_given: "a track"}
+    scope = {"terrain_type": terrain_type, "culture_floor": 0, "floor_kind": floor_kind, "pass_style": style, "style": style,
+             "ground": "the floor", "road": 1.0, "partner_share": 0.0, "partner_style": style,
+             **{name: None for name in ("p", "pixel", "arm_width", "across", "nearest", "ruts", "pass_water")},
+             "track": lambda *_given: "a track"}
     scope["floor_is_street"] = lambda: eval(expression(returned(shader, "floor_is_street")), {}, scope)
+    scope["setts_colour"] = "setts" if eval(expression(assigned(shader, "bool setts")), {}, scope) else "black"
     scope["on_street"] = eval(expression(assigned(shader, "bool on_street")), {}, scope)
     return eval(expression(assigned(shader, "vec3 pass_surface")), {}, scope)
 

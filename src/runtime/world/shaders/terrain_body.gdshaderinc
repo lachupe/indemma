@@ -362,7 +362,6 @@ vec3 street_stones(vec2 p, vec2 sp, int kind, vec3 wear, vec3 colour, float pixe
 int road_cobbles_lay() {
 	return terrain_type == 3 ? ROAD_STONES_COBBLES : ROAD_STONES_FIELD;
 }
-// Flags on the floor of a town and indoors.
 // The dwarves' common floor (FEAT.313; ordinary towns, mines, outposts): cut slabs laid in courses of different heights (bands of DWARVEN_BAND units holding two, three or a tall and
 // a short course), each course its own slab length and offset (running bond), so large slabs lie beside small ones. Warm grey, each slab its
 // own tone with a faint mineral mottle; thin joints a little darker than the stone; the edges bevelled and chipped, the corners worn, the
@@ -2216,11 +2215,6 @@ void fragment() {
 	if (cover.z > 0.0) {
 		ground = mix(ground, cover_ice(p, cover.z), icing * water_cover);
 	}
-	// The room's roads (road_line.gdshaderinc): how far the point lies outside their edge, and of the nearest how far
-	// from its middle line, how wide, of what style, and how strongly its ruts show -- fully along a road, fading out
-	// where it ends or meets another, so that the ruts of two roads do not cross in a grid. Each leaves its side where
-	// the way crosses into the room beside it (road_offsets), square to the side, and wanders between; a road through
-	// is one line from crossing to crossing, a road turning from one side to the next rounds the corner.
 	// The ground gives way to the land along the whole line, the road on it only near the side (to_land above).
 	if (to_land < wander && road < 0.5) {
 		discard;
@@ -2229,12 +2223,6 @@ void fragment() {
 	vec3 surface = vec3(0.0);
 	vec3 road_relief = vec3(0.0, 0.0, 0.6);
 	if (road > 0.0) {
-		// The road in its own style, and where it goes over to the partner's (partner_share), the same road as the room
-		// across draws it, at the same point of the map: everything of a track follows the map position, the road's width
-		// and how far the point is from its middle, which the two rooms share at the side. One pass of a loop each, so that
-		// the shader holds one copy of cobbles() and track(): written out twice (3c37d52), the shader carried a second
-		// copy of both, registers and instructions every pixel pays for in a GPU that cannot skip them (not measured
-		// apart from the rest of T8's 9.9 ms).
 		int passes = partner_share > 0.0 ? 2 : 1;
 		for (int pass = 0; pass < passes; pass++) {
 			float pass_style = pass == 0 ? style : partner_style;
