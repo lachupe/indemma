@@ -5,14 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-683"
+owner: "unassigned"
 request_id: "0801de21c085f149303ef11ed5addf6f"
 requested_at: "2026-11-13T21:23:56Z"
 implementers: ["76f6b76b-fe9c-4e47-9024-81dfa08b8711", "mapedit-683"]
-stage: "in-progress"
-branch: "claude/mapedit-683-b62a05"
-worktree: "mapedit-683-b62a05"
-assignment: {"session": "76f6b76b-fe9c-4e47-9024-81dfa08b8711", "name": "mapedit-683", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-683-b62a05", "branch": "claude/mapedit-683-b62a05", "started": "2026-12-23T19:50:04Z"}
 ---
 
 # MAPEDIT.683 — This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origi
