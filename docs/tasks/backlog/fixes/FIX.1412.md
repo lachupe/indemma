@@ -1,7 +1,7 @@
 ---
 id: "FIX.1412"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"test": "Every way to close and every refusal of ADR 0521 holds"}
 topic_plan: "self"
 fast_check: "tests/test_closing_rule.py"
 deep_check: "the ticket, landing, feed, verifier, acceptance and records tests, and a read-only dry run over the 250 landed tickets"
-implementers: ["Orga closing rule", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17", "orga-closing-1222"]
 landed: "3890d5048e9e 2026-12-22"
 landed_work: "16f67baf341e"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+implementers: ["Orga closing rule", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17", "orga-closing-1222"]
+review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_closing_rule.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "3890d5048e9e 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-23"
 ---
 
 # FIX.1412 — One rule closes a ticket: a review that names its check, a PERF number, or the user's own words
@@ -51,3 +51,14 @@ Updated: 2026-12-22 CET
 Commit: branch feat/closing-rule-1222 (it contains docs/skills-refresh-1222)
 Next action: an independent review, then the landing. After it: record the old reviews (ticket_review.py record) and close by the list (ticket_review.py closing).
 Blockers / unverified: none known
+
+## Independent review 2026-12-23 · 53801977dd · Stabilize evidence review, Sonnet worker list 02
+
+- reviewer: Stabilize evidence review, Sonnet worker list 02
+- model: Claude Sonnet
+- day: 2026-12-23
+- sha: 53801977dd
+- verdict: land
+- check: test_closing_rule.py
+- source: storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23
+- recorded_by: unregistered
