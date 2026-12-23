@@ -647,8 +647,8 @@ static func outside_map_size(frame: StringName, ground_span: float) -> float:
 		return -1.0
 	return ground_span * 0.55 + 40.0
 
-const ATLAS_BEGIN: float = 460.0
-const ATLAS_FULL: float = 1500.0
+const ATLAS_BEGIN: float = 250.0
+const ATLAS_FULL: float = 800.0
 
 static func atlas_amount(window: MapWindow, current: String, rig: OrbitRig, first_person: bool, enabled: bool) -> float:
 	if not enabled or first_person or window == null or current.is_empty() or current != window.current:
