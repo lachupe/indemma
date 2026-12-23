@@ -11,6 +11,7 @@ landed: "6a7d2a146918 2026-12-22"
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 02", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["test_closing_tools.py"], "source": "storage/topics/stabilize-1223/verdicts-02.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "6a7d2a146918 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1460 --session=NAME)"
+implementers: ["session of commit c4848830d7, name not recorded"]
 ---
 
 # FIX.1460 — The closing tools read the kept finds when started as commands, and know the shared C++ libraries
