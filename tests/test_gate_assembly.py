@@ -94,7 +94,7 @@ class Reader(unittest.TestCase):
 
 class Installed(unittest.TestCase):
     def setUp(self):
-        self.table = gate_assembly.read()
+        self.table = gate_assembly.read(side_kits.box)
 
     def spans(self, part):
         lo, hi = side_kits.box(part.file)
@@ -109,7 +109,7 @@ class Installed(unittest.TestCase):
     def test_each_row_is_named_by_its_key_and_its_runs_close_the_opening(self):
         for name, gate in self.table.items():
             self.assertEqual(gate.name, name)
-            self.assertGreater(gate_assembly.closing_half(gate, gate.wall_length), gate.width / 2.0, name)
+            self.assertGreater(gate_assembly.closing_half(gate, gate.wall_length, side_kits.box), gate.width / 2.0, name)
 
     def test_the_wall_model_is_as_long_as_its_row_says(self):
         for name, gate in self.table.items():

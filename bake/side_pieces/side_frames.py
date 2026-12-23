@@ -653,7 +653,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     base["ring_courses"] = ring_course.read(overlays_dir)
-    base["gate_assemblies"] = gate_assembly.read()
+    base["gate_assemblies"] = gate_assembly.read(sk.box)
     base["legend_homes"] = legend_home_cells(table)
     from bake.shared import world_io
     sockets = ((world_io.surface_of(land_dir) or {}).get("sockets") or {}).get("list") or () if land_dir is not None else ()

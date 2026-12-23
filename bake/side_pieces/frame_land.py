@@ -560,6 +560,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
 
 def gate_strips(courses, rows, rects, ways, px, py):
     from bake.inputs import gate_assembly, ring_course
+    from bake.side_pieces import side_kits
     x, y = np.meshgrid(px, py)
     for rid, side in ways:
         name = ring_course.assembly_at(courses, rows[rid], side) if int(rows[rid][4]) == 0 else ""
@@ -569,7 +570,7 @@ def gate_strips(courses, rows, rects, ways, px, py):
         upright = side in ("east", "west")
         past = {"north": y - y1, "south": y0 - y, "east": x - x1, "west": x0 - x}[side]
         across = y - (y0 + y1) / 2.0 if upright else x - (x0 + x1) / 2.0
-        half = gate_assembly.read()[name].width / 2.0 / (grid.FINE * grid.UNIT)
+        half = gate_assembly.read(side_kits.box)[name].width / 2.0 / (grid.FINE * grid.UNIT)
         yield rid, (past > 0.0) & (past < 1.0 / PER) & (np.abs(across) <= half)
 
 

@@ -53,7 +53,7 @@ class GateAssembly(NamedTuple):
         return self.handed != "plain" or self.joint is not None
 
 
-def read(path=FILE, pieces=None, box=None):
+def read(box, path=FILE, pieces=None):
     """Every assembly of the table, by name: {name: GateAssembly}."""
     with open(path, encoding="utf-8") as handle:
         doc = json.load(handle)
@@ -65,7 +65,7 @@ def laid_files(table):
     return sorted({file for a in table.values() for file in (a.wall, a.tower, a.joint and a.joint.file, *(part.file for part in a.parts)) if file})
 
 
-def table_of(doc, pieces, box=None):
+def table_of(doc, pieces, box):
     _keys(doc, "", "the table", ("assemblies",), ("_comment",))
     rows = doc["assemblies"]
     if not isinstance(rows, dict) or not rows:
@@ -73,7 +73,7 @@ def table_of(doc, pieces, box=None):
     return {name: row_of(name, row, pieces, box) for name, row in rows.items()}
 
 
-def row_of(name, row, pieces, box=None):
+def row_of(name, row, pieces, box):
     if not isinstance(name, str) or not name:
         raise ValueError("gate_assembly: an assembly has no name")
     _keys(row, name, "the assembly", ("opening", "wall", "parts", "leaves"), ("joint", "tower", "corners"))
@@ -112,12 +112,9 @@ def row_of(name, row, pieces, box=None):
     return got
 
 
-def closing_half(assembly, module, box=None):
+def closing_half(assembly, module, box):
     """Half the gap the wall's whole runs leave round the opening: a wall cut at its sides' ends has a run's middle on the gate's, a wall of whole runs
     only a joint. It raises when no run end of that gap lies in a piece of the gate outside the opening."""
-    if box is None:
-        from bake.side_pieces import side_kits
-        box = side_kits.box
     half = math.ceil(assembly.width / 2.0 / module - EPS) * module if assembly.whole else math.ceil(assembly.width / module - EPS) * module / 2.0
     spans = []
     for part in assembly.parts:

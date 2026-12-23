@@ -1137,7 +1137,7 @@ class RailsOnACourseWall(unittest.TestCase):
         world = pw.make_world(facts)
         world["ring_courses"] = {FRAME: [{"open": True, "parts": [{"kind": "stone", "points": [[99.5, 50.5], [101.5, 50.5]], "reason": "the city wall",
                                                                     "assembly": "harlond"}]}]}
-        world["gate_assemblies"] = gate_assembly.read()
+        world["gate_assemblies"] = gate_assembly.read(sk.box)
         framed = sf.lay_frames(world, table)
         self.assertEqual(sf.failures(framed), [])
         pieces, held = kit_pieces(framed), {k: v for f in framed for k, v in f["result"]["held"].items()}

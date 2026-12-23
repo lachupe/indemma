@@ -863,7 +863,8 @@ class TownCourse(unittest.TestCase):
     LAND = 10.0 + surface_rank.offset("frame_land")
 
     def assembly(self, **changed):
-        return gate_assembly.row_of(changed.pop("name", "log-gate"), dict(self.ASSEMBLY, **changed), {name: {"path": "res://assets/props/logs/%s.glb" % file} for name, file in self.PIECES.items()})
+        from bake.side_pieces import side_kits
+        return gate_assembly.row_of(changed.pop("name", "log-gate"), dict(self.ASSEMBLY, **changed), {name: {"path": "res://assets/props/logs/%s.glb" % file} for name, file in self.PIECES.items()}, side_kits.box)
 
     def palisade(self, points, **said):
         return dict({"kind": "palisade", "points": [list(p) for p in points], "assembly": "log-gate", "reason": "quoted"}, **said)
