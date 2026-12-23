@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "the held set names the wall paintings' own material on a quad"}
+topic_plan: "self"
+fast_check: "tests/warm_kinds_smoke.gd"
+deep_check: "tests/architecture_smoke.gd"
 ---
 
 # FIX.1543 — Wall paintings laid on a wall draw a shader pipeline the warm-up does not hold
