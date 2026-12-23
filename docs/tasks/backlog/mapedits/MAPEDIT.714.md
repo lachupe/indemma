@@ -5,15 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "House kit"
 request_id: "65488a3789694a01e61d55f6d394e1d3"
 requested_at: "2026-11-14T10:18:27Z"
-implementers: ["849e01b1-de1d-4347-9b67-c973a29c7fbd", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-714"]
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "849e01b1-de1d-4347-9b67-c973a29c7fbd", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit", "Mapedits", "mapedit-714"]
 stage: "in-progress"
-branch: "mapedit/me1223-c-sessions"
-worktree: "mume3d-me1223-c"
-stage_note: "fixed for the next map-edit package; in review"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-c", "branch": "mapedit/me1223-c-sessions", "started": "2026-12-23T20:10:45Z"}
+branch: "feat/house-kit-all-1223"
+worktree: "mume3d-fornost-walls-1223"
+stage_note: "Reserved by House kit (agreed with Mapedits and Stabilize, 2026-12-24); work starts after the cities package has landed"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-walls-1223", "branch": "feat/house-kit-all-1223", "started": "2026-12-23T23:56:16Z"}
 ---
 
 # MAPEDIT.714 — this room should be this battlement when we finish battlements
