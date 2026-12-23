@@ -481,7 +481,7 @@ def hung_ok(hung, faces):
     return str(hung.get("path", "")).startswith("res://") and triple(hung.get("size")) and min(hung["size"]) > 0.0 and triple(hung.get("offset")) \
         and isinstance(hung.get("shade"), int) and bool(hung.get("leaves")) \
         and all(triple(leaf.get(part)) for leaf in hung["leaves"] for part in ("hinge", "axis", "stretch")) \
-        and set(hung.get("stands") or {}) == set(faces) \
+        and set(hung.get("stands") or {}) == {f for f, face in faces.items() if not face.get("leafless")} \
         and all(math.isfinite(stand["out"]) and math.isfinite(stand["foot"]) and isinstance(stand["turned"], bool) for stand in hung["stands"].values())
 
 
@@ -542,7 +542,7 @@ def set_walls(doc, answers):
             if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
             row["opening"] = dict(cut)
-            for face in faces.values():
+            for face in (faces[f] for f in faces if not ans.get("hung") or f in ans["hung"]["stands"]):
                 face.setdefault("window", {}).update(width=float(cut["width"]), height=float(cut["height"]))
             if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
                 leaf["size"] = [float(cut["width"]), float(cut["height"])]

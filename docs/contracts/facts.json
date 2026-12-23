@@ -9014,7 +9014,7 @@
   },
   {
    "id": "town.gate_assembly",
-   "sees": "the gate in a town's palisade, the row of the assembly table its course names (read by name; each row states opening, wall, joint, tower, parts and leaves): the parts standing in the wall of the course, and both leaves hung as the way's own doors in both rooms, turning into the town with the door's state, the opening (width, height) of the way with its collision; while the way is a secret not found, from both sides, one whole run of the same log wall in its place (fact face.cover) and none of the gate's pieces; no way marker stands in the opening",
+   "sees": "the gate in a town's palisade, the row of the assembly table its course names (read by name; each row states opening, wall, joint, tower, parts and leaves): the parts standing in the wall of the course, and both leaves hung as the way's own doors in both rooms (of a town shown outside as its model on the town's face alone, town.gate_face), turning into the town with the door's state, the opening (width, height) of the way with its collision; while the way is a secret not found, from both sides, one whole run of the same log wall in its place (fact face.cover) and none of the gate's pieces; no way marker stands in the opening",
    "stage": "1 the hand and 3 bake Python",
    "owner": "bake/inputs/gate_assembly.py:read",
    "record": "data/props/gate_assembly.json (a table of assemblies by name); its leaves in data/world/ways.json.gz#sides (leaf.hung: path, shade, size, offset, leaves, stands by face; written by bake/ways/way_records.py:set_walls)",
@@ -9034,11 +9034,39 @@
    "guards": [
     "tests/test_gate_assembly.py",
     "tests/test_city_ring.py",
+    "tests/test_town_gate.py",
     "tests/test_way_sides_carried.py",
     "tests/way_object_smoke.gd",
     "tests/portal_drawing_smoke.gd"
    ],
    "drawn_check": "tests/way_object_smoke.gd check_own_gate(): shut, open and unfound from both rooms, the leaves' boxes and the colliders in the opening",
+   "ticket": "FEAT.633",
+   "state": "open"
+  },
+  {
+   "id": "town.gate_face",
+   "sees": "which face of a way into a town or village shown outside as its model hangs the town's own gate: the town's face, where the ring course of its frame has a wall with a gate assembly on that side of the room (ring_course.assembly_at()). That face hangs the assembly's leaves in the assembly's arch (leaf timber_gate, frame none, window the assembly's opening, town.gate_assembly); the face that shows the model hangs none (`leafless`), keeps the model and its window and gets no run of the town's wall. A town shown as its model whose course has no assembly there hangs no leaf on either face: the model has a gate in its own wall. Whether the gate is seen before it is found is face.covered's",
+   "stage": "4 edges",
+   "owner": "bake/edges/doors.py:town_gate",
+   "record": "data/world/edges.json.gz#sides rows[].faces.a|b.leafless, leaf.face, frame, and the faces' door looks (doors.<room:dir>.leaf)",
+   "readers": [
+    "bake/edges/doors.py:leafless",
+    "bake/edges/doors.py:look_facts",
+    "bake/edges/door_look.py:leaf_of",
+    "bake/edges/way_sides.py:row",
+    "bake/side_pieces/side_pieces.py:face_walls",
+    "bake/ways/way_records.py:hung_ok",
+    "src/runtime/rooms/way_object.gd:seats",
+    "src/shared/rooms/active_area.gd:reserve_swing"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_town_gate.py",
+    "tests/test_edges_door_look.py",
+    "tests/active_area_smoke.gd"
+   ],
+   "drawn_check": "tests/way_object_smoke.gd check_town_face_gate() (the leaves hang in the town, open into it, nothing bars the open way; the model's face draws nothing of the way)",
    "ticket": "FEAT.633",
    "state": "open"
   },
