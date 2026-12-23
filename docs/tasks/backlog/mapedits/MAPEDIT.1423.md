@@ -128,3 +128,7 @@ The user, 2026-12-11: one ticket for all the bridge asks. This record is it: a t
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.752 covers it; this place is in its note of 2026-12-21.
+
+## Picture judged 2026-12-23 (House kit)
+
+lhun1423.png (<storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/second/, bake a7fb8319e3): the river stops under the bridge with dry sand up to the sea. The words of 1384 Beneath a Large Bridge hold the river ending there: it "plummets towards the north into darkness" (exit north to 100528), so no river is to be laid over the sand. Missing is the dark opening in the bank it falls into. The bridge's way west to 1122 changes with FEAT.633's Havens branch: judge the three-way bridge after that bake.
