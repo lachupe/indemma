@@ -41,7 +41,7 @@ done
 [[ "$mode" == gpu || "$mode" == headless ]] || { echo "perf_tour: --mode=gpu|headless" >&2; exit 2; }
 [[ "$preset" =~ ^(laptop|balanced|full)$ ]] || { echo "perf_tour: --preset=laptop|balanced|full" >&2; exit 2; }
 
-if "$root/tools/job.sh" list 2>/dev/null | grep -q " RUNNING "; then
+if grep -q " RUNNING " <("$root/tools/job.sh" list 2>/dev/null); then
   echo "perf_tour: a recorded job runs on this machine (tools/job.sh list): not now" >&2
   "$root/tools/job.sh" list | grep " RUNNING " >&2
   exit 75

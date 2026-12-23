@@ -42,11 +42,14 @@ const LABELS: Dictionary = {"head": "worn on head", "neck": "worn around neck", 
 const PLACED: PackedStringArray = ["neck", "wrist", "finger", "belt"]
 ## How long a look this window sent waits for its listing, in milliseconds.
 const LOOK_WAIT_MS: int = 15000
+const READING_WORN: String = "Reading what you wear again…"
+const LOOK_AGAIN: String = "Its place in the container is not known. Look into the container again."
 
 var classifier: ItemClassifier
 var char_items: CharItemsScript = null
 var equipment: Array[Dictionary] = []
 var inventory: Array[Dictionary] = []
+var unplaced_worn: Array[String] = []
 var equipment_known: bool = false
 var inventory_known: bool = false
 ## When each listing last arrived, in engine ticks; -1 before one did.
@@ -77,6 +80,7 @@ func set_equipment(items: Array) -> void:
 	drop_predictions()
 	invalidate_changed_containers(equipment, items, "equipment")
 	equipment = _copy(items)
+	unplaced_worn.clear()
 	equipment_known = true
 	equipment_ms = Time.get_ticks_msec()
 	rebuild_tabs()
@@ -155,8 +159,10 @@ func set_room_containers(found: Array) -> void:
 			"index": int(entry.get("index", -1)), "name": str(entry.get("name", "")), "target": target})
 		var looked: Dictionary = entry.get("looked", {})
 		if looked.has("items"):
+			var unplaced: Array = looked.get("unplaced", [])
 			contents[tab_id] = {"items": _copy(looked.get("items", [])), "closed": false, "ms": Time.get_ticks_msec(),
-				"target": target, "snapshotId": "", "listingMode": str(looked.get("listingMode", "unknown"))}
+				"target": target, "snapshotId": "", "listingMode": str(looked.get("listingMode", "unknown")),
+				"unplaced": unplaced.duplicate()}
 	for tab_id: Variant in contents.keys():
 		if str(tab_id).begins_with("room|") and not kept.has(tab_id):
 			contents.erase(tab_id)
@@ -237,6 +243,7 @@ func contents_of(tab_id: String) -> Dictionary:
 ## Nothing observed outlives the link.
 func forget() -> void:
 	equipment.clear()
+	unplaced_worn.clear()
 	inventory.clear()
 	equipment_known = false
 	inventory_known = false
@@ -294,7 +301,44 @@ func selector_of(source: Dictionary) -> String:
 		return SubjectVerbs.item_target(contents_of(str(source.get("tab", ""))), int(source.index), classifier)
 	if str(source.get("role", "")) == "inventory":
 		return carried_word(int(source.index))
-	return classifier.target_in(_list_of(source), int(source.index))
+	return worn_word(int(source.index))
+
+func worn_word(index: int) -> String:
+	var item: Dictionary = equipment[index] if index >= 0 and index < equipment.size() else {}
+	var word: String = classifier.keyword(str(item.get("name", "")), TypedRead.int_of(item, "count", 1))
+	return classifier.target_in(equipment, index) if classifier.sure_in(equipment, word, unplaced_worn) else ""
+
+func worn_unsure() -> bool:
+	return not unplaced_worn.is_empty() and range(equipment.size()).any(func(i: int) -> bool: return worn_word(i).is_empty())
+
+func contents_unsure(tab_id: String) -> bool:
+	var held: Dictionary = contents_of(tab_id)
+	var items: Array = held.get("items", [])
+	return range(items.size()).any(func(i: int) -> bool: return _place_unsure(held, i))
+
+func _place_unsure(held: Dictionary, index: int) -> bool:
+	var items: Array = held.get("items", [])
+	var unplaced: Array = held.get("unplaced", [])
+	if unplaced.is_empty() or index < 0 or index >= items.size():
+		return false
+	var item: Dictionary = items[index]
+	return not classifier.sure_in(items, classifier.keyword(str(item.get("name", "")), TypedRead.int_of(item, "count", 1)), unplaced)
+
+func held_note(source: Dictionary, target: Dictionary = {}) -> String:
+	for end: Dictionary in [source, target]:
+		var role: String = str(end.get("role", ""))
+		var index: int = int(end.get("index", -1))
+		if role == "container":
+			if _place_unsure(contents_of(str(end.get("tab", ""))), index):
+				return LOOK_AGAIN
+			var tab: Dictionary = tab_of(str(end.get("tab", "")))
+			role = str(tab.get("source", ""))
+			index = int(tab.get("index", -1))
+		if role == "inventory" and index >= 0 and char_items != null and carried_word(index).is_empty():
+			return char_items.carried_note()
+		if role == "equipment" and index >= 0 and not unplaced_worn.is_empty() and worn_word(index).is_empty():
+			return READING_WORN
+	return ""
 
 func carried_word(index: int) -> String:
 	if char_items == null:
@@ -396,6 +440,8 @@ func container_target(tab_id: String) -> String:
 		var carried: String = carried_word(int(tab.index))
 		return "" if carried.is_empty() else "inventory." + carried
 	var word: String = str(tab.keyword)
+	if not classifier.sure_in(equipment, word, unplaced_worn):
+		return ""
 	return "equipment." + ItemClassifier.target(word, classifier.nth_in(equipment, int(tab.index), word))
 
 ## How a command that looks in the equipment and then the inventory names the item at `index` of `role`: its keyword
@@ -403,7 +449,7 @@ func container_target(tab_id: String) -> String:
 ## searches those places in that order (help specifying_objects.txt). "" where no word is sure. FEAT.31: `fill`.
 func worn_then_carried(role: String, index: int, copy: int = 0) -> String:
 	var list: Array = equipment if role == "equipment" else inventory if role == "inventory" else []
-	if index < 0 or index >= list.size() or (role == "inventory" and carried_word(index).is_empty()):
+	if index < 0 or index >= list.size() or "" in unplaced_worn or selector_of({"role": role, "index": index}).is_empty():
 		return ""
 	var item: Dictionary = list[index]
 	var word: String = classifier.keyword(str(item.get("name", "")), int(item.get("count", 1)))
@@ -465,8 +511,10 @@ func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 				moved["label"] = "wielded two-handed"
 			moved[mark] = true
 			equipment.append(moved)
+			unplaced_worn.append(_seen_name(str(moved.name)))
 		"remove":
 			var index: int = find_in(equipment, name)
+			_place_after_loss(equipment, name, unplaced_worn)
 			if index < 0:
 				return false
 			var moved: Dictionary = equipment[index].duplicate()
@@ -477,10 +525,14 @@ func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 			moved[mark] = true
 			inventory.push_front(moved)
 		"get":
-			var from_tab: String = _tab_named(str(event.get("container", "")) if event.get("container") != null else "")
+			var from_tabs: Array[String] = _tabs_named(str(event.get("container", "")) if event.get("container") != null else "")
 			var taken: Dictionary = {}
-			if not from_tab.is_empty() and contents.has(from_tab):
-				taken = _take(contents[from_tab].items, name)
+			if not name.is_empty():
+				for tab_id: String in from_tabs:
+					if contents.has(tab_id):
+						_place_after_loss(contents[tab_id].items, name, _unplaced_in(tab_id), from_tabs.size() == 1)
+			if not from_tabs.is_empty() and contents.has(from_tabs[0]):
+				taken = _take(contents[from_tabs[0]].items, name)
 			if taken.is_empty():
 				taken = _guess(name)
 			if taken.is_empty():
@@ -491,12 +543,15 @@ func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 			inventory.push_front(taken)
 		"put":
 			var moved: Dictionary = _take(inventory, name)
+			var into_tabs: Array[String] = _tabs_named(str(event.get("container", "")) if event.get("container") != null else "")
+			for tab_id: String in into_tabs:
+				if contents.has(tab_id):
+					_unplaced_in(tab_id).append(_seen_name(str(moved.get("name", name))))
 			if moved.is_empty():
 				return false
-			var into_tab: String = _tab_named(str(event.get("container", "")) if event.get("container") != null else "")
-			if not into_tab.is_empty() and contents.has(into_tab):
+			if not into_tabs.is_empty() and contents.has(into_tabs[0]):
 				moved[mark] = true
-				_add(contents[into_tab].items, moved)
+				_add(contents[into_tabs[0]], moved)
 		"drop", "give":
 			if _take(inventory, name).is_empty():
 				return false
@@ -508,6 +563,7 @@ func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 			inventory.push_front(given)
 		_:
 			return false
+	_forget_renumbered(name, ["equipment", "inventory"] if action in ["wear", "wield", "hold", "light", "remove"] else ["inventory"])
 	rebuild_tabs()
 	return true
 
@@ -519,7 +575,8 @@ func predict(source: Dictionary, target: Dictionary, copies: int) -> bool:
 	if events.is_empty():
 		return false
 	if _before.is_empty():
-		_before = {"equipment": _copy(equipment), "inventory": _copy(inventory), "contents": contents.duplicate(true)}
+		_before = {"equipment": _copy(equipment), "inventory": _copy(inventory), "contents": contents.duplicate(true),
+			"unplaced": unplaced_worn.duplicate()}
 	var moved: bool = false
 	for i: int in range(maxi(1, copies)):
 		for event: Dictionary in events:
@@ -635,6 +692,7 @@ func revert() -> bool:
 	equipment = _copy(_before.equipment)
 	inventory = _copy(_before.inventory)
 	contents = _before.contents
+	unplaced_worn.assign(_before.unplaced)
 	var answered: Array[Dictionary] = _answered.duplicate()
 	drop_predictions()
 	for event: Dictionary in answered:
@@ -662,19 +720,46 @@ func find_in(list: Array, name: String) -> int:
 			return i
 	return -1
 
-## The tab whose container MUME named ("a leather backpack"), or "".
-func _tab_named(name: String) -> String:
+func _tabs_named(name: String) -> Array[String]:
+	var found: Array[String] = []
 	if name.is_empty():
-		return ""
+		return found
 	var wanted: String = name.strip_edges().to_lower()
-	for tab: Dictionary in tabs:
-		if str(tab.name).to_lower() == wanted:
-			return tab.id
+	var word: String = classifier.keyword(name)
+	var named: Array = tabs.filter(func(tab: Dictionary) -> bool: return str(tab.name).to_lower() == wanted)
+	if named.is_empty():
+		named = tabs.filter(func(tab: Dictionary) -> bool: return tab.keyword == word)
+	found.assign(named.map(func(tab: Dictionary) -> String: return str(tab.id)))
+	return found
+
+static func _seen_name(name: String) -> String:
+	var seen: String = name.strip_edges().to_lower()
+	return "" if seen == CharItemsScript.UNSEEN_THING else seen
+
+func _unplaced_in(tab_id: String) -> Array:
+	var held: Dictionary = contents[tab_id]
+	return held.get_or_add("unplaced", [])
+
+func _place_after_loss(items: Array, name: String, unplaced: Array, only_here: bool = true) -> void:
+	var lost: String = _seen_name(name)
+	var rows: Array = items.filter(func(item: Dictionary) -> bool: return str(item.get("name", "")).to_lower() == lost)
+	if rows.is_empty():
+		var word: String = classifier.keyword(name)
+		rows = items.filter(func(item: Dictionary) -> bool: return classifier.answers(str(item.get("name", "")), word))
+	var row: Dictionary = rows[0] if not rows.is_empty() else {}
+	var row_name: String = str(row.get("name", "")).to_lower()
+	if not only_here or lost.is_empty() or row_name.is_empty() or (row_name != lost and rows.size() > 1) or ItemClassifier.loss_unsure(items, lost):
+		unplaced.append(lost)
+	elif rows.size() == 1:
+		unplaced.erase(row_name)
+
+func _forget_renumbered(name: String, places: Array) -> void:
+	if not bool(classifier.classify(name).container):
+		return
 	var word: String = classifier.keyword(name)
 	for tab: Dictionary in tabs:
-		if tab.keyword == word:
-			return tab.id
-	return ""
+		if tab.source in places and tab.keyword == word:
+			contents.erase(tab.id)
 
 ## Takes one of the named item out of a container's items, a grouped line counting down.
 func _take(items: Array, name: String) -> Dictionary:
@@ -690,7 +775,11 @@ func _take(items: Array, name: String) -> Dictionary:
 		items.remove_at(index)
 	return one
 
-static func _add(items: Array, item: Dictionary) -> void:
+static func _add(held: Dictionary, item: Dictionary) -> void:
+	var items: Array = held["items"]
+	if str(held.get("listingMode", "unknown")) == "separate":
+		items.push_front(item)
+		return
 	for line: Dictionary in items:
 		if str(line.get("name", "")) == str(item.get("name", "")):
 			line["count"] = int(line.get("count", 1)) + int(item.get("count", 1))
