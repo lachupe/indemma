@@ -12,11 +12,12 @@ verification: {"visual": "Entering room 24 from the north shows the front of the
 topic_plan: "self"
 fast_check: "test_room_props: a hand spot is in the room's own frame before its stretch"
 deep_check: "Props bake, then room 24 seen from its north way"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 stage: "in-progress"
 branch: "mapedit/me1223-all"
 worktree: "mume3d-me1223-opens"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:18:51Z"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["exact_hand_smoke"], "remaining": "bake, picture from the north way", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # MAPEDIT.1520 — silly spot for the throne, when you enter the room you face right the back of it
@@ -137,3 +138,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1520.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-23 · 663aeeb65ae9 · independent Opus review of the corrections, fresh context
+
+- reviewer: independent Opus review of the corrections, fresh context
+- model: claude-opus-5-6
+- day: 2026-12-23
+- sha: 663aeeb65ae9
+- verdict: land
+- check: exact_hand_smoke
+- remaining: bake, picture from the north way
+- source: <storage>/mapedit-batch/1223/reports/review3-corrections.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
