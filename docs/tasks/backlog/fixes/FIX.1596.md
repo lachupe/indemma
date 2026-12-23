@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "figure_states_smoke: every state of every distinct figure draws only held kinds"}
+topic_plan: "self"
+fast_check: "figure_states_smoke"
+deep_check: "warm_kinds_smoke, tools/warm_kinds.sh --check"
 ---
 
 # FIX.1596 — A hidden or sneaking figure compiles a shader in play: the veil's depth pass is held on no skinned format; close the gap for every state of a figure
