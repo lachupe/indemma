@@ -54,3 +54,7 @@ The user, 2026-12-24, on 'Land painter (world_terrain_bake): 82,241 instructions
 ## Design chosen 2026-12-24
 
 Decided by Fable (the one judge), from two independent designs: no painter ships. Today's painter moves into the bake unchanged in look and draws place tiles (tone, shares of repeating materials, facts, way offsets); the land's display shader reads them. Gates: 0 painter shaders shipped, land and land_lit 6,000 instructions and 1.0 s each. A look proof at six places comes first and the user sees it before the build. Settles FIX.1642 and FIX.1481 on the same branch. Judgement: <storage>/topics/shaders-1221/land-painter/judgement.md; designs A/design.md and B/design.md, census.md beside it.
+
+## The user 2026-12-24, afternoon
+
+"I am getting lost in the amount of shaders we have to do one and the same thing, it feels like. I also feel like we were talking about this same shader at the very beginning"; then "Well, keep working. Same prio 0. This got to get sane." Names from now on: room floors and land. End state: one shader for room floors, one for land (two close variants each), materials from one shared set of pictures.
