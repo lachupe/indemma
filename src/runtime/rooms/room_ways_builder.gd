@@ -327,17 +327,21 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		return node
 	var bottom: float = float(way.get("bottom_angle", -90.0))
 	var turn_by: float = float(way.get("turn", 360.0))
-	var mirror: float = 1.0
-	if turn_by < 0.0:
-		mirror = -1.0
+	var mirror: bool = turn_by < 0.0
+	if mirror:
 		bottom = -bottom
 		turn_by = -turn_by
 	var start: float = bottom if up else bottom + turn_by
 	var spread: float = 1.5 / (NatureKit.width_of(piece) * 0.5)
 	var key: String = "model|%s|%s|%s" % [piece, up, NatureMeshes.made_for()]
-	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return turned(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0) * mirror))
-	node.scale = Vector3(spread, tall, spread * mirror)
+	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return spiral_mesh(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0), mirror))
+	node.scale = Vector3(spread, tall, spread)
 	return node
+
+static func spiral_mesh(whole: Mesh, angle: float, mirror: bool) -> Mesh:
+	if not mirror:
+		return turned(whole, angle)
+	return turned(SideKitDraw.mirrored(whole), angle + PI)
 
 static func turned(whole: Mesh, angle: float) -> ArrayMesh:
 	var turn := Basis(Vector3.UP, angle)
