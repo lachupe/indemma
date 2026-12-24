@@ -52,6 +52,7 @@ import zlib
 from collections import Counter, namedtuple
 
 from bake.coarse_plan import plan_world as pw
+from bake.edges import doorway_openings
 from bake.inputs import town_hedge
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.room_rules import wall_kits
@@ -810,6 +811,11 @@ def parts_apart(P, world, space, g, laid, assembly, rooms):
                 raise ValueError("ring_course %s: %s of the gate %s stands in room %s" % (space, part.file.rsplit("/", 1)[-1], assembly.name, other))
 
 
+def hung_shape(assembly):
+    measured = doorway_openings.leaves().get(assembly.leaf) or {}
+    return "arch" if measured.get("shape") == "arch" else "open"
+
+
 def hung_gate(assembly, foot):
     return {"path": sk.ROOT % assembly.leaf, "shade": SHADE, "foot": round(foot, 3), "out": round(box_size(assembly.wall)[2] / 2.0, 4),
             "size": [assembly.width, assembly.height, round(box_size(assembly.leaf)[2], 3)], "offset": list(assembly.leaf_offset),
@@ -1127,7 +1133,7 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                     seat = gate_foot(assembly, land_foot, town_level)
                     row = {"room": edge_room, "side": edge_side or "", "kind": seg["kind"], "why": "", "gate": True, "into": False, "ruined": False,
                            "roofed": False, "course": True, "ring_wall": ring_wall, "ring_kit": "",
-                           "cut": {"width": assembly.width, "height": assembly.height, "shape": "open"},
+                           "cut": {"width": assembly.width, "height": assembly.height, "shape": hung_shape(assembly)},
                            "cover_wall": gate_cover(space, assembly, ring_wall, e["key"], land_foot - own_level) if sought else None,
                            "hung": hung_gate(assembly, seat - own_level)}
                     gate_ps = gate_parts(P, run_geo, at, outward, assembly, seat)

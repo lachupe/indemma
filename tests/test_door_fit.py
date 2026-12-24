@@ -553,5 +553,67 @@ class LeafInOpening(unittest.TestCase):
         self.assertEqual(found, {}, sorted(found.items())[:10])
 
 
+class RingGateLeaf(unittest.TestCase):
+    """A town ring's own gate (an assembly of data/props/gate_assembly.json) hangs its leaf model in WayObject (leaf.hung), in the opening the ring
+    cuts: the cut takes the leaf model's measured form, and the leaf is measured against that cut, never against the edge's doorway piece."""
+
+    LEAF = "house_parts/bree_line/iron-leaf"
+
+    def hung(self):
+        return {"path": "res://assets/%s.glb" % self.LEAF, "shade": 2, "size": [4.4, 4.48, 0.156], "offset": [1.0, 0.0, 0.0],
+                "leaves": [{"hinge": [-2.15, 0.0, 0.0], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]},
+                           {"hinge": [2.15, 0.0, 0.0], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}],
+                "stands": {"a": {"foot": 0.0, "out": -0.8, "turned": True}, "b": {"foot": 0.0, "out": 0.8, "turned": False}}}
+
+    def row(self, shape, depth=1.6):
+        opening = {"width": 4.4, "height": 4.48, "shape": shape, "depth": depth}
+        return {"drawer": "way_object", "key": "k", "opening": opening,
+                "leaf": {"kind": "iron_gate", "size": [4.4, 4.48], "hinge": "a", "opening": dict(opening), "hung": self.hung()},
+                "faces": {"a": {"room": "1", "window": {"width": 4.4, "height": 4.48, "depth": depth}},
+                          "b": {"room": "2", "window": {"width": 4.4, "height": 4.48, "depth": depth}}}}
+
+    def edge(self):
+        return {"doorway": {"piece": "gate", "file": "wallkits/mannish/gate", "drawn": "wallkits/mannish/gate",
+                            "opening": {"width": 2.75, "height": 3.4, "shape": "arch", "depth": 1.3}}}
+
+    def test_the_hung_model_is_the_leaf_drawn(self):
+        self.assertEqual(door_fit.drawn(self.row("arch"))[1:], (self.LEAF, True))
+
+    def test_an_arched_leaf_model_hangs_in_an_arched_cut_only(self):
+        self.assertEqual(door_fit.misfit(self.row("arch"), self.edge()), "")
+        self.assertIn("arched leaf", door_fit.misfit(self.row("open"), self.edge()))
+
+    def test_the_leaf_stands_in_the_cut_not_in_the_edges_doorway_piece(self):
+        self.assertEqual(door_fit.leaf_offsets({"k": self.row("arch")}, {"k": self.edge()}), {})
+
+    def test_the_ring_cuts_the_form_of_the_leaf_model_it_hangs(self):
+        from types import SimpleNamespace
+        from bake.edges import doorway_openings
+        from bake.side_pieces import city_ring
+        for name, measured in doorway_openings.leaves().items():
+            want = "arch" if measured["shape"] == "arch" else "open"
+            self.assertEqual(city_ring.hung_shape(SimpleNamespace(leaf=name)), want, name)
+        self.assertEqual(city_ring.hung_shape(SimpleNamespace(leaf="house_parts/none/unmeasured")), "open")
+
+    def test_set_walls_takes_an_arched_cut_for_a_hung_leaf_only(self):
+        from bake.ways import way_records
+        key = "1:east|2:west"
+
+        def stamp(hung):
+            row = self.row("open")
+            row["key"] = key
+            row["leaf"].pop("hung")
+            answer = {"faces": {f: {"wall": "course:town_wall", "depth": 1.6, "cover": None} for f in "ab"}, "hinge": "a",
+                      "opening": {"width": 4.4, "height": 4.48, "shape": "arch", "depth": 1.6}}
+            if hung:
+                answer["hung"] = self.hung()
+            way_records.set_walls({"sides": {"rows": {key: row}}}, {key: answer})
+            return row
+
+        self.assertEqual(stamp(True)["opening"]["shape"], "arch")
+        with self.assertRaises(ValueError):
+            stamp(False)
+
+
 if __name__ == "__main__":
     unittest.main()
