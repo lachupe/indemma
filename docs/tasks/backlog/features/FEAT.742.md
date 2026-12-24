@@ -12,10 +12,10 @@ fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_page.py, test_status_board.py, test_status_accept.py, test_status_topic.py"
 implementers: ["c330392c-783d-5c80-969b-fa34620089c6"]
 stage: "handed-over"
-branch: "feat/board-views-742-1223@a66b69fb46"
+branch: "feat/board-views-742-1223@df5d06f47c"
 worktree: "mume3d-boardviews"
 stage_note: "contains feat/machine-slots-board-1223 (FEAT.741): lands after it"
-assignment: {"session": "c330392c-783d-5c80-969b-fa34620089c6", "name": "c330392c-783d-5c80-969b-fa34620089c6", "machine": "archalpha", "worktree": "mume3d-boardviews", "branch": "feat/board-views-742-1223@a66b69fb46", "started": "2026-12-23T23:40:45Z"}
+assignment: {"session": "c330392c-783d-5c80-969b-fa34620089c6", "name": "c330392c-783d-5c80-969b-fa34620089c6", "machine": "archalpha", "worktree": "mume3d-boardviews", "branch": "feat/board-views-742-1223@df5d06f47c", "started": "2026-12-24T00:00:58Z"}
 ---
 
 # FEAT.742 — Status board: only machines, queues, landings, tracks, tickets, decisions and sessions; provider and limit info goes
