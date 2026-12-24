@@ -66,3 +66,7 @@ Capture rooms: 37879
 ## Note 2026-12-23
 
 Built on fix/stair-width-1590-1223 @ 45ceeea9b8, no bake needed. far_ways_smoke, kit_stair_smoke, architecture_smoke, scripts_compile_smoke pass on the rented machine; not gated. Unverified: the look with the gate raised (FIX.1566).
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
