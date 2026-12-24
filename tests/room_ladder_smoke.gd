@@ -122,6 +122,11 @@ func check_side_rebuild(window: MapWindow) -> void:
 	check(not window.wants_build(id) and not window.stale(id), "a build begun and dropped is not begun again once the side is not wanted")
 	old.freed_sides = sides
 	window.update_owners(id)
+	window.mark_stale(id)
+	old.freed_sides.clear()
+	check(window.wants_build(id) and window.stale(id), "a room stale for another reason as well is still built again once the side is not wanted")
+	old.freed_sides = sides
+	window.update_owners(id)
 	window.ladder.settle()
 	check(window.views[id] != old and not window.stale(id), "the room built again takes the old view's place")
 	check_eq(window.rebuilt_for_sides_rooms.get(id, 0), before + 1, "and is counted once, as it takes it")
