@@ -163,8 +163,7 @@ func far_grounds(window: MapWindow) -> Array[String]:
 	if not TileStore.of(window.catalogue).frames.has(str(window.active_frame)):
 		return found
 	var here: Vector2 = SurroundMesh.window_rect(window.catalogue.layout.rect_of(window.current), window.origin).get_center()
-	var known: Dictionary = window.surround._gathered.get(window.surround.key, {})
-	for hole: Dictionary in known.get("holes", []):
+	for hole: Dictionary in window.surround.current_holes():
 		var rect: Rect2 = hole["rect"]
 		if TypedRead.flag(hole, "virtual") and str(hole["sky"]) == BakedRooms.OPEN \
 				and not (here.x > rect.position.x and here.x < rect.end.x) and not (here.y > rect.position.y and here.y < rect.end.y):
