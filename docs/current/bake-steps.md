@@ -626,7 +626,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   worn rows of the table (`worn`) for its flat colours and breaks its joins between grounds (`crisp`, `ragged` into the shares of `where`,
   `grit` into the factor of `shade`, reach 1.8, from the noise picture `noise_picture.py`), a paved road on a floor that is no laid stone
   is drawn as road in the colour of `setts_road` or `field`, and a water room's bed is the table's `beds` row for its floor kind.
-  `culture_floor` holds the look of `CultureFloors` (1, 2, 3), whatever the player's switch for culture floors says. A redraw writes what it drew. A land room or footprint cell with any `land_sides` always gets a picture (its cut, flag 8 or 16).
+  `land_round` (the last of `FloorNumbers.PARAMS`; `FootNumbers` sets it to `GroundKinds.LAND_ROUND` for a footprint cell with any land side, a room never has it, as the old shader gave it to footprints alone) rounds the corners and widens the sweep of a footprint's cut. `culture_floor` holds the look of `CultureFloors` (1, 2, 3), whatever the player's switch for culture floors says. A redraw writes what it drew. A land room or footprint cell with any `land_sides` always gets a picture (its cut, flag 8 or 16).
 - **8ue** (`bake/floor_pictures/export.py`): `floor_pictures.bin` (`FLP1`, rows sorted by digest, one zstd frame per picture: all mips of
   `where`, then of `shade`; the layout is `data/floor_pictures_layout.json`, written by `bake/floor_pictures/file.py` alone), only when
   the rows, the layout, the writing code or the Python and numpy versions changed.

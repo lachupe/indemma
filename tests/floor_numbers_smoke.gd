@@ -143,11 +143,19 @@ func foot_numbers_hold_what_a_footprint_draws() -> void:
 	check(FloorNumbers.needs_picture(road), "a footprint cell with a road needs a picture")
 	var rim: Dictionary = FootNumbers.held_of(shown, cell, {"widths": Vector4.ZERO, "styles": Vector4.ZERO, "sides": Vector4(1, 0, 0, 0), "grounds": PackedColorArray([Color.RED])})
 	check(rim.has("land_sides") and rim.has("cell_grounds") and bool(rim["cell_blend"]), "a blended rim holds its sides and grounds")
+	check_eq(rim.get("land_round"), GroundKinds.LAND_ROUND, "a footprint cell with sides holds its rounding")
+	check(not plain.has("land_round") and not road.has("land_round"), "a footprint cell without sides holds none")
+	check(FloorNumbers.digest(rim) != FloorNumbers.digest(with_round_removed(rim)), "the rounding is part of the digest")
 	check(FloorPictureJob.begin_held(null, false, catalogue, road) == null, "a footprint with no plans asks for no picture")
 	check(FloorPictureJob.begin_held(RoomPlans.new(), false, catalogue, plain) == null, "a plain footprint cell asks for no picture")
 	var plans := RoomPlans.new()
 	check(FloorPictureJob.begin_held(plans, false, catalogue, road) != null and plans.late.size() == 1, "a footprint cell with a road gets a late picture")
 	check_eq(FootNumbers.key_of(&"hut", cell), "space:hut#3,-2,0", "a footprint cell's key")
+
+func with_round_removed(held: Dictionary) -> Dictionary:
+	var out: Dictionary = held.duplicate()
+	out.erase("land_round")
+	return out
 
 func numbers_decide_the_digest() -> void:
 	var road: Dictionary = with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0)})

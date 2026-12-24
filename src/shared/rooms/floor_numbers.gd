@@ -10,7 +10,7 @@ const PARAMS: PackedStringArray = [
 	"road_widths", "edge_widths", "road_styles", "road_partner_styles", "road_offsets",
 	"land_sides", "land_spanned", "land_spans", "water_edges", "land_cells",
 	"bank_lit", "bank_slopes", "bank_slope_ends", "bank_shades", "bank_shade_ends",
-	"course", "pool", "edge_kinds", "marsh", "quay_corners", "weathered", "floor_kind", "culture_floor"]
+	"course", "pool", "edge_kinds", "marsh", "quay_corners", "weathered", "floor_kind", "culture_floor", "land_round"]
 const ORDER: PackedStringArray = LEADING + PARAMS
 
 static func numbers_as_drawn(room_floor: RoomFloor, floor_name: String) -> Dictionary:

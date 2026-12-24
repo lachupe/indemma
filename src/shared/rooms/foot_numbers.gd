@@ -89,6 +89,7 @@ static func held_with(terrain_type: int, tint: Color, cell: Vector3i, numbers: D
 		"road_styles": numbers["styles"]}
 	if numbers["sides"] != Vector4.ZERO:
 		held["land_sides"] = numbers["sides"]
+		held["land_round"] = GroundKinds.LAND_ROUND
 	if not (numbers["grounds"] as PackedColorArray).is_empty():
 		held["cell_blend"] = true
 		held["cell_grounds"] = numbers["grounds"]

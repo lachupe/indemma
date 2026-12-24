@@ -1239,7 +1239,6 @@ static func ground_piece(cell: Vector3i, held: Dictionary, plans: RoomPlans = nu
 		inputs.erase(name)
 	var view := MeshInstance3D.new()
 	if inputs.has("land_sides"):
-		inputs["land_round"] = GroundKinds.LAND_ROUND
 		inputs["relief_in_uv2"] = true
 	var picture: FloorPicture = FloorPictureJob.begin_held(plans, false, catalogue, held)
 	var material := RoomAttach.ground_material(null, inputs, false, picture)
