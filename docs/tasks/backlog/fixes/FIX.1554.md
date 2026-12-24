@@ -110,3 +110,7 @@ The user, 2026-12-24 about 01:20, after the before and after pictures, on 'May t
 ## Note 2026-12-24
 
 PLEASE LAND sent for b7b687a136, with or after perf/18-warm-dressing-1224: the only red is warm_kinds_smoke, main's stale list; the trial merge 8cf7fe7980 passes it.
+
+## Note 2026-12-24
+
+Vegetation adds the rows for its new small plants and the water lilies to data/render/plant_colours.json on its own branch once this is on main (board 3bdd2156b446): nettle, cattail, sedge, lily pads leafy; clover, heather flowers; wildflowers flowers_mild. Agreed; nothing left for Graphics there.
