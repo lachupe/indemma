@@ -1,18 +1,14 @@
 ---
 id: "MAPEDIT.983"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "cefe122d3550591a464fed1035be5fb5"
 requested_at: "2026-11-18T21:31:14Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:25:40Z"}
 ---
 
 # MAPEDIT.983 — in this room the trail texture got on the sides of the room. it is narrow
@@ -89,3 +85,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1373 (Road paint climbs the walls of a narrow pass), and this ticket waits for it.
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 8e97f4194e (FIX.1373), no way painted on the walls beside it. Waits for a picture.
