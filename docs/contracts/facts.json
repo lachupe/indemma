@@ -9499,7 +9499,7 @@
   },
   {
    "id": "town.dike",
-   "sees": "where a town's dike runs, how deep, and which bridge spans it: the one line its space states, dug in the town's own land clear of its rooms and whole under a road out and on the `landings` it states where a bridge's deck ends past its road, and on the sides of its picture from outside that the line closes, the hedge there on its inner lip; its hedges stand no green ditch mounds of their own, and a side whose line it takes keeps no fence; the `hedge` stated with it: the town's own great hedge as models on a turf bank along the lines it states, cut where a way crosses (bake/inputs/town_hedge.py, laid by bake/side_pieces/hedge_ring.py), and every side it closes stands open to it",
+   "sees": "where a town's dike runs, how deep, and which bridge spans it: the one line its space states, dug in the town's own land clear of its rooms and whole under a road out and on the `landings` it states where a bridge's deck ends past its road, and its dug dry ground drawn as bare earth (the face family `dike`, after the rock families, so natural banks keep theirs), and on the sides of its picture from outside that the line closes, the hedge there on its inner lip; its hedges stand no green ditch mounds of their own, and a side whose line it takes keeps no fence; the `hedge` stated with it: the town's own great hedge as models on a turf bank along the lines it states, cut where a way crosses (bake/inputs/town_hedge.py, laid by bake/side_pieces/hedge_ring.py), and every side it closes stands open to it",
    "stage": "1 the hand",
    "owner": "bake/inputs/earthworks_spec.py",
    "record": "data/overlays/layout_hand.json#spaces.earthworks",
@@ -9520,6 +9520,7 @@
     "bake/sockets/socket_bed.py:resolve",
     "bake/sockets/socket_fit.py:ring_lines",
     "src/runtime/houses/small_town.gd:seat",
+    "src/runtime/world/frame_land.gd:make",
     "src/runtime/world/instance_surround.gd:gather_some",
     "src/runtime/world/surround_mesh.gd:earthworks_of",
     "src/shared/map/frame_land_file.gd:land_under_deck"

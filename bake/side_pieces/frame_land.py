@@ -52,7 +52,9 @@ floor, sky, terrain, water kind by the words and the world's water the room open
   bank           every body's shore is a bank, not a step (the sea's from lay_sea(), a river's or a lake's from make(), R4): the bed rises from BED under the level BANK points out to just under it at the shore,
                  and the open land past the shore falls to the level over BANK points (bank()), all under one sea sheet.
   faces          a drop of FACE_DROP or more from a point to its neighbour gives the higher point the face's family (bake/planes/face_kinds.py
-                 edge_kind() of the two rooms the points hold or took their height from, with the water beside it)
+                 edge_kind() of the two rooms the points hold or took their height from, with the water beside it); a dry open point a town's
+                 fosse dug takes the last family, DIKE (after the face_kinds families, so no natural face is one), whatever its drop, and the client draws
+                 that point's top as bare earth, so the dike reads apart from the grass; a bake without it has no such family and the client draws the grass
 
 frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land.gd reads it, step C):
   b"Z" + zstd(raw) (b"D" + zlib(raw) where zstd is missing); raw = b"FLND" + u32 header length + the header (json, utf-8) + the points
@@ -101,6 +103,9 @@ PER = grid.FINE
 SPREAD = 2 * PER
 TERRACE = PER // 2
 FACE_DROP = grid.STEP_MAX
+DIKE = "dike"
+FAMILIES = (*fk.KINDS, DIKE)
+DIKE_FACE = 1 + len(fk.KINDS)
 BED = 1.5
 SEA_DROP = 1.2
 SEA_LOOK = 3
@@ -536,6 +541,8 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     for _, cliff in filled:
         cliffs |= cliff
     fam[cliffs & (fam > 0)] = 1 + fk.ROCK
+    if dug is not None:
+        fam[(dug > 0.0) & (kind == OPEN) & (water == 0)] = DIKE_FACE
     storeys = [min(int(r[4]) for r in rows.values()), max(int(r[4]) for r in rows.values())]
     layers = np.array([ground_layer(row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
     cover = layers[source]
@@ -1433,7 +1440,7 @@ def encode(lands, shells=None, ways=None):
                        "storeys": storeys}
     head = json.dumps({"schema": SCHEMA, "what": "each local frame's own land and water (bake/side_pieces/frame_land.py, FEAT.231)", "per": PER,
                        "ways_out": {fid: [list(w) for w in found] for fid, found in sorted((ways or {}).items())},
-                       "level_height": LEVEL_HEIGHT, "face_drop": FACE_DROP, "bed": BED, "kinds": list(KINDS), "families": list(fk.KINDS),
+                       "level_height": LEVEL_HEIGHT, "face_drop": FACE_DROP, "bed": BED, "kinds": list(KINDS), "families": list(FAMILIES),
                        "record": "a frame's points (wide*per columns, deep*per rows, row 0 the north) from offset, planes: height i16 (/100, the frame's "
                                  "units: storey*level_height + floor), kind u8 (kinds), face u8 (0 none, else 1 + families index), water u8 (0 dry, "
                                  "else a body's id), storey i8 (the storey of the room the point took its height from, the lowest where none); "

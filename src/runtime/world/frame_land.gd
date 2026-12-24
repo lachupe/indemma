@@ -30,10 +30,10 @@ const FAR: float = 3000.0
 const FAR_UNDER: float = 1.0
 ## The far plane's colour against the land's ground, a little darker for depth.
 const FAR_SHADE: float = 0.85
-## The face families' colours (bake/planes/face_kinds.py KINDS order: rock, clay, sandstone, ice, bank, chalk), a shade a face by its point.
+## The face families' colours (bake/planes/face_kinds.py KINDS order: rock, clay, sandstone, ice, bank, chalk, then the frame pack's own dike), a shade a face by its point; a name not here is drawn clay.
 const FAMILY_COLOURS: Dictionary[String, Color] = {
 	"rock": Color(0.42, 0.40, 0.38), "clay": Color(0.40, 0.31, 0.22), "sandstone": Color(0.62, 0.43, 0.26),
-	"ice": Color(0.72, 0.80, 0.85), "bank": Color(0.36, 0.30, 0.20), "chalk": Color(0.80, 0.78, 0.72),
+	"ice": Color(0.72, 0.80, 0.85), "bank": Color(0.36, 0.30, 0.20), "chalk": Color(0.80, 0.78, 0.72), "dike": Color(0.36, 0.30, 0.20),
 }
 const FAMILY_DEFAULT: String = "clay"
 const DRY_RETAINING: int = -1
@@ -45,6 +45,8 @@ const DRY_SHARE: float = 0.4
 ## The soil's noise (soil_at()): its seed, and its frequency a window unit (patches some eight cells across).
 const SOIL_SEED: int = 231
 const SOIL_FREQUENCY: float = 0.008
+const EARTH_FAMILY: String = "dike"
+const EARTH_SHARE: float = 0.85
 const BODY_LOOK: Dictionary = {"daylight": 1.0, "body": 1.0}
 
 ## The window coordinate of a point's left edge (column `i`) and top edge (row `j`).
@@ -89,6 +91,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	sockets.resize(count)
 	var heights := drawn_heights(land, frame, origin, shown, floors, kinds, sockets)
 	var faces: PackedByteArray = body.slice(at + 3 * count, at + 4 * count)
+	var earth_face: int = families.find(EARTH_FAMILY) + 1
 	var waters: PackedByteArray = body.slice(at + 4 * count, at + 5 * count)
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -130,6 +133,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				continue
 			var h: float = heights[k]
 			var w: int = waters[k]
+			var bare: bool = earth_face > 0 and kind == OPEN and w == 0 and faces[k] == earth_face
 			if tapered(corners, wide, j, i):
 				var xa: float = window_x(e, per, origin, i)
 				var xb: float = window_x(e, per, origin, i + 1)
@@ -157,13 +161,14 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 					i += 1
 					continue
 				slope_quad(verts, norms, cols, Vector3(xa, corners[top], z0), Vector3(xb, corners[top + 1], z0), Vector3(xb, corners[low + 1], z1),
-					Vector3(xa, corners[low], z1), h, bed if w != 0 else Color.TRANSPARENT, grounds, origin, noise, gradients, top, low)
+					Vector3(xa, corners[low], z1), h, bed if w != 0 else Color.TRANSPARENT, grounds, origin, noise, gradients, top, low, bare)
 				if w != 0 and sheet_shown(e, w, shown, cut + lift):
 					sheet_quad(sheets, w, water_level(e, w) - lift, xa, xb, z0, z1)
 				i += 1
 				continue
 			var run: int = i + 1
 			while run < wide and run - i < RUN_MOST and kinds[j * wide + run] == kind and waters[j * wide + run] == w and heights[j * wide + run] == h \
+					and faces[j * wide + run] == faces[k] \
 					and not tapered(corners, wide, j, run) and (blocked.is_empty() or blocked[j * wide + run] == 0):
 				run += 1
 			var x0: float = window_x(e, per, origin, i)
@@ -172,7 +177,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if w != 0:
 				quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), Vector3.UP, bed)
 			else:
-				soil_quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), grounds, origin, noise)
+				soil_quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), grounds, origin, noise, bare)
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
 				sheet_quad(sheets, w, water_level(e, w) - lift, x0, x1, z0, z1)
 			i = run
@@ -495,7 +500,8 @@ static func edge_tapered(corners: PackedFloat32Array, a: int, b: int) -> bool:
 	return not (is_nan(corners[a]) and is_nan(corners[b]))
 
 static func slope_quad(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
-		own: float, colour: Color, grounds: Array, origin: Vector3i, noise: FastNoiseLite, gradients: PackedVector3Array, top: int, low: int) -> void:
+		own: float, colour: Color, grounds: Array, origin: Vector3i, noise: FastNoiseLite, gradients: PackedVector3Array, top: int, low: int,
+		bare: bool = false) -> void:
 	a.y = own if is_nan(a.y) else a.y
 	b.y = own if is_nan(b.y) else b.y
 	c.y = own if is_nan(c.y) else c.y
@@ -505,8 +511,8 @@ static func slope_quad(verts: PackedVector3Array, norms: PackedVector3Array, col
 		normal = -normal
 	var shades: Array[Color] = [colour, colour, colour, colour]
 	if colour.a <= 0.0:
-		shades = [soil_at(a, grounds, origin, noise), soil_at(b, grounds, origin, noise), soil_at(c, grounds, origin, noise),
-			soil_at(d, grounds, origin, noise)]
+		shades = [soil_at(a, grounds, origin, noise, bare), soil_at(b, grounds, origin, noise, bare), soil_at(c, grounds, origin, noise, bare),
+			soil_at(d, grounds, origin, noise, bare)]
 	verts.append_array(PackedVector3Array([a, b, c, a, c, d]))
 	var indices: Array[int] = [top, top + 1, low + 1, low]
 	for m: int in [0, 1, 2, 0, 2, 3]:
@@ -626,9 +632,9 @@ static func face_colour(face: int, families: Array, seed_index: int) -> Color:
 
 ## A top of the open land, each corner in the soil's colour there (soil_at()).
 static func soil_quad(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
-		grounds: Array, origin: Vector3i, noise: FastNoiseLite) -> void:
-	var corners: Array[Color] = [soil_at(a, grounds, origin, noise), soil_at(b, grounds, origin, noise), soil_at(c, grounds, origin, noise),
-		soil_at(d, grounds, origin, noise)]
+		grounds: Array, origin: Vector3i, noise: FastNoiseLite, bare: bool = false) -> void:
+	var corners: Array[Color] = [soil_at(a, grounds, origin, noise, bare), soil_at(b, grounds, origin, noise, bare),
+		soil_at(c, grounds, origin, noise, bare), soil_at(d, grounds, origin, noise, bare)]
 	verts.append_array(PackedVector3Array([a, b, c, a, c, d]))
 	for n: int in [0, 1, 2, 0, 2, 3]:
 		norms.append(Vector3.UP)
@@ -636,7 +642,7 @@ static func soil_quad(verts: PackedVector3Array, norms: PackedVector3Array, cols
 
 ## The open land's colour at window point `at`: patches of the world's grounds round the instance and of dry earth, by a noise of the
 ## world's position (the window's origin added, so a storey's window and another's agree), as SurroundField's soil.
-static func soil_at(at: Vector3, grounds: Array, origin: Vector3i, noise: FastNoiseLite) -> Color:
+static func soil_at(at: Vector3, grounds: Array, origin: Vector3i, noise: FastNoiseLite, bare: bool = false) -> Color:
 	var x: float = at.x + float(origin.x) * Grid.SIZE
 	var z: float = at.z - float(origin.y) * Grid.SIZE
 	var broad: float = noise.get_noise_2d(x, z)
@@ -648,6 +654,8 @@ static func soil_at(at: Vector3, grounds: Array, origin: Vector3i, noise: FastNo
 		soil = soil.lerp(grounds[2], smoothstep(0.15, 0.5, -tone) * 0.5)
 	soil = soil.lerp(InstanceSurround.DRY_EARTH, smoothstep(0.3, 0.6, noise.get_noise_2d(x * 0.45 + 300.0, z * 0.45)) * DRY_SHARE)
 	soil = soil * Color(1.0 - 0.04 * broad, 1.0 + 0.03 * broad, 1.0 - 0.05 * broad) * (0.9 + 0.1 * tone)
+	if bare:
+		soil = soil.lerp(FAMILY_COLOURS[EARTH_FAMILY], EARTH_SHARE)
 	soil.a = 1.0
 	return soil
 

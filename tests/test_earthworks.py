@@ -20,6 +20,7 @@ from bake.inputs import earthworks_spec, hand_layers  # noqa: E402
 from bake.side_pieces import frame_earthworks as fe  # noqa: E402
 from bake.side_pieces import frame_land as fl
 from bake.side_pieces import side_frames, side_water
+from bake.planes import face_kinds as fk  # noqa: E402
 from bake.sockets import socket_bed  # noqa: E402
 
 DEPTH = 3.0
@@ -162,6 +163,22 @@ class Dug(unittest.TestCase):
             r[9] = "ROAD"
         land = fl.make(rows, works=works())
         self.assertEqual(set(land.cover[land.dug > 0.0].tolist()), {fl.ground_layer("")})
+
+    def test_the_dug_dry_ground_takes_the_dike_family_and_nothing_else_does(self):
+        rows = town()
+        land, plain = fl.make(rows, works=works()), fl.make(rows)
+        dug = land.dug > 0.0
+        dry = dug & (land.kind == fl.OPEN) & (land.water == 0)
+        self.assertTrue(dry.any())
+        self.assertEqual(set(land.face[dry].tolist()), {fl.DIKE_FACE}, "every dry dug point is the dike's")
+        self.assertTrue((land.face[~dug] == plain.face[~dug]).all(), "past the dug ground no face changes")
+        self.assertFalse((plain.face == fl.DIKE_FACE).any(), "a town that states no works has no dike face")
+
+    def test_the_dike_family_comes_after_every_family_a_natural_face_can_take(self):
+        self.assertEqual(fl.FAMILIES[: len(fk.KINDS)], tuple(fk.KINDS))
+        self.assertEqual(fl.FAMILIES[fl.DIKE_FACE - 1], fl.DIKE)
+        self.assertNotIn(fl.DIKE, fk.KINDS)
+        self.assertEqual(fl.DIKE_FACE, len(fk.KINDS) + 1)
 
 
 class Store:
