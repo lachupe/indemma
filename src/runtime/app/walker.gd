@@ -558,7 +558,7 @@ func decks_walked(from: Vector3, to: Vector3, shares: Array[float]) -> Dictionar
 				continue
 			var on: Vector3 = to
 			if span.x <= 0.0:
-				on = from
+				on = on_drawn_ground(from)
 			elif span.y < 1.0:
 				on = on_drawn_ground(from.lerp(to, (span.x + span.y) * 0.5))
 			if absf(on.y - deck_height(view, on)) <= ON_DECK:

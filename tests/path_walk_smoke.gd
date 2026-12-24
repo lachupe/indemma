@@ -20,8 +20,9 @@ extends "res://tests/test_support.gd"
 #   - the navigator's step walks it: the body goes to the far room's spot by the course.
 #   - LandHeight: its trilinear read of a made-up mipmapped image, and how far the mesh between its vertices
 #     (drawn_at()) stands off it on the made-up slope.
-#   - a deck's end over a bank drawn lower at its seam: the straight walk onto and off the deck never runs under it, for
-#     an arched and a level deck, along both axes; a walk upon it, under it or with no deck there is as it was.
+#   - a deck's end over a bank drawn lower at its seam: the straight walk onto and off the deck, and the ride off it from
+#     the saddle's height, never runs under it, for an arched and a level deck, along both axes; a walk
+#     upon it, under it or with no deck there is as it was.
 
 var failed: bool = false
 var app: MapExplorer
@@ -283,7 +284,8 @@ func check_deck_ends() -> void:
 			var ashore: Vector3 = holder.to_global(Vector3(3.0, bank.position.y, 0.0))
 			var aboard: Vector3 = holder.to_global(Vector3(13.0, 0.0, 0.0))
 			aboard.y += DrawnGround.deck_lift(deck, aboard)
-			for walk: Array in [["onto", ashore, aboard], ["off", aboard, ashore]]:
+			var mounted: Vector3 = aboard + Vector3.UP * 0.6
+			for walk: Array in [["onto", ashore, aboard], ["off", aboard, ashore], ["ridden off", mounted, ashore]]:
 				var from: Vector3 = walk[1]
 				var to: Vector3 = walk[2]
 				var plain: float = under_deck(deck, from, plain_path(from, to))
