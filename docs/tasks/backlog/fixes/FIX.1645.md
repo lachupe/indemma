@@ -5,17 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "Online testing"
 verification: {"scenario": "It asks again when free, or says how to retry."}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "98eadd96-ad25-5797-8023-ee0843e66119", "Online testing", "Tickets Verification"]
 stage: "in-progress"
-branch: "fix/1645-refix-1224"
-worktree: "mume3d-refix-b"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "fix/1645-refix-1224", "started": "2026-12-24T18:40:08Z"}
+branch: "fix/1645-guild-busy-1224"
+worktree: "mume3d-f1645"
+assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "Online testing", "machine": "archalpha", "worktree": "mume3d-f1645", "branch": "fix/1645-guild-busy-1224", "started": "2026-12-24T18:51:14Z"}
 ---
 
 # FIX.1645 — Guild window stays on 'refused: busy' when opened right after Info
