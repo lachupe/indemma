@@ -109,8 +109,13 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 		return
 	var holder := Node3D.new()
 	holder.name = WAY_OUT + direction
-	view.add_child(holder)
-	var label: Label3D = way_marker(view, catalogue, far, point + Vector3.UP * WAY_OUT_LIFT, holder, direction)
+	var arrow := view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel
+	var under: Node3D = view if arrow == null else arrow
+	under.add_child(holder)
+	var at: Vector3 = point + Vector3.UP * WAY_OUT_LIFT if arrow == null else Vector3.ZERO
+	var label: Label3D = way_marker(view, catalogue, far, at, holder, direction)
+	if arrow != null:
+		(label as SteadyLabel).name_beside(arrow)
 	label.set_meta(SHOWN_WHEN, may_name.bind(catalogue, view.id, direction, far))
 	(label as SteadyLabel).yields = true
 	(label as SteadyLabel).liftable = true
@@ -118,6 +123,11 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	label.outline_render_priority = 1
 	label.outline_size = WAY_OUT_OUTLINE
 	label.visible = false
+
+static func name_at_mark(view: MapRoomView, direction: String) -> void:
+	var holder: Node = view.get_node_or_null(WAY_OUT + direction)
+	if holder != null:
+		(holder.get_child(0) as SteadyLabel).name_only()
 
 const EXIT_POINTS: StringName = &"exit_points"
 
@@ -187,6 +197,8 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 		var at: Vector3 = point - normal * (1.3 if edged else 0.0)
 		at.y = DrawnGround.in_room(view, Vector3(at.x, 0.0, at.z)) + 0.06
 		OneWayMark.stand(marks, arrow, at, normal)
+		if arrow == OneWayMark.LEAVE:
+			name_at_mark(view, direction)
 	if not edged:
 		return
 	var ink := MaterialLibrary.standard(mark_color(manner), Chamber.PLAIN_ROUGHNESS, MaterialLibrary.UNSHADED)

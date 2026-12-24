@@ -32,6 +32,7 @@ var _seen: Array = []
 const WAYS: Array[String] = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"]
 const WAY_STEP: float = TAU / 8.0
 const WAY_KEEP: float = WAY_STEP * 0.5 + PI / 30.0
+const BESIDE_GAP: float = 6.0
 var _way_named: String = ""
 var _way_from: Node3D = null
 var _way_sector: int = -1
@@ -67,6 +68,19 @@ func point_out(named: String, from: Node3D, fixed: String) -> void:
 	text = (fixed if not fixed.is_empty() else "→") + " " + named
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	offset.x = LabelKinds.font_of(self).get_string_size("→ " + named, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * 0.5
+
+func name_only() -> void:
+	_way_from = null
+	text = _way_named
+	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	offset.x = 0.0
+
+func name_beside(arrow: SteadyLabel) -> void:
+	name_only()
+	horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var wide: float = LabelKinds.font_of(arrow).get_string_size(arrow.text, HORIZONTAL_ALIGNMENT_LEFT, -1, arrow.font_size).x
+	var half: float = wide * arrow.target_pixels / float(arrow.font_size) * 0.5
+	offset.x = (half + BESIDE_GAP) * float(font_size) / target_pixels
 
 func turn_way(camera: Camera3D) -> void:
 	if _way_from == null:
