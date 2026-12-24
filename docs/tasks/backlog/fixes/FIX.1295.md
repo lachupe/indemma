@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Pushed fix/1295-house-receipts-1224 @ 628e4a414f, stacked on unlanded FIX.1296. Changed: the seven house fields answer in the receipt book at release step 8w (bake/edges/house_receipts.py); a model the house stage cannot seat stays in its room and its house_pads row carries moved (bake/surface/house_pads.py). Unrun: every test (incl. new tests/test_house_receipts.py), Godot, bake, gate, screenshots (arch closed for runs). Steps woken (read from the recipe, bake.needs not run): surface step and 8w. Outputs equal: ways.json.gz. Outputs that change: surface.json house_pads rows gain moved (also for kit models), hand_receipts.json gains house lines. To check after a bake: built_floor verdicts read the surface plate (sentry box 7600984, Great Gates 15422782) and may come out moved or waiting; complex is always moved (no room line today). Not closed, no PLEASE LAND sent.
