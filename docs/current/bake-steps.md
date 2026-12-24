@@ -506,7 +506,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 
 - **7p paint** (`bake/paint/paint_stage.py`): the constraints are made again from the pickled surface inputs, each plate
   moved to where the planes stage left it, the paint made on them; `corridors.bin` gets the final floors. Per paint tile.
-  A marked road into a site drawn beside its rooms (Bree) runs up to its entrance (`bake/paint/site_roads.py`, from the sockets of `surface.json`);
+  A marked road (or one the site's row says is a road, `road` on its exit) into a site drawn beside its rooms (Bree) runs up to its entrance (`bake/paint/site_roads.py`, from the sockets of `surface.json`);
   world.json `surface.paint.site_roads` lists these roads.
 - **7v ring gates** (`bake/ways/gate_pieces.py`): the ways through a gem's ring gate, from the sockets of surface.json's piece `surface_doc.world`.
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its

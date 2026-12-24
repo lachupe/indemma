@@ -227,7 +227,7 @@ static func aside_of(layout: MapLayout, lo: String, hi: String, fall_aside: floa
 	if fall_aside == 0.0:
 		return aside_of_mouth(layout, lo, hi)
 	var side: int = side_toward(layout, lo, hi)
-	return (Vector3(FALL_ASIDE, 0.0, 0.0) if side == 1 or side == 3 else Vector3(0.0, 0.0, -FALL_ASIDE)) * signf(fall_aside)
+	return (Vector3(FALL_ASIDE, 0.0, 0.0) if side == 1 or side == 3 else Vector3(0.0, 0.0, -FALL_ASIDE)) * fall_aside
 
 const FALL_ASIDE: float = Grid.SIZE
 

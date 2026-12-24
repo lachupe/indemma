@@ -589,6 +589,17 @@ class Placed(unittest.TestCase):
         w.overlay = Overlay({"1": {"waterfall": {"side": "south", "along": 0.5}}})
         self.assertEqual(ground_placed.fall_aside(w, laid, "1", "2"), 0.0)
 
+    def test_a_climb_stands_close_beside_a_stream_out_of_a_hole_and_clear_of_it(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 1, 0)}})
+        fall = {"side": "north", "partner": "wall", "width": 1.6}
+        w = type("W", (), {"overlay": Overlay({"1": {"waterfall": fall}})})()
+        whole = ground_ends.aside_of(laid, "1", "2", ground_placed.fall_aside(w, laid, "1", "2"))[0]
+        fall["hole"] = 4.6
+        close = ground_ends.aside_of(laid, "1", "2", ground_placed.fall_aside(w, laid, "1", "2"))[0]
+        self.assertEqual(whole, ground_ends.CELL)
+        self.assertGreater(close, fall["width"])
+        self.assertLess(close, 2 * fall["width"])
+
     def test_the_pairs_text_reads_the_lower_id_first(self):
         w = type("W", (), {"catalogue": Catalogue({"1": {}, "2": {}}, {"1": "Foot", "2": "Top"})})()
         self.assertEqual(ground_placed.pair_text(w, "2", "1"), "Foot  Top ")

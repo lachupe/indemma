@@ -1,6 +1,7 @@
 """The overlay checks (bake/layout_py/overlay_check.py, OverlaySchema.patch_error/space_error as OverlayIO.read_file asks them) on
 made-up entries: each check takes a value the game reads and refuses one it drops, and a layer with a refused entry stops the read
 with the entry's reason."""
+import json
 import os
 import sys
 import unittest
@@ -169,6 +170,11 @@ class PatchChecks(unittest.TestCase):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))
         self.assertFalse(oc.valid_waterfall({"side": "", "partner": "wall"}))
 
+    def test_only_a_fall_down_a_wall_comes_out_of_a_hole(self):
+        self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall", "hole": 4.6}))
+        for wrong in ({"partner": "across"}, {"partner": "wall", "hole": 0.2}, {"partner": "wall", "hole": 40.0}, {"partner": "wall", "hole": "high"}):
+            self.assertFalse(oc.valid_waterfall({"side": "west", "hole": 4.6, **wrong}))
+
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))
 
@@ -321,6 +327,15 @@ class RingCourseFault(unittest.TestCase):
         self.assertEqual([ring_course.assembly_at(courses, room, side) for side in ("north", "east", "south", "west")], ["log-gate", "", "", ""])
         self.assertEqual([ring_course.assembly_at(courses, past, side) for side in ("north", "east", "south", "west")], ["", "", "", ""])
         self.assertEqual(ring_course.assembly_at(None, room, "north"), "")
+
+
+class Shipped(unittest.TestCase):
+    def test_the_layout_step_takes_every_row_of_the_hand_layer(self):
+        path = os.path.join(ROOT, "data", "overlays", "layout_hand.json")
+        with open(path, encoding="utf-8") as handle:
+            layer = json.load(handle)
+        faults = [oc.entry_error(group, key, row, path) for group in ("rooms", "areas", "regions", "biomes") for key, row in layer.get(group, {}).items()]
+        self.assertEqual([fault for fault in faults if fault], [])
 
 
 if __name__ == "__main__":
