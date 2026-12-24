@@ -5500,7 +5500,8 @@
     "src/runtime/rooms/prop_amounts.gd",
     "src/runtime/rooms/prop_slots.gd",
     "src/runtime/rooms/map_props.gd",
-    "src/runtime/rooms/props_ahead.gd"
+    "src/runtime/rooms/props_ahead.gd",
+    "bake/props/decide.py"
    ],
    "mirrors": [],
    "forbid": [],
