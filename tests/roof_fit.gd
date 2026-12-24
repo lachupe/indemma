@@ -132,7 +132,7 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 	elif not is_nan(gap) and gap < -SUNK:
 		faults.append("sunk %.2f" % -gap)
 	return {"key": key, "space": space, "anchor": roof.anchor_id,
-		"name": str((catalogue.rooms.get(roof.anchor_id, {}) as Dictionary).get("name", "")), "scale": scale,
+		"name": catalogue.room_table.name_of(roof.anchor_id), "scale": scale,
 		"rooms": built, "sides": sides, "gap": gap, "faults": faults, "base": roof.base, "covering": roof.covering,
 		"walls": NAN if walls_top == -INF else (walls_top - floors.position.y) / scale,
 		"grounded": grounded, "panes": panes.size(), "planned": planned}
@@ -371,14 +371,14 @@ static func _flags(place: Dictionary) -> int:
 	var ground: bool = bool(place.get("ground", false))
 	if layer == "walls":
 		flags = flags | WALL
-	if ground and part in ["wall", "wall_half", "base_course"]:
+	if ground and part in ["wall", "wall_half", "base_course", "ashlar", "ashlar_half"]:
 		flags = flags | GROUND_WALL
 	if ground and part == "plinth":
 		flags = flags | PLINTH
 	if layer == "roof":
 		if part == "gable":
 			flags = flags | ROOF_GABLE
-		elif part == "roof_parapet":
+		elif part in ["roof_parapet", "parapet"]:
 			flags = flags | ROOF_PARAPET
 		elif part == "roof_plane":
 			flags = flags | ROOF_PLANE

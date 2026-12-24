@@ -41,10 +41,9 @@ func families() -> void:
 		check(PlaceCover.FAMILIES.has(family), "The cover family %s of the table is drawn" % family)
 	for family: String in table["particles"]["words"]:
 		check(PlaceParticles.FAMILIES.has(family), "The particles family %s of the table is drawn" % family)
-	# The scripts read the baked family and no words: an entry's kind alone draws nothing.
 	var map := MapCatalogue.new()
-	map.rooms = {"1": {"name": "A Snowy Glade", "fields": {"terrain": ["FIELD"]}, "exits": {}},
-		"2": {"name": "A Snowy Glade", "fields": {"terrain": ["FIELD"]}, "exits": {}}}
+	for id: String in ["1", "2"]:
+		map.room_table.add(room_record(id, {"name": "A Snowy Glade", "fields": {"terrain": ["FIELD"]}}))
 	var overlay := MapOverlay.new()
 	overlay.data["rooms"] = {"1": {"ground_cover": {"kind": "snow", "family": "snow"}, "particles": {"kind": "snow", "family": "snow"}},
 		"2": {"ground_cover": {"kind": "snow"}, "particles": {"kind": "snow"}}}

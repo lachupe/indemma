@@ -30,6 +30,11 @@ extends "res://tests/test_support.gd"
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
+const CURTAIN_MODULES: Dictionary[String, Vector3] = {
+	"grey-castle": Vector3(5.4, 6.0, 3.1),
+	"numenorean-ashlar": Vector3(4.24, 4.5, 1.28),
+}
+
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
@@ -153,9 +158,9 @@ func check_registry() -> void:
 			check(CaveKit.PIECES.has(piece), "%s names a piece the room code asks for: %s" % [kit, piece])
 			var path: String = WallKits.path_of(kit, piece)
 			check(ResourceLoader.exists(path), "%s's %s is there: %s" % [kit, piece, path])
-			if str(entry["files"][piece]).begins_with(str(entry["dir"]) + "/"):
+			if str(entry["files"][piece]).begins_with(str(entry["dir"]) + "/") or str(entry["files"][piece]).begins_with("../house_parts/"):
 				own += 1
-		check(own > 0, "%s has pieces of its own in its folder" % kit)
+		check(own > 0 or kit in GemSchema.CURTAIN_KITS, "%s has pieces of its own, in its folder or among the house parts" % kit)
 		check(WallKits.has_piece(kit, "wall") and WallKits.has_piece(kit, "wall_half") and WallKits.has_piece(kit, "wall_detail"),
 			"%s has the three wall pieces, so no face of a run is the base's" % kit)
 		check(WallKits.path_of(kit, "rubble").is_empty() and not WallKits.has_piece(kit, "gate_rock"), "and names no piece it has not")
@@ -224,38 +229,31 @@ func check_schema() -> void:
 	check(towns.get("the Grey Havens", "") == "elven" and towns.get("the Lhun Valley", "") != "elven" and towns.get("the Tower Hills", "") != "elven",
 		"and of the Grey Havens' region only the Havens' own area is elven, not the Lhun Valley or the Tower Hills: %s" % [towns])
 
-## A map of made-up rooms: a dwarven delving (region), an elven town (region) and a town of Men.
 func build_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
-	# The delving: a hall, a defiled hall beside it, a cave (natural by its walls), a hall of rough stone.
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "3", Vector3i(3, 0, 0), "CAVERN", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "4", Vector3i(5, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "5", Vector3i(7, 0, 0), "INDOORS", {}, {"area": "Delving"})
-	# The elven town: a street, a house beside it, a second street beside the first with a door between, a Man's house,
-	# a timber hut, and a street with a lamp.
 	LayoutOrder.add_room(map, "10", Vector3i(0, 4, 0), "CITY", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "11", Vector3i(1, 4, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "12", Vector3i(-1, 4, 0), "CITY", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "13", Vector3i(3, 4, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "14", Vector3i(5, 4, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "15", Vector3i(7, 4, 0), "CITY", {}, {"area": "Havens"})
-	# A town of Men: a street and a house with a door between, and a street with a lamp.
 	LayoutOrder.add_room(map, "20", Vector3i(0, 8, 0), "CITY", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "21", Vector3i(1, 8, 0), "INDOORS", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "22", Vector3i(3, 8, 0), "CITY", {}, {"area": "Bree"})
-	# A region of mixed country: one area is an elven town, the next is not.
 	LayoutOrder.add_room(map, "40", Vector3i(0, 12, 0), "CITY", {}, {"area": "Town by the Sea"})
 	LayoutOrder.add_room(map, "41", Vector3i(3, 12, 0), "CITY", {}, {"area": "Valley"})
-	# MAPEDIT.15: a street and a house with an open way between them (no door), in the elven town and in Bree.
 	LayoutOrder.add_room(map, "16", Vector3i(0, 6, 0), "CITY", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "17", Vector3i(1, 6, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "23", Vector3i(0, 10, 0), "CITY", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "24", Vector3i(1, 10, 0), "INDOORS", {}, {"area": "Bree"})
 	for pair: Array in [["16", "17"], ["23", "24"]]:
-		map.rooms[pair[0]]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[1]]}
-		map.rooms[pair[1]]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[0]]}
+		map.room_table.set_exit(pair[0], "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[1]]})
+		map.room_table.set_exit(pair[1], "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[0]]})
 	door(map, "10", "west", "12")
 	door(map, "12", "east", "10")
 	door(map, "1", "east", "2")
@@ -265,7 +263,7 @@ func build_map() -> MapCatalogue:
 	return map
 
 func door(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]})
 
 func build_overlay() -> MapOverlay:
 	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
@@ -418,6 +416,11 @@ func check_cut_rock() -> void:
 		check(WallKits.base(kit) == "natural" and not WallKits.own_colour(kit) and WallKits.pillar_parts(kit).is_empty(), "%s is natural rock in the place's colour" % kit)
 		var flat: AABB = CaveKit.mesh("wall", "natural", kit).get_aabb()
 		check(flat.position.z < -2.0 and flat.position.z > -2.2, "%s's wall is as deep as the cave kit's, so corners close: %s" % [kit, flat])
+		var drawer := SideKitDraw.new()
+		for piece: String in ["wall", "wall_half"]:
+			var baked: Dictionary = {"path": WallKits.path_of(kit, piece)}
+			check(drawer.material_of(CaveKit.mesh(piece, "natural", kit), kit + piece, [], 0, baked).shader == RockMass.SHADER,
+				"%s's baked side %s is drawn in its stone, not its flat picture" % [kit, piece])
 	var map := MapCatalogue.new()
 	for at: int in range(4):
 		LayoutOrder.add_room(map, str(80 + at), Vector3i(at * 2, 30, 0), "CAVERN", {}, {"area": "Old Mine"})
@@ -521,12 +524,22 @@ func check_lookup() -> void:
 		"The defiled kit has its own wall and the dwarven doorway")
 	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 by 4.4.
 	var kit_box: AABB = wall.get_aabb()
+	var linings: Array = WallKits.kits().keys().map(func(kit: String) -> String: return str(WallKits.row(kit).get("inside", "")))
 	for kit: String in WallKits.kits():
+		if kit in GemSchema.CURTAIN_KITS:
+			check(CURTAIN_MODULES.has(kit), "%s, a city wall's kit, has its module written here" % kit)
+			var module: Vector3 = CURTAIN_MODULES.get(kit, Vector3.ZERO)
+			for piece: String in ["wall", "wall_half", "wall_detail"]:
+				var stands: AABB = CaveKit.mesh(piece, WallKits.base(kit), kit).get_aabb()
+				check(absf(stands.size.x - module.x) < 0.05 and absf(stands.size.y - module.y) < 0.05 and absf(stands.size.z - module.z) < 0.05 and absf(stands.position.y) < 0.02 and absf(stands.get_center().x) < 0.02 and absf(stands.get_center().z) < 0.02,
+					"%s's %s is a free-standing city wall's module: %s" % [kit, piece, stands])
+			continue
+		var deep: float = 0.1 if kit in linings else 0.4
 		# Each kit in the family it stands in for (the orcs' hacked tunnel: natural rock); the module is the same.
 		var family: String = WallKits.base(kit)
 		for piece: String in ["wall", "wall_detail"]:
 			var box: AABB = CaveKit.mesh(piece, family, kit).get_aabb()
-			check(absf(box.size.x - kit_box.size.x) < 0.05 and absf(box.size.y - kit_box.size.y) < 0.05 and absf(box.end.z) < 0.02 and box.position.z < -0.4,
+			check(absf(box.size.x - kit_box.size.x) < 0.05 and absf(box.size.y - kit_box.size.y) < 0.05 and absf(box.end.z) < 0.02 and box.position.z < -deep,
 				"%s's %s is the kit's module: %s" % [kit, piece, box])
 		var half: AABB = CaveKit.mesh("wall_half", family, kit).get_aabb()
 		check(absf(half.size.x - 2.0) < 0.05 and absf(half.size.y - kit_box.size.y) < 0.05 and absf(half.end.z) < 0.02, "%s's half wall is 2 wide: %s" % [kit, half])

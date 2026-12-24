@@ -60,10 +60,6 @@ var _reading: Array[String] = []
 var _read: int = 0
 var _found: Array[String] = []
 
-## Joins the game: the play file and the seed read (the play file written only where `persist`), the store put
-## under `host` so that it saves and closes with it. `room` is func() -> String, the room the body is in;
-## `map` func() -> MapCatalogue and `window` func() -> MapWindow, the map and the window of the moment (both are
-## replaced on a load), read for a room's area and for the reach.
 func open(host: Node, persist: bool, room: Callable, map: Callable, window: Callable) -> void:
 	var models := ZoneModels.new()
 	models.persist = persist
@@ -72,7 +68,7 @@ func open(host: Node, persist: bool, room: Callable, map: Callable, window: Call
 	host.add_child(models)
 	var zone_of: Callable = func(id: String) -> String:
 		var catalogue: MapCatalogue = map.call() as MapCatalogue
-		return catalogue.field(id, "area").strip_edges() if catalogue != null and catalogue.rooms.has(id) else ""
+		return catalogue.field(id, "area").strip_edges() if catalogue != null and catalogue.room_table.has(id) else ""
 	var reach: Callable = func() -> Reach:
 		var held: Variant = window.call()
 		return (held as MapWindow).reach_search() if is_instance_valid(held) and held is MapWindow else null

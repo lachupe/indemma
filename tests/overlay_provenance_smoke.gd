@@ -28,7 +28,6 @@ func run() -> void:
 	var load_us: int = Time.get_ticks_usec() - started
 	var before: int = hash(var_to_str(overlay.data))
 
-	# What noting costs at load: the note() calls alone over the files as a load binds them.
 	var candidates: Array[Dictionary] = []
 	for path: String in overlay.sources:
 		candidates.append(OverlayProvenance.read_layer(overlay, path))
@@ -38,7 +37,6 @@ func run() -> void:
 			overlay.note_layer(overlay.sources[at], at, candidates[at])
 	var note_us: int = Time.get_ticks_usec() - started
 	var noted_rooms: int = (overlay.provenance_index.get("rooms", {}) as Dictionary).size()
-	# The same built on first use, as an overlay whose load did not note its layers is.
 	started = Time.get_ticks_usec()
 	OverlayProvenance.index(overlay)
 	var index_us: int = Time.get_ticks_usec() - started
@@ -46,7 +44,6 @@ func run() -> void:
 	print("overlay load %.1f ms (%d layers); noting the layers %.1f ms over %d rooms; indexing on first use %.1f ms" % [
 		load_us / 1000.0, overlay.sources.size(), note_us / 1000.0, noted_rooms, index_us / 1000.0])
 
-	# The layers each room is noted in, merged as merge_patch() merges them, give exactly the merged entry.
 	var files: Dictionary = {}
 	var rooms: Array = (overlay.data["rooms"] as Dictionary).keys()
 	var compared: int = 0
@@ -60,13 +57,11 @@ func run() -> void:
 		compared += 1
 		if not OverlayIO.same(merged, overlay.data["rooms"][id]):
 			mismatched.append(id)
-		# The entry cut out of each file's text is the entry the whole file gives, where the quick way answers at all.
 		if at % 3 == 0:
 			var cut: Array[Dictionary] = OverlayProvenance._patches(overlay, "rooms", id, {}, true)
 			check(OverlayIO.same(cut, whole), "%s: the quick cut gives what the whole layers give" % id)
 	check(compared > 100 and mismatched.is_empty(), "the noted layers rebuild every sampled entry (%d sampled): %s" % [compared, mismatched.slice(0, 5)])
 
-	# One room's sources, as the details window asks: timed, exactly one winner, the winner the game's value.
 	var unknown: int = 0
 	var slowest_us: int = 0
 	var total_us: int = 0
@@ -90,18 +85,15 @@ func run() -> void:
 	print("field_sources for %d rooms: %.1f ms each on average, %.1f ms the slowest" % [asked, total_us / 1000.0 / maxi(asked, 1), slowest_us / 1000.0])
 	check(hash(var_to_str(overlay.data)) == before, "asking for sources changes nothing merged")
 
-	# Known rooms, found in two layers each (python scan of data/overlays/*.json).
 	var through_ways: String = map.room_of_key("mm:38195")
 	if check_room(map, through_ways, "mm:38195"):
-		# Its place in Moria, a `local`: the ways reading's, a line of the hand layer since the generated Pandora and ways
-		# layers were retired into it (FEAT.109, 2026-10-24), its evidence naming where it came from.
 		var position: Array = overlay.field_sources(through_ways).get("local", [])
 		var layers: Array = position.map(func(row: Variant) -> String: return str((row as Dictionary)["layer"]))
 		var hand: int = layers.find("layout_hand.json")
 		check(not layers.has("pandora.json") and not layers.has("readings_ways.json") and hand >= 0
 			and "(readings_ways.json, retired 2026-10-24)" in str(overlay.field_sources(through_ways)["local"][hand]["value"]),
 			"a ways reading's position is the hand layer's, its origin in its evidence: %s" % [summary(position)])
-	var ceiling: String = str(map.server_ids.get("16492833", ""))
+	var ceiling: String = map.room_table.by_server("16492833")
 	if check_room(map, ceiling, "mume:16492833"):
 		var rise: Array = overlay.field_sources(ceiling).get("ceiling_rise", [])
 		check(rise.size() == 2 and str(rise[0]["layer"]) == "readings_ceilings.json" and str(rise[1]["layer"]) == "readings.json"
@@ -109,7 +101,7 @@ func run() -> void:
 			"readings.json's ceiling_rise 6 over the ceiling reading's 8: %s" % [summary(rise)])
 		var note: Array = overlay.field_sources(ceiling).get("note", [])
 		check(note.size() >= 2 and bool(note[note.size() - 1]["won"]), "a note set by several layers has one winner, the last: %s" % [summary(note)])
-	var sided: String = str(map.server_ids.get("3578932", ""))
+	var sided: String = map.room_table.by_server("3578932")
 	if check_room(map, sided, "mume:3578932"):
 		var sources: Dictionary = overlay.field_sources(sided)
 		var east: Array = sources.get("boundaries.east", [])
@@ -120,7 +112,6 @@ func run() -> void:
 			"and west from layout_hand.json, both kept: %s" % [summary(west)])
 		check(not sources.has("boundaries"), "a keyed field is reported per key, not whole")
 
-		# An unsaved edit wins, and says so.
 		var edited: Dictionary = overlay.room_entry(sided)
 		edited["note"] = "a hand's note, not saved"
 		overlay.set_room_entry(sided, edited)
@@ -129,7 +120,6 @@ func run() -> void:
 			and not bool(note[0]["won"]), "an unsaved edit wins over the files: %s" % [summary(note)])
 		one_winner(overlay.field_sources(sided), sided)
 
-		# resolve()'s stages: terrain default < region < derived < room, then its rules; winners are its values.
 		var resolved: Dictionary = overlay.resolve(map, sided)
 		var stages: Dictionary = OverlayProvenance.resolved_sources(overlay, map, sided)
 		one_winner(stages, sided + " resolved")
@@ -140,12 +130,12 @@ func run() -> void:
 			check(OverlayIO.same(won.get("value"), value_of(resolved, field)), "%s resolved %s: the winner is resolve()'s value" % [sided, field])
 		check(layers.has("terrain") or layers.has("region"), "resolve() names a terrain or region stage: %s" % [layers.keys()])
 		check(str(winner(stages.get("note", []))["layer"]) == OverlayProvenance.UNSAVED, "the room's own unsaved note wins in resolve() too")
-		print("resolved sources of %s (%s): %s" % [sided, map.rooms[sided]["name"], ", ".join(PackedStringArray(stages.keys().slice(0, 12)))])
+		print("resolved sources of %s (%s): %s" % [sided, map.room_table.name_of(sided), ", ".join(PackedStringArray(stages.keys().slice(0, 12)))])
 	end_test(1 if failed else 0)
 
 func check_room(map: MapCatalogue, id: String, key: String) -> bool:
-	check(not id.is_empty() and map.rooms.has(id), "room %s is in the map" % key)
-	return not id.is_empty() and map.rooms.has(id)
+	check(not id.is_empty() and map.room_table.has(id), "room %s is in the map" % key)
+	return not id.is_empty() and map.room_table.has(id)
 
 func one_winner(sources: Dictionary, id: String) -> void:
 	for field: String in sources:

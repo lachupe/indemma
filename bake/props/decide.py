@@ -11,7 +11,8 @@ Per room (every room of the release map has an entry, an empty list included):
      first pass of material, make, size and state from its words (the reread, stage 4, fills the rest);
   2. what the word rules (bake/props/word_rules.py, the port of RoomProps.derive()) name that the reading does not is kept
      as `origin: words` only where the registry row of the kind says `words_fill: true` (Q1 answered "reading only +
-     features"; the user excepted `roof_timbers` on 2026-12-23) and none of its `words_fill_unless` stands there; a room no reading covers gets no props (Q3);
+     features"; the user excepted `roof_timbers` on 2026-12-23) and none of its `words_fill_unless` stands there, or
+     where the rule's row says `fill` (a ruined house's props, the user, 2026-12-11); a room no reading covers gets no props (Q3);
      where both name a kind the words' record rides on the reading's item as `also`;
   2b. the game's own flags (MMapper mob and load flags: the shops, inns, guilds, stables, mail, clocks, herbs) add the
      furniture set the registry's `flag_sets` gives the flag, `origin: flag` with the flag as its provenance (the
@@ -913,7 +914,7 @@ class Baker:
                 self.words['dropped'][(kind, 'a hand layer suppresses the kind')] += 1
                 r.dropped.append((kind, 'hand'))
                 continue
-            if not row.get('words_fill'):
+            if not (row.get('words_fill') or w.get('fill')):
                 self.words['dropped'][(kind, 'words_fill is false for the kind in a read room')] += 1
                 r.dropped.append((kind, 'words_fill false'))
                 continue
@@ -923,7 +924,7 @@ class Baker:
                 self.words['dropped'][(kind, 'no built roof over the room')] += 1
                 r.dropped.append((kind, 'no built roof'))
                 continue
-            beside = next((kind_of(it['prop']) for it in r.items if kind_of(it['prop']) in row.get('words_fill_unless', ())), '')
+            beside = '' if w.get('fill') else next((kind_of(it['prop']) for it in r.items if kind_of(it['prop']) in row.get('words_fill_unless', ())), '')
             if beside:
                 self.words['dropped'][(kind, 'the room has ' + beside)] += 1
                 r.dropped.append((kind, 'the room has ' + beside))

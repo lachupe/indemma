@@ -45,7 +45,7 @@ func run() -> void:
 	while app.loading:
 		await process_frame
 	for room: String in rooms:
-		if not app.catalogue.rooms.has(room):
+		if not app.catalogue.room_table.has(room):
 			continue
 		app.navigator.request_room(room, true)
 		await HeadlessWorld.drawn_frames(self, app.window, 3000)

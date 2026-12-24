@@ -21,7 +21,7 @@ from bake.inputs import room_reading as rr
 KEY = re.compile(r"^(mume:\d+|fp:[0-9a-f]{12}|mm:\d+|local:[0-9a-f]{64}:\d+)$")
 DIGITS = re.compile(r"^\d+$")
 ROOM_FIELDS = ("room", "rooms", "upper", "lower", "from", "to", "across", "other")
-EXTRA = ("sides_hand.json", "rock_hand.json")        # hand layers outside bake/inputs/hand_layers.py LAYERS
+EXTRA = ("sides_hand.json", "rock_hand.json", "frame_sides_hand.json")        # hand layers outside bake/inputs/hand_layers.py LAYERS
 
 
 def layer_paths():

@@ -14,8 +14,8 @@ func pair(map: MapCatalogue, row: int, words: String, door: bool = false, name: 
 	LayoutOrder.add_room(map, id, Vector3i(0, row * 4, 0), terrain, {}, {"description": words})
 	LayoutOrder.add_room(map, other, Vector3i(1, row * 4, 0), "FIELD", {}, {"description": "A meadow."})
 	for ends: Array in [[id, "east", other], [other, "west", id]]:
-		map.rooms[ends[0]]["exits"][ends[1]] = {"flags": ["EXIT", "DOOR"] if door else ["EXIT"], "door_flags": [],
-			"door_name": name, "outgoing": [ends[2]]}
+		map.room_table.set_exit(ends[0], ends[1], {"flags": ["EXIT", "DOOR"] if door else ["EXIT"], "door_flags": [],
+			"door_name": name, "outgoing": [ends[2]]})
 	return id
 
 func built(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:

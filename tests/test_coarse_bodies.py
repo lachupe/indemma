@@ -634,7 +634,7 @@ class DrawnPositions(unittest.TestCase):
 
         seen_drawn = []
 
-        def fake_load(map_path, floors, overlays_dir, drawn_arg, hill):
+        def fake_load(map_path, floors, overlays_dir, drawn_arg, hill, dry):
             seen_drawn.append(drawn_arg)
             rooms = {rid: dict(r) for rid, r in raw_rooms.items()}
             for rid, spec in (drawn_arg or {}).items():
@@ -645,7 +645,7 @@ class DrawnPositions(unittest.TestCase):
         written = {}
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(cb, "load_world", fake_load), \
-                    mock.patch.object(cb.landform_field, "hill_of", return_value=set()), \
+                    mock.patch.object(cb.landform_field, "hill_and_dry", return_value=(set(), {})), \
                     mock.patch.object(gem_fronts, "hand_fronts", lambda _p: {}), \
                     mock.patch.object(cb, "write_marked", lambda tbl, path: written.update(tbl)):
                 cb.extras("map", table, {rid: 10.0 for rid in raw_rooms}, "overlays", tmp)

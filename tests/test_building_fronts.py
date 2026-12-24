@@ -9,6 +9,7 @@ away far the footprint shrinks, or the front is `unlaid` with the reason (nothin
 import json
 import os
 import sys
+import types
 import unittest
 
 import numpy as np
@@ -47,6 +48,11 @@ def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=
     new, row, laid = bf.lay(m, plate or PLATE, land[j0:j1, i0:i1], win, BOX, held, m["key"], wet, None, core, houses)
     return land[j0:j1, i0:i1], new, row, laid, out, along
 
+
+
+def _whole():
+    jj, ii = np.mgrid[0:SHAPE[0], 0:SHAPE[1]]
+    return east_cells(BOX, ii), north_cells(BOX, jj)
 
 
 def _grid(letter):
@@ -484,6 +490,73 @@ class Fronts(unittest.TestCase):
         self.assertEqual(text.count("SIZES["), 1)
 
 
+OVER_LINE = types.MappingProxyType({"width": 8.0, "depth": 10.0, "over_line": 4.0})
+
+
+class OverTheLine(unittest.TestCase):
+    def lay(self, on_water=True, held_at=None):
+        ground = lambda ex, ny: np.where(ex > 5.5, 17.0, 13.0)
+        return lay("e", land_at=ground, wet_at=lambda ex, ny: ex < 5.5, piece="house", hand=OVER_LINE, on_water=on_water, held_at=held_at)
+
+    def test_a_house_from_the_water_stands_partly_over_its_own_room(self):
+        before, new, row, laid, out, along = self.lay()
+        self.assertEqual((row["gap"], row["width"], row["depth"]), (-4.0, 8.0, 10.0))
+        self.assertTrue(row["on_water"])
+        for key in ("inside", "moved", "unlaid", "no_ground"):
+            self.assertNotIn(key, row)
+        under = (out >= -4.0) & (out <= 6.0 + bf.POINT / 2.0) & (np.abs(along) <= 4.0) & (before > 15.0)
+        self.assertTrue(under.any())
+        self.assertTrue((laid == under).all())
+        self.assertTrue((new[under] == 15.0).all())
+        self.assertTrue((new[~under] == before[~under]).all())
+
+    def test_held_land_under_it_is_not_cut(self):
+        walk = lambda ex, ny: ex > 5.5 + 3.0 / 16.0
+        before, new, _row, laid, _o, _a = self.lay(held_at=walk)
+        jj = walk(*_grid("e"))
+        self.assertTrue(laid.any())
+        self.assertFalse((laid & jj).any())
+        self.assertTrue((new[jj] == before[jj]).all())
+
+    def test_the_line_is_refused_for_a_house_that_does_not_stand_from_the_water(self):
+        with self.assertRaises(ValueError):
+            self.lay(on_water=False)
+
+    def lay_all(self, depth, classes_wet=None):
+        ex, ny = _whole()
+        fine = np.where(ex > 5.5, 17.0, 13.0).astype(np.float32)
+        front = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "house", "on_water": True,
+                 "hand": {"width": 6.0, "depth": depth, "over_line": 4.0}}
+        rows = bf.lay_all([front], {"100": PLATE}, fine, BOX, ex < 5.5, [], [], np.zeros(SHAPE, bool), None, (), None, classes_wet)
+        out, along, _run = ml.frame(PLATE, "e", ex, ny)
+        return fine, rows[0], out, along
+
+    def row_past(self, least):
+        out = ml.frame(PLATE, "e", *_whole())[0]
+        return float(np.unique(out[out >= least]).min())
+
+    def test_no_land_shows_under_a_back_edge_just_short_of_a_point_row(self):
+        row_at = self.row_past(2.0)
+        fine, row, out, along = self.lay_all(row_at + 4.0 - 0.01)
+        under = (out >= 0.0) & (out <= row_at + 1e-6) & (np.abs(along) <= 3.0)
+        self.assertTrue((out[under] > row_at - 0.01).any())
+        self.assertTrue((fine[under] == 15.0).all(), row)
+        self.assertTrue((fine[out > row_at + 1e-6] != 15.0).all(), "never the row after it")
+
+    def test_dry_land_in_a_water_texel_is_cut(self):
+        ex = _whole()[0]
+        texels = np.ones(SHAPE, bool)
+        fine, row, out, along = self.lay_all(7.0, texels)
+        under = (out >= 0.0) & (out <= 3.0) & (np.abs(along) <= 3.0)
+        self.assertTrue(under.any() and (ex[under] > 5.5).all())
+        self.assertTrue((fine[under] == 15.0).all(), row)
+
+    def test_the_line_is_a_hand_key_and_no_house_stands_wholly_behind_it(self):
+        self.assertIn("over_line", bf.HAND_KEYS)
+        with self.assertRaises(ValueError):
+            lay("e", piece="house", hand=dict(OVER_LINE, over_line=10.0), on_water=True)
+
+
 class FrontRow(unittest.TestCase):
     """Every key of a front row the game reads reaches it (written(); facts.json `building.front_row` `game_reads`, the game's
     BuildingFront.ROW_KEYS). A whitelist of the written keys dropped `on_water`: the boathouse of 21446 E stood under the river."""
@@ -579,6 +652,7 @@ class ModelFit(unittest.TestCase):
                   {"key": "c", "room": "3", "piece": "house", "space": "space:grown", "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}},
                   {"key": "d", "room": "4", "piece": "hut", "course": True, "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}}]
         fronts.append({"key": "e", "room": "5", "piece": "house", "model_file": "res://hole.glb", "hand": {"width": 10.0, "depth": 8.0}})
+        fronts.append({"key": "f", "room": "6", "piece": "house", "model_file": bf.model_doors.SHELLS + "tower.json", "hand": {"width": 10.0, "depth": 8.0}})
         out = bf.fit_models(fronts, caps={"space:grown": None}, measure=lambda path: (5.0, 4.0, 2.0), smials={"res://hole.glb"})
         self.assertEqual(bf.size_of(out[0]), (10.0, 4.0))
         for kept in out[1:]:

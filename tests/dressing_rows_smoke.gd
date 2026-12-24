@@ -29,7 +29,7 @@ func run() -> void:
 	var groups: Array = []
 	var made: Array[DressingRows] = []
 	var extras: int = 0
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var view := MapRoomView.new()
 		root.add_child(view)
 		var plans := RoomPlans.new()

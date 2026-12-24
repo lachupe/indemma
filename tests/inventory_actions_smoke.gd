@@ -133,9 +133,9 @@ func build() -> void:
 	quiet.playing = true
 	quiet.quiet = 1
 	app.add_child(quiet)
-	catalogue.rooms["smithy"] = {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}
-	catalogue.rooms["street"] = {"fields": {"mobflag": []}}
-	catalogue.rooms["market"] = {"fields": {"mobflag": ["SHOP"]}}
+	catalogue.room_table.add(room_record("smithy", {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}))
+	catalogue.room_table.add(room_record("street", {"fields": {"mobflag": []}}))
+	catalogue.room_table.add(room_record("market", {"fields": {"mobflag": ["SHOP"]}}))
 	var features: Array[Node] = [items]
 	var contexts := Contexts.new()
 	contexts.session.readers.use_char_items(items)
