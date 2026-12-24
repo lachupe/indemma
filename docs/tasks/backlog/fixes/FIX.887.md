@@ -31,11 +31,11 @@ Fact and owner: <tools/facts.py who: the walker's height on a deck (Navigator / 
 ## Acceptance
 
 - Stepping onto a bridge deck at any frame length, the figure never stands under the deck's walk by more than the walk's clearance.
-- A rule test that walks the step at a forced long frame (a delta of 0.5 s) as well as at the normal one; under_bridge_smoke unchanged.
+- A rule test (path_walk_smoke, check_deck_ends()) holds the whole walked line, on foot and mounted, at most 0.02 under the deck. The line is fixed at the walk's start, so a long frame only samples it; under_bridge_smoke unchanged.
 
 ## Validation
 
-under_bridge_smoke repeated (10 runs green); the new long-frame check; quick_gate.
+path_walk_smoke and under_bridge_smoke; quick_gate.
 
 ## Decisions and evidence
 
