@@ -1,22 +1,20 @@
 ---
 id: "FIX.1579"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "FIX.1579 1600 ladder and fence arch"
+owner: "unassigned"
 verification: {"scenario": "stairs_smoke passes with every rope ladder in a room that names a tree measured against the trunk"}
 topic_plan: "self"
 fast_check: "stairs_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "c17f8a416218", "verdict": "land", "check": ["stairs_smoke"], "source": "reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23; its condition, a green stairs_smoke at this SHA, met by the landing gate", "topic": {}, "recorded_by": "5c706dba-8892-4335-afe1-17812ce98dea"}
 implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and fence arch"]
-stage: "baking"
-branch: "fix/1579-ladder-tree-1223@c17f8a416218b23196a5b654f1b41745f99f5a3c"
-worktree: "fix-1579-1600-43ced8"
-stage_note: "package nb1224"
-assignment: {"session": "5c706dba-8892-4335-afe1-17812ce98dea", "name": "FIX.1579 1600 ladder and fence arch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1579-1600-43ced8", "branch": "fix/1579-ladder-tree-1223@c17f8a416218b23196a5b654f1b41745f99f5a3c", "started": "2026-12-23T20:48:11Z"}
+landed: "c17f8a416218 2026-12-24"
+landed_work: "c17f8a416218"
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "c17f8a416218", "verdict": "land", "check": ["stairs_smoke"], "source": "reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23; its condition, a green stairs_smoke at this SHA, met by the landing gate", "topic": {}, "recorded_by": "5c706dba-8892-4335-afe1-17812ce98dea", "landed": "c17f8a416218 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1579 — Rope ladder up in Golden Wood room 21570 runs into a tree (stairs_smoke red on main)

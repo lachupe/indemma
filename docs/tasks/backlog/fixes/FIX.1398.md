@@ -1,23 +1,21 @@
 ---
 id: "FIX.1398"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/unit_frame_smoke.gd or the vital bar's own smoke"
 deep_check: "tools/quick_gate.sh --landing"
 verification: {"scenario": "Each health level has its own colour in every palette, the same on the frame and the fight bar; the enemy bar stays red"}
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "642968fd0485", "verdict": "land", "check": ["unit_frame_smoke"], "source": "<storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits", "mume-9f"]
-stage: "baking"
-branch: "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c"
-worktree: "mume3d-bf-hud"
-stage_note: "package nb1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-hud", "branch": "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c", "started": "2026-12-23T19:38:44Z"}
+landed: "7b5b5bfcce8b 2026-12-24"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "642968fd0485", "verdict": "land", "check": ["unit_frame_smoke"], "source": "<storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b5b5bfcce8b 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 642968fd0485) \u00b7 planned: scenario \u00b7 Each health level has its own colour in every palette, the same on the frame and the fight bar; the enemy bar stays red"
 ---
 
 # FIX.1398 — Health bars: one colour per health level, never back to normal red near death, on the frame and the fight bar

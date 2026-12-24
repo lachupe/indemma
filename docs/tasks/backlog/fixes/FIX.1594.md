@@ -1,22 +1,20 @@
 ---
 id: "FIX.1594"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "fix-1582-1594"
+owner: "unassigned"
 verification: {"scenario": "forest_filler_smoke is green on a quiet and on a busy machine, from a spent frame slice"}
 topic_plan: "self"
 fast_check: "forest_filler_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "f56afa2fe25a", "verdict": "land", "check": ["forest_filler_smoke"], "source": "<storage>/topics/stabilize-1223/FIX.1582-1594-review.md", "topic": {}, "recorded_by": "aa51eeb8-df2a-4007-9068-aca6ad7669a9"}
 implementers: ["aa51eeb8-df2a-4007-9068-aca6ad7669a9", "fix-1582-1594"]
-stage: "baking"
-branch: "fix/1582-1594-forest-filler-1223@f56afa2fe25a6324682c084a3ded547f1e284773"
-worktree: "fix-1582-1594-8785ad"
-stage_note: "package nb1224"
-assignment: {"session": "aa51eeb8-df2a-4007-9068-aca6ad7669a9", "name": "fix-1582-1594", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1582-1594-8785ad", "branch": "fix/1582-1594-forest-filler-1223@f56afa2fe25a6324682c084a3ded547f1e284773", "started": "2026-12-23T20:37:07Z"}
+landed: "f56afa2fe25a 2026-12-24"
+landed_work: "f56afa2fe25a"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "f56afa2fe25a", "verdict": "land", "check": ["forest_filler_smoke"], "source": "<storage>/topics/stabilize-1223/FIX.1582-1594-review.md", "topic": {}, "recorded_by": "aa51eeb8-df2a-4007-9068-aca6ad7669a9", "landed": "f56afa2fe25a 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1594 — forest_filler_smoke fails on a busy machine: its 1000 rounds run inside one shared frame budget

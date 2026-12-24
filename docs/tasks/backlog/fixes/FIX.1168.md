@@ -1,18 +1,16 @@
 ---
 id: "FIX.1168"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "7fe4c002ff36", "verdict": "land", "check": ["test_package_status.py"], "source": "<storage>/topics/bugfixing-1223/review-tools.md; review started by the Bugfixing session, which led the DeepSeek builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "DeepSeek worker bf-ds-tools", "mume-9f"]
-stage: "baking"
-branch: "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c"
-worktree: "mume3d-bf-tools"
-stage_note: "package nb1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-tools", "branch": "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c", "started": "2026-12-23T19:38:58Z"}
+landed: "7b5b5bfcce8b 2026-12-24"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "7fe4c002ff36", "verdict": "land", "check": ["test_package_status.py"], "source": "<storage>/topics/bugfixing-1223/review-tools.md; review started by the Bugfixing session, which led the DeepSeek builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b5b5bfcce8b 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged 7fe4c002ff36)"
 ---
 
 # FIX.1168 — Package status counts the tied ticket feed as an interrupted second attempt

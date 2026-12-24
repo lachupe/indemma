@@ -1,22 +1,21 @@
 ---
 id: "FEAT.716"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"visual": "The named rooms, before and after from the play camera, judged by the user"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "room_materials_smoke"
 deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
 implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
-review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "d153c871e113", "verdict": "land", "check": ["room_materials_smoke", "hidden_house_side_smoke"], "remaining": "The last small round after the review (one rule for fans between open rooms) was tested, not reviewed again; not measured on the laptop", "source": "storage/topics/bree-finish/1223/ground-look-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
-stage: "baking"
-branch: "feat/bree-ground-716"
-worktree: "mume3d-ground716"
-stage_note: "package nb1224"
-assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-ground716", "branch": "feat/bree-ground-716", "started": "2026-12-21T23:10:53Z"}
+landed: "76090ff62bf5 2026-12-24"
+landed_work: "32b54d64554b"
+review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "d153c871e113", "verdict": "land", "check": ["room_materials_smoke", "hidden_house_side_smoke"], "remaining": "The last small round after the review (one rule for fans between open rooms) was tested, not reviewed again; not measured on the laptop", "source": "storage/topics/bree-finish/1223/ground-look-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "landed": "76090ff62bf5 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The last small round after the review (one rule for fans between open rooms) was tested, not reviewed again; not measured on the laptop; a review of what landed (2 commit(s) with changes after the judged d153c871e113); camera unclear: the text of FEAT.716 names FEAT.703; say whose request it is with task_index.py set FEAT.716 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FEAT.716 — Bree's ground looks walked on from the play camera: dirt at walls and doors, worn grass, broken edges between grounds

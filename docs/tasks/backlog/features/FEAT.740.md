@@ -1,23 +1,22 @@
 ---
 id: "FEAT.740"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "feature"
 renamed_from: []
-owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
+owner: "unassigned"
 worker_size: "large"
 topic_plan: "self"
 verification: {"scenario": "delta, publish and worker tests and the launcher smokes pass: a partial delta writes only the named platforms' manifests, publish refuses a partial release without a per-platform-aware manifest.json, the launcher reads manifest-<platform>.json and ignores a delta not for its platform", "judgement": "Design reviewed: a release for some platforms leaves the others on their installed version, still working"}
 fast_check: "tests/test_release_delta.py tests/test_release_publish.py tests/test_releases_worker.py"
 deep_check: "tests/launcher_install_smoke.gd tests/launcher_run_smoke.gd"
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "FEAT.740 worker (Opus)"]
-review: {"reviewer": "fresh indemma-reviewer-large subagent", "model": "sonnet", "day": "2026-12-23", "sha": "11454f548f", "verdict": "land", "check": ["test_release_delta.py", "test_release_publish.py", "test_releases_worker.py", "launcher_install_smoke"], "remaining": "ADR 0537 is proposed: the user accepts the one-time launcher refresh and the two-step transition update; F5b: Worker cache checked at read-back, after the switch; deploy the releases Worker before the first per-platform publish", "source": "storage/feat740/review.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
-stage: "baking"
-branch: "feat/740-per-platform-release"
-worktree: "mume3d-feat740"
-stage_note: "package nb1224"
-assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-feat740", "branch": "feat/740-per-platform-release", "started": "2026-12-23T17:11:09Z"}
+landed: "11454f548ffe 2026-12-24"
+landed_work: "11454f548ffe"
+review: {"reviewer": "fresh indemma-reviewer-large subagent", "model": "sonnet", "day": "2026-12-23", "sha": "11454f548f", "verdict": "land", "check": ["test_release_delta.py", "test_release_publish.py", "test_releases_worker.py", "launcher_install_smoke"], "remaining": "ADR 0537 is proposed: the user accepts the one-time launcher refresh and the two-step transition update; F5b: Worker cache checked at read-back, after the switch; deploy the releases Worker before the first per-platform publish", "source": "storage/feat740/review.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "landed": "11454f548ffe 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: ADR 0537 is proposed: the user accepts the one-time launcher refresh and the two-step transition update; F5b: Worker cache checked at read-back, after the switch; deploy the releases Worker before the first per-platform publish \u00b7 planned: scenario \u00b7 delta, publish and worker tests and the launcher smokes pass: a partial delta writes only the named platforms' manifests, publish refuses a partial release without a per-platform-aware manifest.json, the launcher reads manifest-<platform>.json and ignores a delta not for its platform"
 ---
 
 # FEAT.740 — Publish a release per platform: some platforms update while the others stay on their version and keep working

@@ -1,22 +1,21 @@
 ---
 id: "FIX.1183"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"scenario": "clock_through holds with every slot busy"}
 topic_plan: "self"
 fast_check: "shader_warmup_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "a89bd6cd3124", "verdict": "land", "check": ["shader_warmup_smoke"], "source": "<storage>/topics/bugfixing-1223/review-tasks2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session", "mume-9f"]
-stage: "baking"
-branch: "fix/1498-1183-client-1223@b25f4462c689e8220453dfe10c05e991c838a551"
-worktree: "mume3d-bf-tasks"
-stage_note: "package nb1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-tasks", "branch": "fix/1498-1183-client-1223@b25f4462c689e8220453dfe10c05e991c838a551", "started": "2026-12-23T21:04:02Z"}
+landed: "b25f4462c689 2026-12-24"
+landed_work: "b25f4462c689"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "a89bd6cd3124", "verdict": "land", "check": ["shader_warmup_smoke"], "source": "<storage>/topics/bugfixing-1223/review-tasks2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "b25f4462c689 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged a89bd6cd3124, the work is b25f4462c689) \u00b7 planned: scenario \u00b7 clock_through holds with every slot busy"
 ---
 
 # FIX.1183 — shader_warmup_smoke clock_through: through() turned true while every worker was in one long run (gate red, intermittent)

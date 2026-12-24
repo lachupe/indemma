@@ -1,22 +1,20 @@
 ---
 id: "FIX.1581"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "fix-1581-instance-cache"
+owner: "unassigned"
 verification: {"scenario": "instance_cache_smoke green on arch and on the rented machine, node count the same after each full drop"}
 topic_plan: "self"
 fast_check: "instance_cache_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "8d5bac9620f4", "verdict": "land", "check": ["side_release_smoke"], "source": "session fix-1581-instance-cache, 2026-12-23", "topic": {}, "recorded_by": "65796ba6-f995-4fdd-8b11-f0c03eff6f91"}
 implementers: ["65796ba6-f995-4fdd-8b11-f0c03eff6f91", "fix-1581-instance-cache"]
-stage: "baking"
-branch: "fix/1581-instance-cache-1223@8d5bac9620f426836134ae3acdf227ac60a85e9d"
-worktree: "fix-1581-b41af4"
-stage_note: "package nb1224"
-assignment: {"session": "65796ba6-f995-4fdd-8b11-f0c03eff6f91", "name": "fix-1581-instance-cache", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1581-b41af4", "branch": "fix/1581-instance-cache-1223@8d5bac9620f426836134ae3acdf227ac60a85e9d", "started": "2026-12-23T20:44:43Z"}
+landed: "8d5bac9620f4 2026-12-24"
+landed_work: "8d5bac9620f4"
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "8d5bac9620f4", "verdict": "land", "check": ["side_release_smoke"], "source": "session fix-1581-instance-cache, 2026-12-23", "topic": {}, "recorded_by": "65796ba6-f995-4fdd-8b11-f0c03eff6f91", "landed": "8d5bac9620f4 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1581 — Instance cache build differs: node count 11366 against 9861, and a null material (instance_cache_smoke red on main)

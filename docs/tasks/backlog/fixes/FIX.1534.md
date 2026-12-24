@@ -1,23 +1,21 @@
 ---
 id: "FIX.1534"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 requests: ["64000360554edf060e551e2d485824b1"]
 verification: {"scenario": "Releasing the left button anywhere (over a window, outside the game, after focus loss) ends the drag"}
 topic_plan: "self"
 fast_check: "a smoke that presses over the map and releases over a window or loses focus"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "eeba8a585a85", "verdict": "land", "check": ["drag_release_smoke"], "source": "<storage>/topics/bugfixing-1223/review-mouse.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits", "mume-9f"]
-stage: "baking"
-branch: "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c"
-worktree: "mume3d-bf-mouse"
-stage_note: "package nb1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-mouse", "branch": "fix/bugfixing-batch-1223@f67f6b50748118240a0ccfbe47d10bab1fc2d60c", "started": "2026-12-23T19:38:54Z"}
+landed: "7b5b5bfcce8b 2026-12-24"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "eeba8a585a85", "verdict": "land", "check": ["drag_release_smoke"], "source": "<storage>/topics/bugfixing-1223/review-mouse.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b5b5bfcce8b 2026-12-24"}
+stage: "shots"
+stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (5 commit(s) with changes after the judged eeba8a585a85); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Releasing the left button anywhere (over a window, outside the game, after focus loss) ends the drag"
 ---
 
 # FIX.1534 — Left mouse button stays held: in high view every mouse move pans the map

@@ -1,21 +1,19 @@
 ---
 id: "FIX.1609"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Performance"
+owner: "unassigned"
 verification: {"measurement": "After the world opens on the laptop, fill.room_tiles holds no frame over 20 ms and the main thread waits on no worker group"}
 topic_plan: "self"
 fast_check: "tests/fill_facts_wait_smoke.gd"
 deep_check: "the frames of the next play session on the laptop"
 implementers: ["07c3dd08-f294-4b79-8931-6232011552d1", "Performance"]
-stage: "baking"
-branch: "fix/wall-facts-wait-1223@8fe9f49858"
-worktree: "mume3d-wall-facts"
-stage_note: "package nb1224"
-assignment: {"session": "07c3dd08-f294-4b79-8931-6232011552d1", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-wall-facts", "branch": "fix/wall-facts-wait-1223@8fe9f49858", "started": "2026-12-23T21:14:47Z"}
+landed: "3f453eb359a0 2026-12-24"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 After the world opens on the laptop, fill.room_tiles holds no frame over 20 ms and the main thread waits on no worker group"
 ---
 
 # FIX.1609 — The game freezes after the world opens: the main loop waits for the wall facts' worker group

@@ -1,21 +1,20 @@
 ---
 id: "FIX.1596"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Shader"
+owner: "unassigned"
 verification: {"test": "figure_states_smoke: every state of every distinct figure draws only held kinds"}
 topic_plan: "self"
 fast_check: "figure_states_smoke"
 deep_check: "warm_kinds_smoke, tools/warm_kinds.sh --check"
 implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
-stage: "baking"
-branch: "perf/18-figure-kinds-1223@b03f239a6a0aeaf17547c08df8449fcd3265c7d1"
-worktree: "mume3d-figure-kinds"
-stage_note: "package nb1224"
-assignment: {"session": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-figure-kinds", "branch": "perf/18-figure-kinds-1223@b03f239a6a0aeaf17547c08df8449fcd3265c7d1", "started": "2026-12-23T21:51:51Z"}
+landed: "d580a3dedc0e 2026-12-24"
+landed_work: "b03f239a6a0a"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1596 — A hidden or sneaking figure compiles a shader in play: the veil's depth pass is held on no skinned format; close the gap for every state of a figure

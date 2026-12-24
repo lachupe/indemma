@@ -1,23 +1,22 @@
 ---
 id: "FIX.1498"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"test": "long_frames_smoke passes: no room the window held and went on wanting is built again"}
 topic_plan: "self"
 fast_check: "long_frames_smoke"
 deep_check: "tools/quick_gate.sh --landing with long_frames_smoke added"
 requests: ["FEAT.718"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "30c69bac4475", "verdict": "land", "check": ["room_ladder_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1498.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session", "mume-9f"]
-stage: "baking"
-branch: "fix/1498-1183-client-1223@b25f4462c689e8220453dfe10c05e991c838a551"
-worktree: "mume3d-bf-walk"
-stage_note: "package nb1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-walk", "branch": "fix/1498-1183-client-1223@b25f4462c689e8220453dfe10c05e991c838a551", "started": "2026-12-23T21:03:56Z"}
+landed: "30c69bac4475 2026-12-24"
+landed_work: "b25f4462c689"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "30c69bac4475", "verdict": "land", "check": ["room_ladder_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1498.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "30c69bac4475 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 30c69bac4475)"
 ---
 
 # FIX.1498 — A room the window still wants is built again while walking (long_frames_smoke red)
