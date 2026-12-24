@@ -120,6 +120,19 @@ class OuterCrownsTest(unittest.TestCase):
         self.assertEqual(outer.home_kind(["a farm"], "farm"), "farmhouse")
         self.assertEqual(outer.home_kind(["a hole"], "hobbit hole"), "")
 
+    def test_windows_ask_the_shared_rule_for_open_air(self):
+        look = homes.look_of("cottage", "test")
+        record = {"front_fit": {"at": (10.0, 20.0), "size": (0.625, 0.625)}, "land": -3.0}
+        flat = lambda east, north: (False, -3.0)
+        for side, (east, south) in outer.OUTWARD.items():
+            row = outer.home_row(record, side, look)
+            self.assertAlmostEqual((row[2] if east else row[3]) * 16, look.depth)
+            self.assertEqual(outer.open_sides("home", row, side, {}, flat), ("back", "left", "right"))
+            behind = outer.row_of((10.0 - east * 0.55, 20.0 + south * 0.55), (0.8, 0.8), -3.0)
+            self.assertEqual(outer.open_sides("home", row, side, {"near": behind}, flat), ("left", "right"))
+            bank = lambda x, y, e=east, s=south: (False, 2.0 if (x - 10.0) * s + (y - 20.0) * e > look.length / 32 else -3.0)
+            self.assertEqual(outer.open_sides("home", row, side, {}, bank), ("back", "left"))
+
     def test_the_stored_homes_are_what_the_rule_makes(self):
         with open(OUTER_PATH, encoding="utf-8") as handle:
             spaces = json.load(handle)["spaces"]

@@ -366,7 +366,7 @@ street already name a sign, since that one stands in the street, or call the hou
 `data/house_kit/homes.json` lists six types (hut, cabin, cottage, farmhouse, barn, byre) with the lengths, depths, walls, roof ends, chimneys and extras each may
 have. `tools/house_lab/homes.py` picks among them by a hash of the space, so a home never changes from run to run; the room's words outrank the pick (split logs, red, freshly painted).
 `tools/blender/home_parts.py` makes the parts in `assets/house_parts/home`. `python3 -m tools.house_lab.outer_crowns` writes the homes named in its `HOMES` into `outer_crowns.json`:
-the door on the side of the way, windows on the front and on sides where neither land nor another building stands within 3 m.
+the door on the side of the way, windows on the front and on the sides that `bake/inputs/open_air.py` calls open (rule 5.15 of the bake rules).
 
 - The door is as large as the type says (2.1 m for a home, 2.7 by 2.6 for a barn). The way keeps its own opening, held as `way_opening`, which `portal_fits()` compares with the way's record.
 - The stone foot goes 1.4 m below the floor. It is drawn with the ground stones, so it does not lift the house.

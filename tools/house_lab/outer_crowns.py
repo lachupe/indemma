@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
@@ -11,7 +13,9 @@ if not __package__:
 
 import numpy as np
 
+from bake.inputs import open_air
 from bake.room_rules.side_records import kit_house
+from bake.shared.grid import LEVEL_HEIGHT
 from bake.ways import way_records
 
 from tools import see_through
@@ -33,8 +37,6 @@ PLINTH_DEPTH = 5.60
 HOMES = ("space:house-11404", "space:inside-the-hut", "space:house-1152")
 OUTWARD = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 CELL = float(P.CELL)
-SIGHT = 3.0
-FACE_HIGH = 1.0
 
 q = P.q
 
@@ -225,30 +227,31 @@ def home_plan(kind: str, seed: str, text: str, open_sides: tuple[str, ...], old:
     return doc | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
-def beside(centre: tuple[float, float], out: tuple[float, float], look: homes.Look) -> dict[str, np.ndarray]:
+def ground_at(east: float, north: float) -> tuple[bool, float]:
+    return False, float(see_through.land_height(np.array([east * CELL]), np.array([-north * CELL]))[0])
+
+
+def row_of(at: tuple[float, float], size: tuple[float, float], land: float) -> list:
+    level = math.floor(land / LEVEL_HEIGHT)
+    return [at[0] - size[0] / 2, at[1] - size[1] / 2, *size, level, land - level * LEVEL_HEIGHT, 1.0, "kkkk", "roofed"]
+
+
+def home_row(record: dict, face_dir: str, look: homes.Look) -> list:
+    fit, (east, south) = record["front_fit"], OUTWARD[face_dir]
     deep, wide = (look.depth, look.length) if look.front == "long" else (look.length, look.depth)
-    right = (-out[1], out[0])
-    reach, across = np.meshgrid(np.linspace(0.6, SIGHT, 5), np.linspace(-0.45, 0.45, 9))
-    found = {}
-    for side, (way, along, half, long) in {"back": ((-out[0], -out[1]), right, deep / 2, wide), "right": (right, out, wide / 2, deep), "left": ((-right[0], -right[1]), out, wide / 2, deep)}.items():
-        found[side] = np.stack([centre[axis] + way[axis] * (half + reach) + along[axis] * across * long for axis in (0, 1)], axis=-1).reshape(-1, 2)
-    return found
+    back = (fit["size"][0 if east else 1] - deep / CELL) / 2
+    return row_of((fit["at"][0] + east * back, fit["at"][1] - south * back), tuple(v / CELL for v in ((deep, wide) if east else (wide, deep))), record["land"])
 
 
-def open_sides(world, space: str, face_dir: str, look: homes.Look) -> tuple[str, ...]:
-    record = world.spaces[space]
-    fit, out = record["front_fit"], OUTWARD[face_dir]
-    deep = look.depth if look.front == "long" else look.length
-    half = fit["size"][0 if out[0] else 1] / 2 * CELL
-    door = (fit["at"][0] * CELL + out[0] * half, -fit["at"][1] * CELL + out[1] * half)
-    centre = (door[0] - out[0] * deep / 2, door[1] - out[1] * deep / 2)
-    others = [held["front_fit"] for key, held in world.spaces.items() if key != space and held.get("front_fit") and held.get("display") == "portal"]
+def open_sides(space: str, row: list, face_dir: str, others: dict[str, list], ground: Callable = ground_at) -> tuple[str, ...]:
+    rows, facing = others | {space: row}, open_air.SIDES.index(face_dir)
+    land, up = open_air.grounds({space: row}, ground), open_air.floor_of(row) + homes.WINDOW_AT
     found = []
-    for side, spots in beside(centre, out, look).items():
-        land = see_through.land_height(spots[:, 0], spots[:, 1])
-        built = any(np.any((abs(spots[:, 0] - fit["at"][0] * CELL) < fit["size"][0] * CELL / 2) & (abs(spots[:, 1] + fit["at"][1] * CELL) < fit["size"][1] * CELL / 2)) for fit in others)
-        if float(np.percentile(land, 75)) < record["land"] + FACE_HIGH and not built:
-            found.append(side)
+    for word, turn in (("back", 2), ("left", 1), ("right", 3)):
+        side = open_air.SIDES[(facing + turn) % 4]
+        stands = [*open_air.before(rows, space, side), *land.get((space, side), ())]
+        if not open_air.shut_spans(stands, *(at * CELL for at in open_air.along(row, row, side)), up):
+            found.append(word)
     return tuple(sorted(found))
 
 
@@ -256,6 +259,8 @@ def home_plans(world, spaces: tuple[str, ...], rows: dict) -> dict[str, dict]:
     import house_census
 
     see_through.W.update(see_through.load_world(str(EDGES_PATH.parent)))
+    standing = {key: row_of(held["front_fit"]["at"], held["front_fit"]["size"], held["land"]) for key, held in world.spaces.items()
+                if held.get("front_fit") and held.get("display") == "portal"}
     found = {}
     for space in spaces:
         record = world.spaces[space]
@@ -272,7 +277,8 @@ def home_plans(world, spaces: tuple[str, ...], rows: dict) -> dict[str, dict]:
                                       {room: kit_house.old_named(texts[room][0]) for room in members},
                                       {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in members})
         text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
-        sides = open_sides(world, space, face["dir"], homes.look_of(kind, space, text))
+        row = home_row(record, face["dir"], homes.look_of(kind, space, text))
+        sides = open_sides(space, row, face["dir"], {key: held for key, held in standing.items() if key != space})
         found[space] = home_plan(kind, space, text, sides, state != "kept", space, members, rows)
     return found
 
