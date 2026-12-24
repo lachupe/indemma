@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
 ## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses drawn on the land.
 
 ## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses drawn on the land.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-24 — After an update that changes shaders, the next start prepares them before the world opens, and the start after that is quick.
 
 ## 2026-12-24 — The game no longer stops for up to a second at a time while it prepares the walls after the world opens.
-
-## 2026-12-24 — A cavern now counts as ready only when the rock and dark around it stand.
-
-## 2026-12-24 — A town the game has let go of to save memory no longer keeps its walls in memory.
-
-## 2026-12-24 — The forest test no longer fails on a busy machine: it waits until every tree chunk is finished.
-
-## 2026-12-24 — Spider webs, hidden figures, glowing things and social pictures no longer stop the game for a moment the first time they are seen.
