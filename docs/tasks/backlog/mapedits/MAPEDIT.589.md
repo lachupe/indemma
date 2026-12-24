@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.589"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "ba277cf3e2e9d6b492f3fadb7ffadbd4"
 requested_at: "2026-11-12T22:33:51Z"
 landed: "369596246582 2026-12-21"
-stage: "shots"
-stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.589 — this exit east should be more cliffy
@@ -97,3 +95,17 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the east exit is still a gentle grassy slope with scattered bushes and low rock outcrops; no cliff face stands at the east exit (120416-side-east, 120416-play-east)
+
+Look at: room 120416, the east exit at eye height (the 120416-side-east view and east end of the trail)
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.589/120416-play-east.png
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.589/120416-side-east.png
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.589/120416-overview.png
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.589/120416-close.png

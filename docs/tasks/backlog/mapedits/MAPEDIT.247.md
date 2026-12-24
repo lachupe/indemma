@@ -101,3 +101,8 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Carried over from MAPEDIT.248 (2026-12-21)
 
 The user, 2026-10-31, from room 1358: "same with the second entrance to the west here - it could also take one full room". Capture room 1358 (west door) too.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows which building is the instance entrance or that it takes a full room west: the spec (tools/place_by_hand/mapedit39_farmhouse.json) puts the farmhouse over two cells (62,-81) and (63,-81) as the Cozy_Cottage model with its front at 1358 west, but the plain hipped-roof box ahead in 108301-play-west is about one cell across and half a cell deep, and the dormered house to its left could equally be the farmhouse; nothing marks either. The carried-over MAPEDIT.248 ask (1358's west door) has no picture at all
+Missing view: room 1358 (An Open Courtyard) at eye height facing west at the farmhouse front; room 108301 facing south and south-west at eye height toward the house wall; an overview with the farmhouse's two cells (62,-81),(63,-81) marked so its width can be seen

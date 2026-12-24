@@ -9,8 +9,9 @@ owner: "unassigned"
 request_id: "4dd33713a553ccec1493289eb0dcbe85"
 requested_at: "2026-11-07T00:28:24Z"
 landed: "369596246582 2026-12-21"
-stage: "shots"
-stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+visual_proof: {"landed": "369596246582 2026-12-21", "scope": "00fe00d6d8258be0e5f62ef1fbe9f6e911958686604738e629afdc2492cf34ea", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-play-east.png", "<keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-side-east.png", "<keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-overview.png", "<keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the east exit's stone portal is set against a rocky hill and a green hill rises behind it to the east (120256-play-east, 120256-side-east)"}
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.350 — room east is named in the hill, but there is no hill to the east somehow
@@ -99,3 +100,11 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Audit 2026-12-20
 
 Moved misfiled `owner: FIX.376` (status `superseded`) out of `owner` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-play-east.png
+- <keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-side-east.png
+- <keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-close.png

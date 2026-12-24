@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.662"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "66fa3451de0657d8f4df44359c18b48f"
 requested_at: "2026-11-13T20:51:40Z"
 landed: "369596246582 2026-12-21"
-stage: "shots"
-stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.662 — Why is the trail not drawn? We have trail rooms here apparently. Overgrown! The room is bald as fuck
@@ -95,3 +93,17 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: done on main, evidence in the record (worker 2026-12-01)
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the trail is only a short straight two-rut stub under the player that starts and stops in open grass at both ends (115023-close), and in 115023-overview it and a second stub to the south-west are separate pieces that join neither each other nor The Lost Trail to the west, so the trail rooms are not drawn as one trail. Around it the ground is short patchy grass and bare dirt with a few small weeds (115023-close), not overgrown; the trees stand in belts at the room's edges (115023-play-north, -play-south)
+
+Look at: room 115023 and its trail neighbours from above, plus eye height along the trail
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.662/115023-play-north.png
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.662/115023-play-south.png
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.662/115023-overview.png
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.662/115023-close.png

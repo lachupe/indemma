@@ -107,3 +107,8 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_greenway.json
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the cluster of five cottages south of the player reads as a small village (120663-close, 120663-play-south), but the user's last 'broken' was the entrance, and no picture shows it: side-south is jammed against one dark cottage wall, and beside the cluster a smooth, untextured, stepped grey mass runs south-east of the knoll (120663-close right half, 120663-play-south centre-right). It may be the broken entrance or a rock; the stills cannot tell
+Missing view: room 120663 at eye height facing south from the north half of the room, far enough back to show the whole village and its way in, including the grey mass east of the knoll

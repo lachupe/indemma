@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.640"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "ba0991f0501921086f750b9b29cada74"
 requested_at: "2026-11-13T20:12:58Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.640 — the descritpion suggest walls of logs, i.e. quite village like house
@@ -112,3 +110,17 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/accept-redo-arch gone (2026
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the Crude Shelter 118148 itself, whose words say logs line its inner walls, is drawn with sawn-plank panel walls in a squared timber frame on a plank floor (118148-close, all four walls; same in 118148-play-north/-south/-overview), which is the 'usual timber house' the user rejected; no wall of logs anywhere. The outside way in from 118143 (now a thicket-icon portal) is also still not captured
+
+Look at: the inside walls of 118148 at eye height; room 118143 at eye height facing east at the Crude Shelter's way in
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.640/118148-play-north.png
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.640/118148-play-south.png
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.640/118148-overview.png
+- <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.640/118148-close.png

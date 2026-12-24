@@ -9,8 +9,9 @@ owner: "unassigned"
 request_id: "84718dfee92137e044f1098d7e28686c"
 requested_at: "2026-11-07T00:31:25Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+visual_proof: {"landed": "0b5f16233bb8 2026-12-19", "scope": "e0bd1aebdaca2b8d0d4c675f1b4640376d20142a70b3f927edf915aa9a0054af", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.354/2026-12-24-120599-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.354/2026-12-24-120599-play-south.png", "<keep>/finds/after-pictures/MAPEDIT.354/2026-12-24-120599-overview.png", "<keep>/finds/after-pictures/MAPEDIT.354/2026-12-24-120599-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: a ruined settlement enclosed by outer stone walls with palisades and gate towers is visible on all sides (120599-play-south, 120599-close, 120599-overview)"}
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.354 — and turns out its some ruins of some village or even town
@@ -107,3 +108,11 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_greenway.json
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.354/2026-12-24-120599-play-north.png
+- <keep>/finds/after-pictures/MAPEDIT.354/2026-12-24-120599-play-south.png
+- <keep>/finds/after-pictures/MAPEDIT.354/2026-12-24-120599-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.354/2026-12-24-120599-close.png
