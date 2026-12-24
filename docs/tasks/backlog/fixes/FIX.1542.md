@@ -12,10 +12,10 @@ fast_check: "smokes compile_wait and small_town quit cases"
 deep_check: "landing gate"
 review: {"reviewer": "fresh reviewer of batch 6", "model": "opus", "day": "2026-12-24", "sha": "3809ca8b4d00", "verdict": "land", "check": ["quit_pool_smoke"], "source": "<storage>/topics/bugfixing-1223/review-b6-small.md, second round", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1542"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1542-quit-hang-1224@a50a95ef5a8897d687bb53445cb95070daedf233"
 worktree: "mume3d-bf-1542"
-stage_note: "Landing gate green 2026-12-24 on the rented machine, reviewed, no bake needed."
+stage_note: "package wide1224"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1542", "branch": "fix/1542-quit-hang-1224@a50a95ef5a8897d687bb53445cb95070daedf233", "started": "2026-12-24T10:38:56Z"}
 ---
 

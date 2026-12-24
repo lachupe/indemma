@@ -12,10 +12,10 @@ fast_check: "forest_filler_smoke"
 deep_check: "landing gate"
 review: {"reviewer": "fresh reviewer late trees", "day": "2026-12-24", "sha": "7648dba082d7", "verdict": "land", "check": ["filler_dial_smoke", "side_dial_smoke", "kit_load_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1606.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1606"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1606-late-tree-facts-b-1224@7648dba082d7dd86df3eaa85d8149f37663ae7be"
 worktree: "mume3d-bf-1606"
-stage_note: "Facts learnt from a stand-in mesh are dropped when the model comes, and a chunk posed meanwhile from the old fact is asked again. Red without either half (0 and 2457 of 4378 extra trees). Gate 7 of 7, 11 modules; review LAND after one rework. Side tiles are FIX.1650."
+stage_note: "package wide1224"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1606", "branch": "fix/1606-late-tree-facts-b-1224@7648dba082d7dd86df3eaa85d8149f37663ae7be", "started": "2026-12-24T12:24:25Z"}
 ---
 

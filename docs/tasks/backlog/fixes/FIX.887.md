@@ -8,10 +8,10 @@ renamed_from: []
 owner: "mume-9f"
 review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "17163155bc3c", "verdict": "land", "check": ["path_walk_smoke"], "remaining": "No 0.5 s delta test and no 10 repeated under_bridge runs: the test reads the whole walk line instead, which holds at every frame length. The new point was not seen on the real bridge 5012.", "source": "storage/topics/bugfixing-1223/review-887.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/887-under-bridge-dip-1224@17163155bc3c17661d3202c2de0adfada3d56142"
 worktree: "mume3d-bf-887"
-stage_note: "Runtime code only, no bake. Gate 4 of 4 on the tip; riding, under_bridge, arrival_off_wells smokes 3 of 3. redhorn_pass_smoke is red on main too."
+stage_note: "package wide1224"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-887", "branch": "fix/887-under-bridge-dip-1224@17163155bc3c17661d3202c2de0adfada3d56142", "started": "2026-12-24T01:36:00Z"}
 ---
 

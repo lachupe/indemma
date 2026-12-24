@@ -15,10 +15,10 @@ fast_check: "offline_world_smoke"
 deep_check: "quick_gate --landing"
 review: {"reviewer": "wave 3 reviewer (fresh read-only agent)", "model": "Sonnet 5.6", "day": "2026-12-24", "sha": "b869df02b1c5", "verdict": "land", "check": ["offline_world_smoke"], "remaining": "The user's look in the game. With no place picture the row can overlap what stands below the minimap, as before this change.", "source": "<storage>/mapedit-batch/1223/reports/review-wave3.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "lead session"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/me-1525-button-row@87f6f9163f47d15a5c0fd808b2a59ea465e72262"
 worktree: "mume3d-me1525"
-stage_note: "Gate PASSED 5 of 5 on 12-24 without perf/18; does not wait for it"
+stage_note: "package wide1224"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1525", "branch": "fix/me-1525-button-row@87f6f9163f47d15a5c0fd808b2a59ea465e72262", "started": "2026-12-24T11:09:33Z"}
 ---
 

@@ -12,10 +12,10 @@ fast_check: "tests/test_verify_tickets.py"
 deep_check: "tool only; the five verify test files"
 review: {"reviewer": "fresh Claude Opus reviewer a806badedfc176b53", "model": "claude-opus-5-6", "day": "2026-12-24", "sha": "37573247545e", "verdict": "land", "check": ["test_verify_tickets.py"], "source": "its hand-back report in session 320ea2a0, 2026-12-24", "topic": {}, "recorded_by": "320ea2a0-1d90-43ea-a16d-311497934b40"}
 implementers: ["320ea2a0-1d90-43ea-a16d-311497934b40", "Claude Sonnet, session 320ea2a0", "Vaeification screenshot rendering"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/verify-night-and-checks-1224@37573247545e1c1d60d68a19d323be3a7c407afe"
 worktree: "mume3d-verifyfix"
-stage_note: "gate passed; review land"
+stage_note: "package wide1224"
 assignment: {"session": "320ea2a0-1d90-43ea-a16d-311497934b40", "name": "Vaeification screenshot rendering", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-verifyfix", "branch": "fix/verify-night-and-checks-1224@37573247545e1c1d60d68a19d323be3a7c407afe", "started": "2026-12-24T10:37:21Z"}
 ---
 

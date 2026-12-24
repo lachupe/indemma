@@ -8,10 +8,10 @@ renamed_from: []
 owner: "Bug fix tickets"
 review: {"reviewer": "fresh reviewer of the staircase hole", "model": "opus", "day": "2026-12-24", "sha": "3412b878cded", "verdict": "land", "check": ["land_holes_smoke"], "source": "<storage>/topics/bugfixing-1223/review-859.md, second look", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.859"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/859-staircase-hole-b-1224@a4b8f7e515bd015bf23c839b67bc221228d54243"
 worktree: "mume3d-bf-859"
-stage_note: "Landing gate green 2026-12-24 on the rented machine, reviewed at 3412b878cd; after it only the generated facts table. No bake needed."
+stage_note: "package wide1224"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-859", "branch": "fix/859-staircase-hole-b-1224@a4b8f7e515bd015bf23c839b67bc221228d54243", "started": "2026-12-24T11:40:55Z"}
 ---
 

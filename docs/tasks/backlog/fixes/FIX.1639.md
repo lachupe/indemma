@@ -13,9 +13,10 @@ fast_check: "tests/inspector_smoke.gd and the play server's Python tests"
 deep_check: "the windows play test on the stand-in"
 review: {"reviewer": "Opus reviewer subagent", "day": "2026-12-24", "sha": "e37341fe08", "verdict": "land", "check": ["inspector_smoke"], "source": "subagent a570b07424a98bb7b, second report", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19"}
 implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "mume-99"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/play-drive-dialogs-1224@e37341fe08"
 worktree: "mume3d-play-drive"
+stage_note: "package wide1224"
 assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "mume-99", "machine": "archalpha", "worktree": "mume3d-play-drive", "branch": "fix/play-drive-dialogs-1224@e37341fe08", "started": "2026-12-24T11:24:29Z"}
 ---
 
