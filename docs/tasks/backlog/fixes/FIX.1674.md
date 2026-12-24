@@ -12,17 +12,17 @@ verification: {}
 # FIX.1674 — A hole's plate is searched as if every room were one cell: in a 1x2 room the opening lies 3 m outside its plate (3191 Old Forest)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the review of FIX.906, 2026-12-24 (storage/topics/bugfixing-1223/review-906.md).
+Outcome: the plate round a hole, and the place inside a way, are searched in the room's own frame, as FIX.906 does for the ways themselves.
+Constraints: one converter, RoomFrame of bake/ways/way_records.py; lands with or after FIX.906, in one bake.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+bake/ways/plate_fit.py:52,69 (walled_floor assumes one cell), inside_stand.py:54, room_clear.py:23 and way_encode's arriving search read a way's
+spot with the unit frame. 3191 Old Forest (1x2): the hole's opening lies 3.14 m outside its plate after FIX.906, 2.56 m before.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In made-up 2x1, 1x2 and scaled rooms the opening lies inside its plate; 3191 too.
+- Every way whose plate or arriving place changes is counted and named; no new fault in the bake's checks of ways.
 
 ## Validation
 
