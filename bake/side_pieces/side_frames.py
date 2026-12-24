@@ -301,10 +301,10 @@ def storey_world(base, frame_rooms, rids, models=()):
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))
     if base.get("city_rooms") is None:
         base["city_rooms"] = frozenset(side_city.city_rooms(base))
+    world["placed"] = base.get("placed") or {}
     world["city_rooms"] = base["city_rooms"]
     world["hand_sides"] = base.get("hand_sides") or {}
     world["sea_cliffs"] = base.get("sea_cliffs") or set()
-    world["placed"] = base.get("placed") or {}
     world["frame_rows"], world["frame_facts"] = frame_rooms, base["rooms"]
     return world
 

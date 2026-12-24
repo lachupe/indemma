@@ -20,7 +20,7 @@ SLIT_HALF, SLIT_LOW, SLIT_HIGH, SPLAY = 0.14, 1.15, 2.85, 0.5
 GATE_HALF_LONG, GATE_DEEP, CLEAR_HALF, CLEAR_TOP, SPRING = 2.2, 0.7, 1.4, 3.41, 2.3
 VOUSSOIRS, VOUSSOIR = 11, 0.5
 BREAST, MERLON_TOP, RUN_DEEP = 0.78, 1.38, 0.3
-MERLONS = ((-2.0, -1.45), (-0.55, 0.55), (1.45, 2.0))
+MERLONS = ((-1.58, -0.42), (0.42, 1.58))
 
 
 def course_rows(top=HIGH):
@@ -224,20 +224,21 @@ def merlon_run(name, tops):
     for (a, b), top in zip(MERLONS, tops, strict=True):
         if top <= BREAST + 0.05:
             continue
-        made.box((max(a, -half), BREAST, -RUN_DEEP + 0.03), (min(b, half), top - 0.1, RUN_DEEP - 0.03), tone_of(rng), R.BASE, rng.uniform(0, 8), 0.035, skip=("under",))
+        made.box((max(a, -half), BREAST, -RUN_DEEP + 0.03), (min(b, half), top - 0.13, RUN_DEEP - 0.03), tone_of(rng), R.BASE, rng.uniform(0, 8), 0.035, skip=("under",))
         if top > MERLON_TOP - 0.02:
-            made.box((max(a - 0.04, -half), top - 0.12, -RUN_DEEP), (min(b + 0.04, half), top, RUN_DEEP), tone_of(rng), R.BASE, rng.uniform(0, 8), 0.04)
+            low, x0, x1, out = top - 0.15, a - 0.04, b + 0.04, RUN_DEEP
+            made.hexa([(x0, low, out), (x1, low, out), (x1, low, -out), (x0, low, -out), (x0, top, 0.09), (x1, top, 0.09), (x1, top, -0.09), (x0, top, -0.09)], tone_of(rng), R.BASE, rng.uniform(0, 8), 0.02)
     return made
 
 
 def battlement(name):
-    return merlon_run(name, (MERLON_TOP,) * 3)
+    return merlon_run(name, (MERLON_TOP,) * 2)
 
 
 def battlement_ruined(name):
-    made = merlon_run(name, (MERLON_TOP, 0.0, 1.05))
+    made = merlon_run(name, (MERLON_TOP, 1.02))
     for _ in range(4):
-        x, size = made.rng.uniform(-1.2, 1.2), made.rng.uniform(0.1, 0.2)
+        x, size = made.rng.uniform(0.3, 1.8), made.rng.uniform(0.1, 0.2)
         made.box((x - size, BREAST - 0.02, -0.18), (x + size, BREAST + size, 0.14), tone_of(made.rng), R.BASE, made.rng.uniform(0, 8), 0.04)
     return made
 
