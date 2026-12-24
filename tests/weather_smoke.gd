@@ -822,6 +822,7 @@ func roof_snow() -> void:
 	weather.stop_preview()
 	ground.advance(GroundCover.REFRESH + 0.1)
 	check(ground.estimate("100").x == 0.0, "and none once it has stopped and nothing was reported")
+	ground.forget()
 	stand_at(catalogue, window.views.keys(), GroundCover.HIGH_TOPS.x * 0.5)
 	ground.advance(GroundCover.REFRESH + 0.1)
 	check(ground.estimate("105").x == 0.0 and ground.estimate("104").x == 0.0,
@@ -844,10 +845,12 @@ func roof_snow() -> void:
 	clock.free()
 
 func stand_at(catalogue: MapCatalogue, ids: Array, height: float) -> void:
-	for id: String in ids:
-		var row: Dictionary = catalogue.layout.ground_record(id).duplicate()
-		row["f"] = height
-		catalogue.layout.grounds[id] = row
+	var made: Dictionary = {}
+	for id: String in catalogue.rooms:
+		made[id] = catalogue.layout.ground_record(id).duplicate()
+		if id in ids:
+			made[id]["f"] = height
+	catalogue.layout.take_grounds(made)
 
 func snow_words() -> void:
 	var overlay := MapOverlay.new()
