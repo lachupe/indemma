@@ -47,3 +47,7 @@ Visual: pictures of the lab scene in the topic's folder feat-633/review-43/claud
 ## Request, 2026-12-24
 
 The user, 2026-12-24, to House kit: "Start 2 parallel sessions on lorien city and vale city (near beorn) / Oh and one more session on the dol guldurs settlement!" Place: rooms 9548 to 9573 and 103304. Branch feat/vale-village-1224.
+
+## State 2026-12-24 evening
+
+Built whole on feat/vale-village-1224 @ 1efe648775; pictures vale-pics/village-*.png. Lands with the bake after tonight's. The tree cure in RoomTrees.model_material reaches every lone room up a tree: picture one elsewhere first.
