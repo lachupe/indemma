@@ -153,6 +153,17 @@ class PlaceNamesModel(unittest.TestCase):
             for p in ps:
                 self.assertAlmostEqual(2.0 * p.wr / width, p.h / height, delta=0.5 * p.h / height)
 
+    def test_a_hand_line_names_the_model_of_its_sides(self):
+        import json, os, tempfile
+        from bake.side_plan import side_hand
+        sides = ["11564 south", "11574 north", "11574 east", "11602 east", "11602 west", "119659 west"]
+        line = {"kind": "drystone_wall", "sides": sides, "model": "named_model", "origin": "hand", "evidence": "test"}
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "sides_hand.json"), "w", encoding="utf-8") as handle:
+                json.dump({"lines": {"a line": line}}, handle)
+            named = side_hand.hand_models(folder)
+        self.assertEqual({k: v[0] for k, v in named.items()}, {tuple(t.split(" ")): "named_model" for t in sides})
+
 
 if __name__ == "__main__":
     unittest.main()
