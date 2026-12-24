@@ -179,8 +179,9 @@ sets still to look at (`stale`, `stale_roofs`, `owners_dirty`, `roofs_dirty`), t
 each subsystem `stash(state)` their own when the frame is put away and `restore(state)` them when it is shown;
 `tests/frame_state_smoke.gd` holds every field to the round trip. `InstanceSurround.forget()` follows
 `FrameCache.released`. The wall tiles and the cave shell belong to a frame, not to one storey of it: `SideDraw` frees
-them once a frame is not drawn and the cache holds no storey of it, judged in `drop_unkept()` after a frame switch or a
-release, never inside one (`tests/side_release_smoke.gd`).
+them once a frame is not drawn and the cache holds no storey of it the body has been in, judged in `drop_unkept()` after a
+frame switch or a release, never inside one (`tests/side_release_smoke.gd`). A storey only built ahead has no walls yet and
+holds none, so what stays does not depend on whether the reach fills the place again before the walls are judged (FIX.1581).
 
 - **The stamp.** Another map or origin drops everything. Another overlay, layout version or Discovery mode means the
   entry is not shown. Rooms found since the stamp's Discovery revision, the rooms beside them, and rooms `rebuild_rooms()` named while hidden (`mark_rooms()`) become stale. They show
@@ -393,7 +394,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   with `"bare": true` carries no over named by source (house walls, roofs and linings; a house's door leaves are
   hovered, so they are not bare); a kind stays bare only while no other taker but the walk carries it, so a format a
   bare owner shares with an owner that is not bare, a figure or a catalogue piece keeps its overs (a walk sighting is
-  no proof an over is drawn on it). A sky or fog shader is declared `{"shader": path, "warmed": how}`; a canvas_item
+  no proof an over is drawn on it). A state of a figure is held by rule, not by a list: `{"look": F, "on": [...]}` names
+  the function that turns a plain material into the state's (the veil), and every pass it adds is held on each format of
+  `on`; a piece entry with `"worn": true` hangs on a figure (`BodyProps`, `WeaponProps`) and takes every look and over
+  of `ON_FIGURES`. `tests/figure_states_smoke.gd` calls every `set_*` of a figure and its parts and fails on a kind not
+  held. A sky or fog shader is declared `{"shader": path, "warmed": how}`; a canvas_item
   shader needs no owner: `WarmFirst`, added in `begin()` at PUMP before the first kind, draws every one
   `ShaderCatalogue` finds once, 2x2 in the root canvas under the loading panel (on Compatibility the warm-up does not
   run, so it compiles at its first draw as every shader does there). On Mobile `WarmFirst` also draws two 2x2 views
@@ -413,10 +418,20 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - Every drawn kind whose feature is on holds the load, the twins included, on every scope and preset, Minimum too
   (`pick()`, ADR 0419). LET ME IN lets the player in early; the rest compile in the background after the view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
-  device, view settings, shader cache files, pipeline cache present). A start whose stamp matches (`warm_by()`) holds
-  nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
-  deletes the stamp. Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
-  offline never waits.
+  the text of every shipped shader and include with the project settings that enter generated code
+  (`ShaderCatalogue.text_hash()`), the features compiled, device, view settings, shader cache files, pipeline cache size).
+  A start whose stamp matches (`warm_by()`) holds nothing: every kind goes to the tail and the world is built at once
+  (ADR 0242). The text is read and hashed on a worker thread at every start; until it is known the start holds
+  (`Stage.JUDGE`). A changed shader text or a feature not compiled yet makes the start hold like a first one. A tail that
+  grows the shader cache takes the stamp away and writes a true one once its pipelines are saved, so the next start is
+  warm; a tail that compiled nothing leaves the stamp as it is (PERF.18). Online Play waits through `MapContext.world_ready()`, which asks `not holds_play()` (ADR 0209 item 3);
+  offline never waits. Two copies of the game running at once share the pipeline cache and the stamp, and a false warm start is then possible.
+- For now the connection to MUME itself waits for the shaders (ADR 0539, PERF.18). `StartupWatch.holds_link()` decides:
+  `ShaderWarmup.holds_play()`, and before the load has begun whether a pass is going to come. A start proven warm, the
+  warm-up off, a pass that ended or gave up, and a session in which a character has been in the game do not hold.
+  `SessionController.open_link()` is the one place that asks; it remembers the connect and `watch_held_connect()` makes
+  it (`tests/link_waits_smoke.gd`).
+  The gate never holds offline play, but the start window opens its Play buttons only once loading and compiling are done.
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins for that run, then the launcher's
   Shader warm-up row (on by default). Nothing else turns it off (ADR 0536).
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
@@ -426,8 +441,30 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
   died in it is tried once more, then on safer graphics, always with the warm-up on.
-- Caps: the load is let go only when no kind was shown and no pipeline asked for `SET_CAP_MS` = 300 s (`stalled()`), however long the whole pass takes (ADR 0536); the first view is held at most `VIEW_CAP_MS` = 120 s. A pass is cold with no
-  stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
+- What opens play: the set through, then the first view's rooms standing (`drawn_whole()`), the land's variants through
+  (`LandBake.compiled()`) and their pipelines through. Every start not proven warm by its stamp holds its first view.
+  No clock ends a wait while anything compiles (ADR 0536). `CompileStall.hung()` alone gives up, for the set, the view and the land:
+  no worker thread in a long run (`WorkerClock.working()`), no pipeline asked for and no room built (the set's wait: no
+  marker or round through), for `MOST_MS` = 300 s counted at most 1 s a look; `UNREAD_MOST_MS` = 30 min where the
+  threads' clocks cannot be read (off Linux). Time while the window is not drawn (minimised, or the render loop off:
+  `CompileStall.window_draws()`) never counts, and the world is not opened in it; when drawing comes back
+  the count goes on, a gap between two looks adding at most 1 s. Headless always counts as drawing. The pass itself goes
+  on behind such a window: where it needs a drawn frame and none came, it draws one that is not presented
+  (`CompileStall.draw_hidden()`, never measured by `UnseenWindow`). A kind counts as shown, for the progress, the note and
+  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A land whose bake is not made yet is waited for
+  (`LandBake.compiled_for()`) until it is made, or decided against. Then the log says "gave up", the kinds waited for, and no stamp is written; a land whose
+  variants never came draws live. From 10 s on the loading line says what is waited for, or that nothing moves.
+- A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
+  the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
+  at that moment is lost. A crash or a kill keeps what the engine saved by itself, every chunk.
+- A start cut short leaves a note (`WarmNote`, `user://warm_up_stamp_note.json`, written on the IO thread by a rename):
+  after each batch whose wait went through, its kinds, under the fields of the stamp. A batch given up is not noted.
+  A noted kind is `waiting` until its pipelines are proven to be in the engine's saved cache (two saves seen after the
+  batch, or the save at the quit), then `sealed`. The next start with matching fields (`stamp_reason()`) sends the
+  sealed kinds to the tail and holds for all others; other fields or an unreadable note hold for every kind. The stamp
+  replaces the note. A pipeline cache file shorter than its own header says counts as missing: the engine discards it.
+- A pass is cold with neither a
+  stamp for its device nor a note that seals every kind, or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 - Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
   setting): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice
@@ -441,8 +478,10 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - Why a SURFACE compile came in play: `tools/perf_tour.sh --rises` (`tools/lib/surface_rises.gd`; it runs in the tour
   only and writes no table row, because its looks lengthen frames).
   - The walk begins only once the warm-up, the pipeline cache's save after it and the start are over; `RISES_START`
-    says so (`ended`, `kinds`, `capped`, `settled_ms`). After `SET_CAP_MS` + `VIEW_CAP_MS` of waiting the tour ends red
-    instead. A skipped warm-up is not waited for.
+    says so (`ended`, `kinds`, `capped`, `settled_ms`). The tour uses the same
+    `CompileStall` rule on the same marks: red once nothing moves for 300 s (30 min where the threads' clocks cannot be
+    read). The shell's timeout is longer than that plus the walk (`--rises` 3600 s, `--every-place` 6000 s), so the
+    "still waiting for" message prints before the run is killed. A skipped warm-up is not waited for.
   - Before each draw it reads the pieces added since the last one. When the counter rises it looks over the whole tree,
     prints a `SURFACE_RISE` line with the kinds the warm-up lacks and their scripts, and tells them to the owner of
     "drawn but not held".
@@ -456,6 +495,35 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   - `TOUR_WARM` then also carries `rise_` words: frames by cause (`added`, `late`, `both`, `other`), `quiet`, `with_new`
     and `without_new` (rises with or without any new piece), pipelines `before` the walk, `mesh` pipelines in it, and
     `look_ms` over the run.
+- Proof that no SURFACE or DRAW pipeline is compiled in play anywhere the game draws differently (PERF.18, the user,
+  2026-12-23): `tools/perf_tour.sh --mode=gpu --cold --every-place` (`--cold` for the cold start, without it the warm one).
+  It runs `--rises` over the legs of `tools/perf_tour.json` marked `proof` (about 40 short walks after a jump, one kind of
+  place each: terrains, floors, kits, bridges, waters, caves and mines, instances and miniatures, ruins, wall paintings,
+  weather, fog, hours, view modes, crowds), with the `states` of a leg (capture console lines: `#hour`, `#weather SKY FOG
+  DARKNESS`, `#season`, `#cam`, `#mobs theory`) applied one after the other and the `reset` lines after it. Its shorter
+  times are the `proof` row. A leg's `kinds` name what the place stands for in the result.
+  - Exit 1 on any `surface` or `draw` in `TOUR_WARM`, any kind drawn but not held, a counter that never ran, a start that
+    never ended or a run that is not GPU; on a count of finished `PROOF_LEG` lines that differs from the proof legs of
+    `perf_tour.json` (the missing legs are named), on `PROOF_FAIL` (a leg with no room, a body that never arrived, a leg not
+    built in time or that gave no answer within its cap, a walk that never left its room, a refused or unmet
+    `TOUR_STATE`), on a missing total line (the finished legs are still reported), on no held kind counted, and on a
+    GDScript error in the log. A leg has 60 s to arrive. After a leg with a changed hour,
+    sky or weather the clock is live again and the weather preview is off (`#live`). `--legs` with `--every-place` is
+    refused.
+  - The result lists each compile (`SURFACE_RISE`/`DRAW_RISE`: `place=LEG:ROOM`, the kinds and scripts, the cause; a rise
+    before the first leg is labelled `between_start_and_first_leg`), each leg with the held kinds it saw first
+    (`PROOF_LEG`), and the held kinds no leg saw (`PROOF_UNREACHED`, by shader): not red. A kind is seen when a node
+    bearing it is visible in the tree, has something to draw, is on a layer and in a range the camera draws and is
+    inside its view; a kind seen at the start is not
+    credited to a later leg. It also prints the mesh, canvas and specialization rises by place (`OTHER_RISE`, not red) and
+    the classes it cannot prove: spells, fights and body shells (`fx_*`, `cast_ring`, `body_shell`), the mouse's hover rim,
+    the 3D previews of the character, roster and equipment doll windows, the world terrain bake, stand-ins, UI and canvas
+    items, the player figure and equipment, corpses and items, open doors, secret ways, moons and stars, the device-only
+    shaders. Model files read late and places that did not settle are printed as notes, not red, in this proof. The
+    last line says for how many of the held kinds a green result speaks.
+  - About 12 to 15 minutes on the laptop with warm caches after the start (arrive median 7.5 s and 90th percentile 20 s on the
+    ThinkPad's laptop-preset rows of docs/perf/tour-results.md, settle 1.5 s, plus the jump's walk and a 3 s stay: 15 to 20 s a leg
+    over 38 legs, plus the state steps); a cold start adds the warm-up, as long as it compiles (a hang ends it after `CompileStall.MOST_MS`).
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never

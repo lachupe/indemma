@@ -124,6 +124,7 @@ func run() -> void:
 		and window.refresh_button.mouse_filter == Control.MOUSE_FILTER_STOP, "Refresh takes the pointer, never the keys")
 	check(window.button_for("stat") == null and window.button_for("score") == null, "no Stat or Score buttons (FEAT.30)")
 	var quiet: QuietRead = app.contexts.session.quiet
+	settle_reads_at_once(quiet)
 	check(quiet != null, "the session context carries the quiet reader")
 
 	# -- Not in the game: opening asks nothing, and says so --

@@ -32,9 +32,11 @@ const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const RoomSignatures = preload("res://tools/room_signatures.gd")
 const SpaceRoots = preload("res://tools/lib/space_roots.gd")
+const RoomAround = preload("res://tools/lib/room_around.gd")
 const HAND: String = "res://data/fixtures/hobbiton_hand.json"
 const FORMAT_KEY: String = "_format"
-const FORMAT: String = "views+entrances-1"
+const FORMAT: String = "views+entrances+around-1"
+const LONGEST: int = 600
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -67,6 +69,7 @@ func run() -> void:
 		ids.reverse()
 	var buildings := BuildingIndex.new()
 	buildings.configure(catalogue)
+	var around_rooms := RoomAround.new(catalogue, overlay, (loaded["result"] as BakedMapLoad.Loaded).surface)
 	var prints: Dictionary = {}
 	var began: int = Time.get_ticks_msec()
 	# --steps: each room built in steps as the window builds a room out of sight (RoomPlans: its bands' bodies and its
@@ -76,6 +79,7 @@ func run() -> void:
 	var plans: RoomPlans = RoomPlans.new() if steps or HeadlessWorld.flag("kit") else null
 	var main_usec: int = 0
 	var entrance_usec: int = 0
+	var around_usec: int = 0
 	var roots_built: int = 0
 	for id: String in ids:
 		if not catalogue.drawn(id):
@@ -106,9 +110,14 @@ func run() -> void:
 		var entrance_lines: Array[String] = entrances(root, catalogue, overlay, buildings, id)
 		entrance_usec += Time.get_ticks_usec() - from
 		roots_built += entrance_lines.filter(func(line: String) -> bool: return line.begins_with("entrance ")).size()
-		prints[id] = fingerprint(view, flat, entrance_lines)
+		from = Time.get_ticks_usec()
+		var around_lines: Array[String] = around(around_rooms, id)
+		around_usec += Time.get_ticks_usec() - from
+		prints[id] = fingerprint(view, flat, entrance_lines + around_lines)
 		view.free()
-	print("Room fingerprints: %d rooms in %d ms, %d entrance roots in %.2f ms a room" % [prints.size(), Time.get_ticks_msec() - began, roots_built, entrance_usec / 1000.0 / maxi(prints.size(), 1)])
+	var rooms: int = maxi(prints.size(), 1)
+	print("Room fingerprints: %d rooms in %d ms, %d entrance roots in %.2f ms a room, what lies round it in %.2f" % [
+		prints.size(), Time.get_ticks_msec() - began, roots_built, entrance_usec / 1000.0 / rooms, around_usec / 1000.0 / rooms])
 	if plans != null:
 		print("Built in steps: %d rooms handed to a worker, %d laid from its plan, %d finished at once, %d bands sent back for a piece of the kit, %d made on the main thread after all, the main thread's part %.2f ms a room" % [
 			plans.started, plans.laid, plans.finished_at_once, plans.missed_bands, plans.bands_at_once, main_usec / 1000.0 / maxi(prints.size(), 1)])
@@ -152,7 +161,7 @@ func run() -> void:
 
 ## A room as built, as lines of text: what the view keeps of its sides, then every node under it, depth first in the
 ## order it stands.
-static func fingerprint(view: MapRoomView, flat: bool = false, entrance_lines: Array[String] = []) -> Array[String]:
+static func fingerprint(view: MapRoomView, flat: bool = false, other_lines: Array[String] = []) -> Array[String]:
 	var lines: Array[String] = []
 	lines.append("room %s terrain %s sky %s indoor %s bridge %s aloft %s frontage %d" % [view.id, view.terrain, view.sky, view.indoor,
 		view.bridge, view.aloft, view.frontage])
@@ -180,7 +189,7 @@ static func fingerprint(view: MapRoomView, flat: bool = false, entrance_lines: A
 		lines.append_array(told_pieces)
 	else:
 		walk(view, view, "", lines)
-	lines.append_array(entrance_lines)
+	lines.append_array(other_lines)
 	return lines
 
 static func entrances(parent: Node, catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex, room: String) -> Array[String]:
@@ -190,6 +199,14 @@ static func entrances(parent: Node, catalogue: MapCatalogue, overlay: MapOverlay
 		lines.append("entrance %s from %s" % [entry["key"], room])
 		lines.append_array(root_lines(made))
 		made.free()
+	return lines
+
+static func around(rooms: RoomAround, id: String) -> Array[String]:
+	var lines: Array[String] = []
+	var rows: Dictionary[String, Variant] = rooms.rows_of(id)
+	for part: String in rows:
+		var words: String = told(rows[part])
+		lines.append("around %s %s" % [part, words if words.length() <= LONGEST else words.sha256_text().left(16)])
 	return lines
 
 static func root_lines(made: LocalSpaceRoot) -> Array[String]:
