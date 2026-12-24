@@ -69,3 +69,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Note 2026-12-24
+
+Branch fix/1390-twisting-path-1224 @ 6ee1b97192, pushed, not handed over, no PLEASE LAND (no gate). Cause: PathRules.record hashed an offset per crossing and GroundModel.path_rows painted free cells at trail width, also between two road rooms in line. Change: road_in_line (both ROAD terrain, every step the exit's way) gives middle offsets and the end rooms' road widths; GDScript tool twins and ground-and-ways.md updated; rule test RoadInLine added. Unrun: tests (also path_rules_smoke and the GDScript), gate, bake, pictures at 112685. Not done: count of changed paths. Unchanged: bent courses between road rooms. The verify route on this record was added at pickup by this session.
