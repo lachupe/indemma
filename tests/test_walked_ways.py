@@ -1,4 +1,5 @@
 # tier: unit
+import json
 import os
 import sys
 import unittest
@@ -6,7 +7,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.edges import kit_face, portal_look  # noqa: E402
-from bake.layout_py import space_doors  # noqa: E402
+from bake.layout_py import space_doors, space_schema  # noqa: E402
+from bake.layout_py.overlay_schema import entrance_display  # noqa: E402
+from tests.test_edges_doors import door, piece, table, world  # noqa: E402
 
 YARD = "Open Space The trail ends in an open space with a small house to the south."
 BREACH = "Breach in a Wall A breach in the ancient stone wall has been hastily patched."
@@ -42,6 +45,25 @@ class WalkedWays(unittest.TestCase):
         self.assertFalse(kit_face.walked(way("path", secret=True)))
         self.assertFalse(kit_face.walked(way("path", by="rule")))
         self.assertFalse(kit_face.walked(way("waymark")))
+
+    def test_the_door_table_asks_for_the_walked_way(self):
+        for by, leafless in (("hand", True), ("rule", False)):
+            step = world({"1": {"west": door(["2"])}, "2": {"east": door(["1"])}}, terrain={"1": "HILLS", "2": "FIELD"})
+            piece(step, "1")["portals"] = [{"space": "space:den", "dir": "west", "to": "2", "look": "model", "icon": "path", "by": by}]
+            look = table(step)[0].doors.section()["1:west"]
+            self.assertEqual(look["leaf"] == "none", leafless, by)
+
+    def test_the_doorway_asks_for_the_walked_way(self):
+        built, none = {"named": ""}, {"own": False, "file": "", "kit": ""}
+        self.assertEqual(kit_face.piece_in(way("path"), "worked", built, False, none, none), "")
+        self.assertEqual(kit_face.piece_in(way("waymark"), "worked", built, False, none, none), "gate")
+
+    def test_the_gully_way_into_the_camp_is_stated_a_path(self):
+        with open(os.path.join(ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
+            camp = json.load(handle)["spaces"]["space:camp-in-the-rolling-hills"]
+        said = [line for line in space_schema.said_ways(camp) if line.get("icon") == "path"]
+        self.assertEqual([(line["side"], entrance_display(line)) for line in said], [("west", "portal")])
+        self.assertIn("4936962", str(said[0]["room"]))
 
 
 if __name__ == "__main__":

@@ -292,6 +292,11 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 		shown.erase("smial_rooms")
 		shown.erase("kind")
 		shown["model"] = EntranceModels.BUILT
+	elif piece == "path":
+		shown["icon"] = "path"
+		shown.erase("smial_rooms")
+		shown.erase("kind")
+		shown["model"] = EntranceModels.BUILT
 	elif piece == "gate":
 		shown["icon"] = "gate"
 		shown["kind"] = "keep"
