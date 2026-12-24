@@ -123,3 +123,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1152/17535-play-south.png
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1152/17535-overview.png
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1152/17535-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked twice (reviewer and verification session) on main 8cbc59f499. Already right: the tall cone of the request picture (keep/finds/request-pictures/24b24c2dc5d4089ca4e844d4e175b243.webp) is gone. The five patch rooms 17534-17538 now all bake at 31.85, level with the land round them (FIX.798 step 4, landed 369596246582), and the room's own floor is a level clearing in dense trees (17535-close centre). Still wrong: hill shapes stand right at the room. A pale domed mound with contour bands rises at its east/south-east edge (17535-play-north right of the player), and a grey hump rises at its south-west (17535-close lower left, 17535-play-north lower left), so the forest still reads as sitting among hills. Look at: the frame/fill land round space:dense-forest (the patch drawn apart from its parent, found.json). The domes are not room floors, since all patch rooms are 31.85. The cliffs down to the water north and south are the river's canyon and were there before. To be exact: room 17535 itself is level with the land now; what is left is the shapes beside it.
