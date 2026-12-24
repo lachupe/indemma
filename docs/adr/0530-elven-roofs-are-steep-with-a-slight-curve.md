@@ -1,5 +1,5 @@
 # 0530 — Elven roofs are steep with a slight curve
-Status: accepted
+Status: accepted, revised in part by 0548
 Date: 2026-12-22   Decided by: the user (via the House kit session)
 Tags: cities, roofs, kits, houses, elven   Tickets: FEAT.633
 

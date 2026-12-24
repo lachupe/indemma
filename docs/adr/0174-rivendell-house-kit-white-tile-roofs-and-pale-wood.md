@@ -1,5 +1,5 @@
 # 0174 — Rivendell gets a house look of its own: white tile roofs, dark wood on pavilions, white stone and pale wood walls
-Status: accepted, revised in part by 0530
+Status: accepted, revised in part by 0530 and 0548
 Date: 2026-11-29   Decided by: the user
 Tags: cities, roofs, kits, culture, elven   Tickets: FEAT.407
 
