@@ -75,3 +75,7 @@ The white bridge in front of the city is not drawn by this edit, and the present
 ## Note 2026-12-24
 
 Looked at by Mapedits 2026-12-24: nothing left to do here; the edit is on feat/lorien-city-1224 (40dcaf480e) and lands with FEAT.751: found refresh, bake, then a picture.
+
+## Note 2026-12-25
+
+Caras Galadhon's place (the four Deep Fosse rooms 21829, 21830, 21823, 21824 as strips, road 22495, city 24 x 20 m) is on feat/lorien-city-1224 @ bc85e492e4, tests green as in FEAT.751. Waits for the bake: the bed of the city (the level where it claims four cells that hold rooms) and the 4 m strips' banks, unproven until then. The bridge 21954 into the city is not drawn with the new model (its room turns; see FEAT.751).
