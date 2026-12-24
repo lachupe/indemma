@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "model_doors.py --check exits 0 on the current store"}
+topic_plan: "self"
+fast_check: "tests/test_door_fit.py"
+deep_check: "landing gate"
 ---
 
 # FIX.1428 — data/model_doors.json lacks rows for installed models: model_doors.py --check fails
