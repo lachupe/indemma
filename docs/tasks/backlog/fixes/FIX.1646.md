@@ -31,3 +31,7 @@ A smoke of the reported case, then the stand-in play test.
 ## Decisions and evidence
 
 Pictures and notes: storage/play-testing-1224/findings.md.
+
+## Check
+
+menu_smoke (texts_name_entries_that_exist).
