@@ -5,13 +5,8 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-stage: "in-progress"
-branch: "fix/800-copies-1224"
-worktree: "mume3d-refix-d"
-stage_note: "Code slice only: step 4 folk.sizes and step 5 water tuples; no Godot, tests, gate or bake"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/800-copies-1224", "started": "2026-12-24T18:24:27Z"}
 ---
 
 # FIX.800 — One fact, one writer: a registry of what the player sees and who decides it, the architecture map, and the copies deleted
