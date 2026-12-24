@@ -81,3 +81,7 @@ Split 12-25. Game part alone: fix/cave-joins-game-1676-1224 @ 8ba25af797 (f99b58
 ## The user on the hidden way at 34459 south, 25 December
 
 Shown the picture of the carved frame with a narrow boulder in it (34459 south, 34457 north, the hidden way to Durin's Way 34444), the user: "May be this rock has to cover the whole archway". Taken as: while shut, the rock covers the opening and its frame edge to edge; opened, the archway shows; unseen, a plain whole wall.
+
+## Why ways_in_sight and the extra cache key
+
+Once the shell's rooms and the built rooms of a frame stand side by side, every way out of a frame lays a 16x16 open ground tile on its outside cell (way_tiles, MAPEDIT.1417). In a cave that tile stood under the shell and showed as the green plate outside 118664, so the tile may be laid only while the viewed room is the mouth's own room or straight behind it (ways_in_sight, mouth_in_sight). What is laid now depends on the current room, so the surround's cache key carries it (the ninth key part); otherwise a surround built from one room would be reused from another and show or hide the plate wrongly. It stays in this branch because the plate is the same join the wall cure opens (acceptance ticket-2) and no other code decides which outside cells a room sees.
