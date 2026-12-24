@@ -79,7 +79,7 @@ def living_wall(name):
     made = Green(name)
     made.hold = (LONG / 2, 1e6)
     rng = made.rng
-    section = [(FACE_IN, 0.0), (FACE_IN + 0.05, 4.2), (0.0, 4.7), (FACE_OUT - 0.15, 4.4), (FACE_OUT, 0.0)]
+    section = [(FACE_IN, 0.0), (FACE_IN + 0.05, 3.4), (0.0, 3.8), (FACE_OUT - 0.15, 3.5), (FACE_OUT, 0.0)]
     made.slab(section, -LONG / 2, LONG / 2, (0.45, 0.42, 0.36))
     made.slab([(FACE_IN, 0.0), (FACE_OUT, 0.0)], -LONG / 2, LONG / 2, (0.45, 0.42, 0.36))
     for row, z in (("in", FACE_IN + 0.08), ("out", FACE_OUT - 0.1)):
@@ -93,12 +93,12 @@ def living_wall(name):
             made.tube(path, [0.1 * (1 - 0.35 * k / 3) for k in range(4)], [c * lot.uniform(0.8, 1.05) for c in (0.95, 0.9, 0.85)], "bark", 6, 0.28)
             if row == "in" or lot.random() < 0.5:
                 made.card((x + bow * 3, top, z + lean), (lot.uniform(-0.3, 0.3), 1.0, 0.4 if row == "out" else -0.4), (0.0, 0.3, 1.0 if row == "out" else -1.0), 0.8, "thorn" if row == "out" else "vine", (0.8, 0.8, 0.8))
-    for face, z0, way in (("in", FACE_IN - 0.02, -1), ("out", FACE_OUT + 0.02, 1)):
+    for face, z0, way in (("out", FACE_OUT + 0.02, 1),):
         for j in range(7):
             y = 0.5 + 0.62 * j + (0.2 if face == "out" else 0.0)
             phase = j * 1.7
             path = [(x, y + 0.05 * math.sin(x * 3 + phase), z0 + way * 0.07 * math.sin(math.tau * x / 1.0 + phase)) for x in np.linspace(-LONG / 2 - 0.05, LONG / 2 + 0.05, 11)]
-            made.tube(path, [0.033] * 11, (0.85, 0.8, 0.7) if way < 0 else (0.75, 0.7, 0.6), "bark" if way > 0 else "twig", 4, 0.1)
+            made.tube(path, [0.033] * 11, (0.4, 0.34, 0.28), "bark", 4, 0.1)
     for i in range(int(34 * SCALE)):
         x = rng.uniform(-LONG / 2 - 0.1, LONG / 2 + 0.1)
         y0 = rng.uniform(0.2, 3.8)
@@ -112,9 +112,9 @@ def living_wall(name):
         start = np.array((x, 4.0 + rng.uniform(0, 0.5), FACE_OUT - 0.3))
         path = [start + np.array((rng.uniform(-0.6, 0.6) * t, 0.55 * math.sin(t * 2.2) - 1.25 * t * t, 1.4 * t)) for t in np.linspace(0.0, 1.0, 7)]
         made.tube(path, [0.06 * (1.0 - 0.75 * t) for t in np.linspace(0.0, 1.0, 7)], (0.75, 0.7, 0.62), "bark", 5, 0.2)
-    for i in range(int(300 * SCALE)):
+    for i in range(int(440 * SCALE)):
         x = rng.uniform(-LONG / 2 - 0.1, LONG / 2 + 0.1)
-        y = rng.uniform(0.0, 5.0)
+        y = rng.uniform(0.0, 4.6)
         z = FACE_OUT + rng.uniform(0.0, 0.2) + (0.35 if y > 3.8 else 0.0)
         aim = (rng.uniform(-0.9, 0.9), rng.uniform(-0.7, 0.6), rng.uniform(0.15, 0.8))
         made.card((x, y, z), aim, (0.0, 0.25, 1.0), rng.uniform(0.7, 1.15), "thorn" if rng.random() < 0.55 else "thorn_b", [c * rng.uniform(0.7, 1.0) for c in (0.82, 0.8, 0.78)])
@@ -123,6 +123,11 @@ def living_wall(name):
         y = rng.uniform(0.0, 4.9)
         aim = (rng.uniform(-0.8, 0.8), rng.uniform(-1.0, 0.5), rng.uniform(-0.8, -0.1))
         made.card((x, y, FACE_IN - rng.uniform(0.0, 0.25)), aim, (0.0, 0.25, -1.0), rng.uniform(0.65, 1.05), "vine" if rng.random() < 0.5 else "vine_b", [c * rng.uniform(0.8, 1.05) for c in (0.9, 0.92, 0.82)])
+    for i in range(int(150 * SCALE)):
+        x = rng.uniform(-LONG / 2, LONG / 2)
+        z = rng.uniform(FACE_IN, FACE_OUT)
+        outer = z > 0.1
+        made.card((x, rng.uniform(3.3, 4.5), z), (rng.uniform(-0.5, 0.5), 1.0, rng.uniform(0.1, 0.7) if outer else rng.uniform(-0.7, -0.1)), (0.0, 1.0, 0.5 if outer else -0.5), rng.uniform(0.8, 1.2), (("thorn", "thorn_b") if outer else ("vine", "vine_b"))[i % 2], [c * rng.uniform(0.75, 1.0) for c in (0.85, 0.85, 0.8)])
     for i in range(int(14 * SCALE)):
         x = -LONG / 2 + (i + rng.random()) * LONG / int(14 * SCALE)
         top = rng.uniform(3.4, 4.9)
@@ -162,11 +167,10 @@ def bear(made, at, size, tone, face):
     head = (x, y + 0.12 * size, z + 0.05 * size * face)
     blob(made, (x, y - 0.5 * size, z - 0.05 * size * face), (0.38 * size, 0.46 * size, 0.34 * size), tone, BASE, 1.2, 9, 5, 0.09)
     blob(made, head, (0.27 * size, 0.24 * size, 0.27 * size), tone, BASE, 2.2, 9, 5, 0.07)
-    blob(made, (x, y + 0.06 * size, z + 0.3 * size * face), (0.12 * size, 0.1 * size, 0.14 * size), [c * 0.9 for c in tone], BASE, 3.3, 7, 4, 0.05, aim=(0.0, 0.0, face))
-    blob(made, (x, y + 0.1 * size, z + 0.44 * size * face), (0.04 * size, 0.035 * size, 0.04 * size), (0.12, 0.1, 0.09), OUTER, 0.5, 6, 3, 0.02)
+    blob(made, (x, y + 0.0 * size, z + 0.34 * size * face), (0.13 * size, 0.1 * size, 0.2 * size), [c * 0.9 for c in tone], BASE, 3.3, 7, 4, 0.05, aim=(0.0, 0.0, face))
+    blob(made, (x, y + 0.05 * size, z + 0.56 * size * face), (0.05 * size, 0.04 * size, 0.05 * size), (0.12, 0.1, 0.09), OUTER, 0.5, 6, 3, 0.02)
     for way in (-1, 1):
         blob(made, (x + way * 0.2 * size, y + 0.38 * size, z), (0.07 * size, 0.07 * size, 0.045 * size), tone, BASE, 4.4, 7, 3, 0.05)
-        blob(made, (x + way * 0.1 * size, y + 0.2 * size, z + 0.24 * size * face), (0.022 * size, 0.022 * size, 0.022 * size), (0.1, 0.09, 0.08), OUTER, 0.6, 5, 3, 0.02)
 
 
 def gate_post(name):
@@ -181,7 +185,7 @@ def gate_post(name):
     for k in (-1, 0, 1):
         made.box((k * 0.1 - 0.018, 4.0, POST_HALF - 0.003), (k * 0.1 + 0.018, 5.3, POST_HALF + 0.02), (0.25, 0.2, 0.15), BASE, 2.0, 0.008)
     made.box((-POST_HALF - 0.08, POST_HIGH - 0.02, -POST_HALF - 0.08), (POST_HALF + 0.08, POST_HIGH + 0.14, POST_HALF + 0.08), oak(rng), TURNED, 1.1, 0.03)
-    bear(made, (0.0, POST_HIGH + 0.95, 0.0), 1.7, tone, 1)
+    bear(made, (0.0, POST_HIGH + 0.95, 0.0), 1.7, [c * 1.5 for c in tone], 1)
     return made
 
 
@@ -226,7 +230,7 @@ def guard_house(name):
     made = Part(name)
     rng = made.rng
     made.dirt = lambda p: max(0.12, 0.9 * math.exp(-max(p[1], 0.0) / 0.6))
-    wide, deep, high, r = 5.2, 4.0, 2.7, 0.17
+    wide, deep, high, r = 6.4, 4.8, 3.0, 0.19
     courses = int(high / (2 * r * 0.93))
     for c in range(courses):
         y = r + c * 2 * r * 0.93
@@ -239,11 +243,11 @@ def guard_house(name):
                     spans = [(a, door[0]), (door[1], b)]
             for lo, hi in spans:
                 lot = random.Random("log-%s-%d-%.1f" % (face, c, lo))
-                tone = oak(lot)
+                tone = [c * 1.5 for c in oak(lot)]
                 made.round([((lo, y, fixed), r * lot.uniform(0.95, 1.05), [1.0 + lot.uniform(-0.06, 0.06) for _ in range(8)]), (((lo + hi) / 2, y + lot.uniform(-0.01, 0.01), fixed), r, [1.0 + lot.uniform(-0.06, 0.06) for _ in range(8)]), ((hi, y, fixed), r * 0.97, [1.0] * 8)], tone, BASE, lot.uniform(0, 8), 8, 0.0, None, (0.0, 1.0, 0.0), True)
         for fixed, over2 in ((-wide / 2, 0.3 if c % 2 else 0.0), (wide / 2, 0.3 if c % 2 else 0.0)):
             lot = random.Random("end-%d-%.1f" % (c, fixed))
-            tone = oak(lot)
+            tone = [c * 1.5 for c in oak(lot)]
             window = abs(fixed - wide / 2) < 1e-6 and 1.1 < y < 1.9
             spans = [(-deep / 2 - over2, deep / 2 + over2)] if not window else [(-deep / 2 - over2, -0.5), (0.5, deep / 2 + over2)]
             for lo, hi in spans:
@@ -267,8 +271,8 @@ def guard_house(name):
 def guard_roof(name):
     made = Part(name)
     rng = made.rng
-    wide, deep = 5.2, 4.0
-    eave, rise, over = 2.75, 2.15, 0.65
+    wide, deep = 6.4, 4.8
+    eave, rise, over = 3.05, 2.5, 0.7
     hx, hz, thick = wide / 2 + over, deep / 2 + over, 0.34
     ridge = eave + rise
     for way in (1, -1):
@@ -276,7 +280,7 @@ def guard_roof(name):
             a, b = -hx + 2 * hx * i / 8, -hx + 2 * hx * (i + 1) / 8
             lot = random.Random("thatch-%d-%d" % (way, i))
             lift = lot.uniform(-0.05, 0.05)
-            tone = muted(lot, 0.92, 0.08, 0.05)
+            tone = muted(lot, 0.78, 0.08, 0.05)
             pts = [(a + 0.01, eave - 0.1, way * hz), (b - 0.01, eave - 0.1, way * hz), (b - 0.01, ridge + 0.1 + lift, 0.0), (a + 0.01, ridge + 0.1 + lift, 0.0)]
             made.hexa([(a + 0.01, eave - 0.1 - thick, way * hz), (b - 0.01, eave - 0.1 - thick, way * hz), (b - 0.01, ridge - thick * 0.6, way * 0.05), (a + 0.01, ridge - thick * 0.6, way * 0.05), pts[0], pts[1], pts[2], pts[3]], tone, BASE, lot.uniform(0, 8), 0.03, 0.15)
     made.box((-hx - 0.12, ridge + 0.02, -0.14), (hx + 0.12, ridge + 0.26, 0.14), (0.86, 0.8, 0.62), BASE, 3.0, 0.05, 0.2)
@@ -305,7 +309,7 @@ def elm_tower(name):
     for k in range(10):
         a = rng.uniform(0, math.tau)
         made.card((0.55 * math.cos(a), rng.uniform(0.2, 1.8), 0.55 * math.sin(a)), (0.0, 0.5, 0.0), (math.cos(a), 0.0, math.sin(a)), rng.uniform(0.5, 0.9), "moss" if k % 2 else "moss_b", (1.0, 1.0, 1.0))
-    for i in range(520):
+    for i in range(900):
         path = limbs[rng.randrange(len(limbs))]
         t = rng.uniform(0.2, 1.0) * (len(path) - 1)
         p = np.array(path[min(int(t), len(path) - 1)]) * (1 - t % 1) + np.array(path[min(int(t) + 1, len(path) - 1)]) * (t % 1)
@@ -313,7 +317,7 @@ def elm_tower(name):
         root = p + spread
         outward = unit(np.array((root[0], max(root[1] - 5.5, 0.1) * 0.5, root[2])))
         aim = unit(outward * 0.6 + np.array((rng.uniform(-0.7, 0.7), rng.uniform(-0.2, 0.8), rng.uniform(-0.7, 0.7))))
-        made.card(root, aim, outward, rng.uniform(1.0, 1.7), "elm" if rng.random() < 0.4 else "elm_b", [c * rng.uniform(0.72, 1.05) for c in (0.9, 0.95, 0.8)], 1.1)
+        made.card(root, aim, outward, rng.uniform(0.7, 1.25), "elm" if rng.random() < 0.4 else "elm_b", [c * rng.uniform(0.55, 0.9) for c in (0.8, 0.9, 0.7)], 1.1)
     return made
 
 
