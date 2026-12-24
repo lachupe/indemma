@@ -78,3 +78,7 @@ Read on origin/main 95d38da78b; no code changed, nothing built or run. The fault
 ## Decision 2026-12-24
 
 The user, 2026-12-24: "We should not open a folder at all, i think. Which one is it, do we even support it still?" and then "Do A", where A, as offered, is: "show the path and copy it to the clipboard instead, in all five places above, and drop the Demo studio menu entry (it can still be started from the command line). Keep the launcher's button, for when the game won't start. FIX.1018 then becomes a small script change with no native code or three-platform builds." The five places: #rules / "Rules folder"; Game > Open session logs; Settings > Sound & Alerts > Open my sounds folder; Client language documents > Open import folder; Keys settings, opening a rules file (the file path, not the editor). This replaces the posix_spawn helper of the 2026-12-09 proposal and of the check of 2026-12-24.
+
+## Built 2026-12-24
+
+fix/1018-refix-1224@cfb4e0830d, pushed, not handed over. PathTeller (src/runtime/core/path_teller.gd) shows and copies the path in all five places; Demo studio menu entry and demo_entry.gd gone (./demo.sh starts it); main_thread_waits_smoke allows only the launcher; tests and docs adjusted. Unrun: everything (Godot, tests, import, gate). path_teller.gd.uid was written by hand in Godot's format because no import could run: check an import keeps it. By hand still: paste after each of the five places, and see that the Info tab, the Sounds page line, the import status line and the Keys note show the path.
