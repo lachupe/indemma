@@ -12,36 +12,37 @@ verification: {}
 # FEAT.767 — Bree's thatch roofs read as straw from playing height: courses, bundles and wear instead of one flat sheet with hard patches
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-24, on "may I start with the thatch roofs?": "Yes, align with house kit session".
+Outcome: from playing height Bree's thatch shows laid courses, bundles and wear, and no hard rectangles. Shape, colour and polygons stay.
+Depends on: land/housekit-1224 (tonight's bake package).
+Constraints: House kit, 2026-12-24: the farms' own thatch (home_thatch, 11009 and 2389) must not change its look; the switch is one value per
+material in data/house_kit/materials.json; the noise change is its own commit; the cost on the low preset is measured.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no new fact; the look is data/house_kit/materials.json `course_height`, drawn by house_relief.gdshaderinc.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 117089 and 117078, seen from playing height at noon, the roofs show courses and uneven wear, and no hard-edged rectangles.
+- Shingle, slate and tile roofs change only in the pattern of their weathering.
+- 11009 before and after: the farm's thatch looks the same.
+- The low preset's frame cost in Bree is measured before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Smoke house_roof_detail_smoke.
+- Pictures before and after of 117089, 117078 and 11009.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The rectangles were first blamed on the straw picture's repeat; they are breaks in the weathering noise at its cell edges (the hash, a sine
+  times 43758, probably rounds differently for one corner seen from two cells). To be confirmed by the pictures after the change.
+- The thatch row is also worn by 47 plot houses outside Bree; they change with it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-24, 21:00 CET
+Commit: feat/thatch-roofs-767-1224 @ 16aba2d31b
+Implemented: exact integer hash; laid courses for the materials thatch and thatch_comb.
+Validation: a flat preview only; trial pictures are queued.
+Next action: judge the pictures, then the smoke, the cost and the review.
+Blockers / unverified: 11009 only after tonight's bake.
