@@ -12,17 +12,16 @@ verification: {}
 # PERF.217 — A bridge's model still loads on the main thread the first time its deck is planned
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: split from FIX.1636 (its review, 2026-12-24).
+Outcome: planning a bridge's deck for the first time loads no model on the main thread.
+Constraints: FIX.1636 keeps the carve off the main thread; one owner of the model's mesh (NatureMeshes.mesh).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+`DeckJob.plan` (src/runtime/rooms/deck_job.gd) asks NatureMeshes.mesh for the bridge's model on the main thread; a model not loaded ahead
+costs 10-20 ms once (a cold jump to 5110). The props stage would load it there anyway a moment later.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A cold jump to 5110 shows no load of the bridge's model on the main thread, or the load is spread below the frame's budget.
 
 ## Validation
 
