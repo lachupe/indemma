@@ -112,7 +112,7 @@ class Designs(unittest.TestCase):
     def test_the_cottage_keeps_the_walkers_spot_and_the_way_in_free_of_table_beams_and_the_door_leaf(self):
         rows = stored("ruin-stone-cottage-0.0.front")["placements"]
         leaf = next(row for row in rows if row["part"] == "door_leaf")
-        door_x, door_z = leaf["origin"][0], leaf["origin"][2]
+        door_x = leaf["origin"][0]
         wide = leaf["size"][0] / 2 + 0.6
 
         def samples(row):
@@ -132,7 +132,7 @@ class Designs(unittest.TestCase):
                     if y < 2.0 and row["key"].split("/")[0] in ("table", "timber"):
                         inside = leaf["origin"][2] - z
                         self.assertFalse(abs(x - door_x) < wide and 0.0 < inside < 2.8, row["key"])
-        table = [row for row in rows if row["key"].startswith("table/top")][0]
+        table = next(row for row in rows if row["key"].startswith("table/top"))
         self.assertGreater(math.hypot(*[sum(p[i] for p in table["points"]) / len(table["points"]) + table["origin"][i] for i in (0, 2)]), 1.2)
 
     def test_the_cottage_leaves_a_strip_of_plaster_and_a_roof_timber_in_its_gable(self):

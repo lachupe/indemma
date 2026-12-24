@@ -325,7 +325,7 @@ def door_leaf_ruined(hinge, w=0.6, h=1.3, boards=5, name="door-leaf-ruined"):
         part.add(block((a + 0.002, low, -0.03), (b - 0.002, top, 0.03 - rng.uniform(0, 0.005)), 0.01, "long", "y"), "body", "y", rng.uniform(0.7, 0.95))
     ledge = h - 0.35
     for y, span in ((-ledge, 1.0), (0.0, 1.0)):
-        lo, hi = (-w + 0.04, w - 0.04) if hinge > 0 else (-w + 0.04, w - 0.04)
+        lo, hi = -w + 0.04, w - 0.04
         cut = (hi - lo) * (1.0 - span)
         lo, hi = (lo + cut, hi) if hinge < 0 else (lo, hi - cut)
         part.add(block((lo, y - 0.075, -0.062), (hi, y + 0.075, -0.028), 0.0), "body", tone=0.8)

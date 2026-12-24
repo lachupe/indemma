@@ -240,7 +240,7 @@ class Ruin:
         self.site.prism(name, part, *ends, material or self.material, colour or self.colour, leans=False)
 
     def rows(self) -> list[dict]:
-        body, build, site, rng = self.body, self.build, self.site, self.rng
+        build, site = self.build, self.site
         for side in SIDES:
             build.strip(side, "rubble", "", lambda t: -DEEP, lambda t: 0.3, 0.05, deep=WALL_DEEP + 0.07, proud=0.08, step=1.1, part="plinth")
             self.masonry(side)
@@ -319,7 +319,7 @@ class Ruin:
             wide = rng.uniform(0.22, 0.4)
             a = t0 + rng.uniform(0.0, max(0.0, t1 - t0 - wide))
             b = a + wide
-            base = lambda t: left + (right - left) * (t - t0) / (t1 - t0)
+            base = lambda t, left=left, right=right, t0=t0, t1=t1: left + (right - left) * (t - t0) / (t1 - t0)
             tall = rng.uniform(0.18, 0.42)
             self.block(f"cap/{side}", side, a, b, (base(a) - 0.06, base(b) - 0.06), (base(a) + tall, base(b) + tall * rng.uniform(0.4, 1.2)), rng.uniform(0.0, 0.1), -WALL_DEEP + rng.uniform(0.0, 0.2), self.rubble)
             if rng.random() < 0.3:
@@ -441,13 +441,13 @@ class Ruin:
         mantel = body.on(side, c - 0.9, 1.45, breast - 0.02), body.on(side, c - 0.05, 1.3, breast - 0.02)
         site.pole("mantel", *mantel, 0.11, 0.1, BURNT[0], sides=5, leans=False)
         site.pole("mantel/fallen", body.on(side, c + 0.2, 0.2, inner - 1.0), body.on(side, c + 0.95, 0.12, inner - 1.35), 0.11, 0.1, BURNT[1], sides=5, leans=False)
-        for k in range(8):
+        for _ in range(8):
             site.stone("hearth/fall", body.on(side, c + rng.uniform(-1.0, 1.0), 0.1, inner - rng.uniform(0.7, 1.7)), (rng.uniform(0.22, 0.5), rng.uniform(0.15, 0.3), rng.uniform(0.2, 0.45)))
-        for k in range(8):
+        for _ in range(8):
             site.stone("stack/fall", body.on(side, c + rng.uniform(-1.8, 1.8), 0.1, rng.uniform(0.6, 1.6)), (rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4), rng.uniform(0.3, 0.55)))
 
     def table(self) -> None:
-        body, site, rng = self.body, self.site, self.rng
+        body, site = self.body, self.site
         a, c = body.along * TABLE_AT[0], body.across * TABLE_AT[1]
         spot = body.put(a, 0.0, c)
         top, radius, thick = 0.78, 0.62, 0.07
