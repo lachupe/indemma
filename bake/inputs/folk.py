@@ -74,7 +74,7 @@ def cave_of(folk, doc=None):
 #
 # The chain, first word wins (the Coordinator's call, 2026-12-03; the room's own words before its place's): the hand's `culture` for the
 # room (layout_hand.json, a room's or its materials') > the room's own reading (readings_materials.json, readings.json) > its place's
-# site as the hand set it (instances_hand.json, over its space's rooms as found.json and layout_hand.json list them, stage 2) > the room's own words (place_culture.json, a row whose `how.culture` is "desc") > as the site reading set it
+# site as the hand set it (instances_hand.json, over its space's rooms as found.json and layout_hand.json list them, stage 2) > the room's own words (place_culture.json, a row whose `how.culture` is "desc"; not where the site reading names a people sized as that one) > as the site reading set it
 # (readings_instances.json: a row taken as bake/planes/sites.py takes it, its culture over the rooms of its BUILT sites; the smallest place first
 # where places nest) > place_culture's spread (place_culture.json) > the room's area's people, else its region's (regions.json) > "".
 # The site rule's level (bake/planes/sites.py's rule pass, which gathers its spaces from the edge table) is gone (Fable: "people must not depend on
@@ -145,12 +145,15 @@ def size_as(people, doc=None):
     return people if "k" in row else str(row.get("size_as") or doc["default"])
 
 
-def _own_words(entry):
-    """A place_culture entry's culture where the room's own words named it (how.culture "desc"), else ""."""
+def _own_words(entry, site=""):
+    """A place_culture entry's culture where the room's own words named it (how.culture "desc"), else ""; also "" where the site reading names a
+    people sized as that very one (Beorning houses under "mannish"): the site's word is the closer one."""
     if not isinstance(entry, dict) or not isinstance(entry.get("materials"), dict):
         return ""
     how = entry["materials"].get("how")
-    return _culture(entry) if isinstance(how, dict) and how.get("culture") == "desc" else ""
+    said = _culture(entry) if isinstance(how, dict) and how.get("culture") == "desc" else ""
+    near = people_word(site.strip().lower()) if said and site else ""
+    return "" if near and near != people_word(said) and size_as(near) == people_word(said) else said
 
 
 def _culture(entry):
@@ -291,7 +294,7 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
                 ("room reading", _culture(rooms_of("data/overlays/readings_materials.json").get(key))
                  or _culture(rooms_of(INPUTS[2]).get(key))),
                 ("site hand", site_hand.get(key, "")),
-                ("room words", _own_words(rooms_of("data/overlays/place_culture.json").get(key))),
+                ("room words", _own_words(rooms_of("data/overlays/place_culture.json").get(key), site_read.get(key, ""))),
                 ("site", site_read.get(key, "")),
                 ("spread", _culture(rooms_of("data/overlays/place_culture.json").get(key))),
                 ("area", _culture(areas.get(area))),

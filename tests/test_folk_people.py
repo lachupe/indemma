@@ -90,6 +90,13 @@ class Owner(unittest.TestCase):
         self.assertEqual(got["ids"], {"1": "elven", "2": "mannish"})
         self.assertEqual(got["by"], {"mume:1": "room words", "mume:2": "site"})
 
+    def test_a_site_of_a_people_built_as_the_rooms_word_keeps_its_closer_word(self):
+        mm = {1: room("", "1"), 2: room("", "2")}
+        words = {"culture": "mannish", "materials": {"culture": "mannish", "how": {"culture": "desc"}}}
+        docs = {"data/overlays/readings_instances.json": {"rows": {"space:x": reading("house", "beorning", ["mume:1"]), "space:y": reading("house", "elven", ["mume:2"])}},
+                "data/overlays/place_culture.json": {"rooms": {"mume:1": words, "mume:2": words}}}
+        self.assertEqual(people(mm, docs)["ids"], {"1": "beorning", "2": "mannish"})
+
     def test_the_hand_site_still_speaks_before_the_words_of_a_room(self):
         mm = {1: room("", "1")}
         words = {"culture": "elven", "materials": {"culture": "elven", "how": {"culture": "desc"}}}
