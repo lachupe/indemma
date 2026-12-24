@@ -114,7 +114,7 @@ class Ground:
         planned, bank, wanted, landing = plan
         passing = not math.isnan(landing)
         one_storey = laid.storey_of(rid) == laid.storey_of(far)
-        if wanted and not passing and not one_storey:
+        if (wanted and not passing and not one_storey) or (planned and shell_ways.closed_step(ways, planned)):
             climbing = climb_at_side(ways, rid, direction, far, way, doorways)
             if climbing:
                 return climbing

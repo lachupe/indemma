@@ -122,6 +122,12 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 						result[direction] = climbing
 						depths_of[direction] = depths
 						continue
+			if not planned.is_empty() and closed_step(catalogue, layout, planned):
+				var side_climb: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
+				if not side_climb.is_empty():
+					result[direction] = side_climb
+					depths_of[direction] = depths
+					continue
 			if not planned.is_empty():
 				anchor = GroundWays.anchor_for(layout, id, planned)
 				if passing:
@@ -304,6 +310,17 @@ static func side_passage(catalogue: MapCatalogue, layout: MapLayout, planned: Di
 	if layout.storey_of(id) == layout.storey_of(far):
 		return SideWays.floor_step(layout, planned)
 	return not shell_stacked(layout, id, far, "up" if layout.storey_of(far) > layout.storey_of(id) else "down")
+
+static func closed_step(catalogue: MapCatalogue, layout: MapLayout, planned: Dictionary) -> bool:
+	var id: String = str(planned["lo"])
+	var far: String = str(planned["hi"])
+	if layout.frame_of(id) != layout.frame_of(far) or not shell_owns(catalogue, id) or not shell_owns(catalogue, far):
+		return false
+	if layout.storey_of(id) != layout.storey_of(far) or planned.has("beside"):
+		return false
+	if absf(layout.ground.stand_height(far) - layout.ground.stand_height(id)) <= GroundWays.FLAT or SideWays.mapped_door(layout, id, far):
+		return false
+	return not SideWays.floor_step(layout, planned)
 
 const LANDING_LEAST: float = 1.0
 
