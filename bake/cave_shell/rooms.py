@@ -642,7 +642,8 @@ def room_across(rooms, room, side, at):
 def surround_gives_way(rows, shell, storey):
     """`at` (cells, the row's own frame) -> whether the runtime surround draws no rock there on `storey`. The surround's mesh draws no face
     with a corner on the shell plane's rock of its storey (SurroundMesh, SurroundField.shell_at(); the plane is shell_rock.shell_rock() over
-    the storey's rooms: points nearer a room the shell draws than any other room of that storey, frame_land.shell_plane()), its faces
+    the storey's rooms: points nearer a room the shell draws than any other room of that storey, on a surface storey only as far as the shell
+    draws, frame_land.shell_plane()), its faces
     SURROUND_FACE cells across: so it gives way where a corner of the face round `at` is the shell's, and only the shell's own mesh can close
     it there. `shell`: the rooms the shell draws; a room of another storey neither owns nor keeps the rock here."""
     import numpy as np
@@ -656,7 +657,7 @@ def surround_gives_way(rows, shell, storey):
             return False
         px = np.array([at[0] - h, at[0] + h]) + 0.5     # the lattice's half-cell offset (lattice_rect())
         py = np.array([at[1] - h, at[1] + h]) + 0.5
-        return bool(shell_rock.shell_rock(rects, mine, order, px, py).any())
+        return bool(shell_rock.shell_rock(rows, rects, mine, order, px, py).any())
     return gives_way
 
 

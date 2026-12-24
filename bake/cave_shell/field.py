@@ -28,6 +28,7 @@ from bake.cave_shell import outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell.ways import SEAT_CLEAR
+from bake.side_pieces.shell_rock import EDGE_OUT, MASSIF_GROW
 from bake.shared.cave_way_size import WAY_NARROW
 from bake.shared.meet import MEET_WITHIN
 from bake.shared.noise import value_noise
@@ -100,8 +101,6 @@ WALK_CLEAR = 1.3       # units of hollow always kept either side of a walking li
 CLEAR_FROM, CLEAR_TO = 0.8, 3.6  # units off a walking line: no wander at the first, the whole at the second
 CUT_BLEND = 2.0                 # units in from a hidden way's patch's edges over which its cut eases out to the tiles' field (StoreyField)
 STUB_PAST = 1.2                 # units a way out reaches past the room's side, ended flat (behind the frame or kit wall it meets)
-MASSIF_GROW = 1.0
-EDGE_OUT = 1.5
 MOUTH_REACH = MASSIF_GROW + EDGE_OUT
 OPEN_CORNER = 2.0
 PREPARED_REACH = 2.4            # units round the middle of a side bearing wall art over which the rock is dressed flat (a prepared face)

@@ -224,14 +224,14 @@ class ShellFrame(unittest.TestCase):
         self.assertEqual(plane.wide, 5 + 2 * fl.SHELL_REACH)
         px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
         rects = {rid: shell_rock.lattice_rect(r) for rid, r in mixed.items()}
-        self.assertTrue(np.array_equal(plane.planes[0], shell_rock.shell_rock(rects, ["1", "2"], sorted(mixed), px, py)))
+        self.assertTrue(np.array_equal(plane.planes[0], shell_rock.shell_rock(mixed, rects, ["1", "2"], sorted(mixed), px, py)))
         self.assertFalse(plane.planes[0][mask(SimpleNamespace(west=plane.west, north=plane.north, wide=plane.wide, deep=plane.deep, height=plane.planes[0]), mixed["3"])].any(), "the kept room's own points went to the shell")
         self.assertIsNone(fl.shell_plane(mixed, set()))
         landed = dict(mixed, **{"4": row(4, 0, 1, sky="open")})
         land = fl.make(landed, shelled={"1", "2"}, mouths=[("2", "north")])
         lx, ly = fl.point_axes(land.west, land.north, land.wide, land.deep)
         lrects = {rid: shell_rock.lattice_rect(r) for rid, r in landed.items()}
-        rock = shell_rock.shell_rock(lrects, ["1", "2"], sorted(landed), lx, ly)
+        rock = shell_rock.shell_rock(landed, lrects, ["1", "2"], sorted(landed), lx, ly)
         self.assertTrue(np.all(rock[land.kind == fl.SHELL]), "a land's SHELL point is not the plane's")
         self.assertFalse(np.any(land.kind[mask(land, row(1, 1, 0))] == fl.SHELL), "the strip past the mouth went to the shell in the land")
 
