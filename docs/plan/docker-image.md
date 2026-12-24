@@ -15,7 +15,7 @@ its versions). **[unverified]** marks what was not checked against code or a run
   the native library), Godot 4.7.2. Nothing else: no code, no data, no keys.
 - **Outside:** the kernel, the NVIDIA driver (injected from the host at start, it cannot be frozen in an image), all
   repositories and worktrees, `mume3d-store`, `storage/` (scratch, the piece store, kept bakes, caches), `keep/` (read-only),
-  keys and logins (`~/.config/gh`, `~/.ssh`, `~/.config/indemma`), the status board service. `/home/aza/mume` is mounted at
+  keys and logins (`~/.config/gh`, `~/.ssh`, `~/.config/indemma`), the status board service. `~aza/mume` is mounted at
   the same path, so worktree `.git` files (absolute `gitdir:` paths) keep working. The host stays Arch.
 - **Where the bake lands:** exactly where it lands today, since it writes only to mounted folders: the work folder
   `<scratch>/release-bake.XXXX/` (kept as `<scratch>/bake-kept/` or `bake-failed/`), the piece store
@@ -135,7 +135,7 @@ cage or xvfb); native libs built in the image with static Qt, then loaded by the
 --import` in a scratch worktree; a slot taken inside is seen by `godot_slot.sh` outside and the reverse. Check: each probe
 green, and `godot_slot.sh --show` agrees inside and outside.
 
-**Stage 3: code, contract first (one branch, one gate).** (a) Bake rules 4.1 and ADR 0459 points 12 and 15 (new ADR): the
+**Stage 3: code, contract first (one branch, one gate).** (a) the bake rules on the interpreter unit and ADR 0459 points 12 and 15 (new ADR): the
 interpreter unit adds the sums of the native libraries the process loaded (from `/proc/self/maps` after numpy, zlib, math
 imports: libm, libz, libblas, liblapack, numpy's `.so`), so any library change wakes the steps on host or image alike. (b)
 `release.sh` refuses on an integrator whose `machine.conf` names `IMAGE` unless it runs inside that image. (c) Step 12 store
@@ -175,7 +175,7 @@ Asked of the user (they change a key, sudo, or what players download); the rest 
 | D9 | Where agents run | on the host; heavy commands (bake, tests, gates, Godot, native build) go through `tools/in_image.sh` | whole sessions inside a container | Fable |
 | D10 | Keys | stay on the host: store push, commit, landing push, `records.py sync`, `gh` on the host | forward `gh` token and ssh agent into the container | Fable |
 | D11 | Native libraries | always built in the image with static Qt; the host uses the same files | per-machine builds as today | Fable |
-| D12 | Interpreter unit | add the loaded native libraries' sums (bake rules 4.1, new ADR) | image digest only (misses host runs) | Fable, contract first |
+| D12 | Interpreter unit | add the loaded native libraries' sums (the bake rules on the interpreter unit, new ADR) | image digest only (misses host runs) | Fable, contract first |
 | D13 | Image archive | ghcr private plus `docker save` tarball in `keep/` (the user backs `keep/` up) | registry only | Fable |
 | D14 | MMapper and Blender | stay on the host for now (MMapper needs Qt GUI and a display; Blender is not in the bake) | later layers | Fable |
 
@@ -197,7 +197,7 @@ Not in the image: the NVIDIA user-space driver (the toolkit injects the host's),
 
 ## 5. How it runs: mounts and options
 
-`tools/in_image.sh` (proposed) runs, with `$MUME` the machine's workspace (`/home/aza/mume` on arch, `/home/db/mume` on the
+`tools/in_image.sh` (proposed) runs, with `$MUME` the machine's workspace (`~aza/mume` on arch, `~db/mume` on the
 laptop):
 
 ```
@@ -214,7 +214,7 @@ docker run --rm --init --stop-timeout=600 \
 
 | Path | Mode | Why |
 |---|---|---|
-| `$MUME` (all repos, worktrees, `mume3d-store`, `storage/`, `MMapper/`) | rw, same path | worktree `.git` files hold absolute `gitdir:` paths (`/home/aza/mume/mume3d/.git/worktrees/...`); `machine.conf`, slot ledger, gate records live in `.git`; the bake writes `storage/` and `data/world` |
+| `$MUME` (all repos, worktrees, `mume3d-store`, `storage/`, `MMapper/`) | rw, same path | worktree `.git` files hold absolute `gitdir:` paths (`~aza/mume/mume3d/.git/worktrees/...`); `machine.conf`, slot ledger, gate records live in `.git`; the bake writes `storage/` and `data/world` |
 | `$MUME/keep` | ro (over the rw mount) | durable sources; nothing in the bake writes it |
 | container `$HOME` = `storage/container-home/<host>` | rw | Godot's `user://` (`~/.local/share/godot/app_userdata`), `~/.local/share/indemma-tests`, shader caches: kept between runs, apart from the host's (other Mesa/driver libraries) |
 | `~/.local/share/indemma-tools` | rw | tool logs and data the host tools also read (`godot_slot.sh`, `tools/lib/tool_user.sh`) |
@@ -312,7 +312,7 @@ flags (no FMA, no fast math: `bake/shared/native.py`), so their compiler matters
 
 ## 10. Laptop and rented machine
 
-- **Laptop** (user `db`, `/home/db/mume`): the same image by digest; `$MUME` differs, which is fine since paths come from
+- **Laptop** (user `db`, `~db/mume`): the same image by digest; `$MUME` differs, which is fine since paths come from
   `store_paths.py` and the mount keeps them equal inside and outside. Docker installed? [unverified]. SentinelOne may slow
   or kill container files [unverified]. Its GPU (Intel ICD is the script's default) differs, so its far tiles never equal
   arch's: its bakes stay looks, as now, but every other step can then equal arch's bytes, if D6 freezes the CPU paths.
