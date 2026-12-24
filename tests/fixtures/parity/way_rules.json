@@ -3781,5 +3781,9 @@
     "piece": "deck"
    }
   }
+ ],
+ "climbs": [
+  {"name": "a climb beside a side passage, within the lifted ground", "way": {"a": [0.0, 0.0, 0.0], "b": [0.0, 6.0, -8.0]}, "box": [3.15, 0.0, 2.0, 8.0], "floor": 0.0, "through": true},
+  {"name": "a climb beside a side passage, just past the lifted ground", "way": {"a": [0.0, 0.0, 0.0], "b": [0.0, 6.0, -8.0]}, "box": [3.25, 0.0, 2.0, 8.0], "floor": 0.0, "through": false}
  ]
 }

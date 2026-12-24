@@ -22,7 +22,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from bake.room_rules.room_facts import presentation
-from bake.ways import deck_ends, ground_anchor, way_lean
+from bake.ways import deck_ends, ground_anchor, ground_passage, way_lean
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 BRIDGE = re.compile(r"\bbridge\b", re.I)
@@ -288,6 +288,13 @@ class WayRulesParity(unittest.TestCase):
         self.assertTrue(any(case["bridged"] for case in decks.values()))
         self.assertTrue(any(case["deck"] and not case["bridged"] for case in decks.values()))
         self.assertTrue(any(not case["deck"] for case in decks.values()))
+
+    def test_a_side_passage_climbs_through_a_piece(self):
+        self.assertEqual(sorted(case["through"] for case in self.cases["climbs"]), [False, True])
+        for case in self.cases["climbs"]:
+            with self.subTest(case["name"]):
+                way = {key: tuple(value) for key, value in case["way"].items()}
+                self.assertEqual(ground_passage.climbs_through(way, tuple(case["box"]), case["floor"]), case["through"])
 
     def test_the_side_a_waterfront_deck_runs_out_to(self):
         for case in self.cases["run_out"]:

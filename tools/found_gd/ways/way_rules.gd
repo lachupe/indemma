@@ -82,48 +82,22 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		way = aloft_climb(catalogue, overlay, layout, id, direction, far, way)
 		var kind: String = str(way["kind"])
 		var anchor: Dictionary = WayShape.exit_place(direction)
-		var modelled: bool = overlay != null and catalogue.room_table.has(id) \
-			and not str((overlay.resolve(catalogue, id).get("way_models", {}) as Dictionary).get(direction, "")).is_empty()
-		var laid: String = laid_model(catalogue, overlay, id, far, direction)
-		var deck: String = deck_of(catalogue, overlay, layout, id, far, direction)
-		var over: bool = deck.is_empty() and stacked(layout, id, far, direction)
-		var point: Vector2 = bare_point(hand, direction)
-		if (not hand.has("exit:" + direction) or hand_toward(hand, direction, layout, id, far) or (not deck.is_empty() and point.is_finite())) \
-				and (not modelled or not laid.is_empty()) and not over and GroundWays.applies(layout, id, far, not laid.is_empty(), deck):
-			var bank: int = -1
-			var how: String = ""
-			var aside: float = 0.0
-			if not deck.is_empty():
-				var river: String = far if deck == id else id
-				how = RoomWays.deck_mode(catalogue, overlay, river, deck)
-				if how != "through" and not spans(layout, deck, river):
-					bank = run_out(catalogue, overlay, deck, point)
-				elif how != "through":
-					bank = LayoutLand.bank_side(layout, river)
-					if point.is_finite():
-						var chosen: Vector2i = deck_choice(bank, point)
-						bank = chosen.x
-						aside = float(chosen.y)
-			var planned: Dictionary = GroundWays.plan(layout, id, far, RoomWays.hand_kind(catalogue, overlay, id, direction), laid, bank,
-				pair_words(catalogue, overlay, id, direction, far), pair_text(catalogue, id, far), fall_aside(catalogue, overlay, layout, id, far), how, aside, deck)
-			var passing: bool = not planned.is_empty() and side_passage(catalogue, layout, planned)
+		var modelled: bool = way_modelled(catalogue, overlay, id, direction)
+		var over: bool = deck_of(catalogue, overlay, layout, id, far, direction).is_empty() and stacked(layout, id, far, direction)
+		var ground: Dictionary = ground_plan(catalogue, overlay, layout, id, direction, far, way)
+		if not ground.is_empty():
+			var deck: String = str(ground["deck"])
+			var bank: int = int(ground["bank"])
+			var planned: Dictionary = ground["planned"]
+			var passing: bool = bool(ground["passing"])
 			var one_storey: bool = layout.storey_of(id) == layout.storey_of(far)
-			var landing: float = NAN
-			if passing:
-				var pair_kind: String = kind if id == str(planned["lo"]) \
-					else str(aloft_climb(catalogue, overlay, layout, far, MapPresentation.opposite(direction), id,
-						RoomWays.way_of(catalogue, overlay, far, MapPresentation.opposite(direction)))["kind"])
-				var through: Dictionary = GroundWays.passage(layout, planned, pair_kind, pair_text(catalogue, id, far))
-				landing = passage_landing(layout, through)
-				passing = not is_nan(landing)
-				if passing:
-					planned = through
-				elif not one_storey:
-					var climbing: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
-					if not climbing.is_empty():
-						result[direction] = climbing
-						depths_of[direction] = depths
-						continue
+			var landing: float = float(ground["landing"])
+			if bool(ground["walled"]) and not one_storey:
+				var climbing: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
+				if not climbing.is_empty():
+					result[direction] = climbing
+					depths_of[direction] = depths
+					continue
 			if not planned.is_empty():
 				anchor = GroundWays.anchor_for(layout, id, planned)
 				if passing:
@@ -235,6 +209,92 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		lean(catalogue, overlay, layout, id, result, depths_of, doorways, cache)
 	cache[key] = result
 	return result
+
+static func way_modelled(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> bool:
+	return overlay != null and catalogue.room_table.has(id) \
+		and not str((overlay.resolve(catalogue, id).get("way_models", {}) as Dictionary).get(direction, "")).is_empty()
+
+static func ground_plan(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, far: String,
+		way: Dictionary) -> Dictionary:
+	var hand: Dictionary = overlay.room_places(catalogue, id) if overlay != null else {}
+	var laid: String = laid_model(catalogue, overlay, id, far, direction)
+	var deck: String = deck_of(catalogue, overlay, layout, id, far, direction)
+	var point: Vector2 = bare_point(hand, direction)
+	if (hand.has("exit:" + direction) and not hand_toward(hand, direction, layout, id, far) and (deck.is_empty() or not point.is_finite())) \
+			or (way_modelled(catalogue, overlay, id, direction) and laid.is_empty()) \
+			or (deck.is_empty() and stacked(layout, id, far, direction)) or not GroundWays.applies(layout, id, far, not laid.is_empty(), deck):
+		return {}
+	var bank: int = -1
+	var how: String = ""
+	var aside: float = 0.0
+	if not deck.is_empty():
+		var river: String = far if deck == id else id
+		how = RoomWays.deck_mode(catalogue, overlay, river, deck)
+		if how != "through" and not spans(layout, deck, river):
+			bank = run_out(catalogue, overlay, deck, point)
+		elif how != "through":
+			bank = LayoutLand.bank_side(layout, river)
+			if point.is_finite():
+				var chosen: Vector2i = deck_choice(bank, point)
+				bank = chosen.x
+				aside = float(chosen.y)
+	var planned: Dictionary = GroundWays.plan(layout, id, far, RoomWays.hand_kind(catalogue, overlay, id, direction), laid, bank,
+		pair_words(catalogue, overlay, id, direction, far), pair_text(catalogue, id, far), fall_aside(catalogue, overlay, layout, id, far), how, aside, deck)
+	var passing: bool = not planned.is_empty() and side_passage(catalogue, layout, planned)
+	var walled: bool = false
+	var landing: float = NAN
+	if passing:
+		var pair_kind: String = str(way["kind"]) if id == str(planned["lo"]) \
+			else str(aloft_climb(catalogue, overlay, layout, far, MapPresentation.opposite(direction), id,
+				RoomWays.way_of(catalogue, overlay, far, MapPresentation.opposite(direction)))["kind"])
+		var through: Dictionary = GroundWays.passage(layout, planned, pair_kind, pair_text(catalogue, id, far))
+		landing = passage_landing(layout, through)
+		passing = not is_nan(landing)
+		walled = not passing
+		if passing:
+			planned = through
+	return {"deck": deck, "bank": bank, "planned": planned, "passing": passing, "walled": walled, "landing": landing}
+
+static func passage_of(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String) -> Dictionary:
+	if not layout.room_table.has(id) or not catalogue.room_table.has(id) or not shell_owns(catalogue, id) \
+			or not MapPresentation.visible_exit(catalogue.exits_of(id).get(direction, {})):
+		return {}
+	var far: String = RoomWays.far_end(catalogue, id, direction)
+	var way: Dictionary = aloft_climb(catalogue, overlay, layout, id, direction, far, RoomWays.way_of(catalogue, overlay, id, direction))
+	var ground: Dictionary = ground_plan(catalogue, overlay, layout, id, direction, far, way)
+	return ground["planned"] if bool(ground.get("passing", false)) else {}
+
+const PASSAGE_NARROW: float = 2.6
+const ARROW_HALF: float = 0.35
+const PASSAGE_SAMPLES: int = 64
+
+static func lift_reach() -> float:
+	return PASSAGE_NARROW + WayShape.mouth_past() + ARROW_HALF
+
+static func climbs_through(way: Dictionary, box: Rect2, ground: float) -> bool:
+	var near: Rect2 = box.grow(lift_reach())
+	var a: Vector3 = way["a"]
+	var b: Vector3 = way["b"]
+	for i: int in range(PASSAGE_SAMPLES + 1):
+		var p: Vector3 = a.lerp(b, float(i) / PASSAGE_SAMPLES)
+		if absf(p.y - ground) > GroundWays.FLAT and near.has_point(Vector2(p.x, -p.z)):
+			return true
+	return false
+
+static func in_passage(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String,
+		anchor: Dictionary) -> String:
+	var far: String = RoomWays.far_end(catalogue, id, direction)
+	var crossing: Array[PackedStringArray] = [PackedStringArray([id, MapPresentation.opposite(direction)])]
+	if direction == "up" and (stacked(layout, id, far, direction) or shell_stacked(layout, id, far, direction)):
+		crossing.append(PackedStringArray([far, direction]))
+	for pair: PackedStringArray in crossing:
+		var way: Dictionary = passage_of(catalogue, overlay, layout, pair[0], pair[1])
+		if way.is_empty():
+			continue
+		var cells: Rect2 = piece_rect(layout, id, direction, anchor)
+		if climbs_through(way, Rect2(cells.position * Grid.SIZE, cells.size * Grid.SIZE), layout.ground.stand_height(pair[0])):
+			return pair[0]
+	return ""
 
 static func into_hand_space(layout: MapLayout, id: String, far: String) -> bool:
 	if layout == null or not layout.room_table.has(id) or not layout.room_table.has(far) or layout.frame_of(far) == layout.frame_of(id):
@@ -660,7 +720,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			if front >= 0:
 				if not against(anchor, direction, front, 0.0):
 					var moved: Dictionary = moved_against(anchor, direction, front, doorways, depths_with(depths, front, RoomWays.SIDE_GAP), other)
-					if not moved.is_empty():
+					if not moved.is_empty() and in_passage(catalogue, overlay, layout, id, direction, moved).is_empty():
 						anchor = moved
 				if against(anchor, direction, front, RoomWays.SIDE_GAP):
 					support = side_support(anchor, direction, front, "model", RoomWays.SIDE_GAP)
@@ -674,7 +734,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 						moved = fit_on_plate(catalogue, overlay, layout, id, moved)
 						if not against(moved, direction, side, depths[side]):
 							moved = {}
-					if moved.is_empty():
+					if moved.is_empty() or not in_passage(catalogue, overlay, layout, id, direction, moved).is_empty():
 						continue
 					anchor = moved
 					support = side_support(anchor, direction, side, "face", depths[side])
