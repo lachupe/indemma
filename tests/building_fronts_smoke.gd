@@ -12,6 +12,8 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const Census = preload("res://tools/building_fronts_census.gd")
+## The least height of the model over the deck it is entered from that holds a way in (bake/planes/aloft_fronts.py WAY_TALL).
+const WAY_TALL: float = 3.5
 const RATCHET: String = "res://tests/building_fronts_ratchet.json"
 const SMALL_ROOM_HOME: StringName = &"space:inside-the-hut"
 
@@ -48,6 +50,9 @@ func run() -> void:
 				row.get("off", "-"), row.get("aside", "-"), row.get("facing_error", "-"), row.get("foot", "-"), row.get("base_over_floor", "-")])
 	# a rule, not a count: a model the bake MOVED (no seat laid, ADR 0216) is drawn on its floor, never inside the land (FIX.797, 7816 E)
 	for row: Dictionary in census["rows"]:
+		if bool(row.get("aloft", false)) and bool(row.get("drawn", true)):
+			off_a_deck(row)
+			continue
 		if bool(row.get("moved", false)):
 			check(not bool(row.get("buried", false)), "%s %s (%s, moved): land %s over its base, inside the land" % [row["room"], row["dir"], row["space"], row.get("land_over_base", "-")])
 		if not is_zero_approx(float(row.get("rise", 0.0))):
@@ -57,6 +62,19 @@ func run() -> void:
 	kit_homes(loaded["catalogue"], loaded["overlay"], census["rows"])
 	print("building_fronts_smoke: %s" % JSON.stringify(counts, "", true))
 	end_test(1 if failed else 0)
+
+## A model entered off a deck up a tree stands on the land under the deck, its way in at the deck (bake/planes/aloft_fronts.py): the way in it
+## has of its own up there, else enough of the model over the deck to hold one (not where the bake says `moved`: no size of it fits).
+func off_a_deck(row: Dictionary) -> void:
+	var what: String = "%s %s (%s), off a deck up a tree" % [row["room"], row["dir"], row["space"]]
+	check(float(row["base_over_land"]) <= 0.3, "%s: its base hangs %s over the land" % [what, row["base_over_land"]])
+	check(absf(float(row["base_over_floor"])) <= 0.3, "%s: its base stands %s off its row's rise %s" % [what, row["base_over_floor"], row["rise"]])
+	if bool(row.get("moved", false)):
+		return
+	if row.has("way_over_deck"):
+		check(absf(float(row["way_over_deck"])) <= 0.3, "%s: its own way in stands %s over the deck" % [what, row["way_over_deck"]])
+	else:
+		check(float(row["top_over_floor"]) >= WAY_TALL - 0.1, "%s: it rises %s over the deck, too low for a way in" % [what, row["top_over_floor"]])
 
 func towns_alone(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var buildings := BuildingIndex.new()

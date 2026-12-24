@@ -157,13 +157,13 @@ func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dic
 	var native: float = NatureKit.height_of(name)
 	var tall: float = minf(float(piece["height"]), NatureKit.height_of(name, false) * float(TreeWords.table()["true_height"]))
 	var widest: float = float(piece["widest"])
-	var drawn: float = minf(tall / native, widest / NatureKit.width_of(name)) * size
+	var drawn: float = minf(tall / native, widest / NatureMeshes.drawn_width_of(name)) * size
 	var ordinary: float = float(NamedTrees.size_row(TreeWords.NORMAL)["height"])
 	if tall > ordinary:
-		var most: float = maxf(headroom(slot["position"], NatureKit.width_of(name) * 0.5 * drawn), ordinary)
+		var most: float = maxf(headroom(slot["position"], NatureMeshes.drawn_width_of(name) * 0.5 * drawn), ordinary)
 		drawn *= minf(1.0, most / tall)
 		tall = minf(tall, most)
-	var crown := Vector2(NatureKit.width_of(name), NatureKit.depth_of(name)) * 0.5 * drawn
+	var crown := Vector2(NatureMeshes.drawn_width_of(name), NatureMeshes.drawn_depth_of(name)) * 0.5 * drawn
 	var limits: Array[Vector3] = walls_from(slot["position"])
 	var best: float = -1.0
 	for yaw: float in ([float(slot["yaw"]), 0.0, PI / 2] if turns and not limits.is_empty() else [float(slot["yaw"])]):
@@ -176,8 +176,18 @@ func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dic
 	return result
 
 static func held_by_tree(map: MapCatalogue, id: String) -> bool:
-	return BakedRooms.flag(map, id, "aloft") \
-		or (TypedRead.flag(BakedRooms.record(map, id, "look"), "up_a_tree") and not BakedRooms.flag(map, id, "bridge"))
+	if BakedRooms.flag(map, id, "aloft"):
+		return true
+	var look: Dictionary = BakedRooms.record(map, id, "look")
+	if not TypedRead.flag(look, "up_a_tree"):
+		return false
+	if not BakedRooms.flag(map, id, "bridge"):
+		return true
+	return only_crossings(look) and TreeWords.found(str(TreeWords.table()["junction"]), str(look.get("note", ""))) == null
+
+static func only_crossings(look: Dictionary) -> bool:
+	var added: Array = TypedRead.arr(look, "add")
+	return not added.is_empty() and added.all(func(name: Variant) -> bool: return PropNames.kind_of(str(name)) == "bridge_cross")
 
 func headroom(point: Vector3, reach: float) -> float:
 	var layout: MapLayout = catalogue.layout

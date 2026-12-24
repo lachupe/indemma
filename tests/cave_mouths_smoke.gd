@@ -49,8 +49,8 @@ func hand_mouth_model_is_a_mouth() -> void:
 	var frames: Array[MeshInstance3D] = labelled(stood, "Frame")
 	var mesh: Mesh = frames[0].mesh if not frames.is_empty() else null
 	check(mesh != null and frames[0].material_override == mesh.surface_get_material(0), "The hand's knob keeps the model's own colours")
-	check(not LocalSpaceRoot.lays_footprint_ground({"icon": "cave"}) and LocalSpaceRoot.lays_footprint_ground({"icon": "house"})
-		and LocalSpaceRoot.lays_footprint_ground({"icon": "cave"}, "miniature"), "A cave's way in lays no footprint ground; a house's and a miniature's do")
+	check(not FootNumbers.lays_footprint_ground({"icon": "cave"}) and FootNumbers.lays_footprint_ground({"icon": "house"})
+		and FootNumbers.lays_footprint_ground({"icon": "cave"}, "miniature"), "A cave's way in lays no footprint ground; a house's and a miniature's do")
 	holder.free()
 
 const POCKET_BACK: float = 0.6 - 0.2 + 0.25 - CaveMouth.SEAT_FRONT
@@ -231,7 +231,7 @@ func bridge_leaves_the_way_open() -> void:
 	var sill: float = -Grid.LEVEL_HEIGHT
 	var looks: Array[String] = ["", "stone", "marble", "log", BridgeModel.LOOK + BridgeModel.HIGH, BridgeModel.LOOK + BridgeModel.BOARDWALK]
 	looks.append_array(ObjectBridges.PLACEHOLDERS)
-	for row: Variant in ((JsonFile.cached(PropLooks.BRIDGE_CATALOGUE) as Dictionary)["rooms"] as Dictionary).values():
+	for row: Variant in ((JsonFile.cached(RoomFloor.BRIDGES) as Dictionary)["rooms"] as Dictionary).values():
 		var model: String = str((row as Dictionary).get("model", ""))
 		if not model.is_empty() and not looks.has(BridgeModel.LOOK + model) and not model in BridgeModel.CORNER_PIECES and BridgeModel.stands(BridgeModel.LOOK + model, {}):
 			looks.append(BridgeModel.LOOK + model)

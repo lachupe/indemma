@@ -305,6 +305,8 @@ func model_material(material: Material) -> Material:
 	var source := material as StandardMaterial3D
 	if source == null or model_look.is_empty():
 		return material
+	if PlantColours.natural(source):
+		return Palette.shade(source, model_look.get("tint", Palette.COUNTRY), float(model_look.get("saturation", Palette.SATURATION)))
 	var tint: Color = (model_look.get("tint", Color.WHITE) as Color).lerp(Color.WHITE, MODEL_OWN_COLOUR)
 	var saturation: float = lerpf(float(model_look.get("saturation", Palette.SATURATION)), 1.0, MODEL_OWN_COLOUR)
 	return Palette.shade(source, tint, saturation)

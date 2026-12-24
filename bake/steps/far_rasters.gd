@@ -26,7 +26,13 @@ func run() -> void:
 		push_error("far_rasters: no room rows in %s" % jobs)
 		done(1)
 		return
-	var table: GroundTable = GroundTable.of_rows(rows)
+	var heights: Dictionary = TypedRead.dict_of(BakeFolder.heights_of(jobs))
+	var marshes: Dictionary = TypedRead.dict(heights, "marshiness")
+	if marshes.is_empty():
+		push_error("far_rasters: no marshiness in %s" % BakeFolder.heights_path(jobs))
+		done(1)
+		return
+	var table: GroundTable = GroundTable.of_rows(rows, func(id: String) -> float: return TypedRead.num(marshes, id))
 	var input: GroundRaster.BaseInput = GroundRaster.input_of(table, GroundInput.of_rows(rows, table), rows, GroundSight.far(rows),
 		Rect2i(surface.west, surface.north, surface.width, surface.height), rows.paths_drawn)
 	var built: Dictionary = GroundRaster.build(input)

@@ -310,7 +310,7 @@ class Memo:
         from bake.edges import doorway_openings
         from bake.room_rules import aloft_tree
         extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)],
-                 "model_floors": [doorway_openings.document().get("floors", {})],
+                 "model_floors": [doorway_openings.document().get("floors", {})], "model_leaves": [doorway_openings.document().get("leaves", {})],
                  "tree_model": [aloft_tree.model_now(), sorted(aloft_tree.kept_areas())]}
         wtiles, glob, names = world_pieces(world, extra)
         glob = sign(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],

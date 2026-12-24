@@ -106,9 +106,6 @@ const ROCK_MATERIALS: Array[String] = ["dirt", "dirtDark", "stone", "stoneDark"]
 const ROCK_PACKS: Array[String] = ["/cavekit/", "/dungeonkit/"]
 
 static var _materials: Dictionary[String, ShaderMaterial] = {}
-## A source material's own share of colour, times the room's saturation in shade(): a piece whose texture's hue is what makes
-## it (a bush's green leaves, NatureKit's `saturation`), muted to a fifth it read as burned.
-const SATURATION_META: StringName = &"palette_saturation"
 ## What a twin (faded(), canopy(), both()) takes over from the palette material it copies.
 const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint", "saturation", "lift", "detail_kind",
 	"use_normal_map", "normal_texture", "normal_depth", "base_roughness", "base_metallic"]
@@ -129,9 +126,25 @@ const OPENED: StringName = &"opened_twin"
 ## source, rock for anything made of stone and nothing otherwise.
 static func shade(source: StandardMaterial3D, tint: Color,
 		saturation: float = SATURATION, lift: float = 0.0, detail: int = -1) -> ShaderMaterial:
+	var share: float = PlantColours.share_of(source)
+	if share <= 0.0:
+		return _shaded(source, tint, saturation, lift, detail)
+	var dimmed: Color = relative(tint)
+	var light: float = PlantColours.light_of(source)
+	dimmed = Color(dimmed.r * light, dimmed.g * light, dimmed.b * light, dimmed.a)
+	return _shaded(source, dimmed, clampf(share * kept_at(saturation), 0.0, 1.0), lift, detail)
+
+static func kept_at(saturation: float) -> float:
+	return clampf(saturation / SATURATION, 0.0, 1.25)
+
+static func relative(tint: Color) -> Color:
+	return Color(tint.r / COUNTRY.r, tint.g / COUNTRY.g, tint.b / COUNTRY.b, tint.a)
+
+static func own_look(source: StandardMaterial3D, tint: Color = Color.WHITE, saturation: float = 1.0) -> Array:
+	return [COUNTRY, SATURATION] if PlantColours.natural(source) else [tint, saturation]
+
+static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, lift: float, detail: int) -> ShaderMaterial:
 	var texture: Texture2D = source.albedo_texture if source != null else null
-	if source != null and source.has_meta(SATURATION_META):
-		saturation = clampf(saturation * TypedRead.num_of(source.get_meta(SATURATION_META)), 0.0, 1.0)
 	if detail < 0:
 		detail = detail_of(source)
 	var base: Color = source.albedo_color if source != null else Color.WHITE
@@ -274,8 +287,8 @@ static func as_colour(mesh: Mesh, surface: int, colour: Color, detail: int = -1)
 	if not textured:
 		# shade() mutes a flat colour itself, to its own brightness at saturation 0, and multiplies it in.
 		brightness = maxf(base.r * 0.2126 + base.g * 0.7152 + base.b * 0.0722, 0.02)
-		return shade(source, Color(colour.r / brightness, colour.g / brightness, colour.b / brightness), 0.0, 0.0, detail)
-	return shade(source, Color(colour.r / (brightness * maxf(base.r, 0.02)), colour.g / (brightness * maxf(base.g, 0.02)),
+		return _shaded(source, Color(colour.r / brightness, colour.g / brightness, colour.b / brightness), 0.0, 0.0, detail)
+	return _shaded(source, Color(colour.r / (brightness * maxf(base.r, 0.02)), colour.g / (brightness * maxf(base.g, 0.02)),
 		colour.b / (brightness * maxf(base.b, 0.02))), 0.0, 0.0, detail)
 
 ## Which grain a source material takes when nothing asks for one: rock for the Nature Kit's
@@ -298,9 +311,9 @@ static func detail_of(source: StandardMaterial3D) -> int:
 ## region's saturation is below the default -- Mirkwood's leaves are greyer as well as darker.
 static func toned(tone: Color, saturation: float, alpha: float = 1.0) -> Color:
 	var brightness: float = tone.r * 0.2126 + tone.g * 0.7152 + tone.b * 0.0722
-	var kept: float = clampf(saturation / SATURATION, 0.0, 1.25)
+	var kept: float = kept_at(saturation)
 	var muted: Color = Color(brightness, brightness, brightness).lerp(tone, kept)
-	return Color(muted.r / COUNTRY.r, muted.g / COUNTRY.g, muted.b / COUNTRY.b, alpha)
+	return relative(Color(muted.r, muted.g, muted.b, alpha))
 
 ## The tint and saturation a room's overlay asks for.
 ##

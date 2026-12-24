@@ -482,7 +482,7 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
     they go to the command line and step the room grid.
 - **Slots and group:** `#slot` `#unslot` `#quick` `#unquick` `#calls`
 - **Sound, scripts, project:** `#audio` `#script` `#gd` `#createticket`
-- **For the developers:** `#dev` `#collect` `#scouting` `#loadmap` `#savemobs` `#inspect`
+- **For the developers:** `#dev` `#collect` `#scouting` `#loadmap` `#savemobs` `#inspect` `#drive`
 
 ## 15. Limits to remember
 

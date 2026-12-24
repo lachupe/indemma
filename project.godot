@@ -35,7 +35,6 @@ gdscript/warnings/unsafe_cast=2
 gdscript/warnings/unsafe_call_argument=2
 gdscript/warnings/directory_rules={
 "res://bake": 0,
-"res://src/runtime/editor": 0,
 "res://src/runtime/features": 0,
 "res://src/runtime/hud": 0,
 "res://src/runtime/render": 0,

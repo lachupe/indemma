@@ -4,6 +4,7 @@ extends "res://tests/combat_smoke.gd"
 func run() -> void:
 	table_checks()
 	warm_kinds_checks()
+	unborn_dot_checks()
 	await carrier_checks()
 	await level_and_setting_checks()
 	await director_checks_fx()
@@ -52,6 +53,19 @@ func warm_kinds_checks() -> void:
 	check(missing.is_empty(), "every kind a show draws is in the shipped warm-up list (missing: %s)" % [missing])
 	show.free()
 	warmup.free()
+
+func unborn_dot_checks() -> void:
+	var show := FxShow.new()
+	var blended: int = 0
+	for dots: CPUParticles3D in show.emitters():
+		var material := dots.material_override as BaseMaterial3D
+		if material != null and material.blend_mode != BaseMaterial3D.BLEND_MODE_ADD:
+			blended += 1
+			check(material.billboard_mode == BaseMaterial3D.BILLBOARD_PARTICLES and material.billboard_keep_scale,
+				"a show's blended particles keep their scale, so an unborn one is not drawn as a black quad")
+	check(blended >= 2, "a show has blended particles (%d)" % blended)
+	check(not FireView.smoke_material().billboard_keep_scale, "the fires' smoke keeps the scale it grows by")
+	show.free()
 
 func fx_room() -> Dictionary:
 	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])

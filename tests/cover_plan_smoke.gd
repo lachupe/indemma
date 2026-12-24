@@ -3,11 +3,13 @@ extends "res://tests/test_support.gd"
 
 
 const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const WEST: int = 0
 const NORTH: int = 10
 const FOLIAGE_TONE_SPREAD: float = 0.2
 const FOLIAGE_HUED: float = 0.02
+const FOLIAGE_WOOD_SPREAD: float = 0.5
 const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense"]
 
 class TestRoomView extends MapRoomView:
@@ -147,6 +149,28 @@ func run() -> void:
 	check(fallen.all(func(r: Array) -> bool: return float(r[5]) == 0.0), "counted pieces are all near ranks: the same count at every t")
 	var heather: int = plans[Vector2i(0, 1)].filter(func(r: Array) -> bool: return r[0] == "heather").size()
 	check(heather > 10, "heath stands heather tufts (%d)" % heather)
+	var bunches: Dictionary = {}
+	var nettles: int = 0
+	for row: Array in plans[Vector2i(0, 1)]:
+		if row[0] != "nettle":
+			continue
+		nettles += 1
+		var bunch: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
+		check(bunch != null, "a planned nettle belongs to a bunch: %s" % [row])
+		bunches[bunch] = int(bunches.get(bunch, 0)) + 1
+	check(not bunches.is_empty() and nettles * 2 >= bunches.size() * 3 and bunches.values().all(func(n: int) -> bool: return n <= 3),
+		"a nettle bed stands two or three together: %d nettles in %d bunches" % [nettles, bunches.size()])
+
+	var drifts: Dictionary = {}
+	var box: Rect2 = CoverPlan.cell_box(src, Vector2i(0, 1))
+	for row: Array in plans[Vector2i(0, 1)]:
+		if row[0] != "heather":
+			continue
+		var drift: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
+		check(drift != null and box.has_point(row[1]), "a planned heather plant belongs to a drift inside its cell: %s" % [row])
+		drifts[drift] = int(drifts.get(drift, 0)) + 1
+	var widest: int = drifts.values().max()
+	check(widest > 3 and widest <= 7, "heather stands in drifts of up to seven: %d in the widest of %d" % [widest, drifts.size()])
 
 	var meadow: Dictionary = CoverPlan.summary(src, CoverPlan.cell_middle(src, Vector2i(3, 1)))
 	check(float((meadow["w"] as Dictionary).get("meadow", 0.0)) > 0.9, "a meadow's middle reads the meadow from the field's grass: %s" % [meadow["w"]])
@@ -193,12 +217,53 @@ func run() -> void:
 	check_grass(noise)
 	check_meadow(noise)
 	check_wheat(noise)
+	check_water_edge_reeds()
 	check_bushes()
 	check_budget()
 	check_tables_texture()
 	print("Cover plan smoke: %d checks" % checks_run)
 	end_test(0)
 
+
+func check_water_edge_reeds() -> void:
+	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
+	surface.west = -4
+	surface.south = -4
+	surface.east = 3
+	surface.north = 3
+	surface.width = 8
+	surface.height = 8
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	surface.fine = Image.create_empty(surface.width * per, surface.height * per, false, Image.FORMAT_RH)
+	surface.fine.fill(Color(1.0, 0.0, 0.0))
+	BakedFixture.whole_land(surface)
+	surface.loaded = true
+	surface.water_levels = PackedFloat32Array([0.0, 0.0])
+	var runs := PackedInt32Array()
+	for j: int in range(surface.height * per):
+		runs.append_array([j, 0, surface.width * per, 1])
+	surface.water_chunks = {Vector2i.ZERO: runs}
+	var layout := MapLayout.new(MapCatalogue.new())
+	layout.ground = GroundHeight.new()
+	layout.ground.land = GroundLand.of_surface(surface)
+	var looks: Dictionary = CoverSettle.look_table()
+	var settle := CoverSettle.new("cover", layout, {}, surface, [null, Vector2i.ZERO], Vector3i.ZERO, Vector3.ZERO, false, looks, {})
+	var low: float = CoverPlan.height_of("reed", 0.0)
+	var high: float = CoverPlan.height_of("reed", 1.0)
+	var turned: int = 0
+	var outside: Array[float] = []
+	for i: int in range(24):
+		var p := Vector2(i * 0.37 - 4.0, i * 0.23 - 3.0)
+		var made: Array = settle.settle_row(["marsh_blades", p, i * 0.9, CoverPlan.height_of("marsh_blades", 0.5), Color.WHITE, 0.0, 0.0, 1.0])
+		var unit: Array = settle.settle_row(["reed", p, i * 0.9, 1.0, Color.WHITE, 0.0, 0.0, 1.0])
+		if made.is_empty() or unit.is_empty() or str(made[CoverSettle.KIND]) != "reed":
+			continue
+		turned += 1
+		var tall: float = (made[CoverSettle.POSE] as Transform3D).basis.get_scale().y / (unit[CoverSettle.POSE] as Transform3D).basis.get_scale().y
+		if tall < low - 0.001 or tall > high + 0.001:
+			outside.append(tall)
+	check(turned == 24, "marsh grass at the water's edge settles as reeds: %d of 24" % turned)
+	check(outside.is_empty(), "a reed out of marsh grass takes a reed's height (%.2f to %.2f), not the grass's: %s" % [low, high, outside])
 
 func check_placer() -> void:
 	var dial: Dictionary = DistanceDial.numbers()
@@ -1763,7 +1828,7 @@ func foliage_material_ok(mesh: Mesh, entry: Dictionary) -> bool:
 
 func foliage_tones_neutral(arrays: Array) -> bool:
 	for colour: Color in arrays[Mesh.ARRAY_COLOR] as PackedColorArray:
-		if colour.s > FOLIAGE_TONE_SPREAD:
+		if colour.s > FOLIAGE_WOOD_SPREAD:
 			return false
 	return true
 
@@ -1807,7 +1872,7 @@ func foliage_check(mesh: Mesh, label: String, entry: Dictionary, source_box: AAB
 	var arrays: Array = GpuReadback.arrays(mesh, 0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 	check(foliage_attributes_ok(arrays, points.size()), "%s keeps finite aligned vertex attributes" % label)
-	check(foliage_tones_neutral(arrays), "%s carries its hue on the material, its vertices only light and dark" % label)
+	check(foliage_tones_neutral(arrays), "%s keeps its leaf hue on the material, its vertex colours at most half saturated (brown twigs, light and dark)" % label)
 	var woody: bool = not label.trim_suffix(" light") in FOLIAGE_WOODLESS
 	check(foliage_room_wood_brown(mesh, woody), "%s is drawn with brown twigs and stalks in a room" % label)
 	check(arrays[Mesh.ARRAY_INDEX] is PackedInt32Array, "%s keeps its own index buffer" % label)
@@ -1822,14 +1887,13 @@ func foliage_check(mesh: Mesh, label: String, entry: Dictionary, source_box: AAB
 	keys.sort()
 	var expected_count: int = 1 if reduced else 2
 	check(keys.size() == expected_count, "%s keeps its %d LOD levels" % [label, expected_count])
-	var step: float = 2.0 if reduced else 1.0
-	var expected_key: float = source_box.size.y * NatureMeshes.BUSH_LOD_ERROR * step
+	var expected_keys: Array[float] = NatureMeshes.lod_keys(source_box.size.y, expected_count,
+		NatureMeshes.BUSH_PIXELS_FROM_MIDDLE if reduced else NatureMeshes.BUSH_PIXELS)
 	var keys_ok: bool = keys.size() == expected_count
 	var costs: Array[int] = [indices.size()]
 	for i: int in range(keys.size()):
 		var key: float = float(keys[i])
-		keys_ok = keys_ok and absf(key - expected_key) <= maxf(expected_key * 0.01, 0.000001)
-		expected_key *= 3.0
+		keys_ok = keys_ok and i < expected_keys.size() and absf(key - expected_keys[i]) <= maxf(expected_keys[i] * 0.01, 0.000001)
 		var level: PackedInt32Array = lods[keys[i]] as PackedInt32Array
 		check(foliage_triangles_ok(arrays, level), "%s LOD %d keeps valid nondegenerate indices" % [label, i])
 		check(foliage_extent_ok(foliage_bounds(points, level), source_box), "%s LOD %d stays rooted within source extent" % [label, i])
@@ -1852,7 +1916,7 @@ func foliage_check(mesh: Mesh, label: String, entry: Dictionary, source_box: AAB
 	var far_arrays: Array = GpuReadback.arrays(far_mesh, 0)
 	var far_points: PackedVector3Array = far_arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 	check(foliage_attributes_ok(far_arrays, far_points.size()), "%s far copy keeps finite aligned vertex attributes" % label)
-	check(foliage_tones_neutral(far_arrays), "%s far copy carries its hue on the material, its vertices only light and dark" % label)
+	check(foliage_tones_neutral(far_arrays), "%s far copy keeps its leaf hue on the material, its vertex colours at most half saturated (brown twigs, light and dark)" % label)
 	check(foliage_room_wood_brown(far_mesh, woody), "%s far copy is drawn with brown twigs and stalks in a room" % label)
 	check(far_arrays[Mesh.ARRAY_INDEX] is PackedInt32Array, "%s far copy keeps its own index buffer" % label)
 	var far_indices: PackedInt32Array = foliage_indices_of(far_arrays, far_points.size())
@@ -1983,7 +2047,7 @@ func foliage_check_clump(name: String, clump: Mesh, parts: Array, leaves: Dictio
 	if keys.size() != 1:
 		return
 	var key: float = float(keys[0])
-	var expected_key: float = near_box.size.y * NatureMeshes.BUSH_LOD_ERROR * 2.0
+	var expected_key: float = NatureMeshes.lod_keys(near_box.size.y, 1, NatureMeshes.BUSH_PIXELS_FROM_MIDDLE)[0]
 	check(absf(key - expected_key) <= maxf(expected_key * 0.01, 0.000001), "%s keys its far LOD from its height" % label)
 	var coarse: PackedInt32Array = lods[keys[0]] as PackedInt32Array
 	check(foliage_triangles_ok(arrays, coarse), "%s far LOD has valid nondegenerate indices" % label)

@@ -11,6 +11,7 @@ const READ_MS: int = 500
 
 var overlay: MapOverlay
 var store: TileStore
+var land_by_cell: Dictionary = {Vector2i(21, 0): 30.0, Vector2i(21, -1): 30.0}
 
 func _initialize() -> void: call_deferred("run")
 
@@ -28,6 +29,9 @@ func run() -> void:
 	a_first_visit_with_discovery_off_keeps_the_batch()
 	a_first_visit_with_discovery_on_drops_the_batch()
 	a_halt_waits_for_the_room_being_made()
+	a_find_while_the_faces_task_is_out_makes_the_faces_again()
+	a_find_after_the_faces_are_made_leaves_no_stale_face()
+	closing_while_the_faces_task_is_out_waits_for_it()
 	end_test(0)
 
 func corridor(discovery: bool = true, unvisited: String = "") -> MapCatalogue:
@@ -58,7 +62,7 @@ func store_of(map: MapCatalogue) -> TileStore:
 	DirAccess.make_dir_recursive_absolute(folder)
 	for stale: String in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(stale))
-	var rooms: Array = [RoomEmit.entry(map, overlay, "1", RecordingKnowledge.new(), {})]
+	var rooms: Array = [RoomEmit.entry(map, overlay, "1", RecordingKnowledge.new(), {}, {})]
 	var emit: FileAccess = FileAccess.open(folder.path_join("shard_0_000000.emit"), FileAccess.WRITE)
 	emit.store_buffer(var_to_bytes(rooms))
 	emit.close()
@@ -186,7 +190,7 @@ func a_halt_waits_for_the_room_being_made() -> void:
 	var gate := Semaphore.new()
 	var made: Array[int] = [0]
 	var rooms: Array[String] = ["1", "2"]
-	var batch := RoomFill.FactsBatch.new(rooms, func(_id: String) -> RoomWalls:
+	var batch := RoomFill.Batch.new(rooms, func(_id: String) -> RoomWalls:
 		entered.post()
 		gate.wait()
 		made[0] += 1
@@ -202,3 +206,145 @@ func a_halt_waits_for_the_room_being_made() -> void:
 	check_eq(made[0], 1, "a halted batch makes no more rooms")
 	worker.wait_to_finish()
 	releaser.wait_to_finish()
+
+func land_at(x: int, y: int) -> float:
+	return float(land_by_cell.get(Vector2i(x, y), 0.0))
+
+func cliff() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "1", Vector3i(20, 0, 1), "FIELD", {"south": "3"})
+	LayoutOrder.add_room(map, "2", Vector3i(21, 0, 1), "FIELD", {"south": "4"})
+	LayoutOrder.add_room(map, "3", Vector3i(20, -1, 1), "FIELD", {"north": "1"})
+	LayoutOrder.add_room(map, "4", Vector3i(21, -1, 1), "FIELD", {"north": "2"})
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
+	BakedFixture.land(map.layout, land_at)
+	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
+	check_eq(BakedFixture.layout(map, overlay), "", "the cliff's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the cliff's edges and ways are baked")
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit("1")
+	policy.visit("3")
+	return map
+
+func find_on_the_cliff(map: MapCatalogue) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.visit("2")
+	policy.visit("4")
+
+func signature_of(made: Dictionary) -> String:
+	var keys: Array = made.keys()
+	keys.sort()
+	var parts: Array = []
+	for key: Variant in keys:
+		var rows: FaceRows = made[key]
+		parts.append([key, rows.nothing, rows.cliff, rows.lip, rows.looked, rows.arrays, rows.metas])
+	return var_to_str(parts).sha256_text()
+
+func faces_now(map: MapCatalogue) -> Dictionary:
+	var now: Dictionary = {}
+	for id: String in map.room_table.ids():
+		now[id] = RoomFill.faces_of(map, overlay, id, null)
+	return now
+
+func count_of(faces: Dictionary) -> int:
+	var total: int = 0
+	for id: String in faces:
+		total += (faces[id] as Dictionary).size()
+	return total
+
+func faces_out(map: MapCatalogue) -> Array:
+	switch_env(PerformanceSwitches.PREPARE_WORLD, "1")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "0")
+	switch_env(PerformanceSwitches.PREPARE_FACES, "1")
+	var fill: RoomFill = started(map)
+	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
+	while fill.stage != RoomFill.MAKING and Time.get_ticks_msec() < deadline:
+		fill.step(Time.get_ticks_usec() + SLICE_USEC)
+		OS.delay_msec(1)
+	var held: Dictionary = hold_pool()
+	OS.delay_msec(READ_MS)
+	while not fill.faces_begun and Time.get_ticks_msec() < deadline:
+		fill.step(Time.get_ticks_usec() + SLICE_USEC)
+	check(fill.face_batch != null, "the faces task is out while the pool is held")
+	if fill.face_batch == null:
+		release_pool(held)
+		end_test(1)
+	return [fill, held]
+
+func faces_done(fill: RoomFill) -> void:
+	run_out(fill)
+	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
+	switch_env(PerformanceSwitches.PREPARE_FACES, "0")
+
+func the_faces_are_the_fresh_ones(fill: RoomFill, map: MapCatalogue, when: String) -> void:
+	var fresh: Dictionary = faces_now(map)
+	check(fill.faces_made > 0, "%s: faces are made" % when)
+	check_eq(fill.faces_made, count_of(fresh), "%s: as many faces as made with what is known now" % when)
+	for id: String in fresh:
+		check_eq(signature_of(fill.kept_faces.get(id, {})), signature_of(fresh[id]), "%s: room %s has the faces made with what is known now" % [when, id])
+
+func the_cliff_makes_faces(before: Dictionary, after: Dictionary) -> void:
+	var differing: Array[String] = []
+	for id: String in before:
+		if signature_of(before[id]) != signature_of(after[id]):
+			differing.append(id)
+	check(count_of(before) > 0, "the cliff makes faces before the find: %d" % count_of(before))
+	print("faces before the find %d, after %d, rooms whose faces differ: %s" % [count_of(before), count_of(after), differing])
+
+func a_find_while_the_faces_task_is_out_makes_the_faces_again() -> void:
+	var map: MapCatalogue = cliff()
+	var before: Dictionary = faces_now(map)
+	var out: Array = faces_out(map)
+	var fill: RoomFill = out[0]
+	var held: Dictionary = out[1]
+	var began: int = Time.get_ticks_msec()
+	find_on_the_cliff(map)
+	check(Time.get_ticks_msec() - began < STEP_MOST_MS, "a secret found does not wait for the faces task")
+	check(fill.face_batch == null and not fill.faces_begun, "a secret found drops the faces task")
+	release_pool(held)
+	faces_done(fill)
+	check(fill.face_batch == null and fill.faces_begun, "the faces are made again after the find")
+	the_faces_are_the_fresh_ones(fill, map, "a find with the task out")
+	the_cliff_makes_faces(before, faces_now(map))
+
+func a_find_after_the_faces_are_made_leaves_no_stale_face() -> void:
+	var map: MapCatalogue = cliff()
+	var before: Dictionary = faces_now(map)
+	var out: Array = faces_out(map)
+	var fill: RoomFill = out[0]
+	release_pool(out[1])
+	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
+	while fill.face_batch != null and not FanOut.finished(fill.face_batch.group) and Time.get_ticks_msec() < deadline:
+		OS.delay_msec(1)
+	var taken: Array = fill.face_batch.made.duplicate() if fill.face_batch != null else []
+	var old: Dictionary = {}
+	for made: Dictionary in taken:
+		for rows: FaceRows in made.values():
+			old[rows.get_instance_id()] = true
+	check(not old.is_empty(), "the faces are made and not yet taken: %d" % old.size())
+	find_on_the_cliff(map)
+	check(fill.face_batch == null and not fill.faces_begun, "a secret found drops the faces already made and not taken")
+	faces_done(fill)
+	var stale: int = 0
+	for id: String in fill.kept_faces:
+		for rows: FaceRows in (fill.kept_faces[id] as Dictionary).values():
+			stale += 1 if old.has(rows.get_instance_id()) else 0
+	check_eq(stale, 0, "no face made before the find is kept")
+	the_faces_are_the_fresh_ones(fill, map, "a find after the faces are made")
+	the_cliff_makes_faces(before, faces_now(map))
+
+func closing_while_the_faces_task_is_out_waits_for_it() -> void:
+	var out: Array = faces_out(cliff())
+	var fill: RoomFill = out[0]
+	var held: Dictionary = out[1]
+	var releaser: Thread = Workers.thread(func() -> void:
+		OS.delay_msec(100)
+		release_pool(held))
+	fill.end_batches()
+	check(fill.face_batch == null and fill.dropped_groups.is_empty(), "closing keeps no faces task")
+	releaser.wait_to_finish()
+	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
+	switch_env(PerformanceSwitches.PREPARE_FACES, "0")

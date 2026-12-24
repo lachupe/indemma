@@ -104,6 +104,14 @@ def client_spaces(map_path, given, rooms, found_path=FOUND_PATH, allow_stale=Fal
     return spaces_of(answer, rooms, source)
 
 
+def ground_of(entry, rooms):
+    """The ground room of a space of the answer: the room whose ground its footprint shares, the first non-front Portal a hand stood on its
+    room (`stands` "room") that is a room of the map, in the answer's order; "" where there is none. The one reader of the answer's
+    Portals for it."""
+    return next((str(p.get("room", "")) for p in entry.get("portals") or ()
+                 if not p.get("front") and p.get("stands") == "room" and str(p.get("room", "")) in rooms), "")
+
+
 def spaces_of(answer, rooms, source=None):
     """(spaces, positions, rects) of an answer in the shape `found bake-input` writes (client_spaces()). The realised
     miniature rooms (held by a space, drawn in the world frame as rectangles of it: `realised`, an answer made after
@@ -133,8 +141,7 @@ def spaces_of(answer, rooms, source=None):
                                                 "front_at": next((tuple(float(c) for c in p["at"][:2]) for p in v.get("portals") or ()
                                                                   if p.get("front") and len(p.get("at") or ()) >= 2), None)},
                                                **({"relief_at": tuple(float(c) for c in v["relief_at"][:2])} if v.get("relief_at") else {}),
-                                               **{"ground_room": str(p.get("room", "")) for p in v.get("portals") or ()
-                                                  if not p.get("front") and p.get("stands") == "room"})
+                                               **({"ground_room": ground_of(v, rooms)} if ground_of(v, rooms) else {}))
                                   for k, v in (answer.get("spaces") or {}).items() if isinstance(v, dict)}
     found = answer.get("spaces", {})
     placed = answer.get("positions", {})
@@ -163,8 +170,7 @@ def spaces_of(answer, rooms, source=None):
                     "cells": [(int(c[0]), int(c[1])) for c in p.get("cells", []) if int(c[2]) == 0]}
                    for p in entry.get("portals", []) if str(p.get("room", "")) in rooms]
         front = next((p for p in entry.get("portals", []) if p.get("front")), None)
-        ground_room = next((str(p.get("room", "")) for p in entry.get("portals", [])
-                            if not p.get("front") and p.get("stands") == "room" and str(p.get("room", "")) in rooms), "")
+        ground_room = ground_of(entry, rooms)
         spaces[space_id] = {"front": str(entry.get("front", "")).split(" ")[0], "rule": str(entry.get("rule", "")),
                             "rooms": {str(r) for r in entry.get("rooms", []) if str(r) in rooms},
                             "footprint": [(int(c[0]), int(c[1])) for c in entry.get("footprint", []) if int(c[2]) == 0],

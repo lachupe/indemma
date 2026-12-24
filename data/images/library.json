@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1860,
+ "count": 1867,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -27413,6 +27413,42 @@
    ]
   },
   {
+   "id": "player-bodies-1224/hobbit-warrior-male-2-tripo",
+   "file": "hobbit-warrior-male-2-tripo.jpg",
+   "sha256": "b324be59b48fda26487f9243bc6967bab7b40ae9ea478863b638d4dcba79aaf9",
+   "made": "2026-12-24",
+   "provider": "indemma",
+   "model": "",
+   "how": "render",
+   "prompt": "",
+   "settings": {
+    "of": "tripo-studio/player-bodies/pb20"
+   },
+   "from": [],
+   "subject": "smiling young hobbit man with short curly auburn hair, blue-grey eyes and rosy cheeks, green cloak, leather shoulder pieces, waistcoat, rolled brown breeches, barefoot",
+   "verdict": "",
+   "notes": [],
+   "used_by": []
+  },
+  {
+   "id": "player-bodies-1224/man-mage-female-tripo",
+   "file": "man-mage-female-tripo.jpg",
+   "sha256": "cc66c6541ca75eabf80a1aef56ec2d0ac8b6f828515864638a96f21a63b9a945",
+   "made": "2026-12-24",
+   "provider": "indemma",
+   "model": "",
+   "how": "render",
+   "prompt": "",
+   "settings": {
+    "of": "tripo-studio/player-bodies/pb04"
+   },
+   "from": [],
+   "subject": "stern middle-aged woman with dark hair tied up in a bun, grey eyes, grey-blue layered robe with a brooch and shawl, wrapped forearms, boots",
+   "verdict": "",
+   "notes": [],
+   "used_by": []
+  },
+  {
    "id": "players/tpose-history/pb01-man-thief-male-02-v1",
    "file": "pb01-man-thief-male-02-v1.png",
    "sha256": "1f56bb8c0875b423a6a209232aa4cf7afa1b8e54c010b3d1ccfef8a2cd1df4fb",
@@ -34571,6 +34607,122 @@
    ],
    "kept_at": [
     "mume3d-image-prompts/docs/image-batches/urgent-inbox/019-column-stump-ruin.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap",
+   "file": "deadfall-heap.png",
+   "sha256": "ab5ec346df02f3b606dedce5f2ba8e10cbe1c624be81c2b5535ab86ca87051cc",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "One heap of deadfall from an old northern forest, about four metres across and one metre high: broken grey branches, two thin fallen trunks lying across each other, bark peeling, a little moss and brown leaf litter caught between them. Close to reality, muted and worn natural colours, no fantasy glow. The whole heap seen from a low three-quarter front view, standing alone and complete inside the picture with free space on all sides, plain light grey background, soft even light, no ground, no people, no text.",
+   "settings": {
+    "size": "2048x2048",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "08743bea-cb74-48df-8907-4aa594eb5e46",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/picture.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-back",
+   "file": "deadfall-heap-back.png",
+   "sha256": "adfae27594b7a907daa56941e0b11d358de7da85954d6c9d009209c5f32d397f",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/back.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-front",
+   "file": "deadfall-heap-front.png",
+   "sha256": "e34eaf1f65e1784cdec1c127d000b709cc6423ed3b9ef58823a206471188d615",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/front.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-left",
+   "file": "deadfall-heap-left.png",
+   "sha256": "344dad7b26ff16a59872e36507a90006341537880df51ff3d580d8772fa3fd12",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/left.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-right",
+   "file": "deadfall-heap-right.png",
+   "sha256": "b8ec94ca8c921f7199e6d9c0776e68689f179083f2f87d394114c46487f4fd36",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/right.png"
    ]
   },
   {

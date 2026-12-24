@@ -131,13 +131,15 @@
 #reaction blow.hit.natural sound=fight.hit.beast
 #reaction blow.hit.natural.butt sound=fight.hit.crush
 #reaction blow.hit.natural.charge sound=fight.hit.crush
-#reaction blow.hit.natural.kick sound=fight.hit.crush
+#reaction blow.hit.natural.kick sound=fight.kick
 #reaction blow.hit.natural.trample sound=fight.hit.crush
 #reaction blow.hit.pierce sound=fight.hit.pierce
 #reaction blow.hit.slash sound=fight.hit.slash
 #reaction blow.hit.stab sound=fight.hit.pierce
 #reaction blow.hit.whip sound=fight.hit.crush
 #reaction blow.land.missile sound=fight.arrow.land
+#reaction blow.land.missile.mail sound=fight.arrow.mail
+#reaction blow.miss.missile sound=fight.arrow.miss
 #reaction blow.parry sound=fight.parry
 #reaction blow.parry.block sound=fight.block
 #reaction blow.swing sound=fight.swing
@@ -194,6 +196,14 @@
 #reaction mob.notice.orc sound=mob.orc.notice
 #reaction mob.notice.troll sound=mob.troll.notice
 #reaction mob.notice.undead sound=mob.undead.notice
+#reaction mob.special.howl sound=mob.special.howl
+#reaction mob.special.howl_far sound=mob.special.howl_far
+#reaction mob.special.roar sound=mob.special.roar
+#reaction mob.special.shriek sound=mob.special.shriek
+#reaction mob.special.tail sound=mob.special.tail
+#reaction mob.special.web sound=mob.special.web
+#reaction mob.special.whip sound=mob.special.whip
+#reaction mob.special.wind sound=mob.special.wind
 
 # Skills (sound only).
 #reaction skill.backstab sound=skill.backstab
@@ -255,6 +265,8 @@
 #reaction spell.received sound=spell.land.received
 
 # Steps (sound only).
+#reaction step.climb sound=step.climb
+#reaction step.dismount sound=step.dismount
 #reaction step.foot sound=step.foot
 #reaction step.foot.grass sound=step.foot.grass
 #reaction step.foot.gravel sound=step.foot.gravel
@@ -264,6 +276,8 @@
 #reaction step.foot.wood sound=step.foot.wood
 #reaction step.hoof sound=step.hoof
 #reaction step.hoof.wade sound=step.wade
+#reaction step.mount sound=step.mount
+#reaction step.splash sound=step.splash
 #reaction step.swim sound=step.swim
 
 # Things you handle (sound only).
