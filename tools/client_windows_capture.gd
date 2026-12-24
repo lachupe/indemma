@@ -50,7 +50,7 @@ func run() -> void:
 		return
 	enter_the_game()
 	var only: String = HeadlessWorld.argument("only", "")
-	for each: Callable in [place_buttons, event_rules, timers, setup_page, overridden_aliases, starter_choice]:
+	for each: Callable in [place_buttons, event_rules, timers, setup_page, overridden_aliases, starter_choice, key_columns]:
 		if only.is_empty() or only == String(each.get_method()):
 			await each.call()
 	for line: String in missing:
@@ -178,6 +178,18 @@ func starter_choice() -> void:
 	need(screen.creation.is_visible_in_tree() and screen.template_class.is_visible_in_tree(), "the new profile's form offers a starter")
 	screen.queue_free()
 	app.hud.gate.set_in_game(true)
+
+func key_columns() -> void:
+	var before: Vector2i = root.size
+	root.size = Vector2i(1280, 720)
+	app.commands.open_dialog()
+	var page: KeysDialog = app.commands.dialog
+	for tab: String in ["bindings", "aliases", "actions"]:
+		page.show_tab(tab)
+		await take("key-columns-" + tab)
+	need(page.is_visible_in_tree(), "Client Settings is open")
+	app.main_menu.settings.visible = false
+	root.size = before
 
 func take(name: String, frames: int = 30) -> void:
 	for _frame: int in range(frames):
