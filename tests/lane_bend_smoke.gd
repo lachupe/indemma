@@ -22,19 +22,19 @@ func run() -> void:
 		var view := LaneRoom.new(map)
 		meets(map, view, 1, bend, profile.x, "north, " + said)
 		meets(map, view, 3, -bend, profile.z, "south, " + said)
-		var middle := free(view, 0.0)
+		var middle := gap_at(view, 0.0)
 		check(is_zero_approx((middle.x + middle.y) * 0.5) and is_equal_approx(middle.y - middle.x, profile.y), "%s: the lane's middle stays: %s" % [said, middle])
 		view.free()
 	end_test()
 
 func meets(map: MapCatalogue, view: MapRoomView, side: int, at: float, width: float, said: String) -> void:
-	var gap := free(view, Grid.SIZE * (-0.5 if side == 1 else 0.5))
+	var gap := gap_at(view, Grid.SIZE * (-0.5 if side == 1 else 0.5))
 	check(is_equal_approx((gap.x + gap.y) * 0.5, at), "%s: the kerbs stand on both sides of the opening at %.2f: %s" % [said, at, gap])
 	check(is_equal_approx(gap.y - gap.x, width), "%s: the lane keeps its width at its end: %s" % [said, gap])
 	var opening := RoomAttach.way_opening(map, LANE, side, HouseKitCrown.street_widths(LANE))
 	check(opening.y > 0.0 and is_equal_approx(opening.x, at), "%s: the lane is open where its way is: %s" % [said, opening])
 
-func free(view: MapRoomView, along: float) -> Vector2:
+func gap_at(view: MapRoomView, along: float) -> Vector2:
 	var west := StreetDressing.section(view, Vector3(-Grid.SIZE * 0.5, 0.0, along), Vector3.RIGHT, true)
 	var east := StreetDressing.section(view, Vector3(Grid.SIZE * 0.5, 0.0, along), Vector3.LEFT, true)
 	return Vector2(west[5].x, east[5].x)
