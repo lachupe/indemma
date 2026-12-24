@@ -174,3 +174,7 @@ User confirmed Vegetation Models Code Migration (5d807855-35d8-466d-b2ab-9113382
 ## Note 2026-12-22
 
 2026-12-22: next small-plant job after FIX.1395: the light set's bushes and hedges draw lime with large flat facets beside near-black trees on Mobile (laptop picture, room 117063, <storage>/topics/aa706/laptop-mobile/bree-day-10-off.png, from Graphics). Cause not traced.
+
+## Note 2026-12-24
+
+User, 2026-12-24, on the before/after game pictures of the new heather, nettles and reeds (rooms 5698, 5804, 4298, with the FIX.1554 colours): 'Yes, all good'. Flowers and clover were not visible in the pictures and are not covered by this.
