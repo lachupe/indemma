@@ -865,3 +865,4 @@ figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
 body_fade_steps_smoke fast
+house_floor_map_smoke map

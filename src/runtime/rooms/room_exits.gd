@@ -406,7 +406,8 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	if not hang_lid(view, hatch, door_lid, direction, center, opening) and WayMouth.stand_in_lid(anchor):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
-		var leaf := view.box(hatch, Vector3.ZERO, lid_size("", opening), lid_material(view, catalogue, door_lid, direction, seamless, not found_lid.is_empty()))
+		var stony: Material = stone_lid(view, catalogue, door_lid, direction, seamless, not found_lid.is_empty())
+		var leaf: MeshInstance3D = PlankLid.leaf(view, hatch, opening) if stony == null else view.box(hatch, Vector3.ZERO, lid_size("", opening), stony)
 		leaf.name = "DoorLeaf"
 		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
@@ -451,9 +452,9 @@ static func hang_when_found(view: MapRoomView, catalogue: MapCatalogue, hatch: N
 	watcher.lid = lid
 	hatch.add_child(watcher)
 
-static func lid_material(view: MapRoomView, catalogue: MapCatalogue, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
+static func stone_lid(view: MapRoomView, catalogue: MapCatalogue, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
 	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction)))
-	return view.stone[0] if lid_of_stone(lid, found, seamless) else view.make_material(Color("514334"))
+	return view.stone[0] if lid_of_stone(lid, found, seamless) else null
 
 static func lid_of_stone(lid: Dictionary, found: bool, seamless: bool) -> bool:
 	return seamless or str(WayLid.state_look(lid, found).get("material", "")) in STONE_LIDS

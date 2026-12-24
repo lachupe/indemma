@@ -221,6 +221,9 @@ func run() -> void:
 		check(str(made["found_leaf"]) == str(row[0]) and str(made["found_leaf"]) in DoorLook.FOUND_LEAVES, "found_leaf %s (got %s)" % [row[0], made["found_leaf"]])
 	check(str(DoorLook.of(facts({"named": "", "secret": true}, {"side_kind": "rock", "kit": cave}))["found_material"]) == "rock",
 		"a found secret in natural rock is of that rock, never a built frame")
+	for rock: bool in [false, true]:
+		var lid: Dictionary = DoorLook.of({"door": {"family": "", "called": "", "secret": true}, "vertical": "down", "in_rock": rock})
+		check(str(lid["leaf"]) == "trapdoor" and (str(lid["found_leaf"]) == "rock") == rock, "a hidden lid is of the rock only in a floor of rock (%s)" % [lid])
 	check(str(look["found_leaf"]).is_empty(), "a door not secret has no found leaf")
 	for heap_name: String in ["rocks", "looserocks", "rockpile"]:
 		var bank: Dictionary = DoorLook.of(facts({"named": heap_name, "names": [heap_name, ""], "family": "rock", "look": "rock", "secret": true, "cover": "rocks"}))

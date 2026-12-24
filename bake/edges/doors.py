@@ -744,10 +744,17 @@ class Doors:
         door = {"flags": list(entry.get("door_flags", ())), "names": [door_name(step, edge["a"], edge["dir_a"]), door_name(step, edge["b"], edge["dir_b"])],
                 "called": name, "family": "", "look": "", "secret": p.secret_door(entry), "cover": ""}
         door["family"] = door_look.vertical_family(name, door["names"])
-        for part, value in door_look.of({"door": door, "vertical": direction}).items():
+        for part, value in door_look.of({"door": door, "vertical": direction, "in_rock": self.floor_of_rock(edge)}).items():
             door.setdefault(part, value)
         door.pop("named", None)
         return door
+
+    def floor_of_rock(self, edge):
+        upper = str(edge["a"] if edge["dir_a"] == "down" else edge["b"])
+        if self.step.sky.sky(upper) != "underground":
+            return False
+        look = self.step.resolve(upper)
+        return look.get("masonry", "") == "natural" and not look.get("hewn", False)
 
     def of_room(self, rid):
         found = {}
