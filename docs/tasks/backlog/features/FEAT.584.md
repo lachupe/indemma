@@ -99,3 +99,7 @@ feat/sound-mob-arrow-1223 @ 2a4e1e1af6, handed over, no bake. Done: mob notice a
 ## Landed in part, 2026-12-23
 
 The triggers of 2a4e1e1af6 are on main. Reopened: the work named under 'Left' above is still to do.
+
+## Note 2026-12-24
+
+2026-12-24: arrow strikes and stable landed. Open: an arrow on mail (the model's takes had too little impact), a missed arrow in earth or wood, sneak's start, a kick's own thud.
