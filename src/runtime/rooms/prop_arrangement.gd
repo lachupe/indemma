@@ -15,6 +15,9 @@ const SAME_SUBJECT: String = PLACE_ALONE + "|^(?:and )?(?:\\w+ly )?(?:\\w+ing|" 
 const WHERE: String = "^(?:where|(?:in|on|at|around|along) which)\\b"
 const CLAUSE_EDGE: String = " ,;:!?()-"
 
+const WORD_EDGE: String = CLAUSE_EDGE + ".'\""
+const EACH_WORDS: Array[String] = ["each", "every"]
+
 static var _number_rx: Dictionary[String, RegEx] = _number_regexes()
 
 static func kind_rules() -> Array[RegEx]:
@@ -47,10 +50,20 @@ static func clauses(sentence: String, at: int) -> Array[String]:
 		last += 1
 	return [parts[own], ", ".join(parts.slice(first, last))]
 
-static func place_of(said: String) -> Dictionary:
+static func _names_walls(said: String) -> bool:
+	if WordLists.rx("prop_arrangement.SIDE_WORDS").search(said) != null:
+		return false
+	var words: PackedStringArray = said.to_lower().replace("-", " ").split(" ", false)
+	for index: int in range(words.size()):
+		var word: String = words[index].lstrip(WORD_EDGE).rstrip(WORD_EDGE)
+		if word == "walls" or (word == "wall" and index > 0 and words[index - 1].lstrip(WORD_EDGE).rstrip(WORD_EDGE) in EACH_WORDS):
+			return true
+	return false
+
+static func place_of(said: String, stored: bool = false) -> Dictionary:
 	var kinds: Array[RegEx] = kind_rules()
 	for index: int in range(kinds.size()):
-		if kinds[index].search(said) != null:
+		if kinds[index].search(said) != null or (stored and KINDS[index] == "walls" and _names_walls(said)):
 			var side: RegExMatch = WordLists.rx("prop_arrangement.SIDE_WORDS").search(said) if KINDS[index] == "flank" else null
 			return {"kind": KINDS[index], "toward": side.get_string(1) if side != null else ""}
 	return {"kind": "", "toward": ""}
