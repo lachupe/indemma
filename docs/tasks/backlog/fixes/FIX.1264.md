@@ -89,3 +89,9 @@ Fixed on main by a4463354da: a click asked for the big window beside the small c
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 128622edb3f87a4529ffeada2b119900)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): No examine window is visible in 117610-player or 117610-overview: they show only the inn room with the player and mobs (Storyteller, Clint, Barliman Butterbur, Mountain mules, Pack horse, Nob the Hobbit, Pony, Mercenary), and the request picture shows the same room with no examine window either. The result of clicking a mob (whether one or two examine windows open, and whether the big window distorts the right-side text vertically) is not shown, so the fix cannot be judged.
+Missing view: room 117610, player eye height, the examine window state after clicking a mob: the examine window(s) open, including the big window's right-side text, with the UI visible
+Capture plan: ad80d857012d0d8f23119ab3b820f84db4bf19cd4b570bbb577d0686fc632890

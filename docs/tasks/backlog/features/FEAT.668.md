@@ -81,3 +81,9 @@ Reopened 2026-12-22: request camera in request 87b56c54177ea871accdbee7e639eb40 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 87b56c54177ea871accdbee7e639eb40)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): No context menu is visible in 117080-player or 117080-overview: 117080-player shows the room with the player and labelled mobs (Nob the Hobbit, Clint, Barliman Butterbur, Pack horse, Mountain mules) but no opened menu, and the request picture shows the room with Woden and Barliman but no menu either. The group action on player and mob context menus is not shown.
+Missing view: room 117080, player eye height, the context menu opened on a player and on a mob with the Group action item visible
+Capture plan: 892e39d68ac6ecb609f63b3591f7370cee58b6b460ebaace99f18f01c92abb9d

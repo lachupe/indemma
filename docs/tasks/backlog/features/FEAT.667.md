@@ -81,3 +81,9 @@ Reopened 2026-12-22: request camera in request 5ed7e355e9b587c0220cab2af31089e7 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 5ed7e355e9b587c0220cab2af31089e7)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): No global reader is visible in 117088-player or 117088-overview: both show only the building exterior/town from outside with no reader panel, and the request picture shows only the night cobblestone street with no reader. The full-viewport-height reader, its top/bottom margins and the auto-loaded default entry are not shown.
+Missing view: room 117088, player eye height, with the global reader panel open on screen: full viewport height, sane top and bottom margins, default entry loaded on open
+Capture plan: cb78a9c9fc6a9e4b83ea267e2ed993ab4556d37e7fc7add43f01338c3418b069
