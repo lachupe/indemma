@@ -1450,6 +1450,7 @@ static func triple(from: Dictionary, key: String) -> Vector3:
 const CLOTH_COLOURS: Array[Color] = [Color(0.28, 0.15, 0.12), Color(0.34, 0.27, 0.15), Color(0.19, 0.24, 0.17), Color(0.17, 0.20, 0.26)]
 
 const WEB_COLOUR := Color(0.62, 0.62, 0.60)
+const WEB_ALPHA := 0.85
 
 const HIDE_COLOUR := Color(0.30, 0.22, 0.15)
 
@@ -1499,14 +1500,16 @@ static var _web: StandardMaterial3D
 static func web_material() -> StandardMaterial3D:
 	if _web == null:
 		_web = StandardMaterial3D.new()
-		_web.albedo_color = web_colour()
 		_web.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_web.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_web.roughness = 1.0
+		dress_web()
 	return _web
 
-static func web_colour() -> Color:
-	return SpiderComfort.MIST_COLOUR if SpiderComfort.ladybirds else Color(WEB_COLOUR, 0.3)
+static func dress_web() -> void:
+	var web: StandardMaterial3D = web_material()
+	web.albedo_color = SpiderComfort.MIST_COLOUR if SpiderComfort.ladybirds else Color(WEB_COLOUR, WEB_ALPHA)
+	web.albedo_texture = null if SpiderComfort.ladybirds else WayLooks.web_strands()
 
 static func woven_source() -> StandardMaterial3D:
 	if _woven != null:

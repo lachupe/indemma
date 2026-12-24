@@ -375,7 +375,7 @@ func set_spiders_as_ladybirds(on: bool) -> void:
 
 static func switch_spiders(on: bool, tree: SceneTree, occupants: RoomOccupants) -> void:
 	SpiderComfort.ladybirds = on
-	WayObject.web_material().albedo_color = WayObject.web_colour()
+	WayObject.dress_web()
 	if tree != null:
 		for node: Node in tree.get_nodes_in_group(SpiderComfort.GROUP):
 			if node is MultiMeshInstance3D:

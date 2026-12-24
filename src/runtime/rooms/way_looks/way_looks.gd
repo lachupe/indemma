@@ -477,6 +477,54 @@ static func cloth_wall_faces(view: MapRoomView, side: int, kit_family: String, o
 		return Vector2(opening_depth * 0.5, opening_depth * 0.5)
 	return Vector2(0.1, 0.1)
 
+const WEB_PIXELS := 512
+const WEB_SPOKES := 13
+const WEB_RINGS := 8
+static var _strands: ImageTexture
+
+static func web_strands() -> ImageTexture:
+	if _strands == null:
+		var image: Image = web_strands_image()
+		image.generate_mipmaps()
+		_strands = ImageTexture.create_from_image(image)
+	return _strands
+
+static func web_strands_image() -> Image:
+	var image := Image.create(WEB_PIXELS, WEB_PIXELS, false, Image.FORMAT_RGBA8)
+	image.fill(Color(1.0, 1.0, 1.0, 0.0))
+	var hub := Vector2(WEB_PIXELS, WEB_PIXELS) * Vector2(0.46, 0.42)
+	var ends: Array[Vector2] = []
+	for i: int in range(WEB_SPOKES):
+		var way := Vector2.from_angle(TAU * i / WEB_SPOKES + 0.17 * sin(i * 1.7))
+		var across: float = ((WEB_PIXELS - 1 if way.x > 0.0 else 0) - hub.x) / way.x if way.x != 0.0 else INF
+		var down: float = ((WEB_PIXELS - 1 if way.y > 0.0 else 0) - hub.y) / way.y if way.y != 0.0 else INF
+		ends.append(hub + way * minf(across, down))
+		spin_thread(image, hub, ends[i], 1.8)
+	for ring: int in range(1, WEB_RINGS + 1):
+		var reach: float = float(ring) / (WEB_RINGS + 0.5)
+		for i: int in range(WEB_SPOKES):
+			var from: Vector2 = hub.lerp(ends[i], reach + 0.02 * sin(i * 2.3 + ring))
+			var next: int = (i + 1) % WEB_SPOKES
+			var to: Vector2 = hub.lerp(ends[next], reach + 0.02 * sin(next * 2.3 + ring))
+			var sag: Vector2 = (from + to) * 0.5
+			sag = sag.lerp(hub, 0.08)
+			spin_thread(image, from, sag, 1.3)
+			spin_thread(image, sag, to, 1.3)
+	return image
+
+static func spin_thread(image: Image, from: Vector2, to: Vector2, radius: float) -> void:
+	var steps: int = maxi(ceili(from.distance_to(to)), 1)
+	var reach: int = ceili(radius)
+	for step: int in range(steps + 1):
+		var at: Vector2 = from.lerp(to, float(step) / steps)
+		for y: int in range(floori(at.y) - reach, ceili(at.y) + reach + 1):
+			for x: int in range(floori(at.x) - reach, ceili(at.x) + reach + 1):
+				if x < 0 or y < 0 or x >= image.get_width() or y >= image.get_height():
+					continue
+				var cover: float = clampf(radius + 0.5 - at.distance_to(Vector2(x, y)), 0.0, 1.0)
+				if cover > image.get_pixel(x, y).a:
+					image.set_pixel(x, y, Color(1.0, 1.0, 1.0, cover))
+
 static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
 		make: String = "folded", carved: Dictionary = {}, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> void:
 	var near_faces: Vector2 = cloth_wall_faces(view, side, kit_family, opening_depth, catalogue)
