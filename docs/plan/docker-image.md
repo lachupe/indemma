@@ -119,7 +119,7 @@ snapshot date), `tools/in_image.sh`, `machine.conf` keys `IMAGE` (digest) and `I
    (`storage/bake-store/indemma-landing/pieces.sqlite`, 11 GB) into `storage/docker-plan-1224/fixture/`, and note the commit.
    The kept run's own `5/out` is the host result (H) for free. Code: a detached scratch worktree at that run's commit on
    both machines (the rented one has `main` checkouts; fetch the SHA). Workers do not bake: this one-step run needs the
-   coordinator's explicit scope (AGENTS.md, ADR 0515).
+   coordinator's explicit scope (ADR 0515).
 3. Arch, in the image: run step 5 alone on copies (`MUME_BAKE_STORE` pointing at the store copy; kept tiles off, so nothing is
    read back from host-made tiles: `MUME_BAKE_CALL_CACHE=off` / `step_folders try ... --cold` [exact switch unverified]) -> A1.
 4. Rented, in the image via `proot` of the exported root (or a new instance from the image, decision D4): the same fixture,
