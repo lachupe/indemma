@@ -30,6 +30,9 @@ func _initialize() -> void:
 			failures.append("%s does not load as a Texture2DArray" % path)
 			continue
 		var first: Image = array.get_layer_data(0)
+		if first == null:
+			failures.append("%s: layer 0 has no image (%d layers)" % [path, array.get_layers()])
+			continue
 		var wanted: int = int(log(float(first.get_width())) / log(2.0) + 0.5)
 		print("land_pack_check: %s layers %d size %dx%d mips %d (full chain %d) format %d" % [path, array.get_layers(), first.get_width(), first.get_height(), first.get_mipmap_count(), wanted, first.get_format()])
 		if array.get_layers() != LAYERS:
