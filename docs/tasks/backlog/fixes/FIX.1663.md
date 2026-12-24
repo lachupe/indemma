@@ -62,3 +62,7 @@ Decided 2026-12-24 by the Bugfixing session from the rooms' words: hand move A00
 ## Note 2026-12-24
 
 Parked 2026-12-24. No mechanism keeps a hand height for a storey room or a fixed bridge deck: bake/land/hand.py hand_floors() (224-228) refuses them, seat_storeys() (story.py:1019) overwrites the floor with the lowest room above minus 4.6, and the surface is made (world_bake.py:403) before any write-back. Wanted floors: 12833 about 1.7, banks 12832 and 12834 between 0.988 and 1.7, stairs up to 12636 (4.577) and 12638 (3.610). The way in: a stated floor owned by story.py, skipped by seat_storeys(), written to fixed and the rooms row before the surface, planes/tile_documents.py:240 traced first, tested through story_finish(). Worth building when a second place needs a height for a storey room. Also seen: 21924 (fixed 11.344, rooms row 13.943, the row is the walkable one). The tried general rule (54a0c5581d) was wrong and its branch is deleted. Evidence: <storage>/topics/bugfixing-1223/b6-1663-findings.md, review-1663.md.
+
+## Note 2026-12-24
+
+2026-12-24: FIX.1454 (rope bridge 21924, rooms 106065 and 109014) needs the same mechanism: a storey room's seated or hand-set floor written into `fixed` and its plate. Build it once, for both.
