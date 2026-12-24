@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "44 in the room, 12 leave: all 32 left have a figure; a look with nothing changed moves nobody; the count of the undrawn shows and goes"}
+topic_plan: "docs/plan/combat-track.md"
+fast_check: "crowd_smoke"
+deep_check: "fight_wells, room_chars, creature_entrances, riding, group_figures, occupant_spots smokes"
 ---
 
 # FIX.1640 — Figures past the 36th stay invisible after others leave; a look makes the crowd forget its places
