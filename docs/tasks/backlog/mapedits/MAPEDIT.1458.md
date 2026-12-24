@@ -15,8 +15,8 @@ deep_check: "visual capture of room 120512 after bake"
 landed: "95d3cceb36e1 2026-12-20"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_props_bake.py"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "95d3cceb36e1 2026-12-20", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+asked_user: "2026-12-24 95d3cceb36e1 fad2001cfdc373e6 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1458 — Please, get rid of this horse. And check where the cones come from. Why so many, why exactly the sam
