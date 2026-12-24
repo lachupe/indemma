@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-24 — Rain, snow, lightning, lost rooms and the newest creatures no longer stop the game when they are first drawn.
+
+## 2026-12-24 — Rock floors in caves, tunnels and mountains draw several times faster and start sooner.
+
+## 2026-12-24 — Rivers, lakes and water in rooms draw two to five times faster on weak graphics chips: their waves come from one prepared picture instead of being worked out for every pixel.
+
+## 2026-12-24 — The water and sea-bottom floors are warmed up before play, so no shader compiles when you first walk into the water.
+
+## 2026-12-24 — The first start prepares the water floors in less time and memory.
+
+## 2026-12-24 — Rock floors draw up to four times faster on weak graphics chips: their stone grain comes from one prepared noise tile instead of 55 noise calculations per pixel.
+
 ## 2026-12-24 — Arrows strike with four different sounds, and the stable has more life in it.
 
 ## 2026-12-24 — Recorded sounds for iron gates, portcullises, stables, frogs, owls, wolves, trolls, bears and the undead, and an arrow you hear fly in and strike.
@@ -285,15 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — The seer's lodging in Bree is a whole house with its gable to Mason Road.
 
 ## 2026-12-23 — Fornost's savoury tavern, house of merchants and herb shop are whole houses.
-
-## 2026-12-23 — Seven houses of Tharbad are whole stone houses of two storeys.
-
-## 2026-12-23 — Roofs no longer stand up through the rooms above them in Rivendell, Angmar and the camp stable.
-
-## 2026-12-23 — Secret doors behind plain walls, curtains, boulders or a hearth are no longer drawn openly before they are found.
-
-## 2026-12-23 — Three more secret doors in the Ancient Broken Road ruins and Southern Mirkwood are no longer drawn openly before they are found.
-
-## 2026-12-23 — More secret doors that no room text mentions, such as loose stones, mossy bricks and silo walls, are no longer drawn openly before they are found.
-
-## 2026-12-23 — Three small elven houses in Harlond and Rivendell no longer push their roof into the room beside them.

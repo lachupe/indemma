@@ -648,8 +648,8 @@ func process_frame_work(delta: float) -> void:
 	warm_step(delta)
 
 const WARM_AT := Vector3(0.0, -3000.0, 0.0)
-const WARM_FIRST: Array[String] = ["terrain.gdshader", "palette.gdshader", "palette_fade.gdshader",
-	"palette_both.gdshader", "palette_canopy.gdshader", "water_surface.gdshader", "water_surface_ssr.gdshader",
+const WARM_FIRST: Array[String] = ["terrain_land.gdshader", "terrain_water.gdshader", "terrain_bottom.gdshader",
+	"palette.gdshader", "palette_fade.gdshader", "palette_both.gdshader", "palette_canopy.gdshader", "water_surface.gdshader", "water_surface_ssr.gdshader",
 	"water_reach.gdshader", "water_reach_ssr.gdshader"]
 static var _warmed: bool = false
 var _warm_view: SubViewport = null

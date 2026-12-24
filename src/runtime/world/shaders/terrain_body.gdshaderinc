@@ -1,7 +1,5 @@
-// terrain_land.gdshader defines LAND_FLOOR: a floor of land (terrain_type 0 to 3,
-// RoomFloor.lay()), which compiles none of a river's or a room of shallows' own water -- what the grounds
-// round it blend in (a marsh across a side) it keeps. On the laptop's Intel GPU the whole shader is 40,348
-// instructions with 223 register spills, the land's 22,207 with 3 (INTEL_DEBUG=fs, 2026-10-09, TODO P.16).
+// The floor of a room, for the three shaders that include it: terrain_land.gdshader (LAND_FLOOR, terrain_type 0 to 3),
+// terrain_water.gdshader (WATER_FLOOR, 4 to 6) and terrain_bottom.gdshader (BOTTOM_FLOOR, 7).
 
 // Every colour here is authored in sRGB, and turned linear once where it is written, where the renderer wants
 // it (colour_space.gdshaderinc, to_output()).
@@ -12,6 +10,7 @@
 // Moving water (and the global sea_noise, which the streets' stones read too): included here, before the floors' patterns.
 #include "res://src/shared/world/shaders/water.gdshaderinc"
 #include "res://src/runtime/world/shaders/sea_noise.gdshaderinc"
+#include "res://src/runtime/world/shaders/fbm_tile.gdshaderinc"
 // A street's stones (FEAT.248 roads step 2): the land's own height field (road_stones.gdshaderinc), by the world's noise texture.
 vec4 stones_noise(vec2 uv) {
 	return textureLod(sea_noise, fract(uv), 0.0);
@@ -21,21 +20,38 @@ vec4 stones_noise(vec2 uv) {
 // keep their height's normal and joint shading.
 global uniform bool ground_fine;
 
-// Whether the room's own ground is a river's water (4 open water, 6 rapids) or shallows (5): never on a LAND_FLOOR.
 #ifdef LAND_FLOOR
+#define FLOOR_TYPE 0
+#define OWN_STONE (terrain_type == 3)
+#define OWN_CULTURE culture_floor
+#define OWN_SLOPED (terrain_type <= 2)
 #define OWN_RIVER false
 #define OWN_SHALLOWS false
 #define OWN_BED false
-#else
+#endif
+#ifdef WATER_FLOOR
+#define FLOOR_TYPE 4
+#define OWN_STONE false
+#define OWN_CULTURE 0
+#define OWN_SLOPED true
 #define OWN_RIVER (terrain_type == 4 || terrain_type == 6)
 #define OWN_SHALLOWS (terrain_type == 5)
-#define OWN_BED ((terrain_type == 4 || terrain_type == 5 || terrain_type == 6) && (floor_kind == 8 || floor_kind == 10))
+#define OWN_BED (floor_kind == 8 || floor_kind == 10)
+#endif
+#ifdef BOTTOM_FLOOR
+#define FLOOR_TYPE 7
+#define OWN_STONE false
+#define OWN_CULTURE 0
+#define OWN_RIVER false
+#define OWN_BED true
 #endif
 
 uniform vec4 ground_color : source_color = vec4(0.32, 0.40, 0.23, 1.0);
 uniform vec2 map_origin = vec2(0.0);
-uniform int terrain_type = 0; // 0 grass, 1 forest, 2 rocky, 3 stone, 4 water, 5 shallow, 6 rapids, 7 underwater
+uniform int terrain_type = FLOOR_TYPE; // 0 grass, 1 forest, 2 rocky, 3 stone, 4 water, 5 shallow, 6 rapids, 7 underwater
 uniform int floor_kind = 0;
+uniform bool weathered = false;
+#ifdef LAND_FLOOR
 // A people's paved floor (FEAT.313, one rule): a paved room of a culture the table has (CultureFloors.LOOKS, RoomMaterials.dress_culture_floor())
 // lays that people's look in place of paving()'s flags: 1 the Elves' paving picture, 2 the dwarves' tiles (drawn here). One shared, small,
 // mipmapped picture (assets/elven_floors), read as it is (sRGB, as the colours here are worked) and sampled only where the look is 1: a
@@ -46,16 +62,13 @@ uniform sampler2D culture_floor_picture : filter_linear_mipmap, repeat_enable, h
 // The sides -- west, north, east, south -- a grand floor's room has a wall along (RoomMaterials.dress_culture_floor(), 1 closed, 0 an exit or
 // none): the grand floor lays a border course of one slab along each (dwarven_grand()). All zero: no border, the field only.
 uniform vec4 floor_walls = vec4(0.0);
-#ifdef LAND_FLOOR
 uniform bool has_frontage = false;
 uniform vec4 wall_runs[4];
 uniform vec4 wall_feet = vec4(0.0);
 uniform vec4 entry_centres = vec4(0.0);
 uniform vec4 entry_half_widths = vec4(0.0);
 uniform vec4 street_widths = vec4(0.0);
-#endif
 uniform vec4 wall_grime_sides = vec4(0.0);
-uniform bool weathered = false;
 const int CULTURE_FLOOR_PICTURE = 1;
 const int CULTURE_FLOOR_DWARVEN = 2;   // the common floor: straight courses of mixed rectangles (dwarven_tiles())
 const int CULTURE_FLOOR_DWARVEN_GRAND = 3;   // the great halls: stack-bond slabs, inlay lines (dwarven_grand())
@@ -63,6 +76,7 @@ const int CULTURE_FLOOR_DWARVEN_GRAND = 3;   // the great halls: stack-bond slab
 // paving's are the defaults; FEAT.420: the dwarven hall-kind pictures have their own slab size and brightness).
 uniform float culture_floor_tile = 3.5;
 uniform float culture_floor_level = 0.6;
+#endif
 uniform vec4 road_widths = vec4(0.0); // west, north, east, south; zero means absent
 uniform vec4 edge_widths = vec4(0.0);
 uniform vec4 road_styles = vec4(0.0); // trail, dirt, gravel, paved
@@ -79,28 +93,32 @@ uniform vec2 room_scale = vec2(1.0);
 // units, x for a north or south side and z for a west or east one -- at the crossing of the way into the room beside
 // it (MapLayout.way_crossing()), which is off the middle between most rooms of one cell in open country too.
 uniform vec4 road_offsets = vec4(0.0);
-uniform vec4 water_edges = vec4(0.0);
 // Which way the water runs and how fast, in world units a second, x east and y south (WaterFlow):
-// the room's own, and at its four corners, the NW and NE corners in one, SW and SE in the other.
+// at its four corners, the NW and NE corners in one, SW and SE in the other.
 // The shader runs from corner to corner across the room, so ripples carry on across every side.
-uniform vec2 flow_direction = vec2(0.0, 1.0);
 uniform vec4 flow_north = vec4(0.0);
 uniform vec4 flow_south = vec4(0.0);
+#ifndef BOTTOM_FLOOR
+uniform vec4 water_edges = vec4(0.0);
 // What lies across each side, west, north, east, south: 0 land, 1 shallows, 2 open water, 3 the
 // bottom of the water (MapPresentation.water_kinds()).
 uniform vec4 edge_kinds = vec4(0.0);
 // How much of a room of shallow water is marsh -- pools among tussocks of sedge -- rather than a
 // stream running through it in a channel, 0 to 1 (GroundEdges.marshiness()).
 uniform float marsh = 0.0;
+#endif
+#ifdef BOTTOM_FLOOR
 // How much light the open sky throws down through the water onto its bottom: 1 under the sky, a
 // little under rock.
 uniform float caustics = 1.0;
+#endif
 // The sky's colour, which the water shows at a glancing angle, set by MapLighting: the scene reflects no sky
 // of its own. MapLighting turns it linear, and it is mixed in here among colours authored in sRGB, darker
 // than the sky; that is the water's look, on every renderer alike.
 global uniform vec3 water_sky;
 // The light's share on the water (CaveLight.light_share(), MapLighting.apply_water_sky()): foam is lit, not self-bright (FIX.796 step 1).
 global uniform float water_light;
+#ifdef WATER_FLOOR
 // One sea (TODO FIX.112, the user's "the whole west edge should already be open sea"): a room of the sea's open water
 // (MapTerrain.sea_look(): the world's sea in its cell, or a side of it read as a sea edge) is drawn as the world's sea
 // is (world_terrain.gdshader: water_color, its slow mottle and grain, lit flat), not as a river's dark streaked water,
@@ -115,6 +133,8 @@ uniform float open_sea = 0.0;
 uniform vec4 sea_ring_a = vec4(-1.0);
 uniform vec4 sea_ring_b = vec4(-1.0);
 uniform vec3 sea_color : source_color = vec3(0.239, 0.353, 0.420);
+#endif
+#ifndef BOTTOM_FLOOR
 // The grounds of the room and the eight round it, for blending a ground into the next where they
 // meet (GroundEdges.cell_grounds()): row by row from the north-west, the room itself fifth, each its
 // colour and in `a` its terrain_type + 1, 0 for a cell whose ground is not blended -- no room there,
@@ -174,6 +194,7 @@ uniform int land_cells = 0;
 // A room of shallows lit at its sides as the land across them slopes down to it (bank_slopes, RoomFloor.lay()):
 // its floor is level and the land round a ford comes down to it, and the slope stopped at the side in a straight line.
 uniform bool bank_lit = false;
+#endif
 // The sides -- west, north, east, south -- across which the land between the rooms lies, where the
 // ground gives way to it along a wandering line (edge_wander.gdshaderinc, GroundEdges.land_sides()).
 uniform vec4 land_sides = vec4(0.0);
@@ -190,11 +211,15 @@ uniform float land_round = 0.0;
 // What lies on the ground, each 0 to 1: snow, frost, ice on water, and the wet of rain.
 // GroundCover sets it from what MUME says; all zero is the ground as it always was.
 uniform vec4 cover = vec4(0.0);
+#ifndef BOTTOM_FLOOR
 // A raised room's ground, or the ground beside one (MapElevation), carries what shades it in UV2.x:
 // its hills and a share of how high it stands, the same on both sides of a side the ground runs on
 // across; its height over its own floor would change at every such side.
 uniform bool relief_in_uv2 = false;
+#endif
 varying vec2 local_point;
+varying flat vec3 colour_srgb;
+#ifndef BOTTOM_FLOOR
 // Shaped ground (MapTerrain.relief_mesh): how high this point stands above the room's floor, and
 // how steep the ground is here, 0 level to 1 sheer. Both are zero on a level floor.
 varying float relief;
@@ -205,9 +230,9 @@ varying float slope;
 // rects_reach() and land_blend(); and ground_color and the room's own ground's colour in sRGB. Each turned its colours
 // back to sRGB (srgb_in(), three pow()s each) at every pixel, up to 22 of them.
 varying flat int same_grounds;
-varying flat vec3 colour_srgb;
 varying flat vec3 own_srgb;
-#ifndef LAND_FLOOR
+#endif
+#ifdef WATER_FLOOR
 // Where the point lies in the world (x, z), which the world's sea reads its mottle by (sea_share(), open_sea).
 varying vec2 sea_xz;
 #endif
@@ -225,9 +250,11 @@ float body_pick4(vec4 v, int i) {
 vec4 body_set4(vec4 v, int i, float x) {
 	return vec4(i == 0 ? x : v.x, i == 1 ? x : v.y, i == 2 ? x : v.z, i == 3 ? x : v.w);
 }
+#ifdef WATER_FLOOR
 float body_pick3(vec3 v, int i) {
 	return i == 0 ? v.x : (i == 1 ? v.y : v.z);
 }
+#endif
 
 // The ground's grain (land()) hashes the corners of its lattice. The sine hash turns on the last bits of a
 // sine of some hundred thousand radians, which differing compilations of this shader round differently.
@@ -362,7 +389,7 @@ vec3 street_stones(vec2 p, vec2 sp, int kind, vec3 wear, vec3 colour, float pixe
 // Setts in a town street (a floor of cobbles, a paved road over a paved room), fieldstones on a paved road through the country
 // (a road of the paved style over any other ground): round, irregular, earth and moss between.
 int road_cobbles_lay() {
-	return terrain_type == 3 ? ROAD_STONES_COBBLES : ROAD_STONES_FIELD;
+	return OWN_STONE ? ROAD_STONES_COBBLES : ROAD_STONES_FIELD;
 }
 vec3 cobbles(vec2 p, vec2 sp, int lay, vec3 colour, float pixel, out vec3 stones_out) {
 	return street_stones(p, sp, lay, STREET_WEAR, colour, pixel, stones_out);
@@ -371,6 +398,7 @@ vec3 cobbles(vec2 p, vec2 sp, int lay, vec3 colour, float pixel, out vec3 stones
 vec3 paving(vec2 p, vec2 sp, vec3 colour, float pixel, out vec3 stones_out) {
 	return street_stones(p, sp, ROAD_STONES_STREET_FLAGS, STREET_WEAR, colour, pixel, stones_out);
 }
+#ifdef LAND_FLOOR
 // The dwarves' common floor (FEAT.313; ordinary towns, mines, outposts): cut slabs laid in courses of different heights (bands of DWARVEN_BAND units holding two, three or a tall and
 // a short course), each course its own slab length and offset (running bond), so large slabs lie beside small ones. Warm grey, each slab its
 // own tone with a faint mineral mottle; thin joints a little darker than the stone; the edges bevelled and chipped, the corners worn, the
@@ -502,6 +530,7 @@ vec3 dwarven_grand(vec2 p, float pixel, out vec3 stones_out) {
 	}
 	return colour;
 }
+#endif
 // Trodden earth: brown, mottled, worn paler where it is walked, a stone here and there.
 vec3 earth_floor(vec2 p, float pixel) {
 	vec3 earth = mix(vec3(0.44, 0.38, 0.30), vec3(0.55, 0.49, 0.39), road_fbm(p * 1.3, pixel));
@@ -509,6 +538,7 @@ vec3 earth_floor(vec2 p, float pixel) {
 	vec3 stones = road_stones(p, 0.4, 0.08, pixel);
 	return mix(earth, mix(vec3(0.42, 0.40, 0.36), vec3(0.54, 0.52, 0.47), stones.z), stones.x * 0.7);
 }
+#ifndef WATER_FLOOR
 // Broken paving (floor_kind 9, FIX.116): the flags of paving() with many cracked, a slab gone here and there, and wet mud
 // in the holes and along the seams over broad patches -- Snake Alley (11549): "The paved street is quite broken and
 // covered with mud and rubbish".
@@ -522,6 +552,12 @@ vec3 broken_paving(vec2 p, vec2 sp, vec3 colour, float pixel, out vec3 stones_ou
 	stones_out.xy *= 1.0 - wet * 0.8;
 	return mix(stone, mud, wet * 0.9);
 }
+#endif
+const mat2 ROCK_TURN_WARP = mat2(vec2(0.798636, 0.601815), vec2(-0.601815, 0.798636));
+const mat2 ROCK_TURN_BROAD = mat2(vec2(0.920505, -0.390731), vec2(0.390731, 0.920505));
+const mat2 ROCK_TURN_MEDIUM = mat2(vec2(0.484810, 0.874620), vec2(-0.874620, 0.484810));
+const mat2 ROCK_TURN_FINE = mat2(vec2(0.656059, -0.754710), vec2(0.754710, 0.656059));
+const mat2 ROCK_TURN_GRIT = mat2(vec2(0.974370, 0.224951), vec2(-0.224951, 0.974370));
 float rock_plates(vec2 q, out float tone) {
 	vec2 base = floor(q);
 	vec2 frac = fract(q);
@@ -546,37 +582,37 @@ float rock_plates(vec2 q, out float tone) {
 	tone = cell_hash(best + ivec2(53, 71));
 	return sqrt(d2) - sqrt(d1);
 }
-float rock_micro_height(vec2 p, float pixel) {
-	float medium = road_fbm(p * 3.6 + vec2(11.7, 2.9), pixel * 3.6);
-	float fine = road_fbm(p * 10.5 + vec2(1.3, 6.4), pixel * 10.5);
-	return medium * 0.65 + fine * 0.35;
-}
 vec3 rock_floor(vec2 p, vec3 ground, float pixel, out vec3 stones_out) {
 	float detail_fade = 1.0 - smoothstep(0.08, 0.28, pixel);
-	vec2 warp = vec2(road_fbm(p * 1.1 + vec2(2.1, 7.3), pixel * 1.1), road_fbm(p * 1.1 + vec2(9.4, 3.8), pixel * 1.1)) - 0.5;
+	float level = fbm_tile_level(pixel);
+	vec2 warp = fbm_tile_at(ROCK_TURN_WARP * (p * 1.1) + vec2(2.1, 7.3), 1.1, level).ra - 0.5;
 	vec2 q = p * 0.62 + warp * 0.32;
 	float plate_tone = 0.5;
 	float edge = rock_plates(q, plate_tone);
 	float seam = (1.0 - smoothstep(0.015, 0.055 + pixel * 0.9, edge)) * detail_fade;
 	float bevel = smoothstep(0.03, 0.14, edge);
-	float broad = road_fbm(p * 0.45 + vec2(4.1, 9.3), pixel * 0.45);
-	float strata = road_fbm(vec2(p.x * 1.3 + warp.x * 0.5, p.y * 2.4 + warp.y * 0.5) + vec2(3.7, 11.2), pixel * 1.8);
-	float micro = rock_micro_height(p, pixel);
-	float grit = road_fbm(p * 22.0 + vec2(6.2, 4.7), pixel * 22.0);
+	float broad = fbm_tile_at(ROCK_TURN_BROAD * (p * 0.45) + vec2(4.1, 9.3), 0.45, level).r;
+	float strata = fbm_tile_at(vec2(p.x * 1.3 + warp.x * 0.5, p.y * 2.4 + warp.y * 0.5) + vec2(3.7, 11.2), 1.8, level).a;
+	vec4 medium = fbm_tile_at(ROCK_TURN_MEDIUM * (p * 3.6) + vec2(11.7, 2.9), 3.6, level);
+	vec4 fine = fbm_tile_at(ROCK_TURN_FINE * (p * 10.5) + vec2(1.3, 6.4), 10.5, level);
+	float micro = medium.r * 0.65 + fine.r * 0.35;
+	float grit = 0.5;
+	vec2 rock_slope = vec2(0.0);
+	if (detail_fade > 0.0) {
+		grit = fbm_tile_at(ROCK_TURN_GRIT * (p * 22.0) + vec2(6.2, 4.7), 22.0, level).a;
+		rock_slope = -(fbm_tile_slope(medium, ROCK_TURN_MEDIUM, 3.6 * 0.65) + fbm_tile_slope(fine, ROCK_TURN_FINE, 10.5 * 0.35)) * (0.22 * detail_fade);
+	}
 	float shade = 0.80 + broad * 0.18 + (plate_tone - 0.5) * 0.18 + (strata - 0.5) * 0.22 + (micro - 0.5) * 0.30 * detail_fade + (grit - 0.5) * 0.16 * detail_fade;
 	vec3 tint = mix(vec3(0.95, 0.96, 0.99), vec3(1.06, 1.03, 0.98), plate_tone * 0.6 + strata * 0.4);
 	vec3 rock = ground * tint * shade;
 	rock = mix(rock, rock * 0.52, seam * 0.68);
-	float eps = max(0.04, pixel * 1.1);
-	float hx = rock_micro_height(p + vec2(eps, 0.0), pixel);
-	float hz = rock_micro_height(p + vec2(0.0, eps), pixel);
-	vec2 rock_slope = vec2(micro - hx, micro - hz) / eps * (0.22 * detail_fade);
 	stones_out = vec3(rock_slope, clamp(0.45 + bevel * 0.28 + (micro - 0.5) * 0.25 - seam * 0.32, 0.12, 0.92));
 	return rock;
 }
 float ground_mottle(vec2 p, bool steady) {
 	return steady ? 0.98 : 0.82 + noise(p * 0.11) * 0.26 + noise(p * 5.0) * 0.06;
 }
+#ifndef BOTTOM_FLOOR
 vec4 worn_noise(vec2 uv, float texel, float pixel) {
 	return textureLod(sea_noise, fract(uv), clamp(log2(pixel * 0.6 / texel), 0.0, 5.0));
 }
@@ -609,7 +645,7 @@ vec3 worn_ground(vec3 ground, int kind, vec4 broad, vec4 tufts, float wear) {
 }
 vec3 land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, out vec3 stones_out) {
 	stones_out = vec3(0.0, 0.0, 0.6);
-	vec3 ground = color * ground_mottle(p, weathered && (kind == 0 || kind == 8 || kind == 9 || (kind == 3 && culture_floor == 0)));
+	vec3 ground = color * ground_mottle(p, weathered && (kind == 0 || kind == 8 || kind == 9 || (kind == 3 && OWN_CULTURE == 0)));
 	if (kind == 0 && !weathered) {
 		ground = mix(ground, ground * vec3(1.03, 1.0, 0.94), noise(p * 0.055) * 0.55);
 		ground = mix(ground, ground * vec3(0.84, 0.88, 0.82), smoothstep(0.62, 0.87, noise(p * 0.34)) * 0.35);
@@ -618,12 +654,14 @@ vec3 land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, out vec3 stones_ou
 		ground = mix(ground, vec3(0.085, 0.066, 0.042), litter * 0.14);
 	} else if (kind == 2) {
 		ground = rock_floor(p, ground, pixel, stones_out);
+#ifdef LAND_FLOOR
 	} else if (kind == 3 && culture_floor == CULTURE_FLOOR_PICTURE) {
 		ground = mix(ground, texture(culture_floor_picture, p / culture_floor_tile).rgb * culture_floor_level, 0.9);
 	} else if (kind == 3 && culture_floor == CULTURE_FLOOR_DWARVEN) {
 		ground = mix(ground, dwarven_tiles(p, pixel, stones_out), 0.85);
 	} else if (kind == 3 && culture_floor == CULTURE_FLOOR_DWARVEN_GRAND) {
 		ground = mix(ground, dwarven_grand(p, pixel, stones_out), 0.88);
+#endif
 	} else if (kind == 3) {
 		ground = paving(p, sp, street_stone_srgb(ROAD_STONES_STREET_FLAGS) * street_mottle(p), pixel, stones_out);
 	} else if (kind == 8) {
@@ -637,6 +675,8 @@ vec3 open_land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, vec4 broad, v
 	vec3 ground = land(p, sp, color, kind, pixel, stones_out);
 	return weathered && (kind == 0 || kind == 8 || kind == 9) ? worn_ground(ground, kind, broad, tufts, wear) : ground;
 }
+#endif
+#ifndef WATER_FLOOR
 // A floor of boards along the room's east: each row of boards its own length and offset, each board its own tone, the
 // grain along it, dark seams at its sides and ends.
 vec3 planks(vec2 p, float pixel) {
@@ -673,17 +713,20 @@ vec3 rushes(vec2 p, float pixel) {
 	float fade = 1.0 - smoothstep(0.05, 0.2, pixel);
 	return mix(mix(earth_floor(p, pixel), straw, 0.45), straw, strew * fade);
 }
+#endif
 vec3 gravel_floor(vec2 p, vec3 ground, float pixel) {
-	bool wet_bed = OWN_BED || terrain_type == 7;
+	bool wet_bed = OWN_BED;
 	vec3 bed = mix(ground, mix(vec3(0.5, 0.48, 0.43), vec3(0.6, 0.57, 0.51), road_fbm(p * 3.0, pixel)), 0.55);
 	return gravel_stones(p, bed, pixel, wet_bed);
 }
+#ifdef WATER_FLOOR
 const vec3 BED_SILT = vec3(0.285, 0.27, 0.21);
 const vec3 BED_WET = vec3(0.78, 0.8, 0.8);
 float bed_tint() {
 	return floor_kind == 10 ? 0.18 : 0.35;
 }
 const float BED_CLEAR_REACH = 8.0;
+#endif
 vec3 floor_ground(vec2 p, vec3 color) {
 	return color * ground_mottle(p, false);
 }
@@ -693,12 +736,15 @@ vec3 loose_floor(vec2 p, vec3 ground, float pixel) {
 	}
 	return mix(ground, mix(vec3(0.55, 0.51, 0.41), vec3(0.62, 0.58, 0.47), road_fbm(p * 2.5, pixel)), 0.5);
 }
+#ifdef WATER_FLOOR
 vec3 bed_floor(vec2 p, float pixel) {
 	return loose_floor(p, floor_ground(p, BED_SILT), pixel) * BED_WET;
 }
+#endif
+#ifndef WATER_FLOOR
 vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) {
 	stones_out = vec3(0.0, 0.0, 0.6);
-	vec3 ground = color * ground_mottle(p, weathered && terrain_type == 3 && (floor_kind == 2 || floor_kind == 8 || floor_kind == 10));
+	vec3 ground = color * ground_mottle(p, weathered && OWN_STONE && (floor_kind == 2 || floor_kind == 8 || floor_kind == 10));
 	if (floor_kind == 1) {
 		return mix(ground, planks(p, pixel), 0.6);
 	} else if (floor_kind == 2) {
@@ -725,9 +771,13 @@ vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) 
 	}
 	return ground;
 }
+#endif
+#ifdef LAND_FLOOR
 bool floor_is_built() {
 	return floor_kind >= 1 && floor_kind <= 10;
 }
+#endif
+#ifndef BOTTOM_FLOOR
 // The grid of rooms bent by three octaves of noise read at the map position, up to 5.8 either way: where
 // one ground meets the next is decided at the bent point (land_blend()), so the line between them wanders
 // instead of running along the rooms' straight sides -- a broad sweep over a few rooms, bends three or
@@ -751,6 +801,7 @@ const float BANK_LEAST = 1.55;
 // 0.14 of the side where the bend pushed it towards the land, and the mud began at the side, cut off along it in a
 // straight line.
 const float SHORE_EASE = 2.0;
+#ifdef WATER_FLOOR
 // How fast a stream's channel run on into a river's room widens past the side between them (stream_margin()), for each
 // unit in, squared: 0.35 is 3 units wider either way 3 units in and the river's whole width by about 6. The river's
 // water met the shallows across its side ~1.65 inside it all across the room, and the stream's channel, a third of
@@ -790,6 +841,7 @@ const float TURN_STEADY = 0.5;
 const float RAPIDS_NARROW = 0.85;
 // How narrow it runs at the end of its course into a marsh, short of its side, where the marsh's pools take over.
 const float MARSH_END = 1.2;
+#endif
 
 // What the ground of a cell round the room is (cell_grounds): its terrain_type, or -1 where it is not
 // blended -- no room, paving, a roof or rock, a deathtrap. `c` is -1, 0 or 1 each way from the room.
@@ -800,6 +852,7 @@ int cell_kind(vec2 c) {
 bool water_kind(int kind) {
 	return kind == 4 || kind == 6;
 }
+#endif
 // How far along the side `side` the point `local` lies past the nearest stretch of it the land lies across
 // (land_spans), in room units: 0 beside one; far where there is none.
 float land_past(int side, vec2 local) {
@@ -814,6 +867,7 @@ float land_past(int side, vec2 local) {
 }
 // How near the land's line a road on the floor gives way to it, as a share of the line's reach.
 const float ROAD_FRAY = 0.35;
+#ifndef BOTTOM_FLOOR
 // A bank's value on the side `side` at the point `local` (the room's own units) from its value at the middle of the
 // side and at its two ends, the north or west one first (bank_slopes, bank_slope_ends): from the middle's to each end's
 // as the ground across runs along its side (MapElevation.piece_height(): a cubic, sloping at the middle as the side does
@@ -881,6 +935,7 @@ float water_field(vec2 q) {
 	return water_field_through(q, vec4(0.0));
 }
 
+#ifdef WATER_FLOOR
 // The weights of the cells -1, 0 and 1 along one axis at `u` (in cells from the room's middle) of the quadratic B-spline
 // on the cells' grid, and in `change` how they change for each cell: each cell's weight reaches a cell and a half from its
 // middle, so a point of the room and of the room beside it is weighed by cells both rooms have among their nine.
@@ -1084,7 +1139,7 @@ float pool_margin(vec2 q, vec2 p) {
 	float half_width = mix(2.4, 3.1, noise(p * 0.3 + 2.0)) * (1.0 - 0.45 * (on / POOL_RUN) * (on / POOL_RUN));
 	return half_width - off;
 }
-
+#endif
 
 // The seams of the current -- lines of scum and bubbles along the way the water runs -- as noise
 // smeared downstream, five samples along the way, carried along with it as the ripples are.
@@ -1128,7 +1183,7 @@ vec3 peat_water(vec2 p, vec3 ripple) {
 }
 vec3 stream_sheet(vec2 p, vec3 ripple, float lines, float share, float channel, float wet, float pixel) {
 	vec3 sheet = peat_water(p, ripple);
-#ifndef LAND_FLOOR
+#ifdef WATER_FLOOR
 	if (OWN_BED) {
 		sheet = mix(bed_floor(p, pixel), sheet, bed_tint());
 	}
@@ -1328,7 +1383,7 @@ vec3 land_blend(vec2 p, vec2 sp, bool blended, vec2 q, bool by_rects, int own_ki
 			} else {
 				colour = open_land(p, room ? sp : p, ground_rgb, kind, pixel, broad, tufts, wear, cell_stones);
 			}
-			cell_bed = vec3(kind == 8 ? 1.0 : 0.0, kind == 9 ? 1.0 : 0.0, kind == 3 && culture_floor == 0 ? 1.0 : 0.0);
+			cell_bed = vec3(kind == 8 ? 1.0 : 0.0, kind == 9 ? 1.0 : 0.0, kind == 3 && OWN_CULTURE == 0 ? 1.0 : 0.0);
 		}
 		if (room) {
 			own = colour;
@@ -1366,6 +1421,7 @@ vec3 land_blend(vec2 p, vec2 sp, bool blended, vec2 q, bool by_rects, int own_ki
 	return sum / total;
 }
 
+#ifdef WATER_FLOOR
 // How much of the land nearest `q` is marsh, 0 to 1, for how a river's bank and shallows look beside it:
 // every cell of land round the room counts, the nearer the more, so that it changes smoothly everywhere
 // in the water. Read off the cells round the nearest corner, it changed at a stroke where the corner did,
@@ -1433,6 +1489,8 @@ vec3 water_blend(vec2 q, vec3 own, out float rapids) {
 	rapids /= total;
 	return sum / total;
 }
+#endif
+#endif
 #include "res://src/shared/world/shaders/edge_wander.gdshaderinc"
 #include "res://src/shared/world/shaders/road_line.gdshaderinc"
 // Over how many units in from a side a road goes over to the style the room across draws it in (road_partner_styles):
@@ -1446,8 +1504,7 @@ const float WOBBLE_SHOULDER = 0.56;
 const float WOBBLE_GRAIN = 0.19;
 const float WOBBLE_REACH = 0.5 * (WOBBLE_SHOULDER + WOBBLE_GRAIN);
 
-// The flow here, from the four corners' (flow_north, flow_south) across the room.
-#ifndef LAND_FLOOR
+#ifdef WATER_FLOOR
 // How far the line where the sea's look meets another water wanders off the cells' grid, in units either way.
 const float SEA_WANDER = 5.0;
 // The sea code of the cell `dx` east, `dy` south of the room's (sea_ring_a, sea_ring_b; the room's own is open_sea).
@@ -1484,10 +1541,13 @@ float sea_share(vec2 real, vec2 p) {
 #endif
 void vertex() {
 	local_point = VERTEX.xz;
+#ifndef BOTTOM_FLOOR
 	relief = relief_in_uv2 ? UV2.x : VERTEX.y;
 	slope = 1.0 - clamp(NORMAL.y, 0.0, 1.0);
+#endif
 	colour_srgb = srgb_in(ground_color.rgb);
-	own_srgb = cell_blend && terrain_type != 7 ? srgb_in(cell_grounds[4].rgb) : colour_srgb;
+#ifndef BOTTOM_FLOOR
+	own_srgb = cell_blend ? srgb_in(cell_grounds[4].rgb) : colour_srgb;
 	int same = 0;
 	if (cell_blend) {
 		vec4 mine = cell_grounds[4];
@@ -1516,23 +1576,27 @@ void vertex() {
 		}
 	}
 	same_grounds = same;
-#ifndef LAND_FLOOR
+#endif
+#ifdef WATER_FLOOR
 	sea_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 #endif
 }
 // The stones the room's floor is laid in, for its parallax (street_at in fragment()): a street of flags or setts, tiles, marble,
 // broken paving (built_floor(), land()), else a paved road's setts (road_styles); `scale` what the point is multiplied by for them.
-// Whether the room's floor is itself a street laid in stone (flags, setts, tiles, marble, broken paving, a people's paving): a paved
-// road through it draws nothing over it, the floor is the street (FEAT.248 roads-3, the user 2026-11-18: "two types of paved road,
-// one layered above the other" -- a ribbon of setts over a flagged street). The bake gives the land's way there the floor's stone too
-// (bake/road_surfaces.py street_look()).
+#ifdef LAND_FLOOR
 bool floor_is_street() {
 	return terrain_type == 3 && (culture_floor != 0 || floor_kind == 0 || floor_kind == 4 || floor_kind == 5 || floor_kind == 6 || floor_kind == 9);
 }
+#else
+bool floor_is_street() {
+	return false;
+}
+#endif
 int street_lay(out float scale, out vec3 wear) {
 	scale = 1.0;
 	wear = STREET_WEAR;
-	if (terrain_type == 3 && culture_floor == 0) {
+#ifdef LAND_FLOOR
+	if (OWN_STONE && culture_floor == 0) {
 		if (floor_kind == 0) {
 			return ROAD_STONES_STREET_FLAGS;
 		} else if (floor_kind == 4) {
@@ -1546,6 +1610,7 @@ int street_lay(out float scale, out vec3 wear) {
 			return ROAD_STONES_STREET_FLAGS;
 		}
 	}
+#endif
 	return !floor_is_street() && any(greaterThan(road_styles, vec4(2.5))) && road_widths != vec4(0.0) ? road_cobbles_lay() : ROAD_STONES_NONE;
 }
 vec3 road_material_weights(float style, vec3 bed) {
@@ -1556,7 +1621,8 @@ vec3 road_material_weights(float style, vec3 bed) {
 }
 
 vec3 floor_material_weights() {
-	if (terrain_type != 3 || culture_floor != 0) {
+#ifdef LAND_FLOOR
+	if (!OWN_STONE || culture_floor != 0) {
 		return vec3(0.0);
 	}
 	if (floor_kind == 2) {
@@ -1566,6 +1632,9 @@ vec3 floor_material_weights() {
 		return vec3(0.0, 1.0, 0.0);
 	}
 	return vec3(0.0, 0.0, (floor_kind == 0 || floor_kind == 4 || floor_kind == 9) ? 1.0 : 0.0);
+#else
+	return vec3(0.0);
+#endif
 }
 
 #if defined(LAND_FLOOR) && CURRENT_RENDERER != RENDERER_COMPATIBILITY
@@ -1644,22 +1713,11 @@ vec3 trodden(vec2 point, vec4 broad, vec4 tufts) {
 #endif
 
 void fragment() {
-	// In room units from the room's middle, whatever it is stretched over.
 	vec2 real = local_point * room_scale;
 	vec2 p = map_origin + real;
-	// Towards a side the land lies across, the ground gives way to the land, which is drawn on in
-	// under it, along the line both read (edge_reach()). In a room of water its bank begins there.
-	// A footprint's ground (land_round) gives way along the footprint's broader line (footprint_reach()), as the land
-	// draws it into the footprint's hole.
 	float wander = land_sides == vec4(0.0) ? 0.0 : land_round > 0.0 ? footprint_reach(p) : edge_reach(p);
-	// How far the point is from the land across the sides, in room units: from the side, and round the end of a
-	// stretch of it the land lies across (land_spans), as the land reaches round the corner of its texels
-	// (world_terrain.gdshader). The floor gives way where it is nearer than the line; a road on it, only near
-	// the side, so it frays into the land rather than ending in a ruled line, and does not vanish.
 	float to_land = 1e4;
 	if (land_sides != vec4(0.0)) {
-		// In room units from the side: the land draws the same line in them (world_terrain.gdshader), whatever the
-		// room is stretched over.
 		vec2 from_west_north = (local_point + 8.0) * room_scale;
 		vec2 from_east_south = (8.0 - local_point) * room_scale;
 		vec4 from_side = vec4(from_west_north.x, from_west_north.y, from_east_south.x, from_east_south.y);
@@ -1668,13 +1726,10 @@ void fragment() {
 				to_land = min(to_land, length(vec2(body_pick4(from_side, side), land_past(side, local_point))));
 			}
 		}
-		// A footprint's ground rounds off a corner between two sides the land lies across (land_round), as the land
-		// does round the corner texel of a footprint's hole (world_terrain.gdshader), LocalSpaceRoot.from_land().
 		if (land_round > 0.0) {
 			for (int k = 0; k < 4; k++) {
 				int sx = (k == 1 || k == 2) ? 2 : 0;
 				int sy = k < 2 ? 1 : 3;
-				// Only inside the corner's square: past it the sides' own distances hold.
 				if (body_pick4(land_sides, sx) > 0.5 && body_pick4(land_sides, sy) > 0.5 && body_pick4(from_side, sx) < land_round && body_pick4(from_side, sy) < land_round) {
 					vec2 inside = vec2(land_round) - vec2(body_pick4(from_side, sx), body_pick4(from_side, sy));
 					to_land = min(to_land, land_round - length(inside));
@@ -1685,12 +1740,8 @@ void fragment() {
 			discard;
 		}
 	}
-	// How much ground one pixel covers here, for the road's grain to give way to its mean.
 	float pixel = max(length(fwidth(p)), 0.0005);
 	bool river = OWN_RIVER;
-	// A street's stones (street_stones()): the point they are drawn at, moved by the parallax near the camera behind Graphics > Fine
-	// ground (road_stones_march(), as the land's paving), and their relief for the normal (street_relief, set by land() and
-	// built_floor()). The lay marched is the room's own floor's, else a paved road's setts across it.
 	vec2 street_at = p;
 	vec3 street_relief = vec3(0.0, 0.0, 0.6);
 	{
@@ -1705,18 +1756,30 @@ void fragment() {
 			}
 		}
 	}
-	// Where the grounds of the rooms round it blend into the room's own (GroundEdges.cell_grounds()): the
-	// point bent for the lines between them (ground_warp()), and how far it lies into the water round the
-	// room, where there is any (water_field()). A marsh is the wetter the nearer open water is. A street's paving blends
-	// too (GroundEdges.blend_kind(), L3b), where nothing is built along its side (cell_grounds() leaves those out).
-	bool blending = cell_blend && terrain_type != 7;
-	// Where the point stands on the grid the grounds round the room are laid on.
+	vec3 bed_weights = floor_material_weights();
+#ifdef BOTTOM_FLOOR
+	vec2 flow = water_flow_at(local_point, flow_north, flow_south);
+	vec3 ground = mix(vec3(0.22, 0.22, 0.18), vec3(0.30, 0.29, 0.23), noise(p * 0.5) * 0.7 + noise(p * 2.1) * 0.3);
+	float weed = smoothstep(0.58, 0.72, noise(p * 0.7 + 4.0) * 0.7 + noise(p * 2.9) * 0.3);
+	ground = mix(ground, vec3(0.13, 0.17, 0.11), weed * 0.7);
+	vec3 stones = road_stones(p, 0.55, 0.22, pixel);
+	ground = mix(ground, mix(vec3(0.24, 0.24, 0.22), vec3(0.34, 0.33, 0.30), stones.z) * (0.8 + stones.y * 0.3), stones.x * 0.85);
+	vec2 drift = flow * 0.4 + vec2(0.35, 0.21);
+	float c1 = 1.0 - abs(noise(p * 0.9 + drift * TIME) * 2.0 - 1.0);
+	float c2 = 1.0 - abs(noise(p * 1.3 - vec2(drift.y, -drift.x) * TIME + 7.0) * 2.0 - 1.0);
+	float light = pow(c1, 9.0) * 0.6 + pow(c2, 9.0) * 0.45;
+	if (floor_kind > 0) {
+		vec3 under_relief;
+		ground = mix(built_floor(p, p, colour_srgb, pixel, under_relief) * vec3(0.62, 0.70, 0.62), ground, 0.25 + weed * 0.35);
+	}
+	ground *= vec3(0.78, 0.92, 0.94) * (1.0 + light * caustics * 0.55);
+	vec3 land_normal = NORMAL;
+	const float water_cover = 0.0;
+#else
+	bool blending = cell_blend;
 	vec2 grid_point = world_grid ? real + grid_shift : local_point;
-	// In a room of land -- not water, whose shore the warp bends, nor shallows, whose soak it does -- the warp and the land's
-	// blend are worked out only where a ground other than the room's own can reach the point (cells_reach()); elsewhere
-	// land_blend() would give the room's own ground.
 	bool blend_here = blending;
-	if (blending && !river && terrain_type != 5) {
+	if (blending && !river && !OWN_SHALLOWS) {
 		float soft = max(0.38, 0.3 + pixel * 1.5);
 		blend_here = rect_count > 0 ? rects_reach(real, soft) : cells_reach(grid_point, soft);
 	}
@@ -1742,48 +1805,30 @@ void fragment() {
 	vec2 flow = water_flow_at(local_point, flow_north, flow_south);
 	float pace = length(flow);
 	vec2 along = pace > 0.001 ? flow / pace : vec2(0.0, 1.0);
-	// Still water -- a lake, a marsh, water nothing says runs anywhere -- has no seams of current.
 	float still = 1.0 - smoothstep(0.12, 0.6, pace);
-	// How the pace shows (TODO Y.9: the readings' current is the room's pace, WaterFlow.give_paces()): slow and still water
-	// lies calmer, smoother and more like a mirror; swift water past a river's own pace (WaterFlow.PACE, WATER 1.0) shows
-	// more seams of current and breaks into flecks of white, far short of the white water of rapids.
 	float calm = 1.0 - smoothstep(0.25, 0.9, pace);
-#ifndef LAND_FLOOR
+#ifdef WATER_FLOOR
 	float swift = smoothstep(1.05, 1.8, pace);
 #endif
-	// The room's own ground, in the colour it is given with the others where it blends into them, so that it
-	// matches theirs exactly. A room of water's own is the turf of a bank no ground that blends is across: a
-	// quay, a wall, a room under a roof.
 	vec3 own_colour = own_srgb;
 	float own_wet = 0.0;
 	vec3 ripple = vec3(0.5, 0.0, 0.0);
 	float lines = 0.0;
-	// The channel of a stream at the point, before a marsh takes it (stream_channel()), for the shallows drawn here:
-	// the room's own, or in a river's room the channels of the shallows across its sides run on into it.
 	float channel = 0.0;
-#ifndef LAND_FLOOR
-	// In a river's room, the sides across which a stream runs on into it (1 each), how far inside the channels it opens
-	// out of the point is (stream_margin(), 100 where none), and how much the river's own water shows there, none at
-	// such a side.
+#ifdef WATER_FLOOR
 	vec4 streams = vec4(0.0);
 	float funnel = 100.0;
 	float stream_fade = 1.0;
-	// And how much of a marsh the shallows across each such side are; and whether the room is on a river's course
-	// (course), its channel then bounding the water in place of the funnel.
 	vec4 stream_shares = vec4(0.0);
 #endif
 	bool on_course = river && course != vec4(0.0) && blending && !world_grid && rect_count == 0;
-#ifndef LAND_FLOOR
-	// A pond of shallows alone (pool): how far inside its water the point lies, for the wet earth round it.
+#ifdef WATER_FLOOR
 	float pond = -100.0;
 #endif
 	vec3 own = own_colour;
 	int own_kind = -1;
-#ifndef LAND_FLOOR
+#ifdef WATER_FLOOR
 	if (OWN_SHALLOWS) {
-		// The shallows: more ground than water. A marsh, the water standing in pools among the tussocks, or
-		// a stream running through in a channel from each side with water across it to the middle,
-		// meandering between, over a bed of silt and pebbles the water barely covers.
 		int first = -1;
 		int second = -1;
 		int crossed = 0;
@@ -1797,17 +1842,10 @@ void fragment() {
 			}
 		}
 		if (crossed == 2 && (second - first) % 2 == 1) {
-			// Turning from one side to the next round, the stream bends along an arc about the corner between them as a
-			// river's course does (course_turn()), leaving each side where the stream's channel from the next room reaches
-			// it and at its slope, its width going over from the one side's to the other's: two straight channels meeting at
-			// the middle made a right angle, and a mountain stream a staircase (the Rushing Rivulet, 16275, 2026-09-30).
-			// How far round the bend, 0 at the first side and 1 at the second, as course_turn() reads it: each side's width
-			// is the channel's there, as the next room draws it.
 			vec2 round_about = local_point - side_middle(first) - side_middle(second);
 			float round_on = clamp(atan(dot(round_about, -side_middle(first) / 8.0), dot(round_about, -side_middle(second) / 8.0)), 0.0, 1.5708) / 1.5708;
 			float half_width = mix(stream_half_width(p, body_pick4(edge_kinds, first), marsh), stream_half_width(p, body_pick4(edge_kinds, second), marsh), round_on);
 			vec2 turn = course_turn(local_point, p, first, second, true, true);
-			// A little wider round the outside of the bend and narrower on the inside, as a river's (TURN_WIDEN, TURN_NARROW).
 			half_width += turn.y * (turn.x > 0.0 ? STREAM_TURN_WIDEN : -STREAM_TURN_NARROW);
 			channel = 1.0 - smoothstep(-0.45, 0.35, abs(turn.x) - half_width);
 		} else {
@@ -1815,12 +1853,8 @@ void fragment() {
 				if (body_pick4(water_edges, side) <= 0.5) continue;
 				channel = max(channel, stream_channel(local_point, p, side, body_pick4(edge_kinds, side), marsh));
 			}
-			// A small pool where the channels meet; a pond where none leaves. In a marsh the water finds no
-			// channel of its own, and stands in its pools: a channel from each wet side to the middle of every
-			// room drew the rooms' grid across the Midgewater Marshes in lines.
 			channel = max(channel, 1.0 - smoothstep(1.4, 2.4, length(local_point) + (noise(p * 0.5) - 0.5) * 1.5));
 		}
-		// A pond alone among the land (pool): the pool or the run its words give it, as a room of open water draws them.
 		if (pool.x > 0.5) {
 			pond = pool_margin(local_point, p);
 			channel = max(channel, 1.0 - smoothstep(-0.45, 0.35, -pond));
@@ -1828,11 +1862,6 @@ void fragment() {
 		own_kind = 5;
 	} else if (river) {
 		own = mix(vec3(0.25, 0.29, 0.20), vec3(0.33, 0.35, 0.27), noise(p * 1.8));
-		// The shallows across a side draw their stream's channel up to it, from its middle: in the bank the river
-		// draws of them it runs on into the water. Where it is a stream's and not a marsh's, the river's water is
-		// that channel at the side, widening into the river's whole width a few units in (stream_margin()), and the
-		// river's own shore does not cross the side (water_field_through()); the stream's water turns into the
-		// river's over STREAM_BLEND.
 		if (blending && !world_grid && rect_count == 0) {
 			for (int side = 0; side < 4; side++) {
 				vec2 beyond = side == 0 ? vec2(-1.0, 0.0) : side == 1 ? vec2(0.0, -1.0) : side == 2 ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
@@ -1840,13 +1869,9 @@ void fragment() {
 				float share = marsh_of(cell_grounds[int(beyond.y + 1.0) * 3 + int(beyond.x + 1.0)].a);
 				vec2 over_side = local_point - beyond * 16.0;
 				channel = max(channel, stream_channel(over_side, p, (side + 2) % 4, 2.0, share) * (1.0 - smoothstep(0.3, 0.9, share)));
-				// Only a stream the river runs on into, with banks either side of its course rather than more water or
-				// shallows: beside a river running past, or turning, or a lake among shallows, the channel narrowing the
-				// water near that side would cut off the water coming in across the next side.
 				vec2 left = vec2(-beyond.y, beyond.x);
 				int left_kind = cell_kind(left);
 				int right_kind = cell_kind(-left);
-				// On a course every stream it crosses runs on into it, where it turns as well (course_reach()).
 				if (1.0 - smoothstep(0.3, 0.9, share) < 0.5 || (!on_course && (water_kind(left_kind) || water_kind(right_kind)
 						|| left_kind == 5 || right_kind == 5))) continue;
 				streams = body_set4(streams, side, 1.0);
@@ -1856,28 +1881,9 @@ void fragment() {
 				stream_fade *= smoothstep(0.0, STREAM_BLEND, from_side);
 			}
 		}
-	} else if (terrain_type == 7) {
-		// The bottom of the water: silt and sand, stones and waterweed, under the light the surface
-		// throws down, moving over everything.
-		vec3 silt = mix(vec3(0.22, 0.22, 0.18), vec3(0.30, 0.29, 0.23), noise(p * 0.5) * 0.7 + noise(p * 2.1) * 0.3);
-		float weed = smoothstep(0.58, 0.72, noise(p * 0.7 + 4.0) * 0.7 + noise(p * 2.9) * 0.3);
-		silt = mix(silt, vec3(0.13, 0.17, 0.11), weed * 0.7);
-		vec3 stones = road_stones(p, 0.55, 0.22, pixel);
-		silt = mix(silt, mix(vec3(0.24, 0.24, 0.22), vec3(0.34, 0.33, 0.30), stones.z) * (0.8 + stones.y * 0.3), stones.x * 0.85);
-		vec2 drift = flow * 0.4 + vec2(0.35, 0.21);
-		float c1 = 1.0 - abs(noise(p * 0.9 + drift * TIME) * 2.0 - 1.0);
-		float c2 = 1.0 - abs(noise(p * 1.3 - vec2(drift.y, -drift.x) * TIME + 7.0) * 2.0 - 1.0);
-		float light = pow(c1, 9.0) * 0.6 + pow(c2, 9.0) * 0.45;
-		// A floor built under the water (floor_kind, MAPEDIT.6: a sunken ship's planked hold): the floor under a skin of
-		// the silt and weed.
-		if (floor_kind > 0) {
-			vec3 under_relief;
-			silt = mix(built_floor(p, p, own_colour, pixel, under_relief) * vec3(0.62, 0.70, 0.62), silt, 0.25 + weed * 0.35);
-		}
-		own = silt * vec3(0.78, 0.92, 0.94) * (1.0 + light * caustics * 0.55);
-	} else
-#endif
-	if (terrain_type == 3 && floor_is_built()) {
+	}
+#else
+	if (OWN_STONE && floor_is_built()) {
 		own = built_floor(p, street_at, own_colour, pixel, street_relief);
 		if (weathered && culture_floor == 0 && (floor_kind == 2 || floor_kind == 8 || floor_kind == 10)) {
 			own = worn_ground(own, floor_kind == 2 ? 8 : 9, broad, tufts, wear);
@@ -1885,32 +1891,21 @@ void fragment() {
 	} else {
 		own_kind = terrain_type;
 	}
-	vec3 bed_weights = floor_material_weights();
+#endif
 	vec3 ground;
-	// How much of the point is open water, how much of the land here is marsh, and how much is rocky ground.
 	float pooled;
-#ifndef LAND_FLOOR
+#ifdef WATER_FLOOR
 	float marshy = OWN_SHALLOWS ? 1.0 : 0.0;
 #endif
 	float rocky;
-	// A river's shore: how far inside the open water the point lies, from the nearest shore of each kind --
-	// a side kept straight, with no ground that blends across it (a quay, a wall, a room under a roof); a
-	// side the land between the rooms lies across, where the land's own line is the top of a strip of mud;
-	// and the grounds round the room, whose land reaches in past the cells' bent line (water_field()) before
-	// the mud. One distance, the same across every side the water runs on across, so the water's depth has
-	// no edges of its own: a river's rooms drew their shallows each from its own sides, and every room of it
-	// beside a marsh was a square with a pale frame.
 	float margin = 100.0;
-#ifndef LAND_FLOOR
+#ifdef WATER_FLOOR
 	float wobble = river ? noise(p * 0.28) : 0.0;
 	if (river) {
 		for (int side = 0; side < 4; side++) {
 			float distance = side == 0 ? local_point.x + 8.0 : side == 1 ? local_point.y + 8.0 : side == 2 ? 8.0 - local_point.x : 8.0 - local_point.y;
 			vec2 beyond = side == 0 ? vec2(-1.0, 0.0) : side == 1 ? vec2(0.0, -1.0) : side == 2 ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
 			if (body_pick4(land_sides, side) > 0.5) {
-				// From the stretches of the side the land lies across and round their ends (land_spans), as the floor
-				// gives way to the land: a corner the land meets only on the diagonal takes a bank round it, which runs
-				// on into the banks of the rooms beside it (FIX.19). It was the whole side, and such a corner none.
 				float past = land_past(side, local_point) / (side % 2 == 0 ? room_scale.y : room_scale.x);
 				margin = min(margin, length(vec2(distance, past)) - wander - (0.55 + wobble * 0.6));
 			} else if (body_pick4(water_edges, side) <= 0.5 && !(blending && cell_kind(beyond) >= 0)) {
@@ -1924,41 +1919,21 @@ void fragment() {
 			}
 		}
 	}
-	// The shore, worked out before the land's blend below, which the water's reach decides on: it was after it, and where
-	// only a stream's funnel bounded the water the bank was drawn as the river room's own turf.
 	if (river && blending) {
 		marshy = marsh_near(grid_point + warp * SHORE_WARP);
-		// Across a side a stream runs on into the river from, its channel bounds the water (funnel), not the shore.
-		// Bent as the plain field says (not counting the streams, which only the room beside such a side counts).
 		vec2 bent = grid_point + warp * SHORE_WARP * smoothstep(0.0, SHORE_EASE, abs(straight));
 		float shore = streams != vec4(0.0) ? water_field_through(bent, streams) : into_water;
-		// The shore follows the water round the room smoothed (water_shore()), and keeps a bank's width off every cell of
-		// land (`shore`, BANK_LEAST), turning round a curve where the two cross: the land's cell next to the water on the
-		// diagonal alone, the end of a spit. It was that bank's width off the nearest cell of land alone, which runs
-		// straight along each cell's side and turns square round each cell's corner: the Anduin, the Festering Lake, the
-		// Withywindle, the Graceful Bend in the River were drawn in steps of whole cells ("way too square rocks and edges",
-		// the user, 2026-09-30).
-		// A room stretched over cells of its own keeps the bank's width off the nearest cell alone: the smoothing assumes
-		// the cells' grid, which a room on the world's cells, or of one whole cell, has (grid_point).
 		float shore_margin = shore - mix(1.65 + wobble * 1.35, BANK_LEAST + wobble * 0.5, marshy);
 		if (world_grid || room_scale == vec2(1.0)) {
 			float keep_off = shore - mix(1.65 + wobble * 0.5, BANK_LEAST + wobble * 0.3, marshy);
 			shore_margin = smooth_min(water_shore(bent, streams) - mix(0.15 + wobble * 1.35, 0.1 + wobble * 0.5, marshy), keep_off, SHORE_ROUND);
 		}
 		if (pool.x > 0.5) {
-			// A room of water alone: its pool or its creek's run (pool_margin()).
 			margin = min(margin, pool_margin(local_point, p));
 		} else if (!on_course) {
 			margin = min(margin, shore_margin);
 		}
 		if (on_course) {
-			// On a river's course (course): a channel from the middle of each side it crosses, of a width read off the map's
-			// point (RIVER_NARROW, RIVER_WIDE), narrower as rapids, narrowing to a stream's width where one runs in
-			// (COURSE_TAPER); an arc where it turns (course_turn()); a pool where it ends. Across a side into a lake, a wide
-			// river or the sea it opens out into the water there as the funnel does, the shore that room draws at their
-			// side, fading as the square of the way in. Against a marsh it stops short of the side, as the shore did; the
-			// shore bounds it nowhere else: the course keeps clear of the land on its own, and the shore, cutting in where
-			// it swung near a side, drew the bank in knobs.
 			float rapids_here = 0.0;
 			water_blend(grid_point + warp, ground_color.rgb, rapids_here);
 			float half_width = mix(RIVER_NARROW, RIVER_WIDE, noise(p * 0.07 + 31.0)) * mix(1.0, RAPIDS_NARROW, rapids_here);
@@ -1977,7 +1952,6 @@ void fragment() {
 				if (body_pick4(streams, side) > 0.5) {
 					half_width = mix(stream_half_width(p, 2.0, body_pick4(stream_shares, side)), half_width, smoothstep(0.0, COURSE_TAPER, body_pick4(from_side, side)));
 				} else if (cell_kind(side_middle(side) / 8.0) == 5) {
-					// Into a marsh it narrows, and ends short of the side (below) in a round end among its pools.
 					half_width = mix(MARSH_END, half_width, smoothstep(0.0, COURSE_TAPER, body_pick4(from_side, side)));
 				}
 			}
@@ -1995,21 +1969,15 @@ void fragment() {
 					reach = max(reach, half_width + 1.0 - length(local_point));
 				}
 			}
-			// The stream's water drawn in the bank (land_blend()) is the channel's, which runs on into the river's water.
 			if (streams != vec4(0.0)) {
 				channel = 1.0 - smoothstep(-0.45, 0.35, -reach);
 			}
 			for (int side = 0; side < 4; side++) {
 				vec2 beyond = side == 0 ? vec2(-1.0, 0.0) : side == 1 ? vec2(0.0, -1.0) : side == 2 ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
 				if (body_pick4(course, side) > 1.5 && water_kind(cell_kind(beyond))) {
-					// Into wide water the course opens out to the shore that water draws at their side, giving way to its own
-					// channel over MOUTH_REACH, rounded where the two meet (smooth_max(), none at the side itself, where the room
-					// across draws that shore alone). It gave way as the square of the way in, its whole width gone 4 units in,
-					// a step at the mouth.
 					float mouth = shore_margin - MOUTH_FADE * smoothstep(0.0, MOUTH_REACH, body_pick4(from_side, side));
 					reach = smooth_max(reach, mouth, 0.001 + 1.5 * smoothstep(0.0, 3.0, body_pick4(from_side, side)));
 				} else if (body_pick4(course, side) > 1.5 && cell_kind(beyond) == 5 && body_pick4(streams, side) < 0.5) {
-					// Rounded where it meets the line it stops at: cut straight, a river ended in a ruled edge.
 					float cut = body_pick4(from_side, side) - mix(1.65 + wobble * 1.35, BANK_LEAST + wobble * 0.5, marshy);
 					float soften = max(2.0 - abs(reach - cut), 0.0) * 0.5;
 					reach = min(reach, cut) - soften * soften * 0.5;
@@ -2020,20 +1988,14 @@ void fragment() {
 			margin = min(margin, funnel);
 		}
 	}
-	// A room of water whose ground does not blend -- under the Old Forest's canopy, or with nothing round it that blends --
-	// has no grounds round it to bend its shore by, but the shore still turns round the natural land beside it
-	// (land_cells), as the rooms round it that blend draw it. It stood a set width off each such side, straight.
 	if (river && !blending && land_cells != 0 && !world_grid && room_scale == vec2(1.0)) {
 		margin = min(margin, water_shore(local_point, vec4(0.0)) - (0.15 + wobble * 1.35));
 	}
 #endif
-	// Deep in a river no land is near, and its blend is not worked out.
 	ground = land_blend(p, street_at, blend_here && (!river || margin < 0.2 || into_water < 3.4), (rect_count > 0 ? real : grid_point) + warp,
 		rect_count > 0, own_kind, own_colour, own, own_wet, soak, channel, flow, along, still, ripple, lines, pixel, broad, tufts, wear,
 		street_relief, bed_weights, pooled, rocky);
-	// A stream's shallows are the land round them (stream_ground()), with the stream's channel over it, as is the channel
-	// run on into a river's room across a side: the same water on both sides of it.
-#ifndef LAND_FLOOR
+#ifdef WATER_FLOOR
 	bool own_stream = OWN_SHALLOWS && marsh <= STREAM_SHARE && blending;
 	if (own_stream || (river && blending && channel > 0.001)) {
 		float stream_wet = smoothstep(0.38, 0.62, channel);
@@ -2052,31 +2014,18 @@ void fragment() {
 		}
 	}
 #endif
-	// The normal the land is lit by: the floor's, and on a river's bank the slope of the land across it
-	// going on down to the water, fading out over a few units, so the light runs on across the side. The bank is
-	// as steep as that slope, and shaded as that ground is at the side (bank_shades), for its bare earth, its
-	// broken stone and its paler tops: the river's floor is level, and its bank was drawn as level turf against
-	// the bare slope across, a straight change of shade along every side (the wood north of 270).
 	vec3 land_normal = NORMAL;
 	float slope_here = slope;
 	float relief_here = relief;
-	// A room of shallows so lit too (bank_lit), from the land across it only.
 	if ((river || bank_lit) && blending) {
 		vec4 from_side = vec4(local_point.x + 8.0, local_point.y + 8.0, 8.0 - local_point.x, 8.0 - local_point.y);
-		// Which sides have a bank: land or shallows across them; for shallows, land.
 		vec4 banked = vec4(0.0);
 		for (int side = 0; side < 4; side++) {
 			vec2 beyond = side == 0 ? vec2(-1.0, 0.0) : side == 1 ? vec2(0.0, -1.0) : side == 2 ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
 			int across = cell_kind(beyond);
 			banked = body_set4(banked, side, across >= 0 && !water_kind(across) && (river || across != 5) ? 1.0 : 0.0);
 		}
-		// How much each bank has the point: all of it along its own side, fading over a few units into the water,
-		// and none along the next side's bank, where that bank has it all. Summed as they stood, the slope of the
-		// field west of a river's room tilted the bank it drew of the ford north of it, up to the ford's side, and
-		// lit it steep and bare beside the ford's level ground.
 		vec4 fade = (vec4(1.0) - smoothstep(vec4(0.0), vec4(3.2), from_side)) * banked;
-		// On a river's course the bank is wider than that, the whole outer side of a bend: it keeps the slope everywhere
-		// out of the water, which fades in at the waterline, or the slope ended in a crease in the middle of the bank.
 		if (on_course) {
 			fade = max(fade, vec4(1.0 - smoothstep(-1.5, 0.5, margin)) * banked);
 		}
@@ -2105,37 +2054,22 @@ void fragment() {
 			slope_here = max(slope, 1.0 - tilted.y);
 		}
 	}
-	if (terrain_type <= 2 || OWN_SHALLOWS || river) {
-		// On shaped ground the turf gives way to bare earth and stone where the slope is steep,
-		// and the tops are a shade paler and drier than the hollows, which is most of what makes
-		// a rise read as a hill from above. Kept earthy and dark (sRGB, as every colour here). Rocky ground
-		// is broken stone there, wherever it is drawn.
+	if (OWN_SLOPED) {
 		float steep = slope_here > 0.01 ? smoothstep(0.07, 0.36, slope_here + (noise(p * 0.9) - 0.5) * 0.12) : 0.0;
 		vec3 bare = steep > 0.0 ? mix(vec3(0.115, 0.100, 0.078), vec3(0.150, 0.142, 0.122), noise(p * 1.6)) : vec3(0.0);
 		ground = mix(ground, mix(bare, ground * 0.9, rocky), steep * 0.4);
 		ground *= 1.0 + clamp(relief_here, 0.0, 4.0) * 0.05;
 		ground = mix(ground, ground * vec3(1.03, 1.0, 0.94), smoothstep(0.8, 2.6, relief_here) * 0.5);
-		// Hill shading, as on a map: slopes facing the north-west a shade lighter and those facing
-		// away a shade darker, so that a rise reads from above even under a noon sun, when the
-		// sun alone leaves hill country looking flat. Nothing changes on level ground.
-		// The land's own shade (slope_light.gdshaderinc), so that the slope runs on into the land beside the room
-		// at one shade (the review of 2026-09-30, T6).
 		vec3 world_normal = normalize((INV_VIEW_MATRIX * vec4(land_normal, 0.0)).xyz);
 		ground *= slope_light(world_normal);
 	}
-	// Water. How much of this point is the open surface of water -- a river, a marsh's pools, a stream's
-	// channel -- the slope of that surface for its normal, and how much of it is foam: all nothing on land.
-	float water_cover = terrain_type == 7 ? 0.0 : pooled;
+	float water_cover = pooled;
 	vec2 water_slope = vec2(0.0);
 	float foam = 0.0;
 	float icing = cover_icing(cover.z);
-	// How much of the water here is the world's sea (open_sea, sea_share()): none off the sea.
 	float sea = 0.0;
-#ifndef LAND_FLOOR
+#ifdef WATER_FLOOR
 	if (river) {
-		// A river, a lake, rapids. The bed shows through near a bank and the water darkens over the
-		// deep, rather than brightening in the shallows: that gave a lagoon, which no river in Eriador is.
-		// Its colour and how much of it is white water run on across its sides with the water round it (water_blend()).
 		float rapids = terrain_type == 6 ? 1.0 : 0.0;
 		vec3 tint = blending ? water_blend(grid_point + warp, colour_srgb, rapids) : colour_srgb;
 		vec3 swell = flowing(p, flow, 0.55, 2.6, TIME);
@@ -2152,20 +2086,13 @@ void fragment() {
 			sea = sea_share(real, p);
 		}
 		if (sea > 0.001) {
-			// The world's sea, as world_terrain.gdshader draws it: its colour, its slow mottle drifting with the time,
-			// and the land's grain over it, all read at the world position, so it runs on across the open side.
 			vec3 sea_tone = srgb_in(sea_color) * mix(0.92, 1.06, sea_noise_at(sea_xz / 23.0 + vec2(0.0, TIME * 0.01)).r);
 			sea_tone *= mix(0.94, 1.04, sea_noise_at(sea_xz / 3.1).a);
-			// Its waves (water.gdshaderinc's sea_waves()): a calm swell and its caps, the same at every room of the sea, so
-			// two rooms run on as one water; calmer and lighter than the deep sea where no room stands (world_terrain's),
-			// which cannot be entered (FEAT.54).
 			vec2 sea_wave = sea_waves(sea_xz, TIME, SEA_CALM);
 			sea_tone = mix(sea_tone * sea_wave.x, SEA_CAP, sea_wave.y);
 			deep = mix(deep, sea_tone, sea);
 		}
 		vec3 water = mix(shallow, deep, depth);
-		// The swell lifts and drops the light a little: the troughs darker, the crests lighter. The sea's own mottle
-		// does that for it.
 		water *= mix(0.94 + (swell.x - 0.5) * 0.14 + (chop.x - 0.5) * 0.05, 1.0, sea);
 		float seam = mix(0.15, 0.0, still) + 0.2 * swift;
 		if (seam > 0.0 || rapids > 0.0) {
@@ -2175,15 +2102,12 @@ void fragment() {
 		}
 		foam *= 1.0 - sea;
 		if (rapids > 0.001) {
-			// White water, torn into streaks along the current where it breaks over the stones, and
-			// the standing waves across it. Round patches of it read as snow lying on the water.
 			vec3 churn = flowing(p * 0.8 + vec2(11.0, 3.0), flow * 1.1, 0.9, 1.1, TIME);
 			float torn = smoothstep(0.5, 0.62, lines + (churn.x - 0.5) * 0.35);
 			float crest = smoothstep(0.6, 0.95, sin(dot(p, along) * 1.7 + churn.x * 6.0) * 0.5 + 0.5);
 			foam = max(foam, torn * 0.8 * rapids);
 			foam = max(foam, crest * smoothstep(0.4, 0.7, churn.x) * 0.55 * rapids);
 		}
-		// A line of foam where the water laps at a bank; none against a marsh, whose pools run into it.
 		float lap = exp(-pow((margin - 0.35) * 3.0, 2.0)) * (0.3 + rapids * 0.4) * (1.0 - marshy);
 		foam = clamp(max(foam, lap), 0.0, 1.0) * (1.0 - icing);
 		water = mix(water, vec3(0.53, 0.57, 0.57) * water_light, foam * 0.85);
@@ -2197,10 +2121,7 @@ void fragment() {
 		ground = mix(bank_color, water, open);
 		water_cover = open + (1.0 - open) * pooled;
 		float strength = mix(0.07, 0.04, still) * mix(1.0, 0.7, calm) + swift * 0.03 + rapids * 0.12;
-		// The sea lies flat, as the world's does (lit on the level).
 		water_slope = (swell.yz + chop.yz * 0.35) * strength * open * (1.0 - icing) * (1.0 - sea);
-		// The water standing in the bank -- a marsh's pools, a stream's channel run on into it -- ripples as it does in
-		// its own room (the shallows' below).
 		if (pooled * (1.0 - open) > 0.001) {
 			water_slope += flowing(p, flow, 1.3, 1.8, TIME).yz * 0.05 * (1.0 - open) * pooled * (1.0 - icing);
 		}
@@ -2210,17 +2131,12 @@ void fragment() {
 	} else
 #endif
 	if (pooled > 0.001) {
-		// A marsh's pools where the line gives a field the marsh's ground.
 		water_slope = flowing(p, flow, 1.3, 1.8, TIME).yz * 0.05 * pooled * (1.0 - icing);
 	}
 	if (icing * water_cover > 0.0) {
 		ground = mix(ground, cover_ice(p, cover.z), icing * water_cover);
 	}
-	// The room's roads (road_line.gdshaderinc): how far the point lies outside their edge, and of the nearest how far
-	// from its middle line, how wide, of what style, and how strongly its ruts show -- fully along a road, fading out
-	// where it ends or meets another, so that the ruts of two roads do not cross in a grid. Each leaves its side where
-	// the way crosses into the room beside it (road_offsets), square to the side, and wanders between; a road through
-	// is one line from crossing to crossing, a road turning from one side to the next rounds the corner.
+#endif
 	float nearest = 100.0;
 	float style = 0.0;
 	float across = 0.0;
@@ -2232,8 +2148,6 @@ void fragment() {
 	}
 	float partner_style = style;
 	float partner_share = 0.0;
-	// Only a room with such a road at all works it out (the uniforms say): T8 (3c37d52) cost an Intel Xe iGPU 9.9 ms a
-	// frame (archive: perf/igpu-2026-09-30.md (git tag docs-archive-2026-10-21), round 4).
 	bool partners = false;
 	for (int side = 0; side < 4; side++) {
 		partners = partners || (body_pick4(road_widths, side) > 0.0 && body_pick4(road_partner_styles, side) >= -0.5 && body_pick4(road_partner_styles, side) != body_pick4(road_styles, side));
@@ -2246,7 +2160,6 @@ void fragment() {
 			if (body_pick4(road_widths, side) <= 0.0 || body_pick4(road_partner_styles, side) < -0.5 || body_pick4(road_partner_styles, side) == body_pick4(road_styles, side)) {
 				continue;
 			}
-			// On that road: within its breadth and its meander of its line before the meander (road_line_bend()).
 			float side_extent = side % 2 == 0 ? extent.x : extent.y;
 			float line = road_line_bend(body_pick4(road_offsets, side), side_extent, body_pick4(road_widths, side), side_extent - body_pick4(from_side, side));
 			float off = abs((side % 2 == 0 ? real.y : real.x) - line);
@@ -2265,10 +2178,10 @@ void fragment() {
 			partner_share = 0.5 * (1.0 - smoothstep(0.0, ROAD_STYLE_BLEND, in_from));
 		}
 	}
-	bool grimy = terrain_type == 3 && !weathered && wall_grime_sides != vec4(0.0);
-	bool ragged = grimy || nearest < max(STREET_EDGE + STREET_EDGE_PIXELS * pixel, TRACK_FRINGE + 0.5 * TRACK_FRINGE_SWAY + pixel) + WOBBLE_REACH;
+	bool ragged = nearest < max(STREET_EDGE + STREET_EDGE_PIXELS * pixel, TRACK_FRINGE + 0.5 * TRACK_FRINGE_SWAY + pixel) + WOBBLE_REACH;
 #ifdef LAND_FLOOR
-	ragged = ragged || street_widths.y > 0.0;
+	bool grimy = OWN_STONE && !weathered && wall_grime_sides != vec4(0.0);
+	ragged = ragged || grimy || street_widths.y > 0.0;
 #endif
 	float shoulder = 0.0;
 	float edge_wobble = 0.0;
@@ -2283,7 +2196,6 @@ void fragment() {
 	if (partner_share > 0.0) {
 		road = mix(road, partner_style > 2.5 ? street_edge : track_edge, partner_share);
 	}
-	// The ground gives way to the land along the whole line, the road on it only near the side (to_land above).
 	if (to_land < wander && road < 0.5) {
 		discard;
 	}
@@ -2291,18 +2203,11 @@ void fragment() {
 	vec3 surface = vec3(0.0);
 	vec3 road_relief = vec3(0.0, 0.0, 0.6);
 	if (road > 0.0) {
-		// The road in its own style, and where it goes over to the partner's (partner_share), the same road as the room
-		// across draws it, at the same point of the map: everything of a track follows the map position, the road's width
-		// and how far the point is from its middle, which the two rooms share at the side. One pass of a loop each, so that
-		// the shader holds one copy of cobbles() and track(): written out twice (3c37d52), the shader carried a second
-		// copy of both, registers and instructions every pixel pays for in a GPU that cannot skip them (not measured
-		// apart from the rest of T8's 9.9 ms).
 		int passes = partner_share > 0.0 ? 2 : 1;
 		for (int pass = 0; pass < passes; pass++) {
 			float pass_style = pass == 0 ? style : partner_style;
 			float pass_water = 0.0;
 			vec3 pass_relief = vec3(0.0, 0.0, 0.6);
-			// a paved road over a street laid in stone is that street (floor_is_street()): its floor, its stones' relief
 			bool on_street = pass_style > 2.5 && floor_is_street();
 			if (on_street) {
 				pass_relief = street_relief;
@@ -2360,15 +2265,13 @@ void fragment() {
 		floor_picture(p, grain_dx, grain_dy, earth_sample, 3.2, grains.x * 0.88, albedo, floor_slope);
 		floor_picture(p, grain_dx, grain_dy, gravel_sample, 2.6, grains.y * 0.88, albedo, floor_slope);
 		floor_picture(street_at, grain_dx, grain_dy, stone_sample, 1.8, grains.z * smoothstep(0.12, 0.56, stone_height), albedo, floor_slope);
-		float rock_bed = (terrain_type == 3 && culture_floor == 0 && floor_kind == 7) ? 1.0 : rocky;
+		float rock_bed = (OWN_STONE && culture_floor == 0 && floor_kind == 7) ? 1.0 : rocky;
 		float rock_weight = rock_bed * grain_share * (1.0 - road) * 0.92;
 		floor_picture(p, grain_dx, grain_dy, rock_sample, 2.4, rock_weight, albedo, floor_slope);
 	}
 #endif
 #ifdef LAND_FLOOR
-	// The worn carriageway opens into squares, while the sides collect
-	// trampled soil and moss. Preserve the existing tracks and side ways.
-	if (terrain_type == 3 && street_widths.y > 0.0) {
+	if (OWN_STONE && street_widths.y > 0.0) {
 		bool east_west = street_widths.w > 0.5;
 		float along_street = (east_west ? local_point.x : local_point.y) / 8.0;
 		float across_street = abs(east_west ? real.y : real.x);
@@ -2387,7 +2290,6 @@ void fragment() {
 		vec3 soil = mix(vec3(0.68, 0.56, 0.42), vec3(0.48, 0.58, 0.34), growth);
 		albedo *= mix(vec3(1.0), soil, margin);
 	}
-#endif
 	if (grimy) {
 		vec2 wall_extent = 8.0 * room_scale;
 		vec4 from_wall = vec4(real.x + wall_extent.x, real.y + wall_extent.y, wall_extent.x - real.x, wall_extent.y - real.y);
@@ -2403,15 +2305,17 @@ void fragment() {
 		albedo = mix(albedo, vec3(0.32, 0.265, 0.19), silt);
 		albedo *= mix(vec3(1.0), vec3(0.76, 0.78, 0.73), wall_grime * 0.65);
 	}
-	// How much of this point is the open surface of water: glossy, holding no puddles, and snowed
-	// on only once frozen hard.
+#endif
 	float open_water = water_cover * (1.0 - road);
+#ifdef BOTTOM_FLOOR
+	float roughness = 0.95;
+	float specular = 0.18;
+#else
 	float roughness = mix(0.95, mix(mix(0.42, 0.32, calm), 0.62, foam), open_water);
 	float specular = mix(0.18, 0.28, open_water);
-	// The world's sea is lit as level ground is (lit_as_rooms()): the sea's share of this water takes the ground's
-	// matt finish, so the two come out one colour under every light.
 	roughness = mix(roughness, 0.95, sea * open_water);
 	specular = mix(specular, 0.18, sea * open_water);
+#endif
 	roughness = mix(roughness, 0.08, road_water);
 	specular = mix(specular, 0.55, road_water);
 	float crowns = smoothstep(0.62, 0.94, stone_height) * (1.0 - open_water) * (1.0 - road_water);
@@ -2439,7 +2343,7 @@ void fragment() {
 	float lying;
 	albedo = lay_cover(albedo, p, snow, frost, wet, open_water, road, puddle, lying);
 	if (wet > 0.001) {
-		if (terrain_type == 3 || (road > 0.2 && style > 2.5)) {
+		if (OWN_STONE || (road > 0.2 && style > 2.5)) {
 			float hollow = 1.0 - smoothstep(0.32, 0.68, stone_height);
 			float hollow_pool = hollow * smoothstep(0.35, 0.85, wet) * smoothstep(0.32, 0.65, noise(p * 0.42 + vec2(5.3, 13.7))) * 0.38;
 			puddle = clamp(puddle + hollow_pool, 0.0, 1.0);
@@ -2466,6 +2370,7 @@ void fragment() {
 		vec3 lifted = normalize((INV_VIEW_MATRIX * vec4(land_normal, 0.0)).xyz + vec3(stones_slope.x, 0.0, stones_slope.y));
 		NORMAL = normalize((VIEW_MATRIX * vec4(lifted, 0.0)).xyz);
 	}
+#ifndef BOTTOM_FLOOR
 	if (open_water > 0.001) {
 		vec3 lifted = normalize(vec3(-water_slope.x, 1.0, -water_slope.y));
 		vec3 turned = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(lifted, 0.0))).xyz);
@@ -2474,6 +2379,7 @@ void fragment() {
 		float fresnel = pow(1.0 - facing, 5.0);
 		albedo = mix(albedo, water_sky * 0.9, clamp(fresnel * mix(0.75, 0.88, calm), 0.0, 0.8) * open_water * (1.0 - foam) * (1.0 - sea));
 	}
+#endif
 	if (puddle > 0.001 && open_water < 0.99) {
 		float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		float fresnel = pow(1.0 - facing, 4.0);

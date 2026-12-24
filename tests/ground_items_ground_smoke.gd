@@ -90,7 +90,7 @@ func measure(kind: String, id: String) -> int:
 	var count: int = 0
 	for marker: Node3D in [view.pile, view.herbs]:
 		var base: Vector3 = marker.global_position
-		# A cave's room: its shell is the floor drawn (FEAT.212), its TerrainSurface hidden.
+		# A cave's room: its shell is the floor drawn (FEAT.212), it has no TerrainSurface node.
 		var drawn: Dictionary = shell_floor(base, cache) if room != null and CaveRoomField.of(room) != null \
 			else Probe.drawn_ground(app, base, cache, solids)
 		var ground: float = float(drawn["height"])
