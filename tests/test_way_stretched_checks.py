@@ -52,11 +52,12 @@ class WellClear(unittest.TestCase):
             inner = frame.along(0, ws.GRID_SIZE / 2.0 - DEPTHS[side] - well_ways.WELL_LANE)
             base = {"way": "ladder", "at": [0.0, 0.0], "size": [1.4, 1.3], "facing": 0.0}
             edge = ws.stairwell_rect("up", base, frame=frame)
-            other = {"way": "ladder", "at": [-0.45, 0.4], "size": [0.1, 0.1], "facing": 0.0}
+            other = {"way": "ladder", "at": [-0.45, -0.45], "size": [0.1, 0.1], "facing": 0.0}
+            north = frame.from_shape((0.0, 1.5))[1]
             verdicts = []
             for target in (inner - 0.05, inner + 0.05):
                 at = frame.from_shape((target - float(edge[0] + edge[2]), 0.0))[0]
-                verdicts.append(well_ways.well_clear("up", dict(base, at=[at, 0.0]), "up", other, DEPTHS, doorways, frame))
+                verdicts.append(well_ways.well_clear("up", dict(base, at=[at, north]), "up", other, DEPTHS, doorways, frame))
             self.assertEqual(verdicts, [True, False], frame.dims)
 
 
