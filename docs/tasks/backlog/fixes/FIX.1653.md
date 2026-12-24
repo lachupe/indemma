@@ -10,11 +10,12 @@ verification: {"visual": "no crown inside hut 104736 north"}
 topic_plan: "self"
 fast_check: "a rule test of the placer found"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1653-crowns-out-of-houses-1224"
 worktree: "mume3d-bf-1653"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1653", "branch": "fix/1653-crowns-out-of-houses-1224", "started": "2026-12-24T13:27:14Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1653"]
+review: {"reviewer": "fresh reviewer FIX.1653", "day": "2026-12-24", "sha": "f72801f81c5e", "verdict": "land", "check": ["dressing_roofed_keep_out_smoke"], "source": "storage/topics/bugfixing-1223/review-1653.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1653 — Crowns of trees outside come through the walls of a small house: hut 104736, north wall
@@ -61,3 +62,13 @@ Seen in the pictures of FIX.1637 (storage/rented/results/fix-1637-grass-in-house
 ## Note 2026-12-24
 
 Capture rooms: 104736
+
+## Independent review 2026-12-24 · f72801f81c5e · fresh reviewer FIX.1653
+
+- reviewer: fresh reviewer FIX.1653
+- day: 2026-12-24
+- sha: f72801f81c5e
+- verdict: land
+- check: dressing_roofed_keep_out_smoke
+- source: storage/topics/bugfixing-1223/review-1653.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
