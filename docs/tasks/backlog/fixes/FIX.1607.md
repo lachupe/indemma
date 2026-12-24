@@ -53,3 +53,7 @@ Found by the review of FIX.1485 (<storage>/topics/stabilize-1223/FIX.1485-review
 ## Note 2026-12-24
 
 Belongs to Graphics (the user's split of tickets by session, relayed by Bugfixing 2026-12-24, board 1da5c83f9626). Order: after FIX.1538 and FIX.1632.
+
+## Note 2026-12-24
+
+Review HOLD (same file): leaving the house flashes because keep_outside_light() leaves out the gloom; being fixed.
