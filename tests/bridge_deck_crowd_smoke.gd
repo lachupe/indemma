@@ -13,6 +13,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const Probe = preload("res://tools/figures_ground_probe.gd")
 const Stage = preload("res://tools/battle_line_capture.gd")
+const SHORT_BEHIND: float = 1.0
 const FIGHTS: Array[String] = ["3184", "11312", "118738"]
 
 ## Bridge rooms of different builds: the Brandywine Bridge (stone, west-east), Bridge over the Water at Hobbiton (planks,
@@ -243,6 +244,8 @@ func survey_fight(id: String, stage: String) -> void:
 		people[who] = occupants.stand_point(who, occupants.mob_of(who))
 	for who: int in people:
 		var ahead: float = (people[who] - occupants.viewer).dot(occupants.field.axis)
+		if who == RoomChars.PLAYER and occupants.line.is_hit(who) and occupants.field.front > 0.001:
+			continue
 		var row := Vector2i(occupants.line.camp_of(who), int(occupants.line.stands_first(who)))
 		var span: Vector2 = rows.get(row, Vector2(INF, -INF))
 		rows[row] = Vector2(minf(span.x, ahead), maxf(span.y, ahead))
@@ -257,6 +260,9 @@ func survey_fight(id: String, stage: String) -> void:
 	var their_back: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.THEIRS, 0)]
 	check(our_back.y < our_front.x and our_front.y < their_front.x and their_front.y < their_back.x,
 		"%s: each side keeps its half, whoever is hit in front: %s" % [where, rows])
+	check(their_front.x > 0.0, "%s: nobody of the other side stands behind the player: %s" % [where, rows])
+	check(not occupants.line.is_hit(RoomChars.PLAYER) or occupants.field.front < 0.001 or free.x > -SHORT_BEHIND,
+		"%s: a player who is hit stands in front wherever his side has room behind him: %.2f, floor %s" % [where, occupants.field.front, free])
 	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
 
 func check_under(id: String) -> void:
