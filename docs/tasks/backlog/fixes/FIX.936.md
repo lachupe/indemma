@@ -75,3 +75,7 @@ map.sha256 1 (world.json), groups_sha256 1 and room_sounds inputs 1, found.json 
 relief.json inputs 1 each. FIX.937 slice F3a (fix/937-land-map-hash-1217) stops the bake reading relief.json's inputs.map.sha1 and new
 relief readings writing it; relief.json keeps its old inputs block until the next reading, so no ceiling moves there.
 Next slice: option (b) for the place readings' bundle_hash (the largest ceiling): a record of the room facts read, no key spelling.
+
+## Note 2026-12-24
+
+Slice 2 (bundle_hash), fix/936-input-stamps-1224 @ f70f471a02, not landed, not reviewed. Each place reading row holds text_hash of its room's facts; bundle_hash and restamp removed, new read-only 'place_reading.py recheck'; ratchet bundle_hash 560 -> 0. A change of the found layer's rule output or of map positions no longer stales a reading; check() still runs. 504 readings stamped with today's text_hash (their bundle hash matched); 48 carry none and read as stale, as on main. UNRUN: tests (test_place_reading, test_stored_input_stamps, size ratchet), quick_gate, ruff. Checked by script only: no STALE_READINGS entry now holds; 10 unlisted places fail on changed rooms or check() plus emmanuelle-s-boudoir (space not in found.json, raises in bundle()) - expected red on main too, not fixed here. Other stamps of the ticket (map_sha256 etc.) remain. pandora_match.json came from a perf storage copy.
