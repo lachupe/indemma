@@ -1,19 +1,14 @@
 ---
 id: "MAPEDIT.1173"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "5d2812cb859125fb7dd418e7d4cf38bd"
 requested_at: "2026-11-25T22:21:44Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "c341416c-2781-4cb5-a0c1-381a2d3af15d", "mapedit-1173"]
-stage: "in-progress"
-branch: "mapedit/me1223-c-sessions"
-worktree: "mume3d-me1223-c"
-stage_note: "fixed for the next map-edit package; in review"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-c", "branch": "mapedit/me1223-c-sessions", "started": "2026-12-23T20:10:26Z"}
 ---
 
 # MAPEDIT.1173 — exit north may be a normal stair going north up here
@@ -101,3 +96,7 @@ The cause is not a placement on the map. FEAT.272 covers it; this place is in it
 ## Session 2026-12-23
 
 Cause (read in code and the loaded bake data): the way north 5587 to 5630 is a compass exit that climbs one storey; ways are built only for up and down, and the overlay's ways takes no compass side, so nothing draws a climb. Changed: one exact hand line in data/overlays/layout_hand.json (mume:1141816): the model way_rock_cut_steps, 4.6 high, floor [0, 4.2], rising north. Not seen in a picture: the model's look, its fit at the top, what stays of the north doorway under it, and the walking figure (it does not climb the model). FEAT.272 S2 keeps the general rule. claude/mapedit-1173-e0ce43 @ c60e876c56. Views: mapedit1173:5587:side:north, mapedit1173eyes:5587:eyes:0, mapedit1173top:5630:side:south
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 1e743c0b7f, a stone stair rising north. Waits for a picture.
