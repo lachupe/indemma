@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_verify_tickets.py passes"}
+topic_plan: "self"
+fast_check: "tests/test_verify_tickets.py"
+deep_check: "tool only; the five verify test files"
 ---
 
 # FIX.1635 — Ticket pictures: a night plan sets the hour to night, and the judge does not see the ticket's newest check
