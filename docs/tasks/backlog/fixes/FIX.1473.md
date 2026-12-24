@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "From Among Long Grass 1378, stored request camera, no pale torn shard on the south-east bank and no live tree trunk without its crown to the north-west"}
 topic_plan: "self"
 fast_check: "rule test of the cause, unrun while runs are closed"
 deep_check: "not needed beyond the picture from the stored camera"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1473-shards-trunks-1224"
+worktree: "mume3d-refix-h"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/1473-shards-trunks-1224", "started": "2026-12-24T18:12:57Z"}
 ---
 
 # FIX.1473 — 1378: pale torn shards at the south-east bank and two dark trunks without crowns to the north-west
