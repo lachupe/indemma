@@ -16,7 +16,8 @@ fields with the receipts. The book is a plain dict kept in the story (bake/land/
 The way lines (FIX.1297) are noted at release step 8w from the finished records (bake/ways/way_receipts.py): an incremental bake decides only the
 woken rooms, the book answers every line. A `way_models` line is `taken` where its way stands and carries it; whether the model is drawn is
 the game's choice (tests/hand_edits_hold_smoke.gd looks at the drawn world). The door and wall look lines (FIX.1296) are noted at the same step
-from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py).
+from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py), the house lines from the room facts
+and the surface (bake/edges/house_receipts.py).
 
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
@@ -38,15 +39,16 @@ ROOM_FILES = tuple(hand_layer_files.LAYERS[layer][0] for layer in ROOM_LAYERS) +
 HOLD_SMOKE = "tests/hand_edits_hold_smoke.gd"
 WAY_RECEIPTS = "bake/ways/way_receipts.py"
 LOOK_RECEIPTS = "bake/edges/look_receipts.py"
-HOUSES, SPACES, LOOKS, LAND, PROPS = "FIX.1295", "FIX.1301", "FIX.1298", "FIX.1299", "FIX.1300"
+HOUSE_RECEIPTS = "bake/edges/house_receipts.py"
+SPACES, LOOKS, LAND, PROPS = "FIX.1301", "FIX.1298", "FIX.1299", "FIX.1300"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
     "note": ("words", "a note for people: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
     "fingerprints": ("words", "names the room: applies nothing"),
-    **{field: ("open", HOUSES) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building", "elven_roof",
-                                             "complex")},
+    **{field: ("receipt", HOUSE_RECEIPTS) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building",
+                                                        "elven_roof", "complex")},
     **{field: ("receipt", LOOK_RECEIPTS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials")},
     "dressed": ("held", "tests/test_dressed_rooms_baked.py"),
     "doorway_kits": ("held", "tests/test_doorway_kits_baked.py"),

@@ -260,7 +260,7 @@ class Records(unittest.TestCase):
         import tempfile
 
         from bake.inputs import hand_receipts
-        from bake.shared import godot_variant
+        from bake.shared import godot_variant, world_io
         from bake.shared.store import Store
         from bake.ways import way_export, way_pieces, way_receipts
         folder = tempfile.TemporaryDirectory()
@@ -273,6 +273,7 @@ class Records(unittest.TestCase):
             tx.set_step(way_pieces.BY, "ran")
             tx.put(way_receipts.SEAT_FIELD, way_receipts.PATHS, {}, "test")
         hand_receipts.put_book(store, hand_receipts.new_book(), hand_receipts.SIDES)
+        world_io.put_files(store, {world_io.SURFACE: b"{}"}, "world")
         out_dir = os.path.join(folder.name, "out")
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(way_export.main(["export", "--out=" + out_dir, "--store=" + store_path]), 0)

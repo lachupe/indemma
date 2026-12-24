@@ -270,7 +270,8 @@ RELEASE_STEPS = {
                + tuple(("store", kind) for kind in seat_pieces.KINDS + (seat_pieces.READS, code_ran.kind_of(seat_pieces.BY)))),
     "8w": Code(rows=("way_export",), entry="bake.ways.way_export", data=ROOM_HAND,
                reads=tuple(("store", kind) for kind in (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
-                           + seat_pieces.KINDS + way_receipts.INPUTS + look_receipts.INPUTS),
+                           + seat_pieces.KINDS + way_receipts.INPUTS + look_receipts.INPUTS)
+               + (WORLD_SURFACE,),
                writes=(WAYS_RECORDS, "ways.var", hand_receipts.FILE)),
     "8": Code(sources=PLACEMENT, rows=("layout",), entry="bake.layout.transform_layout",
               reads=world_files(name for name in WORLD_FILES if name not in TAIL_FILES["7k"] + ("ground.bin",))

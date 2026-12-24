@@ -489,6 +489,7 @@
     "bake.edges.exits",
     "bake.edges.frames",
     "bake.edges.hand_entrances",
+    "bake.edges.house_receipts",
     "bake.edges.houses",
     "bake.edges.kinds",
     "bake.edges.kit_face",
