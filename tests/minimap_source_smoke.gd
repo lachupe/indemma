@@ -14,12 +14,12 @@ var failed: bool = false
 ## A source whose grid is the seed's moved `by` cells, as an imported map whose block sits elsewhere would give.
 class MovedSource extends MinimapSource:
 	var by: Vector3i
-	var seed_cells: Dictionary[Vector3i, Array]
+	var seed_rooms: RoomTable
 
 	func _init(seed_map: MapCatalogue, moved: Vector3i) -> void:
 		super(seed_map, null)
 		by = moved
-		seed_cells = seed_map.cells
+		seed_rooms = seed_map.room_table
 
 	func copy_for_grid(map: MapCatalogue, _visual: MapOverlay) -> MinimapSource:
 		return MovedSource.new(map, by)
@@ -28,7 +28,7 @@ class MovedSource extends MinimapSource:
 		return super(id) + by
 
 	func rooms_at(at: Vector3i) -> Array:
-		return seed_cells.get(at - by, [])
+		return seed_rooms.rooms_at(at - by)
 
 	func extents(room_shown: Callable = Callable()) -> Dictionary[int, Rect2i]:
 		var moved: Dictionary[int, Rect2i] = {}
@@ -45,7 +45,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i) -> void:
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": ["CITY"]}, "exits": {}})
 
 func link(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]})
 
 func run() -> void:
 	#   0 - 1 - 2, and 3 south of 1 reached one way from 1
@@ -79,7 +79,7 @@ func run() -> void:
 	for id: String in ["0", "1", "2", "3"]:
 		var cell: Vector3i = moved.source.cell(id)
 		check_eq(moved.drawn(cell), id, "room %s is drawn in the source's cell %s" % [id, cell])
-		check(moved.drawn(map.coordinate(id)).is_empty() or map.coordinate(id) == cell, "and not in the seed's cell %s" % map.coordinate(id))
+		check(moved.drawn(map.room_table.coordinate(id)).is_empty() or map.room_table.coordinate(id) == cell, "and not in the seed's cell %s" % map.room_table.coordinate(id))
 		check_eq(moved.edges(id), plain.edges(id), "its walls follow the source's neighbours, as the seed's would")
 		check_eq(moved.one_ways(id), plain.one_ways(id), "and so do its one-ways")
 	# The body in the middle either way: the grid moved with the source, not the squares off it.

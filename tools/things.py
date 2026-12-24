@@ -8,6 +8,8 @@ for, one file each in data/things/<family>/<slug>.json, with its sources, briefs
   check [--family=F]    every record against the rules (core.check) and its game record; exit 1 on a problem
   stale [--family=mob|item]  the things whose active brief was written from another input or prompt than today's
                         (tools/model_writeup.py's records): a list of keys for `model_writeup.py prepare --keys`
+  shown FILE.jsonl      records what made models show, one JSON line each: {source, shows, names[, asset, family, thing,
+                        take_of, picture, judged_by, verdict, why]} (core.describe); run twice it changes nothing
 
 Usage:
   python3 tools/things.py status
@@ -66,6 +68,22 @@ def cmd_check(a):
     return 1 if bad else 0
 
 
+def cmd_shown(a):
+    known, changed = core.records(), {}
+    with open(a.id, encoding='utf-8') as handle:
+        rows = [json.loads(line) for line in handle if line.strip()]
+    for row in rows:
+        record = core.describe(known, **row)
+        changed[record['id']] = record
+    bad = ['%s: %s' % (tid, problem) for tid, record in changed.items() for problem in core.model_problems(record)]
+    if bad:
+        print('\n'.join(bad))
+        return 1
+    written = sum(core.save(record) for record in changed.values())
+    print('%d models in %d records, %d files written' % (len(rows), len(changed), written))
+    return 0
+
+
 def cmd_placeholders(a):
     found = [r for r in core.records(a.family).values() if r.get('decision') == 'placeholder']
     for record in sorted(found, key=lambda r: r['id']):
@@ -95,7 +113,7 @@ def cmd_stale(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('command', choices=('status', 'show', 'check', 'stale', 'placeholders'))
+    ap.add_argument('command', choices=('status', 'show', 'check', 'stale', 'placeholders', 'shown'))
     ap.add_argument('id', nargs='?')
     ap.add_argument('--family', choices=core.FAMILIES)
     ap.add_argument('--map', default=None, help='stale, mobs: the MMapper export (where mobs are met)')
@@ -104,6 +122,10 @@ def main(argv=None):
         if not a.id:
             ap.error('show: ID')
         return cmd_show(a)
+    if a.command == 'shown':
+        if not a.id:
+            ap.error('shown: FILE.jsonl')
+        return cmd_shown(a)
     if a.command == 'stale':
         if a.family not in ('mob', 'item'):
             ap.error('stale: --family=mob or item')

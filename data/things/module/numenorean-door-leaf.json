@@ -51,7 +51,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-rt-numenorean-door-leaf",
+   "judged_by": "render",
    "md5": "87b1025ce73878bd6ca51c563619d2fb",
+   "names": [
+    "plank door",
+    "door leaf",
+    "door"
+   ],
+   "shows": "dark plank door leaf with two long iron hinges and a ring, for Numenorean walls",
+   "source": "meshy/ks2-rt-numenorean-door-leaf",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "Numenorean door leaf: the plank leaf (openings-door-leaf-planks, meshy-t2.5) retextured with Meshy meshy-7 as dark oak with black iron bands, installed uniformly scaled to the original leaf's 2.2 m height; no rule uses it yet, the user sees the stills first"

@@ -214,7 +214,7 @@ static func layout_file(catalogue: MapCatalogue, folder: String) -> String:
 
 
 static func overlay_file(overlay: MapOverlay, catalogue: MapCatalogue, folder: String) -> String:
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	var raw: Dictionary = {
 		"room_ids": ids,
@@ -348,8 +348,7 @@ static func land_box(layout: MapLayout) -> Array[int]:
 	var low := Vector2i(0, 0)
 	var high := Vector2i(0, 0)
 	var first: bool = true
-	for key: Variant in layout.rooms:
-		var id: String = str(key)
+	for id: String in layout.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		var cell := Vector2i(layout.cell_of(id).x, layout.cell_of(id).y)
@@ -645,13 +644,13 @@ static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 static func _map_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var trees: Array[String] = []
 	var people: Dictionary = {}
-	for key: Variant in catalogue.rooms:
+	for key: String in catalogue.room_table.ids():
 		if RoomFacts.up_a_tree(catalogue, overlay, str(key)):
 			trees.append(str(key))
 		var folk: String = PlacePeople.of(catalogue, str(key))
 		if not folk.is_empty():
 			people[str(key)] = [folk, PlacePeople.by(catalogue, str(key))]
-	return {"rooms": catalogue.rooms, "overlay": overlay.data, "found": {"facts": {"aloft": trees}}, "people": people}
+	return {"rooms": catalogue.room_table.records(), "overlay": overlay.data, "found": {"facts": {"aloft": trees}}, "people": people}
 
 
 static func ways(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
@@ -741,7 +740,7 @@ static func _settle(making: String, folder: String) -> void:
 static func _edges_refused(catalogue: MapCatalogue) -> String:
 	if catalogue.layout == null:
 		return "the made-up map has no layout to bake its edges on"
-	var named: Array = catalogue.rooms.keys().filter(func(id: Variant) -> bool: return not str(id).is_valid_int())
+	var named: Array = catalogue.room_table.ids().filter(func(id: Variant) -> bool: return not str(id).is_valid_int())
 	if not named.is_empty():
 		return "the edge step reads MMapper's integer room ids, not %s" % str(named.slice(0, 5))
 	return ""

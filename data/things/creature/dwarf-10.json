@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dwarf-10",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "warrior",
+    "guard"
+   ],
+   "picture": "inventory-1223/dwarf-warrior-male-meshy",
+   "shows": "armoured dwarf in helm with brown braided beard and grey cloak",
+   "source": "meshy/dwarven-figures-dwarf-warrior-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

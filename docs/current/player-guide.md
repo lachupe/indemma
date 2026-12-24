@@ -32,7 +32,7 @@ it. The profile's body is the player's figure, at its race's height.
 
 The first character you make shows a page about keys, aliases and actions: **Use Azazello's** takes the proposed ones,
 **Bring my own…** converts another client's or reads your files, and **Start empty** leaves only the shipped keys.
-Later characters only choose a starter. In **Game › Profile…**, a click on a profile shows what its keys and aliases
+Later characters only choose a starter. With the **Profile** button at the bottom right, a click on a profile shows what its keys and aliases
 start from; pick another starter, another character's file or nothing, then **Use this**. Lines of your own are asked
 about first and kept as a `.bak` file.
 

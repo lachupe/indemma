@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:fern",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "fern",
+    "bracken",
+    "plant"
+   ],
+   "picture": "inventory-1223/models1121-015-light-fern",
+   "shows": "crude fern clump of flat green-brown blades",
+   "source": "meshy/models1121-015-light-fern",
+   "verdict": "candidate",
+   "why": "very crude"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

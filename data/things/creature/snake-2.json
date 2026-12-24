@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:snake-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Snake_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "snake",
+    "viper",
+    "adder",
+    "serpent"
+   ],
+   "picture": "tripo/snake-p1b/model-rendered.webp",
+   "shows": "coiled brown snake with dark blotches (viper/adder-like)",
+   "source": "tripo/snake-p1b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

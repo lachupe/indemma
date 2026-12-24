@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:ranger-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Ranger_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ranger",
+    "dunadan",
+    "man"
+   ],
+   "picture": "inventory-1223/man-ranger-male-meshy",
+   "shows": "bearded man ranger in long dark green cloak, worn leathers",
+   "source": "meshy/dunedain-figures-man-ranger-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

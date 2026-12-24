@@ -70,8 +70,8 @@ func keys_resolve() -> void:
 					missing.append("%s %s" % [path.get_file(), key])
 			elif room.is_empty():
 				dead.append("%s %s (%s)" % [path.get_file(), key, catalogue.unresolved_keys.get(key, "")])
-			elif not str(catalogue.rooms[room].get("server_id", "")).is_empty():
-				unserved.append("%s %s (now mume:%s)" % [path.get_file(), key, catalogue.rooms[room]["server_id"]])
+			elif not catalogue.room_table.server_of(room).is_empty():
+				unserved.append("%s %s (now mume:%s)" % [path.get_file(), key, catalogue.room_table.server_of(room)])
 	check(dead.is_empty(), "every mm: key of the shipped layers names a room of the map, and no old key form stands: %d of %d dead, %s"
 		% [dead.size(), keys, ", ".join(dead.slice(0, 10))])
 	check(unserved.is_empty(), "every mm: key names a room MUME gave no id (one that has one is rekeyed: tools/map_rekey.py): %s"
@@ -107,7 +107,7 @@ func none_lost() -> void:
 		print("hand_edits_hold_smoke: %d lost places of data/lost_places_known.json are answered now; take them out of it: %s"
 			% [answered.size(), ", ".join(answered)])
 
-const RECEIPT_FIELDS: Array[String] = ["elevation", "path_course", "road_style", "streets", "trodden", "up_a_tree", "way_models", "ways"]
+const RECEIPT_FIELDS: Array[String] = ["elevation", "path_course", "road_style", "streets", "trodden", "up_a_tree", "water_dry", "way_models", "ways"]
 const RECEIPT_LAYERS: Array[String] = ["layout_hand.json", "readings.json"]
 const RECEIPT_VERDICTS: Array[String] = ["taken", "moved", "waiting", "dropped"]
 
@@ -146,7 +146,7 @@ func receipts_answer_hand_lines() -> void:
 	check(unknown.is_empty(), "every receipt names a verdict and, but for taken, its why: %d, %s" % [unknown.size(), ", ".join(unknown.slice(0, 10))])
 
 func room_id(key: String) -> String:
-	if catalogue.rooms.has(key):
+	if catalogue.room_table.has(key):
 		return key
 	if key.begins_with(OverlayKeys.SERVER_PREFIX):
 		return MapLayout.resolve_key(layout, key)
@@ -163,7 +163,7 @@ func holds(id: StringName, room: String) -> bool:
 	return false
 
 func label(id: String) -> String:
-	return "%s (%s)" % [str(catalogue.rooms[id].get("name", "")), id] if catalogue.rooms.has(id) else id
+	return "%s (%s)" % [catalogue.room_table.name_of(id), id] if catalogue.room_table.has(id) else id
 
 func is_hand(value: Variant) -> bool:
 	return value is Dictionary and str((value as Dictionary).get("origin", "")) == "hand"

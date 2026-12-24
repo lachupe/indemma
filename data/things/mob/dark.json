@@ -81,10 +81,27 @@
  "family": "mob",
  "id": "mob:dark",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Oozing_Tendrils_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black vines",
+    "oozing vines",
+    "tendrils",
+    "tentacles"
+   ],
+   "picture": "inventory-1223/oozing-tendrils-tripo",
+   "shows": "knot of dark purple-black tentacle vines dripping ooze",
+   "source": "tripo-studio/tc1223/finished/F6.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dark"

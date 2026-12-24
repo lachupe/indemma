@@ -117,10 +117,27 @@
  "family": "mob",
  "id": "mob:black-fungus",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Black_Fruiting_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black fungus",
+    "mushroom",
+    "toadstool",
+    "fungus"
+   ],
+   "picture": "inventory-1223/black-fruiting-tripo",
+   "shows": "tall dark dripping mushroom cluster",
+   "source": "tripo-studio/tc1223/finished/P15.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "black fungus"

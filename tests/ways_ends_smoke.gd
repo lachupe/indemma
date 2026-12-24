@@ -65,13 +65,8 @@ func check_treads() -> void:
 		top = maxf(top, vertex.y)
 	check(top >= 5.0 + SurfaceRank.STEP, "a tread on level land stands a rank step over it, never in its plane (%.3f)" % (top - 5.0))
 
-## Rooms built: no piece on a compass exit, and the buried way down of a plain entrance keeps its mouth.
 func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, world_ids: Array[String], builders: Array[String],
 		path_builders: Array[String]) -> void:
-	# FLOAT: no up/down piece of stones or treads has a step more than FLOAT_MOST above the ground under it (a rope or ladder
-	# hangs from a face or a deck and is exempt). The rooms built: every room that draws a way over the land the bake makes a "path"
-	# (GroundWays.choose(): PATH_GRADE decides path or steps, so which ways are paths moves with the land; off the land a way has no
-	# ground under it to stand on), then the sample's path and steps builders.
 	var floating: Array[String] = []
 	var worst: float = 0.0
 	var seen_pieces: int = 0
@@ -98,7 +93,6 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 				if mesh == null or mesh.get_surface_count() == 0:
 					continue
 				var vertices: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-				# Each box (a stone, a tread, a rail) is 36 vertices.
 				var k: int = 0
 				while k + 36 <= vertices.size():
 					var low: float = INF
@@ -109,7 +103,6 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 					var wide: float = 0.0
 					for j: int in range(k, k + 36):
 						wide = maxf(wide, Vector2(vertices[j].x - at.x, vertices[j].z - at.z).length())
-					# Rails and rungs of a ladder are thin bars: only stones and treads (wide) are measured.
 					if wide > 0.3:
 						var under: float = layout.ground.at(at.x + base.x, at.z + base.z) - base.y
 						worst = maxf(worst, low - under)
@@ -122,14 +115,13 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 	print("Rooms drawing a path: %d %s" % [path_builders.size(), path_builders.slice(0, 12)])
 	if not path_builders.is_empty():
 		check(seen_pieces > 0 and floating.is_empty(), "no up/down piece floats more than %.1f over the ground (%d: %s)" % [FLOAT_MOST, floating.size(), floating.slice(0, 6)])
-	# COMPASS: rooms with an exit along the ground whose old plan was steps or a ladder.
 	var steep: Array[String] = []
 	for id: String in world_ids:
 		if steep.size() >= 12:
 			break
 		for side: String in Grid.SIDES:
 			var found: bool = false
-			for target: Variant in ExitRule.of_room(catalogue.rooms, id, side):
+			for target: Variant in catalogue.room_table.leads(id, side):
 				var plan: Dictionary = GroundWays.plan(layout, id, str(target))
 				if not plan.is_empty() and str(plan["piece"]) in ["steps", "ladder"] and str(plan["builder"]) == id:
 					found = true
@@ -146,8 +138,6 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			stray.append("%s:%s" % [id, node.name])
 		view.queue_free()
 	check(stray.is_empty(), "no compass exit has a generated piece (%s)" % [stray])
-	# MOUTH: the plain entrances' ways down, and the Slag Pit.
-	# 518 Foothills (FIX.524): a mine shaft on a hill's slope, whose way down the user saw as a black square standing up.
 	var rooms: Array[String] = ["101262", "8551", "518"]
 	for space: StringName in SpaceRead.space_ids(layout):
 		for entrance: Variant in layout.portals_of(space):
@@ -158,9 +148,8 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 	var mouths: int = 0
 	var holes: int = 0
 	for id: String in rooms:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
-		# Built before it is in the tree, as the game builds a room.
 		var view := MapRoomView.new()
 		view.build_map_room(catalogue, overlay, id)
 		root.add_child(view)
@@ -190,7 +179,6 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 		view.queue_free()
 	check(buried.is_empty(), "every way down into a space keeps a visible piece (%d rooms built, buried: %s)" % [rooms.size(), buried])
 	print("Ways down's dark openings measured: %d (and %d seen through the land's hole), standing or off the land: %s" % [mouths, holes, standing])
-	# FIX.524 (518's mine shaft, the user 2026-11-15: "black squares"): a way down's opening in the land lies on it, never stands up.
 	check(mouths + holes > 0 and standing.is_empty(), "every way down's dark opening lies on the land (%d mouths, %d holes): %s" % [mouths, holes, standing])
 
 ## How far a way down's dark opening may stand off the land under it (the flat disc of GroundWayBuilder.mouth() a stride across a
@@ -223,15 +211,10 @@ func dark_lies_on_land(view: MapRoomView, dark: MeshInstance3D) -> String:
 			return "a corner %.2f off the land at %s" % [point.y - land, point]
 	return ""
 
-## STAIRS: every way over the ground drawn in its room whose piece is a stair model (GroundWayBuilder.stair_model(): a hand's model, or
-## the kit's flight on a "steps" piece) is laid on its way, foot on the ground, top at the upper floor. Which ways are over the ground is
-## read from the way records (RoomLayout.placed_ways(): `ground_way`, `drawn_here`), never a list of rooms (a list went stale when the
-## cave shell's own ways took 6831 and 109529, FIX.795 step 3). The user, 2026-10-18 at 16292: "HEY Where did the moria stair go! This one
-## MUST be there." -- a hand's model is never dropped (ADR 0216), so the Threshold's marble stair is checked wherever its way is drawn.
 func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
 	var bad: Array[String] = []
 	var laid: int = 0
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var exits: Dictionary = catalogue.exits_of(id)
@@ -248,8 +231,6 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 			var view := MapRoomView.new()
 			view.build_map_room(catalogue, overlay, id)
 			root.add_child(view)
-			# What the drawer laid, read from the room it built (GroundWayBuilder.laid_stair(): a "GroundWay" with meta "model"); never
-			# asked again after the build, when the room has let go of its map (MapRoomView drops _catalogue) and would answer none.
 			var model: String = ""
 			var found: MeshInstance3D = null
 			var holder: Node3D = null
@@ -265,7 +246,6 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 							found = stair
 							holder = foot_node
 			if piece == "model" and model != str(way.get("model", "")):
-				# The records draw a hand-picked model here (the user's "This one MUST be there"): the drawer must lay that one.
 				bad.append("%s %s: the records draw %s here, the room has %s" % [id, direction, way.get("model", ""), "none" if model.is_empty() else model])
 				view.queue_free()
 				continue
@@ -284,8 +264,6 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 			var top: float = holder.position.y + box.end.y
 			var standing: float = holder.position.y + GroundWayBuilder.MODEL_BED
 			var placed: bool = holder.has_meta(Placement.META)
-			# The ground drawn at the foot, the one query (DrawnGround.in_room() through the holder's place): a cave shell's floor may
-			# roll over the way's profile, and the stair stands on what is drawn, not on the profile.
 			var ground: float = float(Placement.under_ground(view, holder.get_parent() as Node3D).call(Vector3(foot.x, 0.0, foot.z)))
 			if not placed or absf(standing - ground) > STAIR_TOLERANCE or absf(top - head.y) > STAIR_TOLERANCE:
 				bad.append("%s %s %s: placed %s, foot %.2f (ground %.2f), top %.2f (floor %.2f)" % [id, direction, model, placed, standing, ground, top, head.y])
@@ -313,9 +291,9 @@ func run() -> void:
 	var ground: GroundHeight = layout.ground
 	check(ground.has_fine(), "the fine ground is loaded (data/world/height_fine.bin)")
 
-	var redhorn: Vector3i = layout.cell_of("15251") if catalogue.rooms.has("15251") else Vector3i.ZERO
+	var redhorn: Vector3i = layout.cell_of("15251") if catalogue.room_table.has("15251") else Vector3i.ZERO
 	var world_ids: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id) and not MapPresentation.is_indoor(catalogue, overlay, id, layout):
 			world_ids.append(id)
 	world_ids.sort()
@@ -367,7 +345,6 @@ func run() -> void:
 				by_piece[str(way["piece"])] = int(by_piece.get(str(way["piece"]), 0)) + 1
 			if held_here:
 				in_sample += 1
-			# SWUM: a way between two rooms of one body of water is swum, no path or steps (GroundWays.plan()).
 			var reach: int = ground.reach_of(str(way["lo"]))
 			if reach > 0 and reach == ground.reach_of(str(way["hi"])) and str(way.get("chosen_by", "")) != "hand":
 				swum += 1
@@ -375,7 +352,6 @@ func run() -> void:
 					swum_bad.append("%s %s %s" % [id, direction, way["piece"]])
 			var row: Dictionary = {"id": id, "target": target, "dir": direction, "kind": str(way["piece"]), "lay": str(way["piece"]),
 				"by": "ground", "in": held_here, "cell": [layout.cell_of(id).x, layout.cell_of(id).y]}
-			# ENDS.
 			var why: Array = []
 			var lo: String = str(way["lo"])
 			var hi: String = str(way["hi"])
@@ -389,15 +365,12 @@ func run() -> void:
 			var on_land: Array[Vector3] = edges
 			if not way.has("model"):
 				edges = GroundWays.over_the_water(layout, lo, hi, edges[0], edges[1])
-			# Only a way between two waters stands on their surfaces; one from a water to dry land still starts on the bed.
 			var on_water: bool = edges != on_land
 			for end: Array in [[lo, way["a"], edges[0]], [hi, way["b"], edges[1]]]:
 				var expected: Vector3 = end[2]
-				# A flight beside a deck has its own ends (GroundWays.beside_ends()).
 				if way.has("beside"):
 					expected = end[1]
 				var at_end: Vector3 = end[1]
-				# A rope from a deck hangs at the deck's edge: its foot is under its top, not at the lower room's own edge point.
 				var hung: bool = str(way["piece"]) == "rope" and Vector2((way["a"] as Vector3).x - (way["b"] as Vector3).x,
 					(way["a"] as Vector3).z - (way["b"] as Vector3).z).length() < 0.01
 				if expected.distance_to(at_end) > 0.01 and not (hung and not ground.is_fixed(str(end[0]))):
@@ -409,7 +382,6 @@ func run() -> void:
 					why.append("%s end %.2f off the ground" % [end[0], at_end.y - floor_there])
 			if not why.is_empty():
 				ends_bad.append(row.merged({"why": why}))
-			# AIM.
 			var here: Vector3 = way["a"] if lo == id else way["b"]
 			var there: Vector3 = way["b"] if lo == id else way["a"]
 			var along := Vector2(there.x - here.x, there.z - here.z)
@@ -418,7 +390,6 @@ func run() -> void:
 				var degrees: float = rad_to_deg(absf(along.angle_to(away)))
 				if degrees > AIM_DEGREES:
 					aim_bad.append(row.merged({"why": ["points %.0f degrees off its target" % degrees]}))
-			# ONCE, counted from the lower id's end.
 			if id == lo:
 				var back_dir: String = "down" if direction == "up" else "up"
 				var back: Dictionary = (RoomLayout.placed_ways(catalogue, overlay, target, [], cache) as Dictionary).get(back_dir, {})
@@ -429,16 +400,13 @@ func run() -> void:
 					if not same or (drawn != drawers and str(way["piece"]) != "arrow"):
 						once_bad.append({"id": id, "target": target, "in": held_here, "up_by": "ground", "down_by": str(back.get("placed_by", "")),
 							"kind": str(way["piece"]), "drawn": drawn})
-			# AIR: a ladder not climbing a face of the profile (a hand's ladder excepted).
 			if str(way["piece"]) == "ladder" and RoomWays.hand_kind(catalogue, overlay, id, direction).is_empty():
 				var shown: Array = way["face"]
 				var rises: float = 0.0
 				if shown.size() == 2:
 					rises = absf((way["profile"] as PackedVector3Array)[int(shown[1])].y - (way["profile"] as PackedVector3Array)[int(shown[0])].y)
-				# Off the land a ladder only where the rooms' words say one (GroundWays.choose(): the gulch's handholds, 113182).
 				if (not bool(way["land"]) and str(way.get("chosen_by", "")) != "words") or rises < GroundWays.FACE_LEAST - 0.01:
 					air_bad.append(row.merged({"land": bool(way["land"]), "rises": rises}))
-			# TOP.
 			if str(way["piece"]) == "ladder" and bool(way["land"]) and RoomWays.hand_kind(catalogue, overlay, id, direction).is_empty():
 				var face: Array = way["face"]
 				var profile: PackedVector3Array = way["profile"]

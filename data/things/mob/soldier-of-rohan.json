@@ -85,7 +85,24 @@
  "family": "mob",
  "id": "mob:soldier-of-rohan",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Mark_Spearman_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "rohirrim",
+    "soldier of rohan",
+    "rohir",
+    "guard"
+   ],
+   "picture": "things/mob/soldier-of-rohan-model",
+   "shows": "soldier of Rohan, crested helmet, green tunic with white horse",
+   "source": "tripo-studio/people-2/soldier-of-rohan",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-2",
@@ -96,7 +113,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "soldier of rohan"

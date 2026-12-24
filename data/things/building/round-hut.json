@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:round-hut",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Hut_Round.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "round hut",
+    "hide hut",
+    "hut"
+   ],
+   "shows": "a round hide hut under a pole roof, a dark plank door",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -26,7 +26,17 @@
     "pack": "meshy-community-blacksmiths-2026-10-10"
    },
    "job": "meshy-community (the user's download, 2026-10-10)",
+   "judged_by": "render",
    "md5": "47be6342d082524baf5d3dc3073d247e",
+   "names": [
+    "blacksmith",
+    "armourer",
+    "fat man",
+    "smith"
+   ],
+   "picture": "inventory-1223/blacksmith-medieval-male-meshy",
+   "shows": "fat bearded armourer, brown waistcoat, wide belt with pouches, baggy trousers",
+   "source": "meshy/community-medieval-blacksmith",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "the armourers of Bree, Fornost and Tharbad"

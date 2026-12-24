@@ -896,7 +896,7 @@ static func _append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, 
 
 static func _room_offset(catalogue: MapCatalogue, anchor: String, room: String) -> Vector3:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
-	if layout == null or not layout.rooms.has(anchor) or not layout.rooms.has(room):
+	if layout == null or not layout.room_table.has(anchor) or not layout.room_table.has(room):
 		return Vector3.ZERO
 	var delta: Vector2 = layout.centre_of(room) - layout.centre_of(anchor)
 	return Vector3(delta.x * Grid.SIZE, 0.0, -delta.y * Grid.SIZE)
@@ -970,6 +970,9 @@ static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB
 		if TypedRead.flag(piece, "ground"):
 			var key := TypedRead.text(piece, "key")
 			if not _home_in(key, fitted).is_empty():
+				continue
+			if TypedRead.text(piece, "shape") == "anchor":
+				pieces.append(piece)
 				continue
 			var box := _storey_box(piece).grow(-HouseKitParts.LEAST)
 			if openings.any(func(gap: AABB) -> bool: return gap.intersects(box)):

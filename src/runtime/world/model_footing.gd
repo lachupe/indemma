@@ -108,7 +108,7 @@ static func submerge(root: LocalSpaceRoot, origin: Vector3i) -> void:
 		return
 	var outside: String = root.outside_room()
 	var layout: MapLayout = root.catalogue.layout
-	if not root.catalogue.rooms.has(outside) or layout.terrain_of(outside) != "UNDERWATER":
+	if not root.catalogue.room_table.has(outside) or layout.terrain_of(outside) != "UNDERWATER":
 		return
 	var floor_y: float = door_floor(root, origin)
 	for piece: MeshInstance3D in icon.pieces.duplicate():
@@ -266,21 +266,15 @@ static func standing_ground(root: LocalSpaceRoot, origin: Vector3i) -> Vector2:
 		under = Vector2(maxf(under.x, floor_y), maxf(under.y, floor_y))
 	return under
 
-## Whether a model of the world is seated by this rule: a portal's model in the world frame, on the land (not a ship, which
-## floats). Models inside a room against a side, and the heads of ways up and down, stand on the room's floor: only their
-## foot is made, never a drop.
 static func applies(root: LocalSpaceRoot) -> bool:
 	if root.icon == null or root.icon.pieces.is_empty() or root.display != "portal":
 		return false
 	var record: Dictionary = root.record
 	if str(record.get("icon", "")) == "ship":
 		return false
-	# The frame the model stands in: its outside room's, which for a way from a miniature's room drawn over the land (realised) is
-	# the world's though the space's parent is the miniature (A Gory Cave's door on A Precarious Ledge 96200 hung 0.6 over the
-	# land with no foot, FIX.262 item 5); the space's parent where no outside room is known.
 	var layout: MapLayout = root.catalogue.layout
 	var outside: String = root.outside_room()
-	var stands_in: StringName = layout.frame_of(outside) if not outside.is_empty() and root.catalogue.rooms.has(outside) \
+	var stands_in: StringName = layout.frame_of(outside) if not outside.is_empty() and root.catalogue.room_table.has(outside) \
 		else StringName(str(record.get("parent", MapLayout.WORLD)))
 	return stands_in == MapLayout.WORLD and layout.has_land()
 
@@ -364,12 +358,10 @@ static func footing_of(root: LocalSpaceRoot, origin: Vector3i) -> Placement.Foot
 		return Placement.Footing.INTO_FACE
 	return Placement.Footing.LEVEL
 
-## The floor of the room the model is entered from (the room outside its way in, LocalSpaceRoot.outside_room()), in the
-## window's frame; NAN where it has none.
 static func door_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
 	var layout: MapLayout = root.catalogue.layout
 	var outside: String = root.outside_room()
-	if outside.is_empty() or not root.catalogue.rooms.has(outside) or layout.frame_of(outside) != MapLayout.WORLD:
+	if outside.is_empty() or not root.catalogue.room_table.has(outside) or layout.frame_of(outside) != MapLayout.WORLD:
 		return NAN
 	return RectIndex.room_transform(layout, outside, MapLayout.WORLD, origin).origin.y
 
@@ -378,13 +370,10 @@ static func door_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
 static func mouth_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
 	return door_floor(root, origin) + float(root.entry.get(BankMouth.SILL, 0.0))
 
-## The floor of the room outside the model's way in, in the root's frame, where that room is a room of a miniature drawn in
-## the world (MapLayout.realised(): its rectangle in the frame round it, its own floor, as the room view's `miniature`); NAN
-## for any other.
 static func miniature_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
 	var layout: MapLayout = root.catalogue.layout
 	var outside: String = root.outside_room()
-	if outside.is_empty() or not root.catalogue.rooms.has(outside) or not layout.realised(outside):
+	if outside.is_empty() or not root.catalogue.room_table.has(outside) or not layout.realised(outside):
 		return NAN
 	var floor_y: float = RectIndex.room_transform(layout, outside, MapLayout.WORLD, origin).origin.y
 	return (root.transform.affine_inverse() * Vector3(0.0, floor_y, 0.0)).y
@@ -489,15 +478,6 @@ static func at_side(root: LocalSpaceRoot, origin: Vector3i, hut: bool) -> void:
 	if root.icon != was:
 		to_side(root, origin)
 
-## Stands the way-in piece of `root` at the side its way leaves the room outside by (FIX.531, the user, 2026-11-15: "they were placed in
-## the middle of the parent room, or even outside of parent room"): ONE notion of where a way in stands, the room's own side line where
-## the way crosses it (RectIndex.door_local()), for every placer -- the layout's footprint (several cells wide, its middle on a cell
-## corner; a cell deep, its middle a cell beyond the line), a side door's spot, the room's plate (GroundHeight.edge_point(), up to a
-## third of a cell inside the rectangle). The piece's front (a dressed cave's mouth) comes onto the line, its middle to the way's
-## middle; a piece that stands inside the room (no cell beyond the side is free: the record's `inside`) keeps its back on the line
-## (SIDE_BACK short of it), its depth in the room. A waymark keeps its place beside the way, between the side's ends. Not a piece a hand
-## stood (`footprint_by` "hand": the hand's place is the place), one the bake stood (BuildingFront) or seats (inset(): a baked seat is
-## measured from the same line), a way up or down, or a model not smaller than a cell. True where it applies (moved or already there).
 static func to_side(root: LocalSpaceRoot, origin: Vector3i) -> bool:
 	var icon: PortalIcon = root.icon
 	if icon == null or icon.pieces.is_empty() or root.display != "portal" or root.catalogue == null:
@@ -510,18 +490,14 @@ static func to_side(root: LocalSpaceRoot, origin: Vector3i) -> bool:
 	var way: Dictionary = EntranceModels.way_of(root.catalogue, record, icon.way_in())
 	var room: String = str(way.get("room", ""))
 	var side: int = CaveMouth.SIDES.find(str(way.get("dir", "")))
-	if side < 0 or not root.catalogue.rooms.has(room):
+	if side < 0 or not root.catalogue.room_table.has(room):
 		return false
-	# The frame the room is drawn in: the world, or the room's own miniature while the body is inside it (drawn at its own size: the
-	# root's scale 1). A place entered from a room of a castle or a town stood in the middle of that room (5048 N, the Old Castle Gate's
-	# gate in the middle of its yard, MAPEDIT.728), the rule being the world's rooms' alone; a miniature seen small from the world is left.
 	var active: StringName = layout.frame_of(room)
 	if active != MapLayout.WORLD and not root.transform.basis.get_scale().is_equal_approx(Vector3.ONE):
 		return false
 	var box: AABB = icon.transform * bounds(icon)
 	if box.size == Vector3.ZERO or box.size.x >= Grid.SIZE or box.size.z >= Grid.SIZE:
 		return false
-	# The side line where the way crosses it, and the way out of the room, in the root's frame: the footprint faces the room (-Z).
 	var in_room: Transform3D = RectIndex.room_transform(layout, room, active, origin)
 	var inverse: Transform3D = root.transform.affine_inverse()
 	var line: Vector3 = inverse * (in_room * RectIndex.door_local(layout, room, side))
@@ -534,22 +510,12 @@ static func to_side(root: LocalSpaceRoot, origin: Vector3i) -> bool:
 		var mouth: Vector3 = icon.transform * Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
 		front = mouth.z
 		middle = mouth.x
-	# a mouth before a town's footprint (CaveMouth.look_of() `clear`) stands as an inside piece: its back on the line, clear of the roofs
 	var inside: bool = bool(record.get("inside", false)) or icon.has_meta(CaveMouth.CLEAR)
-	# inside: only toward the line; a piece deeper than its spot (a hut under its eaves) already stands with its back past it
 	var move := Vector3(line.x - middle, 0.0, maxf(line.z - SIDE_BACK - box.end.z, 0.0) if inside else (line.z - front))
 	if icon.kind == PortalIcon.WAYMARK:
 		var tangent: Vector3 = in_room.basis.z if side % 2 == 0 else in_room.basis.x
 		var reach: float = maxf(tangent.length() * Grid.SIZE * 0.5 - box.size.x * 0.5 - SIDE_BACK, 0.0)
 		move.x = clampf(middle - line.x, -reach, reach) - (middle - line.x)
-	# On the land of its new place: a piece that is no opening in a face (a waymark, a thicket, a hut, a path's marker) was given its
-	# level at the place it was built for, and the land on the side line may stand over that or fall away from it (a room whose side
-	# a hill or a cliff crosses: the six waymarks at 18274 E, 111659 W, 112378 N, 117818 W, 111763 E, 112132 W and the thicket at
-	# 111371 E stood 1.5 to 3.4 units under the land on the line, or on a foot of rock down a cliff's edge: entrances_smoke's doors
-	# under the land). It is raised to the land at its front, never lowered; and where the land under it (read across it, at its
-	# front and SIDE_PROBE behind) still stands more than SIDE_LAND over that or falls more than SIDE_FALL under it (seat() would hang a foot of rock down the edge), it stays back
-	# before the cliff, its front at most SIDE_DEEP inside the line. A cave's or a door's opening is inset()'s to stand: its face is
-	# that land.
 	if not icon.kind in INSET_ICONS and layout.ground != null and active == MapLayout.WORLD:
 		var across: float = box.get_center().x + move.x
 		var half: float = minf(box.size.x * 0.5, INSET_HALF)

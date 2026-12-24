@@ -62,12 +62,10 @@ func _initialize() -> void:
 		file.close()
 	quit(0)
 
-## Every room of one place (`space`, the layout's) as resolve() dresses it, complex or not: {"looks": {"masonry kit look": count},
-## "rooms": [{id, name, terrain, masonry, kit, look, culture, walls, how_walls, wears, why}]}. The before and after of a dressing change.
 static func space_list(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> Dictionary:
 	var looks: Dictionary = {}
 	var rooms: Array = []
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: Variant in ids:
 		if catalogue.layout.space_of(str(id)) != space:
@@ -76,7 +74,7 @@ static func space_list(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 		var said: Dictionary = patch.get("materials", {}) if patch.get("materials") is Dictionary else {}
 		var how: Dictionary = said.get("how", {}) if said.get("how") is Dictionary else {}
 		var dressing: Dictionary = patch.get("dressing", {}) if patch.get("dressing") is Dictionary else {}
-		var row: Dictionary = {"id": str(id), "name": str(catalogue.rooms[id].get("name", "")), "terrain": PlaceFloor.terrain_of(catalogue, str(id)),
+		var row: Dictionary = {"id": str(id), "name": catalogue.room_table.name_of(id), "terrain": PlaceFloor.terrain_of(catalogue, str(id)),
 			"masonry": str(patch.get("masonry", "")), "kit": str(patch.get("wall_kit", "")), "look": MaterialRule.wall_look(said),
 			"culture": PlacePeople.kit_culture(catalogue, id), "walls": str(said.get("walls", "")),
 			"how_walls": str(how.get("walls", "")), "wears": str(dressing.get("wears", "")), "why": str(dressing.get("why", ""))}
@@ -87,7 +85,6 @@ static func space_list(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 
 ## The floor terrains laid as built paving (the ground shader's CITY and INDOORS type, GroundKinds.TYPES): never under natural walls.
 
-## {area: {culture, rooms, complex, natural, own, kits, reasons, listed, mixed, other_share}} for every complex of `overlay` (the header).
 static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var report: Dictionary = {}
 	var areas: Dictionary = overlay.data["areas"]
@@ -98,11 +95,10 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 		if not culture.is_empty():
 			report[str(area)] = {"culture": culture, "rooms": 0, "complex": 0, "natural": 0, "own": 0, "kits": {}, "reasons": {},
 				"listed": [], "mixed": [], "other_share": 0.0}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
 	for id: String in ids:
 		var area: String = catalogue.field(id, "area", "")
-		# The terrain the rule itself reads (MapOverlay.map_facts(): a natural place is its land's terrain, not a walled room).
 		if not report.has(area) or not Vocab.has_terrain("walled", str(RoomLook.map_facts(overlay, catalogue, id)[0])):
 			continue
 		var row: Dictionary = report[area]
@@ -115,19 +111,17 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 		var room_patch: Variant = overlay.data["rooms"].get(id)
 		var stated: String = str((room_patch as Dictionary).get("masonry", "")) if room_patch is Dictionary else ""
 		var wrong: String = mixed_of(str(row["culture"]), wears, patch, stated)
-		# A room in the natural rock stands on the rock's floor, never a street's paving or a people's tiles (PlaceFloor.terrain_of()
-		# of a room stated natural, FIX.537): a built floor under natural walls is mixed too.
 		var ground: String = PlaceFloor.terrain_of(catalogue, id)
 		if wrong.is_empty() and wears == ComplexRule.NATURAL and Vocab.has_terrain("town", ground):
 			wrong = "a natural room on a built floor (%s)" % ground
 		if not wrong.is_empty():
-			(row["mixed"] as Array).append("%s %s: %s" % [id, str(catalogue.rooms[id].get("name", "")), wrong])
+			(row["mixed"] as Array).append("%s %s: %s" % [id, catalogue.room_table.name_of(id), wrong])
 		if wears == ComplexRule.COMPLEX:
 			row["kits"][kit] = int(row["kits"].get(kit, 0)) + 1
 			continue
 		var why: String = "%s: %s" % [wears, generic(str(found.get("why", "")))]
 		row["reasons"][why] = int(row["reasons"].get(why, 0)) + 1
-		(row["listed"] as Array).append({"id": id, "name": str(catalogue.rooms[id].get("name", "")), "terrain": catalogue.field(id, "terrain", ""),
+		(row["listed"] as Array).append({"id": id, "name": catalogue.room_table.name_of(id), "terrain": catalogue.field(id, "terrain", ""),
 			"wears": wears, "why": str(found.get("why", ""))})
 	for area: String in report:
 		var row: Dictionary = report[area]

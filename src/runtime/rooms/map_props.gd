@@ -482,7 +482,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var plan: Dictionary = PropArrangement.read(text) if set_of.is_empty() \
 		else PropArrangement.read(text, str(set_of["words"]), str(set_of["plural"]))
 	if not told.strip_edges().is_empty():
-		var placed_by: Dictionary = PropArrangement.place_of(told)
+		var placed_by: Dictionary = PropArrangement.place_of(told, true)
 		if not str(placed_by["kind"]).is_empty():
 			plan["kind"] = placed_by["kind"]
 			plan["toward"] = placed_by["toward"]
@@ -692,7 +692,7 @@ static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array
 		var of_kit: Array[Mesh] = CaveKit.pillar_parts(room.wall_kit, OverlayKeys.stable_key(catalogue, room.id) if catalogue != null else "")
 		if not of_kit.is_empty():
 			return of_kit
-	if room._overlay != null and catalogue != null and catalogue.rooms.has(room.id):
+	if room._overlay != null and catalogue != null and catalogue.room_table.has(room.id):
 		return CaveKit.look_pillar_parts(BakedRooms.word(catalogue, room.id, "wall_look"))
 	return []
 

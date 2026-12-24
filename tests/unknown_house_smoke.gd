@@ -501,7 +501,7 @@ func still_while_walls_fade() -> void:
 	window.free()
 
 func hang_door(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "oakdoor", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "oakdoor", "outgoing": [target]})
 
 func baked_street(overlay: MapOverlay) -> MapCatalogue:
 	var map := MapCatalogue.new()
@@ -713,7 +713,7 @@ func secret_houses() -> void:
 			rows.append(led(str(way[0]), str(way[3]), [str(way[1]), str(way[4])], [str(way[2]), str(way[5])]))
 		var map := cache_town(rows)
 		if case.has("stair"):
-			map.rooms["cache"]["exits"] = {"down": {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [case["stair"]]}}
+			map.room_table.set_exit("cache", "down", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [case["stair"]]})
 		var policy := DiscoveryPolicy.of(map)
 		var index := BuildingIndex.new()
 		index.configure(map)

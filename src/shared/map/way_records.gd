@@ -22,13 +22,13 @@ static func ours(catalogue: Object) -> bool:
 	var file: WayRecords = of(catalogue)
 	var held: int = 0
 	var same: int = 0
-	var rooms: Dictionary = (catalogue as MapCatalogue).rooms
+	var rooms: RoomTable = (catalogue as MapCatalogue).room_table
 	for id: Variant in file.rooms:
-		if not rooms.has(id):
+		if not rooms.has(str(id)):
 			continue
 		held += 1
 		var own: Dictionary = file.rooms[id]
-		if not own.is_empty() and str((own.values()[0] as Dictionary).get("room_name", "")) == str((rooms[id] as Dictionary).get("name", "")):
+		if not own.is_empty() and str((own.values()[0] as Dictionary).get("room_name", "")) == rooms.name_of(str(id)):
 			same += 1
 	var result: bool = held > 0 and same * 2 > held
 	catalogue.set_meta(OURS, result)
@@ -39,10 +39,10 @@ static func ends(catalogue: MapCatalogue, id: String, asked: Array[String] = [])
 	var own: Dictionary = file.rooms.get(id, {})
 	if own.is_empty():
 		return {}
-	if not catalogue.rooms.has(id):
+	if not catalogue.room_table.has(id):
 		return {}
 	var named: String = str(((own.values()[0]) as Dictionary).get("room_name", ""))
-	if named != str(catalogue.rooms[id].get("name", "")):
+	if named != catalogue.room_table.name_of(id):
 		return {}
 	var exits: Dictionary = catalogue.exits_of(id)
 	var result: Dictionary = {}

@@ -162,7 +162,7 @@ fi
 if [[ -n "$package_wait" ]]; then
   said=0
   while package_live && (( ! member )); do
-    (( said )) || { echo "godot_slot.sh: package $pkg_name runs (pid $pkg_pid): waiting for its end, $package_wait s at most" >&2; said=1; }
+    (( said )) || { echo "godot_slot.sh: package $pkg_name runs (pid $pkg_pid): waiting for its end, $package_wait s at most" >&2; said=1; run_record asked "--for=package $pkg_name"; }
     (( SECONDS < package_wait )) || { echo "godot_slot.sh: package $pkg_name still runs after $package_wait s" >&2; exit 75; }
     sleep "${GODOT_SLOT_POLL:-2}"
   done
@@ -173,10 +173,12 @@ if [[ -n "$package" ]]; then
   if ! flock -x -n "$package_lock"; then
     { read -r pkg_pid _ pkg_name < "$package_file"; } 2>/dev/null
     echo "godot_slot.sh: package ${pkg_name:-?} runs (pid ${pkg_pid:-?}); $package waits for its end" >&2
+    run_record asked --kind=package "--name=$package" "--for=package ${pkg_name:-?}"
     flock -x "$package_lock" || exit 1
   fi
   echo "$$ $(proc_start $$) $package" > "$package_file.$$" && mv "$package_file.$$" "$package_file" || exit 1
   trap 'rm -f "$package_file"' EXIT
+  run_record started --kind=package "--name=$package"
   GODOT_SLOT_PACKAGE=$$ "$@" {package_lock}>&-
   exit $?
 fi
@@ -564,6 +566,24 @@ note_refusal() {
   exec {lock}>&-
 }
 
+slot_wait_said=""
+tell_slot_wait() {
+  local text="a slot"
+  if (( ahead > 0 )); then text="a slot, $ahead ahead"
+  elif (( refused )); then text="memory"
+  else
+    case "$why" in
+      package\ *) text="package $pkg_name" ;;
+      "the load"*) text="a lower load" ;;
+      *"of memory available"|"the memory pressure"*) text="memory" ;;
+      hot*) text="the machine to cool down" ;;
+      "every slot"*) text="all slots to be free" ;;
+    esac
+  fi
+  [[ "$text" == "$slot_wait_said" ]] && return
+  slot_wait_said="$text"
+  run_record asked "--key=$what" "--folder=$dir" "--limit=$count_limit" "--for=$text"
+}
 micros
 asked=$now
 started_s=$EPOCHSECONDS
@@ -623,6 +643,7 @@ while true; do
     else echo "godot_slot.sh: waiting, 0 ahead: $why ($(( SECONDS )) s so far)" >&2
     fi
   fi
+  tell_slot_wait
   # The one wait on the whole machine's behalf; callers need no pgrep or sleep loops of their own.
   sleep "$poll"
 done
@@ -638,8 +659,10 @@ slots=("${nested[@]}" "${!held[@]}")
 export GODOT_SLOT_HELD="${slots[*]}"
 printf -v GODOT_SLOT_COMMAND '%q' "$1"
 export GODOT_SLOT_COMMAND
+run_record started "--key=$what" "--folder=$dir" "--limit=$count_limit" "--slots=${slots[*]}"
 run "$@"
 code=$?
 ran="$(seconds_since "$began")"
 record "$code"
+run_record ended
 exit "$code"

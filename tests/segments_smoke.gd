@@ -166,11 +166,6 @@ func made_up(big: String, plain: String, joined: String) -> void:
 		view.free()
 	window.free()
 
-## A miniature's rooms at half scale drawn among the world's rooms of a whole cell (MapLayout.realise(), R3): the nook
-## of local_spaces_maps.gd, two rooms indoors north of a lane, with ways out into the lane and a field and none on
-## other sides. Every side of theirs against a room of the world is closed -- a wall, with the way an opening in it
-## where there is one -- and shown by exactly one of the two rooms sharing it: the Abandoned Farmhouse's hall (929)
-## stood open on its north and west sides, where its ways lead into the fields with no door (TODO FIX.18).
 func miniature_edges() -> void:
 	var xml_path: String = "user://segments-nook-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://segments-nook-%d.json" % OS.get_process_id()
@@ -188,7 +183,7 @@ func miniature_edges() -> void:
 	window.overlay = overlay
 	window.buildings.configure(map)
 	var views: Dictionary[String, MapRoomView] = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not map.drawn(id):
 			continue
 		var view := MapRoomView.new()
@@ -216,8 +211,6 @@ func miniature_edges() -> void:
 					"and its wall is built: room %s's %s side at %s" % [id, Grid.SIDES[side], piece[4]])
 				var mine: bool = (piece[1] as Node3D).visible
 				var theirs: bool = false
-				# The room across builds its side whole (a room of one cell): its copy is hidden, or has nothing in it.
-				# The room across builds its side whole, or in pieces of its own where several rooms stand across it.
 				for other: String in across:
 					var back: int = (side + 2) % 4
 					var theirs_pieces: Array = views[other].long_sides[back]

@@ -95,10 +95,27 @@
  "family": "mob",
  "id": "mob:line-a-relentless-uruk-of-the-morgundul-tribe-is-leading-his-soldiers-here",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Morgundul_Uruk_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "orc",
+    "morgul uruk",
+    "morgundul"
+   ],
+   "picture": "inventory-1223/morgundul-uruk-tripo",
+   "shows": "helmeted uruk in black mail with red sash",
+   "source": "tripo-studio/mobs-e-1119/011-uruk-morgundul",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a relentless uruk of the morgundul tribe is leading his soldiers here"

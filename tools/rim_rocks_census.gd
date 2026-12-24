@@ -67,7 +67,7 @@ func run() -> void:
 		return
 	var map: MapCatalogue = app.catalogue
 	var high: Array[String] = []
-	for key: Variant in map.rooms:
+	for key: Variant in map.room_table.ids():
 		var id: String = str(key)
 		if map.drawn(id) and PlaceFloor.terrain_of(map, id) in ["HILLS", "MOUNTAINS"]:
 			high.append(id)

@@ -93,10 +93,10 @@ func minimap_and_compass_checks(app: MapExplorer) -> void:
 	for idx: int in range(3):
 		map.index_room({"room_id": str(idx), "server_id": str(100 + idx), "name": "Hall " + str(idx),
 			"map_position_enu": [idx, 0, 0], "fields": {"terrain": ["CITY"]}, "exits": {}})
-	map.rooms["0"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
-	map.rooms["1"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["0"]}
-	map.rooms["1"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
-	map.rooms["2"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
+	map.room_table.set_exit("0", "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]})
+	map.room_table.set_exit("1", "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["0"]})
+	map.room_table.set_exit("1", "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]})
+	map.room_table.set_exit("2", "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]})
 	bake_made_up(map)
 	mm.show_map(map, null)
 	mm.centre_on("1", "1")

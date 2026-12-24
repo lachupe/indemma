@@ -616,7 +616,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\(\"mesh\", \"u1\"\\), \\(\"role\", \"u1\"\\)",
+     "pattern": "\\(\"(mesh|variant)\", \"u1\"\\), \\(\"role\", \"u1\"\\)",
      "allow": [
       "bake/side_pieces/side_pieces_file.py"
      ],
@@ -1206,8 +1206,8 @@
    "id": "bridge.deck_end",
    "sees": "where a bridge's or deck's end meets the room it leads to: within a walkable step (bake.json heights.step_max) of that room's floor, the bank brought to the step, for every bridge (no per-bridge statement)",
    "stage": "3 bake Python",
-   "owner": "bake/land/settle.py:deck_ends",
-   "record": "heights.json `deck_ends`: `pairs` [[deck, bank]] (settle.deck_banks(), the pairs the rule holds) and `unmet` (a built bank, a deathtrap, a bank between two decks too far apart); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
+   "owner": "bake/land/settle.py:bank_steps",
+   "record": "heights.json `deck_ends`: `pairs` [[deck, bank]] (settle.deck_banks(), the pairs the rule holds), `unmet` (a built bank, a deathtrap, a bank between two decks too far apart) and `sides` [[bank, other]] (settle.moved_bank_sides(): a moved bank's sides that stood level before the move); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
    "readers": [
     "bake/land/fine_stage.py",
     "bake/verification/checks.py"
@@ -1217,13 +1217,13 @@
    "guards": [
     "bake/verification/checks.py"
    ],
-   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last with the rule's own measure settle.deck_end_gap() (count_bands deck_ends); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
+   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last with the rule's own measure settle.deck_end_gap() (count_bands deck_ends) and deck_side_faults(): every recorded side read back, a note listing the cliffs a move made (a statement of both rooms excepted); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
    "ticket": "FIX.798 step 5",
    "state": "open"
   },
   {
    "id": "bridge.deck_arms",
-   "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is no deathtrap (a hidden door's once it is found), off a level road (a deck that arches, or one whose model has no look for arms in DeckArms.MODEL_LOOKS, gets none); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
+   "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is no deathtrap (a hidden door's once it is found), off any road but one bent by the bake's arch or one whose model has no look for arms in DeckArms.MODEL_LOOKS; an arm off a model arched by its own road is half of that model again where its mouth is at the crown (BridgeHalf), else the bent arm of its look, and falls from the road's height there to the room's level at its side (DrawnGround.arm_lift(), which draws it and carries the walk); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/deck_arms.gd:ways_of",
    "record": "RoomWalls.deck_ways, kept in WallColumns; the deck slot's `openings` rows Vector3(from, to, z): the sign of z is the deck's edge; |z| of 1 (DeckSpans.RAIL_ONLY_REACH) opens the rail only, for a way down beside the deck; |z| over 1 is an arm and its reach from the deck's middle (DeckSpans.is_arm())",
@@ -1311,6 +1311,24 @@
    ],
    "drawn_check": "bake/verification/checks.py verify_deck_passage (deck_passage_faults(): every deck over water in the shipped heights.json, held or not, arched or not, its crown read against water.json's level of its water; rule check deck_passage)",
    "ticket": "FIX.462",
+   "state": "settled"
+  },
+  {
+   "id": "side.strewn",
+   "sees": "the boulders strewn over the land past a closed side whose words put boulders on a slope there, only where no room stands: never in a room's rectangle, in water or in a way (FIX.1394)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_strewn.py:lay",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_pieces.py"
+   ],
+   "drawn_check": "tests/test_side_strewn.py (the pieces the whole side stage lays: on the ground beyond the named side, none in a room, in water or in a frame)",
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_strewn.py"
+   ],
+   "ticket": "FIX.1394",
    "state": "settled"
   },
   {
@@ -3307,6 +3325,27 @@
    ],
    "drawn_check": "tests/maze_mist_smoke.gd (the window's mist sides: on a random way's side, none on an ordinary way's, FIX.902)",
    "ticket": "FIX.902",
+   "state": "settled"
+  },
+  {
+   "id": "wayin.arch",
+   "sees": "no way into a place stands an arch model alone: a gate whose only model is an arch is drawn by its side unless it stands in a built wall course, the course its words or the gate's own room name with the way through it, else the open path or ford (ADR 0427)",
+   "stage": "3 bake Python",
+   "owner": "bake/edges/portals.py:no_lone_arch",
+   "record": "edges.json.gz portal `piece` \"side\" and `told`",
+   "readers": [
+    "bake/side_pieces/side_compose.py",
+    "bake/side_pieces/side_miniature.py",
+    "bake/planes/entrance_fronts.py",
+    "src/runtime/world/building_front.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_no_arch_front.py"
+   ],
+   "drawn_check": "tests/test_no_arch_front.py (no front row of the made world stands an arch)",
+   "ticket": "FIX.1615",
    "state": "settled"
   },
   {
@@ -7711,7 +7750,8 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\bcatalogue\\.(coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b|markers\\b)",
+     "pattern": "\\bcatalogue\\.(room_table\\b|coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b|markers\\b)",
+     "sample": ["\tvar at: Vector3i = catalogue.room_table.coordinate(id)"],
      "paths": [
       "src/runtime/hud/minimap*.gd"
      ],
@@ -10110,6 +10150,25 @@
    "state": "settled"
   },
   {
+    "id": "prop.ruined_house",
+    "sees": "which rooms take a ruined house's props (broken furniture, rubble): a room whose own words say it is itself a ruined house, never one seen from beside it; its walls and roof stay with house.ruin",
+    "stage": "bake (props)",
+    "owner": "data/props/rules.json",
+    "record": "data/world/bake.json (the room's baked_props, rule ruined-house)",
+    "readers": [
+      "bake/props/word_rules.py:derive",
+      "bake/props/decide.py:fill_words"
+    ],
+    "mirrors": [],
+    "forbid": [],
+    "guards": [
+      "tests/test_props_step.py"
+    ],
+    "drawn_check": "tests/test_props_step.py (a made-up ruined house keeps what its reading names and gains the ruin props)",
+    "ticket": "FIX.1358",
+    "state": "open"
+  },
+  {
    "id": "house.ruin",
    "sees": "whether a house is a named ruin: a room's name says ruin, ruins, ruined or roofless, or the state of its roof (fact house.roof_state) is gone. A named ruin's building cluster and lid are dropped and its walls stay, and a house model keeps its inside; the room's sky, indoors, rain, light and sound facts keep their own owners (roofed, indoor true, roofed light and weather, room acoustics)",
    "stage": "bake (the buildings' roof facts and kit house design)",
@@ -10202,7 +10261,7 @@
   },
   {
    "id": "miniature.shell_rooms",
-   "sees": "which rooms stand under a miniature's own model (its shell, LocalSpaceRoot.build_shell()): every room of a space shown as a miniature whose front way, on a side, carries a model file of its own (not the icon's built shape); their kit walls and doorways are the building's inside, laid and shown only while the body stands in one of its rooms, never round the model from the street (FIX.1174, the user 2026-12-15: \"the WALLS around the pony inn are the walls of the INNER ROOMS\", \"the walls should not be drawn until you enter the miniature\")",
+   "sees": "which rooms stand under a miniature's own model (its shell, LocalSpaceRoot.build_shell()): every room of a space shown as a miniature whose front way, on a side, carries a model file of its own (not the icon's built shape); their kit walls and doorways are the building's inside, laid and shown only while the body stands in one of its rooms, never round the model from the street; an outer wall the model does not cover also shows from the street (FIX.1273, FIX.1556, the user 2026-12-23: \"Show them\"), as the pass that lays the wall judges it (side_small.shown_in()) (FIX.1174, the user 2026-12-15: \"the WALLS around the pony inn are the walls of the INNER ROOMS\", \"the walls should not be drawn until you enter the miniature\")",
    "stage": "3 edges (the edge step), read by 5 bake Python stages",
    "owner": "bake/edges/houses.py:miniature_shell",
    "record": "data/world/edges.json.gz#shells ({space: {model, rooms}}), read by bake/side_pieces/side_small.py table_over() (the rooms as building rooms) and table_buildings() (one group a shell), so data/world/side_pieces.bin header inside_only lists every room of the miniature",
@@ -10220,10 +10279,11 @@
    ],
    "forbid": [],
    "guards": [
+    "tests/test_building_rooms.py",
     "tests/test_edges_houses.py",
     "tests/test_side_small.py"
    ],
-   "drawn_check": "tests/space_shell_smoke.gd walls_follow(): the kit walls of each shelled miniature's rooms the SideDraw tiles draw, from the street (none), inside, in another of its rooms and back on the street (none)",
+   "drawn_check": "tests/space_shell_smoke.gd walls_follow(): the kit walls of each shelled miniature's rooms the SideDraw tiles draw, from the street (only outer walls the model does not cover), inside, in another of its rooms and back on the street (as before)",
    "ticket": "FIX.1174",
    "state": "settled"
   },
@@ -10325,7 +10385,7 @@
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves; the same file's `floors`, the floor a model brings, belong to surface.rank): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 edges",
    "owner": "bake/edges/way_opening.py:fitted_leaf",
-   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/ways/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way into a plot house from outside it (the edge table's `plots`, side_pieces.py:plot_doorways()) takes no cut: the house's wall stands there and the opening is its doorway, the edge step's window (side_pieces.py:house_doorway()); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/side_pieces/city_ring.py:gate_cut() (slice 5), read by cut_of(); a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/side_pieces/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/ways/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/ways/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/ways/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height side_frame.FIELD_GATE_H, the opening open to the top), overriding the edge's answer on those rows, since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/ways/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way into a plot house from outside it (the edge table's `plots`, side_pieces.py:plot_doorways()) takes no cut: the house's wall stands there and the opening is its doorway, the edge step's window (side_pieces.py:house_doorway()); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/side_pieces/city_ring.py:gate_cut() (slice 5), read by cut_of(); a gate in a town ring's own wall course (face_walls()'s `gates`) has that cut also where the edge names an opening, its row marked `by.ring_gate` and held to it by bake/verification/way_rules.py:ring_restored(); a fence, hedge or palisade ring round a place never overrides a kit doorway; a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/side_pieces/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/ways/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/ways/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/ways/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height side_frame.FIELD_GATE_H, the opening open to the top), overriding the edge's answer on those rows, since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
    "readers": [
     "bake/side_pieces/city_ring.py",
     "bake/side_pieces/side_city.py",
@@ -10593,12 +10653,13 @@
   },
   {
    "id": "way.land_hole",
-   "sees": "a way down in a room whose ground the land draws (a surfaced room) seen through a hole the land cuts at the way's opening: the real well, its lining and its stairs or ladder under it, no painting on the land (ADR 0247); and any other cut of the land by a rectangle (a plate drawn off its cells)",
+   "sees": "a way down in a room whose ground the land draws (a surfaced room) seen through a hole the land cuts at the way's opening: the real well, its lining and its stairs or ladder under it, no painting on the land (ADR 0247); and any other cut of the land by a rectangle (a plate drawn off its cells); and a frame's land cut by the opening of a cave shell room's way down on the shown storey (the shell cuts its own floor there, so the land draws none under it: the lining, lid and top steps show), cut over whole land points (2 units each at the baked density) that the opening touches, so up to one point wider on each side than the opening (105603: 6 x 4 for its 4.0 x 2.7); made only for a room drawn now, with its way down not secret-and-unfound, and not standing in a water body (the water's sheet stays whole)",
    "stage": "6 game",
    "owner": "src/runtime/world/world_terrain.gd:set_cuts",
    "record": "",
    "readers": [
     "src/runtime/rooms/land_holes.gd:of_views",
+    "src/runtime/rooms/land_holes.gd:room_well",
     "src/runtime/rooms/way_builder.gd:build_room",
     "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc",
     "src/runtime/world/land_cut_grid.gd:of"
@@ -10621,7 +10682,7 @@
     "tests/land_holes_smoke.gd",
     "tests/door_ways_down_smoke.gd"
    ],
-   "drawn_check": "tests/land_holes_smoke.gd (a covered way down's opening marked on its view is among the land's cuts handed to its materials, at the opening's place, in plan units; a hidden one is not cut) and tests/door_ways_down_smoke.gd (12926's way down on the real map: its well built, marked, cut by the land, no painted Mouth/Way)",
+   "drawn_check": "tests/land_holes_smoke.gd (a covered way down's opening marked on its view is among the land's cuts handed to its materials, at the opening's place, in plan units; a hidden one is not cut) and tests/door_ways_down_smoke.gd (12926's way down on the real map: its well built, marked, cut by the land, no painted Mouth/Way) and tests/land_holes_smoke.gd (the frame-land cut at a cave shell room's way down: gathered by InstanceSurround.gather_some, handed on by land_of and made by SurroundMesh.make_all: cut at a drawn room, none at an undrawn room, a secret way not found, or a room in a water body, whose sheet stays)",
    "ticket": "FIX.879 (ADR 0247)",
    "state": "settled"
   },
@@ -11313,6 +11374,89 @@
    ],
    "drawn_check": "tests/world_pack_twins_smoke.gd (every room, edge, door face and exit door of the bake folder: the row the game decodes, filled with the file's defaults, is its JSON row, type by type)",
    "ticket": "PERF.83",
+   "state": "settled"
+  },
+  {
+   "id": "map.room_table",
+   "sees": "what the map says of a room (its name, texts, words, place, server id) and of an exit (its flags, door, the rooms it leads to), read by room id or by room number, and that no reader holds a record it could change",
+   "stage": "release world pack",
+   "owner": "src/shared/map/room_table.gd",
+   "record": "data/world/map.var (bake/rooms/map_table.py, step 8m): the seed as the table's columns, taken where its head holds the hash of the seed being read, else the seed's text packed at the start; a world-pack output carried by the store push",
+   "readers": [
+    "src/shared/map/map_catalogue.gd",
+    "src/shared/map/map_layout.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/rooms/map_table.py",
+     "of": "src/shared/map/room_table.gd",
+     "parity": "tests/room_table_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "^[^#]*\\b(map|catalogue|layout|_catalogue|_map|_layout|catalogue_data)(\\(\\))?\\.(rooms|cells|server_ids)\\b(?!\\()|^[^#]*\\broom_table\\s*\\[|^[^#]*\\bin [\\w.()]*\\broom_table\\b(?![.\\w])",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "bake/**/*.gd",
+      "tests/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.168",
+     "sample": [
+      "\tvar terrain: String = str(catalogue.rooms[id][\"fields\"][\"terrain\"][0])",
+      "\tfor id: String in layout.cells.get(cell, []):",
+      "\tvar room: Dictionary = ports.map.catalogue().rooms[id]",
+      "\tvar room: Dictionary = catalogue.room_table[id]",
+      "\tfor id: String in map.room_table:"
+     ]
+    },
+    {
+     "pattern": "^[^#]*\"outgoing\"",
+     "paths": [
+      "src/**/*.gd",
+      "tools/found_gd/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/map_seed.gd",
+      "src/shared/map/room_table.gd",
+      "src/runtime/demo/demo_stage.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.168",
+     "sample": [
+      "\tvar to: Array = entry.get(\"outgoing\", [])"
+     ]
+    },
+    {
+     "pattern": "^[^#]*(\\bget\\(|\\[)\"outgoing\"[\\],)]",
+     "paths": [
+      "tools/**/*.gd",
+      "tests/**/*.gd"
+     ],
+     "allow": [
+      "tests/map_seed_smoke.gd",
+      "tests/position_sync_smoke.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.168",
+     "sample": [
+      "\tvar to: Array = catalogue.exits_of(id)[way].get(\"outgoing\", [])"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_map_table.py",
+    "tests/test_room_table_readers.py",
+    "tests/room_table_parts_smoke.gd",
+    "tests/room_table_smoke.gd",
+    "tests/secret_owner_smoke.gd"
+   ],
+   "drawn_check": "tests/room_table_smoke.gd (every room of the shipped map: the packed table and the seed's text give the same record, and the packed one is the one read)",
+   "ticket": "PERF.168",
    "state": "settled"
   },
   {
@@ -12857,6 +13001,25 @@
    ],
    "drawn_check": "tests/test_land_package.py test_after_the_merge_the_merged_trees_own_tool_runs_every_step",
    "ticket": "FIX.1074",
+   "state": "settled"
+  },
+  {
+   "id": "machine.runs",
+   "sees": "what runs and waits on a machine now, each run once with its slots: the records the slot script and the runners write at request and start, live while the pid has its recorded kernel start time, joined by process parentage",
+   "stage": "machine tools",
+   "owner": "tools/status_run_records.py",
+   "record": "<git common dir>/run-records/PID-START.json",
+   "readers": [
+    "tools/status.py:runs_here",
+    "tools/status_machine.py:card"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_run_records.py"
+   ],
+   "drawn_check": "tests/test_status_run_records.py test_a_run_carries_its_branch_and_session_and_vanishes_when_killed",
+   "ticket": "FEAT.741",
    "state": "settled"
   },
   {
@@ -14514,13 +14677,7 @@
       "src/runtime/rooms/room_attach.gd"
      ],
      "known": [
-      "src/runtime/rooms/room_hedges.gd",
-      "src/runtime/rooms/soil_skirt.gd",
-      "src/runtime/rooms/room_materials.gd",
-      "src/runtime/rooms/stand_clear.gd",
-      "src/runtime/rooms/ground_field.gd",
-      "src/runtime/rooms/room_borders.gd",
-      "src/runtime/world/ground_cover.gd"
+      "src/runtime/rooms/stand_clear.gd"
      ],
      "removed_by": "PERF.36 session 4+ (readers take the ground from the room's sink, not its node: RS instances at 2a)"
     },
@@ -14562,6 +14719,30 @@
    ],
    "drawn_check": "tests/room_tiles_smoke.gd (made-up rooms of land and of water, flat, with relief, let down under a deck and hidden: the producer's ground put, packed and exported by the room tiles steps (tests/room_tiles_sample.py), read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
    "ticket": "PERF.36 session 3",
+   "state": "open"
+  },
+  {
+   "id": "room.floor_facts",
+   "sees": "what a room's floor is told (terrain type, water edges, pool, course, land sides, floor kind, culture floor, wall grime): swimming, footing, borders, hedges, the soil skirt and the floor's look read them from the view, whether or not a floor node is drawn",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_attach.gd:set_floor_fact",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/ground_field.gd",
+    "src/runtime/rooms/room_borders.gd",
+    "src/runtime/rooms/room_hedges.gd",
+    "src/runtime/rooms/soil_skirt.gd",
+    "src/runtime/rooms/room_materials.gd",
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/world/ground_cover.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ground_field_smoke.gd"
+   ],
+   "drawn_check": "tests/ground_field_smoke.gd (undrawn floors: facts, heights and waters against the record and the land)",
+   "ticket": "PERF.214",
    "state": "open"
   },
   {
@@ -15112,6 +15293,55 @@
    ],
    "drawn_check": "tests/io_queue_smoke.gd (path-scoped read_text and settle return immediately without waiting on an unrelated slow IoQueue.run job)",
    "ticket": "PERF.50",
+   "state": "settled"
+  },
+  {
+   "id": "water.waves",
+   "sees": "the ripples of rivers, lakes, shore foam and the water in rooms: their height and slope, and how the current carries them",
+   "stage": "world rendering",
+   "owner": "src/runtime/world/shaders/water_waves.gdshaderinc:carried_waves",
+   "record": "assets/noise/wave_tile.png (built by tools/fbm_tile.py), bound as the material uniform wave_tile by src/runtime/render/water_shaders.gd:bind_surface and bind_reach; the water floor of a room still works its ripples out with water.gdshaderinc:flowing, an input of the world bake",
+   "readers": [
+    "src/runtime/world/shaders/water_reach_body.gdshaderinc",
+    "src/runtime/world/shaders/water_surface_body.gdshaderinc",
+    "src/runtime/render/water_shaders.gd:bind_surface",
+    "src/runtime/render/water_shaders.gd:bind_reach"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(flowing|ripples)\\s*\\(\\s*\\w",
+     "files": [
+      "src/runtime/world/shaders/water_*.gdshader",
+      "src/runtime/world/shaders/water_*.gdshaderinc"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "\t\tswell = flowing(p * 0.4, way * 0.4, 0.25, 3.1, TIME);"
+     ],
+     "removed_by": "PERF.194"
+    },
+    {
+     "pattern": "set_shader_parameter\\s*\\(\\s*&?\"wave_tile\"",
+     "paths": [
+      "src/*/*.gd",
+      "src/*/*/*.gd",
+      "src/*/*/*/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/water_shaders.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.194"
+    }
+   ],
+   "guards": [
+    "tests/test_wave_tile.py",
+    "tests/water_shore_smoke.gd"
+   ],
+   "drawn_check": "tests/water_shore_smoke.gd (a water surface and a water reach hold the wave tile through every swap of the shader variant)",
+   "ticket": "PERF.194",
    "state": "settled"
   },
   {
@@ -15799,6 +16029,67 @@
    "state": "settled"
   },
   {
+   "id": "world.floor_shader",
+   "sees": "which shader draws a floor: dry ground, water, or the bottom of the sea",
+   "stage": "runtime: ground",
+   "owner": "src/runtime/rooms/room_attach.gd:floor_shader",
+   "record": "terrain_type in the floor's parameters: 0 to 3 terrain_land, 4 to 6 terrain_water, 7 terrain_bottom",
+   "readers": [
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/local_space_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bMapTerrain\\.GROUND_SHADER\\b|(pre)?load\\(\"res://src/runtime/world/shaders/terrain(_land|_water|_bottom)?\\.gdshader\"\\)",
+     "sample": [
+      "\tmaterial.shader = MapTerrain.GROUND_SHADER",
+      "const FLOOR: Shader = preload(\"res://src/runtime/world/shaders/terrain_water.gdshader\")"
+     ],
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/rooms/room_attach.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.18 (one owner picks a floor's shader)"
+    }
+   ],
+   "guards": [
+    "tests/room_materials_smoke.gd",
+    "tests/test_terrain_variants.py"
+   ],
+   "drawn_check": "tests/room_materials_smoke.gd (check_floor_shaders: the material's shader for each terrain_type)",
+   "ticket": "PERF.18",
+   "state": "settled"
+  },
+  {
+   "id": "ground.rock_floor",
+   "sees": "how a rock floor looks (terrain_type 2, floor_kind 7): its plates and seams, broad tone, strata, grit and the slope of its relief, read from the prepared noise tile",
+   "stage": "runtime: ground",
+   "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc:rock_floor",
+   "record": "assets/noise/fbm_tile.png (built by tools/fbm_tile.py from the shared cell_hash), bound as the material uniform fbm_tile by src/runtime/rooms/room_attach.gd:ground_material, the one maker of floor materials, for each of the three floor shaders; tests/test_fbm_tile.py forbids any other script naming a floor shader to a maker, and a floor shader held in a variable before it reaches a maker stays a review item",
+   "readers": [
+    "src/runtime/world/shaders/terrain_land.gdshader",
+    "src/runtime/world/shaders/terrain_water.gdshader",
+    "src/runtime/world/shaders/terrain_bottom.gdshader",
+    "src/runtime/rooms/room_attach.gd:ground_material",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/local_space_root.gd:ground_piece"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/rock_floor_detail_smoke.gd",
+    "tests/room_materials_smoke.gd",
+    "tests/test_fbm_tile.py"
+   ],
+   "drawn_check": "tests/rock_floor_detail_smoke.gd (the rock floor shows crisp local detail and tonal relief with ground_fine off, and differs from the same floor with a white tile)",
+   "ticket": "PERF.181",
+   "state": "settled"
+  },
+  {
    "id": "camera.atlas_amount",
    "sees": "how far the distant terrain palette blends in for the visible world frame at the effective zoom",
    "stage": "runtime: camera",
@@ -16234,6 +16525,24 @@
    "state": "settled"
   },
   {
+   "id": "status.work_state",
+   "sees": "what tickets are in work, grouped by track and topic, with their state, since time and session or worker detail",
+   "stage": "status board",
+   "owner": "tools/status_overview.py:ticket_work",
+   "record": "",
+   "readers": [
+    "tools/status_page.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_page.py"
+   ],
+   "drawn_check": "tests/test_status_page.py test_the_overview_lists_work_by_track_and_topic_once_with_state_since_and_detail",
+   "ticket": "FEAT.742",
+   "state": "settled"
+  },
+  {
    "id": "model.replacement",
    "sees": "which installed model represents a kit piece at the selected graphics detail",
    "stage": "prop rules",
@@ -16573,7 +16882,6 @@
       "src/runtime/render/material_library.gd"
      ],
      "known": [
-      "src/runtime/app/third_person_keys.gd",
       "src/runtime/bodies/ground_items_view.gd",
       "src/runtime/bodies/nameplate.gd",
       "src/runtime/bodies/social_billboard.gd",
@@ -17994,6 +18302,27 @@
    ],
    "drawn_check": "tests/test_land_bind.py (test_the_land_clock_is_only_ever_the_far_pin: in src and tools no .gd names land_clock, LandBind.clock or land_bind.gd beside LandBind.clock(LandTable.FAR_GLOBALS' pin), none sets a shader global by a name not written out or through the project settings, and land_bind.gd names clock and land_clock once each, so the game's tiles are drawn on the clock the far tiles are baked with; test_the_producer_reads_no_clock_of_its_own: the producer reads no TIME)",
    "ticket": "FIX.1475",
+   "state": "settled"
+  },
+  {
+   "id": "room.props_shown",
+   "sees": "which props a room shows: a reading replaces its kind, list numbering, fingerprints, removal, suppression, seeded ones left out",
+   "stage": "room rules",
+   "owner": "bake/room_rules/room_facts/props_shown.py:shown_items",
+   "record": "",
+   "readers": [
+    "bake/room_rules/room_facts/world.py",
+    "bake/layout_py/overlay_reads.py",
+    "bake/layout_py/layout_found.py",
+    "bake/tools/wall_furniture_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_overlay_inheritance.py"
+   ],
+   "drawn_check": "tests/test_overlay_inheritance.py (PropsShown: the room rules and the paths decide by the one rule)",
+   "ticket": "FIX.1133",
    "state": "settled"
   }
  ],

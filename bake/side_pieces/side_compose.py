@@ -212,6 +212,8 @@ ARCH_NAMED_COURSE = ("hedge", "fence")
 ARCH_FLANK = 2.5
 GATE_SAID = re.compile(r"\b(?:gates?|wickets?)\b")
 STILE_SAID = re.compile(r"\bstiles?\b")
+HIGH_FENCE_SAID = re.compile(r"\b(?:high|tall)\s+(?:wooden|timber)\s+fence\b")
+BARE_GATES = ("rock", "bank")
 ARCH_SAID = re.compile(r"\b(?:arch\w*|gateways?)\b")
 DOORWAY_SAID = re.compile(r"\b(?:door\w*|portals?)\b")
 FREE_SAID = re.compile(r"\b(?:free-?\s?standing|stands? (?:alone|free|by itself|on its own)|alone|by itself|on its own)\b")
@@ -329,7 +331,8 @@ def words_of(world, e):
     for _, room, side in faces_of(world, e):
         side_text.append(sentences_for(room, side))
         whole.append((room.get("text") or "").lower())
-    side_text, whole = " ".join(side_text), " ".join(whole)
+    side_text.append((e.get("portal") or {}).get("told") or "")
+    side_text, whole = " ".join(side_text).strip(), " ".join(whole)
     found = {}
     for i, (kind, rx) in enumerate(WORD_RES):
         if rx.search(side_text):
@@ -1217,7 +1220,12 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                     neighbours.append(sides[k])
         family, by = sm.enclosure(world, faces_of(world, e), *enclosure_family(world, e, neighbours), ROCK_WORDS)
         hand = hand_of(world.get("hand_sides"), faces_of(world, e)) if by == HAND_BY else None
-        wk = e.get("way_kind") or ""
+        drawn_here = (e.get("portal") or {}).get("piece") == side_miniature.SIDE
+        if drawn_here and by not in ("words", HAND_BY) and not e.get("door"):
+            sides[e["key"]] = {"reason": "open_way"}
+            reasons["open_way"] += 1
+            continue
+        wk = "gap" if drawn_here else e.get("way_kind") or ""
         door = e.get("door") or {}
         flags = door.get("flags") or []
         secret = any(portals.covered_on(e, k) for k in "ab") if door.get("secret") else bool((e.get("discovery") or {}).get("secret"))
@@ -1239,6 +1247,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             unnamed = unnamed_arch(world, e, etype, family, said)
             etype = "gap" if unnamed else etype
             etype, state, family, flank = entrance_rule(etype, state, family, said, words_of(world, e)[0], kinds, by)
+            if drawn_here and before in BARE_GATES:
+                etype, family = "gap", before
             terr = terrain_pair(world, e)
             if etype in ARCH_TYPES and all(k == "none" for k in kinds) and len(terr) == 2 and all(t == "CITY" for t in terr):
                 flank, free = None, True
@@ -1249,6 +1259,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if said_wall:
             etype, state, family, by, flank = said_wall[0], "none", CATALOGUE[said_wall[1]][0] if said_wall[1] in CATALOGUE else "wall", "words", None
         kind = hand[0] if hand else said_wall[1] if said_wall else sm.kind(world, faces_of(world, e), family, FAMILY_KIND)
+        if drawn_here and family == "fence" and HIGH_FENCE_SAID.search(e["portal"].get("told") or ""):
+            kind = fr.PALISADE
         holed = dug_front(e) and family in WALL_COURSE_FAMILIES and by != "words"
         bare = walled != "lay" and not said_wall and not hand and not secret and (holed or (not door and side_miniature.open_out(world, e) and not is_land(kind)))
         if bare:
