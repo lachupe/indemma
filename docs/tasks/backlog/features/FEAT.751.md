@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Request, 2026-12-24
 
 The user, 2026-12-24, to House kit: "Start 2 parallel sessions on lorien city and vale city (near beorn) / Oh and one more session on the dol guldurs settlement!" Place: Caras Galadhon, rooms 21955 to 22047, 22522 to 22525, 119481. Branch feat/lorien-city-1224.
+
+## The user on the platforms, 24 December 2026
+
+On the pictures of the tree platforms: "This lorien platforn does not provide any view into the valleys." Platforms, wall walks and towers look out: no leaf ring at eye level, the golden forest to the horizon, the wall and fosse below, the Celebrant in the south (22529, 22026, 22041).
