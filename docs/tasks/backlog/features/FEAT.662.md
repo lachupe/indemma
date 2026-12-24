@@ -71,3 +71,7 @@ Blockers / unverified: none
 ## Note 2026-12-23
 
 Full detail, 2026-12-23 (branch feat/full-detail-animals): the 14 Tripo animals of 2026-10-09 (fish, songbird, mallard, swan, crow, snake, bat, beetle, rabbit, mouse, squirrel, lizard, pig, sheep) had been cut to 800-2,000 triangles and 512 px by us. The user: Yes, restore them. Their whole meshes (about 3,000 triangles) and 1024 px skins are back; skeletons and clips are unchanged. Scripts and sheets: keep/tripo/full-detail-1223.
+
+## Note 2026-12-24
+
+State 2026-12-24 02:10, for whoever continues if the laptop is away. Branches, all pushed, to land in this order: feat/tripo-39-bodies @ 14859c2279 (110 bodies, repainted faces), feat/generated-inventory @ 2ade226c25 (FEAT.746), feat/full-detail-animals @ 3167aede4f (14 animals and the ladybird; review: land). Jobs on arch: gate-tripo-39-bodies-3, gate-generated-inventory, gate-full-detail-animals, looks-new (faces in game light, and speed with the new animals), looks-old (speed with the old ones); logs in storage/jobs, pictures in storage/rented/results. When a gate passes: PLEASE LAND with its line. Next batch plan (39 bodies, about 5,760 credits, not ordered, needs the user's yes): keep/tripo-studio/reports-1223/plan-next.md. Open to the user: MAPEDIT.1316 (unseen mobs as one dim shrouded figure?), five unused creatures into the game (two spiders, raven, swan, slug), delete the original elf and golem downloads.
