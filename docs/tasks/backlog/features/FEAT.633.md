@@ -761,3 +761,11 @@ The user, 2026-12-23: "2 yes!" (hedge A, about 5 m high, open gap at the bridge 
 ## Rivendell: legend homes follow their lane (the user, 24 Dec)
 
 The user: "I would fully ignore OWN tests of legendhomes. At leads not for the stage of main planing. They are written by players in a free way. We should align ourselfs what each lane is and follow our style". In planning the public rooms decide what a lane is; all its homes take that one style.
+
+## Moria stairs noted, 2026-12-24
+
+The user's idea of huge dwarven stairs and ramps in Moria, with rooms on them, is FEAT.755. Stage 3; study first, nothing started.
+
+## Moria stairs noted, 2026-12-24
+
+The user's idea of huge dwarven stairs and ramps in Moria, with rooms on them, is FEAT.755. Stage 3; study first, nothing started.
