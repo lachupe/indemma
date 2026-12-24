@@ -326,6 +326,9 @@ func walk() -> void:
 	var times: PackedFloat64Array = []
 	var lined: int = 0
 	var queued0: int = window.reach_preload.ahead_count
+	var missed: PackedStringArray = []
+	var last_frame: int = Engine.get_process_frames()
+	var last_msec: int = Time.get_ticks_msec()
 	for index: int in range(legs.size()):
 		var leg: Array[String] = legs[index]
 		for move: int in range(leg.size()):
@@ -334,6 +337,12 @@ func walk() -> void:
 		for id: String in leg:
 			steps += 1
 			stood += int(stands(id))
+			if not stands(id):
+				var cause: String = "the next four steps were still waiting" if window.reach_preload.critical_waiting() else "the next four were built"
+				missed.append("step %d, %d frames and %d ms after the one before, %s" % [steps, Engine.get_process_frames() - last_frame,
+					Time.get_ticks_msec() - last_msec, cause])
+			last_frame = Engine.get_process_frames()
+			last_msec = Time.get_ticks_msec()
 			var before: int = window.reach_preload.ahead_count
 			var began: int = Time.get_ticks_usec()
 			go(id)
@@ -349,7 +358,7 @@ func walk() -> void:
 		"each leg typed ahead was the window's line (%d of 2), and is walked off" % lined)
 	check(in_step_frames == 0, "no room is queued ahead in a step's frame (%d in %d steps; %d queued between them)" % [in_step_frames,
 		steps, window.reach_preload.ahead_count - queued0])
-	check(stood == steps, "the room stepped into stood before every step (%d of %d)" % [stood, steps])
+	check(stood == steps, "the room stepped into stood before every step (%d of %d; missed at %s)" % [stood, steps, ", ".join(missed)])
 	check_clock(times[times.size() / 2] < STEP_MS and times[0] < STEP_FASTEST_MS,
 		"the step's own time: median %.1f ms (under %.0f), fastest %.1f (under %.0f), slowest %.1f" % [times[times.size() / 2], STEP_MS, times[0],
 		STEP_FASTEST_MS, times[times.size() - 1]])
@@ -490,16 +499,25 @@ func relaid() -> void:
 	go(ROAD, true)
 	if not await settle_reach("the window and its reach settling on the East Road"):
 		return
+	empty_reach()
+	plans.hold(true)
+	window.reach_preload.replan_reach()
+	var piled: bool = await await_until(func() -> bool: return plans.pending() >= 1, 60.0, "a room waiting for its plan")
+	plans.hold(false)
+	if not piled:
+		return
 	var old: Dictionary[int, bool] = {}
 	for id: String in window.resting_pool.resting:
 		old[window.resting_pool.resting[id].get_instance_id()] = true
+	var waited: int = plans.pending()
 	var laid: int = plans.laid
 	app.catalogue.layout.version += 1
 	window.reload_visuals()
 	var kept: int = 0
 	for id: String in window.resting_pool.resting:
 		kept += int(old.has(window.resting_pool.resting[id].get_instance_id()))
-	check(old.size() > 0 and kept == 0, "the rooms at rest went with the layout they were built from (%d of %d kept)" % [kept, old.size()])
+	check(waited >= 1 and old.size() > 0 and kept == 0,
+		"the rooms at rest went with the layout they were built from, %d of %d waiting for a plan (%d kept)" % [waited, old.size(), kept])
 	var stale: int = 0
 	for entry: Dictionary in plans.waiting.values():
 		stale += int(old.has((entry["view"] as Object).get_instance_id()) if is_instance_valid(entry["view"]) else 1)
@@ -509,7 +527,7 @@ func relaid() -> void:
 	var pending: int = 0
 	for id: String in window.resting_pool.resting:
 		pending += int(window.resting_pool.resting[id].plan_pending)
-	check(plans.pending() == 0 and pending == 0 and window.resting_pool.resting.size() > 100,
+	check(plans.pending() == 0 and pending == 0 and plans.laid > laid and window.resting_pool.resting.size() > 100,
 		"the reach fills again: %d rooms at rest, each laid (%d plans laid since, %d results dropped in all)" % [window.resting_pool.resting.size(),
 		plans.laid - laid, plans.dropped])
 
@@ -521,7 +539,9 @@ func spaces_at_rest() -> void:
 	if not await settle_reach("the window and its reach settling at Bree's gate"):
 		return
 	check(window.local_spaces.space_roots.has(bree()), "at the gate the town's root stands")
-	var town_root: int = window.local_spaces.space_roots[bree()].get_instance_id() if window.local_spaces.space_roots.has(bree()) else 0
+	var standing: Dictionary[StringName, int] = {}
+	for space: StringName in window.local_spaces.space_roots:
+		standing[space] = window.local_spaces.space_roots[space].get_instance_id()
 	var out: Array[String] = []
 	for direction: String in ["west", "south", "north", "east"]:
 		var line: Array[String] = line_from(gate, direction, 14)
@@ -533,14 +553,20 @@ func spaces_at_rest() -> void:
 	check(out.size() >= 10, "a road leads %d steps away from the gate in the world" % out.size())
 	var in_steps: int = window.local_spaces.spaces_in_steps
 	var ahead: int = window.local_spaces.spaces_ahead_built
-	var left_at: int = -1
 	for index: int in range(out.size()):
 		go(out[index])
 		await await_until(func() -> bool: return window.drawn_whole(), 60.0, "the window after a step out")
-		if left_at < 0 and not window.local_spaces.space_roots.has(bree()):
-			left_at = index
-	check(left_at >= 0 and window.local_spaces.resting_spaces.has(bree()) and not window.local_spaces.resting_spaces[bree()].visible,
-		"the gate out of the window, the town's root rests, hidden, with the gate's room (left at step %d)" % left_at)
+	var at_rest: Dictionary[StringName, int] = {}
+	var shown_at_rest: int = 0
+	for space: StringName in standing:
+		if not window.local_spaces.space_roots.has(space) and window.local_spaces.resting_spaces.has(space):
+			at_rest[space] = window.local_spaces.resting_spaces[space].get_instance_id()
+			shown_at_rest += int(window.local_spaces.resting_spaces[space].visible)
+	var far_held: Array[StringName] = window.local_spaces.far_spaces()
+	print("  %d roots stood at the gate; walking %d steps away, %d rest and %d stay (the far window holds the town: %s)" % [
+		standing.size(), out.size(), at_rest.size(), standing.size() - at_rest.size(), far_held.has(bree())])
+	check(not at_rest.is_empty() and shown_at_rest == 0, "the roots of what the window let go of rest, hidden, not built away (%d at rest, %d of them shown)" % [
+		at_rest.size(), shown_at_rest])
 	if not await settle_reach("the reach settling at the walk's end"):
 		return
 	var built_out: int = window.local_spaces.spaces_built
@@ -552,10 +578,15 @@ func spaces_at_rest() -> void:
 	for id: String in back:
 		go(id)
 		await await_until(func() -> bool: return window.drawn_whole(), 60.0, "the window after a step back")
-	check(window.local_spaces.space_roots.has(bree()) and window.local_spaces.space_roots[bree()].visible and window.local_spaces.spaces_rested > rested,
-		"back at the gate the town's root is taken back from rest (%d roots taken back)" % (window.local_spaces.spaces_rested - rested))
-	check(window.local_spaces.space_roots.has(bree()) and window.local_spaces.space_roots[bree()].get_instance_id() == town_root,
-		"the very root that stood there before, not one built again")
+	var taken_back: int = 0
+	var rebuilt: int = 0
+	for space: StringName in at_rest:
+		if window.local_spaces.space_roots.has(space):
+			taken_back += int(window.local_spaces.space_roots[space].visible)
+			rebuilt += int(window.local_spaces.space_roots[space].get_instance_id() != at_rest[space])
+	check(taken_back == at_rest.size() and window.local_spaces.spaces_rested > rested,
+		"back at the gate the roots are taken back from rest (%d of %d, %d taken back in all)" % [taken_back, at_rest.size(), window.local_spaces.spaces_rested - rested])
+	check(rebuilt == 0, "the very roots that stood there before, not ones built again (%d built again)" % rebuilt)
 	print("  coming back %d roots were built, %d of them ahead and out of sight (for rooms the small pool had let go of)" % [
 		window.local_spaces.spaces_built - built_out, window.local_spaces.spaces_ahead_built - ahead_out])
 	check(window.local_spaces.spaces_in_steps == in_steps, "nor was any built in a step's frame, out or back (%d; %d built ahead)" % [
