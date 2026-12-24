@@ -475,6 +475,49 @@ for _stem, (_takes, _most, _fade) in MOB_ALERTS.items():
 RECIPES.update(cuts('fight', 'arrow_fly', [MEDIEVAL % 'Crossbow Bolt Passby'], most=0.9))
 RECIPES.update(cuts('weather', 'thunder', [(THUNDER, 25.2, 31.0)], most=CLAP_MOST))
 
+FS = 'freesound/%s/hq.mp3'
+TROLL_OGA = OGA + 'big-scary-troll-sounds/'
+GATE_CLOSE = [(FS % '740351-VaruVara', 0.9, 3.7), (FS % '263532-viaaico2013', 5.2, 8.0)]
+PORTCULLIS = [(FS % '529393-bouncyballblue', 4.5, 7.5)]
+RECIPES.update(cuts('door', 'gate_close', GATE_CLOSE, most=LEAF_MOST, fade=0.3))
+RECIPES.update(cuts('door', 'portcullis', PORTCULLIS, most=LEAF_MOST, fade=0.4))
+HORSE = FS % '574094-TRP'
+SNORT = FS % '400702-ohmypro'
+HAY = FS % '776155-soundandmelodies'
+NO_BIRDS = 'highpass=f=60,lowpass=f=1400'
+
+
+def part(name, at, gain, start, end, shape):
+    return name, at, gain, 'atrim=%s:%s,asetpts=PTS-STARTPTS,afade=t=in:d=0.2,areverse,afade=t=in:d=0.4,areverse,%s' % (start, end, shape)
+
+
+RECIPES['places/stable.ogg'] = layered(48.0, [
+    (HORSE, None, 0.0, NO_BIRDS), part(SNORT, 11.0, -9.0, 5.6, 7.6, 'lowpass=f=2500'), part(SNORT, 33.0, -7.0, 16.6, 19.2, 'lowpass=f=2500'),
+    part(HAY, 20.0, -4.0, 56.0, 68.0, 'highpass=f=150,lowpass=f=3500')])
+NEW_MOBS = {
+    'troll_notice': ([(TROLL_OGA + 'troll-roars.ogg', 0.0, 1.2), (TROLL_OGA + 'troll-roars.ogg', 5.25, 6.45)], MOB_MOST, 0.15, 0.9),
+    'troll_idle': ([(TROLL_OGA + 'troll-idle-noises.ogg', 1.0, 2.2)], MOB_MOST, 0.2, 0.9),
+    'wolf_notice': ([(FS % '472401-JoseAgudelo', 0.0, 1.2), (FS % '472401-JoseAgudelo', 6.0, 7.2)], MOB_MOST, 0.15, 1.0),
+    'beast_idle': ([(FS % '763026-celldroid', 2.6, 3.8)], MOB_MOST, 0.2, 1.0),
+    'undead_idle': ([(FS % '417827-AntumDeluge', 0.1, 1.3), (FS % '798923-harrisonlace', 40.0, 41.2)], MOB_MOST, 0.2, 1.0),
+}
+for _stem, (_takes, _most, _fade, _pitch) in NEW_MOBS.items():
+    RECIPES.update(cuts('mob', _stem, _takes, _pitch, _most, _fade))
+RECIPES.update(cuts('fight', 'arrow_land', [(FS % '675822-craigsmith', 0.3, 1.0)], most=0.7, fade=0.15))
+RECIPES.update(cuts('points', 'scratching', [(FS % '655451-Rinus_Marais', 3.0, 4.5), (FS % '786010-Zein1', 4.2, 5.7)],
+                    most=1.5, fade=0.2))
+RECIPES.update(cuts('points', 'frogs', [(FS % '710246-Sahand.Zangeneh', 8.0, 11.0)], most=3.0, fade=0.5))
+RECIPES.update(cuts('points', 'owl', [(FS % '450214-Marcuspepsi', 1.8, 2.9)], most=3.0, fade=0.4))
+RECIPES['points/wolves_1.ogg'] = point(**{
+    'from': FS % '130500-Ornery', 'whole': True, 'start': 8.5, 'length': 6.0,
+    'filter': 'highpass=f=280:poles=2,highpass=f=280:poles=2,lowpass=f=1600,afftdn=nr=18:nf=-45:tn=1,afade=t=in:d=0.5,'
+              'afade=t=out:st=5.0:d=1.0'})
+SCREAM_FALL = FS % '713549-IENBA'
+LANDING = FS % '504626-leonelmail'
+RECIPES['fight/death_you_1.ogg'] = point(**layered(2.6, [
+    (SCREAM_FALL, 0.1, 0.0, 'atrim=11.05:12.55,asetpts=PTS-STARTPTS,afade=t=out:st=1.2:d=0.3'),
+    (LANDING, 1.5, -2.0, 'atrim=0.3:1.3,asetpts=PTS-STARTPTS')], blend=0.1))
+
 
 def sources(recipe):
     if 'layers' in recipe:
