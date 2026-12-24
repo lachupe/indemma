@@ -39,6 +39,8 @@ uniform bool piece_turns = false;
 
 uniform bool roof_courses = false;
 uniform float scatter = 0.0;
+global uniform bool ground_fine;
+const float ROOF_RELIEF_REACH = 70.0;
 varying vec3 course_position;
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -158,16 +160,14 @@ void fragment() {
 		vec2 uv = courses / scale_m;
 		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
 		bool whole_fall = UV.y != 0.0;
-		vec2 at = hs_pom(uv, look, whole_fall ? min(pdepth, 0.04 / scale_m) : pdepth, slice_index);
+		bool in_reach = ground_fine && distance(CAMERA_POSITION_WORLD, world_position) < ROOF_RELIEF_REACH;
+		if (scatter > 0.0) {
+			uv.x += 0.43 * step(0.5, scatter * hs_noise(courses / vec2(2.3, 5.1) + 31.0));
+		}
+		vec2 at = in_reach ? hs_pom(uv, look, whole_fall ? min(pdepth, 0.04 / scale_m) : pdepth, slice_index) : uv;
 		at.y = whole_fall ? hs_whole_courses(at.y) : at.y;
 		a = texture(albedo_height, vec3(at, slice_index));
 		m = texture(normal_rough, vec3(at, slice_index));
-		if (scatter > 0.0) {
-			vec2 apart = at + vec2(0.43, 0.0);
-			float other = scatter * smoothstep(0.35, 0.65, hs_noise(courses / vec2(2.3, 5.1) + 31.0));
-			a = mix(a, texture(albedo_height, vec3(apart, slice_index)), other);
-			m = mix(m, texture(normal_rough, vec3(apart, slice_index)), other);
-		}
 		vec3 detail = hs_unpack(m, strength);
 		bent = normalize(eave * detail.x - down * detail.y + n * detail.z);
 	} else {
