@@ -14,9 +14,9 @@ fast_check: "Check room_windows_smoke and compare legacy slots with planned wind
 deep_check: "Return from the reverse approach and compare with the supplied camera"
 landed: "cc159cf77cc9 2026-12-22"
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["room_windows_smoke"], "remaining": "no picture of the window", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "shots"
-stage_note: "Missing to close: the rest of the work: no picture of the window; the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1518 --session=NAME); the picture check (the request stores a camera)"
 implementers: ["House kit"]
+asked_user: "2026-12-24 cc159cf77cc9 aa920af9e096b5ac the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1518 — double window, lower right window on the frontal side
