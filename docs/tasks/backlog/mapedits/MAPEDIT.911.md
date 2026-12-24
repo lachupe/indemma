@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.911"
 kind: "mapedit"
-status: "done"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,7 +16,6 @@ landed: "89cca6448a11 2026-12-22"
 landed_work: "e545d9f8942c"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_city_ring.py"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "89cca6448a11 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-closed: "2026-12-24"
 ---
 
 # MAPEDIT.911 — west of here the city wall goes through the buildings
