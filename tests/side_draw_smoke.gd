@@ -93,9 +93,10 @@ func run() -> void:
 		for n: Vector3 in normals:
 			sound = sound and n.is_finite() and absf(n.length() - 1.0) < 0.01
 		check(sound, "the wall's normals are unit")
-		var held: Array = wall.get(&"_surfaces")
+		var held: Array = GpuReadback.surfaces_of(wall as ArrayMesh)
 		var levels: Array = (held[0] as Dictionary).get("lods", []) as Array
 		var width: int = 2 if wall.surface_get_array_len(0) < 65536 else 4
+		print("SIDE_WALL_SURFACE ", held.size(), " ", (held[0] as Dictionary).keys())
 		var counts: Array[int] = [wall.surface_get_array_index_len(0) / 3]
 		for level: Variant in levels:
 			counts.append(((level as Dictionary)["index_data"] as PackedByteArray).size() / width / 3)
