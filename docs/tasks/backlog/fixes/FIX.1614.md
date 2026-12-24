@@ -12,6 +12,8 @@ verification: {"test": "tests/test_fornost_cliff.py proves that no room or home 
 topic_plan: "self"
 fast_check: "tests/test_fornost_cliff.py"
 deep_check: "tests/waterfalls_smoke.gd, and pictures of the capture rooms after the bake"
+implementers: ["House kit worker, Fornost cliff"]
+review: {"reviewer": "House kit fresh reviewer, Fornost cliff", "day": "2026-12-24", "sha": "563523a3af", "verdict": "land", "check": ["waterfalls_smoke", "ways_ends_smoke", "test_fornost_cliff.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-fornost-cliff-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1614 — Two Fornost homes push their roofs through the sewer rooms over them (119733 under 4018, 119734 beside 4019 and 4020)
@@ -57,3 +59,13 @@ The sewer rooms 4018, 4019 and 4020 were placed by hand one storey over the pond
 ## The grate and the stream
 
 4020: the stream "flows through an old, rusted grating at the eastern end of the tunnel". A climb laid beside a fall was moved a cell aside, 6.4 m north in this room. A climb beside a fall that comes out of a stated hole now stands 2.4 m aside (`HOLE_ASIDE`), so the grate and the hole lie side by side and the water does not run over the climber. Only 3852 states a hole; every other climb beside a fall stays where it was. To be looked at after the bake. The brown strip of cliff behind the garden is FIX.1656, the pond itself FIX.1652.
+
+## Independent review 2026-12-24 · 563523a3af · House kit fresh reviewer, Fornost cliff
+
+- reviewer: House kit fresh reviewer, Fornost cliff
+- day: 2026-12-24
+- sha: 563523a3af
+- verdict: land
+- check: waterfalls_smoke, ways_ends_smoke, test_fornost_cliff.py
+- source: storage/topics/feat-633/review-43/claude-1221/review-fornost-cliff-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
