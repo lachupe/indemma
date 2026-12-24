@@ -1,19 +1,14 @@
 ---
 id: "MAPEDIT.616"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "e7f9997c940e9f2be56237606fdf0e38"
 requested_at: "2026-11-13T19:22:50Z"
 implementers: ["2daaccdb-286e-4226-b5c9-2e67ec1c36b9", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-616"]
-stage: "in-progress"
-branch: "mapedit/me1223-c-sessions"
-worktree: "mume3d-me1223-c"
-stage_note: "fixed for the next map-edit package; in review"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-c", "branch": "mapedit/me1223-c-sessions", "started": "2026-12-23T20:10:37Z"}
 ---
 
 # MAPEDIT.616 — this room should be styled as a balcony
@@ -94,3 +89,7 @@ One part belongs to FEAT.322; see its note of 2026-12-21.
 ## Session 2026-12-23
 
 The 12-21 hand parapet (east, south, west) is on main; the north side drew nothing (no pieces on 4026:north|4027:south in the baked side_pieces.bin), so no tower wall stood behind the balcony. Added boundaries north stone by hand (kit wall, way open). Needs a bake; not seen. Left: plank floor (reading, from the hall), room still 16 m deep. Branch claude/mapedit-616-b2796c @ 7c2955afb6; views balcony:4026:eyes:0, balcony:4026:eyes:180, balcony-top:4026:orbit:180:0.6:22
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 0265cf482b, the tower wall behind the balcony. Plank floor and depth not changed. Waits for a picture.
