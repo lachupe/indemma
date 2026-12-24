@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no prop stands in a side's course on the whole map"}
+topic_plan: "self"
+fast_check: "a rule test of the prop step"
+deep_check: "landing gate"
 ---
 
 # FIX.1456 — Props are set where a side's hedge, fence or rocks now stand (29 places, deepest 120839 east 1.8)
