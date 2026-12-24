@@ -54,3 +54,7 @@ All bridges with a dry side way: `python3 storage/topics/bugfixing-1223/bridges.
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked. Stage 4, one package with FEAT.671. Seen: 37417 has parapets across both side arms; at 37565 rock covers the causeway. MAPEDIT.1236 (causeway 118667, user said land) and FIX.1631 (paving under indoor bridges) come first. 21792 and 257 are not Moria: separate them. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
