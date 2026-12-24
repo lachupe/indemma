@@ -1,10 +1,13 @@
 class_name DrawnGround
 extends RefCounted
 
+const WALKED_FLOOR: StringName = &"walked_floor"
+
 static func in_room(room: Node, local: Vector3) -> float:
-	var walked := room as MapRoomView
-	if walked != null and walked.roof_walk != null:
-		return walked.roof_walk.height(local)
+	if room.has_meta(WALKED_FLOOR):
+		var height: Callable = room.get_meta(WALKED_FLOOR)
+		var walked: float = height.call(local)
+		return walked
 	var field: CaveRoomField = CaveRoomField.of(room)
 	if field != null:
 		return field.floor_at(local.x, local.z)

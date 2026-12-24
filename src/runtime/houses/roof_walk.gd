@@ -15,7 +15,7 @@ const RADIAL := 28
 const BODY_HALF := HALF - 1.0
 const TOWER_HALF := BODY_HALF
 const DRUM_ROWS := 11
-const DRUM_LEAN := 0.05
+const DRUM_LEAN := 0.09
 const CORBEL := 0.5
 const CORBEL_OUT := 0.16
 const CORBEL_WEAR := 0.012
@@ -202,7 +202,7 @@ func drum(bricks: SurfaceTool) -> void:
 	for row: int in DRUM_ROWS:
 		var low := foot + row_tall * row
 		for turn: int in RADIAL:
-			var tint := BRICK.darkened(float((row * 13 + turn * 7) % 6) * 0.03 + float(row % 3) * 0.02)
+			var tint := BRICK.darkened(float((row * 13 + turn * 7) % 5) * 0.035 + float((turn + row) % 2) * 0.1 + float(row % 3) * 0.04)
 			var out := wheel_out(turn)
 			var foot_a := on_wheel(turn, TOWER_HALF + DRUM_LEAN, low)
 			var foot_b := on_wheel(turn + 1, TOWER_HALF + DRUM_LEAN, low)
@@ -236,7 +236,7 @@ func corbel(bricks: SurfaceTool) -> void:
 
 func roof_cone(bricks: SurfaceTool) -> void:
 	for turn: int in RADIAL:
-		var tint := BRICK.darkened(float((turn * 5) % 4) * 0.02)
+		var tint := BRICK.darkened(float((turn * 5) % 4) * 0.05 + float(turn % 2) * 0.06)
 		var edge_a := on_wheel(turn, TOWER_HALF, LIFT)
 		var edge_b := on_wheel(turn + 1, TOWER_HALF, LIFT)
 		var top_a := on_wheel(turn, CAP_RADIUS, LIFT + rise)

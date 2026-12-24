@@ -51,7 +51,13 @@ var bridge: bool = false
 var shape_back := Basis.IDENTITY
 var spiral_share: Dictionary = {}
 var deck_front: Dictionary = {}
-var roof_walk: RoofWalk = null
+var roof_walk: RoofWalk = null:
+	set(value):
+		roof_walk = value
+		if value == null:
+			remove_meta(DrawnGround.WALKED_FLOOR)
+		else:
+			set_meta(DrawnGround.WALKED_FLOOR, value.height)
 var aloft: bool = false
 var tree_model: String = ""
 var frontage: int = 0
