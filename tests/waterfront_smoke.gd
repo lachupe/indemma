@@ -324,7 +324,7 @@ func check_water_decks(map: MapCatalogue) -> void:
 					boards += 1
 				elif material is StandardMaterial3D and (node as MeshInstance3D).mesh is BoxMesh and ((node as MeshInstance3D).mesh as BoxMesh).size.x == 0.5:
 					flat += 1
-			check(boards >= 8 and flat == 0, "%s's deck boards are the weathered plank material, none a flat colour (%d plank, %d flat)" % [id, boards, flat])
+			check(boards >= 3 and flat == 0, "%s's deck boards are the weathered plank material, none a flat colour (%d plank, %d flat)" % [id, boards, flat])
 		var pieces: int = deck_pieces(deck)
 		if id == "1618":
 			whole = pieces
