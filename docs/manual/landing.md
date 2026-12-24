@@ -233,8 +233,8 @@ bake waits for it (30 min at most) and says for what. Meanwhile:
 - the user's own game is never refused or delayed: `run.sh` starts it, and its import in the shared checkout does not look at the lease.
 
 A session that fixes the held package says so on each command: `MACHINE_LEASE=NAME tools/quick_gate.sh x_smoke`, `MACHINE_LEASE=NAME tools/py_tests.sh OUT test_x.py`.
-Each such command is a sign of work, and so is `tools/machine_lease.py renew NAME` while you read or edit. 30 minutes after the last sign the lease ends by itself, unless
-its package runs; a reboot ends it too, and the package's `--resume` has it again. A package given up: `tools/machine_lease.py release NAME`. `show` says who has the
+Each such command, `tools/preview_bake.sh` too, is a sign of work for as long as it runs, and so is the package; `tools/machine_lease.py renew NAME` is one while you read or
+edit. 30 minutes after the last sign the lease ends by itself, also after a package that was killed; a reboot ends it too, and the package's `--resume` has it again. A package given up: `tools/machine_lease.py release NAME`. `show` says who has the
 machine. A record that cannot be read is moved aside, said once, and holds nobody.
 
 **Candidates of the next bake (BAKE.189).** `tools/bake_candidates.py add BRANCH...` when a branch is meant for the next bake, `list`, `drop BRANCH...`. Each line is read

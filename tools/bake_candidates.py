@@ -30,17 +30,16 @@ GREEN, WAITS, RED, UNTESTED = "green", "waits for the bake", "red", "not tested"
 def opened():
     path = Path(paths.storage()) / "bake-candidates.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a+") as handle:
+    with open(path.with_suffix(".lock"), "a") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
-        handle.seek(0)
-        before = handle.read()
+        before = path.read_text() if path.exists() else ""
         held = json.loads(before or "{}")
         yield held
         after = json.dumps(held, indent=1) + "\n"
         if after != before:
-            handle.seek(0)
-            handle.truncate()
-            handle.write(after)
+            fresh = path.with_suffix(".new")
+            fresh.write_text(after)
+            fresh.replace(path)
 
 
 def plain(branch: str) -> str:

@@ -194,6 +194,7 @@ if [[ -n "$package" ]]; then
   echo "$$ $(proc_start $$) $package" > "$package_file.$$" && mv "$package_file.$$" "$package_file" || exit 1
   trap 'rm -f "$package_file"' EXIT
   run_record started --kind=package "--name=$package"
+  lease_beat "$package"
   GODOT_SLOT_PACKAGE=$$ "$@" {package_lock}>&-
   code=$?
   if [[ -e "$lease_file" ]] && python3 -B "$(dirname "$0")/machine_lease.py" holds "$package"; then python3 -B "$(dirname "$0")/machine_lease.py" renew "$package"; fi
@@ -684,6 +685,7 @@ export GODOT_SLOT_HELD="${slots[*]}"
 printf -v GODOT_SLOT_COMMAND '%q' "$1"
 export GODOT_SLOT_COMMAND
 run_record started "--key=$what" "--folder=$dir" "--limit=$count_limit" "--slots=${slots[*]}"
+[[ -z "${MACHINE_LEASE:-}" || ! -e "$lease_file" ]] || (( member )) || lease_beat "$MACHINE_LEASE"
 run "$@"
 code=$?
 ran="$(seconds_since "$began")"

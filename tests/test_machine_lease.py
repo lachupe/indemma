@@ -2,7 +2,7 @@
 
     python3 -m unittest tests.test_machine_lease
 """
-# guards: tools/machine_lease.py tools/godot_slot.sh tools/py_tests.sh tools/package_locks.sh tools/land_package.sh tools/land.sh tools/landing_queue.py run.sh
+# guards: tools/machine_lease.py tools/lib/machine.sh tools/preview_bake.sh tools/godot_slot.sh tools/py_tests.sh tools/package_locks.sh tools/land_package.sh tools/land.sh tools/landing_queue.py run.sh
 import fcntl
 import json
 import os
@@ -20,7 +20,7 @@ from tests.test_land_queue import git, wait_until
 ROOT = Path(__file__).resolve().parent.parent
 DROPPED = ("GIT_", "GODOT", "MUME", "INDEMMA", "MACHINE_LEASE", "LAND_", "BAKE_", "LANDING_", "NICE", "SCRATCH", "STAGGER", "PYTHON_JOBS", "PY_TEST", "JOBS_DIR")
 COPIED = ("run.sh", "tools/machine_lease.py", "tools/godot_slot.sh", "tools/py_tests.sh", "tools/package_locks.sh", "tools/python_test_timeout.py", "tools/machine.sh",
-          "tools/package_status.py", "tools/store_paths.py", "tools/lib/machine.sh", "tools/lib/peak_rss.py", "tools/lib/tool_user.sh", "tools/part_cache.py",
+          "tools/package_status.py", "tools/store_paths.py", "tools/lib/machine.sh", "tools/lib/peak_rss.py", "tools/lib/job.sh", "tools/preview_bake.sh", "tools/lib/tool_user.sh", "tools/part_cache.py",
           "tools/test_cache.py", "bake/__init__.py", "bake/shared/__init__.py", "bake/shared/paths.py", "bake/shared/slot_charge.py", "bake/shared/code_ran.py")
 
 
@@ -61,6 +61,28 @@ class Scratch(unittest.TestCase):
     def idle(self, minutes):
         then = time.time() - minutes * 60
         os.utime(self.record, (then, then))
+
+    def age(self):
+        return time.time() - self.record.stat().st_mtime
+
+    def assert_works(self):
+        for minutes in (20, 31):
+            self.idle(minutes)
+            wait_until(lambda: self.age() < 30, 10, "a sign of work while the command runs")
+
+    def assert_kept_while_it_runs(self):
+        self.assert_works()
+        self.assertEqual(self.lease("take", "other").returncode, 1)
+        self.assertEqual(self.slot("true").returncode, 75)
+
+    def assert_left_alone(self):
+        self.idle(31)
+        time.sleep(1)
+        self.assertGreater(self.age(), 30 * 60)
+        self.assert_free()
+
+    def held_command(self):
+        return ("sh", "-c", f"touch {self.tmp}/on; for i in $(seq 400); do [ ! -e {self.tmp}/end ] || exit 0; sleep 0.05; done")
 
     def assert_free(self):
         self.assertEqual(self.lease("check").returncode, 0)
@@ -109,6 +131,15 @@ class TheLease(Scratch):
         self.idle(31)
         self.assertEqual(self.lease("check").returncode, 0)
 
+    def test_two_takers_at_once_one_has_it(self):
+        for _ in range(8):
+            takers = {name: self.start(sys.executable, "tools/machine_lease.py", "take", name) for name in ("wide", "other", "third")}
+            codes = {name: taker.wait(timeout=30) for name, taker in takers.items()}
+            self.assertEqual(sorted(codes.values()), [0, 1, 1])
+            holder = json.loads(self.record.read_text())["package"]
+            self.assertEqual(codes[holder], 0)
+            self.lease("release", holder)
+
     def test_a_reboot_ends_it_and_the_resume_has_it_again(self):
         self.lease("take", "wide")
         (self.tmp / "boot").write_text("second\n")
@@ -129,6 +160,76 @@ class TheLease(Scratch):
         self.assertEqual(self.slot("true").returncode, 0)
         self.assertIn("lies aside", self.lease("show").stdout)
         self.assertEqual(self.lease("take", "wide").returncode, 0)
+
+
+class AWorkingHolder(Scratch):
+    def setUp(self):
+        super().setUp()
+        self.env["MACHINE_LEASE_BEAT"] = "0.2"
+        self.lease("take", "wide")
+
+    def begin(self, *command, **env):
+        process = self.start(*command, **env)
+        wait_until((self.tmp / "on").exists, what="the command runs")
+        return process
+
+    def test_a_slot_command_longer_than_30_minutes_keeps_it_and_no_longer_than_it_runs(self):
+        process = self.begin("tools/godot_slot.sh", *self.held_command(), MACHINE_LEASE="wide", GODOT_SLOT_UNCAPPED="1")
+        self.assert_kept_while_it_runs()
+        (self.tmp / "end").touch()
+        self.assertEqual(process.wait(timeout=20), 0)
+        self.assert_left_alone()
+
+    def test_nothing_goes_on_for_a_killed_shell(self):
+        for package in (False, True):
+            (self.tmp / "on").unlink(missing_ok=True)
+            self.lease("take", "wide")
+            command = ("--package=wide", *self.held_command()) if package else self.held_command()
+            process = self.begin("tools/godot_slot.sh", *command, **({} if package else {"MACHINE_LEASE": "wide", "GODOT_SLOTS": "4"}))
+            self.assert_works()
+            process.kill()
+            process.wait(timeout=10)
+            self.idle(31)
+            time.sleep(1)
+            self.assertGreater(self.age(), 30 * 60)
+            self.assertEqual(self.lease("check").returncode, 0)
+        (self.tmp / "end").touch()
+
+    def test_an_outsiders_command_and_a_lease_let_go_are_no_sign_of_work(self):
+        self.lease("release", "wide")
+        process = self.begin("tools/godot_slot.sh", "--package=wide", *self.held_command())
+        time.sleep(0.6)
+        self.assertFalse(self.record.exists())
+        self.lease("take", "other", "--wait=0")
+        self.idle(20)
+        time.sleep(0.6)
+        self.assertGreater(self.age(), 19 * 60)
+        (self.tmp / "end").touch()
+        self.assertEqual(process.wait(timeout=20), 0)
+
+    def test_python_tests_longer_than_30_minutes_keep_it(self):
+        (self.repo / "tests").mkdir()
+        (self.repo / "tests/test_one.py").write_text("import pathlib, time, unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n"
+                                                     f"        pathlib.Path('{self.tmp}/on').touch()\n        while not pathlib.Path('{self.tmp}/end').exists():\n            time.sleep(0.05)\n")
+        process = self.begin("tools/py_tests.sh", str(self.tmp / "out"), "test_one.py", MACHINE_LEASE="wide")
+        self.assert_kept_while_it_runs()
+        (self.tmp / "end").touch()
+        self.assertEqual(process.wait(timeout=20), 0)
+        self.assert_left_alone()
+
+    def test_a_preview_bake_longer_than_30_minutes_keeps_it(self):
+        (self.tmp / "map").mkdir()
+        for name, text in {"map.conf": "MUME_MAP=/nowhere\n", "bake/release.sh": f"#!/bin/sh\ntouch {self.tmp}/on\nfor i in $(seq 400); do [ ! -e {self.tmp}/end ] || exit 0; sleep 0.05; done\n",
+                           "data/world/one": "", "bake/shared/game_rows.py": "", str(self.tmp / "map/map.txt"): ""}.items():
+            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.repo / name).write_text(text)
+        (self.repo / "bake/release.sh").chmod(0o755)
+        process = self.begin("tools/preview_bake.sh", "--steps=land", f"--map={self.tmp}/map", f"--out={self.tmp}/out", MACHINE_LEASE="wide", JOBS_DIR=str(self.tmp / "jobs"))
+        self.assert_kept_while_it_runs()
+        (self.tmp / "end").touch()
+        said, wrong = process.communicate(timeout=30)
+        self.assertEqual(process.returncode, 0, said + wrong)
+        self.assert_left_alone()
 
 
 class WhoMayStart(Scratch):
@@ -186,8 +287,13 @@ class WhoMayStart(Scratch):
     def test_a_package_that_waited_for_the_bake_lock_waits_on_for_the_lease_without_the_lock(self):
         self.lease("take", "wide")
         lock = self.tmp / "bake.lock"
-        other = self.start("tools/package_locks.sh", "touch", str(self.tmp / "went"), BAKE_LOCK=str(lock), MACHINE_LEASE="other")
-        time.sleep(1)
+        with open(self.tmp / "other.log", "w") as log:
+            other = subprocess.Popen(["tools/package_locks.sh", "touch", str(self.tmp / "went")], cwd=self.repo, stderr=log,
+                                     env={**self.env, "BAKE_LOCK": str(lock), "MACHINE_LEASE": "other"})
+        self.addCleanup(other.kill)
+        mark = self.tmp / "package-waiting"
+        wait_until(lambda: "waiting without the bake lock" in (self.tmp / "other.log").read_text(), what="the other package waits for the lease")
+        self.assertFalse(mark.exists())
         self.assertFalse((self.tmp / "went").exists())
         own = self.run_in("tools/package_locks.sh", "true", BAKE_LOCK=str(lock), MACHINE_LEASE="wide")
         self.assertEqual(own.returncode, 0, own.stderr)
@@ -230,6 +336,12 @@ class ThePlayer(Scratch):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(len(ran), 2, ran)
         self.assertLess(seconds, 15)
+        for still in ('"--import" not in open(os.environ["ENGINE_LOG"]).read()', "1"):
+            (self.tmp / "wt/tools/stale_imports.py").write_text(f"import os, sys\nsys.exit({still})\n")
+            done, seconds, ran = self.play(self.tmp / "wt")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(["--import" in line for line in ran], [True, False], ran)
+            self.assertLess(seconds, 15)
 
 
 BAKE = {
@@ -256,7 +368,7 @@ class APackage(test_land_queue.LandingScratch):
         self.bake.mkdir()
         self.record = self.slots_dir / "machine-lease.json"
         (self.tmp / "machine.conf").write_text("GODOT_SLOTS=6\n")
-        self.env.update(BAKE_DIR=str(self.bake), DISK_FLOOR_GB="0", MACHINE_LEASE_POLL="0.1", WORK_SLICE="0", GODOT_SLOT_LOAD="0", GODOT_SLOT_MEM_GB="0", GODOT_SLOT_PLAYER="0")
+        self.env.update(BAKE_DIR=str(self.bake), DISK_FLOOR_GB="0", MACHINE_LEASE_POLL="0.1", MACHINE_LEASE_BEAT="0.2", WORK_SLICE="0", GODOT_SLOT_LOAD="0", GODOT_SLOT_MEM_GB="0", GODOT_SLOT_PLAYER="0")
 
     def outside(self, **env):
         return subprocess.run(["tools/godot_slot.sh", "true"], cwd=self.home, env={**self.env, "GODOT_SLOT_WAIT": "5", **env}, capture_output=True, text=True).returncode
@@ -329,6 +441,9 @@ class APackage(test_land_queue.LandingScratch):
         package = self.start_package("pa", "--alone", "fix/a")
         wait_until(lambda: "bake" in self.events(), what="the bake")
         self.assertEqual(self.outside(), 75)
+        hours_ago = time.time() - 3 * 3600
+        os.utime(self.record, (hours_ago, hours_ago))
+        wait_until(lambda: time.time() - self.record.stat().st_mtime < 30, 10, "a sign of work while the package runs")
         package.kill()
         package.wait(timeout=10)
         (self.bake / "hold").unlink()

@@ -7,26 +7,33 @@
     tools/machine_lease.py show            who has it, since when, the last sign of work
     tools/machine_lease.py check           exit 75 and one line when the caller may not start here now, else 0
     tools/machine_lease.py holds NAME      exit 0 while NAME has it, else 1
+    tools/machine_lease.py beat NAME PID   a sign of work each minute while NAME has it, until PID, the shell that started this, ends
 
 The caller is the holder when MACHINE_LEASE=NAME is in its environment; land_package.sh sets it for all it starts, and a session that
 fixes the held package sets it before a single test. The lease ends 30 minutes after its last sign of work (the record's file time) unless its package runs
-(the lock godot-slots/package.live), and with the boot it was taken in. A record that cannot be read is moved aside, said once, and holds nobody.
+(the lock godot-slots/package.live), and with the boot it was taken in. A running package, slot command, Python run or preview of the holder is a sign of
+work for as long as it runs (`lease_beat` in tools/lib/machine.sh). A record that cannot be read is moved aside, said once, and holds nobody.
 """
 from __future__ import annotations
 
 import argparse
+import ctypes
 import fcntl
 import json
 import os
+import signal
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import paths  # noqa: E402
 
 IDLE_SECONDS = 1800
+BEAT_SECONDS = 60
 REFUSED = 75
+PR_SET_PDEATHSIG = 1
 FIELDS = ("package", "who", "why", "since", "boot")
 
 
@@ -38,6 +45,21 @@ def record_path() -> Path:
 
 def boot() -> str:
     return Path(os.environ.get("MACHINE_LEASE_BOOT") or "/proc/sys/kernel/random/boot_id").read_text().strip()
+
+
+@contextmanager
+def alone():
+    path = record_path().with_name("machine-lease.lock")
+    try:
+        lock = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+    except OSError:
+        yield
+        return
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(lock)
 
 
 def read() -> dict:
@@ -60,7 +82,6 @@ def read() -> dict:
 
 def write(record: dict) -> None:
     path = record_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
     fresh = path.with_name(f"{path.name}.{os.getpid()}")
     fresh.write_text(json.dumps({key: record[key] for key in FIELDS}, indent=1) + "\n")
     fresh.replace(path)
@@ -130,12 +151,15 @@ def runs_already_here() -> list[str]:
 
 
 def take(name: str, why: str, wait: float) -> int:
-    held = live()
-    if held and held["package"] != name:
-        print(f"machine_lease: not taken for {name}: {text(held)}", file=sys.stderr)
-        return 1
-    write({"package": name, "who": who(), "why": why, "since": held.get("since", time.time()), "boot": boot()})
-    print(f"machine_lease: {text(live())}")
+    me = who()
+    record_path().parent.mkdir(parents=True, exist_ok=True)
+    with alone():
+        held = live()
+        if held and held["package"] != name:
+            print(f"machine_lease: not taken for {name}: {text(held)}", file=sys.stderr)
+            return 1
+        write({"package": name, "who": me, "why": why, "since": held.get("since", time.time()), "boot": boot()})
+        print(f"machine_lease: {text(live())}")
     said, until = [], time.monotonic() + wait
     while runs := runs_already_here():
         if time.monotonic() >= until:
@@ -181,10 +205,39 @@ def check() -> int:
     return REFUSED
 
 
+def beat(name: str, shell: int) -> int:
+    ctypes.CDLL(None).prctl(PR_SET_PDEATHSIG, signal.SIGKILL)
+    seen = False
+    while os.getppid() == shell:
+        with alone():
+            record = read()
+            seen = record.get("package") == name and record["boot"] == boot() and (seen or bool(live()))
+            if seen:
+                os.utime(record_path())
+        time.sleep(float(os.environ.get("MACHINE_LEASE_BEAT") or BEAT_SECONDS))
+    return 0
+
+
+def at_once(command: str, name: str) -> int:
+    if command == "show":
+        held = live()
+        print(f"machine_lease: {text(held) if held else 'nobody has the machine'}")
+        aside = record_path().with_name(record_path().name + ".unreadable")
+        if aside.exists():
+            print(f"machine_lease: an earlier record could not be read and lies aside: {aside}")
+        return 0
+    if command == "check":
+        return check()
+    if command == "holds":
+        return 0 if live().get("package") == name else 1
+    return {"renew": renew, "release": release}[command](name)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("take", "renew", "release", "show", "check", "holds"))
+    parser.add_argument("command", choices=("take", "renew", "release", "show", "check", "holds", "beat"))
     parser.add_argument("name", nargs="?", default="")
+    parser.add_argument("shell", nargs="?", type=int, default=0)
     parser.add_argument("--why", default="from its bake to its landing")
     parser.add_argument("--wait", type=float, default=1800)
     args = parser.parse_args()
@@ -192,18 +245,10 @@ def main() -> int:
         parser.error(f"{args.command} takes {'no name' if args.name else 'the name of the package'}")
     if args.command == "take":
         return take(args.name, args.why, args.wait)
-    if args.command == "show":
-        held = live()
-        print(f"machine_lease: {text(held) if held else 'nobody has the machine'}")
-        aside = record_path().with_name(record_path().name + ".unreadable")
-        if aside.exists():
-            print(f"machine_lease: an earlier record could not be read and lies aside: {aside}")
-        return 0
-    if args.command == "check":
-        return check()
-    if args.command == "holds":
-        return 0 if live().get("package") == args.name else 1
-    return {"renew": renew, "release": release}[args.command](args.name)
+    if args.command == "beat":
+        return beat(args.name, args.shell)
+    with alone():
+        return at_once(args.command, args.name)
 
 
 if __name__ == "__main__":
