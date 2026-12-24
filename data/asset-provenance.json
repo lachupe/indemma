@@ -32873,6 +32873,231 @@
 			]
 		},
 		{
+			"id": "tevy-nettle-clump",
+			"name": "Tevy: Nettle Clump",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'nettle-clump' version 1, CC0-1.0, fetched 2026-12-22: /models/nettle-clump/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump.glb",
+					"bytes": 973168,
+					"sha256": "a84d09fef3b78cfbfd125c396a6ce08e527162e71d9415777ee5c798cda11c8d"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_LOD1.glb",
+					"bytes": 206460,
+					"sha256": "3c9d6a8a16cd05df65c747d02d5e3b65b630fc3c3c89d7da4450298b985adab0"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_LOD2.glb",
+					"bytes": 44668,
+					"sha256": "576472ce77213d5cfe802bcee704e0bbb1adc85846cccb792a3976f31d5bc0f8"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_color.png",
+					"bytes": 353957,
+					"sha256": "e81298c55ea433040e282f8217654273acf454d0b8aa9586d7f6af4f12d9d029"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_normal.png",
+					"bytes": 57578,
+					"sha256": "a664bda23c3b9382d2fc338b3d41aa7767f974ec8db600fb5210e9deb8b83603"
+				}
+			]
+		},
+		{
+			"id": "tevy-wildflower-patch",
+			"name": "Tevy: Wildflower Patch",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'wildflower-patch' version 1, CC0-1.0, fetched 2026-12-22: /models/wildflower-patch/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch.glb",
+					"bytes": 948948,
+					"sha256": "0479fe545be089f5175ba13b514bffff073ddf9a8f4b65f9bd29854b2305cbe3"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD1.glb",
+					"bytes": 141452,
+					"sha256": "47da328510541e41bcc80d4bf504d2366f896115e45de84ed9ac041c89414c29"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD2.glb",
+					"bytes": 62748,
+					"sha256": "a626a84183082c4b24bb632bf8559fce352fab23aa66e01ca839d7d4833824f2"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_color_1024.png",
+					"bytes": 470694,
+					"sha256": "29bc92b10e82aa8c8730a7d4d35fc50463196f87d2c12f0a6e3ad1b14b41d415"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_normal.png",
+					"bytes": 60745,
+					"sha256": "46f6eb00f2d0fc3bc839f02f43454c7ec2aba7c57b3f1c212b16ad2734c44a9e"
+				}
+			]
+		},
+		{
+			"id": "tevy-clover-patch",
+			"name": "Tevy: Clover Patch",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'clover-patch' version 1, CC0-1.0, fetched 2026-12-22: /models/clover-patch/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch.glb",
+					"bytes": 895572,
+					"sha256": "24440e7b0a1bf82ef5ad3923fc90c99c6842bad7df465a3b33e3b4c900b2a6a6"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD1.glb",
+					"bytes": 100576,
+					"sha256": "c020092fc39509b8d7b6dd5585582d43e623f262b4fe1cfe6699c818cb0951e0"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD2.glb",
+					"bytes": 19036,
+					"sha256": "64574193e6ec94c824acef6243a817659c2daf2c4cdc558ab7692f0bacf30e03"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_color.png",
+					"bytes": 381764,
+					"sha256": "4d17d5cd260c2e563271e34492ba721a9a58698d597a89f3add27f199dd00364"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_normal.png",
+					"bytes": 43581,
+					"sha256": "0db6ab058964a1e607388e15c90011258cc9756e7648d3596105ee4c7f70b1bb"
+				}
+			]
+		},
+		{
+			"id": "tevy-cattail-clump-sparse",
+			"name": "Tevy: Sparse Cattail Clump",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'cattail-clump-sparse' version 1, CC0-1.0, fetched 2026-12-22: /models/cattail-clump-sparse/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse.glb",
+					"bytes": 525336,
+					"sha256": "b6f2374e34873ef6a94985577f866f65774c3dd1297d7c0566372479aeb08175"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD1.glb",
+					"bytes": 83296,
+					"sha256": "a92e2b8ff290c6e6437f44f3356ccd3d4a7fd7567545d26ac80aa9ee51569d47"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD2.glb",
+					"bytes": 38364,
+					"sha256": "c74236f87e085b324570dca8b881d0eeadcdd8a39b1b7e1b5ed292ab41b54f52"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_color.png",
+					"bytes": 166653,
+					"sha256": "1dfeb485828b673d25d65fd84afe0fbf08df442a705b5401bcc911e2b6beec24"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_normal.png",
+					"bytes": 107052,
+					"sha256": "8836ff1e859025615b2cbc96b36fd3796e941c9df322f4d434914bf7fc5c737c"
+				}
+			]
+		},
+		{
+			"id": "tevy-sedge-tuft",
+			"name": "Tevy: Sedge Tuft",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'sedge-tuft' version 1, CC0-1.0, fetched 2026-12-22: /models/sedge-tuft/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft.glb",
+					"bytes": 268964,
+					"sha256": "ea777a27ed0d491aeb0f707aab12a45f0949effc31f916aab3033f05afda93f7"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD1.glb",
+					"bytes": 100904,
+					"sha256": "50d3261c6f1dad6a6fe084cb3140fa138d62dfe7e41648c7174a598c5b110c5f"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD2.glb",
+					"bytes": 30204,
+					"sha256": "939b5383e0d17245b51dcbbbc03086cbf958a7a6759d515a7167873fa71f8c4c"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_color.png",
+					"bytes": 15023,
+					"sha256": "cd5eb5b1f67636b3703954919932d736421cd9db9728cb4ebf6fda7a8a099845"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_normal.png",
+					"bytes": 71210,
+					"sha256": "d25738c0266f16abc024c5dcbd545d68169b0cc864450fe01fd928a6b8b8a4bd"
+				}
+			]
+		},
+		{
 			"id": "tripo-creatures-2026-12-21",
 			"name": "Tripo: 25 creature bodies of their own (FEAT.662): birds, beasts, wood folk, Arwen and Galadriel, Mithnaur, the kraken, three spiders, the tall orc, the huorn",
 			"author": "generated with Tripo (tripo3d.ai) on the user's Studio subscription through the Tripo Studio MCP (picture or four pictures to model, smart_mesh Nexus-v2.0, Tripo's rigs, FBX export) from pictures drawn by the Codex CLI from Indemma's prompts",

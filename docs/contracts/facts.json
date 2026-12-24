@@ -5081,6 +5081,42 @@
    "state": "settled"
   },
   {
+   "id": "plant.drawn_height",
+   "sees": "how high a small plant stands wherever a room's prop or the ground cover draws it: the `drawn` height in metres of its own row, over the rule's height and widest; in the cover it varies round that height as the cover row's range does",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/nature_kit.gd:drawn_height",
+   "record": "data/props/imported_pieces.json pieces.*.drawn",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/world/cover_settle.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/meshy_looks_smoke.gd",
+    "tests/test_meshy_install.py"
+   ],
+   "drawn_check": "tests/meshy_looks_smoke.gd check_drawn_plants",
+   "ticket": "FEAT.113",
+   "state": "settled"
+  },
+  {
+   "id": "cover.bunch",
+   "sees": "how many plants of the ground cover stand where the plan places one: a cover row's `bunch` (least, most, apart), for a model much narrower than a patch; only the accents read it",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/cover_plan.gd:bunched",
+   "record": "data/render/piece_kinds.json cover.kinds.*.bunch",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/meshy_looks_smoke.gd"
+   ],
+   "drawn_check": "tests/meshy_looks_smoke.gd check_drawn_plants",
+   "ticket": "FEAT.113",
+   "state": "settled"
+  },
+  {
    "id": "plant.level_switch",
    "sees": "at what sizes on the screen a plant with authored distance levels changes level: by its height, and by its longest side where it lies flat (lower than half that side), so a flat bed is not at its far card while it is still large on the screen",
    "stage": "game runtime",

@@ -137,6 +137,8 @@ replacing a pack is a change in one place:
   the tree's own plates, wood and sheet; `tools/blender/tree_reduced_levels.py` those of a tree whose wood is more than a
   straight trunk (conifers, willow, yew, dead trees). Keep the last level at 300 triangles or fewer (`tests/far_levels_smoke.gd`).
   A level whose solid parts are one-sided is refused: the game leaves out the back faces of every material but a cut-out one.
+- A plant whose row in `data/props/imported_pieces.json` has `drawn` stands that high in metres wherever a prop rule or the
+  ground cover draws it (`NatureKit.drawn_height()`), whatever the rule's `height` and `widest` say.
 - `TownKit` (`src/runtime/rooms/town_kit.gd`): the town pack's pieces where it is installed, dressed stone where not.
 - `WallKitRule` (`tools/found_gd/rooms/wall_kit_rule.gd`): `KITS` under `assets/wallkits/<dir>/` (dwarven, dwarven_defiled,
   elven, elven_house, hewn, low_walls, mannish, numenorean, orcish, timber), each standing in for one `CaveRule` family and
