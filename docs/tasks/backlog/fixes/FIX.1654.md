@@ -72,3 +72,7 @@ Decided by the Bugfixing session, 2026-12-24: hand kept, tools/place_culture.py 
 - check: test_ingest.py
 - source: storage/topics/bugfixing-1223/review-1654.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Finished for the next bake: in the joint branch fix/bugfixing-bake-b-1224.
