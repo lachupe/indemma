@@ -231,7 +231,7 @@ func bridge_leaves_the_way_open() -> void:
 	var sill: float = -Grid.LEVEL_HEIGHT
 	var looks: Array[String] = ["", "stone", "marble", "log", BridgeModel.LOOK + BridgeModel.HIGH, BridgeModel.LOOK + BridgeModel.BOARDWALK]
 	looks.append_array(ObjectBridges.PLACEHOLDERS)
-	for row: Variant in ((JsonFile.cached(PropLooks.BRIDGE_CATALOGUE) as Dictionary)["rooms"] as Dictionary).values():
+	for row: Variant in ((JsonFile.cached(RoomFloor.BRIDGES) as Dictionary)["rooms"] as Dictionary).values():
 		var model: String = str((row as Dictionary).get("model", ""))
 		if not model.is_empty() and not looks.has(BridgeModel.LOOK + model) and not model in BridgeModel.CORNER_PIECES and BridgeModel.stands(BridgeModel.LOOK + model, {}):
 			looks.append(BridgeModel.LOOK + model)
