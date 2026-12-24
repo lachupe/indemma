@@ -55,16 +55,26 @@
     "lead": {"colour": "707880", "rough": 0.6, "metal": 0.3},
     "paint": {"colour": "c8a040", "rough": 0.7, "metal": 0.0},
     "wrought_iron": {"layer": "worn_mossy_plasterwall", "metres": 0.9, "tint": "4d4843", "rough": 0.62, "bump": 0.7, "coat": 0.0},
-    "orc_wood": {"layer": "rough_wood", "metres": 1.2, "tint": "7b7168", "rough": 0.95, "bump": 1.3, "coat": 0.1},
-    "rust_iron": {"layer": "worn_mossy_plasterwall", "metres": 0.7, "tint": "6a4430", "rough": 0.8, "bump": 0.9, "coat": 0.0},
-    "orc_stone": {"layer": "Rock022", "metres": 2.4, "tint": "6e6c70", "rough": 0.95, "bump": 1.4, "coat": 0.1},
+    "orc_wood": {"layer": "rough_wood", "metres": 1.2, "tint": "d5e7f6", "gain": 1.25, "rough": 0.95, "bump": 1.3, "coat": 0.0},
+    "rust_iron": {"layer": "worn_mossy_plasterwall", "metres": 0.7, "tint": "9a6242", "rough": 0.8, "bump": 0.9, "coat": 0.0},
+    "orc_iron": {"layer": "worn_mossy_plasterwall", "metres": 0.8, "tint": "3e3f43", "rough": 0.55, "bump": 1.1, "coat": 0.0},
+    "orc_stone": {"layer": "worn_mossy_plasterwall", "metres": 1.7, "tint": "6b6a6c", "rough": 0.95, "bump": 1.8, "coat": 0.0},
+    "orc_mud": {"layer": "Ground103", "metres": 1.6, "tint": "a89a8c", "rough": 0.9, "bump": 1.2, "coat": 0.0},
+    "orc_skin": {"layer": "worn_mossy_plasterwall", "metres": 1.5, "tint": "b4a28e", "rough": 0.9, "bump": 0.8, "coat": 0.0},
+    "orc_straw": {"layer": "ThatchedRoof002A", "metres": 2.4, "tint": "ffeac8", "gain": 1.35, "rough": 1.0, "bump": 1.0, "coat": 0.0},
+    "orc_bone": {"layer": "worn_mossy_plasterwall", "metres": 0.6, "tint": "e2dac6", "rough": 0.8, "bump": 0.5, "coat": 0.0},
     "iron": {"colour": "303030", "rough": 0.7, "metal": 0.3},
     "prancing_pony": {"picture": "res://assets/house_parts/sign-prancing-pony.webp", "colour": "7c8272", "rough": 0.85}
   },
   "pieces": {
     "bree_masonry": {"base": {"material": "ashlar"}, "outer": {"material": "wrought_iron"}},
     "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}},
-    "orc_timber": {"base": {"material": "orc_wood"}, "outer": {"material": "rust_iron"}, "frame": {"material": "orc_stone"}}
+    "orc_timber": {"base": {"material": "orc_wood"}, "outer": {"material": "rust_iron"}, "frame": {"material": "orc_mud"}},
+    "orc_iron": {"base": {"material": "orc_iron"}, "outer": {"material": "rust_iron"}, "frame": {"material": "orc_wood"}},
+    "orc_rock": {"base": {"material": "orc_stone"}, "outer": {"material": "rust_iron"}, "frame": {"material": "orc_mud"}},
+    "orc_hide": {"base": {"material": "orc_skin"}, "outer": {"material": "orc_straw"}, "frame": {"material": "orc_wood"}},
+    "orc_tower": {"base": {"material": "orc_wood"}, "outer": {"material": "orc_skin"}, "frame": {"material": "orc_mud"}},
+    "orc_bone": {"base": {"material": "orc_wood"}, "outer": {"material": "orc_bone"}, "frame": {"material": "orc_skin"}}
   },
   "variation": {"house": 0.07},
   "shades": {

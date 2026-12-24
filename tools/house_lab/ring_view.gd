@@ -9,6 +9,7 @@ const PIECES: String = "res://data/props/imported_pieces.json"
 const CROWNS: String = "res://data/house_kit/bree_crowns.json"
 const LOOK: Array = ["", -1.0, "", [1.0, 1.0, 1.0]]
 const SHADE: int = 2
+const CELL: float = 16.0
 const EYE: float = 1.7
 
 var stage := Node3D.new()
@@ -47,6 +48,7 @@ func run() -> void:
 	hang_leaves(TypedRead.arr(doc, "leaves"))
 	stand_houses(TypedRead.arr(doc, "houses"))
 	stand_torches(TypedRead.arr(doc, "lights"))
+	stand_growth(TypedRead.arr(doc, "growth"), TypedRead.dict(doc, "tone"))
 	print("CHECK ring_view triangles %d" % triangles)
 	var camera := Camera3D.new()
 	camera.fov = 52.0
@@ -62,6 +64,7 @@ func run() -> void:
 		var turned: float = said[5] if said.size() > 5 else 0.0
 		var night: bool = said.size() > 7 and said[7] > 0.5
 		lighting.gloom = said[8] if said.size() > 8 else 0.0
+		lighting.first_person = lighting.gloom > 0.0
 		lighting.hours = {"daylight": 0.0 if night else 1.0, "twilight": 0.0, "warmth": 0.0, "moon": 0.7 if night else 0.0}
 		lighting.snap(BakedRooms.OPEN)
 		for torch: OmniLight3D in torches:
@@ -98,6 +101,8 @@ func lay_land() -> void:
 	var z: Array = land["z"]
 	var deep: Array = land["height"]
 	var soil: Array = land["soil"]
+	var litter: Array = TypedRead.arr(land, "litter")
+	var mud: Array = TypedRead.arr(land, "mud")
 	var wide := TypedRead.int_val(x[2])
 	var long := TypedRead.int_val(z[2])
 	var points := PackedVector3Array()
@@ -107,7 +112,8 @@ func lay_land() -> void:
 		for i: int in wide:
 			var at: int = j * wide + i
 			points.append(Vector3(TypedRead.num_of(x[0]) + i * TypedRead.num_of(x[1]), TypedRead.num_of(deep[at]) / 100.0, TypedRead.num_of(z[0]) + j * TypedRead.num_of(z[1])))
-			tones.append(Color(TypedRead.num_of(soil[at]) / 9.0, 0.0, 0.0))
+			tones.append(Color(TypedRead.num_of(soil[at]) / 9.0, TypedRead.num_of(litter[at]) / 9.0 if at < litter.size() else 0.0,
+					TypedRead.num_of(mud[at]) / 9.0 if at < mud.size() else 0.0))
 			if i > 0 and j > 0:
 				order.append_array([at - wide - 1, at - wide, at, at - wide - 1, at, at - 1])
 	var tool := SurfaceTool.new()
@@ -169,6 +175,50 @@ func stand_pieces(rows: Array) -> void:
 		var each: int = floori(mesh.get_faces().size() / 3.0)
 		triangles += each * laid[name].size()
 		print("CHECK piece %s x%d, %d triangles, %s" % [name, laid[name].size(), each, (node.material_override as ShaderMaterial).shader.resource_path.get_file()])
+
+
+func stand_growth(rows: Array, said_tone: Dictionary) -> void:
+	if rows.is_empty():
+		return
+	var tone := RoomTone.new()
+	var colours: Array = Palette.for_room(said_tone)
+	tone.id = TypedRead.text(said_tone, "id")
+	tone.region = TypedRead.text(said_tone, "region")
+	tone.tint = colours[0]
+	tone.saturation = TypedRead.num_of(colours[1])
+	var laid: Dictionary[String, Array] = {}
+	for said: Variant in rows:
+		var row := TypedRead.dict_of(said)
+		var kind := TypedRead.text(row, "kind")
+		var at := triple(row, "at")
+		var key: String = "%s:%d:%d" % [kind, floori(at.x / CELL), floori(at.z / CELL)]
+		if not laid.has(key):
+			laid[key] = []
+		var tall: float = TypedRead.num(row, "height") / NatureKit.height_of(kind)
+		laid[key].append(Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")).scaled(Vector3.ONE * tall), at))
+	var told: Dictionary[String, bool] = {}
+	for key: String in laid:
+		var kind: String = key.get_slice(":", 0)
+		var look: Array = DressingLook.of(tone, kind, false, Color.WHITE)
+		var mesh: Mesh = look[DressingLook.SHOWN]
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = mesh
+		many.instance_count = laid[key].size()
+		var middle := Vector3.ZERO
+		for stand: Transform3D in laid[key]:
+			middle += stand.origin / laid[key].size()
+		for i: int in laid[key].size():
+			var stand: Transform3D = laid[key][i]
+			many.set_instance_transform(i, stand.translated(-middle))
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = many
+		node.material_override = look[DressingLook.MATERIAL]
+		node.position = middle
+		stage.add_child(node)
+		if not told.has(kind):
+			told[kind] = true
+			print("CHECK growth %s size %s, model waits %s" % [kind, mesh.get_aabb().size, ModelMeshes.is_stand_in(mesh)])
 
 
 func hang_leaves(rows: Array) -> void:

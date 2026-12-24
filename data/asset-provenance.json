@@ -33374,7 +33374,7 @@
 		},
 		{
 			"id": "house-parts-orc-camp",
-			"name": "The orc family's palisade, wall walk, timber gate and guard tower (the camp before Dol Guldur)",
+			"name": "The orc family's palisade, wall walk, metal gate with stone pillars, skull pole and guard tower (the camp before Dol Guldur)",
 			"author": "modelled by the project with tools/house_lab/orc_parts.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
@@ -33384,7 +33384,7 @@
 			"imported_formats": ["glb"],
 			"added": "2026-12-24",
 			"notes": [
-				"Geometry, coordinates and vertex shade only, no picture; the parts wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces, orc_timber). Remake: python3 -m tools.house_lab.orc_parts --out assets/house_parts/orc_camp"
+				"Geometry, coordinates and vertex shade only, no picture; the parts wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces, orc_*). Remake: python3 -m tools.house_lab.orc_parts --out assets/house_parts/orc_camp"
 			]
 		},
 		{

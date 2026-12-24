@@ -242,9 +242,13 @@ courses and tones of `gate_tower.py`. All but the hedge carry no picture: they w
 `tools/house_lab/ring_view.gd` stands the parts beside Bree's houses in the game's light and ground and takes pictures; `bree_ring_view.json` holds the places.
 
 The orc family (FEAT.753, the camp before Dol Guldur) is `assets/house_parts/orc_camp/`, made by `python3 -m tools.house_lab.orc_parts --out assets/house_parts/orc_camp` on the same
-part class as Bree's line: palisade runs of 8 m (plain, with the wall walk, and a middle level of each), the timber gate (frame with its gate tunnel and the platform over it, and one leaf that is mirrored for the other),
-and the guard tower in two parts, legs with hide curtains and log stair, and the cab with its leather roof. They wear the finish `orc_timber` (`pieces` in `materials.json`): dark rough timber, rust, crude stone at the foot.
-`python3 tools/house_lab/orc_camp_scene.py` writes `orc_camp_view.json`, the sample line for `ring_view.gd --scene=`. Nothing places them in the baked map yet. The `scene-stump-*` parts are felled stumps for the sample; the forest round it is the game's own Mirkwood trees from `nature/naturekit`, both used only by that tool scene.
+part class as Bree's line. Every part has a middle level (`-mid`, the same logs with fewer sides) and a far one (`-far`; the gate and the tower have one far piece for the whole).
+Palisade runs of 8 m come plain, with the wall walk, and patched. The gate is room 115251's: two black metal leaves with spiked wings and a dragon in blood (one leaf, mirrored for the other; its hinge is at x = 0),
+two twisted stone pillars, and a frame with the walk over it. The guard tower is legs, cab and roof. A piece has three materials at most, so parts that need others are files of their own; the finishes are in
+`pieces` of `materials.json`: `orc_timber` (weathered wood, rust, mud), `orc_iron`, `orc_rock`, `orc_hide` (hide, straw, wood), `orc_tower` (wood, hide, mud) and `orc_bone`. The wood's scan is brought near a neutral grey there,
+and the logs' own vertex tones make them grey, fresh cut, barked or charred.
+`python3 -m tools.house_lab.orc_camp_scene` writes `orc_camp_view.json`, the sample line for `ring_view.gd --scene=`. Its `growth` rows name tree and undergrowth pieces of the catalogue, drawn through `DressingLook` as the game
+draws them in the wood of `tone`. Nothing places the parts in the baked map yet; the `scene-stump-*` parts serve only that tool scene.
 
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
