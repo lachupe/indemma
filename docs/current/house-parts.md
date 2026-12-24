@@ -361,6 +361,24 @@ A room of an upper storey takes the roof off the house under it when it is known
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
 street already name a sign, since that one stands in the street, or call the house inconspicuous. A house of stone or brick carries no jetty.
 
+## Hobbit houses
+
+`tools/house_lab/hobbit_parts.py` makes the hobbit family from `data/house_kit/hobbit_houses.json` into
+`assets/house_parts/hobbit/`: whitewashed or bare stone walls with round corners and sloped feet, a loaf of thatch or turf with a low eave
+that rises over the door, round and round-headed windows, a round door and a carved one with a brass knob in the middle, chimneys, steps, and
+the stone front of a hole that bends back into its bank. A row of `looks` swaps white for bare stone or straw for turf without a new mesh.
+A round doorway is always a frame with its door in a wall; the family has no free-standing arch.
+
+| Level | What stands |
+|---|---|
+| near | every triangle |
+| middle | the triangles whose vertex alpha is over a half: the frames' single stones, the carving and the grass blades go |
+| far | the one mesh `<house>-far` |
+
+It is a sample of the lab: no plan and no room uses it yet. See it with `tools/house_lab/ring_view.gd` and
+`--scene=res://tools/house_lab/hobbit_ring_view.json`, a scene `python3 -m tools.house_lab.hobbit_view` writes together with its views; `NAME@2` and
+`NAME@3` in a view ask for a level. `tests/test_hobbit_parts.py` holds the meshes closed, their size, and the scene's openings filled.
+
 ## Materials
 
 `data/house_kit/materials.json` holds them, `assets/house_materials/README.md` the pictures and how each is made. A row says its layer, metres a tile, tint,

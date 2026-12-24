@@ -33391,6 +33391,23 @@
 			]
 		},
 		{
+		 "id": "house-parts-hobbit",
+		 "name": "House kit parts of the hobbit family: walls, thatch and turf roofs, round windows and doors, chimneys, steps, the front of a hole",
+		 "author": "modelled by the project with tools/house_lab/hobbit_parts.py",
+		 "url": "",
+		 "license": "Indemma: the user's own work",
+		 "attribution_required": false,
+		 "redistribution_allowed": true,
+		 "imported": "assets/house_parts/hobbit",
+		 "imported_formats": [
+		  "glb"
+		 ],
+		 "added": "2026-12-24",
+		 "notes": [
+		  "Geometry, coordinates and vertex shade only, no picture. Remake: python3 tools/house_lab/hobbit_parts.py"
+		 ]
+		},
+		{
 			"id": "house-parts-elven",
 			"name": "House kit parts of the elven family",
 			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
