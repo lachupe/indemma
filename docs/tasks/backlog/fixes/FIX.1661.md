@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "On long typed walks under load the room stepped into already stands at every step"}
+topic_plan: "self"
+fast_check: "reach_preload_smoke: 40 typed steps at 200 ms, the room stepped into stands"
+deep_check: "several walks each with the change on and off, under load, counting rooms not built before the step"
 ---
 
 # FIX.1661 — On a long typed walk the room stepped into may not stand yet: the next steps' rooms have no place of their own in the window's build queue
