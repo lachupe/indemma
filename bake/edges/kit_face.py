@@ -28,7 +28,7 @@ LOOK_CAUSES = ("cave", "building", "")
 WALL_DOORS = ("wall", "furniture", "cloth")
 LOOK_DOORS = ("cloth", "barred")
 CLOSURES = ("closure_a", "closure_b")
-TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open")
+TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open", "gate_small", "gate_carved")
 WIDENED = ("gate", "gate_open")
 WALLED_KINDS = ("closed", "void", "opening", "open", "drawn")
 WAY_KINDS = ("opening", "open", "drawn")
@@ -544,6 +544,13 @@ def clear_gate(record, faces, kit, piece):
     return "gate_hewn" if any(face.get("hewn", False) for face in faces) or (open_way and wall_kits.part("wide_open_ways")) else piece
 
 
+def wanted_pieces(record, piece):
+    if piece == "gate_rock":
+        return (piece, "gate")
+    form = str(record.get("arch", {}).get("form", "")) if piece == "gate_open" and isinstance(record.get("arch"), dict) else ""
+    return ("gate_" + form, piece) if form else (piece,)
+
+
 def way_piece(record, family, piece):
     both = owner_first(record)
     faces = both[:1] if record.get("owned_by") else both
@@ -551,7 +558,7 @@ def way_piece(record, family, piece):
     kits = [str(record.get("side_kit", ""))] + [str(face.get("kit", "")) for face in faces]
     if looked:
         kits = [str(face.get("kit", "")) for face in faces if not face.get("fallback", False)]
-    for wanted in ((piece, "gate") if piece == "gate_rock" else (piece,)):
+    for wanted in wanted_pieces(record, piece):
         for kit in kits:
             if kit and wall_kits.base(kit) == family and wall_kits.has_piece(kit, wanted):
                 stands = clear_gate(record, faces, kit, wanted)

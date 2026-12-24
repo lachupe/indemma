@@ -33368,7 +33368,7 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. Doorway, leaf, corner post and pillar (tools/blender/rivendell_doors.py, 2026-12-24) carry the same stone, vine and leaves. The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell, and the same with rivendell_doors.py"
+				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. Doorway, leaf, corner post and pillar (tools/blender/rivendell_doors.py, 2026-12-24) carry the same stone, vine and leaves. The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell, and the same with rivendell_doors.py. The archway gate-carved (the carved arch of the stair) (three levels each: the name, -mid, -far; FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --out assets/house_parts/rivendell"
 			]
 		},
 		{
@@ -33386,7 +33386,7 @@
 			],
 			"added": "2026-12-23",
 			"notes": [
-				"The fine grain of the stone is laid out of the picture of gate-open.glb; the cooler, worn tone, the wave carving and the silver-grey wood are made by the script. Doorway, leaf, corner post and pillar come from tools/blender/rivendell_doors.py (2026-12-24). The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --finish havens --out assets/house_parts/grey_havens, and the same with rivendell_doors.py"
+				"The fine grain of the stone is laid out of the picture of gate-open.glb; the cooler, worn tone, the wave carving and the silver-grey wood are made by the script. Doorway, leaf, corner post and pillar come from tools/blender/rivendell_doors.py (2026-12-24). The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --finish havens --out assets/house_parts/grey_havens, and the same with rivendell_doors.py. The archway gate-small (the low small arch of the lane) (three levels each: the name, -mid, -far; FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --finish havens --out assets/house_parts/grey_havens"
 			]
 		},
 		{

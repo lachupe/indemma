@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from bake.room_rules import wall_kits
 from bake.edges import doors as door_rules
 from bake.room_rules.room_facts import presentation as p
@@ -52,6 +54,8 @@ SURFACE_GROWTH = "moss|lichen|algae|fung|mou?ld|slime"
 OWN_CONCEALING = ("cloth", "furniture")
 BANK_LEAVES = ("heap", "boulder")
 GATE_LEAVES = ("field_gate", "palisade_gate")
+ARCH_FORMS = (("small", r"\b(?:small|low)\s+arch(?:way)?\b"),
+              ("carved", r"\barch(?:way)?\b[^.;]{0,60}\bcarv\w*|\bcarv\w*[^.;]{0,60}\barch(?:way)?\b"))
 OPEN_SIDE_WORDS = ("open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled")
 
 
@@ -550,6 +554,17 @@ def arch_of(reading, culture, side_kit, growth):
     return {"kind": "kit", "kit": kit, "bars": bars}
 
 
+def arch_form(facts, kit):
+    """The form the words give an open archway ("small", "carved"), when the kit has a part of that form, else ""."""
+    for form, rx in ARCH_FORMS:
+        if not wall_kits.has_piece(kit, "gate_" + form):
+            continue
+        for room in facts.get("rooms", ()):
+            if re.search(rx, str(room.get("text", "")).replace("\n", " ").lower()):
+                return form
+    return ""
+
+
 def elven_open(facts):
     kit = str(facts.get("kit", ""))
     if not kit or not wall_kits.has_piece(kit, "gate_open") or wall_kits.base(kit) != str(facts.get("family", "")):
@@ -568,9 +583,13 @@ def elven_open(facts):
     city = bool(facts.get("city", False))
     if not (city or facts.get("exit_here", False)):
         return {}
-    return {"kind": "elven_open", "kit": kit, "bars": False,
+    arch = {"kind": "elven_open", "kit": kit, "bars": False,
             "by": "the side's %s kit has an open archway; %s (DoorLook.elven_open())"
                   % (kit, "in a city every open way" if city else "outside a city the way is an exit's")}
+    form = arch_form(facts, kit)
+    if form:
+        arch["form"] = form
+    return arch
 
 
 def lid_name(name):
