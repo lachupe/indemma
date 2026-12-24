@@ -103,3 +103,7 @@ The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-conte
   [Recordings still needed (2026-12-17)](../../../plan/sound.md#recordings-still-needed-2026-12-17).
 - Tests: tests/bed_stingers_smoke.gd (weather, season, each switch, the layer switch, re-reading), tests/test_bed_stingers.py
   (the new columns are valid), tests/audio_command_smoke.gd (`#audio mute` of the layer and of one sound, shown on the page).
+
+## State 2026-12-24
+
+Owl (night, dry; forest, hills and dark forest beds) and frogs have recordings the user kept, on main with d651911cf1. The user's drops of 2026-12-09 stand: no town bell and no far wolf as stingers (pt.wolves is only for rooms whose words name wolves). Weather, season and the switches were built 2026-12-17. Left: the user hears the owl and the beds in the game; then this can close. The wanted night beds (forest, hills, marsh) fall back to the field's night and are only an extra.
