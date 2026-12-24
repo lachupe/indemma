@@ -159,7 +159,10 @@ static func passage(search: WallSearch, side: int, lane: Vector4, opening: Vecto
 	var beyond := HouseKitCrown.street_widths(far)
 	if (lane.y > 0.0 and beyond.y > 0.0) or (lane.y == 0.0 and beyond.y == 0.0 and not search.closes(side)):
 		return Vector2(opening.x, -opening.y)
-	var across := way_opening(search.catalogue, far, (side + 2) % 4, beyond)
+	var back := (side + 2) % 4
+	if DiscoveryPolicy.secret_either(search.catalogue, far, back, search.catalogue.layout.beside(far, back)):
+		return Vector2.ZERO
+	var across := way_opening(search.catalogue, far, back, beyond)
 	if across.y == 0.0:
 		return opening
 	var axis := 1 - side % 2
@@ -170,7 +173,10 @@ static func passage(search: WallSearch, side: int, lane: Vector4, opening: Vecto
 	return Vector2((low + high) * 0.5, (high - low) * 0.5) if high > low else Vector2(opening.x, -opening.y)
 
 static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lane: Vector4) -> Vector2:
-	var opening := passage(search, side, lane, way_opening(search.catalogue, search.id, side, lane))
+	var way := way_opening(search.catalogue, search.id, side, lane)
+	var opening := passage(search, side, lane, way)
+	if way.y != 0.0 and opening.y == 0.0:
+		return Vector2.ZERO
 	for wall: Dictionary in walls:
 		if opening.y == 0.0 and wall["half"] != 0.0:
 			var span: Vector2 = wall["span"]

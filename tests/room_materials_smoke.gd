@@ -404,6 +404,8 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 				lanes.append(id)
 			elif map.layout.scale_of(id) < 1.0:
 				small.append(id)
+	for id: String in lanes:
+		check_lane(map, id)
 	var chosen: Dictionary[String, bool] = {}
 	for id: String in secret.slice(0, 12) + far.slice(0, 24) + owned.slice(0, 24) + small + lanes + plain.slice(0, 60):
 		chosen[id] = true
@@ -419,6 +421,23 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check((passed["framed ways"] as Array).size() <= FRAMED_MOST, "Passages passed over, framed ways: no more than %d" % FRAMED_MOST)
 	for what: String in seen:
 		check(seen[what] > 0, "The released map exercises wear: %s" % what)
+
+func check_lane(map: MapCatalogue, id: String) -> void:
+	var lane := HouseKitCrown.street_widths(id)
+	var bend := StreetDressing.lane_bend(map, id)
+	var plot := StreetDressing.breadth(map, id)
+	var scale := MapLayout.room_scale(map.layout, id)
+	var first := 0 if lane.w > 0.5 else 1
+	for side: int in [first, first + 2]:
+		var face := HouseDoor.known_face(map, id, Grid.SIDES[side])
+		if face.is_empty() or (lane.x if side < 2 else lane.z) <= 0.0:
+			continue
+		var end := StreetDressing.HALF * (-1.0 if side < 2 else 1.0)
+		var flank := 1 - first
+		var high := StreetDressing.flank_edge(lane, bend, flank + 2, end, plot) * scale
+		var low := -StreetDressing.flank_edge(lane, bend, flank, end, plot) * scale
+		var way := RoomAttach.face_opening(face, side, map.layout.rect_of(id).size, scale)
+		check(absf((low + high) * 0.5 - way.x) < KERB_SLACK, "Lane %s ends round its opening, side %d: %.3f to %.3f, the opening at %.3f" % [id, side, low, high, way.x])
 
 func wear_of(map: MapCatalogue, overlay: MapOverlay, id: String, seen: Dictionary) -> Dictionary:
 	var view := MapRoomView.new()
@@ -479,6 +498,10 @@ func check_openings(view: MapRoomView, map: MapCatalogue, search: RoomAttach.Wal
 			if face.is_empty():
 				continue
 			var door := TypedRead.num(TypedRead.dict(face, "window"), "width") * 0.5 * search.scale
+			var far := TypedRead.text(face, "far")
+			var beyond := HouseKitCrown.street_widths(far)
+			if beyond.y > 0.0 and side % 2 != int(beyond.w):
+				door = minf(door, StreetDressing.open_edge(beyond, (side + 2) % 4, StreetDressing.breadth(map, far)[1 - side % 2]) * MapLayout.room_scale(map.layout, far))
 			check(absf(half - door) < KERB_SLACK, "Room %s side %d wears its ground as wide as the door drawn there: %.3f, %.3f" % [view.id, side, half, door])
 			seen["bare doors"] += 1
 
