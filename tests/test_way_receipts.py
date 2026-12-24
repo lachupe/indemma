@@ -195,7 +195,8 @@ class TheBook(unittest.TestCase):
             hr.note(before, "f", "r", "elevation", "moved", "by 0.3")
             hr.put_book(store, before, hr.SIDES)
             with mock.patch.object(hr, "room_layers", return_value=layers):
-                texts = [Path(wr.carry(store.reader(), ends, each)).read_text(encoding="utf-8") for each in folders]
+                texts = [Path(hr.write(each, wr.carry(store.reader(), ends, hr.book_of(store.reader(), hr.SIDES)))).read_text(encoding="utf-8")
+                         for each in folders]
             self.assertEqual(texts[0], texts[1])
             self.assertEqual(hr.receipts(hr.book_of(store.reader(), hr.SIDES)), hr.receipts(before))
             self.assertEqual({(r["file"], r["row"], r["field"]): r["verdict"] for r in json.loads(texts[0])["receipts"]}, {

@@ -191,7 +191,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
 | 7ky | verify of the caves | Python | not timed | `cave_shell.bin` | verdict pieces |
 | 8s | ways seated | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
-| 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, 7s's receipt book | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
+| 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, `door`, `edge`, 7s's receipt book | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's and `ground.bin`, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
@@ -540,7 +540,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Does**: `ways.json.gz`/`.var`, the game's way records, from every way piece laid over each other
   (`bake/ways/way_export.py`). An exporter: it writes and decides nothing.
 - **Hand receipts**: takes 7s's receipt book from the store, adds the answer of every way line (`bake/ways/way_receipts.py`, read
-  from the finished records) and writes `hand_receipts.json`, the only step that does. Step 8 does not read it: a changed receipt
+  from the finished records) and of every door and wall look line (`bake/edges/look_receipts.py`, from the room facts, door
+  pieces and edge records), and writes `hand_receipts.json`, the only step that does. Step 8 does not read it: a changed receipt
   does not wake the layout.
 
 ### 8: found land and the layout

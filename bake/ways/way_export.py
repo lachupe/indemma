@@ -5,6 +5,8 @@ import json
 import os
 import sys
 
+from bake.edges import look_receipts
+from bake.inputs import hand_receipts
 from bake.shared import godot_variant
 from bake.shared.gzip_io import gzip_writer
 from bake.ways import way_receipts, way_records
@@ -25,7 +27,9 @@ def export(store, out, through=None, say=print, receipts=False):
     doc = way_records.taken(store, through)
     write(doc, out)
     if receipts:
-        way_receipts.carry(store.reader(), doc["ends"], os.path.dirname(os.path.abspath(out)))
+        reader = store.reader()
+        book = way_receipts.carry(reader, doc["ends"], hand_receipts.book_of(reader, hand_receipts.SIDES))
+        hand_receipts.write(os.path.dirname(os.path.abspath(out)), look_receipts.carry(reader, book))
     say("way records: %d rooms' ends%s -> %s" % (len(doc["ends"]), " through the %s" % through if through else "", out))
     return out
 
@@ -33,8 +37,8 @@ def export(store, out, through=None, say=print, receipts=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.ways.way_export",
                                      description="The game's ways.json.gz and its twin in the world folder: the way bake's records with every "
-                                     "layer of pieces laid over them (bake/ways/way_records.py taken()), and the hand receipts of step 7s with the way lines answered "
-                                     "(bake/ways/way_receipts.py).")
+                                     "layer of pieces laid over them (bake/ways/way_records.py taken()), and the hand receipts of step 7s with the way lines and the door and wall "
+                                     "look lines answered (bake/ways/way_receipts.py, bake/edges/look_receipts.py).")
     parser.add_argument("what", choices=["export"])
     parser.add_argument("--out", required=True)
     parser.add_argument("--store", default=None)

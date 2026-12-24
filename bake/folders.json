@@ -492,6 +492,7 @@
     "bake.edges.houses",
     "bake.edges.kinds",
     "bake.edges.kit_face",
+    "bake.edges.look_receipts",
     "bake.edges.land_ask",
     "bake.edges.land_if",
     "bake.edges.one_way",
