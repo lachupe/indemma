@@ -666,6 +666,13 @@ class FloorStep(unittest.TestCase):
         self.assertEqual((upper["way"], lower["way"]), ("ladder", "ladder"))
         self.assertEqual((upper["facing_way"], upper["drawn_here"], lower.get("drawn_here", True)), ("arrow", False, True))
 
+    def test_a_closed_pair_flagged_as_a_climb_climbs_when_its_words_name_no_climbing_kind(self):
+        for said in ("A narrow crevice opens in the wall.", ""):
+            upper, lower = self.climbing(flags=["CLIMB"], said=said)
+            self.assertEqual((upper["way"], lower["way"]), ("climb", "climb"), said)
+        upper, lower = self.climbing(said="A ladder leads down.", step=4.6)
+        self.assertEqual((upper["way"], lower["way"]), ("ladder", "ladder"))
+
     def test_a_step_whose_line_is_not_clear_keeps_its_plain_ground_way_never_a_climb_at_the_side(self):
         with mock.patch.object(ground_passage, "passage_open", return_value=0.5):
             self.closed()

@@ -572,7 +572,9 @@ static func aloft_climb(catalogue: MapCatalogue, overlay: MapOverlay, layout: Ma
 
 static func climb_at_side(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, far: String,
 		way: Dictionary, doorways: Array[bool]) -> Dictionary:
-	var kind: String = str(way["kind"]) if str(way["kind"]) in CLIMBS else "ladder"
+	var kind: String = str(way["kind"])
+	if not kind in CLIMBS:
+		kind = "climb" if SideWays.mapped_climb(layout, id, far) else "ladder"
 	var lower: bool = layout.ground.stand_height(id) <= layout.ground.stand_height(far) \
 		or not id in ExitRule.of_room(catalogue.rooms, far, MapPresentation.opposite(direction))
 	var placed: Dictionary = shell_placed(catalogue, overlay, layout, id, direction, far, kind, false, doorways, {})
