@@ -86,6 +86,8 @@ SET_IN_PIECES = ("cut", "inset")
 OPEN_CLASSES = ("land", "city")
 WATER_CLASSES = ("water",)
 DRAWN_KEY = "drawn"
+SIDE_WHY = "the way's side draws it"
+WHY_NONE += (SIDE_WHY,)
 
 
 def ways_in(edges):

@@ -6,6 +6,7 @@ const HELD: StringName = &"baked_edges"
 const SIDE_DIRS: Array[String] = ["west", "north", "east", "south"]
 const VERTICAL: Array[String] = ["up", "down"]
 const PIECE_COURSE: String = "course"
+const PIECE_SIDE: String = "side"
 const WHOLE_SIDE: String = "*"
 
 const EDGES: String = "edges"

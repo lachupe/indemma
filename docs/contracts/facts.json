@@ -3328,6 +3328,27 @@
    "state": "settled"
   },
   {
+   "id": "wayin.arch",
+   "sees": "no way into a place stands an arch model alone: a gate whose only model is an arch is drawn by its side unless it stands in a built wall course, the course its words or the gate's own room name with the way through it, else the open path or ford (ADR 0427)",
+   "stage": "3 bake Python",
+   "owner": "bake/edges/portals.py:no_lone_arch",
+   "record": "edges.json.gz portal `piece` \"side\" and `told`",
+   "readers": [
+    "bake/side_pieces/side_compose.py",
+    "bake/side_pieces/side_miniature.py",
+    "bake/planes/entrance_fronts.py",
+    "src/runtime/world/building_front.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_no_arch_front.py"
+   ],
+   "drawn_check": "tests/test_no_arch_front.py (no front row of the made world stands an arch)",
+   "ticket": "FIX.1615",
+   "state": "settled"
+  },
+  {
    "id": "wayin.drawn",
    "sees": "what a way into a place draws: the inset in the bake's pocket, the small rock with its hole, the whole free rock, the rock at the water, the dark opening in a bridge's abutment (a way from a room of water under a deck, FIX.904), the opening behind a waterfall, a model, the place's own front, or nothing (only with a reason of a closed list); every way exactly one word",
    "stage": "3 bake Python",

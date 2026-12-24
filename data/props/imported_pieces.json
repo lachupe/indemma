@@ -1497,6 +1497,7 @@
 			"item": 1,
 			"what": "crumbling stone archway of worn blocks on a broken paving",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"ruin"
 				],
@@ -2736,6 +2737,7 @@
 			"item": 2,
 			"what": "a free-standing archway of stacked skulls and long bones in dark mud: two piers and a round arch over a wide opening (docs/meshy_moria.md E8, the Cave of Skulls' \"archway made from Dwarven skulls\")",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"evil"
 				],
@@ -4146,6 +4148,7 @@
 			"item": 5,
 			"what": "short vaulted passage of grey dressed stone, moss and creepers on it, a cobbled floor through it (Meshy: \"A medieval stone arch...\"); the opening is the front (+Z)",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"ruin"
 				],
@@ -6120,6 +6123,7 @@
 			"item": 4,
 			"what": "an Elven stone arch, tall and slim, 4.5 m wide and 5 m tall with a pointed opening",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"arch_elven",
 					"city_gate_elven"
@@ -6137,6 +6141,7 @@
 			"item": 3,
 			"what": "a Mannish stone arch, 5 m wide, round-headed opening about 2.6 m wide, flat back and bottom",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"arch_mannish",
 					"city_gate_mannish"
@@ -6640,6 +6645,7 @@
 			"item": 5,
 			"what": "a great gate arch in a Numenorean wall, 6 m long, 6.5 m tall, round-headed gateway 4 x 5 m",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"city_gate_dunedain"
 				]

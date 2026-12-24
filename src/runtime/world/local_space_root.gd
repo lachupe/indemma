@@ -159,7 +159,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			if home is MapRoof:
 				roofs[(home as MapRoof).anchor_id] = home as MapRoof
 			return
-		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id):
+		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
 			return
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)
