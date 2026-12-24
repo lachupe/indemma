@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 
-from bake.shared.grid import FINE, fine_points
+from bake.shared.grid import FINE, fine_points, rect_overlaps, rects_overlap
 
 EPS = 1e-6
 
@@ -35,9 +35,8 @@ def edge_points(rect, box):
 
 def _overlap(a, b):
     """The area two rectangles (west, south, width, height) share, 0 where they only touch or miss."""
-    ox = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
-    oy = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
-    return ox * oy if ox > EPS and oy > EPS else 0.0
+    ox, oy = rect_overlaps(a, b)
+    return ox * oy if rects_overlap(a, b) else 0.0
 
 
 def cover(rect, box, core, others=()):
@@ -138,10 +137,9 @@ def beside(ctx, i, letter, point, rooms, skip=()):
         other = ctx_rect(ctx, j)
         if other is None:
             continue
-        ox = min(strip[0] + strip[2], other[0] + other[2]) - max(strip[0], other[0])
-        oy = min(strip[1] + strip[3], other[1] + other[3]) - max(strip[1], other[1])
-        if ox > 1e-6 and oy > 1e-6 and ox * oy > best_area:
-            best, best_area = j, ox * oy
+        area = _overlap(strip, other)
+        if area > best_area:
+            best, best_area = j, area
     return best
 
 

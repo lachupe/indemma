@@ -646,8 +646,8 @@ static func outside_map_size(frame: StringName, ground_span: float) -> float:
 		return -1.0
 	return ground_span * 0.55 + 40.0
 
-const ATLAS_BEGIN: float = 460.0
-const ATLAS_FULL: float = 1500.0
+const ATLAS_BEGIN: float = 250.0
+const ATLAS_FULL: float = 800.0
 
 static func atlas_amount(window: MapWindow, current: String, rig: OrbitRig, first_person: bool, enabled: bool) -> float:
 	if not enabled or first_person or window == null or current.is_empty() or current != window.current:
@@ -813,7 +813,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		# rooms that are left: set first, they were built over the whole window only for most of it to go (75-85 ms
 		# against 23-37, the review of 2026-09-30). MapWindow.set_view_regime() keeps that order.
 		follow_regime()
-		ports.body.rig.set_process_unhandled_input(false)
+		ports.body.rig.set_map_input(false)
 		ports.body.fps.enable(ports.body.ghost if ports.body_view.peeking else ports.body.actor, ports.body.rig.yaw)
 		ride_in(ports.body.ghost if ports.body_view.peeking else ports.body.actor)
 		# With the large map up the pointer stays the map's until it closes (set_large_map()).
@@ -848,7 +848,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		_zoom_shown = ports.body.rig.camera.size
 		ports.body.fps.disable()
 		ports.body.rig.camera.current = true
-		ports.body.rig.set_process_unhandled_input(true)
+		ports.body.rig.set_map_input(true)
 		ports.body.rig.update_camera()
 		ports.map.window().transparent_walls = _walls_before_fps
 		follow_regime()
