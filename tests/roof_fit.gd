@@ -39,6 +39,7 @@ static func measure(window: MapWindow, catalogue: MapCatalogue) -> Array[Diction
 			var one: Dictionary = measure_lid(window, catalogue, root.roofs[key], key, str(space))
 			if not one.is_empty():
 				found.append(one)
+	settle_bare(found)
 	return found
 
 static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoof, key: String, space: String) -> Dictionary:
@@ -90,8 +91,15 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 	var scale: float = maxf(drawn.y, 0.001)
 	var plans: Array[Dictionary] = [] if roof.map_catalogue == null else HouseKitCrown.roofs_over(roof, roof.anchor_id)
 	var planned: bool = not plans.is_empty()
+	var layout: MapLayout = null if roof.map_catalogue == null else roof.map_catalogue.layout
 	if planned and bare(plans):
-		return {}
+		var centres: Array[Vector2] = []
+		for room: String in built:
+			centres.append(layout.centre_of(room))
+		return {"key": key, "space": space, "anchor": roof.anchor_id, "bare": true, "centres": centres, "floors": floors,
+			"name": str((catalogue.rooms.get(roof.anchor_id, {}) as Dictionary).get("name", "")), "scale": scale, "rooms": built,
+			"sides": [0.0, 0.0, 0.0, 0.0] as Array[float], "gap": NAN, "faults": [] as Array[String], "base": roof.base,
+			"covering": roof.covering, "walls": NAN, "grounded": false, "panes": 0, "planned": true}
 	var sides: Array[float] = edge_gaps(lid, floors, true_scale(drawn, roof.pieces[0].scale, planned))
 	var faults: Array[String] = []
 	if crown:
@@ -138,7 +146,41 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		"name": str((catalogue.rooms.get(roof.anchor_id, {}) as Dictionary).get("name", "")), "scale": scale,
 		"rooms": built, "sides": sides, "gap": gap, "faults": faults, "base": roof.base, "covering": roof.covering,
 		"walls": NAN if walls_top == -INF else (walls_top - floors.position.y) / scale,
-		"grounded": grounded, "panes": panes.size(), "planned": planned}
+		"grounded": grounded, "panes": panes.size(), "planned": planned, "lid": lid, "floors": floors,
+		"span": true_scale(drawn, roof.pieces[0].scale, planned), "stand": home_stand(layout, roof, planned)}
+
+static func home_stand(layout: MapLayout, roof: MapRoof, planned: bool) -> Rect2:
+	if not planned or layout == null or HouseKitRoofs.home_of(layout, roof.anchor_id).is_empty():
+		return Rect2()
+	return HouseKitRoofs.stand_of(layout, roof.anchor_id)
+
+static func settle_bare(found: Array[Dictionary]) -> void:
+	var group: Dictionary = {}
+	for one: Dictionary in found:
+		if not bool(one.get("bare", false)):
+			continue
+		var home: int = -1
+		for at: int in found.size():
+			var other: Dictionary = found[at]
+			var stand: Rect2 = other.get("stand", Rect2())
+			if not bool(other.get("bare", false)) and other["space"] == one["space"] and stand.has_area() \
+					and (one["centres"] as Array[Vector2]).all(func(centre: Vector2) -> bool: return stand.grow(0.01).has_point(centre)):
+				home = at
+				break
+		if home < 0:
+			(one["faults"] as Array[String]).append("no roof over it")
+		else:
+			group[home] = (group.get(home, []) as Array) + [one]
+	for at: int in group:
+		var home: Dictionary = found[at]
+		var floors: AABB = home["floors"]
+		for one: Dictionary in group[at]:
+			floors = floors.merge(one["floors"])
+		var sides: Array[float] = edge_gaps(home["lid"], floors, home["span"])
+		var faults: Array[String] = side_faults(sides)
+		for one: Dictionary in group[at]:
+			one["sides"] = sides
+			(one["faults"] as Array[String]).append_array(faults)
 
 static func bare(plans: Array[Dictionary]) -> bool:
 	return plans.all(func(plan: Dictionary) -> bool: return TypedRead.arr(TypedRead.dict(plan, "crown"), "placements").is_empty())
