@@ -142,6 +142,7 @@ func bind_contexts(contexts: Contexts) -> void:
 		fights = FightSounds.new(shots)
 		add_child(fights)
 		fights.profile = func() -> Dictionary: return contexts.session.profiles().opened if contexts.session.profiles() != null else {}
+		fights.trapped = SoundEngine.in_deathtrap.bind(contexts)
 		notes = NotifySounds.new(shots)
 		add_child(notes)
 		spells = SpellSounds.new(shots)
@@ -165,6 +166,10 @@ func bind_contexts(contexts: Contexts) -> void:
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
 		ui.watch(contexts.ui.hud, HudStyle.WINDOW_GROUP)
+
+static func in_deathtrap(contexts: Contexts) -> bool:
+	var map: MapCatalogue = contexts.map.catalogue()
+	return map != null and contexts.body_view.body_confirmed and BakedRooms.deathtrap(map, contexts.body_view.body_room)
 
 func notice(id: String) -> void:
 	if ui != null:
