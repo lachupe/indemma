@@ -68,3 +68,7 @@ Reeds: Vegetation takes the border reeds (board c24033ee20b5, 2026-12-24 10:17),
 ## Note 2026-12-24
 
 Gate posts and beams (post 329, lintel 16): the user, 2026-12-24: 'Bree gates and beams - align with House kit session'. Proposed to House kit on the board: it chooses or makes the models, Graphics wires them with distance levels after FIX.1632. Answer awaited.
+
+## Note 2026-12-24
+
+Gate posts and beams, agreed with House kit (board 49105e53f15c, 2026-12-24 10:20). Graphics wires, House kit names the parts. The package now being baked (FEAT.739) removes 68 of Bree's 103 posts (West Gate, 117094 west, 117095 east, north and south): count again on the new world. Left in Bree: 117625 west 11 posts; 24 posts with 10 beams at 12 house and garden gates (117707, 117708, 117674, 117675, 117676, 117678, 117635, 117624, 117627). Parts on main: assets/house_parts/post.glb (60 triangles, 0.5 x 4.15 x 0.5, origin in the middle), beam-a, beam-b, beam-c.glb (32 triangles, 2.0 x 0.18 x 0.1); they wear the house timber of data/house_kit/materials.json. Scale to the gate, do not stretch the grain; a fade distance is enough, no middle level. Grey Havens: stone post from assets/house_parts/grey_havens (balustrade-post, corner). Other places: the Bree post for now. Starts after FIX.1632, which edits the same side_draw.gd.
