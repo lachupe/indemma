@@ -57,3 +57,7 @@ PERF.216's contract counts 306 painted pairs with a secret exit (the first count
 ## Count corrected 2026-12-24
 
 368 painted pairs have a secret exit (64 pairs whose room has no plate are painted too). Dots and path stubs that exist only because of the secret way are hidden with it.
+
+## Note 2026-12-24
+
+Checked before pickup: the fix is in work under PERF.216, so nothing was built here and the ticket was not picked up. origin/perf/216-land-painter-1224 @ 6caa81fb20 (not on main) has the rule: bake/paint/secret_walks.py leaves each secret pair out of the base paint, src/runtime/world/land_place.gd lays it by DiscoveryPolicy.way_unknown() and follows policy changes. Found by reading that branch only; no Godot, tests, bake or pictures run. origin/perf/216-proof (last commit 12-24 19:00) is still moving; FIX.1642 lands with PERF.216.
