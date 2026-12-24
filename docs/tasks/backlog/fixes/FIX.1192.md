@@ -1,14 +1,13 @@
 ---
 id: "FIX.1192"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "9983a0f6f3 2026-12-16"
-stage: "shots"
 requests: ["0a3dde6a9191faf8795b86227f746bd3", "bfdc2930e7edfabb8474c03c6917fbfb", "MAPEDIT.1385", "MAPEDIT.1391", "MAPEDIT.1409", "MAPEDIT.1410", "MAPEDIT.1429", "MAPEDIT.1401", "MAPEDIT.1392", "MAPEDIT.1456"]
 ---
 
@@ -120,3 +119,35 @@ two requests the intake held for this ticket, and the eight reports its request 
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NOT-FIXED fix: 8ef1ceedc7..9983a0f6f3; check: door_ways_down_smoke, way_markers_smoke why: record: 5615's way down "will show it still lit" instead of a dark opening, and the census test of acceptance line 1 (tests/test_way_pieces.py) does not exist; hatches on uneven land were left to FIX.1092. Request stores cameras too. not checked: the ten linked requests one by one.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the ways are still not drawn as a hole with its dark opening, ladder, stair or hatch lying on the room's ground. A plain tan square slab/block still stands at the back of the spider cave in room 106590 (106590-player.png), the same square block reported at MAPEDIT.1410; room 5615's way floor is a lit green square under a black shape with only an up arrow, not a hole with a dark opening, and no down arrow/hatch is shown (5615-player/up/down); room 104838's way down is only a down arrow over bare cave rock, with no hatch, hole, stair or ladder (104838-player/down); room 117087's pictures show no way object at all (no hole, ladder, stair or hatch), only a tiny arrow on the plain inner floor in 117087-overview. Only 102652 (wooden ladder lying on the floor, one up arrow) and 110713 (ladder beside the pier, one down arrow) show the asked form. Several cave/pub views (104838-up/overview, 6859-player/player2, 5617-player) are too dark to judge.
+
+Look at: 106590 spider cave, the plain tan square slab/block (106590-player.png); 5615 way floor, lit green square instead of a dark opening (5615-player/up/down); 104838 cave floor at the down arrow, no hatch/hole (104838-player/down); 117087 way, missing hole/ladder/stair/hatch (117087-overview, 117087-player/down)
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/117087-player.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/5615-player.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/3029-player.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/6859-player.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/110713-player.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/106590-player.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/5617-player.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/104838-player.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/6859-player2.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/102652-player.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/117087-up.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/117087-down.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/117087-overview.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/104838-up.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/104838-down.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/104838-overview.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/102652-up.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/102652-down.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/102652-overview.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/5615-up.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/5615-down.png
+- <storage>/verify-queue/deepseek-1224/b05/FIX.1192/5615-overview.png
