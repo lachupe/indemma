@@ -101,7 +101,7 @@ static func seat_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 ## same rock at the water (`water_rock`, BankMouth.build()), the dark opening cut into a bridge's abutment where the way's room of water lies
 ## under the deck (`abutment_opening`, build_abutment_opening(); the user, 2026-12-04, FIX.904), the dark opening behind the waterfall the way passes behind (`fall_opening`:
 ## Waterfalls.opening_mesh(), the user's standing rule: the falling water and its opening are the way in, never a rock or a door piece;
-## 16444 W), or nothing (`none`, with the bake's reason: a hand's outside: none, a gem is its front, under water). The game decides none of it.
+## 16444 W), or nothing (`none`, with the bake's reason: a hand's outside: none, a gem is its front). The game decides none of it.
 const INSET: String = "inset"
 const KNOB_LOOK: String = "knob"
 const BANK: String = "bank"
