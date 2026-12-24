@@ -81,7 +81,6 @@ func _initialize() -> void:
 	var data: Dictionary = build(catalogue, (parsed as Dictionary)["mobs"], resolve, notable)
 	var made: Dictionary = data["generated"]
 	made["map"] = map_path.get_file()
-	made["map_sha256"] = catalogue.source_hash
 	made["mobs_file"] = mobs_path.trim_prefix("res://")
 	made["on"] = Time.get_date_string_from_system(true)
 	print("zone_models: %s" % JSON.stringify(made))
@@ -139,7 +138,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 		if area.is_empty() or name.is_empty():
 			return false
 		var server: String = catalogue.room_table.server_of(id)
-		var room_key: String = "mume:" + server if not server.is_empty() else id
+		var room_key: String = RoomKey.memory(server, id)
 		var cache: String = "%s|%s|%s" % [name, line, room_key if notable.is_valid() and notable.call(name, room_key) else ""]
 		if not models.has(cache):
 			models[cache] = str(resolve.call(name, line, room_key))
@@ -172,7 +171,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 		for mark: String in catalogue.marks_of(id):
 			var filed: String = str(by_name.get(MobDatabase.key_of(mark), ""))
 			var server: String = catalogue.room_table.server_of(id)
-			if filed.is_empty() and not (notable.is_valid() and notable.call(mark, "mume:" + server if not server.is_empty() else id)):
+			if filed.is_empty() and not (notable.is_valid() and notable.call(mark, RoomKey.memory(server, id))):
 				continue
 			if add.call(id, filed if not filed.is_empty() else MobDatabase.key_of(mark),
 					str(names.get(filed, mark)) if not filed.is_empty() else mark, ""):
@@ -184,8 +183,8 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 				continue
 			for room: Variant in (entry as Dictionary).get("rooms", []):
 				var id: String = str(room)
-				if id.begins_with("mume:"):
-					id = catalogue.room_table.by_server(id.trim_prefix("mume:"))
+				if id.begins_with(RoomKey.SERVER_PREFIX):
+					id = catalogue.room_table.by_server(RoomKey.server_id_of(id))
 				if catalogue.room_table.has(id) and add.call(id, str(key), names.get(str(key), ""), ""):
 					counts["seen_rooms_used"] += 1
 	counts["mobs_placed"] = placed.size()

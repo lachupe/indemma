@@ -151,7 +151,7 @@ static func portable(overlay: MapOverlay, with_removed: bool = false) -> Diction
 			elif server.is_empty():
 				section[OverlayKeys.portable_key(key, bound_to)] = changed
 			else:
-				section[OverlayKeys.SERVER_PREFIX + server] = changed
+				section[RoomKey.server(server)] = changed
 	return result
 
 const REMOVED: String = "_removed"

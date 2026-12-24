@@ -179,7 +179,7 @@ func on_package(package: String, payload: Variant) -> void:
 func on_room_info(fields: Dictionary) -> void:
 	_last_room_info = fields
 	var server: int = server_id(fields.get("id"))
-	var key: String = "mume:%d" % server if server >= 0 else ""
+	var key: String = RoomKey.server(str(server)) if server >= 0 else ""
 	if key != here:
 		flush(here)
 	here = key
@@ -248,7 +248,7 @@ func note_exit(given: String, exit: Variant) -> void:
 	var noted: Dictionary = {"door": str(door) if door is String else "", "flags": flags if flags is Array else []}
 	var to: int = server_id((exit as Dictionary).get("id"))
 	if to >= 0:
-		noted["to"] = "mume:%d" % to
+		noted["to"] = RoomKey.server(str(to))
 	_exits[direction] = noted
 
 ## MMapper.Room.Look: an answer to a look along a side, filed with the room it was sent in. The newest
@@ -257,7 +257,7 @@ func on_look(fields: Dictionary) -> void:
 	if not active():
 		return
 	var server: int = server_id(fields.get("room"))
-	var key: String = "mume:%d" % server if server >= 0 else here
+	var key: String = RoomKey.server(str(server)) if server >= 0 else here
 	var direction: String = str(LETTERS.get(str(fields.get("dir", "")).to_lower(), ""))
 	if not rooms.has(key) or direction.is_empty():
 		return
@@ -293,7 +293,7 @@ func on_look(fields: Dictionary) -> void:
 ## MMapper.Room.Door: the doors' names and states as MUME told the player, for this room only.
 func on_doors(fields: Dictionary) -> void:
 	var server: int = server_id(fields.get("room"))
-	var key: String = "mume:%d" % server if server >= 0 else ""
+	var key: String = RoomKey.server(str(server)) if server >= 0 else ""
 	if not active() or key.is_empty() or not rooms.has(key) or not fields.get("doors") is Array:
 		return
 	rooms[key]["doors"] = fields["doors"]

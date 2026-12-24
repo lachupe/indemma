@@ -199,7 +199,6 @@ func _initialize() -> void:
 	var data: Dictionary = build(catalogue, (parsed as Dictionary)["mobs"], occupants.catalogue, resolve, notable, readings)
 	var made: Dictionary = data["generated"]
 	made["map"] = map_path.get_file()
-	made["map_sha256"] = catalogue.source_hash
 	made["mobs_file"] = mobs_path.trim_prefix("res://")
 	made["on"] = Time.get_date_string_from_system(true)
 	for key: String in ["rooms", "rooms_with_mobs", "mobs", "entries", "by_source", "by_role", "flags_unanswered", "flags_guessed", "kind_from", "dropped_in_water",
@@ -400,8 +399,8 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				continue
 			for room: Variant in (entry as Dictionary).get("rooms", []):
 				var id: String = str(room)
-				if id.begins_with("mume:"):
-					id = catalogue.room_table.by_server(id.trim_prefix("mume:"))
+				if id.begins_with(RoomKey.SERVER_PREFIX):
+					id = catalogue.room_table.by_server(RoomKey.server_id_of(id))
 				if catalogue.room_table.has(id):
 					(seen_rooms.get_or_add(id, []) as Array).append(str(key))
 	var appearances: Dictionary[String, Dictionary] = {}
@@ -425,7 +424,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 	ids.sort()
 	for id: String in ids:
 		var server: String = catalogue.room_table.server_of(id)
-		var room_key: String = "mume:" + server if not server.is_empty() else id
+		var room_key: String = RoomKey.memory(server, id)
 		var area: String = catalogue.field(id, "area").strip_edges()
 		var room_name: String = catalogue.room_table.name_of(id)
 		var flags: Array = catalogue.room_table.values(id, "mobflag")

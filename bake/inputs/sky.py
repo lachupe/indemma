@@ -53,16 +53,16 @@ class Skies:
         self.keys, self.terrains, self.skies = keys_by_id, terrains, skies
 
     @classmethod
-    def for_map(cls, mm, found_path=FOUND, source_hash=""):
+    def for_map(cls, mm, found_path=FOUND):
         return cls(keys.overlay_keys(mm), {i: room.get("terrain", "") for i, room in mm.items()}, recorded(found_path))
 
     def of(self, i, terrain=None):
         return sky_of(self.keys.get(i, ""), self.terrains.get(i, "") if terrain is None else terrain, self.skies)
 
 
-def stamp(mm, found_path=FOUND, source_hash=""):
+def stamp(mm, found_path=FOUND):
     """Writes each room's sky into `mm` (room['sky']), once after the map is read (a tool's main, after rr.load())."""
-    skies = Skies.for_map(mm, found_path, source_hash)
+    skies = Skies.for_map(mm, found_path)
     for i, room in mm.items():
         room["sky"] = skies.of(i)
     return mm

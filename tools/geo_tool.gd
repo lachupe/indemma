@@ -680,7 +680,7 @@ func undo() -> Dictionary:
 
 func verify(areas: PackedStringArray = PackedStringArray()) -> Dictionary:
 	var report: Dictionary = MapMeasures.measure(catalogue, catalogue.layout, overlay, areas)
-	report.merge({"tool": "tools/geo.gd verify", "map": map_path.get_file(), "map_sha256": catalogue.source_hash, "map_rooms": catalogue.room_table.size(),
+	report.merge({"tool": "tools/geo.gd verify", "map": map_path.get_file(), "map_rooms": catalogue.room_table.size(),
 		"layers": layers, "spaces_laid_out": SpaceRead.space_ids(catalogue.layout).size()})
 	return report
 
@@ -843,7 +843,7 @@ static func room_key(key: String, map: MapCatalogue, recorded: String = "") -> D
 	elif not key.is_valid_int():
 		return {"key": key, "note": ""}
 	if not recorded.is_empty():
-		return {"key": OverlayKeys.SERVER_PREFIX + recorded, "note": ""}
+		return {"key": RoomKey.server(recorded), "note": ""}
 	if not map.room_table.has(id):
 		return {"key": key, "note": "not in this map"}
 	return {"key": map.stable_key(id), "note": ""}

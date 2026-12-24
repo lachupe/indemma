@@ -259,7 +259,7 @@ func check_seed_tool() -> void:
 	store.free()
 	if FileAccess.file_exists(ZoneModels.SEED_PATH):
 		var shipped := ZoneModels.new()
-		check(shipped.load_seed() and shipped.seeded.size() > 10 and not str(shipped.seed_provenance.get("map_sha256", "")).is_empty(),
+		check(shipped.load_seed() and shipped.seeded.size() > 10 and not str(shipped.seed_provenance.get("map", "")).is_empty(),
 			"the shipped seed is read, with its provenance (%d zones)" % shipped.seeded.size())
 		shipped.free()
 
