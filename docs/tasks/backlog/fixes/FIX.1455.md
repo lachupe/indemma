@@ -71,3 +71,7 @@ So the land stage is only half of it: the planes stage's plate ends inside the r
 ## Question for the user
 
 - At 11781 west and 2162 east the ground starts falling 3 to 7 units inside the room, because a drop's slope is spread half inside the room and half beyond it. Should a side that has a rim you placed by hand keep the room level up to the line, with the whole (steeper) drop beyond it (suggested: only those sides change); or should every drop with no room beyond do that (redraws much of the map); or leave the slope as it is and drop the rock course there?
+
+## Answer 2026-12-24
+
+The user answered "a" (A, recommended) to: "Rock edges at 11781 west and 2162 east: the ground starts sliding down inside the room, so the rock course on that edge has nothing level to stand on. A (recommended): on edges where you placed the rim by hand, keep the room level up to the edge and drop more steeply beyond it. B: do that for every such drop. C: leave the slope and remove the rock course." Scope: sides with a hand-placed rim only.
