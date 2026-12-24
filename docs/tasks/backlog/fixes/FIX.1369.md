@@ -10,12 +10,13 @@ verification: {"visual": "119278 without its hand row and another throne room wi
 topic_plan: "self"
 fast_check: "rule test in tests/test_props_registry.py: a throne with no named look draws no chair"
 deep_check: "pictures of the rooms after the bake"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House kit", "fixer-1369"]
 stage: "in-progress"
 branch: "fix/thrones-1369-1224"
 worktree: "mume3d-thrones"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-thrones", "branch": "fix/thrones-1369-1224", "started": "2026-12-24T20:57:32Z"}
 track: "House kit track"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House kit", "fixer-1369"]
+review: {"reviewer": "claude-reviewer-1221", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "3be0276a39d0", "verdict": "hold", "check": ["test_props_registry.py"], "remaining": "elven/silvan throne is the chair kind's own m3_elven_chair and the test exempts it (SHARED_SEATS); after-bake pictures missing", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1369-1224.md", "holders": ["claude-reviewer-1221"], "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1369 — An iron throne lies unused, and every throne with no named look is a chair
@@ -95,3 +96,16 @@ The user, 2026-12-24, on the iron throne he had kept back for the halls 7928, 10
 ## House kit, 2026-12-24: waits for the props pack
 
 fix/thrones-1369-1224 @ 606ffecc2a. The store's props pack holds pieces of fix/tharbad-walls-1632-1224 (FIX.1632), which is not on main; pushing over it would drop them. After that branch lands: merge main, push the props and texture_variants packs the normal way, one rented run, review, next bake. The two models lie only in the worktree mume3d-thrones (assets are not in git) and as sources in the topic folder.
+
+## Independent review 2026-12-24 · 3be0276a39d0 · claude-reviewer-1221
+
+- reviewer: claude-reviewer-1221
+- model: claude-sonnet-5-5
+- day: 2026-12-24
+- sha: 3be0276a39d0
+- verdict: hold
+- check: test_props_registry.py
+- remaining: elven/silvan throne is the chair kind's own m3_elven_chair and the test exempts it (SHARED_SEATS); after-bake pictures missing
+- source: <storage>/topics/feat-633/review-43/claude-1221/review-1369-1224.md
+- holders: claude-reviewer-1221
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
