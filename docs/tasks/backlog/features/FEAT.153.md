@@ -126,3 +126,7 @@ The question: Moria's layout: adopt the derived layout (FEAT.140: exits 99.9% in
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > We will come back to this. derived layout had issues, for sure, but possibly some nice ideas too
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
