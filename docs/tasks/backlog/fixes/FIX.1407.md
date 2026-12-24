@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "reading file covers every such Moria room id exactly once"
 deep_check: "found refresh, bake and a look in a named batch"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+track: "House kit"
 ---
 
 # FIX.1407 — Moria: read every room's whole description and terrain to decide dwarven hall or cavern
