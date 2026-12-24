@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "map"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/379-dam-water-step-1224"
+worktree: "mume3d-bf-379"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-379", "branch": "fix/379-dam-water-step-1224", "started": "2026-12-24T10:21:44Z"}
 ---
 
 # FIX.379 — Dam on the Greyflood: up/down and west both lead to water, bridge-and-below heights wrong (MAPEDIT.405)
