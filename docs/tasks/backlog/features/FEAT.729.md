@@ -68,3 +68,7 @@ Implemented: the straight stair from step, cheek and newel, and the rule for loo
 Validation: review LAND at f9903a8f5b; Python tests green, reported by House kit; smokes, pictures and frame time are missing.
 Next action: run the smokes and take the four pictures; House kit decides on 37590, then the user sees the straight stair.
 Blockers / unverified: every smoke, every picture, frame time. The ticket stays open until the pictures are seen.
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
