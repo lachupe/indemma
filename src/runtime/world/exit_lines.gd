@@ -22,6 +22,7 @@ const FADE_FAR: float = 900.0
 const FADE_RATE: float = 8.0
 const PREPARE: StringName = &"exit_lines.prepare"
 const STEP_REACH: int = 3
+const WALL: float = 0.25
 const NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 const OPPOSITE: Dictionary = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
 
@@ -293,8 +294,43 @@ func shape(window: MapWindow, line: Dictionary, body: Vector3 = Vector3.INF) -> 
 		var kept: Array = keep_low(points, alphas, body, Grid.SIZE * 0.5, body.y + LIFT)
 		points = kept[0]
 		alphas = kept[1]
-	line["points"] = points
-	line["alphas"] = alphas
+	var hidden: Array = hide_inside_rooms(window, points, alphas, [from, to])
+	line["points"] = hidden[0]
+	line["alphas"] = hidden[1]
+
+func hide_inside_rooms(window: MapWindow, points: PackedVector3Array, alphas: PackedFloat32Array, ends: Array[String]) -> Array:
+	var layout: MapLayout = window.catalogue.layout
+	var frame: StringName = layout.frame_of(ends[0])
+	for id: String in window.desired:
+		if id in ends or layout.frame_of(id) != frame or not BakedRooms.indoor(_catalogue, id):
+			continue
+		var cut: Array = hide_inside(points, alphas, window.placement(id), Grid.SIZE * 0.5)
+		points = cut[0]
+		alphas = cut[1]
+	return [points, alphas]
+
+static func hide_inside(points: PackedVector3Array, alphas: PackedFloat32Array, room: Transform3D, half: float) -> Array:
+	var local: Transform3D = room.affine_inverse()
+	var reach: float = half + WALL
+	var shown := PackedVector3Array([points[0]])
+	var shown_alphas := PackedFloat32Array([alphas[0]])
+	var hid: bool = false
+	for index: int in range(1, points.size()):
+		var from: Vector3 = points[index - 1]
+		var to: Vector3 = points[index]
+		var bounds: Array[float] = [0.0]
+		bounds.append_array(edge_crossings(local * from, local * to, Vector3.ZERO, reach))
+		bounds.append(1.0)
+		for step: int in range(1, bounds.size()):
+			var middle: Vector3 = local * from.lerp(to, (bounds[step - 1] + bounds[step]) * 0.5)
+			var inside: bool = absf(middle.x) < reach and absf(middle.z) < reach and absf(middle.y) < Grid.LEVEL_HEIGHT * 0.5
+			hid = hid or inside
+			for at: float in [bounds[step - 1], bounds[step]]:
+				shown.append(from.lerp(to, at))
+				shown_alphas.append(0.0 if inside else lerpf(alphas[index - 1], alphas[index], at))
+	if not hid:
+		return [points, alphas]
+	return [shown, shown_alphas]
 
 func ends_at(window: MapWindow, id: String, direction: String) -> PackedVector3Array:
 	var place: Transform3D = window.placement(id)
@@ -416,7 +452,7 @@ func draw() -> void:
 		var last := Vector3.ZERO
 		for index: int in range(1, points.size()):
 			var run: Vector3 = points[index] - points[index - 1]
-			if run.length() < 0.001:
+			if run.length() < 0.001 or (alphas[index - 1] <= 0.0 and alphas[index] <= 0.0):
 				continue
 			last = run.normalized()
 			quad(points[index - 1], points[index], last, alphas[index - 1], alphas[index])
