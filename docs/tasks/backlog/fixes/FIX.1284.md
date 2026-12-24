@@ -62,3 +62,9 @@ FIX.1199 is the ticket this was split from, FIX.928 names the worker who found i
 ## Request link 2026-12-22
 
 the user's report at 3029: the slab to the north was found to be this ticket's barn (requests MAPEDIT.1385)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the secret 3029 north / 1930 south unfound: every picture draws the gate in the bale wall (3029-side-north, 1930-side-south, 3029-player), the found or Discovery-off state, where the barn already stood aside before the fix. The complaint (the barn centred behind the hidden doorway) appears only with the secret unfound, so these pictures cannot tell fixed from unfixed
+Missing view: room 3029 toward north and room 1930 toward south, eye height and close from above, once with '#discovery unfound' (cover drawn) and once with '#discovery found', same camera; the doorway's way behind the cover clear of the barn in both, the props in the same places
+Capture plan: d42f44173b56a75789e718f7b235c2d34348afe2baa973ff68fc8e49819ce754

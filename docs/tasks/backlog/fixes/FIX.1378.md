@@ -94,3 +94,9 @@ The 'Verification 2026-12-22: failed' above is void. It came only from an unchan
 - check: inventory_layout_smoke
 - source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md; restored 2026-12-23, wiped by the void print check (FIX.1571)
 - recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the inventory window: both pictures show only the room and the HUD hotbar, so the ground list's share of the split and the window's lower reach cannot be judged.
+Missing view: room 3854, player view with the inventory window open at 1280x800 and 1920x1080, showing the ground list's share and the window's lower edge
+Capture plan: 3adb7ba5346c6854676ab192d079b735d61e389547a52fcf5005c50829371356
