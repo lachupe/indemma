@@ -46,7 +46,10 @@ def drawn(row):
     kind = leaf.get("kind", "none")
     seat = (leaf.get("per_face") or {}).get(leaf.get("hinge", "a")) or {}
     model = seat.get("model") if kind == "kit" else None
-    if model and model.get("file"):
+    own = str((leaf.get("hung") or {}).get("path", ""))
+    if own.startswith("res://assets/") and own.endswith(".glb"):
+        name, pair = own[len("res://assets/"):-len(".glb")], len((leaf["hung"].get("leaves") or [])) == 2
+    elif model and model.get("file"):
         name = str(model["file"]).replace("res://assets/", "")
         name = name[:-4] if name.endswith(".glb") else name
         pair = bool(model.get("pair"))
@@ -195,7 +198,7 @@ def leaf_in_opening(row, edge):
         offsets["width"] = round(abs(float(size[0]) - float(opening["width"])), 4)
         offsets["height"] = round(abs(float(size[1]) - float(opening["height"])), 4)
     op_depth = float(opening.get("depth", 0.0) or 0.0)
-    drawn_file = (edge.get("doorway") or {}).get("drawn") or ""
+    drawn_file = "" if leaf.get("hung") else (edge.get("doorway") or {}).get("drawn") or ""
     table_depth = float((opening_models().get(drawn_file) or {}).get("depth", 0.0) or 0.0) if drawn_file else 0.0
     throat = table_depth if table_depth > 0.0 else op_depth
     leaf_op_depth = float((leaf.get("opening") or {}).get("depth", 0.0) or 0.0)
