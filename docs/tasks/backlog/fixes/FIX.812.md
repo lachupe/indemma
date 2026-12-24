@@ -77,3 +77,7 @@ Pictures:
 
 Landed 2026-12-17: ed7966f6c5 here.
 MMapper `lachupe/mume3d` holds the commit of the `MMapper:` line. The verdict "failed" of 2026-12-19 judged the old line "Implemented: none" in the handoff, not the code. Reviewed before landing (the record did not say so): ready to land, record remarks fixed (<storage>/ticket-analysis-1216/oldbugs-16-review.md). The named check is MMapper's ctest (24 of 24 in the record).
+
+## Sweep 2026-12-24
+
+Fixed: MMapper a7ca8abe39 on the branch mume3d gives every test settings of its own (tests/CMakeLists.txt:628-638). The failed verdict of 2026-12-19 judged an old line. <storage>/topics/bugfixing-1223/sweep-oldest-50.md
