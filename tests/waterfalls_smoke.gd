@@ -76,6 +76,23 @@ func run() -> void:
 	print("Waterfalls smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
+func rock_past_a_side() -> void:
+	var land := FrameLandFile.new()
+	var heights := PackedByteArray()
+	heights.resize(32)
+	for column: int in range(16):
+		heights.encode_s16(2 * column, 9000 if column < 7 else 0)
+	land.header = {"per": 8, "frames": {"f": {"west": 0, "north": 0, "wide": 2, "deep": 1, "offset": 0, "count": 128}}}
+	var rows := PackedByteArray()
+	for row: int in range(8): rows.append_array(heights)
+	land.body = rows
+	land.loaded = true
+	var side := Vector2(0.5, 0.0)
+	check(absf(Waterfalls.rock_beyond(land, &"f", side, Vector2.LEFT, 6.1) - Grid.SIZE / 8.0) < 0.001, "The rock is found where the land rises, a point past the side")
+	check(is_nan(Waterfalls.rock_beyond(land, &"f", side, Vector2.LEFT, 95.0)), "no rock where the land stays under the hole")
+	check(is_nan(Waterfalls.rock_beyond(land, &"f", side, Vector2.RIGHT, 6.1)), "nor on the open side")
+	check(is_nan(Waterfalls.rock_beyond(land, &"g", side, Vector2.LEFT, 6.1)), "nor in a frame with no land")
+
 func synthetic() -> void:
 	check(OverlaySchema.valid_value("waterfall", {"side": "", "partner": "across", "role": "", "basis": "drop", "origin": "reading", "evidence": "x"}),
 		"The schema takes a waterfall on no side")
@@ -102,18 +119,16 @@ func synthetic() -> void:
 		and (walled[0]["node"] as Node3D).has_node("Pool") and (walled[0]["node"] as Node3D).has_node("Face"),
 		"Room 14 has a fall down its closed west wall, with rock behind and a pool at its foot")
 	check(not (walled[0]["node"] as Node3D).has_node("Opening"), "a fall whose hole is not stated shows none")
-	var bored: Array[Dictionary] = falls.falls_of("16")
-	check(bored.size() == 1 and absf(float(bored[0]["drop"]) - 4.6 * float(bored[0]["scale"])) < 0.01 and (bored[0]["node"] as Node3D).has_node("Opening"),
-		"Room 16's stream comes out of a dark hole at the stated height")
-	if bored.size() == 1:
-		var out: Vector3 = bored[0]["out"]
-		var foot: Vector3 = (bored[0]["profile"] as PackedVector3Array)[1]
-		var rock: PackedVector3Array = ((bored[0]["node"] as Node3D).get_node("Face") as MeshInstance3D).mesh.get_faces()
-		var highest: Vector3 = rock[0]
-		for point: Vector3 in rock:
-			if point.y > highest.y: highest = point
-		var hole: AABB = ((bored[0]["node"] as Node3D).get_node("Opening") as MeshInstance3D).mesh.get_aabb()
-		check(highest.y > hole.end.y and (highest - foot).dot(out) < -2.0 * float(bored[0]["scale"]), "and the rock round the hole goes back into the cliff over it")
+	var bare: Array[Dictionary] = falls.falls_of("16")
+	check(bare.size() == 1 and not bool(bare[0]["hole"]) and absf(float(bare[0]["drop"]) - Waterfalls.WALL_HIGH * float(bare[0]["scale"])) < 0.01,
+		"Room 16 states a hole and has no rock past its side: an ordinary fall")
+	if bare.size() == 1:
+		var bored: Dictionary = bare[0].duplicate()
+		bored["hole"] = true
+		var drawn: Node3D = Waterfalls.new().draw_fall(window, bored, false)
+		check(drawn.has_node("Opening") and drawn.has_node("Pool") and not drawn.has_node("Face"), "a fall out of the land's rock has a dark hole and no rock of its own")
+		drawn.get_parent().free()
+	rock_past_a_side()
 	check(falls.falls_of("15").is_empty(), "no sheet on a side with a way: %s" % str(falls.skipped.get("15", "")))
 	var first: Array[Dictionary] = falls.falls_of("1")
 	check(first.size() == 1, "Room 1 has its fall")
