@@ -57,3 +57,7 @@ Belongs to Graphics (the user's split of tickets by session, relayed by Bugfixin
 ## Note 2026-12-24
 
 Review HOLD (same file): leaving the house flashes because keep_outside_light() leaves out the gloom; being fixed.
+
+## Note 2026-12-24
+
+Fixed and reviewed, fix/flat-surfaces-1467-1224 @ c86f1fdd09; picture of 7360 before and after in storage/topics/sheet-speckle-1467/pairs/wood-7360.png: the land outside is a little darker, nothing else changed. Lands with FIX.1467 after the coming bake.
