@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "After the bake wall, doorway, posts and gable of 101335 and 1695 read as one stone, without a slot"}
 topic_plan: "self"
 fast_check: "tests/test_rivendell_parts.py, tests/wall_kits_smoke.gd, tests/structure_dial_smoke.gd"
 deep_check: "tests/town_sides_smoke.gd, tests/elven_lids_map_smoke.gd, tests/side_draw_smoke.gd"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/rivendell-one-look-1224"
+worktree: "mume3d-rivendell-look"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-rivendell-look", "branch": "feat/rivendell-one-look-1224", "started": "2026-12-24T23:49:03Z"}
 ---
 
 # FEAT.748 — Rivendell's houses wear one look: doorways, corners, leaves, pillars and pavilion roofs match the new walls and slates
