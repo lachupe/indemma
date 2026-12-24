@@ -374,7 +374,7 @@ func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
 	for k: int in edges.size():
 		var edge: int = edges[k]
 		if edge >= 0 and shows(edge):
-			mask[k] = HOUSE_SHOWN if courses.has(pieces.edges[edge]) else BANKS_SHOWN | (0 if pieces.shell_gap(edge, tile.x) else ROWS_SHOWN)
+			mask[k] = HOUSE_SHOWN if courses.has(pieces.edges[edge]) else BANKS_SHOWN | (0 if pieces.shell_gap(edge, tile.x, catalogue) else ROWS_SHOWN)
 	return mask
 
 static func masked(rows: PackedFloat32Array, edges: PackedInt32Array, mask: PackedByteArray, stride: int) -> PackedFloat32Array:

@@ -33,10 +33,16 @@ static func in_house_wall(catalogue: MapCatalogue, row: Dictionary, room: String
 	var layout := catalogue.layout
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		var id := TypedRead.text(face, "room")
-		if layout.frame_of(id) == layout.frame_of(room) and house_on(layout, id) \
+		if layout.frame_of(id) == layout.frame_of(room) and (house_on(layout, id) or rock_wall_on(catalogue, id, Grid.SIDES.find(TypedRead.text(face, "dir")))) \
 				and wall_laid(catalogue, TypedRead.text(row, "key"), id, Grid.SIDES.find(TypedRead.text(face, "dir"))):
 			return true
 	return false
+
+static func rock_wall_on(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	var edges := BakedEdges.of(catalogue)
+	var pieces := SidePieces.of(edges) if edges != null and (edges.bake_pieces != null or edges.loaded()) else null
+	var key := pieces.key_of(edges, id, side) if pieces != null else ""
+	return pieces != null and pieces.edge_index.has(key) and pieces.rock_wall(TileStore.of(catalogue), pieces.edge_index[key], catalogue)
 
 static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: int) -> bool:
 	var edges := BakedEdges.of(catalogue)
