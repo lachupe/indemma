@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Stone wall tops and courses at 5616, 119746 and 103155 show straight unbroken edges, no comb-like teeth"}
+topic_plan: "self"
+fast_check: "covering test of the changed wall code, once runs reopen"
+deep_check: "look in the game at 5616, 119746, 103155"
 ---
 
 # FIX.1469 — Comb-like torn edges on stone wall tops and courses (5616, 119746, 103155)
