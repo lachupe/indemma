@@ -259,8 +259,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		return
 	if not fronted:
 		var edges := Smial.exterior_edges(specs)
-		add_mesh(Smial.hill_mesh(specs, edges, level),
-			Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+		add_mesh(Smial.hill_mesh(specs, edges, level), Smial.turf_material(look.get("turf", Smial.TURF)), "Turf")
 		if TypedRead.flag(roof_facts, "wall_entrances"):
 			var stack := Smial.hillside_chimney(specs, edges, anchor_id, level)
 			if stack != null:
@@ -457,7 +456,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
 		var apron: bool = not keeps_inside and dug_in and not on_land()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
-			Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "TurfApron")
+			Smial.turf_material(turf), "TurfApron")
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)

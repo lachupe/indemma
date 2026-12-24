@@ -276,6 +276,10 @@ rebuild, `create_room()`), `settle()` the ladder with no slice (tests, `settle_n
 
 The room stays hidden until it is laid. With the plans' worker stalled (`RestingPool.PLAN_STALL_MSEC`), one waiting room a piece is finished on the main thread. At most
 `PLANS_WAITING_MOST` = 24 rooms wait for a plan. GDScript band bodies run with `RoomPlans.lane` held (godot#124010).
+A bridge deck's carve (`DeckJob`) runs outside the lane, so that a 100 ms carve holds up no band body; `DeckJob.warm()` runs its
+code once on the main thread first. The warm-up has no UV2, bone or custom arrays, because no model that reaches `DeckJob` has
+them: their files hold position, normal and one UV, and their imports make no UV2 (`meshes/light_baking=1`). A bridge model
+with such arrays needs them in `DeckJob.warm()` too.
 The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the lane. Up to 2 plan workers run
 (`INDEMMA_PLAN_WORKERS` or `--plan-workers`, 1 to 3).
 
