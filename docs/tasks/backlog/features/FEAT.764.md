@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## The user's ask 2026-12-24 (for the House kit track)
 
 The user, 2026-12-24, shown <storage>/verify-queue/plan-1224/MAPEDIT.1116/12112-play-south.png (MAPEDIT.1116, room 12112's south way) and asked whether it reads as a village: "Yes, but send this to house kit to replace with something better. For now, close the ticket". The symbol is TownModel.village (src/runtime/rooms/town_model.gd: houses round a green inside a hedge), drawn for the village family of spaces. From play height it looks like one cross-roofed house in a hedge ring. Replace it with a better village icon from the house kit. Related: MAPEDIT.1116 (closed), FEAT.200 (settlements as icons), FEAT.177 (a village instance's way in). Capture rooms: 12112
+
+## House kit's plan 2026-12-24
+
+Two parts. (1) This place gets its own model, since its words are no village of cross-roofed houses: 12112 "structures, which have been covered with mud and thorny branches, and walled around by the same"; 12334 "walled with sheaves of grey-brown brush and thatched over with mud and canes ... one continuous room". So a low mound of joined huts of brush, cane and mud inside a thorn wall. (2) The common village symbol (TownModel.village) for every other place of the village family: small houses of the kit in place of the made-up blocks, built with the small-town work (FEAT.691). Starts after the small towns branch feat/city-miniatures-1224 is through its review, same files.
