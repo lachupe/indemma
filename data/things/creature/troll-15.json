@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-15",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Bill_Huggins_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "stone troll",
+    "bill huggins"
+   ],
+   "picture": "inventory-1223/bill-huggins-tripo",
+   "shows": "grey-skinned fat troll with leather apron and leg wraps (Bill)",
+   "source": "tripo-studio/mobs-e-1119/003-bill-troll",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

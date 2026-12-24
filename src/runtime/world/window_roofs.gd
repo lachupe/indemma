@@ -97,10 +97,10 @@ func lid_job(key: String, root: LocalSpaceRoot, order: int) -> LidJob:
 	job.root = root
 	job.spaced = root != null
 	job.order = order
-	if window.catalogue.rooms.has(window.current):
+	if window.catalogue.room_table.has(window.current):
 		var body: Vector2 = window.catalogue.layout.centre_of(window.current)
 		for room: String in TypedRead.arr(window.buildings.building(key), "rooms"):
-			if window.catalogue.rooms.has(room):
+			if window.catalogue.room_table.has(room):
 				var apart: Vector2 = (window.catalogue.layout.centre_of(room) - body).abs()
 				job.ring = minf(job.ring, maxf(apart.x, apart.y))
 	return job
@@ -221,7 +221,7 @@ func note_lid(key: String, usec: int) -> void:
 		longest_lid = key
 
 func body_key() -> String:
-	return window.buildings.key_of(window.current) if window.catalogue.rooms.has(window.current) \
+	return window.buildings.key_of(window.current) if window.catalogue.room_table.has(window.current) \
 		and not window.catalogue.layout.realised(window.current) else ""
 
 func stand_over_body() -> void:
@@ -351,7 +351,7 @@ func follow_covers() -> void:
 			stand_lid(key)
 
 func top_storey() -> int:
-	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.rooms.has(window.current) \
+	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.room_table.has(window.current) \
 			and StoreyRead.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
 		return maxi(window.horizon.level, StoreyRead.highest_storey(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)))
 	return window.horizon.level
@@ -472,13 +472,12 @@ func set_ceilings(on: bool, lazily: bool = false) -> void:
 ## The rooms whose ceilings are still to be built (set_ceilings()), nearest the body first.
 var ceilings_pending: Array[String] = []
 
-## The room the body stands in and the rooms its exits lead to, which the eyes see into first.
 func ceilings_near() -> Dictionary[String, bool]:
 	var near: Dictionary[String, bool] = {window.current: true}
-	if window.catalogue == null or not window.catalogue.rooms.has(window.current):
+	if window.catalogue == null or not window.catalogue.room_table.has(window.current):
 		return near
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
-		for target: String in ExitRule.of_room(window.catalogue.rooms, window.current, direction):
+		for target: String in window.catalogue.room_table.leads(window.current, direction):
 			near[target] = true
 	return near
 

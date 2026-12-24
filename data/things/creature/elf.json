@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Elf_Farmer_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "silvan",
+    "wood elf",
+    "farmer",
+    "woman"
+   ],
+   "picture": "inventory-1223/elf-farmer-female-meshy",
+   "shows": "elf woman with long auburn braid, brown capelet, green dress, basket",
+   "source": "meshy/elven-silvan-figures-elf-farmer-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

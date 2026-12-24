@@ -689,7 +689,7 @@ func border_corner_rule() -> void:
 		if baked:
 			pieces.stand_post(HouseRow.STREET, Vector2i(1, 0), alley_post, 4.4)
 		var town := house_row_town(pieces)
-		var ids: Array = town.rooms.keys()
+		var ids: Array = town.room_table.ids()
 		for id: String in ids:
 			town.layout.rects.centres[id] = town.layout.centre_of(id) + Vector2(3.5, 3.5)
 			RectIndex.enter(town.layout.index_of(MapLayout.WORLD), id, town.layout.cells_under(id))
@@ -1124,7 +1124,7 @@ func house_brow() -> void:
 	check(rail.position.x > 55.5 and rail.end.x < 56.0, "It keeps to the wall's own depth on that side and leaves the walk clear")
 	holder.free()
 	brow_slope(town, edge, sockets)
-	town.rooms["lane"]["exits"] = {"east": {"flags": ["EXIT"], "outgoing": ["home"], "door_name": "", "door_flags": [], "fields": {}}}
+	town.room_table.set_exit("lane", "east", {"flags": ["EXIT"], "outgoing": ["home"], "door_name": "", "door_flags": [], "fields": {}})
 	check_eq(SideKitDraw.brow_room(town, edge, sockets), "", "A way through stays open")
 
 func brow_slope(town: MapCatalogue, edge: String, sockets: Dictionary) -> void:
@@ -1263,6 +1263,18 @@ func front_walks() -> void:
 			var design := TypedRead.dict(designs, TypedRead.text(fronts, direction))
 			check(not design.is_empty() and TypedRead.arr(design, "rooms").is_empty(), "No extra playable room in " + id)
 			check(not RoomTown.alley_plot(lane, (side + 1) % 4).has_area(), "Through route stays open in " + id)
+	var alley := Vector4(2.5, 1.85, 2.5, 0.0)
+	for bend: Vector2 in [Vector2(4.0, -4.0), Vector2(-4.0, 4.0), Vector2(4.0, 0.0), Vector2(0.0, -4.0)]:
+		for side: int in [0, 2]:
+			var plot := RoomTown.alley_plot(alley, side, bend)
+			check(plot.size.y == RoomTown.alley_plot(alley, side).size.y and absf(plot.get_center().y) + plot.size.y * 0.5 <= StreetDressing.HALF + 0.001, "A bent lane keeps its houses: %s" % plot)
+			var front := -plot.end.x if side == 0 else plot.position.x
+			for step: int in range(33):
+				var at := plot.position.y + plot.size.y * step / 32.0
+				check(front > StreetDressing.flank_edge(alley, bend, side, at) + StreetDressing.CURB_WIDTH, "No house stands in the bend of a lane: %s at %.2f" % [bend, at])
+	for side: int in [0, 2]:
+		for along: float in [-8.0, -3.0, 0.0, 5.0, 8.0]:
+			check_eq(StreetDressing.flank_edge(alley, Vector2.ZERO, side, along), StreetDressing.lane_edge(alley, along), "A lane whose ways stand in its middle runs straight")
 	check(TypedRead.dict(HouseKitCrown.street_profile("117621"), "fronts").is_empty(), "Keep the broad approach open")
 	var north := HouseKitCrown.street_widths("117077")
 	var centre_widths := HouseKitCrown.street_widths("117076")

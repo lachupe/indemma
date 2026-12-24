@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-wall",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "stone wall",
+    "town wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/kit-mannish-wall",
+   "shows": "brown-grey ashlar town wall",
+   "source": "meshy/kit-mannish/wall",
+   "verdict": "rejected",
+   "why": "smeared texture, not used (data/asset-provenance.json, the 2026-10 wall kits)"
+  },
+  {
+   "installed": {
+    "asset": "assets/wallkits/mannish/wall.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "stone wall",
+    "buttress",
+    "wall"
+   ],
+   "shows": "brown-grey Mannish stone wall with a course of small stones across it and a buttress",
+   "source": "meshy/kit-mannish/wall-buttress",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

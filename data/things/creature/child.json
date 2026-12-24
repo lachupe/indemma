@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:child",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Child_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "child",
+    "boy",
+    "kid"
+   ],
+   "picture": "inventory-1223/man-child-meshy",
+   "shows": "brown-haired boy in brown tunic, green trousers, shoulder bag",
+   "source": "meshy/bree-figures-man-child",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

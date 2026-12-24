@@ -1,0 +1,26 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:wild-rose",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "wild rose",
+    "briar",
+    "rose bush"
+   ],
+   "shows": "wild rose briar bush",
+   "source": "meshy/models1121-009-wild-rose-briar",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

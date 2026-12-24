@@ -30,7 +30,7 @@ func run() -> void:
 	var map: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
 	for id: String in ["1367", "256", "1618", "1651", "709"]:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			skip("the map has no room %s" % id)
 			return
 	DiscoveryPolicy.of(map).configure(map, {}, false)
@@ -80,7 +80,7 @@ func check_schema() -> void:
 func check_sea_edges(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var sides: int = 0
 	var bad: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not map.drawn(id):
 			continue
 		for side: int in range(4):
@@ -99,7 +99,7 @@ func check_sea_edges(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(sides >= 45, "The shipped layers carry the sea edges: the hand list and the waterfronts (%d sides)" % sides)
 	check(bad.is_empty(), "Every sea edge is open from both rooms (%s)" % ", ".join(bad.slice(0, 8)))
 	for id: String in ["1367", "1368", "108298"]:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			continue
 		var beach: Dictionary = MapPresentation.boundary(map, overlay, id, WEST)
 		check(str(beach["kind"]) != "none" and not bool(beach.get("sea", false)),
@@ -107,16 +107,16 @@ func check_sea_edges(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var listed: Array[String] = []
 	for id: String in ["104383", "104384", "104385", "104386", "104387", "104388", "104389", "104390", "104391", "104392",
 			"110691", "110690", "110701", "110700", "110698", "110699", "110704", "110563"]:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			continue
 		for side: int in range(4):
-			if not ExitRule.of_room(map.rooms, id, Grid.SIDES[side]).is_empty():
+			if not map.room_table.leads(id, Grid.SIDES[side]).is_empty():
 				continue
 			var edge: Dictionary = MapPresentation.boundary(map, overlay, id, side)
 			if str(edge["kind"]) != "none" or not bool(edge.get("sea", false)):
 				listed.append("%s %s: %s" % [id, Grid.SIDES[side], edge])
 	for id: String in ["104393", "104394"]:
-		if map.rooms.has(id):
+		if map.room_table.has(id):
 			var west: Dictionary = MapPresentation.boundary(map, overlay, id, WEST)
 			if str(west["kind"]) != "none" or not bool(west.get("sea", false)):
 				listed.append("%s west: %s" % [id, west])
@@ -126,7 +126,7 @@ func check_sea_edges(map: MapCatalogue, overlay: MapOverlay) -> void:
 		var edge: Dictionary = MapPresentation.boundary(map, overlay, str(pin[0]), int(pin[1]))
 		check(str(edge["kind"]) == "none" and bool(edge.get("sea", false)),
 			"%s %s is open onto the gulf (%s)" % [pin[0], Grid.SIDES[int(pin[1])], edge])
-	if map.rooms.has("104386"):
+	if map.room_table.has("104386"):
 		var edges: Vector4 = MapPresentation.water_edges(map, "104386", overlay)
 		check(edges[WEST] == 1.0 and edges[2] == 1.0, "The Gulf of Lhun (104386) has water beyond its west side, a sea edge with no room, and its east (%s)" % edges)
 		check(MapPresentation.water_edges(map, "104386")[WEST] == 0.0, "Without the overlay only a room of water across counts (%s)" % MapPresentation.water_edges(map, "104386"))
@@ -135,7 +135,7 @@ func check_sea_edges(map: MapCatalogue, overlay: MapOverlay) -> void:
 		sea_rooms.append("110683")
 	var looks: Array[String] = []
 	for id: String in sea_rooms + ["104375", "104371", "2403", "98125"]:
-		if map.rooms.has(id) and RoomFloor.sea_look(map, id, overlay) != (id in sea_rooms):
+		if map.room_table.has(id) and RoomFloor.sea_look(map, id, overlay) != (id in sea_rooms):
 			looks.append(id)
 	check(looks.is_empty(), "The gulf's rooms are drawn as the world's sea and the rivers as rivers (wrong: %s)" % ", ".join(looks))
 
@@ -143,7 +143,7 @@ func check_waterfronts(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var decks: int = 0
 	var on_water: Array[String] = []
 	var wrong: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var front: Dictionary = MapPresentation.waterfront_deck(map, overlay, id)
 		if front.is_empty():
 			continue
@@ -157,10 +157,10 @@ func check_waterfronts(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(wrong.is_empty(), "No deck indoors, under rock or under water (%s)" % ", ".join(wrong))
 	check(["105885", "113467", "118302", "17143"].all(func(r: String) -> bool: return r in on_water),
 		"The four rooms of water the user named have their deck, among %s" % [on_water])
-	if map.rooms.has("5615"):
+	if map.room_table.has("5615"):
 		check(MapPresentation.waterfront(map, overlay, "5615").is_empty(), "A stair's landing (5615) is no waterfront")
 	for id: String in ["4015", "11653"]:
-		if map.rooms.has(id):
+		if map.room_table.has(id):
 			check(MapPresentation.waterfront_deck(map, overlay, id).is_empty(), "An indoor waterfront (%s) keeps its walls, no deck" % id)
 	check(MapPresentation.waterfront_deck(map, overlay, "1651").is_empty(), "A quay (1651) is no deck")
 
@@ -204,7 +204,7 @@ func check_pier(map: MapCatalogue, overlay: MapOverlay) -> void:
 		check(str(crag_face.get("cause", "")) == "cave" and str(pier_face.get("cause", "")) == "cave",
 			"and the edge bake gives the crag's side to the pier the rock kit's facts on both faces: %s / %s" % [crag_face.get("cause"), pier_face.get("cause")])
 	var natural: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if MapPresentation.natural_city(map, id):
 			natural.append(id)
 	natural.sort()
@@ -251,7 +251,7 @@ const WHARVES: Array[String] = ["1660", "1664", "1723", "1724", "1661", "1662", 
 
 func check_wharves(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var found: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if MapPresentation.wharf(map, overlay, id):
 			found.append(id)
 	var want: Array[String] = WHARVES.duplicate()
@@ -292,7 +292,7 @@ func check_water_decks(map: MapCatalogue) -> void:
 	for pin: Array in [["1618", "elven_pier"], ["17143", "pier"], ["113467", "elven_pier"], ["118302", "pier"], ["105885", "pier_log_ruined"],
 			["105294", "pier_log_ruined"], ["13144", "pier_ruined"]]:
 		var id: String = str(pin[0])
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			skip("the map has no room %s" % id)
 			continue
 		await show(id)
@@ -321,7 +321,7 @@ func check_water_decks(map: MapCatalogue) -> void:
 
 func vessel_looks(map: MapCatalogue) -> Dictionary[String, Array]:
 	var found: Dictionary[String, Array] = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var front: Dictionary = BakedRooms.record(map, id, "waterfront")
 		if str(front.get("kind", "")) != BakedRooms.VESSEL or not map.drawn(id) or not MapLayout.unit_room(map.layout, id):
 			continue
@@ -347,7 +347,7 @@ func check_vessels(map: MapCatalogue, overlay: MapOverlay) -> void:
 			check(view.bridge and deck != null and str(deck.get_meta("appearance", "")) == look, "%s is built as a %s (%s)" % [id, look, deck])
 			var water: Array = BakedRooms.record(map, id, "waterfront").get("water_sides", [])
 			for side: int in range(4):
-				var railed: bool = Grid.SIDES[side] in water and ExitRule.of_room(map.rooms, id, Grid.SIDES[side]).is_empty()
+				var railed: bool = Grid.SIDES[side] in water and map.room_table.leads(id, Grid.SIDES[side]).is_empty()
 				var rail: Node3D = view.get_node_or_null("Bulwark_" + Grid.SIDES[side]) as Node3D
 				bulwarks += int(railed)
 				check((rail != null) == railed,
@@ -422,7 +422,7 @@ func deck_pieces(deck: Node3D) -> int:
 func check_inside_landings(map: MapCatalogue, overlay: MapOverlay) -> void:
 	for pin: Array in [["4015", EAST, "stone"], ["11653", NORTH, "planks"], ["110036", SOUTH, "planks"]]:
 		var id: String = str(pin[0])
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			skip("the map has no room %s" % id)
 			continue
 		var landing: Dictionary = MapPresentation.inside_landing(map, overlay, id)
@@ -447,7 +447,7 @@ func check_inside_landings(map: MapCatalogue, overlay: MapOverlay) -> void:
 				open_blind.append(Grid.SIDES[side])
 		check(open_blind.is_empty() and walls >= 2, "%s keeps its walls (%s; open with no way: %s)" % [id, view.boundary_styles, open_blind])
 	for id: String in ["4015", "110036"]:
-		if map.rooms.has(id):
+		if map.room_table.has(id):
 			check(is_nan(SeaLevel.of_room(map, id, overlay)), "No sea outside %s (its frame's sea level %s)" % [id, SeaLevel.of_room(map, id, overlay)])
 	check(MapPresentation.inside_landing(map, overlay, "1651").is_empty() and MapPresentation.inside_landing(map, overlay, "1618").is_empty(),
 		"No landing inside a waterfront under the sky")

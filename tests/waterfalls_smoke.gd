@@ -232,7 +232,7 @@ func real_map(map_path: String, census: bool) -> void:
 	if not census:
 		visit = []
 		for id: String in ids:
-			var name: String = str(catalogue.rooms[id].get("name", ""))
+			var name: String = catalogue.room_table.name_of(id)
 			if name.contains("Falls") or name.contains("Waterfall"):
 				visit.append(id)
 			if visit.size() >= 4:
@@ -271,10 +271,10 @@ func real_map(map_path: String, census: bool) -> void:
 			for k: int in range(1, profile.size()):
 				var run: float = Vector2(profile[k].x - profile[k - 1].x, profile[k].z - profile[k - 1].z).length()
 				steepest = maxf(steepest, (profile[k - 1].y - profile[k].y) / maxf(run, 0.001))
-			print("  fall %s (%s) -> %s: drop %.2f, steepest %.2f, width %.2f%s" % [fall["top"], catalogue.rooms[str(fall["top"])].get("name", ""),
+			print("  fall %s (%s) -> %s: drop %.2f, steepest %.2f, width %.2f%s" % [fall["top"], catalogue.room_table.name_of(str(fall["top"])),
 				fall["foot"], fall["drop"], steepest, fall["width"], " hanging" if bool(fall.get("hanging", false)) else ""])
 		var here: Array = falls.falls_of(id)
-		print("At %s (%s): %d falls in the window%s" % [id, catalogue.rooms[id].get("name", ""), falls.falls.size(),
+		print("At %s (%s): %d falls in the window%s" % [id, catalogue.room_table.name_of(id), falls.falls.size(),
 			"" if not here.is_empty() else ", none of its own: " + str(falls.skipped.get(id, "not in the window"))])
 	print("Rooms with a fall drawn: %d of %d visited (%d falls); not drawn: %s" % [drawn.size(), seen.size(), pairs.size(), str(reasons)])
 	drops.sort()

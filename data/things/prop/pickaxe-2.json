@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:pickaxe-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "pickaxe",
+    "stone pickaxe"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-primitive-pickaxe",
+   "shows": "stone-headed pick lashed to a wooden haft",
+   "source": "meshy/shortlist-2026-10-07/primitive-pickaxe",
+   "take_of": "meshy/single-primitive-pickaxe",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

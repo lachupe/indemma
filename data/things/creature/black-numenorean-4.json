@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:black-numenorean-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "caster",
+    "mage",
+    "man",
+    "noble"
+   ],
+   "picture": "inventory-1223/black-numenorean-caster-male-meshy",
+   "shows": "bearded man in black plate coat with gold trim and dark red cape",
+   "source": "meshy/black-numenorean-figures-black-numenorean-caster-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

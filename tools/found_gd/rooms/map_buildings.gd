@@ -20,7 +20,7 @@ static func records(catalogue_data: MapCatalogue, overlay_data: MapOverlay) -> D
 	index.configure(catalogue_data, overlay_data)
 	var keys: Dictionary = {}
 	var clusters: Dictionary = {}
-	for room: Variant in catalogue_data.rooms:
+	for room: Variant in catalogue_data.room_table.ids():
 		var id: String = str(room)
 		var own: String = index.key_of(id)
 		if own.is_empty():
@@ -63,7 +63,7 @@ static func roof_facts(catalogue_data: MapCatalogue, overlay_data: MapOverlay, r
 			own.append(str(room))
 	var near: Array[String] = []
 	for room: Variant in around:
-		if catalogue_data.rooms.has(str(room)) and not str(room) in near:
+		if catalogue_data.room_table.has(str(room)) and not str(room) in near:
 			near.append(str(room))
 	var smial: bool = Settlements.is_smial(catalogue_data, overlay_data, own)
 	var house: Dictionary = DoorLook.house_record(catalogue_data, overlay_data, house_plan(catalogue_data, rooms, cells))
@@ -89,10 +89,10 @@ static func encloses(catalogue_data: MapCatalogue, overlay_data: MapOverlay, id:
 
 static func doorless_wall(catalogue_data: MapCatalogue, overlay_data: MapOverlay, id: String, other: String, side: int,
 		layout: MapLayout = null) -> String:
-	if not catalogue_data.rooms.has(id) or not catalogue_data.rooms.has(other):
+	if not catalogue_data.room_table.has(id) or not catalogue_data.room_table.has(other):
 		return ""
-	if not other in ExitRule.of_room(catalogue_data.rooms, id, MapPresentation.SIDES[side]) \
-			and not id in ExitRule.of_room(catalogue_data.rooms, other, MapPresentation.SIDES[(side + 2) % 4]):
+	if not other in catalogue_data.room_table.leads(id, MapPresentation.SIDES[side]) \
+			and not id in catalogue_data.room_table.leads(other, MapPresentation.SIDES[(side + 2) % 4]):
 		return ""
 	var mine: bool = encloses(catalogue_data, overlay_data, id, layout)
 	var theirs: bool = encloses(catalogue_data, overlay_data, other, layout)
@@ -162,7 +162,7 @@ static func open_way(catalogue_data: MapCatalogue, id: String) -> bool:
 	if catalogue_data.field(id, "terrain", "") == "ROAD":
 		return true
 	var settings: RuleSettings = RuleSettings.of_map(catalogue_data)
-	var name: String = str(catalogue_data.rooms[id].get("name", "")).to_lower()
+	var name: String = catalogue_data.room_table.name_of(id).to_lower()
 	if settings.regex("building_names").search(name) != null:
 		return false
 	if settings.regex("open_way_names").search(name) != null:
@@ -170,7 +170,7 @@ static func open_way(catalogue_data: MapCatalogue, id: String) -> bool:
 	return settings.regex("open_way_words").search(catalogue_data.field(id, "description", "").to_lower()) != null
 
 static func hall_name(catalogue_data: MapCatalogue, id: String) -> String:
-	var name: String = str(catalogue_data.rooms[id].get("name", "")).strip_edges().to_lower()
+	var name: String = catalogue_data.room_table.name_of(id).strip_edges().to_lower()
 	for article: String in ["a ", "an ", "the "]:
 		if name.begins_with(article):
 			return name.substr(article.length()).strip_edges()
@@ -179,7 +179,7 @@ static func hall_name(catalogue_data: MapCatalogue, id: String) -> String:
 func stands(id: String) -> bool:
 	if not key_of(id).is_empty():
 		return true
-	var space: StringName = catalogue.layout.space_of(id) if catalogue.rooms.has(id) else MapLayout.WORLD
+	var space: StringName = catalogue.layout.space_of(id) if catalogue.room_table.has(id) else MapLayout.WORLD
 	if space == MapLayout.WORLD:
 		return false
 	var record: Dictionary = catalogue.layout.space(space)
@@ -190,7 +190,7 @@ func key_of(id: String) -> String:
 		return ""
 	if _keys.has(id):
 		return _keys[id]
-	if not catalogue.rooms.has(id) or not housed(id) or lidless(id) \
+	if not catalogue.room_table.has(id) or not housed(id) or lidless(id) \
 			or RoomFacts.stands_aloft(catalogue, overlay, id):
 		_keys[id] = ""
 		return ""
@@ -229,20 +229,20 @@ func joined(room: String) -> Array[String]:
 	var found: Array[String] = []
 	var inside: bool = catalogue.layout.inside_instance(room)
 	for direction: String in catalogue.exits_of(room):
-		for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
+		for target: String in catalogue.room_table.leads(room, direction):
 			if not target in found and (not inside or stacked(room, target)):
 				found.append(target)
 	if not inside or not SpaceNesting.one_roof(catalogue.layout, catalogue.layout.space_of(room)):
 		return found
 	for side: int in range(4):
 		for other: Variant in catalogue.layout.beside(room, side):
-			if catalogue.rooms.has(str(other)) and not str(other) in found:
+			if catalogue.room_table.has(str(other)) and not str(other) in found:
 				found.append(str(other))
 	return found
 
 func stacked(room: String, other: String) -> bool:
 	var layout: MapLayout = catalogue.layout
-	return layout.rooms.has(other) and layout.space_of(other) == layout.space_of(room) \
+	return layout.room_table.has(other) and layout.space_of(other) == layout.space_of(room) \
 			and RectIndex.rects_overlap(layout.rect_of(room), layout.rect_of(other))
 
 func housed(id: String) -> bool:
@@ -258,7 +258,7 @@ func chosen_in(rooms: Array[String]) -> bool:
 	return rooms.any(func(room: String) -> bool: return not chosen(catalogue, overlay, room).is_empty())
 
 static func chosen(catalogue_data: MapCatalogue, overlay_data: MapOverlay, room: String) -> Dictionary:
-	if catalogue_data == null or overlay_data == null or not catalogue_data.rooms.has(room):
+	if catalogue_data == null or overlay_data == null or not catalogue_data.room_table.has(room):
 		return {}
 	var said: Dictionary = overlay_data.resolve(catalogue_data, room)
 	var path: String = str(said.get("house_model", ""))
@@ -375,7 +375,7 @@ static func keeps_inside(catalogue_data: MapCatalogue, overlay_data: MapOverlay,
 
 static func ruined(catalogue_data: MapCatalogue, rooms: Array[String]) -> bool:
 	for room: String in rooms:
-		if catalogue_data.rooms.has(room) and MapPresentation.names_word(RoomWords.name_of(catalogue_data, room).to_lower(), RUIN_NAMES):
+		if catalogue_data.room_table.has(room) and MapPresentation.names_word(RoomWords.name_of(catalogue_data, room).to_lower(), RUIN_NAMES):
 			return true
 	return false
 
@@ -395,8 +395,8 @@ func under_rock(group: Array[String]) -> bool:
 		var room: String = queue.pop_front()
 		flooded.append(room)
 		for direction: String in catalogue.exits_of(room):
-			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
-				if not catalogue.drawn(target) or seen.has(target) or not catalogue.rooms.has(target):
+			for target: String in catalogue.room_table.leads(room, direction):
+				if not catalogue.drawn(target) or seen.has(target) or not catalogue.room_table.has(target):
 					continue
 				seen[target] = true
 				if encloses(catalogue, overlay, target):
@@ -440,7 +440,7 @@ func streets(group: Array[String]) -> bool:
 			var room: String = queue.pop_front()
 			count += 1
 			for direction: String in catalogue.exits_of(room):
-				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
+				for target: String in catalogue.room_table.leads(room, direction):
 					if ways.has(target) and not seen.has(target):
 						seen[target] = true
 						queue.append(target)
@@ -458,7 +458,7 @@ func off_streets(group: Array[String]) -> Array:
 			continue
 		var ways: Dictionary[String, bool] = {}
 		for direction: String in catalogue.exits_of(room):
-			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
+			for target: String in catalogue.room_table.leads(room, direction):
 				if members.has(target) and open_way(catalogue, target):
 					ways[target] = true
 		if ways.size() < 2:
@@ -570,7 +570,7 @@ static func ways_out(catalogue_data: MapCatalogue, rooms: Array, cells: Array, f
 	for i: int in range(mini(rooms.size(), cells.size())):
 		var room: String = str(rooms[i])
 		var cell: Vector3i = cells[i]
-		if not from.has(cell) or not catalogue_data.rooms.has(room):
+		if not from.has(cell) or not catalogue_data.room_table.has(room):
 			continue
 		var exits: Dictionary = catalogue_data.exits_of(room)
 		for side: int in range(4):
@@ -578,7 +578,7 @@ static func ways_out(catalogue_data: MapCatalogue, rooms: Array, cells: Array, f
 			if not MapPresentation.visible_exit(entry) or present.has(cell + Grid.OFFSETS[side]):
 				continue
 			var outward: String = ""
-			for target: String in ExitRule.of_room(catalogue_data.rooms, room, MapPresentation.SIDES[side]):
+			for target: String in catalogue_data.room_table.leads(room, MapPresentation.SIDES[side]):
 				if not rooms.has(target):
 					outward = target
 			if not outward.is_empty():

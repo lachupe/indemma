@@ -30,7 +30,7 @@ func run() -> void:
 	OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, catalogue)
 	var file := FileAccess.open(out_path, FileAccess.WRITE)
 	var count: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if not only.is_empty() and not id in only:
 			continue
 		var key: String = OverlayKeys.stable_key(catalogue, id)
@@ -107,7 +107,7 @@ func describe(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, i
 	var wanted: Array = []
 	for item: Dictionary in items:
 		wanted.append({"prop": item["prop"], "origin": item["origin"], "id": item["id"], "evidence": str(item.get("evidence", "")).left(200)})
-	return {"id": id, "key": key, "name": str(catalogue.rooms[id].get("name", "")), "area": catalogue.field(id, "area", ""),
+	return {"id": id, "key": key, "name": catalogue.room_table.name_of(id), "area": catalogue.field(id, "area", ""),
 		"terrain": catalogue.field(id, "terrain", ""), "culture": view.culture, "things_culture": view.things_culture,
 		"description": catalogue.field(id, "description", ""), "contents": catalogue.field(id, "contents", ""),
 		"ceiling_mural": view.get_meta("ceiling_mural", ""), "art": art, "items": wanted, "props": props, "sides": sides,

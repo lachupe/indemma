@@ -1,0 +1,33 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:eblees",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Eblees_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "eblees",
+    "tree spirit",
+    "treant",
+    "ent",
+    "moss creature",
+    "swamp man"
+   ],
+   "picture": "inventory-1223/eblees-tripo",
+   "shows": "moss-hung tree creature, man-shaped, gaping mouth, twiggy crown with brown leaves",
+   "source": "tripo-studio/tc1221/finished/017-eblees.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

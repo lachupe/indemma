@@ -21,8 +21,8 @@ func run() -> void:
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "SHALLOW", {}, {"description": "A grassy bank."})
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "SHALLOW", {}, {"description": "The river runs here."})
-	map.rooms["1"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
-	map.rooms["2"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
+	map.room_table.set_exit("1", "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]})
+	map.room_table.set_exit("2", "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]})
 	overlay.set_room_entry("1", {"water_dry": {"ground": "land", "origin": "reading", "evidence": "a grassy bank"}})
 	map.dry_rooms = RoomLook.dry_rooms(overlay)
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})

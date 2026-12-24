@@ -62,6 +62,8 @@ func street(room: String) -> void:
 	var view := app.window.view_of(room)
 	var profile := HouseKitCrown.street_widths(room)
 	var across := 2 if profile.w > 0.5 else 0
+	var bend := StreetDressing.lane_bend(app.catalogue, room)
+	var spread := StreetDressing.breadth(app.catalogue, room)
 	var minimum := INF
 	for name_part: String in ["Curbs", "Sidewalks"]:
 		var mesh := view.get_node_or_null("StreetDressing/" + name_part) as MeshInstance3D
@@ -69,19 +71,23 @@ func street(room: String) -> void:
 			continue
 		var points: PackedVector3Array = GpuReadback.arrays(mesh.mesh, 0)[Mesh.ARRAY_VERTEX]
 		for point: Vector3 in points:
-			minimum = minf(minimum, absf(point[across]))
+			var side := int(profile.w) + (0 if point[across] < 0.0 else 2)
+			var clear := StreetDressing.flank_edge(profile, bend, side, point[2 - across], spread) - StreetDressing.lane_edge(profile, point[2 - across], spread[side % 2])
+			minimum = minf(minimum, absf(point[across]) * spread[side % 2] - clear)
 	var expected := minf(profile.y, minf(profile.x if profile.x > 0 else INF, profile.z if profile.z > 0 else INF))
 	print(room, " narrowest paving gap ", minimum * 2.0, " planned ", expected)
 	check(absf(minimum * 2.0 - expected) < 0.05, room + " paving misses its narrowest width")
 	var fronts := TypedRead.dict(HouseKitCrown.street_profile(room), "fronts")
 	for direction: String in fronts:
-		var normal := RectIndex.side_normal(Grid.SIDES.find(direction))
+		var side := Grid.SIDES.find(direction)
+		var normal := RectIndex.side_normal(side)
+		var middle := RoomTown.alley_plot(profile, side, bend).get_center()
 		var group := view.get_node_or_null("AlleyHouses/" + direction + "/RingHouse/HouseKitCrown")
 		check(group != null, room + " missing surveyed frontage " + direction)
 		if group == null:
 			continue
 		for along: float in [-3.0, 0.0, 3.0]:
-			var start := Vector3.UP.cross(normal) * along
+			var start := Vector3.UP.cross(normal).abs() * (along + (middle.y if across == 0 else middle.x))
 			start.y = DrawnGround.in_room(view, start) + 1.4
 			var distance := INF
 			for mesh: MeshInstance3D in group.find_children("*", "MeshInstance3D", true, false):
@@ -100,7 +106,7 @@ func street(room: String) -> void:
 					var local := batch.get_instance_transform(index).affine_inverse() * into
 					distance = minf(distance, frontage_distance(batch.mesh, local, start, normal))
 			print(room, " ", direction, " at ", along, " wall from centre ", distance)
-			check(distance >= StreetDressing.lane_edge(profile, along) and distance < 3.0, room + " alley wall outside its strip " + direction)
+			check(distance >= StreetDressing.flank_edge(profile, bend, side, start[2 - across]) and distance < 3.0, room + " alley wall outside its strip " + direction)
 
 func frontage_distance(mesh: Mesh, local: Transform3D, start: Vector3, normal: Vector3) -> float:
 	var hit := GpuReadback.triangles(mesh).intersect_segment(local * start, local * (start + normal * Grid.SIZE * 0.5))
@@ -436,7 +442,7 @@ func walk(route: PackedStringArray) -> void:
 		var far := route[i]
 		var directions: Array[String] = []
 		for side: String in Grid.SIDES:
-			if far in ExitRule.of_room(app.catalogue.rooms, here, side):
+			if far in app.catalogue.room_table.leads(here, side):
 				directions.append(side)
 		if directions.size() != 1:
 			check(false, here + " needs one unambiguous exit to " + far)

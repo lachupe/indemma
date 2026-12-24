@@ -1,0 +1,44 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:spiral-stair",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "spiral stair",
+    "stairs",
+    "staircase",
+    "iron stair"
+   ],
+   "picture": "inventory-1223/m75-iron-spiral-stair",
+   "shows": "black iron spiral staircase with railing",
+   "source": "meshy/m75-iron-spiral-stair",
+   "take_of": "meshy/east-temple-temple-iron-spiral-stair",
+   "verdict": "candidate",
+   "why": "later take (meshy-7.5) of meshy/east-temple-temple-iron-spiral-stair, whose take is the installed one; this one is not installed"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "spiral stair",
+    "stairs",
+    "iron stair"
+   ],
+   "picture": "inventory-1223/m75b-iron-spiral-stair",
+   "shows": "black iron spiral staircase",
+   "source": "meshy/m75b-iron-spiral-stair",
+   "take_of": "meshy/m75-iron-spiral-stair",
+   "verdict": "candidate",
+   "why": "duplicate take of meshy/m75-iron-spiral-stair; installed one is meshy/east-temple-temple-iron-spiral-stair"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:hamlet",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-mapedit-models/Village_Hamlet_Two_Entrances.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hamlet",
+    "village",
+    "longhouse"
+   ],
+   "picture": "inventory-1223/mapedit-models-1115-008-village-hamlet-two-entrances",
+   "shows": "walled hamlet, long stone house with two ways in",
+   "source": "meshy/mapedit-models-1115/008-village-hamlet-two-entrances.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "hamlet",
+    "village",
+    "walled hamlet"
+   ],
+   "shows": "low walled hamlet of stone houses under dark roofs with two ways in; a finished copy of the installed one",
+   "source": "meshy/mapedit-models-1115-village-hamlet-two-entrances",
+   "take_of": "meshy/mapedit-models-1115/008-village-hamlet-two-entrances.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

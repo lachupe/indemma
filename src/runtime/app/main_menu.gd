@@ -12,8 +12,6 @@ var camera_controller: CameraController
 var input_controller: InputController
 var commands: CommandRunner
 var discovery: DiscoveryController
-var document: OverlayDocument
-var editor: OverlayEditor
 var navigator: Navigator
 var mob_panel: MobPanel
 var settings: SettingsWindow = null
@@ -42,8 +40,6 @@ func release() -> void:
 		commands.open_keys = Callable()
 	commands = null
 	discovery = null
-	document = null
-	editor = null
 	navigator = null
 	mob_panel = null
 
@@ -70,21 +66,21 @@ func find_rooms() -> void:
 	if query.length() >= 2:
 		var lower: String = query.to_lower()
 		var found: Array[Array] = []
-		for id: String in ports.map.catalogue().rooms:
-			var named: String = str(ports.map.catalogue().rooms[id]["name"]).to_lower()
-			if id != exact and lower in named:
-				found.append([search_rank(named, lower), named, id])
+		var rooms: RoomTable = ports.map.catalogue().room_table
+		for number: int in rooms.size():
+			var named: String = rooms.name_at(number).to_lower()
+			if lower in named and rooms.id_at(number) != exact:
+				found.append([search_rank(named, lower), named, rooms.id_at(number)])
 		found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else str(a[1]) < str(b[1]))
 		for hit: Array in found:
 			add_search_result(str(hit[2]))
 			if ports.ui.results.item_count >= 50: break
-	ports.ui.tell("%d matches (up to 50). Pick one and Show: the view goes there, your character stays." % ports.ui.results.item_count)
 
 func add_search_result(id: String) -> void:
 	if not ports.map.catalogue().mapped(id):
 		return
 	var developer: bool = ports.ui.hud != null and ports.ui.hud.menu != null and ports.ui.hud.menu.registry.developer
-	ports.ui.results.add_item(str(ports.map.catalogue().rooms[id]["name"]) + zone_words(id) + (" · " + id if developer else ""))
+	ports.ui.results.add_item(ports.map.catalogue().room_table.name_of(id) + zone_words(id) + (" · " + id if developer else ""))
 	ports.ui.results.set_item_metadata(ports.ui.results.item_count - 1, id)
 
 static func search_rank(named: String, query: String) -> int:
@@ -147,8 +143,6 @@ func build_menu() -> void:
 		ports.ui.hud.bindings.developer = on
 		if graphics != null:
 			graphics.set_developer(on)
-		if not on and editor.enabled:
-			editor.toggle()
 		if not on and not ports.ui.hud.menu.registry.offline:
 			SkyPreview.end_choices(ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.ground_cover))
 	ports.ui.hud.minimap.take_presses = func() -> bool: return input_controller.flee_held()
@@ -157,7 +151,7 @@ func build_menu() -> void:
 	ports.ui.hud.doors.read_explicit = func() -> String: return commands.engine.vars.get("door", "")
 	ports.ui.hud.doors.write_explicit = func(words: String) -> void: commands.engine.set_var("door", words)
 
-const DEVELOPER_NOTE: String = "Opens the map overlay, the sky and weather preview and the tools on this page, with their keys and commands. " \
+const DEVELOPER_NOTE: String = "Opens the props report, the sky and weather preview and the tools on this page, with their keys and commands. " \
 	+ "While it is on, a session on this computer can look into the game and act in it."
 
 func build_developer_entries(menu: EdgeMenu) -> void:
@@ -166,14 +160,7 @@ func build_developer_entries(menu: EdgeMenu) -> void:
 	entries.add_check(MenuRegistry.DEVELOPER_SWITCH, page, MenuRegistry.DEVELOPER_OPTIONS, func() -> void: set_developer(not entries.developer),
 		func() -> bool: return entries.developer, 0).noted(DEVELOPER_NOTE)
 	entries.add_separator(page, 100, "Map overlay")
-	entries.add_check(&"developer.editor", page, "Edit the overlay", document.toggle_editor, func() -> bool: return editor.enabled, 110, "#dev editor")
-	entries.add(&"developer.overlay.load", page, "Load overlay…", func() -> void: ports.ui.overlay_picker.popup_centered_ratio(0.7), 120)
-	entries.add(&"developer.overlay.save", page, "Save overlay as…", func() -> void: ports.ui.save_picker.popup_centered_ratio(0.7), 130)
-	entries.add(&"developer.overlay.default", page, "Default overlay", func() -> void:
-		editor.confirm_discard(document.reset_overlay, "go back to the default overlay"), 140)
-	entries.add(&"developer.overlay.environment", page, "Indoor / outdoor", document.cycle_environment, 150)
-	entries.add(&"developer.overlay.keep", page, "Keep room props", document.keep_room_props, 160)
-	entries.add(&"developer.overlay.report", page, "Props in this room…", document.show_props_report, 170)
+	entries.add(&"developer.overlay.report", page, "Props in this room…", func() -> void: PropsReport.show(ports), 170)
 	SkyPreview.build(menu, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.lighting, ports.ui.ground_cover)
 	entries.add_separator(page, 300, "Tools")
 	entries.add_check(&"developer.mobs", page, "Mobs", mob_panel.toggle, func() -> bool: return mob_panel.visible, 310, "#dev mobs")
@@ -303,7 +290,6 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add_separator(gameplay, 95, "Offline mode")
 	entries.add_check(&"game.theory_mobs", gameplay, "Mobs where they belong", func() -> void:
 		ports.ui.set_theory_mobs(not ports.ui.theory_mobs())
-		ports.ui.tell("Mobs where they belong: %s." % ("on" if ports.ui.theory_mobs() else "off"))
 		ports.ui.remember_settings(),
 		func() -> bool: return ports.ui.theory_mobs(), 100).when(offline_only, "Available in offline mode only.")
 	entries.add_check(&"developer.doors_block", gameplay, "Offline doors stop steps", func() -> void:
@@ -654,7 +640,7 @@ func completion_words() -> PackedStringArray:
 			var plain: String = word.to_lower().trim_suffix(",").trim_suffix(".")
 			if plain.length() > 2 and plain not in ["the", "and"] and plain not in words:
 				words.append(plain)
-	if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(ports.body_view.current):
+	if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.current):
 		var names: String = discovery.door_names() if discovery != null else DiscoveryOptions.DOOR_NAMES_FOUND
 		for direction: String in MapDoorWord.offered_ways(ports.map.catalogue(), ports.body_view.current, names):
 			var door: String = MapDoorWord.word(ports.map.catalogue(), ports.body_view.current, direction, names)

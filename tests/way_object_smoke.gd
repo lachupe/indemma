@@ -6,7 +6,7 @@ const WayFixture = preload("res://tests/way_fixture.gd")
 
 class FakeDoors extends WayFixture.FakeDoors:
 	func key_of(catalogue: MapCatalogue, id: String) -> String:
-		return str(catalogue.rooms[id].get("server_id", ""))
+		return catalogue.room_table.server_of(id)
 
 var sides := SideDraw.new()
 
@@ -81,8 +81,8 @@ func run() -> void:
 							check(absf(leaf_box.size.x - float(want[0])) < 0.05 and absf(leaf_box.size.y - float(want[1])) < 0.01,
 									"%s: the leaf is as large as the row's leaf.size %s (%s)" % [said, want, leaf_box.size])
 	var catalogue := MapCatalogue.new()
-	catalogue.rooms["3"] = {"server_id": "S3"}
-	catalogue.rooms["4"] = {"server_id": "S4"}
+	catalogue.room_table.add(room_record("3", {"server_id": "S3"}))
+	catalogue.room_table.add(room_record("4", {"server_id": "S4"}))
 	var doors := FakeDoors.new()
 	holder.add_child(doors)
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
@@ -115,7 +115,7 @@ func run() -> void:
 	(bent["faces"] as Dictionary).erase("b")
 	bent["leaf"]["hinge"] = "a"
 	(bent["faces"]["a"] as Dictionary)["far"] = "4"
-	catalogue.rooms["4"]["name"] = "A Far Room"
+	catalogue.room_table.set_name_of("4", "A Far Room")
 	var one: WayObject = WayObject.make(bent, "a")
 	check(one != null and WayObject.make(bent, "b") == null, "a one-face row: its one face draws it")
 	holder.add_child(one)
@@ -250,8 +250,8 @@ func check_creation_orders(row: Dictionary) -> void:
 	const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 	for order: String in ["ways first", "door state first", "way made first, joined after"]:
 		var catalogue := MapCatalogue.new()
-		catalogue.rooms["3"] = {"server_id": "S3"}
-		catalogue.rooms["4"] = {"server_id": "S4"}
+		catalogue.room_table.add(room_record("3", {"server_id": "S3"}))
+		catalogue.room_table.add(room_record("4", {"server_id": "S4"}))
 		DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
 		var holder := Node3D.new()
 		root.add_child(holder)
@@ -319,7 +319,7 @@ func build_map() -> MapCatalogue:
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	for pair: Array in [["1", "east", "2"], ["2", "west", "1"]]:
-		map.rooms[pair[0]]["exits"][pair[1]] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [pair[2]]}
+		map.room_table.set_exit(pair[0], pair[1], {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [pair[2]]})
 	return map
 
 func check_looks() -> void:
@@ -770,8 +770,8 @@ func check_hidden_house(said: String, row: Dictionary) -> void:
 	var home := Node3D.new()
 	root.add_child(home)
 	var catalogue := MapCatalogue.new()
-	catalogue.rooms["61"] = {"server_id": "S61"}
-	catalogue.rooms["62"] = {"server_id": "S62"}
+	catalogue.room_table.add({"room_id": "61", "server_id": "S61", "map_position_enu": [0, 0, 0]})
+	catalogue.room_table.add({"room_id": "62", "server_id": "S62", "map_position_enu": [1, 0, 0]})
 	var doors := FakeDoors.new()
 	home.add_child(doors)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)

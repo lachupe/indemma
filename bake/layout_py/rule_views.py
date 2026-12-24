@@ -11,6 +11,8 @@ class CatalogueView(catalogue_mod.Catalogue):
         self.state = catalogue
         self.rooms = {rid: dict(entry, coord=tuple(int(v) for v in entry["map_position_enu"])) for rid, entry in catalogue.rooms.items()}
         self.cells = catalogue.cells
+        self._room_servers = {rid: {"server": str(entry.get("server_id", ""))} for rid, entry in catalogue.rooms.items()}
+        self._resolvers = {}
         self.discovery = None
         self.reads = None
 

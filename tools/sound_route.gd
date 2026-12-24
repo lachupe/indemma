@@ -150,8 +150,8 @@ func set_up_rooms(ports: Contexts, doors: RoomHearing.DoorStateScript) -> void:
 		if not place.is_empty():
 			places[RoomKey.of(map, id, RoomKey.Purpose.PORTABLE)] = place
 	BakedFixture.room_rows(map, rows)
-	map.rooms["3"]["exits"]["east"] = {"flags": ["EXIT", "DOOR"], "outgoing": ["4"]}
-	map.rooms["4"]["exits"]["west"] = {"flags": ["EXIT", "DOOR"], "outgoing": ["3"]}
+	map.room_table.set_exit("3", "east", {"flags": ["EXIT", "DOOR"], "outgoing": ["4"]})
+	map.room_table.set_exit("4", "west", {"flags": ["EXIT", "DOOR"], "outgoing": ["3"]})
 	ports.session.readers.doors = doors
 	doors.read_room_info({"id": RoomHearing.DoorStateScript.key_of(map, "3"), "exits": {"east": {"flags": ["door", "closed"]}}})
 	ports.map.bind_ports(func() -> MapCatalogue: return map, func() -> MapOverlay: return MapOverlay.new(),

@@ -21,7 +21,7 @@ func make_view(id: String, kit: String) -> MapRoomView:
 func make_piece_record(mesh_idx: int, role_idx: int, yaw: float, edge_idx: int) -> PackedByteArray:
 	var rec := PackedByteArray()
 	rec.resize(SidePieces.RECORD)
-	rec[0] = mesh_idx
+	rec.encode_u16(SidePieces.MESH_AT, mesh_idx)
 	rec[1] = role_idx | SidePieces.CLOSES_BIT
 	rec.encode_u16(2, 0)
 	rec.encode_u16(4, 0)
@@ -33,7 +33,7 @@ func make_piece_record(mesh_idx: int, role_idx: int, yaw: float, edge_idx: int) 
 	rec[15] = 0
 	rec[16] = 1
 	rec.encode_u32(17, edge_idx)
-	rec[21] = 0
+	rec[0] = 0
 	return rec
 
 func make_baked_pieces(key: String) -> SidePieces:

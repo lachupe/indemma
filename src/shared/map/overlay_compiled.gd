@@ -38,7 +38,7 @@ static func made_for(catalogue: MapCatalogue, state: Dictionary) -> bool:
 
 
 static func _known(catalogue: MapCatalogue, ids: Array) -> int:
-	return ids.filter(func(id: Variant) -> bool: return catalogue.rooms.has(str(id))).size()
+	return ids.filter(func(id: Variant) -> bool: return catalogue.room_table.has(str(id))).size()
 
 
 static func fill(overlay: MapOverlay, catalogue: MapCatalogue, state: Dictionary) -> String:

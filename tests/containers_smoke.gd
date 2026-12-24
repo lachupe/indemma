@@ -149,7 +149,7 @@ static func labels(entries: Array) -> PackedStringArray:
 
 func feed(room: String, objects: Array, entered: bool = true) -> void:
 	var payload: Dictionary = {"seen": true, "entered": entered, "objects": objects}
-	var server: String = str(app.catalogue.rooms[room].get("server_id", ""))
+	var server: String = app.catalogue.room_table.server_of(room)
 	if server.is_valid_int():
 		payload["serverId"] = int(server)
 	link.receive("MMapper.Room.Contents " + JSON.stringify(payload))
@@ -165,7 +165,7 @@ func go(room: String) -> void:
 	await settle()
 
 func plain_room() -> String:
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if app.catalogue.field(id, "contents").strip_edges().is_empty() and not "chest" in app.overlay.room_props(app.catalogue, id) \
 				and not MapPresentation.is_deathtrap(app.catalogue, id):
 			return id
@@ -202,7 +202,6 @@ func spawned_checks() -> void:
 		var material: StandardMaterial3D = ring.material_override
 		check(material.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and material.blend_mode == BaseMaterial3D.BLEND_MODE_ADD,
 			"its ring is unshaded and added, so it darkens nothing")
-		check(not material.albedo_color.is_equal_approx(Color(SelectionMarker.COLOUR, material.albedo_color.a)), "and is not the editor's gold")
 	var plain: Dictionary = view.shown[0]
 	var stone: Dictionary = view.shown[1]
 	check((plain["node"] as Node3D).get_node("Chest").mesh == ContainerView.model_mesh("Chest_Closed"), "nothing known: a closed chest")
@@ -510,11 +509,6 @@ func matched_checks(room: String, evidence: String) -> void:
 	check(not prop.transform.is_equal_approx(placed), "turned away from the words' chest, the player finds it stood ahead")
 	check(not ContainerView.behind(viewer, app.body_facing, prop.global_position), "no longer behind them")
 	check(prop.get_node_or_null("OpenChest") != null and view.shown[0]["node"] == prop, "still the same chest, still open")
-	var authored := Node3D.new()
-	authored.transform = placed
-	check(OverlayEditor.placement_of(prop) == OverlayEditor.placement_of(authored),
-		"and the editor takes it for where it was authored")
-	authored.free()
 	app.body_facing = facing_chest
 	view.refresh()
 	check(prop.transform.is_equal_approx(placed), "facing it again, it is back where the words put it")

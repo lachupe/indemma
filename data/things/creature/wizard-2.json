@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:wizard-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Wizard_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "wizard",
+    "alchemist",
+    "old man",
+    "man"
+   ],
+   "picture": "inventory-1223/man-wizard-male-meshy",
+   "shows": "long-bearded man in brown patched robe with vials and pendant",
+   "source": "meshy/bree-figures-man-wizard-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

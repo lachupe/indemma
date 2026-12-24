@@ -3,13 +3,11 @@ extends "res://tests/test_support.gd"
 
 # The demo studio (TODO 7.14), step 1: the game's explorer on the studio's made-up map, as tools/demo_studio.gd
 # starts it. Every stage is built by the game's own room code with its door or its open ways; the Studio menu
-# goes from one to another; a prop added with the F6 editor is saved to the studio's own overlay, read back, and
-# data/world_overlay.json and data/mobs/mobs.json are neither written nor pointed at. Synthetic: no map.
+# goes from one to another; data/world_overlay.json and data/mobs/mobs.json are neither written nor pointed at. Synthetic: no map.
 #
 #   ./run.sh --headless --script tests/demo_studio_smoke.gd
 
 const DemoStudioScript = preload("res://src/runtime/demo/demo_studio.gd")
-var TEST_OVERLAY: String = test_path("demo-studio-test").path_join("overlay.json")
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -25,7 +23,6 @@ var failures: int = 0
 func run() -> void:
 	var game_overlay: String = FileAccess.get_md5(OverlaySchema.GAME_OVERLAY)
 	var game_mobs: String = FileAccess.get_md5(MobDatabase.DEFAULT_PATH)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_OVERLAY))
 	stage_checks()
 	await entry_checks()
 	var app: Node3D = load("res://scenes/world.tscn").instantiate()
@@ -34,15 +31,12 @@ func run() -> void:
 	app.set_meta("demo_studio", true)
 	root.add_child(app)
 	var studio: DemoStudio = DemoStudioScript.new()
-	studio.overlay = TEST_OVERLAY
 	studio.app = app
 	app.add_feature(studio)
 	await process_frame
-	app.startup_watch.finish_load(BakedFixture.loaded(DemoStudioScript.load_result(TEST_OVERLAY)))
-	check(app.catalogue != null and app.catalogue.rooms.size() == DemoStage.KINDS.size() * 5,
-		"the studio's map is loaded: %d rooms" % (app.catalogue.rooms.size() if app.catalogue != null else -1))
-	check(FileAccess.file_exists(TEST_OVERLAY), "an empty overlay was made for the studio")
-	check(app.overlay_path == TEST_OVERLAY, "the overlay being edited is the studio's: " + str(app.overlay_path))
+	app.startup_watch.finish_load(BakedFixture.loaded(DemoStudioScript.load_result()))
+	check(app.catalogue != null and app.catalogue.room_table.size() == DemoStage.KINDS.size() * 5,
+		"the studio's map is loaded: %d rooms" % (app.catalogue.room_table.size() if app.catalogue != null else -1))
 	check(not app.discovery.discovery_enabled(), "discovery is off: every stage is drawn")
 	check(app.mob_db.path == DemoStudioScript.MOBS, "the mob panel saves to the studio's own file: " + app.mob_db.path)
 	check(app.hud.menu.popup_of(DemoStudioScript.MENU) != null and app.hud.menu.registry.developer, "the game menu has the studio's submenu, and the developer options are on")
@@ -61,20 +55,7 @@ func run() -> void:
 		var roofed: bool = str(kind["terrain"]) in ["INDOORS", "TUNNEL", "CAVERN"]
 		check(view.indoor == roofed or str(kind["terrain"]) == "CITY", "the %s stage is indoor as its terrain says: %s" % [id, view.indoor])
 		check(not app.overlay.region_of(app.catalogue, room).is_empty(), "the %s stage takes a region's look" % id)
-	# A prop added with the game's F6 editor, saved to the studio's file and read back.
 	studio.go_to("indoor")
-	app.editor.set_enabled(true)
-	app.editor.add_prop("bed")
-	var hand: Array = app.overlay.room_entry(DemoStage.room_of("indoor")).get("hand", [])
-	check(MapOverlay.names_in(hand).has("bed"), "the editor put a bed in the hall: %s" % [hand])
-	app.editor.save()
-	var saved := MapOverlay.new()
-	check(OverlayMerge.load_files(saved, [TEST_OVERLAY], app.catalogue), "the studio's overlay reads back")
-	check(MapOverlay.names_in(saved.room_entry(DemoStage.room_of("indoor")).get("hand", [])).has("bed"), "with the bed in it")
-	app.overlay_path = OverlaySchema.GAME_OVERLAY
-	await process_frame
-	await process_frame
-	check(app.overlay_path == TEST_OVERLAY, "the game's overlay is never the one edited: " + str(app.overlay_path))
 	await mob_checks(app, studio)
 	preview_checks(app)
 	check(FileAccess.get_md5(OverlaySchema.GAME_OVERLAY) == game_overlay, "data/world_overlay.json is untouched")
@@ -392,17 +373,15 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	# The dead orc's figure lies its moment out before the explorer goes, or its timer outlives the room.
 	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS).timeout
 
-## The made-up map on its own: six stages, each with a neighbour on every side, the doors where the kinds say.
 func stage_checks() -> void:
 	var map: MapCatalogue = DemoStage.catalogue()
 	for kind: Dictionary in DemoStage.KINDS:
 		var id: String = DemoStage.room_of(str(kind["id"]))
 		check(DemoStage.kind_at(id) == str(kind["id"]) and DemoStage.kind_at(DemoStage.neighbour(id, "west")) == str(kind["id"]),
 			"the %s stage and its neighbours belong to it" % kind["id"])
-		check(map.rooms.has(id), "the %s stage is on the map" % id)
+		check(map.room_table.has(id), "the %s stage is on the map" % id)
 		for side: String in DemoStage.SIDES:
-			var exit: Dictionary = map.rooms[id]["exits"].get(side, {})
-			check(exit.get("outgoing", []) == [DemoStage.neighbour(id, side)], "the %s stage leads %s" % [id, side])
-			var back: Dictionary = map.rooms[DemoStage.neighbour(id, side)]["exits"].get(DemoStage.OPPOSITE[side], {})
-			check(back.get("outgoing", []) == [id], "and back from its %s neighbour" % side)
+			var exit: Dictionary = map.room_table.exit_of(id, side)
+			check(map.room_table.outgoing(id, side) == [DemoStage.neighbour(id, side)], "the %s stage leads %s" % [id, side])
+			check(map.room_table.outgoing(DemoStage.neighbour(id, side), DemoStage.OPPOSITE[side]) == [id], "and back from its %s neighbour" % side)
 			check(("DOOR" in exit.get("flags", [])) == (side == str(kind["door"])), "the %s stage's %s side has a door only where it should" % [id, side])

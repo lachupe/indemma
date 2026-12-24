@@ -798,36 +798,28 @@ class Panes:
 	var data: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
 	var all_lit: bool = false
+	var house: String
+	var use := WindowLight.Use.HOME
 
 	func _init(name: String, lit: bool) -> void:
 		rng.seed = (name + "|kitwin").hash()
 		all_lit = lit
+		house = name
 
-	func add(pose: Transform3D) -> void:
+	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		var lit := 1.0 if all_lit or rng.randf() <= 0.85 else 0.0
-		data.append(Color(lit, rng.randf(), 0.0, 0.0))
+		data.append(Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row))
 
 	func node() -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_custom_data = true
 		batch.mesh = HouseKitCrown._pane_mesh()
-		batch.instance_count = poses.size()
-		var rows := PackedFloat32Array()
-		for i: int in poses.size():
-			var pose := poses[i]
-			var seen := data[i]
-			var b := pose.basis
-			rows.append_array(PackedFloat32Array([
-				b.x.x, b.y.x, b.z.x, pose.origin.x,
-				b.x.y, b.y.y, b.z.y, pose.origin.y,
-				b.x.z, b.y.z, b.z.z, pose.origin.z,
-				seen.r, seen.g, seen.b, seen.a]))
-		batch.buffer = rows
+		var rows := WindowLight.lay(batch, poses, data)
 		var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(poses))
 		view.name = "HouseKitWindowPanes"
 		view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+		WindowLight.follow_night(view, rows)
 		return view
 
 
@@ -863,10 +855,10 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 		var mat_name: String = str(p.get("material", "plaster"))
 		if HouseKitParts.is_pane(p):
 			if filled.panes.has(at):
-				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at])
+				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at], p)
 				continue
 			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
-			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos))
+			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos), p)
 			continue
 		var pour := foot if part == "plinth" else body
 		var held := pour.tools
@@ -903,7 +895,7 @@ static func _append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, 
 
 static func _room_offset(catalogue: MapCatalogue, anchor: String, room: String) -> Vector3:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
-	if layout == null or not layout.rooms.has(anchor) or not layout.rooms.has(room):
+	if layout == null or not layout.room_table.has(anchor) or not layout.room_table.has(room):
 		return Vector3.ZERO
 	var delta: Vector2 = layout.centre_of(room) - layout.centre_of(anchor)
 	return Vector3(delta.x * Grid.SIZE, 0.0, -delta.y * Grid.SIZE)
@@ -977,6 +969,9 @@ static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB
 		if TypedRead.flag(piece, "ground"):
 			var key := TypedRead.text(piece, "key")
 			if not _home_in(key, fitted).is_empty():
+				continue
+			if TypedRead.text(piece, "shape") == "anchor":
+				pieces.append(piece)
 				continue
 			var box := _storey_box(piece).grow(-HouseKitParts.LEAST)
 			if openings.any(func(gap: AABB) -> bool: return gap.intersects(box)):
@@ -1289,7 +1284,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
-	var draft := HouseDraft.ready_for(roof.draft, anchor_id, targets, true)
+	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), true)
 	var pour := draft.pour
 	var panes := draft.panes
 	var is_old: bool = false

@@ -1,0 +1,25 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bush",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "bush",
+    "light bush"
+   ],
+   "shows": "low-detail low green mound bush with pale blossoms",
+   "source": "meshy/models1121-018-light-bush",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:weeds",
+ "jobs": [],
+ "models": [
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "weeds",
+    "thistle",
+    "plant"
+   ],
+   "picture": "inventory-1223/models1121-017-light-weeds",
+   "shows": "crude grey-green weed clump, spikes where the thistle flowers were meant",
+   "verdict": "deleted",
+   "was": "meshy/models1121-017-light-weeds",
+   "why": "flower heads lost"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "deleted",
+ "subject": {}
+}

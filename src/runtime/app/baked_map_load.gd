@@ -53,7 +53,7 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	if not opts.folder.is_empty():
 		catalogue.bake_folder = opts.folder
 	loaded.layout = catalogue.layout
-	_end(loaded, progress, "map", "parse_ms", at, {"done": catalogue.rooms.size()})
+	_end(loaded, progress, "map", "parse_ms", at, {"done": catalogue.room_table.size()})
 	at = _begin(progress, "overlay")
 	var baked_overlay: String = BakedWorld.read_overlay(loaded.overlay, catalogue)
 	if not baked_overlay.is_empty():

@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:goblin-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Goblin_Warrior_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "goblin",
+    "orc",
+    "goblin warrior",
+    "soldier"
+   ],
+   "picture": "inventory-1223/goblin-warrior-meshy",
+   "shows": "goblin in cap and rusty mail shirt, front and back views",
+   "source": "meshy/orc-figures-goblin-warrior",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

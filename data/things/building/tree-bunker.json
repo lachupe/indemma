@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:tree-bunker",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tree bunker",
+    "secret door",
+    "stump",
+    "roots",
+    "ruin",
+    "mound"
+   ],
+   "picture": "inventory-1223/kit-secret-tree-bunker",
+   "shows": "mound with a great stump and roots over a ruined stone doorway, on a green base",
+   "source": "meshy/kit-secret-tree-bunker",
+   "verdict": "rejected",
+   "why": "the Secret Tree Bunker diorama was dropped by the user"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

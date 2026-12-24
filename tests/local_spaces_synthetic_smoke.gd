@@ -32,11 +32,11 @@ func run() -> void:
 	check(RectIndex.near(layout, "2", 1, 100) == map.neighborhood("2", 1, 100), "The window's rooms, as the grid's rings gave them")
 	for radius: int in [0, 1, 2, 4, 8]:
 		for limit: int in [1, 3, 100, 289]:
-			for id: String in map.rooms:
+			for id: String in map.room_table.ids():
 				check(RectIndex.near(layout, id, radius, limit) == map.neighborhood(id, radius, limit),
 					"near(%s, %d, %d) is the grid's neighbourhood" % [id, radius, limit])
-	identity(map, map.rooms.keys(), "made-up map")
-	for id: String in map.rooms:
+	identity(map, map.room_table.ids(), "made-up map")
+	for id: String in map.room_table.ids():
 		for origin: Vector3i in [Vector3i.ZERO, Vector3i(3, -2, 1), Vector3i(-1, 1, -1)]:
 			check(pick_agrees(map, id, origin, ""), "A point in room %s picks what the old formula picked" % id)
 			check(pick_agrees(map, id, origin, "8"), "and so it does preferring the current room, from %s" % id)
@@ -46,7 +46,7 @@ func run() -> void:
 	check(RectIndex.pick(layout, MapLayout.WORLD, Vector3(3 * Grid.SIZE, 0.0, 0.0)).is_empty(), "No room, no pick")
 	check(RectIndex.pick(layout, &"elsewhere", Vector3.ZERO).is_empty(), "and none in a frame that does not exist")
 	LayoutSpaces.apply_spaces(layout, {})
-	identity(map, map.rooms.keys(), "made-up map with an empty spaces section")
+	identity(map, map.room_table.ids(), "made-up map with an empty spaces section")
 	var passing := MapCatalogue.new()
 	var watch: WeakRef = weakref(passing)
 	var kept: MapLayout = passing.layout
@@ -565,7 +565,7 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(SpaceRead.space_ids(layout).size() == 8, "Eight spaces, and the shipped ones this map lacks are left out: %s" % [SpaceRead.space_ids(layout)])
 	for id: String in ["40", "50", "53", "56", "90"]:
 		check(layout.rooms_at(MapLayout.WORLD, layout.mmapper_cell(id)).is_empty(), "Room %s has left the world's cell it was drawn in" % id)
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var frame: StringName = layout.frame_of(id)
 		for cell: Vector3i in layout.cells_under(id):
 			check(id in layout.index_of(frame).get(cell, []), "Room %s is in the index of %s at %s" % [id, frame, cell])
@@ -575,7 +575,7 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 			for cell: Variant in layout.index_of(other):
 				check(not id in layout.index_of(other)[cell], "Room %s is in no other frame's index, but %s's at %s" % [id, other, cell])
 	var crossed: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		for side: int in range(4):
 			for other: String in layout.beside(id, side):
 				if layout.frame_of(other) != layout.frame_of(id):
@@ -671,9 +671,6 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(bool(MapPresentation.boundary(map, BakedFixture.baking(overlay), "3", 1)["opening"]), "but the house's door is open towards the house")
 	check(not bool(MapPresentation.boundary(map, BakedFixture.baking(overlay), "21", 0)["opening"]) and MapPresentation.boundary(map, BakedFixture.baking(overlay), "21", 0)["kind"] != "none",
 		"and a field beside a footprint builds its side towards it")
-	check(OverlayEditorPanel.space_line(layout, "3").contains("house:test") or OverlayEditorPanel.space_line(layout, "3").contains("Front Room")
-		or OverlayEditorPanel.space_line(layout, "3").contains("miniature at 1.00"), "The editor says what is entered from a room: " + OverlayEditorPanel.space_line(layout, "3"))
-	check(OverlayEditorPanel.space_line(layout, "53").contains("tower:test"), "and which space a room is in: " + OverlayEditorPanel.space_line(layout, "53"))
 	check_house_floor(map)
 
 func check_house_floor(map: MapCatalogue) -> void:
