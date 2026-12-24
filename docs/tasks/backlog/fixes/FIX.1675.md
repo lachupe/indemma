@@ -14,7 +14,6 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1675-front-stairs-plates-1224"
 worktree: "mume3d-bf-1675"
-stage_note: "Sonnet worker solves; the Bugfixing session reviews"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1675", "branch": "fix/1675-front-stairs-plates-1224", "started": "2026-12-24T22:48:37Z"}
 ---
 
