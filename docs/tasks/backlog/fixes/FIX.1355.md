@@ -99,3 +99,7 @@ Second look 2026-12-24 (reading and the rule functions on the baked edges, no ba
 ## Note 2026-12-24
 
 2026-12-24: way_placement_smoke is red on main (839bdf4484) at this ticket's own made-up pair, floor step 200 / 201: the 2.0 step given by a room entry's elevation ends as 0.00 between the floors, so no side passage is planned. The pairs beside it (DOOR, CLIMB, one-way, 4.6 step) keep their step, so only a two-way unflagged cave pair is levelled. Not found yet: which step levels it, and whether real pairs lose their passage the same way. The smoke is map tier and in no gate. Seen by FIX.1208's run; not caused by that branch.
+
+## Note 2026-12-24
+
+2026-12-24: the red way_placement_smoke pair (floor step 200/201) is a setup error in the smoke, read in code, not run. It made the step with a room entry's elevation, which the made-up bake applies to no world room (space_elevation.apply_hand leaves the world frame to the land step, and the made-up map had no land), so every floor was 0. The note above that only 200/201 is levelled is wrong: run_all.sh prints a smoke's first 8 failure lines only, so the pairs 220-250 were cut off and, by reading, were level too. Changed on fix/1355-refix-1224: the step is now a sampled land (BakedFixture.land). The side passage rule is unchanged, and by this reading real pairs do not lose their passage this way (their heights come from the land step). Unrun: way_placement_smoke, gate. Still open from before: the picture of 109292 and the arrow fault at 60838.
