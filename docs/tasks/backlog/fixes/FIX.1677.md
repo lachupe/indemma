@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no double-sided model is drawn with a negative scale"}
+topic_plan: "self"
+fast_check: "stairs_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1677 — Stairs and slopes going down, and the left-turning causeway corner, are lit from the wrong side: a mirrored double-sided model has its normals turned inward
