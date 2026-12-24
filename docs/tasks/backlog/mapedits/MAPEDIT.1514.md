@@ -14,8 +14,9 @@ fast_check: "Compare deck depth and landing geometry with all connected ways."
 deep_check: "Revisit 11526 at the reported camera and from adjacent rooms after exit and return. The bridge fits its span and shows a usable way east to 11573."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+visual_proof: {"landed": "cc159cf77cc9 2026-12-22", "scope": "f4d8bf02d16997978402676c30975418c3f7ca6b8810e8aba74f4c7a86fd12ef", "cameras": ["11526|3039.38:41.64:2545.64:1:49"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1514/162aed1702292881d5e2b0bc17f13721cacb3cac2ff58ce1056b9c44a7fdf62d-2026-12-24-11526-player.png", "<keep>/finds/after-pictures/MAPEDIT.1514/eae7d0d18ecdd10598d5c44ff3384357d2f6f3af7ca355a69b71a687d19c97c4-2026-12-24-11526-side-east.png", "<keep>/finds/after-pictures/MAPEDIT.1514/d04623cbdea6f7a42ad118a5177c0df114d6e469a53ba3bdf378af8c1ff7ffe9-2026-12-24-11526-overview.png"], "condition": "Check every requested change in the reported room and inspect the whole room", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "both asks: the ragged dark timber walk is replaced by a clean, wide light-timber bridge that fits between the buildings (11526-player, 11526-overview), and the east exit is now manifested as a timber landing branching off the bridge's east side onto the stone quay, with the east approach shown in 11526-side-east"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1514 — This bridge does not really fit. There iis exit east as well - it is not manifested at all
@@ -161,3 +162,10 @@ Checked actual timber deck and east arm. North and south end 0.010 m below appro
 ## Note 2026-12-22
 
 Cause found 2026-12-22, storage topics/feat-633/review-43/claude-1221/partial-reports.md. The dots on the east arm are 8 mm gaps between boards; the deck is a flat colour. Being fixed on fix/partial-reports-1222.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1514/162aed1702292881d5e2b0bc17f13721cacb3cac2ff58ce1056b9c44a7fdf62d-2026-12-24-11526-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1514/eae7d0d18ecdd10598d5c44ff3384357d2f6f3af7ca355a69b71a687d19c97c4-2026-12-24-11526-side-east.png
+- <keep>/finds/after-pictures/MAPEDIT.1514/d04623cbdea6f7a42ad118a5177c0df114d6e469a53ba3bdf378af8c1ff7ffe9-2026-12-24-11526-overview.png

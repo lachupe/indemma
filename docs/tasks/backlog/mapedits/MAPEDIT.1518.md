@@ -140,3 +140,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype 0e6903c6d2 gives accepted plans ownership of windows. Check both sides of the lower right opening. Keep individual visual acceptance pending.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the window: 117091-player is a distant oblique view of the whole town from outside it and 117091-overview is a top-down view of roofs; neither shows the front of 117693 from 117091.
+Missing view: room 117091 at eye height looking north-west at the front of 117693, its lower right window
+Capture plan: 019a6bd0c7f56a8d22d63e0edd26e2617efbad464ece4ce9d76329b4eb76d198

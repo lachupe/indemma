@@ -144,3 +144,9 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Note 2026-12-21
 
 Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: a timber fence, with light slits in the middle bay and a dark shard at the lower right.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the wall: 117091-player stands in an open field far outside Bree and shows only the town's skyline, and 117091-overview is a high top-down view of the roofs. The request was taken at eye height in the street facing the stone wall.
+Missing view: room 117091 at eye height in the street facing east toward 117661, the wall/fence the user photographed, and the same wall from 117661 facing west
+Capture plan: 40026049fad43853e14ddd1ce5828c916cca3db938beaac8799be883114044aa
