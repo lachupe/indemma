@@ -1154,7 +1154,7 @@ def candidates(c, key, given=()):
                 made_fine.add(key)
                 counts["land_open_made_fine"] += 1
                 g = out["g"] = sb.fine_geo(sys.modules[__name__], world, by_key[key], g)
-                shape = scree.shape(g, ground) if rec.get("fine") == "scree" else "rise"; fine = rec.get("fine_open") if shape != "rise" and rec.get("fine_open") else rec.get("fine"); ps = sb.lay_hedge(sys.modules[__name__], g, rng, by_key[key], False) if sb.solid_hedge(sys.modules[__name__], world, by_key[key], fine) else lay_course(g, rng, fine or sb.MAIN[body], 0.0, g.L); ps = scree.to_rim(g, ps, ground) if shape == "dip" else ps
+                shape = scree.shape(g, ground) if rec.get("fine") == "scree" else "rise"; fine = rec.get("fine_open") if shape != "rise" and rec.get("fine_open") else rec.get("fine"); ps = lay_course(g, rng, fine or sb.MAIN[body], 0.0, g.L); ps = scree.to_rim(g, ps, ground) if shape == "dip" else ps
             else:
                 footed = land_closed and not sb.face_shown(g, ground)
                 ps = sb.lay_foot(sys.modules[__name__], g, rng, body, ground) if footed else [] if land_closed else sb.lay(sys.modules[__name__], g, rng, by_key[key], body, material)
