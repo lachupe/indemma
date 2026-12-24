@@ -912,7 +912,7 @@ def jambs(f, seed=SEED, wall=None):
         over = built.floor + BUILT_CEILING
         framed = framed_side(f, side, built)
 
-        def back(along, h):
+        def back(along, h, framed=framed, ways=ways, line=line):
             return np.zeros(np.shape(along)) if framed or not ways else joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
 
         def rows_to(bottom, top):
@@ -939,7 +939,7 @@ def jambs(f, seed=SEED, wall=None):
             if framed:
                 continue
             foot = float(min(built.floor, heights(f, px, py)[0].min())) - joins.LIP_FOOT
-            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, lambda x, y: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over)
+            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, lambda x, y, over=over: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over)
             if made is None:
                 continue
             v, tri = made

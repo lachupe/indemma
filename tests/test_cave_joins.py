@@ -5,7 +5,8 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import mesh, rooms as R  # noqa: E402
+from bake.cave_shell import mesh  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
