@@ -573,10 +573,15 @@ func miss_checks() -> void:
 	without_specials(fights)
 	check(shot_at.call("miss", "shoot").is_empty(), "with no reactions line a missed arrow is silent")
 	with_specials(fights, "#reaction blow.miss.missile sound=" + arrow + "\n")
+	var waits: Array[float] = []
+	var note_wait: Callable = func(_event: Dictionary, _from: EntityView, _to: EntityView, wait: float, _late: bool) -> void: waits.append(wait)
+	(room["director"] as CombatDirector).blow_timed.connect(note_wait)
 	var passed: Array[ShotVoices.Shot] = shot_at.call("miss", "shoot")
+	(room["director"] as CombatDirector).blow_timed.disconnect(note_wait)
 	check(passed.size() == 1, "a missed arrow, driven through the director, passes once: %d" % passed.size())
 	if passed.size() == 1:
-		check(passed[0].delay > 0.0 and passed[0].delay <= EntityView.IMPACT_FALLBACK, "when it would have arrived, as the landing strike is delayed: %.2f" % passed[0].delay)
+		check(waits.size() == 1 and waits[0] > 0.0 and is_equal_approx(passed[0].delay, maxf(0.0, waits[0] - FightSounds.LAND_FLIGHT)),
+			"when it would have arrived, as the landing strike is delayed: %.3f, lands after %s" % [passed[0].delay, waits])
 		var to: Vector3 = SoundPlace.figure(orc).at
 		var beyond: Vector3 = to - SoundPlace.figure(man).at
 		beyond.y = 0.0
