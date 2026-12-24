@@ -3,7 +3,7 @@ import glsl, togl
 from contract_look import CURED, CURES, NAME, PLAIN, SAME_PATTERN, SPOTS_AS_TODAY, TEXT
 here = os.path.dirname(os.path.abspath(__file__))
 MOBILE, OLD = 1, 0
-CROPS = [(r"\t\tif \(own\.a > 0\.0\) \{.*?\n\t\t\}\n", "")]
+CROPS = [(r"if \(own\.a > 0\.0\) \{[^}]*\}", "")]
 FULL = CURED + SPOTS_AS_TODAY
 LESS = [p for name, pairs in CURES.items() if name != "ragged last row" for p in pairs]
 asks = []
@@ -25,6 +25,7 @@ subprocess.run("pacman -Q mesa || dpkg -l | grep -i mesa; uname -m", shell=True)
 with tempfile.TemporaryDirectory() as d:
     names = {}
     for name, defs, pairs, renderer in asks:
+        pairs = [p for p in pairs if "CUT_SPOTS" not in defs or p not in SPOTS_AS_TODAY]
         text = glsl.swap(glsl.flat(NAME, defs, "contract", renderer), pairs)
         path = os.path.join(d, "s%d.frag" % len(names))
         names[path] = name
