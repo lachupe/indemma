@@ -10,13 +10,13 @@ inner face in plan, and the support it names must stand on that face.
 import os
 import sys
 import unittest
+from typing import ClassVar
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import way_shape as ws  # noqa: E402
 from bake.ways import room_slots as rs  # noqa: E402
-from bake.ways import way_columns  # noqa: E402
-from bake.ways import way_lean  # noqa: E402
+from bake.ways import way_columns, way_lean  # noqa: E402
 from bake.ways.way_records import RoomFrame  # noqa: E402
 
 DEPTHS = [0.3, 0.45, 0.6, 0.2]
@@ -89,10 +89,10 @@ class BackOnTheWall(unittest.TestCase):
 
 
 class Stack:
-    rooms = {"low": 1, "high": 1}
-    CELLS = {"low": (0, 0, 0), "high": (0, 0, 1)}
-    DIMS = {"low": (1.0, 1.0), "high": (2.0, 2.0)}
-    CENTRES = {"low": (0.0, 0.0), "high": (0.5, 0.5)}
+    rooms: ClassVar = {"low": 1, "high": 1}
+    CELLS: ClassVar = {"low": (0, 0, 0), "high": (0, 0, 1)}
+    DIMS: ClassVar = {"low": (1.0, 1.0), "high": (2.0, 2.0)}
+    CENTRES: ClassVar = {"low": (0.0, 0.0), "high": (0.5, 0.5)}
 
     def frame_of(self, rid):
         return "w"
