@@ -116,3 +116,7 @@ Answer to Mapedits: the elven temple front (12343 north) is built from the elven
 ## House kit 2026-12-24
 
 House kit builds the temple front from its elven kit parts (FEAT.748); no model. The stone temple stays until then.
+
+## Split of the work, 2026-12-24
+
+House kit builds the temple front from its elven kit parts on a new branch after the current bake (nothing built yet; feat/house-kit-all-1223 does not hold it). Mapedits makes 12344 and 12345 one instance and fills the vacated cells, once House kit has given the front's footprint and door place. Both parts land in one bake.
