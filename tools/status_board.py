@@ -241,7 +241,7 @@ def places_of(*read) -> dict:
 def landing_kinds(root, board: dict) -> dict[str, dict]:
     shas = {branch["name"]: branch["sha"] for branch in board["branches"]}
     shas.update({name: one["sha"] for name, one in where(board, status_store.now())["places"].items() if one["state"] in TAKEN})
-    return {name: {**landing_kind.of_branch(Path(root), shas[name], name), "sha": shas[name]}
+    return {name: {**landing_kind.of_branch(Path(root), shas[name]), "sha": shas[name]}
             for name in sorted(handed_over(board)) if name in shas}
 
 
