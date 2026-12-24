@@ -283,6 +283,38 @@
    "state": "settled"
   },
   {
+   "id": "plant.colour_share",
+   "sees": "how much of its own picture's colour a natural plant keeps, by its kind, with the region's tint taken relative to ordinary country; toy packs, rock and walls keep the palette's muting",
+   "stage": "game runtime",
+   "owner": "src/runtime/ground/plant_colours.gd:share_of",
+   "record": "data/render/plant_colours.json",
+   "readers": [
+    "src/runtime/ground/palette.gd",
+    "src/runtime/rooms/dressing_look.gd",
+    "src/runtime/rooms/field_foliage.gd",
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/region_tint.gd",
+    "src/runtime/rooms/room_hedges.gd",
+    "src/runtime/rooms/room_tone.gd",
+    "src/runtime/rooms/room_trees.gd",
+    "src/runtime/rooms/trunk_outside.gd",
+    "src/runtime/world/gem_stand.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/surround_cover.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_plant_colours.py",
+    "tests/plant_colour_smoke.gd"
+   ],
+   "drawn_check": "tests/plant_colour_smoke.gd (the tint and saturation of the material a plant is given, in ordinary country, Mirkwood and Lorien)",
+   "ticket": "FIX.1554",
+   "state": "settled"
+  },
+  {
    "id": "ground.palette",
    "sees": "the ground colour a terrain gives a room, a ground cell or the map where no overlay ground_color stands over it",
    "stage": "1-2 hand and found layer",
@@ -5659,7 +5691,7 @@
     "tests/keeper_in_view_smoke.gd",
     "tests/notables_smoke.gd"
    ],
-   "drawn_check": "tests/fight_wells_smoke.gd (each fighter's place, found by RoomOccupantsFight.stand_by asking RoomOccupantsFloor.in_well, lies in no well); tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.allows and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
+   "drawn_check": "tests/fight_wells_smoke.gd (each fighter's place, found by RoomOccupantsFight asking RoomOccupantsFloor.clear_floor, lies in no well and inside the play zone); tests/crowd_smoke.gd (standing, in pairs, on the player and mounted, nobody off a deck, a ledge or an L, in a thing or in a doorway); tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.allows and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
    "ticket": "FIX.806",
    "state": "settled"
   },
@@ -6686,6 +6718,29 @@
    "state": "settled"
   },
   {
+   "id": "figure.drawn",
+   "sees": "who of the people MUME lists in the room has a figure, and how many have none (\"+8 more\" on the room card): at most RoomOccupants.DRAWN_MOST; the player's own mount, target and opponent and whoever fights the player first, then the group and followers, those drawn who fought the player in this fight, the others drawn, MUME's order, a rider and its mount together or not at all; asked again after every arrival, change, departure and restated Set and when the target, the opponent or the group changes",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_drawn.gd:chosen",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/combat_director.gd",
+    "src/runtime/world/room_occupants_party.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/info_bar.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/crowd_smoke.gd",
+    "tests/room_card_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd (more listed than fit, some leave, die or are restated away: everyone left has a figure; 13 against 13 all mounted: every rider drawn on its mount; who fights the player and the player's own mount are drawn first; the target, the opponent, the group and the followers keep a figure; no pair is split; two attackers in turn keep theirs)",
+   "ticket": "FIX.1640",
+   "state": "settled"
+  },
+  {
    "id": "building.in_place_model",
    "sees": "the model a building drawn where it stands is asked to take (its rooms under one model): the census's or a hand's line, else the one chooser's by words; whether it stands is the house record's (fact house.front: door_models.standing(), a doorway on every exit side)",
    "stage": "3 bake Python",
@@ -7456,7 +7511,6 @@
      ],
      "known": [
       "src/runtime/demo/creature_gallery.gd",
-      "src/runtime/editor/props/overlay_editor.gd",
       "src/runtime/hud/account_screen.gd",
       "src/runtime/hud/fight_keys.gd",
       "src/runtime/hud/inventory_window.gd",
@@ -10311,7 +10365,7 @@
   },
   {
    "id": "overlay.merged",
-   "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: its overlay editor saves the edits into its own layer (OverlayEdits.save) and the map shows that layer after the next bake",
+   "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: it fills its overlay from the baked one",
    "stage": "1-2 hand and found layer",
    "owner": "tools/found_gd/layout/overlay_merge.gd:merge_layer",
    "record": "data/world/overlay.var (bake/layout_py/overlay_bake.py write in the bake's layout step, beside layout.var; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
@@ -10349,7 +10403,7 @@
   },
   {
    "id": "layout.layers",
-   "sees": "which layer files a layout run of the bake reads and in what order: the shipped layers, and the props layer after the sides' readings. A move a person gives stands in one of them, the hand layer (data/overlays/layout_hand.json). data/world_overlay.json, which the game's prop editor opens, is no layer and no step of the bake names it",
+   "sees": "which layer files a layout run of the bake reads and in what order: the shipped layers, and the props layer after the sides' readings. A move a person gives stands in one of them, the hand layer (data/overlays/layout_hand.json). data/world_overlay.json is no layer and no step of the bake names it",
    "stage": "3 bake Python",
    "owner": "bake/layout_py/overlay_load.py:shipped",
    "record": "",
@@ -13870,7 +13924,7 @@
   },
   {
    "id": "ticket.rooms",
-   "sees": "the rooms a ticket names: its captured request's viewed or current room, then the rooms of its title (a room's context, or a bare 4-6 digit id of the map); at most six, once each. The verifier's brief takes them, and the status page shows a #goto chip for each",
+   "sees": "the rooms a ticket names: its captured request's viewed or current room, then the rooms of its title (a room's context, or a bare 4-6 digit id of the map that is no measure: a model number, a count, a comparison, a coordinate); at most six, once each. The verifier's brief takes them, and the status page shows a #goto chip for each",
    "stage": "status board",
    "owner": "tools/verify_tickets.py:rooms_of",
    "record": "",
@@ -16150,6 +16204,30 @@
    "state": "settled"
   },
   {
+   "id": "render.window_light",
+   "sees": "how many windows of a house glow in the evening and how strongly: by floor and by the house's use (inn, watch, shop, home), the same each evening and from near and far; and when a home or shop goes dark at night, by the game hour, seeded per house (inns and the watch stay lit, an unknown hour is the evening)",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/houses/window_light.gd:pane",
+   "record": "the custom data of every window glass MultiMesh: strength, warmth, round pane, hours from bedtime until the house goes dark",
+   "readers": [
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/houses/house_draft.gd",
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/houses/small_town.gd",
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/rooms/model_windows.gd",
+    "src/runtime/rooms/room_windows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/window_light_smoke.gd"
+   ],
+   "drawn_check": "tests/window_light_smoke.gd (one_house reads the glass a house draft lays)",
+   "ticket": "FEAT.749",
+   "state": "settled"
+  },
+  {
    "id": "render.model_windows",
    "sees": "which inhabited Meshy town and village building models attach glowing mullioned window panes at dusk and night (on a PortalIcon's model and on a MapRoof turf model over its rooms alike, FIX.1203)",
    "stage": "runtime: rooms",
@@ -16547,13 +16625,39 @@
    "sees": "which installed model represents a kit piece at the selected graphics detail",
    "stage": "prop rules",
    "owner": "data/props/rules.json:model_set",
-   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants",
+   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants; a full piece with own levels is drawn from its middle level at its light variant's height and at its own width (NatureMeshes.drawn_width_of(), drawn_depth_of(), drawn_radius_of())",
    "readers": [
     "src/shared/rooms/model_set.gd:entry",
-    "src/shared/rooms/nature_kit.gd:entry_of"
+    "src/shared/rooms/nature_kit.gd:entry_of",
+    "src/runtime/rooms/nature_meshes.gd:light_from_own_levels"
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "NatureKit\\.radius_of\\(",
+     "paths": [
+      "src/runtime/*.gd",
+      "src/runtime/*/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.728 (how wide a piece is drawn is NatureMeshes.drawn_radius_of(); NatureKit.radius_of() is the width the baked places are made for)",
+     "sample": [
+      "reach = NatureKit.radius_of(kind)"
+     ]
+    },
+    {
+     "pattern": "NatureKit\\.(width|depth)_of\\(",
+     "paths": [
+      "src/runtime/rooms/tree_stand.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.728 (a named tree is fitted by the crown that is drawn, NatureMeshes.drawn_width_of() and drawn_depth_of())",
+     "sample": [
+      "widest / NatureKit.width_of(name)"
+     ]
+    },
     {
      "pattern": "const\\s+(REPLACED|LIGHT_OF)\\b",
      "paths": [
@@ -16643,7 +16747,7 @@
   },
   {
    "id": "room.build_kit",
-   "sees": "which models a room is built with: the Trees kit (full or light, data/props/rules.json model_set.light_of) and whether the land features the room words name are drawn; GraphicsSettings.room_build() is the one read for the room window's stamp (MapWindow.stamp(), a cached frame of another build discarded), the resting rooms, the side draw, the map filler and the dressing job, so a change redraws the room in view and every cached room at once (FIX.1201); a dressing is handed its kit (DressingSite.light, set by the dressing job and the bake's emit of each kit) and passes it to every NatureKit size and model lookup it makes; a lookup handed no kit reads the setting (GraphicsWords.light(), the default of NatureKit's lookups and of the placing helpers runtime code calls); nothing writes the setting but the Graphics dialog",
+   "sees": "which models a room is built with: the Trees kit (full or light, data/props/rules.json model_set.light_of) and whether the land features the room words name are drawn; GraphicsSettings.room_build() is the one read for the room window's stamp (MapWindow.stamp(), a cached frame of another build discarded), the resting rooms, the side draw, the map filler and the dressing job, with the level-of-detail threshold the kit's levels are made for (level_pixels, FEAT.728), so a change redraws the room in view and every cached room at once (FIX.1201); a dressing is handed its kit (DressingSite.light, set by the dressing job and the bake's emit of each kit) and passes it to every NatureKit size and model lookup it makes; a lookup handed no kit reads the setting (GraphicsWords.light(), the default of NatureKit's lookups and of the placing helpers runtime code calls); nothing writes the setting but the Graphics dialog",
    "stage": "game runtime",
    "owner": "src/runtime/render/graphics_settings.gd:room_build",
    "record": "",
@@ -16787,7 +16891,6 @@
       "src/runtime/bodies/fire_view.gd",
       "src/runtime/bodies/social_billboard.gd",
       "src/runtime/data/creature_catalogue.gd",
-      "src/runtime/editor/selection_marker.gd",
       "src/runtime/features/container_view.gd",
       "src/runtime/ground/palette.gd",
       "src/runtime/render/weather_view.gd",
@@ -16824,7 +16927,6 @@
       "src/runtime/bodies/body_props.gd",
       "src/runtime/bodies/fire_view.gd",
       "src/runtime/bodies/social_billboard.gd",
-      "src/runtime/editor/selection_marker.gd",
       "src/runtime/features/container_view.gd",
       "src/runtime/ground/palette.gd",
       "src/runtime/render/weather_view.gd",
@@ -16887,7 +16989,6 @@
       "src/runtime/bodies/social_billboard.gd",
       "src/runtime/bodies/steady_label.gd",
       "src/runtime/demo/creature_gallery.gd",
-      "src/runtime/editor/selection_marker.gd",
       "src/runtime/rooms/prop_wall_art.gd",
       "src/runtime/world/place_label_view.gd"
      ],
@@ -17921,9 +18022,9 @@
   },
   {
    "id": "crowd.spacing",
-   "sees": "how close and how large the room's crowd stands: a lattice and a person's room 1.25 and 1.0 apart, tightened together step by step down to TIGHTEST when the floor's seen and spare places cannot hold everyone (a narrow deck, a ledge); past that every figure of the room, the player too, shrinks together and gradually (SHRINK_SECONDS) down to SMALLEST (0.75, the user, 2026-12-19: \"Yes, shrink to 0.75\"), the spacing with it; back to full size and spacing as the crowd leaves; the rows ahead only past the smallest",
+   "sees": "how close and how large the room's people stand, fighting or not: everyone gets a legal place of their own (figure.spot), closer first down to TIGHTEST, in as many files as the floor's width takes, then on the floor out of sight too, then everyone, the player too, smaller by as much as needed, reach and clearances with it; the drawn size eases to the laid one (SHRINK_SECONDS) and the camera comes closer by the same factor; back to full size as the crowd leaves (the user, 2026-12-24: \"I guess the 75% limit makes no sense,when we have to fit everyone on a bridge.\")",
    "stage": "game runtime",
-   "owner": "src/runtime/world/room_occupants_crowd.gd:fit_pitch",
+   "owner": "src/runtime/world/room_occupants_crowd.gd:lay_out",
    "record": "",
    "readers": [
     "src/runtime/world/room_occupants.gd",
@@ -17931,14 +18032,17 @@
     "src/runtime/world/room_occupants_fight.gd",
     "src/runtime/world/room_occupants_party.gd",
     "src/runtime/world/room_occupants_bodies.gd",
-    "src/runtime/app/walker.gd"
+    "src/runtime/app/walker.gd",
+    "src/runtime/world/combat_camera.gd"
    ],
    "mirrors": [],
    "guards": [
-    "tests/crowd_smoke.gd"
+    "tests/crowd_smoke.gd",
+    "tests/fight_wells_smoke.gd",
+    "tests/combat_smoke.gd"
    ],
-   "drawn_check": "tests/crowd_smoke.gd (crowds on 4 x 8 and 3 x 6 floors: everyone has a figure, the spacing never under TIGHTEST, figures shrink only once it is at its tightest and never under SMALLEST, all drawn at the crowd's size, the rows only past the smallest, everyone on the floor and apart; with two left back to their own size, no closer)",
-   "ticket": "FEAT.673",
+   "drawn_check": "tests/crowd_smoke.gd (26 and 52 on decks 2.0 and 1.4 wide, a ledge, an L and a cluttered room: everyone on the floor, nobody inside another, smaller only once the spacing is at its tightest; 14 stay at full size whichever way the player faces; few stand where the unshrunk layout puts them; one coming and going leaves the size alone); tests/fight_wells_smoke.gd (the player and the camera follow the crowd's drawn size and go back with it); tests/combat_smoke.gd (so does the fight's camera, and the player's own zoom is kept)",
+   "ticket": "FEAT.757",
    "state": "open"
   },
   {

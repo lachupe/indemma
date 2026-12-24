@@ -882,5 +882,60 @@ func real_explorer() -> void:
 	check(world.trade_running() and not inventory.may_speak(), "its quiet requests wait while a trade runs")
 	fake.feed([["MMapper.Trade.Operation", {"id": (windows as TradeWindows).state.current, "action": "char.trophies", "status": "done"}]])
 	check(not world.trade_running() and inventory.may_speak(), "and go again once it ended")
+	await opening_waits_for_quiet_read(world, fake, windows)
 	world.queue_free()
 	await settle(2)
+
+## FIX.1645: Info, then Guild at once. The sheet's `info` is a quiet read out, so the practice table may not be asked yet
+## (FIX.1644); it waits and goes once the read is answered, and a window closed meanwhile asks nothing.
+func opening_waits_for_quiet_read(world: Node, fake: OfflineLink, windows: TradeWindows) -> void:
+	var gate: SessionGate = world.contexts.session.gate
+	var gate_seconds: Array[float] = [0.0]
+	gate.clock = func() -> float:
+		gate_seconds[0] += 10.0
+		return gate_seconds[0]
+	gate.answered_source = func() -> bool: return true
+	var quiet: QuietRead = world.contexts.session.quiet
+	settle_reads_at_once(quiet)
+	fake.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "upstream": "connected", "game": "playing", "echo": true,
+		"quiet": 1, "trade": 1}]])
+	fake.feed([ProtocolFrames.char_vitals({"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90,
+		"position": "standing"})])
+	fake.feed([ProtocolFrames.room_chars_set([])])
+	await settle(3)
+	for read: int in range(6):
+		await answer_quiet(fake, quiet)
+	check(quiet.out.is_empty() and quiet.held.is_empty() and quiet.queue.is_empty(), "the login's reads are all answered: %s" % [quiet.out])
+	quiet.ask("info", Callable(), AutoCommands.SOURCE_CHARACTER_SHEET, "info")
+	check(quiet.reading(), "the sheet's `info` is out")
+	var before: int = fake.packages.size()
+	windows.open_guild("Erestor")
+	await settle(3)
+	check(guild_lists(fake, before) == 0, "the practice table is not asked while the read is out")
+	var line: String = windows.guild.status.text
+	check(line.contains("waiting"), "the guild says it waits to ask: %s" % line)
+	await answer_quiet(fake, quiet)
+	check(guild_lists(fake, before) == 1, "once the read is answered the practice table is asked, once: %d" % guild_lists(fake, before))
+	check(windows.state.busy() and str(windows.state.operation(windows.state.current)["action"]) == "guild.list",
+		"and it is the request running")
+	fake.feed([["MMapper.Trade.Operation", {"id": windows.state.current, "action": "guild.list", "status": "done"}]])
+	windows.close(windows.guild)
+	await settle(2)
+	quiet.ask("info", Callable(), AutoCommands.SOURCE_CHARACTER_SHEET, "info")
+	before = fake.packages.size()
+	windows.open_guild("Erestor")
+	windows.close(windows.guild)
+	await answer_quiet(fake, quiet)
+	check(guild_lists(fake, before) == 0 and not windows.state.busy(), "a window closed while it waited asks nothing")
+
+func answer_quiet(fake: OfflineLink, quiet: QuietRead) -> void:
+	if not quiet.out.is_empty():
+		fake.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": str(quiet.out["id"]), "text": str(quiet.out["text"]), "status": "done", "lines": []}]])
+	await settle(3)
+
+func guild_lists(fake: OfflineLink, since: int) -> int:
+	var count: int = 0
+	for one: Array in fake.packages.slice(since):
+		if one[0] == Protocol.MMAPPER_TRADE_REQUEST and str((one[1] as Dictionary).get("action", "")) == "guild.list":
+			count += 1
+	return count

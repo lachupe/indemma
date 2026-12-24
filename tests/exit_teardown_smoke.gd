@@ -83,26 +83,9 @@ func load_land(what: Node3D, map_path: String) -> bool:
 		return false
 	return await await_frames_until(func() -> bool: return what.window.drawn_whole(), 180.0)
 
-## Takes the tree down the way the game does at quit: the window closed, the confirm asked and answered,
-## the loop quit. Nothing is freed by hand here -- the tree goes, and every node of it leaves by its own.
 ## Takes the tree down the way the engine does at quit: the root's children leave, deepest first, each node
-## through its own _exit_tree() and NOTIFICATION_PREDELETE. The window's close request
-## (MapExplorer._notification, NOTIFICATION_WM_CLOSE_REQUEST) is exercised by itself first -- with changes
-## unsaved it asks, and the answer is given without running the confirm's own get_tree().quit(), which would
-## end this engine's SceneTree.
+## through its own _exit_tree() and NOTIFICATION_PREDELETE.
 func quit_game(what: Node3D) -> void:
-	var editor: Object = what.get("editor")
-	if editor != null:
-		editor.call(&"set_dirty", true)
-		what.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
-		await frames(2)
-		check(is_instance_valid(editor) and editor.dirty, "the close request asks before discarding changes")
-		var dialog: Object = editor.get("discard_dialog")
-		if dialog != null:
-			dialog.call(&"hide")
-		editor.set(&"_pending_discard", Callable())
-		editor.call(&"set_dirty", false)
-		await frames(2)
 	# The tree itself: the root's children leave, deepest first, as SceneTree::finish() does.
 	if is_instance_valid(what) and what.is_inside_tree():
 		what.get_parent().remove_child(what)

@@ -58,7 +58,6 @@
   "tools/pandora_place.py": 2944,
   "tools/relief_read.py": 3143,
   "tests/props_smoke.gd": 2484,
-  "src/runtime/editor/props/overlay_editor.gd": 1178,
   "tools/found_gd/ground/ground_edges.gd": 1161,
   "tests/doors_smoke.gd": 961,
   "bake/facts/terrain_facts.py": 1197,

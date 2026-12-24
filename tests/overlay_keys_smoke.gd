@@ -338,6 +338,7 @@ func knowledge_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	check(int(counts["moved"]) == 2 and knowledge.room("local:2").is_empty() and int(knowledge.room("local:102").get("visits", 0)) == 1
 		and int(knowledge.room("local:103").get("visits", 0)) == 2 and (knowledge.data["exits"] as Dictionary).has("local:103"),
 		"A map that numbers the rooms afresh finds each record under the room's new id: %s %s" % [counts, knowledge.data["rooms"].keys()])
+	bake_made_up(second)
 	DiscoveryPolicy.of(second).configure(second, knowledge.data, true)
 	check(second.mapped("102") and second.mapped("103") and not second.mapped("104"),
 		"and Discovery mode shows the rooms discovered in the first export in the second")

@@ -37,7 +37,7 @@ static func nearest_free(occ: RoomOccupants, target: Vector3, taken: Array[Vecto
 ## counted up to GROUP_SEPARATION, somewhat deeper into the room rather than nearer, with room round it
 ## for the group. Places come nearest the player first, which settles a tie.
 static func group_centre(occ: RoomOccupants, count: int, taken: Array[Vector3]) -> Vector3:
-	var s: float = occ.room_scale
+	var s: float = occ.unit()
 	var room: float = occ.person_room()
 	if occ._kind_centre.is_empty() and taken.is_empty():
 		var first: Vector3 = occ.viewer + (occ.look if occ.eyes else occ.viewer_facing) * RoomOccupants.FIRST_DEPTH * s
@@ -53,8 +53,8 @@ static func group_centre(occ: RoomOccupants, count: int, taken: Array[Vector3]) 
 	var wide: float = 1.0
 	var deep: float = 1.0
 	if occ.room_rect.has_area() and not occ._spots.is_empty():
-		wide = clampf(maxf(occ.room_rect.size.x, occ.room_rect.size.y) / (Grid.SIZE * s), 1.0, RoomOccupants.FLOOR_STRETCH)
-		deep = clampf(RoomOccupants.flat_distance(occ._spots[occ._spots.size() - 1], occ.viewer) / (RoomOccupants.FLOOR_REACH * s), 1.0, RoomOccupants.FLOOR_STRETCH)
+		wide = clampf(maxf(occ.room_rect.size.x, occ.room_rect.size.y) / (Grid.SIZE * occ.room_scale), 1.0, RoomOccupants.FLOOR_STRETCH)
+		deep = clampf(RoomOccupants.flat_distance(occ._spots[occ._spots.size() - 1], occ.viewer) / (RoomOccupants.FLOOR_REACH * occ.room_scale), 1.0, RoomOccupants.FLOOR_STRETCH)
 	RoomOccupantsCrowd.fold_taken(occ, taken)
 	var least: float = room - 0.001
 	var centres: Array = occ._kind_centre.values()
@@ -91,24 +91,18 @@ static func bearing_of(occ: RoomOccupants, point: Vector3) -> float:
 		return atan2(towards.dot(right), towards.dot(occ.look))
 	return towards.dot(right)
 
-## The places on the room's floor the crowd may stand on, nearest the player first: a lattice
-## SPOT_PITCH apart, its rows staggered, over the floor inside WALL_MARGIN, kept where the player
-## sees them (seen()) and clear of what stands on the floor, of the ways in and of the keepers' spots
-## (clear_floor()). With no floor given -- a test's -- a room's size, the player three in from its side.
 static func floor_spots(occ: RoomOccupants) -> PackedVector3Array:
 	return seen_spots(occ, floor_lattice(occ))
 
-## The floor inside its walls' margin, in the floor's own axes (room_rect's); a side narrower than two margins --
-## a ledge, a plank, a corridor of a unit -- comes down to its middle line. With no floor given -- a test's -- a
-## room's size, the player three in from its side.
 static func floor_inner(occ: RoomOccupants) -> Rect2:
-	var s: float = occ.room_scale
+	var s: float = occ.unit()
 	var rect: Rect2 = occ.room_rect
 	if not rect.has_area():
-		var size: float = Grid.SIZE * s
-		var middle: Vector3 = occ.viewer + occ.viewer_facing * (size * 0.5 - 3.0 * s)
+		var size: float = Grid.SIZE * occ.room_scale
+		var middle: Vector3 = occ.viewer + occ.viewer_facing * (size * 0.5 - 3.0 * occ.room_scale)
 		rect = Rect2(middle.x - size * 0.5, middle.z - size * 0.5, size, size)
-	var inner: Rect2 = rect.grow(-RoomOccupants.WALL_MARGIN * s)
+	var closeness: float = (1.0 - occ.crowd_pitch) / (1.0 - RoomOccupants.TIGHTEST)
+	var inner: Rect2 = rect.grow(-lerpf(RoomOccupants.WALL_MARGIN, RoomOccupants.HALF_WIDTH, closeness) * s)
 	if inner.size.x < 0.0:
 		inner.position.x = rect.get_center().x
 		inner.size.x = 0.0
@@ -173,28 +167,29 @@ static func area_of(occ: RoomOccupants) -> ActiveArea:
 	var view: MapRoomView = occ.ground_view
 	return RoomArea.of(view) if view != null and is_instance_valid(view) and view.is_inside_tree() else null
 
-## Those of `lattice` beside the view, for whoever the view has no place left for (lay_floor()): clear, not seen,
-## no nearer the player than a keeper stands, in front of the player or level with them (no farther behind than
-## SPARE_BEHIND), and on the map not where it would hide the player from the camera; the nearest to the middle of
-## the view first, and of those the nearest the player. The rows ahead put such a crowd in view, but through each
-## other on the wall of a small room; a place beside the view is seen by turning the head.
 static func spare_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVector3Array:
-	var s: float = occ.room_scale
+	var s: float = occ.unit()
 	var axis: Vector3 = occ.look if occ.eyes else occ.viewer_facing
+	var whole_floor: bool = occ.crowd_level >= RoomOccupantsCrowd.TIGHT_LEVEL
 	var found: Array[Vector3] = []
+	var out_of_sight: Dictionary[Vector3, bool] = {}
 	for point: Vector3 in lattice:
 		var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
 		var distance: float = towards.length()
-		if distance < RoomSpots.KEEPER_NEAREST * s or towards.dot(axis) < -RoomOccupants.SPARE_BEHIND * s:
+		if distance < RoomSpots.KEEPER_NEAREST * s or seen(occ, point):
 			continue
-		if not occ.eyes and distance < RoomOccupants.CAMERA_SHADOW_REACH * s and towards.angle_to(-occ.look) < RoomOccupants.CAMERA_SHADOW:
+		var hidden: bool = towards.dot(axis) < -RoomOccupants.SPARE_BEHIND * s
+		if not occ.eyes:
+			hidden = hidden or (distance < RoomOccupants.CAMERA_SHADOW_REACH * s and towards.angle_to(-occ.look) < RoomOccupants.CAMERA_SHADOW) \
+				or (large_floor(occ) and not in_map_frame(occ, towards))
+		if (hidden and not whole_floor) or not clear_floor(occ, point):
 			continue
-		if not occ.eyes and large_floor(occ) and not in_map_frame(occ, towards):
-			continue
-		if seen(occ, point) or not clear_floor(occ, point):
-			continue
+		if hidden:
+			out_of_sight[point] = true
 		found.append(point)
 	found.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		if out_of_sight.has(a) != out_of_sight.has(b):
+			return out_of_sight.has(b)
 		var off_a: float = snappedf(Vector3(a.x - occ.viewer.x, 0.0, a.z - occ.viewer.z).angle_to(axis), 0.05)
 		var off_b: float = snappedf(Vector3(b.x - occ.viewer.x, 0.0, b.z - occ.viewer.z).angle_to(axis), 0.05)
 		if off_a != off_b:
@@ -203,7 +198,7 @@ static func spare_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVe
 	return PackedVector3Array(found)
 
 static func seen(occ: RoomOccupants, point: Vector3) -> bool:
-	var s: float = occ.room_scale
+	var s: float = occ.unit()
 	var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
 	if towards.length() < RoomSpots.KEEPER_NEAREST * s:
 		return false
@@ -212,7 +207,7 @@ static func seen(occ: RoomOccupants, point: Vector3) -> bool:
 	return in_sight(occ, point)
 
 static func in_sight(occ: RoomOccupants, point: Vector3) -> bool:
-	var s: float = occ.room_scale
+	var s: float = occ.unit()
 	var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
 	var distance: float = towards.length()
 	if occ.eyes:
@@ -261,16 +256,15 @@ static func large_floor(occ: RoomOccupants) -> bool:
 ## Whether a place `towards` from the player is in the map camera's picture (MAP_FRAME_*), the camera over the
 ## player and looking along `look`.
 static func in_map_frame(occ: RoomOccupants, towards: Vector3) -> bool:
-	var s: float = occ.room_scale
+	var s: float = occ.unit()
 	var along: float = towards.dot(occ.look)
 	return absf(towards.dot(Vector3(-occ.look.z, 0.0, occ.look.x))) <= RoomOccupants.MAP_FRAME_SIDE * s and along <= RoomOccupants.MAP_FRAME_FAR * s \
 		and along >= -RoomOccupants.MAP_FRAME_NEAR * s
 
-## Whether `point` is on the room's active area or one of its ways (FEAT.303: everyone stands there), and clear of what
-## stands on the floor, of the ways in, of the wells and of the keepers' spots: the room's one floor rule
-## (FigureFloor.allows(), figure.spot) for a person PROP_CLEARANCE wide, and the keepers' spots kept ROLE_CLEARANCE free.
 static func clear_floor(occ: RoomOccupants, point: Vector3) -> bool:
-	var s: float = occ.room_scale
+	if occ.room_rect.has_area() and RoomOccupants.flat_distance(occ.inside(point), point) > 0.01:
+		return false
+	var s: float = occ.unit()
 	for role: Variant in occ.role_spots:
 		var spot: Variant = occ.role_spots[role]
 		if spot is Vector3 and RoomOccupants.flat_distance(point, spot) < RoomOccupants.ROLE_CLEARANCE * s:
@@ -283,9 +277,8 @@ static func clear_floor(occ: RoomOccupants, point: Vector3) -> bool:
 	return FigureFloor.allows(view, point, body_radius(occ), occ.obstacles, doors,
 		view.global_transform.affine_inverse() if view != null else Transform3D.IDENTITY, true, s)
 
-## How wide a person of the crowd stands, for the floor rule: PROP_CLEARANCE at the room's scale.
 static func body_radius(occ: RoomOccupants) -> float:
-	return RoomOccupants.PROP_CLEARANCE * occ.room_scale
+	return RoomOccupants.PROP_CLEARANCE * occ.unit()
 
 ## The view of the room the crowd stands in, where it is built and in the tree; null on a test's floor.
 static func built_view(occ: RoomOccupants) -> MapRoomView:
@@ -293,17 +286,13 @@ static func built_view(occ: RoomOccupants) -> MapRoomView:
 	return view if view != null and is_instance_valid(view) and view.is_inside_tree() else null
 
 const FEET_RADIUS: float = 0.2
-const WELL_RADII: Array[float] = [RoomOccupants.PROP_CLEARANCE, FEET_RADIUS]
 const GRID_STEP: float = 0.5
 const GRID_MOST: float = 32.0
-
-static func in_well(occ: RoomOccupants, point: Vector3, radius: float = RoomOccupants.PROP_CLEARANCE) -> bool:
-	var view: MapRoomView = built_view(occ)
-	return view != null and RoomExits.in_stairwell(view, view.to_local(point), radius * occ.room_scale)
+const GRID_LONGEST: float = 1024.0
 
 static func floor_grid(occ: RoomOccupants) -> Array[Vector3]:
 	var inner: Rect2 = floor_inner(occ)
-	var step: float = maxf(GRID_STEP * occ.room_scale, maxf(inner.size.x, inner.size.y) / GRID_MOST)
+	var step: float = maxf(GRID_STEP * occ.unit(), maxf(sqrt(inner.get_area()) / GRID_MOST, maxf(inner.size.x, inner.size.y) / GRID_LONGEST))
 	var columns: int = int(floor(inner.size.x / step + 0.001))
 	var rows: int = int(floor(inner.size.y / step + 0.001))
 	var from: Vector2 = inner.get_center() - Vector2(float(columns), float(rows)) * step * 0.5
@@ -322,34 +311,3 @@ static func nearest_fitting(places: Array[Vector3], near: Vector3, fits: Callabl
 			best_distance = distance
 			best = Vector3(place.x, near.y, place.z)
 	return best
-
-static func roomiest_out_of_wells(occ: RoomOccupants, places: Array[Vector3], radius: float, taken: Array[Vector3]) -> Vector3:
-	var best := Vector3(NAN, NAN, NAN)
-	var best_room: float = 0.0
-	for place: Vector3 in places:
-		var room: float = INF
-		for other: Vector3 in taken:
-			room = minf(room, Vector2(place.x - other.x, place.z - other.y).length())
-		if room > best_room and not in_well(occ, place, radius):
-			best_room = room
-			best = place
-	return best
-
-static func out_of_wells(occ: RoomOccupants, point: Vector3, taken: Array[Vector3] = []) -> Vector3:
-	if not in_well(occ, point):
-		return point
-	var others: Array[Vector3] = taken.duplicate()
-	others.append(Vector3(occ.viewer.x, occ.viewer.z, occ.person_room()))
-	var lattice: Array[Vector3] = floor_lattice(occ)
-	var grid: Array[Vector3] = floor_grid(occ)
-	for radius: float in WELL_RADII:
-		var free: Callable = func(at: Vector3) -> bool:
-			return RoomOccupants.room_free(at, others, occ.person_room()) and not in_well(occ, at, radius)
-		for places: Array[Vector3] in [lattice, grid] as Array[Array]:
-			var found: Vector3 = nearest_fitting(places, point, free)
-			if found.is_finite():
-				return found
-		var roomiest: Vector3 = roomiest_out_of_wells(occ, grid, radius, others)
-		if roomiest.is_finite():
-			return Vector3(roomiest.x, point.y, roomiest.z)
-	return Vector3(occ.viewer.x, point.y, occ.viewer.z)
