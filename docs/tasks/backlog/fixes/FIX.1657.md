@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found after nb1233's bake, 24 December 2026
+
+Request: found by House kit. Arvegil's Stone Hall 110127 (legend home on Arnor Lane, Fornost) has look_sky underground (readings_skies.json), so world.encloses() says it is no building and the layout makes no building key; bake/edges/plots.py still plans a house for it, since legend homes are always taken as roofed. The game now takes the plan as the building (register_planned_home, fix/nb1233-house-reds-1224). Outcome: one owner says whether a room is a building, for the layout and the plots alike, and the hall inside is drawn as a stone hall, not a cave. Needs a bake from the room facts on.
