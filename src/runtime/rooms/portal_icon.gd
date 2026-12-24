@@ -12,7 +12,6 @@ const TOWER_SHARE: float = 0.86
 const TOWER_WIDEST: float = 7.0
 const TOWER_SLENDER: float = 1.2
 const DOOR_HEIGHT: float = 3.2
-const HOUSE_WALLS: float = 4.15
 const DARK_ROOF := Color(0.24, 0.22, 0.26)
 const HUT_WOOD := Color(0.62, 0.52, 0.40)
 const THATCH := Color(0.70, 0.60, 0.42)
@@ -497,15 +496,15 @@ func build_tower(across: float, deep: float, levels: int, dark: bool, inside: bo
 func build_house(across: float, deep: float, look: Dictionary) -> void:
 	var width: float = across * 0.8
 	var depth: float = deep * 0.8
-	var walls := ShapeLibrary.make_box(Vector3(width, HOUSE_WALLS, depth))
+	var walls := ShapeLibrary.make_box(Vector3(width, WallPieces.HEIGHT, depth))
 	var tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.35)
-	add_piece(walls, Transform3D(Basis(), Vector3(0.0, HOUSE_WALLS * 0.5, 0.0)),
+	add_piece(walls, Transform3D(Basis(), Vector3(0.0, WallPieces.HEIGHT * 0.5, 0.0)),
 		Palette.shade(null, tint * Color(0.86, 0.80, 0.70), 1.0, 0.0, Palette.DETAIL_ROCK), "Walls")
 	var roof: Mesh = NatureMeshes.mesh("roof_gable")
 	if roof != null:
 		var stretch := Vector3((width + 1.6) / NatureKit.width_of("roof_gable"), 3.2 / NatureKit.height_of("roof_gable"),
 			(depth + 1.6) / NatureKit.depth_of("roof_gable"))
-		add_piece(roof, Transform3D(Basis.from_scale(stretch), Vector3(0.0, HOUSE_WALLS, 0.0)),
+		add_piece(roof, Transform3D(Basis.from_scale(stretch), Vector3(0.0, WallPieces.HEIGHT, 0.0)),
 			Palette.shade(roof.surface_get_material(0) as StandardMaterial3D, tint * MapRoof.ROOF_TINT, MapRoof.ROOF_SATURATION,
 				0.02, Palette.DETAIL_THATCH), "Roof")
 	add_door(Vector3(0.0, 0.0, -depth * 0.5 - 0.02), tint)

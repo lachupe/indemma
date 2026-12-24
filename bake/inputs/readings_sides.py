@@ -176,7 +176,7 @@ WILD_TERRAIN = ('MOUNTAINS', 'HILLS', 'TUNNEL', 'CAVERN')
 # A quoted rock or cliff row closes its side whatever the land under it (FEAT.226: the 2026-10-03 flat-land veto, rock only where
 # height.bin already stepped, is gone; the land follows the closed side: bake/land/landform_field.py).
 # Sea edges (FIX.69(a)).
-WATER_TERRAIN = ('WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER')
+WATER_TERRAIN = vocab.terrain("water_and_under")
 OPEN_WATER = {'sea', 'gulf', 'ocean', 'bay', 'lake', 'pond', 'lagoon', 'harbour', 'harbor', 'mere', 'tarn', 'cove'}
 SEA_WORDS = re.compile(r'\b(?:sea|seas|gulf|ocean|breakers|surf|bay)\b'
                        r'|\bwaves?\b.{0,30}\b(?:crash|batter|break|lap|pound|roll)'

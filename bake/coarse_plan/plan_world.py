@@ -15,12 +15,12 @@ from bake.shared import vocab
 
 
 SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
-DECK_APART = 4.15
+DECK_APART = grid.WALL_HEIGHT
 WAY_APART = 2.0
 STAND_HALF = 5.0
 PLATE_HALF = {"CITY": 7.0, "BUILDING": 7.0, "TUNNEL": 6.0, "CAVERN": 6.0}
 DROP_CLOSES = 3.0
-WET_TERRAINS = ("WATER", "RAPIDS", "UNDERWATER")
+WET_TERRAINS = vocab.terrain("water_deep_and_under")
 WORD_LISTS = {
     "forest": ("forest", "woods?", "woodland", "trees?", "thicket", "undergrowth", "canopy"),
     "marsh": ("marsh", "marshes", "marshy", "swamp", "bog", "fen", "mire", "reeds?"),

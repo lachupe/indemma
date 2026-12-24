@@ -21,8 +21,6 @@ extends RefCounted
 #
 # Asked for: "Shire needs love. We need models for their round doors and hillside houses."
 
-## Where the hill stands over the walls it covers: its edge over the wall tops (the kit's walls are
-## 4.15 tall, the arch over a door 4.4), its crown, and how far in from the edge the crown is reached.
 const EDGE_HEIGHT: float = 4.75
 const TOP_HEIGHT: float = 6.4
 const RISE: float = 4.5
@@ -34,8 +32,6 @@ const WALL_OUT: float = 0.9
 const WALL_FACE: float = 0.54
 const FACE_OUT: float = 1.9
 const FACE_TOP: float = 3.3
-## Where the fieldstone under the turf over an open side starts (eaves_mesh()): just under the tops of
-## the kit's walls, 4.15, so no gap shows between them and the grass.
 const EAVES_LOW: float = 4.05
 ## How far out the grass before the face stays at the walls' height before it slopes down to the face:
 ## over the arch of the house's own door, which stands out from its wall.

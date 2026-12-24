@@ -90,7 +90,7 @@ SLOT = 4.0
 MODULE_OVERLAP = 1.08
 from bake.shared.grid import ROOF_EAVE as EAVE  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
-from bake.shared import code_ran, gate_tower, surface_rank
+from bake.shared import code_ran, gate_tower, surface_rank, vocab
 from bake.shared.grid import city_wall_scale
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9, LOW_WALL: 7.0}
 MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
@@ -116,7 +116,7 @@ RUIN_SAID = re.compile(r"\b(?:ruin\w*|crumbl\w*|broken|collapsed|tumbled|breach\
 RUIN_DENIED = re.compile(r"\b(?:in (?:good|fine|sound) (?:condition|repair|shape)|well[- ]kept|intact|well maintained)\b", re.I)
 WATERFRONT = re.compile(r"\b(?:coves?|beach(?:es)?|piers?|quays?|docks?|wharf|wharves|jetty|jetties|harbou?rs?|landing|ferry|ferries|ship|deck|gangway)\b", re.I)
 OPENING_SAID = re.compile(r"\b(?:openings?|gaps?|breach\w*|way out|ways out|exit|exits|leads? out|open to the)\b", re.I)
-WET = tuple(pw.WET_TERRAINS) + ("SHALLOW", "WATER", "RAPIDS", "UNDERWATER")
+WET = vocab.terrain("water_and_under")
 WAY_KINDS = ("opening", "drawn", "open")
 DISTANT_WALL = re.compile(r"\b(?:city|town) walls?\b[^.]{0,48}\bin the distance\b", re.I)
 OUTSIDE_GATE = re.compile(r"\b(?:outside|before|approaching)\b[^.]*\bgates?\b", re.I)

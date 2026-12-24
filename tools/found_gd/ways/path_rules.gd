@@ -5,7 +5,6 @@ extends RefCounted
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const MOST_FREE: int = 3
-const PIVOT_BARRED: Array[String] = ["WATER", "RAPIDS", "SHALLOW", "UNDERWATER", "CITY", "INDOORS"]
 const SHEER: float = 0.6
 const GENTLE: float = 0.16
 const OPPOSITE: Dictionary = {"west": "east", "east": "west", "north": "south", "south": "north"}
@@ -407,7 +406,7 @@ static func open_room(ctx: Context, at: Vector2i, storey: int, sides: Array[int]
 	if there.size() != 1:
 		return ""
 	var id: String = str(there[0])
-	if layout.cell_of(id) != cell or layout.deathtrap(id) or layout.terrain_of(id) in PIVOT_BARRED or under_cover(ctx, id):
+	if layout.cell_of(id) != cell or layout.deathtrap(id) or Vocab.has_terrain("pivot_barred", layout.terrain_of(id)) or under_cover(ctx, id):
 		return ""
 	if is_bridge(ctx, id) or layout.covered(MapLayout.WORLD, cell) or not SpaceRead.fronts_from(layout, id).is_empty() \
 			or not layout.side_doors_of(id).is_empty():

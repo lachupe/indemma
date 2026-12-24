@@ -58,7 +58,6 @@ const DETAIL: Dictionary = {
 }
 ## The most pieces of a family in the window, whatever the rooms (the iGPU's cap).
 const MOST_PER_FAMILY: int = 1500
-const NO_COVER_TERRAINS: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
 
 var shown: bool = true
 ## A detail word of DETAIL's to use in place of the Graphics dialog's (tests); "" reads the dialog's.
@@ -106,7 +105,7 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 		if not entry is Dictionary or not (entry as Dictionary).get("ground_cover") is Dictionary:
 			continue
 		var key: String = str(id)
-		if not map.room_table.has(key) or BakedRooms.water_terrain(map, key, "FIELD") in NO_COVER_TERRAINS:
+		if not map.room_table.has(key) or Vocab.has_terrain("water_and_under", BakedRooms.water_terrain(map, key, "FIELD")):
 			continue
 		var cover: Dictionary = (entry as Dictionary)["ground_cover"]
 		var family: String = str(cover.get("family", ""))

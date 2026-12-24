@@ -59,7 +59,7 @@ from bake.side_pieces.ruined_kits import RUINED_KITS
 from bake.side_plan import side_stand as sstand
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records import split_way
-from bake.shared import code_ran, glb
+from bake.shared import code_ran, glb, grid
 
 KIT = "kit_wall"
 LINING = "kit_lining"
@@ -78,7 +78,7 @@ ROOT = "res://assets/%s.glb"
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODULES = {
     "cavekit/template-wall": (4.0, 4.05), "cavekit/template-wall-detail-a": (4.0, 4.4), "cavekit/template-detail": (2.64, 4.35),
-    "dungeonkit/template-wall": (4.0, 4.15), "dungeonkit/template-wall-detail-a": (4.0, 4.23), "dungeonkit/template-detail": (1.79, 4.23),
+    "dungeonkit/template-wall": (4.0, grid.WALL_HEIGHT), "dungeonkit/template-wall-detail-a": (4.0, 4.23), "dungeonkit/template-detail": (1.79, 4.23),
 }
 WALL, DETAIL, SPUR, HALF = "template-wall", "template-wall-detail-a", "template-detail", "template-wall-half"
 WAY_GAP = 4.0
@@ -88,8 +88,8 @@ GAP_TRIES = 4
 WAY_ACROSS = 0.9
 GAP_MOST = 0.5
 LOOK = "look/"
-LOOK_SIZE = (4.0, 4.15)
-LOOK_GATE = (4.4, 4.15)
+LOOK_SIZE = (4.0, grid.WALL_HEIGHT)
+LOOK_GATE = (4.4, grid.WALL_HEIGHT)
 SEGMENT = 4.0
 FACE_DEPTH = 0.5
 DETAIL_SHARE = 0.35

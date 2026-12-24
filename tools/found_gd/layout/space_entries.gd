@@ -56,7 +56,7 @@ static func place_side_doors(layout: MapLayout) -> void:
 			var hand: Dictionary = said.get(key, {})
 			if member.is_empty() and (hand.is_empty() or layout.frame_of(outside) == space):
 				continue
-			var from_water: bool = layout.terrain_of(outside) in SpaceSchema.WATER_GROUNDS
+			var from_water: bool = Vocab.has_terrain("open_water", layout.terrain_of(outside))
 			if plain.has("%s|%s" % [outside, crossing[1]]) and not from_water:
 				continue
 			var from: StringName = layout.frame_of(outside)
@@ -254,7 +254,7 @@ static func hand_front(direction: String, _dims: Vector2, at: Variant, size: Var
 	return out
 
 static func drawn_look(layout: MapLayout, record: Dictionary, portal: Dictionary, hand: Dictionary) -> String:
-	var from_water: bool = layout.terrain_of(str(portal["room"])) in SpaceSchema.WATER_GROUNDS
+	var from_water: bool = Vocab.has_terrain("open_water", layout.terrain_of(str(portal["room"])))
 	if str(record.get("display", "")) == "hidden" or (not hand.is_empty() and OverlaySchema.entrance_display(hand) == "plain" and not from_water):
 		return "none"
 	if str(portal["dir"]) in MapLayout.VERTICAL:

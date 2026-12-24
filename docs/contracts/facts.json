@@ -3937,14 +3937,7 @@
       "bake/shared/grid.py",
       "src/runtime/rooms/wall_pieces.gd"
      ],
-     "known": [
-      "bake/coarse_plan/plan_world.py",
-      "bake/side_pieces/side_kits.py",
-      "src/runtime/rooms/map_roof.gd",
-      "src/runtime/rooms/portal_icon.gd",
-      "src/runtime/rooms/smial.gd",
-      "src/runtime/rooms/smial_model.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 4 (the wall module's one home)"
     }
    ],
@@ -4804,23 +4797,7 @@
       "src/shared/map/way_shape.gd",
       "src/runtime/ground/drawn_ground.gd"
      ],
-     "known": [
-      "bake/side_pieces/city_ring.py",
-      "bake/coarse_plan/plan_world.py",
-      "bake/surface/cover_stage.py",
-      "bake/planes/instance_rules.py",
-      "bake/inputs/readings_sides.py",
-      "bake/rooms/room_floors.py",
-      "src/runtime/rooms/prop_land.gd",
-      "src/runtime/rooms/prop_slots.gd",
-      "src/runtime/world/place_cover.gd",
-      "src/shared/map/map_layout.gd",
-      "tools/found_gd/ways/path_rules.gd",
-      "tools/found_gd/rooms/side_water.gd",
-      "tools/found_gd/ground/water_flow.gd",
-      "tools/found_gd/edges/door_look.gd",
-      "src/shared/map/space_schema.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
     },
     {
