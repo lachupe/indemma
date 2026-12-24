@@ -10,7 +10,7 @@ Goal 13 in [the goals](goals.md). The user, 2026-12-24: "Add new track for all o
 
 - In a fight of 13 against 13, or of three sides, the player sees at a glance who is on which side, and who tanks (is being hit).
 - Everyone stands on the playable area, on a narrow bridge too, nobody inside another. Figures shrink and the camera comes closer as far as that needs.
-- The leftmost of a kind is the one MUME counts first.
+- Within a kind's area, left to right is MUME's order. Across the battle lines it is not; numbers on nameplates wait until the user has fought with the lines.
 - The client sends no command by itself in a fight.
 
 ## Order of work

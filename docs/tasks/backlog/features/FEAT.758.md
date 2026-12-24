@@ -29,7 +29,7 @@ Plan: [combat track](../../../plan/combat-track.md)
 
 - The dwarves leave and come back: they stand in the same area.
 - Torin leaves and comes back: he stands where MUME now counts him.
-- The leftmost of a kind is the one `hit 1.kind` hits.
+- Among those of a kind standing in their area, left to right is MUME's order.
 
 ## Validation
 
@@ -41,7 +41,7 @@ Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set
 - Players are grouped by their own name today, so players have no race area; whether MUME's text gives an enemy player's race is to be checked.
 - Unverified live: that a newcomer is counted last (RoomChars.ARRIVALS_FIRST).
 - Fighters stand in lines (FEAT.756); the areas hold for everyone else.
-- Open, asked of the user 2026-12-24: a kind split between front and back line breaks one left-to-right order; proposed, MUME's number on the nameplate.
+- A kind split between front and back line breaks one left-to-right order. The user, 2026-12-24: "This is true. We might add some 1. 2. where required next to the name, but keep it as is until i actually will fight a bit". So no numbers on nameplates now; the user decides after fighting with the lines.
 
 ## Handoff / resume
 
