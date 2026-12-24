@@ -5,11 +5,15 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 request_id: "79fcc15fe831818972d9b2548692f6ed"
 requested_at: "2026-12-01T21:59:00Z"
-implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Mapedits", "Tickets Verification", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "in-progress"
+branch: "mapedit/refix-j-1224"
+worktree: "mume3d-refix-j"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "mapedit/refix-j-1224", "started": "2026-12-24T16:06:01Z"}
 ---
 
 # MAPEDIT.1342 — a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?
