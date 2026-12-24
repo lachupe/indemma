@@ -159,3 +159,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b28/MAPEDIT.690/5245-side-east.png
 - <storage>/verify-queue/deepseek-1224/b28/MAPEDIT.690/5245-overview.png
 - <storage>/verify-queue/deepseek-1224/b28/MAPEDIT.690/5245-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: south of 5245 is a row of separate head-high boulders on flat ground with slits between them, no drop or cut face (5245-side-south). The eastern room the user named was not pictured: picture it with the fix.
