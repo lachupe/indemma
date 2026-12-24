@@ -41,8 +41,8 @@ Fact and owner: no new fact; the look is data/house_kit/materials.json `course_h
 ## Handoff / resume
 
 Updated: 2026-12-24, 21:00 CET
-Commit: feat/thatch-roofs-767-1224 @ 16aba2d31b
+Commit: feat/thatch-roofs-767-1224 @ 8af4df4f59
 Implemented: exact integer hash; laid courses for the materials thatch and thatch_comb.
 Validation: a flat preview only; trial pictures are queued.
-Next action: judge the pictures, then the smoke, the cost and the review.
+Next action: docs/plan/bree-finish.md, "The roofs".
 Blockers / unverified: 11009 only after tonight's bake.
