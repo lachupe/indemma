@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request 2026-12-24
+
+The user, 2026-12-24, on 'Land painter (world_terrain_bake): 82,241 instructions, 43 s. It paints the outdoor ground pictures while you play, so every player has to compile it.': "ow, hell. Throw your best agents at it! How may it be so big? You know what to do, you know what we need." Goal: one small shader per picture pass, patterns read from prepared pictures (as PERF.214), no visible loss. Covers PERF.193's outdoor cobbled roads.
