@@ -15,8 +15,8 @@ deep_check: "visual capture of reported room after bake"
 landed: "94919b793685 2026-12-20"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "remaining": "whether it reads as a fortress is the user's call", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "94919b793685 2026-12-20", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "shots"
-stage_note: "Missing to close: the rest of the work: whether it reads as a fortress is the user's call; the picture check (the request stores a camera)"
+asked_user: "2026-12-24 94919b793685 76c4e92d5bcdbf84 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1467 — East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How 
