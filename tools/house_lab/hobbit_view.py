@@ -27,7 +27,7 @@ VIEWS = (
     "cottage-near:11.0,2.4,12.6,1.5,6.0,%d,0" % MORNING,
     "above:-30,26,3,0.5,-3,%d,17" % EVENING,
     "far:-58,4,0,2.5,-6,%d,2" % EVENING,
-    "old-models:-6,34,-6,2.6,50,%d,0.3" % MORNING,
+    "old-models:-6,23,-6,2.6,50,%d,0.3" % MORNING,
     "levels-middle@2:-4,5.5,-6,3.2,-11,%d,0.5" % EVENING,
     "levels-far@3:-4,5.5,-6,3.2,-11,%d,0.5" % EVENING,
 )
