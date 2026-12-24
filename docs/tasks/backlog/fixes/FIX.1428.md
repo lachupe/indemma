@@ -10,12 +10,13 @@ verification: {"measurement": "model_doors.py --check exits 0 on the current sto
 topic_plan: "self"
 fast_check: "tests/test_door_fit.py"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1428-model-doors-rows-1224"
-worktree: "mume3d-bf-1428"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1428", "branch": "fix/1428-model-doors-rows-1224", "started": "2026-12-24T11:42:37Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1428"]
 review: {"reviewer": "fresh reviewer of the joint branch", "day": "2026-12-24", "sha": "fae5ed46e419", "verdict": "land", "check": ["test_door_fit.py"], "source": "storage/topics/bugfixing-1223/review-joint.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1428"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
+worktree: "mume3d-bf-1428"
+stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets. Gate on this tip (gate-joint-e.log): 16 of 16 smokes passed; red only test_door_fit (Bree's gate, House kit) and test_gate_lists (red on main too). After the bake: storage/topics/bugfixing-1223/joint-bake-branch.md."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1428", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:31:30Z"}
 ---
 
 # FIX.1428 — data/model_doors.json lacks rows for installed models: model_doors.py --check fails
