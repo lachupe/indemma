@@ -61,3 +61,7 @@ Commit: 811deac37f on fix/verify-night-and-checks-1224.
 - check: test_verify_tickets.py
 - source: its hand-back report in session 320ea2a0, 2026-12-24
 - recorded_by: 320ea2a0-1d90-43ea-a16d-311497934b40
+
+## Review note 2026-12-24 (not blocking, outside this ticket's acceptance)
+
+A dated check older than the ticket's landing is still quoted as current: FIX.903's '## State 2026-12-17' predates its landing of 12-20. It is the only such ticket at shots. Read FIX.903's verdict with that in mind.
