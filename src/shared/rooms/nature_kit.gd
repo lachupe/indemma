@@ -625,6 +625,9 @@ static func radius_of(piece: String, light: bool = GraphicsWords.light()) -> flo
 static func base_of(piece: String, light: bool = GraphicsWords.light()) -> float:
 	return float(entry_of(piece, light).get("base", 0.0))
 
+static func drawn_height(piece: String, light: bool = GraphicsWords.light()) -> float:
+	return float(entry_of(piece, light).get("drawn", 0.0))
+
 static func scale_for(piece: String, height: float, light: bool = GraphicsWords.light()) -> float:
 	var native: float = height_of(piece, light)
 	return height / native if native > 0.0 else 1.0

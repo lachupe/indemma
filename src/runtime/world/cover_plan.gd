@@ -613,8 +613,26 @@ static func plan_accents(src: Source, c: Vector2i, share: float, dial: Dictionar
 		var step: float = (sqrt(100.0 / density) if density > 0.0 else 2.0) * CoverCodecs.LAND_DETAIL_SCALE
 		var area: PiecePlacer.Area = PiecePlacer.area_of(box, func(p: Vector2) -> float: return mask_at(src, p, kind), MASK_KEEP)
 		var piece: String = pieces[0]
-		add_poses(out, piece, PiecePlacer.place(area, clear, row_of(piece, step, share, dial), accent_amount(src, c, s), kind),
-			Color(1, 1, 1))
+		var poses: Array = PiecePlacer.place(area, clear, row_of(piece, step, share, dial), accent_amount(src, c, s), kind)
+		add_poses(out, piece, bunched(poses, PiecePlacer.kind_row(piece).get("bunch", {}) as Dictionary, area, clear), Color(1, 1, 1))
+
+static func bunched(poses: Array, bunch: Dictionary, area: PiecePlacer.Area, clear: Array) -> Array:
+	if bunch.is_empty():
+		return poses
+	var least: int = bunch["least"]
+	var most: int = bunch["most"]
+	var apart: float = bunch["apart"]
+	var out: Array = []
+	for pose: Array in poses:
+		out.append(pose)
+		var at: Vector2 = pose[0]
+		var more: int = mini(least + int(hash_at(at, 31) * float(most - least + 1)), most) - 1
+		var turn: float = hash_at(at, 32) * TAU
+		for n: int in range(more):
+			var p: Vector2 = at + Vector2.from_angle(turn + TAU * float(n) / float(more)) * apart
+			if area.holds(p, PiecePlacer.h(p, 33)) and PiecePlacer.clear_allows(clear, p, float(pose[2])):
+				out.append([p, hash_at(p, 34) * TAU, pose[2], pose[3], pose[4], pose[5]])
+	return out
 
 class Ground:
 	extends RefCounted

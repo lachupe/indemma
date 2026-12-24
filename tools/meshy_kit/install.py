@@ -484,8 +484,10 @@ def main():
             if r.returncode != 0 or not os.path.exists(os.path.join(ROOT, out)):
                 sys.exit(f'Blender failed on item {n}:\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}')
         w, h, d = bounds(os.path.join(ROOT, out))
+        before = reg['pieces'].get(piece, {})
         reg['pieces'][piece] = {'path': f'res://{out}', 'width': max(w, d), 'depth': min(w, d), 'height': h,
                                 'centre': True, 'kit': cat['kit'], 'item': n, 'what': item['what']}
+        reg['pieces'][piece].update({key: before[key] for key in ('drawn', 'plant') if key in before})
         if 'footprint_of' in item:
             # A second model of a piece already installed (a lighter set of a kit's trees): it takes that piece's
             # measured footprint, so whatever plants either by its width and height plants both alike. Refused when

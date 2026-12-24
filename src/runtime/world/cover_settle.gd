@@ -418,7 +418,11 @@ static func look_facts(spec: Dictionary) -> Dictionary:
 	var sink := PackedFloat32Array()
 	for name: String in models:
 		var own: bool = name.begins_with("lcplants_") or name.begins_with("desolation_models_")
-		per.append(float(spec.get("size", 1.0)) / middle if own else NatureKit.scale_for(name, 1.0))
+		var drawn: float = NatureKit.drawn_height(name)
+		if drawn > 0.0:
+			per.append(NatureKit.scale_for(name, drawn) / middle)
+		else:
+			per.append(float(spec.get("size", 1.0)) / middle if own else NatureKit.scale_for(name, 1.0))
 		sink.append(float(NatureKit.entry_of(name).get("sink", 0.0)) + NatureKit.base_of(name))
 	var clump: String = spec.get("clump", "")
 	return {"models": models, "per": per, "sink": sink, "clump": clump if CoverPlan.CLUMPS.has(clump) else "",

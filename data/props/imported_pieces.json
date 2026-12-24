@@ -12810,7 +12810,88 @@
 			"centre": true,
 			"kit": "tevy-shrubs",
 			"item": 4,
+			"drawn": 0.45,
 			"what": "flowering heather clump about 40 cm tall with dark green shoots and purple flower spikes"
+		},
+		"tevy_nettle_clump": {
+			"path": "res://assets/props/tevy-plants/Tevy_Nettle_Clump.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Nettle_Clump_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Nettle_Clump_LOD2.glb"
+			],
+			"width": 1.101,
+			"depth": 0.9608,
+			"height": 2.0,
+			"centre": true,
+			"plant": true,
+			"drawn": 1.0,
+			"kit": "tevy-plants",
+			"item": 2,
+			"what": "a clump of stinging nettles, upright stems with toothed leaves"
+		},
+		"tevy_wildflower_patch": {
+			"path": "res://assets/props/tevy-plants/Tevy_Wildflower_Patch.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD2.glb"
+			],
+			"width": 2.0,
+			"depth": 1.9228,
+			"height": 0.8997,
+			"centre": true,
+			"plant": true,
+			"drawn": 0.5,
+			"kit": "tevy-plants",
+			"item": 3,
+			"what": "a meadow patch of grass with daisies, buttercups and clover"
+		},
+		"tevy_clover_patch": {
+			"path": "res://assets/props/tevy-plants/Tevy_Clover_Patch.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Clover_Patch_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Clover_Patch_LOD2.glb"
+			],
+			"width": 2.0,
+			"depth": 1.7895,
+			"height": 0.6688,
+			"centre": true,
+			"plant": true,
+			"drawn": 0.2,
+			"kit": "tevy-plants",
+			"item": 4,
+			"what": "a low patch of white clover"
+		},
+		"tevy_cattail_clump_sparse": {
+			"path": "res://assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD2.glb"
+			],
+			"width": 1.5183,
+			"depth": 1.4865,
+			"height": 2.0,
+			"centre": true,
+			"plant": true,
+			"drawn": 1.6,
+			"kit": "tevy-plants",
+			"item": 5,
+			"what": "an open clump of cattails with brown seed heads"
+		},
+		"tevy_sedge_tuft": {
+			"path": "res://assets/props/tevy-plants/Tevy_Sedge_Tuft.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD2.glb"
+			],
+			"width": 2.0,
+			"depth": 1.9773,
+			"height": 1.3656,
+			"centre": true,
+			"plant": true,
+			"drawn": 0.6,
+			"kit": "tevy-plants",
+			"item": 6,
+			"what": "a tuft of swamp sedge"
 		},
 		"tevy_water_lily_pads": {
 			"path": "res://assets/props/tevy-plants/Tevy_Water_Lily_Pads.glb",

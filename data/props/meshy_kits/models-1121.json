@@ -36,32 +36,6 @@
 			],
 			"why": "bracken, thistles and dock (PERF.35)"
 		},
-		"flowers": {
-			"mode": "add",
-			"pieces": [
-				{
-					"index": 0,
-					"items": [
-						6,
-						7
-					]
-				},
-				{
-					"index": 1,
-					"items": [
-						6
-					]
-				},
-				{
-					"index": 2,
-					"items": [
-						6,
-						7
-					]
-				}
-			],
-			"why": "the wildflower and clover patches (PERF.35)"
-		},
 		"mushrooms": {
 			"mode": "add",
 			"pieces": [
@@ -206,7 +180,7 @@
 		},
 		"6": {
 			"target": [
-				"flowers"
+				{"none": "replaced by the Tevy patch (FEAT.113)"}
 			],
 			"name": "Wildflowers_Meadow_Patch",
 			"piece": "wildflowers",
@@ -217,7 +191,7 @@
 		},
 		"7": {
 			"target": [
-				"flowers"
+				{"none": "replaced by the Tevy patch (FEAT.113)"}
 			],
 			"name": "Clover_Patch",
 			"piece": "clover",

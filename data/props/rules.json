@@ -8,9 +8,9 @@
 			"log_small": "m1121_log_fallen",
 			"mushrooms_tan": "m1121_mushrooms",
 			"mushrooms_red": "m1121_mushrooms",
-			"flower_yellow": "m1121_wildflowers",
-			"flower_red": "m1121_wildflowers",
-			"flower_purple": "m1121_wildflowers",
+			"flower_yellow": "tevy_wildflower_patch",
+			"flower_red": "tevy_wildflower_patch",
+			"flower_purple": "tevy_wildflower_patch",
 			"bush_flowering": "tevy_bilberry_bush",
 			"reed": "lcplants_reed_clump_c",
 			"grass": "m1121_tussock",
@@ -85,8 +85,6 @@
 			"m1121_thicket_dense": "m1121l_thicket",
 			"m1121_thicket_open": "m1121l_thicket",
 			"m1121_leaf_crown": "m1121l_leaf_crown",
-			"m1121_wildflowers": "m1121l_flower_patch",
-			"m1121_clover": "m1121l_flower_patch",
 			"m1121_stump_cut": "m1121l_stump",
 			"m1121_stump_splintered": "m1121l_stump",
 			"m1121_log_fallen": "m1121l_log",
@@ -3402,8 +3400,8 @@
 						"flower_yellow",
 						"towers_primrose_yellow",
 						"towers_primrose_yellow_small",
-						"m1121_wildflowers",
-						"m1121_clover"
+						"tevy_wildflower_patch",
+						"tevy_clover_patch"
 					],
 					"widest": 0.8
 				},
@@ -3415,7 +3413,7 @@
 					"any": [
 						"flower_purple",
 						"towers_primrose_purple",
-						"m1121_wildflowers"
+						"tevy_wildflower_patch"
 					],
 					"widest": 0.8
 				},
@@ -3427,8 +3425,8 @@
 					"any": [
 						"flower_red",
 						"towers_primrose_red",
-						"m1121_wildflowers",
-						"m1121_clover"
+						"tevy_wildflower_patch",
+						"tevy_clover_patch"
 					],
 					"widest": 0.8
 				}
@@ -3651,14 +3649,12 @@
 					"dz": -0.35
 				},
 				{
-					"piece": "reed",
-					"width": 0.8,
+					"piece": "tevy_cattail_clump_sparse",
 					"dx": 0.8,
 					"dz": 0.4
 				},
 				{
-					"piece": "reed",
-					"width": 0.7,
+					"piece": "tevy_sedge_tuft",
 					"dx": -0.6,
 					"dz": 0.7
 				}
@@ -5042,9 +5038,9 @@
 			"footprint": 0.9,
 			"max": 2,
 			"pieces": [
-				{"piece": "reed", "width": 0.9},
-				{"piece": "reed", "width": 0.7, "dx": 0.5, "dz": 0.3},
-				{"piece": "reed", "width": 0.8, "dx": -0.45, "dz": 0.35},
+				{"piece": "tevy_cattail_clump_sparse"},
+				{"piece": "tevy_cattail_clump_sparse", "dx": 0.5, "dz": 0.3},
+				{"piece": "tevy_sedge_tuft", "dx": -0.45, "dz": 0.35},
 				{"procedural": "cattails", "dz": -0.35}
 			]
 		},
@@ -5659,14 +5655,12 @@
 					"built": "pool"
 				},
 				{
-					"piece": "reed",
-					"width": 0.8,
+					"piece": "tevy_cattail_clump_sparse",
 					"dx": 1.05,
 					"dz": 0.45
 				},
 				{
-					"piece": "reed",
-					"width": 0.7,
+					"piece": "tevy_sedge_tuft",
 					"dx": -0.95,
 					"dz": 0.6
 				},

@@ -65,6 +65,24 @@ class Rows(unittest.TestCase):
                 row = json.load(file)["pieces"]["t_oak"]
         self.assertEqual((row["lod"], row["height"]), (levels, 5.0))
 
+    def test_a_piece_registered_again_keeps_the_height_it_is_drawn_at(self):
+        item = {"name": "Reed", "piece": "reed", "what": "a reed", "target": [{"none": "a test"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            pieces, rules, kit = (os.path.join(tmp, name) for name in ("pieces.json", "rules.json", "kit.json"))
+            for path, value in ((pieces, {"pieces": {"t_reed": {"drawn": 1.5, "plant": True}}}), (rules, {"kinds": {}}),
+                                (kit, {"kit": "t", "piece_prefix": "t_", "dest": "pack", "items": {"1": item}, "assign": {}})):
+                with open(path, "w", encoding="utf-8") as file:
+                    json.dump(value, file)
+            with mock.patch.multiple(install, ROOT=tmp, PIECES_FILE=pieces, RULES_FILE=rules, assign_kinds=mock.DEFAULT,
+                                     bounds=lambda _path: (3.0, 5.0, 2.0), triangles=lambda _path: 100), \
+                    mock.patch.object(install.bridge_walk, "bridge_pieces", return_value=()), \
+                    mock.patch("sys.argv", ["install.py", kit, "--no-blender", "--no-import"]), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                install.main()
+            with open(pieces, encoding="utf-8") as file:
+                row = json.load(file)["pieces"]["t_reed"]
+        self.assertEqual((row["drawn"], row["plant"], row["height"]), (1.5, True, 5.0))
+
 
 KINDS = {"ruins": {}, "table": {}}
 
