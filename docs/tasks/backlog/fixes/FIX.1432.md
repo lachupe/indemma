@@ -6,8 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "On Mobile with Enhanced glow, at the smallest window and render scale 0.5, the game and both dev probes log no glow mip, unused-attachment or null-pipeline line"}
 topic_plan: "docs/plan/shader-track.md"
+fast_check: "Rule test in tests/subviewport_jobs_smoke.gd against the engine's mip rule"
+deep_check: "One Mobile start on the test machine at the smallest window and scale 0.5, plus both dev probes on Mobile"
 ---
 
 # FIX.1432 — Mobile with Enhanced glow: a game window whose 3D size is under 256 px on its long side reads past the glow buffer's last mip every frame
