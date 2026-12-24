@@ -7,6 +7,7 @@ const CURB_WIDTH: float = 0.28
 const CURB_HEIGHT: float = 0.18
 const HALF := Grid.SIZE * 0.5
 const DROP_LENGTH := 0.85
+const SLAB_REACH := 0.8
 const RUN_MIN := SIDEWALK_WIDTH + CURB_WIDTH * 0.5 + DROP_LENGTH
 
 static func _triangle(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, out: Vector3) -> void:
@@ -90,13 +91,33 @@ static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: boo
 	var curb := Vector3.UP * (CURB_HEIGHT if raised else 0.0)
 	return PackedVector3Array([at, at + slab, lip + slab, lip + curb, toe + curb, toe])
 
-static func strip(walk: SurfaceTool, curb: SurfaceTool, a: PackedVector3Array, b: PackedVector3Array, tone: float = 1.0) -> void:
+static func slab_line(ground: MapRoomView, edge_points: PackedVector3Array, steps: int) -> PackedVector3Array:
+	var from := edge_points[1]
+	var to := edge_points[2]
+	var over_from := from.y - DrawnGround.in_room(ground, from)
+	var over_to := to.y - DrawnGround.in_room(ground, to)
+	var line := PackedVector3Array()
+	for step: int in range(steps + 1):
+		var part := float(step) / steps
+		var at := from.lerp(to, part)
+		at.y = DrawnGround.in_room(ground, at) + lerpf(over_from, over_to, part)
+		line.append(at)
+	return line
+
+static func strip(walk: SurfaceTool, curb: SurfaceTool, a: PackedVector3Array, b: PackedVector3Array, tone: float = 1.0, ground: MapRoomView = null) -> void:
 	walk.set_color(Color(tone, tone, tone, 1))
 	curb.set_color(Color(tone, tone, tone, 1))
 	var across := a[5] - a[0] + b[5] - b[0]
 	across.y = 0.0
 	_quad(walk, a[0], b[0], b[1], a[1], -across)
-	_quad(walk, a[1], b[1], b[2], a[2], Vector3.UP)
+	if ground == null:
+		_quad(walk, a[1], b[1], b[2], a[2], Vector3.UP)
+	else:
+		var steps := maxi(1, ceili(maxf(a[1].distance_to(a[2]), b[1].distance_to(b[2])) / SLAB_REACH))
+		var near := slab_line(ground, a, steps)
+		var far := slab_line(ground, b, steps)
+		for step: int in range(steps):
+			_quad(walk, near[step], far[step], far[step + 1], near[step + 1], Vector3.UP)
 	_quad(curb, a[2], b[2], b[3], a[3], -across)
 	_quad(curb, a[3], b[3], b[4], a[4], Vector3.UP)
 	_quad(curb, a[4], b[4], b[5], a[5], across)
@@ -112,6 +133,7 @@ static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, st
 		blocks += blocks % 2
 	var previous := section(view, start, start_dir, true)
 	var loose := paving_of(view) in ["earth", "sand"]
+	var ground: MapRoomView = view if lane_bend(view.catalogue_of(), view.id) != Vector2.ZERO else null
 	var seed := (view.id + str(start)).hash()
 	for i: int in range(blocks):
 		var tone := 0.81 + 0.19 * float(hash(seed + i) & 255) / 255.0
@@ -119,17 +141,17 @@ static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, st
 		var cut := float(i + 1) / blocks
 		var stop := cut if last or loose else cut - 0.023 / length
 		var edge := section(view, start.lerp(finish, stop), start_dir.lerp(end_dir, stop), true)
-		strip(walk, curb, previous, edge, 1.0 if loose else tone)
+		strip(walk, curb, previous, edge, 1.0 if loose else tone, ground)
 		if loose:
 			previous = edge
 		elif not last:
 			var joint := section(view, start.lerp(finish, cut), start_dir.lerp(end_dir, cut), true)
 			for index: int in range(1, 5):
 				joint[index].y -= 0.014
-			strip(walk, curb, edge, joint, 0.48)
+			strip(walk, curb, edge, joint, 0.48, ground)
 			var next := cut + 0.023 / length
 			previous = section(view, start.lerp(finish, next), start_dir.lerp(end_dir, next), true)
-			strip(walk, curb, joint, previous, 0.65)
+			strip(walk, curb, joint, previous, 0.65, ground)
 
 
 static func front_runs(face: Dictionary, tangent: Vector3, long: float = 1.0) -> Array[Vector2]:

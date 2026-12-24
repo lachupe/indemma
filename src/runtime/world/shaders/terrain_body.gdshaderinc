@@ -1670,8 +1670,8 @@ vec2 street_line(float along, float extent) {
 	float end = along < 0.0 ? street_widths.x : street_widths.z;
 	float reach = max(extent - end * 0.5, extent * 0.5);
 	float t = clamp(abs(along) / reach, 0.0, 1.0);
-	float slope = offset * 6.0 * t * (1.0 - t) / reach;
-	return vec2(road_line_bend(offset, extent, end, abs(along)), sqrt(1.0 + slope * slope));
+	float lean = offset * 6.0 * t * (1.0 - t) / reach;
+	return vec2(road_line_bend(offset, extent, end, abs(along)), sqrt(1.0 + lean * lean));
 }
 float kerb_foot(int side, float along, vec2 extent) {
 	float foot = body_pick4(wall_feet, side);
