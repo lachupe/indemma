@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The path runs through the middle of the opening from both sides"}
+topic_plan: "self"
+fast_check: "room_materials_smoke"
+deep_check: "room_materials_smoke and side_draw_smoke on the baked world"
 ---
 
 # FIX.1659 — Fornost alley (rooms 3894/3918): the doorway opening misses the path, which runs beside it
