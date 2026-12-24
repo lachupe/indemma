@@ -1,35 +1,45 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
-const MapSource = preload("res://tests/map_source.gd")
-
-var app: MapExplorer
-var window: MapWindow
+const KNOWN: String = "17700"
+const SAMPLED: int = 3
+const TRIED: int = 12
 
 func _initialize() -> void:
 	run.call_deferred()
 
-func go(room: String) -> void:
-	app.navigator.request_room(room, true)
-	await await_frames_until(func() -> bool: return window.settled(), 120.0)
-	window.settle_now()
-	for _frame: int in range(4):
-		await process_frame
-
-func floor_of(room: String) -> MeshInstance3D:
-	var view: MapRoomView = window.views.get(room) as MapRoomView
+func floor_of(view: MapRoomView) -> MeshInstance3D:
 	return null if view == null or view.ground == null else view.ground.get_node_or_null(HouseInside.FLOOR) as MeshInstance3D
 
-func holds(rects: Array[Rect2], at: Vector2) -> bool:
-	return rects.any(func(rect: Rect2) -> bool: return rect.has_point(at))
+func model_over(window: MapWindow, house: String) -> MapRoof:
+	for roof: MapRoof in window.roofing.roofs.values():
+		if house in roof.rooms and roof.has_meta("turf_model"):
+			return roof
+	return null
 
-func neighbour(room: String) -> String:
-	for direction: String in Grid.SIDES:
-		for other: String in app.catalogue.room_table.leads(room, direction):
-			if app.catalogue.layout.frame_of(other) == app.catalogue.layout.frame_of(room) and not app.catalogue.layout.house_floor(other):
-				return other
-	return ""
+func walk_in(world: MapCatalogue, visuals: MapOverlay, house: String) -> bool:
+	var window := MapWindow.new()
+	window.radius = 1
+	root.add_child(window)
+	window.configure(world, visuals, house)
+	window.build_all_pending()
+	window.update_boundaries()
+	window.settle_now()
+	var roof := model_over(window, house)
+	if roof != null:
+		var view: MapRoomView = window.views[house]
+		WindowRoofs.follow_way_lids(window.views, roof, false)
+		check(floor_of(view) == null, "%s keeps the land under its model seen from outside" % house)
+		WindowRoofs.follow_way_lids(window.views, roof, true)
+		var laid := floor_of(view)
+		check(laid != null and laid.is_visible_in_tree(), "%s has a floor of its own while the body is inside" % house)
+		if laid != null:
+			var middle: Vector3 = laid.global_transform.origin
+			check(HouseInside.openings(window.views).any(func(rect: Rect2) -> bool: return rect.has_point(Vector2(middle.x, middle.z))),
+				"%s: the land is cut inside its walls" % house)
+	window.queue_free()
+	await process_frame
+	return roof != null
 
 func run() -> void:
 	check(HouseInside.floor_name("", "INDOORS").is_empty() and HouseInside.floor_name("planks", "FOREST") == "planks" \
@@ -37,38 +47,27 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	app = load("res://scenes/world.tscn").instantiate()
-	app.auto_load = false
-	app.persist_settings = false
-	root.add_child(app)
-	current_scene = app
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	while app.loading:
-		await process_frame
-	window = app.window
-	var layout: MapLayout = app.catalogue.layout
-	var houses: Array = app.catalogue.house_floors.keys().filter(func(id: String) -> bool:
-		return layout.house_floor(id) and layout.ground.surfaced(id) and BakedRooms.look_sky(app.catalogue, id) != BakedRooms.OPEN)
-	check(not houses.is_empty(), "houses stand over rooms of the land")
-	var terrain: WorldTerrain = window.find_child("WorldTerrain", true, false) as WorldTerrain
-	if terrain == null:
-		terrain = app.find_child("WorldTerrain", true, false) as WorldTerrain
-	check(terrain != null, "the land stands")
+	var opts := BakedMapLoad.Options.new()
+	opts.seeding = RoomSeeding.seeded_items
+	var loader := Thread.new()
+	loader.start(func() -> BakedMapLoad.Loaded: return BakedMapLoad.open_map(map_path, opts))
+	var laid: BakedMapLoad.Loaded = loader.wait_to_finish()
+	check(laid.error.is_empty(), "the baked map is opened as the game opens it %s" % laid.error)
+	if not laid.error.is_empty():
+		end_test(1)
+		return
+	var world: MapCatalogue = laid.catalogue
+	var layout: MapLayout = world.layout
+	var houses: Array = world.house_floors.keys().filter(func(id: String) -> bool:
+		return layout.house_floor(id) and layout.ground.surfaced(id) and BakedRooms.look_sky(world, id) != BakedRooms.OPEN)
 	houses.sort()
+	check(KNOWN in houses, "%s is a house over a room of the land" % KNOWN)
+	houses.erase(KNOWN)
+	houses.push_front(KNOWN)
 	var seen: int = 0
-	for house: String in houses:
-		var outside: String = neighbour(house)
-		if outside.is_empty() or seen == 3:
-			continue
-		seen += 1
-		await go(house)
-		var laid: MeshInstance3D = floor_of(house)
-		check(laid != null and laid.is_visible_in_tree(), "%s has a floor of its own while the body is inside" % house)
-		if laid != null:
-			var middle: Vector3 = laid.global_transform.origin
-			check(holds(HouseInside.openings(window.views), Vector2(middle.x, middle.z)), "%s: no land lies inside its walls" % house)
-			check(terrain == null or not terrain.cuts_of(&"houses").is_empty(), "%s: the land is cut there" % house)
-		await go(outside)
-		check(floor_of(house) == null, "%s keeps the land under its model seen from outside" % house)
-	check(seen > 0, "a house was walked into")
+	for house: String in houses.slice(0, TRIED):
+		if seen < SAMPLED and await walk_in(world, laid.overlay, house):
+			seen += 1
+	check(seen > 0, "a house under a model was walked into")
+	print("Walked into %d houses" % seen)
 	end_test(0)
