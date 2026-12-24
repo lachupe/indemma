@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dwarf-12",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "dwarf woman",
+    "scout"
+   ],
+   "picture": "inventory-1223/dwarf-scout-female-2-tripo",
+   "shows": "dwarf woman with beard and top bun in brown leather",
+   "source": "tripo-studio/player-bodies/pb18",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

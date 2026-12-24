@@ -100,10 +100,39 @@
  "family": "mob",
  "id": "mob:orkish-chieftain",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Dunland_Chieftain_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "dunland chieftain"
+   ],
+   "picture": "inventory-1223/dunland-chieftain-tripo",
+   "shows": "green-grey orc with black hair, leather and mail armour, no helmet",
+   "source": "tripo-studio/dunland-chieftain/orc1",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc warrior",
+    "dunland chieftain"
+   ],
+   "picture": "inventory-1223/orc-warrior-male-p2",
+   "shows": "green-grey orc with black hair, leather and mail armour with tusks, no helmet",
+   "source": "tripo/orc-warrior-male-p2",
+   "take_of": "tripo-studio/dunland-chieftain/orc1",
+   "verdict": "candidate",
+   "why": "folder file is named Orc_Warrior_Male_Tripo.glb but is the model installed as Dunland_Chieftain; same model as tripo-studio/dunland-chieftain/orc1"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "orkish chieftain"

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:iron-gate",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/mannish/gate-leaf-iron.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "iron gate",
+    "barred gate",
+    "gate leaf"
+   ],
+   "shows": "black iron gate leaf, bars above and a solid plate below",
+   "source": "meshy/kit-bree/iron-gate-leaf",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

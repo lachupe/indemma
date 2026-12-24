@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:orc-hut",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Orc_Log_House.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc hut",
+    "orc log house",
+    "hut"
+   ],
+   "shows": "a long crude orc hut of unpeeled logs under a lumpy roof of hide and straw, an iron-bound door, crossed axes daubed beside it",
+   "source": "meshy/buildings-1123/007-orc-log-building.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

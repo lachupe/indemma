@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:stump",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "stump",
+    "tree stump"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-ancient-remnants",
+   "shows": "hollow broken tree stump on wide roots",
+   "source": "meshy/shortlist-2026-10-07/ancient-remnants",
+   "verdict": "candidate",
+   "why": "raw download"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

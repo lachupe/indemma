@@ -107,7 +107,23 @@
  "family": "mob",
  "id": "mob:young-troll",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Young_Stonehide_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "troll",
+    "young troll",
+    "troll child"
+   ],
+   "picture": "things/mob/young-troll-model",
+   "shows": "young grey troll, smooth skin, loincloth",
+   "source": "tripo-studio/orcs-trolls-1/young-troll",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "orcs-trolls-1",
@@ -118,7 +134,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "young troll"

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:rabbit",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Rabbit_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "rabbit",
+    "hare"
+   ],
+   "picture": "creatures/night/rabbit",
+   "shows": "brown rabbit sitting",
+   "source": "meshy/creatures-night/rabbit",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-arch-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "stone arch",
+    "archway"
+   ],
+   "picture": "inventory-1223/way-plain-stone-arch-b",
+   "shows": "plain stone arch in a block wall, second take",
+   "source": "meshy/way-plain-stone-arch-b",
+   "take_of": "meshy/way-plain-stone-arch",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

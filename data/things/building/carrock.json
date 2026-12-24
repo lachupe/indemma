@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:carrock",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "carrock",
+    "crag",
+    "great rock"
+   ],
+   "picture": "inventory-1223/places-1-carrock",
+   "shows": "the Carrock: great grey crag with a few pines",
+   "source": "meshy/places-1/carrock.glb",
+   "verdict": "candidate",
+   "why": "made, not installed: 27 x 28 m across at the approved 24 m, on a one-cell bed of 16 m"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

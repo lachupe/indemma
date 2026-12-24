@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:beorning-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Beorning_Warrior_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "beorning",
+    "man",
+    "warrior",
+    "bearded man",
+    "player body"
+   ],
+   "picture": "inventory-1223/beorning-warrior-male-tripo",
+   "shows": "big bearded Beorning man, black hair and beard, dark sleeveless fur-edged coat",
+   "source": "tripo-studio/player-bodies/pb38",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -51,7 +51,15 @@
     "pack": "meshy-amonsul-batch-2026-11-07"
    },
    "job": "amon-sul-cairn-burnt",
+   "judged_by": "render",
    "md5": "142633eab6441939b1bc497512fa8987",
+   "names": [
+    "burnt cairn",
+    "cairn",
+    "beacon"
+   ],
+   "shows": "heap of grey stones blackened by fire on a scorched earth patch, the burnt cairn of Weathertop",
+   "source": "meshy/amon-sul-cairn-burnt",
    "verdict": "accepted",
    "when": "2026-11-07",
    "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"

@@ -128,10 +128,27 @@
  "family": "mob",
  "id": "mob:bandit-bodyguard",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Watchful_Guard_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bodyguard",
+    "guard",
+    "man",
+    "watchman"
+   ],
+   "picture": "inventory-1223/watchful-guard-tripo",
+   "shows": "muscular crop-haired man in sleeveless brown leather jerkin with lantern",
+   "source": "tripo-studio/tc1222g/finished/G03-watchful-guard.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "bandit bodyguard"

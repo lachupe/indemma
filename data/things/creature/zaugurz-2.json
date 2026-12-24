@@ -1,0 +1,45 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:zaugurz-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "zaugurz",
+    "orc",
+    "warrior"
+   ],
+   "picture": "inventory-1223/zaugurz-warrior-male-2-tripo",
+   "shows": "pale grey orc with long grey hair and fur-trimmed leathers",
+   "source": "tripo-studio/player-bodies/pb31",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "zaugurz",
+    "orc",
+    "warrior"
+   ],
+   "picture": "inventory-1223/zaugurz-warrior-male-tripo",
+   "shows": "pale grey orc with long grey hair and fur-trimmed leathers",
+   "source": "tripo-studio/player-bodies/pb31",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

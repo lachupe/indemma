@@ -157,14 +157,16 @@ func check_wet_ground() -> void:
 	await settle_scene()
 	for id: String in ["2396", "2398"]:
 		var view: MapRoomView = app.window.views.get(id, null)
-		var surface: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") if view != null else null
-		check(surface != null, "%s has a ground" % id)
-		if surface == null:
+		check(view != null and view.floor_laid, "%s has a ground" % id)
+		if view == null or not view.floor_laid:
 			continue
-		var material := surface.material_override as ShaderMaterial
-		var sides: Vector4 = material.get_shader_parameter("land_sides")
+		var sides: Vector4 = view.floor_inputs.get("land_sides", Vector4.ZERO)
 		check(sides.x > 0.5, "%s gives way to the land on its west side along the wandering line: %s" % [id, str(sides)])
-		var points: PackedVector3Array = surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var floor_mesh: ArrayMesh = floor_mesh_of_view(view, app.catalogue, app.overlay)
+		check(floor_mesh != null, "%s's floor mesh is found for the copy check" % id)
+		if floor_mesh == null:
+			continue
+		var points: PackedVector3Array = floor_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var copied: bool = false
 		for point: Vector3 in points:
 			copied = copied or point.is_equal_approx(points[0] - Vector3(0.0, 0.32, 0.0))
@@ -482,7 +484,7 @@ func check_river_banks() -> void:
 		var sheet: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") if view != null else null
 		if FrameLandFile.land_under_deck(layout, id):
 			under_deck.append(id)
-			if sheet != null:
+			if sheet != null or (view != null and view.floor_laid):
 				sheet_kept.append(id)
 	check(not standing.is_empty(), "The map has bridges over water: %d" % standing.size())
 	check(sheet_kept.is_empty(), "and a bridge over owned land lays no floor under its deck: %s" % [sheet_kept])
@@ -659,14 +661,10 @@ func check_courses() -> void:
 		app.navigator.confirm_room("5375", true)
 		await settle_scene()
 		var river: MapRoomView = app.window.views.get("5375", null)
-		var surface: MeshInstance3D = river.get_node_or_null("Ground/TerrainSurface") if river != null else null
-		var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
-		check(material != null and (material.get_shader_parameter("course") as Vector4).is_equal_approx(spots["5375"]),
+		check(river != null and river.floor_laid and (river.floor_inputs.get("course", Vector4.ZERO) as Vector4).is_equal_approx(spots["5375"]),
 			"Under the Nen-i-Sul Bridge its floor is told its course")
 		var ford: MapRoomView = app.window.views.get("5002", null)
-		var floor: MeshInstance3D = ford.get_node_or_null("Ground/TerrainSurface") if ford != null else null
-		var lit: ShaderMaterial = floor.material_override as ShaderMaterial if floor != null else null
-		check(lit != null and (lit.get_shader_parameter("bank_lit") == true) == not ford.ground_facts.has_relief(),
+		check(ford != null and ford.floor_laid and (ford.floor_inputs.get("bank_lit") == true) == not ford.ground_facts.has_relief(),
 			"The ford south of it is lit as the land across comes down to it, where its floor is level")
 	print("courses: %d of %d rooms of open water, %.0f ms to tell them all" % [courses, ids.size(), took])
 

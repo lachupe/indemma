@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:old-man",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Townsfolk_Old_Man_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "old man",
+    "elder",
+    "townsman"
+   ],
+   "picture": "inventory-1223/townsfolk-old-man-male-meshy",
+   "shows": "old bald man with white beard, long grey coat, green scarf",
+   "source": "meshy/bree-figures-townsfolk-old-man-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}
