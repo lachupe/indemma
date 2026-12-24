@@ -13,23 +13,20 @@ worker_size: "small"
 # FIX.1652 — 3852 Small Pond under the Cliff (Fornost) draws no pond: its floor is dry paving with a puddle under the stream
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the room's own words, 3852: "This pond lies just below the base of the cliff ... gently plunges down into the pond." Found under FIX.1614.
+Outcome: 3852 shows a small pond at the cliff's foot under the stream; the ways through the room stay dry ground.
+Depends on: FIX.1614 (the cliff, the stream and its hole).
+Constraints: the cells, the stream, its hole and the climb of FIX.1614 stay.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 3852 shows a pond with an irregular bank on its west side, under the stream.
+- The ways to 3851, 3861 and the stable 119734 stay dry.
+- Every other room the rule changes is listed first.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A unit test of pool_shape() for a town room named a pond; pictures of 3852 after the bake.
 
 ## Decisions and evidence
 
