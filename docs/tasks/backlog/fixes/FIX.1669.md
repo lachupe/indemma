@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-24
+
+Rest of FIX.1608 after the bake nb1233. The map has no door at 37392 north and 37927 north, yet a slab stands in half the opening. Pictures a37392-side-north.png, a37927-side-north.png, a9204-side-east.png in storage/topics/feat-633/review-43/claude-1221/after-bake-1224/. Not made by FIX.1608.
