@@ -280,7 +280,22 @@ func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 				var view: MapRoomView = window.views.get(id) as MapRoomView
 				var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
 				out.append(PiecePlacer.clear_of(area, room[1]))
+				var floor_rect: Rect2 = roofed_floor(catalogue, id)
+				if floor_rect.has_area():
+					out.append(PiecePlacer.clear_of(roof_area(floor_rect), room[1]))
 	return out
+
+func roofed_floor(catalogue: MapCatalogue, id: String) -> Rect2:
+	if catalogue == null or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
+		return Rect2()
+	var size: Vector2 = catalogue.layout.dims_of(id) * Grid.SIZE
+	return Rect2(-size * 0.5, size)
+
+static func roof_area(floor_rect: Rect2) -> ActiveArea:
+	var area := ActiveArea.new()
+	area.reach = 0.0
+	area.swings.append(floor_rect)
+	return area
 
 static func missing_area(catalogue: MapCatalogue, id: String, swings: bool) -> ActiveArea:
 	var area: ActiveArea = RoomArea.plain()

@@ -28,6 +28,7 @@ REAL_FILES = (
     "tools/lib/detach.sh",
     "tools/package_status.py",
     "tools/gate_results.py",
+    "tools/gate_retest.py",
     "tools/changelog_add.py",
     "tools/changelog_roll.py",
     "tools/merge_allowlist.py",

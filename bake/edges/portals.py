@@ -50,7 +50,7 @@ def no_lone_arch(portal, told, doorway=None):
     if arch:
         portal["entrance_model"] = portal["entrance_piece"] = ""
     if portal["piece"] == "gate" and bare and portal.get("by") != "hand" and not portal.get("model") and not in_wall_course(doorway):
-        portal["piece"], portal["look"], portal["told"] = portal_look.PIECE_SIDE, "none", told
+        portal["piece"], portal["told"] = portal_look.PIECE_SIDE, told
 
 
 def gate_sentences(text):
