@@ -81,11 +81,17 @@ class RoofWalkTest(unittest.TestCase):
     def test_a_one_way_arriving_from_a_roof_is_closed_wall_at_street_level(self):
         roofs = split_way.walked_roofs()
         self.assertEqual(roofs, {row["room"] for row in self.walks.values()})
-        way = {"a": "11541", "dir_a": "south", "b": "11581", "dir_b": "north", "key": "11541:south|11581:north", "kind": "open", "one_way": True,
-               "exit_a": False, "exit_b": True, "doorway": {"piece": "gate"}, "kit_a": {"kit": "numenorean"}, "kit_b": {"kit": "numenorean"}}
+        gate = {"arch": "wallkits/numenorean/gate", "drawn": "wallkits/numenorean/gate", "family": "worked", "file": "wallkits/numenorean/gate", "kit": "numenorean",
+                "of": "gate", "opening": {"depth": 1.1, "height": 2.6, "shape": "square", "width": 1.1}, "piece": "gate"}
+        way = {"a": "11541", "b": "11581", "class_pair": "city>city/level", "dir_a": "south", "dir_b": "north", "key": "11541:south|11581:north", "kind": "open",
+               "kind_by": "exit with nothing on the line", "one_way": True, "one_way_kind": "climb-one-side", "exit_a": False, "exit_b": True, "high_face": "b",
+               "passage": "level", "way_kind": "open", "doorway": gate, "climb_doorway": gate, "doorway_prop": {"kind": "gate", "state": "whole"},
+               "arch": {"kind": "gate"}, "kit_a": {"kit": "numenorean", "built": True}, "kit_b": {"kit": "numenorean", "built": False}}
         table = {"frames": {"space:tharbad": {"rooms": {"11541": [0.0, 0.0, 1.0, 1.0, 0], "11581": [0.0, 1.0, 1.0, 1.0, 2]}}}, "edges": [way]}
         faces = {e["a"]: e for e in side_portals.split({"rooms": {}}, table, [way], set())}
-        self.assertEqual((faces["11541"]["kind"], "doorway" in faces["11541"]), ("closed", False))
+        self.assertEqual(faces["11541"]["kind"], "closed")
+        for field in ("doorway", "climb_doorway", "doorway_prop", "arch", "door", "portal", "one_way"):
+            self.assertNotIn(field, faces["11541"], field)
         self.assertEqual((faces["11581"]["kind"], "doorway" in faces["11581"]), ("open", True))
         down = dict(way, exit_a=True, exit_b=False)
         self.assertFalse(split_way.from_walked_roof(down, "a"))

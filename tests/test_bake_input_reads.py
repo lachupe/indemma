@@ -220,5 +220,25 @@ class BakeInputReads(unittest.TestCase):
                     loose.append("%s in %s.%s, not through %s" % (rel, name[0], name[1], " or ".join(sorted(n for _m, n in chosen[rel]))))
         self.assertEqual(loose, [], "a part-summed file read past the part its key holds")
 
+
+class StepsDeclareWhatTheySplit(unittest.TestCase):
+    def test_every_step_that_lays_the_sides_declares_the_walked_roofs(self):
+        from bake import recipe
+        from bake.room_rules.side_records import split_way
+        laying = []
+        for tag, row in recipe.RELEASE_STEPS.items():
+            if not row.entry or row.entry == "bake.tools.verify":
+                continue
+            if any(path.endswith("side_pieces/side_portals.py") for path in manifest.code_files(row.entry, stop=manifest.STOP)):
+                laying.append(tag)
+        self.assertEqual(sorted(laying), ["5", "7", "7s"])
+        for tag in laying:
+            self.assertIn(split_way.ROOF_WALKS, recipe.RELEASE_STEPS[tag].data, tag)
+
+    def test_the_walked_roofs_are_keyed_from_the_stage_that_first_reads_them(self):
+        from bake.room_rules.side_records import split_way
+        self.assertEqual(bake_inputs.INPUTS[split_way.ROOF_WALKS], "fine_field")
+
+
 if __name__ == "__main__":
     unittest.main()

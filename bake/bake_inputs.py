@@ -84,7 +84,7 @@ INPUTS = {
     "data/house_kit/house_types.json": "planes",
     "data/house_kit/plain_houses.json": "planes",
     "data/house_kit/plot_houses.json": "planes",
-    "data/house_kit/roof_walks.json": "planes",
+    "data/house_kit/roof_walks.json": "fine_field",
     "data/house_kit/street_widths.json": "planes",
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",

@@ -116,7 +116,7 @@ def one_face(e, k, doors=None, landing=False):
     if isinstance(p, dict) and p.get("face") in ("a", "b"):
         out["portal"] = dict(p, face="a" if p["face"] == k else ACROSS)
     if landing and not e.get("exit_" + k) and e.get("exit_" + o):
-        for field in ("portal", "doorway", "door", "discovery", "passage", "way_kind", "one_way", "one_way_kind", "high_face", "narrows", "kit_across"):
+        for field in ("portal", "doorway", "door", "discovery", "passage", "way_kind", "one_way", "one_way_kind", "high_face", "narrows", "kit_across", "climb_doorway", "doorway_prop", "arch"):
             out.pop(field, None)
         classes = str(e.get("class_pair", "")).split("/")[0].split(">")
         out.update(kind="closed", kind_by="no exit", class_pair="%s>/none" % (classes[0 if k == "a" else -1]))
