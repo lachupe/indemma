@@ -65,3 +65,7 @@ The user, 2026-12-24, asked whether to build the Precarious Stair (37489) as a s
 ## Sample 2026-12-24
 
 Precarious Stair 37489: sample model on feat/moria-broken-stair-1224 @ 1b7f9a319e, nothing placed. Notes storage/topics/feat-633/review-43/claude-1221/moria-stair-1224.md, sheet moria-stair-1224/sheet-today-sample.png. Trial branch tmp/moria-stair-shots-1224 never lands. Waits for the user's look.
+
+## The user's answer, 24 December: build the broken stair
+
+Asked whether to build the broken stair 37489 into the game: > yes, thought very curious, how it will work in the game with fights and patrols of mobs :)
