@@ -49,3 +49,7 @@ Capture rooms: 37417, 37565, 34325, 37442, 37894, 37896, 104258, 104262, 21792, 
 
 Example pictures: `storage/topics/bugfixing-1223/for-house-kit/`. How it is made: `deck_job.gd`, `mesh_carve.gd`, `bridge_half.gd`.
 All bridges with a dry side way: `python3 storage/topics/bugfixing-1223/bridges.py`.
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
