@@ -69,3 +69,7 @@ ADVICE2.md on FIX.1349; also land_lay lays a footprint at the coarse height. Wak
 - check: test_bake_spaces.py
 - source: <storage>/topics/bugfixing-1223/review-1457.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+For the bake after nb1233, in the joint Bugfixing bake branch: fix/1457-one-ground-room-1224 @ f1efd0d7b0a64ae7bf84ade7d1fe45abbeb26ce6, review LAND. No space of today's map has two such portals, so no room changes. land_lay's coarse footprint height is by design (review, point 6).
