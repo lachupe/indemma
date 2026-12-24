@@ -159,3 +159,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked by the verification session on main 8cbc59f499. Right now: a log building stands east of the room, where "no building" was reported. Still wrong: it is a small cabin whose longer side runs north-south. The words ask for a long rectangular building stretching to the east: turn it and lengthen it.
+
+## Note 2026-12-24
+
+Refix on mapedit/refix-e-1224 @ c159384002. User: "the building to the east is long, rectangular, stretches to the east". Cause: the rule picked a cabin wider than deep, and a front model is only scaled uniformly. Change: Barn.glb (timber under thatch, door in the gable), box 8 across by 14 deep, centred, beyond the east line of 14881; nothing north, south or west; exits unchanged. Unchecked: Godot, tests, gate, bake, screenshots, the place_by_hand Godot probe; which end of the GLB faces 14881. Picture: from 14881 looking east, a narrow gable with double doors, the long roof running away east.
