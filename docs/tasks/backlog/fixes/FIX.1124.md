@@ -6,11 +6,12 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bug fix tickets"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1124-first-start-dirs-1224"
 worktree: "mume3d-bf-1124"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1124", "branch": "fix/1124-first-start-dirs-1224", "started": "2026-12-24T11:41:58Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1124"]
+review: {"reviewer": "fresh reviewer first start", "day": "2026-12-24", "sha": "f4dc39ee0da3", "verdict": "land", "check": ["config_include_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1124.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1124 — First start logs 'Couldn't open directory' for user://config/system and user://config/templates
@@ -53,3 +54,13 @@ Likely gone: 91001b94b6 (2026-12-14, two days after this was filed) makes `files
 ## Note 2026-12-22
 
 Fixed on main by 91001b94b6 (2026-12-14). Evidence: files_under() in src/runtime/hud/config_tree.gd:51 is the only reader of a user folder and returns before listing when dir_exists_absolute() is false; the other listing reads SYSTEM, a shipped folder. 66 game test logs of 2026-12-22 hold no 'Couldn't open directory' line. Not done: a start of the installed release on an empty user folder. Proposed: close as fixed; the next release check on a fresh install (launcher check) covers the rest.
+
+## Independent review 2026-12-24 · f4dc39ee0da3 · fresh reviewer first start
+
+- reviewer: fresh reviewer first start
+- day: 2026-12-24
+- sha: f4dc39ee0da3
+- verdict: land
+- check: config_include_smoke
+- source: <storage>/topics/bugfixing-1223/review-1124.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
