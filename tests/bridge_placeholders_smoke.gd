@@ -138,7 +138,7 @@ const MADE_UP_DECKS: Array[Array] = [
 	["a way west back into the room itself", {"west_room": "1"}, [2]],
 	["no known way west", {"west_room": ""}, [2]],
 	["a road that arches", {"arch": 2.0}, []],
-	["a stone model fitted as an arch", {"catalogued": {"model": "br1219_stone_arch", "kind": "stone_arch", "role": "span"}}, []],
+	["a stone model fitted as an arch", {"catalogued": {"model": "br1219_stone_arch", "kind": "stone_arch", "role": "span"}}, [0, 2]],
 	["a model with its own landings", {"catalogued": {"built_model": "mud_boardwalk"}}, []],
 	["a model of a level trunk", {"catalogued": {"model": "br1219_fallen_trunk"}}, [0, 2]],
 	["a landing stage", {"deck_facts": {"waterfront_deck": {"kind": "pier", "deck": "planks"}}}, []],

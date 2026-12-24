@@ -159,6 +159,12 @@ func _forget_source() -> void:
 	_source = null
 	_source_asked = false
 
+func forget_meshes() -> void:
+	clear_all()
+	_meshes.clear()
+	_looks.clear()
+	_focus = Vector2(INF, INF)
+
 func clear_all() -> void:
 	_jobs.bump(PLANS)
 	_asked.clear()
@@ -585,11 +591,11 @@ func model_mesh(name: String) -> Mesh:
 
 static func toned(name: String, mesh: Mesh) -> Mesh:
 	var own_look: bool = name.begins_with("lcplants_") or name.begins_with("urgent_") or name.begins_with("desolation_models_")
-	var colours: Array = [Color.WHITE, 1.0] if own_look else Palette.for_room({})
 	var copy: Mesh = GpuReadback.copy(mesh)
 	for surface: int in range(copy.get_surface_count()):
 		var own := mesh.surface_get_material(surface) as StandardMaterial3D
 		if own != null:
+			var colours: Array = Palette.own_look(own) if own_look else Palette.for_room({})
 			copy.surface_set_material(surface, Palette.shade(own, colours[0], float(colours[1])))
 	return copy
 

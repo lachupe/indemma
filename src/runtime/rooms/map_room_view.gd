@@ -292,6 +292,7 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	build_lamp()
 	if not miniature:
 		build_mouth_lights()
+	DeckJob.plan(self, catalogue, overlay)
 	FrameBudget.end(&"room.tail")
 	if phases != null: phases.lap(RoomPhases.TAIL)
 
@@ -307,6 +308,8 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			RoomGroundFrame.ground_node(self).add_child(arrow)
 		if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
 			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
+		elif anchors.has("exit:" + direction):
+			RoomExits.build_way_out_label(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
 	build_way_fills()
 	RoomWindows.build(self, catalogue)
 	PathClimbs.build(self, catalogue)
@@ -749,7 +752,7 @@ func kit_material(mesh: Mesh) -> ShaderMaterial:
 	return kit_surface_material(mesh, 0)
 
 func kit_surface_material(mesh: Mesh, surface: int) -> ShaderMaterial:
-	return RoomTone.kit_surface(mesh, surface, kit_tint, kit_saturation)
+	return RoomTone.kit_surface(mesh, surface, kit_tint, kit_saturation, region)
 
 func wall_rock(family: String) -> Color:
 	var wall: Mesh = CaveKit.mesh("wall", family, wall_kit)

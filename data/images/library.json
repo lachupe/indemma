@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1860,
+ "count": 1862,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -27411,6 +27411,42 @@
    "kept_at": [
     "storage/meshy/places2-wolfs-gate-b/image.png"
    ]
+  },
+  {
+   "id": "player-bodies-1224/hobbit-warrior-male-2-tripo",
+   "file": "hobbit-warrior-male-2-tripo.jpg",
+   "sha256": "b324be59b48fda26487f9243bc6967bab7b40ae9ea478863b638d4dcba79aaf9",
+   "made": "2026-12-24",
+   "provider": "indemma",
+   "model": "",
+   "how": "render",
+   "prompt": "",
+   "settings": {
+    "of": "tripo-studio/player-bodies/pb20"
+   },
+   "from": [],
+   "subject": "smiling young hobbit man with short curly auburn hair, blue-grey eyes and rosy cheeks, green cloak, leather shoulder pieces, waistcoat, rolled brown breeches, barefoot",
+   "verdict": "",
+   "notes": [],
+   "used_by": []
+  },
+  {
+   "id": "player-bodies-1224/man-mage-female-tripo",
+   "file": "man-mage-female-tripo.jpg",
+   "sha256": "cc66c6541ca75eabf80a1aef56ec2d0ac8b6f828515864638a96f21a63b9a945",
+   "made": "2026-12-24",
+   "provider": "indemma",
+   "model": "",
+   "how": "render",
+   "prompt": "",
+   "settings": {
+    "of": "tripo-studio/player-bodies/pb04"
+   },
+   "from": [],
+   "subject": "stern middle-aged woman with dark hair tied up in a bun, grey eyes, grey-blue layered robe with a brooch and shawl, wrapped forearms, boots",
+   "verdict": "",
+   "notes": [],
+   "used_by": []
   },
   {
    "id": "players/tpose-history/pb01-man-thief-male-02-v1",
