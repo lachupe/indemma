@@ -22,8 +22,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A knowledge change during the faces task leaves no face drawn from the old knowledge.
+- Closing the map waits for the faces task or drops it safely; no task runs on freed data.
 
 ## Validation
 

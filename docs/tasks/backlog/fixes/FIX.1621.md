@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: Seen from the house 110627, the pasture 110430 outside shows what it shows from within.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 110627 looking south, 110430 shows its grass, fence, trees and cliffs.
 
 ## Validation
 

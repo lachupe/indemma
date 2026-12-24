@@ -14,7 +14,7 @@ fast_check: "ground_model_smoke: incremental discoveries equal the fresh build"
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: A building found while walking in Discovery has its ground at once.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,8 +22,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In Discovery, walking into a newly found building puts its footprint on the land at once.
+- ground_model_smoke: incremental discoveries equal the fresh build.
 
 ## Validation
 

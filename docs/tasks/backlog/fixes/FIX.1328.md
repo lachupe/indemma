@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: A plain run of tools/readings_ground.py writes the shipped file, and the cause of the four lost rooms is known.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A plain regeneration equals data/overlays/readings_ground.json byte for byte.
+- The four rooms mm:105442, mm:116037, mume:15287054, mume:4772178 keep or lose their ground cover for a reason in their words.
 
 ## Validation
 

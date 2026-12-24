@@ -14,7 +14,7 @@ fast_check: "room_ladder_smoke"
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: The room keeps its rebuild when _stale stands for a second reason and its changed side is no longer wanted.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,8 +22,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A room marked stale for its side and for a second reason is still built again after the side is no longer wanted.
+- A room marked for its side alone is still not built again once the side is not wanted.
 
 ## Validation
 

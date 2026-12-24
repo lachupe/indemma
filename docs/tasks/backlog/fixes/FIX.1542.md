@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: The game quits cleanly with CompileWait markers queued or a SmallTown plan unfinished.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Quitting with CompileWait markers queued ends without a hang.
+- Quitting with a small town plan unfinished ends without a hang.
+- No wait on the main thread while the game runs.
 
 ## Validation
 

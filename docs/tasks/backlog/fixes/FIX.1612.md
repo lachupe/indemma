@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: The test does not depend on the file clock, and it is known whether a real bake can keep an old key after a same-size edit in one tick.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The CodeKey test passes with a coarse file clock and still fails when the key misses a change.
+- The findings say whether a real bake can keep an old key this way.
 
 ## Validation
 
