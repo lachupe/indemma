@@ -178,3 +178,7 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Branch mapedit/refix-c-1224 @0bc5fe5862. Gate door: the gatehouse's oak leaves, iron and lintel were buried inside the 1.1 m wall; they now stand proud of the outer face as a great plank gate with iron bands and a boarded arch, and the plank wicket sits flush in it. Towers and arch unchanged. NOT DONE: the road south of the forecourt. The space:tharbad view has no room south of 11602 and 11602's south exit carries no road (11603's north exit does: paved, 3.8); drawing one needs new ground-road work and a render to seat it. Unchecked: nothing run or rendered, including tests/way_object_smoke.gd; wicket swing through the wall with it open. A picture (11602-player) must show the arch filled by the oak gate, the same silhouette; the road complaint will still show.
+
+## Note 2026-12-24
+
+2026-12-24, mapedit/1507-road-1224 @ 4aac8f0a53 (on mapedit/refix-c-1224): the frame land now carries the road of the room beyond from 11602's south side to the land's edge (InstanceSurround.way_roads(), palette_opaque.gdshaderinc FRAME_SOIL way_road()). General rule: applies to all 36 way outs whose far room has a road, Fornost's (3985 east, dirt) among them; gate silhouette untouched. UNRUN: Godot, script/shader compile, tests, gate, bake, screenshots (held by the user). Compatibility renderer shows no road. To check: south from 11602, flagstone road off the cobbled forecourt; Fornost and other way outs for dirt/trail strips.
