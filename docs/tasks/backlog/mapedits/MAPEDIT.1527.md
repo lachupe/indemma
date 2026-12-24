@@ -77,3 +77,7 @@ The user, 2026-12-24: "I like the idea of raising that ground. Please try to slo
 ## 8045 shortened
 
 The user, 2026-12-24, asked whether 8045 goes from six cells to four: "Shorten". The fields, 8029, the falls path and the lane's east end move two cells west; 7987, 8030 and 8029 then touch; no instance.
+
+## The ledge below the house, 2026-12-24
+
+The user, asked whether to build the twelve ledge rooms (104152 to 111189, 111190, 113410) below the Graceful Terrace 104122: "Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes." The Ranger's Quarters 8040 and the General Store 7992 get smaller for it. The map has no exit between the garden 111189 and the pier 7989: no way is drawn there.
