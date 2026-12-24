@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "After the bake wall, doorway, posts and gable of 101335 and 1695 read as one stone, without a slot"}
+topic_plan: "self"
+fast_check: "tests/test_rivendell_parts.py, tests/wall_kits_smoke.gd, tests/structure_dial_smoke.gd"
+deep_check: "tests/town_sides_smoke.gd, tests/elven_lids_map_smoke.gd, tests/side_draw_smoke.gd"
 ---
 
 # FEAT.748 — Rivendell's houses wear one look: doorways, corners, leaves, pillars and pavilion roofs match the new walls and slates
