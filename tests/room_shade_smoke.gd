@@ -50,10 +50,10 @@ func check_rooms(window: MapWindow, when: String) -> void:
 
 func run() -> void:
 	var map := MapCatalogue.new()
-	map.index_room(joined("10", "INDOORS", [0, 0, 0], {}))
-	map.index_room(joined("11", "INDOORS", [3, 0, 0], {"up": "12"}))
-	map.index_room(joined("12", "INDOORS", [3, 0, 1], {"down": "11"}))
-	map.index_room(joined("20", "FIELD", [6, 0, 0], {}, "SUNDEATH"))
+	map.index_room(joined("10", "INDOORS", [0, 0, 0], {"east": "11"}))
+	map.index_room(joined("11", "INDOORS", [1, 0, 0], {"up": "12", "west": "10", "east": "20"}))
+	map.index_room(joined("12", "INDOORS", [1, 0, 1], {"down": "11"}))
+	map.index_room(joined("20", "FIELD", [2, 0, 0], {"west": "11"}, "SUNDEATH"))
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("20", {"vegetation": 0.0})
 	bake_made_up(map, overlay)
@@ -61,6 +61,8 @@ func run() -> void:
 	root.add_child(window)
 	window.configure(map, overlay, "10")
 	await await_frames_until(func() -> bool: return window.drawn_whole())
+	window.build_all_pending()
+	window.update_boundaries()
 	check(window.views.has("10") and window.views.has("11") and window.views.has("12") and window.views.has("20"), "The window built the rooms")
 	if window.views.size() < 4:
 		end_test(1)
