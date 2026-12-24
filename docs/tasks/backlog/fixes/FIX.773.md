@@ -6,11 +6,12 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "Mapedits"
-implementers: ["924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "Mapedits"]
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "Mapedits"]
 stage: "in-progress"
-branch: "claude/me-773-dike-da18d0"
-worktree: "me-773-dike-da18d0"
-assignment: {"session": "924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-773-dike-da18d0", "branch": "claude/me-773-dike-da18d0", "started": "2026-12-23T22:34:57Z"}
+branch: "mapedit/after-housekit-1224"
+worktree: "mume3d-take-ticket"
+stage_note: "Branch joined 2026-12-24 into mapedit/after-housekit-1224; redone on main after House kit lands"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/after-housekit-1224", "started": "2026-12-24T09:54:38Z"}
 ---
 
 # FIX.773 — Gem dike invisible: one drawn hedge-and-dike body for gem rings and room sides
