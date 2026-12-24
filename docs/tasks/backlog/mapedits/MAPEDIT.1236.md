@@ -111,3 +111,7 @@ passed to House kit on the user's word of 2026-12-24
 ## Look ready, 2026-12-24
 
 Branch feat/walkway-causeway-1236-1224 @ 7a2711742f; sheet storage/topics/feat-633/review-43/claude-1221/causeway-1236/sheet.png; waits for the user's look. bridge_placeholders_smoke to be rerun; review to look at its junction exemption. Needs a bake. Walls: FIX.1676.
+
+## The user's answer, 24 December: land
+
+Asked about dwarven stone for the causeway in 118667, 118668 and 118675: > land The faults seen on the same sheet are FIX.1676.
