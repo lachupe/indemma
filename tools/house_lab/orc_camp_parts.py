@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import math
 import os
+from itertools import pairwise
 
 import numpy as np
 
@@ -363,7 +364,7 @@ def door_leaf(name):
     made.dirt = foot_dirt(0.3, 0.02, 0.4)
     rng, half, top = made.rng, 1.375, 3.4
     cuts = np.linspace(-half, half, 9)
-    for a, b in zip(cuts[:-1], cuts[1:], strict=True):
+    for a, b in pairwise(cuts):
         op.hewn(made, ((a + b) / 2, 0.0, 0.0), ((a + b) / 2, top, 0.0), EAST, OUT, (b - a) / 2 - 0.004, 0.06, shade(op.browned(rng), 0.75), TURNED, 3, 0.015, 0.0)
     for y in (0.5, 1.75, 2.95):
         for way in (1, -1):
