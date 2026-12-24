@@ -10,11 +10,12 @@ verification: {"scenario": "every reader answers the hand value for a room that 
 topic_plan: "self"
 fast_check: "the layer rule test"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1569-hand-values-count-1224"
 worktree: "mume3d-bf-1569"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1569", "branch": "fix/1569-hand-values-count-1224", "started": "2026-12-24T12:12:50Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1569"]
+review: {"reviewer": "fresh reviewer hand values", "day": "2026-12-24", "sha": "694ad32b46e2", "verdict": "land", "check": ["test_room_materials.py", "test_keyed_table.py", "test_road_surfaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1569.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1569 — A hand value for a room's floor or state is lost: bake readers take it from different overlay layers
@@ -59,3 +60,13 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-23 (Mapedits)
 
 Request: MAPEDIT.1188, room 5765: "this one is desolated. a bit of wheat, but mostlz grass". The hand state 'abandoned' is applied, but cover.json for 5765 still says weeds patches, variant 0, basis neighbour. Read by a worker, not proven by a run: road_surfaces.load_materials() and the desolation reader read readings_materials.json only, and room_floors misses layout_hand.json. Wanted: one resolver in the overlay layer order for all readers, its files in the cache keys, a rule test per reader and layer. MAPEDIT.1188 names FIX.1348, which does not exist; this ticket takes its place.
+
+## Independent review 2026-12-24 · 694ad32b46e2 · fresh reviewer hand values
+
+- reviewer: fresh reviewer hand values
+- day: 2026-12-24
+- sha: 694ad32b46e2
+- verdict: land
+- check: test_room_materials.py, test_keyed_table.py, test_road_surfaces.py
+- source: <storage>/topics/bugfixing-1223/review-1569.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
