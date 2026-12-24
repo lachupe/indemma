@@ -546,8 +546,9 @@ func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSe
 		var foot: float = (site["wall_feet"] as Vector4)[side]
 		if foot <= 0.0:
 			continue
-		var flank := lane.y > 0.0 and side % 2 == int(lane.w)
 		var normal := RectIndex.side_normal(side)
+		var across: int = 2 if lane.w > 0.5 else 0
+		var flank := lane.y > 0.0 and side % 2 == int(lane.w) and not StreetDressing.keeps_width(HouseKitCrown.street_profile(view.id), across, signf(normal[across]))
 		var tangent := Vector3.RIGHT if side % 2 else Vector3.BACK
 		for run: Vector2 in paths[side]:
 			var middle := (run.x + run.y) * 0.5
