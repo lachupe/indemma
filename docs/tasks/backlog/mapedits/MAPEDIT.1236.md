@@ -96,3 +96,7 @@ The cause is not a placement on the map. FIX.747 covers it; this place is in its
 ## Session 2026-12-23
 
 Cause (proven from data): 118667 states 'A stone causeway perfectly level and smooth has been laid here', its reading gives no floor, and the room is 'built' (not cave shell), so the cave's own ground was drawn; FIX.747 does not cover this room. Changed: hand materials flagstones on 118667, 118668, 118675 (data/overlays/readings.json). Still missing: 118679 and 118680 (also 'Ancient Stone Walkway') are shell rooms and need FIX.747. Needs a bake, not seen in a picture. Branch claude/mapedit-1236-87df97 @ 0cb302a8f8. View: causeway:118667:orbit:0:0.8:20
+
+## The user's decision 2026-12-24
+
+The user, asked whether laid floors are enough or the walkway is raised: "The room must have, i guess, dwarven causeway (not sure about dwarven) with darkness chasm around it." So 118667 is a raised causeway over a dark chasm; the laid flagstones alone (on main since b0bf5cc589) do not answer it. Decided by the lead, not by the user: dwarven masonry (deep under the Misty Mountains; "laid here", "perfectly level and smooth"; the elf statue at 118665 is the only other culture in the words); the same for the two stone walkway rooms joined to it, 118668 and 118675, since a chasm round one of three joined rooms would stop at the cell line; the walls with torches the words name stay, beyond the chasm.
