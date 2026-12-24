@@ -120,3 +120,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b22/FEAT.682/18763-play-south.png
 - <storage>/verify-queue/deepseek-1224/b22/FEAT.682/18763-overview.png
 - <storage>/verify-queue/deepseek-1224/b22/FEAT.682/18763-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: crystals, beehives, nests, cocoons, rubble, corpses and the stone blocks are models. Still wrong: item 9, 18763 is still a small broken hut on a bare square (the burned farmhouse ruin waits for FEAT.683, open); item 8, 16989-play-north has a low wall of smooth rounded blocks at the tree line that reads as sandbags or stacked logs.
