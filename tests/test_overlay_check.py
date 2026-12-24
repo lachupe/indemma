@@ -1,6 +1,7 @@
 """The overlay checks (bake/layout_py/overlay_check.py, OverlaySchema.patch_error/space_error as OverlayIO.read_file asks them) on
 made-up entries: each check takes a value the game reads and refuses one it drops, and a layer with a refused entry stops the read
 with the entry's reason."""
+import json
 import os
 import sys
 import unittest
@@ -321,6 +322,15 @@ class RingCourseFault(unittest.TestCase):
         self.assertEqual([ring_course.assembly_at(courses, room, side) for side in ("north", "east", "south", "west")], ["log-gate", "", "", ""])
         self.assertEqual([ring_course.assembly_at(courses, past, side) for side in ("north", "east", "south", "west")], ["", "", "", ""])
         self.assertEqual(ring_course.assembly_at(None, room, "north"), "")
+
+
+class Shipped(unittest.TestCase):
+    def test_the_layout_step_takes_every_row_of_the_hand_layer(self):
+        path = os.path.join(ROOT, "data", "overlays", "layout_hand.json")
+        with open(path, encoding="utf-8") as handle:
+            layer = json.load(handle)
+        faults = [oc.entry_error(group, key, row, path) for group in ("rooms", "areas", "regions", "biomes") for key, row in layer.get(group, {}).items()]
+        self.assertEqual([fault for fault in faults if fault], [])
 
 
 if __name__ == "__main__":
