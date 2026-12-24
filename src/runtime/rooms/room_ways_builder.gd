@@ -680,13 +680,6 @@ class Mesher:
 				p.append(center + basis * Vector3(corner.x, y, corner.y))
 		hexa(p, stuff, shade)
 
-	func wedge(from: float, run: float, rise: float, wide: float, stuff: String) -> void:
-		var p: Array[Vector3] = []
-		for y: float in [0.0, 1.0]:
-			for corner: Vector2 in [Vector2(-1.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
-				p.append(Vector3(corner.x * wide / 2.0, y * maxf(rise * corner.y, 0.01), from + corner.y * run))
-		hexa(p, stuff)
-
 	func slab(center: Vector3, size: Vector3, stuff: String, lean: float) -> void:
 		var basis := Basis(Vector3.RIGHT, lean)
 		var half: Vector3 = size / 2.0
