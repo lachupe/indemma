@@ -267,7 +267,7 @@ class Dress:
             low, most = said["arch"]
             high = min(most, max(low, 0.8 * (b - a)))
             for hand in (-1, 1):
-                size = (b - a - 0.16, high, 0.22)
+                size = (b - a + 0.12, high, 0.22)
                 self.put(f"front/{side}-{i}{'l' if hand < 0 else 'r'}", "front_arch", side, hand * (a + b) / 2, top - 0.08 - high / 2, out + 0.02, size,
                          (b - a, 0.16, 0.14), (0.0, high / 2 - 0.08, 0.0))
 
