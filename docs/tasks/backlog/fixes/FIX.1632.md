@@ -14,7 +14,6 @@ implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 stage: "in-progress"
 branch: "fix/field-wall-model-1632-1224"
 worktree: "mume3d-roadbree"
-stage_note: "Census: 2,048 sides, 102,218 stones. Way: in the bake, as ruin_stretch() already lays models."
 assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-roadbree", "branch": "fix/field-wall-model-1632-1224", "started": "2026-12-24T09:01:07Z"}
 ---
 
