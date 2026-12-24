@@ -5,16 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"visual": "Front stair at 14417 clears 14416 footing margin cleanly"}
 topic_plan: "self"
 fast_check: "Focused front-stair footing clearance test"
 deep_check: "quick_gate --landing + bake"
-implementers: ["agy-ca702afd"]
 landed: "70f356abf1c3 2026-12-19"
-stage: "shots"
-branch: "fix/1232-front-stair-footing-margin-1219@70f356abf1c31f03b4566bfc2268d49b2064a74c"
-stage_note: "Verifier \u00b7 visual \u00b7 Front stair at 14417 clears 14416 footing margin cleanly \u00b7 capture --queue"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
+stage: "in-progress"
+branch: "fix/1232-square-floor-1224"
+worktree: "mume3d-refix-f"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1232-square-floor-1224", "started": "2026-12-24T18:00:30Z"}
 ---
 
 # FIX.1232 — Room 14417: its front stair at a frame front stands within the footing margin of 14416's core
