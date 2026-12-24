@@ -12,12 +12,12 @@ verification: {"visual": "Entering room 24 from the north shows the front of the
 topic_plan: "self"
 fast_check: "test_room_props: a hand spot is in the room's own frame before its stretch"
 deep_check: "Props bake, then room 24 seen from its north way"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 landed: "938977aa15e1 2026-12-24"
 landed_work: "fd3899faa2c9"
-review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["exact_hand_smoke"], "remaining": "bake, picture from the north way", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "938977aa15e1 2026-12-24"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["exact_hand_smoke"], "remaining": "picture from the north way", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "938977aa15e1 2026-12-24", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: bake, picture from the north way; a review of what landed (1 commit(s) with changes after the judged 663aeeb65ae9); the picture check (the request stores a camera)"
+stage_note: "Missing to close: the rest of the work: picture from the north way; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1520 — silly spot for the throne, when you enter the room you face right the back of it
@@ -150,3 +150,15 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: bake, picture from the north way
 - source: <storage>/mapedit-batch/1223/reports/review3-corrections.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: exact_hand_smoke
+- remaining: picture from the north way
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
