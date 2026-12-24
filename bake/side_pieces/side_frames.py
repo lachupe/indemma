@@ -681,7 +681,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
         from bake.inputs import earthworks_spec, hillside_spec
         from bake.side_pieces import frame_land
         works, hills = earthworks_spec.on_map(map_path, overlays_dir), hillside_spec.on_map(map_path, overlays_dir)
-        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell, base["ring_courses"], works, hills)
+        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell, base["ring_courses"], works=works, hills=hills)
         if dikes is not None:
             dikes += frame_land.dike_faults(works, lands, table, base["rooms"])
     return lay_frames(base, table, city, edges, lands, memo)

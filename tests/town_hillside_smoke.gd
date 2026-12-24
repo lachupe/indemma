@@ -13,6 +13,9 @@ class HillRoom extends Node3D:
 	var ground_facts := RoomGroundFacts.new()
 	var _catalogue: MapCatalogue = null
 
+	func _init(map: MapCatalogue) -> void:
+		_catalogue = map
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -107,6 +110,7 @@ func made_up_map() -> MapCatalogue:
 		positions[row[0]] = {"local": {"space": "town", "at": row[1], "origin": "hand"}}
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"town": {"rooms": [LOW, HIGH, "t-loft", "t-top"], "front": "1 east", "origin": "hand",
 		"display": "instance", "name": "town"}}), null, positions)
+	map.layout.ground = GroundHeight.new(map.layout)
 	return map
 
 func check_shown_storey(map: MapCatalogue) -> void:
@@ -121,8 +125,7 @@ func check_shown_storey(map: MapCatalogue) -> void:
 
 func check_walked_floor(map: MapCatalogue) -> void:
 	map.layout.grounds[HIGH] = {"f": FLOOR, "ed": slope_edge(6.0)}
-	var room := HillRoom.new()
-	room._catalogue = map
+	var room := HillRoom.new(map)
 	room.ground_facts.relief = flat_relief()
 	room.ground_facts.land_edge = slope_edge(6.0)
 	for z: float in [-7.0, 0.0, 7.0]:

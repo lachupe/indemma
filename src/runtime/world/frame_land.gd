@@ -315,7 +315,7 @@ static func join_slope(corners: PackedFloat32Array, heights: PackedFloat32Array,
 			if i != first.x and i != last.x and j != first.y and j != last.y:
 				continue
 			var share: Vector2 = ((start + Vector2(i, j) * spacing - rect.position) / rect.size).clamp(Vector2.ZERO, Vector2.ONE)
-			var y: float = level + ReliefHeight.drawn_height(drawn[0], drawn[1], (share - Vector2.ONE * 0.5) * Grid.SIZE)
+			var y: float = level + GroundHeight.room_drawn_at(drawn[0], drawn[1], (share - Vector2.ONE * 0.5) * Grid.SIZE)
 			var meets: bool = true
 			for k: int in [(j - 1) * wide + i - 1, (j - 1) * wide + i, j * wide + i - 1, j * wide + i]:
 				meets = meets and kinds[k] != ROCK and waters[k] == 0 and absf(heights[k] - y) <= minf(spacing, 2.0)
