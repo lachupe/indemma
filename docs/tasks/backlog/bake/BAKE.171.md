@@ -76,3 +76,7 @@ Blockers / unverified: the 80 seconds of BAKE.158 on the real map
 - remaining: recording is off by default (TEST_RECORD); reads by dirfd, chdir and outside links, moved links and the rerun of red Godot tests must be cured and real strace proved before it is switched on
 - source: <storage>/bake-review-1221/checks/morning/REVIEW-171-second.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Note 2026-12-24
+
+2026-12-24, the user's rule for after the bake: every test once, then fix, find negligible or postpone each failure, rerun the single tests, land; before the bake nothing changes. Built on tools/land-single-tests-1224 @ 23bc94ab90 (land.sh --retest, tools/gate_retest.py).
