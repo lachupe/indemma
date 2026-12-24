@@ -54,3 +54,7 @@ On <storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/third/gate9647
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked (status unchanged, in verification). On main and in the bake of 24 Dec; after-bake-1224/m96472-play.png shows 96472 flat. Missing: the wall's foot at 96472 north from inside, a gentle ramp (34387 west or 37883 east), an independent review. FIX.1585 is the same cure and closes with it. Stage 1a. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
