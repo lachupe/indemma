@@ -5,13 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.85"
-owner: "Mapedits"
-stage: "in-progress"
-branch: "claude/me-85-snow-1d0a4e"
-worktree: "me-85-snow-1d0a4e"
-assignment: {"session": "b640b521-18a6-4f2c-bab7-45aeef48daa3", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-85-snow-1d0a4e", "branch": "claude/me-85-snow-1d0a4e", "started": "2026-12-24T00:56:46Z"}
-implementers: ["Mapedits", "b640b521-18a6-4f2c-bab7-45aeef48daa3", "me-85-snow"]
+owner: "Mapedit workers session"
 review: {"reviewer": "snow reviewer (fresh read-only agent)", "model": "Sonnet 5.6", "day": "2026-12-24", "sha": "4ef74ad257b3", "verdict": "land", "check": ["weather_smoke"], "remaining": "Landing. The follow-up commit d4b827ea0a (guard and dead word) was not re-read. Known: greyer patch on 8670's top; seam between blizzard and mountain snow.", "source": "<storage>/mapedit-batch/1223/reports/review-85.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "b640b521-18a6-4f2c-bab7-45aeef48daa3", "me-85-snow"]
+stage: "handed-over"
+branch: "fix/me-85-snow-high-tops@d4b827ea0a"
+worktree: "mume3d-take-ticket"
+stage_note: "non-bake train; only red is the shared warm_kinds check"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "fix/me-85-snow-high-tops@d4b827ea0a", "started": "2026-12-24T02:19:52Z"}
 ---
 
 # MAPEDIT.85 — Snow on the mountains: hard straight edges, covers too much
