@@ -269,3 +269,7 @@ The map has 18 rooms named Durin's Chimney in Moria (for example 37452, 37453): 
 ## Refresh 2026-12-22
 
 The user on 2026-12-08 about the route of Moria (FEAT.153): "We will come back to this. derived layout had issues, for sure, but possibly some nice ideas too". So this waits with FEAT.153, which is parked; the "Next action" above is not to be started.
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
