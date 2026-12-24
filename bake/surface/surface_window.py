@@ -10,10 +10,10 @@ import numpy as np
 
 from bake.shared import ctx
 from bake.shared.ctx import point_cell
-from bake.shared.grid import FINE
+from bake.shared.grid import CELL_UNITS, FINE
 from bake.shared.noise import smoothstep, value_noise
 from bake.surface.surface_cuts import DOOR_LEAN, DOOR_WANDER, clearance, make_cut
-from bake.shared.surface_math import bilinear, blur, max_filter, circle_extreme, detail_of, east_units, north_units
+from bake.shared.surface_math import bilinear, blur, crest_across, max_filter, circle_extreme, detail_of, east_units, north_units
 from bake.surface.surface_plates import centre_points, plate_plane, plate_sd
 from bake.shared.surface_recipe import BLEND_WANDER, BLEND_WAVE, PLATE_CLEAR, SUMMIT_TOP, UNIT
 
@@ -365,6 +365,10 @@ def raster_areas(C, win, idx, B, modes=False):
         if a.get("lifts") and a.get("crest") is not None and a["kind"] == "strip":
             ramp = smoothstep(0.0, 1.0, np.clip(s / (a.get("crest_at") or CREST_AT), 0, 1))
             crest = a["crest"]
+            if a.get("across"):
+                i0, j0, i1, j1, _ = a["geom"]
+                side = ((gy - j0) * (i1 - i0) - (gx - i0) * (j1 - j0)) / max(math.hypot(i1 - i0, j1 - j0), 1e-9) * UNIT / CELL_UNITS
+                crest = crest_across(crest, a["across"], side)
             if a.get("prom"):
                 ground = max_filter(base, int(math.ceil(a["geom"][4] / UNIT)))
                 crest = np.maximum(crest, ground + a["prom"])

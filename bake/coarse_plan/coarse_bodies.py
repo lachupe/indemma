@@ -500,6 +500,7 @@ def plan(world, edges):
         bodies.append(body)
         if kind in LAND_BODIES:
             ridges.extend(land_records(world, kind, cid, served, behind))
+    join_crests(ridges, world["rooms"])
     masses = band_cells(world) if world["filler"] else []
     masses = merge_masses(masses, mass_cells(world, bodies, chains, segs))
     return {"bodies": bodies, "chains": rows, "coarse": coarse, "handed": handed, "ridges": ridges, "masses": masses,
@@ -634,6 +635,29 @@ def land_records(world, kind, cid, served, behind):
             rec["avoid"][rid], rec["caps"][rid] = clear_of(world, rid, rec["cells"], SKIRT if mapped else TOE_SKIRT, fronts)
         out.append(rec)
     return out
+
+
+def join_crests(ridges, rooms):
+    """A border ridge's strips share the crest where they meet: `across` {room: [crest of the strip a cell to the right of the way across, crest of the one
+    to the left]} (the strip's own crest where none stands there). The strip next door is the one beside it, or else one cell along either way (a bend)."""
+    held = {}
+    for rec in ridges:
+        if rec.get("border"):
+            for rid, crest in rec["crests"].items():
+                held[(rec["toward"], rooms[rid]["x"], rooms[rid]["y"], rooms[rid]["z"])] = crest
+    for rec in ridges:
+        if not rec.get("border"):
+            continue
+        ex, ny = round(math.cos(math.radians(rec["toward"]))), round(math.sin(math.radians(rec["toward"])))
+        rec["across"] = {}
+        for rid, own in rec["crests"].items():
+            r = rooms[rid]
+            sides = []
+            for sx, sy in ((ny, -ex), (-ny, ex)):
+                near = [held.get((rec["toward"], r["x"] + sx + ex * a, r["y"] + sy + ny * a, r["z"])) for a in (0, 1, -1)]
+                sides.append(next((c for c in near if c is not None), own))
+            rec["across"][rid] = sides
+    return ridges
 
 
 def band_cells(world):
