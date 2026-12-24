@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "A face cut into a hill has the kind of the land it is cut from"}
 topic_plan: "self"
 fast_check: "a rule test on a made-up hill with a cut plot"
 deep_check: "pictures of 119733 and two other homes after the bake"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1656-cut-face-land-kind-1224"
+worktree: "mume3d-bf-1656"
+stage_note: "Sonnet worker solves; the Bugfixing session reviews"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1656", "branch": "fix/1656-cut-face-land-kind-1224", "started": "2026-12-24T19:30:11Z"}
 ---
 
 # FIX.1656 — Clay-brown strip where a home is cut into a rock cliff (Fornost garden 119733)
