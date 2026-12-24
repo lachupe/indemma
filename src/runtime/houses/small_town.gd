@@ -690,8 +690,14 @@ func add_road(made: Form, road: Road, xs: PackedFloat32Array, zs: PackedFloat32A
 	for n: int in path.size() - 1:
 		var steps := maxi(ceili(path[n].distance_to(path[n + 1]) / ROAD_STEP), 1)
 		for step: int in steps:
-			samples.append(path[n].lerp(path[n + 1], float(step) / steps))
-	samples.append(path[path.size() - 1])
+			var spot := path[n].lerp(path[n + 1], float(step) / steps)
+			if samples.is_empty() or samples[samples.size() - 1].distance_to(spot) > 0.05:
+				samples.append(spot)
+	var last := path[path.size() - 1]
+	if samples.is_empty() or samples[samples.size() - 1].distance_to(last) > 0.05:
+		samples.append(last)
+	if samples.size() < 2:
+		return
 	var half := road.width * 0.5
 	var shares: Array[float] = [-half - WORN, -half, half, half + WORN]
 	var tones: Array[Color] = [paints[3], paints[2] if road.paved else paints[1], paints[2] if road.paved else paints[1], paints[3]]
