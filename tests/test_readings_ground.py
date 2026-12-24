@@ -68,9 +68,10 @@ class StatedGround(unittest.TestCase):
 
 
 class Dripping(unittest.TestCase):
-    def test_water_dripping_or_trickling_in_the_words_is_drips(self):
+    def test_water_from_overhead_in_the_words_is_drips(self):
         self.assertIn('trickles', rg.dripping('It is narrow. Water trickles in through narrow fissures in the roof. Torches line the walls.'))
         self.assertEqual(rg.dripping('A dry hall with a fine floor.'), '')
+        self.assertEqual(rg.dripping('Water trickles over the floor. The roof is sound.'), '')
 
 
 class Shipped(unittest.TestCase):
@@ -83,7 +84,7 @@ class Shipped(unittest.TestCase):
             for field, value in entry.items():
                 named = rg.family_in(value['kind'], *table[field])
                 if named == 'drips' and not value.get('family'):
-                    self.assertTrue(value['evidence'].endswith(rg.WITHHELD_OPEN_SKY), key)
+                    self.assertTrue(value['evidence'].endswith((rg.WITHHELD_OPEN_SKY, rg.WITHHELD_WORDS)), key)
                 else:
                     self.assertEqual(value.get('family', ''), named, key)
                 self.assertTrue(value['kind'] and value['origin'] == 'reading', key)

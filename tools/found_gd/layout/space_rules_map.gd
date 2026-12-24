@@ -60,8 +60,7 @@ var key: String = ""
 
 # --- The map, as arrays --------------------------------------------------------------------------
 
-var _rooms: Dictionary[String, Dictionary]
-var _cells: Dictionary[Vector3i, Array]
+var _rooms: RoomTable = RoomTable.new()
 ## The overlay's sections the sky rule reads, every layer merged.
 var _stated: Dictionary = {}
 ## Room index -> map id, in the map's numeric order, and back.
@@ -119,12 +118,11 @@ var _owner: PackedInt32Array = []
 
 # --- The map as arrays ---------------------------------------------------------------------------
 
-## Numbers every room in the map's numeric order and flattens its ways out and in.
 func index_map() -> void:
 	var numbers := PackedInt64Array()
 	numbers.resize(_rooms.size())
 	var at: int = 0
-	for id: String in _rooms:
+	for id: String in _rooms.ids():
 		numbers[at] = int(id)
 		at += 1
 	numbers.sort()
@@ -141,25 +139,23 @@ func index_map() -> void:
 		_ids[i] = id
 		_index[id] = i
 	for i: int in range(count):
-		var room: Dictionary = _rooms[_ids[i]]
-		var p: Array = room["map_position_enu"]
-		_x[i] = int(p[0])
-		_y[i] = int(p[1])
-		_z[i] = int(p[2])
-		var fields: Dictionary = room["fields"]
-		_terrain[i] = str(fields["terrain"][0]) if fields.has("terrain") else "FIELD"
-		_area[i] = str(fields["area"][0]).strip_edges() if fields.has("area") else ""
-		_name[i] = str(room["name"])
+		var p: Vector3i = _rooms.coordinate(_ids[i])
+		_x[i] = p.x
+		_y[i] = p.y
+		_z[i] = p.z
+		_terrain[i] = _rooms.field(_ids[i], "terrain", "FIELD")
+		_area[i] = _rooms.field(_ids[i], "area").strip_edges()
+		_name[i] = _rooms.name_of(_ids[i])
 	_out_start.resize(count + 1)
 	for i: int in range(count):
 		_out_start[i] = _out_to.size()
-		var exits: Dictionary = _rooms[_ids[i]]["exits"]
+		var exits: Dictionary = _rooms.exits(_ids[i])
 		for direction: String in exits:
 			var entry: Dictionary = exits[direction]
 			var flags: Array = entry["flags"]
 			if not flags.has("EXIT"):
 				continue
-			var outgoing: Array = entry["outgoing"]
+			var outgoing: Array[String] = _rooms.outgoing(_ids[i], direction)
 			var code: int = DIRECTIONS.find(direction)
 			if code < 0:
 				code = OTHER
@@ -189,7 +185,6 @@ func index_map() -> void:
 		var b: int = _out_to[e]
 		if absi(_x[b] - _x[a]) + absi(_y[b] - _y[a]) + absi(_z[b] - _z[a]) >= settings.space_cut:
 			_out_long[e] = 1
-	# Ways in, by the room they lead to.
 	var incoming: PackedInt32Array = []
 	incoming.resize(count + 1)
 	for e: int in range(_out_to.size()):
@@ -204,7 +199,6 @@ func index_map() -> void:
 		_in_exit[fill[j]] = e
 		fill[j] += 1
 	_sky.resize(count)
-	# A sky rule of an earlier index remembered rooms by the old numbers.
 	_sky_rule = null
 	census["rooms"] = count
 	census["exits"] = _out_to.size()
@@ -220,12 +214,10 @@ static func counted(n: int, noun: String, plural: String = "") -> String:
 	var many: String = plural if not plural.is_empty() else noun + "s"
 	return ("no " if n == 0 else str(n) + " ") + many
 
-## A room's words, as MapPresentation.room_text reads them.
 func text_of(i: int) -> String:
 	if _text.has(i):
 		return _text[i]
-	var room: Dictionary = _rooms[_ids[i]]
-	var words: String = normalize(_name[i] + " . " + str(room["fields"].get("description", [""])[0]))
+	var words: String = normalize(_name[i] + " . " + _rooms.field(_ids[i], "description"))
 	_text[i] = words
 	return words
 
@@ -277,10 +269,10 @@ func sky_rule() -> GridSky:
 	return _sky_rule
 
 func sundeath(i: int) -> String:
-	return str(_rooms[_ids[i]]["fields"].get("sundeath", [""])[0])
+	return _rooms.field(_ids[i], "sundeath")
 
 func deathtrap(i: int) -> bool:
-	return "DEATHTRAP" in _rooms[_ids[i]]["fields"].get("loadflag", [])
+	return "DEATHTRAP" in _rooms.values(_ids[i], "loadflag")
 
 ## The kinds of death a deathtrap's words tell (death_kind()), in the order they are tried: a plunge into flames is fire, a
 ## waterfall's or a maelstrom's pool is water, only then a fall; "other" has no such words, or none at all.
@@ -384,7 +376,7 @@ class GridSky extends SkyRule:
 		var i: int = int(room)
 		var offset: Vector3i = Grid.OFFSETS[side]
 		var found: Array = []
-		for other: Variant in map._cells.get(Vector3i(map._x[i] + offset.x, map._y[i] + offset.y, map._z[i]), []):
+		for other: Variant in map._rooms.rooms_at(Vector3i(map._x[i] + offset.x, map._y[i] + offset.y, map._z[i])):
 			found.append(map._index[str(other)])
 		return found
 

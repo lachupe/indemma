@@ -64,7 +64,7 @@ func run() -> void:
 
 	var natural_edges: int = 0
 	var seen: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		for each: EdgeWay in owner.of_room(id).values():
 			seen[each.key] = each
 	for each: EdgeWay in seen.values():

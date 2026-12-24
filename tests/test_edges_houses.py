@@ -116,6 +116,15 @@ class WhichRoomsAreAHouse(Made):
         stood(step, ["10"], "10")
         self.assertEqual([house["rooms"] for house in houses.records(step)], [["9"], ["10"]])
 
+    def test_a_legend_homes_entrance_room_alone_is_asked_for_a_plot_design(self):
+        step = town(2)
+        found = {"rooms": ["1"], "kind": "house", "wall": "stone", "state": "kept", "people": "dunedain", "storeys": 2, "key": "mume:1", "fronts": [], "windowless": []}
+        with mock.patch.object(plot_house, "legend_setup", return_value=({"parent": "space:town"}, {"wall": "stone"})) as setup, \
+                mock.patch.object(plot_house, "part", return_value=found) as part:
+            self.assertEqual(houses.part(step, "1"), {"key": "", "record": {}, "inside": [], "plot": found})
+        setup.assert_called_once_with(step, ["1"])
+        part.assert_called_once_with(step, ["1"])
+
 
 class WhichModelStands(Made):
     def house(self, step, rooms=("1",)):

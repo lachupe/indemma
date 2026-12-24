@@ -468,17 +468,9 @@ LETTER_SIDE = vocab.names(4)
 
 
 def shut_sides(rooms, open_sides):
-    """[(room, side)] the open sides of the surface's inputs (`open_sides`: room -> side names, [] for every side without an exit), the sea's
-    and the hand's: a side that is open is never closed."""
+    """[(room, side)] the open sides of the surface's inputs (bake/side_plan/open_sides.py listed_sides()): a side that is open is never closed."""
     from bake.side_plan import open_sides as OS
-    out = []
-    for rid, sides in (open_sides or {}).items():
-        r = rooms.get(str(rid))
-        if r is None:
-            continue
-        wanted = list(sides) if sides else [d for d in OS.SIDES if not any(e[0] == d and exit_rule.is_exit(e[2]) for e in r["exits"])]
-        out.extend((str(rid), side) for side in wanted)
-    return out
+    return OS.listed_sides(rooms, open_sides)
 
 
 def closed_sides(water, sea, bridges, docks, shut, ends=None):

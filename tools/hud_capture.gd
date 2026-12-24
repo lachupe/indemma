@@ -588,7 +588,7 @@ func take_settings() -> void:
 	await take_window("mob-panel", app.mob_panel)
 	app.mob_panel.toggle()
 	# The thing card's details dialog (ExaminePopup, FIX.693: its close x).
-	app.examine_popup.show_examined({"id": 1, "name": "Melrandir", "short": "A tall elf stands here.", "condition": "in an excellent condition",
+	app.examine_popup.show_examined({"id": 1, "name": "Melrandir", "condition": "in an excellent condition",
 		"description": "A tall elf with grey eyes.", "owner": "", "items": []})
 	await take_window("examine-popup", app.examine_popup)
 	print("HUD capture: settings in %s" % out)

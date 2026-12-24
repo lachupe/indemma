@@ -551,7 +551,7 @@ func measure_room() -> void:
 	var sun: DirectionalLight3D = lighting.sun
 	var env: Environment = lighting.environment
 	collect()
-	var name: String = str(app.catalogue.rooms[room]["name"]) if app.catalogue.rooms.has(room) else "?"
+	var name: String = app.catalogue.room_table.name_of(room) if app.catalogue.room_table.has(room) else "?"
 	print("FC place room=%s name=%s current=%s first_person=%s zoom=%.0f" % [
 		room, name, str(app.body_view.current), str(app.get("first_person")), zoom])
 	census(int(HeadlessWorld.argument("census", "30")))
@@ -574,7 +574,6 @@ func measure_room() -> void:
 	var kinds: Array = groups.keys()
 	kinds.sort()
 	for kind: String in kinds:
-		# The natural barrier sides' row is named borders_off (FEAT.91 package 1): the time and draw calls their pieces cost.
 		rows.append(["borders_off" if kind == "borders" else "hide_" + kind, hide_class.bind(kind, true), hide_class.bind(kind, false)])
 	var lit: Array[Light3D] = []
 	rows.append(["lights_off", func() -> void:
@@ -608,8 +607,6 @@ func measure_room() -> void:
 			int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")), true)])
 	rows.append(["half_resolution", func() -> void: RenderScale.choose(root, 0.5), func() -> void: RenderScale.choose(root, 1.0)])
 	rows.append(["ring0_hidden", land_rings.bind(true, false), land_rings.bind(true, true)])
-	# --mesh-rows: Land mesh switched for a row, to 4x4 and to 2x2, from the --land-mesh the run has (adaptive: the tiles),
-	# so the cuts compare under one GPU clock; each switch waits for the tiles and, with --bake, the bake again.
 	if HeadlessWorld.flag("mesh-rows"):
 		var was: String = HeadlessWorld.argument("land-mesh", GraphicsSettings.LAND_MESH_DEFAULT)
 		for repeat: int in range(int(HeadlessWorld.argument("mesh-repeat", "1"))):
@@ -627,20 +624,15 @@ func measure_room() -> void:
 			for kind: String in kinds: hide_class(kind, false)])
 	if HeadlessWorld.flag("alpha"):
 		rows = alpha_rows()
-	# The lighting follows the camera and the clock every frame (the sun's shadow and its reach among them): held
-	# still while a switch is on, or it would put the switch back.
 	await sample("base_live", seconds)
 	lighting.set_process(false)
 	if not HeadlessWorld.argument("alt-shader", "").is_empty() or not HeadlessWorld.argument("alt-land", "").is_empty():
 		find_alt()
-		# With --alt-repeat the rows alternate with a base of their own (base_pair), so each alt row has a base next to it
-		# under the same GPU clock: compare them pair by pair.
 		var repeats: int = int(HeadlessWorld.argument("alt-repeat", "1"))
 		for repeat: int in range(repeats):
 			rows.append(["alt_shader", use_alt.bind(true), use_alt.bind(false)])
 			if repeats > 1:
 				rows.append(["base_pair", func() -> void: pass, func() -> void: pass])
-		# Both versions compiled, the specialized pipelines too, before anything is timed.
 		use_alt(true)
 		await wait(12.0)
 		use_alt(false)
@@ -683,8 +675,6 @@ func measure_room() -> void:
 			continue
 		if label.begins_with("hide_") and (groups.get(label.trim_prefix("hide_"), []) as Array).is_empty():
 			continue
-		# A-B-A: the base before and after each row, so that a drifting GPU clock or another program's use of the
-		# GPU is in both.
 		var before: Array[float] = await sample("", seconds * 0.6, true)
 		await (row[1] as Callable).call()
 		var with: Array[float] = await sample(label, seconds)

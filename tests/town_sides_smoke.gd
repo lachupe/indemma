@@ -42,7 +42,7 @@ func run() -> void:
 	var map: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
 	for id: String in ["1697", "1679", "1648"]:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			skip("the map has no room %s of the Grey Havens" % id)
 			return
 	DiscoveryPolicy.of(map).configure(map, {}, false)
@@ -65,7 +65,7 @@ func run() -> void:
 		var id: String = case[0]
 		var side: int = case[1]
 		var door: bool = case[2]
-		var label: String = "%s %s (%s) %s" % [id, str((map.rooms[id] as Dictionary).get("name", "")), "door" if door else "named opening", Grid.SIDES[side]]
+		var label: String = "%s %s (%s) %s" % [id, map.room_table.name_of(id), "door" if door else "named opening", Grid.SIDES[side]]
 		var told: Dictionary = MapPresentation.boundary(map, overlay, id, side)
 		var kind: String = "fence" if door and Settlements.palisade_gate(map, overlay, id, side) > 0 else "stone"
 		check(str(told["kind"]) == kind and bool(told["opening"]) and bool(told["door"]) == door
@@ -102,7 +102,7 @@ func run() -> void:
 	var by_rule: Dictionary = {}
 	var layout: MapLayout = map.layout
 	var stated_open_space: StringName = space_holding(layout, STATED_OPEN_ROOM)
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		for side: int in range(4):
 			var mine: Dictionary = map.exits_of(id).get(Grid.SIDES[side], {})
 			for other: String in layout.beside(id, side):
@@ -112,13 +112,13 @@ func run() -> void:
 				seen[key] = true
 				var back: int = (side + 2) % 4
 				var theirs: Dictionary = map.exits_of(other).get(Grid.SIDES[back], {})
-				if (MapPresentation.visible_exit(mine) and other in mine.get("outgoing", [])) \
-						or (MapPresentation.visible_exit(theirs) and id in theirs.get("outgoing", [])):
+				if (MapPresentation.visible_exit(mine) and other in map.known_outgoing(id, Grid.SIDES[side])) \
+						or (MapPresentation.visible_exit(theirs) and id in map.known_outgoing(other, Grid.SIDES[back])):
 					continue
 				if not (TownEdges.walled(app, id) or TownEdges.walled(app, other)):
 					continue
-				if (MapPresentation.visible_exit(mine) and (mine.get("outgoing", []) as Array).is_empty()) \
-						or (MapPresentation.visible_exit(theirs) and (theirs.get("outgoing", []) as Array).is_empty()):
+				if (MapPresentation.visible_exit(mine) and map.known_outgoing(id, Grid.SIDES[side]).is_empty()) \
+						or (MapPresentation.visible_exit(theirs) and map.known_outgoing(other, Grid.SIDES[back]).is_empty()):
 					unmapped += 1
 					continue
 				pairs += 1
@@ -161,7 +161,7 @@ func run() -> void:
 	check(unbuilt.is_empty(), "Every room of every town was built and read: %s" % [unbuilt])
 	lid_checks(lids)
 	for id: String in [CHASM_HEAD, CHASM_FOOT]:
-		if map.rooms.has(id):
+		if map.room_table.has(id):
 			await show(id)
 			await measure_lids({}, tall)
 			check(app.window.view_of(id) != null and bool((app.window.view_of(id).side_steps[SOUTH if id == CHASM_HEAD else NORTH] as Dictionary).get("face", false)),
@@ -200,7 +200,7 @@ func town_edge_checks() -> void:
 	var layout: MapLayout = map.layout
 	var hedged: int = 0
 	var walled: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not map.drawn(id) or map.field(id, "area", "") != "Bree" or map.field(id, "terrain", "") != "CITY" \
 				or MapPresentation.is_indoor(map, overlay, id):
 			continue
@@ -249,8 +249,8 @@ func town_edge_checks() -> void:
 			west.transparent_walls = true
 			west.update_wall_visibility(eye, west.global_position + Vector3(step * 3.0, 0.0, 0.0))
 		eye.queue_free()
-	check(towers == 2 and (west == null or west.unrecorded_pieces.is_empty()),
-		"The West Gate's two towers and every faded piece carry their opaque material (towers %d, without: %s)" % [towers, west.unrecorded_pieces if west != null else []])
+	check(towers == 0 and west != null and west.unrecorded_pieces.is_empty(),
+		"The West Gate stands in its ring's own cut with no towers of its own (%d), and every faded piece carries its opaque material (without: %s)" % [towers, west.unrecorded_pieces if west != null else []])
 	await show("120219")
 	var east: MapRoomView = app.window.view_of("120219")
 	var kit: String = east.side_kits[EAST] if east != null and EAST < east.side_kits.size() else ""
@@ -268,7 +268,7 @@ func town_fence_checks() -> void:
 	var layout: MapLayout = map.layout
 	var fenced: Dictionary = {}
 	var other: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not map.drawn(id) or map.field(id, "terrain", "") != "CITY" or overlay.town_edge(map, id) != "fence":
 			continue
 		for side: int in range(4):
@@ -296,7 +296,7 @@ func town_low_wall_checks() -> void:
 	var layout: MapLayout = map.layout
 	var walled: Dictionary = {}
 	var other: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not map.drawn(id) or map.field(id, "terrain", "") != "CITY" or overlay.town_edge(map, id) != "low_wall":
 			continue
 		for side: int in range(4):
@@ -314,7 +314,7 @@ func town_low_wall_checks() -> void:
 		"Rivendell's and Valinor's outer street sides are low walls (%s, others %s)" % [walled, other])
 	check(overlay.town_edge(map, "1608").is_empty(), "The Grey Havens, a walled town, states no edge and keeps its stone")
 	var havens: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not map.drawn(id) or map.field(id, "terrain", "") != "CITY" or map.field(id, "area", "") != "the Grey Havens" \
 				or MapPresentation.is_indoor(map, overlay, id, layout):
 			continue
@@ -334,7 +334,7 @@ func party_walls() -> void:
 	var sides: int = 0
 	var low: Array[String] = []
 	var joined: int = 0
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not map.drawn(id):
 			continue
 		var mine: float = layout.scale_of(id)
@@ -343,7 +343,7 @@ func party_walls() -> void:
 				if layout.scale_of(other) <= mine + 0.001 or app.window.buildings.key_of(other).is_empty():
 					continue
 				sides += 1
-				if Grid.SIDES.any(func(way: String) -> bool: return other in ExitRule.of_room(map.rooms, id, way) or id in ExitRule.of_room(map.rooms, other, way)):
+				if Grid.SIDES.any(func(way: String) -> bool: return other in map.room_table.leads(id, way) or id in map.room_table.leads(other, way)):
 					joined += 1
 				elif app.window.shows_over(id, other):
 					low.append("%s under %s" % [id, other])
@@ -411,7 +411,7 @@ func side_copy(layout: MapLayout, overlay: MapOverlay, id: String, side: int, ot
 	if MapLayout.unit_room(layout, id) and layout.beside(id, side).size() == 1:
 		return MapPresentation.boundary(map, overlay, id, side)
 	var entry: Dictionary = map.exits_of(id).get(Grid.SIDES[side], {})
-	var leads: bool = MapPresentation.visible_exit(entry) and other in entry.get("outgoing", [])
+	var leads: bool = MapPresentation.visible_exit(entry) and other in map.known_outgoing(id, Grid.SIDES[side])
 	return MapPresentation.boundary(map, overlay, id, side, [other], leads)
 
 func shown_style(id: String, side: int, other: String, back: int) -> String:

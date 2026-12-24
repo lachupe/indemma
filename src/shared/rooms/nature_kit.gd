@@ -88,8 +88,6 @@ const PIECES: Dictionary = {
 	"hammer": {"pack": "survival", "file": "tool-hammer", "width": 0.09, "height": 0.15},
 	"planks": {"pack": "survival", "file": "resource-planks", "width": 0.63, "height": 0.09},
 	"bucket": {"pack": "survival", "file": "bucket", "width": 0.14, "height": 0.19},
-	"lily_large": {"pack": "naturekit", "file": "lily_large", "width": 0.31, "height": 0.10, "base": -0.05},
-	"lily_small": {"pack": "naturekit", "file": "lily_small", "width": 0.22, "height": 0.04, "base": -0.05},
 	"corn": {"pack": "naturekit", "file": "crops_cornStageC", "width": 0.30, "height": 1.25, "base": -0.05},
 	"coffin": {"pack": "graveyard", "file": "coffin", "width": 0.84, "height": 0.33},
 	"hay_bale": {"pack": "graveyard", "file": "hay-bale", "width": 0.61, "height": 0.35, "base": 0.01},
@@ -494,8 +492,7 @@ static func read_mood(name: String, description: String) -> String:
 static func room_mood(catalogue: MapCatalogue, room_id: String) -> String:
 	if not is_default_wood(trial_wood(room_id)):
 		return ""
-	var room: Dictionary = catalogue.rooms.get(room_id, {})
-	return read_mood(str(room.get("name", "")), MapCatalogue.first_field(room, "description"))
+	return read_mood(catalogue.room_table.name_of(room_id), catalogue.room_table.field(room_id, "description"))
 
 static func trial_leant(wood: Dictionary, room_id: String, base: Array, read: String = "", species: String = "") -> Array:
 	var leant: Array = trial_models(([species] if not species.is_empty() else []) + ((trial_value(wood, "moods", {}) as Dictionary).get(trial_mood(wood, room_id, read), []) as Array))
