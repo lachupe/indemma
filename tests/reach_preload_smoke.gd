@@ -504,19 +504,19 @@ func relaid() -> void:
 	if not await settle_reach("the window and its reach settling on the East Road"):
 		return
 	empty_reach()
-	plans.hold(true)
 	window.reach_preload.replan_reach()
 	var piled: bool = false
+	var walked: int = 0
 	for id: String in long_path():
 		go(id)
+		walked += 1
 		var due: int = Time.get_ticks_msec() + STEP_MSEC
 		while Time.get_ticks_msec() < due and plans.pending() < 1:
 			await process_frame
 		if plans.pending() >= 1:
 			piled = true
 			break
-	plans.hold(false)
-	check(piled, "a room waits for its plan while the walk goes on")
+	check(piled, "a room waits for its plan while the walk goes on (%d steps walked)" % walked)
 	if not piled:
 		return
 	var old: Dictionary[int, bool] = {}
@@ -582,6 +582,10 @@ func spaces_at_rest() -> void:
 		at_rest.size(), shown_at_rest])
 	if not await settle_reach("the reach settling at the walk's end"):
 		return
+	var stayed: Dictionary[StringName, int] = {}
+	for space: StringName in at_rest:
+		if window.local_spaces.resting_spaces.has(space) and window.local_spaces.resting_spaces[space].get_instance_id() == at_rest[space]:
+			stayed[space] = at_rest[space]
 	var built_out: int = window.local_spaces.spaces_built
 	var ahead_out: int = window.local_spaces.spaces_ahead_built
 	var rested: int = window.local_spaces.spaces_rested
@@ -596,10 +600,10 @@ func spaces_at_rest() -> void:
 	for space: StringName in at_rest:
 		if window.local_spaces.space_roots.has(space):
 			taken_back += int(window.local_spaces.space_roots[space].visible)
-			rebuilt += int(window.local_spaces.space_roots[space].get_instance_id() != at_rest[space])
+			rebuilt += int(stayed.has(space) and window.local_spaces.space_roots[space].get_instance_id() != stayed[space])
 	check(taken_back == at_rest.size() and window.local_spaces.spaces_rested > rested,
 		"back at the gate the roots are taken back from rest (%d of %d, %d taken back in all)" % [taken_back, at_rest.size(), window.local_spaces.spaces_rested - rested])
-	check(rebuilt == 0, "the very roots that stood there before, not ones built again (%d built again)" % rebuilt)
+	check(rebuilt == 0, "the roots that stayed at rest came back as themselves, not built again (%d of %d built again)" % [rebuilt, stayed.size()])
 	print("  coming back %d roots were built, %d of them ahead and out of sight (for rooms the small pool had let go of)" % [
 		window.local_spaces.spaces_built - built_out, window.local_spaces.spaces_ahead_built - ahead_out])
 	check(window.local_spaces.spaces_in_steps == in_steps, "nor was any built in a step's frame, out or back (%d; %d built ahead)" % [
