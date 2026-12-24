@@ -61,7 +61,7 @@ func check_design(path: String) -> void:
 	for i: int in rooms.size():
 		check(frames.get(rooms[i], {}) == TypedRead.dict(design, "frames").get(cells[i], {}), path + " frames each side of its own room")
 	for finish: String in ["lining", "material"]:
-		check(HouseKitCrown.material_for(TypedRead.text(TypedRead.dict(plan, "finish"), finish)) != null, "%s: its %s is a material" % [path, finish])
+		check(HouseScans.material_for(TypedRead.text(TypedRead.dict(plan, "finish"), finish)) != null, "%s: its %s is a material" % [path, finish])
 	await drawn_in_steps(path, plan)
 
 func note_step(began: int, what: String) -> void:

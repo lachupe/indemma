@@ -17,6 +17,13 @@ MORTAR = (0.42, 0.405, 0.375)
 LOW_HIGH, LOW_BODY, LOW_COPING = 1.2, 0.5, 0.6
 LOW_ROWS = ((0.0, 0.42), (0.42, 0.74), (0.74, 1.05))
 
+WALL_LONG, WALL_HIGH, WALL_HALF, WALK = 4.0, 6.0, 0.7, 5.315
+PLINTH, BAND = 0.95, 5.0
+WALL_ROWS = (0.75, 0.7, 0.65, 0.7, 0.6, 0.65)
+MERLONS, MERLON = (-1.0, 1.0), 1.16
+FACE_FOOT, FACE_TOP, FACE_DEEP, FACE_BACK = -0.35, 4.1, 1.6, 0.06
+FACE_ROWS = (0.75, 0.7, 0.65, 0.65, 0.6)
+
 
 def tone_of(rng, light=0.84, spread=0.075):
     tone, warm = light + rng.uniform(-spread, spread), rng.uniform(-0.012, 0.02)
@@ -41,8 +48,7 @@ def dressed(made, box, put, tone, seed, proud, opened=(False, False), edge=EDGE,
         high.append(made.vertex(put(u - a * worn * free, v - b * worn, proud), side * 0.07 + normal, tone, BASE, seed, soil))
     for i in range(4):
         k = (i + 1) % 4
-        if not (i == 1 and right or i == 3 and left):
-            made.faces += [(low[i], low[k], high[k]), (low[i], high[k], high[i])]
+        made.faces += [(low[i], low[k], high[k]), (low[i], high[k], high[i])]
     made.faces += [(high[0], high[1], high[2]), (high[0], high[2], high[3])]
 
 
@@ -62,6 +68,14 @@ def coursed(made, low, high, rows, put, wide, proud, runs_on=True):
             shared = any(opened)
             lot = random.Random("city-joint-%d" % i) if shared else made.rng
             dressed(made, (a, v0, b, v1), put, tone_of(lot), lot.uniform(0.0, 8.0), proud if shared else proud - lot.uniform(0.0, 0.3) * proud, opened)
+
+
+def rising(low, heights):
+    rows = []
+    for tall in heights:
+        rows.append((low, low + tall))
+        low += tall
+    return rows
 
 
 def backing(made, low, high, bottom, top, put):
@@ -94,7 +108,7 @@ def low_wall(name, long):
         end = flank(half, way)
         for i, (v0, v1) in enumerate(LOW_ROWS):
             lot = random.Random("city-joint-%d" % i)
-            made.quad([end(-LOW_BODY / 2 + EDGE, v0, 0.0), end(LOW_BODY / 2 - EDGE, v0, 0.0), end(LOW_BODY / 2 - EDGE, v1, 0.0), end(-LOW_BODY / 2 + EDGE, v1, 0.0)], tone_of(lot), BASE, 1.0)
+            made.quad([end(-core, v0, 0.0), end(core, v0, 0.0), end(core, v1, 0.0), end(-core, v1, 0.0)], tone_of(lot), BASE, 1.0)
     count = max(1, round(long / 1.0))
     joints = [-half + long * i / count for i in range(count + 1)]
     joints = [x if i in (0, count) else x + made.rng.uniform(-0.09, 0.09) for i, x in enumerate(joints)]
@@ -106,15 +120,82 @@ def low_wall(name, long):
     return made
 
 
-PARTS = {"low-wall": lambda name: low_wall(name, 4.0), "low-wall-short": lambda name: low_wall(name, 1.5)}
+def joints_along(made, half, count, loose=0.12):
+    spots = [-half + 2 * half * i / count for i in range(count + 1)]
+    return [x if i in (0, count) else x + made.rng.uniform(-loose, loose) for i, x in enumerate(spots)]
 
 
-def main():
+def moulded(made, half, count, outline, light=0.9):
+    """A row of dressed lengths of one section, with a joint at each end of the wall's own length."""
+    joints = joints_along(made, half, count)
+    for i, (a, b) in enumerate(pairwise(joints)):
+        extruded(made, a + (JOINT if i else 0.0), b - (JOINT if i < count - 1 else 0.0), outline, tone_of(made.rng, light, 0.045), made.rng.uniform(0.0, 8.0))
+
+
+def closed_ends(made, half, near, far, low, high):
+    for way in (1, -1):
+        end = flank(half, way)
+        spots = sorted((-near * way, -far * way))
+        made.quad([end(spots[0], low, 0.0), end(spots[1], low, 0.0), end(spots[1], high, 0.0), end(spots[0], high, 0.0)], MORTAR, BASE, 0.0)
+
+
+def merlon(made, x, near, far):
+    half, shoulder, tone, seed = MERLON / 2, WALL_HIGH - 0.17, tone_of(made.rng), made.rng.uniform(0.0, 8.0)
+    a, b = x - half, x + half
+    made.hexa([(a, WALK - 0.02, far), (b, WALK - 0.02, far), (b, WALK - 0.02, near), (a, WALK - 0.02, near), (a, shoulder + 0.02, far), (b, shoulder + 0.02, far), (b, shoulder + 0.02, near), (a, shoulder + 0.02, near)],
+              tone, BASE, seed, 0.024, skip=("under", "top"))
+    over, ridge = 0.04, (near + far) / 2
+    extruded(made, a - over, b + over, [(shoulder, near - over), (shoulder, far + over), (shoulder + 0.07, far + over), (WALL_HIGH, ridge + 0.09), (WALL_HIGH, ridge - 0.09), (shoulder + 0.07, near - over)], tone_of(made.rng, 0.92, 0.04), seed)
+
+
+def city_wall(name):
+    made, half, proud = Part(name), WALL_LONG / 2, 0.03
+    made.dirt = damp_foot(0.7, BAND, 0.75, 0.12)
+    made.hold = (half, WALL_HALF)
+    outer, inner = WALL_HALF - 0.06, WALL_HALF - 0.04
+    face, back = front(outer - proud, 1), front(inner - proud, -1)
+    backing(made, -half, half, PLINTH, BAND, face)
+    coursed(made, -half, half, rising(PLINTH, WALL_ROWS), face, 1.33, proud)
+    foot = front(WALL_HALF - proud, 1)
+    backing(made, -half, half, 0.0, PLINTH - 0.06, foot)
+    coursed(made, -half, half, [(0.0, PLINTH - 0.06)], foot, 2.0, proud)
+    moulded(made, half, 2, [(PLINTH - 0.06, outer - proud - 0.02), (PLINTH - 0.06, WALL_HALF), (PLINTH, WALL_HALF), (PLINTH + 0.07, outer - proud - 0.02)])
+    backing(made, -half, half, 0.0, BAND, back)
+    coursed(made, -half, half, rising(0.0, (PLINTH, *WALL_ROWS)), back, 1.33, proud)
+    moulded(made, half, 3, [(BAND, -WALL_HALF + 0.05), (BAND, WALL_HALF - 0.045), (BAND + 0.06, WALL_HALF), (WALK, WALL_HALF), (WALK, -WALL_HALF), (BAND + 0.05, -WALL_HALF)])
+    for x in MERLONS:
+        merlon(made, x, 0.2, WALL_HALF - 0.05)
+    closed_ends(made, half, proud - inner, outer - proud, 0.0, BAND)
+    return made
+
+
+def inner_face(name):
+    """The side of the wall that stands to the street: its front on z 0, the walk behind the battlement on top."""
+    made, half, proud = Part(name), WALL_LONG / 2, 0.03
+    made.dirt = damp_foot(0.6, FACE_TOP - 0.2, 0.75, 0.12)
+    made.hold = (half, FACE_DEEP)
+    step, shoulder = 0.55, FACE_TOP - 0.2
+    face, foot = front(-FACE_BACK - proud, 1), front(-proud, 1)
+    backing(made, -half, half, step, shoulder, face)
+    coursed(made, -half, half, rising(step, FACE_ROWS), face, 1.33, proud)
+    backing(made, -half, half, FACE_FOOT, step - 0.05, foot)
+    coursed(made, -half, half, [(FACE_FOOT, step - 0.05)], foot, 2.0, proud)
+    moulded(made, half, 2, [(step - 0.05, -FACE_BACK - proud - 0.02), (step - 0.05, 0.0), (step, 0.0), (step + 0.06, -FACE_BACK - proud - 0.02)])
+    moulded(made, half, 3, [(shoulder, -FACE_DEEP), (shoulder, -0.03), (shoulder + 0.03, 0.0), (FACE_TOP - 0.015, 0.0), (FACE_TOP, -0.015), (FACE_TOP, -FACE_DEEP)])
+    closed_ends(made, half, -FACE_DEEP, -FACE_BACK - proud, FACE_FOOT, shoulder)
+    return made
+
+
+PARTS = {"city-wall-a": city_wall, "city-wall-b": city_wall, "inner-face-a": inner_face, "inner-face-b": inner_face,
+         "low-wall": lambda name: low_wall(name, 4.0), "low-wall-short": lambda name: low_wall(name, 1.5)}
+
+
+def main(parts=None):
     parser = argparse.ArgumentParser(description="Models the cut stone of Tharbad's walls (docs/current/house-parts.md)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    for name, make in PARTS.items():
+    for name, make in (parts or PARTS).items():
         rows, order = make(name).arrays()
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
             handle.write(ring_parts.glb(name, FINISH, rows, order))

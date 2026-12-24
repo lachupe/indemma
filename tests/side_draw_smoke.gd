@@ -109,6 +109,7 @@ func run() -> void:
 	draw.free()
 	check_lips()
 	check_kits()
+	check_one_inner_face_per_ring_side()
 	check_kit_looks()
 	check_concealed_frames()
 	check_filled(pieces)
@@ -365,6 +366,37 @@ func kit_rows(poses: Array[Transform3D]) -> PackedFloat32Array:
 		rows.append_array(PackedFloat32Array([pose.basis.x.x, pose.basis.y.x, pose.basis.z.x, pose.origin.x,
 			pose.basis.x.y, pose.basis.y.y, pose.basis.z.y, pose.origin.y, pose.basis.x.z, pose.basis.y.z, pose.basis.z.z, pose.origin.z]))
 	return rows
+
+func check_one_inner_face_per_ring_side() -> void:
+	var kits := SideKitDraw.new()
+	var names: Array[String] = ["kit:house_parts/tharbad/city-wall-a", "kit:house_parts/tharbad/city-wall-b"]
+	var files: Array[String] = ["city-wall-a", "city-wall-b"]
+	var groups: Dictionary = {}
+	var runs: Array[AABB] = []
+	for which: int in 2:
+		var facts: Dictionary = {"path": "res://assets/house_parts/tharbad/%s.glb" % files[which], "width": 4.0, "height": 6.0, "depth": 1.4, "mirror": false}
+		var shape: Mesh = kits.mesh_of(names[which], facts)
+		check(shape != null, "%s loads" % files[which])
+		if shape == null:
+			return
+		var poses: Array[Transform3D] = []
+		for module: int in range(which, 4, 2):
+			poses.append(Transform3D(Basis.IDENTITY, Vector3(-8.0 + module * 4.0 + 2.0, 0.0, 0.0)))
+		var rows := kit_rows(poses)
+		groups[names[which]] = [names[which], [], 2, poses.size(), rows, 0.0, Rect2(), true, facts]
+		var run := BatchPoses.from_rows(rows, 0) * shape.get_aabb()
+		for at: int in range(12, rows.size(), 12):
+			run = run.merge(BatchPoses.from_rows(rows, at) * shape.get_aabb())
+		runs.append(run)
+	var pieces := SidePieces.new()
+	var merged := kits.wall_runs(groups, pieces, false, true)
+	var union := runs[0].merge(runs[1])
+	check(merged.size() == 1 and merged[0].is_equal_approx(union), "the wall runs of a ring side, city-wall-a and city-wall-b, are one run (%s, want %s)" % [merged, union])
+	check(merged[0].size.x > runs[0].size.x + 3.0 and merged[0].size.x > runs[1].size.x + 3.0, "that run is longer than either wall alone")
+	var apart := kits.wall_runs(groups, pieces, false, false)
+	check(apart.size() == 2 and apart[0].is_equal_approx(runs[0]) and apart[1].is_equal_approx(runs[1]), "off a ring each wall keeps its own run")
+	groups[names[1]][7] = false
+	check(kits.wall_runs(groups, pieces, false, true).size() == 1 and kits.wall_runs(groups, pieces, false, true)[0].is_equal_approx(runs[0]), "a group that is not a wall run is left out of the run")
 
 func check_kits() -> void:
 	var kits := {"meshes": {

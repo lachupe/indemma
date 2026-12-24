@@ -764,7 +764,7 @@ class StoneGatehouse:
 		for tool: SurfaceTool in materials:
 			var piece := MeshInstance3D.new()
 			piece.mesh = GpuReadback.made(tool)
-			piece.material_override = HouseKitCrown.material_for(str(materials[tool]), "8b877d" if tool == stone else "")
+			piece.material_override = HouseScans.material_for(str(materials[tool]), "8b877d" if tool == stone else "")
 			piece.set_meta("opaque_material", piece.material_override)
 			node.add_child(piece)
 		return node
@@ -819,7 +819,7 @@ class TowerGate:
 		for kind: String in tools:
 			var piece := MeshInstance3D.new()
 			piece.mesh = GpuReadback.made(tools[kind])
-			piece.material_override = HouseKitCrown.material_for(kind)
+			piece.material_override = HouseScans.material_for(kind)
 			piece.set_meta(OPAQUE, piece.material_override)
 			node.add_child(piece)
 		return node
@@ -1280,7 +1280,7 @@ static func ring_span(cover: Dictionary) -> Vector2:
 	return Vector2(TypedRead.num_of(ends[0]), TypedRead.num_of(ends[1])) if ends.size() == 2 else Vector2.ZERO
 
 static func ring_material(mesh: Mesh, shade: int, turns: bool = false) -> Material:
-	var scanned := HouseKitCrown.piece_material(mesh, turns)
+	var scanned := HouseScans.piece_material(mesh, turns)
 	if scanned != null:
 		return scanned
 	var source := mesh.surface_get_material(0) as StandardMaterial3D

@@ -9,15 +9,9 @@ const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
-const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
-const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
-const BOARDS: Dictionary[String, Texture2D] = {"prancing_pony": preload("res://assets/house_parts/sign-prancing-pony.webp")}
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
-const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
-const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
-const PIECE_SLOTS: Array[String] = ["base", "outer", "frame"]
 const PROUD: float = 0.46
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
@@ -155,114 +149,6 @@ static func portal_plan(space_id: String) -> Dictionary:
 
 static func has_space(space_id: String) -> bool:
 	return _outer_spaces().has(space_id)
-
-
-static func _spec_doc() -> Dictionary:
-	var raw: Variant = JsonFile.fixed(MATERIALS_PATH)
-	if raw is Dictionary:
-		var d: Dictionary = raw
-		return d
-	return {}
-
-
-static func _layer_index_of(spec: Dictionary, layer_name: String) -> int:
-	var layers_v: Variant = spec.get("layers")
-	if layers_v is Array:
-		var layers: Array = layers_v
-		for i: int in range(layers.size()):
-			var item: Variant = layers[i]
-			if item is Dictionary:
-				var d: Dictionary = item
-				if str(d.get("id", "")) == layer_name:
-					return i
-	return -1
-
-
-static func material_layer(kind: String) -> int:
-	var spec := _spec_doc()
-	var entry := TypedRead.dict(TypedRead.dict(spec, "materials"), kind)
-	return _layer_index_of(spec, TypedRead.text(entry, "layer"))
-
-
-static func albedo_atlas() -> TextureLayered:
-	return MaterialLibrary.texture_layers(ALBEDO_PATH)
-
-
-static func material_for(kind: String, painted: String = "", shader: Shader = RELIEF_SHADER) -> Material:
-	var spec: Dictionary = _spec_doc()
-	var table_v: Variant = spec.get("materials")
-	var entry: Dictionary = {}
-	if table_v is Dictionary:
-		var table: Dictionary = table_v
-		var ev: Variant = table.get(kind)
-		if ev is Dictionary:
-			entry = ev
-	var layer_name: String = str(entry.get("layer", ""))
-	var layer_idx: int = _layer_index_of(spec, layer_name)
-	if layer_idx >= 0:
-		var albedo := MaterialLibrary.texture_layers(ALBEDO_PATH)
-		var normals := MaterialLibrary.texture_layers(NORMAL_PATH)
-		if albedo != null and normals != null:
-			var mat: ShaderMaterial = MaterialLibrary.shaded(shader).duplicate() as ShaderMaterial
-			mat.set_shader_parameter("albedo_height", albedo)
-			mat.set_shader_parameter("normal_rough", normals)
-			mat.set_shader_parameter("layer", float(layer_idx))
-			mat.set_shader_parameter("metres", _as_float(entry.get("metres", 2.0), 2.0))
-			var base_tint := Color(str(entry.get("tint", "ffffff")))
-			var tint: Color = Color(painted) if not painted.is_empty() else base_tint
-			tint *= TypedRead.num(entry, "gain", 1.0)
-			mat.set_shader_parameter("tint", tint)
-			mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
-			mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
-			mat.set_shader_parameter("painted_coat", _as_float(entry.get("coat")) if not painted.is_empty() else 0.0)
-			return mat
-	if BOARDS.has(kind):
-		return MaterialLibrary.textured(kind, BOARDS[kind])
-	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
-	return MaterialLibrary.standard(Color(col_str), _as_float(entry.get("rough", 1.0), 1.0), 0, _as_float(entry.get("metal", 0.0)))
-
-
-static func piece_finish(mesh: Mesh) -> Dictionary:
-	var said: Material = mesh.surface_get_material(0) if mesh != null and mesh.get_surface_count() > 0 else null
-	return TypedRead.dict(TypedRead.dict(_spec_doc(), "pieces"), said.resource_name) if said != null else {}
-
-
-static func piece_material(mesh: Mesh, turns: bool = false) -> ShaderMaterial:
-	var finish := piece_finish(mesh)
-	if finish.is_empty():
-		return null
-	var values: Dictionary = {}
-	for slot: String in PIECE_SLOTS:
-		var worn := TypedRead.dict(finish, slot)
-		if worn.is_empty():
-			continue
-		var scan := material_for(TypedRead.text(worn, "material"), TypedRead.text(worn, "colour"), Palette.HOUSE_WALL) as ShaderMaterial
-		if scan == null:
-			return null
-		if values.is_empty():
-			for field: String in ["albedo_height", "normal_rough", "layer", "metres", "tint", "rough", "bump", "painted_coat"]:
-				values[field] = scan.get_shader_parameter(field)
-			continue
-		for field: String in ["layer", "metres", "bump", "rough", "tint"]:
-			values["%s_%s" % [slot, field]] = scan.get_shader_parameter(field)
-		values[slot + "_paint"] = scan.get_shader_parameter("painted_coat")
-	values["piece"] = true
-	values["piece_turns"] = turns
-	return MaterialLibrary.shaded_with(RELIEF_SHADER, values)
-
-
-static func mean_tone(kind: String, painted: String = "") -> Color:
-	var spec := _spec_doc()
-	var entry := TypedRead.dict(TypedRead.dict(spec, "materials"), kind)
-	var layer := _layer_index_of(spec, TypedRead.text(entry, "layer"))
-	if layer < 0:
-		return Color(painted if not painted.is_empty() else TypedRead.text(entry, "colour", TypedRead.text(entry, "tint", "8a857c")))
-	var tint := Color(painted if not painted.is_empty() else TypedRead.text(entry, "tint", "ffffff")).srgb_to_linear()
-	var mean := Color(TypedRead.text(TypedRead.dict_of(TypedRead.arr(spec, "layers")[layer]), "mean")).srgb_to_linear()
-	if not painted.is_empty():
-		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5)
-		mean = mean.lerp(Color(grain, grain, grain), TypedRead.num(entry, "coat"))
-	return (mean * tint).linear_to_srgb()
 
 
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
@@ -568,13 +454,13 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 
 
 static func shade_of(house: String) -> float:
-	var spread := TypedRead.num(TypedRead.dict(_spec_doc(), "variation"), "house")
+	var spread := TypedRead.num(TypedRead.dict(HouseScans.spec_doc(), "variation"), "house")
 	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
 
 
 static func _crown_material(kind: String, colour: String) -> Material:
-	var mat := material_for(kind, colour)
-	if TypedRead.flag(TypedRead.dict(TypedRead.dict(_spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
+	var mat := HouseScans.material_for(kind, colour)
+	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
 	return mat
 
@@ -584,7 +470,7 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 	if kind == "box" and part in ["thatch_eave", "thatch_ridge", "ridge"]:
 		_roof_cap(tool, sz, xform, part != "ridge")
 	elif kind == "box":
-		var shades := TypedRead.dict(_spec_doc(), "shades")
+		var shades := TypedRead.dict(HouseScans.spec_doc(), "shades")
 		if shades.has(part):
 			_append_shaded(tool, sz, xform, TypedRead.arr(shades, part))
 		else:
@@ -1332,7 +1218,7 @@ static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: 
 	var hinge := _as_vec3(piece.get("pivot"))
 	var axis := _as_float(piece["axis"])
 	var across := pose.basis.x * axis
-	var material := material_for(TypedRead.text(piece, "material"), TypedRead.text(piece, "colour"))
+	var material := HouseScans.material_for(TypedRead.text(piece, "material"), TypedRead.text(piece, "colour"))
 	for i: int in count:
 		var pivot := hinge if i == 0 else hinge + across * size.x
 		var centre := pose.origin + across * size.x * ((float(i) + 0.5) / count - 0.5)
