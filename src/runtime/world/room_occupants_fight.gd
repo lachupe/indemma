@@ -386,19 +386,19 @@ static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: 
 	slots.fold(player_circle(occ))
 	var edge: float = -INF
 	if camp == Camp.THEIRS:
-		edge = packed(occ, slots, muster.of_camp(Camp.THIRD), edge)
+		edge = packed(occ, field, slots, Camp.THIRD, muster, edge)
 		for index: int in range(slots.points.size()):
 			if slots.depth[index] < edge + LINE_GAP * occ.spacing():
 				slots.taken[index] = 1
 	var led: bool = (camp == Camp.OURS and field.player_first) or not muster.members(camp, true).is_empty()
 	var behind: float = occ.spacing() if led and not muster.members(camp, false).is_empty() else 0.0
-	return (packed(occ, slots, muster.of_camp(camp), edge) + behind) * towards
+	return (packed(occ, field, slots, camp, muster, edge) + behind) * towards
 
-static func packed(occ: RoomOccupants, slots: Slots, people: Array[int], from: float) -> float:
+static func packed(occ: RoomOccupants, field: Field, slots: Slots, camp: Camp, muster: Muster, from: float) -> float:
 	var edge: float = from
-	for unit: int in people:
+	for unit: int in muster.of_camp(camp):
 		var room: float = occ.fight_rooms[unit]
-		var index: int = slots.best(room, 0.0, -INF_ACROSS, DENSE_COST, Callable())
+		var index: int = slots.best(room, 0.0, -INF_ACROSS, DENSE_COST, footing(occ, field, camp, unit))
 		if index < 0:
 			return NAN
 		edge = maxf(edge, slots.depth[index])
@@ -462,10 +462,7 @@ static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: S
 			want = -INF_ACROSS
 		elif first and partner.is_finite():
 			want = field.across(partner)
-		var fits := Callable()
-		if fighting_rider(occ, unit) >= 0:
-			fits = func(at: Vector3) -> bool: return body_stands(occ, unit, at + field.faces(camp, at), at)
-		var index: int = slots.best(room, minf(room, foe_room), want, DENSE_COST if in_rows else ACROSS_COST, fits)
+		var index: int = slots.best(room, minf(room, foe_room), want, DENSE_COST if in_rows else ACROSS_COST, footing(occ, field, camp, unit))
 		if index < 0:
 			stand.missing.append(unit)
 			continue
@@ -473,6 +470,11 @@ static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: S
 		if first and camp != Camp.THIRD and partner.is_finite() and slots.depth[index] < 0.6 * occ.spacing():
 			point = in_reach(occ, muster, field, stand, unit, camp, point, partner)
 		stand_at(occ, stand, slots, unit, camp, point, first, slots.depth[index])
+
+static func footing(occ: RoomOccupants, field: Field, camp: Camp, unit: int) -> Callable:
+	if fighting_rider(occ, unit) < 0:
+		return Callable()
+	return func(at: Vector3) -> bool: return body_stands(occ, unit, at + field.faces(camp, at), at)
 
 static func stand_at(occ: RoomOccupants, stand: Stand, slots: Slots, unit: int, camp: Camp, point: Vector3, first: bool, depth: float) -> void:
 	var room: float = occ.fight_rooms[unit]
