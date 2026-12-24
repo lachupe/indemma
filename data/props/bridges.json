@@ -4,7 +4,7 @@
   "`role`: span (the deck crosses the room), junction (bridges meet, bridge_cross), platform (a platform or branch a bridge leaves from), spur (a deck ending in the air), stub (a broken span's end). `material`, `rails`, `arch`, `condition`, `width`: what the words say, 'unstated' where they say nothing. `today`: the reading's token, else the rules. `said`: the room's own sentence. `not_decks`: the rooms named for a bridge that stand under, beside or near one, or are named for the land.",
   "`kinds`: what each kind is drawn with today (builds in src/placement/object_bridges.gd, models), whether that covers the words, and its data/things/prop entries (lore, rooms, why, a generation brief where no model fits: Meshy/Tripo only with the user's yes on list and price).",
   "`placeholder` on a kind: the procedural stand-in it is drawn with until a model replaces it (ObjectBridges.PLACEHOLDERS, PropLooks.catalogue_look(); the user, 2026-10-27); its things have the decision 'placeholder' (tools/things.py placeholders).",
-  "`below`: what the words or a hand put under a deck indoors where no water is known there (FIX.1631): the room keeps a drawn ground below its deck. Without it a dry indoor deck has nothing drawn below (RoomFloor.ground())."
+  "`below`: what the words or a hand put under a deck underground where no water is known there (FIX.1631): the room keeps a drawn ground below its deck. Without it a dry deck underground has nothing drawn below (RoomFloor.ground())."
  ],
  "kinds": {
   "plank": {

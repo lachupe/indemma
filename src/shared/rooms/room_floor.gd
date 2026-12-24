@@ -101,7 +101,7 @@ static func bridge_row(room_key: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(BRIDGES)), "rooms"), room_key)
 
 func hollow_below() -> bool:
-	return indoor and sky != "open" and str(bridge_row(OverlayKeys.stable_key(catalogue, id)).get("below", "")).is_empty()
+	return indoor and sky == BakedRooms.UNDERGROUND and str(bridge_row(OverlayKeys.stable_key(catalogue, id)).get("below", "")).is_empty()
 
 static func straight_span(sides: Array[int]) -> Vector2:
 	if sides.size() != 2 or absi(sides[0] - sides[1]) != 2:
@@ -132,7 +132,7 @@ func ground() -> void:
 		if bed == Bed.LAVA_FLOW:
 			lay(LAVA, GroundKinds.TYPES["WATER"], -2.5, false)
 			return
-		if bed == Bed.EXISTING or bed == Bed.DRY and hollow_below():
+		if bed == Bed.EXISTING or (bed == Bed.DRY and hollow_below()):
 			return
 		var water := bed == Bed.WATER
 		var level: float = layout.deck_water(id)

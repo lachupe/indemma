@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # FIX.1631, the user, 2026-12-24: the ground below a bridge "is unnecessary in indoor instances, unless specified other
-# way around (by descs for example)". A dry deck indoors has no ground of its own; one the bridge catalogue gives a
+# way around (by descs for example)". A dry deck underground has no ground of its own; one the bridge catalogue gives a
 # `below`, and one out of doors, keep theirs.
 
 const NAMED: String = "14514527"
@@ -23,7 +23,7 @@ func run() -> void:
 		overlay.set_room_entry(str(row[0]), {"add": ["bridge:stone@north"]})
 	bake_made_up(map, overlay)
 	check(not str(RoomFloor.bridge_row("mume:" + NAMED).get("below", "")).is_empty(), "The catalogue names what lies below %s" % NAMED)
-	check_eq(laid(map, overlay, "1"), false, "A dry deck indoors has no ground below it")
+	check_eq(laid(map, overlay, "1"), false, "A dry deck underground has no ground below it")
 	check_eq(laid(map, overlay, "2"), true, "A deck indoors whose words name what lies below keeps its ground")
 	check_eq(laid(map, overlay, "3"), true, "A dry deck out of doors keeps its ground")
 	end_test(1 if failed else 0)
