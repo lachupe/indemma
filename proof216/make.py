@@ -19,16 +19,23 @@ PAINTER, DISPLAY = S + "world_terrain_bake.gdshader", "src/runtime/world/shaders
 TOLD = """	vec3 told = bake_pass == 5 ? vec3(gp.light, cover.hold, max(cover.litter, wood_blend)) : bake_pass == 6 ? vec3(mountain_says.x, mountain, max(cover.sandy, shore_share))
 		: bake_pass == 7 ? vec3(under_water ? 1.0 : 0.0, max(cover.muddy, marsh_share), wood_blend) : bake_pass == 8 ? vec3(smoothstep(0.25, 0.6, kind.g) * (1.0 - cover.hold), shore_sand * (1.0 - sea), mp.scree * (1.0 - rocky))
 		: vec3(road_pool, sea, river);
-	if (bake_pass == 11 || bake_pass == 12) {
+	if (bake_pass == 11 || bake_pass == 12 || bake_pass == 15 || bake_pass == 16) {
 		told = vec3(0.0);
 		for (int k_acc = 0; k_acc < 4; k_acc++) {
 			for (int j_acc = 0; j_acc < 3; j_acc++) {
-				told[j_acc] += cover.accents[k_acc] > 0 && cover.accents[k_acc] == told_kinds[j_acc + (bake_pass - 11) * 3] ? cover.shares[k_acc] : 0.0;
+				told[j_acc] += cover.accents[k_acc] > 0 && cover.accents[k_acc] == told_kinds[j_acc + (bake_pass > 14 ? bake_pass - 13 : bake_pass - 11) * 3] ? cover.shares[k_acc] : 0.0;
 			}
 		}
 	}
 	if (bake_pass == 13) {
 		told = vec3(1.0 - cover.fade, cover.bloom, 0.0);
+	}
+	if (bake_pass == 17) {
+		told = vec3(cover.accents.w) / 32.0;
+	}
+	if (bake_pass == 18) {
+		int kind_size = road_stones_kind(cal_way.x, cal_way.y);
+		told = vec3(kind_size == ROAD_STONES_NONE ? 0.0 : road_stone_scale(kind_size));
 	}
 	if (bake_pass == 14) {
 		told = vec3(cover.accents.xyz) / 32.0;
@@ -46,10 +53,11 @@ TOLD = """	vec3 told = bake_pass == 5 ? vec3(gp.light, cover.hold, max(cover.lit
 	if (bake_pass > 4) { ALBEDO = to_output(told); ALPHA = 1.0; }
 """
 painter = glsl.program(g, PAINTER, [
-    (r"uniform int bake_pass = 0;", "uniform int bake_pass = 0;\nuniform float land_tone = 0.0;\nuniform ivec2 cal_way = ivec2(0);\nuniform int told_kinds[6];"),
+    (r"uniform int bake_pass = 0;", "uniform int bake_pass = 0;\nuniform float land_tone = 0.0;\nuniform ivec2 cal_way = ivec2(0);\nuniform int told_kinds[12];"),
     (r"(float mask = smoothstep\(cut - COVER_MASK_EDGE, cut \+ COVER_MASK_EDGE, n\));", "float mask = smoothstep(cut - COVER_MASK_EDGE, cut + COVER_MASK_EDGE, n) * (1.0 - accents_off);"),
-    (r"(vec3 cover_accents\(vec3 c, CoverMix m, vec2 xz\) \{)", "uniform float crowns_flat = 0.0;\nuniform float accents_off = 0.0;\nuniform float accents_probe = 0.0;\nvec3 cover_accents(vec3 c, CoverMix m, vec2 xz) {\n\tif (accents_probe > 0.5) { return c * 0.5; }"),
+    (r"(vec3 cover_accents\(vec3 c, CoverMix m, vec2 xz\) \{)", "uniform float crowns_flat = 0.0;\nuniform float hollow_flat = -1.0;\nuniform float accents_off = 0.0;\nuniform float accents_probe = 0.0;\nvec3 cover_accents(vec3 c, CoverMix m, vec2 xz) {\n\tif (accents_probe > 0.5) { return c * 0.5; }"),
     (r"float crowns = texture\(noise_map, world_xz / 11\.0\)\.g;", "float crowns = crowns_flat > 0.0 ? crowns_flat : texture(noise_map, world_xz / 11.0).g;"),
+    (r"float hollow = smoothstep\(0\.38, 0\.78, near\.g \* 0\.65 \+ far\.b \* 0\.35\);", "float hollow = hollow_flat >= 0.0 ? hollow_flat : smoothstep(0.38, 0.78, near.g * 0.65 + far.b * 0.35);"),
     (r"show \*= mix\(1\.0, 0\.8, rockish\);", "show *= mix(1.0, 0.8, rockish) * (1.0 - land_tone);"),
     (r"(?<=\n)\s*ALPHA = bake_pass == 0 \?[^;]*;", "ALPHA = 1.0;\n" + TOLD)])
 display = glsl.program(g, DISPLAY, [(r"ALBEDO = to_output\(look\.colour\);", "ALBEDO = to_output(color);")])
@@ -57,7 +65,7 @@ fresh = glsl.program(g, "land_proof.gdshader")
 plain = {}
 for n in (PAINTER, DISPLAY, "land_proof.gdshader"):
     plain.update(data.colours(glsl.flat(n)))
-w.vals = dict(plain, **dict(w.vals, accents_off=0.0, accents_probe=0.0, crowns_flat=0.0, land_tone=0.0))
+w.vals = dict(plain, **dict(w.vals, accents_off=0.0, accents_probe=0.0, crowns_flat=0.0, hollow_flat=-1.0, land_tone=0.0))
 made = {}
 for t in sorted({int(v[-1]) for v in VARIANTS}):
     made[t] = tiles.Tiles(g, w, t)
@@ -121,9 +129,10 @@ def calibrate():
     for s in range(15):
         for c in range(4):
             a = glsl.draw(g, painter, dict(here, bake_pass=10, cal_way=(s, c)), (-16.0, -16.0, 32.0), 1024, part=256)[0]
-            gains.append((*(a[..., :3].mean((0, 1)) * 4), 1))
-    print("way gains", {cc.ROAD_SURFACES[k // 4] + " " + cc.ROAD_CONDITIONS[k % 4]: np.round(v[:3], 3).tolist() for k, v in enumerate(gains)}, flush=True)
-    return gains + [(1, 1, 1, 1)] * 4
+            b = glsl.draw(g, painter, dict(here, bake_pass=18, cal_way=(s, c)), (0.0, 0.0, 1.0), 8, part=256)[0]
+            gains.append((*(a[..., :3].mean((0, 1)) * 4), float(b[..., 0].mean())))
+    print("way gains", {cc.ROAD_SURFACES[k // 4] + " " + cc.ROAD_CONDITIONS[k % 4]: np.round(v, 3).tolist() for k, v in enumerate(gains)}, flush=True)
+    return gains + [(1, 1, 1, 0)] * 4
 
 
 GAINS = calibrate()
@@ -131,7 +140,10 @@ crown_all = np.frombuffer(open(os.path.join(data.IN, "noise.bin"), "rb").read(),
 step_of = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - 0.25) / 0.45, 0, 1))
 CROWN_MEAN = float(step_of(crown_all).mean())
 CROWN = float(np.interp(CROWN_MEAN, step_of(np.linspace(0.25, 0.7, 200)), np.linspace(0.25, 0.7, 200)))
-print("crowns", CROWN_MEAN, CROWN)
+noise_g, noise_b = [np.frombuffer(open(os.path.join(data.IN, "noise.bin"), "rb").read(), np.uint8)[:256 * 256 * 4].reshape(256, 256, 4)[..., k] / 255.0 for k in (1, 2)]
+hollows = np.clip((noise_g * 0.65 + noise_b.mean() * 0.35 - 0.38) / 0.4, 0, 1)
+HOLLOW = float((hollows * hollows * (3 - 2 * hollows)).mean())
+print("crowns", CROWN_MEAN, CROWN, "hollows", HOLLOW)
 
 
 def place(name):
@@ -146,6 +158,7 @@ def place(name):
     tone = shot(0, True)
     deep = int(round(0.25 / NEAR_TEXEL))
     close = lambda **more: box(glsl.draw(g, painter, dict(here, bake_pass=0, land_tone=1.0, **more), p0, fine * deep, part=256)[0][..., :3], deep)
+    dip = np.zeros((fine, fine))
     tone_close = close() if any(not v.startswith("spec") for v in VARIANTS) else tone
     unseen = glsl.draw(g, painter, dict(here, bake_pass=0, land_tone=1.0, rooms_drawn=0), p0, fine, part=256)[0]
     sharp = fine * deep
@@ -160,26 +173,29 @@ def place(name):
     del top0, top1, ratio, marsh, cells, share
     facts = {k: box(near_shot(k)[..., :3], deep) for k in (5, 6, 7)}
     pools = shot(9, False)
-    if any(v.startswith("live") for v in VARIANTS):
+    if any(v.startswith(("live", "edge")) for v in VARIANTS):
         seen = np.round(shot(14, True)[..., :3] * 32).astype(int)
-        count = np.bincount(seen.ravel(), minlength=32)
+        count = np.bincount(seen.ravel(), minlength=32) + np.bincount(np.round(shot(17, True)[..., 0] * 32).astype(int).ravel(), minlength=32)
         count[0] = 0
-        acc = [int(k) for k in np.argsort(-count)[:6]]
+        acc = [int(k) for k in np.argsort(-count)[:12]]
         acc = [k if count[k] else 0 for k in acc]
         put = lambda k, **more: glsl.draw(g, painter, dict(here, bake_pass=k, land_tone=1.0, told_kinds=acc, **more), p0, fine, part=256)[0][..., :3]
-        bare = put(0, accents_off=1.0, crowns_flat=CROWN)
-        bare_close = close(accents_off=1.0, crowns_flat=CROWN)
-        crown = np.clip(((close(accents_off=1.0, crowns_flat=0.8) - close(accents_off=1.0, crowns_flat=0.2)) / np.maximum(bare_close, 1e-3)).mean(-1), 0, 1)
+        bare = put(0, accents_off=1.0, crowns_flat=CROWN, hollow_flat=HOLLOW)
+        bare_close = close(accents_off=1.0, crowns_flat=CROWN, hollow_flat=HOLLOW)
+        crown = np.clip(((close(accents_off=1.0, crowns_flat=0.8, hollow_flat=HOLLOW) - close(accents_off=1.0, crowns_flat=0.2, hollow_flat=HOLLOW)) / np.maximum(bare_close, 1e-3)).mean(-1), 0, 1)
+        dips = {h: close(accents_off=1.0, crowns_flat=CROWN, hollow_flat=h) for h in (0.0, 1.0)}
+        dip = np.clip(((dips[0.0] - dips[1.0]) / np.maximum(bare_close, 1e-3)).mean(-1), 0, 1)
         shows = lambda half, whole: np.clip(2 * (1 - half / np.maximum(whole, 1e-3)).mean(-1), 0, 1)
-        reach, reach_close = shows(put(0, accents_probe=1.0, crowns_flat=CROWN), bare), shows(close(accents_probe=1.0, crowns_flat=CROWN), bare_close)
+        reach, reach_close = shows(put(0, accents_probe=1.0, crowns_flat=CROWN, hollow_flat=HOLLOW), bare), shows(close(accents_probe=1.0, crowns_flat=CROWN, hollow_flat=HOLLOW), bare_close)
         state = put(13)
-        acc_tex = np.stack([np.dstack([box(put(11), 4), box((reach_close * state[..., 0])[..., None], 4)]), np.dstack([box(put(12), 4), box(state[..., 1:2], 4)]),
-                            box(np.dstack([reach * state[..., 0], crown, crown, crown]), 4)])
+        side = lambda k, more: np.dstack([box(put(k), 4), box(more[..., None], 4)])
+        acc_tex = np.stack([side(11, reach_close * state[..., 0]), side(12, state[..., 1]), side(15, reach * state[..., 0]), side(16, crown)])
+        lost_accents = round(float(np.sort(count)[::-1][12:].sum() / max(count.sum(), 1)), 4)
         rows = flat[ACC + 7 * np.array(acc)[:, None] + np.arange(7)]
         stone = [(*cover_colour(int(r[0])), cover_colour(int(r[0])) @ tiles.LUMA) if r[0] >= 0 and k else (0, 0, 0, 0) for r, k in zip(rows, acc)]
     apart = np.abs(box(tone[..., :3], 64) - box(unseen[..., :3], 64)).max(-1) * 255
-    report = {"cells an unmet room changes by over 4 of 255": round(float((apart > 4).mean()), 3), "accents": [cc.ACCENT_KINDS[k] for k in acc] if any(v.startswith("live") for v in VARIANTS) else [], "cell": (cx, cy), "field_held": bin(w.held)}
-    f1 = np.stack([np.dstack([box(facts[5][..., :3], 4), box(facts[7][..., 2:3], 4)]),
+    report = {"cells an unmet room changes by over 4 of 255": round(float((apart > 4).mean()), 3), "accents": [cc.ACCENT_KINDS[k] for k in acc] if any(v.startswith(("live", "edge")) for v in VARIANTS) else [], "cell": (cx, cy), "field_held": bin(w.held)}
+    f1 = np.stack([np.dstack([box(facts[5][..., :3], 4), box(dip[..., None], 4)]),
                    np.dstack([box(facts[6][..., :2], 4), box(pools[..., :1], 4), box(facts[6][..., 2:3], 4)]),
                    np.dstack([box(facts[7][..., :2], 4), box(pools[..., 1:3], 4)])])
     byte = lambda a: np.round(np.clip(a, 0, 1) * 255).astype(np.uint8)
@@ -194,12 +210,12 @@ def place(name):
         pic = many[..., kinds] / np.maximum(many[..., kinds].sum(-1, keepdims=True), 1e-6)
         n = int(v[-1])
         m = made[n]
-        live = v.startswith("live")
+        live = not v.startswith(("spec", "near"))
         flat_tone = lambda a: byte(np.dstack([box(a[..., :3], 4 * n), np.ones((span // n, span // n))]))
         ton = np.stack([flat_tone(tone if v.startswith("spec") else bare_close if live else tone_close), flat_tone(bare if live else tone)])
         setups[v] = dict(here, **FIXED, place_window=(*p0, 1), place_kinds=kinds, place_shares=g.tex(byte(pic.reshape(span, span, 3, 4).transpose(2, 0, 1, 3)), **edge),
                          place_tone=g.tex(ton, **edge), place_facts=facts_tex, floor_look=m.tex, land_tile=pad(m.rows, 64),
-                         accents_live=float(live), crowns_mean=CROWN_MEAN, accent_kinds=acc if live else [0] * 6, accent_stone=stone if live else [(0, 0, 0, 0)] * 6,
+                         accents_live=float(live), ground_seep=8.0 if v.startswith("edge") else 1.5, crowns_mean=CROWN_MEAN, hollow_mean=HOLLOW, accent_kinds=acc if live else [0] * 12, accent_stone=stone if live else [(0, 0, 0, 0)] * 12,
                          place_accents=g.tex(byte(acc_tex), **edge) if live else facts_tex, way_gain=GAINS, way_tile=[m.way[s] for s in range(15)] + [0], face_tile=m.names.index("rock face"))
     size = {s: int(round((2 * SIDE if s > 0.2 and SIDE >= 96 else SIDE) / s)) for s in SCALES}
     for s in SCALES:

@@ -24,12 +24,14 @@ uniform vec4 sand_base;
 uniform vec4 crop_row[5];
 uniform int face_tile;
 uniform float crowns_mean = 0.5;
+uniform float hollow_mean = 0.5;
 uniform float accents_live = 0.0;
-uniform int accent_kinds[6];
-uniform vec4 accent_stone[6];
+uniform int accent_kinds[12];
+uniform vec4 accent_stone[12];
 uniform sampler2DArray place_accents : filter_linear, repeat_disable;
 uniform float ways_shown = 1.0;
 const float SEEP = 1.5;
+uniform float ground_seep = 1.5;
 const vec2 ROCK_LOW = vec2(0.7, 1.1);
 const vec2 ROCK_HIGH = vec2(0.30, 0.52);
 const vec3 WOOD_FLOOR = vec3(1.11, 1.08, 1.01);
@@ -48,7 +50,7 @@ Ground material(int kind, vec2 xz, vec2 dx, vec2 dy) {
 }
 
 void lay(inout Ground under, Ground over, float share) {
-	float t = clamp(share + share * (1.0 - share) * SEEP * 2.0 * (over.height - under.height), 0.0, 1.0);
+	float t = clamp(share + share * (1.0 - share) * ground_seep * 2.0 * (over.height - under.height), 0.0, 1.0);
 	under.colour = mix(under.colour, over.colour, t);
 	under.height = mix(under.height, over.height, t);
 }
@@ -60,10 +62,12 @@ vec3 in_light(vec4 base, float ref, float low, float high) {
 vec3 accents_laid(vec3 c, vec2 absolute, vec2 at, float pixel) {
 	vec4 one = textureLod(place_accents, vec3(at, 0.0), 0.0);
 	vec4 two = textureLod(place_accents, vec3(at, 1.0), 0.0);
-	one.w = mix(one.w, textureLod(place_accents, vec3(at, 2.0), 0.0).x, smoothstep(0.1, 0.35, pixel));
-	float share[6] = float[6](one.x, one.y, one.z, two.x, two.y, two.z);
+	vec4 three = textureLod(place_accents, vec3(at, 2.0), 0.0);
+	vec4 four = textureLod(place_accents, vec3(at, 3.0), 0.0);
+	one.w = mix(one.w, three.w, smoothstep(0.1, 0.35, pixel));
+	float share[12] = float[12](one.x, one.y, one.z, two.x, two.y, two.z, three.x, three.y, three.z, four.x, four.y, four.z);
 	vec3 was = c;
-	for (int k = 0; k < 6; k++) {
+	for (int k = 0; k < 12; k++) {
 		int kind = accent_kinds[k];
 		if (kind <= 0 || share[k] < 0.004) {
 			continue;
@@ -134,7 +138,9 @@ vec4 way_look(int s, int c, vec2 xz, vec2 dx, vec2 dy, Bed b, out float stone) {
 	float ref = max(b.light, 0.02);
 	vec3 plain = in_light(way_base[s], ref, stones ? COVER_ROAD_STONE_LIGHT_LO : COVER_ROAD_LIGHT_LO, stones ? COVER_ROAD_STONE_LIGHT_HI : COVER_ROAD_LIGHT_HI);
 	plain = s == COVER_ROAD_FLAGSTONES ? vec3(0.1769, 0.1660, 0.1407) : (s == COVER_ROAD_SETTS ? vec3(0.1726, 0.1619, 0.1369) : (s == COVER_ROAD_DWARVEN_TILES ? vec3(0.3250, 0.3132, 0.2903) : plain));
-	vec3 laid = plain * way_gain[s * 4 + c].rgb * pic.colour;
+	vec4 gain = way_gain[s * 4 + c];
+	float stones_seen = s == COVER_ROAD_GRAVEL ? 1.0 - smoothstep(gain.a, gain.a * 2.6, b.pixel) : 1.0 - smoothstep(gain.a * 0.7, gain.a * 1.8, b.pixel);
+	vec3 laid = plain * mix(vec3(1.0), gain.rgb, gain.a > 0.0 ? stones_seen : 1.0) * pic.colour;
 	vec3 earth = in_light(earth_base, ref, COVER_ROAD_LIGHT_LO, COVER_ROAD_LIGHT_HI);
 	vec3 look = laid;
 	if (paved) {
@@ -236,11 +242,9 @@ vec3 water_room(vec3 colour, vec2 xz, float under) {
 	return kind == 4 || kind == 6 ? mix(colour, g.rgb * wave, under) : colour;
 }
 
-vec3 rock_ratio(vec3 normal) {
+vec3 rock_ratio(vec3 normal, vec3 dx, vec3 dy) {
 	vec3 a = normal * normal;
 	a *= a;
-	vec3 dx = dFdx(world_at);
-	vec3 dy = dFdy(world_at);
 	bool east = a.x > a.z;
 	float side = east ? a.x : a.z;
 	float w = a.y / max(a.y + side, 1e-5);
@@ -256,6 +260,12 @@ void fragment() {
 	vec2 dx = dFdx(xz);
 	vec2 dy = dFdy(xz);
 	float pixel = max(length(fwidth(xz)), 0.0005);
+	vec3 world_dx = dFdx(world_at);
+	vec3 world_dy = dFdy(world_at);
+	vec3 drawn = normalize(cross(world_dy, world_dx));
+	vec2 way_at = vec2(xz.x / 16.0 + world_origin.x - near_rect.x, near_rect.y + xz.y / 16.0 - world_origin.y) / near_rect.z;
+	vec2 toward = textureLod(world_paint, vec2(0.5 + way_at.x * 0.5, way_at.y), 0.0).rg * 255.0 - 128.0;
+	float turn = length(fwidth(toward / max(length(toward), 0.16))) / pixel;
 	float shorter = min(length(dx), length(dy));
 	float away = length(CAMERA_POSITION_WORLD - world_at);
 	float shown = max(1.0 - smoothstep(60.0, 85.0, away), 1.0 - smoothstep(0.35, 0.7, shorter));
@@ -350,7 +360,7 @@ void fragment() {
 		float rock = smoothstep(band.x, band.y, slope + (wide.g - 0.5) * 0.3);
 		rock = max(rock, land_facts.r);
 		if (rock > 0.0) {
-			ratio = mix(ratio, rock_ratio(normalize(cross(dFdy(world_at), dFdx(world_at)))), rock);
+			ratio = mix(ratio, rock_ratio(drawn, world_dx, world_dy), rock);
 		}
 		near = Ground(tone * mix(vec3(1.0), ratio, shown), one.height);
 	}
@@ -358,7 +368,11 @@ void fragment() {
 	vec3 color = near.colour;
 	if (accents_live > 0.0) {
 		color *= accents_laid(tone, vec2(xz.x + world_origin.x * 16.0, xz.y - world_origin.y * 16.0), at, pixel);
-		color *= 1.0 + textureLod(place_accents, vec3(at, 2.0), 0.0).y * (smoothstep(0.25, 0.7, nA.g) - crowns_mean);
+		color *= 1.0 + textureLod(place_accents, vec3(at, 3.0), 0.0).w * (smoothstep(0.25, 0.7, nA.g) - crowns_mean);
+		if (light_facts.a > 0.01) {
+			float hollow = smoothstep(0.38, 0.78, textureLod(noise_map, xz / 29.0, log2(max(pixel * 256.0 / 29.0, 1.0))).g * 0.65 + textureLod(noise_map, xz / 260.0, 0.0).b * 0.35);
+			color *= 1.0 - light_facts.a * (hollow - hollow_mean);
+		}
 	}
 	vec2 d2 = vec2(cell.x - near_rect.x, near_rect.y - cell.y) / near_rect.z;
 	vec4 p = textureLod(world_paint, vec2(d2.x * 0.5, d2.y), 0.0);
@@ -385,7 +399,6 @@ void fragment() {
 			run = half_width / (marked ? mix(1.25, 2.0, road) : 1.0);
 			hw = half_width * mix(1.0, 1.2, stones);
 		}
-		float turn = length(fwidth(across)) / max(pixel, 1e-5);
 		float show = marked ? 0.95 : max(0.88 * kv, 0.6 * wood_read);
 		show *= mix(0.72, 1.0, smoothstep(0.3, 0.7, wide.b)) * smoothstep(0.2, 0.7, run) * (1.0 - smoothstep(4.0, 8.0, pixel)) * mix(1.0, 0.8, rockish) * ways_shown;
 		if (marked) {
