@@ -1,3 +1,31 @@
+# Where the sound track stands (2026-12-24, late evening): read this first
+
+**Everything the user had to choose is chosen.** All verdicts, word for word: `storage/sounds-1222/special/verdicts-1224.md`.
+
+1. **Handed over, waiting to land** (board message 8f884dec8324): the game `feat/special-attack-sounds-1224` @ 5a766bb330 and
+   the library `feat/special-attacks-1224` @ 239259ceb3 (lands first; the game core is rebuilt from it, MMapper's
+   `external/indemma-libs` pin follows). Pack pushed. Never amend either. After landing FEAT.550, FEAT.551 and FEAT.584 go back
+   to open. Library tests to be rerun once arch is free.
+2. **Built, not handed over: spell sounds** `feat/spell-sounds-1224` @ 7739b8e7dd in the worktree `mume3d-sound`, on top of 1.
+   A spell plays one sound when it lands; lost armour, shield and sanctuary sound too. Sounds come from
+   `tools/sound_spells.py` (bit-identical to the takes the user chose). Brief: `special/spells-brief.md`; worker's log:
+   `special/spells-build.md`. Done: Python tests. **Still to do, in this order:**
+   - a fresh Sonnet review (no Opus or Fable: the user's token order of 12-24), above all of the timing in
+     `spell_sounds.gd` and `combat_blows.gd`, a missed blow and a refreshed blessing being silent;
+   - once no bake holds arch: the Godot smokes `spell_sounds_smoke`, `spell_shots_smoke` (edited without a run),
+     `fight_sounds`, `reactions`; the carrier checks in `spell_sounds_smoke` probably need the new rule;
+   - push the `sounds` pack and record it in `data/store.json`; `tools/quick_gate.sh --landing`; hand over after 1 landed.
+3. **Tell the user when the spells can be heard in the game.** Nobody has heard the new sounds there yet.
+4. Decided: the player names in the public library stay ("keep them"); do not ask again. The healing spells play both chosen
+   lines in turn unless the user names one.
+5. The user's speakers play little below 150 Hz: check low sounds through a 200 Hz high-pass.
+6. Later: heavy-hurt cries, other players' voices, affect tones, own door locking (MMapper), a better mount recording, one false
+   splash at login into deep water; FEAT.553 and FEAT.564 close once heard in the game.
+
+Listening page: private artifact bd178404-ddef-4200-a5d3-3ac3677158e1, built by `storage/sounds-1222/page14.py`.
+
+---
+
 ---
 status: current
 checked: 2026-12-24

@@ -22,7 +22,12 @@ words.md, sides.md).
   (facts row `cast.voice`, table data/spells/voices.json), found in the design's order: the player by race, another
   player by a race word in the name else Room.Chars type, a mob by MobDatabase race and side, else plain.
 - `FxPlayer.sounded` carries `group`, `class`, `voice` (never empty) and `strained`; the sound engine reads only
-  these, never figures, races or game text. Gather is the voice; release, carrier and impact are the group.
+  these, never figures, races or game text. Gather is the voice; the landing is the spell's own sound, else its group's.
+
+- Amended by FEAT.584 (the user: "impact sound, aftereffects and reverbs afterwards. Quick, impressive." "Spells dont travel for seconds. The
+  moment you see the lines, the spell already landed."): a spell makes one sound, when it lands; the carrier is silent and there is no
+  generic thud. A named spell's own sound wins over its group's; `spell.land` serves a spell with neither. Lost armour, shield and
+  sanctuary have their own sounds.
 
 ## Why
 The user's words above; principle 1 (one owner of a fact: nothing but CasterVoice maps a race or side to a voice,

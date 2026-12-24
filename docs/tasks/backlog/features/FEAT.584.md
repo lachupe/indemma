@@ -129,3 +129,7 @@ The triggers of 2a4e1e1af6 are on main. Reopened: the work named under 'Left' ab
 ## Spell design 2026-12-24
 
 The user: "impact sound, aftereffects and reverbs afterwards. Quick, impressive. This is the design I was looking for in general"; "The moment you see the lines, the spell already landed"; "not just attacking ones ... this should be the general concept"; "There are some delayed actions, like casting, but most land instantly". Trials and verdicts: storage/sounds-1222/round3.py, round4.py, special/verdicts-1224.md. To build: one sound at the spell's landing in place of flight plus generic spell.land; own rows for armour, shield, sanctuary up and lost (effect.spell.lost.*).
+
+## Spell sounds built 2026-12-24
+
+Built on feat/spell-sounds-1224: 40 landings made by tools/sound_spells.py (reproduces the chosen wavs, bit-identical; none over 2.5 s), the carrier silent, one landing sound per spell (own, else group, else spell.land), lost armour, shield and sanctuary through effect.spell.lost.*. Python tests pass (test_spell_sounds_table, test_sound_levels, test_sound_catalogue). Not run: any Godot smoke test (spell_shots_smoke, spell_sounds_smoke updated unrun), the gate, the sounds pack push and data/store.json, listening in the game.
