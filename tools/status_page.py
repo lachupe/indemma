@@ -26,6 +26,7 @@ import status_landings
 import status_work
 import status_worker_ui
 import status_reports
+import ticket_ids
 import status_workers
 import status_topic
 import status_run_records
@@ -662,7 +663,7 @@ def ticket_split_row(kind: str, row: dict, open_count: int, aside_count: int | N
             f'<td class="number">{row["closed"]}</td></tr>')
 
 
-OVERVIEW_KINDS = ("fix", "perf", "mapedit", "bake")
+OVERVIEW_KINDS = tuple(sorted((kind for kind in ticket_ids.KINDS if kind != "feature"), key=lambda kind: {"mapedit": 1, "bake": 2}.get(kind, 0)))
 
 
 def tickets_widget(board: dict, kinds: tuple[str, ...] = (), ident: str = "tickets-summary", title: str = "Tickets") -> str:
