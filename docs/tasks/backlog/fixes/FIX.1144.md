@@ -10,12 +10,13 @@ verification: {"scenario": "space_dump.gd --all --overlay completes and names th
 topic_plan: "self"
 fast_check: "test_space_dump_overlay.py"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/1144-space-dump-1223"
-worktree: "mume3d-bf-dump"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-dump", "branch": "fix/1144-space-dump-1223", "started": "2026-12-23T20:58:02Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "5e1ee50d3782", "verdict": "land", "check": ["test_space_dump_overlay.py"], "source": "<storage>/topics/bugfixing-1223/review-small2.md; judged as 007dbd5d92, own lines unchanged by the merge of main", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
+stage: "handed-over"
+branch: "fix/1144-space-dump-1223@5e1ee50d378273603515abf8fe6c9d68d4aaf599"
+worktree: "mume3d-bf-dump"
+stage_note: "gate PASSED 138 s on rented, 1 test waits for the bake; review LAND; merges cleanly into merge/next-bake-1224"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-dump", "branch": "fix/1144-space-dump-1223@5e1ee50d378273603515abf8fe6c9d68d4aaf599", "started": "2026-12-24T00:26:16Z"}
 ---
 
 # FIX.1144 — space_dump.gd --overlay fails on main: fixture bake failed, front stair records do not fit this map
