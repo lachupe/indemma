@@ -14,9 +14,9 @@ fast_check: "Measure wall bottoms, thresholds and eaves relative to the final fl
 deep_check: "Compare 117094 with 117690 and 117691, then enter, leave and revisit. Check upper floors and the separate outer icon transform."
 landed: "cc159cf77cc9 2026-12-22"
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_bree_crowns.py"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "shots"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1478 --session=NAME); the picture check (the request stores a camera)"
 implementers: ["House kit"]
+asked_user: "2026-12-24 cc159cf77cc9 428adbbd3f457665 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1478 — The buildings, i guess are sinking in the terrain. I see roofs here
