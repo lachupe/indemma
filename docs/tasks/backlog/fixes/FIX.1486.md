@@ -1,7 +1,7 @@
 ---
 id: "FIX.1486"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,10 @@ verification: {"test": "a list with a misspelt set-up line stops before its firs
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/test_verify_capture_runs.py"
 deep_check: "none: a tool's own check, no picture involved"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek worker led by the Bugfixing session", "mume-9f"]
 landed: "7b5b5bfcce8b 2026-12-24"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "7fe4c002ff36", "verdict": "land", "check": ["capture_setup_smoke", "test_verify_capture_runs.py"], "source": "<storage>/topics/bugfixing-1223/review-tools.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b5b5bfcce8b 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged 7fe4c002ff36)"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek worker led by the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "0786aa6219ee", "verdict": "land", "check": ["capture_setup_smoke"], "source": "<storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session", "landed": "7b5b5bfcce8b 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-24"
 ---
 
 # FIX.1486 — A capture run goes on after a refused set-up line: a misspelt @hide layer hides nothing and the run still shoots every view
@@ -58,4 +57,15 @@ Blockers / unverified: none
 - verdict: land
 - check: capture_setup_smoke, test_verify_capture_runs.py
 - source: <storage>/topics/bugfixing-1223/review-tools.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-24 · 0786aa6219ee · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: 0786aa6219ee
+- verdict: land
+- check: capture_setup_smoke
+- source: <storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
