@@ -57,3 +57,7 @@ The user in play, 2026-12-22, version 0.3.0, at Before the North Gate of Forlond
 Capture rooms: 146
 
 Done when: the gate at 146 reads as the city gate and the city icon behind it fits it.
+
+## Note 2026-12-24
+
+Checked 2026-12-24 at main 719a9e54b3, no code change. Archway: already fixed and landed (24fa6087f1, c0ce175b34, in tag v0.3.1; a town front is built without an arch, building_front.gd). The request's picture (12-22, 0.3.0) shows that lone arch. Small city icon behind it: the one bought elven town model standing for space:the-grey-havens at 146 south; it belongs to the city miniatures' work (FEAT.691, branch feat/city-miniatures-1224; house-kit-track.md lists Grey Havens as still on one bought model), so it is not touched here. That half is not done. Unrun: no Godot, tests, gate or screenshots. A picture from 146 looking south must show no stone arch before the city, and a miniature with a wall and gate facing 146. Pickup was refused (no verification route set), so the ticket was not picked up.
