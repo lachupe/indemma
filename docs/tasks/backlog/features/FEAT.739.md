@@ -58,3 +58,7 @@ The user, 2026-12-23, on the draft bree-hedge-A.png: "The bree image \"fixes\" o
 ## The user's answers 2026-12-23 evening
 
 Moving the road rooms 117070 and 117067 east so the dyke closes: "Whatever you as as useful!" -> half a cell east (bree-line.md), no exit and no portal changes. Length of the stone wall: "I dont know. SO bree does have a stone wall in the lore?" -> House kit's ruling: it stays as built, since 120214 and 120219 say it stretches "far both north and south"; The Lord of the Rings itself names only a deep dike with a thick hedge and gates, the stone wall is MUME's.
+
+## Iron gate's leaf and opening, 2026-12-24
+
+test_door_fit was red on main after nb1233 at Bree's iron gate 120214 west | 120219 east: the ring wrote every cut as open though the hung leaf is arched, and the leaf's depth was held against a piece the assembly replaces. Cure on fix/bree-iron-gate-739-1224 @ 76129814f2: the cut takes the form its leaf was measured with; every assembly's leaf is measured; Bree's west leaf is square again. Reviewed LAND, landing gate passed on the rented machine. The next bake changes three rows: Bree east, Harlond 1122|1607, Forlond 146|1752. Until then test_misfit_leaves_stay_under_the_ceiling is red for Bree east.
