@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.885"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "613ba241c7fd0d39b9121c8e4ef62d25"
 requested_at: "2026-11-16T21:14:23Z"
 implementers: ["3fe97955-353c-4e8d-8408-4a840910224d", "mapedit-885"]
+user_word: {"quote": "I think this is likely fixed. Caves were worked and reworked a lot and I have seen no openings anymore. Close", "day": "2026-12-24", "source": "chat in the MAPEDIT.885 session", "recorded_by": "3fe97955-353c-4e8d-8408-4a840910224d"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.885 — when looking west from this room, the lids open up in two place, all west and in the north western c
@@ -107,3 +109,9 @@ No change. The cave shell is closed seen from inside 2782 looking west (sight li
 ## Status 2026-12-23
 
 Worked on today, see the outcome noted above. Owed: a picture after the next bake.
+
+## Closed by the user, 2026-12-24
+
+> I think this is likely fixed. Caves were worked and reworked a lot and I have seen no openings anymore. Close
+
+Source: chat in the MAPEDIT.885 session. Recorded by 3fe97955-353c-4e8d-8408-4a840910224d.
