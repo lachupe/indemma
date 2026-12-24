@@ -12,10 +12,10 @@ fast_check: "play_updates_smoke"
 deep_check: "landing gate"
 review: {"reviewer": "fresh reviewer FIX.1665", "day": "2026-12-24", "sha": "fcd28eba5ea7", "verdict": "land", "check": ["play_updates_smoke"], "source": "storage/topics/bugfixing-1223/review-1665.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing session"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1665-play-updates-orc-1224@fcd28eba5ea7affeb1a6326bbc6815c67f2fd52c"
 worktree: "mume3d-bf-1665"
-stage_note: "Gate PASSED on the tip (gate-1665.log); handover_check ok; reviewed LAND. Test only, no bake."
+stage_note: "package wide1224c"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1665", "branch": "fix/1665-play-updates-orc-1224@fcd28eba5ea7affeb1a6326bbc6815c67f2fd52c", "started": "2026-12-24T18:09:37Z"}
 ---
 
