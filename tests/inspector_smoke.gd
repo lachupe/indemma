@@ -93,12 +93,14 @@ func run() -> void:
 	await settle()
 	number = free_port()
 	check(not app.inspector.recording and app.inspector.record.entries.is_empty(), "nobody connected: nothing is recorded")
+	slow_frames_are_thinned()
 	app.client_port.use(true, number)
 	check(await let_in(), "a client asks beside the text: %s" % [heard])
 	if not app.client_port.connected():
 		finish()
 		return
 	check(app.inspector.recording, "while it hears the flow, the record runs")
+	check(app.inspector.session_attached, "a connected client counts as attached: every slow frame is noted")
 
 	link.attached = true
 	link.set_state("connected")
@@ -172,8 +174,13 @@ func run() -> void:
 	await ask("send", "swordfish-99")
 	check(link.sent.has("swordfish-99") and not JSON.stringify(heard).contains("swordfish"), "a line sent while MUME hides it is told as a phrase")
 	check(not JSON.stringify(Array(app.console.all_lines())).contains("swordfish"), "nor shown in the terminal")
+	for acting: String in GameHands.ACTING:
+		check(app.game_hands.shown_as(acting, "plover-77 [\"plover-77\"]") == acting, "%s is shown by its word alone while MUME hides the line" % acting)
+	await ask("call", "link.send_command [\"plover-77\"]")
+	check(not JSON.stringify(Array(app.console.all_lines())).contains("plover-77"), "a call with a phrase is not shown in the terminal")
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
 	await settle()
+	check(app.game_hands.shown_as("call", "link.send_command") == "call link.send_command", "at an open prompt a call is shown as typed")
 	app.console.write_notice("Characters in account Quillon")
 	await settle()
 	check(JSON.stringify(app.inspector.record.entries).contains("Quillon"), "a name not known yet stands in the record")
@@ -209,13 +216,30 @@ func run() -> void:
 	app.client_port.use(false, number)
 	await settle()
 	check(not app.game_hands.own_client, "for that visit alone")
+	check(not app.inspector.session_attached, "and nobody is attached once the way in is closed")
 	registry.set_developer(true)
 	check(app.inspector.recording, "the developer options keep the record without a client")
+	registry.set_developer(false)
+	registry.set_developer(true)
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": false, "trade": 1}]])
+	await settle()
+	link.package_sent.emit(Protocol.MMAPPER_INPUT_COMMAND, {"text": "plover-77"})
+	check(app.inspector.phrases_kept() == 1, "a line the link sent while MUME hides it is kept as a phrase")
+	await keeps_no_phrase("phrase-%d" % OS.get_process_id(), "plover-77")
 	registry.set_developer(false)
 	await commands_typed()
 	check(app.inspector.record.entries.is_empty() and app.inspector.phrases_kept() == 0, "options off: neither record nor phrase is kept")
 	check(not app.inspector.recording, "options off: the record is gone")
 	finish()
+
+func keeps_no_phrase(label: String, phrase: String) -> void:
+	var saved: Dictionary = await app.inspector.save(label)
+	var folder: String = str(saved.get("saved", ""))
+	check(not folder.is_empty(), "the record is saved: %s" % [saved])
+	for file: String in DirAccess.get_files_at(folder):
+		check(not FileAccess.get_file_as_string(folder.path_join(file)).contains(phrase), "%s does not hold the phrase sent over the link" % file)
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)
 
 func changed_with_scripts() -> void:
 	var was: float = app.hud.hints.hold_seconds
@@ -260,6 +284,27 @@ func commands_typed() -> void:
 	app.commands.run_typed("#drive set hud.hints.hold_seconds 9")
 	await settle(3)
 	check("\n".join(app.console.all_lines()).contains("needs Player scripts"), "a refusal is told")
+
+func slow_entries() -> Array:
+	return app.inspector.record.entries.filter(func(entry: Dictionary) -> bool: return entry["from"] == "frame")
+
+func slow_frames_are_thinned() -> void:
+	var inspector: Inspector = app.inspector
+	inspector.forget_slow_frame()
+	inspector.record.clear()
+	var from: int = Time.get_ticks_msec()
+	for made: Array in [[40000, 0], [900000, 300], [50000, 600]]:
+		var usec: int = made[0]
+		var after: int = made[1]
+		inspector.keep_slow_frame(usec, {"frame_usec": usec}, from + after)
+	inspector.tell_slow_frame(from + 900)
+	check(slow_entries().is_empty(), "with no session attached, nothing is noted within the second")
+	inspector.tell_slow_frame(from + 1000)
+	var noted: Array = slow_entries()
+	var said: String = JSON.stringify(noted)
+	check(noted.size() == 1 and said.contains("\"ms\":900") and said.contains("\"left_out\":2"),
+		"then the longest frame of the second, and how many were left out: %s" % said)
+	inspector.record.clear()
 
 func finish() -> void:
 	end_test(0)

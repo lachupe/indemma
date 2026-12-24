@@ -402,7 +402,12 @@ static func eye_batch(count: int) -> MultiMeshInstance3D:
 	return batch
 
 static func warm_drawn() -> Array[Dictionary]:
-	return [{"piece": eye_batch(1)}]
+	var drawn: Array[Dictionary] = [{"piece": eye_batch(1)}]
+	for mesh: ArrayMesh in [web_mesh(), vine_mesh()]:
+		var webs := MeshInstance3D.new()
+		webs.mesh = mesh
+		drawn.append({"piece": webs, "bare": true})
+	return drawn
 
 static var _canopies: Dictionary[String, Mesh] = {}
 static func canopy_mesh(tone: RoomTone, mesh: Mesh, from_above: bool = true) -> Mesh:

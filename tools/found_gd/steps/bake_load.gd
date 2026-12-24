@@ -20,13 +20,12 @@ static func map_argument() -> String:
 static func argument(name: String) -> String:
 	return preload("res://bake/steps/bake_step.gd").argument(name)
 
-static func load(map_path: String, story: bool, edited_overlay: String = "", rules: bool = false, layers: Array[String] = [], edges: Dictionary = {}, found_land: Dictionary = {}) -> LayoutPipeline.LayoutResult:
+static func load(map_path: String, story: bool, edited_overlay: String = "", rules: bool = false, layers: Array[String] = [], edges: Dictionary = {}) -> LayoutPipeline.LayoutResult:
 	WayRules.use_rules(rules or not WayRecords.present(BakeFolder.folder()))
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
 	options.apply_story = story
 	options.edge_table = edges
-	options.found_land = found_land
 	var stack: Array[String] = layers.duplicate() if not layers.is_empty() else OverlayMerge.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.shipped()
 	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, stack, options)
 	if laid.error.is_empty():

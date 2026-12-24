@@ -82,8 +82,6 @@ class Known(NamedTuple):
 POSITION = "the piece holds positions in the store's journal, which another run on the store moves"
 KNOWN = (
     Known(("edited",), "5", ("mountain_block",), "FEAT.586", "the piece holds two clock readings (clearance_seconds, unpit_seconds)"),
-    Known(("edited",), "5", tuple("solve_regions.land.%s.window" % name for name in ("real", "trial-a", "trial-b")), "FEAT.586",
-          "the piece lists the files its solve read, which are more in the worker that compiles the native code: another number of workers, another list"),
     Known(("edited",), "6e", ("edge_land.inputs",), "FEAT.586", POSITION),
     Known(("edited",), "8x", ("baked_export",), "FEAT.586", POSITION),
     Known(("edited",), "8y", ("verify_pieces_verdict layout_pieces",), "FEAT.586", "the verdict holds the sum of step 8x's baked_export, which holds positions"),

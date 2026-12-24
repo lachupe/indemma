@@ -10,19 +10,6 @@ var chars: Callable = Callable()
 var objects: Callable = Callable()
 var _laid: Dictionary[String, Array] = {}
 
-static func room_names(map: MapCatalogue, id: String) -> PackedStringArray:
-	var names: PackedStringArray = []
-	if map == null or not map.rooms.has(id):
-		return names
-	var server: String = str(map.rooms[id].get("server_id", ""))
-	if not server.is_empty():
-		names.append(RoomKey.server(server))
-	if map.lineage_state == "same":
-		names.append(MapCatalogue.lineage_key(id))
-	names.append(RoomKey.LOCAL_PREFIX + id)
-	names.append(id)
-	return names
-
 func start(on_bar: QuickButtons, room: Callable) -> void:
 	bar = on_bar
 	inputs = HudInputs.on(bar, &"hud.quick_places", sync)

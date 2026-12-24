@@ -195,6 +195,7 @@ func run() -> void:
 	app.overlay = MapOverlay.new()
 	app.window.configure(map, app.overlay, "1")
 	popup = app.examine_popup
+	settle_reads_at_once(app.session_controller.quiet)
 	app.session_controller.quiet.on_session_state({"role": "driving", "upstream": "connected", "game": "playing", "quiet": 1})
 	var hud: Hud = app.hud
 	check(popup != null and popup.get_parent() == hud.popup_layer and not popup.visible, "the examine card stands on the HUD's popup layer, down")

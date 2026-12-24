@@ -102,7 +102,7 @@ func work() -> Dictionary:
 	var window: MapWindow = app.window
 	return {"room": window.current, "pending": window.pending.size(), "waking": window.resting_pool.waking.size(),
 		"spaces": window.local_spaces.spaces_waiting.size(), "retiring": window.retiring.size(),
-		"surround": window.surround.building, "horizon": window.horizon.building, "hooks": window.hooks_building(),
+		"surround": window.surround.building, "horizon": window.horizon.building, "hooks": window.busy_hooks(),
 		"plans": window.plans.pending(),
 		"mobs": window.mobs.waiting() if window.mobs != null else 0, "kits": window.warmer.busy(),
 		"barriers": not window.barrier_preload.done, "land": not land_idle(),

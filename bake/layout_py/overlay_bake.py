@@ -25,7 +25,7 @@ def state_of(overlay, catalogue, props_path=""):
     held = overlay.props
     ids = game_file.Typed(sorted(str(rid) for rid in catalogue.props["rooms"]), godot_bytes.STRING)
     return {"version": VERSION, "room_ids": ids, "data": held["data"], "sources": [stable_path(path, props_path) for path in held["sources"]],
-            "found": held["found"], "found_land": held["found_land"], "unplaced": held["unplaced"], "warnings": list(held["warnings"]),
+            "found": held["found"], "unplaced": held["unplaced"], "warnings": list(held["warnings"]),
             "provenance_index": held["provenance_index"], "provenance_paths": [stable_path(path, props_path) for path in held["provenance_paths"]]}
 
 

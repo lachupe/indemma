@@ -21,6 +21,7 @@ RIM_INSET = 0.3
 FIELDS = ("land", "_world_cells", "claimed", "frames", "doors", "paths", "paths_drawn")
 RECT_EPSILON = 0.001
 VERTICAL = ("up", "down")
+LAND_AT = "land_at"
 
 
 class SurfaceWorld:
@@ -141,7 +142,12 @@ class SampledLand:
         return land_samples.sampled_at(self._cell, x, z)
 
     def at_many(self, xs, zs):
-        return [self.at(x, z) for x, z in zip(xs, zs)]
+        return [self.at(x, z) for x, z in zip(xs, zs, strict=False)]
+
+
+def _point_of(argument):
+    x, _, z = argument.partition(",")
+    return float(x), float(z)
 
 
 def _cell_text(cell):
@@ -198,9 +204,14 @@ class _LazyKeyed(reads.Keyed):
         return reads.Keyed(self.prefix, {key: self._decode(key) for key in dict.keys(self)})
 
 
+class NoLandEdge(LookupError):
+    """A surfaced room was asked for the land heights round it, which its record leaves out (ground_records.Grounds.way_record())."""
+
+
 class LandLayout:
     def __init__(self, rooms, grounds, fields, land, positions):
         self.rooms, self.grounds, self.fields, self.land, self.positions = rooms, grounds, fields, land, positions
+        self._heights = {}
 
     @classmethod
     def of_store(cls, tx, stage, land, positions):
@@ -242,14 +253,13 @@ class LandLayout:
             return ask
 
         def at(argument):
-            x, z = argument.split(",")
-            return self.land.at(float(x), float(z))
+            return self._heights_at([_point_of(argument)])[0]
 
         def on_storey(argument):
             frame, _, storey = argument.rpartition("|")
             return self._on_storey(frame, int(storey))
         return {
-            "land_at": at,
+            LAND_AT: at,
             "land_plate": lambda rid: self.land.plates.get(rid),
             "land_fixed": lambda rid: rid in self.land.fixed,
             "land_water": lambda rid: self.land.water_rooms.get(rid, 0),
@@ -464,6 +474,8 @@ class LandLayout:
         return [float(v) for v in self.record(rid).get("rl") or ()]
 
     def edge(self, rid):
+        if self.surfaced(rid):
+            raise NoLandEdge("room %s is drawn on the land itself: its ground record holds no land heights round it" % rid)
         return [float(v) for v in self.record(rid).get("ed") or ()]
 
     def surfaced(self, rid):
@@ -529,12 +541,28 @@ class LandLayout:
         if frame != WORLD:
             return self._floor_at(x, z, frame, storey)
         x, z = float(x), float(z)
-        return self._checked("land_at", "%r,%r" % (x, z), lambda: self.land.at(x, z))
+        reads.touch(reads.Checked.token(LAND_AT, "%r,%r" % (x, z)))
+        kept = self._heights.get((x, z))
+        return self._heights_at([(x, z)])[0] if kept is None else kept
 
     def at_many(self, xs, zs):
         xs, zs = [float(x) for x in xs], [float(z) for z in zs]
-        reads.touch_all(reads.Checked.token("land_at", "%r,%r" % (x, z)) for x, z in zip(xs, zs))
-        return reads.unread(lambda: self.land.at_many(xs, zs))
+        reads.touch_all(reads.Checked.token(LAND_AT, "%r,%r" % (x, z)) for x, z in zip(xs, zs, strict=False))
+        return self._heights_at(list(zip(xs, zs, strict=False)))
+
+    def _heights_at(self, points):
+        held = self._heights
+        asked = [point for point in dict.fromkeys(points) if point not in held]
+        if len(asked) == 1:
+            held[asked[0]] = reads.unread(lambda: self.land.at(*asked[0]))
+        elif asked:
+            held.update(zip(asked, reads.unread(lambda: self.land.at_many(*zip(*asked, strict=False))), strict=False))
+        return [held[point] for point in points]
+
+    def sample(self, tokens):
+        """The land's heights at every point the read `tokens` name (land_at:x,z), asked at once and held for the reads to come."""
+        prefix = reads.Checked.token(LAND_AT, "")
+        self._heights_at([_point_of(token[len(prefix):]) for token in tokens if token.startswith(prefix)])
 
     def _floor_at(self, x, z, frame, storey):
         px, py = x / CELL, -z / CELL

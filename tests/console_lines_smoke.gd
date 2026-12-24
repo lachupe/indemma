@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #   ERROR: N resources still in use at exit
 #
 #   ./run.sh --headless --script tests/console_lines_smoke.gd -- --map=$(tools/store_paths.py map)
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --script tests/console_lines_smoke.gd -- --map=...                 (the variant @drawn, capture tier)
 #
 # The unpair line is Godot's #121989 (4.7; fixed in 4.8): a geometry is paired with an omni or spot light only while

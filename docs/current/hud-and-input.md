@@ -286,7 +286,7 @@ unlabelled `#action PATTERN=` with no commands takes that one away (powwow). Eve
 fires, in file order. An action may send to MUME (the player's own; keeping within MUME's rules is the player's call);
 a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of source `mud` or `simulated-output`
 (`CommandEngine.hear_output()`: whole lines, the prompt at a go-ahead heard by none, a glued prompt taken off by
-`LineFates.clean()`). An action never hears the player's own echoed command, nor a line that arrives while a command
+`LineFates.clean()`). An action never hears a line that arrives while a command
 runs (what that command produced: the loop bound), nor anything while no character is in the game (`CommandEngine.listening`); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 
@@ -519,6 +519,12 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 1. `StartScreen` offers **Play online** and **Play offline**. The online transport is either the
    integrated core or a separate MMapper. Only the latter needs a local proxy.
    See [playing through a separate MMapper](../../Installing.md#play-through-a-separate-mmapper).
+   While the shaders compile, Play online (and every other way to connect) waits: the window and one line in the text
+   output say "The connection to MUME waits until the shaders are ready. It is made by itself.", and a text client on
+   the client port gets that line once. Cancel, Play online in the menu again, or Play offline gives it up (ADR 0539).
+   Where a map is loaded while already connected, a typed line is refused with the reason until the pass is over.
+   The connection gate never holds offline play. The start window opens both Play buttons, Play offline too, only once loading
+   and compiling are done (FIX.1262), so during a cold start's compile both stay greyed out.
 2. `LoginDialog` appears while `MMapper.Session.State` carries `login`: the name, then the pass phrase masked. Each
    answer is sent only on Continue (the name) or Log in (the pass phrase), or Enter, one field at a time in a
    vertical form (FEAT.436), through `SessionController.send_login()` with `secret`, which bypasses the
