@@ -26,6 +26,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
+Capture rooms: 5616, 119746, 103155
+
 <Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
 Name the actual checks for this ticket and any required visual or live follow-up.
 For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
