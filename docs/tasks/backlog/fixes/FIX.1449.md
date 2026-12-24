@@ -10,11 +10,12 @@ verification: {"scenario": "A reading's place that names a wall answers walls"}
 topic_plan: "self"
 fast_check: "a test of place_of()"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1431-1449-client-1223"
 worktree: "mume3d-bf-edit"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1431-1449-client-1223", "started": "2026-12-23T20:02:50Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "9f4715bdd046", "verdict": "land", "check": ["prop_place_walls_smoke"], "source": "storage/topics/bugfixing-1223/review-edit2.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1449 — A reading's place that names a wall is not read as along the walls (196 readings, 14 sets lose their piece numbers)
@@ -72,3 +73,13 @@ Pictures before/after viewed 2026-12-24: torches hang along the walls (38135, 11
 ## Note 2026-12-24
 
 The user, 2026-12-24, asked with the before/after pictures whether it may land: "Yes, land it!" Branch fix/1449-things-on-walls-1224 @ aaabd0c6a09fd74b58772cbad6b077f35a4e9054, the reviewed code as one commit on main; gate on the rented machine.
+
+## Independent review 2026-12-24 · 9f4715bdd046 · independent reviewer
+
+- reviewer: independent reviewer
+- day: 2026-12-24
+- sha: 9f4715bdd046
+- verdict: land
+- check: prop_place_walls_smoke
+- source: storage/topics/bugfixing-1223/review-edit2.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
