@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "pictures of 7991 east show a whole wall and no open gate from the bakery, no prop in the wall"}
+topic_plan: "self"
+fast_check: "side piece tests"
+deep_check: "gate and bake"
 ---
 
 # FIX.1553 — A bread shelf stands in the middle of the only doorway of The Bakery, Rivendell (7991): wall props in front of a drawn opening
@@ -21,8 +24,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a picture of The Bakery (7991) no wall prop stands in front of a doorway a player can see: the closed east side shows a whole wall.
+- No prop stands inside that wall.
 
 ## Validation
 
