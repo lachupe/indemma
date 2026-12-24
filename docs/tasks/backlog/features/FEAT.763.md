@@ -75,3 +75,7 @@ The plan branch's applied layer (8bd3c230b4) is merged and the hillside's points
 ## The three open ways 2026-12-24
 
 Read from the light layout at ab828686b3, heights over the courtyard at the middle of the shared line: 8020-101335 2.5 and 2.5; 105212-105219 9.2 and 9.2, storeys -1 and 0 (the archway climbs from 4.6 to 9.2 and is level beside the platform); 115621-105227 0.0 and 0.0, storeys -2 and 0. Each of the three is the ground itself, with no stair.
+
+## The ledge below the house 2026-12-24
+
+On the same statement: upper ledge -0.5 to -0.7, lower ledge -3.4, river -3.85, the pier 7989 falling from -0.55 to -3.3 at 17 percent, the river track 8029 from 0 to -3.3. The ledge note's table gave the river -5.0 and the high path one metre over the room under it; both are changed for a pier one can walk and a floor one can stand under. The ways ratchet stands at 0.
