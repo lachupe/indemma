@@ -67,3 +67,7 @@ The user on three Rivendell pictures: "There are old broken roofs seen in the ba
 ## The user's answer, 24 December: panel limits
 
 Asked whether the two Rivendell wall panels may have 420 (plain) and 430 (with window) triangles instead of 400 (FEAT.407): > Sure The rise holds for these two panels only; every other part keeps its limit.
+
+## Panel limits raised with the user's word
+
+The user allowed 420 triangles for panel and 430 for panel-window (Rivendell, the tucked ends), these two only, answering 'Sure' on 2026-12-24 as relayed by the coordinator; every other part keeps its limit. tests/test_rivendell_parts.py names the two (RAISED_BY_THE_USER).
