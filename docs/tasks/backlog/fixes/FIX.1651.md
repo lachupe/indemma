@@ -17,7 +17,7 @@ deep_check: "a picture at 1280x800"
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: The full character sheet fits one page at 1280x800 again, with no text lost or made unreadable.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -25,8 +25,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- character_sheet_smoke is green, its check unchanged.
+- It is known which change made the sheet longer.
 
 ## Validation
 
