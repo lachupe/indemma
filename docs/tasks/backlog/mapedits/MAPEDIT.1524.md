@@ -5,20 +5,20 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "Mapedit workers session"
 request_id: "69cd50f9fd64fc34c3e7588dc6707c53"
 requested_at: "2026-12-23T20:44:50Z"
 verification: {"visual": "119318 reads as a glacier's mouth, with ice on the floor"}
 topic_plan: "self"
 fast_check: "place_cover_smoke"
 deep_check: "quick_gate --landing"
-stage: "in-progress"
-branch: "fix/me-1524-ground-patches"
-worktree: "mume3d-me1524"
-stage_note: "The user, 12-24, after the round 2 pictures: \"Looks good to me, land snow as it is now\". Commits put on main as fix/me-1524-ground-patches @ 397b94796d; review LAND (storage/mapedit-batch/1223/reports/review-1524.md). Stays open after landing: ice floor and mapedit_ice_mound at 119318"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1524", "branch": "fix/me-1524-ground-patches", "started": "2026-12-24T11:01:24Z"}
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "MAPEDIT.1524 session", "Mapedits", "ef7026b0-e5cf-4325-81eb-8e74d7d84378"]
 review: {"reviewer": "fresh review agent", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "397b94796dca", "verdict": "land", "check": ["place_cover_smoke"], "remaining": "Patches can reach up to about 3 units past their room, hang over drops, and be drawn for rooms hidden under a miniature's shell; the glacier look of 119318 is not done", "source": "storage/mapedit-batch/1223/reports/review-1524.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "MAPEDIT.1524 session", "Mapedit workers session", "Mapedits", "ef7026b0-e5cf-4325-81eb-8e74d7d84378"]
+stage: "handed-over"
+branch: "fix/me-1524-ground-patches@397b94796dcac02075adfa5d3dd7903d4d9e2df0"
+worktree: "mume3d-me1524"
+stage_note: "Gate PASSED 5 of 5 (12-24, rented). Review LAND. The user approved the look. Refs only: the ticket stays open for the ice floor at 119318"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1524", "branch": "fix/me-1524-ground-patches@397b94796dcac02075adfa5d3dd7903d4d9e2df0", "started": "2026-12-24T11:04:19Z"}
 ---
 
 # MAPEDIT.1524 — Mmmm, why is terrain like this in the mountains? What is it?
