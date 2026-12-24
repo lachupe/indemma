@@ -74,3 +74,7 @@ Blockers / unverified: see the proof levels under Cause
 ## Rooms to capture
 
 Capture rooms: 112245, 111338
+
+## Fix pushed, unrun
+
+Branch fix/1391-second-gates-1224 @ d7a12cc9cc, not landed. Cause: gem.leaves.openings was keyed by the exit keys of the row the model was cut for, so socket_bed.leaves_of() gave a second row of the same piece no leaves. Change: openings keyed by the model's door name; socket_bed.door_for() (moved from tools/gem_leaves.py) ties each shut exit to the door it passes; gem_leaves.py cuts the doors of every land row of a piece; house_models.py writes the same key; 38 keys renamed in imported_pieces.json, values unchanged. Not run: tests (tests/test_gem_leaves.py rewritten, never executed), gate, bake, bake.needs, screenshots; only an ast parse. Bake rules part 8: steps woken, from step_contract's read lists of imported_pieces.json: 2 2p props 3l 3 3r 5 8y 10 (cost unmeasured). Outputs to stay equal: leaves of every row that had them, including gem.blackened-outpost's two. Outputs that change: gem.orkish-outpost gets two leaves (111338 west front gate, 112245 east back gate) in its socket row and way records. Mappings were checked by hand against the data, not by running the solver. Known limit: node names still carry the first row's exits, so gem_spec's leaf check row would report FAIL for a second place (names need a Blender re-cut to change).
