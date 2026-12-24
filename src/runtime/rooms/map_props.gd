@@ -1093,7 +1093,8 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		node.set_meta("hung", maxf(hung_box.size.x, hung_box.size.z) * scale * 0.5 + PropSlots.HANG_GAP)
 		node.set_meta("hung_top", top)
 	if room != null:
-		var dye: Color = Color(str(piece["tint"])) if piece.get("tint") is String else Color.WHITE
+		var dyed: bool = piece.get("tint") is String and PlantColours.takes_dye(mesh.surface_get_material(0) as StandardMaterial3D)
+		var dye: Color = Color(str(piece["tint"])) if dyed else Color.WHITE
 		var tint: Color = room.kit_tint * dye
 		var saturation: float = room.kit_saturation
 		if piece.get("ground") is String:
@@ -1111,7 +1112,8 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 				node.set_surface_override_material(surface, TreeStand.crown_material(room.kit_surface_material(mesh, surface), str(piece["crown"]), mesh, surface))
 				continue
 			node.set_surface_override_material(surface, room.kit_surface_material(mesh, surface) if tint == room.kit_tint and saturation == room.kit_saturation
-				else Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, tint, saturation))
+				else Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D,
+					PlantColours.lean(mesh.surface_get_material(surface) as StandardMaterial3D, tint, RegionTint.of(room.region)), saturation))
 	var burns: Variant = FIRE_PIECES.get(name, NatureKit.entry_of(name).get("fire"))
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()
