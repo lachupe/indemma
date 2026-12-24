@@ -227,8 +227,9 @@ func river_corner() -> void:
 		check(west.size() == 1 and is_equal_approx((west[0] as Vector2).x, -8.0) and is_equal_approx((west[0] as Vector2).y, -8.0)
 			and (spans[1] as Array).is_empty() and (spans[2] as Array).size() > 0,
 			"A river's corner with rooms of water across both sides and the land past it gives way round it: %s" % [spans])
-		var sides: Vector4 = turning.get_shader_parameter("land_sides")
-		check(sides.x > 0.5 and bool(turning.get_shader_parameter("land_spanned")),
+		var told: Dictionary = (views["41"] as MapRoomView).floor_inputs
+		var sides: Vector4 = told.get("land_sides", Vector4.ZERO)
+		check(sides.x > 0.5 and bool(told.get("land_spanned", false)),
 			"The river's floor is told of the corner: land sides %s" % sides)
 		var shut: Array = views["45"].land_spans_of(map)
 		check((shut[0] as Array).is_empty() and (shut[1] as Array).is_empty(),

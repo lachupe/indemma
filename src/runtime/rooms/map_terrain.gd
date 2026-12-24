@@ -90,7 +90,7 @@ static func build_floor_water(room: MapRoomView, catalogue: MapCatalogue, pictur
 	ground.add_child(sheet)
 	if picture != null:
 		sheet.visible = false
-		picture.attach(sheet.material_override as ShaderMaterial, WaterShaders.fit_sheet.bind(sheet))
+		picture.attach(sheet.material_override as ShaderMaterial, WaterLook.fit_sheet.bind(sheet))
 	return sheet
 
 static func see_through_floor(room: MapRoomView, catalogue: MapCatalogue) -> void:
@@ -125,7 +125,7 @@ static func refresh_sheet(room: MapRoomView) -> void:
 		return
 	var held: Dictionary = room.floor_inputs
 	WaterShaders.apply_inputs(sheet.material_override as ShaderMaterial,
-		WaterShaders.sheet_inputs(held, int(held.get("terrain_type", 0)), int(held.get("floor_kind", 0))))
+		WaterLook.sheet_inputs(held, int(held.get("terrain_type", 0)), int(held.get("floor_kind", 0))))
 
 static func water_sheet(room: MapRoomView, catalogue: MapCatalogue, mesh: Mesh, transform: Transform3D, sheet_name: String) -> MeshInstance3D:
 	var view := MeshInstance3D.new()
@@ -141,7 +141,7 @@ static func water_sheet(room: MapRoomView, catalogue: MapCatalogue, mesh: Mesh, 
 	RoomFloor.set_corner_flows(params, catalogue, room.id)
 	WaterShaders.apply_inputs(material, params)
 	var held: Dictionary = room.floor_inputs
-	WaterShaders.apply_inputs(material, WaterShaders.sheet_inputs(held, int(held.get("terrain_type", 0)), int(held.get("floor_kind", 0))))
+	WaterShaders.apply_inputs(material, WaterLook.sheet_inputs(held, int(held.get("terrain_type", 0)), int(held.get("floor_kind", 0))))
 	DrawReach.none(view)
 	view.set_meta("decorative", true)
 	return view

@@ -221,7 +221,7 @@ static func facts_of(params: Dictionary) -> Dictionary:
 
 static func refit(material: ShaderMaterial) -> void:
 	var facts: Dictionary = TypedRead.dict_of(material.get_meta(FACTS_META, {}))
-	var picture: FloorPicture = material.get_meta(FloorPicture.KEPT, null) as FloorPicture
+	var picture: FloorPicture = FloorPicture.of(material)
 	var made: Dictionary = fitted(facts, picture)
 	made.merge(picture_inputs(picture), true)
 	for uniform: String in made:

@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The water sheet of a room and its picture (MapTerrain.build_floor_water, WaterShaders.fit_sheet, FloorPicture.attach): the sheet
+# The water sheet of a room and its picture (MapTerrain.build_floor_water, WaterLook.fit_sheet, FloorPicture.attach): the sheet
 # waits hidden for the room's picture and is shown when it settles, at once, late, or with no row (full water to the edge); a
 # picture that never settles keeps it hidden; the sheet reads the shore from the same texture as the floor; the sea bottom's
 # sheet needs no picture; the cover goes to a sheet and never to a sea bottom's floor.
@@ -29,7 +29,7 @@ func sheet_with(picture: FloorPicture) -> MeshInstance3D:
 	var material := ShaderMaterial.new()
 	sheet.material_override = material
 	sheet.visible = false
-	picture.attach(material, WaterShaders.fit_sheet.bind(sheet))
+	picture.attach(material, WaterLook.fit_sheet.bind(sheet))
 	return sheet
 
 func textures() -> FloorTextures:
@@ -87,24 +87,24 @@ func shares_the_floor_texture() -> void:
 	sheet.free()
 
 func sea_bottom_has_no_picture() -> void:
-	var inputs: Dictionary = WaterShaders.sheet_inputs({"caustics": 1.0, "flow_north": Vector4.ZERO}, FloorSlots.UNDERWATER, 0)
+	var inputs: Dictionary = WaterLook.sheet_inputs({"caustics": 1.0, "flow_north": Vector4.ZERO}, FloorSlots.UNDERWATER, 0)
 	check(not inputs.has(&"room_look") and inputs.has(&"caustics"), "a sea bottom's sheet keeps the plain look with its caustics")
 	check(not FloorNumbers.needs_picture({"key": GroundProducer.WATER, "hidden": false, "terrain_type": FloorSlots.UNDERWATER}), "a sea bottom asks for no picture")
 
 func maps_inputs() -> void:
 	var colour := Color(0.3, 0.4, 0.5)
-	var river: Dictionary = WaterShaders.sheet_inputs({&"ground_color": colour, &"marsh": 0.0}, 4, 0)
+	var river: Dictionary = WaterLook.sheet_inputs({&"ground_color": colour, &"marsh": 0.0}, 4, 0)
 	check_eq(river[&"tint"], Vector3(0.3, 0.4, 0.5), "the tint is the ground colour as it is, the sheet works in sRGB")
 	check(river[&"room_look"] == true, "water gets the room look")
 	check_eq(river[&"rapids"], 0.0, "a river is not rapids")
-	check_eq(WaterShaders.sheet_inputs({&"ground_color": colour}, 6, 0)[&"rapids"], 1.0, "rapids are rapids")
-	check_eq(WaterShaders.sheet_inputs({&"marsh": 2.0}, 5, 0)[&"peat"], 1.0, "peat is a share")
-	check(not WaterShaders.sheet_inputs({&"ground_color": colour}, 0, 0).has(&"room_look"), "dry ground has no room look")
+	check_eq(WaterLook.sheet_inputs({&"ground_color": colour}, 6, 0)[&"rapids"], 1.0, "rapids are rapids")
+	check_eq(WaterLook.sheet_inputs({&"marsh": 2.0}, 5, 0)[&"peat"], 1.0, "peat is a share")
+	check(not WaterLook.sheet_inputs({&"ground_color": colour}, 0, 0).has(&"room_look"), "dry ground has no room look")
 
 func refits_with_the_floor_kind() -> void:
-	var river: Dictionary = WaterShaders.sheet_inputs({}, 4, 0)
-	var sandy: Dictionary = WaterShaders.sheet_inputs({}, 4, FloorSlots.BED_CLEAR_KIND)
-	var stream: Dictionary = WaterShaders.sheet_inputs({}, 4, FloorSlots.BED_STREAM_KIND)
+	var river: Dictionary = WaterLook.sheet_inputs({}, 4, 0)
+	var sandy: Dictionary = WaterLook.sheet_inputs({}, 4, FloorSlots.BED_CLEAR_KIND)
+	var stream: Dictionary = WaterLook.sheet_inputs({}, 4, FloorSlots.BED_STREAM_KIND)
 	check_eq(river[&"shallow_share"], 0.55, "a river over silt shows its bed by half")
 	check_eq(sandy[&"shallow_share"], 0.35, "over sand by a third")
 	check_eq(stream[&"shallow_share"], 0.18, "over stream gravel by less")

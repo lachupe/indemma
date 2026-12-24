@@ -58,7 +58,7 @@ The water comes from three sources.
      and wet shore by `ground < level`.
 2. **A room's own water** (`MapTerrain.build_floor_water()`, `water_surface.gdshader` with its room look). The floor's own mesh plus
    0.04, so that it falls and rises with the floor, draws the shore, depth, tint, lap line, foam seams, rapids, marsh, caustics and the ice fade from the room's `FloorPicture`
-   (`where.a` is the shore margin) and `WaterShaders.sheet_inputs()`; the floor under it is bed and bank. Ripples and foam are carried
+   (`where.a` is the shore margin) and `WaterLook.sheet_inputs()`; the floor under it is bed and bank. Ripples and foam are carried
    by the flow. A room at the bottom of water gets a see-through sheet a storey up
    (`build_water_over()`, the same maker). Over a sea-floor room that sheet takes the open sea's look
    (`sea_color`, the swell).
