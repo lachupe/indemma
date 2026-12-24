@@ -12,8 +12,8 @@ verification: {}
 # FIX.1529 — Small Bree draws no house for the taphouse and Mantra's chamber (117718, 119723)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Title of the ticket: small Bree draws no house for the taphouse and Mantra's chamber (117718, 119723).
+Outcome: The miniature of Bree (the small city) shows a house for the taphouse 117718 and Mantra's chamber 119723. The full-size houses are whole already.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seen after the bake nb1233 from 117097 or 117063, the miniature of Bree draws both houses (117718 and 119723).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+One picture of the miniature from 117097 or 117063 after nb1233; tests: not named, not decided. Review: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md.
 
 ## Decisions and evidence
 
@@ -36,6 +33,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 Mark proposals and name who decided each change.>
 
 ## Handoff / resume
+Mostly cured already: the full-size houses are whole (closing review 2026-12-24); only the picture of the miniature after nb1233 is missing.
 
 Updated: <date and timezone>
 Commit: <SHA, or dirty paths>

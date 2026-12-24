@@ -12,8 +12,8 @@ verification: {}
 # FIX.1676 — Ancient Broken Road: 118667's west wall and 118668's east wall are not drawn from inside; gaps between the wall pieces of 118675
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Seen in the pictures for MAPEDIT.1236, 2026-12-24 (storage/topics/feat-633/review-43/claude-1221/causeway-1236/today/). The user, 24 December: "The connections to the caves in general look squarish. Possibly we need to review the exits again."
+Outcome: Walls and exits between built rooms and caves are drawn: 118667's west wall and 118668's east wall, the wall pieces of 118675 without gaps, and every join between a built room and a cave reviewed; the square holes become a broken rock face with a ragged opening and ground to the sill. Cause and cure are in the notes (shell_edge() in side_pieces.gd).
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,14 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From inside 118667 (west) and 118668 (east) the walls are drawn: one does not look into the neighbouring caves and the torches do not hang in the air.
+- In 118675 no dark slits stand between the wall pieces; 118664 is not lit bright white.
+- The door 118668 to 118683 and the other exits between built rooms and caves no longer show a square hole with a flat plank face or flat square rock slabs; before and after pictures.
+- An exit whose way is unknown stands as a whole wall.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Left per the notes: smokes (names not decided), before and after pictures, review, gate. The rock face and ragged opening need the cave shell step of a bake. Rooms: see the Capture rooms line.
 
 ## Decisions and evidence
 

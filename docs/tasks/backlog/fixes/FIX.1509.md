@@ -12,8 +12,8 @@ verification: {}
 # FIX.1509 — 16 rooms of finished stonework below Ost-in-Edhil stand in bare rock, because a kit is voted per space
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Title of the ticket; notes of 2026-12-22 (census fix1509-census.txt, ds-d5b-answer.md).
+Outcome: The 16 rooms of finished stonework below Ost-in-Edhil get their stone walls instead of bare rock, although a kit is voted per space. Two rules were tried by census and refused: a vote by connected part changes 410 other rooms; 'a dressed room does not vote' changes 33 dressed rooms and 4 others. Idea for later: a hand row that names the 16 workshop rooms as a group that votes only for itself.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,12 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The 16 workshop rooms below Ost-in-Edhil show finished stone walls, not bare rock.
+- No other room changes (the census count of moved rooms for the chosen rule is 0 outside the group).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Census of moved rooms before any bake; tests: not named, not decided. The 16 rooms are listed in the census file, not in the ticket.
 
 ## Decisions and evidence
 

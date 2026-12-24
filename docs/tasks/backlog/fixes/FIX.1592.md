@@ -15,8 +15,8 @@ track: "House kit track"
 # FIX.1592 — Tharbad: the road north of 11603 stops short of the town, because the map does not flag that way as a road
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Found by FIX.1591 (Bree's roads run into the town), 2026-12-23: 11603 north into Tharbad has no ROAD flag on the map; only a hand's 'trodden' marks it, and the road paint does not read that.
+Outcome: The road north of 11603 runs into Tharbad like the roads FIX.1591 cured, although the map does not flag that way as a road. How (rule or hand flag): not decided.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -24,14 +24,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seen from 11603 looking north, the road continues to the town and does not stop short of it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_town_roads.py (named by the review of 2026-12-24); a look from 11603 after the bake. Details: storage/topics/bree-finish/1223/road-into-bree.md and road-into-bree-review.md.
 
 ## Decisions and evidence
 

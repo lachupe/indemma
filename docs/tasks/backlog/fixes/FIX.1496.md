@@ -12,8 +12,8 @@ verification: {}
 # FIX.1496 — Roofs in Rivendell stand up through the rooms above them (8015 and 8056 to 8057, 103176, 105212; 114395, 114396; 1638)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Title of the ticket; closing review 2026-12-24.
+Outcome: Roofs in Rivendell do not stand up through the rooms above them: 8015, 8056, 8057, 103176, 105212, 114395, 114396, 1638.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,15 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 8015, 8056, 8057, 103176 and 105212 no roof pokes through (proved after nb1233).
+- A picture from inside 8048 looking east and one from inside 1709 looking west show no roof through the room above.
+- 114395, 114396 and 1638: not shown as proved in the notes; look at them.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Pictures only (after the bake nb1233): inside 8048 looking east, inside 1709 looking west; tests: not named, not decided. Review: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md.
+
+Capture rooms: 8048, 1709
 
 ## Decisions and evidence
 
@@ -36,6 +37,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 Mark proposals and name who decided each change.>
 
 ## Handoff / resume
+Mostly cured already: proved after nb1233 for 8015, 8056, 8057, 103176, 105212; only the two pictures (8048 east, 1709 west) are missing.
 
 Updated: <date and timezone>
 Commit: <SHA, or dirty paths>

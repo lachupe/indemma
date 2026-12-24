@@ -12,8 +12,8 @@ verification: {}
 # FIX.1545 — Legend homes 17260 and 103023 drawn the new way (house kit), then FIX.1359 comes back
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Title of the ticket; reserved for House kit 2026-12-24 (agreed with Laptop Stabilization and Mapedits on the board).
+Outcome: The legend homes 17260 and 103023 are drawn the new way, by the house kit, and the failure of FIX.1359 (a legend home on a two-cell room gets only a door, not its house) does not come back. Starts after the cities package feat/house-kit-all-1223 has landed.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,12 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 17260 and 103023 each show a house of the house kit.
+- The home of a two-cell room is not reduced to a door (FIX.1359's symptom); no house of a one-cell room moves.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Tests: not named, not decided; look at 17260 and 103023 after the bake.
 
 ## Decisions and evidence
 

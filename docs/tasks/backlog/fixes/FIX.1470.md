@@ -12,8 +12,8 @@ verification: {}
 # FIX.1470 — Relief wall panels show black-and-white speckle: the hall wall west of 33 and the north wall of 5616
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Title of the ticket; cause found 2026-12-24 in storage/topics/sheet-speckle-1467/cause.md.
+Outcome: The relief wall panels (the hall wall west of 33, the north wall of 5616) stop showing black-and-white speckle: the wall pictures are imported with mipmaps (286 of 288 had none; tools/texture_imports.py LOSSY). No bake. Not in this ticket: the turf hill lids and white line of FIX.1467.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,14 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From a distance the hall wall west of 33 and the north wall of 5616 show no black-and-white speckle.
+- After the pack has landed, on another checkout a mural's .ctex has grown (mipmaps present).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tools/texture_imports.py fix; the murals pack and data/store.json land together (branch fix/mural-mipmaps-1470-1224 per its notes); tests: not named, not decided. Look at 33 and 5616 afterwards.
+
+Capture rooms: 33, 5616
 
 ## Decisions and evidence
 
@@ -36,6 +36,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 Mark proposals and name who decided each change.>
 
 ## Handoff / resume
+Held for Graphics by a note of 2026-12-24 (order: after FIX.1538 and FIX.1632); the order of 2026-12-24 puts it to House kit: check the board before starting. Review verdict: LAND AFTER the murals pack; after bake 24ae8bfcad1d lands: merge main, tools/store.sh pull, texture_imports.py fix, push the pack again, gate.
 
 Updated: <date and timezone>
 Commit: <SHA, or dirty paths>

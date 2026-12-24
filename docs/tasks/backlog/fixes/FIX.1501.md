@@ -12,8 +12,8 @@ verification: {}
 # FIX.1501 — Gables in Bree and Fornost pass into a neighbour's room one storey up
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Title of the ticket; no further notes.
+Outcome: A gable in Bree and in Fornost no longer passes into a neighbour's room one storey up. Which rooms, and whether the gable is cut or the roof moved: not decided.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In Bree and Fornost no gable stands inside the neighbouring room one storey up; rooms to look at: not decided.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Tests: not named, not decided. Capture rooms: not decided in the ticket.
 
 ## Decisions and evidence
 

@@ -13,8 +13,8 @@ track: "House kit track"
 # FIX.1649 — Tharbad's old zigzag wall in 28 hand-placed pieces and three gems still wear the old module and its smeared stone
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: From the review of feat/tharbad-finish-1224 @ 7424d69905 (FEAT.633), 2026-12-24; see the note below.
+Outcome: The old zigzag wall of Tharbad (28 hand-placed pieces: 12 on mume:13922832, 16 on mume:2997092 in data/overlays/layout_hand.json; and three gems through the 'grey-castle' kit: the-old-castle-of-the-lone-lands, tharbad, minhiriath-castle) wears the new cut stone parts, or the old wall goes where the ring now stands. GemStand and placed props learn HouseScans.piece_material. Excluded: the western entrance (11598, 11599, 11262, 11591) stays as it is.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -22,14 +22,14 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Where the new cut-stone ring stands, no piece of the old zigzag wall in Town_Wall_Stone_Module is drawn; the pieces that stay wear the new stone parts.
+- The three gems (the-old-castle-of-the-lone-lands, tharbad, minhiriath-castle), Tharbad's outside view among them, show the new stone in their curtain wall: before and after pictures of each.
+- A part with no picture of its own is not drawn plain in GemStand and in placed props (they use HouseScans.piece_material).
+- The western entrance 11598, 11599, 11262, 11591 looks as it did.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Needs a bake and before/after pictures of the three gems and of the western entrance. Tests: not named in the ticket, not decided. Capture rooms: see the line at the end of the record.
 
 ## Decisions and evidence
 
