@@ -94,8 +94,9 @@ static func even(kit: String) -> bool:
 	return bool(row(kit).get("even", false))
 
 static func even_file(path: String) -> bool:
-	return kits().keys().any(func(kit: String) -> bool:
-		return even(kit) and TypedRead.dict(row(kit), "files").values().any(func(file: Variant) -> bool: return kit_path(str(file)) == path))
+	var wearers: Array = kits().keys().filter(func(kit: String) -> bool:
+		return TypedRead.dict(row(kit), "files").values().any(func(file: Variant) -> bool: return kit_path(str(file)) == path))
+	return not wearers.is_empty() and wearers.all(even)
 
 static func bare_outside(kit: String) -> bool:
 	return bool(row(kit).get("bare_outside", false))

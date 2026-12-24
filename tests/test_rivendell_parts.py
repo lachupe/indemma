@@ -33,7 +33,7 @@ GREEN_BOXES = {
     "green-bed": ((-0.6, 0.0, -1.12), (0.6, 0.484, -0.27)),
     "green-box": ((-0.686, 0.0, -0.507), (0.69, 0.548, 0.0)),
 }
-CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 440, "panel-window": 440,
+CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 420, "panel-window": 430,
         "bay-half": 400, "panel-half": 400, "band": 600, "band-corner": 200, "eave-strut": 300,
         "corner": 700, "gate": 1604, "door-leaf": 400, "pillar-foot": 600, "pillar-shaft": 112, "pillar-head": 600}
 BOXES = {

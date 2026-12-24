@@ -417,6 +417,8 @@ func check_even_fronts() -> void:
 				return drawer.material_of(CaveKit.mesh(piece, "worked", kit), kit + piece, [], shade, facts).get_shader_parameter("tint"))
 			check(tints[0] != null and tints.all(func(tint: Variant) -> bool: return tint == tints[0]), "%s's %s has one tone in every shade: %s" % [kit, piece, tints])
 	check(not WallKits.even_file(WallKits.path_of("elven", "wall")), "A kit of rough stone keeps its shades")
+	for kit: String in ["elven", "elven_house"]:
+		check(not WallKits.even_file(WallKits.path_of(kit, "gate_hewn")), "%s keeps the shades of a wide doorway it shares with an even kit" % kit)
 
 ## Rock cut by hand (`masonry: hewn`, 2026-10-09): a hewn room no culture's kit dresses wears the flat tool-marked
 ## wall on natural masonry, in the place's rock colour (not its own); dwarves' cut rock the same with a chiselled band
@@ -535,7 +537,7 @@ func check_lookup() -> void:
 	check(CaveKit.mesh("wall", "worked", "dwarven_defiled") != dwarven and WallKits.path_of("dwarven_defiled", "gate") == WallKits.path_of("dwarven", "gate")
 		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "dwarven_defiled")) == "dwarven_defiled",
 		"The defiled kit has its own wall and the dwarven doorway")
-	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 wide, no lower than the wall beside it and at most 4.4 high.
+	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 by 4.4, or as high as its wall in an even kit.
 	var kit_box: AABB = wall.get_aabb()
 	var linings: Array = WallKits.kits().keys().map(func(kit: String) -> String: return str(WallKits.row(kit).get("inside", "")))
 	for kit: String in WallKits.kits():
@@ -551,7 +553,8 @@ func check_lookup() -> void:
 		var half: AABB = CaveKit.mesh("wall_half", family, kit).get_aabb()
 		check(absf(half.size.x - 2.0) < 0.05 and absf(half.size.y - kit_box.size.y) < 0.05 and absf(half.end.z) < 0.02, "%s's half wall is 2 wide: %s" % [kit, half])
 		var gate: AABB = CaveKit.mesh("gate", family, kit).get_aabb()
-		check(absf(gate.size.x - 4.4) < 0.06 and gate.size.y > kit_box.size.y - 0.01 and gate.size.y < 4.45 and absf(gate.get_center().z) < 0.02, "%s's doorway straddles the side: %s" % [kit, gate])
+		var gate_high: bool = absf(gate.size.y - 4.15) < 0.01 if WallKits.even(kit) else absf(gate.size.y - 4.4) < 0.05
+		check(absf(gate.size.x - 4.4) < 0.06 and gate_high and absf(gate.get_center().z) < 0.02, "%s's doorway straddles the side: %s" % [kit, gate])
 		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it (a kit with a doorway piece).
 		if WallKits.has_piece(kit, "gate"):
 			var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
