@@ -18,7 +18,6 @@ from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
 OUT_PATH = ROOT / "data" / "house_kit" / "outer_crowns.json"
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
-HOUSE_TYPES = json.loads((ROOT / "data" / "house_kit" / "house_types.json").read_text(encoding="utf-8"))
 
 CROWN_PARTS = frozenset((
     "chimney", "chimney_cap", "chimney_pot", "gable_beam", "gable_post",
