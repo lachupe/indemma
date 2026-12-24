@@ -150,3 +150,9 @@ Prototype 82b7a2a0a0 checks open leaves, aperture and facade obstructions. Offli
 ## Note 2026-12-21
 
 Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: doors are good. Walls and windows stay plain: goal 4's parts and framing.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows a door, window or wall up close: 117093-player is a distant view of the town from the fields outside it, and 117093-overview is a top-down view of roofs. The request was at eye height before the green house's open double door.
+Missing view: room 117093 at eye height facing the green house's double door and window, and inside 117690 facing its door and windows
+Capture plan: 5be996e2023b2077bdb68238b3e46d1efaa84fec9a2713c41a4b20c864848bbc

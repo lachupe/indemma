@@ -88,3 +88,9 @@ Capture plan: 62b2afcba4d3ccbe57b88cf25ac96d46e9d23505a46c8046bc206e768c7df337
 ## Independent review
 
 Reviewer: session 01a27bd1-c990-7730-b2b5-88691f389d0b, 2026-12-15. Judged SHA: 3d4c274443. That is the landed commit. Verdict: PASS before the bake; first look, motion and lower-end check stay open. Original: status board, message 46896d941c22, from the reviewer.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows 117078 at low eye height looking across the paving in daylight; all eight pictures are top-down/overhead views, so the requested walking-level view of worn paving gaps and daylight contact shadows is absent
+Missing view: 117078 at low eye height, close to the fountain and the lamp post by the long house, looking across the paving in daylight
+Capture plan: 9cc4a57bf81fc096f22788b13215d5e4e50d28aad3cc9977b3bfac70c1f18c1f
