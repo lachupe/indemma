@@ -120,7 +120,7 @@ static func way_out_far(view: MapRoomView, catalogue: MapCatalogue, direction: S
 	if frame == MapLayout.WORLD or catalogue.layout.miniature_space(frame):
 		return ""
 	var far: String = BakedRooms.exit_word(catalogue, view.id, direction, "target")
-	if not catalogue.rooms.has(far) or str((catalogue.rooms[far] as Dictionary).get("name", "")).is_empty():
+	if not catalogue.room_table.has(far) or catalogue.room_table.name_of(far).is_empty():
 		return ""
 	return far if leads_out(catalogue.layout, frame, catalogue.layout.frame_of(far)) else ""
 

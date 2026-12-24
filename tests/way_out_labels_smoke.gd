@@ -115,7 +115,7 @@ func named_once_over_wall(id: String, direction: String, far: String, wanted: Ar
 	hang_over_wall(view, direction, far)
 	for frame: int in range(3):
 		await process_frame
-	check_eq(told(view, str((map.rooms[far] as Dictionary)["name"])), wanted, "%s %s, over a wall too: one name, one arrow at most" % [id, direction])
+	check_eq(told(view, map.room_table.name_of(far)), wanted, "%s %s, over a wall too: one name, one arrow at most" % [id, direction])
 
 func keeps_its_box_shrunk(named: SteadyLabel, said_at: String) -> void:
 	var camera: Camera3D = app.get_viewport().get_camera_3d()
