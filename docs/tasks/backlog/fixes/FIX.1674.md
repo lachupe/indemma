@@ -10,11 +10,12 @@ verification: {"measurement": "holes whose opening lies outside their plate, bef
 topic_plan: "self"
 fast_check: "test_way_stretched_rooms"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1674-plate-in-the-rooms-frame-1224"
 worktree: "mume3d-bf-1674"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1674", "branch": "fix/1674-plate-in-the-rooms-frame-1224", "started": "2026-12-24T19:56:21Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.906"]
+review: {"reviewer": "fresh reviewer 906/1674", "day": "2026-12-24", "sha": "19f70baf8051", "verdict": "land", "check": ["test_way_stretched_rooms.py"], "source": "storage/topics/bugfixing-1223/review-1674.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1674 — A hole's plate is searched as if every room were one cell: in a 1x2 room the opening lies 3 m outside its plate (3191 Old Forest)
@@ -53,3 +54,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-24 · 19f70baf8051 · fresh reviewer 906/1674
+
+- reviewer: fresh reviewer 906/1674
+- day: 2026-12-24
+- sha: 19f70baf8051
+- verdict: land
+- check: test_way_stretched_rooms.py
+- source: storage/topics/bugfixing-1223/review-1674.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
