@@ -42,6 +42,8 @@ class GL:
         for k in (0x2802,0x2803): s.TextureParameteri(t,k,0x2901 if wrap=='repeat' else 0x812F)
         if aniso>1: s.TextureParameteri(t,0x84FE,aniso)
         return t
+    def level(s,t,k,layer,b):
+        b=np.ascontiguousarray(b); s.TextureSubImage3D(t,k,0,0,layer,b.shape[1],b.shape[0],1,0x1908,0x1401,b.ctypes.data)
     def free(s,*t):
         for x in t: s.DeleteTextures(1,C.addressof(C.c_uint(x)))
     def sh(s,ty,src,name):

@@ -74,6 +74,8 @@ for v in VARIANTS:
         made[key] = tiles.Kept(g) if key == "land" else tiles.Tiles(g, w, key)
 flat = np.array(w.vals["cover_all_tables"])
 ACC = 352
+STONES = tiles.Stones(g, w)
+made = {k: STONES.into(g, m) for k, m in made.items()}
 R = flat[527:527 + 15 * 13].reshape(15, 13)
 pad = lambda rows, n: np.array(list(rows) + [(0, 1, 2, 0)] * (n - len(rows)), float)
 
@@ -137,7 +139,6 @@ def calibrate():
     return gains + [(1, 1, 1, 0)] * 4
 
 
-GAINS = calibrate()
 crown_all = np.frombuffer(open(os.path.join(data.IN, "noise.bin"), "rb").read(), np.uint8)[:256 * 256 * 4].reshape(256, 256, 4)[..., 1] / 255.0
 step_of = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - 0.25) / 0.45, 0, 1))
 CROWN_MEAN = float(step_of(crown_all).mean())
@@ -146,6 +147,11 @@ noise_g, noise_b = [np.frombuffer(open(os.path.join(data.IN, "noise.bin"), "rb")
 hollows = np.clip((noise_g * 0.65 + noise_b.mean() * 0.35 - 0.38) / 0.4, 0, 1)
 HOLLOW = float((hollows * hollows * (3 - 2 * hollows)).mean())
 print("crowns", CROWN_MEAN, CROWN, "hollows", HOLLOW)
+
+
+def far_roads(cx, cy):
+    r = data.far("cover_region")[data.N - cy - 16:data.N - cy + 17, cx - data.W - 16:cx - data.W + 17].astype(int)
+    return np.stack([(r[..., 3] >> 4) & 15, (r[..., 0] >> 5) & 3], -1).astype(np.uint8)
 
 
 def place(name):
@@ -216,8 +222,8 @@ def place(name):
         ton = np.stack([flat_tone(tone if v.startswith("spec") else bare_close if live else tone_close), flat_tone(bare if live else tone)])
         setups[v] = dict(here, **FIXED, place_window=(*p0, 1), place_kinds=kinds, place_shares=g.tex(byte(pic.reshape(span, span, 3, 4).transpose(2, 0, 1, 3)), **edge),
                          place_tone=g.tex(ton, **edge), place_facts=facts_tex, floor_look=m.tex, land_tile=pad(m.rows, 64),
-                         accents_live=float(live), ground_ragged=float(v.startswith("edge")), ground_seep=0.0 if v.startswith("even") else 1.5, crowns_mean=CROWN_MEAN, hollow_mean=HOLLOW, accent_kinds=acc if live else [0] * 24, accent_stone=stone if live else [(0, 0, 0, 0)] * 24,
-                         place_accents=g.tex(byte(acc_tex), **edge) if live else facts_tex, way_gain=GAINS, way_tile=[m.way[s] for s in range(15)] + [0], face_tile=m.names.index("rock face"), face_up=m.face_up)
+                         accents_live=float(live), ground_ragged=float(v.startswith(("edgeb", "edgec"))), edge_shift=float(v.startswith("edge")), edge_rock=float(v.startswith("edgec")), ground_seep=0.0 if v.startswith("even") else 1.5, crowns_mean=CROWN_MEAN, hollow_mean=HOLLOW, accent_kinds=acc if live else [0] * 24, accent_stone=stone if live else [(0, 0, 0, 0)] * 24,
+                         place_accents=g.tex(byte(acc_tex), **edge) if live else facts_tex, way_tile=[m.stone[k] for k in range(60)] + [0] * 4, face_tile=m.names.index("rock face"), face_up=m.face_up)
     size = {s: int(round((2 * SIDE if s > 0.2 and SIDE >= 96 else SIDE) / s)) for s in SCALES}
     for s in SCALES:
         level = max(s, 0.03125)
@@ -249,7 +255,8 @@ def place(name):
                     report["cells %g %s" % (s, v)] = dict(count=int(worst.size), within2=round(float((worst <= 2).mean()), 4), most=round(float(worst.max()), 2), bias=(b - a).mean((0, 1)).round(2).tolist())
         print(name, s, "done", round(time.time() - t0, 1), flush=True)
     np.savez_compressed(os.path.join(out, name + "_facts.npz"), facts=byte(f1), tone=byte(tone[..., :3]), tone_close=byte(tone_close[..., :3]), pools=byte(pools[..., :3]),
-                        paint=np.stack(w.paint_here)[:, 256:512, 256:512])
+                        paint=np.stack(w.paint_here)[:, 256:512, 256:512],
+                        roads=far_roads(cx, cy))
     json.dump(report, open(os.path.join(out, name + ".json"), "w"), indent=1)
     print(json.dumps(report), flush=True)
 

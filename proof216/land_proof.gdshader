@@ -14,9 +14,8 @@ uniform vec4 place_window = vec4(0.0);
 uniform int place_kinds[12];
 uniform vec4 land_tile[64];
 uniform vec4 land_mean[64];
-uniform int way_tile[16];
+uniform int way_tile[64];
 uniform vec4 way_base[16];
-uniform vec4 way_gain[64];
 uniform vec4 earth_base;
 uniform vec4 kerb_base[2];
 uniform vec4 leaf_base;
@@ -33,9 +32,10 @@ uniform int accent_kinds[24];
 uniform vec4 accent_stone[24];
 uniform sampler2DArray place_accents : filter_linear, repeat_disable;
 uniform float ways_shown = 1.0;
-const float SEEP = 1.5;
 uniform float ground_seep = 1.5;
 uniform float ground_ragged = 0.0;
+uniform float edge_shift = 0.0;
+uniform float edge_rock = 0.0;
 const vec2 ROCK_LOW = vec2(0.7, 1.1);
 const vec2 ROCK_HIGH = vec2(0.30, 0.52);
 const vec3 WOOD_FLOOR = vec3(1.11, 1.08, 1.01);
@@ -143,7 +143,7 @@ struct Bed {
 	vec4 nC;
 };
 
-vec4 way_look(int s, int c, vec2 xz, vec2 dx, vec2 dy, Bed b, out float stone) {
+vec4 way_look(int s, int c, vec2 xz, vec2 dx, vec2 dy, Bed b) {
 	float half_width = max(b.hw, 0.3);
 	float u = b.d / half_width;
 	bool paved = road_table(s, 12) > 0.5;
@@ -151,14 +151,16 @@ vec4 way_look(int s, int c, vec2 xz, vec2 dx, vec2 dy, Bed b, out float stone) {
 	float ue = u + ((b.nB.r - 0.5) * 0.7 + (b.nA.g - 0.5) * 0.5) * road_table(s, 5) * wear_table(c, 1);
 	float soft = max(road_table(s, 4), b.pixel / half_width);
 	float road_in = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, ue)) * min(1.0, 2.0 * half_width / b.pixel);
-	Ground pic = material(way_tile[s], xz, dx, dy);
-	stone = pic.height;
+	Ground pic = material(way_tile[s * 4 + c], xz, dx, dy);
 	float ref = max(b.light, 0.02);
 	vec3 plain = in_light(way_base[s], ref, stones ? COVER_ROAD_STONE_LIGHT_LO : COVER_ROAD_LIGHT_LO, stones ? COVER_ROAD_STONE_LIGHT_HI : COVER_ROAD_LIGHT_HI);
 	plain = s == COVER_ROAD_FLAGSTONES ? vec3(0.1769, 0.1660, 0.1407) : (s == COVER_ROAD_SETTS ? vec3(0.1726, 0.1619, 0.1369) : (s == COVER_ROAD_DWARVEN_TILES ? vec3(0.3250, 0.3132, 0.2903) : plain));
-	vec4 gain = way_gain[s * 4 + c];
-	float stones_seen = s == COVER_ROAD_GRAVEL ? 1.0 - smoothstep(gain.a, gain.a * 2.6, b.pixel) : 1.0 - smoothstep(gain.a * 0.7, gain.a * 1.8, b.pixel);
-	vec3 laid = plain * mix(vec3(1.0), gain.rgb, gain.a > 0.0 ? stones_seen : 1.0) * pic.colour;
+	vec3 laid = plain * pic.colour;
+	if (s == COVER_ROAD_FLAGSTONES || s == COVER_ROAD_SETTS || s == COVER_ROAD_DWARVEN_TILES) {
+		laid = plain * (s == COVER_ROAD_DWARVEN_TILES ? mix(vec3(1.0), pic.colour, 0.55) : pic.colour) * (0.9 + grain_at(xz / 9.0 + vec2(0.29, 0.61), dx / 9.0, dy / 9.0).r * 0.2);
+	} else if (s == COVER_ROAD_WHITE_STONE) {
+		laid *= mix(1.0, mix(0.6, 1.08, pic.height + land_tile[way_tile[s * 4 + c]].w - 0.5), 0.45);
+	}
 	vec3 earth = in_light(earth_base, ref, COVER_ROAD_LIGHT_LO, COVER_ROAD_LIGHT_HI);
 	vec3 look = laid;
 	if (paved) {
@@ -186,7 +188,7 @@ vec4 way_look(int s, int c, vec2 xz, vec2 dx, vec2 dy, Bed b, out float stone) {
 		nD = grain_at(xz / 1.7 + vec2(0.37, 0.61), dx / 1.7, dy / 1.7);
 	}
 	if (gaps > 0.0) {
-		float gap = smoothstep(1.0 - gaps - 0.06, 1.0 - gaps + 0.06, nD.r * 0.65 + b.nC.b * 0.35 - (pic.height - 0.5) * 0.1);
+		float gap = smoothstep(1.0 - gaps - 0.06, 1.0 - gaps + 0.06, nD.r * 0.65 + b.nC.b * 0.35);
 		look = mix(look, mix(earth * vec3(0.95, 0.92, 0.88) * mix(0.9, 1.1, b.nC.a), b.ground, smoothstep(0.4, 0.7, b.nC.g)), gap);
 	}
 	float crown = road_table(s, 10);
@@ -221,8 +223,25 @@ vec4 way_look(int s, int c, vec2 xz, vec2 dx, vec2 dy, Bed b, out float stone) {
 		* smoothstep(0.3, 0.6, b.nB.g * 0.6 + b.nC.b * 0.4) * b.mud * 0.85);
 	colour = mix(colour, in_light(sand_base, ref, COVER_ROAD_LIGHT_LO, COVER_ROAD_LIGHT_HI) * 0.9 * mix(0.94, 1.04, b.nC.a), smoothstep(0.3, 0.95, ue + (b.nB.g - 0.5) * 0.7)
 		* (1.0 - smoothstep(1.5, 2.2, ue)) * smoothstep(0.35, 0.6, b.nA.r * 0.5 + b.nB.b * 0.5) * b.sand * 0.9);
-	float pool = smoothstep(0.35, 0.65, b.pool);
-	colour = mix(colour, colour * vec3(0.8, 0.77, 0.74), max(pool, smoothstep(0.02, 0.35, b.pool) * 0.7) * 0.75);
+	vec3 wet = s == COVER_ROAD_MUD ? vec3(0.45, 0.6, 0.55) : (s == COVER_ROAD_RUTTED ? vec3(0.0, 0.35, 0.3) : (s == COVER_ROAD_BROKEN ? vec3(0.08, 0.0, 0.15) : vec3(0.0)));
+	wet = c == COVER_ROAD_RUINED && s != COVER_ROAD_SAND ? wet + vec3(0.12, 0.15, 0.15) : (c == COVER_ROAD_KEPT ? wet * 0.5 : wet);
+	wet.x = min(wet.x, 0.5);
+	wet += (!paved && s != COVER_ROAD_SAND ? 1.0 : 0.0) * vec3(0.2, 0.25, 0.4) * clamp(b.pool, 0.0, 1.0);
+	float damp = wet.z * (1.0 - smoothstep(0.9, 1.4, u));
+	float pool = 0.0;
+	if (wet.x + wet.y > 0.0 && u <= 1.1) {
+		vec4 mB = grain_at(xz / 3.3 + vec2(0.23, 0.57), dx / 3.3, dy / 3.3);
+		vec4 mC = grain_at(xz / 0.85 + vec2(0.61, 0.17), dx / 0.85, dy / 0.85);
+		vec4 mE = grain_at(xz / 0.37 + vec2(0.11, 0.83), dx / 0.37, dy / 0.37);
+		float low = mB.b * 0.62 + b.nA.r * 0.2 + mC.g * 0.13 + mE.r * 0.05;
+		float rut = ruts > 0.5 ? 1.0 - smoothstep(rut_w * 0.3, rut_w * 0.9, abs(u - gauge)) : 0.0;
+		float stand = max(wet.x > 0.0 ? low - mix(0.76, 0.46, wet.x) : -1.0, wet.y > 0.0 ? (mB.a * 0.55 + mC.b * 0.3 + mE.g * 0.15) * rut - mix(0.74, 0.47, wet.y) : -1.0);
+		float edge = max(b.pixel * 3.0, 0.03);
+		pool = smoothstep(-edge, edge, stand) * (1.0 - smoothstep(0.75, 1.0, u + (mC.r - 0.5) * 0.2)) * (1.0 - smoothstep(0.06, 0.18, b.pixel));
+		damp = max(max(smoothstep(-0.12, 0.0, stand) * 0.7, damp), pool);
+	}
+	colour = mix(colour, colour * vec3(0.8, 0.77, 0.74), damp * 0.75);
+	colour *= 1.0 - smoothstep(0.0, 0.3, pool) * (1.0 - smoothstep(0.3, 0.75, pool)) * 0.4;
 	colour = mix(colour, vec3(0.13, 0.15, 0.18) * clamp(ref / 0.35, 0.7, 1.4), pool);
 	if (paved && b.hw >= 0.9 && !(s == COVER_ROAD_BROKEN && c > COVER_ROAD_WORN)) {
 		float have = s == COVER_ROAD_BROKEN ? 0.5 : (c == COVER_ROAD_KEPT ? 1.0 : (c == COVER_ROAD_WORN ? 0.92 : (c == COVER_ROAD_OVERGROWN ? 0.6 : 0.5)));
@@ -246,6 +265,11 @@ vec4 way_look(int s, int c, vec2 xz, vec2 dx, vec2 dy, Bed b, out float stone) {
 		}
 	}
 	return vec4(colour, 1.0 - smoothstep(COVER_ROAD_BANDS[2] - 0.6, COVER_ROAD_BANDS[2], ue));
+}
+
+float road_stone_size_of(int s) {
+	return s == COVER_ROAD_PAVED || s == COVER_ROAD_COBBLES ? 0.27 : (s == COVER_ROAD_FLAGSTONES || s == COVER_ROAD_BROKEN ? 0.267 : (s == COVER_ROAD_DWARVEN_TILES ? 0.46 : (s == COVER_ROAD_SETTS ? 0.2
+		: (s == COVER_ROAD_GRAVEL ? 0.085 : (s == COVER_ROAD_STONY ? 0.42 : 0.0)))));
 }
 
 ivec2 road_cell(ivec2 c) {
@@ -296,17 +320,18 @@ void fragment() {
 	float away = length(CAMERA_POSITION_WORLD - world_at);
 	float shown = max(1.0 - smoothstep(60.0, 85.0, away), 1.0 - smoothstep(0.35, 0.7, shorter));
 	vec2 at = (xz - place_window.xy) / place_window.z;
-	vec3 tone = mix(textureLod(place_tone, vec3(at, 0.0), 0.0).rgb, textureLod(place_tone, vec3(at, 1.0), 0.0).rgb, smoothstep(0.1, 0.25, pixel));
-	vec4 light_facts = textureLod(place_facts, vec3(at, 0.0), 0.0);
-	vec4 land_facts = textureLod(place_facts, vec3(at, 1.0), 0.0);
-	vec4 water_facts = textureLod(place_facts, vec3(at, 2.0), 0.0);
 	vec4 nA = texture(noise_map, xz / 11.0);
 	vec4 nB = texture(noise_map, xz / 3.3);
 	vec4 nC = texture(noise_map, xz / 0.85);
+	vec2 edge_at = at + ((nB.rg - 0.5) * 4.0 + (nC.rg - 0.5) * 1.5) * edge_shift / place_window.z;
+	vec3 tone = mix(textureLod(place_tone, vec3(edge_at, 0.0), 0.0).rgb, textureLod(place_tone, vec3(edge_at, 1.0), 0.0).rgb, smoothstep(0.1, 0.25, pixel));
+	vec4 light_facts = textureLod(place_facts, vec3(edge_at, 0.0), 0.0);
+	vec4 land_facts = textureLod(place_facts, vec3(edge_at, 1.0), 0.0);
+	vec4 water_facts = textureLod(place_facts, vec3(edge_at, 2.0), 0.0);
 	vec4 wide = texture(noise_map, xz / 29.0 + vec2(0.57, 0.12));
 	float shares[12];
 	for (int k = 0; k < 3; k++) {
-		vec4 s = textureLod(place_shares, vec3(at, float(k)), 0.0);
+		vec4 s = textureLod(place_shares, vec3(edge_at, float(k)), 0.0);
 		shares[k * 4] = s.x; shares[k * 4 + 1] = s.y; shares[k * 4 + 2] = s.z; shares[k * 4 + 3] = s.w;
 	}
 	vec2 cell = vec2(xz.x / 16.0 + world_origin.x, -xz.y / 16.0 + world_origin.y);
@@ -375,7 +400,7 @@ void fragment() {
 			mean = land_mean[place_kinds[second]].rgb * (crop_tint.a > 0.0 && second == row_slot ? dye : vec3(1.0));
 			two.colour *= mean;
 			done += shares[second];
-			lay(one, two, shares[second] / done, nA.b * 0.3 + nB.r * 0.4 + nC.r * 0.3);
+			lay(one, two, shares[second] / done, nB.b * 0.62 + nC.b * 0.38);
 			sum += mean * shares[second];
 		}
 		if (shares[third] > 0.05) {
@@ -383,7 +408,7 @@ void fragment() {
 			mean = land_mean[place_kinds[third]].rgb * (crop_tint.a > 0.0 && third == row_slot ? dye : vec3(1.0));
 			more.colour *= mean;
 			done += shares[third];
-			lay(one, more, shares[third] / done, nA.r * 0.3 + nB.g * 0.4 + nC.g * 0.3);
+			lay(one, more, shares[third] / done, nB.a * 0.62 + nC.a * 0.38);
 			sum += mean * shares[third];
 		}
 		sum /= max(done, 1e-3);
@@ -396,7 +421,17 @@ void fragment() {
 		if (rock > 0.0) {
 			ratio = mix(ratio, rock_ratio(drawn, world_dx, world_dy), rock);
 		}
-		near = Ground(tone * mix(vec3(1.0), ratio, shown), one.height);
+		vec3 base = tone;
+		if (edge_rock > 0.0 && land_facts.r > 0.02 && land_facts.r < 0.98) {
+			float live = land_facts.r + (smoothstep(band.x, band.y, slope) - 0.5) * 0.2;
+			float open = clamp(1.0 - live, 0.02, 0.98);
+			float cut = 0.5 + COVER_NOISE_SD * log(open / (1.0 - open)) / 1.702;
+			float crisp = smoothstep(cut - COVER_MASK_EDGE, cut + COVER_MASK_EDGE, nB.r * 0.62 + nC.r * 0.38);
+			vec3 soil = sum;
+			vec3 away = (tone - soil) * (clamp(crisp / land_facts.r, 0.0, 3.0) - 1.0);
+			base = max(tone + away * edge_rock * smoothstep(0.02, 0.1, land_facts.r), tone * 0.3);
+		}
+		near = Ground(base * mix(vec3(1.0), ratio, shown), one.height);
 	}
 	float litter = light_facts.b;
 	vec3 color = near.colour;
@@ -437,7 +472,7 @@ void fragment() {
 		show *= mix(0.72, 1.0, smoothstep(0.3, 0.7, wide.b)) * smoothstep(0.2, 0.7, run) * (1.0 - smoothstep(4.0, 8.0, pixel)) * mix(1.0, 0.8, rockish) * ways_shown;
 		if (marked) {
 			if (d / max(hw, 0.3) < 3.1) {
-				Bed b = Bed(color, light_facts.r, litter, land_facts.a, water_facts.g, land_facts.b, d, hw, pixel, across, turn, nA, nB, nC);
+				Bed b = Bed(color, light_facts.r, litter, land_facts.a, water_facts.g, max(water_facts.g, smoothstep(0.3, 0.6, p.a)), d, hw, pixel, across, turn, nA, nB, nC);
 				ivec2 here = road_cell(home);
 				vec2 f = r - vec2(home);
 				ivec2 side = ivec2(f.x >= 0.5 ? 1 : -1, f.y >= 0.5 ? 1 : -1);
@@ -448,17 +483,22 @@ void fragment() {
 				bool off_y = road_y.x > 0 && here.x > 0 && road_y != here;
 				bool take_x = off_x && (!off_y || line.x <= line.y);
 				int fallback = smoothstep(0.8, 0.88, kv) > 0.5 ? COVER_ROAD_SETTS : (stones > 0.5 ? COVER_ROAD_STONY : COVER_ROAD_DIRT);
-				float stone_a;
-				vec4 laid = way_look(here.x > 0 ? here.x : fallback, here.x > 0 ? here.y : COVER_ROAD_WORN, xz, dx, dy, b, stone_a);
+				vec4 laid = way_look(here.x > 0 ? here.x : fallback, here.x > 0 ? here.y : COVER_ROAD_WORN, xz, dx, dy, b);
 				if (off_x || off_y) {
-					float s = (take_x ? line.x : line.y) * 16.0 + ((nB.r - 0.5) * 2.2 + (nA.b - 0.5) * 1.4) * float(take_x ? side.x : side.y);
-					if (s < 2.6) {
+					float beside_share = 0.5 * (1.0 - smoothstep(0.0, 0.2, take_x ? line.x : line.y));
+					if (beside_share > 0.001) {
 						ivec2 there = take_x ? road_x : road_y;
-						float stone_b;
-						vec4 beside = way_look(there.x, there.y, xz, dx, dy, b, stone_b);
-						float t = 1.0 - smoothstep(-2.6, 2.6, s);
-						t = clamp(t + t * (1.0 - t) * SEEP * 2.0 * (stone_b - stone_a), 0.0, 1.0);
-						laid = mix(laid, beside, t);
+						vec4 beside = way_look(there.x, there.y, xz, dx, dy, b);
+						float size = road_stone_size_of(here.x);
+						float size_b = road_stone_size_of(there.x);
+						if ((size > 0.0) != (size_b > 0.0)) {
+							float lot = 0.06 + 0.88 * smoothstep(0.25, 0.75, textureLod(noise_map, xz / 2.3 + vec2(0.71, 0.13), 0.0).g);
+							float paved = size > 0.0 ? 1.0 - beside_share : beside_share;
+							float unit = max(size, size_b);
+							float stands = mix(paved, 1.0 - smoothstep(paved - 0.08, paved + 0.08, lot), 1.0 - smoothstep(unit * 0.2, unit * 0.6, pixel));
+							beside_share = size > 0.0 ? 1.0 - stands : stands;
+						}
+						laid = mix(laid, beside, beside_share);
 					}
 				}
 				laid.rgb = mix(laid.rgb, vec3(0.30, 0.26, 0.20), smoothstep(0.3, 0.6, p.a) * 0.7);

@@ -1,4 +1,4 @@
-import json, os
+import json, os, re
 import numpy as np
 from PIL import Image
 import data, glsl
@@ -108,6 +108,75 @@ class Tiles:
         self.tex = g.tex(self.look, aniso=4)
         self.face_up = 1.0
         print(len(look), "material layers, contrast", {n: round(c, 3) for n, c in zip(self.names, self.level)})
+
+
+STONE_KINDS = {"field": (7, 0.27, 32, 0.45), "street_broken": (8, 0.46 * 0.58, 36, 0.45), "street_flags": (8, 0.46 * 0.58, 36, 0.0), "setts": (2, 0.2, 36, 0.0),
+               "flags": (1, 0.46, 18, 0.0), "gravel": (5, 0.085, 88, 0.45), "rocks": (6, 0.42, 20, 0.45)}
+STONE_OF = {"paved": "field", "cobbles": "field", "broken": "street_broken", "flagstones": "street_flags", "setts": "setts", "dwarven_tiles": "flags", "gravel": "gravel", "stony": "rocks"}
+STONE_WEARS = {"worn": (0.35, 0.12, 0.025), "ruined": (0.55, 0.3, 0.1)}
+
+
+def stone_program(g):
+    whole = glsl.flat("stone_tile.gdshader")
+    text = re.sub(r"stones_noise\(xz / ([\d.]+)", r"stones_noise(xz / stone_fit(\1)", whole)
+    text = text.replace("stones_noise(xz / 0.5)", "stones_noise(xz / stone_fit(0.5))")
+    for a, b in (("ivec2 c = b + ivec2(i, j);", "ivec2 c = b + ivec2(i, j); c = ivec2(stone_wrap(c.x, cell), stone_wrap(c.y, cell));"),
+                 ("vec2 grid = xz / (course * vec2(4.5, 1.0));", "vec2 grid = xz / (course * vec2(4.5, 1.0)); vec2 low = floor(grid);"),
+                 ("vec4 corners = lattice_hash(ivec2(floor(grid)));", "ivec2 g0 = ivec2(low); ivec2 g1 = g0 + 1; g0 = ivec2(stone_wrap(g0.x, course * 4.5), stone_wrap(g0.y, course)); g1 = ivec2(stone_wrap(g1.x, course * 4.5), stone_wrap(g1.y, course)); vec4 corners = vec4(cell_hash(g0), cell_hash(ivec2(g1.x, g0.y)), cell_hash(ivec2(g0.x, g1.y)), cell_hash(g1));"),
+                 ("float rh = cell_hash(ivec2(int(row), 7919));", "int lane = stone_wrap(int(row), size.y); float rh = cell_hash(ivec2(lane, 7919));"),
+                 ("float along = xz.x + cell_hash(ivec2(int(row), 104729)) * len;", "len = stone_fit(len); float unit_len = len; float along = xz.x + cell_hash(ivec2(lane, 104729)) * len;")):
+        assert text.count(a) == 1, (a, text.count(a))
+        text = text.replace(a, b)
+    start = text.index("ivec2 road_stone_cell(")
+    end = text.index("return ivec2(int(col), int(row));", start)
+    body = text[start:end]
+    body = re.sub(r"road_joint_shift\(int\(col\)( \+ 1)?, int\(row\)\)", lambda m: "road_joint_shift(stone_wrap(int(col)%s, unit_len), lane)" % (m[1] or ""), body)
+    text = text[:start] + body + "return ivec2(stone_wrap(int(col), unit_len), lane);" + text[end + len("return ivec2(int(col), int(row));"):]
+    keep = glsl.flat
+    glsl.flat = lambda *a, **b: text
+    try:
+        return glsl.program(g, "stone_tile")
+    finally:
+        glsl.flat = keep
+
+
+class Stones:
+    def __init__(self, g, w):
+        p = stone_program(g)
+        self.chain, self.period, self.kind = [], [], {}
+        for name, (kind, unit, count, grain) in STONE_KINDS.items():
+            for condition, wear in STONE_WEARS.items():
+                if condition == "worn" and name in ("street_flags", "setts", "flags"):
+                    wear = (0.27, 0.10, 0.016)
+                self.kind[name, condition] = len(self.chain)
+                period, levels, size = unit * count, [], SIZE
+                while size:
+                    pixel = period / size
+                    v = dict(w.vals, stone_period=period, stone_pixel=pixel * 1.4142, stone_kind=kind, stone_wear=(*wear, 0), stone_grain=grain)
+                    a, b = glsl.draw(g, p, v, (0.0, 0.0, 1.0), size, step=0.25, targets=2)
+                    levels.append(np.dstack([np.clip(a[..., :3] * 4 * 127.5, 0, 255), np.clip(b[..., 2] * 255, 0, 255)]).round().astype(np.uint8))
+                    size //= 2
+                self.chain.append(levels)
+                self.period.append(period)
+        print("stone layers", {k: round(float(np.std(self.chain[i][0][..., :3] / 127.5 @ LUMA)), 3) for k, i in self.kind.items()}, "means at 1, 8, 16 texels",
+              {k: [np.round(self.chain[i][m][..., :3].mean() / 127.5, 3) for m in (0, 3, 4)] for k, i in self.kind.items()}, flush=True)
+
+    def into(self, g, tiles):
+        first = tiles.look.shape[0]
+        tiles.look = np.concatenate([tiles.look, np.stack([c[0] for c in self.chain])])
+        g.free(tiles.tex)
+        tiles.tex = g.tex(tiles.look, aniso=4)
+        for i, levels in enumerate(self.chain):
+            for k, b in enumerate(levels[1:]):
+                g.level(tiles.tex, k + 1, first + i, b)
+            tiles.names.append("stones %d" % i)
+            tiles.rows.append((first + i, 1 / self.period[i], 2.0, 0.5))
+        tiles.stone = {}
+        for s, surface in enumerate(cc.ROAD_SURFACES):
+            for c, condition in enumerate(cc.ROAD_CONDITIONS):
+                kind = STONE_OF.get(surface)
+                tiles.stone[s * 4 + c] = first + self.kind[kind, "worn" if condition in ("kept", "worn") else "ruined"] if kind else tiles.way[s]
+        return tiles
 
 
 class Kept:
