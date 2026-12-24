@@ -935,6 +935,13 @@ class ContentsSource(unittest.TestCase):
 if __name__ == '__main__':
     unittest.main()
 
+    def test_hanging_formations_have_no_floor_prop(self):
+        for kind in ('stalactite', 'stalactites', 'icicles', 'stalagmites'):
+            with self.subTest(kind=kind):
+                desc = 'Stalactites and icicles hang from the ceiling.'
+                entry, _, _ = bake(props=[prop(kind, desc)], desc=desc, terrain='CAVERN')
+                self.assertEqual(names(entry), [])
+
 
 class UnderItsSky(unittest.TestCase):
     DESC = 'Small colourless crystals glitter inside the broken rocks.'
