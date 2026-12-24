@@ -69,3 +69,7 @@ Decided by the Bugfixing session, 2026-12-24: the acceptance line that a plain r
 - check: test_readings_stale.py, test_gate_lists.py
 - source: storage/topics/bugfixing-1223/review-1634.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Finished for the next bake, in fix/bugfixing-bake-b-1224 (brings FIX.1328 along). After the bake look at Damp Tunnel mm:112398, west, for the ceiling drips.
