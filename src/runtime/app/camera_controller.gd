@@ -187,7 +187,6 @@ const THIRD_PERSON: StringName = &"third"
 const FIRST_PERSON: StringName = &"first"
 ## The order V goes through them.
 const ORDER: Array[StringName] = [HIGH_VIEW, THIRD_PERSON, FIRST_PERSON]
-## What the player is told and the menus say.
 const NAMES: Dictionary[StringName, String] = {HIGH_VIEW: "High view", THIRD_PERSON: "Third person", FIRST_PERSON: "First person"}
 ## Each orbit mode as made: the tilt (radians down from level) and the zoom (the base, at full size). The high view's
 ## tilt is the rig's own default; third person's was tuned on the four test places of docs/tasks/distance-dial/poc.
@@ -273,7 +272,6 @@ static func mode_in(saved: Variant, otherwise: StringName = HIGH_VIEW) -> String
 ## V and Shift+V: the next mode, or the one before.
 func cycle_view(steps: int = 1) -> void:
 	set_view_mode(next_mode(mode(), steps))
-	ports.ui.tell(NAMES[mode()] + ("; under a roof the camera looks down as in the high view." if mode() == THIRD_PERSON and _covered else "."))
 
 ## The furthest out the pace takes third person from the player's zoom `base`, as a camera size at full size
 ## (TravelZoom.most_size): at `walking` normal twice the closest zoom, one and a half times third person as made, less the
@@ -794,7 +792,6 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		else:
 			ports.body.look.set_looking(true)
 		ports.ui.hud.crosshair.visible = true
-		ports.ui.tell("First-person view. Esc frees the pointer, and Esc again takes it back; V goes back to the map.")
 	else:
 		if fps_map_angle.is_empty():
 			ports.body.rig.yaw = 0.0
@@ -819,7 +816,6 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		ports.body.actor.set_first_person(false)
 		ports.body.ghost.set_first_person(false)
 		ports.ui.hud.crosshair.visible = false
-		ports.ui.tell("Map view.")
 	if not ports.body_view.peeking and not ports.body_view.body_room.is_empty() and ports.map.catalogue().room_table.has(ports.body_view.body_room):
 		if on:
 			ports.body.set_facing(fps_forward())
