@@ -12,10 +12,10 @@ fast_check: "tests/test_made_things.py"
 deep_check: "tools/assets.py made and used on the test machine: no model without a record or words"
 implementers: ["48cde4bb-6fba-4600-ae52-31e5d94541ca", "TripoAI creature bodies batch"]
 stage: "handed-over"
-branch: "feat/generated-inventory@8c0f93b0a8"
+branch: "feat/full-detail-animals@f5bc8895cc"
 worktree: "mume3d-batch-g"
-stage_note: "gate passed 2026-12-23, handed to the coordinator"
-assignment: {"session": "48cde4bb-6fba-4600-ae52-31e5d94541ca", "name": "TripoAI creature bodies batch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-batch-g", "branch": "feat/generated-inventory@8c0f93b0a8", "started": "2026-12-23T22:10:04Z"}
+stage_note: "lands inside the combined branch; gate queued"
+assignment: {"session": "48cde4bb-6fba-4600-ae52-31e5d94541ca", "name": "TripoAI creature bodies batch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-batch-g", "branch": "feat/full-detail-animals@f5bc8895cc", "started": "2026-12-24T01:13:43Z"}
 ---
 
 # FEAT.746 — Inventory and search over everything we ever generated: plain words, state and use for each model
