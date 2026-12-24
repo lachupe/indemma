@@ -723,6 +723,310 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.lists_clean()
 
+    def failed_two_branches(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.branch("feat/bad", **{"data/overlays/bad.json": "{}\n"})
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a", "feat/bad")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        (self.tmp / "land-red").unlink()
+
+    def test_a_resume_with_drop_lands_the_rest_without_the_dropped_branch(self):
+        self.failed_two_branches()
+        done, calls = self.run_package("--resume", "pkg", "--drop=origin/feat/bad")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual([c for c in calls if c != "found"], ["publish", "sync", "specs", "preflight", "land"])
+        folder = self.storage / "packages/pkg"
+        self.assertEqual((folder / "merged").read_text().split(), ["feat/a"])
+        self.assertIn("feat/bad", (folder / "dropped").read_text().split())
+        self.assertTrue((self.wt / "data/overlays/a.json").exists())
+        self.assertFalse((self.wt / "data/overlays/bad.json").exists())
+        self.assertIn("DROPPING on request: feat/bad", (folder / "steps.log").read_text())
+
+    def test_a_resume_with_drop_keeps_a_fix_listed_beside_it(self):
+        self.failed_two_branches()
+        self.branch("feat/a", **{"data/overlays/a2.json": "{}\n"})
+        done, _ = self.run_package("--resume", "pkg", "--drop=feat/bad", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual((self.storage / "packages/pkg/merged").read_text().split(), ["feat/a"])
+        self.assertTrue((self.wt / "data/overlays/a2.json").exists())
+        self.assertFalse((self.wt / "data/overlays/bad.json").exists())
+
+    def test_drop_names_only_a_merged_branch_and_goes_with_resume_and_no_manual_bake(self):
+        self.failed_two_branches()
+        done, _ = self.run_package("pkg", "--alone", "--drop=feat/bad", "feat/a")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/bad", "--bake-from=3", "--bake-manual")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        self.assertTrue((self.wt / "data/overlays/bad.json").exists())
+
+    def standing(self):
+        folder = self.storage / "packages/pkg"
+        return {"head": git(self.wt, "rev-parse", "HEAD"), "branch": git(self.wt, "branch", "--show-current"),
+                "status": git(self.wt, "status", "--porcelain", "--untracked-files=no"),
+                **{name: (folder / name).read_text() if (folder / name).exists() else None for name in ("merged", "dropped", "failed-phase", "phases")}}
+
+    def test_a_refused_drop_changes_nothing_not_the_failed_phase_nor_the_leftovers_nor_the_merged_log(self):
+        self.failed_two_branches()
+        (self.wt / "data/overlays/a.json").write_text('{"leftover": 1}\n')
+        before = self.standing()
+        self.assertEqual(before["failed-phase"].strip(), "land")
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/none")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        self.assertIn("REFUSED: --drop=feat/none: not a merged branch", done.stdout)
+        self.assertEqual(self.standing(), before)
+
+    def test_dropping_the_only_branch_is_refused_before_anything_changes(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        (self.tmp / "land-red").unlink()
+        before = self.standing()
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/a")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        self.assertIn("no branch would be left to land", done.stdout)
+        self.assertEqual(self.standing(), before)
+
+    def test_dropping_the_only_branch_beside_a_listed_untrailed_one_is_refused_and_lands_nothing(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.branch("feat/bare", **{"data/overlays/bare.json": "{}\n"})
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        (self.tmp / "land-red").unlink()
+        self.env["STUB_UNTRAILED"] = "feat/bare"
+        before = self.standing()
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/a", "feat/bare")
+        self.assertEqual((done.returncode, calls), (1, []), done.stdout + done.stderr)
+        self.assertIn("no branch would be left to land", self.steps("pkg"))
+        self.assertEqual(self.standing(), before)
+        self.assertEqual(self.drop_folders(), [])
+
+    def test_a_drop_that_fails_half_way_puts_the_head_and_the_merged_log_back(self):
+        self.branch("feat/a", **{"shared.txt": "from-a\n"})
+        self.branch("feat/bad", **{"data/overlays/bad.json": "{}\n"})
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a", "feat/bad")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        (self.tmp / "land-red").unlink()
+        self.put(self.home, "shared.txt", "from-main\n")
+        self.commit(self.home, "main edits shared.txt")
+        git(self.home, "push", "-q", "origin", "main")
+        before = self.standing()
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/bad")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        after = self.standing()
+        self.assertEqual({k: after[k] for k in ("head", "branch", "merged", "dropped", "phases")}, {k: before[k] for k in ("head", "branch", "merged", "dropped", "phases")})
+        self.assertEqual(after["failed-phase"].strip(), "land")
+        self.assertIn("nothing was changed", (self.storage / "packages/pkg/steps.log").read_text())
+        self.assertTrue((self.wt / "data/overlays/bad.json").exists())
+
+    def stacked(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.branch("feat/bad", **{"data/overlays/bad.json": "{}\n"})
+        top = self.tmp / "branch-feat-top"
+        git(self.home, "worktree", "add", "-q", "-b", "feat/top", str(top), "origin/feat/bad")
+        self.put(top, "data/overlays/top.json", "{}\n")
+        self.commit(top, "change on feat/top")
+        git(top, "push", "-q", "origin", "feat/top")
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a", "feat/bad", "feat/top")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        (self.tmp / "land-red").unlink()
+
+    def test_a_dropped_branch_that_a_kept_branch_is_built_on_is_refused_and_put_back(self):
+        self.stacked()
+        before = self.standing()
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/bad")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        note = next(line for line in (self.storage / "packages/pkg/steps.log").read_text().splitlines() if "is still in land/pkg" in line)
+        self.assertIn("--drop=feat/bad", note)
+        self.assertIn("brought by feat/top", note)
+        after = self.standing()
+        self.assertEqual({k: after[k] for k in ("head", "merged", "dropped")}, {k: before[k] for k in ("head", "merged", "dropped")})
+        self.assertTrue((self.wt / "data/overlays/bad.json").exists())
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/bad", "--drop=feat/top")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual((self.storage / "packages/pkg/merged").read_text().split(), ["feat/a"])
+        self.assertFalse((self.wt / "data/overlays/bad.json").exists())
+        self.assertFalse((self.wt / "data/overlays/top.json").exists())
+
+    def bake_fails(self, tag, needs):
+        kept = self.tmp / "kept-bake"
+        kept.mkdir(exist_ok=True)
+        (kept / "failed.json").write_text('{"tag": "%s"}\n' % tag)
+        self.put(self.home, "bake/needs.py", needs)
+        self.put(self.home, "tools/package_culprit.py", (ROOT / "tools/package_culprit.py").read_text())
+        self.put(self.home, "tools/land.sh", STEP.format(name="land", body=f'echo "{kept}" > "$STUB_STORAGE/packages/pkg/bake-kept"\necho "bake failed: kept in {kept}"\nexit 1'))
+        self.commit(self.home, "a landing whose bake fails")
+        git(self.home, "push", "-q", "origin", "main")
+        self.branch("feat/waker", **{"bake/woken.py": "x = 1\n"})
+        self.branch("feat/folder", **{"data/woken/part.json": "{}\n"})
+        self.branch("feat/quiet", **{"data/overlays/quiet.json": "{}\n"})
+        done, _ = self.run_package("pkg", "--alone", "feat/waker", "feat/folder", "feat/quiet")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        return [line for line in (self.storage / "packages/pkg/steps.log").read_text().splitlines() if "bake step %s failed" % tag in line]
+
+    def test_a_failed_bake_step_names_the_branches_whose_files_woke_it(self):
+        notes = self.bake_fails("8f", 'import sys\nprint("\\n".join(("bake/woken.py", "data/woken/")) if "--wakes=8f" in sys.argv else "")\n')
+        self.assertEqual(len(notes), 1, notes)
+        self.assertIn("feat/waker feat/folder", notes[0])
+        self.assertNotIn("feat/quiet", notes[0])
+
+    def test_a_failed_bake_step_without_a_record_says_it_has_no_record_and_names_no_branch(self):
+        for tag in ("3y", "9"):
+            self.setUp()
+            notes = self.bake_fails(tag, "import sys\nsys.exit(3)\n")
+            self.assertEqual(len(notes), 1, notes)
+            self.assertIn("holds no record of it", notes[0])
+            self.assertIn("unknown", notes[0])
+            self.assertNotIn("no file of the tree woke it", notes[0])
+            self.assertNotIn("feat/", notes[0])
+
+    def test_a_failed_bake_step_whose_record_holds_says_no_file_of_it_moved(self):
+        notes = self.bake_fails("8o", "")
+        self.assertEqual(len(notes), 1, notes)
+        self.assertIn("no file of its record moved", notes[0])
+
+    def drop_folders(self):
+        return sorted(path.name for path in (self.storage / "packages/pkg").glob("drop-*") if path.is_dir()) + git(self.home, "worktree", "list").count("drop-aside") * ["worktree"]
+
+    def files(self, repo):
+        return {path for path in git(repo, "ls-files", "data/overlays").splitlines()}
+
+    def test_the_top_of_a_stack_is_dropped_and_its_bottom_stays(self):
+        self.stacked()
+        done, _ = self.run_package("--resume", "pkg", "--drop=feat/top")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual((self.storage / "packages/pkg/merged").read_text().split(), ["feat/a", "feat/bad"])
+        self.assertEqual(self.files(self.wt), {"data/overlays/a.json", "data/overlays/bad.json"})
+
+    def rewrite(self, name, **files):
+        work = self.tmp / ("branch-" + name.replace("/", "-"))
+        git(work, "reset", "-q", "--hard", "origin/main")
+        for path, text in files.items():
+            self.put(work, path, text)
+        self.commit(work, "another change on " + name)
+        git(work, "push", "-q", "--force", "origin", name)
+
+    def test_a_dropped_branch_force_pushed_since_is_still_judged_by_the_commit_that_was_merged(self):
+        self.stacked()
+        self.rewrite("feat/bad", **{"data/overlays/other.json": "{}\n"})
+        before = self.standing()
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/bad")
+        self.assertEqual((done.returncode, calls), (1, []), done.stdout + done.stderr)
+        self.assertIn("brought by feat/top", self.steps("pkg"))
+        self.assertEqual(self.standing(), before)
+
+    def test_a_kept_branch_force_pushed_since_stays_at_the_commit_that_was_merged(self):
+        self.failed_two_branches()
+        self.rewrite("feat/a", **{"data/overlays/other.json": "{}\n"})
+        done, _ = self.run_package("--resume", "pkg", "--drop=feat/bad")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.files(self.wt), {"data/overlays/a.json"})
+
+    def test_a_conflict_in_the_new_merge_names_the_files_and_leaves_everything_even_the_leftovers(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.branch("feat/bad", **{"shared.txt": "from-bad\n"})
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a", "feat/bad")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        (self.tmp / "land-red").unlink()
+        self.put(self.home, "notes.txt", "from-main\n")
+        self.commit(self.home, "main adds notes.txt")
+        git(self.home, "push", "-q", "origin", "main")
+        self.branch("feat/a", **{"notes.txt": "from-a\n"})
+        (self.wt / "data/overlays/a.json").write_text('{"leftover": 1}\n')
+        before = self.standing()
+        done, calls = self.run_package("--resume", "pkg", "--drop=feat/bad", "feat/a")
+        self.assertEqual((done.returncode, calls), (1, []), done.stdout + done.stderr)
+        self.assertIn("conflicts in notes.txt", self.steps("pkg"))
+        self.assertEqual(self.standing(), before)
+        self.assertEqual(self.drop_folders(), [])
+
+    def kill_at(self, command, nth):
+        real = shutil.which(command)
+        count = self.tmp / "shim-count"
+        count.unlink(missing_ok=True)
+        shim = self.tmp / "shim" / command
+        shutil.rmtree(shim.parent, ignore_errors=True)
+        shim.parent.mkdir()
+        shim.write_text(f"""#!/usr/bin/env bash
+echo x >> "{count}"
+if [[ "$(wc -l < "{count}")" == {nth} ]]; then
+  pid=$PPID chain=()
+  while (( pid > 1 )); do
+    ! tr '\\0' '\\n' < "/proc/$pid/cmdline" | grep -qxF "{self.home}/tools/land_package.sh" || chain=("$pid" "${{chain[@]}}")
+    pid="$(sed -n 's/^PPid:[[:space:]]*//p' "/proc/$pid/status")"
+  done
+  kill -9 "${{chain[@]}}"
+  exit 1
+fi
+exec {real} "$@"
+""")
+        shim.chmod(0o755)
+        self.env["PATH"] = f"{shim.parent}:{os.environ['PATH']}"
+
+    def test_a_drop_killed_at_any_command_leaves_the_old_package_or_is_finished_by_the_next_resume(self):
+        self.failed_two_branches()
+        folder, saved = self.storage / "packages/pkg", self.tmp / "saved"
+        start = self.standing()["head"]
+        shutil.copytree(folder, saved)
+        seen = set()
+        for command, stride in (("git", 3), ("mv", 1), ("cp", 1), ("rm", 1)):
+            for nth in range(1, 200, stride):
+                git(self.wt, "checkout", "-q", "-f", "-B", "land/pkg", start)
+                shutil.rmtree(folder)
+                shutil.copytree(saved, folder)
+                before = self.standing()
+                self.kill_at(command, nth)
+                done, _ = self.run_package("--resume", "pkg", "--drop=feat/bad")
+                self.env["PATH"] = os.environ["PATH"]
+                if "goes on (" in self.steps("pkg")[len((saved / "steps.log").read_text()):]:
+                    break
+                with self.subTest(command=command, nth=nth):
+                    self.assertEqual(done.returncode, -9, done.stdout + done.stderr)
+                    pending, now = (folder / "drop-switch").is_dir(), self.standing()
+                    switched = now["merged"].split() == ["feat/a"] and self.files(self.wt) == {"data/overlays/a.json"}
+                    if not pending and not switched:
+                        self.assertEqual({k: now[k] for k in ("head", "merged", "dropped", "phases")}, {k: before[k] for k in ("head", "merged", "dropped", "phases")})
+                    seen.add("pending" if pending else "new" if switched else "old")
+                    done, _ = self.run_package("--resume", "pkg")
+                    self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                    left = ["feat/a"] if pending or switched else ["feat/a", "feat/bad"]
+                    self.assertEqual((folder / "merged").read_text().split(), left)
+                    self.assertEqual(self.files(self.wt), {f"data/overlays/{name[5:]}.json" for name in left})
+                    self.assertEqual(self.drop_folders(), [])
+        self.assertEqual(seen, {"old", "pending", "new"})
+
+    def test_the_same_drop_asked_again_after_a_kill_in_the_switch_lands_with_the_listed_fix(self):
+        self.failed_two_branches()
+        self.branch("feat/a", **{"data/overlays/a2.json": "{}\n"})
+        self.kill_at("cp", 1)
+        done, _ = self.run_package("--resume", "pkg", "--drop=feat/bad", "feat/a")
+        self.env["PATH"] = os.environ["PATH"]
+        self.assertEqual(done.returncode, -9, done.stdout + done.stderr)
+        self.branch("feat/late", **{"data/overlays/late.json": "{}\n"})
+        done, _ = self.run_package("--resume", "pkg", "--drop=feat/bad", "feat/late")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("was stopped in its switch: finished now", self.steps("pkg"))
+        self.assertEqual(self.files(self.wt), {f"data/overlays/{name}.json" for name in ("a", "a2", "late")})
+
+    def test_a_crash_of_the_needs_check_leaves_the_culprit_unknown(self):
+        for needs in ("import sys\nsys.exit(1)\n", 'raise RuntimeError("stub")\n', "import os\nos.kill(os.getpid(), 9)\n"):
+            self.setUp()
+            notes = self.bake_fails("8f", needs)
+            self.assertEqual(len(notes), 1, notes)
+            self.assertIn("unknown", notes[0])
+            self.assertNotIn("no file of its record moved", notes[0])
+            self.assertNotIn("holds no record", notes[0])
+
     def test_the_bake_manual_refusal_posts_its_notice_and_starts_the_next_queued_package(self):
         self.fail_then_move_main()
         self.storage.joinpath("landing-queue.txt").write_text("nxt feat/none\n")

@@ -115,7 +115,7 @@ class Sides(unittest.TestCase):
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
         line = 0.5 * sp.CELL
 
-        def stand(ground, ps, on_cut=False, fell=None):         # nothing stands on the side's own band: only the land well past the line holds a piece
+        def stand(ground, ps, on_cut=False, fell=None, steep=False):         # nothing stands on the side's own band: only the land well past the line holds a piece
             kept = [p for p in ps if p.y >= line + 3.0]
             if fell is not None:
                 fell.extend(p for p in ps if p.y < line + 3.0)

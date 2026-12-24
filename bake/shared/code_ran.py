@@ -535,9 +535,10 @@ def step(name, root=ROOTS, *, calculation=None):
     return Run(name, root, boundary=True, calculation=calculation)
 
 
-def span(name, root=ROOTS, release=False):
-    """A record that is not a step (a story pass, a cache's making): it takes the files of every step and span running inside it."""
-    return Run(name, root, release=release)
+def span(name, root=ROOTS, release=False, callers=True):
+    """A record that is not a step (a story pass, a cache's making): it takes the files of every step and span running inside it, and, but for
+    `callers` False, those of the functions on the stack when it begins."""
+    return Run(name, root, release=release, callers=callers)
 
 
 def current():
@@ -800,9 +801,14 @@ class Kept:
 
     def settle(self, tx, run):
         """Keep the code set after `run` (the step's record, ended): the found set joined with what ran when it was current, else what ran. Returns
-        the state to store (the step row's code)."""
+        the state to store (the step row's code). Without a set the next run makes every piece again: the log says so, with the reason."""
+        from bake.shared.common import log
         state = self.hold(tx, run)
         key = state.partition("|")[0]
+        if not key:
+            moved = [name_of(path) for path, sha in run.data_sums().items() if sha == CHANGED]
+            log("  %s: NO CODE SET KEPT, the next run makes every piece again: %s" % (self.step, "%d files were read and then changed or removed: %s" % (
+                len(moved), ", ".join(moved[:4])) if moved else "no code was recorded"))
         if self.key and self.key != key:
             drop(tx, self.step, self.key)
         self.key = key

@@ -98,7 +98,8 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	_near_bound = -1
 	_horizon = window.horizon
 	_mask_key = ""
-	takeup._mask_base_key = ""
+	takeup.reset_mask()
+	_base_later = {}
 	textures.reset_detail()
 	textures._sight_key = ""
 	textures.sight_marks = {}
@@ -111,14 +112,12 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	takeup.jobs.bump(GroundTakeup.GROUND_JOBS)
 	takeup.jobs.bump(GroundTakeup.GROUND_BASE)
 	takeup._base_asked = null
-	takeup._built = {}
 	takeup._base_table = null
 	meter = _horizon.meter
 	_horizon.ground_wait = takeup.base_pending
 	if not _horizon.ground_started.is_connected(seek_base):
 		_horizon.ground_started.connect(seek_base)
 		_horizon.level_made.connect(drop_built)
-	takeup._mask_ready = false
 	takeup._mask_whole = false
 	takeup.base.forget_changes()
 	takeup._mask_chain = PackedByteArray()
@@ -525,6 +524,9 @@ var land_window := LandWindow.new()
 var _cuts_version: int = 0
 var _cuts_pushed: Array = []
 var _holes_key: Array = []
+var _holes_seen: Array = []
+var _floors_seen: Array = []
+var _floors_drawn: String = ""
 var _window: WeakRef = null
 
 func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> void:
@@ -576,6 +578,11 @@ func follow_way_holes() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue) if window.catalogue != null else null
 	if policy != null and not policy.secrets_changed.is_connected(_secret_found):
 		policy.secrets_changed.connect(_secret_found)
+	var seen: Array = [window.get_instance_id(), window.views_serial, LandHoles.version, window.origin]
+	if seen == _holes_seen and not _holes_key.is_empty():
+		push_cuts()
+		return
+	_holes_seen = seen
 	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]
 	if key != _holes_key:
 		_holes_key = key
@@ -596,11 +603,17 @@ func floor_drawn(id: String) -> bool:
 	return window != null and window.floor_drawn(id)
 
 func held_floors_drawn() -> String:
+	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
+	var seen: Array = [] if window == null else [window.get_instance_id(), window.views_serial, land_inputs]
+	if not seen.is_empty() and seen == _floors_seen:
+		return _floors_drawn
+	_floors_seen = seen
 	var drawn := PackedStringArray()
 	for id: String in held_rooms():
 		if floor_drawn(id):
 			drawn.append(id)
-	return ",".join(drawn)
+	_floors_drawn = ",".join(drawn)
+	return _floors_drawn
 
 func _secret_found(_id: String, _direction: String) -> void:
 	_holes_key = []
@@ -739,7 +752,7 @@ func prepare_base(catalogue: MapCatalogue, window: MapWindow) -> void:
 var _preparing: Dictionary = {}
 
 func progress() -> Vector2i:
-	return Vector2i.ZERO if _preparing.is_empty() else Vector2i(0, 1)
+	return Vector2i.ZERO if _preparing.is_empty() and _base_later.is_empty() else Vector2i(0, 1)
 
 func prepare_mask() -> void:
 	var catalogue: MapCatalogue = _preparing["catalogue"]
@@ -920,24 +933,36 @@ func keep_base(catalogue: MapCatalogue, window: MapWindow) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if takeup.base_key(catalogue, window.horizon.kept_level(0)) != takeup._mask_base_key \
 			or takeup.base.mask.size() != surface.width * surface.height * MASK_TEXELS * MASK_TEXELS:
-		var waiting: bool = not _base_later.is_empty() and takeup._built.is_empty() and takeup.jobs.busy(GroundTakeup.GROUND_BASE)
-		if waiting and takeup._base_asked != null and takeup._base_asked.configured_at == policy.configured_at:
+		if policy.enabled and takeup._base_configured_at != policy.configured_at:
+			drop_mask()
+		if window.horizon.kept_level(0).is_empty() and not takeup._built.is_empty():
 			return
-		if not takeup.take_built(catalogue, window.horizon.kept_level(0), window.horizon.room_ranks.bind(catalogue), not waiting):
-			if _defer and ask_later(catalogue, window):
-				return
-			_defer = false
-			_base_later = {}
-			build_mask_base(catalogue, window, true)
+		if not takeup.take_built(catalogue, window.horizon.kept_level(0), window.horizon.room_ranks.bind(catalogue)):
+			make_base(catalogue, window)
 			return
-		_defer = false
 	if takeup._mask_revision == policy.map_revision:
 		return
 	if takeup._base_configured_at != policy.configured_at:
 		if not discovery.reconcile(catalogue):
-			build_mask_base(catalogue, window, true)
+			drop_mask()
+			make_base(catalogue, window)
 		return
 	discovery.add_discoveries(catalogue, true)
+
+func make_base(catalogue: MapCatalogue, window: MapWindow) -> void:
+	if ask_later(catalogue, window):
+		return
+	_base_later = {}
+	build_mask_base(catalogue, window, true)
+
+func drop_mask() -> void:
+	if takeup.base.mask.is_empty():
+		return
+	takeup.jobs.bump(GroundTakeup.GROUND_JOBS)
+	takeup.forget_mask()
+	takeup._whole = [true, true, true]
+	if land_bake != null:
+		(land_bake as LandBakeScript).forget()
 
 func empty_mask() -> PackedByteArray:
 	var bytes := PackedByteArray()
@@ -959,8 +984,11 @@ func seek_base(table: GroundTable) -> void:
 
 func hold_base(result: Variant) -> void:
 	takeup._base_asked = null
-	if result is Dictionary:
-		takeup._built = result
+	if not result is Dictionary:
+		push_warning("WorldTerrain: the job of the land's base failed: no rooms are drawn on the land until the next try")
+		_base_later = {}
+		return
+	takeup._built = result
 	if _base_later.is_empty():
 		return
 	var later: Dictionary = _base_later
@@ -969,13 +997,11 @@ func hold_base(result: Variant) -> void:
 	var window: MapWindow = later["window"]
 	if not is_instance_valid(catalogue) or not is_instance_valid(window) or not is_same(window.catalogue, catalogue):
 		return
-	_defer = true
 	_mask_key = ""
 	if visible:
 		update_mask(catalogue, window)
-
-func defer_base() -> void:
-	_defer = true
+	else:
+		prepare_base(catalogue, window)
 
 func mask_ready() -> bool:
 	return takeup._mask_ready
@@ -984,7 +1010,6 @@ func reset_mask() -> void:
 	takeup.reset_mask()
 	_mask_key = ""
 
-var _defer: bool = false
 var _base_later: Dictionary = {}
 
 func ask_later(catalogue: MapCatalogue, window: MapWindow) -> bool:
@@ -1015,8 +1040,8 @@ var ways := SecretWays.new()
 func take_ground(input: GroundInput) -> void:
 	ways._ground = input
 	ways._ground_key = "" if input == null or input.layout == null else SecretWays.offsets_key_for(input.catalogue, input.layout)
-	if input != null and _horizon != null:
-		seek_base(_horizon.making_table())
+	if input != null:
+		seek_base(input.table)
 
 var atlas_amount: float = 0.0
 

@@ -158,7 +158,7 @@ def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
     facts (generated and the hand's, by id), pins (room id -> height), veto (fact ids), settings.
     `masks`: the area masks {name: piece} (bake/inputs/area_masks.py, step 1m's pieces), None to read them from the store.
     An area asked for, by name or by the default, that cannot be applied stops the bake: a missing or unreadable file, terrain facts
-    or masks naming rooms this map has not, an area step 1m found faulty. Only --areas=none bakes without the layer."""
+    or masks naming rooms this map has not, an area step 1m found faulty. Only an empty `wanted` leaves the layer out."""
     layer = {"areas": [], "surface": [], "absent": set(), "key_of": {},
              "report": {"applied": [], "not_applied": {}, "notes": [], "hand_ignored": []}}
     report = layer["report"]
@@ -167,7 +167,7 @@ def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
         sys.exit("the knowledge layer: " + text)
 
     if wanted is not None and not wanted:
-        report["notes"].append("no area asked for (--areas=none)")
+        report["notes"].append("no area asked for")
         return layer
     try:
         with open(paths["areas"], encoding="utf-8") as handle:

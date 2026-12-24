@@ -1,5 +1,6 @@
 """Where a way of a room of the cave shell stands (WayRules.shell_placed and its helpers): against the side its far room lies on,
-in the column of the way up beneath, the shell's own wall depths; rooms of a hand-made space keep their own rules."""
+in the column of the way up beneath, the shell's own wall depths, in the first corner no side passage climbs through
+(Ways.in_passage()); rooms of a hand-made space keep their own rules."""
 from __future__ import annotations
 
 import math
@@ -80,6 +81,28 @@ def side_passage(ctx, planned):
     return not shell_stacked(laid, rid, far, "up" if laid.storey_of(far) > laid.storey_of(rid) else "down")
 
 
+def _spots(direction, kind, side, depths, doorways):
+    if side >= 0:
+        corner = rs.corner_of(direction, side)
+        for toward in (corner, (corner + 2) % 4):
+            yield rs.place_against(kind, direction, side, toward, doorways[side], depths)
+    first = "nw" if direction == "down" else "ne"
+    for slot in (first, *(slot for slot in rs.STEPS if slot != first)):
+        yield rs.place_in_slot(kind, direction, slot, depths, doorways)
+
+
+def _spot(ctx, rid, direction, kind, side, depths, doorways):
+    own = {}
+    for placed in _spots(direction, kind, side, depths, doorways):
+        stood = dict(placed, way=kind)
+        if own and not rs.fits(ws.stairwell_rect(direction, stood), depths):
+            continue
+        if not ctx.in_passage(rid, direction, stood):
+            return placed
+        own = own or placed
+    return own
+
+
 def shell_placed(ctx, rid, direction, far, kind, over, doorways):
     laid = ctx.laid
     if not shell_owns(ctx, rid) or laid is None:
@@ -108,10 +131,7 @@ def shell_placed(ctx, rid, direction, far, kind, over, doorways):
     side = -1
     if beside and abs(toward[0]) != abs(toward[1]) and max(abs(toward[0]), abs(toward[1])) <= 3:
         side = (2 if toward[0] > 0 else 0) if abs(toward[0]) > abs(toward[1]) else (1 if toward[1] > 0 else 3)
-    if side >= 0:
-        placed = rs.place_against(kind, direction, side, rs.corner_of(direction, side), doorways[side], depths)
-    else:
-        placed = rs.place_in_slot(kind, direction, "nw" if direction == "down" else "ne", depths, doorways)
+    placed = _spot(ctx, rid, direction, kind, side, depths, doorways)
     if beside and toward != (0, 0) and max(abs(toward[0]), abs(toward[1])) <= SHELL_REACH:
         turn = math.radians(float(ws.exit_place(direction)["facing"]) - float(placed["facing"]))
         if math.sin(turn) * toward[0] - math.cos(turn) * toward[1] < 0.0:

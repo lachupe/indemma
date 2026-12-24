@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-EPS = 1e-3
+from bake.shared.meet import MEET_WITHIN, on_one_line
 
 
 def toward(rect, water):
@@ -15,13 +15,13 @@ def toward(rect, water):
     qw, qs, qww, qhh = water
     lo_y, hi_y = max(qs, s_), min(qs + qhh, s_ + hh)
     lo_x, hi_x = max(qw, w), min(qw + qww, w + ww)
-    if abs(qw - (w + ww)) < EPS:
+    if on_one_line(qw, w + ww):
         return (qw, lo_y, qww * 0.5, hi_y - lo_y)
-    if abs(qw + qww - w) < EPS:
+    if on_one_line(qw + qww, w):
         return (qw + qww * 0.5, lo_y, qww * 0.5, hi_y - lo_y)
-    if abs(qs - (s_ + hh)) < EPS:
+    if on_one_line(qs, s_ + hh):
         return (lo_x, qs, hi_x - lo_x, qhh * 0.5)
-    if abs(qs + qhh - s_) < EPS:
+    if on_one_line(qs + qhh, s_):
         return (lo_x, qs + qhh * 0.5, hi_x - lo_x, qhh * 0.5)
     return None
 
@@ -38,15 +38,15 @@ def water_reach(rect, water, gap=GAP_MOST):
     qw, qs, qww, qhh = water
     lo_y, hi_y = max(qs, s_), min(qs + qhh, s_ + hh)
     lo_x, hi_x = max(qw, w), min(qw + qww, w + ww)
-    if hi_y - lo_y > EPS:
-        if -EPS < qw - (w + ww) <= gap:
+    if hi_y - lo_y > MEET_WITHIN:
+        if -MEET_WITHIN < qw - (w + ww) <= gap:
             return (w + ww, lo_y, qw + qww * 0.5 - (w + ww), hi_y - lo_y)
-        if -EPS < w - (qw + qww) <= gap:
+        if -MEET_WITHIN < w - (qw + qww) <= gap:
             return (qw + qww * 0.5, lo_y, w - (qw + qww * 0.5), hi_y - lo_y)
-    if hi_x - lo_x > EPS:
-        if -EPS < qs - (s_ + hh) <= gap:
+    if hi_x - lo_x > MEET_WITHIN:
+        if -MEET_WITHIN < qs - (s_ + hh) <= gap:
             return (lo_x, s_ + hh, hi_x - lo_x, qs + qhh * 0.5 - (s_ + hh))
-        if -EPS < s_ - (qs + qhh) <= gap:
+        if -MEET_WITHIN < s_ - (qs + qhh) <= gap:
             return (lo_x, qs + qhh * 0.5, hi_x - lo_x, s_ - (qs + qhh * 0.5))
     return None
 
