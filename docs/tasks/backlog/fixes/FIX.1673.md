@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the ground under a web tunnel is named and drawn as its room says"}
+topic_plan: "self"
+fast_check: "landing gate"
+deep_check: "landing gate"
 ---
 
 # FIX.1673 — 107107 and 108048: blue-black stepped ground under the web tunnels
