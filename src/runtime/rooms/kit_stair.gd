@@ -25,6 +25,9 @@ static func people_of(kit: String) -> String:
 static func has_kit(kit: String) -> bool:
 	return not people_of(kit).is_empty()
 
+static func words_keep_model(kit: String) -> bool:
+	return TypedRead.flag(set_of(people_of(kit)), "words_keep_model", true)
+
 static func files(kit: String) -> Array[String]:
 	var people := people_of(kit)
 	var found: Array[String] = []

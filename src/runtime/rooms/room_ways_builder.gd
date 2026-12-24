@@ -63,7 +63,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var reach: float = WayShape.reach(direction) if arrow_only else WayShape.reach_of(anchor, direction)
 	var door: bool = bool(anchor.get("way_door", false))
 	var model: String = "" if arrow_only else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
-	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not asked_for(model, room_words(view)) \
+	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not (KitStair.words_keep_model(view.wall_kit) and asked_for(model, room_words(view))) \
 		and KitStair.draws(view.wall_kit, kind, material, WayMouth.finish_of(anchor), reach, size, direction == "up")
 	if of_kit:
 		anchor = anchor.duplicate()

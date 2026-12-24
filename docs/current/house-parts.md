@@ -161,6 +161,7 @@ the footprint, and only on a stair that goes up.
 
 The four elven kits (`elven`, `elven_house`, `elven_ruined`, `elven_house_ruined`) lay the same flight from their own parts, `assets/house_parts/elven/stair-step|cheek|newel.glb`
 (`tools/blender/elven_stairs.py`, the stone cut from the elven kit's wall picture), with the same sizes, so the table's numbers hold for both; the table's `elven` row names them.
+A room of an elven kit keeps no modelled look its words ask for (`words_keep_model`): "ancient" there is the people, not moss.
 The flight's width is still the way's record (1.8 m unless the bake states more): a wider flight needs the bake's way size rule.
 
 ## Elven roofs

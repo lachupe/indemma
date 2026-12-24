@@ -37,6 +37,9 @@ func chosen_checks() -> void:
 	check(not KitStair.draws(DWARVEN, "stairs", "stone", WayShape.FINISHED, 4.0, Vector2.ONE, true), "a stair too short for its climb is not laid from parts")
 
 func worded_checks() -> void:
+	check(KitStair.words_keep_model(DWARVEN), "a dwarven room's words may keep a modelled stair")
+	for kit: String in ELVEN_KITS:
+		check(not KitStair.words_keep_model(kit), "the words 'ancient' or 'moss' in a room of the kit '%s' keep no mossy stair: its own people are old" % kit)
 	const CARVED: String = "way_rock_cut_steps"
 	const MOSSY: String = "stair_flight_mossy_walled"
 	const PLAIN: String = "stair_flight_sandstone"
