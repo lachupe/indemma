@@ -13,6 +13,7 @@ landed: "73933b27c102 2026-12-23"
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_gate_tower.py", "gate_tower_smoke"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "73933b27c102 2026-12-23", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1522 --session=NAME); the picture check (the request stores a camera)"
+implementers: ["feat/tharbad-gate-tower-1222 session"]
 ---
 
 # MAPEDIT.1522 — This does not look like a city gate
