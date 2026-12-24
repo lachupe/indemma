@@ -18,6 +18,7 @@ SURFACE = "src/shared/map/world_surface.gd"
 PRODUCER = "src/shared/world/shaders/world_terrain_bake.gdshader"
 RING = {"spacing", "coarse", "ring_half", "skirt_depth", "split_on"}
 OTHERS = {
+    "bake/steps/land_painter_bind.gd": "the bake painter's own binder, for the painter in bake/land_painter/",
     "src/shared/map/world_surface.gd": "WorldSurface.bind and bind_faces, which LandBind.surface and LandBind.land call",
     "src/runtime/world/horizon_view.gd": "the horizon's own shader, its own base",
     "src/runtime/world/instance_surround.gd": "the instances' land shift of their own origin",
