@@ -92,7 +92,7 @@ static func lone_doors(view: MapRoomView) -> Array[String]:
 static func clusters(map: MapCatalogue, overlay: MapOverlay) -> Array:
 	var layout: MapLayout = map.layout
 	var built: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if map.drawn(id) and MapPresentation.built_room(map, overlay, id, layout) and not MapPresentation.in_rock(map, overlay, id):
 			built[id] = true
 	var seen: Dictionary = {}
@@ -108,7 +108,7 @@ static func clusters(map: MapCatalogue, overlay: MapOverlay) -> Array:
 			members[id] = true
 			var next: Array = []
 			for direction: String in map.exits_of(id):
-				next.append_array((map.exits_of(id)[direction] as Dictionary).get("outgoing", []))
+				next.append_array(map.known_outgoing(id, direction))
 			for side: int in range(4):
 				next.append_array(layout.beside(id, side))
 			for other: Variant in next:
@@ -130,7 +130,7 @@ static func name_of(map: MapCatalogue, members: Dictionary) -> String:
 	for id: String in members:
 		if map.field(id, "terrain", "") == "CITY" and (lowest < 0 or int(id) < lowest):
 			lowest = int(id)
-	return "%d:%s" % [lowest, str((map.rooms[str(lowest)] as Dictionary).get("name", "?"))]
+	return "%d:%s" % [lowest, map.room_table.name_of(str(lowest))]
 
 static func open_sides(app: Node, id: String) -> Array:
 	var map: MapCatalogue = app.catalogue

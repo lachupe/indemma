@@ -66,9 +66,9 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ro
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain], "description": [words]}, "exits": {}})
 
 func both(map: MapCatalogue, a: String, direction: String, b: String) -> void:
-	map.rooms[a]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]}
-	map.rooms[b]["exits"][MapPresentation.opposite(direction)] = {"flags": ["EXIT"], "door_flags": [], "door_name": "",
-		"outgoing": [a]}
+	map.room_table.set_exit(a, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]})
+	map.room_table.set_exit(b, MapPresentation.opposite(direction), {"flags": ["EXIT"], "door_flags": [], "door_name": "",
+		"outgoing": [a]})
 
 ## Each case a space of its own north of its anchor room, far enough apart: [id, the anchor's terrain, the rooms
 ## [terrain, name, words], a hand's icon or "", the icon and the variant expected].

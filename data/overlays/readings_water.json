@@ -1354,10 +1354,10 @@
    }
   },
   "mume:15702703": {
-   "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"the swift river\"",
+   "water_dry": {
+    "ground": "land",
     "origin": "reading",
-    "pace": 1.07
+    "evidence": "reading (tools/readings_water.py, FIX.1347): \"this little bank is formed of packed dirt, probably the result of a land shift\""
    }
   },
   "mume:5230579": {
@@ -1852,10 +1852,10 @@
    }
   },
   "mume:1030757": {
-   "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:10214865, mume:11708697",
+   "water_dry": {
+    "ground": "land",
     "origin": "reading",
-    "pace": 0.9
+    "evidence": "reading (tools/readings_water.py, FIX.1347): \"the river used to go through these fields at some point leaving behind a low, flat area\""
    }
   },
   "mume:10310158": {
@@ -4364,10 +4364,10 @@
    }
   },
   "mume:1338331": {
-   "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12817962, mume:43545",
+   "water_dry": {
+    "ground": "land",
     "origin": "reading",
-    "pace": 0.42
+    "evidence": "reading (tools/readings_water.py, FIX.1347): \"a small shelf of dry land arcs around the waters\""
    }
   },
   "mume:1338495": {
@@ -9883,10 +9883,10 @@
    }
   },
   "mume:5250091": {
-   "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:15907404, mume:16530168, mume:2148809, mume:9972123",
+   "water_dry": {
+    "ground": "land",
     "origin": "reading",
-    "pace": 0.65
+    "evidence": "reading (tools/readings_water.py, FIX.1347): \"Rising above the water of the Glanduin Delta, this piece of land is covered with short green grass.\""
    }
   },
   "mume:5273355": {
@@ -11085,10 +11085,10 @@
    }
   },
   "mume:6671087": {
-   "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:14815688, mume:11414570, mume:2164802, mume:7928432",
+   "water_dry": {
+    "ground": "land",
     "origin": "reading",
-    "pace": 0.61
+    "evidence": "reading (tools/readings_water.py, FIX.1347): \"You see a grassy peninsula, extending into the waters of the Hoarwell.\""
    }
   },
   "mume:6673005": {
@@ -13747,6 +13747,20 @@
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:16451269, mume:7656545",
     "origin": "reading",
     "pace": 0.84
+   }
+  },
+  "mume:14057167": {
+   "water_dry": {
+    "ground": "land",
+    "origin": "reading",
+    "evidence": "reading (tools/readings_water.py, FIX.1347): \"Rising above the calm surface of the surrounding water, this small island is covered with thick, green grass.\""
+   }
+  },
+  "mume:9480270": {
+   "water_dry": {
+    "ground": "bed",
+    "origin": "reading",
+    "evidence": "reading (tools/readings_water.py, FIX.1347): \"this place must once have been a ford when the river was in full flow\""
    }
   }
  },

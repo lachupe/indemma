@@ -124,7 +124,7 @@ static func band_reach(view: MapRoomView, side: int, kind: String, opening: bool
 	var other_unit: bool = not beside.is_empty() and layout != null and MapLayout.unit_room(layout, str(beside[0]))
 	if far_ok and not other_unit and layout != null:
 		var other: String = str(beside[0])
-		far_ok = beside.size() == 1 and band_clear_room(view, other) and not view.room_build.catalogue.field(other, "terrain", "FIELD") in RoomHedges.HEDGE_WET \
+		far_ok = beside.size() == 1 and band_clear_room(view, other) and not BakedRooms.water_terrain(view.room_build.catalogue, other, "FIELD") in RoomHedges.HEDGE_WET \
 			and not BakedRooms.indoor(view.room_build.catalogue, other)
 	var shore_only: bool = not near_ok and not far_ok and band_shore(view, view.id, beside, kind)
 	near_ok = near_ok or shore_only
@@ -313,7 +313,7 @@ static func band_joins(view: MapRoomView, ctx: Dictionary, layout: MapLayout, ce
 static func band_shore(view: MapRoomView, room: String, beside: Array, kind: String) -> bool:
 	if kind != "rock" or not beside.is_empty() or view.room_build == null:
 		return false
-	var land: String = view.room_build.catalogue.field(room, "terrain", "FIELD")
+	var land: String = BakedRooms.water_terrain(view.room_build.catalogue, room, "FIELD")
 	return land in RoomHedges.HEDGE_WET and land != "UNDERWATER"
 
 static func band_side_of(step: Vector3i) -> int:
@@ -334,7 +334,7 @@ static func band_closed(view: MapRoomView, layout: MapLayout, frame: StringName,
 	var wet: int = 0
 	for pair: Array in [[str(here[0]), side, str(there[0])], [str(there[0]), (side + 2) % 4, str(here[0])]]:
 		var room: String = pair[0]
-		wet += 1 if view.room_build.catalogue.field(room, "terrain", "FIELD") in RoomHedges.HEDGE_WET else 0
+		wet += 1 if BakedRooms.water_terrain(view.room_build.catalogue, room, "FIELD") in RoomHedges.HEDGE_WET else 0
 		if wet == 2 or BakedRooms.indoor(view.room_build.catalogue, room):
 			return false
 		if not MapLayout.unit_room(layout, room) and not band_clear_room(view, room):
@@ -530,7 +530,7 @@ static func band_across(view: MapRoomView, side: int) -> Dictionary:
 	if relief.is_empty() and not edge.is_empty():
 		relief = view.room_build.catalogue.layout.ground.relief(other)
 	return {"room": other, "ground": layout.ground.room_floor(other) - layout.ground.room_floor(view.id), "relief": relief, "edge": edge, "indoor": indoors, "shift": shift, "squash": squash,
-		"wet": view.room_build.catalogue.field(other, "terrain", "FIELD") in RoomHedges.HEDGE_WET}
+		"wet": BakedRooms.water_terrain(view.room_build.catalogue, other, "FIELD") in RoomHedges.HEDGE_WET}
 
 static func band_foreign(view: MapRoomView, side: int, other: String, rects: Array[Rect2], gaps: Array[Vector2]) -> void:
 	if view.room_build == null:

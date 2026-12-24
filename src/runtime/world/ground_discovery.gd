@@ -153,4 +153,13 @@ static func spaces_index(catalogue: MapCatalogue) -> Array:
 			if not space_watch.has(id):
 				space_watch[id] = []
 			(space_watch[id] as Array).append(space)
+	var seen_from := TypedRead.dict(HouseReach.places(catalogue), "by_room")
+	for id: String in seen_from:
+		var watched := TypedRead.arr(space_watch, id)
+		for key: String in TypedRead.arr(seen_from, id):
+			var space := StringName(key)
+			if space_claims.has(space) and not watched.has(space):
+				watched.append(space)
+		if not watched.is_empty():
+			space_watch[id] = watched
 	return [space_claims, space_watch]

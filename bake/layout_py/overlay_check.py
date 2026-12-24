@@ -14,7 +14,7 @@ from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import world
-from bake.shared import grid, keys, vocab, way_shape
+from bake.shared import dry_ground, grid, keys, vocab, way_shape
 from bake.shared import keyed_table
 from bake.shared.common import PROJECT
 
@@ -34,6 +34,7 @@ FIELDS = {
     "saturation": "scale", "environment": "environment", "sky": "sky", "look_sky": "sky", "building": "flag", "road_style": "road_style",
     "streets": "streets", "complex": "flag", "boundaries": "boundaries", "town_edge": "town_edge", "elven_roof": "elven_roof",
     "door_leaves": "door_leaves", "door_looks": "door_looks", "door_sizes": "door_sizes", "one_sided_doors": "one_sided_doors",
+    "doorway_kits": "doorway_kits",
     "side_kinds": "side_kinds", "tree_scale": "scale", "vegetation": "scale", "variant": "variant", "canopy": "scale",
     "tree_height": "span", "dead_trees": "scale", "cobwebs": "variant", "eyes": "scale", "gloom": "scale", "filler": "filler",
     "snow": "scale", "land": "land", "suppress": "names", "accents": "names", "props": "props", "add": "props",
@@ -41,7 +42,7 @@ FIELDS = {
     "curated": "flag", "landmark": "landmark", "note": "text", "server_id": "text", "ways": "ways", "elevation": "elevation",
     "instance_grade": "instance_grade",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
-    "water_pace": "water_pace", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
+    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "house_inside": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state",
@@ -54,7 +55,7 @@ SPACE_FIELDS = {
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
-    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "frame": "frame",
+    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "ring_course": "ring_course", "frame": "frame",
     "parent": "space_parent", "number": "space_number", "aliases": "aliases", "walls": "space_walls", "members": "keys",
     "land": "space_land",
 }
@@ -87,8 +88,9 @@ TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_
 ELVEN_ROOFS = ("white_tile",)
 ROOF_STATES = ("whole", "holed", "half", "gone")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
-              "parapet", "low_wall", "earth_wall", "palisade", "town_wall")
-SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen")
+              "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
+SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make")
+RAIL_MAKES = ("rivendell_rail", "havens_rail")
 SIDE_HEIGHTS = ("low", "high")
 SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", "east end", "north end", "south end")
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")
@@ -264,7 +266,8 @@ def valid_model(value):
         return False
     if value == MODEL_BUILT:
         return True
-    return value.startswith(RES) and value.lower().endswith(MODEL_SUFFIX) and resource_exists(value)
+    drawn = value.lower().endswith(MODEL_SUFFIX) or (value.startswith(model_doors.SHELLS) and value.endswith(".json"))
+    return value.startswith(RES) and drawn and resource_exists(value)
 
 
 def valid_portal_field(field, given, said, across):
@@ -281,6 +284,8 @@ def valid_portal_field(field, given, said, across):
         return isinstance(given, bool)
     if field == "claim":
         return given is True and "size" in said
+    if field == "over_line":
+        return across and finite_number(given) and 0.0 < float(given) <= FOOTPRINT_REACH and "size" in said
     if field == "look":
         return among(given, PORTAL_LOOKS)
     if field == "stands":
@@ -381,6 +386,8 @@ def valid_space_value(kind, value):
         return isinstance(value, list) and len(value) == 2 and finite_number(value[0]) and finite_number(value[1])
     if kind == "earthworks":
         return valid_earthworks(value)
+    if kind == "ring_course":
+        return valid_ring_course(value)
     if kind == "way":
         return valid_way(value)
     if kind == "portals":
@@ -397,7 +404,7 @@ def space_error(patch):
             return "Unknown field '%s'" % key
         if not valid_space_value(SPACE_FIELDS[key], value):
             if key == "model":
-                return "Invalid value for 'model': %s is not the res:// path of an existing .glb" % text_of(value)
+                return "Invalid value for 'model': %s is not the res:// path of an existing .glb or shell plan" % text_of(value)
             return "Invalid value for '%s'" % key
     return ""
 
@@ -769,7 +776,7 @@ def valid_filler(value):
 def valid_earthworks(value):
     if not isinstance(value, dict):
         return False
-    if any(key not in ("storey", "bank", "fosse", "spans", "evidence") for key in value):
+    if any(key not in ("storey", "bank", "fosse", "spans", "landings", "hedge", "evidence") for key in value):
         return False
     if "storey" in value:
         storey = value["storey"]
@@ -788,7 +795,20 @@ def valid_earthworks(value):
         if len(line) < 2 or not all(isinstance(point, list) and len(point) == 2 and finite_number(point[0]) and finite_number(point[1])
                                     for point in line):
             return False
+    landings = value.get("landings", [])
+    if not isinstance(landings, list) or not all(isinstance(box, list) and len(box) == 4 and all(finite_number(v) for v in box)
+                                                 and box[0] < box[2] and box[1] < box[3] for box in landings):
+        return False
+    if "hedge" in value:
+        from bake.inputs import town_hedge
+        if town_hedge.fault(value["hedge"]):
+            return False
     return "spans" not in value or (isinstance(value["spans"], list) and all(valid_room_key(key) for key in value["spans"]))
+
+
+def valid_ring_course(value):
+    from bake.inputs import ring_course
+    return ring_course.fault(value) == ""
 
 
 def valid_side_kinds(value):
@@ -808,6 +828,8 @@ def valid_side_kinds(value):
         if "seen" in entry and not (isinstance(entry["seen"], bool) and bool(entry.get("gate", False))):
             return False
         if "cliff" in entry and not (isinstance(entry["cliff"], bool) and entry["kind"] == "sea_edge"):
+            return False
+        if ("make" in entry) != (entry["kind"] == "railing") or ("make" in entry and not among(entry["make"], RAIL_MAKES)):
             return False
         if not isinstance(entry.get("evidence", ""), str):
             return False
@@ -890,7 +912,7 @@ def valid_mist(value):
 
 def valid_waterfall(value):
     if not isinstance(value, dict) or not among(value.get("side", ""), ("", "west", "north", "east", "south")) \
-            or not among(value.get("partner", "across"), ("across", "down", "up")) or not among(value.get("role", ""), ("", "top", "foot")):
+            or not among(value.get("partner", "across"), ("across", "down", "up", "wall")) or not among(value.get("role", ""), ("", "top", "foot")):
         return False
     partner, side = value.get("partner", "across"), value.get("side", "")
     if partner != "across" and not side:
@@ -930,6 +952,11 @@ def valid_water_pace(value):
             return False
         value = value.get("pace")
     return finite_number(value) and 0.0 <= float(value) <= 4.0
+
+
+def valid_water_dry(value):
+    return isinstance(value, dict) and among(value.get("ground", ""), dry_ground.GROUNDS) \
+        and all(part in ("ground", "origin", "evidence") and isinstance(said, str) for part, said in value.items())
 
 
 def valid_house_in_place(value):
@@ -992,6 +1019,7 @@ CHECKS = {
     "door_sizes": lambda value: per_side(value, lambda scale: finite_number(scale) and DOOR_SIZE_RANGE[0] <= float(scale) <= DOOR_SIZE_RANGE[1]),
     "door_leaves": lambda value: per_side(value, lambda word: not blank(word)),
     "one_sided_doors": lambda value: per_side(value, lambda word: not blank(word)),
+    "doorway_kits": lambda value: per_side(value, lambda word: not blank(word)),
     "side_kinds": valid_side_kinds,
     "ways": lambda value: way_shape.valid_ways(value),
     "house_model": lambda value: valid_house_model(value),
@@ -1015,6 +1043,7 @@ CHECKS = {
     "envelope": lambda value: not envelope_fault(value),
     "lamp": valid_lamp,
     "water_pace": valid_water_pace,
+    "water_dry": valid_water_dry,
     "landmark": lambda value: isinstance(value, dict) and isinstance(value.get("family"), str)
     and ("slot" not in value or among(value["slot"], SLOTS)),
 }

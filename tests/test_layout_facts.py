@@ -2,12 +2,15 @@ import os
 import sys
 import unittest
 from types import SimpleNamespace
+from typing import ClassVar
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edge_land import answers  # noqa: E402
 from bake.layout_py import layout_facts  # noqa: E402
 from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i  # noqa: E402
+from bake.room_rules import wall_kits  # noqa: E402
 
 
 class Sky:
@@ -54,6 +57,45 @@ def facts(rooms, regions, region, indoor=()):
     catalogue = GodotObject("MapCatalogue", {"rooms": entries})
     terrain = {rid: room[0] for rid, room in rooms.items()}
     return layout_facts.Facts(Reads(terrain), World(regions, region, indoor), catalogue, None, layout)
+
+
+class ALegendsHomeInAPlace(unittest.TestCase):
+    TABLE: ClassVar[dict] = {"schema": 1, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}},
+             "kits": {"elven": {"base": "worked"}, "elven_house": {"base": "worked"}, "white": {"base": "worked"}}}
+
+    def kit(self, patch, around, hand=None):
+        return self.house(patch, around, hand)["kit"]
+
+    def house(self, patch, around, hand=None, words=""):
+        world = SimpleNamespace(resolve=lambda rid: patch, people=SimpleNamespace(kit_culture=lambda rid: "elven"),
+                                overlay=SimpleNamespace(data={"rooms": hand or {}}), _wears={},
+                                sky=SimpleNamespace(look_sky=lambda rid: "roofed"),
+                                catalogue=SimpleNamespace(field=lambda rid, name, fallback="": {"terrain": "INDOORS", "description": words}.get(name, fallback)),
+                                layout=SimpleNamespace(spaces_round=lambda rid: ["space:home", *around], house=lambda rid: [rid],
+                                                       space_of=lambda rid: "space:home", space_walls=lambda rid: ""))
+        f = SimpleNamespace(w=world, layout=SimpleNamespace(rooms={}), catalogue=SimpleNamespace(rooms={"in": {}, "street": {}}))
+        with mock.patch.object(wall_kits, "table", return_value=self.TABLE), \
+                mock.patch.object(layout_facts.space_schema, "front_into", return_value="in"), \
+                mock.patch.object(layout_facts.space_schema, "front_room", return_value="street"), \
+                mock.patch.object(layout_facts.ml, "terrain_of", return_value="INDOORS"), \
+                mock.patch.object(layout_facts.map_buildings, "roof_facts", return_value={}):
+            return layout_facts.legend_house(f, {})
+
+    def test_its_house_wears_the_kit_of_the_place_as_its_rooms_do(self):
+        self.assertEqual(self.kit({"wall_kit": "elven"}, ["space:town"]), "white")
+        self.assertEqual(self.kit({"wall_kit": "elven"}, ["space:elsewhere"]), "elven_house")
+
+    def test_a_home_built_of_wood_is_wooden_from_the_street_too(self):
+        table = dict(self.TABLE, kits=dict(self.TABLE["kits"], white={"base": "worked", "inside": "panel"}))
+        wood = {"materials": {"walls": "timber", "how": {"walls": "stated"}}}
+        with mock.patch.object(self.__class__, "TABLE", table):
+            self.assertEqual(self.house(wood, ["space:town"], words="The cottage is made of wooden beams.")["look"], "timber")
+            self.assertEqual(self.house(wood, ["space:town"], words="Oak panels line the walls.")["look"], "")
+
+    def test_its_own_words_and_the_hand_keep_theirs(self):
+        brick = {"wall_kit": "elven", "materials": {"walls": "brick", "how": {"walls": "desc"}}}
+        self.assertEqual(self.kit(brick, ["space:town"]), "elven_house")
+        self.assertEqual(self.kit({"wall_kit": "elven"}, ["space:town"], {"in": {"wall_kit": "elven"}}), "elven_house")
 
 
 class TownStoreys(unittest.TestCase):

@@ -649,7 +649,6 @@ func sky_dome() -> void:
 func uniform_names(material: ShaderMaterial) -> Array:
 	return material.shader.get_shader_uniform_list().map(func(each: Dictionary) -> String: return str(each["name"]))
 
-## A strip of open rooms, x 0 to 5, with floors that take `cover`, and one under a roof.
 func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "The Shire", roof_at: Array = [1, 1, 0]) -> Array:
 	var catalogue := MapCatalogue.new()
 	var window := MapWindow.new()
@@ -658,7 +657,7 @@ func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "Th
 	for x: int in range(6):
 		var id: String = str(100 + x)
 		catalogue.index_room({"room_id": id, "server_id": str(9000 + x), "map_position_enu": [x, 0, 0], "fields": {"area": ["The Shire" if x < 5 else "Bree"], "terrain": ["FIELD"]}, "exits": {}})
-		catalogue.server_ids[str(9000 + x)] = id
+		catalogue.room_table.set_server(id, str(9000 + x))
 		var view := MapRoomView.new()
 		view.id = id
 		view.sky = SkyRule.OPEN

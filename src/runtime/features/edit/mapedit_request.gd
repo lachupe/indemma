@@ -38,10 +38,10 @@ static func capture(description: String, catalogue: MapCatalogue, selected: Edit
 	var ids: Array[String] = chosen.rooms.duplicate()
 	var selection_kind: String = "selected"
 	if ids.is_empty():
-		if catalogue.rooms.has(chosen.looked_at):
+		if catalogue.room_table.has(chosen.looked_at):
 			ids.append(chosen.looked_at)
 			selection_kind = "viewed"
-		elif catalogue.rooms.has(chosen.body):
+		elif catalogue.room_table.has(chosen.body):
 			ids.append(chosen.body)
 			selection_kind = "current"
 		else:
@@ -50,19 +50,19 @@ static func capture(description: String, catalogue: MapCatalogue, selected: Edit
 	var seen: Dictionary[String, bool] = {}
 	var layout: MapLayout = catalogue.layout
 	for id: String in ids:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			return {"ok": false, "message": "selected room %s is no longer in the loaded map." % id}
 		if not catalogue.mapped(id):
 			return {"ok": false, "message": "file requests only for rooms entered while Discovery mode is on."}
 		if seen.has(id):
 			continue
 		seen[id] = true
-		var cell: Vector3i = catalogue.coordinate(id)
+		var cell: Vector3i = catalogue.room_table.coordinate(id)
 		var centre: Vector2 = RectIndex.authored_centre(layout, id)
 		var dims: Vector2 = RectIndex.authored_dims(layout, id)
 		var position: Vector3 = layout.local_position(id)
 		captured.append({"key": OverlayKeys.stable_key(catalogue, id), "map_id": id,
-			"name": str(catalogue.rooms[id].get("name", "")), "mmapper_cell": [cell.x, cell.y, cell.z],
+			"name": catalogue.room_table.name_of(id), "mmapper_cell": [cell.x, cell.y, cell.z],
 			"authored": {"frame": str(layout.space_of(id)), "centre": [centre.x, centre.y],
 				"storey": RectIndex.authored_storey(layout, id), "size": [dims.x, dims.y]},
 			"display": {"frame": str(layout.frame_of(id)), "position": [position.x, position.y, position.z]}})
