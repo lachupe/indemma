@@ -70,3 +70,7 @@ Request: MAPEDIT.1188, room 5765: "this one is desolated. a bit of wheat, but mo
 - check: test_room_materials.py, test_keyed_table.py, test_road_surfaces.py
 - source: <storage>/topics/bugfixing-1223/review-1569.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+For the joint Bugfixing bake branch after nb1233: fix/1569-hand-values-count-b-1224 @ 694ad32b46e2766c57748b53f0f1f4b306a8f6f8, review LAND. House kit agreed to the 93 streets (board 1e7ec433a567). In the joint branch: add 121484's state to its spec hand_20261107_greenway.json, regenerate the facts table after fix/house-tickets-1224. Rooms changed: 46 and the 93 streets. Capture rooms: 5765 north and east, 1681 north, 25 west, 121484 south, 8062 west.
