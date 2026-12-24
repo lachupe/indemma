@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Walls of 118667 and 118668 are drawn, 118675 has no slits, exits to caves are not square holes"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Smokes after f99b58ae30 (names not decided)"
+deep_check: "Cave shell bake step and before/after pictures of 118667, 118668, 118675, 118683"
 ---
 
 # FIX.1676 — Ancient Broken Road: 118667's west wall and 118668's east wall are not drawn from inside; gaps between the wall pieces of 118675
