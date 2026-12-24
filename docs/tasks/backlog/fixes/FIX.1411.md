@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The figure follows the drawn climb 8695-8749 both ways"}
+topic_plan: "self"
+fast_check: "a smoke of the walked line"
+deep_check: "path_walk_smoke"
 ---
 
 # FIX.1411 — A steep-path climb drawn as a ledge or ladder is not walked: the figure goes straight up the path's line (8695 to 8749)
