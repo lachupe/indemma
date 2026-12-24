@@ -540,8 +540,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Does**: `ways.json.gz`/`.var`, the game's way records, from every way piece laid over each other
   (`bake/ways/way_export.py`). An exporter: it writes and decides nothing.
 - **Hand receipts**: takes 7s's receipt book from the store, adds the answer of every way line (`bake/ways/way_receipts.py`, read
-  from the finished records) and of every door and wall look line (`bake/edges/look_receipts.py`, from the room facts, door
-  pieces and edge records), and writes `hand_receipts.json`, the only step that does. Step 8 does not read it: a changed receipt
+  from the finished records) and of every look line: doors, walls, sky, light, look and ceiling
+  (`bake/edges/look_receipts.py`, from the room facts, door pieces and edge records), and writes `hand_receipts.json`, the only step that does. Step 8 does not read it: a changed receipt
   does not wake the layout.
 
 ### 8: found land and the layout

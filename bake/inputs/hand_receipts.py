@@ -16,7 +16,8 @@ fields with the receipts. The book is a plain dict kept in the story (bake/land/
 The way lines (FIX.1297) are noted at release step 8w from the finished records (bake/ways/way_receipts.py): an incremental bake decides only the
 woken rooms, the book answers every line. A `way_models` line is `taken` where its way stands and carries it; whether the model is drawn is
 the game's choice (tests/hand_edits_hold_smoke.gd looks at the drawn world). The door and wall look lines (FIX.1296) are noted at the same step
-from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py).
+from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py), as are the sky, light, look and ceiling lines
+(FIX.1298).
 
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
@@ -38,7 +39,7 @@ ROOM_FILES = tuple(hand_layer_files.LAYERS[layer][0] for layer in ROOM_LAYERS) +
 HOLD_SMOKE = "tests/hand_edits_hold_smoke.gd"
 WAY_RECEIPTS = "bake/ways/way_receipts.py"
 LOOK_RECEIPTS = "bake/edges/look_receipts.py"
-HOUSES, SPACES, LOOKS, LAND, PROPS = "FIX.1295", "FIX.1301", "FIX.1298", "FIX.1299", "FIX.1300"
+HOUSES, SPACES, LAND, PROPS = "FIX.1295", "FIX.1301", "FIX.1299", "FIX.1300"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
@@ -47,7 +48,11 @@ ROOM_FIELD_ANSWERS = {
     "fingerprints": ("words", "names the room: applies nothing"),
     **{field: ("open", HOUSES) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building", "elven_roof",
                                              "complex")},
-    **{field: ("receipt", LOOK_RECEIPTS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials")},
+    **{field: ("receipt", LOOK_RECEIPTS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials",
+                                                       "sky", "look_sky", "lamp", "environment", "culture", "region", "biome",
+                                                       "ground_color", "palette", "saturation", "mist", "particles", "ground_cover",
+                                                       "looks_out", "gloom", "eyes", "cobwebs", "curated", "ceiling_rise",
+                                                       "ceiling_hall", "ceiling_unseen", "dome")},
     "dressed": ("held", "tests/test_dressed_rooms_baked.py"),
     "doorway_kits": ("held", "tests/test_doorway_kits_baked.py"),
     "roof_state": ("held", "tests/test_hand_roofs.py"),
@@ -55,9 +60,6 @@ ROOM_FIELD_ANSWERS = {
     dry_ground.FIELD: ("receipt", "bake/land/story.py"),
     **{field: ("receipt", WAY_RECEIPTS) for field in ("way_models", "ways", "path_course", "trodden", "road_style", "streets",
                                                       "up_a_tree")},
-    **{field: ("open", LOOKS) for field in ("sky", "look_sky", "lamp", "environment", "culture", "region", "biome", "ground_color",
-                                            "palette", "saturation", "mist", "particles", "ground_cover", "looks_out", "gloom", "eyes",
-                                            "cobwebs", "curated", "ceiling_rise", "ceiling_hall", "ceiling_unseen", "dome")},
     **{field: ("open", LAND) for field in ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler",
                                            "snow", "land", "relief_scale", "scale", "water_pace", "waterfall", "waterfront",
                                            "town_edge", "envelope")},
@@ -113,7 +115,7 @@ def book_kind(stage):
 
 def put_book(store, book, stage):
     """The book as one piece, for the step that answers the next lines in it: the story's of world bake stage `stage` for release step 7s, the
-    one with the sides answered (SIDES) for step 8w, which answers the ways and the door and wall looks and writes the file."""
+    one with the sides answered (SIDES) for step 8w, which answers the ways and the look lines and writes the file."""
     with store.tx() as tx:
         tx.put(book_kind(stage), "book", book, "land." + stage)
 

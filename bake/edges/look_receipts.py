@@ -1,8 +1,11 @@
-"""The receipts of the hand layers' door and wall look lines (bake/inputs/hand_receipts.py, FIX.1296), noted at release step 8w from the finished
-records: an incremental bake decides only the woken rooms, the book answers every line.
+"""The receipts of the hand layers' look lines (bake/inputs/hand_receipts.py): the doors and walls (FIX.1296), and the sky, light, look and
+ceiling fields (FIX.1298), noted at release step 8w from the finished records: an incremental bake decides only the woken rooms, the book
+answers every line.
 
 `masonry` and `materials` are compared with the look its room_fact holds, `door_looks`, `door_sizes` and `door_leaves` with the door piece of the
-room's face, `one_sided_doors` with the discovery of the edge record on that face."""
+room's face, `one_sided_doors` with the discovery of the edge record on that face. `sky` and `look_sky` are compared with what its room_fact
+stands under, `environment` with whether it stands indoors. A CARRIED field is taken where the look the game reads holds it as written; what
+the game draws of it is the game's."""
 from __future__ import annotations
 
 from bake.inputs import hand_receipts
@@ -13,6 +16,9 @@ INPUTS = (ROOM_FACT, DOOR, EDGE, hand_receipts.book_kind(hand_receipts.SIDES))
 TAKEN = ("taken", "")
 HEWN, STONE, NO_LEAF = "hewn", "stone", "none"
 MATERIAL_NOTES = ("evidence", "how")
+INTERIOR, OUTDOOR = "interior", "outdoor"
+CARRIED = ("lamp", "culture", "region", "biome", "ground_color", "palette", "saturation", "mist", "particles", "ground_cover", "looks_out",
+           "gloom", "eyes", "cobwebs", "curated", "ceiling_rise", "ceiling_hall", "ceiling_unseen", "dome")
 
 
 def _ruled(look):
@@ -71,14 +77,45 @@ def one_sided_doors(asked, door, face):
     return TAKEN
 
 
+def sky(asked, room):
+    return _stands("the room's sky", room.get("sky"), asked)
+
+
+def look_sky(asked, room):
+    return _stands("the room's look_sky", room.get("look_sky"), asked)
+
+
+def environment(asked, room):
+    stands = INTERIOR if room.get("indoor") else OUTDOOR
+    return _stands("the room's environment", stands, asked)
+
+
+def carried(field, asked, look):
+    return _stands("the look's %s" % field, look.get(field), asked)
+
+
+def _stands(what, stands, asked):
+    if stands == asked:
+        return TAKEN
+    if isinstance(asked, dict) and isinstance(stands, dict):
+        other = sorted(key for key in set(asked) | set(stands) if asked.get(key) != stands.get(key))
+        return "moved", "%s differs from the line in %s" % (what, ", ".join(other))
+    return "moved", "%s is %s, the line states %s" % (what, "unsaid" if stands is None else stands, asked)
+
+
+BY_FACT = {"sky": sky, "look_sky": look_sky, "environment": environment}
 BY_ROOM = {"masonry": masonry, "materials": materials}
 BY_SIDE = {"door_looks": door_looks, "door_sizes": door_sizes, "door_leaves": door_leaves, "one_sided_doors": one_sided_doors}
-FIELDS = tuple(BY_ROOM) + tuple(BY_SIDE)
+FIELDS = tuple(BY_ROOM) + tuple(BY_SIDE) + tuple(BY_FACT) + CARRIED
 
 
 def answer(field, value, held, room, doors, faces):
     if field in BY_ROOM:
         return BY_ROOM[field](value, room.get("look") or {})
+    if field in BY_FACT:
+        return BY_FACT[field](value, room)
+    if field in CARRIED:
+        return carried(field, value, room.get("look") or {})
     if not value:
         return "waiting", "the line names no side"
     for direction, asked in sorted(value.items()):

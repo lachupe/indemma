@@ -37,7 +37,7 @@ def export(store, out, through=None, say=print, receipts=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.ways.way_export",
                                      description="The game's ways.json.gz and its twin in the world folder: the way bake's records with every "
-                                     "layer of pieces laid over them (bake/ways/way_records.py taken()), and the hand receipts of step 7s with the way lines and the door and wall "
+                                     "layer of pieces laid over them (bake/ways/way_records.py taken()), and the hand receipts of step 7s with the way and "
                                      "look lines answered (bake/ways/way_receipts.py, bake/edges/look_receipts.py).")
     parser.add_argument("what", choices=["export"])
     parser.add_argument("--out", required=True)
