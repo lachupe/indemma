@@ -2,9 +2,7 @@ class_name DeckJob
 extends PlanJob
 
 const KEPT: StringName = &"bridge_carved_decks"
-
-static var carves: Dictionary = {}
-static var carves_lock: Mutex = Mutex.new()
+const CARVES: StringName = &"bridge_deck_carves"
 
 var mesh: Mesh = null
 var surfaces: Array[Array] = []
@@ -16,6 +14,7 @@ var others: Array = []
 var mouths: Array[Array] = []
 var key: Array = []
 var made: Array[Mesh] = []
+var carved := Vector2i.ZERO
 
 static func of(source: Mesh, walk: Dictionary, grown: float, yaw: float, arch: bool, openings: Array) -> DeckJob:
 	var job := DeckJob.new()
@@ -89,6 +88,7 @@ func shapes() -> Array[Mesh]:
 		return [mesh]
 	if kept().is_empty():
 		compute(false)
+		note_carve()
 		keep()
 	return kept()
 
@@ -119,34 +119,18 @@ func compute(frozen: bool) -> void:
 	for arm: Rect2 in halves:
 		found.append(BridgeHalf.shape(surfaces, BridgeHalf.placed(arm, placed), arm, profile))
 	made = found
-	record_carve(Time.get_ticks_usec() - started)
+	carved = Vector2i(int(OS.get_thread_caller_id() == OS.get_main_thread_id()), Time.get_ticks_usec() - started)
 
-static func record_carve(usec: int) -> void:
-	var thread: int = OS.get_thread_caller_id()
-	carves_lock.lock()
-	var seen: Vector2i = carves.get(thread, Vector2i.ZERO)
-	carves[thread] = Vector2i(seen.x + 1, maxi(seen.y, usec))
-	carves_lock.unlock()
-
-static func carves_on_main() -> Vector2i:
-	carves_lock.lock()
-	var seen: Vector2i = carves.get(OS.get_main_thread_id(), Vector2i.ZERO)
-	carves_lock.unlock()
-	return seen
-
-static func carves_off_main() -> int:
-	var count: int = 0
-	carves_lock.lock()
-	for thread: int in carves:
-		if thread != OS.get_main_thread_id():
-			count += (carves[thread] as Vector2i).x
-	carves_lock.unlock()
-	return count
+func note_carve() -> void:
+	var carves: Array = mesh.get_meta(CARVES, [])
+	carves.append(carved)
+	mesh.set_meta(CARVES, carves)
 
 func usable() -> bool:
 	return not made.is_empty()
 
 func lay(_view: MapRoomView, _shift: int) -> int:
+	note_carve()
 	if kept().is_empty():
 		keep()
 	return 0

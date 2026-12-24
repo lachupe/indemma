@@ -282,9 +282,16 @@ func planned_deck(id: String) -> void:
 func bridge_source(id: String) -> Mesh:
 	return NatureMeshes.mesh(PropLooks.bridge_model(OverlayKeys.stable_key(app.catalogue, id)))
 
+func carves(source: Mesh, on_main: bool) -> Vector2i:
+	var found := Vector2i.ZERO
+	for carve: Vector2i in source.get_meta(DeckJob.CARVES, []):
+		if (carve.x == 1) == on_main:
+			found = Vector2i(found.x + 1, maxi(found.y, carve.y))
+	return found
+
 func main_carves(label: String, source: Mesh) -> bool:
-	var main: Vector2i = DeckJob.carves_on_main()
-	print("under_bridge: %s: %d carves on the main thread, longest %d us; %d off it" % [label, main.x, main.y, DeckJob.carves_off_main()])
+	var main: Vector2i = carves(source, true)
+	print("under_bridge: %s: %d carves on the main thread, longest %d us; %d off it" % [label, main.x, main.y, carves(source, false).x])
 	check(main.x == 0 and main.y == 0, "%s: no deck is carved on the main thread: %d, longest %d us" % [label, main.x, main.y])
 	return not source.has_meta(DeckJob.KEPT)
 
@@ -295,7 +302,7 @@ func reached_path(label: String, id: String) -> void:
 	var decks: Variant = source.get_meta(DeckJob.KEPT, null)
 	app.window.plans.finish_all()
 	put_meta(source, DeckJob.KEPT, null)
-	DeckJob.carves.clear()
+	put_meta(source, DeckJob.CARVES, null)
 	var view: MapRoomView = app.window.ladder.build_planned(id, app.layout.frame_of(id))
 	check(view.plan_pending, "%s: the room waits for its plan" % label)
 	var pool: RestingPool = app.window.resting_pool
@@ -311,15 +318,15 @@ func reached_path(label: String, id: String) -> void:
 	var left: bool = main_carves(label, source)
 	check(left, "%s: the deck is not kept before its job lands" % label)
 	app.window.plans.finish_all()
-	check(source.get_meta(DeckJob.KEPT, {}).size() == 1 and DeckJob.carves_off_main() >= 1 and DeckJob.carves_on_main().x == 0,
+	check(source.get_meta(DeckJob.KEPT, {}).size() == 1 and carves(source, false).x >= 1 and carves(source, true).x == 0,
 		"%s: the job carves the deck off the main thread" % label)
 	if label == "cached frame":
-		var carved: int = DeckJob.carves_off_main()
+		var carved: int = carves(source, false).x
 		var again: MapRoomView = app.window.ladder.build_planned(id, app.layout.frame_of(id))
 		app.window.plans.finish(again)
 		check(not app.window.plans.waits_for_deck(again), "%s: a deck another room kept is not sent again" % label)
 		app.window.plans.finish_all()
-		check(DeckJob.carves_off_main() == carved and DeckJob.carves_on_main().x == 0, "%s: and is not carved again: %d carves, %d before" % [label, DeckJob.carves_off_main(), carved])
+		check(carves(source, false).x == carved and carves(source, true).x == 0, "%s: and is not carved again: %d carves, %d before" % [label, carves(source, false).x, carved])
 		app.window.retire(again)
 	if pool.resting.get(id) == view:
 		pool.resting.erase(id)
@@ -341,7 +348,7 @@ func rebuilt_deck(id: String, deck: float) -> void:
 	var decks: Variant = source.get_meta(DeckJob.KEPT, null)
 	plans.finish_all()
 	put_meta(source, DeckJob.KEPT, null)
-	DeckJob.carves.clear()
+	put_meta(source, DeckJob.CARVES, null)
 	var ids: Array[String] = [id]
 	window.rebuild_rooms(ids)
 	var view: MapRoomView = window.views.get(id)
@@ -353,11 +360,11 @@ func rebuilt_deck(id: String, deck: float) -> void:
 		window.ladder._props_piece(false)
 	check(view != null and window.ladder.rung_of(id) == RoomRung.SHELL and view.find_child(BridgeModel.NODE, true, false) == null and not source.has_meta(DeckJob.KEPT),
 		"rebuilt: the ladder's steps leave the props alone while the deck job is out")
-	check(DeckJob.carves_on_main().x == 0, "rebuilt: and carve nothing on the main thread")
+	check(carves(source, true).x == 0, "rebuilt: and carve nothing on the main thread")
 	window.ladder.settle()
 	check(view != null and window.ladder.rung_of(id) == RoomRung.PROPS and view.find_child(BridgeModel.NODE, true, false) != null and plans.pending() == 0,
 		"rebuilt: settled, the room has its props, the deck and no job out")
-	check(DeckJob.carves_on_main().x == 0 and DeckJob.carves_off_main() >= 1, "rebuilt: the deck was carved off the main thread only")
+	check(carves(source, true).x == 0 and carves(source, false).x >= 1, "rebuilt: the deck was carved off the main thread only")
 	var lift: float = DrawnGround.deck_lift(view, middle)
 	check(absf(lift - arch) < 0.01, "rebuilt: the deck's arch is the same after: %.3f against %.3f" % [lift, arch])
 	check(absf(window.shaped.surface_at(middle, deck) - (deck + lift)) < 0.05,
