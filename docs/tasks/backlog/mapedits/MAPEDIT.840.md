@@ -10,10 +10,11 @@ verification: {"visual": "The elven boathouse stands smaller, in the middle of t
 topic_plan: "self"
 fast_check: "tests of its branch"
 deep_check: "bake verification of the landing package"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits"]
 landed: "9b32ae4627dc 2026-12-24"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_building_fronts.py"], "remaining": "the user's look", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "9b32ae4627dc 2026-12-24", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: the user's look"
 ---
 
 # MAPEDIT.840 — 21446 east: the miniature has no walls, make it an instance; its place is right
@@ -93,3 +94,15 @@ The cause is not a placement on the map. It is filed as FIX.1368 (A house over t
 
 ## Acceptance
 - The elven boathouse stands smaller, in the middle of the eastern side of 21446
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: test_building_fronts.py
+- remaining: the user's look
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
