@@ -3,6 +3,43 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:12711706": {
+			"curated": true,
+			"suppress": ["fountain"],
+			"hand": [
+				{"prop": "fountain", "pieces": ["lorien_stone_fountain"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 3.9, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"the white marble fountain is standing in front of the great mallorn\""}
+			],
+			"note": "hand entry, 2026-12-24: The Shimmering Fountain (22010) has the city's own white fountain. Undo: drop this row."
+		},
+		"mume:13325595": {
+			"curated": true,
+			"suppress": ["fountain"],
+			"hand": [
+				{"prop": "fountain_basin", "pieces": ["lorien_stone_basin"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.05, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"In the centre of the low green hollow stands a single white basin\""}
+			],
+			"note": "hand entry, 2026-12-24: At the Mirror of Galadriel (21967) has its basin. Undo: drop this row."
+		},
+		"mume:10019152": {
+			"curated": true,
+			"suppress": ["bench"],
+			"hand": [
+				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [1.57, 4.32], "facing": 200.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"A small semicircle of marble benches stands at the foot of a large mallorn\""},
+				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [4.32, 1.57], "facing": 250.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"A small semicircle of marble benches stands at the foot of a large mallorn\""},
+				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [3.98, -2.3], "facing": 300.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"A small semicircle of marble benches stands at the foot of a large mallorn\""}
+			],
+			"note": "hand entry, 2026-12-24: Peleryn of the Guards (21957): white benches in a half circle. Undo: drop this row."
+		},
+		"mume:9309017": {
+			"curated": true,
+			"suppress": ["bench"],
+			"hand": [
+				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [2.75, 3.93], "facing": 215.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"Placed in a semicircle around the table are several benches of white marble\""},
+				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [4.51, 1.64], "facing": 250.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"Placed in a semicircle around the table are several benches of white marble\""},
+				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [4.64, -1.24], "facing": 285.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"Placed in a semicircle around the table are several benches of white marble\""},
+				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [3.09, -3.68], "facing": 320.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"Placed in a semicircle around the table are several benches of white marble\""}
+			],
+			"note": "hand entry, 2026-12-24: The Peleryn of the Armourers (21986): white benches in a half circle. Undo: drop this row."
+		},
 		"mume:2676104": {
 			"curated": true,
 			"suppress": ["column"],
@@ -3240,9 +3277,9 @@
 			"note": "read from the room's words: a wooden bridge, north-south, over water. River flows under it from the east; exits north and south."
 		},
 		"mume:854190": {
-			"add": ["bridge_cross:rope"],
+			"up_a_tree": true,
 			"curated": true,
-			"note": "read from the room's words: rope spans meeting here, over open air. Wooden flet high in a tree; rope bridges leave south, east and west, a ladder goes down."
+			"note": "hand entry, 2026-12-24: A Flet (22031) stands up a tree like its neighbours. It had `add` bridge_cross:rope (read from: rope bridges leave south, east and west), and a room that is a span is never up a tree, so it was the one flet of the city without a deck. Undo: put `add` back and drop `up_a_tree`."
 		},
 		"mume:8585124": {
 			"environment": "interior",
