@@ -435,10 +435,12 @@ func lay_roads(row: Dictionary) -> void:
 		lay_road(door, inside, HIGH_STREET, true)
 		lay_road(inside, turn, HIGH_STREET, true)
 		lay_road(turn, goal, HIGH_STREET, true)
+		if gate.has("point"):
+			if not TypedRead.flag(gate, "inside"):
+				lay_road(door, door + out * (VERGE - 1.0), HIGH_STREET, true)
+			continue
 		var line := TypedRead.num(TypedRead.dict(enclosure, "lines"), Grid.SIDES[side])
 		var half_gate := TypedRead.num(enclosure, "gate_width") * GATE_SHARE * 0.5
-		if TypedRead.flag(gate, "inside"):
-			continue
 		lay_mouth(side, along, line, absf((door - heart).dot(out)) * scale, half_gate, HIGH_STREET * scale * 0.5)
 
 

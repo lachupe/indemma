@@ -37,9 +37,9 @@ func run() -> void:
 	var made := town.form()
 	var triangles := floori(made.vertices.size() / 3.0)
 	var houses := town.standing()
-	print("%s: %d houses standing, %d gates, scale %.4f, %d triangles" % [WALLED, houses.size(), town.mouths.size(), town.scale, triangles])
+	print("%s: %d houses standing, %d gates, scale %.4f, %d triangles" % [WALLED, houses.size(), town.roads.size(), town.scale, triangles])
 	check(houses.size() >= LEAST_HOUSES, "%s stands %d rooms of houses at least: %d" % [WALLED, LEAST_HOUSES, houses.size()])
-	check(town.mouths.size() >= 1, "the town has a road to a gate: %d of %d gates" % [town.mouths.size(), TypedRead.arr(ring, "gates").size()])
+	check(town.roads.size() >= 1 and town.mouths.is_empty(), "the town has roads to its gates and no mouth past the turf: %d roads, %d mouths" % [town.roads.size(), town.mouths.size()])
 	check(triangles <= TRIANGLE_CEILING, "%s stays under %d triangles: %d" % [WALLED, TRIANGLE_CEILING, triangles])
 	var without := SmallTown.new(map, row, plans)
 	without.ring = {}

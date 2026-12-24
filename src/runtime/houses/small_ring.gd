@@ -196,7 +196,6 @@ func stand_gate(row: Dictionary) -> void:
 	var foot := ground(at)
 	var shut := foot + tall(TypedRead.num(row, "height"))
 	var frame := tone(TypedRead.arr(row, "frame"))
-	var leaf := tone(TypedRead.arr(row, "paint"))
 	var depth := Vector2(0.0, thick * 0.5) if across else Vector2(thick * 0.5, 0.0)
 	var post := Vector2(POST * 0.5, 0.0) if across else Vector2(0.0, POST * 0.5)
 	for way: float in [-1.0, 1.0]:
@@ -206,13 +205,6 @@ func stand_gate(row: Dictionary) -> void:
 	var top := foot + tall(TypedRead.num(nearest(at), "height", 9.0)) - tall(CAP_HEIGHT)
 	if top > shut + tall(LINTEL):
 		block(at, span, shut + tall(LINTEL), top, tone(TypedRead.arr(nearest(at), "paint")))
-	var normal := Vector3.BACK if across else Vector3.RIGHT
-	var from := town.at((at - along * gap).x, foot - SINK, (at - along * gap).y)
-	var to := town.at((at + along * gap).x, foot - SINK, (at + along * gap).y)
-	var raised := Vector3.UP * (shut - foot + SINK)
-	for flip: float in [-1.0, 1.0]:
-		var shift := normal * flip * 0.01
-		quad([from + shift, to + shift, to + shift + raised, from + shift + raised], normal * flip, leaf)
 
 
 func nearest(at: Vector2) -> Dictionary:
