@@ -44,7 +44,7 @@ func rows_of(key: String, base: int, ranked: int, at: float, kind: String = "") 
 	for i: int in range(base + ranked):
 		var custom := Color(0.0 if i < base else 0.1 + 0.01 * i, 0, 0, 0)
 		var pose := Transform3D(Basis.IDENTITY, Vector3(at + i, 0, 0))
-		rows.append([key, pose, custom, 0.0, false, key.trim_prefix("model|"), kind if not kind.is_empty() else key.trim_prefix("model|"), null])
+		rows.append([key, pose, custom, custom.r, false, key.trim_prefix("model|"), kind if not kind.is_empty() else key.trim_prefix("model|"), null])
 	return rows
 
 func poses_of(rows: Array) -> Dictionary:
@@ -175,19 +175,22 @@ func check_kind_keeps_its_count() -> void:
 		var share: float = float(budget["fill_share"])
 		var holds: int = CoverClutterScript.kind_budgets("model|nettle")
 		check(holds > 1, "the nettle row holds more than one model's budget: %d" % holds)
-		var room: int = mini(int(int(budget["model_kind"]) * holds * share), int(int(budget["model"]) * share))
-		check(room > int(int(budget["model_kind"]) * share), "the kind's own budgets leave it more room than one mesh: %d" % room)
-		var rows: Array = []
-		for i: int in range(names.size()):
-			clutter.lay_mesh("model|" + str(names[i]), probe_mesh(true))
-			rows += rows_of("model|" + str(names[i]), 0, room, 100.0 * i, "nettle")
-		build(clutter, Vector2i(0, 0), rows)
-		var stood: int = 0
-		for name: String in names:
-			stood += held(clutter, "model|" + name)
-		check_eq(stood, room, "a kind of %d models holds its kind's count" % names.size())
-		check_eq(int(clutter.totals().get("model|nettle", 0)), room, "and counts it under the kind")
-		clutter.free_chunk(Vector2i(0, 0))
+		var full: int = mini(int(budget["model_kind"]) * holds, int(budget["model"]))
+		var fills: int = mini(int(int(budget["model_kind"]) * holds * share), int(int(budget["model"]) * share))
+		check(fills > int(budget["model_kind"]) * share and full > int(budget["model_kind"]),
+			"the kind's own budgets leave it more room than one mesh: %d base, %d fills" % [full, fills])
+		for case: Array in [[full + 20, 0, full, "base poses"], [0, full + 20, fills, "rank fills"]]:
+			var rows: Array = []
+			for i: int in range(names.size()):
+				clutter.lay_mesh("model|" + str(names[i]), probe_mesh(true))
+				rows += rows_of("model|" + str(names[i]), case[0], case[1], 200.0 * i, "nettle")
+			build(clutter, Vector2i(0, 0), rows)
+			var stood: int = 0
+			for name: String in names:
+				stood += held(clutter, "model|" + name)
+			check_eq(stood, case[2], "a kind of %d models holds its kind's count of %s" % [names.size(), case[3]])
+			check_eq(int(clutter.totals().get("model|nettle", 0)), case[2], "and counts them under the kind")
+			clutter.free_chunk(Vector2i(0, 0))
 		clutter.free()
 
 func check_bunch_counts_once() -> void:
