@@ -8,6 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1fd4fb564cf379afa84069ae424040ca"
 requested_at: "2026-11-09T23:07:38Z"
+verification: {"visual": "12855 south shows the palisade gate with a wooden leaf and a single palisade"}
+topic_plan: "self"
+fast_check: "tests of its branch"
+deep_check: "bake verification of the landing package"
 ---
 
 # MAPEDIT.552 — the is no exit to the north
@@ -118,3 +122,8 @@ Verdict d (still open, never worked): The doubled inner palisade was removed 202
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1356 (Palisade ways out: every one stands as the culture's palisade gate with a wooden leaf), and this ticket waits for it.
+
+## Acceptance
+- 12855 south shows the palisade gate with a wooden leaf and a single palisade
+
+Capture rooms: 12855
