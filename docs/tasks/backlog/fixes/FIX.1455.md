@@ -5,16 +5,13 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"scenario": "At 11781 west and 2162 east the room's floor holds its level up to the side's line"}
 topic_plan: "self"
 fast_check: "A made-up rule test of the land rule that lowers the land inside the room"
 deep_check: "11781 west and 2162 east after a bake and on pictures"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-stage: "in-progress"
-branch: "fix/1455-refix-1224"
-worktree: "mume3d-refix-j"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "fix/1455-refix-1224", "started": "2026-12-24T18:39:38Z"}
+blocked_on: "user"
 ---
 
 # FIX.1455 — The land falls away inside the room before the side's line at 11781 west and 2162 east
@@ -71,3 +68,7 @@ Shipped `height_fine.bin`, units inside the line:
 - 11781 west: 7.2 at 3, 4.6 at 1 (beyond -0.3). The fine ramp predicts 4.35 plus detail at 1; which pass writes the exact point is not proven without a bake.
 
 So the land stage is only half of it: the planes stage's plate ends inside the room too. Neither rule is a slip: changing either moves the foot of the drop outward, and changing it for every drop redraws the land all over the map. No code changed.
+
+## Question for the user
+
+- At 11781 west and 2162 east the ground starts falling 3 to 7 units inside the room, because a drop's slope is spread half inside the room and half beyond it. Should a side that has a rim you placed by hand keep the room level up to the line, with the whole (steeper) drop beyond it (suggested: only those sides change); or should every drop with no room beyond do that (redraws much of the map); or leave the slope as it is and drop the rock course there?
