@@ -618,7 +618,8 @@
     {
      "pattern": "\\(\"(mesh|variant)\", \"u1\"\\), \\(\"role\", \"u1\"\\)",
      "allow": [
-      "bake/side_pieces/side_pieces_file.py"
+      "bake/side_pieces/side_pieces_file.py",
+      "bake/side_pieces/tile_pieces.py"
      ],
      "known": [],
      "removed_by": "FIX.800 (2026-12-02: the four parsers folded into the one reader)"
