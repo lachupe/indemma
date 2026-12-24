@@ -393,13 +393,21 @@ func _keep_made(made: Variant, cache: String) -> void:
 
 static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int,
 		name: String) -> Dictionary:
+	var state: Dictionary = gather_state(catalogue, overlay, space, storey, window.origin, name, body_place(catalogue.layout, space, window.current),
+		left_to_land(window, space))
+	state["window"] = window
+	return state
+
+static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName, storey: int, origin: Vector3i, name: String,
+		inside: StringName, left: Dictionary[String, bool]) -> Dictionary:
 	var holes: Array[Dictionary] = []
 	var under: Array[String] = []
 	var wedges: Array[Dictionary] = []
-	return {"key": name, "catalogue": catalogue, "overlay": overlay, "window": window, "space": space, "storey": storey,
-		"origin": window.origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes,
+	var wells: Array[Rect2] = []
+	return {"key": name, "catalogue": catalogue, "overlay": overlay, "space": space, "storey": storey,
+		"origin": origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes, "wells": wells,
 		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space),
-		"inside": body_place(catalogue.layout, space, window.current), "left": left_to_land(window, space)}
+		"inside": inside, "left": left}
 
 static func gather_some(state: Dictionary, until: int) -> bool:
 	var catalogue: MapCatalogue = state["catalogue"]
@@ -466,6 +474,8 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				hole["sea"] = true
 				state["has_sea"] = true
 			holes.append(hole)
+			if known and bool(state["land"]):
+				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin))
 			if overlay != null and known:
 				var resolved: Dictionary = overlay.resolve(catalogue, id)
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):
@@ -556,6 +566,11 @@ static func footprint_cut(cell: Vector3i, plates: Array[Rect2]) -> Array[Rect2]:
 			cuts.append(part)
 	return cuts
 
+static func land_of(state: Dictionary, grounds: Array, floors: Array) -> Dictionary:
+	if not bool(state["land"]):
+		return {}
+	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, int(state["storey"]), floors, state["wells"])
+
 static func gather_end(state: Dictionary) -> Dictionary:
 	var catalogue: MapCatalogue = state["catalogue"]
 	var overlay: MapOverlay = state["overlay"]
@@ -614,7 +629,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				bounds = hole["rect"] if bounds.size == Vector2.ZERO else bounds.merge(hole["rect"])
 			job["under_sea"] = {"y": level - RectIndex.units(origin).y, "rect": bounds}
 		job["cache"] = "%d|%s|%s" % [seed, look, holes.hash()]
-	var land_values: Dictionary = SurroundMesh.land_values(catalogue, space, origin, land["grounds"], storey, job["floors"]) if bool(state["land"]) else {}
+	var land_values: Dictionary = land_of(state, land["grounds"], job["floors"])
 	job["cache"] += "|land %s" % [land_values.get("key", "")]
 	return {"job": job, "frame": space, "level": storey, "kinds": state["kinds"], "counts": state["counts"], "land": land_values,
 		"looking_out": (state["looking_out"] as Dictionary).duplicate(true), "ground": land["grounds"][0], "rock": rock,
