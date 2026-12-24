@@ -6,6 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+verification: {"scenario": "a room the client cannot find in the map is listed once with its server id"}
+topic_plan: "self"
+fast_check: "test_fallback_rooms_listed"
+deep_check: "landing gate"
 ---
 
 # FIX.1132 — Halls of Mandos (and other rooms added since the community maps) are not in our map; the client falls back to room 1187
