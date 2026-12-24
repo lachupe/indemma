@@ -4,6 +4,7 @@ extends RefCounted
 
 const SIZE: float = 16.0
 const TAU_F: float = 6.2831853
+const GOLDEN_ANGLE: float = 2.39996323
 
 
 const CLUMPS: Dictionary = {
@@ -627,6 +628,7 @@ static func bunched(poses: Array, bunch: Dictionary, area: PiecePlacer.Area, cle
 	var least: int = bunch["least"]
 	var most: int = bunch["most"]
 	var apart: float = bunch["apart"]
+	var disc: bool = bunch.get("shape", "ring") == "disc"
 	var out: Array = []
 	for pose: Array in poses:
 		var at: Vector2 = pose[0]
@@ -634,7 +636,9 @@ static func bunched(poses: Array, bunch: Dictionary, area: PiecePlacer.Area, cle
 		var more: int = mini(least + int(hash_at(at, 31) * float(most - least + 1)), most) - 1
 		var turn: float = hash_at(at, 32) * TAU
 		for n: int in range(more):
-			var p: Vector2 = at + Vector2.from_angle(turn + TAU * float(n) / float(more)) * apart
+			var round_by: float = GOLDEN_ANGLE * float(n) if disc else TAU * float(n) / float(more)
+			var reach: float = apart * sqrt(float(n + 1)) if disc else apart
+			var p: Vector2 = at + Vector2.from_angle(turn + round_by) * reach
 			if area.holds(p, PiecePlacer.h(p, 33)) and PiecePlacer.clear_allows(clear, p, float(pose[2])):
 				out.append([p, hash_at(p, 34) * TAU, pose[2], pose[3], pose[4], pose[5], at])
 	return out

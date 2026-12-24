@@ -75,7 +75,7 @@
       "dry_blades": {"class": "cover_rank", "clump": "dry_blades", "height": [0.4, 0.7]},
       "short_blades": {"class": "cover_rank", "clump": "short_blades", "height": [0.15, 0.25]},
       "heather": {"class": "cover_rank", "kind_budgets": 3, "reduced": true, "models": ["tevy_heather_clump"], "clump": "heath",
-        "height": [0.35, 0.7]},
+        "height": [0.35, 0.7], "bunch": {"least": 4, "most": 7, "apart": 0.3, "shape": "disc"}},
       "marsh_blades": {"class": "cover_rank", "clump": "marsh_blades", "height": [0.5, 0.8]},
       "fine_grass": {"class": "cover_grass", "clump": "fine_grass", "height": [0.2, 0.55]},
       "fine_tall": {"class": "cover_grass", "clump": "fine_tall", "height": [0.5, 0.9]},

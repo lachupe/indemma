@@ -159,6 +159,17 @@ func run() -> void:
 	check(not bunches.is_empty() and nettles * 2 >= bunches.size() * 3 and bunches.values().all(func(n: int) -> bool: return n <= 3),
 		"a nettle bed stands two or three together: %d nettles in %d bunches" % [nettles, bunches.size()])
 
+	var drifts: Dictionary = {}
+	var box: Rect2 = CoverPlan.cell_box(src, Vector2i(0, 1))
+	for row: Array in plans[Vector2i(0, 1)]:
+		if row[0] != "heather":
+			continue
+		var drift: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
+		check(drift != null and box.has_point(row[1]), "a planned heather plant belongs to a drift inside its cell: %s" % [row])
+		drifts[drift] = int(drifts.get(drift, 0)) + 1
+	var widest: int = drifts.values().max()
+	check(widest > 3 and widest <= 7, "heather stands in drifts of up to seven: %d in the widest of %d" % [widest, drifts.size()])
+
 	var meadow: Dictionary = CoverPlan.summary(src, CoverPlan.cell_middle(src, Vector2i(3, 1)))
 	check(float((meadow["w"] as Dictionary).get("meadow", 0.0)) > 0.9, "a meadow's middle reads the meadow from the field's grass: %s" % [meadow["w"]])
 	var heath: Dictionary = CoverPlan.summary(src, CoverPlan.cell_middle(src, Vector2i(0, 1)))
