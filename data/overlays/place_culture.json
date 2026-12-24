@@ -580,12 +580,10 @@
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
-    "evidence": "place_culture: built by mannish (implied) \"spear-like stakes that jut out of\"; basis implied (confidence 0.7); neglected (implied)",
+    "evidence": "place_culture: built by mannish (implied) \"spear-like stakes that jut out of\"; basis implied (confidence 0.7); FIX.1569 review, the reader's state neglected dropped: Rotten Pit: a dead animal in a pit is not neglect of a building",
     "how": {
-     "culture": "implied",
-     "state": "implied"
-    },
-    "state": "neglected"
+     "culture": "implied"
+    }
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
@@ -3210,12 +3208,10 @@
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
-    "evidence": "place_culture: built by dwarven (guess) \"\"; its place reads dwarven; neglected (implied)",
+    "evidence": "place_culture: built by dwarven (guess) \"\"; its place reads dwarven; FIX.1569 review, the reader's state neglected dropped: Cramped Bedroom: a jumbled mess is a tenant's, not neglect",
     "how": {
-     "culture": "building",
-     "state": "implied"
-    },
-    "state": "neglected"
+     "culture": "building"
+    }
    },
    "note": "reading: its place reads dwarven"
   },
@@ -5027,12 +5023,10 @@
    "culture": "elven",
    "materials": {
     "culture": "elven",
-    "evidence": "place_culture: built by elven (stated) \"Many elven fishing boats\"; basis stated (confidence 0.9); worn (stated)",
+    "evidence": "place_culture: built by elven (stated) \"Many elven fishing boats\"; basis stated (confidence 0.9); FIX.1569 review, the reader's state worn dropped: Fish Quay: dropped fish scraps are work, not wear",
     "how": {
-     "culture": "stated",
-     "state": "stated"
-    },
-    "state": "worn"
+     "culture": "stated"
+    }
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
@@ -5435,12 +5429,10 @@
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
-    "evidence": "place_culture: built by mannish (implied) \"This room was obviously built for\"; basis implied (confidence 0.7); defiled (implied)",
+    "evidence": "place_culture: built by mannish (implied) \"This room was obviously built for\"; basis implied (confidence 0.7); FIX.1569 review, the reader's state defiled dropped: The Hidden Room: a corpse says a death, not a defiled place",
     "how": {
-     "culture": "implied",
-     "state": "implied"
-    },
-    "state": "defiled"
+     "culture": "implied"
+    }
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
@@ -5653,12 +5645,10 @@
    "culture": "elven",
    "materials": {
     "culture": "elven",
-    "evidence": "place_culture: built by elven (lore) \"src:MUME\"; the room's own words name the people (\"elf\"); worn (implied)",
+    "evidence": "place_culture: built by elven (lore) \"src:MUME\"; the room's own words name the people (\"elf\"); FIX.1569 review, the reader's state worn dropped: Light Jetty: 'slippery' is a wet plank, not wear",
     "how": {
-     "culture": "desc",
-     "state": "implied"
-    },
-    "state": "worn"
+     "culture": "desc"
+    }
    },
    "note": "reading: the room's own words name the people (\"elf\")"
   },
@@ -7773,12 +7763,10 @@
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
-    "evidence": "place_culture: built by mannish (implied) \"notorious thieves\"; basis implied (confidence 0.7); abandoned (implied)",
+    "evidence": "place_culture: built by mannish (implied) \"notorious thieves\"; basis implied (confidence 0.7); FIX.1569 review, the reader's state abandoned dropped: Hidden Tunnel: 'probably a tunnel used' says a use, not a state",
     "how": {
-     "culture": "implied",
-     "state": "implied"
-    },
-    "state": "abandoned"
+     "culture": "implied"
+    }
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
@@ -9143,12 +9131,10 @@
    "culture": "elven",
    "materials": {
     "culture": "elven",
-    "evidence": "place_culture: built by elven (guess) \"\"; the room's own words name the people (\"elven\"); worn (implied)",
+    "evidence": "place_culture: built by elven (guess) \"\"; the room's own words name the people (\"elven\"); FIX.1569 review, the reader's state worn dropped: Fishing Yard: piles of fish scraps are work, not wear",
     "how": {
-     "culture": "desc",
-     "state": "implied"
-    },
-    "state": "worn"
+     "culture": "desc"
+    }
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
@@ -10072,12 +10058,12 @@
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
-    "evidence": "place_culture: built by dwarven (stated) \"the Dwarven tunnel\"; basis stated (confidence 0.9); defiled (stated)",
+    "evidence": "place_culture: built by dwarven (stated) \"the Dwarven tunnel\"; basis stated (confidence 0.9); FIX.1569 review, neglected (implied) instead of the reader's defiled: bones, dung and filth with no orcs about say neglect",
     "how": {
      "culture": "stated",
-     "state": "stated"
+     "state": "implied"
     },
-    "state": "defiled"
+    "state": "neglected"
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
@@ -13407,12 +13393,10 @@
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
-    "evidence": "place_culture: built by mannish (implied) \"some past effort has been made\"; basis implied (confidence 0.7); abandoned (implied)",
+    "evidence": "place_culture: built by mannish (implied) \"some past effort has been made\"; basis implied (confidence 0.7); FIX.1569 review, the reader's state abandoned dropped: Hollow in the Ridge: 'some past effort' names no state",
     "how": {
-     "culture": "implied",
-     "state": "implied"
-    },
-    "state": "abandoned"
+     "culture": "implied"
+    }
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
@@ -13675,12 +13659,10 @@
    "culture": "elven",
    "materials": {
     "culture": "elven",
-    "evidence": "place_culture: built by elven (implied) \"stone statue with Elven features\"; basis implied (confidence 0.7); forgotten (implied)",
+    "evidence": "place_culture: built by elven (implied) \"stone statue with Elven features\"; basis implied (confidence 0.7); FIX.1569 review, the reader's state forgotten dropped: Under the Great, Black Roots: roots say growth, not a forgotten place",
     "how": {
-     "culture": "implied",
-     "state": "implied"
-    },
-    "state": "forgotten"
+     "culture": "implied"
+    }
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
@@ -15485,11 +15467,9 @@
    "culture": "elven",
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): floor flagstones (region) ground \"flagstones\"; built by elven (guess) \"\"; the room's own words name the people (\"elf\")",
-    "floor": "flagstones",
+    "evidence": "reading (Y.21): floor flagstones (region) ground \"flagstones\"; built by elven (guess) \"\"; the room's own words name the people (\"elf\"); FIX.1569 review, the region floor flagstones dropped: no word of the room names them",
     "how": {
-     "culture": "desc",
-     "floor": "region"
+     "culture": "desc"
     }
    },
    "note": "reading: the room's own words name the people (\"elf\")"
@@ -16053,12 +16033,10 @@
    "culture": "elven",
    "materials": {
     "culture": "elven",
-    "evidence": "place_culture: built by elven (stated) \"the elven fishermen\"; basis stated (confidence 0.9); neglected (stated)",
+    "evidence": "place_culture: built by elven (stated) \"the elven fishermen\"; basis stated (confidence 0.9); FIX.1569 review, the reader's state neglected dropped: Fish Quay: stuffing fish away is housekeeping, not neglect",
     "how": {
-     "culture": "stated",
-     "state": "stated"
-    },
-    "state": "neglected"
+     "culture": "stated"
+    }
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
@@ -16760,12 +16738,10 @@
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
-    "evidence": "place_culture: built by dwarven (implied) \"rungs have been carved out of\"; basis implied (confidence 0.7); neglected (implied)",
+    "evidence": "place_culture: built by dwarven (implied) \"rungs have been carved out of\"; basis implied (confidence 0.7); FIX.1569 review, the reader's state neglected dropped: Hanging Step: a fault in the rock is not neglect",
     "how": {
-     "culture": "implied",
-     "state": "implied"
-    },
-    "state": "neglected"
+     "culture": "implied"
+    }
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
@@ -16896,12 +16872,10 @@
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
-    "evidence": "place_culture: built by mannish (implied) \"debris on the floor\"; basis implied (confidence 0.7); abandoned (implied)",
+    "evidence": "place_culture: built by mannish (implied) \"debris on the floor\"; basis implied (confidence 0.7); FIX.1569 review, the reader's state abandoned dropped: Hidden Tunnel: 'what might have happened' says no state",
     "how": {
-     "culture": "implied",
-     "state": "implied"
-    },
-    "state": "abandoned"
+     "culture": "implied"
+    }
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
