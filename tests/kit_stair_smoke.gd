@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const DWARVEN: String = "dwarven"
+const ELVEN_KITS: Array[String] = ["elven", "elven_house", "elven_ruined", "elven_house_ruined"]
 const OVER: float = 0.04
 
 var failed: bool = false
@@ -15,7 +16,8 @@ func run() -> void:
 	for size: Vector2 in [Vector2(1.8, 3.4), Vector2(1.8, 4.15), Vector2(1.8, 5.0)]:
 		for reach: float in [2.3, 4.5, 4.6, 6.9, 9.2]:
 			for up: bool in [true, false]:
-				laid_checks(size, reach, up)
+				for kit: String in [DWARVEN, "elven", "elven_house"]:
+					laid_checks(kit, size, reach, up)
 	end_test(1 if failed else 0)
 
 func chosen_checks() -> void:
@@ -23,8 +25,12 @@ func chosen_checks() -> void:
 	check(KitStair.draws(DWARVEN, "stairs", "stone", WayShape.FINISHED, 4.6, size, true), "a finished dwarven room's stone stair is laid from the kit's parts")
 	for finish: String in [WayShape.FINISH_NATURAL, WayShape.FINISH_ROUGH]:
 		check(not KitStair.draws(DWARVEN, "stairs", "stone", finish, 4.6, size, true), "a %s room keeps its own stair" % finish)
-	for kit: String in ["", "dwarven_cut", "elven_house", "stone"]:
-		check(not KitStair.draws(kit, "stairs", "stone", WayShape.FINISHED, 4.6, size, true), "the kit '%s' lays no dwarven stair" % kit)
+	for kit: String in ["", "dwarven_cut", "stone"]:
+		check(not KitStair.draws(kit, "stairs", "stone", WayShape.FINISHED, 4.6, size, true), "the kit '%s' lays no kit stair" % kit)
+	for kit: String in ELVEN_KITS:
+		check(KitStair.draws(kit, "stairs", "stone", WayShape.FINISHED, 4.6, size, true), "a finished room of the kit '%s' lays its stair from the elven parts" % kit)
+		check(KitStair.files(kit).all(func(path: String) -> bool: return path.begins_with("res://assets/house_parts/elven/")), "the kit '%s' stands on elven parts only" % kit)
+	check(KitStair.files(DWARVEN).all(func(path: String) -> bool: return path.begins_with("res://assets/house_parts/dwarven/")), "the dwarven kit keeps its parts")
 	for kind: String in ["winding", "slope", "ladder", "hole"]:
 		check(not KitStair.draws(DWARVEN, kind, "stone", WayShape.FINISHED, 4.6, size, true), "a %s is no straight stair" % kind)
 	check(not KitStair.draws(DWARVEN, "stairs", "wood", WayShape.FINISHED, 4.6, size, true), "a stair said to be of wood stays of wood")
@@ -44,14 +50,14 @@ func worded_checks() -> void:
 	check(not RoomWaysBuilder.asked_for(PLAIN, "a hall . ancient carved steps climb."), "a look no word can ask for goes")
 	check(not RoomWaysBuilder.asked_for("", "a hall . ancient carved steps climb."), "where no model stands no look is kept")
 
-func laid_checks(size: Vector2, reach: float, up: bool) -> void:
-	var what := "%.2f by %.2f, %.1f %s" % [size.x, size.y, reach, "up" if up else "down"]
+func laid_checks(kit: String, size: Vector2, reach: float, up: bool) -> void:
+	var what := "%s %.2f by %.2f, %.1f %s" % [kit, size.x, size.y, reach, "up" if up else "down"]
 	var count := KitStair.steps(reach, KitStair.run_of(size, up))
 	if count == 0:
 		check(reach > size.y * 2.0, "%s: only a climb over twice its length has no such stair" % what)
 		return
 	check(reach / count <= KitStair.number("in_rooms", "most_rise"), "%s: %d steps" % [what, count])
-	var mesh := KitStair.laid(DWARVEN, up, reach, size)
+	var mesh := KitStair.laid(kit, up, reach, size)
 	check(mesh != null, "%s: the parts are laid" % what)
 	if mesh == null:
 		return
@@ -61,6 +67,6 @@ func laid_checks(size: Vector2, reach: float, up: bool) -> void:
 	check(absf(box.end.y - (reach if up else -reach / count)) < 0.01, "%s: the highest tread at its height: %s" % [what, box])
 	check(box.position.y >= -0.2 if up else absf(box.position.y + reach) < 0.01, "%s: from the floor: %s" % [what, box])
 	var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-	var anchor := {"way": "stairs", "size": [size.x, size.y], WayShape.REACH: reach, KitStair.KIT: DWARVEN}
+	var anchor := {"way": "stairs", "size": [size.x, size.y], WayShape.REACH: reach, KitStair.KIT: kit}
 	RoomWaysBuilder.shape(m, "stairs", "up" if up else "down", size, "stone", "stone", false, anchor)
 	check(m.steps == count and m.model.is_empty(), "%s: the core has the steps of the parts, and no model stands beside them: %d" % [what, m.steps])

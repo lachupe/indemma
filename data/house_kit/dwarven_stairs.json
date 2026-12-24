@@ -5,6 +5,7 @@
   "cheek": {"unit": 1.0, "over": 0.35, "wide": 0.32},
   "newel": {"scale": 0.72},
   "kits": ["dwarven", "dwarven_ruined", "dwarven_defiled"],
+  "elven": {"kits": ["elven", "elven_house", "elven_ruined", "elven_house_ruined"], "folder": "elven", "parts": {"step": "stair-step", "cheek": "stair-cheek", "newel": "stair-newel"}},
   "in_rooms": {"least_tread": 0.15, "most_rise": 0.37, "least_clear": 1.1, "nose": 0.02},
   "widths": {"narrow": 1.6, "ordinary": 4.0, "whole": 0.0},
   "words": {"narrow": "narrow", "steep": "narrow", "small": "narrow", "broad": "whole", "wide": "whole", "grand": "whole", "great": "whole"},

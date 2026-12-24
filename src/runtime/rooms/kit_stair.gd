@@ -2,7 +2,8 @@ class_name KitStair
 extends RefCounted
 
 const TABLE: String = "res://data/house_kit/dwarven_stairs.json"
-const FILE: String = "res://assets/house_parts/dwarven/%s.glb"
+const FILE: String = "res://assets/house_parts/%s/%s.glb"
+const OWN: String = "dwarven"
 const PARTS: Array[String] = ["step", "cheek", "newel"]
 const KIT: String = "stair_kit"
 
@@ -12,34 +13,52 @@ static func table() -> Dictionary:
 static func number(row: String, name: String) -> float:
 	return TypedRead.num(TypedRead.dict(table(), row), name)
 
-static func files() -> Array[String]:
+static func set_of(people: String) -> Dictionary:
+	return table() if people == OWN else TypedRead.dict(table(), people)
+
+static func people_of(kit: String) -> String:
+	for people: String in [OWN, "elven"]:
+		if TypedRead.arr(set_of(people), "kits").has(kit):
+			return people
+	return ""
+
+static func has_kit(kit: String) -> bool:
+	return not people_of(kit).is_empty()
+
+static func files(kit: String) -> Array[String]:
+	var people := people_of(kit)
 	var found: Array[String] = []
-	for part: String in PARTS:
-		found.append(FILE % TypedRead.text(TypedRead.dict(table(), "parts"), part))
+	for part: String in PARTS if not people.is_empty() else []:
+		found.append(FILE % [people, TypedRead.text(TypedRead.dict(set_of(people), "parts"), part)])
+	return found
+
+static func all_files() -> Array[String]:
+	var found: Array[String] = []
+	for people: String in [OWN, "elven"]:
+		found.append_array(files(TypedRead.text_of(TypedRead.arr(set_of(people), "kits").front())))
 	return found
 
 static func parts_of(kit: String) -> Array[Mesh]:
 	var found: Array[Mesh] = []
-	for path: String in files():
+	for path: String in files(kit):
 		var part: Mesh = CaveKit.loaded("%s/%s" % [kit, path.get_file().get_basename()], path)
 		if part != null:
 			found.append(part)
 	return found
 
 static func step_of(kit: String) -> Mesh:
-	var kits := TypedRead.arr(table(), "kits")
-	return parts_of(kit if kits.has(kit) else TypedRead.text_of(kits[0]))[0]
+	return parts_of(kit if has_kit(kit) else TypedRead.text_of(TypedRead.arr(table(), "kits")[0]))[0]
 
 static func stone_of(view: MapRoomView) -> Color:
 	return view.wall_rock(view.masonry if WallKits.packs().has(view.masonry) else "worked")
 
 static func material(view: MapRoomView) -> Material:
 	var step: Mesh = step_of(view.wall_kit)
-	return view.kit_material(step) if TypedRead.arr(table(), "kits").has(view.wall_kit) else Palette.as_colour(step, 0, stone_of(view))
+	return view.kit_material(step) if has_kit(view.wall_kit) else Palette.as_colour(step, 0, stone_of(view))
 
 static func draws(kit: String, kind: String, material: String, finish: String, reach: float, size: Vector2, up: bool) -> bool:
-	return kind == "stairs" and material == "stone" and finish == WayShape.FINISHED and TypedRead.arr(table(), "kits").has(kit) \
-		and steps(reach, run_of(size, up)) > 0 and files().all(func(path: String) -> bool: return ResourceLoader.exists(path))
+	return kind == "stairs" and material == "stone" and finish == WayShape.FINISHED and has_kit(kit) \
+		and steps(reach, run_of(size, up)) > 0 and files(kit).all(func(path: String) -> bool: return ResourceLoader.exists(path))
 
 static func start_of(size: Vector2, up: bool) -> float:
 	return -size.y / 2.0 + (0.0 if up else 0.3)
