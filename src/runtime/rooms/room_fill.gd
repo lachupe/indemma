@@ -87,10 +87,10 @@ var prepare_walls: bool = false
 var prepare_pieces: bool = false
 var _to_piece: Array[Callable] = []
 var prepare_faces: bool = false
-var _faces: Dictionary[String, Dictionary] = {}
+var kept_faces: Dictionary[String, Dictionary] = {}
 var _face_floors: Dictionary[String, ArrayMesh] = {}
-var _face_batch: Batch = null
-var _faces_begun: bool = false
+var face_batch: Batch = null
+var faces_begun: bool = false
 var faces_made: int = 0
 var face_bytes: int = 0
 var face_hits: int = 0
@@ -113,7 +113,7 @@ var _closed_configured: int = -1
 var _closed_version: int = -1
 var _facts: Batch = null
 var _closing: Batch = null
-var _dropped := PackedInt64Array()
+var dropped_groups := PackedInt64Array()
 var _buildings: WeakRef = null
 var closures_made: int = 0
 var closures_used: int = 0
@@ -302,7 +302,7 @@ func step(until: int, block: bool = false) -> void:
 		kit_waits += 1
 		return
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
-	if prepare_faces and not _faces_begun and catalogue != null:
+	if prepare_faces and not faces_begun and catalogue != null:
 		_start_faces(catalogue)
 		at = _spend(&"faces", at)
 	while not _to_look.is_empty() and catalogue != null:
@@ -331,16 +331,16 @@ func step(until: int, block: bool = false) -> void:
 		_spend(&"facts", at)
 		return
 	at = _spend(&"facts", at)
-	if _face_batch != null:
-		if not block and not FanOut.finished(_face_batch.group):
+	if face_batch != null:
+		if not block and not FanOut.finished(face_batch.group):
 			return
-		FanOut.wait(_face_batch.group)
-		var batch: Batch = _face_batch
-		_face_batch = null
+		FanOut.wait(face_batch.group)
+		var batch: Batch = face_batch
+		face_batch = null
 		for k: int in batch.ids.size():
 			var made: Dictionary = batch.made[k]
 			if not made.is_empty():
-				_faces[batch.ids[k]] = made
+				kept_faces[batch.ids[k]] = made
 				faces_made += made.size()
 				for rows: FaceRows in made.values():
 					face_bytes += rows.bytes()
@@ -354,7 +354,7 @@ func step(until: int, block: bool = false) -> void:
 	took_ms = Time.get_ticks_msec() - started_ms
 
 func _start_faces(catalogue: MapCatalogue) -> void:
-	_faces_begun = true
+	faces_begun = true
 	var ids: Array[String] = []
 	for id: Variant in catalogue.rooms:
 		ids.append(str(id))
@@ -363,7 +363,7 @@ func _start_faces(catalogue: MapCatalogue) -> void:
 	var floors: Dictionary[String, ArrayMesh] = _face_floors
 	var batch := Batch.new(ids, func(id: String) -> Dictionary: return faces_of(catalogue, overlay, id, floors[id]))
 	batch.group = FanOut.start(func(k: int) -> void: batch.make(k), ids.size(), "RoomFill.faces")
-	_face_batch = batch
+	face_batch = batch
 
 func _floor_of(id: String) -> ArrayMesh:
 	var row: int = store.room_row(id)
@@ -415,7 +415,7 @@ static func faces_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, f
 func face_rows(id: String, side: int, frame: Transform3D, piece: Dictionary, step: Dictionary) -> FaceRows:
 	if not prepare_faces or stage != READY:
 		return null
-	var rows: FaceRows = (_faces.get(id, {}) as Dictionary).get(face_key(side, frame, piece, step))
+	var rows: FaceRows = (kept_faces.get(id, {}) as Dictionary).get(face_key(side, frame, piece, step))
 	if rows == null:
 		face_misses += 1
 	else:
@@ -460,7 +460,7 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 			if until >= 0 and Time.get_ticks_usec() >= until:
 				return false
 		_closing = null
-	return _dropped.is_empty()
+	return dropped_groups.is_empty()
 
 func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 	var most: int = CLOSE_LEAST if not FanOut.may_fan_out() else CLOSE_MOST if block else CLOSE_FRAMED
@@ -486,18 +486,18 @@ func halt_batches() -> void:
 	if _facts != null:
 		_drop(_facts)
 		if _facts.group >= 0:
-			_dropped.append(_facts.group)
+			dropped_groups.append(_facts.group)
 		_facts = null
 	if _closing != null:
 		_drop(_closing)
 		_closing = null
-	if _face_batch != null:
-		_face_batch.halt()
-		if _face_batch.group >= 0:
-			_dropped.append(_face_batch.group)
-		_face_batch = null
+	if face_batch != null:
+		face_batch.halt()
+		if face_batch.group >= 0:
+			dropped_groups.append(face_batch.group)
+		face_batch = null
 		_face_floors.clear()
-		_faces_begun = false
+		faces_begun = false
 
 func _drop(batch: Batch) -> void:
 	batch.halt()
@@ -505,10 +505,10 @@ func _drop(batch: Batch) -> void:
 		_to_close.append(batch.ids[k])
 
 func _reap(block: bool) -> void:
-	for k: int in range(_dropped.size() - 1, -1, -1):
-		if block or FanOut.finished(_dropped[k]):
-			FanOut.wait(_dropped[k])
-			_dropped.remove_at(k)
+	for k: int in range(dropped_groups.size() - 1, -1, -1):
+		if block or FanOut.finished(dropped_groups[k]):
+			FanOut.wait(dropped_groups[k])
+			dropped_groups.remove_at(k)
 
 func end_batches() -> void:
 	halt_batches()
