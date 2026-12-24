@@ -28,6 +28,7 @@ func run() -> void:
 	var map: MapCatalogue = generated_map()
 	written_map(map)
 	placing(map)
+	unknown_rooms_listed(map)
 	body_rules()
 	var missing: String = CoreTransport.library_missing()
 	if not missing.is_empty():
@@ -118,6 +119,36 @@ func placing(map: MapCatalogue) -> void:
 	check(searching["how"] == MapMatch.SEARCHING and searching["room"] == "", "searching names no room")
 	check(match.place(map, {"sync": {"how": "tracked", "room": "999", "count": 1.0}})["room"] == "", "a key the map lacks places nothing")
 	check(match.place(map, {"name": "Somewhere"})["how"] == "", "no id and no sync: nothing")
+
+func unknown_rooms_listed(map: MapCatalogue) -> void:
+	var matcher := MapMatch.new()
+	var listed := UnknownRooms.new()
+	listed.persist = false
+	matcher.unknown_rooms = listed
+	var path: String = test_path("unknown_rooms.json")
+	listed.local_path = path
+	matcher.resolve_room(map, {"serverId": 1004.0, "name": "The East Gate"})
+	matcher.place(map, {"name": "Somewhere"})
+	check(listed.listed().is_empty(), "a room the map holds, or a position with no id, is not listed")
+	var lost: Dictionary = {"serverId": 777001.0, "name": "The Halls of Mandos", "sync": {"how": "tracked", "room": "3", "count": 1.0}}
+	check(matcher.place(map, lost)["room"] == "3", "an unknown id still places by the sync, as before")
+	for step: int in 3:
+		matcher.resolve_room(map, lost)
+	check(listed.listed() == ["777001"], "the unknown room is listed once by its server id: %s" % [listed.listed()])
+	var row: Dictionary = listed.entries["777001"]
+	check(str(row.get("name")) == "The Halls of Mandos", "with its name")
+	check(row.size() == 2, "and only a name and the day: %s" % [row])
+	matcher.resolve_room(null, lost)
+	matcher.resolve_room(MapCatalogue.new(), {"serverId": 5.0})
+	check(listed.listed().size() == 1, "no map, or an empty one, lists nothing")
+	listed.persist = true
+	check(listed.save_file() == OK, "the list is saved")
+	var again := UnknownRooms.new()
+	again.local_path = path
+	check(again.load_file() and again.listed() == ["777001"], "and read back whole")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(listed.own_file()))
+	listed.free()
+	again.free()
 
 func body_rules() -> void:
 	var body := BodyView.new()

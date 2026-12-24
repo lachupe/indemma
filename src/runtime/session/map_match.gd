@@ -10,11 +10,18 @@ extends RefCounted
 # Indemma's own map (ADR 0176, place()). Both links send the same MMapper.Map.Position (FEAT.423 5c, the spec's 12.5):
 # the GUI MMapper's adds its map's ids and riding, never read here; the core's adds `sync`. So one reader serves both.
 
+var unknown_rooms: UnknownRooms = null
+
 func resolve_room(catalogue: MapCatalogue, payload: Dictionary) -> String:
 	if catalogue == null:
 		return ""
 	var server: int = MumeLink.server_id(payload)
-	return catalogue.room_table.by_server(str(server)) if server >= 0 else ""
+	if server < 0:
+		return ""
+	var id: String = catalogue.room_table.by_server(str(server))
+	if id.is_empty() and unknown_rooms != null and catalogue.room_table.size() > 0:
+		unknown_rooms.note(server, str(payload.get("name", "")))
+	return id
 
 ## The sync's answers (ADR 0176): how sure place() is of the room.
 const CONFIRMED: String = "confirmed"
