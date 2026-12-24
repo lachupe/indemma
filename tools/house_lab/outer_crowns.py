@@ -199,7 +199,7 @@ def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dic
 def _inner_yard_fixture() -> plan.Fixture:
     fixture, _origin = city_crowns._build_fixture(
         "inner_yard", "Tharbad's Inner Yard: the Chief of Thieves' stone house, two storeys, one doorway toward Master Road",
-        [(0, 0)], 2, "x", "gable", "shingle", 40, door_side="south", old=True)
+        [(0, 0)], 2, "x", "gable", "shingle", 40, door_side="north", old=True)
     return fixture
 
 

@@ -95,7 +95,7 @@ class OuterCrownsTest(unittest.TestCase):
         house = doc["spaces"]["space:the-inner-yard"]
         self.assertNotIn("way", house)
         self.assertEqual(house["leaf_kind"], "none")
-        self.assertEqual(house["door_side"], "south")
+        self.assertEqual(house["door_side"], "north")
         placements = house["placements"]
         stone = [p for p in placements if p.get("material") == "stone"]
         self.assertGreater(len(stone), len(placements) // 2)
