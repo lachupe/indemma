@@ -2,7 +2,8 @@
 
   - each shut exit is cut at the measured door on the wall it arrives at, at the turn the bake solves; the offset becomes the cutter's;
   - a way with no leaf is not cut; a shut exit on a wall with no measured door is reported, not guessed;
-  - the bake ties a recorded opening to its exit by key; a model with no openings has no leaves (it draws as it always did);
+  - an opening is recorded under its door's name; the bake ties it to the exit of each gem that passes that door, so a second gem with the
+    same piece gets its leaves; a model with no openings has no leaves (it draws as it always did);
   - gem_spec accepts a double leaf's two nodes as its exit's leaf;
   - a door's sill is the opening's bottom and the leaf's hinge height; no sill is the floor.
 
@@ -23,9 +24,9 @@ import gem_leaves  # noqa: E402
 import gem_spec  # noqa: E402
 from bake.sockets import socket_bed  # noqa: E402
 
-DOORS = [{"bearing": 90, "at": -1.4, "width": 2.4, "height": 2.6, "leaf": "double"},
-         {"bearing": 0, "at": 4.0, "width": 0.9, "height": 2.1, "leaf": "single"},
-         {"bearing": 180, "at": -2.0, "width": 1.2, "leaf": "stone", "cut": {"height": 1.3}}]
+DOORS = [{"name": "front", "bearing": 90, "at": -1.4, "width": 2.4, "height": 2.6, "leaf": "double"},
+         {"name": "right", "bearing": 0, "at": 4.0, "width": 0.9, "height": 2.1, "leaf": "single"},
+         {"name": "left", "bearing": 180, "at": -2.0, "width": 1.2, "leaf": "stone", "cut": {"height": 1.3}}]
 
 
 def row(**more):
@@ -74,7 +75,7 @@ class Plan(unittest.TestCase):
     def test_each_shut_exit_is_cut_at_the_door_on_its_wall(self):
         todo, turn, missing = gem_leaves.plan(row(), {"doors": DOORS})
         self.assertEqual((turn, missing), (180.0, []))
-        got = {e["key"]: o for e, o in todo}
+        got = {e["key"]: o for _n, e, o in todo}
         self.assertEqual((got["1 north"]["wall"], got["1 north"]["at"], got["1 north"]["leaf"]), ("S", 1.4, "from_wall_double"))
         self.assertEqual((got["2 west"]["wall"], got["2 west"]["at"], got["2 west"]["leaf"], got["2 west"]["height"]), ("E", 2.0, "from_wall", 1.3))
         self.assertEqual((got["3 east"]["wall"], got["3 east"]["at"], got["3 east"]["leaf"]), ("W", 4.0, "planks"))
@@ -83,7 +84,7 @@ class Plan(unittest.TestCase):
     def test_a_way_with_no_leaf_is_not_cut(self):
         r = row()
         r["exits"][2]["leaf"] = "none"
-        self.assertNotIn("3 east", [e["key"] for e, _o in gem_leaves.plan(r, {"doors": DOORS})[0]])
+        self.assertNotIn("3 east", [e["key"] for _n, e, _o in gem_leaves.plan(r, {"doors": DOORS})[0]])
 
     def test_a_shut_exit_with_no_measured_door_is_reported(self):
         _todo, _turn, missing = gem_leaves.plan(row(turn=0.0), {"doors": DOORS[:1]})
@@ -107,7 +108,7 @@ bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format="GLB")
 
     def test_the_plan_carries_the_doors_sill(self):
         doors = [dict(DOORS[0], sill=1.5)] + DOORS[1:]
-        got = {e["key"]: o for e, o in gem_leaves.plan(row(), {"doors": doors})[0]}
+        got = {e["key"]: o for _n, e, o in gem_leaves.plan(row(), {"doors": doors})[0]}
         self.assertEqual((got["1 north"]["sill"], got["3 east"]["sill"]), (1.5, 0.0))
 
     @unittest.skipUnless(os.path.exists(gem_leaves.BLENDER), "no Blender")
@@ -131,16 +132,29 @@ bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format="GLB")
 
 
 class Bake(unittest.TestCase):
-    TABLE = [{"key": "1 north", "room": "1", "direction": "north"}, {"key": "2 west", "room": "2", "direction": "west"}]
+    NODES = {name: [{"node": "leaf_" + name, "hinge": [0, 0, 0], "turn": -80.0}] for name in ("front", "right", "left")}
+    GEM = {"leaves": {"openings": {name: {"kind": "planks", "nodes": nodes} for name, nodes in NODES.items()}}}
 
-    def test_an_opening_is_tied_to_its_exit(self):
-        nodes = [{"node": "leaf_north_1_l", "hinge": [0, 0, 0], "turn": -80.0}]
-        got = socket_bed.leaves_of(self.TABLE, {"leaves": {"openings": {"1 north": {"kind": "from_wall_double", "nodes": nodes}}}})
-        self.assertEqual([(x["room"], x["direction"], x["nodes"]) for x in got], [("1", "north", nodes)])
+    def leaves(self, exits, turn):
+        table = [dict(e, room=e["key"].split()[0], direction=e["key"].split()[1]) for e in exits]
+        return [(x["room"], x["direction"], x["nodes"]) for x in socket_bed.leaves_of(table, turn, DOORS, self.GEM)]
+
+    def test_an_opening_is_tied_to_the_exit_that_passes_its_door(self):
+        self.assertEqual(self.leaves(row()["exits"], 180.0),
+                         [("1", "north", self.NODES["front"]), ("2", "west", self.NODES["left"]), ("3", "east", self.NODES["right"])])
+
+    def test_a_second_gem_with_the_same_piece_gets_its_leaves(self):
+        second = [{"key": "8 west", "side": "E", "leaf": "double"}, {"key": "9 east", "side": "W", "leaf": "none"}]
+        self.assertEqual(self.leaves(second, 270.0), [("8", "west", self.NODES["front"])])
 
     def test_a_model_with_no_openings_has_no_leaves(self):
-        self.assertEqual(socket_bed.leaves_of(self.TABLE, {"doors": DOORS}), [])
-        self.assertEqual(socket_bed.leaves_of(self.TABLE, None), [])
+        table = [dict(e, room="1", direction="north") for e in row()["exits"]]
+        self.assertEqual(socket_bed.leaves_of(table, 180.0, DOORS, {"doors": DOORS}), [])
+        self.assertEqual(socket_bed.leaves_of(table, 180.0, DOORS, None), [])
+
+    def test_a_door_two_rows_pass_is_cut_once(self):
+        found, missing = gem_leaves.cuts([row(), row()], {"doors": DOORS})
+        self.assertEqual((sorted(found), missing), (["front", "left", "right"], []))
 
 
 class Registry(unittest.TestCase):

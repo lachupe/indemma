@@ -306,13 +306,23 @@ def open_doors(doors, plugs):
     return out
 
 
-def leaves_of(table, gem):
-    """FEAT.324: the movable leaves of a row: [{"room", "direction", "kind", "nodes": [{node, hinge, turn | slide}]}], one per exit of its table
-    whose key the model's cut records (the piece's gem block `leaves`, tools/gem_leaves.py): the bake ties each leaf to its exit, the game only
-    moves it with that exit's state (GemStand.hang_leaves()). [] for a model with no openings: it draws as it always did."""
+def door_for(entry, turn, doors):
+    from bake.sockets import socket_fit
+    own = socket_fit.turned(ditch_spec.BEARING[SIDE_NAME[entry["side"]]], -turn)
+    found = [d for d in doors or () if isinstance(d, dict) and "at" in d and socket_fit.apart(door_bearing(d), own) <= socket_fit.DOOR_SPREAD]
+    return max(found, key=lambda d: float(d.get("width", 0.0))) if found else None
+
+
+def leaves_of(table, turn, doors, gem):
     openings = ((gem or {}).get("leaves") or {}).get("openings") or {}
-    return [{"room": e["room"], "direction": e["direction"], "kind": openings[e["key"]]["kind"], "nodes": [dict(n) for n in openings[e["key"]]["nodes"]]}
-            for e in table if e["key"] in openings]
+    out = []
+    for e in table:
+        if e.get("leaf", "none") == "none" or e.get("side") not in SIDE_NAME:
+            continue
+        cut = openings.get((door_for(e, turn, doors) or {}).get("name"))
+        if cut:
+            out.append({"room": e["room"], "direction": e["direction"], "kind": cut["kind"], "nodes": [dict(n) for n in cut["nodes"]]})
+    return out
 
 
 def plug_parts(plugs, size, pieces=None):
@@ -442,7 +452,7 @@ def resolve(rows, id_of, pieces, works=None):
             out[-1]["size_auto"] = True
         if table:
             out[-1]["exits"] = table
-            out[-1]["leaves"] = leaves_of(table, gem)
+            out[-1]["leaves"] = leaves_of(table, solve_turn(out[-1]) if turn_auto else out[-1]["turn"], out[-1]["doors"], gem)
     return out, refused
 
 
@@ -702,7 +712,7 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
         if s.get("settlement"):
             row["settlement"] = True
         if s.get("leaves"):
-            row["leaves"] = [dict(leaf) for leaf in s["leaves"]]      # the model's movable leaves, each tied to its exit (leaves_of())
+            row["leaves"] = [dict(leaf) for leaf in s["leaves"]]
         out.append(row)
         row["fails"] = socket_fit.unplated(s, plate_by_id)
         if row["fails"]:
