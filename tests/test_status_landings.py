@@ -230,7 +230,7 @@ class Plan(unittest.TestCase):
     def test_the_bake_label_is_that_of_the_commit_taken(self):
         data = board(planned(4, "p", ("fix/a", MID)), landing_kinds={"fix/a": {"kind": "needs bake", "label": "needs bake", "bake": True, "sha": TIP}})
         self.assertNotIn("needs bake", status_board.render(data, NOW))
-        with unittest.mock.patch.object(status_board.landing_kind, "of_branch", side_effect=lambda root, sha, name: {"kind": sha}):
+        with unittest.mock.patch.object(status_board.landing_kind, "of_branch", side_effect=lambda root, sha: {"kind": sha}):
             self.assertEqual(status_board.landing_kinds(ROOT, data)["fix/a"], {"kind": MID, "sha": MID})
 
     def test_the_command_pins_commits_and_only_the_coordinator_plans(self):
