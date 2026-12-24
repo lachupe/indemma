@@ -13,9 +13,10 @@ fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
 review: {"reviewer": "Sonnet reviewer", "day": "2026-12-24", "sha": "7b757b216b", "verdict": "land", "check": ["menu_smoke"], "source": "fresh subagent, 2026-12-24; held e83d6eaea7, passed the fixes", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19"}
 implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "98eadd96-ad25-5797-8023-ee0843e66119", "Online testing", "Tickets Verification"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1643-notice-line-1224"
 worktree: "mume3d-f1643"
+stage_note: "package wide1224g"
 assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "Online testing", "machine": "archalpha", "worktree": "mume3d-f1643", "branch": "fix/1643-notice-line-1224", "started": "2026-12-24T20:04:14Z"}
 ---
 
