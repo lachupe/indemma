@@ -100,3 +100,7 @@ the request's words, room and day are this ticket's own; the intake held it for 
 ## Finding 2026-12-24 (Bugfixing)
 
 The flat grey blocks on the south side of 113543 are the code-made stones of the bake's low stone wall (16 of 83,190 'block' pieces, bake/side_pieces/side_stones.py, drawn by SideDraw.block()). FIX.1632 (Graphics) replaces all dry-stone and ruined walls by a textured wall model, fix/tharbad-walls-1632-1224, for the bake after tonight's: nothing to build here for them. FEAT.399 item 4 is not the cause. The dark angular pieces: rock variant 1 (m1121_rock_angular) or crystals from before the gate 57d8f55b0a; a picture decides. Next: picture of 113543 west and south after the bake that carries FIX.1632. Findings: storage/topics/bugfixing-1224b/1118-findings.md
+
+## Pictures of main 220527f020, 2026-12-25
+
+r113543-west.png, -south.png and -orbit.png in storage/rented/results/tmp-shots-bugfix-main-1224-1224-235450-3940171/pics: no crystals left beside the player. Smooth brown-grey angular blocks with hardly any texture still stand west and right of the player; their model is not named yet.
