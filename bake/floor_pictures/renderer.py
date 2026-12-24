@@ -6,8 +6,10 @@ import re
 
 import numpy as np
 
-VENDORS = "/usr/share/glvnd/egl_vendor.d/50_mesa.json"
-SURFACELESS = 0x31DD
+DEVICE = 0x313F
+DEVICES_MOST = 16
+EXTENSIONS = 0x3055
+SOFTWARE = b"EGL_MESA_device_software"
 CONTEXT_ATTRIBUTES = (0x3098, 4, 0x30FB, 5, 0x3038)
 GL_RENDERER = 0x1F01
 GL_RELEASE = 0x1F02
@@ -38,8 +40,8 @@ def failure(why):
 class Renderer:
     def __init__(self):
         os.environ["MESA_SHADER_CACHE_DISABLE"] = "true"
-        os.environ["__EGL_VENDOR_LIBRARY_FILENAMES"] = VENDORS
-        os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"
+        os.environ.pop("__EGL_VENDOR_LIBRARY_FILENAMES", None)
+        os.environ.pop("LIBGL_ALWAYS_SOFTWARE", None)
         os.environ["GALLIUM_DRIVER"] = "llvmpipe"
         try:
             self.epoxy = C.CDLL("libepoxy.so.0")
@@ -48,10 +50,8 @@ class Renderer:
         for entry in CALLS.split():
             name, result, args = entry.split(":")
             setattr(self, name, self.function("gl" + name, result, args))
-        display = self.function("eglGetPlatformDisplayEXT", "P", "IPP")
-        display.restype = C.c_void_p
         try:
-            handle = display(SURFACELESS, None, None)
+            handle = self.function("eglGetPlatformDisplayEXT", "P", "IPP")(DEVICE, self.software_device(), None)
             if not handle or not self.function("eglInitialize", "I", "PPP")(handle, None, None):
                 raise failure("EGL could not start a software display")
             self.function("eglBindAPI", "I", "I")(0x30A2)
@@ -73,6 +73,16 @@ class Renderer:
         self.CreateVertexArrays(1, C.addressof(array))
         self.BindVertexArray(array.value)
         self.targets = {}
+
+    def software_device(self):
+        """The EGL device that is Mesa's software renderer, whatever graphics chips and drivers the machine has."""
+        devices, count = (C.c_void_p * DEVICES_MOST)(), C.c_int()
+        self.function("eglQueryDevicesEXT", "I", "iPP")(DEVICES_MOST, C.addressof(devices), C.addressof(count))
+        said = self.function("eglQueryDeviceStringEXT", "s", "Pi")
+        for device in devices[:count.value]:
+            if SOFTWARE in (said(device, EXTENSIONS) or b"").split():
+                return device
+        raise failure("EGL names no software device")
 
     def function(self, name, result, args):
         pointer = C.c_void_p.in_dll(self.epoxy, "epoxy_" + name)

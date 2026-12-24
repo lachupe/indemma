@@ -373,9 +373,9 @@ def stand_in(map_path):
                      "families": {"ground": {"stamp": hashlib.sha256(said).hexdigest(), "emit": emit}}})
     store = Store(paths.bake_store())
     try:
-        seen = set()
-        produce.put_chunk(store, made, "made up", seen, "made up")
-        produce.sweep(store, seen)
+        seen, numbers_seen = set(), set()
+        produce.put_chunk(store, made, "made up", seen, "made up", numbers_seen=numbers_seen)
+        produce.sweep(store, seen, numbers_seen=numbers_seen)
         with store.tx() as tx:
             for name in ("code", "dial"):
                 tx.put(kinds.FILE, name, {"made up": "0" * 64} if name == "code" else "0" * 64, produce.STEP)

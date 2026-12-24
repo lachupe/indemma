@@ -1,5 +1,6 @@
 # tier: slow
 import hashlib
+import json
 import os
 import sys
 import tempfile
@@ -125,6 +126,26 @@ class Drawing(Step):
         self.assertEqual(len(self.rows()), 1)
         self.assertEqual(self.run_step()[0], 2)
 
+    def test_the_record_holds_the_code_that_drew_also_a_workers(self):
+        self.put({"1": road(), "2": border()})
+        self.run_step(2)
+        recorded = json.loads(self.store.reader().step(produce.STEP)["code"])
+        for name in ("floor_pictures/produce.py", "floor_pictures/room.py", "floor_pictures/renderer.py", "floor_pictures/picture.py", "shared/game_file.py"):
+            self.assertTrue(any(held.endswith(name) for held in recorded), (name, sorted(recorded)))
+
+    def test_changed_code_draws_every_picture_again_also_after_a_stop(self):
+        self.put({"1": road(), "2": border(), "3": shore()})
+        self.run_step()
+        before = self.rows()
+        with self.store.tx() as tx:
+            recorded = json.loads(tx.step(produce.STEP)["code"])
+            name = next(held for held in recorded if held.endswith("floor_pictures/room.py"))
+            tx.set_step(produce.STEP, json.dumps({**recorded, name: "another sum"}))
+        produce.run(self.store, 1, lambda line: None, limit=1)
+        self.assertEqual(len(self.rows()), 1)
+        self.assertEqual(self.run_step()[0], 2)
+        self.assertEqual(self.rows(), before)
+
     def test_a_redraw_writes_what_it_drew(self):
         self.put({"1": road()})
         self.run_step()
@@ -228,6 +249,9 @@ class Writer(Step):
         folder = tempfile.mkdtemp()
         self.assertTrue(export.run(self.store, folder, lambda line: None))
         self.assertFalse(export.run(self.store, folder, lambda line: None))
+        with mock.patch.object(file, "pack_file", return_value=b"other"):
+            self.assertTrue(export.run(self.store, folder, lambda line: None))
+        self.assertTrue(export.run(self.store, folder, lambda line: None))
         with open(os.path.join(folder, kinds.OUT), "rb") as handle:
             data = handle.read()
         layout = kinds.layout()

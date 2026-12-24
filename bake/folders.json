@@ -413,7 +413,8 @@
       "data/props/contents_kinds.json",
       "data/items/room_objects.json",
       "data/vocab/room_words.json",
-      "data/count_bands.json"
+      "data/count_bands.json",
+      "data/props/named_trees.json"
      ]
     }
    },
@@ -1838,10 +1839,17 @@
    },
    "rows": {
     "floor_pictures": {
-     "code": "floor_pictures"
+     "code": "floor_pictures",
+     "data": [
+      "data/render/floor_tiles.json",
+      "data/floor_pictures_layout.json"
+     ]
     },
     "floor_pictures_export": {
-     "code": "floor_pictures_export"
+     "code": "floor_pictures_export",
+     "data": [
+      "data/floor_pictures_layout.json"
+     ]
     }
    }
   }

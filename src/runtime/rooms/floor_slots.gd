@@ -34,15 +34,20 @@ const FEET_STAIN: String = "stain_feet"
 const FACTS_META: StringName = &"floor_facts"
 const DEFAULT_GROUND: Color = Color(0.32, 0.40, 0.23)
 
-const LOOK: Texture = preload("res://assets/floors/floor_albedo_height.webp")
-const SLOPE: Texture = preload("res://assets/floors/floor_normals.webp")
-const STAIN: Texture = preload("res://assets/floors/floor_stain.webp")
+const PICTURES: Dictionary[StringName, String] = {
+	&"floor_look": "res://assets/floors/floor_albedo_height.webp",
+	&"floor_slope": "res://assets/floors/floor_normals.webp",
+	&"floor_stain": "res://assets/floors/floor_stain.webp",
+}
 
 static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.cached(TABLE_PATH))
 
 static func arrays() -> Dictionary[StringName, Texture]:
-	return {&"floor_look": LOOK, &"floor_slope": SLOPE, &"floor_stain": STAIN}
+	var result: Dictionary[StringName, Texture] = {}
+	for key: StringName in PICTURES:
+		result[key] = MaterialLibrary.texture_layers(PICTURES[key])
+	return result
 
 static func kind_material(kind: int, culture: int) -> String:
 	var named: Dictionary = TypedRead.dict(table(), "kinds")

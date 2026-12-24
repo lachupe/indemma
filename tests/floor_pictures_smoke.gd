@@ -2,11 +2,11 @@
 extends "res://tests/test_support.gd"
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
-const FOLDER: String = "user://floor_pictures_smoke"
 const HEADER: int = 12
 const ROW: int = 80
 
 var failed: bool = false
+var folder: String = test_path("floor_pictures_smoke")
 
 class Made:
 	var bytes := PackedByteArray()
@@ -81,8 +81,8 @@ static func build(specs: Array[Dictionary], magic: String = "FLP1", version: int
 	return head + table + pictures
 
 func store(name: String, bytes: PackedByteArray) -> String:
-	DirAccess.make_dir_recursive_absolute(FOLDER)
-	var path: String = FOLDER.path_join(name)
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path: String = folder.path_join(name)
 	var handle: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	handle.store_buffer(bytes)
 	handle.close()
@@ -203,7 +203,7 @@ func broken_files(specs: Array[Dictionary]) -> void:
 		else:
 			check_eq(got, 0, "%s: a broken file gives no pictures" % name)
 			check_eq(broken.warnings, 1, "%s: said once" % name)
-	var missing := FloorPictures.new(FOLDER.path_join("nothing.bin"))
+	var missing := FloorPictures.new(folder.path_join("nothing.bin"))
 	check(read_on_worker(missing, digest_of(1)) == null, "a missing file gives no pictures")
 	check_eq(missing.warnings, 1, "a missing file is said once")
 	check(read_on_worker(missing, digest_of(2)) == null, "and again no picture")
