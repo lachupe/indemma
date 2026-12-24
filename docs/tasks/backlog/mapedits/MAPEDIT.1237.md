@@ -1,18 +1,14 @@
 ---
 id: "MAPEDIT.1237"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1236"
+owner: "unassigned"
 request_id: "285b43c26fb9cc5bf9be0ea855ec4258"
 requested_at: "2026-11-26T00:00:31Z"
 implementers: ["9bf6695e-0156-4aee-ac21-2d436372b403", "mapedit-1236"]
-stage: "in-progress"
-branch: "claude/mapedit-1236-87df97"
-worktree: "mapedit-1236-87df97"
-assignment: {"session": "9bf6695e-0156-4aee-ac21-2d436372b403", "name": "mapedit-1236", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1236-87df97", "branch": "claude/mapedit-1236-87df97", "started": "2026-12-23T19:27:56Z"}
 ---
 
 # MAPEDIT.1237 — flickers. i guess this whole area is standing on the bridges, causeways etc
@@ -101,3 +97,7 @@ The flicker half has no known cause, and the floor planned in FIX.747 is not exp
 ## Session 2026-12-23
 
 Found (read in code): the game laid the deck's stated planks on the dry bed 4.5 under 118677's deck, so the chasm bottom drew as a plank floor. Changed: a dry bridge bed keeps its own ground (up to 38 bridge rooms in today's bake; not run in Godot). The flicker is NOT explained and not changed: in today's cave_shell.bin no neighbour floor reaches the bridge's cell, the L deck's two arms do not overlap; still to try is a slow camera move. 'This whole area is standing on the bridges, causeways' is not built either: it can mean the walkways should be raised over the chasm, or that they should show as laid causeways. Branch claude/mapedit-1236-87df97 @ 0cb302a8f8. View: deck:118677:orbit:0:0.8:20
+
+## Outcome 2026-12-24: met
+
+Partly on main since b0bf5cc589: the bed under the dry bridge 118677 no longer takes the plank floor. The flicker's cause was not found; a slow camera move at 118677 has to show whether it is still there. The raised walkways are MAPEDIT.1236, now with House kit.
