@@ -107,14 +107,13 @@ func check_regions_pass_on() -> void:
 		return
 	var map := MapCatalogue.new()
 	map.bake_folder = folder
-	var rooms: Dictionary[String, Dictionary] = {}
 	var overlay := MapOverlay.new()
 	for at: int in pieces.edges.size():
 		for id: String in [pieces.room_a[at], pieces.room_b[at]]:
 			if not id.is_empty():
-				rooms[id] = {"fields": {}}
+				if not map.room_table.has(id):
+					map.room_table.add(room_record(id, {"fields": {}}))
 				overlay.data["rooms"][id] = {"region": "mirkwood"}
-	map.rooms = rooms
 	overlay.data["regions"]["mirkwood"] = {"palette": "7a8270", "saturation": 0.15}
 	var window := MapWindow.new()
 	window.overlay = overlay
