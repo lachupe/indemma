@@ -71,3 +71,7 @@ The user, 2026-12-24 about 01:20. On 'Should homes go dark late at night?': 'yes
 ## Pictures 2026-12-24
 
 Before/after at 20:00 and 23:00 in storage/topics/bree-finish/1223/shots/evening-pairs/round2-*.png (branch @ 03fcfc1022, 0 script or shader errors). Found and fixed on the branch: window_glow.gdshader never converted its glow colour back, so upper windows shone near white; now warm, gain 1.85 to 1.2. Waits for the user's look, then review and gate. Known gap: ground-floor bays stay lit late until feat/house-kit-all-1223 is on main.
+
+## The user's decision 2026-12-24, landing
+
+The user, 2026-12-24 about 09:30, on 'may the evening windows land as shown' (pictures round2-*.png): 'I do not see any difference, really. Land it'. So: land steps 1 and 2. The change is too subtle to be noticed in play views; later evening steps must be visible at a glance or not be done.
