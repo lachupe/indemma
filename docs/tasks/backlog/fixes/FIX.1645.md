@@ -11,12 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
-stage: "in-progress"
-branch: "fix/1645-guild-busy-1224"
-worktree: "mume3d-f1645"
-assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "Online testing", "machine": "archalpha", "worktree": "mume3d-f1645", "branch": "fix/1645-guild-busy-1224", "started": "2026-12-24T18:51:14Z"}
-implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "98eadd96-ad25-5797-8023-ee0843e66119", "Online testing", "Tickets Verification"]
 review: {"reviewer": "Opus reviewer subagent", "day": "2026-12-24", "sha": "873bca029d", "verdict": "land", "check": ["trade_windows_smoke"], "source": "subagent a2b63894b343166a2", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19"}
+implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "98eadd96-ad25-5797-8023-ee0843e66119", "Online testing", "Tickets Verification"]
+stage: "handed-over"
+branch: "fix/1645-guild-busy-1224@873bca029d"
+worktree: "mume3d-f1645"
+assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "Online testing", "machine": "archalpha", "worktree": "mume3d-f1645", "branch": "fix/1645-guild-busy-1224@873bca029d", "started": "2026-12-24T19:18:33Z"}
 ---
 
 # FIX.1645 — Guild window stays on 'refused: busy' when opened right after Info
