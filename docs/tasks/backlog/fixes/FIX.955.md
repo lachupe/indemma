@@ -6,13 +6,13 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bug fix tickets"
-stage: "handed-over"
-branch: "fix/955-quake-dot-1224@4f36bd78f4bbc7719b463c64889939563970968b"
-worktree: "mume3d-bf-955"
-stage_note: "Gate PASSED on the tip (gate-955-c.log), fx_player, material_library, shader_warmup and warm_kinds smokes passed; reviewed LAND on the tip. handover_check refuses only for the old Godot import on arch. No bake."
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-955", "branch": "fix/955-quake-dot-1224@4f36bd78f4bbc7719b463c64889939563970968b", "started": "2026-12-24T18:09:20Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet worker of the Bugfixing session", "worker FIX.955"]
 review: {"reviewer": "fresh reviewer FIX.955", "day": "2026-12-24", "sha": "52b034715f87", "verdict": "land", "check": ["fx_player_smoke"], "source": "storage/topics/bugfixing-1223/review-955.md, third look, judged 4f36bd78f4; since then only the merge of main, one conflict (both sides kept), read by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet worker of the Bugfixing session", "worker FIX.955"]
+stage: "handed-over"
+branch: "fix/955-quake-dot-1224@52b034715f87e9e3a57d4f00206cd2400daa6a1a"
+worktree: "mume3d-bf-955"
+stage_note: "Main 95d38da78b merged in, gate PASSED on the tip (gate-955-d.log). handover_check refuses only for the old Godot import on arch. No bake."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-955", "branch": "fix/955-quake-dot-1224@52b034715f87e9e3a57d4f00206cd2400daa6a1a", "started": "2026-12-24T18:24:10Z"}
 ---
 
 # FIX.955 — A stray dark dot in the earthquake wave
