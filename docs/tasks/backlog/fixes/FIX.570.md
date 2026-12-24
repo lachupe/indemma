@@ -5,8 +5,13 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 landed: "fe197ebf9b16 2026-12-20"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/570-refix-1224"
+worktree: "mume3d-refix-h"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/570-refix-1224", "started": "2026-12-24T17:56:59Z"}
 ---
 
 # FIX.570 — Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white boulder ring
