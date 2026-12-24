@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 11781 west and 2162 east the room's floor holds its level up to the side's line, so a course on the rim can show.
+- The drop beyond the side stays: the rooms across keep their lower level.
 
 ## Validation
 
