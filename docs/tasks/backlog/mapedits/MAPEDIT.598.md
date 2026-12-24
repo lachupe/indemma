@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.598"
 kind: "mapedit"
-status: "blocked"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -106,3 +106,7 @@ Looked into today; it waits on FIX.1385 (a name that only mentions a hill). floo
 ## Fix handed over again, 2026-12-23
 
 FIX.1385 is now fix/1385-beside-a-hill-1223 @ ede953d5e6, on FIX.1347's cured tip 4350ccc8f3. The solved heights of 120824, 120823, 120825 and 120693 are the same as noted above. The checks after the bake are unchanged.
+
+## Outcome 2026-12-24: met
+
+The lifted hill was FIX.1385. On main since b0bf5cc589 or later (checked 2026-12-24). Waits for a picture of this place.
