@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"measurement": "No steps are planned into the rock at the five door pairs"}
 topic_plan: "self"
 fast_check: "tests.test_ground_ways"
 deep_check: "whole-map way records before and after; pictures after the bake"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1629-cave-steps-1224"
+worktree: "mume3d-refix-e"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "fix/1629-cave-steps-1224", "started": "2026-12-24T18:14:52Z"}
 ---
 
 # FIX.1629 — Five closed cave pairs behind doors keep steps planned into the rock (9361/9362, 109557/109560, 111384/111388, 115081/115088, 116036/116037)
