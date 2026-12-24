@@ -32,7 +32,7 @@ make new models (Meshy, Tripo, the picture library, Meshy kits) with the things 
 | `tools/meshy_kit/split.py`, `install.py`, `stamp_sources.py`, `drop_floaters.py`, `preview.sh` | A Meshy kit split, installed, its sources stamped, strays dropped, previewed |
 | `tools/meshy_kit/picture_normals.py` | A normal map read from a model's own picture, for a source that has none; the catalogue asks for it with `picture_normals` |
 | `data/props/meshy_kits/*.json` | Kit catalogues: what each split item is and which prop kinds draw it |
-| `tools/tripo/tripo.py` | Tripo3D's API |
+| `tools/tripo/tripo.py` | Tripo3D's API: pictures (`image`, `views`), models, rigs |
 | `tools/images/img.py`, `tools/images/bulk_images.py`, `data/images/library.json` | The picture library; pictures in bulk from Codex or the ChatGPT app; the committed index |
 | `tools/things.py`, `tools/thingsdb/core.py`, `data/things/<family>/*.json` | The things database |
 | `docs/model-requests.md` | The one request file for every wanted model (place, ticket and session, importance, status, prompt, triangle class) |
@@ -295,7 +295,21 @@ because image-to-3D of a whole sheet fuses it into one scene.
 
 ### Tripo
 
-`tools/tripo/tripo.py STEP JOB ...`: `balance`, `image3d` (`--image-id`, a file, or `--from-meshy MESHYJOB`),
+**Pictures from Tripo** (the user, 2026-12-24: "Offer other sessions to render images"): every session may draw a picture it needs.
+
+- `tripo.py image JOB --prompt "..." --image-id things/prop/NAME` draws one with GPT Image 2.5, 10 credits, 2048 px, about 40 seconds;
+  `--model seedream_v5` costs 5. `--ref FILE` or `--ref-id ID` (repeatable) edits a picture or keeps its look, `--transparent`
+  leaves out the background, `--dry` shows the request for free.
+- `tripo.py views JOB --from-id ID` draws front, left, back and right of a finished picture for `multi3d`, 10 credits, 1024 px.
+- Each picture is filed in the picture library with its prompt; commit `data/images/library.json`.
+- Budget: the API account has its own credits, apart from Tripo Studio's (`tripo.py balance`, free). Up to 10 pictures for one task
+  need no question; more, or a picture above 10 credits (`--dear`), needs the user's yes. Models, rigs and textures from these credits always do.
+- One picture is drawn at a time for the whole account; the tool waits its turn.
+- The key lies on the laptop only. A session elsewhere sends the prompts to the session "TripoAI creature bodies batch" on the board
+  (`tools/status.py say --request`): the exact prompt, the picture's library name, reference pictures by library name, views or not.
+- Look first whether we have it: `tools/assets.py find WORDS`. Codex pictures cost nothing and stay first for large batches.
+
+`tools/tripo/tripo.py STEP JOB ...`: `balance`, `image`, `views`, `image3d` (`--image-id`, a file, or `--from-meshy MESHYJOB`),
 `text3d`, `multi3d`, `texture`, `rigcheck` (free), `rig [--type quadruped] [--spec tripo|mixamo|unreal|unity|vrm|actorcore]`
 (bipeds and beasts; a biped gets rig v3.0-20260909 with finger bones unless `--version` says otherwise),
 `animate --anim preset:...`, `task`. The job folder is in the Tripo store, as Meshy's. The key is `TRIPO_API_KEY`

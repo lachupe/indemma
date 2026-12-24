@@ -139,7 +139,7 @@ def table_track_map(goals: str, bake: str = "") -> dict[str, str]:
             continue
         if set("".join(cells)) <= set("-: ") or len(cells) != len(head):
             continue
-        said = dict(zip(head, cells))
+        said = dict(zip(head, cells, strict=True))
         key = next((name for name in ("goal", "topic", "group") if name in said), "")
         if not key:
             continue
@@ -159,9 +159,7 @@ def track_map_for(root: Path, rows: list[dict]) -> dict[str, str]:
         ident = row.get("id")
         if not ident:
             continue
-        if track := explicit_track(row):
-            found[ident] = track
-        elif ident not in found and (track := owner_track(row)):
+        if (track := explicit_track(row)) or (ident not in found and (track := owner_track(row))):
             found[ident] = track
     return found
 
