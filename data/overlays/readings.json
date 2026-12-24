@@ -3,6 +3,25 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:12991625": {
+			"curated": true,
+			"hand": [
+				{"prop": "platform", "pieces": ["lorien_flet_deck"], "anchor": "floor", "at": [0, 0], "facing": 0, "height": 0.16, "tint": "none", "evidence": "Sample for FEAT.751, 22015 \"low railing\" and 22016 \"wooden stairs circle the massive trunk\" (preview only)"},
+				{"prop": "railing", "pieces": ["lorien_flet_rail"], "anchor": "floor", "at": [0, 7.8], "facing": 0, "height": 1.02, "tint": "none", "evidence": "Sample for FEAT.751, 22015 \"low railing\" and 22016 \"wooden stairs circle the massive trunk\" (preview only)"},
+				{"prop": "railing", "pieces": ["lorien_flet_rail"], "anchor": "floor", "at": [7.8, 0], "facing": 90, "height": 1.02, "tint": "none", "evidence": "Sample for FEAT.751, 22015 \"low railing\" and 22016 \"wooden stairs circle the massive trunk\" (preview only)"},
+				{"prop": "railing", "pieces": ["lorien_flet_rail"], "anchor": "floor", "at": [-7.8, 0], "facing": 90, "height": 1.02, "tint": "none", "evidence": "Sample for FEAT.751, 22015 \"low railing\" and 22016 \"wooden stairs circle the massive trunk\" (preview only)"},
+				{"prop": "lamp", "pieces": ["lorien_flet_lamp"], "anchor": "floor", "at": [6.8, 6.8], "facing": 0, "height": 0.92, "tint": "none", "evidence": "Sample for FEAT.751, 22015 \"low railing\" and 22016 \"wooden stairs circle the massive trunk\" (preview only)"},
+				{"prop": "lamp", "pieces": ["lorien_flet_lamp"], "anchor": "floor", "at": [-6.8, 6.8], "facing": 0, "height": 0.92, "tint": "none", "evidence": "Sample for FEAT.751, 22015 \"low railing\" and 22016 \"wooden stairs circle the massive trunk\" (preview only)"}
+			],
+			"note": "preview of the Lorien flet parts (FEAT.751 sample, by hand; undo: drop this entry)"
+		},
+		"mume:4805400": {
+			"curated": true,
+			"hand": [
+				{"prop": "stairs", "pieces": ["lorien_flet_stair"], "anchor": "floor", "at": [-4.0, -1.0], "facing": 0, "height": 5.6, "tint": "none", "evidence": "Sample for FEAT.751, 22015 \"low railing\" and 22016 \"wooden stairs circle the massive trunk\" (preview only)"}
+			],
+			"note": "preview of the Lorien stair part (FEAT.751 sample, by hand; undo: drop this entry)"
+		},
 		"mume:2676104": {
 			"curated": true,
 			"suppress": ["column"],
