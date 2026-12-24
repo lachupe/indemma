@@ -157,7 +157,7 @@ const BOUNDARY_SIDES: Array[String] = ["west", "north", "east", "south"]
 const PATH_COURSES: Array[String] = ["straight"]
 const BOUNDARY_KINDS: Array[String] = ["stone", "rock", "hedge", "none"]
 const TOWN_EDGE_KINDS: Array[String] = ["stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall"]
-const ELVEN_ROOFS: Array[String] = ["white_tile"]
+const ELVEN_ROOFS: Array[String] = ["white_tile", "weathered_shingle"]
 const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone"]
 const SIDE_KINDS: Array[String] = ["sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence",
 	"bank", "hedge", "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing"]

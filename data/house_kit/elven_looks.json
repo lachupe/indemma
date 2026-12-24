@@ -1,6 +1,9 @@
 {
   "schema": "house-kit-elven-2",
-  "places": ["space:the-grey-havens", "space:rivendell-2"],
+  "places": {
+    "space:the-grey-havens": {},
+    "space:rivendell-2": {"shape": "broad", "wears": {"white_tile": "weathered_shingle"}, "own": {"mume:10213067": ""}}
+  },
   "shape": "gentle",
   "homes": {"forms": ["street", "front", "wing", "hipped"], "rises": [0.68, 0.8, 0.9]},
   "shapes": {
@@ -51,14 +54,26 @@
       "gable": {"material": "even_plaster", "colour": "e3dfd6"}
     },
     "weathered_shingle": {
-      "covering": {"material": "weathered_shingle", "colour": "b0d8b4", "spread": 0.03},
-      "trim": {"material": "carved_wood", "colour": "b8b09a"},
-      "board": {"material": "carved_wood", "colour": "3e4a3b"},
+      "covering": {"material": "weathered_shingle", "colour": "b0d8b4", "tones": ["b0d8b4", "a6d0b2", "bcd9ae", "a9cbab"]},
+      "trim": {"material": "carved_wood", "colour": "d8ccae"},
       "gable": {"material": "even_plaster", "colour": "efdfbf"},
-      "crest": {"material": "patina_wood", "colour": "3c4a39"},
-      "wall": {"tone": [1.0, 0.96, 0.8]},
-      "rail": {"tone": [0.25, 0.3, 0.26]},
-      "form": "organic"
+      "patina": {"material": "patina_wood", "colour": "56664f"},
+      "made_of": {
+        "verge_board": "patina", "valley_run": "patina", "hip_run": "patina", "ridge_run": "patina", "crest_bud": "patina", "crest_wave": "patina", "finial_bud": "patina", "finial_knot": "patina",
+        "strut": "patina", "gable_rail": "patina", "gable_lantern": "patina", "gable_deck": "gable", "leaf_column": "gable", "front_arch": "gable"
+      },
+      "dress": {
+        "plain": ["gable_deck", "gable_tie"],
+        "narrow": {"eave": 1.3, "verge": 1.0},
+        "crest": ["crest_bud", "crest_wave"],
+        "finial": ["finial_bud", "finial_knot"],
+        "tracery": ["gable_tracery_tree", "gable_tracery_star", "gable_tracery_lancet"],
+        "posts": [[1.6, 4.3], [2.3, 4.6]],
+        "sizes": {"crest": [3.0, 0.46, 0.34], "finial": [0.5, 2.0, 0.5], "strut": [0.16, 1.7, 1.75]},
+        "struts": [-7.6, -4.0, 4.0, 7.6],
+        "gable": {"deep": 1.6, "deck": 0.23, "outer": 6.6, "arch": 1.4, "inset": 0.25, "rail_half": 6.8, "rails": 6},
+        "arcade": {"columns": [2.3, 4.1, 7.75], "foot": 0.45, "arch": [1.7, 2.5]}
+      }
     }
   }
 }

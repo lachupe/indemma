@@ -102,7 +102,7 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 
 ## The houses of Rivendell and the Grey Havens
 
-`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. With `--finish havens` it makes the bays and the balustrade of the two Grey Havens into `assets/house_parts/grey_havens/`: cooler, more worn stone, silver-grey window wood, waves for leaves.
+`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth cream stone outside, pale oak inside; the balustrade stays white, as the rooms' words name it. With `--finish havens` it makes the bays and the balustrade of the two Grey Havens into `assets/house_parts/grey_havens/`: cooler, more worn stone, silver-grey window wood, waves for leaves.
 
 `places` in `data/props/wall_kits.json` says who wears them ([bake rule 5.14](../contracts/bake-rules.md)): in Rivendell `rivendell_house`, whose inside partner `rivendell_panel` is the wood, in Harlond and Forlond `havens_house`, stone on both faces.
 Every bay of a side that looks at the open has a window; a wall between two rooms has none. A room whose own words name another material keeps it, and a home (terrain INDOORS, not a room of a larger building) whose words say it is built of wood is wooden outside too (panels or furniture of wood are not enough). The river path, the northern entrance and the tree houses of Rivendell, the White Ship and the coast beyond it have an empty row and stay as they were.
@@ -167,7 +167,8 @@ The flight's width is still the way's record (1.8 m unless the bake states more)
 ## Elven roofs
 
 One roof lies over all elven houses that touch, not one lid over each 16 m cell. `data/house_kit/elven_looks.json` names the places, the
-shapes and the covering and paint of each look: grey slate, and white tile where the place reads `white_tile`. A shape is a profile (rise per metre of half width, sag, lift at
+shapes and the covering and paint of each look: grey slate, white tile where the place reads `white_tile`, and Rivendell's `weathered_shingle`. A place may name its own `shape`, the looks it `wears` in place of
+the ones the map states, and the look of a single home by its stable key (`own`). A shape is a profile (rise per metre of half width, sag, lift at
 the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `gentle`, steep with a slight
 sweep that eases towards the eave (ADR 0530), with plain verge boards, a triple window in the gable and a spire on the ridge's end. Beside it stand `slender` (as steep, but straight) and `curved` (low and
 swept, with knobs on the ridge and curled verge feet). Foot and lift together are 0.4 m in every shape: the lip then lies in the trough of the eave part. To change, put a name in
@@ -195,6 +196,13 @@ those houses: `test_house_drawers_ratchet` plans them anew and names every room 
 share of the block, so entering one house opens only its part.
 A lid the plan leaves out keeps its older model (`MapRoof.LID_KITS`), but its white tile wears the light and dark of that model in the slates' own mean colour, read from the same two tables
 (`MapRoof.slate_tone`), so an old lid never stands beige beside the planned roofs. A pavilion's dark wood stays wood.
+
+**Rivendell's dress.** A look with a `dress` gives each house more than a covering (`tools/house_lab/elven_dress.py`, parts from `tools/blender/rivendell_look.py`): a crest along the ridge, a finial, struts under eaves and
+verges, and an open gable. The rules read the house's own plan and ways, never a room number. A gable opens only on a whole cell, over free ground, on a side with a way everybody sees; a side with a hidden way keeps the
+same shut gable with a triple window as a side with none, so the roof tells nothing. The open gable has its wall set back 1.6 m, a deck with a branch rail, slim posts, small arches under a tie beam, a tracery in the triangle and
+one lantern that glows at night (`lantern` in the parts table). Where the way stands in the middle of that side, leaf columns and slim arches stand against the wall on both sides of it; the doorway itself stays free.
+Crest, finial, tracery, post spacing and one of four shingle tones follow from the stable key of the block, so houses differ and a new bake changes none. Eaves reach 1.9 m, or 1.3 m (`narrow`) where another house stands too close for two wide ones.
+`made_of` names the finish of each part; keep them few, for each finish is one more surface a house draws. A dressed house has at most 20,000 triangles near by and its dress at most 1,500 from afar (`tests/test_elven_dress.py`).
 
 **Players' homes.** `tools/house_lab/elven_homes.py` plans them with the place whose street they stand on: each home is a cell of that place at its own stand (`front_fit`), so its roof
 joins its neighbours', closes at a shared wall, and stops at higher rooms by the rules above. A home whose ridge meets no other takes one of the `homes.forms` of `elven_looks.json` (ridge along the street, gable to the

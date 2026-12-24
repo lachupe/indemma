@@ -37,6 +37,7 @@ const STONE_CORNICE: float = 0.22
 const ELVEN: Dictionary = {"tint": Color(0.95, 1.0, 1.12), "detail": 4, "rise": Vector2(4.6, 5.2)}
 const ELVEN_LOOKS: Dictionary = {
 	"white_tile": {"tint": Color(1.6, 1.6, 1.6), "detail": 4, "rise": Vector2(4.6, 5.2)},
+	"weathered_shingle": {"tint": Color(0.88, 0.94, 0.8), "detail": 4, "rise": Vector2(4.6, 5.2)},
 	"dark_wood": {"tint": Color(0.6, 0.47, 0.37), "detail": 3, "rise": Vector2(4.6, 5.2)},
 }
 const PAVILION_LOOK: String = "dark_wood"
@@ -50,6 +51,12 @@ const LID_KITS: Dictionary = {
 		"single": {"piece": "roof_pyramid"},
 	},
 	"white_tile": {
+		"own_colour": true, "slates": true,
+		"span": {"piece": "rv1129_roof_span"},
+		"end": {"piece": "rv1129_roof_gable_end", "ridge": "z", "out": 1, "ridge_share": 0.66},
+		"single": {"piece": "rv1129_roof_square", "ridge_share": 0.71},
+	},
+	"weathered_shingle": {
 		"own_colour": true, "slates": true,
 		"span": {"piece": "rv1129_roof_span"},
 		"end": {"piece": "rv1129_roof_gable_end", "ridge": "z", "out": 1, "ridge_share": 0.66},

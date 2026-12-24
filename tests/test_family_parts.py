@@ -241,7 +241,7 @@ class BlockRoofs(unittest.TestCase):
     def test_runs_fit_the_parts_that_are_laid_for_them(self):
         takes = {part: spec for spec in PARTS["pieces"].values() for part in spec.get("takes", [])}
         written = json.loads((ROOT / "data" / "house_kit" / "elven_roofs.json").read_text(encoding="utf-8"))["roofs"].values()
-        plain = {shape["verge"] for shape in LOOKS["shapes"].values() if "verge" in shape}
+        plain = {shape["verge"] for shape in LOOKS["shapes"].values() if "verge" in shape} | {part for look in LOOKS["looks"].values() for part in look.get("dress", {}).get("plain", [])}
         for rows in [rows for shape in SHAPES for spots in BLOCKS.values() for rows in planned(spots, shape).values()] + [roof["placements"] for roof in written]:
             for row in rows:
                 if row["shape"] in ("box", "profile") and row["part"] not in plain:
