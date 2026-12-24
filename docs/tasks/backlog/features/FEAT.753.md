@@ -6,29 +6,31 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"judgement": "a reader and the user accept the sample pictures of the orc gate, walk and tower"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_model_stand_ins tests.test_assets_tool tests.test_house_pack"
+deep_check: "sample pictures judged"
 ---
 
 # FEAT.753 — The orc camp before Dol Guldur on the house kit: palisade, gate, guard towers, barracks, huts
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-24: "Oh and one more session on the dol guldurs settlement!" (see Request below).
+Outcome: the orc camp (rooms 115477-115539, 115556-115558, 115560, 115605, 115620, 116615) drawn from one orc family of house-kit parts, the palisade as one closed line with its gate and walk, guard towers with their storeys. Excludes the tunnels 115540-115546 and the fortress. First a plan and one built sample for judging.
+Depends on: none
+Constraints: house kit track (docs/plan/house-kit-track.md); no arch anywhere; hidden room 115605 stays hidden; no bake by workers.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new; the parts table and materials stay with the house kit.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A plan per room exists (quote, today, shall, part, bake) in the topic notes.
+- The sample (south gate, walk over it, one guard tower) is built from orc family parts and shown in the game's light in a picture run, for a person to judge.
+- Existing houses, Bree's line and the stand-in tests are unchanged (test_model_stand_ins, test_assets_tool, test_house_pack pass).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Judgement of the sample pictures by a reader and the user; Python tests test_model_stand_ins.py, test_assets_tool.py, test_house_pack.py.
 
 ## Decisions and evidence
 
