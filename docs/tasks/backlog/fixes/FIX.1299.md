@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"measurement": "hand_receipts.json after the package bake holds one receipt for every line of the land, water and plant fields"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_land_receipts tests.test_way_receipts tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1299-land-receipts-1224"
+worktree: "mume3d-refix-b"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "fix/1299-land-receipts-1224", "started": "2026-12-24T18:18:56Z"}
 ---
 
 # FIX.1299 — Land, water and plant fields answer in the receipt book (FIX.832 child 6)
