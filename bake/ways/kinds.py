@@ -159,12 +159,10 @@ def derive(w, rid, direction):
         gather(w, other, opposite, candidates)
     door = "DOOR" in flags
     result = {"door": door}
-    spoken = [candidate for candidate in candidates if not candidate["aside"]]
-    if not spoken and not (door or "CLIMB" in flags or deck):
-        spoken = candidates
-    if spoken:
-        best = spoken[0]
-        for candidate in spoken:
+    only_asides = all(candidate["aside"] for candidate in candidates)
+    if candidates and not (only_asides and (door or "CLIMB" in flags or deck)):
+        best = candidates[0]
+        for candidate in candidates:
             if better(candidate, best):
                 best = candidate
         sentence = best["sentence"]

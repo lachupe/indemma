@@ -84,7 +84,7 @@ class WayKinds(unittest.TestCase):
             got = kinds.way_of(world(pair("A Road", "A Bank", high_text=text)), "2", "down")
             self.assertEqual((got["kind"], got["origin"]), (kind, "words"), text)
 
-    def test_a_level_sides_sentence_yields_to_whatever_else_speaks_for_the_way(self):
+    def test_a_door_or_flag_goes_before_words_that_only_speak_of_a_level_side(self):
         steep = "The western side is a sheer cliff."
         def got(text, flags=("EXIT",), door_name="", west=True):
             rooms = pair("A Bowl", "A Rim", low_text=text, up=way("2", flags, door_name), down=way("1", flags, door_name))
@@ -95,7 +95,7 @@ class WayKinds(unittest.TestCase):
             return found["kind"], found["origin"]
         self.assertEqual(got(steep, ("EXIT", "DOOR"), "bushes"), ("hole", "door"))
         self.assertEqual(got(steep, ("EXIT", "CLIMB"))[1], "flag")
-        self.assertEqual(got(steep + " The path rises steeply."), ("slope", "words"))
+        self.assertEqual(got(steep + " A hole in the rock.", ("EXIT", "DOOR"), "bushes"), ("climb", "words"))
         self.assertEqual(got(steep), ("climb", "words"))
         self.assertEqual(got(steep, ("EXIT", "DOOR"), "bushes", west=False), ("climb", "words"))
         self.assertEqual(got("The western side is a sheer cliff going up.", ("EXIT", "DOOR"), "bushes"), ("climb", "words"))
