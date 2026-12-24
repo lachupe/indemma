@@ -875,21 +875,19 @@ var kept_clear: Array[Rect2] = []
 
 const CEILING_HEIGHT: float = 3.3
 const SHADE: String = "Shade"
-static var _shade_sheet: PlaneMesh = null
 
 func build_shade() -> void:
 	if not ceiled or sky != BakedRooms.ROOFED or open_over or has_node(SHADE):
 		return
-	if _shade_sheet == null:
-		_shade_sheet = PlaneMesh.new()
-		_shade_sheet.size = Vector2(Grid.SIZE, Grid.SIZE)
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(Grid.SIZE, Grid.SIZE)
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHADE
-	sheet.mesh = _shade_sheet
+	sheet.mesh = plane
 	sheet.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.CULL_OFF)
 	sheet.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	DrawReach.shadow_only(sheet)
-	sheet.position.y = CeilingScript.standard_edge() * wall_scale
+	sheet.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, CeilingScript.standard_edge() * wall_scale, 0.0))
 	add_child(sheet)
 
 func set_ceiling(on: bool) -> void:
