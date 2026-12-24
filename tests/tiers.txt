@@ -865,3 +865,4 @@ figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
 body_fade_steps_smoke fast
+dressing_roofed_keep_out_smoke fast

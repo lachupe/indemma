@@ -105,11 +105,24 @@ static func stand_named(groups: Dictionary[String, Array], site: DressingSite, p
 			best_drop = drop
 		if drop <= NAMED_DROP:
 			break
+	if best == Vector3.INF and not places.is_empty():
+		best = nearest_free(site, kind, places[0], tall, yaw)
 	if best == Vector3.INF:
 		return
 	var before: int = (groups.get(kind, []) as Array).size()
 	if TerrainPlacing.stand_tall(groups, site, kind, best, tall, yaw):
 		site.counted.append_array((groups[kind] as Array).slice(before))
+
+static func nearest_free(site: DressingSite, kind: String, from: Vector3, tall: float, yaw: float) -> Vector3:
+	for place: Vector3 in DressingKeepOuts.near_places(from):
+		if KeptClear.in_wells(site.wells, place, 0.6):
+			continue
+		var trial: Dictionary[String, Array] = {}
+		TerrainPlacing.stand_tall(trial, site, kind, place, tall, yaw)
+		site.keep_outs.apply(trial, site.light)
+		if not (trial.get(kind, []) as Array).is_empty():
+			return place
+	return Vector3.INF
 
 static func closed_sides(catalogue: MapCatalogue, id: String, knowledge: WayKnowledge) -> Array[int]:
 	var sides: Array[int] = []

@@ -25,7 +25,7 @@ static func of(facts: DressingSite, groups: Dictionary[String, Array], colour_se
 	if dialled:
 		extras = plan.place_extras(groups, facts, ranked)
 	var own: Dictionary[String, Array] = groups.duplicate()
-	facts.keep_outs.apply(own, facts.light)
+	facts.keep_outs.apply_keeping(own, facts.light)
 	facts.keep_outs.apply(extras, facts.light)
 	var tone_rng := RandomNumberGenerator.new()
 	tone_rng.seed = (facts.key + ":rock-tone").hash()
