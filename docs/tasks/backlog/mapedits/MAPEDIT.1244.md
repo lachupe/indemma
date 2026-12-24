@@ -108,3 +108,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: at 17235 the southern round house has a tall square plank door standing proud in front of its round doorway, larger than the opening (17235-side-south, 17235-close).
+
+## Note 2026-12-24
+
+Re-fix on mapedit/refix-d-1224 @ 391b3f11f5: bake/edges/way_sides.py gives the legend home's way to its model house (edge.home.house), so WayObject hangs no plank leaf on the street face at 17235; the same rule reaches Maggot's Farm 3144 west (check it too). Unchecked: tests (one added), bake, pictures.
