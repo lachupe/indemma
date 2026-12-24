@@ -95,3 +95,7 @@ All 19 trees have middle and far levels on feat/321-plants-next-bake-1223 @ cb16
 ## Note 2026-12-24
 
 From House kit (12-24): eight installed broadleaf trees compared in the game's light (elm, broad oak, beech, ancient giant, Mirkwood oak, common oak, light broadleaf, orchard apple): all show big flat leaf plates or balls; regions.json draws trees at saturation about 0.2, which turns the elm grey-olive; the mallorn near a platform has the same plates. Suggestion: one fine-leaved crown for the whole game. Pictures on arch: storage/topics/feat-633/review-43/claude-1221/vale-pics/sample2-trees-a.png, sample2-trees-b.png, sample2-road-out.png.
+
+## Question for the user
+
+How the trees look in general (smooth, blobby crowns): what is wrong with them as you see them now? Check rooms 8778 (Old Forest Road, dense wood), 115169 (Web of Tendrils) and 21514 (Golden Forest). Try one fine-leaved crown on a single tree first and compare it in the game (recommended), or keep today's trees.

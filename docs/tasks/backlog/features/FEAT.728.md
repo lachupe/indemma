@@ -117,3 +117,7 @@ The user saw a laptop picture of a near tree with huge leaves and asked: "Plausi
 - check: far_levels_smoke
 - source: storage/topics/vegetation-1221/review-merge-trees.md
 - recorded_by: 75206043-e4f5-53a8-be5c-65f53e58dfd9
+
+## Question for the user
+
+Trees on the Laptop setting: keep their new shapes? Check rooms 3162 (Woody End Forest), 8830 (Old Forest Road) and 117274 (Tangled Bushes) with Graphics set to Laptop, after fix/1500-bush-switch-1222 has landed (it was not on main on 2026-12-24); before that the game still shows the old simple trees. Keep them (recommended), or go back to the old ones and say what is wrong.
