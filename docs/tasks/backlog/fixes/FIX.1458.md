@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "every caller names the family by the room and its sky"}
+topic_plan: "self"
+fast_check: "test_room_materials"
+deep_check: "landing gate"
 ---
 
 # FIX.1458 — Four callers still ask the default masonry family without the room's sky (finish_of_room, wall_depths, frames.py, legend_house)
