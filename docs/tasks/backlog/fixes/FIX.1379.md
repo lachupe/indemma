@@ -104,3 +104,7 @@ The 'Verification 2026-12-22: failed' above is void. It came only from an unchan
 - remaining: The user's yes to a picture at 101448
 - source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md; restored 2026-12-23, wiped by the void print check (FIX.1571)
 - recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
+
+## Answer 2026-12-24
+
+Shown room 101448 on that day's main (<storage>/verify-queue/plan-1224/FIX.1379/101448-player.png) with "A (recommended): not good enough yet, so send it back to be made brighter and reach further. B: it is good enough, close the ticket.", the user answered: "a". Cause (read, with the light formula): fa170ac50a made the falloff steeper (0.55 to 0.66) and its "half at three body lengths" left out the slant from the lantern 2 units up; the floor there got 17% of the floor under the figure. Change: fix/1379-lantern-1224 @ b252bf33cf02: LANTERN 1.1 to 1.8; falloff 0.66 to 0.31, from LANTERN_POOL_SHARE = 0.25. Unrun: every Godot test (lighting_smoke edited), gate, review, the picture. Not landed. Next: gate, independent review, land, then a new picture of 101448 for the user.
