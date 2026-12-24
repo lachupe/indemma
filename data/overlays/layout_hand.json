@@ -11901,6 +11901,12 @@
 			"portals": {"mume:8517471 south": {"own": true}},
 			"rooms": ["mm:1649", "mm:1704", "mm:17870"]
 		},
+		"space:a-large-foyer-3": {
+			"evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): a timber barn under thatch, its long axis running east from its door. Undo: drop this line (the user's words of MAPEDIT.229 and MAPEDIT.1273 (mapedit refix batch, 2026-12-24)) (tools/place_by_hand.py, mapedit-20261224-refix-e)",
+			"model": "res://assets/props/meshy-houses/Barn.glb",
+			"origin": "hand",
+			"portals": {"front": {"at": [344.5, -157.0], "evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): 8 units across, 14 deep, gable and doors to 14881. Undo: drop this line", "size": [0.875, 0.5]}}
+		},
 		"space:a-large-hall": {
 			"evidence": "FEAT.92 hand fix: its rooms are space:end-of-a-corridor-halls, one instance (the user, 2026-10-23) (tools/place_by_hand.py, feat92-hand-round)",
 			"origin": "hand",
@@ -21242,13 +21248,14 @@
 		},
 		"space:way-station-of-tower-hills": {
 			"display": "instance",
-			"evidence": "MAPEDIT.228 (the user, 2026-10-31, of Way Station of Tower Hills 113722: \"make this 3 indoor tower rooms an instance, house type\") + MAPEDIT.229 (the user, 2026-10-31, \"place like L shaped house in the norther west corner of the room? wide one west side and north sides are entrances, house takes W NW and N sides of the room. Wide in west and north side, but not taking too much of the room\"): the three indoor rooms (the stable 113720, the storage room 113721 and the main room 113722) are one instance, house family, entered from the Wagon Trail by Wagon Trail by a Way Station 113719's north and west ways, a house taking its west, north-west and north sides (the L shape is FEAT.172's model; the footprint here is the trail's whole cell). Replaces the miniature. Undo: drop this line (tools/place_by_hand/hand_20261031_tower_hills.json) (the user, 2026-10-31 (the Tower Hills playtest, MAPEDIT.228-231)) (tools/place_by_hand.py, hand-20261031-tower-hills)",
+			"evidence": "MAPEDIT.228 (the user, 2026-10-31, of Way Station of Tower Hills 113722: \"make this 3 indoor tower rooms an instance, house type\") + MAPEDIT.229 (the user, 2026-10-31, \"place like L shaped house in the norther west corner of the room? wide one west side and north sides are entrances, house takes W NW and N sides of the room. Wide in west and north side, but not taking too much of the room\"): the three indoor rooms (the stable 113720, the storage room 113721 and the main room 113722) are one instance, house family, entered from the Wagon Trail by Wagon Trail by a Way Station 113719's north and west ways, a house taking its west, north-west and north sides (the L shape is FEAT.172's model; the footprint here is the trail's whole cell). Replaces the miniature. Undo: drop this line (tools/place_by_hand/hand_20261031_tower_hills.json) (the user, 2026-10-31 (the Tower Hills playtest, MAPEDIT.228-231)) (tools/place_by_hand.py, hand-20261031-tower-hills); MAPEDIT.229 (the user, 2026-10-31): an L of two long houses round the north-west corner of 113719. Undo: drop this line (the user's words of MAPEDIT.229 and MAPEDIT.1273 (mapedit refix batch, 2026-12-24)) (tools/place_by_hand.py, mapedit-20261224-refix-e)",
 			"family": "house",
 			"front": "mume:15022359 north",
 			"icon": "house",
+			"model": "res://assets/props/meshy-houses/Farmhouse.glb",
 			"name": "Way Station of Tower Hills",
 			"origin": "hand",
-			"portals": {"mume:15022359 north": {"at": [83.0, -66.0], "evidence": "MAPEDIT.228 (the user, 2026-10-31, of Way Station of Tower Hills 113722: \"make this 3 indoor tower rooms an instance, house type\") + MAPEDIT.229 (the user, 2026-10-31, \"place like L shaped house in the norther west corner of the room? wide one west side and north sides are entrances, house takes W NW and N sides of the room. Wide in west and north side, but not taking too much of the room\"): the L-shaped house (its model FEAT.172) stands in the north-west corner of the Wagon Trail 113719's cell, its north arm over the way north into the main room 113722. Undo: drop this line (tools/place_by_hand/hand_20261031_tower_hills.json)", "size": [1.0, 1.0], "stands": "room"}, "mume:15022359 west": {"evidence": "MAPEDIT.228 (the user, 2026-10-31, of Way Station of Tower Hills 113722: \"make this 3 indoor tower rooms an instance, house type\") + MAPEDIT.229 (the user, 2026-10-31, \"place like L shaped house in the norther west corner of the room? wide one west side and north sides are entrances, house takes W NW and N sides of the room. Wide in west and north side, but not taking too much of the room\"): the stable's double doors (113720 east) open on the house's west arm, the same house, no second model. Undo: drop this line (tools/place_by_hand/hand_20261031_tower_hills.json)", "look": "none"}},
+			"portals": {"mume:15022359 north": {"at": [82.75, -65.5], "evidence": "MAPEDIT.229 (the user, 2026-10-31: \"L shaped house in the norther west corner of the room\", \"house takes W NW and N sides of the room\", \"not taking too much of the room\"): the north wing, a long house beyond the north line, held against its west end, its door the north way. Undo: drop this line", "size": [0.6875, 0.3563]}, "mume:15022359 west": {"at": [82.5, -65.75], "evidence": "MAPEDIT.229 (the user, 2026-10-31: \"wide one west side and north sides are entrances\"): the west wing, a long house beyond the west line, held against its north end, its door the west way; replaces the line that stood nothing on this way. Undo: drop this line", "icon": "house", "model": "res://assets/props/meshy-urgent/Village_House_Thatched_Long.glb", "sized": 11.0}},
 			"rooms": ["mume:3996611", "mume:13206422", "mume:2755589"]
 		},
 		"space:weapon-shop-and-metalworker-s-forge": {

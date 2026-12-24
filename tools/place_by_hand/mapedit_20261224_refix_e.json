@@ -1,0 +1,36 @@
+{
+ "name": "mapedit-20261224-refix-e",
+ "who": "the user's words of MAPEDIT.229 and MAPEDIT.1273 (mapedit refix batch, 2026-12-24)",
+ "spaces": {
+  "space:way-station-of-tower-hills": {
+   "front": "map:113719 north",
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb",
+   "portals": {
+    "map:113719 north": {
+     "at": [82.75, -65.5],
+     "size": [0.6875, 0.3563],
+     "evidence": "MAPEDIT.229 (the user, 2026-10-31: \"L shaped house in the norther west corner of the room\", \"house takes W NW and N sides of the room\", \"not taking too much of the room\"): the north wing, a long house beyond the north line, held against its west end, its door the north way. Undo: drop this line"
+    },
+    "map:113719 west": {
+     "icon": "house",
+     "model": "res://assets/props/meshy-urgent/Village_House_Thatched_Long.glb",
+     "sized": 11.0,
+     "at": [82.5, -65.75],
+     "evidence": "MAPEDIT.229 (the user, 2026-10-31: \"wide one west side and north sides are entrances\"): the west wing, a long house beyond the west line, held against its north end, its door the west way; replaces the line that stood nothing on this way. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.229 (the user, 2026-10-31): an L of two long houses round the north-west corner of 113719. Undo: drop this line"
+  },
+  "space:a-large-foyer-3": {
+   "model": "res://assets/props/meshy-houses/Barn.glb",
+   "portals": {
+    "front": {
+     "at": [344.5, -157.0],
+     "size": [0.875, 0.5],
+     "evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): 8 units across, 14 deep, gable and doors to 14881. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): a timber barn under thatch, its long axis running east from its door. Undo: drop this line"
+  }
+ }
+}
