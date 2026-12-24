@@ -12,17 +12,19 @@ verification: {}
 # FIX.1666 — Shared map code that only the retired prop editor called is still there
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: follow-up of FEAT.765 (the user, 2026-12-24: "Retire, remove all of its testa"); ADR 0544 leaves these parts for a later bake.
+Outcome: the shared code that only the prop editor called is gone; no room, prop or place changes.
+Constraints: these files are bake inputs, so the change goes in with a bake; the bake's own output stays the same.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The parts, by the review of FEAT.765: `MapOverlay.bake_entry`, `bake_rooms`, `carry_hand`, `edits_room`; the `_removed` mode of
+`OverlayIO.portable()`; `OverlaySchema.item_list`, `item_ordinal`, `EDITS_DIR`; `PropNames.kind_column`; the rule for
+`res://src/runtime/editor` in project.godot; in `MapOverlay.layers_page()` the words "and the user's overlay file is read over all of
+them" (then docs/current/overlay-layers.md again by tools/overlay_layers.gd). `NOTE_PREFIX` is still used and stays.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- None of these names is left in src, tools or tests, each checked for other callers first.
+- The baked world is the same before and after.
 
 ## Validation
 
