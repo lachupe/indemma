@@ -105,3 +105,7 @@ claude/feat-325-fact-owner @ a64abab5c2: the way-out arrow turns with the camera
 - remaining: none
 - source: <storage>/mapedit-batch/1223/reports/review-325-final.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Note 2026-12-24
+
+claude/feat-325-fact-owner @ a27e38081f: one arrow per exit (up/down and one-way names go on the drawn arrow; a way drawn over a wall adds no second marker); a crowded name is measured in place. 929: only Basement moves to a drawn arrow; Overgrown Farmlands is the north doorway, the stairs lead inside the house. 9 of 9 smokes and 6 pictures on the rented machine, looked at by the author. 111990 north and 18816 south not pictured.
