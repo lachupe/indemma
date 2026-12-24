@@ -4376,7 +4376,7 @@
   },
   {
    "id": "room.house_floor",
-   "sees": "whether a room under a hand's building model stands on the land levelled under the model, in the land's own surface (no built square plate, no turf apron), on the world's land or in a miniature, when it is on its ground (room.on_ground); while the body is inside, a roofed room under such a model lays its own floor inside its walls (HouseInside: the stated floor, earth in a hollow tree or a dugout, else paving) and the land is cut there; from outside nothing of it is drawn (FIX.1655)",
+   "sees": "whether a room under a hand's building model stands on the land levelled under the model, in the land's own surface (no built square plate, no turf apron), on the world's land or in a miniature, when it is on its ground (room.on_ground); while the body is inside, a roofed room under such a model lays its own floor inside its walls (HouseInside: the stated floor, earth in a hollow tree or a dugout, else paving) and the land is cut there where it stands no higher than a footing along the walls (NEAR), a stone footing closing the step up to it; where it stands higher it is left whole and comes in through the floor; from outside nothing of it is drawn (FIX.1655)",
    "stage": "shared rule",
    "owner": "src/shared/map/map_layout.gd:house_floor",
    "record": "",
