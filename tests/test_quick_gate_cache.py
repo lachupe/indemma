@@ -600,16 +600,24 @@ class Fine(Scratch):
 [pid 7] statx(AT_FDCWD, "/repo/src/a.gd", AT_STATX_SYNC_AS_STAT, STATX_ALL, {...}) = 0
 1 openat(AT_FDCWD, "/repo/assets/tree.glb.import", O_RDONLY) = 7
 1 openat(AT_FDCWD, "/repo/.godot/imported/tree.glb-0123.scn", O_RDONLY) = 8
-1 openat(AT_FDCWD, "/repo/.git/HEAD", O_RDONLY) = 8
 1 openat(AT_FDCWD, "relative/file.json", O_RDONLY <unfinished ...>
-1 openat(9, "inside/an/open/folder", O_RDONLY) = 3
+1 openat(9</repo/src>, "below.gd", O_RDONLY) = 3
 1 openat(AT_FDCWD, "/etc/passwd", O_RDONLY) = 3
 1 unlink("/repo/data/removed.json") = 0
 1 openat(AT_FDCWD, "/repo/data/../data/thing.json", O_RDONLY) = 3
 """
         self.assertEqual(pick_tests.touched(trace, root), [
             ("d", "data/folder"), ("e", "assets/pack"), ("f", "assets/tree.glb"), ("f", "assets/tree.glb.import"),
-            ("f", "data/thing.json"), ("f", "relative/file.json"), ("f", "src/a.gd"), ("f", "src/missing.gd")])
+            ("f", "data/thing.json"), ("f", "relative/file.json"), ("f", "src/a.gd"), ("f", "src/below.gd"),
+            ("f", "src/missing.gd")])
+
+    def test_a_trace_that_read_the_git_state_makes_no_list(self):
+        with self.assertRaisesRegex(ValueError, "it reads the git state: .git/HEAD"):
+            pick_tests.touched('1 openat(AT_FDCWD, "/repo/.git/HEAD", O_RDONLY) = 8\n', Path("/repo"))
+
+    def test_a_path_below_a_folder_the_trace_does_not_name_makes_no_list(self):
+        with self.assertRaisesRegex(ValueError, "a folder the trace does not name"):
+            pick_tests.touched('1 openat(9, "inside/an/open/folder", O_RDONLY) = 3\n', Path("/repo"))
 
 
 if __name__ == "__main__":
