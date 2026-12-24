@@ -267,10 +267,10 @@ func faces_out(map: MapCatalogue) -> Array:
 		OS.delay_msec(1)
 	var held: Dictionary = hold_pool()
 	OS.delay_msec(READ_MS)
-	while not fill._faces_begun and Time.get_ticks_msec() < deadline:
+	while not fill.faces_begun and Time.get_ticks_msec() < deadline:
 		fill.step(Time.get_ticks_usec() + SLICE_USEC)
-	check(fill._face_batch != null, "the faces task is out while the pool is held")
-	if fill._face_batch == null:
+	check(fill.face_batch != null, "the faces task is out while the pool is held")
+	if fill.face_batch == null:
 		release_pool(held)
 		end_test(1)
 	return [fill, held]
@@ -286,7 +286,7 @@ func the_faces_are_the_fresh_ones(fill: RoomFill, map: MapCatalogue, when: Strin
 	check(fill.faces_made > 0, "%s: faces are made" % when)
 	check_eq(fill.faces_made, count_of(fresh), "%s: as many faces as made with what is known now" % when)
 	for id: String in fresh:
-		check_eq(signature_of(fill._faces.get(id, {})), signature_of(fresh[id]), "%s: room %s has the faces made with what is known now" % [when, id])
+		check_eq(signature_of(fill.kept_faces.get(id, {})), signature_of(fresh[id]), "%s: room %s has the faces made with what is known now" % [when, id])
 
 func the_cliff_makes_faces(before: Dictionary, after: Dictionary) -> void:
 	var differing: Array[String] = []
@@ -305,10 +305,10 @@ func a_find_while_the_faces_task_is_out_makes_the_faces_again() -> void:
 	var began: int = Time.get_ticks_msec()
 	find_on_the_cliff(map)
 	check(Time.get_ticks_msec() - began < STEP_MOST_MS, "a secret found does not wait for the faces task")
-	check(fill._face_batch == null and not fill._faces_begun, "a secret found drops the faces task")
+	check(fill.face_batch == null and not fill.faces_begun, "a secret found drops the faces task")
 	release_pool(held)
 	faces_done(fill)
-	check(fill._face_batch == null and fill._faces_begun, "the faces are made again after the find")
+	check(fill.face_batch == null and fill.faces_begun, "the faces are made again after the find")
 	the_faces_are_the_fresh_ones(fill, map, "a find with the task out")
 	the_cliff_makes_faces(before, faces_now(map))
 
@@ -319,20 +319,20 @@ func a_find_after_the_faces_are_made_leaves_no_stale_face() -> void:
 	var fill: RoomFill = out[0]
 	release_pool(out[1])
 	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
-	while fill._face_batch != null and not FanOut.finished(fill._face_batch.group) and Time.get_ticks_msec() < deadline:
+	while fill.face_batch != null and not FanOut.finished(fill.face_batch.group) and Time.get_ticks_msec() < deadline:
 		OS.delay_msec(1)
-	var taken: Array = fill._face_batch.made.duplicate() if fill._face_batch != null else []
+	var taken: Array = fill.face_batch.made.duplicate() if fill.face_batch != null else []
 	var old: Dictionary = {}
 	for made: Dictionary in taken:
 		for rows: FaceRows in made.values():
 			old[rows.get_instance_id()] = true
 	check(not old.is_empty(), "the faces are made and not yet taken: %d" % old.size())
 	find_on_the_cliff(map)
-	check(fill._face_batch == null and not fill._faces_begun, "a secret found drops the faces already made and not taken")
+	check(fill.face_batch == null and not fill.faces_begun, "a secret found drops the faces already made and not taken")
 	faces_done(fill)
 	var stale: int = 0
-	for id: String in fill._faces:
-		for rows: FaceRows in (fill._faces[id] as Dictionary).values():
+	for id: String in fill.kept_faces:
+		for rows: FaceRows in (fill.kept_faces[id] as Dictionary).values():
 			stale += 1 if old.has(rows.get_instance_id()) else 0
 	check_eq(stale, 0, "no face made before the find is kept")
 	the_faces_are_the_fresh_ones(fill, map, "a find after the faces are made")
@@ -346,7 +346,7 @@ func closing_while_the_faces_task_is_out_waits_for_it() -> void:
 		OS.delay_msec(100)
 		release_pool(held))
 	fill.end_batches()
-	check(fill._face_batch == null and fill._dropped.is_empty(), "closing keeps no faces task")
+	check(fill.face_batch == null and fill.dropped_groups.is_empty(), "closing keeps no faces task")
 	releaser.wait_to_finish()
 	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
 	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
