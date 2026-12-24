@@ -130,3 +130,8 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Spec ready 2026-12-21
 
 Spec tools/place_by_hand/mapedit_20261221_swirling_pool.json on mapedit/1221-swirling-pool@6733f9f19c, not applied yet: Swirling Pool 119150 one cell west, (380,-131) to (379,-131), storey -4 unchanged, against Dark Stream 118959. No other room moves; the way up to Noisy Grotto 119151 is then no longer stacked. Needs apply --force (the older abr-troll-caverns spec holds the line). Checked offline: tests.test_specs_apply, no footprint overlap, no newly separated exit. Owed: apply with the layout guard, place_by_hand check, the drawn way up. Undo: drop the spec's line and re-apply cavern-abr-troll.json. Visual acceptance: pending.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): retake: all five pictures are nearly black (mean brightness 5-11 of 255), so the dim underground chamber, its room placement and its relation to the west neighbour cannot be judged; the view is too dark to see the room.
+Missing view: room 119150, west side and west neighbour, eye height from inside toward west, brightly lit

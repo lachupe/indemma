@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1342"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,9 +10,6 @@ request_id: "79fcc15fe831818972d9b2548692f6ed"
 requested_at: "2026-12-01T21:59:00Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
-landed_work: "65489570f3c4"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1342 — a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?
@@ -134,3 +131,19 @@ Outcome / batch / undo / visual acceptance: pending.
 ### Remaining task
 
 Confirm in a fresh capture from 111518 looking north that the land drops far below the slab edge (the "charred valley far below"); if the edge stands on flat land, file a land-height edit under FEAT.227 style cliff rules.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: room 111518 does not read as a rock slab jutting north over a charred valley far below. 111518-side-north (looking north at eye height) shows a level sandy path between grassy mounds running on into trees, with no edge or drop; 111518-player, 111518-play-north and 111518-close show the room as a sandy hollow among mounds and boulders; no charred valley is below its north side in any picture
+
+Look at: room 111518, from its north edge at eye height looking north and down, showing the drop to the valley
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b11/MAPEDIT.1342/111518-player.png
+- <storage>/verify-queue/deepseek-1224/b11/MAPEDIT.1342/111518-play-north.png
+- <storage>/verify-queue/deepseek-1224/b11/MAPEDIT.1342/111518-side-north.png
+- <storage>/verify-queue/deepseek-1224/b11/MAPEDIT.1342/111518-up.png
+- <storage>/verify-queue/deepseek-1224/b11/MAPEDIT.1342/111518-overview.png
+- <storage>/verify-queue/deepseek-1224/b11/MAPEDIT.1342/111518-close.png

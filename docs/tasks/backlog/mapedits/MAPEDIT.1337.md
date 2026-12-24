@@ -128,3 +128,8 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-12-21: ready, not applied
 
 SPEC READY (branch mapedit/1221-crack-valley). tools/place_by_hand/mapedit_20261221_crack_valley.json moves Mountain Stream 8553 from (455,-45) to (455,-44.5), size 1 x 1; east 8552 and west 8554 still meet it. Undo: drop the spec's line and apply hand_20261128_crack_valley.json again. Unproved: real apply and check, bake. Visual acceptance: pending.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this without the room grid: a half-cell move north is not visible in any picture; 8553-player, 8553-close and 8553-overview show the pool and its north shore but no cell lines, and there is no before picture to compare
+Missing view: room 8553 top-down with the room grid shown (as in the map editor), the north side: the room straddling its old cell and the cell north of it, half in each

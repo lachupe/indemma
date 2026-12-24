@@ -11,8 +11,9 @@ requested_at: "2026-12-01T21:41:44Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "324ce352a4e7ae7bdd3bdbc1f09b241ed789b366ba6b9228ebc3d5f64f22caff", "cameras": ["12216|3968:23.99:2151.1:0:45.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-player.png", "<keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-play-south.png", "<keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-side-south.png", "<keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-down.png", "<keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the round palisade village is smaller and stands south of the player in room 12216, and the player at the room's middle stands clear of it on open heath (12216-down, 12216-close and 12216-play-south have south at the top; 12216-player, camera as in the request, has north up and the ring at the bottom, about a quarter of the frame wide where the request's ring was about a third)"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1339 — leaving the village from the south leaves you visually still standing in the village. I guess the vi
@@ -127,3 +128,13 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Partly covered by FIX.795: arriving inside the village model; this ticket is the village icon's size. The request was REQ of the root-cause folder 2026-12-02.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-play-south.png
+- <keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-side-south.png
+- <keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-down.png
+- <keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1339/2026-12-24-12216-close.png

@@ -11,8 +11,9 @@ requested_at: "2026-12-02T22:02:52Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "434835b80879e11a2364fa658b574e4ba2bc665bf72f07f5caf5a6a7f53fb048", "cameras": ["8437|6974.85:79.16:285.91:2.4:59.2"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-player.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-play-west.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the cave entrance is now an arched opening in the big grey north cliff wall of room 8437, and the rock pile that stood in the room's middle in the request picture is gone (8437-player, 8437-play-north, 8437-side-north, 8437-close, 8437-overview)."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1349 — move the entrance into the room to the north. Room to the north must be part of the much bigger clif
@@ -130,3 +131,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Spec ready 2026-12-21 (mapedit/1221-animal-pen)
 
 SPEC READY, not applied; two parts, both needed. (1) Spec tools/place_by_hand/mapedit_20261221_animal_pen.json: Trail at a Cave 8437 whole cell (462,-51), was the south half; the mouth then goes into the free cell (462,-50) instead of standing on the trail (baked: unlaid 'a walk across', drawn as a small rock). Needs --force (line of noc-shift-mapedit36). (2) Three land_hand.json summits, data only: LH.68 at 462,-49.2 height 66 radius 1.4 steep 270/1.2; LH.69 at 463.2,-49.0 height 76 radius 1.6 steep 270/1.35; LH.70 at 461.1,-49.3 height 56 radius 0.95: the wall, joined to the mountain north-east. Undo: drop the 8437 line, delete the three summits, bake. To prove by a bake: mouth_seats.json seats 8437:north (not unlaid) and the wall stands. Visual acceptance: pending.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-play-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-play-west.png
+- <keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-side-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-side-west.png
+- <keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-close.png
