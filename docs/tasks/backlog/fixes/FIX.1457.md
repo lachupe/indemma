@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: One rule picks the ground room of a space with several portals, and both readers ask it.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Both readers give the same ground room for every space with several portals.
+- The spaces whose ground room changes are listed with the choice and its reason.
+- land_lay's footprint height (note of 2026-12-22) is settled or named as its own fault.
 
 ## Validation
 

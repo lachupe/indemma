@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: Every bake reader of a room's floor or state takes it through one resolver in the overlay layer order, so a hand value always counts.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Room 5765 (MAPEDIT.1188), marked abandoned by hand, gets the cover of an abandoned room.
+- A rule test per reader and layer: a value in the highest layer wins.
+- The layer files each reader uses are in its cache key.
+- The rooms that change over the whole map are listed with the hand value that now counts.
 
 ## Validation
 
