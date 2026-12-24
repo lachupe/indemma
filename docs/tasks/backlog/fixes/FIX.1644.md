@@ -31,7 +31,7 @@ Outcome: Each automatic command gets its own reply.
 
 ## Validation
 
-A smoke of the reported case, then the stand-in play test.
+auto_gate_smoke (the_reads) and quiet_looks_smoke.
 
 ## Decisions and evidence
 
