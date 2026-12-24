@@ -10,38 +10,25 @@ verification: {}
 ---
 
 # FIX.1636 — A room finished at once plans its bridge deck on the main thread
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+FIX.1325 carves the ramp of room 5110's bridge on a worker (`src/runtime/rooms/deck_job.gd`). Where a room is finished at
+once, before its plans are done, the first carve of a shape still runs on the main thread: about 90-127 ms, once per shape and
+session. Paths named by its review, by reading, none seen in live jumps: `map_window.gd:116` (door dressed while the kept room
+behind it is planning), `:1312` (cached frame shown before its plan is laid), `:1705` (`create_room`), `resting_pool.gd:72`,
+`finish_all` at `room_ladder.gd:180` and `reach_preload.gd:389`. A bridge model not loaded ahead costs 10-20 ms in
+`deck_job.gd:39` and `:59`. These are general paths of RoomPlans, not the ramp's own.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A measured run through each named path that a player can reach shows no carve and no model load on the main thread.
+- Paths no player can reach are named in the record with the reason.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Focused check: bridge_arch_smoke and plan_job_smoke; a timed jump to 5110 with a cold cache.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Review: `storage/topics/bugfixing-1223/review-1325-c.md` items 3 and 4 (2026-12-24). Waits for FIX.1325 to land.
