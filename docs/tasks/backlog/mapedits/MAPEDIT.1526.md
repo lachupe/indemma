@@ -62,3 +62,7 @@ Visual acceptance: not inspected; it shows only after a bake.
 Branch / SHA: `feat/lorien-city-1224` @ 40dcaf480e.
 Not checked: the Godot probe of `place_by_hand.py check` (run through the Python layout instead), the bake, a walk along the strips.
 The white bridge in front of the city is not drawn by this edit, and the present model has its gate lane in its middle, 8 m east of the road's middle.
+
+## Note 2026-12-24
+
+Looked at by Mapedits 2026-12-24: nothing left to do here; the edit is on feat/lorien-city-1224 (40dcaf480e) and lands with FEAT.751: found refresh, bake, then a picture.
