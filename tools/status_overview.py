@@ -355,7 +355,7 @@ def ticket_work(board: dict, now) -> dict[str, dict]:
             state = "waiting to land"
         elif kind == "bake":
             state = "baking"
-        elif kind in ("tests", "screenshots"):
+        elif kind in ("gate", "tests", "screenshots"):
             state = "testing"
         else:
             continue

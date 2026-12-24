@@ -859,7 +859,11 @@ class Drawn(unittest.TestCase):
         for expected in ("Packages queued here · 1", "<b>Waiting</b> for the coordinator to take it", "memory low",
                          "1 of 2 slots, 3 waiting for one", "1 running, 0 waiting, 1 package queued, a package runs",
                          "Waiting to land · 1", "What runs here",
-                         "<b>slot 1</b> free", "<b>slot 2</b> screenshots · fix/c · Caves · capture.gd · 4 min · 6.8 GB",
+                         "<b>slot 1</b> free",
+                         '<span class="job-kind screenshots">Screenshots</span><b>slot 2</b> fix/c · Caves · capture.gd · 4 min · 6.8 GB',
+                         '<span class="job-kind landing">Landing</span><b>queued</b> q fix/c',
+                         '<span class="job-kind landing">Landing</span><b>running</b> p: baking',
+                         '<span class="job-kind landing">Landing</span><b>Waiting</b>',
                          "3 wait for a slot, the longest 11 min, and 1 of 2 are unoccupied"):
             self.assertIn(expected, text)
         board_text = text.split('<section id="machine-board"', 1)[1].split("</section>", 1)[0]

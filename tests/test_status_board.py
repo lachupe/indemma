@@ -274,9 +274,11 @@ class Records(unittest.TestCase):
 
 class Queue(unittest.TestCase):
     def test_the_kind_of_a_job_comes_from_its_command(self):
-        for command, kind in (("tools/land_package.sh s1", "landing"), ("tools/land.sh fix/a", "landing"), ("tools/quick_gate.sh", "tests"),
+        for command, kind in (("tools/land_package.sh s1", "landing"), ("tools/land.sh fix/a", "landing"), ("tools/quick_gate.sh", "gate"),
                               ("python3 -m unittest tests.x", "tests"), ("tools/verify_tickets.py capture", "screenshots"),
-                              ("tools/release.sh", "bake"), ("du -sh", "other")):
+                              ("tools/release.sh", "bake"), ("du -sh", "other"), ("storage/rented.sh gate claude/x --landing", "gate"),
+                              (r"bash -c cd\ /x\ \&\&\ rented.sh\ tests\ perf/next_bake\ shots_smoke", "tests"),
+                              ("storage/rented.sh shots claude/x ./run.sh --script tools/probe.gd", "screenshots")):
             self.assertEqual(status_board.kind_of(command), kind, command)
 
     def board(self, events: list[dict], jobs: list[dict]) -> dict:
@@ -337,7 +339,7 @@ class Queue(unittest.TestCase):
         first, second = found["in progress"]
         self.assertEqual((first["session"], first["track"], first["tickets"]), ("unknown", "unknown", []))
         self.assertEqual((second["session"], second["kind"], second["tickets"], second["track"], second["about"]),
-                         ("Caves", "tests", ["FIX.1"], "Stabilize", "a title"))
+                         ("Caves", "gate", ["FIX.1"], "Stabilize", "a title"))
         self.assertEqual(found["waiting"], [])
         self.assertEqual([(i["kind"], i["track"]) for i in found["job queue"]], [("landing", "bake track")])
 

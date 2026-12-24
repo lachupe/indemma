@@ -20,6 +20,7 @@ import status_landings
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
 import status_reconcile
+import status_run_records
 import status_runtime
 import task_index  # noqa: E402
 import ticket_ids  # noqa: E402
@@ -41,10 +42,6 @@ LANDED_SHOWN = 5
 TAKEN = ("planned", "handed over", "in a package")
 BACKLOG_SHOWN = 3
 TICKETS_SHOWN = 6
-JOB_KINDS = (("landing", ("land_package", "land.sh")),
-             ("bake", ("release.sh", "release_bake", "preview_bake", "props_bake", "bake.sh")),
-             ("screenshots", ("capture", "verify_tickets", "shot")),
-             ("tests", ("quick_gate", "run_all", "unittest", "pytest", "test")))
 LANDING_DAYS = 14
 LANDING_TOGETHER = 5400
 LANDING_CLOSE = 900
@@ -753,7 +750,7 @@ def stage_label(stage: str) -> str:
 
 
 def kind_of(command: str) -> str:
-    return next((kind for kind, words in JOB_KINDS if any(word in command for word in words)), "other")
+    return status_run_records.command_kind(command)
 
 
 def track_of(board: dict) -> dict[str, str]:

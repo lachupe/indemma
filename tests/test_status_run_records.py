@@ -214,7 +214,7 @@ class Card(unittest.TestCase):
     def rows(self, runs, folders=({"name": "", "limit": 2, "held": [0]},), **more):
         records = [{"id": "FIX.1", "title": "FIX.1 — a door", "status": "open", "priority": "P1"}]
         machine = {"machine": "one", "sessions": [{"id": "s1", "name": "Caves"}], "runs": runs, "slots": {"folders": list(folders)}, **more}
-        return [(row["head"], row["text"]) for row in status_machine.card({"events": [], "records": records}, machine)]
+        return [(row["head"], row.get("badge", ""), row["text"]) for row in status_machine.card({"events": [], "records": records}, machine)]
 
     def test_slots_then_bake_and_package_then_waiters(self):
         gate = {"kind": "gate", "branches": ["fix/FIX.1-door"], "session": "s1", "seconds": 600,
@@ -223,19 +223,19 @@ class Card(unittest.TestCase):
         waiting = {"kind": "gate", "branches": ["fix/x"], "seconds": 60, "slots": [], "for": "a gate token, 2 ahead", "wait_seconds": 60}
         older = {"kind": "", "slots": [], "for": "a slot", "wait_seconds": 120}
         self.assertEqual(self.rows([gate, package, waiting, older, older], package="package nb1 runs (pid 3): packages first"), [
-            ("slot 1", "gate · fix/FIX.1-door · FIX.1 · Caves · door_smoke.gd · 3 min · 2.1 GB"),
-            ("slot 2", "free"),
-            ("running", "package nb1 · a, b and 1 more · 1 h · now: bake, 12 min"),
-            ("waiting", "gate · fix/x · for a gate token, 2 ahead · 1 min"),
-            ("waiting", "2 started by an older script, no record · for a slot · longest 2 min")])
+            ("slot 1", "Gate", "fix/FIX.1-door · FIX.1 · Caves · door_smoke.gd · 3 min · 2.1 GB"),
+            ("slot 2", "", "free"),
+            ("running", "Landing", "nb1 · a, b and 1 more · 1 h · now: bake, 12 min"),
+            ("waiting", "Gate", "fix/x · for a gate token, 2 ahead · 1 min"),
+            ("waiting", "Other", "2 started by an older script, no record · for a slot · longest 2 min")])
 
     def test_a_held_slot_nothing_tells_of_is_not_free(self):
         rows = self.rows([{"kind": "", "slots": [{"folder": "", "slot": 0, "what": ""}]}])
-        self.assertEqual(rows, [("slot 1", "started by an older script, no record"), ("slot 2", "free")])
+        self.assertEqual(rows, [("slot 1", "Other", "started by an older script, no record"), ("slot 2", "", "free")])
 
     def test_every_slot_folder_is_shown(self):
         rows = self.rows([], [{"name": "", "limit": 1, "held": []}, {"name": "slots-tests", "limit": 2, "held": []}])
-        self.assertEqual([head for head, _ in rows], ["slot 1", "slots-tests slot 1", "slots-tests slot 2"])
+        self.assertEqual([head for head, _, _ in rows], ["slot 1", "slots-tests slot 1", "slots-tests slot 2"])
 
     def test_a_snapshot_without_the_list_says_so(self):
         rows = status_machine.card({"events": [], "records": []}, {"machine": "old", "godots": [{}]})
@@ -245,13 +245,23 @@ class Card(unittest.TestCase):
         machine = {"runs": [], "slots": {"folders": [{"name": "", "limit": 1, "held": []}]}}
         self.assertEqual(status_machine.lines({"events": [], "records": []}, machine), ["    0 of 1 slots taken", "      slot 1  free"])
 
-    def test_godots_outside_the_slots_are_one_line_from_the_process_list(self):
+    def test_a_recorded_job_takes_its_badge_from_its_command_and_an_unknown_one_shows_it(self):
+        jobs = [{"kind": "job", "name": name, "command": command, "seconds": 60, "slots": []} for name, command in
+                (("g1", "rented.sh gate claude/x"), ("s1", "shots_queue.sh rock"), ("p1", "python3 packs.py"))]
+        self.assertEqual([row[1:] for row in self.rows(jobs) if row[0] == "no slot"],
+                         [("Gate", "g1 · 1 min"), ("Screenshots", "s1 · 1 min"), ("Other", "p1 · python3 packs.py · 1 min")])
+
+    def test_every_recorded_kind_has_a_plain_badge(self):
+        kinds = ("package", "bake", "trial bake", "preview", "gate", "tests", "screenshots", "import", "tool")
+        self.assertNotIn("Other", [status_run_records.label(kind) for kind in kinds])
+
+    def test_godots_outside_the_slots_are_one_line_per_kind_from_the_process_list(self):
         rows = self.rows([{"kind": "", "slots": []}], godots=[
             {"kind": "game", "minutes": 5, "gb": 4.2, "in_slot": False},
             {"kind": "tests", "minutes": 2, "gb": 2.0, "in_slot": True},
             {"kind": "tests", "minutes": 1, "gb": 1.3, "in_slot": False}])
-        line = next(text for head, text in rows if head == "outside the slots")
-        self.assertEqual(line, "2 Godots, 5.5 GB")
+        lines = [(badge, text) for head, badge, text in rows if head == "outside the slots"]
+        self.assertEqual(lines, [("Game", "1 Godot, 4.2 GB"), ("Test", "1 Godot, 1.3 GB")])
 
     def test_a_fault_in_the_list_is_one_line_naming_the_fault(self):
         rows = status_machine.card({"events": [], "records": []}, {"machine": "one", "runs_error": "records unreadable", "godots": []})

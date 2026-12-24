@@ -189,7 +189,7 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
   machine jobs waiting for the job queue separately. *Landed* shows the last five distinct commits,
   newest first. A package's `LANDED` event supplies its branches and excludes dropped branches. Entries show the
   session, tickets and track when recorded, and the kind from the command (`bake`: release and preview
-  or props bakes; `landing`: land_package, land.sh or a hand-over; `tests`: quick_gate, run_all, unittest; `screenshots`: capture,
+  or props bakes; `landing`: land_package, land.sh or a hand-over; `gate`: quick_gate, rented.sh gate; `tests`: run_all, unittest; `screenshots`: capture,
   verify_tickets; else `other`), its tickets (ids in the command or branch, `fix1037-...` read as FIX.1037, and the
   tickets the branch's events named), the first ticket's title from its record, and its track: the goal or topic row of
   docs/plan/goals.md that lists the ticket, else `bake track` when docs/plan/bake-track.md names it, else `none`.
@@ -515,6 +515,11 @@ queue), followed by the packages queued on that machine. The scripts write this 
 (`tools/status_run_records.py`, called by `tools/godot_slot.sh` and the runners);
 a killed run leaves it at the next snapshot. `tools/status.py board` prints the same rows. A slot held from a checkout
 older than the list says "started by an older script, no record".
+
+**Kind badges.** Every running or waiting job on a machine card or in a queue starts with one badge: *Landing*, *Bake*,
+*Trial bake*, *Preview*, *Gate*, *Test*, *Screenshots*, *Import*, *Tool*, *Game*, *Service* or *Other*. The kind is the run
+record's or the Godot process's. A recorded job (`tools/job.sh`) has no kind of its own: its record carries its command, which
+decides (`COMMAND_KINDS` in `tools/status_run_records.py`, also used for the queue's jobs). *Other* shows the command.
 
 **Landings** shows the two landing queues side by side, with the bake queue split into *Next bake* and *Waiting*, then
 the machine cards and the landed list. On a phone screen the queues stack. It reads local jobs and Godot locks on live

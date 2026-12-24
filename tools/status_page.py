@@ -28,6 +28,7 @@ import status_worker_ui
 import status_reports
 import status_workers
 import status_topic
+import status_run_records
 import status_runs
 import status_messages
 import status_play
@@ -292,6 +293,10 @@ summary { overflow-wrap: anywhere; }
 .meter.warn .track2 i { background: var(--s0); }
 .meter.crit .track2 i { background: var(--warn); }
 .run-free { opacity: .6; }
+.job-kind { display: inline-block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border-radius: 4px;
+  padding: 0 .35rem; margin-right: .35rem; color: #fff; background: var(--muted); }
+.job-kind.landing { background: var(--s1); } .job-kind.bake, .job-kind.trial-bake, .job-kind.preview { background: var(--s0); }
+.job-kind.screenshots { background: var(--s2); } .job-kind.test { background: var(--s3); } .job-kind.gate { background: var(--s4); }
 .busy-line { font-size: .82rem; border-top: 1px solid var(--line); padding: .16rem 0; overflow-wrap: anywhere; }
 .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .25rem; background: var(--idle); }
 .dot.busy { background: var(--done); }
@@ -873,6 +878,19 @@ def duration(seconds):
     return f"{hours}h {minutes:02d}m"
 
 
+def job_badge(label: str) -> str:
+    return f'<span class="job-kind {e(label.lower().replace(" ", "-"))}">{e(label)}</span>' if label else ""
+
+
+def job_line(label: str, head: str, text: str, state: str = "") -> str:
+    return f'<div class="busy-line{f" run-{state}" if state else ""}">{job_badge(label)}<b>{e(head)}</b> {text}</div>'
+
+
+def service_row(job: dict) -> str:
+    said = f'{e(job["description"])} · {e(job["name"])} · up {duration(job["minutes"] * 60)}'
+    return job_line(status_run_records.label("service"), "Background", said)
+
+
 def slot_view(machine):
     slots = machine.get("slots") or {}
     out = []
@@ -899,8 +917,7 @@ def resources(board, now):
         _, background = status_board.job_groups(machine.get("jobs", []))
         if background:
             out.append(f'<details><summary>Background services ({len(background)})</summary>')
-            for job in background:
-                out.append(f'<p>{e(job["description"])} · {e(job["name"])} · up {duration(job["minutes"]*60)}</p>')
+            out += [service_row(job) for job in background]
             out.append("</details>")
     return "".join(out) + "</section>"
 
@@ -926,14 +943,14 @@ def machine_board(board: dict, now: datetime.datetime) -> str:
         out.append(health(one, now))
         summary = status_machine.summary(one)
         out.append(f'<h4>What runs here{" · " + e(summary) if summary else ""}</h4>')
-        out += [f'<div class="busy-line run-{row["state"]}"><b>{e(row["head"])}</b> {linked(row["text"])}</div>' for row in status_machine.card(board, one)]
+        out += [job_line(row.get("badge", ""), row["head"], linked(row["text"]), row["state"]) for row in status_machine.card(board, one)]
         queued = one.get("queue", [])
         if queued:
             out.append(f'<h4>Packages queued here · {len(queued)}</h4>'
-                       + "".join(f'<div class="busy-line run-waiting"><b>queued</b> {linked(line)}</div>' for line in queued))
+                       + "".join(job_line(status_run_records.label("package"), "queued", linked(line), "waiting") for line in queued))
         out.append(slot_view(one))
         _, background = status_board.job_groups(one.get("jobs", []))
-        inside = [f'<div class="busy-line"><b>Background</b> {e(j["description"])} · {e(j["name"])} · up {duration(j["minutes"]*60)}</div>' for j in background]
+        inside = [service_row(job) for job in background]
         inside += [f'<div class="busy-line"><b>worktree</b> {e(w["name"])} <span class="dim">{e(w.get("branch", "?"))} · {w["dirty"]} changed file(s)</span></div>'
                    for w in one.get("worktrees", []) if w.get("dirty")]
         if inside:
@@ -1017,8 +1034,9 @@ def timing(one: dict, part: str) -> str:
 
 
 def work_row(board: dict, one: dict, part: str) -> str:
-    verb = one.get("activity") or one["kind"].capitalize()
-    head = f'<b>{e(verb)}</b>' + (f' {e(one["detail"])}' if one.get("detail") else "") + (f' · {e(one["moved"])}' if one.get("moved") else "")
+    label = status_run_records.label(one["kind"])
+    verb = one.get("activity") or label
+    head = job_badge(label) + f'<b>{e(verb)}</b>' + (f' {e(one["detail"])}' if one.get("detail") else "") + (f' · {e(one["moved"])}' if one.get("moved") else "")
     if one.get("landing"):
         head += (f' <span class="landing-kind {e(one["landing"]["kind"].replace(" ", "-"))}" title="{e(one["landing"].get("why", ""))}">'
                  f'{e(status_board.landing_mark(one["landing"]))}</span>')

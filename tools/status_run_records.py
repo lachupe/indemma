@@ -22,6 +22,15 @@ SESSION_KEYS = ("INDEMMA_SESSION_ID", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "CL
 LOOKS, LOOK_SECONDS = 4, 0.15
 DAY_SECONDS = 86400
 OWN_LINE = ("package", "bake", "trial bake")
+COMMAND_KINDS = (("landing", ("land_package", "land.sh")),
+                 ("gate", ("quick_gate", "rented.sh gate")),
+                 ("tests", ("rented.sh tests", "run_all")),
+                 ("bake", ("release.sh", "release_bake", "preview_bake", "props_bake", "bake.sh")),
+                 ("screenshots", ("capture", "verify_tickets", "shot")),
+                 ("tests", ("unittest", "pytest", "test")),
+                 ("import", ("--import",)))
+LABELS = {"landing": "Landing", "package": "Landing", "bake": "Bake", "trial bake": "Trial bake", "preview": "Preview", "gate": "Gate",
+          "tests": "Test", "screenshots": "Screenshots", "import": "Import", "tool": "Tool", "game": "Game", "service": "Service"}
 SCRIPT = re.compile(r"^[\w.@/-]+[.](?:gd|py|sh)$")
 
 
@@ -73,12 +82,28 @@ def processes() -> dict[str, tuple[str, str, int]]:
     return {name: found for name in os.listdir("/proc") if name.isdigit() and (found := stat(name))}
 
 
+def command_kind(command: str) -> str:
+    command = command.replace("\\", "")
+    return next((kind for kind, words in COMMAND_KINDS if any(word in command for word in words)), "other")
+
+
+def label(kind: str) -> str:
+    return LABELS.get(kind, "Other")
+
+
+def run_kind(run: dict) -> str:
+    kind = run.get("kind", "")
+    return command_kind(run.get("command") or run.get("name", "")) if kind == "job" else kind
+
+
 def kind_of(key: str) -> tuple[str, str]:
     name = key.rsplit("/", 1)[-1] if SCRIPT.match(key) else ""
     if key == "import":
         return "import", ""
     if "capture" in name or "shots" in name:
         return "screenshots", name
+    if "bake" in name and not key.startswith("tests/"):
+        return "bake", name
     return "tests" if key.startswith("tests/") else "tool", name
 
 
@@ -275,13 +300,14 @@ def unrecorded(folder: Path, taken: dict, table: dict) -> dict[int, tuple[str, f
     return found
 
 
-def title(run: dict) -> str:
+def title(run: dict, with_kind: bool = True) -> str:
     kind, branches = run.get("kind", ""), run.get("branches", [])
     if not kind:
         return "started by an older script, no record"
     more = f" and {len(branches) - 2} more" if len(branches) > 2 else ""
     where = ", ".join(branches[:2]) + more or run.get("tree", "")
-    return " · ".join(filter(None, [f"{kind} {run.get('name', '')}".strip(), where]))
+    said = f"{kind} {run.get('name', '')}".strip() if with_kind else run.get("name", "")
+    return " · ".join(filter(None, [said, where]))
 
 
 def merged(root: str, members: list[str], records: dict, now: float) -> dict:
@@ -293,8 +319,9 @@ def merged(root: str, members: list[str], records: dict, now: float) -> dict:
     session = next((records[one]["session"] for one in [root, *members] if records[one].get("session")), "")
     if session:
         run["session"] = session
-    if what := own.get("what"):
-        run["what"] = what
+    for key in ("what", "command"):
+        if own.get(key):
+            run[key] = own[key]
     parts = [records[one] for one in members if one != root and records[one].get("for") is None
              and records[one].get("kind", "job") != "job" and "slots" not in records[one]]
     if parts:
