@@ -106,3 +106,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1122/21921-play-south.png
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1122/21921-overview.png
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1122/21921-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked twice (reviewer and verification session) on main 8cbc59f499. Already right: the elven boathouse (Hythe_Boathouse_Elven) is drawn outside, on the water at the east way of 21446, through the layout_hand portal row plus ba06c0c142 and 3bdaba1660 (FIX.785/FIX.797). No picture here shows it. Still wrong: the inside of the Hythe 21921 (storey -1, frame space:hythe-on-the-celebrant) is the default timber hall: dark plank walls, plank floor, a black column, a bench and a table (21921-close). No commit ever changed its wall kit or props (git log --grep=MAPEDIT.1122 shows only the boathouse commits). Look at: the space's wall/floor kit and props for space:hythe-on-the-celebrant, which need an elven kit (white stone, pale wood, the moored boats the words name). Also add a 21446-looking-east picture of the boathouse.
