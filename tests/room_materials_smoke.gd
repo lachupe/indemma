@@ -114,7 +114,7 @@ func check_floor_noise() -> void:
 		var names: Array = made.shader.get_shader_uniform_list().map(func(each: Dictionary) -> String: return each["name"])
 		check(not "fbm_tile" in names and "floor_look" in names, "the ground %d reads the prepared pictures, no noise tile" % terrain_type)
 		for key: StringName in FloorSlots.arrays():
-			check(made.get_shader_parameter(key) == FloorSlots.arrays()[key], "ground %d binds %s" % [terrain_type, key])
+			check(FloorSlots.arrays()[key] != null and made.get_shader_parameter(key) == FloorSlots.arrays()[key], "ground %d binds %s" % [terrain_type, key])
 		check(params == {"terrain_type": terrain_type, "floor_kind": 7}, "the floor maker keeps the facts of ground %d" % terrain_type)
 
 func check_vocabulary() -> void:
