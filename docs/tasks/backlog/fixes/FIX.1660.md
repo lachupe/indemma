@@ -10,11 +10,12 @@ verification: {"scenario": "98679 south reads a stone wall, east and west hedges
 topic_plan: "self"
 fast_check: "a rule test of side_sentences"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1660-words-of-two-sides-1224"
 worktree: "mume3d-bf-1660"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1660", "branch": "fix/1660-words-of-two-sides-1224", "started": "2026-12-24T14:42:28Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1660"]
+review: {"reviewer": "fresh reviewer FIX.1660", "day": "2026-12-24", "sha": "d9f5a107d573", "verdict": "land", "check": ["test_coarse_bodies.py", "test_side_hand.py"], "source": "storage/topics/bugfixing-1223/review-1660.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1660 — A sentence about two sides without a comma gives each side the other's words: 98679 south gets a hedge where the words say a stone wall
@@ -57,3 +58,13 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-24 (FIX.1456)
 
 98679: "The way further south is blocked by a grey wall of fine set stones and to the east and west long rows of dense planted hazel bushes form impassable hedges." bake/coarse_plan/plan_world.py side_sentences() splits only at ; and at comma + and/but/while, and at while, so the whole sentence becomes the south's words and the east's and west's; bake/side_pieces/side_compose.py words_of() then gives the south hedge words next to the wall words. Proposed: also split at "and" before a direction ("and to the east"). First count how many rooms' sides change over the whole map, with their words; a list of two directions ("to the east and west") must not be split. Evidence: storage/topics/bugfixing-1223/b6-1456-findings.md.
+
+## Independent review 2026-12-24 · d9f5a107d573 · fresh reviewer FIX.1660
+
+- reviewer: fresh reviewer FIX.1660
+- day: 2026-12-24
+- sha: d9f5a107d573
+- verdict: land
+- check: test_coarse_bodies.py, test_side_hand.py
+- source: storage/topics/bugfixing-1223/review-1660.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
