@@ -6,9 +6,12 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 worker_size: "large"
 requests: ["MAPEDIT.1527"]
+verification: {"scenario": "two hillside rooms share one height along their line, land and fences follow it, and every other frame is byte for byte as before"}
+topic_plan: "self"
+fast_check: "tests/test_hillside.py"
+deep_check: "tests/town_hillside_smoke.gd; pictures after the bake"
 ---
 
 # FEAT.763 — Ground inside a town can slope as a hillside: Rivendell's vineyard lane rises above the great house
