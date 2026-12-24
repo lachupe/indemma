@@ -127,3 +127,8 @@ After the mapedit/east-temple-1210 bake, look from Withered Forest 5703 and On t
 ## Decision 2026-12-11 (mapedit-decide-1211)
 
 No question needed (2026-12-11): the user already answered today (Answer 2026-12-11 above): lower the hills north, north-east and east of the temple model, which are the hills it stands on; the temple sits in a valley now. Stays open with that direction.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows what the user's answer of 2026-12-11 names: the temple standing on its own hill with the land north, north-east and east of it lower. The views are high overheads from 5703 only, and 'twice lower' cannot be measured in them
+Missing view: eye height from Withered Forest 5703 looking south at the temple, and from On the Ridge of Hills 5718 looking west at the temple (also Edge of the Forest 5719 looking south-west)

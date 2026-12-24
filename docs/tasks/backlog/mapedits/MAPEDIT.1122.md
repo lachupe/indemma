@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1122"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,6 @@ request_id: "6dd11dce85a627f9a40adbf6583e20f5"
 requested_at: "2026-11-20T00:23:09Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1122 — this should be elven place
@@ -94,3 +92,17 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: room 21921 is still a plain human-style timber room with plank floor, brown wood-framed walls, a stone/metal column, a bench and a table; nothing elven is visible in any picture
+
+Look at: room 21921, the whole interior (21921-close, 21921-play-north, 21921-play-south)
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1122/21921-play-north.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1122/21921-play-south.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1122/21921-overview.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1122/21921-close.png

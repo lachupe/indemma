@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1159"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,6 @@ request_id: "d319c3c8cbf85d4a4156c9104a3825a1"
 requested_at: "2026-11-23T00:13:31Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-stage: "shots"
-stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this
@@ -105,3 +103,19 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the peak's own ground is still bare grey rock and gravel with only small bushes; forest appears only around the outer edges and in neighbouring rooms, not on room 112047, so the forested peak is not met
+
+Look at: room 112047, the peak's own ground from inside at eye height (112047-side-north, 112047-side-west, 112047-close)
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1159/112047-play-north.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1159/112047-play-west.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1159/112047-side-north.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1159/112047-side-west.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1159/112047-overview.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1159/112047-close.png

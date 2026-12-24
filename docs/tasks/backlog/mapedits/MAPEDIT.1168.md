@@ -9,9 +9,9 @@ owner: "unassigned"
 request_id: "879878b0dd139307f79a8d40b8f7d935"
 requested_at: "2026-11-25T22:07:57Z"
 landed: "83f9b6ab6dbc 2026-12-19"
-stage: "shots"
-branch: "models/bridges-1219@83f9b6ab6d"
-stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+visual_proof: {"landed": "83f9b6ab6dbc 2026-12-19", "scope": "2068ae3500156022c5d77bd9bca89aac1928e8aadb861a83df86e64d424a73b6", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-play-south.png", "<keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the bridge of room 21229 is now a modelled fallen oak trunk spanning the river from the north bank to the south bank. It has bark, moss, broken branch stubs and a splintered crown end (21229-close, 21229-play-north, 21229-play-south), which is the room's own words 'A Fallen Tree Bridges the River', in place of the old built log deck"}
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1168 — this bridge needs a better model
@@ -101,3 +101,11 @@ Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): not a layout change:
 ## Verification hand-off 2026-12-21
 
 Verification captures run as one detached job on the laptop (tools/job.sh verify-682-laptop3: verify_tickets.py capture --local, 61 views, one Godot run). The pictures land in the laptop's storage/ticket-shots/2026-12-21-*/. Next: verify_tickets.py judge on that folder, then apply. The model-generator session is archived; any verifier takes it.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-play-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-play-south.png
+- <keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-close.png

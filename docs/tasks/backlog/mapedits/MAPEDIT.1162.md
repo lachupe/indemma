@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1162"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,6 @@ request_id: "f999f62de9310dfe4872a2748c7ce7f7"
 requested_at: "2026-11-23T00:16:07Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-stage: "shots"
-stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1162 — dense and nearly impassable undergrown. I see none
@@ -105,3 +103,17 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: room 112121's ground is mostly open dirt/rock with only sparse low plants and one or two bushes; there is no dense undergrowth covering the room, only trees/bushes at the sides
+
+Look at: room 112121, the ground under the player at eye height (112121-close, 112121-play-south, 112121-play-north)
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1162/112121-play-north.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1162/112121-play-south.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1162/112121-overview.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1162/112121-close.png

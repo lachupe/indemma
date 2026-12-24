@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1152"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,6 @@ request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-stage: "shots"
-stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1152 — why is this a hill?
@@ -111,3 +109,17 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ### Remaining task
 
 Capture 17535 and its patch; if the patch stands as a hill, set the patch ground level to its parent land (frame ground) so a forest reads as a forest.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: room 17535 is still an elevated rocky, tree-covered hill/mound ringed by lower water channels with steep drops; the player still stands on raised ground above the water (17535-close, 17535-play-north, 17535-play-south)
+
+Look at: room 17535, the raised mound under the player and its drops to the water (17535-close and 17535-play-north)
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1152/17535-play-north.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1152/17535-play-south.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1152/17535-overview.png
+- <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1152/17535-close.png

@@ -10,8 +10,9 @@ request_id: "ced9f100e21d066f6c2f430808c33ce2"
 requested_at: "2026-11-20T00:53:42Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+visual_proof: {"landed": "0b5f16233bb8 2026-12-19", "scope": "23ce62e5b8838c4cf0cdc69842e217d48f0ac8c53c26197450fa274ab129a1de", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1130/2026-12-24-9581-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1130/2026-12-24-9581-play-south.png", "<keep>/finds/after-pictures/MAPEDIT.1130/2026-12-24-9581-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1130/2026-12-24-9581-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: two wooden medieval-style signboards on wooden posts stand in the field at room 9581 (9581-close), rectangular wooden-framed planks rather than modern rounded or squarish signs"}
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1130 — we had a ticket and started working on the actual midieval signs and billboards and posts. We shall 
@@ -109,3 +110,11 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1362 (Every sign in the game is a modern diamond board: use the installed medieval sign models), and this ticket waits for it.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1130/2026-12-24-9581-play-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1130/2026-12-24-9581-play-south.png
+- <keep>/finds/after-pictures/MAPEDIT.1130/2026-12-24-9581-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1130/2026-12-24-9581-close.png
