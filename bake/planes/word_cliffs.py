@@ -25,8 +25,9 @@ Laid (lay()):
     falling back toward the land at BACK a unit over BACK_REACH (no wall with a straight back); the height eases off past the side's
     ends (END) so the wall's ends slope away;
   - never over another room's stand area (the cone: CONE a unit off it, as the strips' and the massifs'), never over water or a
-    walk (kept as solved, eased over EASE points); a room standing beyond within the held depth that is not over the top (under the
-    foot) cancels the side (the layout puts something else there), unless the gap between the foot line and its stand area is FIN_GAP
+    walk (kept as solved, eased over EASE points). A walk or water beyond skips the side, except a hand's wall (a set_in, a hand
+    ledge, a hand face line of sides_hand.json): it stands, its walks kept, and a blade it would leave goes to its higher side;
+    a room standing beyond within the held depth that is not over the top (under the foot) cancels the side (the layout puts something else there), unless the gap between the foot line and its stand area is FIN_GAP
     or more: the wall is then a FIN (FEAT.91 package 9), rising at the side, held for the gap less FIN_KEEP, falling back toward the
     room beyond at ROCK_FALL a unit (bake/mountain/field.py's rock masses'), its top broken by the crags; and where every room beyond
     an up wall stands TURN_LEAST or more under its foot the wall is laid as the step down to them, a drop behind a cut (MAPEDIT.107,
@@ -395,13 +396,9 @@ def lay_on(st, h, share):
         held &= (o < near_end) & ~stand          # the room across's own walks are its land, not the wall's
     if fin_gap is not None:
         held &= o < fin_gap - FIN_KEEP           # a fin's held top, short of the room beyond (whose walks are its own)
-    # a portal's door opening is kept as solved but does not skip the side: the wall stands along the rest of it ("Doors beat side facts")
     walks = st.keep & ~st.door
-    # ... nor does a walk across a hand set_in's side, nor a hand ledge's face (heights_hand.json: the hand asks for the wall whatever runs
-    # beyond; its walks are kept as solved, eased). HS.42's face at 15248 west, turned into the drop to 15167 (MAPEDIT.107), was skipped
-    # for the Redhorn road's walks beyond (a share of 0.2), and the side stayed a walkable bank (the trial landing of 2026-10-26).
-    set_in = str(st.fact.get("basis", "")).startswith(("set_in", "ledge"))
-    if held.any() and float(walks[held].mean()) > WALK_SHARE and not set_in:
+    hand_wall = str(st.fact.get("basis", "")).startswith(("set_in", "ledge", "sides_hand"))
+    if held.any() and float(walks[held].mean()) > WALK_SHARE and not hand_wall:
         row["skipped"] = "a walk or water beyond"
         row["walk_share"] = round(float(walks[held].mean()), 2)
         return None, None, row
@@ -421,9 +418,7 @@ def lay_on(st, h, share):
     wgt = np.where((o >= 0.0) & (along >= -e_) & (along <= 1.0 + e_), wgt, 0.0)
     new = hd * (1.0 - wgt) + target * wgt
     blades = int((blade_mask(new) & ~blade_mask(hd)).sum())
-    if blades and set_in:
-        # a hand's wall stands: the strip it would leave goes down to its higher side instead (surface_blades.unblade(); 15248's west,
-        # HS.42's face turned into the drop to 15167, left one blade point and was skipped, the trial landing of 2026-10-26)
+    if blades and hand_wall:
         from bake.surface.surface_blades import unblade
         new = unblade(new, st.keep | stand, BLADE_DROP, BLADE_WIDTH).astype(new.dtype)
         blades = int((blade_mask(new) & ~blade_mask(hd)).sum())

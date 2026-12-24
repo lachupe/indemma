@@ -66,6 +66,16 @@ class Lay(unittest.TestCase):
         self.assertIsNone(new)
         self.assertIn("a walk or water beyond", row["skipped"])
 
+    def test_hand_face_line_stands_beside_a_walk(self):
+        st, ex, ny, h = side(dict(CLIFF, basis="sides_hand a-line"))
+        walk = np.abs(ex - 5.0) < 0.08
+        st.keep[walk] = True
+        new, bits, row = wc.lay(st, h)
+        self.assertNotIn("skipped", row)
+        self.assertGreater(row["cut_edges"], 0)
+        self.assertTrue(np.allclose(new[walk], 15.5))
+        self.assertEqual(int(np.count_nonzero(bits[walk])), 0)
+
     def test_walk_past_the_end_keeps_the_land_and_no_cut(self):
         st, ex, ny, h = side()
         walk = (np.abs(ex - 5.62) < 0.08)
