@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:mouse-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Mouse_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "mouse",
+    "rodent"
+   ],
+   "picture": "tripo/mouse-p1b/model-rendered.webp",
+   "shows": "grey-brown house mouse with big ears and long tail",
+   "source": "tripo/mouse-p1b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

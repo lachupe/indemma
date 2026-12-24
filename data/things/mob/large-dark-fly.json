@@ -63,10 +63,27 @@
  "family": "mob",
  "id": "mob:large-dark-fly",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Blow_Fly_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "fly",
+    "blow-fly",
+    "insect",
+    "mosquito"
+   ],
+   "picture": "tripo-studio/mobs-b-1119/blow-fly/blow-fly-render-front.png",
+   "shows": "dark blow-fly, wings out",
+   "source": "tripo-studio/mobs-b-1119/blow-fly",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "large dark fly"

@@ -123,9 +123,13 @@ func ground_samples() -> PackedFloat32Array:
 func ground_box(id: String) -> AABB:
 	var view: MapRoomView = app.window.view_of(id)
 	var ground := view.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D if view != null else null
-	if ground == null or ground.mesh == null:
-		return AABB()
-	return ground.global_transform * ground.mesh.get_aabb()
+	if ground != null and ground.mesh != null:
+		return ground.global_transform * ground.mesh.get_aabb()
+	if view != null and view.floor_undrawn and view.ground != null:
+		var mesh: ArrayMesh = floor_mesh_of_view(view, app.catalogue, app.overlay)
+		if mesh != null:
+			return view.ground.global_transform * view.floor_transform * mesh.get_aabb()
+	return AABB()
 
 ## Where the named children of a room's view stand, flat, from its middle, and how large each is drawn: {name: [Vector2,
 ## float]}, the ground left out.

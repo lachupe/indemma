@@ -12,14 +12,15 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
-import status
 import status_board
 import status_dispatch
 import status_page
 import status_providers as providers
+import status_run_records
 import status_store
 import status_worker_run
 import status_workers
+
 from tests.status_support import patch_status_env
 
 
@@ -56,6 +57,19 @@ class Providers(unittest.TestCase):
             self.assertEqual(providers.available(name, account, 20, self.now), "")
             self.assertEqual(providers.available(name, account, 20, self.now, running=1), "")
         self.assertEqual(providers.available("claude", dict(installed=True, windows={}), 20, self.now), "Usage unknown")
+
+    def test_malformed_windows_are_not_a_reading(self):
+        for used in (200, -2, None, "0", False, float("nan")):
+            self.assertEqual(providers.reading([{"window_minutes": 300, "used_percent": used, "resets_at": 100}], 1), {})
+        for window in ({"window_minutes": 60, "used_percent": 10, "resets_at": 100},
+                       {"window_minutes": 300, "used_percent": 10, "resets_at": True},
+                       {"window_minutes": True, "used_percent": 10, "resets_at": 100},
+                       {"window_minutes": 300, "used_percent": 10, "resets_at": 0},
+                       {"window_minutes": 300, "used_percent": 10, "resets_at": 2 ** 34},
+                       None, "x"):
+            self.assertEqual(providers.reading([window], 1), {})
+        self.assertEqual(providers.reading([{"window_minutes": 300, "used_percent": 10, "resets_at": 100}], 1),
+                         {"5h": {"used": 10, "reset": 100, "at": 1}})
 
     def test_antigravity_separates_pools_and_ignores_disabled_buckets(self):
         groups = [dict(buckets=[dict(id=name+"-weekly", window="weekly", remaining_fraction=value,
@@ -211,24 +225,19 @@ class Queue(unittest.TestCase):
         queue = status_board.queue(dict(events=[], machines=[machine], branches=[], records=[]), status_store.now())
         self.assertFalse(any(row["tickets"] for row in queue["in progress"]))
 
-    def test_slot_identifiers_and_separate_wait_time(self):
+    def test_slot_identifiers_come_from_the_locks(self):
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp)/"slot.1"
             file.touch()
             data = file.stat()
             key = f"{os.major(data.st_dev):x}:{os.minor(data.st_dev):x}:{data.st_ino}"
-            self.assertEqual(status.slot_ids(file.parent, f"1: FLOCK ADVISORY WRITE 42 {key} 0 EOF"), [1])
-        slots = dict(limit=2, occupied=1, held=[1], waiting=1, waiters=[dict(seconds=65, what="next")],
-                     holders=[dict(slot=1, seconds=34, what="test <one>")])
-        text = status_page.slot_view(dict(slots=slots))
-        for value in ("Slot 1 · Open", "Slot 2 · Occupied", "34s running", "Waiting 1m 05s", "test &lt;one&gt;"):
-            self.assertIn(value, text)
+            self.assertEqual(status_run_records.locked_slots(file.parent, f"1: FLOCK ADVISORY WRITE 42 {key} 0 EOF"), [1])
 
-    def test_external_worker_explains_occupied_slot(self):
+    def test_resources_show_slots_without_worker_accounts_or_limits(self):
         machine = dict(machine="arch", at=status_store.stamp(), jobs=[dict(name="check", minutes=3)],
                        sessions=[dict(id="abc", status="working", role="worker", topics=["Workflow"], observed_jobs=["check"])])
         data = dict(external=1, jobs=[], settings=dict(limit=1))
         text = status_page.resources(dict(machines=[machine], workers=data), status_store.now())
-        self.assertIn("0 open · 1 active", text)
-        self.assertIn("External worker · Workflow", text)
-        self.assertIn("check · running 3m", text)
+        self.assertIn("Slots and wait times", text)
+        for gone in ("External worker", "0 open", "limit", "active", "Workflow"):
+            self.assertNotIn(gone, text)

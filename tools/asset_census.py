@@ -855,14 +855,16 @@ def chain_of(census, rel, limit=12):
     return out
 
 
-def census_of(root, packs, world=(), not_in=(), tracked=None, asset_list=None, library=None):
+def census_of(root, packs, world=(), not_in=(), tracked=None, asset_list=None, library=None, unread=()):
     """The rows {rel: {pack, path, bytes, status, reason, chain}} of every pack file, and the run's notes. `library`:
-    (files, where) of library_files(), the library's files beside this checkout's (a release checkout lacks most)."""
+    (files, where) of library_files(), the library's files beside this checkout's (a release checkout lacks most).
+    `unread`: data files whose naming of a model does not count (asset_list.CATALOGUE_FILES, for what is really drawn)."""
     files, where = pack_files(root, packs, not_in), {}
     if library:
         lib_files, where = library
         files = {**lib_files, **files}
     code, data = git_files(root, tracked)
+    data = [f for f in data if f not in unread]
     c = Census(root, files, data, where)
     pieces = add_piece_aliases(c, root)
     add_variant_maps(c, root)

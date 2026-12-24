@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:pig",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Pig_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "pig",
+    "hog",
+    "swine"
+   ],
+   "picture": "tripo/pig-p2/model-rendered.webp",
+   "shows": "pink domestic pig with curly tail",
+   "source": "tripo/pig-p2",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

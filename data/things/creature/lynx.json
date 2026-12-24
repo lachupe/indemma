@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:lynx",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Leopard_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "lynx",
+    "wildcat",
+    "leopard",
+    "cat"
+   ],
+   "picture": "creatures/night/lynx",
+   "shows": "spotted lynx with tufted ears, standing",
+   "source": "meshy/creatures-night/lynx",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

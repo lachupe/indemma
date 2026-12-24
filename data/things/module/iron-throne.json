@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:iron-throne",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "iron throne",
+    "throne"
+   ],
+   "shows": "dark iron throne with a tall back and heavy arms",
+   "source": "meshy/way-iron-throne",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

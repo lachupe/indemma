@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:well",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "well",
+    "stone well"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-timeworn-stone-well",
+   "shows": "round fieldstone well with tiled roof and windlass",
+   "source": "meshy/shortlist-2026-10-07/timeworn-stone-well",
+   "take_of": "meshy/single-stone-well",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

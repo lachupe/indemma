@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:zaugurz",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "zaugurz",
+    "orc",
+    "orc woman",
+    "warrior"
+   ],
+   "picture": "inventory-1223/zaugurz-warrior-female-2-tripo",
+   "shows": "bald pale orc woman in leather armour",
+   "source": "tripo-studio/player-bodies/pb32",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

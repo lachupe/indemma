@@ -79,10 +79,27 @@
  "family": "mob",
  "id": "mob:dunlending-woman",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Dunland_Mother_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dunlending",
+    "dunlending woman",
+    "woman",
+    "mother"
+   ],
+   "picture": "inventory-1223/dunland-mother-tripo",
+   "shows": "Dunlending woman, black braid, red dress, sheepskin waistcoat",
+   "source": "tripo-studio/tc1223/finished/P11.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dunlending woman"

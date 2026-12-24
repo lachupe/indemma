@@ -1,8 +1,6 @@
 class_name MapTerrain
 extends RefCounted
 
-const GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain.gdshader")
-
 static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, overlay: MapOverlay = null) -> void:
 	var knowledge: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, room.id, knowledge)
@@ -17,6 +15,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		(room.ground_facts.shaped as ShapedRooms).add(room)
 	if room.has_meta("floor_mesh"):
 		room.remove_meta("floor_mesh")
+	room.floor_inputs = {}
+	room.floor_laid = false
+	room.floor_undrawn = false
+	room.floor_transform = Transform3D.IDENTITY
 	if ground.laid and not room.aloft:
 		var sink: RoomSink = RoomTiles.sink_of(catalogue, room.id, overlay, knowledge)
 		if RoomTiles.ground_row(catalogue, room.id, overlay, knowledge) < 0:
@@ -77,8 +79,9 @@ static func see_through_floor(room: MapRoomView, catalogue: MapCatalogue) -> voi
 	var ground: Node3D = RoomGroundFrame.ground_node(room)
 	var floor := ground.get_node_or_null(RoomAttach.GROUND_NODE) as Node3D
 	var height: float = 0.0
+	if room.floor_laid:
+		height = (ground.transform * room.floor_transform).origin.y
 	if floor != null:
-		height = (ground.transform * floor.transform).origin.y
 		floor.visible = false
 	room.set_meta("see_through", true)
 	if catalogue.layout.ground.ground_type(room.id) in GroundKinds.WATER_TYPES:

@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-015-elven-wall-half-ruined",
+   "judged_by": "render",
    "md5": "4726e40c91269cc4c0a04e4ae46147b6",
+   "names": [
+    "ruined elven wall",
+    "ruined wall",
+    "half wall"
+   ],
+   "shows": "cream elven wall with pointed blind arches, full height on the left and broken down to half on the right",
+   "source": "meshy/ks2-015-elven-wall-half-ruined",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed scaled uniformly by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

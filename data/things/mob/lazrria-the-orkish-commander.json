@@ -83,10 +83,27 @@
  "family": "mob",
  "id": "mob:lazrria-the-orkish-commander",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "zaugurz",
+    "orc",
+    "orc woman",
+    "warrior"
+   ],
+   "picture": "inventory-1223/zaugurz-warrior-female-tripo",
+   "shows": "bald pale orc woman in leather armour",
+   "source": "tripo-studio/player-bodies/pb32",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "lazrria the orkish commander"

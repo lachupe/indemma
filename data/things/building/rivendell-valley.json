@@ -84,7 +84,19 @@
    "captures": "storage/captures/rivendell-hi3d-2026-10-30/v21-views3-{south,north,west,east,above}.png",
    "file": "model.glb",
    "job": "keep/hi3d/rivendell-valley/v21-views3",
+   "judged_by": "render",
    "md5": "ce9005d2dfa27fdb86d70986e883a7b9",
+   "names": [
+    "rivendell",
+    "valley",
+    "rivendell valley"
+   ],
+   "retired": {
+    "when": "2026-11-29",
+    "why": "the valley model was retired (ADR 0171)"
+   },
+   "shows": "Rivendell's valley as one piece: cliffs, waterfalls, a river with a bridge, autumn trees and the house",
+   "source": "hi3d/rivendell-valley/v21-views3",
    "verdict": "candidate",
    "when": "2026-10-30",
    "why": "Hi3D v2.1 fast, three views: the briefed layout holds (the house on the north bank, one bridge west of it, the falls at the east end, rapids west); soft, blobby detail, the south wall's zigzag path lost, a red smear at the bridge's foot, a deep rock body (1.87 x 0.97 x 0.91) with cliffs all round. The best fit so far for the map icon: the layout reads from above."
@@ -95,7 +107,15 @@
    "captures": "storage/captures/rivendell-hi3d-2026-10-30/v21-views4-{south,north,west,east,above}.png",
    "file": "model.glb",
    "job": "keep/hi3d/rivendell-valley/v21-views4",
+   "judged_by": "render",
    "md5": "3ddffd90a06b7c49ea824c4a3cc2c997",
+   "names": [
+    "rivendell",
+    "valley",
+    "rivendell valley"
+   ],
+   "shows": "Rivendell's valley as one squarish block of cliff with autumn trees, a waterfall and the house on top",
+   "source": "hi3d/rivendell-valley/v21-views4",
    "verdict": "rejected",
    "when": "2026-10-30",
    "why": "Hi3D v2.1 fast, four views: the gorge's inside smeared into a muddy blur and the river lost, the piece turned round; the redrawn east view, its camera 25 degrees off the gorge's axis, spoils it."
@@ -106,7 +126,15 @@
    "captures": "storage/captures/rivendell-hi3d-2026-10-30/v30-views3-{south,north,west,east,above}.png",
    "file": "model.glb",
    "job": "keep/hi3d/rivendell-valley/v30-views3",
+   "judged_by": "render",
    "md5": "4aab931532f30f2ca374388f1067a5ee",
+   "names": [
+    "rivendell",
+    "valley",
+    "rivendell valley"
+   ],
+   "shows": "Rivendell's valley as one flat wide block of cliff with autumn trees and the house on top",
+   "source": "hi3d/rivendell-valley/v30-views3",
    "verdict": "rejected",
    "when": "2026-10-30",
    "why": "Hi3D v3.0 quality, three views: much finer and flatter (1.0 x 0.64 x 0.31, the 300000 faces asked), the house sharp with its tower and wings, but the layout drifts from the pictures: the river bends round the house, which stands on a tongue of land between two arms, with a second bridge at the east end."
@@ -117,7 +145,15 @@
    "captures": "storage/captures/rivendell-icon-2026-10-29/valley-{1,2,3}/",
    "file": "model.glb",
    "job": "keep/hi3d/rivendell-valley/v21-views3-remesh40k",
+   "judged_by": "render",
    "md5": "d68ac949e99a941ce23fee8f15bc1e5e",
+   "names": [
+    "rivendell",
+    "valley",
+    "rivendell valley"
+   ],
+   "shows": "Rivendell's valley as one piece with cliffs, waterfalls, river and house, simplified to 40,000 faces",
+   "source": "hi3d/rivendell-valley/v21-views3-remesh40k",
    "verdict": "rejected",
    "when": "2026-10-30",
    "why": "The v21-views3 candidate remeshed to 41574 triangles (from 583234), its look kept, 4096 px textures baked. Placed as space:rivendell-2's model in a hole cut in the land (footing cut, model_rim 0.68, model_scale 1.25): no plinth, the house, bridge and falls read in the land's gorge (storage/captures/rivendell-icon-2026-10-29/valley-3). Left: the oval model leaves the rectangular hole's corners open (dark straight-edged gaps, mostly west); not yet in a store pack. Rejected 2026-10-30 for its squared copy (v21-views3-remesh40k-squared): the oval left the hole's corners open."
@@ -128,14 +164,22 @@
    "captures": "storage/captures/rivendell-icon-2026-10-29/valley-{4,5}/",
    "file": "model.glb",
    "job": "keep/hi3d/rivendell-valley/v21-views3-remesh40k-squared",
+   "judged_by": "render",
    "md5": "5dc46ae067163dbd54d52eebefcc41e2",
-   "verdict": "candidate",
-   "when": "2026-10-30",
-   "why": "The oval remesh left the rectangular hole's corners open; squared, at model_scale 1.1 (a portal's model honours model_scale since 5ef359962) it fills the hole: no open corner, no fringe, no plinth (storage/captures/rivendell-icon-2026-10-29/valley-5).",
+   "names": [
+    "rivendell",
+    "valley",
+    "rivendell valley"
+   ],
    "retired": {
     "when": "2026-12-16",
     "why": "removed from the library pack town/hi3d, the user, 2026-12-16: \"Oh, replace it, asap.\"; \"codex is out, render the image using meshy\"; \"Oh, do we even use the model?? Because we replaced it with something self built\"; \"There is another one, of rivendell, get rid of both of them, if they are even loaded\" (FEAT.651); retired as Rivendell's look on 2026-11-29 (ADR 0171); the installed files are kept in keep/hi3d/rivendell-valley/installed-town-hi3d"
-   }
+   },
+   "shows": "Rivendell's valley as one piece with cliffs, waterfalls, river and house, simplified and cut square",
+   "source": "hi3d/rivendell-valley/v21-views3-remesh40k-squared",
+   "verdict": "candidate",
+   "when": "2026-10-30",
+   "why": "The oval remesh left the rectangular hole's corners open; squared, at model_scale 1.1 (a portal's model honours model_scale since 5ef359962) it fills the hole: no open corner, no fringe, no plinth (storage/captures/rivendell-icon-2026-10-29/valley-5)."
   }
  ],
  "pictures": [

@@ -94,7 +94,14 @@
     "pack": "meshy-mumedb-weapons-2026-10-10"
    },
    "job": "things-weapons-crossbow",
+   "judged_by": "render",
    "md5": "52062a950f802620937df42ba475c292",
+   "names": [
+    "crossbow",
+    "bow"
+   ],
+   "shows": "wooden crossbow with an iron bow and a winding crank",
+   "source": "meshy/things-weapons-crossbow",
    "verdict": "accepted",
    "when": "2026-10-10"
   }

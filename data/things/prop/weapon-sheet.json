@@ -1,0 +1,48 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:weapon-sheet",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "weapon sheet",
+    "weapons",
+    "staff",
+    "bow",
+    "arrow",
+    "warhammer",
+    "axe",
+    "greatsword",
+    "longsword",
+    "shield",
+    "dagger"
+   ],
+   "picture": "inventory-1223/creature-lava-golem-a",
+   "shows": "weapon sheet of plain steel and wood: crystal staff, bow, arrow, warhammer, double axe, greatsword, longsword, bull shield, dagger, pistol",
+   "source": "meshy/creature-lava-golem-a",
+   "verdict": "candidate"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "longsword",
+    "sword"
+   ],
+   "picture": "inventory-1223/community-weapon-sheets-steel-longsword-double",
+   "shows": "plain steel longsword with a second hilt where the point belongs",
+   "source": "meshy/community-weapon-sheets/Steel_Longsword_double.glb",
+   "take_of": "meshy/creature-lava-golem-a",
+   "verdict": "candidate",
+   "why": "the uncut item of the plain weapon sheet"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

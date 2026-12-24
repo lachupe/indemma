@@ -75,7 +75,7 @@ static func wanted(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 		return false
 	if not view.miniature:
 		return false
-	return RoomGroundFrame.ground_node(view).get_node_or_null("TerrainSurface") != null
+	return view.floor_laid
 
 static func context(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
