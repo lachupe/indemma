@@ -134,3 +134,7 @@ Branch fix/1305-ledge-notch-1221 at 972869b8db, pushed, not gated, not handed ov
 ## The user, 2026-12-22 (chat)
 
 "Ledges are probably ok, skip more screenshots for now". So no picture is needed before its bake; the capture with the new rock colour (runs/1305-rock-shots.sh) was cancelled. Not seen by anybody yet: the new rock colour. The user had the sheet before-after.jpg named to him, whose 'after' side has the old olive rock. Not a closing word: ask again when it is in the game.
+
+## Note 2026-12-25
+
+Verify's ledge check knows a ledge between two waters (d50b4ff33a, in the night's bake); reviewed: LAND. Follow-up for the next bake branch, not blocking: water_ends() uses way_rules.waterside() with the surfaces the way_records check reads, so one rule holds the least rise of 1.2 and the room's floor; tests for a pair under 1.2 apart, a lifted upper end and the 0.01 tolerance.
