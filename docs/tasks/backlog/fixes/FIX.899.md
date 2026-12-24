@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "f95d00e10355 2026-12-18"
 review: {"reviewer": "Bugfixing sweep 2026-12-24", "day": "2026-12-24", "sha": "d38933cfd401", "verdict": "land", "check": ["test_gate_tokens.py", "test_quick_gate_gate.py"], "source": "storage/topics/bugfixing-1223/sweep-oldest-50.md", "landed": "f95d00e10355 2026-12-18", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+stage: "shots"
 ---
 
 # FIX.899 — Gate tokens: a FIFO in quick_gate.sh, at most 3 worktrees gating at once, 1 while a package gates
