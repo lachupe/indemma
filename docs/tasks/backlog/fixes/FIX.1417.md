@@ -5,12 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"measurement": "distance of the 31 framed ways from their path before and after"}
 topic_plan: "self"
 fast_check: "a rule test of crossing_shift"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "98eadd96-ad25-5797-8023-ee0843e66119", "Bug fix tickets", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1417-refix-1224"
+worktree: "mume3d-refix-g"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "fix/1417-refix-1224", "started": "2026-12-24T18:39:10Z"}
 ---
 
 # FIX.1417 — 31 framed ways stand well off their path: crossing_shift() ignores the frames of the two rooms
