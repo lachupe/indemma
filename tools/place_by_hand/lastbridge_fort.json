@@ -206,7 +206,7 @@
 				0.5,
 				1.0
 			],
-			"evidence": "MAPEDIT.16: the Western Battlements (5635) two storeys up, the west wall's walk \"from the southwestern tower to the roof of a massive gatehouse\", over the south half of The Second Floor (5639)",
+			"evidence": "MAPEDIT.16: the Western Battlements (5635) two storeys up, the west wall's walk \"from the southwestern tower to the roof of a massive gatehouse\", over the south half of The Second Floor (5639) (no road_style: no exit of the room is a road, so a paved style draws nothing; its floor is boards in the words)",
 			"fields": {
 				"side_kinds": {
 					"west": {
@@ -218,7 +218,6 @@
 						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
 					}
 				},
-				"road_style": "paved",
 				"vegetation": 0.0,
 				"boundaries": {
 					"west": "stone",
@@ -252,7 +251,7 @@
 				0.5,
 				1.0
 			],
-			"evidence": "MAPEDIT.16: The Gatehouse's Roof (5637) two storeys up, straight over The Gatehouse's Armoury (5638) its way down leads to, the gatehouse three storeys high over the Ruined Gatehouse (5579)",
+			"evidence": "MAPEDIT.16: The Gatehouse's Roof (5637) two storeys up, straight over The Gatehouse's Armoury (5638) its way down leads to, the gatehouse three storeys high over the Ruined Gatehouse (5579) (no road_style: no exit of the room is a road, so a paved style draws nothing; its words give the roof no paving)",
 			"fields": {
 				"side_kinds": {
 					"north": {
@@ -268,7 +267,6 @@
 						"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn"
 					}
 				},
-				"road_style": "paved",
 				"vegetation": 0.0,
 				"boundaries": {
 					"north": "stone",

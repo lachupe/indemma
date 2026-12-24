@@ -376,7 +376,7 @@ def building_report(brows, examples):
 
 
 RING_LAID = ("stone", "ruined", "palisade")     # bake/side_pieces/city_ring.py LAID: the kinds with pieces of their own
-RING_MESHES = ("Town_Wall_", "Town_Gatehouse", "Tharbad_Gate_Tower", "Palisade_Run_Village", "Ruin_Wall_Run", "Palisade_Gate", "Dunland_Bronze_Gate",
+RING_MESHES = ("Town_Wall_", "Town_Gatehouse", "Tharbad_Gate_Tower", "tharbad/city-wall", "tharbad/corner-tower", "tharbad/gate-tower", "Palisade_Run_Village", "Ruin_Wall_Run", "Palisade_Gate", "Dunland_Bronze_Gate",
                "Wall_Ashlar_Straight", "Tower_Intact", "Gate_Arch")
 RING_WRONG = ("ring_missing", "ring_inner", "ring_on_exception", "gate_missing", "exit_bare", "town_no_ring")
 

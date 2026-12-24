@@ -1077,13 +1077,16 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 	if mesh == null:
 		return null
 	var scale: float = 1.0
-	if piece.has("height"):
+	var drawn: float = NatureKit.drawn_height(name)
+	if drawn > 0.0:
+		scale = NatureKit.scale_for(name, drawn)
+	elif piece.has("height"):
 		scale = NatureKit.scale_for(name, float(piece["height"]))
 	elif piece.has("width"):
 		var reach: float = NatureMeshes.drawn_radius_of(name)
 		scale = (float(piece["width"]) * 0.5) / reach if reach > 0.0 else 1.0
 	var widest: float = float((piece.get("widest_of", {}) as Dictionary).get(name, piece.get("widest", 0.0)))
-	if widest > 0.0 and NatureMeshes.drawn_radius_of(name) > 0.0:
+	if drawn <= 0.0 and widest > 0.0 and NatureMeshes.drawn_radius_of(name) > 0.0:
 		scale = minf(scale, (widest * 0.5) / NatureMeshes.drawn_radius_of(name))
 	var hung: bool = piece.has("hang") and PropSlots.model_hangs(name)
 	if hung and piece.has("drop"):
