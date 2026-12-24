@@ -884,7 +884,7 @@ func learn(names: PackedStringArray) -> void:
 static func region_in(regions: PackedStringArray, edge: int) -> String:
 	return regions[edge] if edge >= 0 and edge < regions.size() else ""
 
-static func room_of_edge(known: Dictionary, key: String, first: String, second: String) -> String:
+static func room_of_edge(known: RoomTable, key: String, first: String, second: String) -> String:
 	for half: String in SidePieces.way_key(key).split("|"):
 		for part: String in half.split(":"):
 			if known.has(part):
@@ -907,7 +907,7 @@ func region_leans() -> Dictionary:
 	var all: Dictionary = window.overlay.regions()
 	regions.resize(pieces.room_a.size())
 	for at: int in pieces.room_a.size():
-		var room: String = room_of_edge(catalogue.rooms, pieces.edges[at], pieces.room_a[at], pieces.room_b[at])
+		var room: String = room_of_edge(catalogue.room_table, pieces.edges[at], pieces.room_a[at], pieces.room_b[at])
 		if room.is_empty():
 			continue
 		if not by_room.has(room):
