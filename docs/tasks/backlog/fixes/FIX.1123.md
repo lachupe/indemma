@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "The branch's own tests and proof named in this record pass on current main"}
 topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1123-refix-1224"
+worktree: "mume3d-refix-i"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "fix/1123-refix-1224", "started": "2026-12-24T18:27:27Z"}
 ---
 
 # FIX.1123 — Place automatic props using the room's sky, terrain and reading
