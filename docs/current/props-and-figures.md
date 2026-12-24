@@ -187,8 +187,7 @@ furniture or a hanging, and only a named material (a wooden door, an iron gate) 
 ## Keeping and curating props
 
 The props step decides what each room's words earn into the piece store (`props_room`, FEAT.606); no file holds them. A bake step reads the pieces (`bake/props/pieces.py`); a tool or test in a checkout reads the props the game draws, the release's `data/world/overlay.var` (`bake/props/released.py`). In the explorer, **Overlay >
-Props in this room** lists what the room earned and why, **Keep room props** writes them into the overlay as the room's
-own entry, and the overlay editor moves, removes and adds props as `place`, `remove` and `hand`.
+Props in this room** lists what the room earned and why, The game changes no prop of a room: a change is a request (`#createticket`), applied by `tools/place_by_hand.py`.
 
 Containers MUME lists in the current room are drawn by `container_view.gd`. Where the words already stand a chest
 whose evidence is that very contents line, that prop is the container, marked observed while MUME lists it; nothing is

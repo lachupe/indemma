@@ -15,7 +15,6 @@ var discovery: DiscoveryController
 var main_menu: MainMenu
 var navigator: Navigator
 var camera_controller: CameraController
-var editor: OverlayEditor
 var commands: CommandRunner
 var loading_panel: LoadingPanel
 var settings: Settings
@@ -32,7 +31,6 @@ func release() -> void:
 	main_menu = null
 	navigator = null
 	camera_controller = null
-	editor = null
 	commands = null
 	loading_panel = null
 	ports = null
@@ -131,8 +129,6 @@ func open_profiles() -> void:
 		ports.ui.profile_screen().visibility_changed.connect(session_controller.update_account_hold)
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)
-	if editor.enabled:
-		editor.set_enabled(false)
 	navigator.end_peek()
 	ports.ui.viewport().gui_release_focus()
 	ports.ui.profile_screen().active_slug = str(ports.session.profile().get("slug", ""))

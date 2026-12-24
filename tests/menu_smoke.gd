@@ -184,12 +184,6 @@ static var player_tree: PackedStringArray = [
 ]
 
 const DEVELOPER_TREE: PackedStringArray = [
-	"Settings › Developer › Edit the overlay",
-	"Settings › Developer › Load overlay…",
-	"Settings › Developer › Save overlay as…",
-	"Settings › Developer › Default overlay",
-	"Settings › Developer › Indoor / outdoor",
-	"Settings › Developer › Keep room props",
 	"Settings › Developer › Props in this room…",
 	"Settings › Developer › Follow the game",
 	"Settings › Developer › Time of day › As MUME says",
@@ -363,12 +357,6 @@ const OLD_TO_NEW: Dictionary[String, String] = {
 	"Map › Large map": "View › Large map",
 	"Map › Discovery mode": "Map › Discovery mode",
 	"Exits": "Map › Go through",
-	"Overlay › Edit the overlay": "Developer › Edit the overlay",
-	"Overlay › Load overlay…": "Developer › Overlay › Load overlay…",
-	"Overlay › Save overlay as…": "Developer › Overlay › Save overlay as…",
-	"Overlay › Default overlay": "Developer › Overlay › Default overlay",
-	"Overlay › Indoor / outdoor": "Developer › Overlay › Indoor / outdoor",
-	"Overlay › Keep room props": "Developer › Overlay › Keep room props",
 	"Overlay › Props in this room…": "Developer › Overlay › Props in this room…",
 	"Game › Play online": "Game › Play online",
 	"Game › Large transcript": "View › Large transcript",
@@ -490,7 +478,7 @@ func tree_checks(registry: MenuRegistry) -> void:
 	check(BAR_TREE.size() == 60, "the bar before FEAT.59 is all accounted for: %d" % BAR_TREE.size())
 	for old: String in BAR_TREE:
 		check(still_there(registry, all, moved(old)), "%s is now %s" % [old, moved(old)])
-	check(OLD_TO_NEW.size() == 73, "the older bar's entries are all accounted for: %d" % OLD_TO_NEW.size())
+	check(OLD_TO_NEW.size() == 67, "the older bar's entries are all accounted for: %d" % OLD_TO_NEW.size())
 	for old: String in OLD_TO_NEW:
 		check(still_there(registry, all, moved(OLD_TO_NEW[old])), "%s is now %s" % [old, moved(OLD_TO_NEW[old])])
 	for line: String in all:
@@ -819,8 +807,6 @@ func index_of(popup: PopupMenu, label: String) -> int:
 
 func developer_checks(menu: EdgeMenu, registry: MenuRegistry, keys: InputBindings) -> void:
 	check(not keys.developer, "the developer's keys are dead while the developer options are off")
-	await press(KEY_E, true, true)
-	check(not app.editor.enabled, "Ctrl+Shift+E opens no editor then")
 	check(registry.run(MenuRegistry.DEVELOPER_SWITCH), "%s is chosen" % MenuRegistry.DEVELOPER_PLACE)
 	await settle(3)
 	check(registry.developer and keys.developer, "and the developer's keys answer")
@@ -831,10 +817,7 @@ func developer_checks(menu: EdgeMenu, registry: MenuRegistry, keys: InputBinding
 	check(app.mob_panel.visible, "Ctrl+Shift+B opens the mob panel")
 	await press(KEY_B, true, true)
 	check(not app.mob_panel.visible, "and closes it")
-	await press(KEY_E, true, true)
-	check(app.editor.enabled, "Ctrl+Shift+E opens the overlay editor")
 	registry.run(MenuRegistry.DEVELOPER_SWITCH)
-	check(not app.editor.enabled and not app.editor.panel.visible, "turning the options off closes it")
 	check(not registry.find(&"game.player_scripts").is_ticked(), "Player scripts are off as shipped")
 	registry.run(&"game.player_scripts")
 	check(app.commands.scripts.allowed and bool(app.settings.saved().get("player_scripts", false)), "chosen, they are on and kept in the settings")

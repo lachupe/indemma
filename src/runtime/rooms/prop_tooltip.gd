@@ -19,11 +19,6 @@ var panel: PanelContainer
 var label: Label
 var last_mouse := Vector2(-1.0, -1.0)
 var last_camera := Transform3D()
-## Whether scenery -- a region's accents, which are nothing in the game (PropLooks.ACCENT_LOOKS) --
-## is named and picked like a prop. Off in play, so that the mouse passes over a fence post or a
-## crate someone left lying about as it passes over grass; the overlay editor turns it on while it
-## is open, since that is where an accent is moved or taken out.
-static var show_scenery: bool = false
 ## How long the mouse and the camera rest before the label comes up (the user, 2026-11-17: "Annoying popup", "Ok 2 seconds").
 const WAIT_SECONDS: float = 2.0
 ## The wait in use; a test sets it to 0 to read the label without waiting.
@@ -89,7 +84,7 @@ func update(camera: Camera3D, views: Dictionary, catalogue: MapCatalogue, overla
 		for id: String in views:
 			if catalogue.mapped(id):
 				named[id] = views[id]
-	var found: Dictionary = pick(camera, named, mouse, extras, show_scenery)
+	var found: Dictionary = pick(camera, named, mouse, extras)
 	if found.is_empty():
 		panel.visible = false
 		return
@@ -106,11 +101,9 @@ func update(camera: Camera3D, views: Dictionary, catalogue: MapCatalogue, overla
 	panel.position = at
 
 ## The prop drawn nearest a point on screen, as {"holder": node, "room": id}, or nothing. The
-## room is "" for one of `extras`. Shared with the overlay editor, so that what a click
-## selects is always the thing the tooltip under the mouse is naming. Scenery is passed over
-## unless `scenery` asks for it (show_scenery).
-static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Array[Node3D] = [],
-		scenery: bool = false) -> Dictionary:
+## room is "" for one of `extras`. Scenery -- a region's accents, which are nothing in the game
+## (PropLooks.ACCENT_LOOKS) -- is passed over, as grass is.
+static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Array[Node3D] = []) -> Dictionary:
 	var best: Node3D = null
 	var best_room: String = ""
 	var best_distance: float = INF
@@ -122,7 +115,7 @@ static func pick(camera: Camera3D, views: Dictionary, point: Vector2, extras: Ar
 			var holder := child as Node3D
 			if holder == null or not holder.has_meta("extent"):
 				continue
-			if not scenery and bool(holder.get_meta("scenery", false)):
+			if bool(holder.get_meta("scenery", false)):
 				continue
 			var rect: Rect2 = screen_rect(camera, holder.global_transform, holder.get_meta("extent"))
 			if rect.size == Vector2.ZERO or not rect.grow(SLACK).has_point(point):
