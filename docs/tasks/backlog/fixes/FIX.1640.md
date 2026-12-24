@@ -14,6 +14,10 @@ verification: {}
 
 Request: found in the crowd review the user asked for on 2026-12-24; confirmed as part of the combat track the same day ("Add new track for all of this - combat").
 
+The user, 2026-12-24, on the 36 figures drawn at most:
+> We need some sort of indicator, that there is more. This would be a rare case, but it did happen.
+> I actually think there is now some kind of limit, but previously there was none.
+
 Outcome: everyone MUME lists gets a figure as soon as there is room for one, and a look at the same room moves nobody who has not changed.
 Depends on: none.
 Constraints: decide with a measurement whether the limit of 36 stays; 13 against 13 all mounted is 50 figures besides the player and his mount.
@@ -24,6 +28,7 @@ Plan: [combat track](../../../plan/combat-track.md)
 
 - 44 in the room, 12 leave: all 32 left have a figure.
 - 13 against 13, all mounted: everyone is drawn.
+- Whenever fewer are drawn than MUME lists, the game shows how many more there are ("+8 more") and it goes when all are drawn.
 - A look in a fight with nothing changed moves nobody.
 
 ## Validation
@@ -34,6 +39,7 @@ Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set
 
 - Measured 2026-12-24: 44 in the room, 36 drawn; 12 leave, 32 in the room, 24 drawn. All mounted: 50 in the room, 36 drawn.
 - Cause, read in code: add_occupant() returns at SLOT_COUNT and nothing asks again when one leaves.
+- Unverified: whether MUME itself now limits how many can be in a room or a fight (the user thinks so).
 - Read in code, not measured: a look brings Room.Info and a Set, which rebuild() answers with forget_places().
 
 ## Handoff / resume

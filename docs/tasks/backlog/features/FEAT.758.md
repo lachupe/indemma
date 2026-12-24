@@ -17,7 +17,9 @@ Request (the user, 2026-12-24, in the crowd review), on remembering places:
 > hit 1.elf hits the first elf. If we remember where Borin, Torin, Shmorin used to stand, we will not realize whom we will hit with 1.dwarf
 > Got to think about it. May be we need to remember the area, where dwarves stand, area where orcs stand etc.
 
-Outcome (proposed, waits for the user): a room remembers the area of each kind, never a person's spot. Inside the area they stand left to right in MUME's order, so the leftmost dwarf is always 1.dwarf.
+The user's answer, 2026-12-24: "Yes, remember areas by kind, place fighters in lines".
+
+Outcome: a room remembers the area of each kind, never a person's spot. Inside the area they stand left to right in MUME's order, so the leftmost dwarf is always 1.dwarf.
 Depends on: FEAT.756 (sides decide the halves the areas lie in).
 Constraints: MUME's order (RoomChars.order) decides the place inside an area. No personal spot is ever remembered.
 
@@ -38,7 +40,8 @@ Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set
 - Measured 2026-12-24: four leave and return in another order: three of them 4.5 to 8.2 from their old places.
 - Players are grouped by their own name today, so players have no race area; whether MUME's text gives an enemy player's race is to be checked.
 - Unverified live: that a newcomer is counted last (RoomChars.ARRIVALS_FIRST).
-- Open with FEAT.756: a kind split between front and back rows breaks one left-to-right line.
+- Fighters stand in lines (FEAT.756); the areas hold for everyone else.
+- Open, asked of the user 2026-12-24: a kind split between front and back line breaks one left-to-right order; proposed, MUME's number on the nameplate.
 
 ## Handoff / resume
 
