@@ -1,18 +1,17 @@
 ---
 id: "FIX.502"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
-review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "478db73fe56d", "verdict": "land", "check": ["found_merge_local_smoke"], "source": "storage/topics/bugfixing-1223/review-502.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
-stage: "baking"
-branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
-worktree: "mume3d-bf-502"
-stage_note: "package nb1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-502", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:31:04Z"}
+landed: "478db73fe56d 2026-12-25"
+landed_work: "47237ae19ac8"
+review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "478db73fe56d", "verdict": "land", "check": ["found_merge_local_smoke"], "source": "storage/topics/bugfixing-1223/review-502.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "478db73fe56d 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged 478db73fe56d)"
 ---
 
 # FIX.502 — Found rules' keep/cave merge ("one place found in 2 pieces") flips on unrelated hand edits

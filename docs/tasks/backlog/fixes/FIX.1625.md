@@ -1,22 +1,21 @@
 ---
 id: "FIX.1625"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "In Discovery, walking into a newly found building puts its footprint on the land at once; ground_model_smoke is green"}
 topic_plan: "self"
 fast_check: "ground_model_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer b6-bake", "day": "2026-12-24", "sha": "e3ac6536252b", "verdict": "land", "check": ["test_ground_model.py", "road_offsets_parity_smoke"], "remaining": "ground_model_smoke green on the baked map", "source": "storage/topics/bugfixing-1223/review-b6-bake.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1625"]
-stage: "baking"
-branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
-worktree: "mume3d-bf-1625"
-stage_note: "package nb1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1625", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:31:10Z"}
+landed: "e3ac6536252b 2026-12-25"
+landed_work: "47237ae19ac8"
+review: {"reviewer": "fresh reviewer b6-bake", "day": "2026-12-24", "sha": "e3ac6536252b", "verdict": "land", "check": ["test_ground_model.py", "road_offsets_parity_smoke"], "remaining": "ground_model_smoke green on the baked map", "source": "storage/topics/bugfixing-1223/review-b6-bake.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "e3ac6536252b 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: ground_model_smoke green on the baked map; a review of what landed (8 commit(s) with changes after the judged e3ac6536252b) \u00b7 planned: scenario \u00b7 In Discovery, walking into a newly found building puts its footprint on the land at once; ground_model_smoke is green"
 ---
 
 # FIX.1625 — A building found while walking in Discovery gets no ground under it until the land is rebuilt (the baked watch list is always empty)

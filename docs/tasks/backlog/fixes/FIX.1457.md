@@ -1,22 +1,21 @@
 ---
 id: "FIX.1457"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "both readers agree for every space of the map"}
 topic_plan: "self"
 fast_check: "a rule test of the ground room"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer ground room", "day": "2026-12-24", "sha": "f1efd0d7b0a6", "verdict": "land", "check": ["test_bake_spaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1457.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1457"]
-stage: "baking"
-branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
-worktree: "mume3d-bf-1457"
-stage_note: "package nb1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1457", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:30:43Z"}
+landed: "f1efd0d7b0a6 2026-12-25"
+landed_work: "47237ae19ac8"
+review: {"reviewer": "fresh reviewer ground room", "day": "2026-12-24", "sha": "f1efd0d7b0a6", "verdict": "land", "check": ["test_bake_spaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1457.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "f1efd0d7b0a6 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged f1efd0d7b0a6) \u00b7 planned: scenario \u00b7 both readers agree for every space of the map"
 ---
 
 # FIX.1457 — Two readers pick a different ground room for a space with several portals (spaces.py first, the other last)

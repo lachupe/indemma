@@ -1,22 +1,20 @@
 ---
 id: "FIX.1208"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"test": "The found tool's deck_pair() and lean() give the bake's answers from one owner or a parity fixture"}
 topic_plan: "self"
 fast_check: "test_bridge_one_owner.py"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "43b416a112e8", "verdict": "land", "check": ["test_bridge_one_owner.py"], "source": "<storage>/topics/bugfixing-1223/review-1208.md; the reviewer judged cf169af69b; since then only merges of main (two conflicts, read by the Bugfixing session, not by the reviewer) and the parity test's stand-in world", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "baking"
-branch: "fix/1208-deck-pair-lean-1223@43b416a112e8cf5e1150473a7121288d26fa5dd5"
-worktree: "mume3d-bf-1208"
-stage_note: "package wide1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1208", "branch": "fix/1208-deck-pair-lean-1223@43b416a112e8cf5e1150473a7121288d26fa5dd5", "started": "2026-12-24T18:05:42Z"}
+landed: "acfb7a9b131f 2026-12-25"
+landed_work: "43b416a112e8"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "43b416a112e8", "verdict": "land", "check": ["test_bridge_one_owner.py"], "source": "<storage>/topics/bugfixing-1223/review-1208.md; the reviewer judged cf169af69b; since then only merges of main (two conflicts, read by the Bugfixing session, not by the reviewer) and the parity test's stand-in world", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "acfb7a9b131f 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1208 — The found tool's GDScript way rules keep their own bridge-only deck_pair() and lean(), apart from the bake's deck_of()

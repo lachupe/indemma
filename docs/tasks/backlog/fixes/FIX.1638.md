@@ -1,21 +1,20 @@
 ---
 id: "FIX.1638"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"visual": "No window faces a roofed neighbour, a building or rock"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_open_air.py"
 deep_check: "Look at the inn 3926 in Fornost after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "aabaf842bb54b2f79"]
-stage: "baking"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "package nb1224c"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:56:02Z"}
+landed: "33e6b4b6236c 2026-12-25"
+landed_work: "75eaca60e239"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1638 — Windows only where there is open air before them: none into a neighbour's wall, another building, or an instance's rock

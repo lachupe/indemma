@@ -1,22 +1,20 @@
 ---
 id: "FIX.1634"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "no reading is out of date and a map edit that makes one so is red"}
 topic_plan: "self"
 fast_check: "a test for stale readings"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer FIX.1634", "day": "2026-12-24", "sha": "38e602c44a88", "verdict": "land", "check": ["test_readings_stale.py", "test_gate_lists.py"], "source": "storage/topics/bugfixing-1223/review-1634.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1634"]
-stage: "baking"
-branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
-worktree: "mume3d-bf-1634"
-stage_note: "package nb1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1634", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:31:57Z"}
+landed: "7b89bb9e8399 2026-12-25"
+review: {"reviewer": "fresh reviewer FIX.1634", "day": "2026-12-24", "sha": "38e602c44a88", "verdict": "land", "check": ["test_readings_stale.py", "test_gate_lists.py"], "source": "storage/topics/bugfixing-1223/review-1634.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b89bb9e8399 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (14 commit(s) with changes after the judged 38e602c44a88) \u00b7 planned: scenario \u00b7 no reading is out of date and a map edit that makes one so is red"
 ---
 
 # FIX.1634 — A map edit leaves readings out of date and nobody is told: 33 rooms to read again, and the shipped layers differ from a plain run of their tools

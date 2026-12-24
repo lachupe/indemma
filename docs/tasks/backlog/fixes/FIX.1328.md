@@ -1,22 +1,21 @@
 ---
 id: "FIX.1328"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "a plain regeneration changes nothing"}
 topic_plan: "self"
 fast_check: "test_readings_ground"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer b6-bake", "day": "2026-12-24", "sha": "531aea15c279", "verdict": "land", "check": ["test_readings_ground.py"], "source": "storage/topics/bugfixing-1223/review-b6-bake.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1328"]
-stage: "baking"
-branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
-worktree: "mume3d-bf-1328"
-stage_note: "package nb1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1328", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:32:00Z"}
+landed: "531aea15c279 2026-12-25"
+landed_work: "47237ae19ac8"
+review: {"reviewer": "fresh reviewer b6-bake", "day": "2026-12-24", "sha": "531aea15c279", "verdict": "land", "check": ["test_readings_ground.py"], "source": "storage/topics/bugfixing-1223/review-b6-bake.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "531aea15c279 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (9 commit(s) with changes after the judged 531aea15c279) \u00b7 planned: scenario \u00b7 a plain regeneration changes nothing"
 ---
 
 # FIX.1328 — readings_ground.json is out of step with its tool: a plain regeneration drops the ground cover of four rooms

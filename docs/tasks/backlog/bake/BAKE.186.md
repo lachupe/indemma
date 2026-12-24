@@ -1,22 +1,21 @@
 ---
 id: "BAKE.186"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"scenario": "Secondary roads are whole lines and marsh water reads as marsh while rivers, lakes and sea stay blue, on every far level"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_far_roads tests.test_atlas_wood_cue"
 deep_check: "rented Godot far level smokes"
 implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
-review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-24", "sha": "411fc4c6ff85", "verdict": "land", "check": ["far_open_water_smoke", "test_atlas_wood_cue.py", "test_far_roads.py"], "remaining": "Lands with its bake (8g, 8f, 9 to 12), never with --defer-bake; pictures of Bree and the towns far out", "source": "storage/topics/bree-finish/1223/bake-186-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
-stage: "baking"
-branch: "bake/atlas-water-roads-186-1223"
-worktree: "mume3d-atlas626"
-stage_note: "package nb1224c"
-assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-atlas626", "branch": "bake/atlas-water-roads-186-1223", "started": "2026-12-23T22:18:17Z"}
+landed: "411fc4c6ff85 2026-12-25"
+landed_work: "e85c5c84b823"
+review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-24", "sha": "411fc4c6ff85", "verdict": "land", "check": ["far_open_water_smoke", "test_atlas_wood_cue.py", "test_far_roads.py"], "remaining": "Lands with its bake (8g, 8f, 9 to 12), never with --defer-bake; pictures of Bree and the towns far out", "source": "storage/topics/bree-finish/1223/bake-186-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "landed": "411fc4c6ff85 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Lands with its bake (8g, 8f, 9 to 12), never with --defer-bake; pictures of Bree and the towns far out \u00b7 planned: scenario \u00b7 Secondary roads are whole lines and marsh water reads as marsh while rivers, lakes and sea stay blue, on every far level"
 ---
 
 # BAKE.186 — Atlas look: secondary roads break into dots, and shallow marsh is counted as open water: the baked far levels need whole roads and an open-water share

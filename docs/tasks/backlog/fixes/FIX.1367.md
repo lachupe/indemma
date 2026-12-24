@@ -1,22 +1,21 @@
 ---
 id: "FIX.1367"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"test": "A made-up room up a tree beside a garden has the garden's ground under its deck"}
 topic_plan: "self"
 fast_check: "test_aloft_land.py"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "b2e4ce73c243", "verdict": "land", "check": ["test_building_fronts.py"], "source": "<storage>/topics/bugfixing-1223/review-1367.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Bug fix tickets", "Mapedits", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "baking"
-branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
-worktree: "mume3d-bf-1367"
-stage_note: "package nb1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1367", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:31:15Z"}
+landed: "b2e4ce73c243 2026-12-25"
+landed_work: "47237ae19ac8"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "b2e4ce73c243", "verdict": "land", "check": ["test_building_fronts.py"], "source": "<storage>/topics/bugfixing-1223/review-1367.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "b2e4ce73c243 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged b2e4ce73c243); camera unclear: the text of FIX.1367 names MAPEDIT.1354; say whose request it is with task_index.py set FIX.1367 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.1367 — The land rises under a room up a tree, so a branch stands on a hill

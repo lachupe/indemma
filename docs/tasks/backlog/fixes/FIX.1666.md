@@ -1,22 +1,20 @@
 ---
 id: "FIX.1666"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "the baked world is the same without the editor's shared functions"}
 topic_plan: "self"
 fast_check: "overlay_layers_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "e3140d7e8387", "verdict": "land", "check": ["scripts_compile_smoke"], "source": "storage/topics/bugfixing-1223/review-1666.md; judged 7339091621, then only FEAT.765's reviewed tip merged", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
-stage: "baking"
-branch: "fix/1666-editor-leftovers-1224@e3140d7e8387a98699f6b68211f0437fe7d78ba5"
-worktree: "mume3d-bf-1666"
-stage_note: "package nb1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1666", "branch": "fix/1666-editor-leftovers-1224@e3140d7e8387a98699f6b68211f0437fe7d78ba5", "started": "2026-12-24T19:21:54Z"}
+landed: "bf4e7e7d25b0 2026-12-25"
+landed_work: "e3140d7e8387"
+review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "e3140d7e8387", "verdict": "land", "check": ["scripts_compile_smoke"], "source": "storage/topics/bugfixing-1223/review-1666.md; judged 7339091621, then only FEAT.765's reviewed tip merged", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "bf4e7e7d25b0 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1666 — Shared map code that only the retired prop editor called is still there

@@ -1,19 +1,16 @@
 ---
 id: "FEAT.551"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "mume-d5"
-landed: "d651911cf177 2026-12-24"
+owner: "unassigned"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-review: {"reviewer": "claude-reviewer", "day": "2026-12-24", "sha": "5a766bb330", "verdict": "land", "check": ["mob_voices_smoke"], "source": "storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
-stage: "baking"
-branch: "feat/special-attack-sounds-1224"
-worktree: "mume3d-sound"
-stage_note: "package wide1224e"
-assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/special-attack-sounds-1224", "started": "2026-12-24T09:15:21Z"}
+landed: "5a766bb330b2 2026-12-25"
+landed_work: "5a766bb330b2"
+review: {"reviewer": "claude-reviewer", "day": "2026-12-24", "sha": "5a766bb330", "verdict": "land", "check": ["mob_voices_smoke"], "source": "storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e", "landed": "5a766bb330b2 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.551 — Mob voices: each mob sounds by its race when it notices you, attacks, is hurt, dies, idles, and in its special attacks

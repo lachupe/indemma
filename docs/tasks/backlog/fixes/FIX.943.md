@@ -1,23 +1,21 @@
 ---
 id: "FIX.943"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
-landed: "f0273c15be46 2026-12-18"
+owner: "unassigned"
 verification: {"measurement": "FLOW pairs of a channel that rise downstream, before and after"}
 topic_plan: "self"
 fast_check: "test_water_rules"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
-review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "16f4a5bfeae9", "verdict": "land", "check": ["test_floor_guarantees.py"], "remaining": "after the bake: no channel pair rises; look at 116451|11873 and 11862|11877", "source": "storage/topics/bugfixing-1223/review-943.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
-stage: "baking"
-branch: "fix/943-flow-channel-only-1224@16f4a5bfeae9c5b4c2fabcf33a4b43235491097d"
-worktree: "mume3d-bf-943"
-stage_note: "package nb1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-943", "branch": "fix/943-flow-channel-only-1224@16f4a5bfeae9c5b4c2fabcf33a4b43235491097d", "started": "2026-12-24T19:11:40Z"}
+landed: "16f4a5bfeae9 2026-12-25"
+landed_work: "16f4a5bfeae9"
+review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "16f4a5bfeae9", "verdict": "land", "check": ["test_floor_guarantees.py"], "remaining": "after the bake: no channel pair rises; look at 116451|11873 and 11862|11877", "source": "storage/topics/bugfixing-1223/review-943.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "16f4a5bfeae9 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the bake: no channel pair rises; look at 116451|11873 and 11862|11877 \u00b7 planned: measurement \u00b7 FLOW pairs of a channel that rise downstream, before and after"
 ---
 
 # FIX.943 — Nine river FLOW pairs rise downstream in the solve's final heights: the knowledge layer's area solves and the canyons' sink and clamps undo the channel cut

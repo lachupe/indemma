@@ -1,18 +1,15 @@
 ---
 id: "FEAT.584"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "mume-d5"
-landed: "80d5387e1789 2026-12-24"
+owner: "unassigned"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-stage: "baking"
-branch: "feat/spell-sounds-1224"
-worktree: "mume3d-sound"
-stage_note: "package nb1224c"
-assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/spell-sounds-1224", "started": "2026-12-24T22:04:18Z"}
+landed: "5a766bb330b2 2026-12-25"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.584 — Skill sounds: bash, kick, backstab, rescue, track and the other skills sound when used, on you and on others

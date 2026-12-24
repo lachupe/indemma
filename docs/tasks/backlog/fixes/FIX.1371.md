@@ -1,22 +1,21 @@
 ---
 id: "FIX.1371"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"visual": "15258, 15266 and 15267 north and 15276 west draw no wall block"}
 topic_plan: "self"
 fast_check: "Python rule test of the side pieces"
 deep_check: "whole-map count before and after; pictures after the bake"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "28759f700208", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "pictures of 15267 north, 15279 north and 12848 south after the bake", "source": "<storage>/topics/bugfixing-1223/review-1371.md; review started by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "Sonnet worker of the Bugfixing session"]
-stage: "baking"
-branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
-worktree: "mume3d-bf-1371"
-stage_note: "package nb1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1371", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:30:51Z"}
+landed: "28759f700208 2026-12-25"
+landed_work: "47237ae19ac8"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "28759f700208", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "pictures of 15267 north, 15279 north and 12848 south after the bake", "source": "<storage>/topics/bugfixing-1223/review-1371.md; review started by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "28759f700208 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures of 15267 north, 15279 north and 12848 south after the bake; a review of what landed (8 commit(s) with changes after the judged 28759f700208)"
 ---
 
 # FIX.1371 — Wall blocks named by one edge spread to the natural sides of the same run
