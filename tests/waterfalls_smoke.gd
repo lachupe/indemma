@@ -43,6 +43,8 @@ func made_up() -> Array:
 	add_room(map, "11", Vector3i(3, 4, 0), "WATER", {"down": "12"})
 	add_room(map, "12", Vector3i(3, 4, -1), "WATER", {"up": "11"})
 	add_room(map, "14", Vector3i(3, 6, 0), "FIELD", {"east": "15"})
+	add_room(map, "16", Vector3i(3, 8, 0), "FIELD", {"east": "17"})
+	add_room(map, "17", Vector3i(4, 8, 0), "FIELD", {"west": "16"})
 	add_room(map, "15", Vector3i(4, 6, 0), "FIELD", {"west": "14"})
 	var overlay := MapOverlay.new()
 	var upper: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 4), Vector2i(3, 0), Vector2i(1, 6)]
@@ -55,6 +57,9 @@ func made_up() -> Array:
 	overlay.set_room_entry("9", fall_entry("east", "across", "top"))
 	overlay.set_room_entry("11", fall_entry("south", "down", "top"))
 	overlay.set_room_entry("14", fall_entry("west", "wall"))
+	var holed: Dictionary = fall_entry("west", "wall")
+	(holed["waterfall"] as Dictionary).merge({"hole": 4.6, "width": 1.6})
+	overlay.set_room_entry("16", holed)
 	overlay.set_room_entry("15", fall_entry("west", "wall"))
 	bake_made_up(map, overlay)
 	return [map, overlay]
@@ -80,7 +85,7 @@ func synthetic() -> void:
 	var made: Array = made_up()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
-	check(Waterfalls.entries_of(map, overlay).size() == 9, "Nine rooms have an entry: %d" % Waterfalls.entries_of(map, overlay).size())
+	check(Waterfalls.entries_of(map, overlay).size() == 10, "Ten rooms have an entry: %d" % Waterfalls.entries_of(map, overlay).size())
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "1")
@@ -90,12 +95,25 @@ func synthetic() -> void:
 	print("Desired: %s; falls %d; skipped %s" % [str(window.desired), falls.falls.size(), str(falls.skipped)])
 	for fall: Dictionary in falls.falls:
 		print("  fall %s -> %s side %d drop %.2f width %.2f rooms %s" % [fall["top"], fall["foot"], fall["side"], fall["drop"], fall["width"], str(fall["rooms"])])
-	check(window.desired.size() == 14, "The window holds the fourteen rooms of the storey: %d" % window.desired.size())
-	check(falls.falls.size() == 4, "Four falls: 1 over 2, 8 over 7 once, 11 into the storey under it, 14 down its wall: %d" % falls.falls.size())
+	check(window.desired.size() == 16, "The window holds the sixteen rooms of the storey: %d" % window.desired.size())
+	check(falls.falls.size() == 5, "Five falls: 1 over 2, 8 over 7 once, 11 into the storey under it, 14 and 16 down their walls: %d" % falls.falls.size())
 	var walled: Array[Dictionary] = falls.falls_of("14")
 	check(walled.size() == 1 and walled[0]["foot"] == "14" and (walled[0]["out"] as Vector3).dot(Vector3.RIGHT) > 0.99
 		and (walled[0]["node"] as Node3D).has_node("Pool") and (walled[0]["node"] as Node3D).has_node("Face"),
 		"Room 14 has a fall down its closed west wall, with rock behind and a pool at its foot")
+	check(not (walled[0]["node"] as Node3D).has_node("Opening"), "a fall whose hole is not stated shows none")
+	var bored: Array[Dictionary] = falls.falls_of("16")
+	check(bored.size() == 1 and absf(float(bored[0]["drop"]) - 4.6 * float(bored[0]["scale"])) < 0.01 and (bored[0]["node"] as Node3D).has_node("Opening"),
+		"Room 16's stream comes out of a dark hole at the stated height")
+	if bored.size() == 1:
+		var out: Vector3 = bored[0]["out"]
+		var foot: Vector3 = (bored[0]["profile"] as PackedVector3Array)[1]
+		var rock: PackedVector3Array = ((bored[0]["node"] as Node3D).get_node("Face") as MeshInstance3D).mesh.get_faces()
+		var highest: Vector3 = rock[0]
+		for point: Vector3 in rock:
+			if point.y > highest.y: highest = point
+		var hole: AABB = ((bored[0]["node"] as Node3D).get_node("Opening") as MeshInstance3D).mesh.get_aabb()
+		check(highest.y > hole.end.y and (highest - foot).dot(out) < -2.0 * float(bored[0]["scale"]), "and the rock round the hole goes back into the cliff over it")
 	check(falls.falls_of("15").is_empty(), "no sheet on a side with a way: %s" % str(falls.skipped.get("15", "")))
 	var first: Array[Dictionary] = falls.falls_of("1")
 	check(first.size() == 1, "Room 1 has its fall")
@@ -196,7 +214,7 @@ func synthetic() -> void:
 	check(falls.falls_of("1").is_empty() and falls.falls.size() == 2, "No fall into a room not entered: %d" % falls.falls.size())
 	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await frames(3)
-	check(falls.falls.size() == 4, "The mode off draws them again")
+	check(falls.falls.size() == 5, "The mode off draws them again")
 	window.details_shown = false
 	await frames(2)
 	check(not falls.visible, "Hidden in the whole-map view")

@@ -47,6 +47,11 @@ const FACE_WIDTH: float = 0.9
 const FACE_BACK: float = 0.06
 const REACH_BEHIND: float = 0.3
 const WALL_HIGH: float = 2.6
+const HOLE_HIGH: float = 1.5
+const HOLE_BOSS: float = 1.2
+const HOLE_CROWN: float = 0.6
+const HOLE_BACK: float = 2.4
+const HOLE_SPAN: float = 0.6
 const WALL_SINK: float = 0.6
 const WALL_SEEK: float = 0.4
 const WALL_LEVEL: float = 0.8
@@ -195,7 +200,7 @@ func rebuild() -> void:
 
 static func shape_key(fall: Dictionary, spray: bool) -> String:
 	return var_to_str([fall["top"], fall["foot"], fall["side"], fall["profile"], fall["width"], fall["scale"],
-		fall.get("hanging", false), fall["tint"], spray, fall.get("behind", ""), fall.get("reaches", false)])
+		fall.get("hanging", false), fall["tint"], spray, fall.get("behind", ""), fall.get("reaches", false), fall.get("hole", false)])
 
 func placed(window: MapWindow, field: GroundField, id: String) -> Dictionary:
 	var before: Dictionary = _placed.get(id, {})
@@ -460,11 +465,12 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 		from -= WALL_SEEK
 	if is_nan(foot.y):
 		return {"why": "no drawn ground found"}
-	var lip: Vector3 = foot + Vector3.UP * WALL_HIGH * scale
+	var high: float = float(entry.get("hole", WALL_HIGH)) * scale
+	var lip: Vector3 = foot + Vector3.UP * high
 	var side_length: float = (placed * (normal * half + along * half) - placed * (normal * half - along * half)).length()
 	var width: float = minf(float(entry.get("width", WIDTH_LAND)) * scale, side_length * SIDE_SHARE)
-	return {"top": id, "foot": id, "side": side, "lip": lip, "out": out, "drop": WALL_HIGH * scale, "width": width,
-		"scale": scale, "profile": PackedVector3Array([lip, foot]), "hanging": true, "wall": true, "reaches": false,
+	return {"top": id, "foot": id, "side": side, "lip": lip, "out": out, "drop": high, "width": width,
+		"hole": entry.has("hole"), "scale": scale, "profile": PackedVector3Array([lip, foot]), "hanging": true, "wall": true, "reaches": false,
 		"reach_lip": Vector3(NAN, NAN, NAN), "reach_out": Vector3.ZERO, "foot_unseen": false, "unseen": false,
 		"tint": STREAM_TINT}
 
@@ -598,17 +604,22 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 		DrawReach.none(pool)
 		DrawReach.camera_end(pool, SHEET_REACH)
 		node.add_child(pool)
+	if bool(fall.get("hole", false)):
+		node.add_child(hole_of(hole_mesh(fall)))
 	if str(fall.get("behind", "")) == "opening":
-		var hole := MeshInstance3D.new()
-		hole.name = "Opening"
-		hole.mesh = opening_mesh(fall)
-		hole.material_override = OpeningDark.fan()
-		DrawReach.none(hole)
-		DrawReach.camera_end(hole, SHEET_REACH)
-		node.add_child(hole)
+		node.add_child(hole_of(opening_mesh(fall)))
 		if not own:
 			node.add_child(face_of(fall))
 	return node
+
+static func hole_of(mesh: ArrayMesh) -> MeshInstance3D:
+	var hole := MeshInstance3D.new()
+	hole.name = "Opening"
+	hole.mesh = mesh
+	hole.material_override = OpeningDark.fan()
+	DrawReach.none(hole)
+	DrawReach.camera_end(hole, SHEET_REACH)
+	return hole
 
 static func face_of(fall: Dictionary) -> MeshInstance3D:
 	var face := MeshInstance3D.new()
@@ -696,6 +707,12 @@ static func opening_mesh(fall: Dictionary) -> ArrayMesh:
 	var half: float = minf(float(fall["width"]) * 0.32, (high - SINK * scale) * OPENING_ASPECT)
 	return OpeningDark.arch_fan(placed[0], placed[1], half, high)
 
+static func hole_mesh(fall: Dictionary) -> ArrayMesh:
+	var out: Vector3 = fall["out"]
+	var scale: float = float(fall["scale"])
+	var base: Vector3 = (fall["lip"] as Vector3) + out * OPENING_OFF * scale + Vector3.DOWN * 0.1 * scale
+	return OpeningDark.arch_fan(base, out, float(fall["width"]) * HOLE_SPAN, HOLE_HIGH * scale)
+
 static func face_mesh(fall: Dictionary) -> ArrayMesh:
 	var placed: Array = opening_at(fall)
 	var out: Vector3 = placed[1]
@@ -707,6 +724,12 @@ static func face_mesh(fall: Dictionary) -> ArrayMesh:
 	var half: float = float(fall["width"]) * 0.5 * FACE_WIDTH
 	var columns: int = 10
 	var rows: int = 4
+	var hole: bool = bool(fall.get("hole", false))
+	if hole:
+		base = (section[section.size() - 1] as Vector3) - out * FACE_BACK * scale + Vector3.DOWN * SINK * scale
+		top = float(fall["drop"]) + (SINK + HOLE_HIGH + HOLE_CROWN) * scale
+		half = float(fall["width"]) * 0.5 + HOLE_BOSS * scale
+		rows = 8
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for row: int in range(rows + 1):
@@ -717,6 +740,8 @@ static func face_mesh(fall: Dictionary) -> ArrayMesh:
 			var x: float = lerpf(-half, half, u) * (1.0 + (hashed(base, salt) - 0.5) * 0.12 * float(column % columns == 0))
 			var y: float = top * v - (hashed(base, salt + 7) * 0.12 * scale if row == rows else 0.0)
 			var push: float = hashed(base, salt + 13) * 0.22 * scale * float(row > 0)
+			if hole:
+				push += HOLE_BACK * scale * maxf(pow(absf(2.0 * u - 1.0), 4.0), pow(v, 8.0))
 			var shade: float = 0.85 + hashed(base, salt + 19) * 0.25
 			tool.set_color(Color(FACE.r * shade, FACE.g * shade, FACE.b * shade))
 			tool.add_vertex(base + along * x + Vector3.UP * y - out * push)
