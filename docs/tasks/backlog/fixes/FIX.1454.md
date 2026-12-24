@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "heights of 21924, 106065 and the four stacked rooms, before and after"}
+topic_plan: "self"
+fast_check: "test_ground_model"
+deep_check: "landing gate"
 ---
 
 # FIX.1454 — Rope bridge 21924 ignores its storey, and 106065 with four more stacked rooms has nothing under it
