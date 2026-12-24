@@ -212,7 +212,14 @@ class Worn(unittest.TestCase):
         plain_row, worn_row = table.row("grass", look({"terrain_type": 0})), table.row("grass", worn)
         self.assertNotEqual(plain_row, worn_row)
         self.assertEqual(table.row("rock", worn), table.row("rock", look({"terrain_type": 2})))
-        self.assertFalse(look({"terrain_type": 4, "weathered": True}).worn)
+        water = look({"terrain_type": 4, "weathered": True})
+        self.assertTrue(water.worn)
+        self.assertEqual(table.row("sand", water), table.row("sand_worn", look({"terrain_type": 0})))
+        self.assertEqual(table.worn_name(table.ground_name(9, water), water), "sand_worn")
+        culture = look({"terrain_type": 3, "culture_floor": 1, "weathered": True})
+        self.assertEqual(table.road_name(3, culture), "grass")
+        self.assertEqual(list(table.flat_road(3, culture)), list(table.row("grass", look({"terrain_type": 0}))["colour"]))
+        self.assertIn("grass", table.key(set(), {3}, culture))
 
 
 class Writer(Step):

@@ -25,7 +25,7 @@ class Look:
         self.terrain = int(p["terrain_type"])
         self.floor_kind = int(p.get("floor_kind", 0))
         self.culture = int(p.get("culture_floor", 0))
-        self.worn = bool(p.get("weathered", False)) and self.terrain < 4
+        self.worn = bool(p.get("weathered", False))
 
 
 class MissingMaterial(RuntimeError):
@@ -86,8 +86,11 @@ class Table:
             return self.own_name(look)
         return "setts_road" if look.terrain == PAVING else "field"
 
-    def row(self, name, look):
-        name = self.worn.get(name, name) if look.worn else name
+    def worn_name(self, name, look):
+        return self.worn.get(name, name) if look.worn else name
+
+    def row(self, name, look, worn=True):
+        name = self.worn_name(name, look) if worn else name
         if name not in self.mean:
             raise MissingMaterial("floor pictures (8u): the material %s has no row 'mean' in %s; run tools/floor_tiles.py" % (name, kinds.MATERIALS))
         return self.mean[name]
@@ -102,11 +105,12 @@ class Table:
     def flat_road(self, style, look):
         if style is None:
             return np.full(3, NEUTRAL_FLAT)
-        return np.asarray(self.row(self.road_name(int(style), look), look)["colour"], float)
+        return np.asarray(self.row(self.road_name(int(style), look), look, worn=False)["colour"], float)
 
     def key(self, kind_ids, styles, look):
-        names = {self.ground_name(k, look) for k in kind_ids} | {self.own_name(look)} | {self.road_name(int(s), look) for s in styles}
-        return {name: self.row(name, look) for name in sorted(names)}
+        worn = {self.worn_name(name, look) for name in {self.ground_name(k, look) for k in kind_ids} | {self.own_name(look)}}
+        roads = {self.road_name(int(s), look) for s in styles}
+        return {name: self.row(name, look, worn=False) for name in sorted(worn | roads)}
 
 
 def table():
