@@ -207,15 +207,15 @@ class Kinds(unittest.TestCase):
         facts = {"road": {"terrain": "CITY", "name": "The North-South Road", "x": 3, "y": 2,
                           "text": "The causeway bends where a city wall can be seen in the distance."}}
         edges = ({"road": "Town"}, {"Town": "town_wall"})
-        self.assertNotIn("road", ring.towns({}, facts, edges)["kind"])
+        self.assertNotIn("road", town_ring.towns({}, facts, edges)["kind"])
         facts["road"]["text"] = "The city wall rises beside the street."
-        self.assertEqual(ring.towns({}, facts, edges)["kind"]["road"], ring.STONE)
+        self.assertEqual(town_ring.towns({}, facts, edges)["kind"]["road"], ring.STONE)
 
     def kind(self, texts, stated=None, rings=None, place="space:town", n=6, name="A Street"):
         rows = {"r%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""] for i in range(n)}
         facts = {rid: {"terrain": "CITY", "name": name, "text": texts.get(rid, "")} for rid in rows}
         table = {"frames": {place: dict({"rooms": rows}, **({"rings": rings} if rings else {}))}, "world": {}}
-        got = ring.towns(table, facts, ({rid: "Town" for rid in rows}, stated or {}))
+        got = town_ring.towns(table, facts, ({rid: "Town" for rid in rows}, stated or {}))
         return got["places"][place]["kind"]
 
     def test_there_is_always_a_ring_its_kind_stated_or_named_in_the_words_else_the_places_default(self):
@@ -234,18 +234,18 @@ class Kinds(unittest.TestCase):
     def test_a_camp_on_open_ground_is_a_settlement_by_its_names_and_a_single_yard_with_huts_too(self):
         rows = {"c%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open" if i < 3 else "roofed", "FIELD", "", ""] for i in range(4)}
         facts = {rid: {"terrain": "FIELD" if rows[rid][8] == "open" else "INDOORS", "name": "Middle of a Camp" if rid < "c2" else "A Tent", "text": ""} for rid in rows}
-        got = ring.towns({"frames": {"space:camp": {"rooms": rows}}, "world": {}}, facts, ({}, {}))
+        got = town_ring.towns({"frames": {"space:camp": {"rooms": rows}}, "world": {}}, facts, ({}, {}))
         self.assertEqual((got["places"]["space:camp"]["kind"], sorted(got["kind"])), (ring.PALISADE, ["c0", "c1", "c2", "c3"]))
         rows = {"y0": [0.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""], "y1": [1.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "roofed", "INDOORS", "", ""],
                 "y2": [0.0, 1.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "roofed", "INDOORS", "", ""]}
         facts = {"y0": {"terrain": "CITY", "name": "A Small Encampment", "text": ""}, "y1": {"terrain": "INDOORS", "name": "A Hut", "text": ""}, "y2": {"terrain": "INDOORS", "name": "A Shelter", "text": ""}}
-        got = ring.towns({"frames": {"space:yard": {"rooms": rows}}, "world": {}}, facts, ({}, {}))
+        got = town_ring.towns({"frames": {"space:yard": {"rooms": rows}}, "world": {}}, facts, ({}, {}))
         self.assertEqual(got["places"]["space:yard"]["kind"], ring.PALISADE)
 
     def test_a_place_with_too_few_rooms_under_the_sky_is_no_town(self):
         rows = {"r%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "roofed", "CITY", "", ""] for i in range(6)}
         facts = {rid: {"terrain": "CITY", "name": "A Hall", "text": "The city wall."} for rid in rows}
-        self.assertEqual(ring.towns({"frames": {"space:hall": {"rooms": rows}}, "world": {}}, facts, ({}, {}))["places"], {})
+        self.assertEqual(town_ring.towns({"frames": {"space:hall": {"rooms": rows}}, "world": {}}, facts, ({}, {}))["places"], {})
 
 
 class Corners(unittest.TestCase):
@@ -350,7 +350,7 @@ class GateTower(unittest.TestCase):
         names = names or {"in": "Inside the North Gate of Town", "out": "Outside the North Gate of Town"}
         rows = {r: [x, y, 1, 1, 0, 0.0, 1.0, "cccc", "open"] for r, (x, y) in self.CELLS.items()}
         world, edges = town(self.CELLS, names=names, texts={r: "The alley runs beside the city walls." for r in self.CELLS})
-        world["ring"] = ring.towns({"frames": {"space:town": {"rooms": rows}}, "edges": []}, world["rooms"], None)
+        world["ring"] = town_ring.towns({"frames": {"space:town": {"rooms": rows}}, "edges": []}, world["rooms"], None)
         for e in edges:
             if e["key"] == self.GATE:
                 e.update(kind=kind, doorway={"piece": self.tower.KIND, "holds": "in"})
@@ -1664,7 +1664,7 @@ class FrameCourseSidePass(unittest.TestCase):
                                                             "reason": "quoted"}], "towers": []}]}
         world["gem_walls"] = {self.FRAME: dict(TownCourse.CURTAIN)}
         world["way_sides"] = {}
-        world["ring"] = ring.towns(table, world["rooms"], None)
+        world["ring"] = town_ring.towns(table, world["rooms"], None)
         edges_of = defaultdict(list)
         for e in edges:
             edges_of[e["a"]].append(e)
@@ -1700,7 +1700,7 @@ class FrameCourseSidePass(unittest.TestCase):
         world["ring_courses"] = {self.FRAME: [course]}
         world["gem_walls"] = {self.FRAME: dict(TownCourse.CURTAIN)}
         world["way_sides"] = {}
-        world["ring"] = ring.towns(table, world["rooms"], None)
+        world["ring"] = town_ring.towns(table, world["rooms"], None)
         edges_of = defaultdict(list)
         for e in edges:
             edges_of[e["a"]].append(e)

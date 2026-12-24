@@ -52,10 +52,9 @@ import zlib
 from collections import Counter, namedtuple
 
 from bake.coarse_plan import plan_world as pw
-from bake.inputs import town_hedge
+from bake.inputs import side_words, town_hedge
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.inputs.town_ring import CITY, COURSE, LOW_WALL, NO_EXIT, PALISADE, RUINED, STONE, WATERFRONT, WAY_KINDS, Outside, outlined, text_of, why_none
-from bake.inputs.town_ring import towns  # noqa: F401
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records.city_way import fenced_inside
 from bake.shared import meet
@@ -1467,7 +1466,7 @@ def open_shore(P, world, e, row, seg, out, ground):
     if row["gate"] or not harbour(world, ((world.get("ring") or {}).get("town") or {}).get(row["room"])):
         return False
     fact = dict(world.get("plates") or {}, **world["rooms"]).get(row["room"]) or {}
-    if WALL_NAMED.search(pw.side_sentences(COMPOUND_SIDE.sub("corner", fact.get("text") or ""), row["side"])):
+    if WALL_NAMED.search(side_words.side_sentences(COMPOUND_SIDE.sub("corner", fact.get("text") or ""), row["side"])):
         return False
     k = P.sm.scale_of(world, e)
     far = (OUT + SHORE_BEYOND) * k

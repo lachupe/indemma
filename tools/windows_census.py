@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Every window the baked world and the planned houses draw, with what stands before it (FIX.1638).
-
-    python3 tools/windows_census.py [--world=DIR] [--out=FILE.tsv] [--reach=UNITS]
-
-A window is measured, not asked of the rule: a ray from its middle, away from the closed room it lights, against the baked side pieces, the closed
-rooms of its frame, the planned houses, the lane fronts and the frame's own land. The table has one row a window: maker, place, room, side, storey,
-kind of what stands before it and the distance in units."""
 from __future__ import annotations
 
 import argparse
@@ -120,10 +113,13 @@ class World:
             if mesh in SOFT or not row["role"] & 0x80 and roles[row["role"] & 0x7f] not in ("kit_wall", "kit_door", "kit_mouth", "enclosure"):
                 continue
             key = keys[row["edge"]]
-            frame, low = names[self.at["frame"][i]], row["z"] / 100.0
+            frame, low = names[self.at["frame"][i]], self.floor_under(i)
             kind = "town wall" if key.startswith("ring:") or key in self.ring else "wall"
             wide = row["w"] / 200.0
             self.add(frame, Block(kind, key, (self.at["x"][i], self.at["y"][i]), (wide, min(wide, WALL_DEEP / 2)), row["yaw"] / 65536.0 * math.tau, low, low + row["h"] / 100.0))
+
+    def floor_under(self, i):
+        return int(self.at["storey"][i]) * LEVEL_HEIGHT + self.rows["z"][i] / 100.0
 
     def before(self, frame, at, away, up, skip, own):
         found = (OPEN, "", FAR)
@@ -145,21 +141,14 @@ class World:
             return (OPEN, "", FAR)
         for step in range(int((REACH - START) / STEP)):
             gap = START + step * STEP
-            kind, height = ground_at(land, (at[0] + away[0] * gap) / CELL_UNITS, (at[1] + away[1] * gap) / CELL_UNITS)
-            if kind or height > up:
-                return (kind or LAND, "", gap)
+            rock, height = land.stands_at((at[0] + away[0] * gap) / CELL_UNITS, (at[1] + away[1] * gap) / CELL_UNITS)
+            if rock or height > up:
+                return ("rock" if rock else LAND, "", gap)
         return (OPEN, "", FAR)
 
 
 def on_the_line(block, at, away):
     return block.kind.endswith("wall") and abs((block.middle[0] - at[0]) * away[0] + (block.middle[1] - at[1]) * away[1]) < ON_LINE
-
-
-def ground_at(land, x, y):
-    row, column = math.floor((land.north + 0.5 - y) * frame_land.PER), math.floor((x + 0.5 - land.west) * frame_land.PER)
-    if not (0 <= row < land.height.shape[0] and 0 <= column < land.height.shape[1]):
-        return "", -FAR
-    return ("rock" if land.kind[row, column] in (frame_land.ROCK, frame_land.SHELL) else ""), float(land.height[row, column])
 
 
 def inside(block, x, y):
@@ -182,7 +171,7 @@ def kit_windows(world):
     for i in np.flatnonzero(panes[world.rows["mesh"]]):
         row = world.rows[i]
         frame, key = names[world.at["frame"][i]], keys[row["edge"]]
-        x, y, z = float(world.at["x"][i]), float(world.at["y"][i]), row["z"] / 100.0
+        x, y, z = float(world.at["x"][i]), float(world.at["y"][i]), world.floor_under(i)
         slot = (key, round(x, 1), round(y, 1), round(z, 1))
         if slot in seen:
             continue
@@ -194,7 +183,7 @@ def kit_windows(world):
         lit = [(sides[way], (-way[0], -way[1])) for way in sides if sides[way]] or [("", away)]
         for room, out in lit[:1]:
             storey = int(rooms[room][4]) if room else int(world.at["storey"][i])
-            yield Window("kit wall", frame or "the land", room or key, side_of(*out), storey, (x, y), z + AIM, key), out
+            yield Window("kit wall", frame or "the land", room or key, side_of(*out), storey, (x, y), z + AIM * row["h"] / 100.0 / STOREY_WALL, key), out
 
 
 def house_windows(world, maker, frame, rooms, doc):
@@ -256,20 +245,22 @@ def lane_fronts(world):
                                half, 0.0, low, low + 0.68 * wall_height(houses[design]))
 
 
-def rule_of(folder, frames, tops):
+def rule_of(folder, frames, tops, lands):
     table = paths.read_json(os.path.join(folder, "edges.json.gz"))
     overlays = str(ROOT / "data" / "overlays")
     facts = {str(m.id): {"x": m.x, "y": m.y, "terrain": m.terrain, "name": m.name, "text": m.desc} for m in mapxml.rooms_of(paths.map_path())}
     facts = {rid: fact for rid, fact in facts.items() if any(rid in rooms for rooms in frames.values())}
-    walls = open_air.walls_of(town_ring.towns(table, facts, side_city.town_edges(paths.map_path(), overlays)), table, facts, ring_course.read(overlays), side_hand.hand_sides(overlays))
+    walls = open_air.town(table, facts, side_city.town_edges(paths.map_path(), overlays), ring_course.read(overlays), side_hand.hand_sides(overlays))[1]
+    ground = {face: stands for frame, land in lands.items() if frame in frames for face, stands in open_air.grounds(frames[frame], land.stands_at).items()}
 
     def shut(window, members):
         rows = frames.get(window.place, {})
-        if window.room not in rows:
-            return False
         at = window.at[0 if window.side in ("north", "south") else 1]
-        rooms = [room for room in members or [window.room] if room in rows]
-        return any(open_air.shut(open_air.before(rows, room, window.side, facts, walls, members, tops), at, window.up) for room in rooms)
+        if members:
+            faces, seen = [(room, window.side) for room in members], walls
+        else:
+            faces, seen = side_key.sides_of(window.key), {face: [*walls.get(face, ()), *ground.get(face, ())] for face in side_key.sides_of(window.key)}
+        return any(open_air.shut(open_air.before(rows, room, side, facts, seen, members, tops), at, window.up) for room, side in open_air.lookers(rows, faces))
     return shut
 
 
@@ -287,7 +278,7 @@ def rows_of(folder):
     windows = [(window, out, set()) for window, out in kit_windows(world)]
     for maker, rooms, doc in houses:
         windows += [(window, out, own[rooms[0]]) for window, out in house_windows(world, maker, world.home[rooms[0]], rooms, doc)]
-    shut = rule_of(folder, world.frames, world.tops)
+    shut = rule_of(folder, world.frames, world.tops, world.land)
     for window, out, members in windows:
         frame = "" if window.place == "the land" else window.place
         skip = window.key if window.maker == "kit wall" else ""

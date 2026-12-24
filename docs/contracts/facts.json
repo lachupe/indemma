@@ -12420,7 +12420,7 @@
   },
   {
    "id": "wall.stands_before",
-   "sees": "what stands before a stretch of a closed room's wall within three units (open_air.REACH): another closed room, a room under the rock, raised earth, the town's own ring wall. A window stands only where nothing does; the kit's or the house's plain wall stands there else. Judged at the window's own height, so an upper window looks over a low neighbour. A gallery, balcony or porch before it is air, and so is a room the words of either side give a window to",
+   "sees": "what stands before a stretch of wall within three units (open_air.REACH): another closed room, a room under the rock, raised earth, the town's own ring wall, the house a lane draws. A window stands only where nothing does; the kit's or the house's plain wall stands there else. Judged at the window's own height, so an upper window looks over a low neighbour. A gallery, balcony or porch before it is air, and so is a room the words of either side give a window to",
    "stage": "bake: shared, read by the edge step's houses and the side pieces",
    "owner": "bake/inputs/open_air.py:before",
    "record": "",

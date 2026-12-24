@@ -355,11 +355,11 @@ def side_length(size: tuple[float, float], side: str) -> float:
 
 def with_bays(fixture: plan.Fixture, around: dict[str, dict], size: tuple[float, float]) -> plan.Fixture:
     doors = [o for o in fixture.openings if o.kind == "door"]
-    windows = bays(fixture, around, doors) or bays(fixture, around, doors, beside_doors=True)
-    return replace(fixture, openings=(*doors, *windows))
+    beside_doors = max(room.storey for room in fixture.rooms) == 0 and all(around[side]["held"] or any(door.side == side for door in doors) for side in SIDES)
+    return replace(fixture, openings=(*doors, *bays(fixture, around, doors, beside_doors)))
 
 
-def bays(fixture: plan.Fixture, around: dict[str, dict], doors: list[plan.Opening], beside_doors: bool = False) -> list[plan.Opening]:
+def bays(fixture: plan.Fixture, around: dict[str, dict], doors: list[plan.Opening], beside_doors: bool) -> list[plan.Opening]:
     windows = []
     for side in SIDES:
         if around[side]["held"] and not any(word == side for word, _, _ in fixture.party):
@@ -847,7 +847,7 @@ def walled_in(rows: dict, members: list[str], sight: plots.Sight) -> Callable[[s
 
 
 def house_tops(houses: Iterable[tuple[plan.Fixture, list[str]]]) -> dict[str, float]:
-    return {room: LEVEL_HEIGHT * (1 + max(one.storey for one in fixture.rooms)) for fixture, members in houses for room in members}
+    return {room: open_air.house_top(1 + max(one.storey for one in fixture.rooms)) for fixture, members in houses for room in members}
 
 
 def house_fixture(anchor: str, comp: list[str], cells: list[tuple[int, int]]) -> tuple[plan.Fixture, tuple[float, float]] | None:
