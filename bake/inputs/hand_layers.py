@@ -179,7 +179,7 @@ def gem_fault(row):
         return "neither a piece nor a size"
     if row["gem"] in ("room_model", "object_model", "surround") and piece is None:
         return "a %s needs its piece" % row["gem"]
-    if piece is None and not row.get("parts") and not row.get("kit"):
+    if piece is None and not row.get("parts") and not row.get("kit") and not row.get("settlement"):
         return "a composed gem names its parts or a kit"
     if row["gem"] in ("instance_front", "miniature") and (not isinstance(row.get("space"), str) or ":" not in row["space"]):
         return "a %s names its space" % row["gem"]

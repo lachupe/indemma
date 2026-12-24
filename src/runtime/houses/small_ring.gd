@@ -1,0 +1,214 @@
+class_name SmallRing
+extends RefCounted
+
+const PATH: String = "res://data/house_kit/small_rings.json"
+const STEP: float = 6.0
+const SINK: float = 0.12
+const CAP_HEIGHT: float = 0.9
+const CAP_OVER: float = 0.35
+const POST: float = 1.6
+const LINTEL: float = 1.2
+const MEETS: float = 0.5
+
+var town: SmallTown
+var form: SmallTown.Form
+var data: Dictionary
+var gap: float = 0.0
+
+
+static func of(space: StringName) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "rings"), str(space))
+
+
+static func tone(paint: Array) -> Color:
+	return HouseKitCrown.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
+
+
+static func point_of(raw: Variant) -> Vector2:
+	var pair: Array = TypedRead.arr_of(raw)
+	return Vector2(TypedRead.num_of(pair[0]), TypedRead.num_of(pair[1]))
+
+
+static func bounds(ring: Dictionary) -> Rect2:
+	var found := Rect2()
+	var seen := false
+	for run: Variant in TypedRead.arr(ring, "runs"):
+		var reach := TypedRead.num(TypedRead.dict_of(run), "thick") * 0.5 + CAP_OVER
+		for raw: Variant in TypedRead.arr(TypedRead.dict_of(run), "points"):
+			var box := Rect2(point_of(raw), Vector2.ZERO).grow(reach)
+			found = box if not seen else found.merge(box)
+			seen = true
+	for tower: Variant in TypedRead.arr(ring, "towers"):
+		var row := TypedRead.dict_of(tower)
+		var box := Rect2(point_of(row["at"]), Vector2.ZERO).grow(TypedRead.num(row, "width") * 0.5 + CAP_OVER)
+		found = box if not seen else found.merge(box)
+		seen = true
+	return found
+
+
+static func draw(into: SmallTown, made: SmallTown.Form, ring: Dictionary, gate_width: float) -> void:
+	var drawer := SmallRing.new()
+	drawer.town = into
+	drawer.form = made
+	drawer.data = ring
+	drawer.gap = gate_width * 0.5 / into.scale
+	drawer.lay()
+
+
+func lay() -> void:
+	var gates := TypedRead.arr(data, "gates")
+	for run: Variant in TypedRead.arr(data, "runs"):
+		var row := TypedRead.dict_of(run)
+		var points: Array = TypedRead.arr(row, "points")
+		for i: int in range(points.size() - 1):
+			run_segment(row, point_of(points[i]), point_of(points[i + 1]), gates)
+	for tower: Variant in TypedRead.arr(data, "towers"):
+		stand_tower(TypedRead.dict_of(tower))
+	for gate: Variant in gates:
+		stand_gate(TypedRead.dict_of(gate))
+
+
+func ground(at: Vector2) -> float:
+	return town.lay(at.x, at.y)
+
+
+func tall(metres: float) -> float:
+	return metres * town.scale * SmallTown.STEEP
+
+
+func cuts_of(from: Vector2, to: Vector2, gates: Array) -> Array[Vector2]:
+	var along := (to - from).normalized()
+	var length := from.distance_to(to)
+	var cuts: Array[Vector2] = []
+	for gate: Variant in gates:
+		var at := point_of(TypedRead.dict_of(gate)["at"])
+		var offset := (at - from).dot(along)
+		var aside := absf((at - from).cross(along))
+		if aside <= MEETS and offset >= -gap and offset <= length + gap:
+			cuts.append(Vector2(offset - gap, offset + gap))
+	cuts.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	return cuts
+
+
+func run_segment(row: Dictionary, from: Vector2, to: Vector2, gates: Array) -> void:
+	var along := (to - from).normalized()
+	var length := from.distance_to(to)
+	var start := 0.0
+	for cut: Vector2 in cuts_of(from, to, gates):
+		if cut.x > start:
+			slab(row, from + along * start, from + along * minf(cut.x, length))
+		start = maxf(start, cut.y)
+	if start < length:
+		slab(row, from + along * start, to)
+
+
+func slab(row: Dictionary, from: Vector2, to: Vector2) -> void:
+	var length := from.distance_to(to)
+	if length < 0.01:
+		return
+	var parts := maxi(ceili(length / STEP), 1)
+	var body := tone(TypedRead.arr(row, "paint"))
+	var cap := tone(TypedRead.arr(row, "cap"))
+	var half := TypedRead.num(row, "thick") * 0.5
+	var height := TypedRead.num(row, "height")
+	var side := (to - from).normalized().rotated(PI * 0.5)
+	for part: int in parts:
+		var a := from.lerp(to, float(part) / parts)
+		var b := from.lerp(to, float(part + 1) / parts)
+		var low_a := ground(a) - SINK
+		var low_b := ground(b) - SINK
+		var top_a := ground(a) + tall(height)
+		var top_b := ground(b) + tall(height)
+		var cap_a := top_a - tall(CAP_HEIGHT)
+		var cap_b := top_b - tall(CAP_HEIGHT)
+		prism(a, b, side, half, low_a, low_b, cap_a, cap_b, body)
+		prism(a, b, side, half + CAP_OVER, cap_a, cap_b, top_a, top_b, cap)
+
+
+func prism(a: Vector2, b: Vector2, side: Vector2, half: float, low_a: float, low_b: float, high_a: float, high_b: float, colour: Color) -> void:
+	var over := side * half
+	var a_out := town.at((a + over).x, 0.0, (a + over).y)
+	var a_in := town.at((a - over).x, 0.0, (a - over).y)
+	var b_out := town.at((b + over).x, 0.0, (b + over).y)
+	var b_in := town.at((b - over).x, 0.0, (b - over).y)
+	var out_face := Vector3(side.x, 0.0, side.y)
+	var along := (b_out - a_out).normalized()
+	quad([a_out + Vector3.UP * low_a, b_out + Vector3.UP * low_b, b_out + Vector3.UP * high_b, a_out + Vector3.UP * high_a], out_face, colour)
+	quad([a_in + Vector3.UP * low_a, b_in + Vector3.UP * low_b, b_in + Vector3.UP * high_b, a_in + Vector3.UP * high_a], -out_face, colour)
+	quad([a_out + Vector3.UP * high_a, b_out + Vector3.UP * high_b, b_in + Vector3.UP * high_b, a_in + Vector3.UP * high_a], Vector3.UP, colour)
+	quad([a_out + Vector3.UP * low_a, a_in + Vector3.UP * low_a, a_in + Vector3.UP * high_a, a_out + Vector3.UP * high_a], -along, colour)
+	quad([b_out + Vector3.UP * low_b, b_in + Vector3.UP * low_b, b_in + Vector3.UP * high_b, b_out + Vector3.UP * high_b], along, colour)
+
+
+func quad(corners: Array[Vector3], outward: Vector3, colour: Color) -> void:
+	var held := PackedVector3Array(corners)
+	if (held[1] - held[0]).cross(held[2] - held[0]).dot(outward) < 0.0:
+		held.reverse()
+	form.fan(held, colour)
+
+
+func block(middle: Vector2, half: Vector2, low: float, high: float, colour: Color) -> void:
+	var corners: Array[Vector2] = [middle + Vector2(-half.x, -half.y), middle + Vector2(half.x, -half.y), middle + Vector2(half.x, half.y), middle + Vector2(-half.x, half.y)]
+	for i: int in 4:
+		var a := corners[i]
+		var b := corners[(i + 1) % 4]
+		var wall := (b - a).normalized().rotated(PI * 0.5)
+		var from := town.at(a.x, low, a.y)
+		var to := town.at(b.x, low, b.y)
+		quad([from, to, Vector3(to.x, high, to.z), Vector3(from.x, high, from.z)], Vector3(wall.x, 0.0, wall.y), colour)
+	var roof: Array[Vector3] = []
+	for corner: Vector2 in corners:
+		roof.append(town.at(corner.x, high, corner.y))
+	quad(roof, Vector3.UP, colour)
+
+
+func stand_tower(row: Dictionary) -> void:
+	var at := point_of(row["at"])
+	var half := TypedRead.num(row, "width") * 0.5
+	var foot := ground(at)
+	for corner: Vector2 in [Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)]:
+		foot = minf(foot, ground(at + corner))
+	var top := foot + tall(TypedRead.num(row, "height"))
+	block(at, Vector2(half, half), foot - SINK, top - tall(CAP_HEIGHT), tone(TypedRead.arr(row, "paint")))
+	block(at, Vector2(half + CAP_OVER, half + CAP_OVER), top - tall(CAP_HEIGHT), top, tone(TypedRead.arr(row, "cap")))
+
+
+func stand_gate(row: Dictionary) -> void:
+	var at := point_of(row["at"])
+	var across := TypedRead.text(row, "side") in ["north", "south"]
+	var along := Vector2.RIGHT if across else Vector2.DOWN
+	var thick := TypedRead.num(nearest(at), "thick", 1.6)
+	var foot := ground(at)
+	var shut := foot + tall(TypedRead.num(row, "height"))
+	var frame := tone(TypedRead.arr(row, "frame"))
+	var leaf := tone(TypedRead.arr(row, "paint"))
+	var depth := Vector2(0.0, thick * 0.5) if across else Vector2(thick * 0.5, 0.0)
+	var post := Vector2(POST * 0.5, 0.0) if across else Vector2(0.0, POST * 0.5)
+	for way: float in [-1.0, 1.0]:
+		block(at + along * way * (gap + POST * 0.5), post + depth, foot - SINK, shut, frame)
+	var span := (Vector2(gap + POST, 0.0) if across else Vector2(0.0, gap + POST)) + depth
+	block(at, span, shut, shut + tall(LINTEL), frame)
+	var top := foot + tall(TypedRead.num(nearest(at), "height", 9.0)) - tall(CAP_HEIGHT)
+	if top > shut + tall(LINTEL):
+		block(at, span, shut + tall(LINTEL), top, tone(TypedRead.arr(nearest(at), "paint")))
+	var normal := Vector3.BACK if across else Vector3.RIGHT
+	var from := town.at((at - along * gap).x, foot - SINK, (at - along * gap).y)
+	var to := town.at((at + along * gap).x, foot - SINK, (at + along * gap).y)
+	var raised := Vector3.UP * (shut - foot + SINK)
+	for flip: float in [-1.0, 1.0]:
+		var shift := normal * flip * 0.01
+		quad([from + shift, to + shift, to + shift + raised, from + shift + raised], normal * flip, leaf)
+
+
+func nearest(at: Vector2) -> Dictionary:
+	var best: Dictionary = {}
+	var reach := INF
+	for run: Variant in TypedRead.arr(data, "runs"):
+		var row := TypedRead.dict_of(run)
+		var points: Array = TypedRead.arr(row, "points")
+		for i: int in range(points.size() - 1):
+			var near := Geometry2D.get_closest_point_to_segment(at, point_of(points[i]), point_of(points[i + 1]))
+			if near.distance_to(at) < reach:
+				reach = near.distance_to(at)
+				best = row
+	return best

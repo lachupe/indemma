@@ -45,7 +45,7 @@ static func gem_fault(value: Variant) -> String:
 		return "neither a piece nor a size"
 	if str(row["gem"]) in ["room_model", "object_model", "surround"] and not row.has("piece"):
 		return "a %s needs its piece" % [row["gem"]]
-	if not row.has("piece") and TypedRead.arr_of(row.get("parts", [])).is_empty() and not row.has("kit"):
+	if not row.has("piece") and TypedRead.arr_of(row.get("parts", [])).is_empty() and not row.has("kit") and not TypedRead.flag(row, "settlement"):
 		return "a composed gem names its parts or a kit"
 	if str(row["gem"]) in ["instance_front", "miniature"] and (not row.get("space") is String or not ":" in str(row["space"])):
 		return "a %s names its space" % [row["gem"]]

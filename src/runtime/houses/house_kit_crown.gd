@@ -100,6 +100,29 @@ static func town_crowns(space: StringName) -> Dictionary:
 	return {}
 
 
+static func town_plans(map_data: MapCatalogue, space: StringName) -> Dictionary:
+	var plans := town_crowns(space).duplicate()
+	var owned: Dictionary[String, bool] = {}
+	for anchor: String in plans:
+		for room: Variant in TypedRead.arr(TypedRead.dict(plans, anchor), "rooms"):
+			owned[TypedRead.text_of(room)] = true
+	var layout := map_data.layout
+	for row: Variant in BakedEdges.plots_on(map_data):
+		var plot := TypedRead.dict_of(row)
+		var rooms := TypedRead.arr(plot, "rooms")
+		if rooms.is_empty() or owned.has(TypedRead.text_of(rooms[0])) or not layout.rooms.has(TypedRead.text_of(rooms[0])):
+			continue
+		if not SpaceRead.within(layout, layout.frame_of(TypedRead.text_of(rooms[0])), space):
+			continue
+		var design := TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(plot, "design") + ".json"))
+		if TypedRead.dict(design, "small").is_empty():
+			continue
+		var plan := stood_on(rooms, design)
+		if not plan.is_empty():
+			plans[TypedRead.text_of(rooms[0])] = plan
+	return plans
+
+
 # Authored widths in metres at each end and the centre. An unspecified
 # end opens into the adjoining square. The floor and both curbs share this profile.
 static func street_profile(room: String) -> Dictionary:

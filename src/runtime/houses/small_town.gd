@@ -167,6 +167,8 @@ var heart: Vector2
 var field := PackedFloat32Array()
 var across: int = 0
 var down: int = 0
+var ring: Dictionary = {}
+var gate_width: float = 0.0
 
 
 static func drawable(row: Dictionary) -> bool:
@@ -181,7 +183,7 @@ static func plan_of(map: MapCatalogue, row: Dictionary) -> Plan:
 		var known: Plan = kept
 		return known
 	var made := Plan.new()
-	made.town = SmallTown.new(map, row, HouseKitCrown.town_crowns(TypedRead.text(row, "space")))
+	made.town = SmallTown.new(map, row, HouseKitCrown.town_plans(map, TypedRead.text(row, "space")))
 	map.derived_set(BuildingIndex.PLANS, key, made)
 	return made
 
@@ -227,6 +229,8 @@ func _init(map: MapCatalogue, row: Dictionary, plans: Dictionary) -> void:
 	catalogue = map
 	space = TypedRead.text(row, "space")
 	crowns = plans
+	ring = SmallRing.of(space)
+	gate_width = TypedRead.num(TypedRead.dict(row, "enclosure"), "gate_width")
 	read_plots()
 	if held.is_empty():
 		return
@@ -295,6 +299,8 @@ func seat(row: Dictionary) -> void:
 	var high := Vector2(TypedRead.num(lines_of, "east") - face, TypedRead.num(lines_of, "south") - face)
 	var inner := high - low
 	var bounds := plots[0].rect
+	if not ring.is_empty():
+		bounds = bounds.merge(SmallRing.bounds(ring))
 	base = plots[0].floor
 	for plot: Plot in plots:
 		bounds = bounds.merge(plot.rect)
@@ -383,18 +389,25 @@ func lay_roads(row: Dictionary) -> void:
 				lay_road(plot.rect.get_center(), corner, width, paved)
 				lay_road(corner, other.rect.get_center(), width, paved)
 	var enclosure := TypedRead.dict(row, "enclosure")
-	for gate: Dictionary in TypedRead.arr(enclosure, "gates"):
+	for gate: Dictionary in gates_of(enclosure):
 		var side := Grid.SIDES.find(TypedRead.text(gate, "side"))
 		var entry := entry_of(TypedRead.text(gate, "room"))
 		if side < 0 or entry == null:
 			continue
 		var out := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
 		var across_gate := Vector2(absf(out.y), absf(out.x))
-		var offset := TypedRead.num(gate, "offset")
-		var along := offset if out.y != 0.0 else -offset
-		var spot := heart + across_gate * along / scale
-		var edge := rim.end if out.x + out.y > 0.0 else rim.position
-		var door := edge * out.abs() + spot * across_gate
+		var door: Vector2
+		var along: float
+		if gate.has("point"):
+			var point: Vector2 = gate["point"]
+			door = point
+			along = (point - heart).dot(across_gate) * scale
+		else:
+			var offset := TypedRead.num(gate, "offset")
+			along = offset if out.y != 0.0 else -offset
+			var spot := heart + across_gate * along / scale
+			var edge := rim.end if out.x + out.y > 0.0 else rim.position
+			door = edge * out.abs() + spot * across_gate
 		var goal := entry.rect.get_center()
 		var inside := door - out * minf(10.0, absf((door - goal).dot(out)))
 		var turn := inside * out.abs() + goal * across_gate
@@ -404,6 +417,21 @@ func lay_roads(row: Dictionary) -> void:
 		var line := TypedRead.num(TypedRead.dict(enclosure, "lines"), Grid.SIDES[side])
 		var half_gate := TypedRead.num(enclosure, "gate_width") * GATE_SHARE * 0.5
 		lay_mouth(side, along, line, absf((door - heart).dot(out)) * scale, half_gate, HIGH_STREET * scale * 0.5)
+
+
+func gates_of(enclosure: Dictionary) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if ring.is_empty():
+		for gate: Variant in TypedRead.arr(enclosure, "gates"):
+			found.append(TypedRead.dict_of(gate))
+		return found
+	for gate: Variant in TypedRead.arr(ring, "gates"):
+		var made := TypedRead.dict_of(gate).duplicate()
+		var spot := SmallRing.point_of(made["at"])
+		made["point"] = spot
+		made["room"] = TypedRead.text(made, "to")
+		found.append(made)
+	return found
 
 
 func lay_mouth(side: int, across_at: float, far: float, near: float, half_far: float, half_near: float) -> void:
@@ -515,6 +543,8 @@ func form() -> Form:
 	add_ground(made)
 	add_houses(made)
 	add_homes(made)
+	if not ring.is_empty():
+		SmallRing.draw(self, made, ring, gate_width)
 	return made
 
 
@@ -578,8 +608,10 @@ static func add_mouth(made: Form, mouth: Mouth, paint: Color) -> void:
 
 func stands(crown: Dictionary) -> bool:
 	var rooms := TypedRead.arr(crown, "rooms")
-	return not rooms.is_empty() and not TypedRead.arr(TypedRead.dict(crown, "small"), "faces").is_empty() and TypedRead.arr(crown, "offsets").size() == rooms.size() and rooms.all(
-		func(room: String) -> bool: return held.has(room) and held[room].kind == HOUSE)
+	if rooms.is_empty() or TypedRead.arr(TypedRead.dict(crown, "small"), "faces").is_empty() or TypedRead.arr(crown, "offsets").size() != rooms.size():
+		return false
+	var grounded := rooms.filter(func(room: String) -> bool: return catalogue.layout.rooms.has(room) and catalogue.layout.cell_of(room).z == 0)
+	return not grounded.is_empty() and grounded.all(func(room: String) -> bool: return held.has(room) and held[room].kind == HOUSE)
 
 
 func standing() -> Dictionary[String, String]:

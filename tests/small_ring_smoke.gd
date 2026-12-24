@@ -1,0 +1,92 @@
+# tier: map
+# world: readonly
+extends "res://tests/test_support.gd"
+
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
+const GEMS: String = "res://data/overlays/gems_hand.json"
+const WALLED: String = "gem.fornost-town"
+const LEAST_HOUSES: int = 20
+const TRIANGLE_CEILING: int = 60000
+var failed: bool = false
+
+func run() -> void:
+	var map_path: String = real_map_path()
+	if map_path.is_empty():
+		skip("no map")
+		return
+	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path)
+	check(laid.error.is_empty(), "the map is laid out: " + laid.error)
+	if not laid.error.is_empty():
+		end_test(1)
+		return
+	var map: MapCatalogue = laid.catalogue
+	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
+	var row := walled_row()
+	check(not row.is_empty(), "the hand row of %s is there" % WALLED)
+	if row.is_empty():
+		end_test(1)
+		return
+	check(GemSchema.gem_fault(row).is_empty(), "the row passes the schema: %s" % GemSchema.gem_fault(row))
+	var space := TypedRead.text(row, "space")
+	var ring := SmallRing.of(StringName(space))
+	check(not TypedRead.arr(ring, "runs").is_empty() and not TypedRead.arr(ring, "gates").is_empty(), "the ring of %s has runs and gates" % space)
+	var plans := HouseKitCrown.town_plans(map, StringName(space))
+	var town := SmallTown.new(map, row, plans)
+	town.settle()
+	var made := town.form()
+	var triangles := floori(made.vertices.size() / 3.0)
+	var houses := town.standing()
+	print("%s: %d houses standing, %d gates, scale %.4f, %d triangles" % [WALLED, houses.size(), town.mouths.size(), town.scale, triangles])
+	check(houses.size() >= LEAST_HOUSES, "%s stands %d rooms of houses at least: %d" % [WALLED, LEAST_HOUSES, houses.size()])
+	check(town.mouths.size() == TypedRead.arr(ring, "gates").size(), "every gate of the ring has its road: %d of %d" % [town.mouths.size(), TypedRead.arr(ring, "gates").size()])
+	check(triangles <= TRIANGLE_CEILING, "%s stays under %d triangles: %d" % [WALLED, TRIANGLE_CEILING, triangles])
+	var without := SmallTown.new(map, row, plans)
+	without.ring = {}
+	without.settle()
+	var bare := floori(without.form().vertices.size() / 3.0)
+	print("ring and towers and gates: %d triangles, the rest %d" % [triangles - bare, bare])
+	check(triangles > bare, "the ring draws something")
+	var inside := Rect2((town.rim.position - town.heart) * town.scale, town.rim.size * town.scale).grow(0.05)
+	var outside := 0
+	for vertex: Vector3 in made.vertices:
+		if vertex.y > SmallTown.LIFT + 0.001 and not inside.has_point(Vector2(vertex.x, vertex.z)):
+			outside += 1
+	check(outside == 0, "%s keeps all it draws inside its rim (%d points)" % [WALLED, outside])
+	var node := SmallTown.stand(map, row)
+	check(node != null and node.get_child_count() <= 2, "%s is two draws at most" % WALLED)
+	if node != null:
+		node.free()
+	write_ply(made)
+	end_test(1 if failed else 0)
+
+func walled_row() -> Dictionary:
+	var doc := TypedRead.dict_of(JsonFile.fixed(GEMS))
+	for gem: Variant in TypedRead.arr(doc, "gems"):
+		var row := TypedRead.dict_of(gem).duplicate(true)
+		if TypedRead.text(row, "id") != WALLED:
+			continue
+		var enclosure := TypedRead.dict(row, "enclosure")
+		var size: Array = TypedRead.arr(row, "size")
+		var reach := TypedRead.num_of(size[0]) * 0.5 - TypedRead.num(enclosure, "inset")
+		enclosure["lines"] = {"east": reach, "west": reach, "north": reach, "south": reach}
+		enclosure["thick"] = 1.0
+		enclosure["gates"] = []
+		row["enclosure"] = enclosure
+		return row
+	return {}
+
+func write_ply(made: SmallTown.Form) -> void:
+	var out := OS.get_environment("SMALL_TOWN_OUT")
+	if out.is_empty():
+		return
+	var file := FileAccess.open(out.path_join("fornost-small.ply"), FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_line("ply\nformat ascii 1.0\nelement vertex %d\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue" % made.vertices.size())
+	file.store_line("element face %d\nproperty list uchar int vertex_indices\nend_header" % floori(made.vertices.size() / 3.0))
+	for i: int in made.vertices.size():
+		var colour := made.colours[i]
+		file.store_line("%f %f %f %d %d %d" % [made.vertices[i].x, made.vertices[i].y, -made.vertices[i].z, colour.r8, colour.g8, colour.b8])
+	for i: int in floori(made.vertices.size() / 3.0):
+		file.store_line("3 %d %d %d" % [i * 3, i * 3 + 1, i * 3 + 2])
+	file.close()

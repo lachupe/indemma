@@ -16,7 +16,7 @@ from bake.edges import plots
 from bake.edges.plots_beside import WALL_FACE
 from bake.room_rules.side_records import plot_house
 from bake.room_rules.side_records.kit_house import HALF
-from tools.house_lab import bree, bree_crowns, plan, shut_door, trade_front
+from tools.house_lab import bree, bree_crowns, plan, shut_door, small_blocks, trade_front
 from tools.house_lab import parts as P
 from tools.house_lab.past_walls import higher_beside
 
@@ -181,7 +181,7 @@ def door_parts(plot: plots.Plot) -> list[dict]:
 def built(name: str) -> dict:
     plot = plots.Plot.read(name)
     made = {"schema": "plot-house-1", **crown_of(plot.base)}
-    return {**made, **({"doors": door_parts(plot)} if plot.hidden else {}), **({"painted": painted_part(plot)} if plot.painted else {})}
+    return small_blocks.attach({**made, **({"doors": door_parts(plot)} if plot.hidden else {}), **({"painted": painted_part(plot)} if plot.painted else {})})
 
 
 def accent_of(plot: plots.Plot) -> str:

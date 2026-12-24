@@ -56,7 +56,7 @@ func every_plot_stands(map: MapCatalogue) -> void:
 func town_rules(map: MapCatalogue, row: Dictionary) -> void:
 	var name := TypedRead.text(row, "id")
 	var began := Time.get_ticks_msec()
-	var crowns := HouseKitCrown.town_crowns(TypedRead.text(row, "space"))
+	var crowns := HouseKitCrown.town_plans(map, TypedRead.text(row, "space"))
 	check(SmallTown.drawable(row), "%s has the crowns of its own space" % name)
 	var town := SmallTown.new(map, row, crowns)
 	town.settle()

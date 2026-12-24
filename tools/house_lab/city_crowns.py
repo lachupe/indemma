@@ -19,7 +19,7 @@ from bake.inputs import ring_course
 from bake.shared.grid import CITY_WALL_HEIGHT
 from bake.shared.keys import room_key
 from bake.room_rules.side_records import kit_house, plot_house
-from tools.house_lab import bree, broken_roof, laid_town, shut_bays
+from tools.house_lab import bree, broken_roof, laid_town, shut_bays, small_blocks
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import higher_rooms
@@ -960,12 +960,14 @@ def build_fornost_crowns() -> dict:
             crowns[anchor] = _extract_crown(fix, axz, body, stone_colour=stone_tone, shutter_colour=shutter_tone, **extra)
     for crown in crowns.values():
         crown["wall_top"] = _wall_top(crown)
+        crown["offsets"] = small_blocks.offsets_of(crown["rooms"], frooms)
+        small_blocks.attach(crown, float(P.LEVEL))
     room_groups = {}
     for crown in crowns.values():
         group = crown["rooms"]
         for rid in group:
             room_groups[rid] = group
-    return {"schema": "house-kit-crowns-1", "crowns": crowns, "room_groups": room_groups}
+    return {"schema": "house-kit-crowns-1", "space": FORNOST, "crowns": crowns, "room_groups": room_groups}
 
 
 def build_tharbad_crowns() -> dict:

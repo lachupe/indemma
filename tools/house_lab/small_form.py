@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import math
 
-WALLS = frozenset(("wall", "wall_half", "plain_end", "mono_wall", "storey_course", "base_course"))
+WALLS = frozenset(("wall", "wall_half", "plain_end", "mono_wall", "storey_course", "base_course", "ashlar", "ashlar_half", "ashlar_end"))
 RAILS = frozenset(("sill_beam", "top_rail", "mid_rail"))
 POSTS = frozenset(("stud", "gable_post"))
 SLANTS = frozenset(("bargeboard", "gable_beam"))
 PANES = frozenset(("blind_glass", "window_pane"))
-ROOFS = frozenset(("roof_plane", "thatch_ridge", "ridge", "chimney", "dormer_roof", "dormer_wall", "tower_core", "tower_cap", "tower_band"))
+ROOFS = frozenset(("roof_plane", "thatch_ridge", "ridge", "chimney", "dormer_roof", "dormer_wall", "tower_core", "tower_cap", "tower_band", "roof_parapet"))
 LEAST_WALL = 1.5
 BRIDGED = 4.3
 TIMBER_WIDTH = 0.42
