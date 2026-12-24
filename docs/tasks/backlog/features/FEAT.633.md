@@ -769,3 +769,7 @@ The user's idea of huge dwarven stairs and ramps in Moria, with rooms on them, i
 ## Moria stairs noted, 2026-12-24
 
 The user's idea of huge dwarven stairs and ramps in Moria, with rooms on them, is FEAT.755. Stage 3; study first, nothing started.
+
+## Outer homes: three samples judged, 2026-12-24
+
+Three outer homes were built from the house kit and photographed beside the bought models: a barn (11404), a hut and a cottage (1152). Judged by the House kit session, not yet by the user: the bought models look better (thatch, detail, size); our hut shows a blind wall and stands too large, our cottage is a plain thatch slab, only the barn is fair. The bought models stay for now; the three sample rows are not handed over. Branch feat/outer-homes-1224 @ 5399b94e18 is kept, not for landing: the rule that builds a kit house from the way's own door works, 30 tests pass. To come back to this: smaller bodies, better thatch, windows on the front, a door sized per house in the bake (today every way gets 2.95 x 3.5 m). Census of 473 outer homes by type: storage/topics/feat-633/review-43/claude-1221/outer-homes-1224.md, pictures beside it.
