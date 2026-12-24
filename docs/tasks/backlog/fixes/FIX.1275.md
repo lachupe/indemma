@@ -91,3 +91,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: the large dark disc in the middle of 72's floor is gone. Still wrong: a translucent arc and torn dark shards remain round the floor's rim (72-player).
+
+## Note 2026-12-24
+
+Re-fix on fix/1275-refix-1224 @ 13cc77e4f7 (pushed, not landed). Cause: the mountain model is double-skinned (rock skin plus a smooth inner cone facing the middle); opened and drawn cull_back, the far half of the cone was the arc and scattered ledges of the far rock the shards. Change: opened shells wear palette_shell.gdshader (both sides drawn, faces authored toward the shell box middle discarded); fade body shared in palette_fade.gdshaderinc. Unrun: all Godot tests incl. shell_open_smoke and shader_compile_smoke, gate, pictures, warm_kinds census; .uid files for palette_shell.gdshader and palette_fade.gdshaderinc not generated (needs a Godot import, gate will ask). Evidence so far is a software render of the GLBs only. A picture of 72 must show: no arc across floor or stair, no torn shards, one unbroken see-through rock ring at the mountain's edge. That ring stays by the user's 60% decision; removing it needs the user.
