@@ -1,7 +1,7 @@
 ---
 id: "FIX.1575"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,6 @@ fast_check: "tests/test_shared_plaster.py"
 deep_check: "picture elf-arch.png, no bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "490a177244ac 2026-12-24"
-landed_work: "1efb2b493e5e"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 With the wallkits and texture_variants packs pushed, the picture elf-arch.png shows one plaster from corner to corner"
 ---
 
 # FIX.1575 — Elven wall beside an arch (13338 south): outer panels plain and flat next to textured ones, a visible seam
@@ -57,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 No texture is missing. The plain bay, wall-plain, has a picture of its own, and its plaster lies on 12 large faces with about 41 texels to the unit and almost no grain (spread 1.3 of 255). The windowed pieces wall and wall-half have about 100 or more texels to the unit, a mottled plaster (spread 4.3) and a darker, cooler tone (198 197 193 against 212 210 205). Side by side the joint shows. Cure: tools/meshy/shared_plaster.py gives the plain bay the windowed bay's plaster by place, x mirrored, so both sides of a joint have one tone. Only UVs of those faces and the picture change; which bay is plain or windowed does not. The first cure (one look for a whole side) was reverted. elven_house_ruined has no such pair: its windowed piece is bare stone, and both pieces are weathered alike.
+
+## Verification 2026-12-24: failed
+
+The landing b0bf5cc58907 names it in a `Fixes:` trailer, but its rooms (13338) printed the same before and after the package (tools/room_changes.py show FIX.1575): an unchanged room cannot pass, so it is open again.
