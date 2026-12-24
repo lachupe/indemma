@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:uruk-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Uruk_Massive_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "uruk-hai",
+    "orc",
+    "orc chieftain"
+   ],
+   "picture": "inventory-1223/uruk-massive-meshy",
+   "shows": "massive pale uruk in black spiked plate armour",
+   "source": "meshy/creature-massive-figure",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

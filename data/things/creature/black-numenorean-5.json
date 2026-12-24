@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:black-numenorean-5",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Black_Numenorean_Scout_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "scout",
+    "woman",
+    "hooded"
+   ],
+   "picture": "inventory-1223/black-numenorean-scout-female-meshy",
+   "shows": "woman in pointed black hood and cloak, dark leathers, bandolier",
+   "source": "meshy/black-numenorean-figures-black-numenorean-scout-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

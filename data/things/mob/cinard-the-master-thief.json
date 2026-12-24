@@ -61,10 +61,28 @@
  "family": "mob",
  "id": "mob:cinard-the-master-thief",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Green_Hood_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "thief",
+    "master thief",
+    "ranger",
+    "man",
+    "hooded man"
+   ],
+   "picture": "inventory-1223/green-hood-tripo",
+   "shows": "hooded man in dark green cloak with lantern and belt",
+   "source": "tripo-studio/tc1223/finished/G10.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "cinard the master thief"

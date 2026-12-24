@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-016-elven-arch-cracked",
+   "judged_by": "render",
    "md5": "a2bbbb0b86c6797496298faa23d491b6",
+   "names": [
+    "cracked arch",
+    "elven arch",
+    "gateway"
+   ],
+   "shows": "cream pointed elven arch with a slipped keystone and cracks",
+   "source": "meshy/ks2-016-elven-arch-cracked",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed scaled uniformly by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-pillar",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/mannish/pillar-foot.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "stone pillar",
+    "column",
+    "pillar"
+   ],
+   "shows": "brown-grey Mannish stone pillar in three parts: stepped foot, shaft and head",
+   "source": "meshy/kit-mannish/pillar",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

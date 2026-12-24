@@ -1,0 +1,45 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:rabbit-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Rabbit_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "rabbit",
+    "hare",
+    "bunny"
+   ],
+   "picture": "tripo/rabbit-p1b/model-rendered.webp",
+   "shows": "brown hare/rabbit with very long ears, sitting upright",
+   "source": "tripo/rabbit-p1b",
+   "verdict": "accepted"
+  },
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "rabbit",
+    "hare",
+    "failed model"
+   ],
+   "picture": "inventory-1223/rabbit-p1",
+   "shows": "no rabbit: a brown block of jagged fragments",
+   "take_of": "tripo/rabbit-p1b",
+   "verdict": "deleted",
+   "was": "tripo/rabbit-p1",
+   "why": "broken in model.glb and rigged.glb; redone as tripo/rabbit-p1b"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

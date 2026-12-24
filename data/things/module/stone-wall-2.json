@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-wall-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "stone wall",
+    "town wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/kit-mannish-wall-b",
+   "shows": "brown-grey ashlar town wall, second take",
+   "source": "meshy/kit-mannish/wall-b",
+   "verdict": "rejected",
+   "why": "smeared texture, not used (data/asset-provenance.json, the 2026-10 wall kits)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

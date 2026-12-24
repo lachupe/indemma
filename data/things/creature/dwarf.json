@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dwarf",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Dwarf_Miner_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "miner"
+   ],
+   "picture": "inventory-1223/dwarf-miner-male-meshy",
+   "shows": "dwarf in leather mining cap with braided brown beard, apron, gloves",
+   "source": "meshy/dwarven-figures-dwarf-miner-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

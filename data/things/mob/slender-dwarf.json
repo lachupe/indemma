@@ -81,10 +81,41 @@
  "family": "mob",
  "id": "mob:slender-dwarf",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Dwarf_Warrior_Caster_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "dwarf woman",
+    "mage"
+   ],
+   "picture": "inventory-1223/dwarf-warrior-caster-female-tripo",
+   "shows": "dwarf woman with braided beard in blue and mail",
+   "source": "tripo-studio/player-bodies/pb17",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "dwarf woman",
+    "mage"
+   ],
+   "picture": "inventory-1223/dwarf-warrior-mage-female-tripo",
+   "shows": "dwarf woman with braided beard in blue and mail",
+   "source": "tripo-studio/player-bodies/pb17",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "slender dwarf"

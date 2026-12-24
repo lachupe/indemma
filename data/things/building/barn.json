@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:barn",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Large_Barn.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "barn",
+    "large barn"
+   ],
+   "shows": "a huge red timber barn under old shingles on a fieldstone foot, wide double doors in its gable, a hay-loft hatch above",
+   "source": "meshy/buildings-1123/004-large-barn.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

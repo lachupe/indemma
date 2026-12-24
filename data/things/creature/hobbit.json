@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Hobbit_Child_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "halfling",
+    "hobbit child",
+    "child",
+    "boy"
+   ],
+   "picture": "inventory-1223/hobbit-child-meshy",
+   "shows": "hobbit boy in a yellow shirt, blue-green waistcoat and short trousers, front and back views",
+   "source": "meshy/hobbit-figures-hobbit-child",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}
