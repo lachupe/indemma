@@ -6,7 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "hand_receipts.json after the package bake holds one receipt for every line of the prop and place fields"}
+worker_size: "medium"
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_prop_receipts tests.test_look_receipts tests.test_way_receipts tests.test_hand_field_answers"
+deep_check: "tests/test_hand_receipts_baked.py after the package bake"
 ---
 
 # FIX.1300 — Prop and place fields answer in the receipt book: props, add, baked_props, remove, accents, place, landmark (FIX.832 child 7)
