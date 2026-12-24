@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No stepped hole with blue showing through in the ground south-west of the building at 103155"}
+topic_plan: "self"
+fast_check: "ground test for the cause"
+deep_check: "game check at 103155 after landing and bake"
 ---
 
 # FIX.1476 — A stepped hole in the ground (blue shows through) south-west of the building at 103155
@@ -21,8 +24,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The ground south-west of the building at 103155 is whole: no stepped hole, no blue showing through.
 
 ## Validation
 
