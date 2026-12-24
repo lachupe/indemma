@@ -15,7 +15,7 @@ branch: "fix/1144-space-dump-1223"
 worktree: "mume3d-bf-dump"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-dump", "branch": "fix/1144-space-dump-1223", "started": "2026-12-23T20:58:02Z"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "007dbd5d920d", "verdict": "land", "check": ["test_space_dump_overlay.py"], "source": "<storage>/topics/bugfixing-1223/review-small2.md; judged ac8a027b27 (land once the full-map proof and smokes are green); 007dbd5d92 adds only the two small changes the reviewer recommended; proof green at ac8a027b27, tests green at 007dbd5d92", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "5e1ee50d3782", "verdict": "land", "check": ["test_space_dump_overlay.py"], "source": "<storage>/topics/bugfixing-1223/review-small2.md; judged as 007dbd5d92, own lines unchanged by the merge of main", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1144 — space_dump.gd --overlay fails on main: fixture bake failed, front stair records do not fit this map
@@ -84,3 +84,14 @@ The user, 2026-12-23, on the layout editor this check serves: "editor, well, low
 ## Note 2026-12-24
 
 Full-map proof: two dumps of all 30057 rooms; with one room moved in the hand layer the second names exactly that room (100782) and a true warning (two rooms in one cell). Tests 4 of 4 green at 007dbd5d92. Waits for fix/bugfixing-batch-1223, on which it is built.
+
+## Independent review 2026-12-23 · 5e1ee50d3782 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-23
+- sha: 5e1ee50d3782
+- verdict: land
+- check: test_space_dump_overlay.py
+- source: <storage>/topics/bugfixing-1223/review-small2.md; judged as 007dbd5d92, own lines unchanged by the merge of main
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
