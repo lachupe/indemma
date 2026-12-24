@@ -12,11 +12,12 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare the bed footprint and wall planes before and after restoring the ground floor."
 deep_check: "Revisit 117661 at the reported camera and from adjacent rooms after exit and return. The entire bed stays inside the correct house with clearance from its wall. Check through the cutaway and from the yard."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "89cca6448a11 2026-12-22"
 landed_work: "e545d9f8942c"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_wall_furniture_census.py", "prop_footprint_smoke"], "remaining": "no picture of the house", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "89cca6448a11 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+stage_note: "Missing to close: the rest of the work: no picture of the house; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1482 — Bed is looking out of the house wall. Props placement issue?
@@ -151,3 +152,15 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the house the bed stuck out of: in the request it stands east of the yard (right), but 117661-player faces the north house, whose closed half-timbered wall has no bed in it, with the east side out of frame in shadow; 117661-overview shows only roofs.
 Missing view: room 117661, eye height from the yard facing east at the house where the bed was, and through its cut-away inside
 Capture plan: bd1a83f1125b2982aa2ed09e8e1e2903c6b731f075744720f08a0d07b8bb9009
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: test_wall_furniture_census.py, prop_footprint_smoke
+- remaining: no picture of the house
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
