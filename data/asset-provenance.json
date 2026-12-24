@@ -33355,6 +33355,23 @@
 			]
 		},
 		{
+			"id": "house-parts-lorien-flet",
+			"name": "Flet parts of Caras Galadhon (deck, rail, stair, lamp)",
+			"author": "modelled by the project with tools/blender/lorien_parts.py (Blender); the plank picture is drawn by the script",
+			"url": "",
+			"license": "project work, no outside source",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/lorien",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/lorien_parts.py -- --out assets/house_parts/lorien"
+			]
+		},
+		{
 			"id": "house-parts-rivendell-green",
 			"name": "The living green of Rivendell's great house: ivy, climbing roses, hanging vines, bed and box",
 			"author": "modelled and drawn by the project with tools/blender/rivendell_green.py and drawn_leaves.py (Blender)",

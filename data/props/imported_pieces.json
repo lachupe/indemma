@@ -14734,6 +14734,46 @@
 			"kit": "bree-line-1223",
 			"item": 15,
 			"what": "the left leaf of Bree's west gate: oak boards, ledges and braces behind, three strap hinges, its hinge on its -X edge; the right leaf is this model mirrored"
+		},
+		"lorien_flet_deck": {
+			"path": "res://assets/house_parts/lorien/flet-deck.glb",
+			"width": 16.0,
+			"depth": 16.0,
+			"height": 0.16,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 1,
+			"what": "pale plank deck of a flet in a mallorn, silver-grey weathering, carved border and a thin silver inlay line, 16 m"
+		},
+		"lorien_flet_rail": {
+			"path": "res://assets/house_parts/lorien/flet-rail.glb",
+			"width": 16.02,
+			"depth": 0.12,
+			"height": 1.02,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 2,
+			"what": "low railing of pale wood with balusters, posts with silver bands and a silver inlay in the top rail, 16 m run"
+		},
+		"lorien_flet_stair": {
+			"path": "res://assets/house_parts/lorien/flet-stair.glb",
+			"width": 7.2,
+			"depth": 1.6,
+			"height": 5.6,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 3,
+			"what": "open-riser pale wood stair rising one storey with a handrail and silver capped posts each side"
+		},
+		"lorien_flet_lamp": {
+			"path": "res://assets/house_parts/lorien/flet-lamp.glb",
+			"width": 0.18,
+			"depth": 0.18,
+			"height": 0.92,
+			"centre": true,
+			"kit": "lorien-flet-1224",
+			"item": 4,
+			"what": "small silver lamp with a warm glass lantern"
 		}
 	}
 }
