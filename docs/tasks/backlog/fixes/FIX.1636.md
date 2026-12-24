@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "No carve or model load on the main thread in the named paths"}
+topic_plan: "self"
+fast_check: "bridge_arch_smoke, plan_job_smoke"
+deep_check: "timed jump to 5110 with a cold cache"
 ---
 
 # FIX.1636 — A room finished at once plans its bridge deck on the main thread
