@@ -203,3 +203,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b06/FIX.1199/106590-s2-overview.png
 - <storage>/verify-queue/deepseek-1224/b06/FIX.1199/5617-s2-overview.png
 - <storage>/verify-queue/deepseek-1224/b06/FIX.1199/891-s2-overview.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: the unfound covers at 3029, 6859, 106590 and 5617 continue the face's own wall; found, 3029 shows the gate, 6859 the rootdoor, 5617 the curtain. Still wrong, one thing: at 106590, found, the east door 'stickywebs' is a flat tan wood-grain board filling the doorway (106590-s2-player). It must open as what its words name, webs, never a plain board (ADR 0297).
