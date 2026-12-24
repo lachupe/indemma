@@ -198,7 +198,7 @@ func master_column() -> VBoxContainer:
 			pick(int(item.get_metadata(0))))
 	list.item_edited.connect(on_item_edited)
 	list.resized.connect(fit_columns)
-	list.theme_changed.connect(fit_columns)
+	HudStyle.on_theme(list, fit_columns)
 	master.add_child(list)
 	count_label.name = "Count"
 	master.add_child(count_label)
