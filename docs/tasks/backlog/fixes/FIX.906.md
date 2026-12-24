@@ -75,3 +75,7 @@ test on synthetic 2x1 and 1x2 rooms; then the sides rows' window `at`.
 - remaining: after the bake: look at 37839 37443 3932 3191 109516; read ways_stand, ways_on_ground, ways_lean and the lid note
 - source: storage/topics/bugfixing-1223/review-906.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+96 of 281 ways in 255 rooms larger or smaller than one cell move by more than 0.1 m, all to their wall as drawn; most in 37443 A Long Stair (down 17.28 m, up 14.71 m), 118907 Luminous Cave 12.86, 14 and 119445 Felak-Azan 10.28, 115782 Broken Stairs 8.62. No new stand or lean fault. Eleven ways now count as overlapping a person's spot, seven of them did before too, four came out of the wall. List: storage/topics/bugfixing-1223/b6-906-findings.md.
