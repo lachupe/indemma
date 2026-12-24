@@ -67,7 +67,8 @@ func made_up_map() -> MapCatalogue:
 	add_room(map, "34", Vector3i(-4, 8, 0), {}, {}, "Canyon", ["DEATHTRAP"])
 	add_room(map, "40", Vector3i(0, -2, 0), {"east": "42"})
 	add_room(map, "41", Vector3i(1, -2, 0), {}, {}, "", [], "INDOORS")
-	add_room(map, "42", Vector3i(3, -2, 0), {"west": "40"})
+	add_room(map, "42", Vector3i(3, -2, 0), {"west": "40"}, {}, "", [], "INDOORS")
+	add_room(map, "43", Vector3i(2, -2, 0))
 	BakedFixture.rooms(map, MapOverlay.new())
 	return map
 
@@ -182,7 +183,8 @@ func synthetic() -> void:
 				if absf(at.x) < half and absf(at.z) < half:
 					inside += 0.25
 		check(inside < 0.01, "Nothing of it is drawn inside that room: %.2f m" % inside)
-		check(seen > Grid.SIZE * 0.9, "The stretch beyond it is drawn: %.2f m" % seen)
+		check(seen > Grid.SIZE * 0.9, "The stretch beyond it, over a room under the sky, is drawn: %.2f m" % seen)
+		check(BakedRooms.indoor(map, "42") and alphas[0] > 0.0 and alphas[alphas.size() - 1] > 0.0, "It reaches the room it leads to, indoors or not: %s" % [alphas])
 	var one_way: Array[Dictionary] = lines_of(lines, "12")
 	check(one_way.size() == 1, "A way with none back is a line")
 	if one_way.size() == 1:

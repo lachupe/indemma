@@ -312,7 +312,6 @@ func hide_inside_rooms(window: MapWindow, points: PackedVector3Array, alphas: Pa
 static func rooms_along(window: MapWindow, points: PackedVector3Array, ends: Array[String]) -> Array[String]:
 	var layout: MapLayout = window.catalogue.layout
 	var frame: StringName = layout.frame_of(ends[0])
-	var index: Dictionary = layout.index_of(frame)
 	var into: Transform3D = (Transform3D(Basis.IDENTITY, -RectIndex.units(window.origin)) * RectIndex.frame_in(layout, frame, window.active_frame)).affine_inverse()
 	var first: int = layout.cell_of(ends[0]).z
 	var last: int = layout.cell_of(ends[1]).z
@@ -322,10 +321,10 @@ static func rooms_along(window: MapWindow, points: PackedVector3Array, ends: Arr
 		var from: Vector3 = into * points[at - 1]
 		var to: Vector3 = into * points[at]
 		var steps: int = maxi(1, ceili(from.distance_to(to) / ALONG))
-		for step: int in range(steps + 1):
-			var spot: Vector3 = from.lerp(to, float(step) / float(steps)) / Grid.SIZE
+		for step: int in steps:
+			var spot: Vector3 = from.lerp(to, (float(step) + 0.5) / float(steps)) / Grid.SIZE
 			for storey: int in range(mini(first, last), maxi(first, last) + 1):
-				for id: String in index.get(RectIndex.cell_at(Vector2(spot.x, -spot.z), storey), MapLayout.NOBODY):
+				for id: String in RectIndex.near_point(layout, Vector2(spot.x, -spot.z), (ALONG * 0.5 + WALL) / Grid.SIZE, frame, storey):
 					if not seen.has(id):
 						seen[id] = true
 						found.append(id)
