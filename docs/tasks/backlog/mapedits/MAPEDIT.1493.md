@@ -184,3 +184,7 @@ The user to the verification session, 2026-12-24, on the question of running the
 ## House kit, 2026-12-24: not done yet, taken over
 
 Checked by House kit: not done. (1) The dike is dug but its bed and banks are coloured like the lawn, so nobody sees it. The cure is b3af351791 (dry dug ground drawn as bare earth); it is not in tonight's package nb1224c, needs the next bake. (2) The run west of the road at 117067 is no longer open: FEAT.739 (6a107e67c7) moved the road rooms 117070 and 117067 east and closed the ditch, 3.6 m deep, round the whole town; it still has to be seen in the game. Next: House kit carries b3af351791 on feat/city-miniatures-1224 with its Bree pictures (117068 and 117067, eyes and above), then review and the next bake. The ticket stays open until the picture shows it.
+
+## House kit, 2026-12-24: the cure narrowed
+
+b3af351791 as written would also draw natural river banks brown in every frame, because they carry the same face. The dike gets a face family of its own on feat/city-miniatures-1224, with a test that natural banks and towns without a dike stay as before. By reading; nothing run yet.
