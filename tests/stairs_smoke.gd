@@ -263,7 +263,7 @@ func faces_agree_with_normals(node: MeshInstance3D) -> bool:
 				continue
 			var normal: Vector3 = node.transform.basis * (normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]])
 			total += 1
-			if face.dot(normal) > 0.0:
+			if face.dot(normal) < 0.0:
 				lit += 1
 	return total > 0 and float(lit) / float(total) > 0.99
 
