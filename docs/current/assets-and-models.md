@@ -28,7 +28,9 @@ make new models (Meshy, Tripo, the picture library, Meshy kits) with the things 
 | `src/runtime/bodies/weapon_props.gd`, `src/runtime/data/weapon_kinds.gd`, `data/weapons.json` | Weapons, shields and held things in a figure's hands |
 | `tools/meshy/meshy.py`, `prompt.py`, `family.json`, `zones.json` | Meshy's API; prompt making; the house style's one source |
 | `tools/meshy/cut_sheet.py`, `texture_variants.py`, `character_tiers.py` | Pieces cut from a kit-sheet picture; texture tiers; character bodies' 1K/2K/4K tiers (FEAT.102) |
+| `tools/meshy/shared_plaster.py` | A plain wall panel given the plaster of its kit's windowed panel (UVs of the large faces and the picture only) |
 | `tools/meshy_kit/split.py`, `install.py`, `stamp_sources.py`, `drop_floaters.py`, `preview.sh` | A Meshy kit split, installed, its sources stamped, strays dropped, previewed |
+| `tools/meshy_kit/picture_normals.py` | A normal map read from a model's own picture, for a source that has none; the catalogue asks for it with `picture_normals` |
 | `data/props/meshy_kits/*.json` | Kit catalogues: what each split item is and which prop kinds draw it |
 | `tools/tripo/tripo.py` | Tripo3D's API |
 | `tools/images/img.py`, `tools/images/bulk_images.py`, `data/images/library.json` | The picture library; pictures in bulk from Codex or the ChatGPT app; the committed index |
@@ -116,7 +118,8 @@ replacing a pack is a change in one place:
   A tree's levels are made with the call in its kit row (`lod_made_with`), which takes `--input FULL.glb --output-stem STEM` besides.
   The game draws all levels with the full model's materials, so the tool puts a far card's picture on the full model's sheet,
   gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). The sizes on the screen at
-  which the levels change are `NatureMeshes.LEVEL_PIXELS`. The game adds nothing behind the authored levels, so the last one must
+  which the levels change are `NatureMeshes.LEVEL_PIXELS`, measured on the plant's height, or on its longest side where it
+  lies flat (`NatureMeshes.level_size()`). The game adds nothing behind the authored levels, so the last one must
   be light (at most 300 triangles) and show the whole plant, gaps included: many small single-sheet cards, each drawn from the
   leaves it stands for and facing as they do, as for the four Tevy shrubs (FIX.1413). A few big crossed cards show dark lines
   where they meet and a spike when seen edge-on. Look at them as the game builds them:

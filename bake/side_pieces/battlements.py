@@ -4,13 +4,15 @@ The user, 2026-11-19 (FEAT.322's questions): the inner side of a wall walk gets 
 fit. The user, 2026-12-01 ("ok", to "May FEAT.322's bake step (outer side a waist-high crenellated run, inner side a knee-high kerb) be built now
 with the Last Bridge fort 5633/5634 as the trial?").
 
-  which rooms   a battlement room: its NAME names battlements, a rampart, a parapet, crenellations or a wall walk (NAME; the name, not a
-                sentence of its words, which as often look up at the wall: "the battlements above you"), it stands a storey or more over its
+  which rooms   a battlement room: its NAME names battlements, a rampart, a parapet, crenellations or a wall walk (NAME), or its words say
+                that you lean on one (LEAN; no other sentence of its words, which as often look up at the wall: "the battlements above you"),
+                it stands a storey or more over its
                 frame's ground (its frame row's storey > 0: a street called Rampart Road is no walk) and it is open to the sky (its frame row's
                 sky, KitFace.outdoors() on the edge, or a face the edge bake left unroofed).
   which side    a closed side of such a room (no way through it) faces IN where the strip of one cell beyond it holds a room of the same frame,
                 lower down, open to the sky and named as the place's inside (YARD: its courtyard, bailey, ward, the road inside the walls):
-                there a knee-high kerb (KERB). Every other closed side faces OUT (the land or the road before the gates, the roofs of the fort's
+                there a knee-high kerb (KERB), but in a room whose words say you lean on one (LEAN), whose every closed side is
+                the run. Every other closed side faces OUT (the land or the road before the gates, the roofs of the fort's
                 halls, a drop): there a waist-high crenellated run (RUN).
   the pieces    the run is an installed merlon module laid corner to corner (PIECES, by the face's wall kit and whether it is ruined); the kerb a
                 plain course of the kit's stone (side_kits.parapet()). Never room high: every piece stands at most MOST over the walk's floor.
@@ -23,10 +25,12 @@ from __future__ import annotations
 
 import re
 
-from bake.shared import vocab
+from bake.room_rules import wall_kits
+from bake.shared import grid, vocab
 
 RUN, KERB = "run", "kerb"
 NAME = re.compile(r"\bbattlements?\b|\bramparts?\b|\bparapets?\b|\bcrenel+ations?\b|\bwall[- ]walks?\b", re.I)
+LEAN = re.compile(r"\byou\s+lean\s+(?:on|against|over)\s+(?:the|a|this)\s+(?:battlements?|ramparts?|parapets?)\b", re.I)
 KERB_LOW = 0.5
 MOST = 1.8
 STOREY, SKY = 4, 8
@@ -54,7 +58,7 @@ def room_is(world, rid, outdoors=False, facts=None):
     `facts` its face's kit facts (an unroofed face is open)."""
     room = (world.get("rooms") or {}).get(rid)
     row = (world.get("frame_rows") or {}).get(rid)
-    if not room or row is None or len(row) <= SKY or int(row[STOREY]) <= 0 or not NAME.search(room.get("name") or ""):
+    if not room or row is None or len(row) <= SKY or int(row[STOREY]) <= 0 or not (NAME.search(room.get("name") or "") or LEAN.search(room.get("text") or "")):
         return False
     return row[SKY] == OPEN or bool(outdoors) or (facts is not None and not facts.get("roofed", True))
 
@@ -76,14 +80,13 @@ def faces_in(world, rid, side):
     named as the place's inside (YARD)."""
     rows = world.get("frame_rows") or {}
     here = rows[rid]
-    x0, y0, x1, y1 = beyond(here, side)
+    strip = grid.sized(beyond(here, side))
     for other, row in rows.items():
         if other == rid or len(row) <= SKY or int(row[STOREY]) >= int(here[STOREY]) or row[SKY] != OPEN:
             continue
         if not YARD.search(((world.get("frame_facts") or world.get("rooms") or {}).get(other) or {}).get("name") or ""):
             continue
-        w, s, e, n = rect(row)
-        if min(x1, e) - max(x0, w) > 1e-6 and min(y1, n) - max(y0, s) > 1e-6:
+        if grid.rects_overlap(strip, tuple(float(v) for v in row[:4])):
             return True
     return False
 
@@ -95,12 +98,13 @@ def side_of(world, e, k):
     side = e.get("dir_a") if k == "a" else (e.get("dir_b") or OPPOSITE.get(e.get("dir_a") or ""))
     if side not in SIDES or not room_is(world, e[k], e.get("outdoors_" + k), e.get("kit_" + k)):
         return None
-    return KERB if faces_in(world, e[k], side) else RUN
+    leaned = LEAN.search(world["rooms"][e[k]].get("text") or "")
+    return KERB if not leaned and faces_in(world, e[k], side) else RUN
 
 
 def piece_of(kit, ruined):
     """(file, height, depth share) of the run on a face of wall kit `kit` (the face's, its ruined variant chosen: side_kits.ruined_of())."""
-    kit = str(kit or "")
+    kit = wall_kits.people_kit(str(kit or ""))
     if kit in PIECES:
         return PIECES[kit]
     if ruined or kit.endswith("_ruined"):

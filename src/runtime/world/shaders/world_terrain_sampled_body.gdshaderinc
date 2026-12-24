@@ -5,6 +5,7 @@
 #include "res://src/shared/world/shaders/land_way.gdshaderinc"
 #include "res://src/shared/world/shaders/land_finish.gdshaderinc"
 #include "res://src/shared/world/shaders/mountain_rock.gdshaderinc"
+#include "res://src/runtime/world/shaders/atlas_tones.gdshaderinc"
 
 #if CURRENT_RENDERER == RENDERER_MOBILE
 #define LAND_SHARES_FROM_MAPS
@@ -206,22 +207,44 @@ vec3 land_near_detail(vec2 xz, float road, float marsh, vec3 normal, float eye_a
 }
 #endif
 
-uniform float atlas_amount = 0.0;
+float atlas_fine(vec2 field, float pixel) {
+	vec3 at;
+	float lod;
+	return far_use(0, field, pixel, at, lod);
+}
 
-vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atlas_water, float atlas_marsh) {
+float atlas_marshland(vec2 field) {
+	vec3 at;
+	float lod;
+	float use = far_use(FAR_LEVELS - 1, field, 0.0, at, lod);
+	return use > 0.0 ? textureLod(far_levels, at, far_lod_last).a * use : 0.0;
+}
+
+vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atlas_water, float atlas_marsh, float marshland, float fine) {
 	float lightness = dot(atlas_base, COVER_LUMA);
-	float green = smoothstep(0.0, 0.065, atlas_base.g - atlas_base.b) * (1.0 - smoothstep(0.01, 0.09, atlas_base.r - atlas_base.g));
-	float canopy = green * (1.0 - smoothstep(0.045, 0.19, lightness));
-	vec3 wash = mix(vec3(1.09, 1.03, 0.91), vec3(0.74, 0.97, 0.91), canopy);
-	wash = mix(wash, vec3(0.81, 1.03, 1.08), atlas_marsh * 0.65);
-	vec3 pigment = max(vec3(0.0), mix(vec3(lightness), atlas_base, 1.22));
-	vec3 land = mix(pigment * wash, atlas_base, smoothstep(0.34, 0.65, lightness));
-	float hill = dot(atlas_slope.xz, normalize(SLOPE_LIGHT_FROM.xz));
-	land *= 1.0 + hill * 0.27;
-	vec3 ochre = vec3(0.44, 0.27, 0.115) * (0.72 + lightness);
-	land = mix(land, ochre, smoothstep(0.015, 0.55, atlas_road) * 0.68);
-	vec3 channel = mix(atlas_base, vec3(0.045, 0.215, 0.265) * (0.72 + lightness), 0.63);
-	return mix(land, channel, smoothstep(0.015, 0.78, atlas_water));
+	float yellow = atlas_base.g - atlas_base.b;
+	float ruddy = atlas_base.r - atlas_base.g;
+	float blueness = (2.0 * atlas_base.b - atlas_base.r - atlas_base.g) / max(lightness, 0.05) + 0.2 * (1.0 - atlas_water);
+	float thin = 1.0 - smoothstep(0.5, 0.6, atlas_water);
+	float marshy = fine * (0.03 + (0.1 + 0.6 * atlas_marsh) * thin);
+	float open_water = 1.0 - (1.0 - smoothstep(-0.42, -0.28, blueness - marshy)) * smoothstep(0.05, 0.2, marshland);
+	float covered = smoothstep(0.015, 0.6, atlas_water);
+	float wet = covered * (1.0 - open_water);
+	atlas_marsh = max(atlas_marsh * (1.0 - smoothstep(0.33, 0.43, lightness)), wet);
+	float woods = smoothstep(0.0, 0.04, yellow) * (1.0 - smoothstep(-0.03, 0.01, ruddy)) * (1.0 - smoothstep(0.32, 0.4, lightness)) * (1.0 - atlas_marsh);
+	float bright = smoothstep(0.46, 0.7, lightness);
+	float field = max(smoothstep(0.02, 0.12, yellow), smoothstep(0.02, 0.06, ruddy)) * (1.0 - woods) * (1.0 - bright);
+	vec3 pigment = max(vec3(0.0), mix(vec3(lightness), atlas_base, 1.35));
+	vec3 land = mix(pigment, atlas_base, bright);
+	land = mix(land, lightness * vec3(0.98, 1.1, 0.66), field * 0.6);
+	land = mix(land, lightness * vec3(0.5, 0.86, 0.6), woods * 0.85);
+	land = mix(land, atlas_wetland(lightness, wet * 0.2), atlas_marsh * 0.75);
+	float facing = dot(atlas_slope.xz, normalize(SLOPE_LIGHT_FROM.xz));
+	float rise = facing * 1.6 / (1.0 + abs(facing) * 1.2) * (1.0 - bright * 0.5);
+	land *= vec3(1.0) + rise * (rise > 0.0 ? vec3(0.8, 0.74, 0.6) : vec3(0.68, 0.6, 0.44));
+	vec3 russet = vec3(0.47, 0.235, 0.1) * (0.8 + lightness * 0.5);
+	land = mix(land, russet, smoothstep(0.04, 0.34, atlas_road) * 0.8);
+	return mix(land, atlas_open_water(atlas_base), covered * open_water);
 }
 
 void fragment() {
@@ -275,8 +298,10 @@ void fragment() {
 	}
 #endif
 	if (atlas_amount > 0.0) {
-		color = mix(color, atlas_colour(color, normal, road_here, max(sea, river), marsh_here), atlas_amount);
-		lit_bump = normalize(mix(lit_bump, normal, 0.58 * atlas_amount));
+		vec2 field = vec2(world_xz.x + world_origin.x * 16.0, world_xz.y - world_origin.y * 16.0);
+		float fine = atlas_fine(field, length(fwidth(world_xz)));
+		color = mix(color, atlas_colour(color, normal, road_here, max(sea, river), marsh_here, atlas_marshland(field), fine), atlas_amount);
+		lit_bump = normalize(mix(lit_bump, normal, 0.88 * atlas_amount));
 	}
 	LandWeather weather;
 	color = land_marks(color, uv, class_wander, max(sea, river), baked_hold, road_here, weather);

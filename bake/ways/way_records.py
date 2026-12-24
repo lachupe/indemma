@@ -1,7 +1,7 @@
 """The way records (FIX.795 step 1): the ONE reader of the way facts for the bake's Python stages and tools.
 
-bake/ways/land_ways.py decides every end of every way up or down on the land and puts the base pieces into the piece store
-(way_end, way_side; bake/shared/store.py). The stages after it never rewrite a file: each writes its own per-room pieces into
+bake/ways/land_ways.py decides every end of every way up or down on the land and puts them into the piece store (way_end;
+bake/shared/store.py) beside the ways through a side, which step 6e puts (bake/edge_land/side_way_pieces.py). The stages after it never rewrite a file: each writes its own per-room pieces into
 the store, one kind one writer, and taken() lays them over the base in LAYERS' order:
 
   gates   bake/ways/gate_pieces.py   the planes stage: the rows a gem's ring gate draws (ring_gates());
@@ -290,7 +290,7 @@ def arrow_spot(anchor, frame):
 
 
 GEM_DRAWER = "model:gem:"
-GEM_BY = "bake/sockets/socket_bed.py gates_of(): the gem's palisade ring hangs its own gate leaf on this way (GemStand)"
+GEM_BY = "bake/sockets/socket_bed.py gates_of() and leaves_of(): the gem's palisade ring or model hangs its own leaf on this way (GemStand)"
 
 
 def sockets_of(surface):
@@ -298,22 +298,32 @@ def sockets_of(surface):
     return list(surface["sockets"]["list"])
 
 
+def gem_doors(socket):
+    """(room, direction) of every exit whose door the gem of `socket` hangs itself: a palisade ring's gates (direction "": every way of the
+    room into the space) and, on a laid and drawn gem, its model's own leaves."""
+    enclosure = socket.get("enclosure") if isinstance(socket, dict) else None
+    if not isinstance(socket, dict) or not socket.get("space"):
+        return
+    if isinstance(enclosure, dict) and enclosure.get("kind") == "palisade":
+        for gate in enclosure.get("gates") or ():
+            yield str(gate.get("room", "")), ""
+    if socket.get("laid") and socket.get("drawn"):
+        for leaf in socket.get("leaves") or ():
+            yield str(leaf.get("room", "")), str(leaf.get("direction", ""))
+
+
 def gated_rows(doc, sockets):
-    """{row key: the gem's space} of the carried rows a gem's palisade ring gate draws (FIX.794: socket_bed.gates_of() the ONE owner of "a ring
-    gate stands on this way"): the rows that say "way_object" and join a gate's room to a room of the gem's space, each to the first gem
-    that claims it."""
+    """{row key: the gem's space} of the carried rows a gem draws itself (FIX.794, gem_doors()): the rows that say "way_object" and join such
+    an exit to a room of the gem's space, each to the first gem that claims it."""
     rows = sides(doc)
     out = {}
     for socket in sockets:
-        enclosure = socket.get("enclosure") if isinstance(socket, dict) else None
-        if not isinstance(enclosure, dict) or enclosure.get("kind") != "palisade" or not socket.get("space"):
-            continue
-        space = str(socket["space"])
-        for gate in enclosure.get("gates") or ():
-            outside = str(gate.get("room", ""))
+        for outside, direction in gem_doors(socket):
+            space = str(socket["space"])
             for key, row in rows.items():
                 faces = list((row.get("faces") or {}).values())
-                if key in out or row.get("drawer") != "way_object" or not any(str(f.get("room")) == outside for f in faces) \
+                if key in out or row.get("drawer") != "way_object" \
+                        or not any(str(f.get("room")) == outside and (not direction or str(f.get("dir")) == direction) for f in faces) \
                         or not any(f.get("frame") == space for f in faces):
                     continue
                 out[key] = space
@@ -344,7 +354,8 @@ WALLS = ("kit", "land", "none")
 DEPTHS = {"worked": 0.6, "natural": 1.2}
 HINGES = ("a", "b")
 CUT_SHAPES = ("square", "open")
-COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour", "stones")}
+COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour", "stones"),
+          "ring": ("path", "scale", "width", "height", "foot", "span", "turned", "shade")}
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
@@ -364,6 +375,10 @@ def wall_ok(wall):
     return wall in WALLS or (wall.startswith(("course:", "model:")) and len(wall.split(":", 1)[1]) > 0)
 
 
+def bay_ok(bay):
+    return bay is None or (isinstance(bay, dict) and bay.get("of") == "kit" and cover_ok(bay, "kit") and bay.get("width", 0.0) > 0.0 and bay.get("height", 0.0) > 0.0)
+
+
 def cover_ok(cover, wall):
     if cover is None:
         return True
@@ -371,6 +386,9 @@ def cover_ok(cover, wall):
         return False
     reach = cover.get("reach", [0.0, 0.0])
     if not (isinstance(reach, list) and len(reach) == 2 and all(isinstance(x, (int, float)) and x >= 0.0 for x in reach)):
+        return False
+    if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover["span"][0] < cover["span"][1]
+                                      and bay_ok(cover.get("bay"))):
         return False
     return {"kit": wall == "kit", "course": wall == "course:%s" % cover.get("kind")}.get(cover["of"], True)
 
@@ -467,6 +485,16 @@ def free_frame(row, leaf, own_frame):
     row.setdefault("by", {})["frame"] = FREE_FRAME_BY
 
 
+def hung_ok(hung, faces):
+    def triple(value):
+        return isinstance(value, list) and len(value) == 3 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in value)
+    return str(hung.get("path", "")).startswith("res://") and triple(hung.get("size")) and min(hung["size"]) > 0.0 and triple(hung.get("offset")) \
+        and isinstance(hung.get("shade"), int) and bool(hung.get("leaves")) \
+        and all(triple(leaf.get(part)) for leaf in hung["leaves"] for part in ("hinge", "axis", "stretch")) \
+        and set(hung.get("stands") or {}) == {f for f, face in faces.items() if not face.get("leafless")} \
+        and all(math.isfinite(stand["out"]) and math.isfinite(stand["foot"]) and isinstance(stand["turned"], bool) for stand in hung["stands"].values())
+
+
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
@@ -483,6 +511,7 @@ def set_walls(doc, answers):
         faces = row.get("faces") or {}
         before = json.dumps(row, sort_keys=True)
         own = ""
+        conceals = any(face.get("secret") and face.get("covered") for face in faces.values())
         for f, got in (ans.get("faces") or {}).items():
             face = faces.get(f)
             if face is None:
@@ -491,10 +520,13 @@ def set_walls(doc, answers):
             if not wall_ok(wall) or depth < 0.0:
                 raise ValueError("%s face %s: wall %r depth %r is not face.wall's shape" % (key, f, wall, depth))
             cover = got.get("cover")
-            if not cover_ok(cover, wall) or bool(cover) != bool(face.get("covered", cover)):
+            shut = face.get("covered", cover) or (isinstance(cover, dict) and cover.get("of") == "ring" and conceals)
+            if not cover_ok(cover, wall) or bool(cover) != bool(shut):
                 raise ValueError("%s face %s: cover %r is not face.cover's shape" % (key, f, cover))
             face["wall"] = wall
             face["cover"] = dict(cover) if cover else None
+            if got.get("frame") is not None:
+                face["frame"] = str(got["frame"])
             window = face.setdefault("window", {})
             window["depth"] = round(depth, 3)
             window.pop("near", None)
@@ -520,7 +552,7 @@ def set_walls(doc, answers):
             if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
             row["opening"] = dict(cut)
-            for face in faces.values():
+            for face in (faces[f] for f in faces if not ans.get("hung") or f in ans["hung"]["stands"]):
                 face.setdefault("window", {}).update(width=float(cut["width"]), height=float(cut["height"]))
             if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
                 leaf["size"] = [float(cut["width"]), float(cut["height"])]
@@ -531,10 +563,19 @@ def set_walls(doc, answers):
             yard_face_gates(row, faces, leaf)
         if isinstance(leaf, dict) and leaf.get("kind", "none") not in ("none", "") and row.get("drawer", "way_object") == "way_object":
             free_frame(row, leaf, bool(ans.get("framed")))
+        frame = ans.get("frame")
+        if isinstance(frame, dict):
+            row["frame"] = {"kind": str(frame.get("kind", "none")), "file": str(frame.get("file", "")), "piece": str(frame.get("piece", ""))}
         if hinge is not None and isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
             if hinge not in HINGES or hinge not in faces:
                 raise ValueError("%s: hinge %r is no face of the row" % (key, hinge))
             leaf["hinge"] = hinge
+        if isinstance(leaf, dict):
+            leaf.pop("hung", None)
+            if ans.get("hung"):
+                if not hung_ok(ans["hung"], faces):
+                    raise ValueError("%s: hung %r is not leaf.hung's shape" % (key, ans["hung"]))
+                leaf["hung"] = ans["hung"]
         changed += json.dumps(row, sort_keys=True) != before
     return changed
 

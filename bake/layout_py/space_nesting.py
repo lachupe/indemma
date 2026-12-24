@@ -21,8 +21,7 @@ def touch(layout, frame, cell, id):
 
 def clash(layout, a, b):
     a_rect, b_rect = ml.rect_of(layout, a), ml.rect_of(layout, b)
-    return rect_index.rects_overlap(a_rect, b_rect) and not land_read.shares_by_design(layout, a, b, a_rect, b_rect) \
-        and not any("bridge" in ml.room_name(layout, rid).lower() for rid in (a, b))
+    return rect_index.rects_overlap(a_rect, b_rect) and not land_read.shares_by_design(layout, a, b, a_rect, b_rect)
 
 
 def warn_shared_cells(layout, frame, cells):

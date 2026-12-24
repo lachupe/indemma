@@ -114,6 +114,17 @@ static func way_back(catalogue: MapCatalogue, from: String, direction: String, t
 		return false
 	return to in entry.get("outgoing", [])
 
+static func meet(ctx: Context, a: String, b: String) -> bool:
+	var exits: Dictionary = ctx.catalogue.rooms[a]["exits"]
+	for side: int in range(4):
+		var name: String = Grid.SIDES[side]
+		var entry: Dictionary = TypedRead.dict(exits, name)
+		var flags: Array = entry.get("flags", [])
+		if "EXIT" in flags and not "RANDOM" in flags and not "FALL" in flags and b in ExitRule.of_room(ctx.catalogue.rooms, a, name) \
+				and RectIndex.adjacent(ctx.layout, a, b, side):
+			return true
+	return false
+
 static func classify(ctx: Context, a: String, direction: String, b: String) -> Variant:
 	var layout: MapLayout = ctx.layout
 	var side: int = Grid.SIDES.find(direction)
@@ -121,7 +132,7 @@ static func classify(ctx: Context, a: String, direction: String, b: String) -> V
 		return "frame"
 	if layout.frame_of(a) != MapLayout.WORLD or layout.frame_of(b) != MapLayout.WORLD:
 		return "frame"
-	if ordinary_step(layout, a, b, side) or RectIndex.adjacent(layout, a, b, side):
+	if ordinary_step(layout, a, b, side) or RectIndex.adjacent(layout, a, b, side) or meet(ctx, a, b):
 		return "step"
 	if ctx.mazes.is_maze(a) or ctx.mazes.is_maze(b):
 		return "maze"

@@ -62,10 +62,25 @@ static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	elif bool(facts.get("box", false)):
 		base = plain_box(CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", ""))))
 	else:
-		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.substr(4), str(facts.get("path", "")))
+		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", "")))
+	if base != null and facts.has("cut"):
+		base = cut_piece(base, facts)
 	if base != null and facts.has("flat"):
 		base = flattened(base, float(facts["flat"]))
 	return mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
+
+static func cut_piece(source: Mesh, facts: Dictionary) -> Mesh:
+	var box: AABB = source.get_aabb()
+	var made: ArrayMesh = WayObject.cut_to_window(source, Vector2(TypedRead.num(facts, "width"), TypedRead.num(facts, "height")),
+			Vector2(box.position.z, box.end.z), TypedRead.num(facts, "cut"), 1, true)
+	return named_as(source, made) if made != null else null
+
+static func named_as(source: Mesh, made: ArrayMesh) -> ArrayMesh:
+	made.resource_name = source.resource_name
+	for key: StringName in source.get_meta_list():
+		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
+			made.set_meta(key, source.get_meta(key))
+	return made
 
 static func flattened(source: Mesh, share: float) -> Mesh:
 	var made := ArrayMesh.new()
@@ -93,11 +108,7 @@ static func flattened(source: Mesh, share: float) -> Mesh:
 			arrays[Mesh.ARRAY_TANGENT] = tangents
 		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
-	made.resource_name = source.resource_name
-	for key: StringName in source.get_meta_list():
-		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
-			made.set_meta(key, source.get_meta(key))
-	return made
+	return named_as(source, made)
 
 static func plain_box(file: Mesh) -> Mesh:
 	if file == null:
@@ -185,11 +196,7 @@ static func mirrored(source: Mesh) -> Mesh:
 		arrays[Mesh.ARRAY_INDEX] = index
 		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
-	made.resource_name = source.resource_name
-	for key: StringName in source.get_meta_list():
-		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
-			made.set_meta(key, source.get_meta(key))
-	return made
+	return named_as(source, made)
 
 func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}) -> ShaderMaterial:
 	var key: String = "%s|%s|%d" % [mesh_name.trim_suffix(":m"), str(look), shade]
@@ -197,6 +204,9 @@ func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: 
 
 func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> ShaderMaterial:
 	KitLoad.note_stand_ins(KitLoad.paths_of(mesh))
+	var scanned := HouseKitCrown.piece_material(mesh)
+	if scanned != null:
+		return scanned
 	var patch: Dictionary = {}
 	if look.size() > 0 and not str(look[0]).is_empty():
 		patch["palette"] = str(look[0])
@@ -219,6 +229,9 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			var rgb: Array = facts["own"]
 			tint = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
 			saturation = 1.0
+		var stone: String = WallKits.stone_of_file(TypedRead.text(facts, "path"))
+		if not stone.is_empty():
+			return RockMass.shared_material(Palette.drawn(Palette.mean_colour(mesh), tint * step * tone, saturation), stone)
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		for surface: int in range(mesh.get_surface_count()):
 			var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
@@ -1079,6 +1092,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		holder.name = EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
 		if locals.has(edge):
 			holder.set_meta(EDGE_META, int(locals[edge]))
+		if pieces.frame_ways.has(edge):
+			holder.set_meta(SideDraw.FRAME_EDGE_META, str(pieces.frame_ways[edge]))
+			holder.set_meta(InsideOnly.STANDING, true)
 		var edge_rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
 		holder.set_meta("rooms", edge_rooms)
 		var kit_rooms := inside_rooms(pieces, catalogue, edge)
@@ -1114,8 +1130,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var hides_way := seats.is_empty() and pieces.entrances.has(edge) and not hidden_ways(catalogue, edge).is_empty()
 		var paints := seats.is_empty() and not holder.has_meta(InsideOnly.META) and not PaintedArch.face_on(catalogue, edge).is_empty()
 		var joins := seats.is_empty() and JoinedWalls.joined_on(edge)
-		var untold := seats.is_empty() and not holder.has_meta(InsideOnly.META) and UntoldWalls.tells_on(edge)
-		if not seats.is_empty() or hides_way or paints or joins or untold:
+		if not seats.is_empty() or hides_way or paints or joins:
 			holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge), PackedStringArray()])
 		if not spans.is_empty():
 			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
@@ -1183,8 +1198,6 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			groups = arch.over(groups) if arch != null else groups
 		if joins:
 			groups = JoinedWalls.of_side(pieces, catalogue, edge, tile).over(groups)
-		if untold:
-			groups = UntoldWalls.of_side(pieces, catalogue, edge, tile).over(groups)
 		for group: String in groups:
 			var row: Array = groups[group]
 			var facts: Dictionary = row[8] if row.size() > 8 else pieces.kit_meshes.get(str(row[0]), {})
@@ -1289,7 +1302,7 @@ static func standing_of(catalogue: MapCatalogue, keys: PackedStringArray) -> Arr
 
 static func side_state(catalogue: MapCatalogue, edge: String, relied := PackedStringArray()) -> Array:
 	return standing_of(catalogue, relied) + [closes_edge(catalogue, edge), PaintedArch.shown_on(catalogue, edge)] \
-		+ JoinedWalls.whole_on(catalogue, edge) + UntoldWalls.shown_on(catalogue, edge) + HouseWays.side_state(catalogue, edge)
+		+ JoinedWalls.whole_on(catalogue, edge) + HouseWays.side_state(catalogue, edge)
 
 static func poses_of(rows: PackedFloat32Array) -> Array:
 	var out: Array = []

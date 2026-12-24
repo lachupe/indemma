@@ -511,11 +511,11 @@ class TheSea(unittest.TestCase):
     def test_a_tile_keeps_the_sea_mark(self):
         """The tiles re-solve the water into reaches of their own; one holding a room of the sea's water at its level is the sea's
         (900, 901 by the Iron Bridge: reach 2364 at 0.0, murky beside the sea's water on the cell's line)."""
-        from bake.planes import planes_faces as pf
+        from bake.planes import tile_documents
         sea_was = {"900": 0.0, "901": 0.0}
-        self.assertEqual(pf.sea_mark({"rooms": ["900", "904"], "level": 0.0}, sea_was), {"sea": True})
-        self.assertEqual(pf.sea_mark({"rooms": ["900"], "level": 0.6}, sea_was), {}, "over the sea's level: a river")
-        self.assertEqual(pf.sea_mark({"rooms": ["17"], "level": 0.0}, sea_was), {})
+        self.assertEqual(tile_documents.sea_mark({"rooms": ["900", "904"], "level": 0.0}, sea_was), {"sea": True})
+        self.assertEqual(tile_documents.sea_mark({"rooms": ["900"], "level": 0.6}, sea_was), {}, "over the sea's level: a river")
+        self.assertEqual(tile_documents.sea_mark({"rooms": ["17"], "level": 0.0}, sea_was), {})
 
     def test_sea_reaches_unit(self):
         reaches = [{"level": 20.0, "rooms": ["1"]}, {"level": 20.5, "rooms": ["2"]}, {"level": 23.0, "rooms": ["3"]},
@@ -863,6 +863,43 @@ class ClosedCut(unittest.TestCase):
         self.assertFalse(marsh.is_marshy({"marsh": 0.0}))
         marshy = {"name": "Muddy Hole", "terrain": "SHALLOW", "marsh": 1.0, "realised": False}
         self.assertEqual(wb.land_beside({1: dict(marshy, rect=(0, 0, 1, 1), cx=0.5, cy=0.5, f=0.0)}, {}), {})
+
+
+class DoorHold(unittest.TestCase):
+    def test_the_bank_rule_holds_a_doors_threshold_and_not_the_window_round_it(self):
+        from bake.edges import door_sites
+        from bake.water import banks
+        box = {"west": 0, "east": 9, "south": 0, "north": 9}
+        rooms = {"1": {"floor": 0.5, "core": [34, 39, 34, 39], "inset": [1, 1, 1, 1]}}
+        door = {"room": "1", "side": "west", "x": 4.5, "y": 5.0, "cx": 5, "cy": 5}
+        shape = (80, 80)
+        mask = banks.door_mask(shape, box, [door], rooms)
+        threshold = np.zeros(shape, bool)
+        for _d, _floor, (j0, j1, i0, i1), weight in door_sites.thresholds(shape, box, [door], rooms):
+            threshold[j0:j1, i0:i1] |= weight > 0
+        self.assertTrue(threshold.any())
+        np.testing.assert_array_equal(mask, threshold)
+
+    def test_the_bank_rule_raises_the_window_points_a_door_does_not_weigh_on(self):
+        from bake.edges import door_sites
+        from bake.water import banks
+        box = {"west": 0, "east": 9, "south": 0, "north": 9}
+        rooms = {"1": {"floor": 0.5, "core": [34, 39, 34, 39], "inset": [1, 1, 1, 1]}}
+        door = {"room": "1", "side": "west", "x": 4.5, "y": 5.0, "cx": 5, "cy": 5}
+        shape = (80, 80)
+        [(_door, _floor, (j0, j1, i0, i1), weight)] = door_sites.thresholds(shape, box, [door], rooms)
+        window = np.zeros(shape, bool)
+        window[j0:j1, i0:i1] = True
+        weighted = np.zeros(shape, bool)
+        weighted[j0:j1, i0:i1] = weight > 0
+        final = np.zeros(shape, np.int32)
+        final[j0 - 2:j0] = 1
+        sheet = np.where(final > 0, 0.0, np.nan).astype(np.float32)
+        land = np.where(final > 0, -0.5, -1.0).astype(np.float16)
+        banks.settle(land, final, sheet, banks.door_mask(shape, box, [door], rooms))
+        rose = land > -1.0
+        self.assertTrue((rose & window & ~weighted).any())
+        self.assertFalse((rose & weighted & (final == 0)).any())
 
 
 if __name__ == "__main__":

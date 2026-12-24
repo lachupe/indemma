@@ -215,6 +215,7 @@ class Portals:
             return
         portal.update(portal_look.portal_of(self.facts(edge, portal)))
         portal["by_space"] = {str(entry["space"]): portal_look.portal_of(self.facts(edge, entry)) for entry in portal.get("spaces", ())}
+        portal["hole"] = self.hobbit_house(edge)
 
     def bare_arch(self, edge):
         portal = edge["portal"]

@@ -1,8 +1,9 @@
 """Select only the side rows reached by changed gates and the gates reached by changed side rows."""
 import json
 
+from bake.edge_land import side_way_pieces
 from bake.shared import manifest
-from bake.ways import way_pieces, way_records
+from bake.ways import way_records
 from bake.ways.gate_pieces import BY, KIND
 
 
@@ -14,30 +15,28 @@ def outside_rooms(row):
 
 def candidates(sockets):
     for socket in sockets:
-        enclosure = socket.get("enclosure") if isinstance(socket, dict) else None
-        if isinstance(enclosure, dict):
-            for gate in enclosure.get("gates") or ():
-                yield [str(gate.get("room", "")), socket.get("space"), enclosure.get("kind")]
+        for outside, direction in way_records.gem_doors(socket):
+            yield [outside, socket.get("space"), direction]
 
 
 def step(store, sockets, say=print):
     rules = [manifest.code_sha(module) for module in (__file__, way_records.__file__)]
     gates = list(candidates(sockets))
     with store.tx() as tx:
-        if tx.step(way_pieces.BY)["code"] is None:
-            raise way_records.NoWayBake("way gates require the way bake")
+        if tx.step(side_way_pieces.BY)["code"] is None:
+            raise way_records.NoWayBake("way gates: the ways through the sides (step %s) are not in this store" % side_way_pieces.BY)
         state = tx.step(BY)
         previous = json.loads(state["code"]) if state["code"] else {}
         full = previous.get("rules") != rules or tx.seqs([KIND])[KIND] > state["seen"]
-        tx.refresh_index(way_pieces.SIDE, outside_rooms, rebuild=full)
+        tx.refresh_index(side_way_pieces.KIND, outside_rooms, rebuild=full)
         old = previous.get("gates", [])
         if full:
             selected = set(tx.keys(KIND))
         else:
-            selected = {key for _, key in tx.changed([way_pieces.SIDE], state["seen"])}
+            selected = {key for _, key in tx.changed([side_way_pieces.KIND], state["seen"])}
         if full or old != gates:
-            selected.update(tx.readers(way_pieces.SIDE, {gate[0] for gate in old + gates}))
-        rows = {key: row for key in selected if (row := tx.get(way_pieces.SIDE, key)) is not None}
+            selected.update(tx.readers(side_way_pieces.KIND, {gate[0] for gate in old + gates}))
+        rows = {key: row for key in selected if (row := tx.get(side_way_pieces.KIND, key)) is not None}
         gated = way_records.gated_rows({"sides": {"rows": rows}}, sockets)
         for key in sorted(selected):
             if key in gated:

@@ -10,6 +10,7 @@ static func place_spaces(layout: MapLayout) -> void:
 		describe(layout, record)
 		place(layout, record)
 		legend_placed(record)
+		legend_garden(layout, record)
 		take_kind(record, str(record.get("display", "")))
 		var from: String = str(layout.front_way(id).get("room", ""))
 		if not from.is_empty():
@@ -548,6 +549,21 @@ static func legend_placed(record: Dictionary) -> void:
 	record["footprint_by"] = "none"
 	record["inside"] = true
 
+const PLOT_HOUSES: String = "res://data/house_kit/plot_houses.json"
+
+static func towns() -> Dictionary:
+	var doc: Variant = JsonFile.fixed(PLOT_HOUSES)
+	return TypedRead.dict(TypedRead.dict_of(doc), "towns")
+
+static func legend_garden(layout: MapLayout, record: Dictionary) -> void:
+	record.erase("legend_garden")
+	if not SpaceSchema.legend_house(record) or str(record.get("door_look", "")) != "garden":
+		return
+	var front: String = SpaceSchema.front_room(record)
+	var parent: String = str(layout.frame_of(front)) if not front.is_empty() else str(record.get("parent", MapLayout.WORLD))
+	if towns().has(parent):
+		record["legend_garden"] = true
+
 const FOREST_GROUND: Array[String] = ["FOREST", "BRUSH"]
 
 static func take_kind(record: Dictionary, display: String) -> Dictionary:
@@ -699,13 +715,8 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	var best_area: int = 0
 	var best_free: int = 0
 	var legend: bool = SpaceSchema.door_only(record)
-	var stored: Array = [] if legend else stored_fit(layout, record, reach[0], widest, deepest)
-	if stored.size() == 4:
-		best.assign([stored[0], stored[1], stored[2]])
-		best_free = stored[3]
-		best_scale = minf(minf((best[0] + best[1] + 1) / along, best_free / depth), 1.0)
-	var shallow_left: int = RuleSettings.of(layout).fit_reach if stored.is_empty() else 0
-	for left: int in range(widest + 1 if stored.is_empty() and not legend else 0):
+	var shallow_left: int = RuleSettings.of(layout).fit_reach
+	for left: int in range(0 if legend else widest + 1):
 		if not reach.has(-left):
 			reach[-left] = Storeys.column_reach(layout, parent, front_cell, normal, tangent, -left, deepest)
 		shallow_left = mini(shallow_left, reach[-left])
@@ -914,26 +925,6 @@ static func set_door(layout: MapLayout, record: Dictionary, door: int) -> void:
 	var front: Dictionary = layout.front_way(record["id"])
 	if not front.is_empty():
 		front["door"] = door
-
-static func stored_fit(layout: MapLayout, record: Dictionary, across: int, widest: int, deepest: int) -> Array:
-	var placed: Variant = (layout.found_placed.get("fits", {}) as Dictionary).get(StringName(str(record["id"])))
-	if not placed is Dictionary or not FoundMatch.placed_holds(layout, record, placed):
-		return []
-	var fit: Variant = (placed as Dictionary).get("fit")
-	if not fit is Array:
-		return []
-	if (fit as Array).is_empty():
-		return [0] if across <= 0 else []
-	if (fit as Array).size() != 4 or not (fit as Array).all(func(value: Variant) -> bool: return OverlaySchema.finite_number(value)) \
-			or across <= 0:
-		return []
-	var left: int = int(fit[0])
-	var right: int = int(fit[1])
-	var deep: int = int(fit[2])
-	var free: int = int(fit[3])
-	if left < 0 or right < 0 or left > widest or right > widest or deep < 1 or deep > free or free > deepest:
-		return []
-	return [left, right, deep, free]
 
 const STACKED: String = "stacked storeys"
 const OVER_STOREYS: String = "over storeys"

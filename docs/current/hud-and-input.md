@@ -519,6 +519,12 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 1. `StartScreen` offers **Play online** and **Play offline**. The online transport is either the
    integrated core or a separate MMapper. Only the latter needs a local proxy.
    See [playing through a separate MMapper](../../Installing.md#play-through-a-separate-mmapper).
+   While the shaders compile, Play online (and every other way to connect) waits: the window and one line in the text
+   output say "The connection to MUME waits until the shaders are ready. It is made by itself.", and a text client on
+   the client port gets that line once. Cancel, Play online in the menu again, or Play offline gives it up (ADR 0539).
+   Where a map is loaded while already connected, a typed line is refused with the reason until the pass is over.
+   The connection gate never holds offline play. The start window opens both Play buttons, Play offline too, only once loading
+   and compiling are done (FIX.1262), so during a cold start's compile both stay greyed out.
 2. `LoginDialog` appears while `MMapper.Session.State` carries `login`: the name, then the pass phrase masked. Each
    answer is sent only on Continue (the name) or Log in (the pass phrase), or Enter, one field at a time in a
    vertical form (FEAT.436), through `SessionController.send_login()` with `secret`, which bypasses the
@@ -617,8 +623,8 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
 - **Props that are things** (`FixtureTies`): a listed fixture (a well, a rack, a lever, a board) whose line drew
   a prop (its evidence names the line, whole or quoted) is that prop: ringed, a left click opens its card, the room menu has its verbs.
 - **Details dialog** (`ExaminePopup`): a right click on a figure sends `examine` and opens it beside the room card:
-  the name, the condition and its health bar, what is known from `data/mobs/mobs.json`, then the line in the room and
-  the description, the equipment (list or view-only Equipment doll); the figure's verbs including Consider and Give in
+  the name, the condition and its health bar, what is known from `data/mobs/mobs.json`, then the description (not the room's line for the figure,
+  which the room card shows), the equipment (list or view-only Equipment doll); the figure's verbs including Consider and Give in
   a column beside (under it where the region is narrow), the marks in a foot row.
 - **Hover card** (`HoverCard`) and the item card (`ItemTooltip`) are the only hover texts in play.
 

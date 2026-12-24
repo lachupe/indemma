@@ -88,18 +88,18 @@ def no_exit(ends, exits):
 
 
 def kind_faults(edges, ends):
-    """(faults, others): an edge up or down whose kind its first way's record does not hold; the second ways whose record holds another."""
-    faults, others = [], []
+    """The ends of an edge up or down, both its ways, whose record holds another kind than the edge's."""
+    faults = []
     for edge in edges:
         kind = (edge.get("way") or {}).get("kind")
         if kind is None or edge.get("dir_a") not in VERTICAL:
             continue
         faces = [(edge[side], edge["dir_" + side]) for side in ("a", "b") if edge.get("exit_" + side)]
-        for i, (room, direction) in enumerate(faces):
+        for room, direction in faces:
             end = (ends.get(room) or {}).get(direction)
             if not isinstance(end, dict) or kind not in kinds_of(end):
-                (others if i else faults).append("%s %s: the edge a %s, the record a %s" % (room, direction, kind, end and end.get("way")))
-    return faults, others
+                faults.append("%s %s: the edge a %s, the record a %s" % (room, direction, kind, end and end.get("way")))
+    return faults
 
 
 def ground_faults(ends, rects, land_at):
@@ -158,9 +158,11 @@ def stand_faults(ends):
     return out
 
 
-def lid_faults(ends, floors, rects, land_at):
-    """A way down through the land whose lid is off the lowest land of its opening; `floors` {room: floor} of the rooms the land carries."""
-    held = [(room, end) for room, direction, end in rows(ends) if direction == "down" and end.get("foot_by") == BY_LAND and room in floors]
+def lid_faults(ends, floors, rects, land_at, surfaced):
+    """A way down through the land whose lid is off the lowest land of its opening by more than the spot slack and half a step of the land
+    file's half floats; `floors` {room: floor} of the rooms the land carries;
+    only a room in `surfaced` has its lid made from the land (way_heights.lowest_ground() reads any other room's own relief)."""
+    held = [(room, end) for room, direction, end in rows(ends) if direction == "down" and end.get("foot_by") == BY_LAND and room in floors and room in surfaced]
     if not held:
         return []
     points = []
@@ -168,8 +170,9 @@ def lid_faults(ends, floors, rects, land_at):
         spots = [frame_of(rects[room]).in_plan((p[0], -p[2])) for p in samples("down", decode(end, "down"))]
         points += [(x, 0.0, -y) for x, y in spots]
     land = np.asarray(land_at(np.asarray(points, np.float64))).reshape(len(held), -1).min(axis=1)
+    slack = SPOT_SLACK + np.spacing(np.abs(land).astype(np.float16)).astype(np.float64) / 2.0
     return ["%s down: its %s's lid at %.2f, the land at %.2f" % (room, end.get("way"), floors[room] + float(end["floor_rise"]), low)
-            for (room, end), low in zip(held, land, strict=True) if abs(floors[room] + float(end["floor_rise"]) - low) > SPOT_SLACK]
+            for (room, end), low, most in zip(held, land, slack, strict=True) if abs(floors[room] + float(end["floor_rise"]) - low) > most]
 
 
 def _inside(box, spot):
@@ -349,7 +352,7 @@ def unstaged(row, cut=None, shells=(), free=None):
             along = 1 if face.get("dir") in ("east", "west") else 0
             face["window"]["at"] = [None if i == along else face["window"]["at"][i] for i in (0, 1)]
     if isinstance(out.get("leaf"), dict):
-        for field in ("hinge", "opening") + (("size",) if cut else ()):
+        for field in ("hinge", "opening", "hung") + (("size",) if cut else ()):
             out["leaf"].pop(field, None)
     return out
 

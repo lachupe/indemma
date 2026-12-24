@@ -468,17 +468,9 @@ LETTER_SIDE = vocab.names(4)
 
 
 def shut_sides(rooms, open_sides):
-    """[(room, side)] the open sides of the surface's inputs (`open_sides`: room -> side names, [] for every side without an exit), the sea's
-    and the hand's: a side that is open is never closed."""
+    """[(room, side)] the open sides of the surface's inputs (bake/side_plan/open_sides.py listed_sides()): a side that is open is never closed."""
     from bake.side_plan import open_sides as OS
-    out = []
-    for rid, sides in (open_sides or {}).items():
-        r = rooms.get(str(rid))
-        if r is None:
-            continue
-        wanted = list(sides) if sides else [d for d in OS.SIDES if not any(e[0] == d and exit_rule.is_exit(e[2]) for e in r["exits"])]
-        out.extend((str(rid), side) for side in wanted)
-    return out
+    return OS.listed_sides(rooms, open_sides)
 
 
 def closed_sides(water, sea, bridges, docks, shut, ends=None):
@@ -823,7 +815,7 @@ def sheet_arrays(final, doc):
 def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
     """Lowers the bed (h, in place) under the sheet where it ramps under the reach's level, and wherever it stands short of SHEET_BED under it; returns the points lowered. `origin`: the
     point (row, column) of the whole grid where h and final begin (a part of it, a multiple of TILE from its corner: the same blocks, and
-    nothing changes outside the labels; planes_faces.write_world(), BAKE.10); the steps' points are the whole grid's."""
+    nothing changes outside the labels; tile_laying.beds(), BAKE.10); the steps' points are the whole grid's."""
     model = SheetModel(doc)
     lowered = 0
     tiles = SheetPieces(pieces, doc, model, origin) if pieces is not None else None

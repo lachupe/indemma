@@ -29,7 +29,7 @@ static func floor_pool(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 
 static func pool_shape(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Vector4:
 	var kind: int = GroundEdges.ground_type(catalogue, id)
-	var shallow: bool = kind == GroundKinds.TYPES["SHALLOW"] and catalogue.field(id, "terrain", "") == "SHALLOW"
+	var shallow: bool = kind == GroundKinds.TYPES["SHALLOW"] and PlaceFloor.water_terrain(catalogue, id) == "SHALLOW"
 	if not kind in GroundKinds.WATER_TYPES and not shallow:
 		return Vector4.ZERO
 	var kinds: PackedInt32Array = course_kinds(catalogue, overlay, id)

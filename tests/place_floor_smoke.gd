@@ -30,6 +30,7 @@ func _fixture_cases() -> void:
 			LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
 		catalogue.open_skies = RoomLook.open_skies(overlay)
 		catalogue.laid_floors = RoomLook.laid_floors(overlay)
+		catalogue.dry_rooms = RoomLook.dry_rooms(overlay)
 		for id: String in case["expect"]:
 			var expect: Dictionary = case["expect"][id]
 			var natural: String = PlaceFloor.natural_terrain(catalogue, id)

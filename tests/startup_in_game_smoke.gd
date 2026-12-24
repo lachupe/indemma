@@ -15,9 +15,9 @@ extends "res://tests/test_support.gd"
 #     the next "playing" is back; a drop to the menu veils it and clears the stale tells;
 #   - FEAT.237: a real run with no start window (--no-profile) is logged in once MMapper speaks, and gated the same;
 #   - a run with no start window (a test, --profile=) is in from the start;
-#   - with the loading line showing in play (1280x800, 1280x1040): at most 560 wide, its band reported, over no part of
-#     the action block or the lower right; every window (and a 24-row Characters window) clear of it (the minimap they may cover),
-#     inside the window area (ADR 0235: right of the HP bars, above the action bar) and off the player's frame; the
+#   - FIX.1515, with the loading line showing in play (1920x1080, 1280x720): at most 560 wide, at the top centre under the
+#     status strip, no band at the bottom, its foot reported at the top, over no panel, button or log line; every window (and a 24-row Characters window) clear of it (the minimap they may cover),
+#     inside the window area (ADR 0235: right of the HP bars, under the line, above the action bar) and off the player's frame; the
 #     inventory fills most of the area.
 #
 #   ./run.sh --headless --script tests/startup_in_game_smoke.gd
@@ -235,7 +235,7 @@ func run() -> void:
 	settling.end("view")
 	settling.note_frame(16.0)
 	line_panel.bind(settling)
-	for window: Vector2i in [Vector2i(1280, 800), Vector2i(1280, 1040)]:
+	for window: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		root.size = window
 		await settle(4)
 		check(line_panel.visible and line_panel.in_play() and line_panel.title.text.begins_with("Settling"),
@@ -243,12 +243,54 @@ func run() -> void:
 		var line: Rect2 = line_panel.get_global_rect()
 		check(line.size.x <= LoadingPanel.IN_PLAY_WIDTH + 1.0, "%s: in play the line is at most %d wide: %s"
 			% [window, LoadingPanel.IN_PLAY_WIDTH, line])
-		check(WindowPlace.bottom_band() >= root.get_visible_rect().size.y - line.position.y - 1.0,
-			"%s: in play too the line reports its band to the windows: %s, line %s" % [window, WindowPlace.bottom_band(), line])
-		for part: Control in [hud.fight_row, hud.bars, hud.system, hud.stats]:
+		check(WindowPlace.bottom_band() == 0.0 and is_equal_approx(WindowPlace.top_band(), line.end.y),
+			"%s: in play the line takes no band at the bottom and reports its foot at the top: %s, %s" % [window, WindowPlace.bottom_band(), WindowPlace.top_band()])
+		var slot: Rect2 = hud.loading_slot()
+		var centred: float = clampf((hud.screen.x - line.size.x) * 0.5, slot.position.x, slot.end.x - line.size.x)
+		check(absf(line.position.x - centred) <= 1.0, "%s: the line is centred in its slot: %s, slot %s" % [window, line, slot])
+		check(line.position.y >= hud.top_status.get_rect().end.y and line.position.y <= hud.top_status.get_rect().end.y + 2.0 * Hud.MARGIN,
+			"%s: the line stands right under the status strip: %s, strip %s" % [window, line, hud.top_status.get_rect()])
+		for part: Control in [hud.fight_row, hud.bars, hud.system, hud.stats, hud.console, hud.minimap, hud.frame, hud.info, hud.menu_back]:
 			check(not part.is_visible_in_tree() or not line.intersects(part.get_global_rect()),
-				"%s: in play the line covers no part of the action block or the lower right: %s over %s %s"
+				"%s: in play the line covers no panel, button or log line: %s over %s %s"
 				% [window, line, part.name, part.get_global_rect()])
+		check(not hud.group_rect().has_area() or not line.intersects(hud.group_rect()), "%s: the line covers no roster: %s over %s" % [window, line, hud.group_rect()])
+		if is_instance_valid(hud.unread_banner):
+			var banner: Control = hud.unread_banner
+			var banner_was: bool = banner.visible
+			banner.show()
+			hud.queue_layout()
+			await settle(2)
+			check(banner.get_global_rect().position.y >= line.end.y or not banner.get_global_rect().intersects(line),
+				"%s: the banner stands under the line while it shows: %s, %s" % [window, banner.get_global_rect(), line])
+			banner.visible = banner_was
+		hud.gate.apply_minimap_option(false)
+		await settle(2)
+		var open_slot: Rect2 = hud.loading_slot()
+		var open_line: Rect2 = line_panel.get_global_rect()
+		var open_centre: float = clampf((hud.screen.x - open_line.size.x) * 0.5, open_slot.position.x, open_slot.end.x - open_line.size.x)
+		check(absf(open_line.position.x - open_centre) <= 1.0, "%s: with the minimap hidden the line is centred in its slot: %s, slot %s" % [window, open_line, open_slot])
+		check(not hud.menu_back.is_visible_in_tree() or not open_line.intersects(hud.menu_back.get_global_rect()),
+			"%s: with the minimap hidden the line covers no part of the menu's backing: %s over %s" % [window, open_line, hud.menu_back.get_global_rect()])
+		hud.gate.apply_minimap_option(true)
+		await settle(2)
+		hud.set_panels_shown(false)
+		await settle(3)
+		var bare_line: Rect2 = line_panel.get_global_rect()
+		check(line_panel.in_play() and WindowPlace.bottom_band() == 0.0 and bare_line.position.y < hud.screen.y * 0.25,
+			"%s: with the HUD panels off the line stays at the top: %s" % [window, bare_line])
+		check(not hud.menu_back.is_visible_in_tree() or not bare_line.intersects(hud.menu_back.get_global_rect()),
+			"%s: with the HUD panels off the line covers no part of the menu's backing: %s over %s" % [window, bare_line, hud.menu_back.get_global_rect()])
+		hud.set_panels_shown(true)
+		await settle(3)
+		var view_was: String = hud.view_mode
+		hud.set_view_mode("transcript", false)
+		await settle(3)
+		check(hud.console.get_global_rect().position.y >= line_panel.get_global_rect().end.y,
+			"%s: in transcript mode the log starts under the line: %s, line %s" % [window, hud.console.get_global_rect(), line_panel.get_global_rect()])
+		hud.set_view_mode(view_was, false)
+		await settle(2)
+		check(line.position.x >= 0.0 and line.end.x <= root.get_visible_rect().size.x, "%s: the line fits the width: %s" % [window, line])
 		var map: Rect2 = hud.shown_map()
 		check(map.has_area(), "%s: the minimap shows" % window)
 		# ADR 0235 (the user, 2026-12-03: "Let inventory dialog take more space. Allow all dialogs to take space up to
@@ -258,8 +300,8 @@ func run() -> void:
 		check(hud.frame.is_visible_in_tree() and hp.has_area(), "%s: the player's frame shows" % window)
 		var left: float = hud.window_left()
 		var area := Rect2(left, 0.0, hud.screen.x - left, hud.window_floor())
-		check(left >= hp.end.x and hud.window_floor() <= line.position.y + 0.5,
-			"%s: the window area starts right of the HP bars and ends above the loading line: %s" % [window, area])
+		check(left >= hp.end.x and hud.window_top() >= line.end.y,
+			"%s: the window area starts right of the HP bars and under the loading line: %s" % [window, area])
 		var inv_feature: Node = null
 		var sheet_feature: Node = null
 		for feat_node: Node in app.features:
@@ -315,11 +357,13 @@ func run() -> void:
 		# menu's row (the review's recommendation for U4, pending the user's answer).
 		for count: int in [5, 12]:
 			await group_of(count)
+			line = line_panel.get_global_rect()
 			var roster: Rect2 = hud.group_rect()
+			check(not line.intersects(roster), "%s, group of %d: the line stands clear of the roster: %s over %s" % [window, count, line, roster])
 			check(hud.group.view.across() and roster.has_area(), "%s: a group of %d across the top: %s" % [window, count, roster])
 			var floor_y: float = hud.window_floor()
 			var menu_foot: float = hud.menu.get_global_rect().end.y
-			check(floor_y <= line.position.y + 0.5, "%s, group of %d: the floor is above the loading band" % [window, count])
+			check(hud.window_top(true) >= line.end.y, "%s, group of %d: the windows start under the loading line" % [window, count])
 			var under: float = floor_y - Hud.MARGIN - (roster.end.y + Hud.MARGIN)
 			var marks: Dictionary = {"hp": hp, "line": line, "roster": roster, "floor": floor_y,
 				"menu_foot": menu_foot, "under": under}

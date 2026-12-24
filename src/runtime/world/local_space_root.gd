@@ -63,6 +63,11 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 			holder = StringName(str(map.layout.space(holder).get("parent", MapLayout.WORLD)))
 	return false
 
+static func shell_plan(map: MapCatalogue, id: StringName) -> String:
+	var record: Dictionary = map.layout.space(id)
+	var path := TypedRead.text(record, "model")
+	return path if shelled(record, TypedRead.text(record, "display")) and HouseKitCrown.is_shell(path) else ""
+
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
 	var record: Dictionary = map.layout.space(id)
@@ -72,7 +77,7 @@ static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	if shown == "miniature":
 		if shelled(record, shown):
 			var shell_path: String = str(record["model"])
-			if shell_path.begins_with("res://") and ResourceLoader.exists(shell_path):
+			if not HouseKitCrown.is_shell(shell_path) and shell_path.begins_with("res://") and ResourceLoader.exists(shell_path):
 				files.append(shell_path)
 		return files
 	var way: Dictionary = map.layout.front_way(id)
@@ -150,7 +155,9 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	else:
 		transform = to_parent * RectIndex.footprint_transform(map.layout, id)
 		if SpaceSchema.legend_house(record):
-			LegendHouse.build(self, map, visuals, record)
+			var home := LegendHouse.build(self, map, visuals, record)
+			if home is MapRoof:
+				roofs[(home as MapRoof).anchor_id] = home as MapRoof
 			return
 		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
 			return
@@ -276,7 +283,7 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 	shown.merge({"inside": inside, "footprint_by": "hand" if bool(stands.get("hand", false)) else "side"}, true)
 	shown["front_fit"] = SpaceSchema.spot_fit(at, Vector2.ONE * (float(way["sized"]) if way.has("sized") else Grid.SIZE if not inside else SIDE_DOOR_SPOT), facing)
 	var piece: String = GemStand.way_piece(layout, BakedEdges.portal_on(map, room, str(way["dir"]), str(space)), str(space), room)
-	if piece == GemStand.FRONTED: return
+	if piece == GemStand.FRONTED or WayRecords.side_hangs_own_gate(map, room, str(way["dir"])): return
 	shown["icon"] = "cave" if piece in CaveMouth.SET_IN_PIECES or way.has(BankMouth.SILL) else "hut"
 	shown["smial_rooms"] = [member]
 	if piece == PortalIcon.WAYMARK:
@@ -833,6 +840,13 @@ func build_shell() -> void:
 	made.space = space
 	add_child(made)
 	made.transform = layout.frame_transform(space).affine_inverse() * RectIndex.footprint_transform(layout, space)
+	if HouseKitCrown.is_shell(path):
+		if made.place_shell(path, window.shell_draft(space) if window != null else null, "Shell"):
+			stand_shell(made)
+		else:
+			remove_child(made)
+			made.free()
+		return
 	var deep: float = size.x if quarter else size.y
 	var tallest: float = float(record.get("model_height", INF))
 	var grown: float = float(record.get("model_scale", 1.0))
@@ -845,6 +859,9 @@ func build_shell() -> void:
 	made.position += made.transform.basis * shift
 	var moved: Vector2 = record.get("model_shift", Vector2.ZERO)
 	made.position += Vector3(moved.x, 0.0, moved.y)
+	stand_shell(made)
+
+func stand_shell(made: PortalIcon) -> void:
 	made.set_meta("shell", true)
 	made.refresh_extent()
 	made.attach_inhabited_porch(str(record.get("icon", record.get("family", "house"))), record)
@@ -1098,6 +1115,7 @@ func build_ground() -> void:
 				continue
 			var piece: MeshInstance3D = ground_piece(cell, tint, GroundKinds.TYPES.get(terrain, 0), widths, styles,
 				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), sides, rim, grounds)
+			(piece.material_override as ShaderMaterial).set_shader_parameter("weathered", blend)
 			piece.position.y += float(record.get("land", 0.0))
 			(under_shell_ground() if part in fills else ground).add_child(piece)
 	if seated and icon != null and not ModelFooting.applies(self):

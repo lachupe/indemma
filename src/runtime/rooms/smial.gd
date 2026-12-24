@@ -599,8 +599,56 @@ static func hillside_chimney(pieces: Array[Dictionary], edges: Array[Dictionary]
 
 const RIDGE_STEPS := 32
 const HEM_SUNK := 0.28
-const FOLD_OUT := 1.65
-const TOE_OUT := WALL_OUT + FOLD_OUT
+const BROW_OUT := 0.65
+const EAVES_OUT := WALL_OUT + BROW_OUT
+const BANK_FALLS: Array[float] = [0.3, 0.65, 1.0]
+const TURF_METRES := 4.2
+const RIDGE_RISE := 2.75
+const RIDGE_ROLL := 0.7
+const BROW_RISE := 0.48
+const FLUE_ROW := 14
+
+static func turf_material(colour: Color) -> ShaderMaterial:
+	var albedo := MaterialLibrary.texture_layers(LandTable.GROUND_MAPS["gs_albedo_map"])
+	var normals := MaterialLibrary.texture_layers(LandTable.GROUND_MAPS["gs_normal_map"])
+	if albedo == null or normals == null:
+		return Palette.shade(null, colour, 1.0, 0.0, Palette.DETAIL_NONE)
+	var mean: Array[float] = []
+	mean.assign(CoverCodecs.LAYER_TABLE[CoverCodecs.LAYER_GRASS_SHORT])
+	var picture := Color(mean[0], mean[1], mean[2]).srgb_to_linear()
+	var wanted := colour.srgb_to_linear()
+	var tint := Color(wanted.r / picture.r, wanted.g / picture.g, wanted.b / picture.b).linear_to_srgb()
+	return MaterialLibrary.shaded_with(HouseKitCrown.RELIEF_SHADER, {"albedo_height": albedo, "normal_rough": normals,
+		"layer": float(CoverCodecs.LAYER_GRASS_SHORT), "metres": TURF_METRES, "tint": tint})
+
+static func banked(end: float, reach: float) -> bool:
+	return not is_finite(end) and reach > WALL_OUT
+
+static func ridge_columns(ends: Array[float], sides: Array) -> Array[Vector4]:
+	var columns: Array[Vector4] = []
+	for i: int in RIDGE_STEPS + 1:
+		columns.append(Vector4(2.0 * float(i) / RIDGE_STEPS - 1.0, 0.0, 0.0, 0.0))
+	for side: int in 2:
+		var u := -1.0 if side == 0 else 1.0
+		var reach := TypedRead.num_of(sides[side])
+		var beyond: Array[Vector4] = []
+		if not is_finite(ends[side]) and reach > 0.0:
+			beyond.append(Vector4(u, minf(reach, WALL_OUT), 0.0, 0.0))
+		if banked(ends[side], reach):
+			beyond.append(Vector4(u, WALL_OUT, 0.0, 1.0))
+			for share: float in BANK_FALLS:
+				beyond.append(Vector4(u, lerpf(WALL_OUT, reach, share), smoothstep(0.0, 1.0, share), 1.0))
+		if side == 0:
+			beyond.reverse()
+			beyond.append_array(columns)
+			columns = beyond
+		else:
+			columns.append_array(beyond)
+	return columns
+
+static func _curtain(a: Vector3, b: Vector3, foot_a: float, foot_b: float) -> PackedVector3Array:
+	var low_a := Vector3(a.x, foot_a, a.z)
+	return PackedVector3Array([low_a, a, b, low_a, b, Vector3(b.x, foot_b, b.z)])
 
 static func ridge(front: int, ends: Array[float], beds: Dictionary, reach: Dictionary, level: float, key: String) -> Array[Mesh]:
 	var out := RectIndex.side_normal(front)
@@ -612,19 +660,21 @@ static func ridge(front: int, ends: Array[float], beds: Dictionary, reach: Dicti
 	for tool: SurfaceTool in [turf, stone, stack]:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var phase := float(key.hash() % 997) * 0.031
-	var rows := RIDGE_STEPS + 3
-	var first := 0 if is_finite(ends[0]) else -3
-	var last := RIDGE_STEPS if is_finite(ends[1]) else RIDGE_STEPS + 3
-	var flue_column := (RIDGE_STEPS >> 1) + (5 if key.hash() % 2 == 0 else -5)
+	var crown := RIDGE_STEPS + 1
+	var rows := crown + 1 + BANK_FALLS.size()
+	var columns := ridge_columns(ends, reach["ends"])
+	var flue := 2.0 * (0.5 + (5.0 if key.hash() % 2 == 0 else -5.0) / RIDGE_STEPS) - 1.0
+	var eaves := level + EAVES_LOW
 	var points := PackedVector3Array()
-	for i: int in range(first, last + 1):
-		var u := 2.0 * float(i) / RIDGE_STEPS - 1.0
+	var feet := PackedFloat32Array()
+	var caps := PackedVector3Array()
+	for i: int in columns.size():
+		var u := columns[i].x
+		var fall := columns[i].z
 		var side := 0 if u < 0.0 else 1
 		var joined := is_finite(ends[side])
 		var edge := smoothstep(0.44, 1.0, absf(u))
-		var fold := smoothstep(0.52, 0.94, absf(u))
-		var skirt := maxf(0.0, absf(u) - 1.0) * RIDGE_STEPS / 6.0
-		var x := clampf(u, -1.0, 1.0) * half + signf(u) * skirt * float(reach["ends"][side])
+		var x := u * half + signf(u) * columns[i].y
 		var rise := maxf(0.0, ends[side]) * edge if joined else 0.0
 		var hems: Array[float] = []
 		for run: Vector3 in [beds["front"], beds["back"]]:
@@ -632,55 +682,72 @@ static func ridge(front: int, ends: Array[float], beds: Dictionary, reach: Dicti
 		var limits: Array[float] = []
 		for run: Vector3 in [reach["front"], reach["back"]]:
 			limits.append(half + lerpf(run.y, run.x if side == 0 else run.z, edge))
+		if columns[i].w > 0.0:
+			limits[0] = minf(limits[0], half + WALL_FACE)
 		var foot := level + float(beds["ends"][side]) - HEM_SUNK
+		feet.append(minf(foot, hems[0]))
 		var brow := bump(Vector2(x * 0.8, phase)) * (1.0 - edge)
-		var lip := level + EDGE_HEIGHT + rise + 0.63 * fold + 0.48 * brow
-		var bottom := lerpf(level + EAVES_LOW, hems[0], fold)
+		var lip := level + EDGE_HEIGHT + rise + BROW_RISE * brow
 		var mouth := half + WALL_OUT
-		var toe := smoothstep(0.1, 1.0, skirt)
 		for j: int in range(rows):
 			var t := clampf(float(j - 1) / RIDGE_STEPS, 0.0, 1.0)
 			var depth := lerpf(mouth, -mouth, t)
 			var wave := lerpf(bump(Vector2(x * 0.68 + phase, depth * 0.74)), bump(Vector2(0.0, depth * 0.74)), edge)
 			var crest := sin(PI * pow(t, 1.18 + (wave - 0.5) * 0.32))
 			var spread := 1.0 if joined else 1.0 - 0.85 * edge
-			var y := lip + crest * spread * (5.45 + (wave - 0.5) * 1.65 * (1.0 - edge))
-			if j == 0:
-				depth += fold * FOLD_OUT
-				y = bottom
-			elif j == rows - 1:
-				depth -= MapRoof.BANK_TIGHT
-				y = hems[1]
-			else:
+			var y := lip + crest * spread * (RIDGE_RISE + (wave - 0.5) * RIDGE_ROLL * (1.0 - edge))
+			if j > crown:
+				var share := BANK_FALLS[j - crown - 1]
+				depth = -lerpf(mouth, maxf(mouth, limits[1]), share)
+				y = lerpf(lip, hems[1], smoothstep(0.0, 1.0, share))
+			elif j > 0:
 				depth += (0.23 + 0.42 * brow) * (1.0 - smoothstep(0.0, 0.28, t))
-			var point := across * x + out * clampf(depth, -limits[1], limits[0]) + Vector3.UP * lerpf(y, foot, toe)
+			y = lerpf(y, foot, fall) if j > 0 else eaves if fall == 0.0 else feet[i]
+			var point := across * x + out * clampf(depth, -limits[1], limits[0]) + Vector3.UP * y
 			points.append(point)
-			if i == flue_column and j == 14:
+			if j == FLUE_ROW and is_equal_approx(u, flue):
 				stack_at(stack, point)
 			var fleck := bump(Vector2(absf(x), depth) * 2.7)
-			var tint := Color("958454").lerp(Color("61813f"), 0.3 + 0.42 * wave + 0.24 * fleck)
-			turf.set_color(tint.lightened(0.14 * fleck).lerp(BARE, toe * 0.6))
+			turf.set_color((Color.WHITE * (0.8 + 0.12 * wave + 0.08 * fleck)).lerp(BARE, fall * 0.6))
 			turf.add_vertex(point)
-			if i > first and j > 0:
-				var k := points.size() - 1
-				var a := k - rows - 1
-				if j == 1 and absf(u - 1.0 / RIDGE_STEPS) < 0.56:
-					for index: int in [a, a + 1, k, a, k, k - 1]:
-						stone.add_vertex(points[index])
-				else:
-					for index: int in [a, a + 1, k, a, k, k - 1]:
-						turf.add_index(index)
+			if j == 1 and columns[i].w > 0.0 and fall == 0.0:
+				var inner := point - across * signf(u) * (WALL_OUT - WALL_FACE)
+				caps.append_array(_curtain(point if side == 0 else inner, inner if side == 0 else point, feet[i], feet[i]))
+			if i == 0 or j == 0:
+				continue
+			var k := points.size() - 1
+			var a := k - rows - 1
+			if j > 1:
+				for index: int in [a, a + 1, k, a, k, k - 1]:
+					turf.add_index(index)
+			elif fall == 0.0 and columns[i - 1].z == 0.0:
+				for index: int in [a, a + 1, k, a, k, k - 1]:
+					stone.add_vertex(points[index])
+			else:
+				caps.append_array(_curtain(points[a + 1], point, feet[i - 1], feet[i]))
+	turf.set_smooth_group(1)
+	for at: int in caps.size():
+		turf.set_color(BARE.lerp(Color.WHITE, 0.5))
+		turf.add_vertex(caps[at])
+		turf.add_index(points.size() + at)
 	for side: int in range(2):
-		if not is_finite(ends[side]):
+		if banked(ends[side], TypedRead.num_of(reach["ends"][side])):
 			continue
-		var start := 0 if side == 0 else (last - first) * rows
-		for j: int in range(1, rows - 1):
+		var start := 0 if side == 0 else (columns.size() - 1) * rows
+		for j: int in range(1, crown):
 			var a := points[start + j + side]
 			var b := points[start + j + 1 - side]
 			var inset := across * (0.04 if side == 0 else -0.04)
-			var foot_a := Vector3(a.x, minf(a.y, level + EAVES_LOW), a.z) + inset
-			var foot_b := Vector3(b.x, minf(b.y, level + EAVES_LOW), b.z) + inset
+			var foot_a := Vector3(a.x, minf(a.y, eaves), a.z) + inset
+			var foot_b := Vector3(b.x, minf(b.y, eaves), b.z) + inset
 			for corner: Vector3 in [a, foot_b, b, a, foot_a, foot_b]:
+				stone.add_vertex(corner)
+		if is_finite(ends[side]):
+			continue
+		var brink := points[start + crown]
+		var heel := Vector3(brink.x, points[start + rows - 1].y, brink.z) + out * (WALL_OUT - WALL_FACE)
+		for j: int in range(crown, rows - 1):
+			for corner: Vector3 in [points[start + j + side], heel, points[start + j + 1 - side]]:
 				stone.add_vertex(corner)
 	for tool: SurfaceTool in [turf, stone, stack]:
 		tool.generate_normals()

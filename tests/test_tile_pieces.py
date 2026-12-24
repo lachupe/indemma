@@ -41,7 +41,7 @@ class Records(unittest.TestCase):
         rooms = self.rooms if rooms is None else rooms
         dirty = rec.plan(TILES, rooms=rooms, ctx=ctx or {"box": "1"}, tile_in=tile_in or self.tile_in, meets=meets,
                          room_rect=lambda r: [tuple(x["_rect"]) for x in (rooms.get(r), rec.prev["room"].get(r)) if x])
-        replayed = {t: rec.replay_bytes(t) for t in TILES if t not in dirty}
+        replayed = rec.kept_bytes(TILES)
         outcomes = {t: (b"out-" + t.encode()) if t in dirty else None for t in TILES}
         rec.finish(outcomes)
         return dirty, replayed, rec
@@ -97,7 +97,7 @@ class Records(unittest.TestCase):
         with codes({"s": "k2"}):
             rec = TileRecords("s", store=self.store)
         self.assertEqual(self.plan(rec), {"b", "c"})
-        self.assertEqual(rec.replay_bytes("a"), b"new-a")
+        self.assertEqual(rec.kept_bytes(TILES), {"a": b"new-a"})
         rec.keep("b", b"new-b")
         rec.keep("c", b"new-c")
         rec.finish({"a": None, "b": b"new-b", "c": b"new-c"})
