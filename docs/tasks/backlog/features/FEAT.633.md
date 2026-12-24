@@ -757,3 +757,7 @@ The user, 2026-12-23: "Start with A on the hedge, i guess" (A = living hedge, de
 ## Bree: hedge A and walls at the gates
 
 The user, 2026-12-23: "2 yes!" (hedge A, about 5 m high, open gap at the bridge 117068) and "3 Yes" (stone wall at the east gate, timber wall at the west gate, hedge everywhere else). Line stays irregular.
+
+## Rivendell: legend homes follow their lane (the user, 24 Dec)
+
+The user: "I would fully ignore OWN tests of legendhomes. At leads not for the stage of main planing. They are written by players in a free way. We should align ourselfs what each lane is and follow our style". In planning the public rooms decide what a lane is; all its homes take that one style.
