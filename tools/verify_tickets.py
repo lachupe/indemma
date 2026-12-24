@@ -51,6 +51,11 @@ def landings(rows: list[dict]) -> dict[str, dict]:
     return found
 
 
+MEASURE_BEFORE = re.compile(r"(?:\b[A-Z]{2,}\s+|[><~=]\s*|\d\s+of\s+|\d,|\b(?:no|all|within|than|against|about|only|some|many|few|"
+                            r"more|less|per|each|every|its|their|these|those)\s+)$")
+MEASURE_AFTER = re.compile(r",\d|\s*x\s*\d|\.\d")
+
+
 def rooms_of(text: str, names: dict[str, str] | None = None) -> list[str]:
     ctx = re.search(r"```json\n(.*?)\n```", text, re.S)
     out: list[str] = []
@@ -63,8 +68,9 @@ def rooms_of(text: str, names: dict[str, str] | None = None) -> list[str]:
             pass
     title = re.sub(r"^\S+\s*", "", re.search(r"^# (.+)$", text, re.M)[1])
     out += accept.rooms_in_text(title, names)
-    out += [n for n in re.findall(accept.NO_ROOM_BEFORE + r"(\d{4,6})\b", title)
-            if (not n.startswith("20") or len(n) != 4) and accept.is_room(n, "", names)]
+    out += [m[1] for m in re.finditer(accept.NO_ROOM_BEFORE + r"(\d{4,6})\b", title)
+            if (not m[1].startswith("20") or len(m[1]) != 4) and not MEASURE_BEFORE.search(title[:m.start()])
+            and not MEASURE_AFTER.match(title[m.end():]) and accept.is_room(m[1], "", names)]
     seen = []
     for r in out:
         if r not in seen:
