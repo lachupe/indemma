@@ -7,7 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {"measurement": "After the world opens on the laptop, land.base holds no frame over 50 ms and the main thread never waits on a land job"}
-fast_check: "unit test: keep_base with a held ground-base job returns at once and takes the result later"
+topic_plan: "self"
+fast_check: "tests/ground_base_wait_smoke.gd"
+deep_check: "the frames of the next play session on the laptop"
 ---
 
 # FIX.1617 — The game freezes 12 to 17 s once after the world opens: the land's base mask waits for every queued land job
