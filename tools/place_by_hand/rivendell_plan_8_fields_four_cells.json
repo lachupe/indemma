@@ -1,0 +1,234 @@
+{
+	"name": "rivendell-plan-8-fields-four-cells",
+	"who": "the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)",
+	"note": "Before / after, one line per room (x, y of the south-west corner, width x depth, cells of 16 m; MAPEDIT.1527): 8045 Path to the Fields: 393.5, -29.5, 6x1 -> 393.5, -29.5, 4x1 | 8034 Fields: 399.5, -29.5, 1x1 -> 397.5, -29.5, 1x1 | 8033 Fields: 400.5, -29.5, 1x1 -> 398.5, -29.5, 1x1 | 8020 Vineyards: 399.5, -28.5, 1x1 -> 397.5, -28.5, 1x1 | 8021 Fields: 400.5, -28.5, 1x1 -> 398.5, -28.5, 1x1 | 8029 Path by the River Bruinen: 401.5, -29.5, 1x1 -> 399.5, -31.5, 1x3 | 8028 A Rocky Ledge by the River: 401.5, -29.5, 1x1 -> 399.5, -30.5, 1x2 | 8027 Rocky Path through a Gorge: 402.5, -29.5, 1x1 -> 400.5, -29.5, 1x1 | 8026 On a Huge Outcrop of Rock: 402.5, -29.5, 1x1 -> 400.5, -29.5, 1x1 | 8030 Bottom of a Waterfall in the Bruinen: 393.5, -32.5, 1x1 -> 395.5, -32.5, 5x1 | 7987 Peaceful Stretch in the River Bruinen: 389.5, -32.5, 4x1 -> 389.5, -32.5, 6x1 | 101333 Path Bordered by Pine Trees: 395.5, -19.5, 2x0.5 -> 395.5, -19.5, 1x0.5 | 101334 Path Bordered by Pine Trees: 397.5, -19.5, 2x0.5 -> 396.5, -19.5, 1x0.5 | 101335 Steep Path through the Vineyards: 399.5, -25, 1x6 -> 397.5, -25, 1x6 | follow their fronts without a line: Hall of Swords 8031 8032 17950 (front 8033), Entrance Hall 99001 99002 103763 (front 8020), the legend homes at these rooms.",
+	"rooms": [
+		{
+			"room": "map:8045",
+			"frame": "space:rivendell-2",
+			"at": [
+				395.5,
+				-29.0,
+				-2.0
+			],
+			"size": [
+				4.0,
+				1.0
+			],
+			"evidence": "8045 Path to the Fields: 393.5, -29.5, 6x1 -> 393.5, -29.5, 4x1 (cells x, y south-west corner, width x depth). Four cells instead of six, the user's word; it keeps its west end at the courtyard 8013 and its homes 99000 (north) and 115387 (south) and the balconies 18145 to 18147 above. \"leads east to the agricultural fields\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:8034",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.0,
+				-29.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8034 Fields: 399.5, -29.5, 1x1 -> 397.5, -29.5, 1x1 (cells x, y south-west corner, width x depth). The fields block comes two cells west with the path's east end. \"draw irrigation from the river south of here\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:8033",
+			"frame": "space:rivendell-2",
+			"at": [
+				399.0,
+				-29.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8033 Fields: 400.5, -29.5, 1x1 -> 398.5, -29.5, 1x1 (cells x, y south-west corner, width x depth). With the fields block; the Hall of Swords 8031, 8032, 17950 follows its front 8033. \"draw irrigation from the river south of here\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:8020",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.0,
+				-28.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8020 Vineyards: 399.5, -28.5, 1x1 -> 397.5, -28.5, 1x1 (cells x, y south-west corner, width x depth). With the fields block; the Entrance Hall 99001 west of it and the steep path 101335 north of it follow. \"On a steep slope near the valley ridge\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:8021",
+			"frame": "space:rivendell-2",
+			"at": [
+				399.0,
+				-28.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8021 Fields: 400.5, -28.5, 1x1 -> 398.5, -28.5, 1x1 (cells x, y south-west corner, width x depth). With the fields block. \"To the north is the entrance to a small house\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:8029",
+			"frame": "space:rivendell-2",
+			"at": [
+				400.0,
+				-30.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				3.0
+			],
+			"evidence": "8029 Path by the River Bruinen: 401.5, -29.5, 1x1 -> 399.5, -31.5, 1x3 (cells x, y south-west corner, width x depth). The river track grows south to the water (y -31.5), so that the fall pool 8030 lies directly under it and the way south meets: three deep. \"The river itself passes over a small fall south of here\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:8028",
+			"frame": "space:rivendell-2",
+			"at": [
+				400.0,
+				-29.5,
+				-1.0
+			],
+			"size": [
+				1.0,
+				2.0
+			],
+			"evidence": "8028 A Rocky Ledge by the River: 401.5, -29.5, 1x1 -> 399.5, -30.5, 1x2 (cells x, y south-west corner, width x depth). The rocky ledge over the river track, two deep so that the way up from 8029 comes out under it. Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:8027",
+			"frame": "space:rivendell-2",
+			"at": [
+				401.0,
+				-29.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8027 Rocky Path through a Gorge: 402.5, -29.5, 1x1 -> 400.5, -29.5, 1x1 (cells x, y south-west corner, width x depth). The falls path, two cells west with the rest. Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:8026",
+			"frame": "space:rivendell-2",
+			"at": [
+				401.0,
+				-29.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8026 On a Huge Outcrop of Rock: 402.5, -29.5, 1x1 -> 400.5, -29.5, 1x1 (cells x, y south-west corner, width x depth). The outcrop, two cells west. Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:8030",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.0,
+				-32.0,
+				-2.0
+			],
+			"size": [
+				5.0,
+				1.0
+			],
+			"evidence": "8030 Bottom of a Waterfall in the Bruinen: 393.5, -32.5, 1x1 -> 395.5, -32.5, 5x1 (cells x, y south-west corner, width x depth). The waterfall pool, five cells, touching the calm river 7987 at its west end and lying under the river track 8029 at its east end. \"the water plunges in a twenty-foot sheer arc\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:7987",
+			"frame": "space:rivendell-2",
+			"at": [
+				392.5,
+				-32.0,
+				-2.0
+			],
+			"size": [
+				6.0,
+				1.0
+			],
+			"evidence": "7987 Peaceful Stretch in the River Bruinen: 389.5, -32.5, 4x1 -> 389.5, -32.5, 6x1 (cells x, y south-west corner, width x depth). The calm river, six cells from the water under the bridge 7988 to the pool 8030, passing the pier 7989. \"The river slows to a near halt as it widens\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:101333",
+			"frame": "space:rivendell-2",
+			"at": [
+				396.0,
+				-19.25,
+				-2.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "101333 Path Bordered by Pine Trees: 395.5, -19.5, 2x0.5 -> 395.5, -19.5, 1x0.5 (cells x, y south-west corner, width x depth). The lane is two cells shorter at its east end because the town is two cells narrower; half its length. \"a pleasant view down to the river Bruinen flowing far below\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:101334",
+			"frame": "space:rivendell-2",
+			"at": [
+				397.0,
+				-19.25,
+				-2.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "101334 Path Bordered by Pine Trees: 397.5, -19.5, 2x0.5 -> 396.5, -19.5, 1x0.5 (cells x, y south-west corner, width x depth). The lane, shorter at its east end, half its length. \"The path ascends towards the east\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:101335",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.0,
+				-22.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				6.0
+			],
+			"evidence": "101335 Steep Path through the Vineyards: 399.5, -25, 1x6 -> 397.5, -25, 1x6 (cells x, y south-west corner, width x depth). The steep path comes down over the fields, two cells west, above the Vineyards 8020. \"a carefully built serpentine route\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		8013,
+		8014,
+		8031,
+		8032,
+		17950,
+		99001,
+		99002,
+		103763,
+		8022,
+		17951,
+		17952,
+		95144,
+		119836,
+		103417,
+		103418,
+		103419,
+		103420,
+		103421,
+		103422,
+		103423,
+		103424,
+		103425,
+		105226,
+		105225,
+		18145,
+		18146,
+		18147,
+		8002
+	]
+}
