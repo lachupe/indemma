@@ -17,6 +17,9 @@ sys.path.insert(0, ROOT)
 from bake.shared import count_bands  # noqa: E402
 
 
+SHARED_SEATS = {'night_troll_seat', 'm3_elven_chair'}
+
+
 class RegistryTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -64,7 +67,7 @@ class RegistryTest(unittest.TestCase):
 
     def test_a_throne_draws_no_chair_in_any_culture(self):
         kinds, models = self.throne_rules()
-        self.assertEqual(models(kinds['throne']) & (models(kinds['chair']) - {'night_troll_seat'}), set())
+        self.assertEqual(models(kinds['throne']) & (models(kinds['chair']) - SHARED_SEATS), set())
 
     def test_every_culture_that_has_a_chair_look_has_a_throne_look(self):
         kinds, _models = self.throne_rules()
@@ -76,6 +79,14 @@ class RegistryTest(unittest.TestCase):
         looks = kinds['throne']['appearances']
         for culture in ('orcish', 'elven', 'silvan', 'mannish', 'dunlending', 'hobbit'):
             self.assertNotIn('bmh_obsidian_throne', models(looks[culture]), culture)
+
+    def test_an_elven_throne_is_the_elven_seat_drawn_larger_than_the_chair(self):
+        kinds, _models = self.throne_rules()
+        chair = kinds['chair']['appearances']['elven']['of']['img_chair_plain_oak']['height']
+        for culture in ('elven', 'silvan'):
+            piece = kinds['throne']['appearances'][culture]['pieces'][0]
+            self.assertEqual(piece['piece'], 'm3_elven_chair')
+            self.assertGreater(piece['height'], chair)
 
     def test_the_reserved_iron_throne_is_bound_to_nothing(self):
         with open(os.path.join(ROOT, 'data', 'props', 'rules.json'), encoding='utf-8') as f:

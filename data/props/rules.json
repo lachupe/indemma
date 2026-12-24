@@ -2473,19 +2473,19 @@
 					]
 				},
 				"elven": {
-					"_comment": "FIX.1369: a carved wooden high seat for the wooden halls of men, elves and hobbits; no elven throne is installed yet (docs/model-requests.md).",
+					"_comment": "FIX.1369 (Akasha's Meditation Chamber: \"carved with elvish motifs\"): the elven throne is the leaf-backed elven seat, larger than the chair; no taller elven throne is installed yet (docs/model-requests.md).",
 					"pieces": [
 						{
-							"piece": "bmh_ebony_high_seat",
-							"height": 1.8
+							"piece": "m3_elven_chair",
+							"height": 1.4
 						}
 					]
 				},
 				"silvan": {
 					"pieces": [
 						{
-							"piece": "bmh_ebony_high_seat",
-							"height": 1.8
+							"piece": "m3_elven_chair",
+							"height": 1.4
 						}
 					]
 				},
