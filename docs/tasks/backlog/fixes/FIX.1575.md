@@ -10,8 +10,9 @@ verification: {"scenario": "With the wallkits and texture_variants packs pushed,
 topic_plan: "self"
 fast_check: "tests/test_shared_plaster.py"
 deep_check: "picture elf-arch.png, no bake"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "490a177244ac 2026-12-24"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+review: {"reviewer": "agent a669954669be1d1bd", "day": "2026-12-24", "sha": "b0bf5cc589", "verdict": "land", "check": ["test_shared_plaster.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md", "landed": "490a177244ac 2026-12-24", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1575 — Elven wall beside an arch (13338 south): outer panels plain and flat next to textured ones, a visible seam
@@ -58,3 +59,13 @@ No texture is missing. The plain bay, wall-plain, has a picture of its own, and 
 ## Verification 2026-12-24: failed
 
 The landing b0bf5cc58907 names it in a `Fixes:` trailer, but its rooms (13338) printed the same before and after the package (tools/room_changes.py show FIX.1575): an unchanged room cannot pass, so it is open again.
+
+## Independent review 2026-12-24 · b0bf5cc589 · agent a669954669be1d1bd
+
+- reviewer: agent a669954669be1d1bd
+- day: 2026-12-24
+- sha: b0bf5cc589
+- verdict: land
+- check: test_shared_plaster.py
+- source: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
