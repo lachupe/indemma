@@ -28,17 +28,6 @@ const WALL_BODY_PARTS: Array[String] = [
 ]
 
 
-static func crown_groups() -> Dictionary:
-	var doc: Dictionary = JsonFile.fixed(FORNOST_PATH)
-	var crowns := TypedRead.dict(doc, "crowns")
-	var groups := {}
-	for anchor: String in crowns:
-		var rooms := TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms")
-		if rooms.size() > 1:
-			groups[anchor] = rooms
-	return groups
-
-
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
 	if v is float:
 		var fv: float = v
