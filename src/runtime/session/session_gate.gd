@@ -15,7 +15,7 @@ extends RefCounted
 #   auto_wait()      "" when a command the client sends by itself may go now (FIX.714), else why not: why_not(ASK), and
 #                    in the game also the character and the room known, the last command answered, and `quiet_seconds`
 #                    of quiet. The two automatic ways out ask it, CommandSink.send_auto() (and send_auto_by()) and
-#                    QuietRead.ask(); nothing else decides it (tests/test_auto_gate_contract.py).
+#                    QuietRead (read_wait()); nothing else decides it (tests/test_auto_gate_contract.py).
 # `Contexts.session.gate` is the one the explorer's features share; the sources are wired there, read at each question, so
 # a reassigned collector or vitals (a test's) is the one asked.
 
