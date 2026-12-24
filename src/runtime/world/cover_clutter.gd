@@ -279,8 +279,37 @@ func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 				seen[id] = true
 				var view: MapRoomView = window.views.get(id) as MapRoomView
 				var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
-				out.append(PiecePlacer.clear_of(area, room[1]))
+				out.append(PiecePlacer.clear_of(under_roof(area, roofed_floor(catalogue, id)), room[1]))
 	return out
+
+static func roofed_floor(catalogue: MapCatalogue, id: String) -> Rect2:
+	if catalogue == null or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
+		return Rect2()
+	var size: Vector2 = catalogue.layout.dims_of(id) * Grid.SIZE
+	return Rect2(-size * 0.5, size)
+
+static func under_roof(area: ActiveArea, floor_rect: Rect2) -> ActiveArea:
+	if not floor_rect.has_area():
+		return area
+	var out := RoofedArea.new()
+	out.stand = area.stand
+	out.indoor = area.indoor
+	out.reach = area.reach
+	out.area_rect = area.area_rect
+	out.ways = area.ways
+	out.swings = area.swings
+	out.zone = area.zone
+	out.play_scale = area.play_scale
+	out.roof = floor_rect
+	return out
+
+## An area that also keeps every land piece off the floor of a roofed room, in the room's own frame.
+class RoofedArea:
+	extends ActiveArea
+	var roof: Rect2 = Rect2()
+
+	func clears_swing(point: Vector3, radius: float) -> bool:
+		return not roof.has_point(Vector2(point.x, point.z)) and super.clears_swing(point, radius)
 
 static func missing_area(catalogue: MapCatalogue, id: String, swings: bool) -> ActiveArea:
 	var area: ActiveArea = RoomArea.plain()
