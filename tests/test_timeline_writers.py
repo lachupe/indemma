@@ -19,6 +19,7 @@ import status_timeline
 import status_timeline_git
 import task_index
 import ticket_review
+
 from tests.records_support import AUTHOR, git, ledger_checkout
 from tests.status_support import patch_status_env
 from tests.test_accept import write_record
@@ -193,7 +194,7 @@ class Writers(unittest.TestCase):
                dict(kind="review", at="2026-12-09T21:00:00Z", ticket="FIX.1")]
         index = status_timeline.build_index(old, None)
         self.assertEqual(index["branch_landed"], {})
-        row = status_timeline.rows([{"id": "FIX.1", "title": "x", "status": "open"}], old, {}, datetime.datetime(2026, 12, 10, tzinfo=datetime.timezone.utc))[0]
+        row = status_timeline.rows([{"id": "FIX.1", "title": "x", "status": "open"}], old, {}, datetime.datetime(2026, 12, 10, tzinfo=datetime.UTC))[0]
         self.assertEqual(row["id"], "FIX.1")
 
 

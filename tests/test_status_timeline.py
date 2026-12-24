@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import status_timeline as T
 import status_timeline_view
 
-UTC = datetime.timezone.utc
+UTC = datetime.UTC
 NOW = datetime.datetime(2026, 12, 24, 12, 0, tzinfo=UTC)
 BRANCH = "fix/1-door-1224"
 

@@ -1,12 +1,11 @@
-import datetime
 import re
 from collections import defaultdict
 
 import status_board
-import status_timeline
-import status_timeline_view
 import status_overview
 import status_priority
+import status_timeline
+import status_timeline_view
 import status_work
 import status_worker_ui
 from status_overview import e

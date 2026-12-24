@@ -9,7 +9,7 @@ import ticket_ids
 
 TRAILER = re.compile(r"(?im)^(?:fixes|refs|ticket|tickets|closes)\s*:\s*(.+)$")
 LEADING = re.compile(rf"^\W*({ticket_ids.ID})\b")
-UTC = datetime.timezone.utc
+UTC = datetime.UTC
 LANDING_DAYS = 400
 EXTRA_SECONDS = 300
 

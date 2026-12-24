@@ -3,7 +3,7 @@ import datetime
 
 import status_timeline
 from status_overview import e
-from status_timeline import STEPS, KEYS
+from status_timeline import KEYS, STEPS
 
 WINDOWS = ((3, "Last 3 days"), (14, "Last 2 weeks"))
 AHEAD = 2

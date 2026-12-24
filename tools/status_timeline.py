@@ -33,7 +33,7 @@ FOREIGN = ("", "HEAD", "main", "master")
 LAND_BRANCH = re.compile(r"^land\d*/(.+)$")
 ISO_DAY = re.compile(r"\b\d{4}-\d\d-\d\d\b")
 SAME_MOMENT = 120
-UTC = datetime.timezone.utc
+UTC = datetime.UTC
 
 
 def moment(text) -> datetime.datetime | None:
@@ -426,7 +426,7 @@ def window(now: datetime.datetime, days: int, ahead: int = 2) -> tuple[datetime.
 def shown(rows_: list[dict], now: datetime.datetime, days: int) -> tuple[list[dict], list[dict], list[dict]]:
     start, _ = window(now, days)
     open_rows = [row for row in rows_ if not row["final"]]
-    moving = [row for row in open_rows if row["moved"] and row["moved"] >= start or row["waiting"] and row["waiting"]["kind"] == "you"]
+    moving = [row for row in open_rows if (row["moved"] and row["moved"] >= start) or (row["waiting"] and row["waiting"]["kind"] == "you")]
     quiet = [row for row in open_rows if row not in moving]
     landed = [row for row in rows_ if row["final"] and row["closed"] and row["closed"] + datetime.timedelta(days=1) > start]
     return moving, quiet, landed
@@ -519,7 +519,6 @@ def text(rows_: list[dict], now: datetime.datetime, days: int = 3, name: str = "
 
 
 def gaps(records: list[dict], rows_: list[dict], index: dict, events: list[dict]) -> dict:
-    by_id = {row["id"]: row for row in rows_}
     work = [record for record in records if record.get("status") not in task_index.FINAL
             and task_index.canonical_stage(record.get("stage")) in task_index.WORK_STAGES]
     no_stage = [record["id"] for record in work if not any(e.get("kind") == "stage" for _, e in index["by_ticket"].get(record["id"], []))]

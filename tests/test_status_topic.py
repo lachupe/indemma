@@ -60,7 +60,7 @@ class TopicDetail(unittest.TestCase):
                                 dict(kind="gate", at="2026-12-06T11:05:00Z", branch="branch", seconds="120")]
         text = status_topic.details(self.board, self.now, False)
         self.assertIn('Plan · 01 Dec 10:00 to 06 Dec 10:00 UTC', text)
-        self.assertIn('Plan 2026-12-17 – 2026-12-20', text)
+        self.assertIn('Plan 2026-12-17 \u2013 2026-12-20', text)
         self.assertIn('Landed in this window · 1', text)
         self.assertIn('Gate runtime on linked branches 2m 0s', text)
         self.assertIn('Spent</b> Unreported', text)

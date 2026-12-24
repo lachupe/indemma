@@ -188,7 +188,7 @@ def drain(root: Path, folder: Path | None = None) -> int:
         try:
             fields = json.loads(file.read_text())
             for key in ("asked", "started"):
-                fields[key] = status_store.stamp(datetime.datetime.fromtimestamp(fields[key], datetime.timezone.utc))
+                fields[key] = status_store.stamp(datetime.datetime.fromtimestamp(fields[key], datetime.UTC))
         except (OSError, ValueError, KeyError, TypeError):
             file.unlink(missing_ok=True)
             continue
