@@ -10,11 +10,12 @@ verification: {"measurement": "No carve or model load on the main thread in the 
 topic_plan: "self"
 fast_check: "bridge_arch_smoke, plan_job_smoke"
 deep_check: "timed jump to 5110 with a cold cache"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1636-deck-plan-off-main-1224"
 worktree: "mume3d-bf-1636"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1636", "branch": "fix/1636-deck-plan-off-main-1224", "started": "2026-12-24T18:34:34Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
+review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "e032e8cb92b3", "verdict": "land", "check": ["architecture_smoke"], "source": "storage/topics/bugfixing-1223/review-1636.md; judged f712432fdc, then two lines: Threads.main() for the thread id, the smoke's public ladder step", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1636 — A room finished at once plans its bridge deck on the main thread
@@ -48,3 +49,13 @@ The model load (10-20 ms, once per model) is split off to PERF.217; this ticket 
 ## Note 2026-12-24
 
 Paths no player can reach: RoomLadder.settle(), finish_all(), settle_now, build_all_pending and settle_reach_now have no caller in src, only tests call them. Reachable and now free of a carve on the main thread: hidden_view, the cached frame shown again, the stall wake, a rebuilt room (0 carves there; 121-276 ms with the guards taken out, 2.5 ms for the rebuilt room). Left with PERF.217: the model's first load, and a deck planned with a stand-in model that is then swapped, which the props stage would still carve on the main thread.
+
+## Independent review 2026-12-24 · e032e8cb92b3 · fresh Opus reviewer, 24 Dec
+
+- reviewer: fresh Opus reviewer, 24 Dec
+- day: 2026-12-24
+- sha: e032e8cb92b3
+- verdict: land
+- check: architecture_smoke
+- source: storage/topics/bugfixing-1223/review-1636.md; judged f712432fdc, then two lines: Threads.main() for the thread id, the smoke's public ladder step
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
