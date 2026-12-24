@@ -122,7 +122,8 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 						result[direction] = climbing
 						depths_of[direction] = depths
 						continue
-			if not planned.is_empty() and closed_step(catalogue, layout, planned):
+			var handed_plain: bool = str(way.get("origin", "")) == "hand" and not str(way["kind"]) in CLIMBS
+			if not planned.is_empty() and not handed_plain and closed_step(catalogue, layout, planned):
 				var side_climb: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
 				if not side_climb.is_empty():
 					result[direction] = side_climb

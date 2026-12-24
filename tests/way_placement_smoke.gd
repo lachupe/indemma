@@ -270,9 +270,9 @@ func floor_step_checks() -> void:
 		{"id": 200, "open": true, "step": STEP, "flag": "", "back": true, "said": "A low cavern."},
 		{"id": 210, "open": false, "step": 0.0, "flag": "", "back": true, "said": "A low cavern."},
 		{"id": 220, "open": false, "step": STEP, "flag": "DOOR", "back": true, "said": "A low cavern."},
-		{"id": 230, "open": false, "step": STEP, "flag": "CLIMB", "back": true, "said": "A low cavern."},
-		{"id": 240, "open": false, "step": STEP, "flag": "", "back": false, "said": "A low cavern."},
-		{"id": 250, "open": false, "step": 4.6, "flag": "", "back": true, "said": "A ladder leads down."}]
+		{"id": 230, "open": false, "climb": true, "step": STEP, "flag": "CLIMB", "back": true, "said": "A low cavern."},
+		{"id": 240, "open": false, "climb": true, "step": STEP, "flag": "", "back": false, "said": "A low cavern."},
+		{"id": 250, "open": false, "climb": true, "step": 4.6, "flag": "", "back": true, "said": "A ladder leads down."}]
 	WayRules.shell_rooms = {}
 	for one: Dictionary in cases:
 		var at: int = int(one["id"])
@@ -296,6 +296,12 @@ func floor_step_checks() -> void:
 			and absf(layout.ground.stand_height(high) - layout.ground.stand_height(low) - float(one["step"])) < 0.01,
 			"%s: one storey, %.1f between the floors: %.2f" % [name, float(one["step"]), layout.ground.stand_height(high) - layout.ground.stand_height(low)])
 		var upper: Dictionary = RoomLayout.resolve(catalogue, overlay, high, ["down"])["exit:down"]
+		if bool(one.get("climb", false)):
+			var lower_end: Dictionary = RoomLayout.resolve(catalogue, overlay, low, ["up"])["exit:up"]
+			check(str(upper.get("branch", "")) == "climb at side" and str(upper.get("placed_by", "")) == "shell"
+				and str(lower_end.get("branch", "")) == "climb at side" and not upper.has("passage"),
+				"%s climbs at its side: %s / %s" % [name, upper.get("branch", "none"), lower_end.get("branch", "none")])
+			continue
 		if not bool(one["open"]):
 			check(not str(upper.get("branch", "")) in ["side passage", "climb at side"] and not upper.has("passage"),
 				"%s keeps its plain way: %s" % [name, upper.get("branch", "none")])
