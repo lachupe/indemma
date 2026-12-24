@@ -12,6 +12,7 @@ const RANK_PITCH: float = 1.1
 const FRONT_HALF: float = 6.5
 const BACK_HALF: float = 4.0
 const FLANK_HALF: float = 3.5
+const LEAST_FILES: int = 2
 const MOST_RANKS: int = 12
 const MOST_SHIFTS: int = 3
 const FOE_ROOM: float = 1.2
@@ -165,10 +166,12 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 		occ._fight_held.clear()
 		return true
 	var deck: Deck = occ.deck_here()
+	var spill: bool = not occ.crowd_strict or occ.crowd_level >= RoomOccupantsCrowd.TIGHT_LEVEL
+	if deck != null and not spill and files_of(occ, deck) < LEAST_FILES and muster.units.size() > LEAST_FILES:
+		return false
 	var by_player: bool = occ.line.camps.has(RoomChars.PLAYER)
 	var ways: Array[Vector3] = ways_by_player(occ, deck) if by_player else ways_apart(occ, muster, deck)
 	var base: Vector3 = occ.viewer if by_player else ground_between(occ, muster)
-	var spill: bool = not occ.crowd_strict or occ.crowd_level >= RoomOccupantsCrowd.TIGHT_LEVEL
 	var best: Stand = null
 	var on: Field = null
 	var best_dense: bool = false
@@ -291,9 +294,11 @@ static func field_by_player(occ: RoomOccupants, muster: Muster, deck: Deck, way:
 	keep_front(occ, field)
 	var least: float = -INF
 	if turn == 0 and not field.player_first:
-		var files: int = floori((deck.high - deck.low) / occ.spacing() + 0.001) + 1
-		least = occ.person_room() + float(ceili(float(muster.members(Camp.OURS, true).size()) / float(files)) - 1) * occ.spacing()
-	return field if fit_on_deck(occ, muster, field, least) else null
+		var ranks: int = ceili(float(muster.members(Camp.OURS, true).size()) / float(files_of(occ, deck)))
+		least = occ.person_room() + (float(ranks) - 0.5) * occ.spacing()
+	if not fit_on_deck(occ, muster, field, least) or (turn == 0 and field.player_first and field.front > 0.001):
+		return null
+	return field
 
 static func field_apart(occ: RoomOccupants, muster: Muster, deck: Deck, base: Vector3, way: Vector3) -> Field:
 	var gap: float = RoomOccupants.PAIR_GAP * occ.unit()
@@ -315,6 +320,9 @@ static func field_apart(occ: RoomOccupants, muster: Muster, deck: Deck, base: Ve
 		return field
 	keep_front(occ, field)
 	return field if fit_on_deck(occ, muster, field, -INF) else null
+
+static func files_of(occ: RoomOccupants, deck: Deck) -> int:
+	return floori((deck.high - deck.low) / occ.spacing() + 0.001) + 1
 
 static func keep_front(occ: RoomOccupants, field: Field) -> void:
 	var held: Field = occ.field
@@ -377,7 +385,8 @@ static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: 
 		for index: int in range(slots.points.size()):
 			if slots.depth[index] < edge + LINE_GAP * occ.spacing():
 				slots.taken[index] = 1
-	return packed(occ, slots, muster.of_camp(camp), edge) * towards
+	var behind: float = 0.0 if muster.members(camp, true).is_empty() or muster.members(camp, false).is_empty() else 0.5 * occ.spacing()
+	return (packed(occ, slots, muster.of_camp(camp), edge) + behind) * towards
 
 static func packed(occ: RoomOccupants, slots: Slots, people: Array[int], from: float) -> float:
 	var edge: float = from
@@ -413,7 +422,7 @@ static func place_line(occ: RoomOccupants, muster: Muster, field: Field, stand: 
 		dense: bool, ideal: Stand) -> void:
 	var base: float = 0.0
 	if not first:
-		base = stand.deepest.get(camp, 0.0) + (0.5 * occ.spacing() if dense else LINE_GAP * occ.spacing())
+		base = stand.deepest.get(camp, 0.0) + (occ.spacing() if dense else LINE_GAP * occ.spacing())
 	var slots: Slots
 	if field.deck != null:
 		slots = deck_slots(field, camp, base)
