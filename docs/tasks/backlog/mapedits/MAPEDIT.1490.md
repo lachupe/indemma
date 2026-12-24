@@ -14,8 +14,9 @@ fast_check: "Compare wall and door positions with the six-yard and three-yard re
 deep_check: "Walk 117077 south through 117076 into the bend. Turn west into 117620, return and check the eastern shop. Keep all real doors and the carriageway clear."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "0eb04b4b83e5 2026-12-23"
-stage: "shots"
-stage_note: "landed 2026-12-23; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+visual_proof: {"landed": "0eb04b4b83e5 2026-12-23", "scope": "9931ce736ce26a9190c2cabbec69a6f6381608d86a59473a04984f8deca1987b", "cameras": ["117075|3502.17:51.18:1316.57:347.8:36.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1490/4459a3c8f4a6c02182acd1c14a2e6cc9d7a1699f5c41427f91535c94ee7bd1bc-2026-12-24-117075-player.png", "<keep>/finds/after-pictures/MAPEDIT.1490/4f81a957b8f6d1d978730d8bf37cd64e5e3db95f7c8e68bc126e86f55fe5cd71-2026-12-24-117075-overview.png"], "condition": "From 117075 show the bend between house fronts widening south and the narrow alley west. Check the actual facade gap along 117075 to 117077 and all four ways at the bend.", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: in 117075-player the street at the player is now a narrow lane between the house fronts (dark-timbered house west, the blue half-timbered house shown cut away east), where the request showed a wide open sandy road; 117075-overview shows the same tight gap and the bend between the house rows."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1490 — I was promised narrow street, like in the POC
@@ -166,3 +167,9 @@ Prototype 90af8efe5c8c. New street probe passed 393 checks across all 17 profile
 ## Note 2026-12-21
 
 Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: verges narrow the lane, the fronts stand as far apart as before. The player asked for the narrow street of the POC. To goal 2 with Bree-hill.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1490/4459a3c8f4a6c02182acd1c14a2e6cc9d7a1699f5c41427f91535c94ee7bd1bc-2026-12-24-117075-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1490/4f81a957b8f6d1d978730d8bf37cd64e5e3db95f7c8e68bc126e86f55fe5cd71-2026-12-24-117075-overview.png

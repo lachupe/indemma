@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1493"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,9 +14,6 @@ fast_check: "Compare bridge deck and ditch elevations with the approach profile 
 deep_check: "Revisit 117068 at the reported camera and from adjacent rooms after exit and return. The bridge spans a visible dike connected to the surrounding defensive line. Both approaches remain passable."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "89cca6448a11 2026-12-22"
-landed_work: "e545d9f8942c"
-stage: "shots"
-stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1493 — Where is the dike, though?
@@ -154,3 +151,15 @@ Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and b
 ## Note 2026-12-22
 
 Built on fix/dike-review-1222 @ d9e06ab38b and reviewed twice (review-dike.md): one dry dike along the hedge, under the whole bridge 117068, inside and outside. Missing: the run west of 117067 that its words describe. No single row of the layout solves it; five rooms (117067 and the stack 117644 to 117647) at another width would, with a new line for the dike. The user decides after seeing it.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: there is still no dike: in 117068-player the timber bridge sits on flat lawn at both ends and nothing dug runs under or beside it, and 117068-overview shows the bridge between two flat grass plots with no ditch or bank along the hedge.
+
+Look at: room 117068, the ground under and beside the bridge along the hedge, eye height and from above
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b18/MAPEDIT.1493/117068-player.png
+- <storage>/verify-queue/deepseek-1224/b18/MAPEDIT.1493/117068-overview.png

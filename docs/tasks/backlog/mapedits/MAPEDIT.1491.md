@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1491"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,9 +14,6 @@ fast_check: "Identify which surface owns the distant ground and compare near and
 deep_check: "Revisit 117075 at the reported camera and from adjacent rooms after exit and return. Terrain keeps visible material variation at the reported distance and to the south-east. Preserve paths and gate clearance."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "89cca6448a11 2026-12-22"
-landed_work: "e545d9f8942c"
-stage: "shots"
-stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1491 — This terrain looks very plain from far away. As well as the on S E
@@ -142,3 +139,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Check the graded street surfaces at distance and to the south-east. Keep individual visual acceptance pending.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: beyond the town the land is still plain from afar: the top right of 117075-player and the whole right third of 117075-overview show bare smeared brown and green ground with no fields, trees, rocks or paths, and the south-east plot by the tower house is a flat lawn.
+
+Look at: room 117075, the far terrain east and south-east at eye height and from above
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b18/MAPEDIT.1491/117075-player.png
+- <storage>/verify-queue/deepseek-1224/b18/MAPEDIT.1491/117075-overview.png

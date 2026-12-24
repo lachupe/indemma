@@ -143,3 +143,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Check timber stability across the active storey during movement and zoom. Keep individual visual acceptance pending.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: flicker needs a slow pan. In 3911-player the house to the north-east is now a stone house with a flat roof and no horizontal timber band, and no stippling shows on any wall, but only a recording can show that nothing flickers.
+Missing view: room 3911, eye height facing the house north-east and the next house, a recording with a slow pan and zoom
+Capture plan: 1ee1e3df968944a3f879448bdc171da82565dbe0ddb58bbedc82837e3cad9126

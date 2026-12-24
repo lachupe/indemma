@@ -149,3 +149,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Check the plots on both sides of Hummock Lane against their actual openings. Keep individual visual acceptance pending.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the stone wall with the lone door from the request is gone and the lane in 117710-player and 117710-overview is lined by whole houses (half-timbered west, green-roofed house with its door north, dark timber east). But two thatched roofs fade across the foreground of 117710-player and hide the house the player stands beside, so not every door on the lane can be checked for its house.
+Missing view: room 117710, street eye height on Hummock Lane facing west and then east, each door with the house around it, no roof fade in front
+Capture plan: 7b7bb64e3793431793fa3aad47e7526e437a8b9c319d496e3c8346c83011f2d4

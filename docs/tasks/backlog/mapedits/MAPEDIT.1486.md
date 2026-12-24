@@ -174,3 +174,9 @@ Offline route 117712 north through 117717 west to 117718 and back to 117712 pass
 ## Note 2026-12-21
 
 Cold start directly in 117717 also passed 30 checks. West and return arch both at world height 4.1 m despite differing local floors. Could not reproduce stale holder visibility. No visibility code change warranted. Evidence storage/topics/feat-633/review-43/courtyard-cold.txt.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): three asks are visible, the fourth is not: 117712-player and 117712-play-north show a small cream house with an arched door standing at the north end of the cobbled yard, and no exit arrow jumps off north any more (the request showed an arrow line to a far room); 117712-close shows the house's door from above. No picture goes inside the house, so whether it is an instance (117717) cannot be seen; 117712-side-north is only a blind close-up of the door.
+Missing view: enter north from 117712: room 117717 at eye height looking south from inside the instance toward the return door, then the return to 117712 at player height facing north
+Capture plan: 27bb52d46d954264ba95934c8e628b25466bf555a341e515df7693cc1a658713
