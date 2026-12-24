@@ -75,3 +75,7 @@ Measured on main's world (`python3 -m bake.tools.place_walls_census --world data
   (66, 68) are now natural rock with no kit (ADR 0166). A kit flank needs the kit's modules beside a street way, but kit
   layouts are whole sides only (side_kits.layout()). That makes it a design across the sides stage. The ticket stays open
   for item 1 only.
+
+## Item 1 checked 2026-12-24: needs the user's decision
+
+No code changed; fix/534-refix-1224 stays at 95d38da78b. Nothing run (no Godot, tests, bake, screenshots); read from this worktree's data/world (edges.json.gz, side_pieces.bin). Of the six archways, 17283-17286 (mannish) now lay the mannish kit wall and gate (frame kit_doorway, inside_only under a building model). 1685 north and 8050 north (elven, open sky, stone sides) still draw a client arch in a course of town_wall pieces. The edge bake already gives both the elven gate doorway and kit facts; side_kits.decide() does not lay it because a stone side of the open land is a course (ADR 0135, FEAT.271 step 5; tests/test_open_world_kits.py). The first acceptance line asks for kit walls there, against that rule, so it needs the user's word, not a sides-stage design.
