@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PIECES = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))["pieces"]
 MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
 GROUND = {"home_foot", "home_foot_corner", "home_wood_stack"}
+SILLS = {"barn_door_frame": -0.35, "home_door_frame": -0.4, "home_porch": -0.55, "home_chimney": -1.8}
 OUT = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}
 SEEDS = [f"space:house-{at}" for at in range(24)]
 
@@ -69,6 +70,27 @@ class HomesTest(unittest.TestCase):
                     if row["part"] == "home_window":
                         self.assertEqual(row["yaw"], 0.0, (kind, seed))
 
+    def test_the_open_leaf_stays_clear_of_the_hall_behind_it(self):
+        for kind in homes.TABLE["types"]:
+            for side, (east, south) in OUT.items():
+                doc = homes.plan(kind, "test", side)
+                flat = lambda row, east=east, south=south: (row["origin"][0] * south - row["origin"][2] * east, -(row["origin"][0] * east + row["origin"][2] * south))
+                leaf, = [row for row in doc["placements"] if row["part"] == "door_leaf"]
+                (middle, face), wide = flat(leaf), leaf["size"][0]
+                panels = [(hand, wide / 2) for hand in (-1, 1)] if wide > homes.TABLE["one_leaf"] else [(hand, wide) for hand in (-1, 1)]
+                hall = [row for row in doc["placements"] if row["part"] == "home_dark" and not row["key"].endswith(("roof", "floor"))]
+                self.assertEqual(len(hall), 3)
+                for hand, reach in panels:
+                    for turn in range(0, 91, 5):
+                        for part in np.linspace(0.0, reach, 8):
+                            for thick in (-0.045, 0.045):
+                                x = middle + hand * (wide / 2 - part * math.cos(math.radians(turn)) - thick * math.sin(math.radians(turn)))
+                                z = face + part * math.sin(math.radians(turn)) + thick * math.cos(math.radians(turn))
+                                for row in hall:
+                                    at = flat(row)
+                                    inside = abs(x - at[0]) < row["size"][0] / 2 and abs(z - at[1]) < row["size"][2] / 2
+                                    self.assertFalse(inside, (kind, side, row["key"], turn))
+
     def test_only_the_foot_reaches_below_the_floor_and_it_goes_deep(self):
         for kind in homes.TABLE["types"]:
             for seed in SEEDS[:6]:
@@ -81,9 +103,8 @@ class HomesTest(unittest.TestCase):
                     deep[row["part"]] = min(low, deep.get(row["part"], low))
                 self.assertLessEqual(deep["home_foot"], -1.2)
                 for part, low in deep.items():
-                    stone = piece_of({"part": part}).get("surfaces", {}).get("trim", {}).get("material") == "home_stone" or part == "home_chimney" or part == "home_porch"
-                    if part not in GROUND and not stone:
-                        self.assertGreaterEqual(low, 0.0, (kind, seed, part))
+                    if part not in GROUND:
+                        self.assertGreaterEqual(low, SILLS.get(part, 0.0), (kind, seed, part))
 
 
 if __name__ == "__main__":

@@ -121,15 +121,17 @@ static func front_of(made: LocalSpaceRoot, icon: PortalIcon, layout: MapLayout, 
 	var line: Vector3 = placed_room.origin + normal * reach
 	var placed: Transform3D = made.global_transform * icon.transform if made.is_inside_tree() else made.transform * icon.transform
 	var box: AABB = ModelFooting.bounds(icon)
-	var front: Vector3 = placed * Vector3(box.get_center().x, box.position.y, box.position.z)
-	var door: Vector3 = placed.basis * Vector3.FORWARD
+	var way: Array[Vector3] = BuildingFront.door_of(icon, box)
+	var front: Vector3 = placed * way[0]
+	var door: Vector3 = placed.basis * way[1]
 	door.y = 0.0
 	var bottom: float = INF
 	for corner: int in range(8):
 		bottom = minf(bottom, (placed * box.get_endpoint(corner)).y)
 	var footing: Dictionary = icon.get_meta("footing", {})
 	var rise: float = BuildingFront.rise_of(icon.get_meta(BuildingFront.META, {}) as Dictionary)
-	var back: Vector3 = placed * Vector3(box.get_center().x, box.position.y, box.end.z)
+	var middle: Vector3 = Vector3(box.get_center().x, box.position.y, box.get_center().z)
+	var back: Vector3 = placed * (middle - way[1] * (box.size * way[1].abs()).length() * 0.5)
 	# the land under the box's inner samples over its base: a model drawn inside a face (the window's frame is the world's, origin zero)
 	var over_base: float = -INF
 	for i: int in range(5):

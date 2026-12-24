@@ -155,6 +155,12 @@ static func portal_plan(space_id: String) -> Dictionary:
 	return TypedRead.dict(_outer_spaces(), space_id)
 
 
+static func portal_ids() -> Array[String]:
+	var found: Array[String] = []
+	found.assign(_outer_spaces().keys())
+	return found
+
+
 static func has_space(space_id: String) -> bool:
 	return _outer_spaces().has(space_id)
 

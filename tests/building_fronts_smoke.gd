@@ -13,6 +13,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const Census = preload("res://tools/building_fronts_census.gd")
 const RATCHET: String = "res://tests/building_fronts_ratchet.json"
+const SMALL_ROOM_HOME: StringName = &"space:inside-the-hut"
 
 var failed: bool = false
 
@@ -53,6 +54,7 @@ func run() -> void:
 			check(absf(float(row["base_over_floor"])) <= 0.3 and float(row["land_over_base"]) <= 0.5, "%s %s (%s): its base stands on the ground the bake laid at its row's rise %s: %s over it, land %s over the base" % [
 				row["room"], row["dir"], row["space"], row["rise"], row["base_over_floor"], row["land_over_base"]])
 	towns_alone(loaded["catalogue"], loaded["overlay"])
+	kit_homes(loaded["catalogue"], loaded["overlay"], census["rows"])
 	print("building_fronts_smoke: %s" % JSON.stringify(counts, "", true))
 	end_test(1 if failed else 0)
 
@@ -72,3 +74,48 @@ func towns_alone(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		check(icons == 1, "%s %s (%s): a town drawn as its model stands alone, no arch before it: %d models" % [way["room"], way["dir"], id, icons])
 		made.free()
 	check(towns > 0, "the map has towns drawn as their model to measure")
+
+func kit_homes(catalogue: MapCatalogue, overlay: MapOverlay, rows: Array) -> void:
+	var held: Array[String] = HouseKitCrown.portal_ids()
+	for row: Dictionary in rows:
+		if row["space"] in held:
+			home_stands(row, str(row["space"]))
+	var layout: MapLayout = catalogue.layout
+	var way: Dictionary = layout.front_way(SMALL_ROOM_HOME)
+	var row: Dictionary = WayRecords.side_row(catalogue, str(way.get("room", "")), str(way.get("dir", "")))
+	var inside: Dictionary = {}
+	var window: Dictionary = {}
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		if str(face["room"]) != str(way.get("room", "")):
+			inside = face
+			window = face["window"]
+	check(not inside.is_empty() and layout.scale_of(str(way.get("room", ""))) < 0.999, "%s is entered from a room drawn smaller than its cell" % SMALL_ROOM_HOME)
+	var like: Array[String] = held.filter(func(id: String) -> bool:
+		return HouseKitCrown.portal_plan(id).get("door_side") == inside.get("dir") and HouseKitCrown.portal_plan(id).has("way_opening"))
+	check(not like.is_empty(), "a kit home opens to the %s" % str(inside.get("dir", "")))
+	if inside.is_empty() or like.is_empty():
+		return
+	var plans: Dictionary = (JsonFile.fixed(HouseKitCrown.OUTER_PATH) as Dictionary)["spaces"]
+	var plan: Dictionary = HouseKitCrown.portal_plan(like[0]).duplicate(true)
+	plan.merge({"rooms": [inside["room"]], "way": row["key"], "way_opening": [window["width"], window["height"]], "leaf_kind": row["leaf"]["kind"]}, true)
+	var had: bool = plans.has(str(SMALL_ROOM_HOME))
+	check(not had, "%s keeps its bought model, so the test may lend it a plan" % SMALL_ROOM_HOME)
+	if had:
+		return
+	plans[str(SMALL_ROOM_HOME)] = plan
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
+	var made := LocalSpaceRoot.new()
+	root.add_child(made)
+	made.configure(catalogue, overlay, SMALL_ROOM_HOME, buildings, Vector3i.ZERO, MapLayout.WORLD)
+	made.follow("")
+	check(made.icon != null and made.icon.has_meta(HouseKitCrown.DOOR_FOOT_META), "%s stands as the lent kit home" % SMALL_ROOM_HOME)
+	if made.icon != null and made.icon.has_meta(HouseKitCrown.DOOR_FOOT_META):
+		home_stands(Census.front_of(made, made.icon, layout, str(way["room"]), str(way["dir"])), "%s with a lent plan" % SMALL_ROOM_HOME)
+	made.free()
+	plans.erase(str(SMALL_ROOM_HOME))
+
+func home_stands(row: Dictionary, label: String) -> void:
+	print("  kit home %s: off %s aside %s turned %s" % [label, row.get("off", "-"), row.get("aside", "-"), row.get("facing_error", "-")])
+	check(absf(float(row.get("off", INF))) <= 0.1 and absf(float(row.get("aside", INF))) <= float(row.get("half", 0.0)) and float(row.get("facing_error", INF)) <= 1.0,
+		"%s: its door stands on the side line and faces its room" % label)

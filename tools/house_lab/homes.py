@@ -13,6 +13,7 @@ PITCH = math.tan(math.radians(48.0))
 SIDES = {"zp": 0.0, "xp": 90.0, "zn": 180.0, "xn": 270.0}
 FACING = {"south": 0.0, "east": 90.0, "north": 180.0, "west": 270.0}
 FOOT = 0.44
+FOOT_DEEP = 1.4
 SKIN = {"log": 0.1, "board": 0.05, "lap": 0.05}
 RUN = 2.0
 INNER = 1.0
@@ -52,8 +53,14 @@ class Look:
     open_sides: tuple[str, ...]
 
 
-def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = ("back", "left", "right")) -> Look:
+def spec_of(kind: str, text: str) -> dict:
     spec = TABLE["types"][kind]
+    grand = spec.get("grand", {})
+    return spec | grand if any(word in text for word in grand.get("words", ())) else spec
+
+
+def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = ("back", "left", "right")) -> Look:
+    spec = spec_of(kind, text)
     choose = lambda name, options: pick(options, seed, name)
     wall = said(TABLE["said_walls"], text) if said(TABLE["said_walls"], text) in spec["walls"] else choose("wall", spec["walls"])
     paint = said(TABLE["said_paint"], text) if wall != "log" else ""
@@ -145,9 +152,18 @@ class Build:
         hinge = turned((at - wide / 2, high / 2, self.half[side]), SIDES[side])
         self.lay("door/leaf", "door_leaf", self.on(side, at, high / 2), SIDES[side], (wide, high, 0.09), "oak", look.shutter if look.door == "home" and look.paint else "6b5138", shape="box")
         self.rows[-1] |= {"pivot": list(hinge), "axis": 1}
-        self.lay("door/dark", "home_dark", self.on(side, at, high / 2 + 0.1, -0.6), SIDES[side], (wide + 0.5, high + 0.2, 0.1), "home_paint", "17120e", shape="box")
+        self.hall(side, at, wide, high)
         if look.porch:
             self.lay("door/porch", "home_porch", self.on(side, at, 0.0, SKIN[look.wall]), SIDES[side], material="home_stone")
+
+    def hall(self, side: str, at: float, wide: float, high: float) -> None:
+        leaf = wide if wide <= TABLE["one_leaf"] else wide / 2
+        deep, across = leaf + 0.5, wide + 0.6
+        spots = {"back": ((at, high / 2, -0.12 - deep), (across, high, 0.1)), "roof": ((at, high + 0.06, -0.12 - deep / 2), (across, 0.1, deep)),
+                 "left": ((at - across / 2, high / 2, -0.12 - deep / 2), (0.1, high, deep)), "right": ((at + across / 2, high / 2, -0.12 - deep / 2), (0.1, high, deep))}
+        for name, ((x, y, out), size) in spots.items():
+            self.lay(f"door/hall/{name}", "home_dark", self.on(side, x, y, out), SIDES[side], size, "home_paint", "2a211a", shape="box")
+        self.lay("door/hall/floor", "home_dark", self.on(side, at, 0.02, -0.06 - deep / 2), SIDES[side], (across, 0.04, deep), "home_board", "6b5138", shape="box")
 
     def walls(self) -> None:
         look, spec = self.look, TABLE["types"][self.look.kind]

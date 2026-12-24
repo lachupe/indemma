@@ -12429,7 +12429,7 @@
     "bake/side_pieces/side_frames.py:stands_before",
     "bake/edges/plots.py:blank_walls",
     "tools/house_lab/bree_crowns.py:walled_in",
-    "tools/house_lab/outer_crowns.py:open_sides",
+    "tools/house_lab/home_site.py:open_sides",
     "tools/windows_census.py"
    ],
    "mirrors": [],
