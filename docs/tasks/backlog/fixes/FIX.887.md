@@ -87,3 +87,7 @@ on today's main (the step at the deck's end, from the road of 5024). Not a clien
 ## Note 2026-12-24
 
 2026-12-24: cell_room() reading of 12-17 refuted (used for colour only). Lead: ShapedRooms.surface_room takes the first floor within 0.5 of the hint, not the nearest; candidate order changes while rooms build. Being proved on made-up rooms. Findings: storage topics/bugfixing-1223/b5-887-findings.md.
+
+## Note 2026-12-24
+
+Cause proved 2026-12-24 on the rented machine: Walker.ground_path() sampled the ground at 7 points at the walk's start; one fell into the bank's notch at the bridge's end (3.890 against the deck's 4.086), so the line ran up to 0.16 under the deck. A long frame only changed where the smoke sampled it. The notch itself (0.2) is bake work, not done: raise the bank's drawn relief edge to the deck's end level on the side facing a bridge.
