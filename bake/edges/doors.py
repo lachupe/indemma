@@ -114,6 +114,19 @@ def hand_open(step, rid, side):
         and hand_opened(step, other, (side + 2) % 4, rid)
 
 
+def walked_way(step, rid, side):
+    if rid not in step.catalogue.rooms or side < 0 or side > 3:
+        return False
+    ends = [(rid, SIDES[side])]
+    far = p.far_end(step, rid, SIDES[side])
+    if far in step.catalogue.rooms:
+        ends.append((far, SIDES[(side + 2) % 4]))
+    if any(step.catalogue.exits_of(room).get(direction, {}).get("door_name") for room, direction in ends):
+        return False
+    return any(way.get("dir") == direction and way.get("icon") == "path" and way.get("by") == "rule"
+               for room, direction in ends for way in step.layout.portals(room))
+
+
 def course_gate(step, rid, direction):
     layout = step.layout
     space = layout.frame_of(rid)
@@ -605,6 +618,7 @@ class Doors:
                 "city_gate": edge is not None and into_city(edge) and not own_gate and not inside_fence, "own_gate": own_gate,
                 "inside_fence": inside_fence, "gem_palisade": inside_fence and gem_palisade(step, rid),
                 "hand_open": hand_open(step, rid, side),
+                "walked": walked_way(step, rid, side),
                 "stated_open": bool(held.get("secret", False)) and str((step.resolve(rid).get("boundaries") or {}).get(direction, "")) == "none"}
 
     def look_of_face(self, rid, direction):

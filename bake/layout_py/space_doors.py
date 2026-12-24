@@ -15,7 +15,14 @@ from bake.shared import exit_rule, grid, vocab
 SIDE_DOOR_TERRAINS = vocab.terrain("indoor")
 SIDE_DOOR_GROUNDS = ("FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "SHALLOW", "CITY", "WATER", "RAPIDS")
 MARKER = "waymark"
+WALKED = "path"
+WALKED_INTO = ("village",)
+WALKED_GROUNDS = ("FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD")
 ONE_BUILDING = 2
+
+
+def mark_of(icon, ground):
+    return WALKED if icon in WALKED_INTO and ground in WALKED_GROUNDS else MARKER
 
 
 def _find(values, value):
@@ -215,7 +222,7 @@ def place_side_doors(layout):
                 doors.side_cells.setdefault(stands_in, {})[cell] = space
             door = {"space": space, "member": member, "inside": inside, "cell": cell}
             if marker:
-                door["icon"] = MARKER
+                door["icon"] = mark_of(str(record.get("icon", "")), ml.terrain_of(layout, outside))
                 door["marker"] = True
             if hand:
                 door["icon"] = str(hand.get("icon", record.get("icon", "town")))
