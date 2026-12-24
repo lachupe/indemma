@@ -5,10 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 request_id: "66fa3451de0657d8f4df44359c18b48f"
 requested_at: "2026-11-13T20:51:40Z"
 landed: "369596246582 2026-12-21"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "mapedit/refix-j-1224"
+worktree: "mume3d-refix-j"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "mapedit/refix-j-1224", "started": "2026-12-24T16:05:56Z"}
 ---
 
 # MAPEDIT.662 — Why is the trail not drawn? We have trail rooms here apparently. Overgrown! The room is bald as fuck
