@@ -1,0 +1,9 @@
+#weather clear
+#hour 12
+#view sheet-2226:2226:orbit:0:0.7:60
+#view sheet-2226-west:2226:orbit:1.57:0.5:50
+#view line-1880:1880:orbit:0:0.3:26
+#view line-17700:17700:orbit:0:0.35:22
+#view line-17700-top:17700:orbit:0:1.2:40
+#view wood-7360:7360:orbit:0:0.7:46
+#view wood-7366:7366:orbit:0:0.7:46
