@@ -10201,7 +10201,7 @@
   },
   {
    "id": "miniature.shell_rooms",
-   "sees": "which rooms stand under a miniature's own model (its shell, LocalSpaceRoot.build_shell()): every room of a space shown as a miniature whose front way, on a side, carries a model file of its own (not the icon's built shape); their kit walls and doorways are the building's inside, laid and shown only while the body stands in one of its rooms, never round the model from the street (FIX.1174, the user 2026-12-15: \"the WALLS around the pony inn are the walls of the INNER ROOMS\", \"the walls should not be drawn until you enter the miniature\")",
+   "sees": "which rooms stand under a miniature's own model (its shell, LocalSpaceRoot.build_shell()): every room of a space shown as a miniature whose front way, on a side, carries a model file of its own (not the icon's built shape); their kit walls and doorways are the building's inside, laid and shown only while the body stands in one of its rooms, never round the model from the street; an outer wall the model does not cover also shows from the street (FIX.1273, FIX.1556, the user 2026-12-23: \"Show them\"), as the pass that lays the wall judges it (side_small.shown_in()) (FIX.1174, the user 2026-12-15: \"the WALLS around the pony inn are the walls of the INNER ROOMS\", \"the walls should not be drawn until you enter the miniature\")",
    "stage": "3 edges (the edge step), read by 5 bake Python stages",
    "owner": "bake/edges/houses.py:miniature_shell",
    "record": "data/world/edges.json.gz#shells ({space: {model, rooms}}), read by bake/side_pieces/side_small.py table_over() (the rooms as building rooms) and table_buildings() (one group a shell), so data/world/side_pieces.bin header inside_only lists every room of the miniature",
@@ -10219,10 +10219,11 @@
    ],
    "forbid": [],
    "guards": [
+    "tests/test_building_rooms.py",
     "tests/test_edges_houses.py",
     "tests/test_side_small.py"
    ],
-   "drawn_check": "tests/space_shell_smoke.gd walls_follow(): the kit walls of each shelled miniature's rooms the SideDraw tiles draw, from the street (none), inside, in another of its rooms and back on the street (none)",
+   "drawn_check": "tests/space_shell_smoke.gd walls_follow(): the kit walls of each shelled miniature's rooms the SideDraw tiles draw, from the street (only outer walls the model does not cover), inside, in another of its rooms and back on the street (as before)",
    "ticket": "FIX.1174",
    "state": "settled"
   },

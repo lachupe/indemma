@@ -649,8 +649,8 @@ class InsideOnly(unittest.TestCase):
 
     def test_inside_only_lists_only_sides_with_pieces(self):
         from bake.side_pieces import side_frames as sf
-        parts = [("", 0, {"inside": {"k:north|": ["k"], "gone:north|": ["gone"]}})]
-        self.assertEqual(sf.inside_only(parts, {"k:north|"}), {"k:north|": ["k"]})
+        parts = [("", 0, {"inside": {"k:north|": ["k"], "gone:north|": ["gone"]}, "pieces": {"k:north|": [1]}})]
+        self.assertEqual(sf.inside_only(parts), {"k:north|": ["k"]})
 
     def test_a_kit_wall_is_listed_with_its_whole_buildings_rooms(self):
         inside = {"w:west|": ["w"], "e:east|": ["e"], "up:north|": ["up"], "hut:north|": ["hut"], "w:east|e:west": ["e", "w"]}

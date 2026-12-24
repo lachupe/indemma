@@ -2081,12 +2081,11 @@ def plot_doorways(plots, rows):
 def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset(), house_doorways=frozenset()):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
-    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home, shown = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}, {}
+    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}
+    shown = sm.shown_in(passes)
     tower_gate = {k for r in passes for k in (r.get("ring") or {}).get("tower_gate") or ()}
     course_face, ring_recs, ring_depth, ring_info, frame_ways = {}, {}, {}, {}, {}
     for r in passes:
-        for k, rooms in (r.get("inside") or {}).items():
-            shown.setdefault(k, set()).update(str(x) for x in rooms)
         over.update(r.get("over_wall") or {})
         over.update(r.get("ceded_to") or {})
         for k, ps in (r.get("pieces") or {}).items():

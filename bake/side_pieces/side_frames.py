@@ -1076,20 +1076,9 @@ def report_text(framed, table=None):
     return "\n".join(lines) + "\n"
 
 
-def inside_only(parts, drawn):
-    """The header's `inside_only`: {edge key: the building model's rooms} of every kit wall laid under a building model (side_small.under_model(),
-    side_pieces.run()'s `inside`) that carries pieces; the client shows them only while the body stands in one of those rooms, as the model is taken
-    off (MapRoof.take_off()): from outside the model is all one sees (the user, 2026-11-11 and 2026-11-17, MAPEDIT.971-975). A doorway in such a wall
-    keeps its entrance row as any kit doorway (the room hangs the bake's leaf in it, shown and hidden with the wall: InsideOnly.tag_leaves());
-    typed "model" it hung no leaf at all, and every door of a building FEAT.271 gave a model stood leafless inside (FIX.632, 48 doors).
-    Each list is its whole building's rooms as each part gave it (side_small.whole_buildings() on the whole table's buildings, building_of():
-    a storey's room up its stair too), never the side's own room alone (FIX.653); nothing is joined here (FIX.768: a second join across the
-    parts made one building of two houses beside each other)."""
-    every = defaultdict(set)
-    for _, _, r in parts:
-        for k, v in (r.get("inside") or {}).items():
-            every[k].update(v)
-    return {k: sorted(every[k]) for k in sorted(every) if k in drawn}
+def inside_only(parts):
+    shown = side_small.shown_in(r for _, _, r in parts)
+    return {k: sorted(shown[k]) for k in sorted(shown)}
 
 
 WAYS_FILE = "side_ways.json.gz"
@@ -1288,7 +1277,7 @@ def encode(result, framed=(), memo=None):
     reserved.update(land)
     held = dict(item for _, _, r in parts for item in (r.get("held") or {}).items())
     held = {k: v for k, v in sorted(held.items()) if k not in reserved}
-    inside = inside_only(parts, drawn)
+    inside = inside_only(parts)
     if n:
         tx, ty = np.floor(c["x"] / sp.TILE).astype(np.int64), np.floor(c["y"] / sp.TILE).astype(np.int64)
         order = np.lexsort((c["edge"], tx, ty, c["storey"], c["frame"]))
