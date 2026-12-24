@@ -292,7 +292,7 @@ func floor_facts_of_undrawn(walker: Walker) -> void:
 	var shell: TileStore = TileStore.of(app.catalogue)
 	var water_visit: String = ""
 	var cave_visit: String = ""
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if not water_visit.is_empty() and not cave_visit.is_empty():
 			break
 		if water_visit.is_empty() and layout.ground.ground_type(id) in GroundKinds.WATER_TYPES and FrameLandFile.sheet_room(layout, id):
@@ -352,7 +352,9 @@ func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, she
 		elif view.surfaced:
 			expected = field.ground_at(world.x, world.z) if is_nan(DrawnGround.swum_level(view)) else NAN
 		else:
-			expected = view.global_position.y + transform.origin.y
+			var relief: PackedFloat32Array = record.get("relief", PackedFloat32Array())
+			var edge: PackedFloat32Array = record.get("edge", PackedFloat32Array())
+			expected = view.global_position.y + transform.origin.y + (GroundHeight.room_drawn_at(relief, edge, local * scale) if not relief.is_empty() else 0.0)
 		var found: Dictionary = field.surface(world.x, world.z, expected if not is_nan(expected) else view.global_position.y)
 		if str(found["room"]) != view.id:
 			print("    %s at (%.0f, %.0f): the field finds room '%s'" % [view.id, local.x, local.y, found["room"]])

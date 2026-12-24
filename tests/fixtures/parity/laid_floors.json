@@ -687,6 +687,209 @@
      "natural": "*"
     }
    }
+  },
+  {
+   "name": "a room of water stated dry is the land beside it, a bed too; stated water, unstated and dry-stated land stay as the map has them",
+   "rooms": [
+    {
+     "id": "90",
+     "terrain": "SHALLOW",
+     "name": "A Grassy Peninsula",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "exits": {
+      "west": "91",
+      "north": "92",
+      "east": "93"
+     }
+    },
+    {
+     "id": "91",
+     "terrain": "FOREST",
+     "name": "Trees",
+     "at": [
+      -1,
+      0,
+      0
+     ],
+     "exits": {
+      "east": "90"
+     }
+    },
+    {
+     "id": "92",
+     "terrain": "FOREST",
+     "name": "Trees",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "exits": {
+      "south": "90"
+     }
+    },
+    {
+     "id": "93",
+     "terrain": "WATER",
+     "name": "River",
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "exits": {
+      "west": "90",
+      "east": "94"
+     }
+    },
+    {
+     "id": "94",
+     "terrain": "WATER",
+     "name": "Dry Bed",
+     "at": [
+      2,
+      0,
+      0
+     ],
+     "exits": {
+      "west": "93"
+     }
+    },
+    {
+     "id": "95",
+     "terrain": "SHALLOW",
+     "name": "A Ford",
+     "at": [
+      4,
+      0,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "96",
+     "terrain": "HILLS",
+     "name": "A Hill",
+     "at": [
+      6,
+      0,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "97",
+     "terrain": "RAPIDS",
+     "name": "Dry Falls",
+     "at": [
+      8,
+      0,
+      0
+     ],
+     "exits": {
+      "east": "98"
+     }
+    },
+    {
+     "id": "98",
+     "terrain": "BRUSH",
+     "name": "Scrub",
+     "at": [
+      9,
+      0,
+      0
+     ],
+     "exits": {
+      "west": "97"
+     }
+    },
+    {
+     "id": "99",
+     "terrain": "SHALLOW",
+     "name": "A Ford",
+     "at": [
+      11,
+      0,
+      0
+     ],
+     "exits": {}
+    }
+   ],
+   "spaces": [],
+   "overlay": {
+    "90": {
+     "water_dry": {
+      "ground": "land",
+      "origin": "reading",
+      "evidence": "x"
+     },
+     "materials": {
+      "floor_look": "flagstones"
+     }
+    },
+    "94": {
+     "water_dry": {
+      "ground": "bed",
+      "origin": "reading",
+      "evidence": "x"
+     }
+    },
+    "95": {
+     "water_dry": {
+      "ground": "water",
+      "origin": "reading",
+      "evidence": "x"
+     }
+    },
+    "96": {
+     "water_dry": {
+      "ground": "land",
+      "origin": "reading",
+      "evidence": "x"
+     }
+    },
+    "97": {
+     "water_dry": {
+      "ground": "land",
+      "origin": "reading",
+      "evidence": "x"
+     }
+    }
+   },
+   "expect": {
+    "90": {
+     "natural": "FOREST",
+     "terrain": "FOREST"
+    },
+    "93": {
+     "natural": "",
+     "terrain": "WATER"
+    },
+    "94": {
+     "natural": "FIELD",
+     "terrain": "FIELD"
+    },
+    "95": {
+     "natural": "",
+     "terrain": "SHALLOW"
+    },
+    "96": {
+     "natural": "",
+     "terrain": "HILLS"
+    },
+    "97": {
+     "natural": "BRUSH",
+     "terrain": "BRUSH"
+    },
+    "99": {
+     "natural": "",
+     "terrain": "SHALLOW"
+    }
+   }
   }
  ]
 }

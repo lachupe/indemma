@@ -257,6 +257,36 @@ class FallenRoof(unittest.TestCase):
                     with self.subTest(text=text, asked=asked), mock.patch.object(map_buildings, "asked", return_value=asked):
                         self.assertEqual(map_buildings.under_no_lid(self.place("Old House", text, "INDOORS"), ["1"]), state == kit_house.GONE and not asked)
 
+    def test_an_open_place_by_its_own_whole_text_gets_no_lid(self):
+        for name, key in (("Jester's Corner", "mume:12294030"), ("Overgrown Garden", "mume:149116"), ("A Nice Garden", "mume:13090347")):
+            with self.subTest(name=name):
+                step = self.place(name, "A street or a garden, open to the sky.", "CITY")
+                step.catalogue.keys["1"] = key
+                self.assertTrue(map_buildings.under_no_lid(step, ["1"]))
+        self.assertFalse(map_buildings.under_no_lid(self.place("Old House", "A clean room.", "INDOORS"), ["1"]))
+        self.assertFalse(map_buildings.under_no_lid(self.place("Gordun's Animal Market", "A barn.", "CITY"), ["1"]))
+
+    def test_an_open_place_is_open_to_the_sky_and_not_indoor(self):
+        cases = (("Jester's Corner", "mume:12294030"), ("Overgrown Garden", "mume:149116"), ("A Nice Garden", "mume:13090347"))
+        for name, key in cases:
+            with self.subTest(name=name):
+                step = world({"1": {}}, said={"1": "A street or a garden, open to the sky."}, terrain="CITY",
+                             hand={"1": {"environment": "interior", "sky": "roofed", "look_sky": "roofed"}})
+                step.catalogue.keys["1"] = key
+                step.sky.forget()
+                self.assertEqual((step.sky.sky("1"), step.sky.look_sky("1"), step.sky.indoor("1")),
+                                 ("open", "open", False))
+
+    def test_a_houses_wall_material_follows_the_base_table_and_a_hand_row(self):
+        for reading in ("hewn_rock", "granite", "marble"):
+            with self.subTest(reading=reading):
+                step = world({"1": {}}, said={"1": "A clean room."}, terrain="INDOORS",
+                             hand={"1": {"materials": {"walls": reading}}})
+                self.assertEqual(kit_house.wall_of(step, ["1"], "farmhouse"), "limewash")
+        hand = world({"1": {}}, said={"1": "A clean room."}, terrain="INDOORS",
+                     hand={"1": {"materials": {"walls": "dressed_stone"}}})
+        self.assertEqual(kit_house.wall_of(hand, ["1"], "farmhouse"), "stone")
+
     def test_a_ruin_keeps_the_roof_its_words_still_see(self):
         for text, state in (("As opposed to the rest of these ruins, this room is intact. The ceiling is white.", "roofed"), ("The roof is still whole.", "roofed"), ("Half of the roof lies on the floor.", "roofed"), ("Rubble.", "old"), ("The roof has fallen in.", "old")):
             with self.subTest(text=text):

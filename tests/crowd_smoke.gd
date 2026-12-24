@@ -504,8 +504,6 @@ func placements() -> void:
 		check(ground.at(Vector2(12.0, -6.0)).distance_to(Vector3(corner.x, 0.0, corner.z)) < 0.001, "its north-east corner is where the placement draws it: %s against %s" % [
 			ground.at(Vector2(12.0, -6.0)), corner])
 
-## On the map: the largest room of several cells that is drawn in its own frame, and a room of a miniature (small,
-## at its scale). The floor is the rectangle the layout draws, and twelve stand on it in view.
 func real_rooms(map_path: String) -> void:
 	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack([]))
 	check(not loaded.has("error"), "the map loads: %s" % loaded.get("error", ""))
@@ -518,7 +516,7 @@ func real_rooms(map_path: String) -> void:
 	var odd: String = ""
 	var sized: int = 0
 	var turned: int = 0
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for value: Variant in ids:
 		var id: String = str(value)

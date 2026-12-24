@@ -85,7 +85,8 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                 extra["fixed"][room_id].update({"river": river, "held": deck_held(settling, surf, room_id, river)})
             elif room_id in result["deck_water"]:
                 extra["fixed"][room_id]["over"] = sorted({t for d in HORIZONTAL for t in settling.targets(room_id, d) if settling.water(t)}, key=int)
-        extra["deck_ends"] = {"pairs": [list(pair) for pair in result["deck_end_pairs"]], "unmet": result["deck_ends_unmet"]}
+        extra["deck_ends"] = {"pairs": [list(pair) for pair in result["deck_end_pairs"]], "unmet": result["deck_ends_unmet"],
+                              "sides": [list(side) for side in result["deck_end_sides"]]}
         left = set(extra["fixed"])
         for spec in specs:
             if spec["id"] in surf and spec["id"] not in left:

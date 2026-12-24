@@ -10,10 +10,64 @@ static func hollow(terrain: String, sky: String, up_a_tree: bool) -> bool:
 
 static func hollow_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
 	var terrain: String = catalogue.field(id, "terrain", "")
-	return applies_to(terrain) and hollow(terrain, SkyRule.on(catalogue, overlay, layout).look_sky(id), RoomFacts.up_a_tree(catalogue, overlay, id))
+	if not applies_to(terrain) or not cellar_house(catalogue, overlay, id).is_empty():
+		return false
+	return hollow(terrain, SkyRule.on(catalogue, overlay, layout).look_sky(id), RoomFacts.up_a_tree(catalogue, overlay, id))
+
+static func said_a_cave(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var description: String = catalogue.field(id, "description", "").replace("\n", " ")
+	if WordLists.rx("masonry_rule.INDOOR_CAVE").search(catalogue.room_table.name_of(id)) != null:
+		return true
+	if WordLists.rx("complex_rule.CAVE_NAMES").search(description) != null or WordLists.rx("complex_rule.NATURAL_WORDS").search(description) != null:
+		return true
+	if WordLists.rx("cellar.DUG_WORDS").search(description) != null:
+		return true
+	var entry: Variant = overlay.data["rooms"].get(id)
+	if not entry is Dictionary:
+		return false
+	var materials: Variant = (entry as Dictionary).get("materials")
+	if str((entry as Dictionary).get("masonry", "")) == ComplexRule.NATURAL:
+		return true
+	return MaterialRule.walls_said_uncut(materials, description) and str((materials as Dictionary).get("walls", "")) in ComplexRule.UNCUT_WALLS
+
+static func house_above(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var terrain: String = catalogue.field(id, "terrain", "")
+	var name: String = catalogue.room_table.name_of(id)
+	if applies_to(terrain) or WordLists.rx("masonry_rule.INDOOR_CAVE").search(name) != null or WordLists.rx("cellar.NO_HOUSE").search(name) != null:
+		return false
+	if terrain != "INDOORS" and (WordLists.rx("cellar.HOUSE_NAMES").search(name) == null or WordLists.rx("cellar.OUTSIDE_NAMES").search(name) != null):
+		return false
+	if WordLists.rx("cellar.ROCK_HOUSE").search(catalogue.field(id, "description", "").replace("\n", " ")) != null:
+		return false
+	return SkyRule.on(catalogue, overlay).sky(id) != SkyRule.UNDERGROUND
+
+static func cellar_house(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	if not catalogue.room_table.has(id) or not applies_to(catalogue.field(id, "terrain", "")):
+		return ""
+	for target: String in catalogue.room_table.leads(id, "up"):
+		if not house_above(catalogue, overlay, target):
+			continue
+		if said_a_cave(catalogue, overlay, id) or RoomFacts.up_a_tree(catalogue, overlay, id):
+			return ""
+		return target
+	return ""
 
 static func default_family(terrain: String, sky: String = "", up_a_tree: bool = false) -> String:
 	return "natural" if hollow(terrain, sky, up_a_tree) else "worked"
 
 static func masonry_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary) -> String:
 	return str(patch.get("masonry", "natural" if hollow_room(catalogue, overlay, id) else "worked"))
+
+static func kit_culture(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	var own: String = PlacePeople.kit_culture(catalogue, id)
+	if not own.is_empty():
+		return own
+	var house: String = cellar_house(catalogue, overlay, id)
+	return "" if house.is_empty() else PlacePeople.kit_culture(catalogue, house)
+
+static func read_culture(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	var own: String = PlacePeople.read_culture(catalogue, id)
+	if not own.is_empty():
+		return own
+	var house: String = cellar_house(catalogue, overlay, id)
+	return "" if house.is_empty() else PlacePeople.read_culture(catalogue, house)

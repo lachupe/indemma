@@ -37,5 +37,24 @@ class TheCrestOfAnEarthWall(unittest.TestCase):
         self.assertFalse(p.earth_wall_top(wall_room(LEVEL_HEIGHT, region="shire"), "1"))
 
 
+class ARailedPlace(unittest.TestCase):
+    def railed(self, words):
+        return p.railed(wall_room(0.0, region="r", words=words), "1")
+
+    def test_an_open_room_whose_words_name_a_balcony_or_a_railing_is_railed(self):
+        for words in ("A wide balcony over the falls.", "The terrace ends. A short, white railing keeps the guests from the sea."):
+            self.assertTrue(self.railed(words), words)
+
+    def test_a_room_that_names_neither_is_not(self):
+        self.assertFalse(self.railed("A terrace over the falls."))
+
+    def test_a_rail_of_another_material_keeps_its_words(self):
+        for words in ("A balcony with a railing of carved oak.", "An iron railing runs round the balcony."):
+            self.assertFalse(self.railed(words), words)
+
+    def test_another_material_in_another_sentence_says_nothing_of_the_rail(self):
+        self.assertTrue(self.railed("A balcony over the falls. An oak door leads inside."))
+
+
 if __name__ == "__main__":
     unittest.main()

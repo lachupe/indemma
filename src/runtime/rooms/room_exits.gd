@@ -93,12 +93,73 @@ static func marker_label(text: String, point: Vector3, color: Color, parent: Nod
 
 const WAY_MARKER_COLOR: Color = Color("d0c9ae")
 
-static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, point: Vector3, parent: Node3D) -> Label3D:
-	var named: String = str((catalogue.rooms[far] as Dictionary).get("name", far)) if catalogue != null and catalogue.rooms.has(far) else far
-	var label: Label3D = marker_label("\u2192 " + (named if not named.is_empty() else "?"), point, WAY_MARKER_COLOR, parent)
+const FIXED_ARROWS: Dictionary[String, String] = {"up": "↑", "down": "↓"}
+
+static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, point: Vector3, parent: Node3D,
+		direction: String = "") -> Label3D:
+	var named: String = catalogue.room_table.name_of(far) if catalogue != null and catalogue.room_table.has(far) else far
+	var label: Label3D = marker_label("", point, WAY_MARKER_COLOR, parent)
+	(label as SteadyLabel).point_out(named if not named.is_empty() else "?", view, FIXED_ARROWS.get(direction, ""))
 	if view != null:
 		view.exit_labels.append(label)
 	return label
+
+const WAY_OUT: String = "ExitWayOut_"
+const WAY_OUT_LIFT: float = 1.8
+const WAY_OUT_OUTLINE: int = 10
+const SHOWN_WHEN: StringName = &"shown_when"
+
+static func leads_out(layout: MapLayout, from: StringName, to: StringName) -> bool:
+	var at: StringName = to
+	while at != from and at != MapLayout.WORLD:
+		at = layout.parent_of(at)
+	return at != from
+
+static func way_out_far(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> String:
+	var frame: StringName = catalogue.layout.frame_of(view.id)
+	if frame == MapLayout.WORLD or catalogue.layout.miniature_space(frame):
+		return ""
+	var far: String = BakedRooms.exit_word(catalogue, view.id, direction, "target")
+	if not catalogue.room_table.has(far) or catalogue.room_table.name_of(far).is_empty():
+		return ""
+	return far if leads_out(catalogue.layout, frame, catalogue.layout.frame_of(far)) else ""
+
+static func may_name(catalogue: MapCatalogue, id: String, direction: String, far: String) -> bool:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	return policy.mapped(far) and not policy.way_unknown(catalogue, id, direction)
+
+static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, direction: String, point: Vector3) -> void:
+	var far: String = way_out_far(view, catalogue, direction)
+	if far.is_empty():
+		return
+	var holder := Node3D.new()
+	holder.name = WAY_OUT + direction
+	var arrow := view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel
+	view.add_child(holder)
+	var at: Vector3 = point + Vector3.UP * WAY_OUT_LIFT if arrow == null else place_in(view, arrow)
+	var label: Label3D = way_marker(view, catalogue, far, at, holder, direction)
+	if arrow != null:
+		(label as SteadyLabel).name_beside(arrow)
+	label.set_meta(SHOWN_WHEN, may_name.bind(catalogue, view.id, direction, far))
+	(label as SteadyLabel).yields = true
+	(label as SteadyLabel).liftable = true
+	(label as SteadyLabel).draw_over()
+	label.outline_render_priority = 1
+	label.outline_size = WAY_OUT_OUTLINE
+	label.visible = false
+
+static func place_in(view: MapRoomView, piece: Node3D) -> Vector3:
+	var place: Vector3 = piece.position
+	var above := piece.get_parent() as Node3D
+	while above != null and above != view:
+		place = above.transform * place
+		above = above.get_parent() as Node3D
+	return place
+
+static func name_at_mark(view: MapRoomView, direction: String) -> void:
+	var holder: Node = view.get_node_or_null(WAY_OUT + direction)
+	if holder != null:
+		(holder.get_child(0) as SteadyLabel).name_only()
 
 const EXIT_POINTS: StringName = &"exit_points"
 
@@ -106,6 +167,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	var points: Dictionary = view.get_meta(EXIT_POINTS, {})
 	points[direction] = point
 	view.set_meta(EXIT_POINTS, points)
+	build_way_out_label(view, catalogue, direction, point)
 	var warning: String = ExitSigns.warning(catalogue, view.id, direction)
 	var side: int = Grid.SIDES.find(direction)
 	var manner: String = BakedRooms.exit_word(catalogue, view.id, direction, "manner")
@@ -167,6 +229,8 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 		var at: Vector3 = point - normal * (1.3 if edged else 0.0)
 		at.y = DrawnGround.in_room(view, Vector3(at.x, 0.0, at.z)) + 0.06
 		OneWayMark.stand(marks, arrow, at, normal)
+		if arrow == OneWayMark.LEAVE:
+			name_at_mark(view, direction)
 	if not edged:
 		return
 	var ink := MaterialLibrary.standard(mark_color(manner), Chamber.PLAIN_ROUGHNESS, MaterialLibrary.UNSHADED)
@@ -259,7 +323,7 @@ const POST_DROP: float = 1.0
 
 static func on_floor(view: MapRoomView, at: Vector3) -> Vector3:
 	var build: RoomBuild = view.room_build
-	if build == null or build.catalogue == null or build.catalogue.layout == null or not build.catalogue.rooms.has(view.id):
+	if build == null or build.catalogue == null or build.catalogue.layout == null or not build.catalogue.room_table.has(view.id):
 		return at
 	var layout: MapLayout = build.catalogue.layout
 	var stand: float = layout.ground.stand_height(view.id) - RectIndex.room_transform(layout, view.id, layout.frame_of(view.id)).origin.y
@@ -541,7 +605,8 @@ static func stair_hole(view: MapRoomView) -> Rect2:
 	return RoomSpots.hole_rect(anchor)
 
 static func set_exit_labels_visible(view: MapRoomView, value: bool) -> void:
-	for label: Label3D in view.exit_labels: label.visible = value
+	for label: Label3D in view.exit_labels:
+		label.visible = value and (not label.has_meta(SHOWN_WHEN) or bool((label.get_meta(SHOWN_WHEN) as Callable).call()))
 
 const EXIT_MARKS: StringName = &"exit_marks"
 

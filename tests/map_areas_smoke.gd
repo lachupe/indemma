@@ -11,8 +11,8 @@ func check_atlas() -> void:
 	window.current = "land"
 	var map := MapCatalogue.new()
 	window.catalogue = map
-	map.rooms["land"] = {}
-	map.rooms["inn"] = {}
+	map.room_table.add(room_record("land", {}))
+	map.room_table.add(room_record("inn", {}))
 	map.layout.frames.frame_of["inn"] = &"local"
 	check(is_zero_approx(CameraController.atlas_amount(window, "land", rig, false, true)), "no atlas before the map is ready")
 	window.horizon.built = true

@@ -82,6 +82,19 @@ class Courses(unittest.TestCase):
         self.assertEqual([path_rules.step_side(Vector2i(*s)) for s in ((-1, 0), (0, 1), (1, 0), (0, -1), (2, 0))], [0, 1, 2, 3, -1])
 
 
+class Meeting(unittest.TestCase):
+    def test_no_path_is_laid_between_rooms_that_meet_by_another_level_exit(self):
+        def catalogue(flags):
+            exits = {"north": {"flags": ["EXIT"], "outgoing": ["2"]}, "east": {"flags": flags, "outgoing": ["2"]}}
+            return GodotObject("", {"rooms": {"1": {"exits": exits}, "2": {"exits": {}}}})
+
+        for flags, met in ((["EXIT"], True), (["EXIT", "SPECIAL"], True), (["EXIT", "RANDOM"], False), (["EXIT", "FALL"], False)):
+            known = catalogue(flags)
+            ctx = GodotObject("", {"catalogue": known, "layout": known})
+            with mock.patch.object(path_rules.rx, "adjacent", lambda layout, a, b, side: side == 2):
+                self.assertEqual(path_rules.meet(ctx, "1", "2"), met, flags)
+
+
 class Rects(unittest.TestCase):
     def test_a_room_stands_across_a_side_from_its_neighbour(self):
         a, b = (0.0, 0.0, 1.0, 1.0), (1.0, 0.0, 1.0, 1.0)

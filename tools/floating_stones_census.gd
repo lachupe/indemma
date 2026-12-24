@@ -77,7 +77,7 @@ func run() -> void:
 
 func window_round(room: String) -> void:
 	var catalogue: MapCatalogue = app.catalogue
-	if not catalogue.rooms.has(room):
+	if not catalogue.room_table.has(room):
 		print("no room %s" % room)
 		return
 	app.navigator.request_room(room, true)
@@ -93,12 +93,11 @@ func window_round(room: String) -> void:
 		if layout.frame_of(other.id) == layout.frame_of(room) and absi(there.x - cell.x) <= 1 and absi(there.y - cell.y) <= 1:
 			judge(other)
 
-## The map-wide census: every room of the world's frame on the ground storey, built alone.
 func map_wide() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
 	var built: int = 0
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		if layout.frame_of(id) != MapLayout.WORLD or layout.cell_of(id).z != 0:

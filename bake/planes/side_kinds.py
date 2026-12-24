@@ -47,7 +47,7 @@ from bake.inputs import readings_sides as rs  # noqa: E402
 from bake.side_pieces import side_small as sm
 from bake.inputs import drawn_rooms as rd, room_reading as rr  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
-from bake.shared import sea_cells
+from bake.shared import dry_ground, sea_cells
 from bake.shared.words import MARSH_WITH_REEDS as MARSH_WORDS  # noqa: E402  (BAKE.6: bake/shared/words.py; the marsh words and reeds)
 
 TABLE_NAME = 'side_kinds.json'     # in the bake's out folder (an output)
@@ -380,7 +380,7 @@ class Area:
             text = '%s %s' % (room.get('name', ''), room.get('desc', ''))
             civil = t in ('CITY', 'INDOORS') or bool(SETTLED_WORDS.search(text))
             wild = bool(WILD_WORDS.search(text))
-            marsh = t == 'SHALLOW' or marsh_share.get(str(i), 0) >= 0.3 or bool(MARSH_WORDS.search(text))
+            marsh = not room.get('dry_ground') and (t == 'SHALLOW' or marsh_share.get(str(i), 0) >= 0.3 or bool(MARSH_WORDS.search(text)))
             high = t in ('HILLS', 'MOUNTAINS')
             c = self.cells[tuple(room['at'])]
             for n, flag in enumerate((civil, wild, marsh, high, True)):
@@ -801,10 +801,16 @@ def load_world(world_dir=WORLD):
     return (cell_heights(world_dir) if os.path.exists(os.path.join(world_dir, 'height.bin')) else None), read_water(world_dir)
 
 
+def dry_rooms(world_dir):
+    from bake.shared.world_io import as_folder
+    folder = as_folder(world_dir)
+    return folder.load('heights.json').get(dry_ground.RECORD) if folder.exists('heights.json') else {}
+
+
 def build(map_path, words_path=bw.TABLE, layer_path=None, world_dir=WORLD, hand_path=None):
     """(mm, keys, rooms, report) on the land of `world_dir`. `drawn` (readings_sides' kinds, the `reading` evidence) is built on that
     same land, in memory, unless `layer_path` names a layer file (a test's)."""
-    mm = rd.load_drawn(map_path)
+    mm = dry_ground.laid(rd.load_drawn(map_path), dry_rooms(world_dir))
     keys, _ = rr.by_key(mm)
     with open(words_path, encoding='utf-8') as f:
         words = json.load(f)['rooms']

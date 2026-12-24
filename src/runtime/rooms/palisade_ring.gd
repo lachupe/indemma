@@ -26,12 +26,12 @@ static func stand(root: Node3D, catalogue: MapCatalogue, space: StringName) -> v
 	var gates: Array[Dictionary] = []
 	for member: Variant in record.get("members", []):
 		var id: String = str(member)
-		if not catalogue.rooms.has(id) or layout.frame_of(id) != space:
+		if not catalogue.room_table.has(id) or layout.frame_of(id) != space:
 			continue
 		var placed: Transform3D = RectIndex.authored_placement(layout, id)
 		for side: int in range(4):
-			var targets: Array = (catalogue.exits_of(id).get(Grid.SIDES[side], {}) as Dictionary).get("outgoing", [])
-			if targets.is_empty() or targets.any(func(target: Variant) -> bool: return str(target) in claimed or not catalogue.rooms.has(str(target))):
+			var targets: Array = catalogue.known_outgoing(id, Grid.SIDES[side])
+			if targets.is_empty() or targets.any(func(target: Variant) -> bool: return str(target) in claimed or not catalogue.room_table.has(str(target))):
 				continue
 			var step: Vector3i = Grid.OFFSETS[side]
 			var out: Vector3 = back * (placed * (Vector3(step.x, 0.0, -step.y) * Grid.SIZE * 0.5))
@@ -88,16 +88,16 @@ static func gate_frames(row: Dictionary) -> Array[Dictionary]:
 
 static func gate_doors(catalogue: MapCatalogue, row: Dictionary, id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	if catalogue == null or not catalogue.rooms.has(id) or not row.get("space") is String:
+	if catalogue == null or not catalogue.room_table.has(id) or not row.get("space") is String:
 		return found
 	var members: Array = catalogue.layout.space(StringName(str(row["space"]))).get("members", [])
-	var exits: Dictionary = catalogue.rooms[id].get("exits", {})
+	var exits: Dictionary = catalogue.room_table.exits(id)
 	for gate: Dictionary in gate_frames(row):
 		if str(gate["room"]) != id:
 			continue
 		for direction: String in Grid.SIDES:
 			var exit: Dictionary = exits.get(direction, {})
-			if not (exit.get("outgoing", []) as Array).any(func(target: Variant) -> bool: return str(target) in members):
+			if not catalogue.room_table.outgoing(id, direction).any(func(target: Variant) -> bool: return str(target) in members):
 				continue
 			if "DOOR" in (exit.get("flags", []) as Array):
 				found.append({"direction": direction, "frame": gate["frame"], "hidden": "HIDDEN" in (exit.get("door_flags", []) as Array)})
@@ -118,13 +118,12 @@ static func holds_door(catalogue: MapCatalogue, id: String, direction: String) -
 	return gate_doors(catalogue, row, id).any(func(gate: Dictionary) -> bool: return str(gate["direction"]) == direction)
 
 static func leads_into(catalogue: MapCatalogue, row: Dictionary, id: String, direction: String) -> bool:
-	if not row.get("space") is String or not catalogue.rooms.has(id):
+	if not row.get("space") is String or not catalogue.room_table.has(id):
 		return false
 	var members: Array = []
 	for space: Variant in [row["space"]] + (row.get("also", []) as Array):
 		members.append_array(catalogue.layout.space(StringName(str(space))).get("members", []))
-	var exit: Dictionary = (catalogue.rooms[id].get("exits", {}) as Dictionary).get(direction, {})
-	return (exit.get("outgoing", []) as Array).any(func(target: Variant) -> bool: return str(target) in members.map(func(m: Variant) -> String: return str(m)))
+	return catalogue.room_table.outgoing(id, direction).any(func(target: Variant) -> bool: return str(target) in members.map(func(m: Variant) -> String: return str(m)))
 
 static func gate_spot(side: int, along: float, across: float, deep: float, width: float) -> Vector2:
 	var half := Vector2(across * 0.5 - INSET, deep * 0.5 - INSET)

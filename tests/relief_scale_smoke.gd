@@ -250,8 +250,8 @@ func look_before(xml_path: String, overlay_path: String) -> Dictionary:
 	for id: String in SCALED:
 		check(is_equal_approx(window.drawn_scale(id), 1.0), "Without the fixture %s is drawn at full size: %.2f" % [id, window.drawn_scale(id)])
 	var positions_before: Dictionary = {}
-	for id: Variant in app.catalogue.rooms:
-		positions_before[str(id)] = (app.catalogue.rooms[id] as Dictionary).get("map_position_enu")
+	for id: Variant in app.catalogue.room_table.ids():
+		positions_before[str(id)] = app.catalogue.room_table.coordinate(str(id))
 	var ground_before: PackedFloat32Array = ground_samples()
 	var boxes_before: Dictionary = {}
 	var contents_before: Dictionary = {}
@@ -353,8 +353,8 @@ func look_after(xml_path: String, after_path: String, seen: Dictionary) -> void:
 	check(not "relief_scale" in minimap_text and not "scale_of(" in minimap_text and not "drawn_scale(" in minimap_text
 		and not "size_basis(" in minimap_text, "The minimap reads no room's drawn scale")
 	var positions_same: bool = true
-	for id: Variant in app.catalogue.rooms:
-		positions_same = positions_same and str((app.catalogue.rooms[id] as Dictionary).get("map_position_enu")) == str(positions_before.get(str(id)))
+	for id: Variant in app.catalogue.room_table.ids():
+		positions_same = positions_same and str(app.catalogue.room_table.coordinate(str(id))) == str(positions_before.get(str(id)))
 	check(positions_same, "The map's positions, which the minimap and the large map draw, are unchanged")
 	app.navigator.request_room("113", true)
 	await settle_scene()

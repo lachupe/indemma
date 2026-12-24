@@ -173,7 +173,6 @@ func run() -> void:
 	print("rim_rule_smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
-## The one-way rule on a made-up map: a river room with a cliff west of it (a way into the river only) and a field east (ways both ways).
 func check_water_one_way() -> void:
 	var map := MapCatalogue.new()
 	var overlay := MapOverlay.new()
@@ -181,7 +180,7 @@ func check_water_one_way() -> void:
 		map.index_room({"room_id": room[0], "server_id": str(900 + int(room[0])), "name": "Room " + str(room[0]),
 			"map_position_enu": [room[1], 0, 0], "fields": {"terrain": [room[2]]}, "exits": {}})
 	var way: Callable = func(from: String, direction: String, to: String) -> void:
-		map.rooms[from]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [to]}
+		map.room_table.set_exit(from, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [to]})
 	way.call("1", "east", "2")
 	way.call("2", "east", "3")
 	way.call("3", "west", "2")
@@ -193,7 +192,7 @@ func check_water_one_way() -> void:
 		"the river's closed copy of the side is the one shown, not the cliff's open one (MapWindow.update_owners())")
 	check(not MapPresentation.water_bank_shown(map, "2", true, "3", true), "a way both ways shows either copy")
 	check(bool(MapPresentation.boundary(map, overlay, "2", 2)["opening"]), "ways both ways between the river and a field stay open")
-	map.rooms["3"]["exits"].erase("west")
+	map.room_table.drop_exit("3", "west")
 	check(bool(MapPresentation.boundary(map, overlay, "3", 0)["opening"]), "a one-way out of the water onto the land is still shared")
 
 ## A natural run of cairns on side `side` over level ground, its stretches `open` (RoomBorders.warm_sites()' made-up site).

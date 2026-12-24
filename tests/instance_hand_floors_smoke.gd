@@ -19,7 +19,7 @@ func run() -> void:
 	var hand_rooms: int = 0
 	var street_rooms: int = 0
 	var wrong: Array[String] = []
-	for id: String in result.catalogue.rooms:
+	for id: String in result.catalogue.room_table.ids():
 		if not layout.realised(id) or layout.rects.realised[id] == MapLayout.WORLD:
 			continue
 		var space: StringName = layout.space_of(id)

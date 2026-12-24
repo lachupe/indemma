@@ -20,7 +20,7 @@ from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
-from bake.inputs import spaces
+from bake.inputs import gate_assembly, spaces
 from bake.side_pieces.support import SLACK
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
@@ -106,6 +106,20 @@ class Frames(unittest.TestCase):
         composed = {k: rec for r in sf.lay_frames(base, table) for k, rec in r["result"]["composed"].items()}
         self.assertEqual(composed["s0r1:north|"].get("blocker"), "ruined_wall")       # MAPEDIT.750, 914: the frames read no hand line before
         self.assertNotEqual(composed["s0r0:north|"].get("blocker"), "ruined_wall")
+
+    def test_a_frame_of_an_elven_town_with_a_low_edge_stands_its_own_low_wall(self):
+        table, facts = frame_table(n=4, storeys=(0,))
+        for r in facts.values():
+            r["terrain"] = "CITY"
+        for e in table["edges"]:
+            e.update(closure_a={"kind": "stone"}, kit_a={"roofed": False, "cause": "stone", "kit": "elven", "family": "worked", "built": True, "culture": "elven"})
+        base = pw.make_world(facts)
+        base["town_edge"] = ({r: "Town" for r in facts}, {"Town": "low_wall"})
+        wall = "kit:" + sk.wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0])
+        framed = sf.lay_frames(base, table)
+        self.assertEqual(sf.failures(framed), [])
+        for key in (e["key"] for e in table["edges"]):
+            self.assertEqual({p.mesh for f in framed for p in f["result"]["pieces"].get(key, ())}, {wall}, key)
 
     def test_a_room_a_hair_off_the_line_leaves_the_rests_beside_it(self):
         for gap, rested in ((0.0, True), (0.0002, True), (-0.0002, True), (0.01, False)):
@@ -405,6 +419,14 @@ class SideIndex(unittest.TestCase):
         self.assertEqual(head["concealed_frames"], {"1:north|2:south": ["2"]})
         plain, _ = decoded(sp.encode(land_result(), []))
         self.assertEqual(plain["concealed_frames"], {})
+
+    def test_a_gate_piece_beside_its_way_names_the_way_in_the_header(self):
+        land = land_result()
+        land["frame_ways"] = {"ring:town/1#course.1": "1:north|2:south"}
+        head, _ = decoded(sp.encode(land, []))
+        self.assertEqual(head["frame_ways"], {"ring:town/1#course.1": "1:north|2:south"})
+        plain, _ = decoded(sp.encode(land_result(), []))
+        self.assertEqual(plain["frame_ways"], {})
 
     def test_encoded_kit_keeps_its_gate_and_height_above_the_storey(self):
         head, rec = decoded(sp.encode(land_result(), laid(*house_frame())))
@@ -1122,6 +1144,25 @@ class LongWays(unittest.TestCase):
         self.assertEqual(way["doorway"], doorway)
         self.assertNotIn("doorway", sc.void_way({k: v for k, v in e.items() if k != "doorway"}))
         self.assertEqual(sc.void_way(dict(e, exit_a=False))["kind"], "void")          # a void with no exit stays the face's closure
+
+
+class RailsOnACourseWall(unittest.TestCase):
+    def test_only_an_upper_storeys_rail_below_the_top_of_a_walkless_wall_is_not_laid(self):
+        table, facts = frame_table(n=2, storeys=(0, 1, 2))
+        for e in table["edges"]:
+            e["kit_a"] = dict(tk.stone("building", "dwarven"), low=1.6)
+        world = pw.make_world(facts)
+        world["ring_courses"] = {FRAME: [{"open": True, "parts": [{"kind": "stone", "points": [[99.5, 50.5], [101.5, 50.5]], "reason": "the city wall",
+                                                                    "assembly": "harlond"}]}]}
+        world["gate_assemblies"] = gate_assembly.read(sk.box)
+        framed = sf.lay_frames(world, table)
+        self.assertEqual(sf.failures(framed), [])
+        pieces, held = kit_pieces(framed), {k: v for f in framed for k, v in f["result"]["held"].items()}
+        for key in ("s1r0:north|", "s1r1:north|"):
+            self.assertNotIn(key, pieces)
+            self.assertEqual(held[key], sf.COURSE_WALL)
+        for key in ("s1r0:south|", "s1r1:south|", "s0r0:north|", "s0r0:south|", "s2r0:north|", "s2r1:north|"):
+            self.assertIn(key, pieces)
 
 
 class RingsAndTrees(unittest.TestCase):
