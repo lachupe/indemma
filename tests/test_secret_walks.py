@@ -1,14 +1,18 @@
 # tier: fast
 import os
+import pickle
 import sys
+import tempfile
 import unittest
 import zlib
+from unittest import mock
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.paint import paint_tiles, secret_walks, surface_paint  # noqa: E402
 from bake.shared import ctx  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 
 NORTH_SOUTH = ("1", "2")
 SOUTH_ON = ("2", "3")
@@ -175,6 +179,25 @@ ROOMS = {"9": {"exits": [("north", ["10"], []), ("down", ["11"], [])]},
 
 
 class Rule(unittest.TestCase):
+    def test_no_paint_is_made_or_shipped_without_the_answers_which_ways_are_secret(self):
+        from bake.paint import paint_stage
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "pieces.sqlite")
+            store = Store(path)
+            self.addCleanup(store.close)
+            inputs = os.path.join(folder, "inputs.pkl")
+            with open(inputs, "wb") as handle:
+                pickle.dump({}, handle)
+            with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": path}), mock.patch.object(paint_stage, "run") as painted_by:
+                for kind, other in ((secret_walks.FACE_KIND, secret_walks.DOOR_KIND), (secret_walks.DOOR_KIND, None)):
+                    with self.assertRaisesRegex(RuntimeError, "no %s " % kind):
+                        paint_stage.main([folder, "--inputs", inputs])
+                    with store.tx() as tx:
+                        tx.put(kind, "9:north" if other is None else "side", {"faces": {}}, "edges")
+                with self.assertRaisesRegex(RuntimeError, "no paint.secret piece"):
+                    secret_walks.read(store.reader())
+            painted_by.assert_not_called()
+
     def pairs(self, faces, doors):
         return secret_walks.secret_pairs(secret_walks.secret_answers(faces, doors), ROOMS)
 

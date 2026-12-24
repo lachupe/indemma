@@ -78,7 +78,7 @@ class PaintStage(unittest.TestCase):
             sys.addaudithook(hook)
             with open(os.path.join(root, "inputs.pkl"), "rb") as handle:
                 inputs = pickle.load(handle)
-            report = paint_stage.run(root, inputs, say=lambda m: None, workers=2)
+            report = paint_stage.run(root, inputs, {}, say=lambda m: None, workers=2)
             self.assertEqual(sorted(opened), ["corridors.bin", "paint.bin", "paint_ways.bin", "world.json"], "each file opened for writing once")
             self.assertEqual(report["plates_moved"], 1)
             world = WorldFolder(root)
@@ -111,8 +111,8 @@ class PaintStage(unittest.TestCase):
             with open(os.path.join(here, "inputs.pkl"), "rb") as handle:
                 inputs = pickle.load(handle)
             before = {name: open(os.path.join(there, name), "rb").read() for name in os.listdir(there)}
-            report = paint_stage.run(there, inputs, say=lambda m: None, workers=2, out=out)
-            paint_stage.run(here, inputs, say=lambda m: None, workers=2)
+            report = paint_stage.run(there, inputs, {}, say=lambda m: None, workers=2, out=out)
+            paint_stage.run(here, inputs, {}, say=lambda m: None, workers=2)
             self.assertEqual({name: open(os.path.join(there, name), "rb").read() for name in os.listdir(there)}, before)
             self.assertEqual(sorted(os.listdir(out)), ["corridors.bin", "paint.bin", "paint_ways.bin"])
             for name in os.listdir(out):

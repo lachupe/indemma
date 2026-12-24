@@ -590,7 +590,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   the ways and the marks. Beside a tile stand its patches: what changes when the game shows a secret walk or a miniature.
 - **Secret walks**: 7p paints every tile without them and once more with each (`bake/paint/secret_walks.py`), and keeps the points
   that differ with a rank, so the game can lay any of them in any order. With all laid, the points are those of the paint with every
-  walk in. 7p stops where paths have no clear order at a point a path is drawn.
+  walk in. 7p stops without step 3's `side_row` and `exit_door` (in a world bake without release steps too), and 8n without `paint.secret`:
+  no paint is made or shipped that nothing has asked for secret ways. 7p also stops where paths have no clear order at a point a path is drawn.
 - **Materials**: a tile holds at most 4 x `SHARE_LAYERS`. What covers more than 1 % along a line between two tiles is in both; at
   the shared texels a tile shows only what its neighbours hold too, so the two agree. The log names the weight left out.
 - **Paths outside owned land** are no paint: 8n writes them into the ways from the roads of 8g's fields.

@@ -103,7 +103,7 @@ def final_corridors(C, world, rows):
     return changed
 
 
-def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=None, answers=None):
+def run(folder, inputs, answers, say=log, workers=None, store_step=None, out=None, given=None):
     """The stage on the world folder `folder`, its files written into `out` (`folder` unless given); returns its report {plates_moved,
     corridors_new_ends, paint: stats, entry: world.json `surface.paint`'s fields it sets (merge_entry())}. Without `out` it writes world.json
     with them (paint_files.merge_entry()); with `out` (a release step) world.json is the cover step's, which merges them."""
@@ -121,7 +121,7 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=
     C.owned = owned_cells(C)
     if not (read_mask(world, meta["surface"]["mask"]) == C.owned).all():
         say("paint after the planes: WARNING: the owned cells made again are not surface_mask.bin's")
-    C.secret_pairs = secret_walks.secret_pairs(answers or {}, {**C.rooms, **C.bridges, **C.beds})
+    C.secret_pairs = secret_walks.secret_pairs(answers, {**C.rooms, **C.bridges, **C.beds})
     moved = final_plates(C, surface["plates"])
     clock.lap("owned_cells, final_plates")
     pieces = None
@@ -167,8 +167,7 @@ def release(in_dir, out_dir, stage, say=log):
         answers = secret_walks.answers_of(store.reader())
     finally:
         store.close()
-    report = run(in_dir, inputs, say=say, store_step="paint." + stage, out=out_dir, given=world_io.stored_given(stage, (world_io.META, world_io.SURFACE)),
-                 answers=answers)
+    report = run(in_dir, inputs, answers, say=say, store_step="paint." + stage, out=out_dir, given=world_io.stored_given(stage, (world_io.META, world_io.SURFACE)))
     store = Store(path)
     try:
         put_entry(store, stage, report["entry"])
@@ -176,6 +175,15 @@ def release(in_dir, out_dir, stage, say=log):
     finally:
         store.close()
     return report
+
+
+def stored_answers():
+    from bake.shared.store import Store, store_path
+    store = Store(store_path(), create=False)
+    try:
+        return secret_walks.answers_of(store.reader())
+    finally:
+        store.close()
 
 
 def main(argv=None):
@@ -195,7 +203,7 @@ def main(argv=None):
         ap.error("WORLD and --inputs, or --in and --out")
     with open(a.inputs, "rb") as handle:
         inputs = pickle.load(handle)
-    run(a.world, inputs)
+    run(a.world, inputs, stored_answers())
     return 0
 
 
