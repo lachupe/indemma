@@ -51,7 +51,7 @@ func start() -> void:
 		if NatureMeshes.cached(piece):
 			have[piece] = NatureMeshes.mesh(piece)
 			continue
-		var path: String = NatureKit.path_of(piece)
+		var path: String = NatureMeshes.model_path(piece)
 		if path.is_empty() or not ResourceLoader.exists(path):
 			continue
 		var entry: Dictionary = NatureMeshes.making_entry(piece).duplicate(true)

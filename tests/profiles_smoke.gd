@@ -9,8 +9,7 @@ extends "res://tests/test_support.gd"
 # aside instead of erasing it. The knowledge keeps each room the body stood in under MUME's id,
 # or the map's id with a fingerprint where MUME gave none, says whether it was a live visit or an
 # offline step, and saves a minute after a change (sooner at a quiet moment). Neither writes anything while told not to
-# keep state. In the whole app, a test run shows no profile screen; opened, the screen puts the
-# overlay editor away and keeps every key off the world, makes a profile from what is filled in
+# keep state. In the whole app, a test run shows no profile screen; opened, the screen keeps every key off the world, makes a profile from what is filled in
 # and gives the player that body -- a Meshy figure animated from the library, with every
 # pose. A visit is live only where MUME's Room.Info and MMapper's position agree, offline only for
 # the explorer's own step, and nothing for a relocation or a bare position; the session's report
@@ -486,31 +485,9 @@ func app_checks() -> void:
 	var outside: String = app.body_view.current
 	app.navigator.confirm_room(SmallWorld.HALL, true)
 	check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "the hall is drawn whole")
-	app.document.toggle_editor()
-	await settle(3)
-	var edit_room: String = ""
-	var edit_item: String = ""
-	var edit_items: int = 0
-	for candidate: String in app.window.views.keys():
-		for entry: Dictionary in app.editor.items(str(candidate)):
-			var item_id: String = str(entry.get("id", ""))
-			if not item_id.is_empty() and app.editor.holder_for(str(candidate), item_id) != null:
-				edit_room = str(candidate)
-				edit_item = item_id
-				break
-		if not edit_item.is_empty():
-			break
-	check(app.editor.enabled and not edit_item.is_empty(), "the editor is on with a prop to select")
-	if not edit_item.is_empty():
-		app.editor.select(edit_room, edit_item)
-		edit_items = app.editor.items(edit_room).size()
-	var had_undo: bool = app.editor.history.has_undo()
 	app.profiles_controller.open_profiles()
 	await settle(3)
-	check(screen.visible and not app.editor.enabled, "opening the profile screen puts the editor away")
-	await send(KEY_DELETE)
-	check(app.editor.items(edit_room).size() == edit_items and app.editor.history.has_undo() == had_undo and not app.editor.dirty,
-		"Delete removes no prop behind the screen")
+	check(screen.visible, "the profile screen opens over the hall")
 	await send(KEY_ESCAPE)
 	check(not screen.visible, "Escape closes the screen")
 	app.navigator.confirm_room(outside, true)

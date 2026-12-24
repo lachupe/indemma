@@ -170,7 +170,7 @@ func _init(explorer_ports: Contexts) -> void:
 			ports.ui.hud.stats.press_stat(), "Things", "Stat")
 	add("rescue", "#rescue [worst|WORD]: rescue the ally picked (worst: the member worst off; WORD: the one MUME knows by it)", func(args: String, _c: Dictionary) -> void:
 		input_controller.rescue(args), "Things", "Rescue")
-	add("dev", "#dev editor|mobs|collector: a developer window (with %s ticked)" % MenuRegistry.DEVELOPER_PLACE, func(args: String, _c: Dictionary) -> void:
+	add("dev", "#dev mobs|collector: a developer window (with %s ticked)" % MenuRegistry.DEVELOPER_PLACE, func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
