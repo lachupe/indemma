@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-24
+
+Seen in the pictures for MAPEDIT.1236 (storage/topics/feat-633/review-43/claude-1221/causeway-1236/today/): one looks out of 118667 and 118668 into the neighbouring caves, and the torches hang in the air. In 118675 dark slits stand between the wall pieces. 118664 beside them is lit very bright white. All of it is on main today, not from the causeway.
