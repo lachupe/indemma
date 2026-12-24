@@ -10,6 +10,7 @@ verification: {"measurement": "hand_receipts.json after the package bake holds o
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_room_look_receipts tests.test_look_receipts tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
+worker_size: "medium"
 ---
 
 # FIX.1298 — Sky, light, look and ceiling fields answer in the receipt book (FIX.832 child 5)
