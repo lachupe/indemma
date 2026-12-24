@@ -13,8 +13,9 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check the gate mesh, visible thickness and distance transitions in both states."
 deep_check: "Revisit 120219 at the reported camera and from adjacent rooms after exit and return. East Gate bars read clearly at the reported angle and distance, with an unobstructed opening when open."
 landed: "cc159cf77cc9 2026-12-22"
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["structure_dial_smoke"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1492 --session=ID"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1492 --session=NAME); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1492 — Seriously? This is the east gate? The gate itself has so thin bars, that they disappear
@@ -147,3 +148,14 @@ Earlier preview kit-lens-shots/gate.png shows closed bars at 76.5 degrees. bree-
 ## 2026-12-24 House kit
 
 The barred pair is replaced in FEAT.739 (feat/house-kit-all-1223): a stone gate with two iron leaves, solid plates to 1.3 m, four cross rails of 10 cm, 13 uprights. After the next bake compare with the request's camera at 120219, open and shut.
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: structure_dial_smoke
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
