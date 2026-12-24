@@ -48,6 +48,8 @@ func run() -> void:
 	stand_props(TypedRead.arr(doc, "props"))
 	for said: Variant in TypedRead.arr(doc, "lamps"):
 		PropLights.attach_porch(stage, vector_of(said))
+	for said: Variant in TypedRead.arr(doc, "lights"):
+		PropLights.add_prop_lamp(stage, vector_of(said), Color(1.0, 0.72, 0.38), 2.2, 9.0, 1.6, true)
 	print("CHECK ring_view triangles %d" % triangles)
 	var camera := Camera3D.new()
 	camera.fov = 52.0
@@ -256,8 +258,13 @@ func stand_trees(rows: Array) -> void:
 			continue
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
+		var crown_tint: Color = tint
+		var crown_tone: Array = TypedRead.arr(row, "tint")
+		if crown_tone.size() >= 3:
+			crown_tint = Color(TypedRead.num_of(crown_tone[0]), TypedRead.num_of(crown_tone[1]), TypedRead.num_of(crown_tone[2]))
+		var crown_saturation: float = TypedRead.num(row, "saturation", TypedRead.num_of(colours[1]))
 		for surface: int in mesh.get_surface_count():
-			var own: ShaderMaterial = Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, tint, TypedRead.num_of(colours[1]))
+			var own: ShaderMaterial = Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, crown_tint, crown_saturation)
 			node.set_surface_override_material(surface, TreeStand.crown_material(own, "", mesh, surface))
 		var share: float = TypedRead.num(row, "height") / mesh.get_aabb().size.y
 		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at"))

@@ -33370,6 +33370,22 @@
 			]
 		},
 		{
+			"id": "house-parts-rivendell-organic",
+			"name": "The organic parts of Rivendell's colour sample: slender columns with leaf capitals, a slim arch, a curved strut, a crest with buds, a finial, an open gable with tracery",
+			"author": "modelled and drawn by the project with tools/blender/rivendell_organic.py (Blender)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_organic",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-24",
+			"notes": ["Flat-coloured parts of the project's own making, no picture of another pack. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_organic.py -- --out assets/house_parts/rivendell_organic"]
+		},
+		{
 			"id": "house-parts-bree-line",
 			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the palisade with its timber gate and post",
 			"author": "modelled by the project with tools/house_lab/ring_parts.py and hedge_parts.py; the leaf pictures drawn with tools/blender/bree_line.py (Blender 5.2.2)",

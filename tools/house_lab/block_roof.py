@@ -29,6 +29,8 @@ def finish_of_part(look: dict, part: str) -> dict:
         return look["gable"]
     if part in CREST_PARTS and "crest" in look:
         return look["crest"]
+    if part == "verge_board" and "board" in look:
+        return look["board"]
     return look["trim"]
 
 
