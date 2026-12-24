@@ -1,0 +1,27 @@
+{
+ "schema": "homes-1",
+ "spans": {"narrow": 4.4, "wide": 5.8},
+ "types": {
+  "hut": {"span": "narrow", "length": [5.6, 6.2, 6.8], "depth": [4.2, 4.4, 4.6], "high": 2.5, "front": "long", "door": "home", "shift": [-0.9, 0.8, -0.6],
+   "walls": ["log"], "ends": ["gable", "half"], "porch": [""], "chimney": ["end", "end", "ridge"], "windows": {"front": 1, "side": 1, "back": 0}, "extras": ["wood_stack"]},
+  "cabin": {"span": "narrow", "length": [7.0, 7.8, 8.6], "depth": [4.6, 4.8], "high": 2.5, "front": "long", "door": "home", "shift": [-0.8, 0.0, 1.0],
+   "walls": ["log", "log", "board"], "ends": ["gable", "half"], "porch": ["porch", ""], "chimney": ["end", "ridge"], "windows": {"front": 2, "side": 1, "back": 1}, "extras": ["wood_stack", ""]},
+  "cottage": {"span": "wide", "length": [7.8, 8.6, 9.4], "depth": [5.6, 5.8, 6.0], "high": 2.95, "front": "long", "door": "home", "shift": [-1.1, 0.0, 1.1],
+   "walls": ["lap", "board"], "ends": ["half", "gable"], "porch": ["porch"], "dormer": ["dormer"], "chimney": ["end", "ridge"], "windows": {"front": 2, "side": 1, "back": 1}, "extras": ["", "wood_stack"]},
+  "farmhouse": {"span": "wide", "length": [10.4, 11.4, 12.4], "depth": [5.8, 6.2], "high": 2.8, "front": "long", "door": "home", "shift": [-1.6, 0.0, 1.6],
+   "walls": ["board", "lap"], "ends": ["half", "gable"], "porch": ["porch", ""], "dormer": ["dormer"], "chimney": ["ridge", "end"], "windows": {"front": 3, "side": 1, "back": 2}, "extras": ["wood_stack"]},
+  "barn": {"span": "wide", "length": [9.4, 10.4, 11.4], "depth": [6.0, 6.4], "high": 3.1, "front": "gable", "door": "barn", "shift": [0.0],
+   "walls": ["board"], "ends": ["gable"], "porch": [""], "chimney": [""], "windows": {"front": 0, "side": 0, "back": 0}, "frame": true, "hatch": true, "extras": [""]},
+  "byre": {"span": "narrow", "length": [7.4, 8.4, 9.4], "depth": [4.4, 4.8], "high": 3.0, "front": "long", "door": "barn", "shift": [-0.8, 0.8],
+   "walls": ["board", "log"], "ends": ["gable", "half"], "porch": [""], "chimney": [""], "windows": {"front": 1, "side": 0, "back": 0}, "frame": true, "extras": ["", "wood_stack"]}
+ },
+ "doors": {"home": [1.1, 2.1], "barn": [2.7, 2.6]},
+ "kinds": {"farm": "farmhouse", "hut": "hut", "house": "cottage"},
+ "named": {"barn": "barn", "cabin": "cabin", "stable": "byre", "byre": "byre", "cottage": "cottage", "farmhouse": "farmhouse"},
+ "said_walls": {"log": ["split logs", "of logs", "log walls", "log cabin"]},
+ "said_paint": {"9c4d3e": ["red wooden", "painted red"], "b08d58": ["freshly painted"], "d8cfba": ["whitewashed", "painted white"]},
+ "paints": {"board": ["a08a6c", "8f7d66", "ab8f63"], "lap": ["b9a582", "9a8a72", "a89a78"]},
+ "trims": {"plain": "6e5644", "painted": "d9cdb2"},
+ "shutters": ["5f7358", "7a4a3c", "4f6470"],
+ "straws": ["", "ecd9b8", "f0dcae"]
+}

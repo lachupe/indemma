@@ -112,6 +112,8 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
 		var side: String = root.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)
 		placed = HouseDoor.on_threshold(outside, face, foot, side).translated(Vector3.UP * rise_of(front))
+	elif front.is_empty():
+		return false
 	else:
 		var line := side_line(layout, room, direction, float(front.get("along", 0.0)), origin)
 		placed = placed_of(ModelFooting.bounds(root.icon), (line[0] as Vector3) + Vector3.UP * rise_of(front), line[1], front)
@@ -151,7 +153,7 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 	var scaled: bool = root.catalogue.layout.scale_of(root.outside_room()) < 0.999 if not root.outside_room().is_empty() else false
 	var front: Dictionary = {} if shown.has("stairwell") or scaled else of(root.catalogue, root.entry)
 	if front.is_empty():
-		return false
+		return not shown.has("stairwell") and HouseKitCrown.has_space(str(root.space)) and stand_built(root, shown, front, origin)
 	if not KeptClear.front_no_ground(front).is_empty():
 		return true
 	# a second door of one house (ADR 0163: "One house, both doors"): the bake stood the house's one model at its other front (`with`)
@@ -163,7 +165,10 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 			root.build_ground()
 		ModelFooting.seat(root, origin, root.look())
 		return true
-	root.add_icon(shown_of(shown, front))
+	return stand_built(root, shown_of(shown, front), front, origin)
+
+static func stand_built(root: LocalSpaceRoot, shown: Dictionary, front: Dictionary, origin: Vector3i) -> bool:
+	root.add_icon(shown)
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
 		hang_leaves(root, root.icon)
