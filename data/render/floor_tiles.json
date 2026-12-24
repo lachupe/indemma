@@ -1134,7 +1134,193 @@
      0.19273
     ]
    }
+  },
+  "grass_worn": {
+   "scale": 1.0,
+   "slope_scale": 1.0,
+   "wet": null,
+   "base": {
+    "ground": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "colour": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "tint": {
+    "ground": [
+     0.9611,
+     0.9393,
+     0.7994
+    ],
+    "colour": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "march": 0.0,
+   "rocky": 0.0,
+   "layer": 17,
+   "period": 8.0,
+   "level": 0.6,
+   "stain": 11,
+   "stain2": 11,
+   "mean": {
+    "ground": [
+     0.99091,
+     0.96843,
+     0.82419
+    ],
+    "colour": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "earth_worn": {
+   "scale": 1.0,
+   "slope_scale": 1.0,
+   "wet": null,
+   "base": {
+    "ground": [
+     0.4239,
+     0.4228,
+     0.4162
+    ],
+    "colour": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "tint": {
+    "ground": 0.0,
+    "colour": [
+     0.26172,
+     0.22937,
+     0.17908
+    ]
+   },
+   "march": 0.0,
+   "rocky": 0.0,
+   "layer": 9,
+   "period": 16.0,
+   "level": 0.6,
+   "stain": 12,
+   "stain2": 12,
+   "mean": {
+    "ground": [
+     0.4239,
+     0.4228,
+     0.4162
+    ],
+    "colour": [
+     0.26195,
+     0.22972,
+     0.17952
+    ]
+   }
+  },
+  "sand_worn": {
+   "scale": 1.0,
+   "slope_scale": 1.0,
+   "wet": null,
+   "base": {
+    "ground": [
+     0.4711,
+     0.4698,
+     0.4624
+    ],
+    "colour": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "tint": {
+    "ground": 0.0,
+    "colour": [
+     0.28119,
+     0.26124,
+     0.20762
+    ]
+   },
+   "march": 0.0,
+   "rocky": 0.0,
+   "layer": 16,
+   "period": 16.0,
+   "level": 0.6,
+   "stain": 12,
+   "stain2": 12,
+   "mean": {
+    "ground": [
+     0.4711,
+     0.4698,
+     0.4624
+    ],
+    "colour": [
+     0.28134,
+     0.26141,
+     0.20776
+    ]
+   }
+  },
+  "gravel_worn": {
+   "scale": 1.0,
+   "slope_scale": 1.0,
+   "wet": null,
+   "base": {
+    "ground": [
+     0.4239,
+     0.4228,
+     0.4162
+    ],
+    "colour": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "tint": {
+    "ground": 0.0,
+    "colour": [
+     0.49701,
+     0.48606,
+     0.46055
+    ]
+   },
+   "march": 0.0,
+   "rocky": 0.0,
+   "layer": 10,
+   "period": 8.0,
+   "level": 0.6,
+   "stain": 12,
+   "stain2": 12,
+   "mean": {
+    "ground": [
+     0.37385,
+     0.37288,
+     0.36706
+    ],
+    "colour": [
+     0.31931,
+     0.30378,
+     0.26826
+    ]
+   }
   }
+ },
+ "worn": {
+  "grass": "grass_worn",
+  "earth": "earth_worn",
+  "sand": "sand_worn",
+  "gravel": "gravel_worn"
  },
  "kinds": {
   "0": "grass",
@@ -1178,7 +1364,10 @@
    "stain_bottom": 7,
    "stain_track": 8,
    "stain_rock": 9,
-   "stain_plates": 10
+   "stain_plates": 10,
+   "stain_worn_grass": 11,
+   "stain_worn_earth": 12,
+   "stain_feet": 13
   }
  }
 }

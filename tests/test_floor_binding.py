@@ -31,6 +31,18 @@ class FloorBinding(unittest.TestCase):
         self.assertEqual(sorted(declared - bound - DEFAULTED), [])
         self.assertEqual(sorted(bound - declared), [])
 
+    def test_the_worn_ground_is_a_fact_and_no_shader_asks_for_it(self):
+        self.assertIn("weathered", names(read(SLOTS), "FITTED"))
+        self.assertNotIn("weathered", declared_uniforms())
+        self.assertNotRegex(read(SHADERS[0]), r"\bweathered\b")
+
+    def test_the_fronts_are_read_by_their_numbers(self):
+        source = read(SHADERS[0])
+        for name in ("wall_runs", "wall_feet", "entry_centres", "entry_half_widths", "street_widths"):
+            self.assertIn("uniform vec4 %s" % name, source)
+        self.assertNotIn("house_fronts", source)
+        self.assertEqual(len(re.findall(r"textureGrad\(floor_stain, vec3\(p / STAIN_SPAN, feet_layer\)", source)), 1)
+
     def test_fitted_facts_are_not_uniforms(self):
         declared = declared_uniforms()
         self.assertEqual(sorted(names(read(SLOTS), "FITTED") & declared), [])

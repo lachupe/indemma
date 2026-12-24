@@ -23,13 +23,14 @@ const FLOOR_MATERIALS: Dictionary[int, String] = {0: "paving", 1: "planks", 2: "
 const EARTH_WEIGHTS: Vector3 = Vector3(1.0, 0.0, 0.0)
 const GRAVEL_WEIGHTS: Vector3 = Vector3(0.0, 1.0, 0.0)
 const PAVED_WEIGHTS: Vector3 = Vector3(0.0, 0.0, 1.0)
-const FITTED: Array[StringName] = [&"terrain_type", &"floor_kind", &"culture_floor", &"ground_color"]
-const PASSED: Array[StringName] = [&"map_origin", &"room_scale", &"relief_in_uv2", &"has_frontage", &"house_fronts", &"entry_centres",
-	&"entry_half_widths", &"street_widths", &"wall_grime_sides", &"cover", &"culture_floor_picture", &"culture_floor_tile",
+const FITTED: Array[StringName] = [&"terrain_type", &"floor_kind", &"culture_floor", &"ground_color", &"weathered"]
+const PASSED: Array[StringName] = [&"map_origin", &"room_scale", &"relief_in_uv2", &"has_frontage", &"wall_runs", &"wall_feet", &"entry_centres",
+	&"entry_half_widths", &"street_widths", &"wall_grime_sides", &"wall_grime", &"land_sides", &"cover", &"culture_floor_picture", &"culture_floor_tile",
 	&"culture_floor_level", &"floor_grain_on", &"gs_albedo_map", &"gs_normal_map", &"earth_sample", &"gravel_sample", &"stone_sample",
 	&"rock_sample", &"yard_sample"]
 const BOUND: Array[StringName] = [&"floor_look", &"floor_slope", &"floor_stain", &"floor_where", &"floor_shade", &"where_uv", &"shade_uv",
-	&"has_where", &"has_shade", &"where_roads", &"own_sloped", &"water_floor", &"cut_channel", &"culture_on", &"slot_tile", &"slot_more", &"slot_base", &"slot_tint", &"slot_wet"]
+	&"has_where", &"has_shade", &"where_roads", &"own_sloped", &"water_floor", &"cut_channel", &"culture_on", &"grass_floor", &"feet_layer", &"slot_tile", &"slot_more", &"slot_base", &"slot_tint", &"slot_wet"]
+const FEET_STAIN: String = "stain_feet"
 const FACTS_META: StringName = &"floor_facts"
 const DEFAULT_GROUND: Color = Color(0.32, 0.40, 0.23)
 
@@ -102,18 +103,30 @@ static func road_weights(style: int, own: Vector3, street: bool) -> Vector3:
 		return own if street else PAVED_WEIGHTS
 	return GRAVEL_WEIGHTS if style > 1 else EARTH_WEIGHTS
 
+static func worn_row(name: String, weathered: bool, data: Dictionary) -> String:
+	return TypedRead.text(TypedRead.dict(data, "worn"), name, name) if weathered else name
+
+static func is_worn(name: String, data: Dictionary) -> bool:
+	return name in TypedRead.dict(data, "worn").values()
+
+static func ground_share(part: Dictionary, colour: Vector3) -> Vector3:
+	var share: Variant = part.get("ground", 0.0)
+	if share is Array:
+		return colour * _vector(share as Array)
+	return colour * TypedRead.num_of(share)
+
 static func slot(name: String, ground: Color, weights: Vector3, hollow: float, data: Dictionary) -> Dictionary:
 	var line: Dictionary = TypedRead.dict(TypedRead.dict(data, "materials"), name)
 	var stain: float = float(TypedRead.int_of(line, "stain", -1))
 	var colour := Vector3(ground.r, ground.g, ground.b)
 	var base: Dictionary = TypedRead.dict(line, "base")
 	var tint: Dictionary = TypedRead.dict(line, "tint")
-	var base_rgb: Vector3 = colour * TypedRead.num(base, "ground") + _vector(TypedRead.arr(base, "colour"))
-	var tint_rgb: Vector3 = colour * TypedRead.num(tint, "ground") + _vector(TypedRead.arr(tint, "colour"))
+	var base_rgb: Vector3 = ground_share(base, colour) + _vector(TypedRead.arr(base, "colour"))
+	var tint_rgb: Vector3 = ground_share(tint, colour) + _vector(TypedRead.arr(tint, "colour"))
 	return {
 		"tile": Vector4(float(TypedRead.int_of(line, "layer")), TypedRead.num(line, "scale", 1.0) / TypedRead.num(line, "period", 8.0),
 			TypedRead.num(line, "march"), stain),
-		"more": Vector4(float(TypedRead.int_of(line, "stain2", int(stain))), TypedRead.num(line, "rocky"), 0.0, 0.0),
+		"more": Vector4(float(TypedRead.int_of(line, "stain2", int(stain))), TypedRead.num(line, "rocky"), 1.0 if is_worn(name, data) else 0.0, 0.0),
 		"base": Vector4(base_rgb.x, base_rgb.y, base_rgb.z, TypedRead.num(line, "level", 0.5)),
 		"tint": Vector4(tint_rgb.x, tint_rgb.y, tint_rgb.z, TypedRead.num(line, "slope_scale", 1.0)),
 		"wet": Vector4(weights.x, weights.y, weights.z, hollow),
@@ -131,7 +144,8 @@ static func slots_of(inputs: Dictionary, picture: FloorPicture) -> Array[Diction
 	var stone: bool = terrain == PAVING
 	var own: Vector3 = own_weights(terrain, kind, culture)
 	var street: bool = is_street(terrain, kind, culture)
-	var first: Dictionary = slot(own_material(terrain, kind, culture), ground, own, 1.0 if stone else 0.0, data_table)
+	var weathered: bool = TypedRead.flag(inputs, "weathered")
+	var first: Dictionary = slot(worn_row(own_material(terrain, kind, culture), weathered, data_table), ground, own, 1.0 if stone else 0.0, data_table)
 	var made: Array[Dictionary] = [first]
 	var grounds: bool = picture != null and (picture.flags & GROUNDS_FLAG) != 0
 	for index: int in range(1, SLOTS):
@@ -141,7 +155,7 @@ static func slots_of(inputs: Dictionary, picture: FloorPicture) -> Array[Diction
 			continue
 		var colour: Color = picture.colours[index] if index < picture.colours.size() else ground
 		if index < 2 or grounds:
-			made.append(slot(kind_material(told_kind, culture), colour, Vector3.ZERO, 0.0, data_table))
+			made.append(slot(worn_row(kind_material(told_kind, culture), weathered, data_table), colour, Vector3.ZERO, 0.0, data_table))
 		else:
 			made.append(slot(road_material(told_kind, terrain, kind, culture), colour, road_weights(told_kind, own, street),
 				1.0 if stone or told_kind > 2 else 0.0, data_table))
@@ -179,11 +193,14 @@ static func _uv(texture: Texture2D) -> Vector4:
 	return Vector4((across - 1.0) / across / Grid.SIZE, (down - 1.0) / down / Grid.SIZE, 0.5, 0.5)
 
 static func fitted(inputs: Dictionary, picture: FloorPicture) -> Dictionary:
+	var data_table: Dictionary = table()
 	var result: Dictionary = uniforms(slots_of(inputs, picture))
 	var terrain: int = TypedRead.int_of(inputs, "terrain_type")
 	result["own_sloped"] = terrain <= 2 or terrain in WATER_TYPES
 	result["water_floor"] = terrain in WATER_TYPES
-	result["culture_on"] = TypedRead.int_of(inputs, "terrain_type") == PAVING and TypedRead.int_of(inputs, "culture_floor") == CULTURE_PICTURE
+	result["culture_on"] = terrain == PAVING and TypedRead.int_of(inputs, "culture_floor") == CULTURE_PICTURE
+	result["grass_floor"] = terrain == 0
+	result["feet_layer"] = float(TypedRead.int_of(TypedRead.dict(TypedRead.dict(data_table, "stain"), "layers"), FEET_STAIN, -1))
 	return result
 
 static func inputs_for(params: Dictionary, picture: FloorPicture) -> Dictionary:

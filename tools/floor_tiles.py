@@ -958,6 +958,8 @@ def line(layer, stain, base=None, tint=None, scale=1.0, slope_scale=1.0, wet=Non
 
 RIVER_BED_FIT = np.array([0.8176, 0.8296, 0.7711])
 G_, S_, D_, K_ = "stain_ground", "stain_stone", "stain_dwarven", "stain_track"
+WG_, WE_ = "stain_worn_grass", "stain_worn_earth"
+WORN_STEADY = 0.98
 RAW = {
     "street_flags": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",)), march=1.0),
     "paving": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",)), march=1.0),
@@ -986,7 +988,15 @@ RAW = {
                       tint=part(0, np.array((0.45, 0.4, 0.35)) * RIVER_BED_FIT), wet=list(BED_WET)),
     "marsh": line("grass", "stain_grass", tint=part(0, (0.29, 0.32, 0.235), (), ("stain_grass",))),
     "bottom_pebbles": line("bottom_pebbles", "stain_bottom", base=part(0, (0.25, 0.245, 0.2), (), ("stain_bottom",)), tint=part(0, (0.29, 0.285, 0.26))),
+    "grass_worn": line("grass", WG_, tint=part(1.0, (0, 0, 0), (WG_,), ())),
+    "earth_worn": line("earth", WE_, base=part(0.45 * WORN_STEADY, (0, 0, 0), (WE_,), ()), tint=part(0, np.array([0.495, 0.435, 0.345]) * 0.55, (), (WE_,))),
+    "sand_worn": line("sand", WE_, base=part(0.5 * WORN_STEADY, (0, 0, 0), (WE_,), ()), tint=part(0, np.array([0.585, 0.545, 0.44]) * 0.5, (), (WE_,))),
+    "gravel_worn": line("gravel", WE_, base=part(0.45 * WORN_STEADY, (0, 0, 0), (WE_,), ()), tint=part(0, (0.517, 0.507, 0.488), (), (WE_,))),
 }
+WORN = {"grass": "grass_worn", "earth": "earth_worn", "sand": "sand_worn", "gravel": "gravel_worn"}
+PER_CHANNEL = (WG_, WE_)
+FITTED_ROWS = ("grass_worn",)
+RAW_STAINS = ("stain_feet",)
 
 KINDS = {0: "grass", 1: "forest", 2: "rock", 3: "street_flags", 4: "river_bed", 5: "marsh", 8: "earth", 9: "sand"}
 BEDS = {"terrain_types": {4: "river_bed", 5: "marsh", 6: "river_bed", 7: "bottom_pebbles"}, "floor_kinds": {8: "sand", 10: "wet_gravel"}}
@@ -1011,12 +1021,26 @@ def folded(entry):
             g = g * stain_population(n)
         for n in p["colour_stains"]:
             c = c * stain_population(n)
-        out[key] = {"ground": round(float(p["ground"] * g.mean()), 4), "colour": [round(float(a * v), 5) for a, v in zip(p["colour"], c)]}
+        if any(n in PER_CHANNEL for n in p["ground_stains"]):
+            ground = [round(float(p["ground"] * v), 4) for v in g]
+        else:
+            ground = round(float(p["ground"] * g.mean()), 4)
+        out[key] = {"ground": ground, "colour": [round(float(a * v), 5) for a, v in zip(p["colour"], c)]}
     return out
 
 
-def lines():
-    return {name: folded(entry) for name, entry in RAW.items()}
+def lines(albedo=None, normals=None):
+    rows = {name: folded(entry) for name, entry in RAW.items()}
+    if albedo is not None:
+        for name in FITTED_ROWS:
+            have = means(albedo, normals, {name: rows[name]})[name]["ground"]
+            scale = stain_population(WG_) / np.array(have)
+            for key in ("base", "tint"):
+                part = rows[name][key]
+                grounds = part["ground"] if isinstance(part["ground"], list) else [part["ground"]] * 3
+                part["ground"] = [round(float(g * s), 4) for g, s in zip(grounds, scale)]
+                part["colour"] = [round(float(c * s), 5) for c, s in zip(part["colour"], scale)]
+    return rows
 
 
 def population_mean(name, windows=3, texels=TEXELS):
@@ -1156,10 +1180,60 @@ def stain_plates(sp, x, y, pixel):
     return widen(colour * shade[..., None]), np.zeros(x.shape)
 
 
+WORN_BROAD = (0.17, 0.43)
+WORN_TUFTS = (0.31, 0.77)
+WORN_CELL = 16.0
+WORN_SHEAR = 0.25
+GRASS_REF = np.array([0.4157, 0.451, 0.3412])
+EARTH_REF = np.array([0.52, 0.48, 0.40])
+SCUFF_GRASS = np.array([0.41, 0.365, 0.285])
+SCUFF_EARTH = np.array([0.385, 0.385, 0.29])
+
+
+def worn_fields(sp, x, y):
+    broad = sp.noise.at(x / STAIN_PERIOD + WORN_BROAD[0], y / STAIN_PERIOD + WORN_BROAD[1])
+    tufts = sp.noise.at((x + WORN_SHEAR * y) / WORN_CELL + WORN_TUFTS[0], y / WORN_CELL + WORN_TUFTS[1])
+    return broad, tufts
+
+
+def stain_worn_grass(sp, x, y, pixel):
+    broad, tufts = worn_fields(sp, x, y)
+    fine = tufts[..., 3]
+    crumb = 0.88 + fine * 0.24
+    part = smoothstep(0.38, 0.56, broad[..., 1])
+    blades = mix(tufts[..., 1], tufts[..., 2] * 0.82, part)
+    straw = smoothstep(0.30, 0.66, blades * 0.42 + broad[..., 2] * 0.24 + broad[..., 3] * 0.16 + fine * 0.18)
+    scuffed = smoothstep(0.56, 0.72, mix(tufts[..., 2], tufts[..., 0], part) * 0.55 + fine * 0.45)
+    factor = lerp3((0.94, 0.965, 0.82), (1.075, 1.035, 0.90), straw)
+    factor = factor * lerp3((0.955, 0.98, 0.94), (1.035, 1.012, 1.0), smoothstep(0.22, 0.72, broad[..., 0]))
+    factor = mix(factor, SCUFF_GRASS / GRASS_REF * crumb[..., None], (scuffed * 0.3)[..., None])
+    return factor * (WORN_STEADY * (0.935 + fine * 0.13))[..., None], np.zeros(x.shape)
+
+
+def stain_worn_earth(sp, x, y, pixel):
+    broad, tufts = worn_fields(sp, x, y)
+    fine = tufts[..., 3]
+    crumb = 0.88 + fine * 0.24
+    dryness = broad[..., 0] * 0.62 + tufts[..., 0] * 0.38 + (fine - 0.5) * 0.10
+    tread = tufts[..., 0] * 0.45 + (1.0 - broad[..., 0]) * 0.25 + broad[..., 3] * 0.12 + fine * 0.18
+    dry = smoothstep(0.46, 0.72, dryness)
+    damp = 1.0 - smoothstep(0.28, 0.52, dryness)
+    worn = smoothstep(0.55, 0.70, tread)
+    factor = lerp3((1.0, 1.0, 1.0), (1.10, 1.09, 1.06), dry) * lerp3((1.0, 1.0, 1.0), (0.80, 0.785, 0.76), damp)
+    factor = mix(factor, SCUFF_EARTH / EARTH_REF * crumb[..., None], (worn * 0.5)[..., None])
+    return factor * (0.935 + fine * 0.13)[..., None], np.zeros(x.shape)
+
+
+def stain_feet(sp, x, y, pixel):
+    broad, tufts = worn_fields(sp, x, y)
+    return np.stack([tufts[..., 0], tufts[..., 3], broad[..., 0]], -1), broad[..., 1]
+
+
 STAINS = {
     "stain_street": stain_street(True), "stain_stone": stain_street(False), "stain_tile": stain_tile, "stain_dwarven": stain_dwarven,
     "stain_ground": stain_ground, "stain_ground_soft": stain_ground_soft, "stain_grass": stain_grass, "stain_bottom": stain_bottom,
     "stain_track": stain_track, "stain_rock": stain_rock, "stain_plates": stain_plates,
+    "stain_worn_grass": stain_worn_grass, "stain_worn_earth": stain_worn_earth, "stain_feet": stain_feet,
 }
 
 
@@ -1194,8 +1268,11 @@ def build_stain():
     layers = []
     for name in STAINS:
         c = stain_channels(name)
-        c = np.dstack([c[..., :3] / c[..., :3].mean((0, 1)), c[..., 3]])
-        rgba = np.dstack([np.clip(c[..., :3] / LOOK_RANGE, 0.0, 1.0), np.clip(c[..., 3], 0.0, 1.0)])
+        if name in RAW_STAINS:
+            rgba = np.clip(c, 0.0, 1.0)
+        else:
+            c = np.dstack([c[..., :3] / c[..., :3].mean((0, 1)), c[..., 3]])
+            rgba = np.dstack([np.clip(c[..., :3] / LOOK_RANGE, 0.0, 1.0), np.clip(c[..., 3], 0.0, 1.0)])
         layers.append(np.rint(rgba * 255.0).astype(np.uint8))
     rows = -(-len(layers) // COLUMNS)
     sheet = np.zeros((rows * STAIN_TEXELS, COLUMNS * STAIN_TEXELS, 4), np.uint8)
@@ -1279,6 +1356,10 @@ def level_of(height):
     return round((lo + hi) / 2, 4)
 
 
+def channel_of(ground, c):
+    return ground[c] if isinstance(ground, (list, tuple)) else ground
+
+
 def means(albedo, normals, rows):
     out = {}
     for name, entry in rows.items():
@@ -1288,7 +1369,7 @@ def means(albedo, normals, rows):
         share, colour = [], []
         for c in range(3):
             lit = look[..., c].mean()
-            share.append(entry["base"]["ground"] * bare.mean() + entry["tint"]["ground"] * lit)
+            share.append(channel_of(entry["base"]["ground"], c) * bare.mean() + channel_of(entry["tint"]["ground"], c) * lit)
             colour.append(entry["base"]["colour"][c] * bare.mean() + entry["tint"]["colour"][c] * lit)
         out[name] = {"ground": float(round(share[0], 5)) if max(share) - min(share) < 1e-4 else [float(round(v, 5)) for v in share],
                      "colour": [float(round(v, 5)) for v in colour]}
@@ -1297,7 +1378,7 @@ def means(albedo, normals, rows):
 
 def table(albedo, normals):
     names = list(MATERIALS)
-    rows = lines()
+    rows = lines(albedo, normals)
     held = means(albedo, normals, rows)
     levels = [level_of(unpack(albedo, i, TEXELS)[..., 3] / 255.0) for i in range(len(names))]
     stains = list(STAINS)
@@ -1312,6 +1393,7 @@ def table(albedo, normals):
                              "stain": stains.index(entry["stain"]) if entry["stain"] else -1,
                              "stain2": stains.index(entry["stain2"]) if entry["stain2"] else -1, "mean": held[name]}
                       for name, entry in rows.items()},
+        "worn": dict(WORN),
         "kinds": {str(k): v for k, v in KINDS.items()},
         "beds": {name: {str(k): v for k, v in rows_of.items()} for name, rows_of in BEDS.items()},
         "road_styles": {str(k): v for k, v in ROAD_STYLES.items()},
@@ -1345,17 +1427,21 @@ def committed(rel):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="compare, write nothing")
+    parser.add_argument("--reuse", action="store_true", help="take the material pictures from the pack already in assets/floors instead of drawing them again")
     parser.add_argument("--calibrate", action="store_true", help="print the gains that match each tile's mean to today's")
     args = parser.parse_args()
     if args.calibrate:
         print(json.dumps(calibrate(), indent=1))
         return 0
-    albedo, normals = build()
+    albedo, normals = (np.asarray(committed(ALBEDO)), np.asarray(committed(NORMALS))) if args.reuse else build()
     stain = build_stain()
     rows = albedo.shape[0] // TEXELS
     files = {ALBEDO: webp_bytes(albedo), NORMALS: webp_bytes(normals), ALBEDO + ".import": import_text(ALBEDO, rows).encode(),
              NORMALS + ".import": import_text(NORMALS, rows).encode(), STAIN: webp_bytes(stain),
              STAIN + ".import": import_text(STAIN, stain.shape[0] // STAIN_TEXELS).encode(), TABLE: (json.dumps(table(albedo, normals), indent=1) + "\n").encode()}
+    if args.reuse:
+        for rel in (ALBEDO, NORMALS, ALBEDO + ".import", NORMALS + ".import"):
+            del files[rel]
     stale = []
     for rel, data in files.items():
         path = os.path.join(ROOT, rel)

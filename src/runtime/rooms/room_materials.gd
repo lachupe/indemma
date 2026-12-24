@@ -138,6 +138,7 @@ static func dress_floor_walls(view: MapRoomView, closed: Vector4) -> void:
 	if not view.floor_laid or int(view.floor_inputs.get("terrain_type", 0)) != GroundKinds.TYPES["CITY"]:
 		return
 	RoomAttach.set_floor_fact(view, "wall_grime_sides", closed)
+	RoomAttach.set_floor_fact(view, "wall_grime", closed != Vector4.ZERO and not bool(view.floor_inputs.get("weathered", false)))
 
 static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 	var exits: Dictionary = catalogue.exits_of(id)

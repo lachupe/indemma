@@ -114,6 +114,7 @@ func run() -> void:
 	the_job()
 	late_pictures()
 	fitted_in_either_order()
+	worn_rows_follow_the_fact()
 	numbers_cost()
 	one_bad_picture()
 	print("floor_pictures_smoke: " + ("FAILED" if failed else "ok"))
@@ -389,6 +390,39 @@ func fitted_in_either_order() -> void:
 	var plain: ShaderMaterial = RoomAttach.ground_material(null, facts)
 	check(held_slots(plain) != held_slots(after), "the changed floor is not the plain one")
 	check_eq(after.get_shader_parameter(&"own_sloped"), false, "the street floor is not sloped")
+
+func first_slot(material: ShaderMaterial, key: StringName) -> Vector4:
+	var column: Array = material.get_shader_parameter(key) as Array
+	return column[0] as Vector4
+
+func stain_of(row: String) -> float:
+	return float(TypedRead.int_of(TypedRead.dict(TypedRead.dict(FloorSlots.table(), "materials"), row), "stain", -1))
+
+func worn_rows_follow_the_fact() -> void:
+	var facts: Dictionary = {"terrain_type": 0, "floor_kind": 0, "culture_floor": 0, "ground_color": Color(0.3, 0.4, 0.2)}
+	var plain: ShaderMaterial = RoomAttach.ground_material(null, facts)
+	check_eq(first_slot(plain, &"slot_tile").w, stain_of("grass"), "a floor that is not weathered takes the plain grass row")
+	check_eq(first_slot(plain, &"slot_more").z, 0.0, "and does not fade its wear")
+	var worn: ShaderMaterial = RoomAttach.ground_material(null, facts.merged({"weathered": true}))
+	check_eq(first_slot(worn, &"slot_tile").w, stain_of("grass_worn"), "a weathered floor takes the worn grass row")
+	check_eq(first_slot(worn, &"slot_more").z, 1.0, "and fades its wear")
+	check_eq(TypedRead.dict_of(worn.get_meta(FloorSlots.FACTS_META))["weathered"], true, "the fact is kept with the material")
+	FloorSlots.set_fact(plain, &"weathered", true)
+	check_eq(held_slots(plain), held_slots(worn), "the fact set later gives the same slots")
+	var names: Array[String] = []
+	for each: Dictionary in worn.shader.get_shader_uniform_list():
+		names.append(str(each["name"]))
+	check(not "weathered" in names, "nothing in the shader asks for it")
+	var table: Dictionary = FloorSlots.table()
+	for kind: String in TypedRead.dict(table, "worn"):
+		var row: String = TypedRead.text(TypedRead.dict(table, "worn"), kind)
+		check(TypedRead.dict(TypedRead.dict(table, "materials"), row).has("mean"), "the worn row %s has its mean" % row)
+	var earth: Dictionary = {"terrain_type": 3, "floor_kind": 2, "culture_floor": 0, "ground_color": Color(0.5, 0.43, 0.31), "weathered": true}
+	check_eq(first_slot(RoomAttach.ground_material(null, earth), &"slot_tile").w, stain_of("earth_worn"), "an earth floor is worn too")
+	var gravel: Dictionary = earth.merged({"floor_kind": 10})
+	check_eq(first_slot(RoomAttach.ground_material(null, gravel), &"slot_tile").w, stain_of("gravel_worn"), "and a gravel floor")
+	var street: Dictionary = earth.merged({"floor_kind": 0})
+	check_eq(first_slot(RoomAttach.ground_material(null, street), &"slot_tile").w, stain_of("paving"), "a street floor keeps its paving")
 
 func attach_and_free(picture: FloorPicture) -> WeakRef:
 	var material := ShaderMaterial.new()
