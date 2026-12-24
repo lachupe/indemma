@@ -74,3 +74,7 @@ fix/cave-joins-1676-1224 @ f597c1a2bd, not run yet. One cause for missing walls 
 ## Capture rooms (House kit, 2026-12-24)
 
 Capture rooms: 118667, 118668, 118675, 118683
+
+## Note 2026-12-25
+
+Split 12-25. Game part alone: fix/cave-joins-game-1676-1224 @ 8ba25af797 (f99b58ae30 + bounds guard in rock_wall, current_holes() instead of private reach). Rented run: closed_bays, hidden_house_side, architecture, side_one_drawer all ok. Pictures before/after: storage/topics/feat-633/review-43/claude-1221/cave-joins-1676/sheet-game.png. Secret pair 34459:south and 34457:north seen from inside, unfound: doorway frame and boulder leaf still show (cave-kit rooms with their own rock cover, not a built-to-shell side); 1508:north camera did not face the wall, inconclusive. Rock part held: fix/cave-joins-1676-1224 @ cf323d7555 (needs shell bake step 7k). Open remainder from the first run: (1) 118683 door partly covered by rock lip pieces; likely the sill sheet climbing the rock beside the opening, clamped in cf323d7555 but not shown; (2) 77971 strip above the wall: jamb lintel strip stands over the kit wall top, cure: end the high strip at the wall top; (3) 118664 jagged chips: relief poking through kit walls, cured for closed sides in cf323d7555, open ways keep the broken face. tests.test_cave_joins: 2 of 6 fail on the rock part (opening narrows to its crown; framed doorway keeps plain cut): fixture hole 1.2 to 1.4 wide is narrower than the lip clear width; needs a decision, not a threshold change.
