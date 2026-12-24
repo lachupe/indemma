@@ -1,7 +1,7 @@
 ---
 id: "FIX.377"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "map"
 renamed_from: []
