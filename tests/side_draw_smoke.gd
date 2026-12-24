@@ -46,6 +46,9 @@ func run() -> void:
 	check_near_lookup()
 	check_families()
 	check_fence_depth()
+	for wide: float in [0.14, 4.035, 7.9305]:
+		check_kit_mesh("kit:house_parts/bree_line/palisade-b:cut:%.3f:0.000" % wide,
+			{"path": "res://assets/house_parts/bree_line/palisade-b.glb", "width": wide, "height": 5.0, "depth": 1.0, "mirror": false, "cut": 0.0})
 	var pieces := SidePieces.new()
 	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
 	if not FileAccess.file_exists(path):
@@ -304,11 +307,34 @@ func check_kit_mesh(mesh_name: String, facts: Dictionary) -> void:
 		return
 	var box: AABB = shape.get_aabb()
 	var near: float = 0.05 if facts.has("look") else 0.02
-	check(absf(box.size.x - float(facts.get("width", 0.0))) < near and absf(box.size.y - float(facts.get("height", 0.0))) < near,
+	var stands: float = box.size.y
+	if facts.has("cut"):
+		var whole_facts: Dictionary = facts.duplicate()
+		whole_facts.erase("cut")
+		var whole: Mesh = kits.mesh_of(":".join(mesh_name.split(":").slice(0, 2)), whole_facts)
+		var low: float = float(facts["cut"])
+		var top: float = top_within(whole, float(facts.get("width", 0.0)) * 0.5)
+		check(absf(box.position.y) < near and absf(box.end.y - (top - low)) < near,
+			"%s is as tall as the model stands within its cut (%s, the model %s less %s)" % [mesh_name, box, top, low])
+		stands = whole.get_aabb().end.y - low
+	check(absf(box.size.x - float(facts.get("width", 0.0))) < near and absf(stands - float(facts.get("height", 0.0))) < near,
 		"%s is as wide and tall as the bake laid it (%s, table %s x %s)" % [mesh_name, box.size, facts.get("width"), facts.get("height")])
 	if bool(facts.get("mirror", false)):
 		var plain: Mesh = kits.mesh_of(mesh_name.trim_suffix(":m"), facts.merged({"mirror": false}, true))
 		check(plain != shape and absf(box.position.x + plain.get_aabb().end.x) < 0.01, "%s is the module turned end to end" % mesh_name)
+
+func top_within(mesh: Mesh, half: float) -> float:
+	var faces: PackedVector3Array = mesh.get_faces()
+	var top: float = -INF
+	for at: int in range(faces.size()):
+		var from: Vector3 = faces[at]
+		var to: Vector3 = faces[at + 1 if at % 3 < 2 else at - 2]
+		if absf(from.x) <= half:
+			top = maxf(top, from.y)
+		for line: float in [-half, half]:
+			if (from.x - line) * (to.x - line) < 0.0:
+				top = maxf(top, lerpf(from.y, to.y, (line - from.x) / (to.x - from.x)))
+	return top
 
 func kit_pose(record: PackedByteArray, facts: Dictionary) -> Transform3D:
 	var along: float = record.decode_u16(10) / 100.0 / float(facts["width"])
