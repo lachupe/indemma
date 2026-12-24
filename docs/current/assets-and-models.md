@@ -72,7 +72,7 @@ Project skills for working with them (`skills/models/`, linked at `.claude/skill
 
 - **In git**: `assets/cavekit` (Kenney's Modular Cave Kit, GLB only), `assets/dungeonkit` (worked stone, the same
   pieces and sizes), `assets/ui`, `assets/weather` (Kenney Particle Pack sprites), `assets/doors`,
-  `assets/elven_floors`, `assets/boot`.
+  `assets/elven_floors`, `assets/boot`, `assets/figures` (skins painted for one figure).
 - **Store packs**: `assets/items`, `assets/animations`, `assets/creatures`,
   `assets/creatures_stock`, `assets/murals`, `assets/nature`, `assets/props`, `assets/texture_variants`,
   `assets/town`, `assets/wallkits`, `assets/weapons`, and the world pack in `data/world` (`store_check.PACKS`).
@@ -162,6 +162,19 @@ fallback and every figure's stand-in while its body loads (PERF.3). World pieces
 each model file's shape and box in `data/render/model_stand_ins.json` (written by `tools/model_stand_ins.gd`). `LOOK_KEYS` (`body_tint`, `clips`, `rise`, `turn`,
 `girth`) belong to one model. Bodies that ship no clips borrow the Universal Animation Library's
 (`assets/animations`) through `RetargetedBody`, which knows Meshy's and Tripo's auto-rig bone names.
+
+An archetype's `whole_names` match the entire name only, in any case, before any word is looked at. Only the entries
+`unseen` and `unseen_beast` use them: MUME names a creature the player cannot see "Someone" (a person) or "Something" (a
+beast or a mount), and sends nothing else that tells who it is (MAPEDIT.1316). "Someone" is the Inky Shade body as a
+grey hooded figure, "Something" the Huge Wolfkin body as a grey beast, each at one height and with nothing in its hands.
+Both are solid, not see-through (the user, 2026-12-24: "the grey figure should not be transparent. It should simbolize
+unknown exact attacker, and that it might be anyone"). `UnseenLook` (`src/runtime/bodies/unseen_look.gd`) puts the
+finish's skin from `assets/figures/` on the body's own material, with a faint light of its own so it stays pale in
+shadow; it fades, tints and casts its shadow as any body does. Paint a skin again with
+`python3 tools/images/unseen_skin.py BODY.glb PICTURE OUT.png` if a body changes. A remembered "Something" or "Someone"
+is never drawn as a map mob (`RoomMobs.entries_of()`). A body given to an unseen
+or unnamed creature is chosen again when its real name comes (`RoomOccupantsBodies.note_unnamed()`); a creature already
+known keeps its body when it goes out of sight.
 
 A body for one creature is named so its words match no archetype (`<Name>_Meshy.glb`, `<Name>_Tripo.glb`), then
 bound to the mobs it was made for in `data/mobs/made_for.json` (`tools/images/tripo_install.py pin`, `tools/made_for.py

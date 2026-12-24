@@ -103,7 +103,10 @@ func entries_of(catalogue: MapCatalogue, id: String) -> Array:
 	if rooms.is_empty() or not catalogue.rooms.has(id):
 		return []
 	var found: Variant = rooms.get(OverlayKeys.stable_key(catalogue, id), [])
-	return found if found is Array else []
+	if not found is Array:
+		return []
+	return (found as Array).filter(func(entry: Variant) -> bool:
+		return not looks.is_unseen(str((entry as Dictionary).get("name", ""))))
 
 ## The room's "Mobs" node, or null where the layer names none: what the layer says stands in the room, kept on the
 ## node (`entries`) until the room first comes into view, when its mobs are stood (stand(), from step()). That is all

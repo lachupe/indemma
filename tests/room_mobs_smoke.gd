@@ -259,6 +259,8 @@ func run() -> void:
 		end_test(1)
 		return
 	check(mobs.resolver.is_valid() and mobs.yields.is_valid(), "The explorer hands it the live game's looks and the real list's word")
+	mobs.rooms = {OverlayKeys.stable_key(map, "2"): [{"name": "Something"}, {"name": "Someone"}, {"name": "a wolf"}]}
+	check(mobs.entries_of(map, "2").size() == 1, "A remembered Something or Someone is no map mob")
 	mobs.rooms = layer
 	explorer.window.reload_visuals()
 	for frame: int in range(20):
