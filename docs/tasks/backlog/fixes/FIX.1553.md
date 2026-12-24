@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-23
 
 2026-12-23: 42 closed sides in 39 rooms lend their whole line to a neighbour's side with a drawn opening (script; only 7991 checked piece by piece); 28 of those exits lead away; 7 have a wall prop in front; 17 in Rivendell. FIX.834 says the wall stays whole where its own face has no exit, ADR 0505 gives each stretch one owner. Cure proposed: the closed side lays its own wall about 0.85 into its room; steps 7s and later wake. Waits on the user's word. <storage>/bake-review-1221/checks/morning/PORTAL-BEHIND.md
+
+## Note 2026-12-24
+
+Capture rooms: 7991
