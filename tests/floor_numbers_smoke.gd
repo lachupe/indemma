@@ -31,6 +31,7 @@ func run() -> void:
 	stored_numbers_hold_plain_arrays()
 	foot_numbers_hold_what_a_footprint_draws()
 	another_answer_can_change_the_numbers()
+	two_asks_give_every_combination()
 	print("floor_numbers_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -211,3 +212,25 @@ func another_answer_can_change_the_numbers() -> void:
 	check(changed >= 1, "a flipped answer gives another digest")
 	check(not others.is_empty(), "others holds the other digests")
 	print("floor_numbers_smoke: %d asks, %d change the numbers" % [asks.size(), changed])
+
+func two_asks_give_every_combination() -> void:
+	var first: Array = [RecordingKnowledge.UNKNOWN, false, "east", "a", ""]
+	var second: Array = [RecordingKnowledge.UNKNOWN, false, "west", "a", ""]
+	var seen: Dictionary = {}
+	for flips: Array in [[], [first], [second], [first, second]]:
+		var knowledge: FlippedKnowledge = FlippedKnowledge.of_all(flips)
+		var answers: String = "%s%s" % [knowledge.way_unknown(null, "a", "east"), knowledge.way_unknown(null, "a", "west")]
+		seen[answers] = true
+		check_eq(knowledge.peek().size(), 2, "a flipped knowledge records what it was asked")
+	check_eq(seen.size(), 4, "two asks give four different sets of answers")
+	var recording := RecordingKnowledge.new()
+	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, recording)
+	var asks: Array = recording.peek()
+	var held: Dictionary = RoomEmit.floor_numbers(catalogue, overlay, SECRET_MIDDLE, ground, asks, "")
+	check(int(held["asked"]) >= asks.size(), "the most asks of the room count the ground's own")
+	if asks.size() >= 2:
+		var both: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, FlippedKnowledge.of_all([asks[0], asks[1]])), "")
+		var digests: Dictionary = {str(held["digest"]): true}
+		for other: Dictionary in held["others"]:
+			digests[str(other["digest"])] = true
+		check(both.is_empty() or digests.has(str(both["digest"])), "the answers flipped together have their row")

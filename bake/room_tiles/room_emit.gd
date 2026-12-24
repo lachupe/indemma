@@ -50,14 +50,40 @@ static func floor_numbers(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 	held["asks"] = ground_asks
 	var others: Array = []
 	var told: Dictionary = {held["digest"]: true}
-	for ask: Array in ground_asks:
-		var other: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, id, FlippedKnowledge.of(ask)), floor_name)
-		if other.is_empty() or told.has(other["digest"]):
-			continue
-		told[other["digest"]] = true
-		other["asks"] = [ask]
-		others.append(other)
+	var tried: Dictionary = {"": true}
+	var queue: Array = [[]]
+	var at: int = 0
+	var asked: int = ground_asks.size()
+	while at < queue.size():
+		var flips: Array = queue[at]
+		at += 1
+		var raised: Array = ground_asks
+		if not flips.is_empty():
+			var knowledge: FlippedKnowledge = FlippedKnowledge.of_all(flips)
+			var other: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, id, knowledge), floor_name)
+			raised = knowledge.peek()
+			if not other.is_empty() and not told.has(other["digest"]):
+				told[other["digest"]] = true
+				other["asks"] = flips
+				others.append(other)
+		asked = maxi(asked, raised.size())
+		for ask: Array in raised:
+			var keys: PackedStringArray = PackedStringArray()
+			for had: Array in flips:
+				keys.append(RecordingKnowledge.key_of(had))
+			if keys.has(RecordingKnowledge.key_of(ask)):
+				continue
+			keys.append(RecordingKnowledge.key_of(ask))
+			keys.sort()
+			var combined: String = "\n".join(keys)
+			if tried.has(combined):
+				continue
+			tried[combined] = true
+			var more: Array = flips.duplicate()
+			more.append(ask)
+			queue.append(more)
 	held["others"] = others
+	held["asked"] = asked
 	return held
 
 static func dressing_family(catalogue: MapCatalogue, overlay: MapOverlay, id: String, _knowledge: RecordingKnowledge, ground: RoomFloor,

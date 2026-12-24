@@ -9,18 +9,29 @@ var asks: Dictionary[String, Array] = {}
 
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	var answer: bool = super(map, id, direction)
-	asks["%d|%s|%s" % [UNKNOWN, id, direction]] = [UNKNOWN, answer, direction, id, ""]
+	note([UNKNOWN, answer, direction, id, ""])
 	return answer
 
 func way_shown(map: MapCatalogue, from: String, to: String, direction: String) -> bool:
 	var answer: bool = super(map, from, to, direction)
-	asks["%d|%s|%s|%s" % [SHOWN, from, to, direction]] = [SHOWN, answer, direction, from, to]
+	note([SHOWN, answer, direction, from, to])
 	return answer
 
 func sees_room(map: MapCatalogue, id: String) -> bool:
 	var answer: bool = super(map, id)
-	asks["%d|%s" % [SEES, id]] = [SEES, answer, "", id, ""]
+	note([SEES, answer, "", id, ""])
 	return answer
+
+func note(ask: Array) -> void:
+	asks[key_of(ask)] = ask
+
+static func key_of(ask: Array) -> String:
+	match int(ask[0]):
+		UNKNOWN:
+			return "%d|%s|%s" % [UNKNOWN, ask[3], ask[2]]
+		SHOWN:
+			return "%d|%s|%s|%s" % [SHOWN, ask[3], ask[4], ask[2]]
+	return "%d|%s" % [SEES, ask[3]]
 
 func peek() -> Array:
 	var keys: Array = asks.keys()
