@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "CodeKey passes under a simulated 4 ms clock"}
+topic_plan: "self"
+fast_check: "test_bake_manifest"
+deep_check: "landing gate"
 ---
 
 # FIX.1612 — test_bake_manifest CodeKey fails now and then on the rented machine: two same-size writes in one clock tick
