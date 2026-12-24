@@ -175,3 +175,7 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Re-fix 2026-12-24. Cause: the dike IS in frame_land.bin and drawn under 117068 and on east/south along the hedge, but its top has the same soil colour and smooth normals as the grass, so it reads as flat lawn; west of the bridge there is none, because rooms stand there (Note 2026-12-22, five rooms at another width, the user decides). Change: the bake gives dry dug points face BANK (frame_land.py make), the client draws those tops bare earth (frame_land.gd soil_at). Geometry and exits unchanged; the western run is still missing. Unchecked: nothing run (no tests, import, Godot, bake or screenshots; machine held), GDScript not parsed, needs a rebake of step 7s (side pieces, 99 s listed) and the steps reading frame_land.bin; outputs that change: frame_land.bin face plane of fosse towns (space:bree); heights, kinds, water, storey, side_pieces.bin, side_ways must stay equal. Screenshot must show a dark earth ditch under the bridge running on east/south along the hedge, both approaches intact.
+
+## Note 2026-12-24
+
+The user to the verification session, 2026-12-24, on the question of running the dike west of 117067: "this one is also for house kit session and likely done". House kit decides; check whether it is already done. Unrun work: mapedit/refix-b-1224 @ b3af351791 draws the existing dike as bare earth; nothing west of the bridge.
