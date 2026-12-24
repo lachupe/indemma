@@ -36,6 +36,8 @@ const FAMILY_COLOURS: Dictionary[String, Color] = {
 	"ice": Color(0.72, 0.80, 0.85), "bank": Color(0.36, 0.30, 0.20), "chalk": Color(0.80, 0.78, 0.72),
 }
 const FAMILY_DEFAULT: String = "clay"
+const FACE_REACH_CELLS: int = 2
+const CUT_DEPTH: float = 0.001
 const DRY_RETAINING: int = -1
 const SLIVER: float = 0.01
 ## Points a ground quad spans at most along a row (half a cell), so that the land's colour changes over it (soil_at()) unstreaked.
@@ -89,6 +91,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	sockets.resize(count)
 	var heights := drawn_heights(land, frame, origin, shown, floors, kinds, sockets)
 	var faces: PackedByteArray = body.slice(at + 3 * count, at + 4 * count)
+	if not floors.is_empty():
+		faces = cut_faces(faces, heights, drawn_heights(land, frame, origin, shown), kinds, wide, deep, FACE_REACH_CELLS * per)
 	var waters: PackedByteArray = body.slice(at + 4 * count, at + 5 * count)
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -617,6 +621,43 @@ static func water_kind(e: Dictionary, id: int) -> String:
 		if int((found as Dictionary).get("id", -1)) == id:
 			return str((found as Dictionary).get("kind", "river"))
 	return "river"
+
+static func cut_faces(faces: PackedByteArray, heights: PackedFloat32Array, baked: PackedFloat32Array, kinds: PackedByteArray, wide: int, deep: int,
+		reach: int) -> PackedByteArray:
+	var out := faces.duplicate()
+	for j: int in range(deep):
+		for i: int in range(wide):
+			var k: int = j * wide + i
+			if faces[k] == 0 and kinds[k] != ROCK and falls_into_cut(heights, baked, i, j, wide, deep):
+				out[k] = nearest_face(faces, i, j, wide, deep, reach)
+	return out
+
+static func falls_into_cut(heights: PackedFloat32Array, baked: PackedFloat32Array, i: int, j: int, wide: int, deep: int) -> bool:
+	for side: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var x: int = i + side.x
+		var y: int = j + side.y
+		if x < 0 or y < 0 or x >= wide or y >= deep:
+			continue
+		var n: int = y * wide + x
+		if heights[n] < heights[j * wide + i] and heights[n] < baked[n] - CUT_DEPTH:
+			return true
+	return false
+
+static func nearest_face(faces: PackedByteArray, i: int, j: int, wide: int, deep: int, reach: int) -> int:
+	for ring: int in range(1, reach + 1):
+		var seen: Dictionary[int, int] = {}
+		for y: int in range(maxi(j - ring, 0), mini(j + ring, deep - 1) + 1):
+			for x: int in range(maxi(i - ring, 0), mini(i + ring, wide - 1) + 1):
+				var face: int = faces[y * wide + x]
+				if face != 0 and maxi(absi(x - i), absi(y - j)) == ring:
+					seen[face] = seen.get(face, 0) + 1
+		var best: int = 0
+		for face: int in seen:
+			if best == 0 or seen[face] > seen[best] or (seen[face] == seen[best] and face < best):
+				best = face
+		if best != 0:
+			return best
+	return 0
 
 static func face_colour(face: int, families: Array, seed_index: int) -> Color:
 	var family: String = str(families[face - 1]) if face >= 1 and face <= families.size() else FAMILY_DEFAULT
