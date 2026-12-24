@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 requests: ["bd7daf15984b6efde911a4b98b24f72e"]
 verification: {"visual": "From 146 looking south no stone arch stands before the city and the miniature faces 146"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Tests not named, not decided"
 deep_check: "Pictures from 146 south and 1122 west"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "main"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:40Z"}
 ---
 
 # FIX.1536 — Forlond north gate: the archway and the small city icon behind it are broken (146)
