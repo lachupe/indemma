@@ -1599,9 +1599,11 @@ func wants_build(id: String) -> bool:
 	if resting_pool.resting.has(id):
 		return false
 	if _side_stale.has(id) and not still_wants_side(id):
+		var alone: bool = _side_stale[id]
 		_side_stale.erase(id)
-		_stale.erase(id)
-		return false
+		if alone:
+			_stale.erase(id)
+			return false
 	return true
 
 func rest_made(view: MapRoomView) -> void:
@@ -2002,14 +2004,14 @@ var rebuilt_for_sides_rooms: Dictionary[String, int] = {}
 var _side_stale: Dictionary[String, bool] = {}
 
 func mark_stale(id: String) -> void:
-	_side_stale.erase(id)
+	if _side_stale.has(id):
+		_side_stale[id] = false
 	_stale[id] = true
 
 func side_stale(id: String) -> void:
 	if _side_stale.has(id):
 		return
-	if not _stale.has(id):
-		_side_stale[id] = true
+	_side_stale[id] = not _stale.has(id)
 	_stale[id] = true
 	if not id in pending:
 		pending.append(id)
