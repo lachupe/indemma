@@ -7,7 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {"scenario": "a room stale for its side and for a second reason is still built again after the side is no longer wanted"}
+topic_plan: "self"
 fast_check: "room_ladder_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1597 — A room rebuild owed for another reason is lost when its changed side is no longer wanted
