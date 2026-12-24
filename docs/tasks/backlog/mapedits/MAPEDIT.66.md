@@ -83,3 +83,7 @@ It waits for a model. 102823. Owner FEAT.178. No row is written, because the tic
 ## Aligned with House kit 2026-12-24
 
 House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
+
+## Last in House kit's list, 24 December 2026
+
+The user: "I recalled another "city" - angband? the witch king city. It only appears "in a dream" in the game, when you do galadriels quest. But there is a whole zone. Add it to the veeeeery end of your list". The place is Carn Dum in Angmar (103008 names it; 102781 and 103006 only mention Angband). It is 98 connected rooms: about 15 of dark forest, the Iron Gates 102795, the Black Square 102796, the Dark Roads, the Gates to the Citadel 102823, the citadel with the Fountain Court 103000 and the Black Throne 103022. Order: after every other city, fort and village. The lids over its passages are FIX.1463, the bone fountain is in FEAT.246.
