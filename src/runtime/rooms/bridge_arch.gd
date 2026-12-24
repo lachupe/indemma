@@ -43,6 +43,7 @@ static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 			if not arms.is_empty():
 				road["arms"] = arms
 				road["to_deck"] = frame.affine_inverse()
+				road["span"] = ObjectBridges.DECK_LENGTH
 			view.set_meta(DrawnGround.DECK_ARCH, road)
 			for other: MapRoomView in siblings(view, MapLayout.river_under(layout, view.id)):
 				link(view, other)
@@ -134,21 +135,21 @@ static func bend_arms(model: Node3D, profile: PackedFloat32Array) -> void:
 				bend_arm(model, built, arm, profile)
 
 static func bend_arm(model: Node3D, built: RoomObjectView, arm: Rect2, profile: PackedFloat32Array) -> void:
-	var lift: Callable = arm_lift.bind(arm, profile)
-	var steep: Callable = func(x: float, z: float) -> Vector2:
-		return Vector2(arm_lift(x + STEP, z, arm, profile) - arm_lift(x - STEP, z, arm, profile),
-			arm_lift(x, z + STEP, arm, profile) - arm_lift(x, z - STEP, arm, profile)) / (2.0 * STEP)
+	var lift: Callable = func(x: float, z: float) -> float:
+		return DrawnGround.arm_lift(profile, arm, Vector2(x, z), ObjectBridges.DECK_LENGTH)
 	for found: Node in built.find_children("*", "MeshInstance3D", true, false):
 		var piece := found as MeshInstance3D
 		if piece.mesh == null:
 			continue
 		var frame: Transform3D = within(piece, model)
-		var bent: ArrayMesh = bent_mesh(cut(piece.mesh, frame, true), frame, lift, steep)
+		var bent: ArrayMesh = bent_mesh(cut(piece.mesh, frame, true), frame, lift, steep_of(lift))
 		if bent != null:
 			piece.mesh = bent
 
-static func arm_lift(x: float, z: float, arm: Rect2, profile: PackedFloat32Array) -> float:
-	return DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5) * DrawnGround.arm_share(arm, z)
+static func steep_of(lift: Callable) -> Callable:
+	return func(x: float, z: float) -> Vector2:
+		return Vector2(TypedRead.num_of(lift.call(x + STEP, z)) - TypedRead.num_of(lift.call(x - STEP, z)),
+			TypedRead.num_of(lift.call(x, z + STEP)) - TypedRead.num_of(lift.call(x, z - STEP))) / (2.0 * STEP)
 
 static func cut(mesh: Mesh, frame: Transform3D, both_ways: bool = false) -> Mesh:
 	var along := Vector3(absf(frame.basis.x.x), absf(frame.basis.y.x), absf(frame.basis.z.x))

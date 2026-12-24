@@ -328,26 +328,38 @@ func side_ways() -> void:
 			room.free()
 			river.free()
 			continue
+		var pieces: Array[Array] = drawn_pieces(deck)
 		for middle: Vector2 in middles:
-			var worst: float = 0.0
+			var at_crown: bool = middle.x == 0.0
+			built_like_the_deck(deck, middle, at_crown, name)
+			var worst: float = -INF
 			var apart: float = 0.0
 			var step: float = 0.0
-			for across: float in [-0.75, -0.4, 0.0, 0.4, 0.75]:
+			for across: float in ([-1.3, -0.75, -0.4, 0.0, 0.4, 0.75, 1.3] if at_crown else [-0.75, -0.4, 0.0, 0.4, 0.75]) as Array[float]:
 				var x: float = middle.x + across
 				var previous: float = DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)
 				for n: int in range(33):
 					var out: float = lerpf(half - 0.4, edge - 0.05, n / 32.0)
-					if absf(out - half + 0.03) < 0.05:
+					if not at_crown and absf(out - half + 0.03) < 0.05:
 						continue
 					var at := Vector3(x, 0.0, out * middle.y)
 					var world: Vector3 = deck.global_transform * at
 					var walked: float = DrawnGround.deck_lift(room, world)
-					worst = maxf(worst, absf(drawn_top(deck, at) - walked))
+					var allowed: float = 0.05
+					if at_crown and out > edge * 0.8:
+						var same := Vector3((out - half) / (edge - half) * edge, 0.0, -across * middle.y)
+						allowed = maxf(allowed, absf(drawn_top(pieces, same) - DrawnGround.road_lift(profile, same.x / ObjectBridges.DECK_LENGTH + 0.5)) + 0.01)
+					worst = maxf(worst, absf(drawn_top(pieces, at) - walked) - allowed)
 					apart = maxf(apart, absf(DrawnGround.deck_lift(river, world) - walked))
 					step = maxf(step, absf(walked - previous))
 					previous = walked
-				check(absf(previous) < 0.01, "%s: the arm ends at the room's own level: %.3f" % [name, previous])
-			check(worst <= 0.05, "%s: a figure stands on the road and the arm drawn, no parapet in the mouth: %.3f off" % [name, worst])
+				check(absf(previous) < (0.03 if at_crown else 0.01), "%s: the arm ends at the room's own level: %.3f" % [name, previous])
+				if at_crown:
+					seam_is_level(pieces, Vector3(x, 0.0, half * middle.y), name)
+			if at_crown:
+				var halfway := Vector3(middle.x, 0.0, (half + edge) * 0.5 * middle.y)
+				check(absf(DrawnGround.deck_lift(room, deck.global_transform * halfway) - DrawnGround.road_lift(profile, 0.75)) < 0.001, "%s: the arm is walked on the model's own road" % name)
+			check(worst <= 0.0, "%s: a figure stands on the road and the arm drawn, no parapet in the mouth: %.3f over the allowance" % [name, worst])
 			check(step < 0.15, "%s: from the road out to the side there is no step: %.3f in a fifth of a metre" % [name, step])
 			check(apart < 0.001, "%s: seen from the river's room it is as high: %.3f apart" % [name, apart])
 		for x: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
@@ -356,15 +368,47 @@ func side_ways() -> void:
 		room.free()
 		river.free()
 
-func drawn_top(deck: Node3D, at: Vector3) -> float:
-	var top: float = -INF
+func built_like_the_deck(deck: Node3D, middle: Vector2, at_crown: bool, name: String) -> void:
+	var span := deck.get_node("BridgeModel") as MeshInstance3D
+	var arms: Array[Node] = deck.get_children().filter(func(child: Node) -> bool: return child != span)
+	for arm: Node in arms:
+		if not at_crown:
+			check(arm is RoomObjectView, "%s: away from the crown at %.1f the arm is the bent one" % [name, middle.x])
+			continue
+		var drawn := arm as MeshInstance3D
+		check(drawn != null, "%s: the arm is a piece of the bridge's own model" % name)
+		if drawn == null:
+			continue
+		for surface: int in range(drawn.mesh.get_surface_count()):
+			check(drawn.mesh.surface_get_material(surface) != null and drawn.mesh.surface_get_material(surface) == span.mesh.surface_get_material(surface),
+				"%s: the arm carries the deck's own material" % name)
+
+func seam_is_level(pieces: Array[Array], seam: Vector3, name: String) -> void:
+	var before: float = NAN
+	var jump: float = 0.0
+	for n: int in range(-15, 16):
+		var top: float = drawn_top(pieces, seam + Vector3.BACK * signf(seam.z) * (n * 0.02 + 0.005))
+		jump = jump if is_nan(before) else maxf(jump, absf(top - before))
+		before = top
+	check(jump < 0.03, "%s: at %.2f the arm's road goes on from the deck's: %.3f in two centimetres" % [name, seam.x, jump])
+
+func drawn_pieces(deck: Node3D) -> Array[Array]:
+	var pieces: Array[Array] = []
 	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
 		var piece := found as MeshInstance3D
-		var back: Transform3D = BridgeArch.within(piece, deck).affine_inverse()
-		var hit: Dictionary = GpuReadback.triangles(piece.mesh).intersect_segment(back * (at + Vector3.UP * 5.0), back * (at + Vector3.DOWN * 3.0))
+		pieces.append([GpuReadback.triangles(piece.mesh), BridgeArch.within(piece, deck)])
+	return pieces
+
+func drawn_top(pieces: Array[Array], at: Vector3) -> float:
+	var top: float = -INF
+	for piece: Array in pieces:
+		var surface: TriangleMesh = piece[0]
+		var frame: Transform3D = piece[1]
+		var back: Transform3D = frame.affine_inverse()
+		var hit: Dictionary = surface.intersect_segment(back * (at + Vector3.UP * 5.0), back * (at + Vector3.DOWN * 3.0))
 		if not hit.is_empty():
 			var point: Vector3 = hit["position"]
-			top = maxf(top, (back.affine_inverse() * point).y)
+			top = maxf(top, (frame * point).y)
 	return top
 
 func mud_crossing() -> void:

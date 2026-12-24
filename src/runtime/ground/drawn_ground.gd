@@ -88,9 +88,29 @@ static func road_lift(profile: PackedFloat32Array, t: float) -> float:
 	return lerpf(profile[lower], profile[lower + 1], index - lower)
 
 static func arm_share(arm: Rect2, z: float) -> float:
-	var out: float = z * signf(arm.get_center().y)
-	var near: float = minf(absf(arm.position.y), absf(arm.end.y))
-	return deck_profile(0.5 + 0.5 * clampf((out - near) / arm.size.y, 0.0, 1.0))
+	return deck_profile(0.5 + 0.5 * clampf(arm_out(arm, z), 0.0, 1.0))
+
+const CROWN_WITHIN: float = 0.05
+
+static func arm_at_crown(profile: PackedFloat32Array, arm: Rect2, span: float) -> bool:
+	var crown: float = -INF
+	for level: float in profile:
+		crown = maxf(crown, level)
+	return crown - road_lift(profile, arm.get_center().x / span + 0.5) <= CROWN_WITHIN
+
+static func arm_out(arm: Rect2, z: float) -> float:
+	return (z * signf(arm.get_center().y) - minf(absf(arm.position.y), absf(arm.end.y))) / arm.size.y
+
+static func half_lift(profile: PackedFloat32Array, arm: Rect2, z: float) -> float:
+	return road_lift(profile, 0.5 + 0.5 * clampf(arm_out(arm, z), 0.0, 1.0))
+
+static func arm_lift(profile: PackedFloat32Array, arm: Rect2, at: Vector2, span: float) -> float:
+	var road: float = road_lift(profile, at.x / span + 0.5)
+	if arm_out(arm, at.y) <= 0.0:
+		return road
+	if not arm_at_crown(profile, arm, span):
+		return road * arm_share(arm, at.y)
+	return half_lift(profile, arm, at.y) + (road - road_lift(profile, 0.5)) * arm_share(arm, at.y)
 
 static func deck_lift(view: Node3D, point: Vector3) -> float:
 	if view == null or not view.has_meta(DECK_ARCH):
@@ -106,14 +126,14 @@ static func deck_lift(view: Node3D, point: Vector3) -> float:
 	var t := from.dot(along) / length + 0.5
 	if record.has("profile"):
 		var profile: PackedFloat32Array = record["profile"]
-		var share: float = 1.0
+		var lift: float = road_lift(profile, t)
 		if record.has("arms"):
 			var to_deck: Transform3D = record["to_deck"]
 			var on_deck: Vector3 = to_deck * local
 			for arm: Rect2 in record["arms"]:
-				if on_deck.x >= arm.position.x and on_deck.x <= arm.end.x:
-					share = minf(share, arm_share(arm, on_deck.z))
-		return road_lift(profile, t) * share
+				if on_deck.x >= arm.position.x and on_deck.x <= arm.end.x and arm_out(arm, on_deck.z) > 0.0:
+					lift = arm_lift(profile, arm, Vector2(on_deck.x, on_deck.z), TypedRead.num(record, "span"))
+		return lift
 	return TypedRead.num(record, "rise") * deck_profile(t)
 
 static func catalogue_of(room: Node) -> MapCatalogue:
