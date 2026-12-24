@@ -163,6 +163,7 @@ account_pager_smoke fast
 account_select_smoke fast
 account_profiles_smoke fast
 free_travel_smoke fast
+reconnect_header_smoke fast
 login_dialog_smoke fast
 start_screen_smoke fast
 offline_start_smoke fast
