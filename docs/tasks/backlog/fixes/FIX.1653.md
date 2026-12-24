@@ -72,3 +72,7 @@ Capture rooms: 104736
 - check: dressing_roofed_keep_out_smoke
 - source: storage/topics/bugfixing-1223/review-1653.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Finished for the next bake, in fix/bugfixing-bake-b-1224. Census: 313 trees dropped (157 full kit, 156 light), hut 104736 from 11 crowns to 0, 8 crowns left at 692 under 707 that end below the house, no worded tree room empties, +2.9% time. The house counts as one storey: a tree rooted above that span would be missed, none is known. After the bake look at 104736 north and 106412.
