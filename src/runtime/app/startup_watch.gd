@@ -226,6 +226,8 @@ func finish_load(result: Dictionary) -> void:
 	ports.map.window().horizon.level_made.connect(distant_level_made)
 	var first: String = navigator.resolve_reference(ports.start.initial_reference())
 	var live: String = map_match.resolve_room(ports.map.catalogue(), ports.session.last_position()) if not ports.session.last_position().is_empty() else ""
+	if live.is_empty() and not ports.session.last_position().is_empty():
+		map_match.note_unplaced(ports.map.catalogue(), ports.session.last_position())
 	if not first.is_empty() and not ports.map.catalogue().mapped(first): first = ""
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
