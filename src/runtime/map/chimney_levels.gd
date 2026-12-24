@@ -22,6 +22,8 @@ const LEVELS: Array[Dictionary] = [
 	{"name": "Durin's Way", "room": "11013865", "middle": Vector2(0.5, -1.3)},
 	# Mahal's Way (37452, 37453): beside the bridge's east end, "possible to proceed past the central tower".
 	{"name": "Mahal's Way", "room": "4251580", "middle": Vector2(0.5, 0.8)},
+	{"name": "the broken stair", "room": "5576825", "middle": Vector2(3.0, -2.0),
+		"more": [Vector2i(0, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(1, -1), Vector2i(-1, -1)]},
 	# The planks (37520, 37521): where the planks from each edge meet the column.
 	{"name": "the planks", "room": "6868746", "middle": Vector2(0.5, 0.0)},
 	# Remnant of Central Stair (37813): the stair round the column, between the planks and the arch.
@@ -74,6 +76,7 @@ static func levels(catalogue: MapCatalogue) -> Array[Dictionary]:
 			middle = axis
 		found.append({"name": entry["name"], "storey": cell.z, "frame": layout.frame_of(id), "room": id,
 			"middle": middle, "tower": tower,
+			"more": (TypedRead.arr(entry, "more")).map(func(by: Vector2i) -> Vector2i: return Vector2i(cell.x, cell.y) + by),
 			"floor": layout.ground.stand_height(id)})
 	return found
 
@@ -104,6 +107,9 @@ static func pocket(catalogue: MapCatalogue, found: Dictionary) -> Array[Vector2i
 			if not layout.rooms_at(frame, cell).is_empty() or claims.has(cell):
 				continue
 			cells.append(Vector2i(x, y))
+	for extra: Vector2i in found.get("more", []):
+		if not extra in cells:
+			cells.append(extra)
 	return cells
 
 static func outline_cells(catalogue: MapCatalogue, found: Dictionary) -> Array[Vector2i]:
