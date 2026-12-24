@@ -9196,14 +9196,17 @@
 			"tree": true
 		},
 		"m1121l_tree_mallorn": {
-			"path": "res://assets/props/meshy-models-1121-light/Light_Tree_Mallorn.glb",
-			"width": 16.4133,
-			"depth": 7.9181,
-			"height": 24,
+			"path": "res://assets/house_parts/lorien/mallorn-tree-lod1.glb",
+			"lod": [
+				"res://assets/house_parts/lorien/mallorn-tree-lod2.glb"
+			],
+			"width": 19.8247,
+			"depth": 15.3726,
+			"height": 30,
 			"centre": true,
 			"kit": "models-1121-light",
 			"item": 8,
-			"what": "light mallorn",
+			"what": "light mallorn: the middle form of the mallorn of Lothlorien",
 			"tree": true
 		},
 		"m1121l_tree_pine": {
