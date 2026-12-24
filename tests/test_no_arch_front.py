@@ -8,8 +8,7 @@ import os
 import unittest
 from unittest import mock
 
-from bake.edges import portals
-from bake.edges import step
+from bake.edges import portals, step
 from bake.planes import building_fronts as bf
 from bake.planes import entrance_fronts as ef
 from bake.room_rules import model_pool
