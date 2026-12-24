@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"scenario": "the baked world is the same without the editor's shared functions"}
 topic_plan: "self"
 fast_check: "overlay_layers_smoke"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1666-editor-leftovers-1224"
+worktree: "mume3d-bf-1666"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1666", "branch": "fix/1666-editor-leftovers-1224", "started": "2026-12-24T18:49:03Z"}
 ---
 
 # FIX.1666 — Shared map code that only the retired prop editor called is still there
