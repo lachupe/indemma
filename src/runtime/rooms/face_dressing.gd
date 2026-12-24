@@ -163,7 +163,7 @@ static func dress(view: MapRoomView, surface: Node3D, side: int, plane: Vector3)
 			continue
 		RoomBorders.scratch(node)
 		var s: float = NatureKit.scale_for(name, float(piece["tall"]))
-		var reach: float = NatureKit.radius_of(name) * s
+		var reach: float = NatureMeshes.drawn_radius_of(name) * s
 		node.scale = Vector3.ONE * s
 		node.rotation = Vector3(0.0, float(piece["turn"]), 0.0)
 		var depth: float = piece["depth"]

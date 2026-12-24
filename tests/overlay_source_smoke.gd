@@ -10,7 +10,7 @@ const ALLOWED: Dictionary[String, int] = {
 	"res://tests/map_source.gd": 1,
 	"res://tests/test_support.gd": 1,
 	"res://tests/overlay_source_smoke.gd": 4,
-	"res://tests/demo_studio_smoke.gd": 3,
+	"res://tests/demo_studio_smoke.gd": 2,
 	"res://tools/terrain_faults_probe.gd": 1,
 }
 

@@ -5,10 +5,19 @@ extends RefCounted
 # they are given by the player. Moved out of room_occupants.gd as a group; the state stays on the RoomOccupants it is
 # handed.
 
-## Asks who of the room is the player's own (`party`) and marks their figures (mark_party()). Says whether who
-## they are changed.
+static func own_people(occ: RoomOccupants) -> Array[int]:
+	var said: Dictionary = party_said(occ)
+	var found: Array[int] = []
+	for kind: String in ["players", "followers"]:
+		for id: Variant in said.get(kind, []):
+			found.append(int(id))
+	return found
+
+static func party_said(occ: RoomOccupants) -> Dictionary:
+	return occ.party.call() if occ.party.is_valid() else {}
+
 static func take_party(occ: RoomOccupants) -> bool:
-	var said: Dictionary = occ.party.call() if occ.party.is_valid() else {}
+	var said: Dictionary = party_said(occ)
 	var players: Dictionary[int, bool] = {}
 	var followers: Dictionary[int, bool] = {}
 	for id: Variant in said.get("followers", []):
@@ -24,11 +33,10 @@ static func take_party(occ: RoomOccupants) -> bool:
 	mark_party(occ)
 	return changed
 
-## The group, the followers or the follower picked changed (SessionController.on_group_changed()): the figures are
-## marked afresh, and where who is the player's own changed the room is laid out again, the ones concerned walking.
 static func party_changed(occ: RoomOccupants) -> void:
-	if occ.chars == null or occ._batching:
+	if occ.chars == null:
 		return
+	RoomOccupantsDrawn.settle(occ)
 	if take_party(occ):
 		occ.relayout(true)
 
@@ -83,9 +91,8 @@ static func party_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 		if not occ._party_at.has(id):
 			continue
 		var at: Vector3 = occ._party_at[id]
-		var room: float = RoomOccupantsFight.room_for(occ, id)
-		# One away at its fight keeps the place whatever stands there meanwhile: it is asked again when it comes back.
-		if occ._fight_at.has(id) or RoomOccupants.room_free(at, taken, room):
+		var room: float = occ.fight_rooms[id]
+		if occ._fight_at.has(id) or (RoomOccupants.room_free(at, taken, room) and RoomOccupantsFloor.clear_floor(occ, at)):
 			taken.append(Vector3(at.x, at.z, room))
 		else:
 			occ._party_at.erase(id)
@@ -93,7 +100,7 @@ static func party_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 	for id: int in laid:
 		if not roles.has(id) or occ._party_at.has(id):
 			continue
-		var room: float = RoomOccupantsFight.room_for(occ, id)
+		var room: float = occ.fight_rooms[id]
 		var at: Vector3 = party_place(occ, roles[id], taken, room)
 		if is_nan(at.x):
 			continue
@@ -112,7 +119,7 @@ static func party_shadow(occ: RoomOccupants, taken: Array[Vector3]) -> void:
 			continue
 		var towards := Vector3(occ._party_at[id].x - occ.viewer.x, 0.0, occ._party_at[id].z - occ.viewer.z)
 		for step: int in range(1, RoomOccupants.PARTY_SHADOW_STEPS + 1):
-			var behind: Vector3 = occ._party_at[id] + towards.normalized() * RoomOccupants.PARTY_PITCH * float(step) * occ.room_scale
+			var behind: Vector3 = occ._party_at[id] + towards.normalized() * RoomOccupants.PARTY_PITCH * float(step) * occ.unit()
 			taken.append(Vector3(behind.x, behind.z, occ.person_room()))
 
 ## The way the party stands along: where the eyes look, or on the map the way the player faces.
@@ -131,7 +138,7 @@ static func followers_side(occ: RoomOccupants) -> float:
 ## The places `role` tries, in order: round a hand's group spot for the group's players; else its side's, on the
 ## map or from the eyes.
 static func party_candidates(occ: RoomOccupants, role: RoomOccupants.Party) -> Array[Vector3]:
-	var s: float = occ.room_scale
+	var s: float = occ.unit()
 	var found: Array[Vector3] = []
 	if role == RoomOccupants.Party.PLAYER and occ.group_anchored:
 		found.append(occ.group_anchor)
@@ -171,9 +178,9 @@ static func party_place(occ: RoomOccupants, role: RoomOccupants.Party, taken: Ar
 ## ways in and of the keepers' spots, off everyone placed, not on the player; and with `in_view` where the view
 ## sees it without its hiding anything (party_seen()) -- a hand's group spot is not asked that.
 static func party_fits(occ: RoomOccupants, at: Vector3, taken: Array[Vector3], room: float, in_view: bool) -> bool:
-	if occ.inside(at).distance_to(at) > 0.01 or not RoomOccupantsFloor.clear_floor(occ, at) or not RoomOccupants.room_free(at, taken, room):
+	if not RoomOccupants.room_free(at, taken, room) or not RoomOccupantsFloor.clear_floor(occ, at):
 		return false
-	if RoomOccupants.flat_distance(at, occ.viewer) < RoomOccupants.PARTY_NEAREST * occ.room_scale:
+	if RoomOccupants.flat_distance(at, occ.viewer) < RoomOccupants.PARTY_NEAREST * occ.unit():
 		return false
 	return party_seen(occ, at) if in_view else true
 
@@ -181,7 +188,7 @@ static func party_fits(occ: RoomOccupants, at: Vector3, taken: Array[Vector3], r
 ## the crowd is (seen()) but for its nearness, and off the middle of it (PARTY_CENTRE_CONE); on the map, not
 ## behind the player, inside the camera's picture and out of its shadow.
 static func party_seen(occ: RoomOccupants, point: Vector3) -> bool:
-	var s: float = occ.room_scale
+	var s: float = occ.unit()
 	var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
 	var distance: float = towards.length()
 	if occ.eyes:

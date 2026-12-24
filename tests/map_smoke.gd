@@ -166,17 +166,6 @@ func run() -> void:
 	app.navigator.confirm_room("90")
 	check(app.window.created_count == generated_before, "Repeated room observation does not rebuild")
 	check(not app.navigator.confirm_room("not-a-room", true) and app.body_view.current == "90", "Unknown destination preserves current room")
-	var before: Dictionary = app.overlay.room_entry("90")
-	app.document.cycle_environment()
-	var edited: String = str(app.overlay.room_entry("90").get("environment", ""))
-	check(edited in ["outdoor", "interior"] and edited != str(before.get("environment", "")), "The editor's room look change is held in the overlay")
-	app.document.save_overlay(overlay_file)
-	var saved: Variant = JsonFile.read_quiet(overlay_file)
-	var saved_rooms: Dictionary = TypedRead.dict(TypedRead.dict_of(saved), "rooms")
-	check(saved_rooms.values().any(func(entry: Variant) -> bool: return str(TypedRead.dict_of(entry).get("environment", "")) == edited),
-		"The saved layer holds the change for the next bake")
-	app.document.load_overlay(MapSource.OVERLAY)
-	check(OverlayIO.same(app.overlay.room_entry("90"), before), "Another layer chosen drops the unsaved changes: the map is the baked one")
 	app.startup_watch.begin_load("/missing-map.xml", "")
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return

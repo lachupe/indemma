@@ -238,7 +238,11 @@ func close(window: Control) -> void:
 		return
 	window.visible = false
 	opened.erase(window)
-	if state.busy() and (window.get("mine") as Dictionary).has(state.current):
+	var mine: Dictionary = window.get("mine")
+	for id: String in state.owed.duplicate():
+		if mine.has(id):
+			state.cancel(id)
+	if state.busy() and mine.has(state.current):
 		state.cancel(state.current)
 	if window == shop and ctx != null and ctx.session.quiet != null:
 		ctx.session.quiet.cancel_pending(shop)
