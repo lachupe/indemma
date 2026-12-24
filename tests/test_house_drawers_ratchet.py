@@ -63,6 +63,20 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertTrue(house_drawers.lidded(dict(house, capped=[False, True]), {"1"}))
         self.assertFalse(house_drawers.lidded(dict(house, capped=[True, True]), {"1", "2"}))
 
+    def test_a_house_in_small_is_the_kits_only_under_roofs_planned_where_it_stands(self):
+        record = {"display": "miniature", "claimed": ["1", "2"], "drawn": {"frame": "town"}}
+        house = {"rooms": ["1", "2"], "cells": [1, 2], "capped": [True, False], "roof": {"house": {}}}
+
+        def taken(lids, cluster=house):
+            return house_drawers.roofed_by_kit(type("World", (), {"clusters": {"1": cluster}, "lids": lids})(), record)
+
+        self.assertTrue(taken({"2": {"frame": "town"}}))
+        self.assertFalse(taken({"2": {"frame": "elsewhere"}}))
+        self.assertFalse(taken({"1": {"frame": "town"}}))
+        self.assertFalse(taken({}))
+        self.assertFalse(taken({"2": {"frame": "town"}}, dict(house, rooms=["2", "3"], capped=[False, True])))
+        self.assertFalse(taken({"2": {"frame": "town"}}, dict(house, capped=[True, True])))
+
     def test_a_covered_cluster_draws_only_by_its_model(self):
         plain = {"cells": [1, 2], "capped": [True, True], "roof": {"house": {}}}
         self.assertFalse(house_drawers.drawn(plain))

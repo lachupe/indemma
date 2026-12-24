@@ -121,7 +121,7 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				ends += 1
 				if drawn.distance_to(points[k]) > PLACE_TOLERANCE:
 					moved.append("%s %s %.2f" % [job[2], builder, drawn.distance_to(points[k])])
-				var dy: float = drawn.y - ground.at(drawn.x, drawn.z)
+				var dy: float = drawn.y - due_height(ground, way, points[k], drawn)
 				if absf(dy) > LAND_TOLERANCE:
 					off.append("%s %s %.2f" % [job[2], builder, dy])
 	print("Ways over the ground: %d, ends: %d, views built (stretched builders): %d" % [ways, ends, built])
@@ -129,6 +129,18 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(unheld.is_empty(), "every stretched builder holds its ways in its land frame (%d not: %s)" % [unheld.size(), unheld.slice(0, 6)])
 	check(moved.is_empty(), "every drawn end is its planned point within %.2f (%d not: %s)" % [PLACE_TOLERANCE, moved.size(), moved.slice(0, 6)])
 	check(off.is_empty(), "every drawn end stands on GroundHeight.at() within %.1f: drawn_off 0 (%d: %s)" % [LAND_TOLERANCE, off.size(), off.slice(0, 6)])
+
+## The height an end of `way` is due at: the land's, and for a way between two waters, one over the other, the water's of the room the end is in
+## wherever the land lies under it (GroundWays.over_the_water(), MAPEDIT.772; bake/verification/way_rules.py ground_faults() asks the same).
+func due_height(ground: GroundHeight, way: Dictionary, end: Vector3, drawn: Vector3) -> float:
+	var land_there: float = ground.at(drawn.x, drawn.z)
+	var lo: String = str(way["lo"])
+	var hi: String = str(way["hi"])
+	if way.has("model") or ground.reach_of(lo) <= 0 or ground.reach_of(hi) <= 0 or ground.reach_of(lo) == ground.reach_of(hi) \
+			or absf(ground.stand_height(lo) - ground.stand_height(hi)) < GroundWays.FACE_LEAST:
+		return land_there
+	var room: String = lo if end.distance_to(way["a"] as Vector3) <= end.distance_to(way["b"] as Vector3) else hi
+	return maxf(land_there, ground.stand_height(room))
 
 ## The global transform of the land frame `builder`'s view holds its ways in, the view placed as the window places it; null where a
 ## way of it is built elsewhere or the frames disagree.
