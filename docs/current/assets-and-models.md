@@ -139,6 +139,8 @@ replacing a pack is a change in one place:
   A level whose solid parts are one-sided is refused: the game leaves out the back faces of every material but a cut-out one.
 - A plant whose row in `data/props/imported_pieces.json` has `drawn` stands that high in metres wherever a prop rule or the
   ground cover draws it (`NatureKit.drawn_height()`), whatever the rule's `height` and `widest` say.
+- A cover kind in `data/render/piece_kinds.json` states `kind_budgets`, how many model budgets it holds whatever models it
+  lists, and `reduced` where its models start at their first lighter level in the cover.
 - `TownKit` (`src/runtime/rooms/town_kit.gd`): the town pack's pieces where it is installed, dressed stone where not.
 - `WallKitRule` (`tools/found_gd/rooms/wall_kit_rule.gd`): `KITS` under `assets/wallkits/<dir>/` (dwarven, dwarven_defiled,
   elven, elven_house, hewn, low_walls, mannish, numenorean, orcish, timber), each standing in for one `CaveRule` family and

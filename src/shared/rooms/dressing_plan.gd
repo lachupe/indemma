@@ -124,7 +124,7 @@ func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked
 			var size: Vector3 = d[3]
 			if not TerrainPlacing.stands(area, facts.roads, facts.side, kind, point, size, foot, facts.light):
 				return PiecePlacer.AGAIN
-			var pose := Transform3D(Basis(Vector3.UP, float(d[4])).scaled(size), point)
+			var pose := Transform3D(Basis(Vector3.UP, float(d[4])).scaled(size), NatureKit.rooted(kind, point, size.y, facts.light))
 			if not placed.has(kind):
 				placed[kind] = []
 			(placed[kind] as Array).append(pose)

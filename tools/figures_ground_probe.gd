@@ -409,7 +409,7 @@ static func solid_triangles(room: MapRoomView) -> Dictionary:
 			if bool(shape.get_meta("overhead", false)) or (shape as MultiMeshInstance3D).multimesh == null:
 				continue
 			var kind: String = str(shape.name).trim_prefix("Terrain_")
-			if kind in PropSlots.GROUND_COVER_KINDS:
+			if PropSlots.is_ground_cover(kind):
 				continue
 			mesh = (shape as MultiMeshInstance3D).multimesh.mesh
 			poses = BatchPoses.of(shape)

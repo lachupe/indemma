@@ -281,7 +281,8 @@ func place() -> Dictionary:
 					rng.randf_range(0.6, 1.2) if i < 6 else rng.randf_range(0.3, 0.55), rng.randf_range(0, TAU))
 		"UNDERWATER":
 			for i: int in range(mini(8, positions.size())):
-				TerrainPlacing.plant(groups, self, "reed", positions[i], 0.3 * rng.randf_range(0.7, 1.3), rng.randf_range(0, TAU))
+				var tall: float = 0.3 * rng.randf_range(0.7, 1.3)
+				TerrainPlacing.plant(groups, self, NatureKit.ordinary_reed(tall, light), positions[i], tall, rng.randf_range(0, TAU))
 	if canopy_tier == Canopy.LONE:
 		CanopyStand.dress(groups, self, rng, canopy_tier)
 	SideDressing.dress(groups, self)
@@ -317,7 +318,7 @@ func dress_shallow(groups: Dictionary[String, Array], rng: RandomNumberGenerator
 	for i: int in range(mini(reeds + stones, positions.size())):
 		var size: float = rng.randf_range(0.7, 1.35)
 		if i < reeds:
-			TerrainPlacing.plant(groups, self, "reed", positions[i], 0.45 * size, rng.randf_range(0, TAU))
+			TerrainPlacing.plant(groups, self, NatureKit.ordinary_reed(0.45 * size, light), positions[i], 0.45 * size, rng.randf_range(0, TAU))
 		else:
 			TerrainPlacing.strew(groups, self, bed[i % bed.size()], positions[i] + Vector3.UP * 0.02, 0.5 * size, rng.randf_range(0, TAU))
 	if marsh > 0.5:

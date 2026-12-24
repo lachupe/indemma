@@ -5110,9 +5110,47 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/cover_plan_smoke.gd",
     "tests/meshy_looks_smoke.gd"
    ],
-   "drawn_check": "tests/meshy_looks_smoke.gd check_drawn_plants",
+   "drawn_check": "tests/cover_plan_smoke.gd",
+   "ticket": "FEAT.113",
+   "state": "settled"
+  },
+  {
+   "id": "cover.kind_budget",
+   "sees": "how many of one cover kind's models stand in view: the tier's model_kind times the kind row's kind_budgets, whatever models the row lists, a bunch counting once; a row with `reduced` draws its models from their first lighter level",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/cover_clutter.gd:kind_budgets",
+   "record": "data/render/piece_kinds.json cover.kinds.*.kind_budgets",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cover_clutter_totals_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_clutter_totals_smoke.gd check_kind_keeps_its_count",
+   "ticket": "FEAT.113",
+   "state": "settled"
+  },
+  {
+   "id": "plant.ordinary_reed",
+   "sees": "which plant an ordinary reed is, in a marsh's beds and shallows, a room's edge band, a bank's foot and under water: the sedge when short, the cattail when tall; the reeds at a blocked side and in the fern undergrowth are the `reed` model",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/nature_kit.gd:ordinary_reed",
+   "record": "none",
+   "readers": [
+    "src/shared/rooms/terrain_placing.gd",
+    "src/shared/rooms/dressing_site.gd",
+    "src/shared/rooms/side_dressing.gd",
+    "src/runtime/rooms/face_dressing.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/reed_beds_smoke.gd"
+   ],
+   "drawn_check": "tests/reed_beds_smoke.gd",
    "ticket": "FEAT.113",
    "state": "settled"
   },
