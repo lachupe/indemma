@@ -5,15 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "House kit"
 request_id: "d79937eab822a5dce88711f7051e3cb0"
 requested_at: "2026-10-31T14:31:58Z"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House kit", "Tickets Verification"]
 stage: "in-progress"
-branch: "mapedit/refix-e-1224"
-worktree: "mume3d-refix-e"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "mapedit/refix-e-1224", "started": "2026-12-24T16:05:51Z"}
+branch: "feat/way-station-229-1224"
+worktree: "mume3d-way-station-229"
+stage_note: "Reading: the house stands OUTSIDE, in the north-west corner of the Wagon Trail 113719 (the request's display position 83,-66 is that cell; its text: 'An old way station butts up against the steep hillside to the northwest'); west door to 113720, north door to 113722"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-way-station-229", "branch": "feat/way-station-229-1224", "started": "2026-12-24T20:08:25Z"}
 ---
 
 # MAPEDIT.229 — actually if possible place like L shaped house in the norther west corner of the room? wide one west
