@@ -1405,7 +1405,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     c = prepare(world, edges, doc, ground, flat, bridges, support, beside)
     edges, by_key, sides, geos, pieces, held, why, counts = c.edges, c.by_key, c.sides, c.geos, c.pieces, c.held, c.why, c.counts
     c.over_ways, c.small_gaps = {"over": {}, "twin": {}}, {}
-    R = city_ring.plan_ring(sys.modules[__name__], world, edges, by_key, geos, ground, c.index, held, counts)
+    R = city_ring.plan_ring(sys.modules[__name__], world, edges, by_key, geos, ground, c.index, held, counts, c.sides)
     c.towered = city_ring.tower_spans(R, geos); c.tower_gate = frozenset(R["gate_side"]); c.gate_yield = frozenset(R["gate_yield"])
     if memo is not None:
         memo.view(c)

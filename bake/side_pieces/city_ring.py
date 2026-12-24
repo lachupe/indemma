@@ -1255,9 +1255,21 @@ def lay_course_ring(P, world, edges, ground, index, counts):
     return {"pieces": pieces, "geos": geos, "plan": plan_rows, "apart": apart, "gate_ways": gate_ways}
 
 
-def plan(world, edges):
+def across_stone(ring, e, here, there, closure, record):
+    """Whether side `here` of `e`, itself of no stone ring, is a fence or a palisade with a stone ring's room of another town across the
+    frame border: the map's neighbour (`across_map`), or the way's other room where it is drawn in another frame."""
+    kinds, town, frames = ring["kind"], ring.get("town") or {}, ring.get("frame") or {}
+    far = e.get("across_map") or (there if there and e.get("b") and frames.get(there, "") != frames.get(here, "") else "")
+    if kinds.get(far) not in (STONE, RUINED) or kinds.get(here) in (STONE, RUINED) or town.get(far) == town.get(here):
+        return False
+    own = {record.get("blocker"), (record.get("enclosure") or {}).get("kind"), (closure or {}).get("kind"), kinds.get(here)}
+    return bool(own & {PALISADE, "fence"}) or (e.get("door") or {}).get("leaf") == "palisade_gate"
+
+
+def plan(world, edges, sides=None):
     """{edge key: {"room", "side", "kind", "why" ("" or why no ring stands), "gate" (a way out), "ruined", "roofed", "out" (+1: the ring stands
-    on face a's normal side, -1 the other)}} of the outline's sides among `edges`, for world["ring"] (towns()); {} with none."""
+    on face a's normal side, -1 the other)}} of the outline's sides among `edges`, for world["ring"] (towns()); {} with none. A fence or
+    palisade side whose map neighbour in another frame is a stone ring's room takes the stone course (across_stone()); `sides` the composed records."""
     ring = world.get("ring") or {}
     kinds, town, lettered, stacked = ring.get("kind") or {}, ring.get("town") or {}, ring.get("sides") or {}, ring.get("stacked") or ()
     if not kinds:
@@ -1280,12 +1292,15 @@ def plan(world, edges):
         if e.get("b"):
             faces.append((e["b"], e.get("a"), e.get("dir_b") or pw.OPPOSITE[da], e.get("closure_b"), e.get("kit_b"), -1))
         for here, there, side, closure, kit, sign in faces:
-            if here not in kinds or here not in world["rooms"] or e["key"] in out or here in (world.get("aloft") or ()):
+            walled = across_stone(ring, e, here, there, closure, (sides or {}).get(e["key"]) or {})
+            if not (here in kinds or walled) or here not in world["rooms"] or e["key"] in out or here in (world.get("aloft") or ()):
                 continue
             if town.get(here) in courses:
                 continue
             tag = "%s:%s" % (here, side)
-            if town.get(here) in (ring.get("ringed") or ()):
+            if walled:
+                pass
+            elif town.get(here) in (ring.get("ringed") or ()):
                 if tag not in lettered and not (e.get("kind") in WAY_KINDS and (ring.get("gates") or {}).get(here, ("",))[0] == side):
                     continue
             elif there and town.get(there) == town.get(here) or tag in stacked and not (e.get("kind") in WAY_KINDS and there) \
@@ -1293,9 +1308,9 @@ def plan(world, edges):
                 continue
             fact = every[here]
             why = exception(e, here, there, side, closure, fact, every.get(there or "")) or hand_open(world.get("hand_sides"), here, side, e) \
-                or ("rail" if kinds[here] in YIELDING and e.get("kind") in NO_EXIT and sk.railed(kit) else "")
+                or ("rail" if kinds.get(here) in YIELDING and e.get("kind") in NO_EXIT and sk.railed(kit) else "")
             into = e.get("kind") in WAY_KINDS and there and frame_of.get(there, "") not in ("", frame_of.get(here, ""))
-            kind = kinds[here]
+            kind = STONE if walled else kinds[here]
             door = e.get("door") or {}
             portal = e.get("portal") or {}
             spec = (world.get("gem_walls") or {}).get(town.get(here, ""))
@@ -1303,9 +1318,9 @@ def plan(world, edges):
             palisade_way = e.get("kind") in WAY_KINDS and door.get("leaf") == "palisade_gate" and kind in (STONE, PALISADE)
             pal_gate = palisade_way and not secret_way(e) and not fenced_inside(e)
             arch_gate = e.get("kind") in WAY_KINDS and portal.get("piece") == "gate" and bool(kit_gate)
-            if palisade_way:
+            if palisade_way and not walled:
                 kind = PALISADE
-            ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
+            ruined = not walled and kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
             row = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
                    "roofed": bool((kit or {}).get("roofed")), "out": sign}
             if pal_gate:
@@ -1758,7 +1773,7 @@ def wet_at(ground, xs, ys):
     return wet
 
 
-def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
+def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts, sides=None):
     """The rings of `world`, laid as candidates BEFORE the side pass's keys (FIX.793 S4b, option (A); ADR 0234): no side's pieces are read
     or written here. Returns the ring's plan R: {"result": {"plan": plan(), "laid": [], "flanks": [], "apart": {}, ...}, "stones": {key:
     (ps before the towers, the ring's stones, g)}, "towers", "gate_side" (the keys on a gate tower's side: its footprint is the tower's, the
@@ -1769,7 +1784,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
     laying (a bridge, a mouth: no ring)."""
     more = [e for e in world.get("ring_edges") or () if e["key"] not in by_key]
     edges, by_key = list(edges) + more, dict({e["key"]: e for e in more}, **by_key)
-    rows = plan(world, edges)
+    rows = plan(world, edges, sides)
     course = lay_course_ring(P, world, edges, ground, index, counts) if course_places(world) and not world.get("deck") else None
     hedge = hedge_ring.lay(P, world, edges, ground) if world.get("town_hedges") and not world.get("deck") else {}
     if hedge:

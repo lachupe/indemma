@@ -1435,6 +1435,24 @@
    "state": "settled"
   },
   {
+   "id": "edge.across_map",
+   "sees": "which room of another drawn frame stands beside a side with one face by the map's own cells, so a fence or palisade facing a stone-ring town across that border is the town's stone wall (FIX.790)",
+   "stage": "4 edges",
+   "owner": "bake/edges/records.py:across_map",
+   "record": "data/world/edges.json.gz#edges (a record's `across_map`)",
+   "readers": [
+    "bake/side_pieces/city_ring.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cross_frame_beside.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.790",
+   "state": "open"
+  },
+  {
    "id": "exit.far",
    "sees": "the one room an exit of the map pairs with: of its targets (in the file's order), the first whose exit the opposite way leads back, else the first (FIX.926: 12 of the map's 62 exits with several targets had their way back in another; 6919 up -> [6923, 119854] paired with Dark Dip 6923 and left 119854 down bent). The edge step pairs a face on it (EdgeWays._faces()/_pairs() through RoomWays.far_end())",
    "stage": "shared rule",

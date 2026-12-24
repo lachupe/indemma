@@ -5,7 +5,7 @@ import copy
 from bake.shared import game_defaults
 from bake.edges import checks, doors, portals
 from bake.room_rules.room_facts import presentation as p, reads
-from bake.room_rules.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
+from bake.room_rules.room_facts.catalogue import DIRECTIONS, OFFSETS, OPPOSITE, SIDES
 
 VERTICAL = ("up", "down")
 RUNS = ("runs_a", "runs_b")
@@ -278,7 +278,7 @@ class Records:
             edge["b"], edge["dir_b"], edge["exit_b"], edge["closure_b"] = "", "", False, {}
             edge["discovery"]["secret_b"] = False
             edge["key"] = "%s:%s|" % (edge["a"], edge["dir_a"])
-        return edge
+        return self.across_map(edge)
 
     def single(self, rid, direction):
         edge = new_edge()
@@ -286,7 +286,7 @@ class Records:
         edge["exit_a"] = edge["unmapped"] = True
         edge["passage"] = "vertical" if direction in VERTICAL else "none"
         self.step.decide_void(edge, self.doors)
-        return edge
+        return self.across_map(edge)
 
     def pair(self, rid, direction, other):
         back = OPPOSITE[direction]
@@ -306,6 +306,17 @@ class Records:
             return self.single(*made["at"])
         edge = self.pair(made["at"][0], made["at"][1], made["partner"])
         edge["beside"] = made["beside"]
+        return self.across_map(edge)
+
+    def across_map(self, edge):
+        side = edge["dir_a"]
+        if edge["b"] or edge["beside"] or side not in SIDES:
+            return edge
+        here = edge["a"]
+        coord = tuple(at + step for at, step in zip(self.catalogue.rooms[here]["coord"], OFFSETS[SIDES.index(side)], strict=True))
+        frame = self.layout.frame_of(here)
+        over = [rid for rid in self.catalogue.cells.get(coord, ()) if self.catalogue.drawn(rid) and self.layout.frame_of(rid) != frame]
+        edge["across_map"] = min(over, key=int, default="")
         return edge
 
     def held(self, edge, made):

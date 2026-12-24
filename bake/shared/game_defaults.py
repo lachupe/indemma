@@ -30,5 +30,5 @@ EDGE = {
     "key": "", "a": "", "b": "", "dir_a": "", "dir_b": "", "exit_a": False, "exit_b": False, "closure_a": {}, "closure_b": {},
     "passage": "none", "way_kind": "", "door": {}, "doorway_prop": {}, "portal": {}, "arch": {}, "home": {}, "way": {},
     "discovery": {}, "one_way": False, "one_way_kind": "", "high_face": "", "cue": "", "class_pair": "", "kind": "", "kind_by": "",
-    "through": False, "beside": "", "far": "", "bent": False, "loop": False, "unmapped": False, "also": [], "runs_a": {}, "runs_b": {},
+    "through": False, "beside": "", "across_map": "", "far": "", "bent": False, "loop": False, "unmapped": False, "also": [], "runs_a": {}, "runs_b": {},
 }
