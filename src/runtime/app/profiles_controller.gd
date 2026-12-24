@@ -101,9 +101,11 @@ func choose_profile_at_start(arguments: PackedStringArray) -> void:
 				apply_profile(found)
 				return
 			ports.ui.tell("No profile called %s: choose one." % wanted)
+			ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
 	if ports.session.race_table().sides.is_empty() or ports.session.race_table().races.is_empty():
 		var why: String = ports.session.race_table().error if not ports.session.race_table().error.is_empty() else "the race table lists no races"
 		ports.ui.tell("No profile: %s." % why)
+		ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
 		return
 	loader_view_mode = ports.start.start_view_mode()
 	ports.start.set_start_view_mode(&"")

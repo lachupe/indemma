@@ -671,6 +671,15 @@ func control_checks(registry: MenuRegistry) -> void:
 	check("\n".join(app.console.lines_of("log")).contains("Could not save overlay."), "a told failure is in the Log")
 	check(hud.notice().shown_text() == "Could not save overlay." and hud.notice().is_visible_in_tree(),
 		"and on the line above the bars, with no game connected: '%s'" % hud.notice().shown_text())
+	app.contexts.ui.tell("Overlay saved.")
+	app.contexts.ui.tell("Could not save overlay.")
+	check("\n".join(app.console.lines_of("log")).count("Could not save overlay.") == 2, "a failure told again is in the Log again")
+	app.contexts.ui.tell("The overlay file changed on disk. ".repeat(10))
+	await process_frame
+	await process_frame
+	var line: ActionNotice = hud.notice()
+	check(line.position.x >= 0.0 and line.position.x + line.size.x <= line.get_viewport_rect().size.x,
+		"long words wrap inside the screen: %s" % line.get_rect())
 	texts_name_entries_that_exist(registry, "res://src")
 	var page_entry: MenuRegistry.Entry = registry.find(&"help.map_requests")
 	check(page_entry != null and page_entry.path == SettingsWindow.PATH + "/" + SettingsWindow.DATA and page_entry.label == MapRequestsPage.MENU_WORDS,

@@ -1226,10 +1226,12 @@ func apply_remote_position() -> bool:
 	var how: String = str(placed["how"])
 	var id: String = str(placed["room"])
 	if how == MapMatch.SEARCHING:
+		var searched: bool = ports.body_view.body_how == MapMatch.SEARCHING
 		ports.body_view.place_synced(MapMatch.SEARCHING)
 		update_body_look()
 		ports.ui.update_room_details()
-		ports.ui.tell("Position unknown: MMapper is searching (%s)." % ("%d rooms fit" % TypedRead.int_of(placed, "count") if TypedRead.int_of(placed, "count") > 0 else "no room fits"))
+		if not searched:
+			ports.ui.tell("Position unknown: MMapper is searching (%s)." % ("%d rooms fit" % TypedRead.int_of(placed, "count") if TypedRead.int_of(placed, "count") > 0 else "no room fits"))
 		return false
 	if id.is_empty():
 		var described: String = str(ports.session.last_position().get("name", "an unknown room"))
@@ -1243,10 +1245,10 @@ func apply_remote_position() -> bool:
 	ports.body_view.place_synced(how)
 	update_body_look()
 	var stood: bool = id == ports.body_view.body_room
-	if navigator.confirm_room(id):
+	if navigator.confirm_room(id) and was != how:
 		if how == MapMatch.GUESS:
 			ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
-		elif was != how:
+		else:
 			ports.ui.tell("Position tracked by MMapper (no room id)." if how == MapMatch.TRACKED else "Live position from MMapper.")
 	if stood and how == MapMatch.CONFIRMED:
 		discovery.note_visit(id, id)

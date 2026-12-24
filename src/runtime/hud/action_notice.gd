@@ -30,6 +30,7 @@ extends Label
 
 const SHOW_SECONDS: float = 2.5
 const STATUS_SECONDS: float = 5.0
+const WIDTH_SHARE: float = 0.7
 const FADE_SECONDS: float = 0.5
 const REPORTED_SECONDS: float = 1.2
 const REPORTED_TEXT: String = "reported"
@@ -109,9 +110,13 @@ func refresh() -> void:
 	if not visible:
 		return
 	modulate.a = clampf(left / FADE_SECONDS, 0.0, 1.0)
+	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1600, 900)
+	var room: float = screen.x * WIDTH_SHARE
+	var wraps: bool = get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, get_theme_font_size("font_size")).x > room
+	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
+	custom_minimum_size.x = room if wraps else 0.0
 	reset_size()
 	var wanted: Vector2 = get_combined_minimum_size()
-	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1600, 900)
 	var top: float = band_top()
 	# Above a call of the group's that is shown in the same place.
 	var calls: Control = hud.base.get_node_or_null("GroupCalls/Heard") as Control if hud != null else null
