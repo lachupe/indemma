@@ -131,3 +131,7 @@ The user's words (tools/accept.py, 2026-12-08-2309.json):
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked (already). Question for the user, recommended yes: keep today's floor plan and mend it. Part of this ticket is out of date: Durin's Chimney has had one tower point for all levels since October (17 of 18 rooms stand round it; 37835 is 12.6 off). Close with the answer. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
