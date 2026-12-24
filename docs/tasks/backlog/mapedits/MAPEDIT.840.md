@@ -6,6 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+verification: {"visual": "The elven boathouse stands smaller, in the middle of the eastern side of 21446"}
+topic_plan: "self"
+fast_check: "tests of its branch"
+deep_check: "bake verification of the landing package"
 ---
 
 # MAPEDIT.840 — 21446 east: the miniature has no walls, make it an instance; its place is right
@@ -82,3 +86,6 @@ Pictures:
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1368 (A house over the water stands on its side line and over the lawn behind, not inside its water room), and this ticket waits for it.
+
+## Acceptance
+- The elven boathouse stands smaller, in the middle of the eastern side of 21446
