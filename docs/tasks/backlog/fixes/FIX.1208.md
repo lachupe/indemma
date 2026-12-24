@@ -93,3 +93,7 @@ Decided 2026-12-24: the side passage question of FIX.1355 in lean() is left to F
 - check: test_bridge_one_owner.py
 - source: <storage>/topics/bugfixing-1223/review-1208.md; judged at cf169af69b, since then only the merge of main, tiers.txt and the smoke's uid
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+2026-12-24: held back from landing; conflicts with merge/next-bake-1224-housekit in tools/found_gd/ground/ground_ways.gd and tools/found_gd/ways/way_rules.gd. After the bake lands: merge main into the branch, repeat the gate and the deck pair comparison, send the new SHA.
