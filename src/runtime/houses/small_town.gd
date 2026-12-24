@@ -405,8 +405,8 @@ func lay_roads(row: Dictionary) -> void:
 				if not held.has(far) or held[far].kind != OPEN or int(far) <= int(plot.id):
 					continue
 				all.append(PackedStringArray([plot.id, far]))
-				degree[plot.id] = int(degree.get(plot.id, 0)) + 1
-				degree[far] = int(degree.get(far, 0)) + 1
+				degree[plot.id] = (degree[plot.id] if degree.has(plot.id) else 0) + 1
+				degree[far] = (degree[far] if degree.has(far) else 0) + 1
 	var chosen: Array[PackedStringArray] = []
 	for pair: PackedStringArray in all:
 		var low := joined_root(links, pair[0])
@@ -427,8 +427,8 @@ func lay_roads(row: Dictionary) -> void:
 		pruned = false
 		var used: Dictionary[String, int] = {}
 		for pair: PackedStringArray in chosen:
-			used[pair[0]] = int(used.get(pair[0], 0)) + 1
-			used[pair[1]] = int(used.get(pair[1], 0)) + 1
+			used[pair[0]] = (used[pair[0]] if used.has(pair[0]) else 0) + 1
+			used[pair[1]] = (used[pair[1]] if used.has(pair[1]) else 0) + 1
 		for pair: PackedStringArray in chosen:
 			for end: int in 2:
 				var id := pair[end]
