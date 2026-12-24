@@ -126,3 +126,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1524.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Triage 2026-12-24 (Mapedits)
+
+A glacier room (its words: glacier, blocks of ice) is drawn as cracked brown mud with rust-coloured boulders, white ice spikes only at the edge. The user's words: why is terrain like this in the mountains? Seen at dusk, offline. Related: MAPEDIT.846 (whether 119318's level joins the instance), still the user's decision.
