@@ -15,7 +15,7 @@ requests: ["FIX.1614"]
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: where a climb over the ground ends at a rock face, the way's door stands upright in that face at the climb's head, not flat on the ground at its foot.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -23,8 +23,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A made-up way over the ground with a door and a rock face at its head has its leaf upright at the head, in the face; its open state clears the way.
+- A way over the ground with no face at its head keeps its hatch as it is.
+- Every room on the map whose door moves is counted and named (3852 is one).
 
 ## Validation
 
