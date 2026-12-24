@@ -180,14 +180,14 @@ func cycle_environment() -> void:
 	var indoor_now: bool = ports.map.window().views[ports.body_view.current].indoor if ports.map.window().views.has(ports.body_view.current) \
 		else BakedRooms.indoor(ports.map.catalogue(), ports.body_view.current)
 	patch["environment"] = "outdoor" if indoor_now else "interior"
-	var server: String = str(ports.map.catalogue().rooms[ports.body_view.current]["server_id"])
+	var server: String = ports.map.catalogue().room_table.server_of(ports.body_view.current)
 	if not server.is_empty():
 		patch["server_id"] = server
 	editor.commit(ports.body_view.current, before, patch, "Indoor / outdoor")
 	ports.ui.tell("Current room appearance changed. Save overlay to keep it.")
 
 func room_changed(id: String) -> void:
-	if ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id):
+	if ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id):
 		return
 	ports.ui.hud.minimap.invalidate()
 	if id == ports.body_view.body_room:

@@ -82,10 +82,41 @@
  "family": "mob",
  "id": "mob:librarian-of-fornost",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Caster_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "man",
+    "cleric",
+    "priest"
+   ],
+   "picture": "inventory-1223/man-caster-male-tripo",
+   "shows": "old grey-bearded man in dark green-grey robes over a pale tabard",
+   "source": "tripo-studio/player-bodies/pb02",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Cleric_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "man",
+    "cleric",
+    "priest"
+   ],
+   "picture": "inventory-1223/man-cleric-male-tripo",
+   "shows": "old grey-bearded man in dark green-grey robes over a pale tabard",
+   "source": "tripo-studio/player-bodies/pb02",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "librarian of fornost"

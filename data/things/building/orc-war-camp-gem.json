@@ -45,6 +45,59 @@
    "job": "keep/meshy/orc-war-camp",
    "verdict": "rejected",
    "why": "too little detail (the user)"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "orc camp",
+    "war camp",
+    "palisade"
+   ],
+   "shows": "orc war camp: dark spiked palisade with roofed watch towers and a totem",
+   "source": "meshy/orc-war-camp/orc-camp-6k.glb",
+   "verdict": "candidate"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-icons/Orc_War_Camp.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc camp",
+    "war camp",
+    "palisade"
+   ],
+   "shows": "orc war camp: dark spiked palisade with roofed watch towers and a totem",
+   "verdict": "rejected",
+   "why": "replaced by the version without a ground plate and with separate gate leaves"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-icons/Orc_War_Camp_Leaves.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc camp",
+    "war camp",
+    "palisade"
+   ],
+   "shows": "orc war camp with its gate leaves as separate parts: dark spiked palisade and watch towers",
+   "verdict": "rejected",
+   "why": "replaced by the version without a ground plate and with separate gate leaves"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-icons/Orc_War_Camp_No_Plate.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc camp",
+    "war camp",
+    "palisade"
+   ],
+   "shows": "orc war camp without its ground plate: dark spiked palisade and watch towers",
+   "verdict": "rejected",
+   "why": "replaced by the version with separate gate leaves"
   }
  ],
  "pictures": [
@@ -54,6 +107,6 @@
   }
  ],
  "prompts": [],
- "status": "installed",
+ "status": "use",
  "subject": "an orc war camp, 12 m square: crude black palisade with corner lookouts, shut double gates front and back, a gap in a side wall (an open gap in BOTH side walls as made), black hide tents, fire, cauldron, skulls, banner; the Blackened Outpost's outside (MAPEDIT.1089 round 2)"
 }

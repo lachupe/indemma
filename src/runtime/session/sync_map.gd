@@ -28,30 +28,23 @@ static func path_for(map: MapCatalogue) -> String:
 	var name: String = map.source_hash.left(16) if not map.source_hash.is_empty() else "unhashed"
 	return "%s/map-v%d-%s.json" % [FOLDER, FORMAT, name]
 
-## The file's rooms, in the order their indexes count. `maze` answers whether a room is a maze's (a MazeRule's
-## is_maze(); none: no room is).
 static func rooms_of(map: MapCatalogue, maze: Callable = Callable()) -> Array[Dictionary]:
-	var ids: Array[String] = []
-	ids.assign(map.rooms.keys())
-	var index: Dictionary[String, int] = {}
-	for i: int in ids.size():
-		index[ids[i]] = i
+	var rooms: RoomTable = map.room_table
+	var terrains: PackedStringArray = rooms.column("terrain")
 	var out: Array[Dictionary] = []
-	out.resize(ids.size())
-	for i: int in ids.size():
-		var id: String = ids[i]
-		var room: Dictionary = map.rooms[id]
+	out.resize(rooms.size())
+	for i: int in rooms.size():
+		var id: String = rooms.id_at(i)
 		var in_maze: bool = maze.is_valid() and bool(maze.call(id))
-		var record: Dictionary = {"key": id, "name": str(room.get("name", "")),
-			"desc": MapCatalogue.first_field(room, "description")}
-		var terrain: String = MapCatalogue.first_field(room, "terrain")
+		var record: Dictionary = {"key": id, "name": rooms.name_at(i), "desc": rooms.field(id, "description")}
+		var terrain: String = terrains[i]
 		if not terrain.is_empty() and terrain != "UNDEFINED":
 			record["terrain"] = terrain
-		var server: String = str(room.get("server_id", ""))
+		var server: String = rooms.server_at(i)
 		if server.is_valid_int():
 			record["id"] = int(server)
 		var exits: Dictionary = {}
-		var raw: Dictionary = room.get("exits", {})
+		var raw: Dictionary = rooms.exits_at(i)
 		for direction: String in raw:
 			if not LETTERS.has(direction):
 				continue
@@ -60,9 +53,7 @@ static func rooms_of(map: MapCatalogue, maze: Callable = Callable()) -> Array[Di
 			if not flags.has("EXIT"):
 				continue
 			var to: Array[int] = []
-			for target: Variant in entry.get("outgoing", []):
-				if index.has(str(target)):
-					to.append(index[str(target)])
+			to.assign(rooms.leads_at(i, direction))
 			exits[LETTERS[direction]] = {"to": to, "hidden": (entry.get("door_flags", []) as Array).has("HIDDEN"),
 				"door": flags.has("DOOR"), "random": flags.has("RANDOM") or in_maze}
 		record["exits"] = exits

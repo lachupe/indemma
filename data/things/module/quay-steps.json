@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:quay-steps",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "quay steps",
+    "elven stairs",
+    "harbour steps",
+    "stairs"
+   ],
+   "picture": "inventory-1223/elven-quay-steps",
+   "shows": "pale stone quay steps between two low walls",
+   "source": "meshy/elven-quay-steps",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

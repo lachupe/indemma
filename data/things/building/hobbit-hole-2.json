@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:hobbit-hole-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "hobbit hole",
+    "hobbit house",
+    "smial",
+    "burrow",
+    "green door"
+   ],
+   "picture": "inventory-1223/single-hobbit-hole-green",
+   "shows": "grass dome hobbit hole with round green door and brick chimney",
+   "source": "meshy/single-hobbit-hole-green",
+   "verdict": "candidate",
+   "why": "kept, not installed: a candidate for the Shire, over the triangle cap (House kit, 2026-12-23)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

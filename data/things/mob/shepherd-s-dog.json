@@ -73,10 +73,41 @@
  "family": "mob",
  "id": "mob:shepherd-s-dog",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Drover_Shagcoat_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dog",
+    "shepherd dog",
+    "sheepdog",
+    "alsatian",
+    "hound"
+   ],
+   "picture": "inventory-1223/drover-shagcoat-tripo",
+   "shows": "shaggy brown-and-tan shepherd dog, pointed ears, standing",
+   "source": "tripo-studio/tc1222/finished/C31-shepherd-s-dog.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "texture",
+   "names": [
+    "shepherd's dog",
+    "sheepdog",
+    "dog"
+   ],
+   "shows": "first shepherd's dog, brown and tan fur, dropped because it came with two tails",
+   "source": "tripo-studio/tc1222/_inbox/tc1222-C31.zip",
+   "take_of": "tripo-studio/tc1222/finished/C31-shepherd-s-dog.glb",
+   "verdict": "rejected",
+   "why": "came with two tails; made again"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "shepherd's dog"

@@ -66,10 +66,41 @@
  "family": "mob",
  "id": "mob:witch",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "woman",
+    "mage"
+   ],
+   "picture": "inventory-1223/black-numenorean-caster-female-tripo",
+   "shows": "pale woman with long dark hair in black robes",
+   "source": "tripo-studio/player-bodies/pb08",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "woman",
+    "mage"
+   ],
+   "picture": "inventory-1223/black-numenorean-mage-female-tripo",
+   "shows": "pale woman with long dark hair in black robes",
+   "source": "tripo-studio/player-bodies/pb08",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "witch"

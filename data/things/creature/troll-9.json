@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-9",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Troll_Tom_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "tom"
+   ],
+   "picture": "inventory-1223/troll-tom-meshy",
+   "shows": "grey troll in a brown sackcloth tunic, front and back views",
+   "source": "meshy/troll-figures-troll-tom",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

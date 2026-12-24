@@ -239,7 +239,7 @@
 				"glb"
 			],
 			"notes": [
-				"Bridge tiles (wood and stone), a canoe, water lilies, mushrooms, flowers, wheat and corn, flat",
+				"Bridge tiles (wood and stone), a canoe, mushrooms, flowers, wheat and corn, flat",
 				"stepping stones, a tall rock stood as a menhir, and a broken column and plinth for ruins --",
 				"all asked for by the room-content survey (docs/room-content-survey.md).",
 				"The pack is flat-coloured, one surface per colour, with no colormap; NatureKit merges a",
@@ -8977,20 +8977,20 @@
 				},
 				{
 					"path": "assets/wallkits/elven_house/wall-plain.glb",
-					"bytes": 134752,
-					"sha256": "ff2db7f83944610c4c2af1418613ea5a23e42d1240bca29732fa92088237d3d8",
+					"bytes": 218484,
+					"sha256": "e034e8fd2b88286be26667eee81c4cb7ee4c152b2d76ad32d04b24812a93c63c",
 					"source": "storage/meshy/kit-elven/house-wall-plain",
 					"picture": "elven/walls/house-wall-plain",
 					"picture_from": [
 						"elven/walls/ref-house-wall-installed"
 					],
 					"prompt": "Keep this exact elven house wall panel: the same smooth pale plaster, the same low base of pale stone blocks, the same thin moulding under the top edge, the same size and three-quarter view, the same colours and flat matte low-poly style; both ends cut flat and vertical. Change only one thing: remove the window completely and fill its place with the same smooth pale plaster as the rest of the wall, so the wall has no window, no door, no niche and no carving. Plain light grey background, one object only, no text.",
-					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then tools/blender/fit_box.py --box=-2,2,0,4.15,-0.6,0"
+					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then tools/blender/fit_box.py --box=-2,2,0,4.15,-0.6,0, then tools/meshy/shared_plaster.py --donor assets/wallkits/elven_house/wall.glb (2026-12-23: the plaster of the windowed panel; the flat one kept as installed-flat-plaster.glb beside the source)"
 				},
 				{
 					"path": "assets/wallkits/elven_house/wall-plain_Image_0.jpg",
-					"bytes": 89304,
-					"sha256": "0d4b90c248085178cfbe1ac1da142b75b79b28edff99c758f9ed0e6cf522eaa8"
+					"bytes": 173034,
+					"sha256": "498d5fa35331fc25ede21a31c2aa3dffd494f5cdd7178751f0051868205551d3"
 				}
 			]
 		},
@@ -10943,13 +10943,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Bat_Tripo.glb",
-					"bytes": 150604,
-					"sha256": "2d8a9622de4f4babf8224ced9ba2cec475ac2c81edb2ba3a1fe9e9faab4569b7"
+					"bytes": 398476,
+					"sha256": "0e0641fd449fe9fbb0d75d3111a6f676ae6ffc48bb000a2546d2bbc7cd1bc684"
 				},
 				{
 					"path": "assets/creatures/tripo/Bat_Tripo_Color_badd9a6c-7519-4014-b185-5dd9f400da8c.jpg",
-					"bytes": 22706,
-					"sha256": "de0ff6e53dba767af16d27a8c809f2a8bf65cb5313b44655ec3aedbe812f4b14"
+					"bytes": 113550,
+					"sha256": "72685d64af56a27495cd635aed184682c50f12f1cb62bdc7b2fe0dd2959e9733"
 				},
 				{
 					"path": "assets/creatures/tripo/Bear_Tripo.glb",
@@ -10963,13 +10963,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Beetle_Tripo.glb",
-					"bytes": 181568,
-					"sha256": "0b5de11572c123eab3fd974a63f91af0865126679b84ebe0d76c4b3b21c40764"
+					"bytes": 437868,
+					"sha256": "d283cc9009c8cf1a427df23200d2d3a68113346dcf676e61e14eb029302eb416"
 				},
 				{
 					"path": "assets/creatures/tripo/Beetle_Tripo_Color_5d63da1f-02e5-4939-8036-d923b8cac2a1.jpg",
-					"bytes": 21005,
-					"sha256": "61581b9087273b1a766083fb792d9a3c88aa330000ce535768bbb140280fcfa9"
+					"bytes": 101768,
+					"sha256": "5686631cb4cf920a0585e7e8c54ccefd734642445310d1f5e795c07026ea60e1"
 				},
 				{
 					"path": "assets/creatures/tripo/Boar_Tripo.glb",
@@ -10983,23 +10983,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Crow_Tripo.glb",
-					"bytes": 160836,
-					"sha256": "9dee183f619c88a7fd55115dc7ed2777e96c8f566ea44929991b4cf1e12020e4"
+					"bytes": 308208,
+					"sha256": "e11a4bc881ded771ce823c77025ff4394303e47b4e6b3e3dbd290e5c0af77e1a"
 				},
 				{
 					"path": "assets/creatures/tripo/Crow_Tripo_Color_ffead00b-8736-4009-9162-d4f77ec79c74.jpg",
-					"bytes": 18984,
-					"sha256": "3d0d5156f5798dcbf0017889911ce80b68ef2c22fa5ed82b6cb9fd4031355225"
+					"bytes": 85693,
+					"sha256": "30efd66f972128e781f3c8e0025561ac59252b7263205388d15b50d5a6269b98"
 				},
 				{
 					"path": "assets/creatures/tripo/Duck_Mallard_Tripo.glb",
-					"bytes": 217348,
-					"sha256": "e20c3d302a54f6eef0a4233b16acc39dbf22b1aef5d5ebf4176f435aa71ab00a"
+					"bytes": 466416,
+					"sha256": "52455ba42b4a62c4cef55ce3a3ba75dce2b3572edff2ad0b29d6942cb9a94505"
 				},
 				{
 					"path": "assets/creatures/tripo/Duck_Mallard_Tripo_Color_72bcf3e0-261c-47e8-a672-15f47295f8b2.jpg",
-					"bytes": 26544,
-					"sha256": "34b06fc43291efd2eb8bfaf3a7504fd9bf4bb75efb22bcbca00127b7249ac059"
+					"bytes": 122076,
+					"sha256": "49efd0f658d43df260ceffe44dd1f31d29730e51a9ddb69b1818442efa77d21d"
 				},
 				{
 					"path": "assets/creatures/tripo/Duck_Mallard_Tripo_Color_e02663ff-027f-47bf-90e4-387d2165ac0d.jpg",
@@ -11028,13 +11028,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Fish_Tripo.glb",
-					"bytes": 111376,
-					"sha256": "dd11eb5a6b916bf6d58a7457cdc3644f6dd99892aa95f2f1cc2b0d50fff42bd1"
+					"bytes": 322556,
+					"sha256": "0ae225831f3f07042be56afac77da7b112df50f9a2414187e85c790af9e6944e"
 				},
 				{
 					"path": "assets/creatures/tripo/Fish_Tripo_Color_a5e6872d-d045-45f9-90dc-b3376cc642a5.jpg",
-					"bytes": 35619,
-					"sha256": "4410e2ddc32f5ffc893327db13651ef5f6b4756d4b903ab8fea5c4806333e4bb"
+					"bytes": 159409,
+					"sha256": "f6285ee94365ff0bd4792cc37b6e28da0ee046daa482ef32547b7fde14985227"
 				},
 				{
 					"path": "assets/creatures/tripo/Great_Warg_Tripo.glb",
@@ -11048,13 +11048,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Ladybird_Tripo.glb",
-					"bytes": 209092,
-					"sha256": "ab36ed9bc911fb4ab02dd95c8d989d21ee65d32457050c805c1c271cb345f037"
+					"bytes": 470112,
+					"sha256": "a30956aa38ac5d626daecba52a3e00d0f6245990374c87001a1ab7a34695b237"
 				},
 				{
 					"path": "assets/creatures/tripo/Ladybird_Tripo_Color_ladybird.jpg",
-					"bytes": 48492,
-					"sha256": "2eb8486c9288421b0621bc7cf60436f91599e21df10b3e41600ff57085fa8954"
+					"bytes": 133972,
+					"sha256": "01ee83e45d89b765b08996a1ae13980a663e7075e830840205dcd2dd1309226b"
 				},
 				{
 					"path": "assets/creatures/tripo/Leopard_Tripo.glb",
@@ -11078,13 +11078,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Lizard_Tripo.glb",
-					"bytes": 398668,
-					"sha256": "4b09768359a7a5aa4435e34d2475a99fa25e333eb475a910c434590e0b3283fd"
+					"bytes": 571096,
+					"sha256": "770e576a452e346bf081cc122a667dbf4f7022a34ebf3037b498bf7534598ee7"
 				},
 				{
 					"path": "assets/creatures/tripo/Lizard_Tripo_Color_3f39544e-b5ec-4eae-adf4-d8121e097206.jpg",
-					"bytes": 21952,
-					"sha256": "d2712a3f5bf6e1f21d5e8b09746f0cafaf19c25f62701ccdd97f3175c34c5890"
+					"bytes": 106797,
+					"sha256": "cb31f7bff94608d783228810666c79281a7c85638fa4f2b075a56deb390d5064"
 				},
 				{
 					"path": "assets/creatures/tripo/Lynx_Tripo.glb",
@@ -11108,33 +11108,33 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Mouse_Tripo.glb",
-					"bytes": 379240,
-					"sha256": "02a1050d1bee1a218870288888446f3c4c0ee9d4db8d1fb685fbfe7bf08f86f0"
+					"bytes": 517056,
+					"sha256": "ee6957445aee23447f61f9a9212fb397b251127e0f8b52eecb0b51d56d5360fc"
 				},
 				{
 					"path": "assets/creatures/tripo/Mouse_Tripo_Color_5fccfd1f-e294-42b7-a651-c3c25fc31a4b.jpg",
-					"bytes": 16587,
-					"sha256": "bd5aae539293ca01a543d0155de6c57a7d2eaadb18efa567b25954988a8c69c6"
+					"bytes": 77046,
+					"sha256": "69cc28cf7e7ab05e1f7d27164cb7a366796c87fbb054cda8e5345fd450c5ca57"
 				},
 				{
 					"path": "assets/creatures/tripo/Pig_Tripo.glb",
-					"bytes": 322012,
-					"sha256": "4327bbb61ff0cc4818506b332e2474bfde6af9445e731032889672afede98026"
+					"bytes": 452916,
+					"sha256": "52b52865ef151ed86b3d6024963ba29201746f309f6a37f406b4bb204cd97e5e"
 				},
 				{
 					"path": "assets/creatures/tripo/Pig_Tripo_Color_e9350f8c-7d90-4b46-a3f5-c66083d93941.jpg",
-					"bytes": 22090,
-					"sha256": "4dd3bf7426ec92a4f7dfac39f0909112acf7a1e39ede6d92d0e03d5956bae298"
+					"bytes": 114948,
+					"sha256": "cbc294a973b2035cc7155615515c29ab26cbe7a301c3d2ecba66d9a9646289eb"
 				},
 				{
 					"path": "assets/creatures/tripo/Rabbit_Tripo.glb",
-					"bytes": 404980,
-					"sha256": "c63e665ebbb14c787b97e057d1ca7f6c5e40528f434fbfb84f693b8ea717ac48"
+					"bytes": 655908,
+					"sha256": "e8977128cec9fa4ed1ccd9d90f0cc580c0864de8988b4d1ecad737e757484719"
 				},
 				{
 					"path": "assets/creatures/tripo/Rabbit_Tripo_Color_33119199-af55-495d-a5c7-2022c54b3539.jpg",
-					"bytes": 28618,
-					"sha256": "644a18fcd070a5bed79a2be22eebdd0f4f7f82b3da4c6f0e611b50136baf0cd6"
+					"bytes": 126557,
+					"sha256": "fef48709819987e5c1d4853620fa27f174181d52fd657fb1795ae08d921cffb4"
 				},
 				{
 					"path": "assets/creatures/tripo/Ranger_Tripo.glb",
@@ -11148,28 +11148,28 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Sheep_Tripo.glb",
-					"bytes": 375924,
-					"sha256": "0e7cf110ca3b90c03afa5d7ae0d931b4e801425b098018e5c2a02a0785b7bf90"
+					"bytes": 493732,
+					"sha256": "e34f9ce15046c2490185a5e2d5da9e56613cc9840901dde854479d2dfe004207"
 				},
 				{
 					"path": "assets/creatures/tripo/Sheep_Tripo_Color_593261eb-0f7b-41e8-815f-fb6fefe434e0.jpg",
-					"bytes": 24597,
-					"sha256": "36f490c10a67e6c0f3d80b2040988df64364c24db6e297b1e06cd85fcebe2850"
+					"bytes": 106666,
+					"sha256": "e32900f191ca4c77df223e487c02c6b2cbc7ed65ed9a13668fd45a40df7e5aca"
 				},
 				{
 					"path": "assets/creatures/tripo/Snake_Tripo.glb",
-					"bytes": 103392,
-					"sha256": "5efe28d2079d4d64bfdc43ccd42ef95f47e5ee1b7fd15b4d2d544895293054b5"
+					"bytes": 234360,
+					"sha256": "b97a59867a3633c1b01159b221ddd15c4817022c9518aa7e0e54f9e8d9a85bdf"
 				},
 				{
 					"path": "assets/creatures/tripo/Snake_Tripo_Color_4ee7726e-5548-4235-9d5c-bd1abef59230.jpg",
-					"bytes": 16292,
-					"sha256": "3828210fb8ffa3d1325adaf0d042704ea18952f19eec6800e2f2a1c43504fd4e"
+					"bytes": 77709,
+					"sha256": "51f782c9fa4b5b20578c5ef6580cb781c1272990cf028f49ee4a607f6fbdefa3"
 				},
 				{
 					"path": "assets/creatures/tripo/Songbird_Tripo.glb",
-					"bytes": 178964,
-					"sha256": "1565c5e164533f8f05379ea442455631ac884d82989ef287be851a283b8d7655"
+					"bytes": 448120,
+					"sha256": "980455b6e993947aec30273693a6f0ec7763422fc50dcdf04dbef62ee8b478ba"
 				},
 				{
 					"path": "assets/creatures/tripo/Songbird_Tripo_Color_596185f3-8bb5-4911-9c27-f1baf305640b.jpg",
@@ -11178,28 +11178,28 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Songbird_Tripo_Color_dac9f5b0-e206-45a0-b7a7-84501ae99b03.jpg",
-					"bytes": 20204,
-					"sha256": "8a93eee08976b78e0e2796310341669c903ff31cdc973d963bb9283c8dae5424"
+					"bytes": 102922,
+					"sha256": "e4a741dc0eb89ba468ba0a4cb029baa53eed1df39473ee2d847cf0153430c0f0"
 				},
 				{
 					"path": "assets/creatures/tripo/Squirrel_Tripo.glb",
-					"bytes": 546516,
-					"sha256": "97d53a3a65f2f02ac6374e9d556d2e777103674c263232dcf1eacee37e16e983"
+					"bytes": 742600,
+					"sha256": "d2bae1894fbc8cb6f3750faa2b15c6e05bcd462a43f1c9a9fc05ad7d0f6dbdfd"
 				},
 				{
 					"path": "assets/creatures/tripo/Squirrel_Tripo_Color_f03354b0-76f8-49f9-8ade-947bdb2fcac1.jpg",
-					"bytes": 24941,
-					"sha256": "89fb5b0b27aa456f6c5ba9a1011b998b082dc9dbbfbb5d15a1b5727c7da74c18"
+					"bytes": 131537,
+					"sha256": "4466a3e0e015aab55e0696ac7c0d9b27144b3dd3e6ecaa369a38d013caad4d9b"
 				},
 				{
 					"path": "assets/creatures/tripo/Swan_Tripo.glb",
-					"bytes": 83880,
-					"sha256": "4a0e4d4739f7ecf651544c5d5abd9ace37e50920e7188b9d095d61b3f43fdf3f"
+					"bytes": 220564,
+					"sha256": "fdc56b17b47ac40ee7cc694fd5454798da9f8a36d604758412caf26c38d88f54"
 				},
 				{
 					"path": "assets/creatures/tripo/Swan_Tripo_Color_e8068d04-9b76-4af1-bf06-52fe8119ba94.jpg",
-					"bytes": 18858,
-					"sha256": "6448174a2f1c8494664e6278bcfcde667cbc70156644cb682c541a76821dcb4b"
+					"bytes": 78908,
+					"sha256": "5f3ff50ab03dbaf60612324d25831bc7449faca55aceb99103aeae4fe0cc2ea0"
 				},
 				{
 					"path": "assets/creatures/tripo/Warg_Tripo.glb",
@@ -23791,7 +23791,7 @@
 			"added": "2026-10-15",
 			"notes": [
 				"42 credits: two pictures at 6 (12; the elven wall an edit of elven/walls/garden-wall, the ChatGPT picture of 2026-10-05), two image-to-3D at 15 (30). One candidate each, both used. The user's decision (2026-10-15, FIX.71 and FIX.57): \"yes, please, use meshy for generation\".",
-				"Drawn by LowWallRun (src/runtime/rooms/low_wall_run.gd) as rows of 4-unit sections on the side kinds parapet (MapPresentation.wall_top(), FIX.71) and low_wall (town_edge low_wall, FIX.57). No low texture tier yet (data/meshy_texture_variants.json): Low draws them at 1024.",
+				"Drawn by LowWallRun (src/runtime/rooms/low_wall_run.gd) as rows of 4-unit sections on the side kinds parapet (MapPresentation.wall_top(), FIX.71) and low_wall (town_edge low_wall, FIX.57); since FEAT.633 the elven low wall is laid by the bake instead (bake/side_pieces/side_compose.py low_town_walls(), city_ring.py). No low texture tier yet (data/meshy_texture_variants.json): Low draws them at 1024.",
 				"2026-10-15 (walls2, the user's answers: \"use elven in both Harlond and Forlond\"; Caras Galadhon's \"high wall made of green earth\"): 42 more credits, two pictures at 6 (nano-banana-2, text) and two image-to-3D at 15 (meshy-t2), one candidate each, both used: parapet-elven.glb (MapPresentation.parapet_make(): the Grey Havens' wall tops) and earth-wall-crest.glb (side kind earth_wall, MapPresentation.earth_wall_top()). Balance 315 -> 273."
 			],
 			"files": [
@@ -30217,8 +30217,8 @@
 			"files": [
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Span.glb",
-					"bytes": 797760,
-					"sha256": "ec18be179c964b59f65566fff023bfbdaea4fa5b89f1cdcd12a464b781bccf0b"
+					"bytes": 830496,
+					"sha256": "6a5e7e1cf3576acbac106bd33837d2bba70263125303597c80013217b7cda727"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Span_Image_0.jpg",
@@ -30227,8 +30227,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Square.glb",
-					"bytes": 910100,
-					"sha256": "97e19061b3a1d0063d22d5ff09bd72115ca42d5b86af993bb76e222a15fb860b"
+					"bytes": 979740,
+					"sha256": "70968000ab0b90f9f4457bb5b3bf0b1a27b8a20f9073c2c38a258d1a1d199815"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Square_Image_0.jpg",
@@ -30237,8 +30237,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Gable_End.glb",
-					"bytes": 702620,
-					"sha256": "8d3ef6e692d3602541b203820e3485352d18cbc66655d43c2fa4873881db83af"
+					"bytes": 732684,
+					"sha256": "097bcf5bb450614a779a0ceae3ad60950d387dad4aedebe58a5412d88fe9d726"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Gable_End_Image_0.jpg",
@@ -30247,8 +30247,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Span.glb",
-					"bytes": 592396,
-					"sha256": "05eb0821d555ec32161c93e69a3515aa9e1b11ffc25d6bc27b5ae7e54d937f33"
+					"bytes": 601068,
+					"sha256": "7552099eb58290cf61fb8821c026332c090733cbb2948af9e71841de2df07574"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Span_Image_0.jpg",
@@ -30257,8 +30257,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Square.glb",
-					"bytes": 876976,
-					"sha256": "6f926441d549eaa855373dee970424d9cb08c97cd1679f351614dfa166cd66c1"
+					"bytes": 975772,
+					"sha256": "d3099348b87710d078d226fb5172e63016f20c78d6ad71ce25f84284719add38"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Square_Image_0.jpg",
@@ -31295,6 +31295,25 @@
 			]
 		},
 		{
+			"id": "stable-audio-made-sounds",
+			"name": "Sounds made for Indemma with Stable Audio Open 1.0",
+			"version": "2026-12-24",
+			"author": "Indemma, made with Stable Audio Open 1.0",
+			"url": "https://huggingface.co/stabilityai/stable-audio-open-1.0",
+			"license": "Stability AI Community License",
+			"license_url": "https://stability.ai/community-license-agreement",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/sounds/fight",
+			"imported_formats": [
+				"ogg"
+			],
+			"notes": [
+				"FEAT.550 and FEAT.584, 2026-12-24: fight/arrow_land_2..4.ogg and the last 20 s of places/stable.ogg; every other file in assets/sounds is CC0 (assets/sounds/LICENSE.md).",
+				"The outputs are the maker's own; commercial use needs a registration with Stability AI first."
+			]
+		},
+		{
 			"id": "meshy-east-temple-2026-12-10",
 			"name": "Meshy AI: the east priest's temple kit (2026-12-10)",
 			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology) from pictures rendered with the local Codex CLI app from Indemma's prompts",
@@ -31839,7 +31858,9 @@
 			"added": "2026-12-20",
 			"notes": [
 				"data/players/body-plan.json names each body's source zip, pictures, turn and the body it replaces; the raw zips and pictures are in keep/ (keep/README.md).",
-				"2026-12-20 (FIX.1311): 24 bodies remade with the side views in the right Tripo slots; the earlier models had a second face on the back of the head."
+				"2026-12-20 (FIX.1311): 24 bodies remade with the side views in the right Tripo slots; the earlier models had a second face on the back of the head.",
+				"2026-12-22 (FEAT.687): pb29 remade with visible tusks from four views; the front and side pictures were edited with the Codex CLI's image tool. Repainted by Tripo at 8K from a front with the sharper head of the 2026-10 picture. Six faces inside the mouth painted dark by hand. Pictures, Tripo task ids and slot check: keep/tripo-studio/player-bodies/pb29/notes-tusks.md.",
+				"2026-12-23 (FEAT.687): pb01-pb12, pb14-pb18, pb20, pb23-pb28 and pb30-pb35 repainted by Tripo at 8K on the same mesh and rig, from their December fronts with the face detail of the 2026-10 pictures. Their eyes, but for pb10's, repaired by hand in the texture, in the pictures' own colours. The skin of pb26 and pb30 calmed with the texture they had before. Task ids: keep/tripo-studio/player-bodies/notes-repaint-2026-12-22.md."
 			],
 			"files": [
 				{
@@ -31904,33 +31925,33 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb",
-					"bytes": 1915232,
-					"sha256": "9ec452580126accbf90f7a5c4e7a918f9a37287adbb25b2803393364c38a4d0f"
+					"bytes": 1920780,
+					"sha256": "428d119ed7e1e31b12631dddc8b6411495b1ce1c15b4ae0cdf736591958484b0"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo_Image_0.jpg",
-					"bytes": 290849,
-					"sha256": "2c715d71d54c8f2c1b030353c7a15dcef23a755359deefdabae2d9bffbae6c4c"
+					"bytes": 296398,
+					"sha256": "884cc13083aab6956a759f430e3402f8f8bc2a9da18911207bef016ad971a3c0"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb",
-					"bytes": 1628944,
-					"sha256": "106e5f44ed251a298ab4b50ee52db9da93eb9fd27803afb07441254de29731c3"
+					"bytes": 1666544,
+					"sha256": "bcc543e70b2b3bc6ece17be471a6f6416d4bb3b88fbc832096e4eefcb8c4a761"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo_Image_0.jpg",
-					"bytes": 298330,
-					"sha256": "2978794f86401c9e2caf26f15b74ac232b069c8c810c4f76f2a192c8afdd8823"
+					"bytes": 335931,
+					"sha256": "49626b54b90a38c231f66247e1270717818ab60d186f24a2cd90c30cec345230"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo.glb",
-					"bytes": 1947268,
-					"sha256": "5fc205adba1d6fcf6748b0f2c435aab56342715b6afec65cd61427c3af8d7b2b"
+					"bytes": 2007892,
+					"sha256": "2e2f3a722d9d77d9b29082928e97ec88f56068a770fabdf3a07bd3ac3db13026"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo_Image_0.jpg",
-					"bytes": 213580,
-					"sha256": "99a4dcea0f48922683303b80c5980530f643a5653b33cf8167bc598a61dc36b4"
+					"bytes": 274202,
+					"sha256": "7bcc74bf58c968601ff3a725f097eb8373131c1f3544492adfe28697cf6cfeaf"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb",
@@ -31944,23 +31965,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb",
-					"bytes": 1899568,
-					"sha256": "5cf51b0a6a884e41a839863de9c495193954094f830ba9103a6d905c2f028428"
+					"bytes": 1925500,
+					"sha256": "9714ee31fb3730c3a1bada967d3d3e9f6a1ee35e0fa17d0e66061a197858c8dc"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo_Image_0.jpg",
-					"bytes": 281457,
-					"sha256": "2200babfdbdb7179978ab55f00286f2d3c82ee6ff176417e1d46d50543858c34"
+					"bytes": 307390,
+					"sha256": "3373587cdfab6044040786b3c5d39e18d9bc3e56f986941186e4eed8f1e9a1f7"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb",
-					"bytes": 2105540,
-					"sha256": "f788950ac19430473dcf7e68d0f9631d5f4e5026310ed26a17bf1164906145fe"
+					"bytes": 2151288,
+					"sha256": "a6c6760af56bcc2d532c19a683260954fe84dc978685f46f4f956eb9e9886558"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo_Image_0.jpg",
-					"bytes": 301540,
-					"sha256": "8b98e73df61cf5d1ef482f85cca192baf61dce8103071f155bbf427661a29670"
+					"bytes": 347286,
+					"sha256": "9d3786fd22e56fddc9070074917638008426e20d6914d634980a46ca11b5f743"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb",
@@ -31984,23 +32005,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo.glb",
-					"bytes": 2078660,
-					"sha256": "1fc90d9d15b859446c3ea1a412b7325987bf074d4910df65d6b2a5def3be9262"
+					"bytes": 2088212,
+					"sha256": "e7b2fc5c454fcfd0b0b5f0fc56367157b2458af0b03be64ad4b4dbbb0652fb15"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo_Image_0.jpg",
-					"bytes": 323286,
-					"sha256": "a4d419aa0a250f6ffbab01cbe9ea064ce4b282a69dc576f3e6d33c74cbd3ccdf"
+					"bytes": 332837,
+					"sha256": "5f4f3f34157ea27356cc8203a25c150224189f19053bf1caf39f53fe20ba319b"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo.glb",
-					"bytes": 2239836,
-					"sha256": "893427e9edf7eb19af2e1d994974da2531fc097c95aadc3034ec336c3a656eb8"
+					"bytes": 2264004,
+					"sha256": "7619a1c4cd7471fd948f6db2fed0c7e0008079b092d3e61c9a6128a3591eda3c"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 341651,
-					"sha256": "b849be3d1bc40b132041406d2a1f94aa7f36d59c129b378ce0c8e9f369c63a85"
+					"bytes": 365820,
+					"sha256": "2226582b73f1d5e573282d693dcbff892e9900f1329f2eb1a44af706981153af"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb",
@@ -32024,23 +32045,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb",
-					"bytes": 1795020,
-					"sha256": "fe771dc75d43e4f720fd6b2a548ef0ac39db9cf79f346ade0926d2967ad2c9aa"
+					"bytes": 1825780,
+					"sha256": "faf4e7f5ae0a00c391f0985b9c0984215f7d7b32b842a92c504c5e77911965d2"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Cleric_Male_Tripo_Image_0.jpg",
-					"bytes": 312179,
-					"sha256": "73cdd3ca57c651ab584e2ee05727f86ec755a5f090f925cb723dd2b0bf860c63"
+					"bytes": 342937,
+					"sha256": "4d4b069c504c396740228b38c66893759c482fbeb48347e0e518c1bbb035db8b"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb",
-					"bytes": 1876516,
-					"sha256": "3e46313c831ebfc78aab79e8fcdd287a7749f00f75ef82ba086f0c0d3ef700ed"
+					"bytes": 1914336,
+					"sha256": "4c2986ffdb70e3159db9f9b2810f356e1063332c49da237e5d85fc76cb825b45"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Scout_Male_2_Tripo_Image_0.jpg",
-					"bytes": 276375,
-					"sha256": "9755f4beee041ad9c319effca44af365448f64b12752570384c5965f220abc3e"
+					"bytes": 314193,
+					"sha256": "360e054f4922770da077f691b5b12bc454942a0962d5e35857f1ceb2b3fbf665"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb",
@@ -32064,13 +32085,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Female_2_Tripo.glb",
-					"bytes": 1997388,
-					"sha256": "d4dee10a0c1bc3e1ff4ac5967ec4d308b7686e449a8f6b17ad0d6c14d81a034e"
+					"bytes": 2052932,
+					"sha256": "cf63664cdc896114b5659ed65aa61d88a2c42edec0f3ad8b9abb6bb95cd8dd65"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Female_2_Tripo_Image_0.jpg",
-					"bytes": 325907,
-					"sha256": "1132c8d338b405e52a966c9abead02006b5505179fdd2cec23f195457390ff11"
+					"bytes": 381451,
+					"sha256": "171c6505437c7b5992aca344a93e42c7fed4ba0ad505dab964281458394b0a7d"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb",
@@ -32084,13 +32105,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb",
-					"bytes": 1928276,
-					"sha256": "51f4ce0a546c7b498a1153ed12956ee5ba1029bd5af85ef1774316126d77d799"
+					"bytes": 1966364,
+					"sha256": "7b5e9d3adb08271381e642230a095a22da97235a135ad618f9a0b70f5c38baba"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 284506,
-					"sha256": "e2ea62fbab528bf21e4a1ec000021ddebe6c9c95a6fd503e032a3180623a0f85"
+					"bytes": 322596,
+					"sha256": "1c79e383fbda26d4dffd3290f66ed29035798ecdb4df0c8b334460d2da08283d"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb",
@@ -32104,13 +32125,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb",
-					"bytes": 1956740,
-					"sha256": "b8cbc7e16416cbf969d164216d1c5e092334d398a03b0d16773c2c3d1b23416a"
+					"bytes": 1981404,
+					"sha256": "2c7584f8a6ec1855a34d8bd11e2d01a6431929ec34ea644406d715a90b3ece9b"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo_Image_0.jpg",
-					"bytes": 302182,
-					"sha256": "39f65dfa68c142ce1c80f6b678de1693a89e600d018bc130b97007b20621b98f"
+					"bytes": 326848,
+					"sha256": "a7e3eaf4d6e5bd9579ecbcaf56bc53a4c7d841865b017103321586618f0af705"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb",
@@ -32164,13 +32185,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb",
-					"bytes": 1948856,
-					"sha256": "2c843549680a665dea7ce2ac060766a358bc04d8c57cff1482ad6b0cf22756e7"
+					"bytes": 1959456,
+					"sha256": "39addb11583c7c9ccdd5f82f7e680166b6176425e10e1c17607ab8dfbe2da5bc"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 299313,
-					"sha256": "711bf77abeb3a30bae8ead7f5da52caa62f8f0834a3e77b68571c198180df8ef"
+					"bytes": 309915,
+					"sha256": "7d496875fccb1cc5e4712b36081df6c06566934e3220e0a6c85d491362bd103e"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb",
@@ -32204,23 +32225,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Cleric_Male_Tripo.glb",
-					"bytes": 1797932,
-					"sha256": "6752863da00332202fd36f8fc3389329dc8b0830db2fc83cf241b3b15ee29bc7"
+					"bytes": 1818472,
+					"sha256": "2d098bc012a6b15f7b0dde9cde4b3c2281c90fc7f084119b2b6445ad1b2d74c7"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Cleric_Male_Tripo_Image_0.jpg",
-					"bytes": 304002,
-					"sha256": "f6d766085e80a26057bb50fdda1980f82f26b8476e0fa90322bc087538a1ff65"
+					"bytes": 324542,
+					"sha256": "309c6d51b526fe3f81167284007f8383a6675cb06c19fcef5d30c057eff8b67e"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Mage_Female_Tripo.glb",
-					"bytes": 2082576,
-					"sha256": "4f71acc236cbec5892359c14771bf55fb237cd39003e46515e73759dabaceea4"
+					"bytes": 2126928,
+					"sha256": "a6abad6a3a69f46fc5f1bc5a7409e590e4c6593e22736567de8bec9dca5012c2"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Mage_Female_Tripo_Image_0.jpg",
-					"bytes": 288930,
-					"sha256": "59a573a4287eb44699cafecba803183d214a338328f024289905563f857f1325"
+					"bytes": 333281,
+					"sha256": "bba8af405f275892cd79e3c807f05d8d50b558d1f8b797792c5d4c9c84152e80"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb",
@@ -32244,13 +32265,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Thief_Male_Tripo.glb",
-					"bytes": 1990760,
-					"sha256": "e787b4fbe1bde9baa56266a006f258d68515694dfe48515a6d3e4ca1f80f5671"
+					"bytes": 2033696,
+					"sha256": "826308ca000308e5428cb46dc798e0e88d5cda2fccb785a92e9d4cfa902c6c0f"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Thief_Male_Tripo_Image_0.jpg",
-					"bytes": 264025,
-					"sha256": "3ea8d395a522c970dd62f9f0bc28d4248159f481f144eaebc838da7099024728"
+					"bytes": 306962,
+					"sha256": "f438fd84e5191592226e847d6fa75274da8aa7a51999efc5526bb9eda0b01353"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb",
@@ -32274,23 +32295,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo.glb",
-					"bytes": 1848756,
-					"sha256": "bc9b01d6392ddc691e3bac29a5c7a0e74fe23e69dd6ac20cf6b25eef6220780d"
+					"bytes": 1890116,
+					"sha256": "a5b9033dbecb409bab67143d380b2050dbcf7d2825c042543b9bf0dbd7953542"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo_Image_0.jpg",
-					"bytes": 293208,
-					"sha256": "cb6c675245b7fd4cef9865c9d902e2c62e33576083672a83d7d79eb7186a53b3"
+					"bytes": 334565,
+					"sha256": "bdf3a740a1c4296b6a10de65e626f132fe1e081f5babe9b5d22baf938e3de3dd"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb",
-					"bytes": 1912320,
-					"sha256": "ba124bf5b844ee7af15b286d3a86fb9519e4004e2a95f34644058aedd50e48d8"
+					"bytes": 1987344,
+					"sha256": "e36830d20210b1ef486f043cc6a26f81bde27917f4c52055c9050982438ed243"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo_Image_0.jpg",
-					"bytes": 272924,
-					"sha256": "6bb4057237518f55cd46dccf8485e6e432415e2397152a5b7fce04a8a35c8214"
+					"bytes": 347946,
+					"sha256": "afb7c2ff59cb483a156a6dfb2232a27a07d4862b169459b151b392dccfbe8faa"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb",
@@ -32304,13 +32325,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb",
-					"bytes": 2393292,
-					"sha256": "dc70c86b546a491dfd35398f486e3ef6a415bf0e961210e67ecc178860870457"
+					"bytes": 2434060,
+					"sha256": "b5eb6449b1abd6485acf972a3a7b2a69bd237f1dc3d5245c0e581209cbc91d4c"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo_Image_0.jpg",
-					"bytes": 313931,
-					"sha256": "c059d07989dc2a9656400564e9f3ffce1f10eac48d0f7de70d72d19dc213dd62"
+					"bytes": 354698,
+					"sha256": "d7126b247904182bc11e3e238e98e9bfd8ab4e1f9970a469fc3fe693a5cf65d9"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb",
@@ -32324,23 +32345,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
-					"bytes": 2343344,
-					"sha256": "249e26fbf99bed2e3ca441f5b171d1e0d840148f5c6e3173d9a791e2a0dd0018"
+					"bytes": 2500668,
+					"sha256": "8653c71bb86ca785fd3ab620062ad00f6de3e6382c6ad39b74739ad6988504fd"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Shaman_Female_Tripo_Image_0.jpg",
-					"bytes": 307400,
-					"sha256": "b2197122c726c9ca93e35460e9aea9460c5058aa4b6a5640a591d6930d321a02"
+					"bytes": 346451,
+					"sha256": "f2dc4f78e338d8840e7e08f0c81e5e5c78a0b9386369bdf2be3edb01875163b3"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Thief_Male_Tripo.glb",
-					"bytes": 2275120,
-					"sha256": "9e20bd96dd8e18dfbc010703b94f34ada8dc3f8910cee565e72be16c394de2ff"
+					"bytes": 2286364,
+					"sha256": "152054ab1b55e561e13edc0679d2b478a5eb2ee18e6aa33271ef8a87bfd74915"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Thief_Male_Tripo_Image_0.jpg",
-					"bytes": 307484,
-					"sha256": "be78fac98a14f0985e7e47d55ae347e13a84435ec986355c872d3ea0084e1b1f"
+					"bytes": 318725,
+					"sha256": "317023dbdcf197217771a7d4807aef551a9733cabd0f3a9e7b19841557c9e593"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb",
@@ -32374,23 +32395,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo.glb",
-					"bytes": 2058728,
-					"sha256": "7f07e77336115b59903edcda3d1ebb7a4f775d03cac7865c11bbe7853a2b193c"
+					"bytes": 2098308,
+					"sha256": "08ff1747c2e3615e8d3c115194ed817996504753089a42149a3e33024df49549"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo_Image_0.jpg",
-					"bytes": 291381,
-					"sha256": "0f8f88283cae9c94932afd54e781ffdb751957d81e8007d1a3ae96693c9e05c3"
+					"bytes": 330964,
+					"sha256": "f7d6621ca7fb3b9d4246d1f161b50fb2e965dc81fbb1d7b16ddb94ce61394c9d"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb",
-					"bytes": 2365072,
-					"sha256": "87cf0ebe25610bcefb5e1d8cce2f08c02a8ef228acc9327f2eddc4b551223f52"
+					"bytes": 2375984,
+					"sha256": "597b4f183908e112d765502c371ae782d6ede4217646ab22535033c38dfddbbc"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo_Image_0.jpg",
-					"bytes": 296618,
-					"sha256": "5c2555c898a6b3b2c1160b9b5f2a72bbc5f572635596e6fd0cc3711a1ca1f554"
+					"bytes": 307529,
+					"sha256": "336491e911f060bb7d0ac9021a64e60d70aa0d53b0b9fd3da5b21d9969e8a821"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_10k_Tripo.glb",
@@ -32404,13 +32425,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo.glb",
-					"bytes": 2337628,
-					"sha256": "ee53853010be74e4fa41b1b149fb019a1407d6e6e33748ee2ef2789129a0806b"
+					"bytes": 2375768,
+					"sha256": "b79283585de3e19ee69984e5c88eb765c4b49a62cc45d3807bd9bf8954d1f6af"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 300719,
-					"sha256": "a793f84dc21c951964c9d77603f96f039681086bf9f98086ca09ea05e60e9d14"
+					"bytes": 338858,
+					"sha256": "4d250b3948cdfd4125ce07743b02369caaffe1bec6975b5a3283a5dd47b1d4ce"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb",
@@ -32424,13 +32445,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
-					"bytes": 2366664,
-					"sha256": "5503b0c80eb96cac85f53e2afe58159f64720982f2ee1c590439f37d54526609"
+					"bytes": 2411220,
+					"sha256": "ea0a7994d7389858e1a348f61d6d7751624384fcc8818f8543f5fd9c630c8766"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo_Image_0.jpg",
-					"bytes": 318503,
-					"sha256": "6f5eb9c8ea8de4056b07bf140532ff1b7fccdfa9dd60f6a4408b30e3c9b0199f"
+					"bytes": 363059,
+					"sha256": "5e93aa8293119bb0c01dc6ffeccd7b2f84d20910343be3acab04a4cdefab5370"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb",
@@ -32444,13 +32465,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb",
-					"bytes": 1877636,
-					"sha256": "739a1d03ff4380b1101eefe74d75d583ee97948096759e60343922a7a1288add"
+					"bytes": 1889704,
+					"sha256": "5d108c44d50a80df8c82c354abaa5f348fc0d5b76ed3bbc2d7e449a8adde1161"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo_Image_0.jpg",
-					"bytes": 298197,
-					"sha256": "52ce922fd10dad1a53d48375de2d24bcc70710cc07fd1ea233727104f2af336f"
+					"bytes": 310265,
+					"sha256": "f38e7ea08b6d168e91133556a9dcd4dc03bee50a90d69deeec89ac845b657bc2"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb",
@@ -32484,33 +32505,33 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Female_Tripo.glb",
-					"bytes": 2389752,
-					"sha256": "e64b8418b64fe7df495b7cea661fb7a1d312da056e0d29922af44d48e4e70a80"
+					"bytes": 2404476,
+					"sha256": "3bb82db3999c9182a1804ec226efafb4550abd56c7b874e81276a8186e51845b"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Female_Tripo_Image_0.jpg",
-					"bytes": 295318,
-					"sha256": "e5736d5e6233137837121a19f62caec07c7138aec4e2be547c6420f17120ebad"
+					"bytes": 310044,
+					"sha256": "12da46000b2ad7ddd00f45ae26dfaa63649fb235fb49aedfc31e35e1594f82e3"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb",
-					"bytes": 2536848,
-					"sha256": "137ebef6ea248e3886553631e01043e7908658ad193d9d00edf36028bff7148b"
+					"bytes": 2560636,
+					"sha256": "8c58e14b908507c3cfcf3ee9270faf5821dd17fcb417df1d8c9fbef6cb52ed9f"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Male_Tripo_Image_0.jpg",
-					"bytes": 307934,
-					"sha256": "6cd1190c9f1112b6a6c4629b3eb94a2a59c314df4bb5810809400e6515a51ae2"
+					"bytes": 331723,
+					"sha256": "b55123b3d2f0f85d2b976f69c4925522e421c9b5609460058333d2b18ccd5b69"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb",
-					"bytes": 2189748,
-					"sha256": "1ec2d6e79bcc3a740c3fce277d4a3058b65fe05a09953168068314bfa5f48822"
+					"bytes": 2223044,
+					"sha256": "8be04c8ca61a344c9e9acb4350d11cae379d2a1c2cca0030a0bdb704a04e1a08"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 284740,
-					"sha256": "e0330046ba38e69d9bdd92561cc1acfadb25e85cdb9853ac2f86114b12156473"
+					"bytes": 318035,
+					"sha256": "d9c7e2b78dc3a73fc3c8185d930095c6c91fd065a70f1290092ad56f1ca66098"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb",
@@ -32524,13 +32545,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo.glb",
-					"bytes": 2436252,
-					"sha256": "88d0999a9bd2b3fded174ee73f9b4180b72956cdb7ae14ac5b709e91804369c8"
+					"bytes": 2489260,
+					"sha256": "d439f676bddca9ce28b520fa70d14b0d5f6287f06decd7a1d3d00aaf5d88b496"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo_Image_0.jpg",
-					"bytes": 321792,
-					"sha256": "60a0cf918c54e47d62839376a3829458bbde7a92e6c9bb83f119d9d7126f8ef0"
+					"bytes": 374798,
+					"sha256": "d877e2b94ef6092c73ec6c92f935ce94c39e7dd428de37f3e7a9b7db669a115d"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb",
@@ -32544,13 +32565,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb",
-					"bytes": 2293616,
-					"sha256": "28e4b8d660048fd1c07bb9cd6b1a79a8c0c6c09e33361570ccba20adde1f48d5"
+					"bytes": 2320552,
+					"sha256": "afd9bad625649138266406d0509a8b5b694b962304c8555222212de26267fdfb"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 324290,
-					"sha256": "4f96a6d479b94d3a5de86139490b933e85a8d0d390cd1f7995009a7b4a96cd48"
+					"bytes": 351226,
+					"sha256": "104a62b072c75ef0c86ca4043d65bee778a8c037ec80933baf397d82dc509acd"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb",
@@ -32805,6 +32826,51 @@
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_normal.png",
 					"bytes": 417703,
 					"sha256": "9e35b9de70cad38cf1a6d89b9d48926776cdd9d3ea8144b54b2834d5337a8e9b"
+				}
+			]
+		},
+		{
+			"id": "tevy-water-lily-pads",
+			"name": "Tevy: Water Lily Patch",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"Tevy models.json entry 'water-lily-pads' version 1 (2026-10-26), CC0-1.0, fetched 2026-12-22: /models/water-lily-pads/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/lilies-2026-12-22."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads.glb",
+					"bytes": 2011464,
+					"sha256": "184d9d9f26cd0746cb435ccba0d48c5b32270290fc5854052c7b2a60856ad9b3"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads_LOD1.glb",
+					"bytes": 114556,
+					"sha256": "caaf0164027b062fc27e11d4cf654f4eb91b94944c39711abba679a871236099"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads_LOD2.glb",
+					"bytes": 2172,
+					"sha256": "47fb6861fa8a42fffc57720fae8897ca64a397827ed925c7b1fa948a31ffc167"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads_lily_levels_color.png",
+					"bytes": 494372,
+					"sha256": "3b733b25b867535b015a0cee402f1d73dc4c16e867c44463660e2349256695e7"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads_lily_levels_normal.png",
+					"bytes": 955553,
+					"sha256": "b9a6629605b6f53402426448914439dee9e4226c05dd9ae476899dfd140aa4b5"
 				}
 			]
 		},
@@ -33267,7 +33333,25 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the stone's clouds and all wood are drawn by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell"
+				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell"
+			]
+		},
+		{
+			"id": "house-parts-grey-havens",
+			"name": "House kit bays and balustrade of the Grey Havens",
+			"author": "modelled by the project with tools/blender/rivendell_parts.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/grey_havens",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"The fine grain of the stone is laid out of the picture of gate-open.glb; the cooler, worn tone, the wave carving and the silver-grey wood are made by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --finish havens --out assets/house_parts/grey_havens"
 			]
 		},
 		{
@@ -33286,6 +33370,24 @@
 			"added": "2026-12-22",
 			"notes": [
 				"Every leaf and flower is drawn by the script, no picture of another pack. leaves.png is the one picture of all pieces, named by each GLB. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_green.py -- --out assets/house_parts/rivendell_green"
+			]
+		},
+		{
+			"id": "house-parts-bree-line",
+			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the palisade with its timber gate and post",
+			"author": "modelled by the project with tools/house_lab/ring_parts.py and hedge_parts.py; the leaf pictures drawn with tools/blender/bree_line.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree_line",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"green.png and green_normal.png are the hedge's leaves, modelled and rendered by the script; the other parts carry no picture and wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_line.py -- --out assets/house_parts/bree_line; python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line; python3 -m tools.house_lab.hedge_parts --out assets/house_parts/bree_line"
 			]
 		},
 		{
@@ -33739,6 +33841,1970 @@
 			"notes": [
 				"Prompt: a hand-painted folk inn sign, a fat white pony rearing on its hind legs on a small green hill, deep blue-green field, narrow dull gold border, aged paint on oak boards, no letters. Scaled to 384 x 512.",
 				"The user, 2026-12-22: \"And the PPI had this famous prancing pony sign hanging at the door.\""
+			]
+		},
+		{
+			"id": "tripo-notables-2026-12-22",
+			"name": "Tripo: bodies of named people (FEAT.662)",
+			"author": "generated with Tripo (tripo3d.ai) on the user's Studio subscription through the Tripo Studio MCP (picture or four pictures to model, smart_mesh Nexus-v2.0, Tripo's rigs, FBX export) from pictures drawn by the Codex CLI or on the Tripo Studio page from Indemma's prompts",
+			"url": "https://www.tripo3d.ai",
+			"license": "Tripo terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication); clips from the Quaternius animals (CC0) and keyed by our own scripts",
+			"attribution_required": false,
+			"imported": "assets/creatures/tripo, assets/texture_variants/characters/medium/creatures/tripo",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Sources in keep/tripo-studio/, the batch folders of 2026-12-22."
+			],
+			"files": [
+				{
+					"path": "assets/creatures/tripo/Adragor_Tripo.glb",
+					"bytes": 1814136,
+					"sha256": "2b71434bd4d9109b33a22be8e25d3e3da325f4b76378d49ba6935234a10c06ca"
+				},
+				{
+					"path": "assets/creatures/tripo/Adragor_Tripo_Image_0.jpg",
+					"bytes": 286762,
+					"sha256": "0c00e6c8b80a4d38961ada3dd968f6ef9dc355a1a6bd16f4508603178e0492b4"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Adragor_Tripo.glb",
+					"bytes": 2395916,
+					"sha256": "d83d564bfc10d47890f646481e4df96999ca04955a6307ecbe40a2c8ec19da44"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Adragor_Tripo_Image_0.jpg",
+					"bytes": 868544,
+					"sha256": "67417e98f2e9d54f036cd4a908f0ee6b5ec9f4d6f22a6ba85a3c7077bda0cc06"
+				},
+				{
+					"path": "assets/creatures/tripo/Celeborn_Tripo.glb",
+					"bytes": 1679560,
+					"sha256": "74099332371c58269ce131e77dff0266e987c8b3c711cc81a9def5009d0ae204"
+				},
+				{
+					"path": "assets/creatures/tripo/Celeborn_Tripo_Image_0.jpg",
+					"bytes": 323537,
+					"sha256": "efd9b3d544dfb8b54653beb0d0a04b89ed378346d3f9c30556d1eb07aca5a749"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Celeborn_Tripo.glb",
+					"bytes": 2338264,
+					"sha256": "b30389da9a73a348d99bb52efb3cd5d52227a5ee708ce6b2a6b06b6b046fcc02"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Celeborn_Tripo_Image_0.jpg",
+					"bytes": 982241,
+					"sha256": "e9370a50e846ef0a61edf2c22ee87c1681564a84e1c3edfb5bad0d12340da8c6"
+				},
+				{
+					"path": "assets/creatures/tripo/Elladan_Tripo.glb",
+					"bytes": 1883400,
+					"sha256": "033aa2a3df9492b636778116a1c9ca2432c30aad1829b157e336d6cf90d2713b"
+				},
+				{
+					"path": "assets/creatures/tripo/Elladan_Tripo_Image_0.jpg",
+					"bytes": 323852,
+					"sha256": "ac817a9350402ac79df98e0cbc56980eae75eae0b1f4180b6f128bc339707a54"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Elladan_Tripo.glb",
+					"bytes": 2555596,
+					"sha256": "ed3dfef91c2c0b5339c8c2823d8dc8b214f0b21265544e8c2801b8570a82f3a5"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Elladan_Tripo_Image_0.jpg",
+					"bytes": 996048,
+					"sha256": "34004cbee94aed17574bbb0fad2af6bcc9edbf65fdfa7a68f4692740c2e4d36e"
+				},
+				{
+					"path": "assets/creatures/tripo/Elrond_Tripo.glb",
+					"bytes": 1623312,
+					"sha256": "3239cfd817bac0d619c57083e833fb54194c5f2d533ec4a6dd25c01850cb46a7"
+				},
+				{
+					"path": "assets/creatures/tripo/Elrond_Tripo_Image_0.jpg",
+					"bytes": 266645,
+					"sha256": "e639dc29de7323ed0ea4b037e6c6a5183727415bc5adbc3696b086e1500831f6"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Elrond_Tripo.glb",
+					"bytes": 2154524,
+					"sha256": "48b6033b4f9d7cd140c9f9d5aa52a9e3c16d772bf578c40fa4c0aa44a34a662f"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Elrond_Tripo_Image_0.jpg",
+					"bytes": 797857,
+					"sha256": "1150d110cec1121998866f61c21f979f5d80d478c18989a0caf4757fe00a8c74"
+				},
+				{
+					"path": "assets/creatures/tripo/Glorfindel_Tripo.glb",
+					"bytes": 1723932,
+					"sha256": "d4459eadd26a82a5364f6f6114ee17309cf6c74eab85f475c454c9fefd7bc7b4"
+				},
+				{
+					"path": "assets/creatures/tripo/Glorfindel_Tripo_Image_0.jpg",
+					"bytes": 323443,
+					"sha256": "983dbd788d4bf3952f136a59af588a62dac17895afea72e093a3108103b87789"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Glorfindel_Tripo.glb",
+					"bytes": 2384076,
+					"sha256": "0a2500ad8f75621307f426f0e0e22aaacfca8e305b722c63f8956bf35dc26533"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Glorfindel_Tripo_Image_0.jpg",
+					"bytes": 983587,
+					"sha256": "6356905efb1d8c790f09a39196f14ed7a9f787ce20e808d97c6dc9b738a805fc"
+				},
+				{
+					"path": "assets/creatures/tripo/Huor_Tripo.glb",
+					"bytes": 1969252,
+					"sha256": "4919515848e991a5ee222985d7b58b155dcef45f423257d5339f2b5987d683dd"
+				},
+				{
+					"path": "assets/creatures/tripo/Huor_Tripo_Image_0.jpg",
+					"bytes": 308048,
+					"sha256": "5e19d4e876cabc8180a0eedbf0e2f29cf3cfcd4c258070d824c02c58c680768b"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Huor_Tripo.glb",
+					"bytes": 2593304,
+					"sha256": "4a7576a6272d149129cbfcc8ca90ecfd114781767dbee8e7a211fa8702ab6dd9"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Huor_Tripo_Image_0.jpg",
+					"bytes": 932098,
+					"sha256": "b52a2255cd931d28ffb48ad0a09c37caed5c0ebb24d4299238dba2c12eb2d325"
+				},
+				{
+					"path": "assets/creatures/tripo/Muranog_Tripo.glb",
+					"bytes": 1925488,
+					"sha256": "8909ccdd74fc53618188c8c0670baf09699f318ed635f34666c1a1291f3fbbd0"
+				},
+				{
+					"path": "assets/creatures/tripo/Muranog_Tripo_Image_0.jpg",
+					"bytes": 310780,
+					"sha256": "7ef5e74f8a94be9f98beac93c7b49c97ad857773f3d716cf6679af1fef76d636"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Muranog_Tripo.glb",
+					"bytes": 2567280,
+					"sha256": "fffcd050730ac11f0fcfe775f0ffc1369f44b6231e9535589d9229c6cab4d5ad"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Muranog_Tripo_Image_0.jpg",
+					"bytes": 952570,
+					"sha256": "c491c7c6a7ad26cfbcc2bfa61d06a41792f0f51747dd4a72d61ebcc4b9689510"
+				},
+				{
+					"path": "assets/creatures/tripo/Saruman_Tripo.glb",
+					"bytes": 2010612,
+					"sha256": "619e3c6984974e692cad38aa19d4d0720600159975348d21dfa9e687dcbefdbd"
+				},
+				{
+					"path": "assets/creatures/tripo/Saruman_Tripo_Image_0.jpg",
+					"bytes": 318982,
+					"sha256": "5779920a4a4dbf618f19d98adfda0aa19debfc9fb0ac5624ec07ca320f35bc5c"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Saruman_Tripo.glb",
+					"bytes": 2753308,
+					"sha256": "6af4b3de86716e14ee144d3b56522d6a8772ad9237f8a03d5ced761c69aad204"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Saruman_Tripo_Image_0.jpg",
+					"bytes": 1061680,
+					"sha256": "c0a288194b02f6caef63b40e6434dd0f1fe5306aa33bd036ccba720f7e6b6755"
+				},
+				{
+					"path": "assets/creatures/tripo/Treebeard_Tripo.glb",
+					"bytes": 1964576,
+					"sha256": "1d25799785cbe9c66f1ad87b531f5581f848063eb638e0760b97758d17483dab"
+				},
+				{
+					"path": "assets/creatures/tripo/Treebeard_Tripo_Image_0.jpg",
+					"bytes": 406645,
+					"sha256": "5d9722c974d0ff89b8bba642d70ffcc1f68ef8c437568a457c76414ea6e131fd"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Treebeard_Tripo.glb",
+					"bytes": 2771004,
+					"sha256": "f277020c6cdc61dce88f867555b5e54182efff290d1a919b0a42d401d8829235"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Treebeard_Tripo_Image_0.jpg",
+					"bytes": 1213076,
+					"sha256": "a40eecc64820536be6517a7c06477c0bddcdafa5b0291d89ba4fd2ddba11ab72"
+				},
+				{
+					"path": "assets/creatures/tripo/Witch_King_Tripo.glb",
+					"bytes": 1908324,
+					"sha256": "ea29f52e3ac7325bdaf172967392187d3a2c8eb8fed5253257830f910c4289fe"
+				},
+				{
+					"path": "assets/creatures/tripo/Witch_King_Tripo_Image_0.jpg",
+					"bytes": 349281,
+					"sha256": "4652a653cdf50a50fbae257e3d72b9787fa94f6c6b23b03bdedd06752925cf40"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Witch_King_Tripo.glb",
+					"bytes": 2703492,
+					"sha256": "b091f9153a58af86d7c29d43d6a0db4501ddfc35893a307280953098016ff0b8"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Witch_King_Tripo_Image_0.jpg",
+					"bytes": 1144450,
+					"sha256": "e42adb895e235589a0c36f694aff7c5f240dc75e0b5678dffb0c9bc93177504f"
+				}
+			]
+		},
+		{
+			"id": "tripo-supermobs-2026-12-22",
+			"name": "Tripo: bodies of super mobs (FEAT.662)",
+			"author": "generated with Tripo (tripo3d.ai) on the user's Studio subscription through the Tripo Studio MCP (picture or four pictures to model, smart_mesh Nexus-v2.0, Tripo's rigs, FBX export) from pictures drawn by the Codex CLI or on the Tripo Studio page from Indemma's prompts",
+			"url": "https://www.tripo3d.ai",
+			"license": "Tripo terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication); clips from the Quaternius animals (CC0) and keyed by our own scripts",
+			"attribution_required": false,
+			"imported": "assets/creatures/tripo, assets/texture_variants/characters/medium/creatures/tripo",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Sources in keep/tripo-studio/, the batch folders of 2026-12-22."
+			],
+			"files": [
+				{
+					"path": "assets/creatures/tripo/Angmar_Faceless_Warden_Tripo.glb",
+					"bytes": 1834232,
+					"sha256": "d96b47839eb31607d2c96b62e1446b816ea8a097c4fd18bea673a8a3a455c5b6"
+				},
+				{
+					"path": "assets/creatures/tripo/Angmar_Faceless_Warden_Tripo_Image_0.jpg",
+					"bytes": 263334,
+					"sha256": "d47c4ae81393bcbc2455e72be2f1a9a56392097deef6b6c2416db06812ab6219"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Angmar_Faceless_Warden_Tripo.glb",
+					"bytes": 2356580,
+					"sha256": "eb44f0a47a35136c9f80d8f3d8e91c80e88f4a72697d2d7b9fc22d4e8bf774ef"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Angmar_Faceless_Warden_Tripo_Image_0.jpg",
+					"bytes": 785681,
+					"sha256": "dbedae454f073b67c28951d2c8d4d9feb659f7fa4b24afe853709d2c123116bf"
+				},
+				{
+					"path": "assets/creatures/tripo/Celepharn_Champion_Tripo.glb",
+					"bytes": 1755224,
+					"sha256": "a409e11781b23870c6a683fc59ad719262e171c0c0bf2de289ce3327e6c2e9fd"
+				},
+				{
+					"path": "assets/creatures/tripo/Celepharn_Champion_Tripo_Image_0.jpg",
+					"bytes": 328170,
+					"sha256": "b6a2fb6f2ca819e547b0fe25a5c39050c90b0dbabdef3b27c9929239a1a52019"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Celepharn_Champion_Tripo.glb",
+					"bytes": 2374744,
+					"sha256": "0e96dabf78b384d04e77a14c9217626e74c421fd72584e0556fdf5b2158df652"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Celepharn_Champion_Tripo_Image_0.jpg",
+					"bytes": 947692,
+					"sha256": "5bbdaf02a9d14b304bf6466214f3bef7019032af930f1838b3727bab4367f32e"
+				},
+				{
+					"path": "assets/creatures/tripo/Dark_Cult_Priest_Tripo.glb",
+					"bytes": 2166084,
+					"sha256": "d024210e72354363acabf24023a71cad5514977104c27d25c80a9fa5183762da"
+				},
+				{
+					"path": "assets/creatures/tripo/Dark_Cult_Priest_Tripo_Image_0.jpg",
+					"bytes": 277012,
+					"sha256": "d39378adc97b656ca02a55443fb18ee80fbc278ad39c670127455086fe6b1abc"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dark_Cult_Priest_Tripo.glb",
+					"bytes": 2730072,
+					"sha256": "20cbbf65b5427db8f8ab39e908fdf57959998bad5d321e91428db269b09d5505"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dark_Cult_Priest_Tripo_Image_0.jpg",
+					"bytes": 840997,
+					"sha256": "069c281d27ca600be84ae5d27bed6261739904dc1d01b86eaba74d9216e30b3a"
+				},
+				{
+					"path": "assets/creatures/tripo/Morthan_Blacksoul_Tripo.glb",
+					"bytes": 1745928,
+					"sha256": "0a0f53b2c92d31353028808b7c58e37bfefcd50cfeaf55f39df96d096646011f"
+				},
+				{
+					"path": "assets/creatures/tripo/Morthan_Blacksoul_Tripo_Image_0.jpg",
+					"bytes": 308932,
+					"sha256": "ce55169bec85de7865f0bbb57f4b183498aa9cdc9850983313414e7b1ed21f9a"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Morthan_Blacksoul_Tripo.glb",
+					"bytes": 2383400,
+					"sha256": "5240f2b3e650bbaf5a65d7e464403b2ac957dcea80afa8e861197d78504ad385"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Morthan_Blacksoul_Tripo_Image_0.jpg",
+					"bytes": 946403,
+					"sha256": "bfd0d89bd4489ecca2fb7fbe96da4ee998703d49529755e5390ed2529bb9d3a4"
+				},
+				{
+					"path": "assets/creatures/tripo/Mound_Captain_Tripo.glb",
+					"bytes": 1883112,
+					"sha256": "5d4279702ed1814adbaea08a1883bdbbccf8a3dfba2e7b9134665893b9adc2b3"
+				},
+				{
+					"path": "assets/creatures/tripo/Mound_Captain_Tripo_Image_0.jpg",
+					"bytes": 333558,
+					"sha256": "f23811120c03d4dcafb9095d9103b259a7db3ae57a7c56d38320b28bc4521fc3"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Mound_Captain_Tripo.glb",
+					"bytes": 2441536,
+					"sha256": "8b4e7b499ac1f5df35d9cbb5184f17aecef5e0a00a49f3fb689c0c4c284ac39c"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Mound_Captain_Tripo_Image_0.jpg",
+					"bytes": 891982,
+					"sha256": "3742990add895e55435417a09af6616c118904332fb5bfd2cd219f1ae3e24c87"
+				},
+				{
+					"path": "assets/creatures/tripo/Nagash_The_Dark_Tripo.glb",
+					"bytes": 1719336,
+					"sha256": "651872cd0470cd556e8a0c43434c1dd1b38f45158cc7f8a4f29f4ba1e8a7d574"
+				},
+				{
+					"path": "assets/creatures/tripo/Nagash_The_Dark_Tripo_Image_0.jpg",
+					"bytes": 237549,
+					"sha256": "94b7a2839cfb91967a740aef4d0662487e83bde2fc35be58c115da8c7ad75277"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Nagash_The_Dark_Tripo.glb",
+					"bytes": 2136584,
+					"sha256": "794f232c9dd5cbb7f195670f299351fdc82861b0cf565cb51278bd85d6c1cafb"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Nagash_The_Dark_Tripo_Image_0.jpg",
+					"bytes": 654798,
+					"sha256": "17b3dbbfe2be49d06337cd8aaa68defdba24782d906eeb1bc6520bb036b329db"
+				},
+				{
+					"path": "assets/creatures/tripo/Tharbad_Chief_Tripo.glb",
+					"bytes": 1861012,
+					"sha256": "eafeeacb5d5626846870ed3fd9e53e0e7ecd49b6d356465b69f9dbd47a4ca94d"
+				},
+				{
+					"path": "assets/creatures/tripo/Tharbad_Chief_Tripo_Image_0.jpg",
+					"bytes": 300726,
+					"sha256": "8a04ea60d3d6e19ddfc07822b0e1b0a1f2d5eeecf72b38a50464547a404281c9"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Tharbad_Chief_Tripo.glb",
+					"bytes": 2482780,
+					"sha256": "a3b02c0f602b7dd0a8c91d1c20a8401f6cb687bac5b0e4833ccff3f9c8bab544"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Tharbad_Chief_Tripo_Image_0.jpg",
+					"bytes": 922493,
+					"sha256": "5975b90becd30d9a5a5af8aea83555fbcceddbe5c2646e420e7d1ee7702f9f94"
+				},
+				{
+					"path": "assets/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo.glb",
+					"bytes": 1869288,
+					"sha256": "64aa66462b876e359d3e09928fd0ec05b3bb258d949f9f72087f84be6d5513e4"
+				},
+				{
+					"path": "assets/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo_Image_0.jpg",
+					"bytes": 291640,
+					"sha256": "ddf3de4978be1228a782c8289f10e1f766a14f5900249b17ab2ab8f59321b4b9"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo.glb",
+					"bytes": 2416988,
+					"sha256": "08893b48b0070b0e07b28a95fe8a1c901c991d417101966c45012f32f17f3a55"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo_Image_0.jpg",
+					"bytes": 839340,
+					"sha256": "68d206a942f3769c09fbca0a27c5e8b2e078e67a9882f65c13783c54708eaeac"
+				},
+				{
+					"path": "assets/creatures/tripo/Unqalome_Tripo.glb",
+					"bytes": 2333068,
+					"sha256": "a7a3d2006f5455e578c9154da7811c5a9eafff41a7284213b2d1fa3e35f903e6"
+				},
+				{
+					"path": "assets/creatures/tripo/Unqalome_Tripo_Image_0.jpg",
+					"bytes": 249146,
+					"sha256": "b333350d7e60faa04e095414819e683bae1ce13ba839f8edc0bca9318cc82eff"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Unqalome_Tripo.glb",
+					"bytes": 2702104,
+					"sha256": "bf1f689ee4d5fbac938afa6ceefd617fb464d5781fc9d3a85cde3aba7c57badb"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Unqalome_Tripo_Image_0.jpg",
+					"bytes": 618181,
+					"sha256": "3dcf2fb6d23a1058b60e22a3526c38826dc721e7ab785ea4c4da58a994482d91"
+				},
+				{
+					"path": "assets/creatures/tripo/Willow_Soul_Tripo.glb",
+					"bytes": 1888316,
+					"sha256": "b3cbd12b16be7905381a3b8d2bb9127ae0103ee86735cfdbcb6bdbe5a1731fe5"
+				},
+				{
+					"path": "assets/creatures/tripo/Willow_Soul_Tripo_Image_0.jpg",
+					"bytes": 298978,
+					"sha256": "d3d2f877d2921619d3e3c6c538239a5e5cc576ed432302e315e421570697664c"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Willow_Soul_Tripo.glb",
+					"bytes": 2338708,
+					"sha256": "e752774af1ce3ea44d80924459e3841741ad83542d18e6c19fa95530d83652a3"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Willow_Soul_Tripo_Image_0.jpg",
+					"bytes": 749369,
+					"sha256": "3b42c15b2a1c6585ec319fbd2cb05a69ed3834a09499bd0df16c80691adbee98"
+				}
+			]
+		},
+		{
+			"id": "tripo-creatures-2026-12-23",
+			"name": "Tripo: 39 bodies for fungi, vines, small beasts, children, the skeleton and others, with two recolours (FEAT.662)",
+			"author": "generated with Tripo (tripo3d.ai) on the user's Studio subscription through the Tripo Studio MCP (picture or four pictures to model, smart_mesh Nexus-v2.0, Tripo's rigs, FBX export) from pictures drawn by the Codex CLI or on the Tripo Studio page from Indemma's prompts",
+			"url": "https://www.tripo3d.ai",
+			"license": "Tripo terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication); clips from the Quaternius animals (CC0) and keyed by our own scripts",
+			"attribution_required": false,
+			"imported": "assets/creatures/tripo, assets/texture_variants/characters/medium/creatures/tripo",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"Sources in keep/tripo-studio/tc1223 (finished/ the mended bodies, scripts/ the one-off scripts); prompts in the knowledge repo, generations/image-batches/2026-12-22-tripo-page-pictures.md and 2026-12-22-tripo-outlaws.md."
+			],
+			"files": [
+				{
+					"path": "assets/creatures/tripo/Apron_Lass_Tripo.glb",
+					"bytes": 1771040,
+					"sha256": "ec927a2b57da22baad4de31af54344046c16ff479c39a1215b5f9126b67a31e9"
+				},
+				{
+					"path": "assets/creatures/tripo/Apron_Lass_Tripo_Image_0.jpg",
+					"bytes": 301254,
+					"sha256": "7b8ae3f6855689c928d58909cbfc311767dca2d7101e7d859d44040d51c9d5ff"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Apron_Lass_Tripo.glb",
+					"bytes": 2329036,
+					"sha256": "d8c83d5c5cdaab33b162d48896212366fb8de5eb1e3b972944faff5ce129b5fc"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Apron_Lass_Tripo_Image_0.jpg",
+					"bytes": 859251,
+					"sha256": "64a7490baf15cc16162e9ba6f639f6f427380386351df45f707e1fbd0ef1e43d"
+				},
+				{
+					"path": "assets/creatures/tripo/Bare_Bones_Tripo.glb",
+					"bytes": 2194276,
+					"sha256": "427a403dbb8b58bc2d09d832f01806fc142dd4dcd6e19848aa228b9c6a101135"
+				},
+				{
+					"path": "assets/creatures/tripo/Bare_Bones_Tripo_Image_0.jpg",
+					"bytes": 337415,
+					"sha256": "e7fff93169f82e51e240cba039a39d5732adaafe16f34cb763f612f90b2d2cab"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Bare_Bones_Tripo.glb",
+					"bytes": 2799660,
+					"sha256": "a1a5a78582ce6da879d2835655f20840b41e7ee008324b64ab04ce771b853cf7"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Bare_Bones_Tripo_Image_0.jpg",
+					"bytes": 942800,
+					"sha256": "9426e00e8b5d820a0ac43627cc47166826d97aeb416f726a9dac9a5ffad362d3"
+				},
+				{
+					"path": "assets/creatures/tripo/Barefoot_Lad_Tripo.glb",
+					"bytes": 1981172,
+					"sha256": "edad29255a7c15d2369a6edfa2499766c3e0e187f30d04c63d9add0180e4f9c2"
+				},
+				{
+					"path": "assets/creatures/tripo/Barefoot_Lad_Tripo_Image_0.jpg",
+					"bytes": 332399,
+					"sha256": "43dde326d3487a07d0a6acc32c86d7b5afa5bd51f227e45613b2f40f400a5bf1"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Barefoot_Lad_Tripo.glb",
+					"bytes": 2643032,
+					"sha256": "c7314013048eae33615978d0a8865300d2b8b484ed8b58a4e0d92216deda5287"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Barefoot_Lad_Tripo_Image_0.jpg",
+					"bytes": 994257,
+					"sha256": "96e5164f649a147d68c66f1d3c220dcb9470a3cb63dd3c8943d961880dd55e53"
+				},
+				{
+					"path": "assets/creatures/tripo/Black_Cricket_Tripo.glb",
+					"bytes": 1390308,
+					"sha256": "b8a7eb7693011b38f4d28dd3a04ba12311641a9720ea4fda93c991f6e4407336"
+				},
+				{
+					"path": "assets/creatures/tripo/Black_Cricket_Tripo_tc1223-F19-black-cricket_basecolor.jpg",
+					"bytes": 177635,
+					"sha256": "b83a620ca8331f460e11bdc562b7825968674ca96db8595733dee85b513ad7d4"
+				},
+				{
+					"path": "assets/creatures/tripo/Black_Fruiting_Tripo.glb",
+					"bytes": 1352432,
+					"sha256": "7040091582fbde859db464425db06d317f8dcc6f4ec109ab30e9da2722803512"
+				},
+				{
+					"path": "assets/creatures/tripo/Black_Fruiting_Tripo_Color.jpg",
+					"bytes": 126324,
+					"sha256": "9bab8c6bd5a63dbee2c518618255f1f961cbd961ee5b0e5879e507a177477378"
+				},
+				{
+					"path": "assets/creatures/tripo/Blue_Darter_Tripo.glb",
+					"bytes": 1429540,
+					"sha256": "725cbfcf4ac7cc059d2936ea156ccdbca284ad0d92e964c6b595064faf9d90a4"
+				},
+				{
+					"path": "assets/creatures/tripo/Blue_Darter_Tripo_Color.jpg",
+					"bytes": 227573,
+					"sha256": "dadd0ba1fe52339085576476003750301ff46c08a5e9321b34cac6e6d4ba6272"
+				},
+				{
+					"path": "assets/creatures/tripo/Boulder_Shroud_Tripo.glb",
+					"bytes": 1254532,
+					"sha256": "f9ccfee744a29831f1b49a475d1a1c45aa2b6c2a6501ee9a405038164aede4c8"
+				},
+				{
+					"path": "assets/creatures/tripo/Boulder_Shroud_Tripo_Color.jpg",
+					"bytes": 177670,
+					"sha256": "02b4a8770399cfe6bd51202126d71246c970597837c1ef548b63b578f28f844d"
+				},
+				{
+					"path": "assets/creatures/tripo/Bracket_Trunk_Tripo.glb",
+					"bytes": 1051728,
+					"sha256": "2b31abd82360c0531b7c52fbe96c1bcd7c0d358881966989a3936be0028dbb38"
+				},
+				{
+					"path": "assets/creatures/tripo/Bracket_Trunk_Tripo_Color.jpg",
+					"bytes": 202122,
+					"sha256": "b26bdb59e3ea97c92473b834f12982f74a6ad07b0b6c850331578def7908cc8b"
+				},
+				{
+					"path": "assets/creatures/tripo/Broomrape_Spike_Tripo.glb",
+					"bytes": 1804024,
+					"sha256": "e9c3a416e182284f718089415df3c42de94ba5129497749f6018f83d2a93d4a7"
+				},
+				{
+					"path": "assets/creatures/tripo/Broomrape_Spike_Tripo_Color.jpg",
+					"bytes": 186644,
+					"sha256": "fb865d788392e40b0a885ea02bf80e734e9c50953af979f48655a1d913a15d22"
+				},
+				{
+					"path": "assets/creatures/tripo/Buckthorn_Thicket_Tripo.glb",
+					"bytes": 1318908,
+					"sha256": "0052fc644b36efc3b3f3192144b2a81e5ed7883c8c8b13e69165b7213540003c"
+				},
+				{
+					"path": "assets/creatures/tripo/Buckthorn_Thicket_Tripo_Color.jpg",
+					"bytes": 147961,
+					"sha256": "66fac3fe8f70e3dc09f76b43da9158959d02499673d2a9e32550c8dd55896a58"
+				},
+				{
+					"path": "assets/creatures/tripo/Dark_Eel_Tripo.glb",
+					"bytes": 1090004,
+					"sha256": "86b3406dc7b4de30af492c73b0f18e73f2d7605ced6bc6cf050f5ad4e5d983a9"
+				},
+				{
+					"path": "assets/creatures/tripo/Dark_Eel_Tripo_Color.jpg",
+					"bytes": 121878,
+					"sha256": "42f3e0dcb629ea44e3992b9e4d763dbab0d46b8f1bd7a406c7cb86e30c61732f"
+				},
+				{
+					"path": "assets/creatures/tripo/Dripping_Slick_Tripo.glb",
+					"bytes": 1402904,
+					"sha256": "cf008e5ae538f0d3caf8a2ead5a7af02b0abee980aa38f9a09d258df3a4afa22"
+				},
+				{
+					"path": "assets/creatures/tripo/Dripping_Slick_Tripo_Color.jpg",
+					"bytes": 192063,
+					"sha256": "4cbfc04c234f32bcdf90757143a72c9f027281c332e1fe32b59664af2c053fc1"
+				},
+				{
+					"path": "assets/creatures/tripo/Dunland_Mother_Tripo.glb",
+					"bytes": 1747784,
+					"sha256": "7f812fa80b3b060333cd8c4f753bc3e89761c5e617491e23f722ae6beb5439ac"
+				},
+				{
+					"path": "assets/creatures/tripo/Dunland_Mother_Tripo_Image_0.jpg",
+					"bytes": 324199,
+					"sha256": "edd39bd69372f350d92e733c4ba0ef9142c3780fc533ec7b448f61dde84a0012"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dunland_Mother_Tripo.glb",
+					"bytes": 2392872,
+					"sha256": "7795cc61a2072a9de2703812d14a5025ddc4537d9c279845a3a8f970c4c7e40b"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dunland_Mother_Tripo_Image_0.jpg",
+					"bytes": 969287,
+					"sha256": "0f97a00d1f24869cac6a3955643374b1bcfc143f21968e813b3d5e24b6318b0a"
+				},
+				{
+					"path": "assets/creatures/tripo/Dusky_Darter_Tripo.glb",
+					"bytes": 1549048,
+					"sha256": "1c096e58b91f705ab94b0a9ad5c4aa7b9dda2e9b7d2a63e9689e55a5af8e5ef8"
+				},
+				{
+					"path": "assets/creatures/tripo/Dusky_Darter_Tripo_Color.jpg",
+					"bytes": 347084,
+					"sha256": "2b5880f4c50fd5ca51461b68d75e24b6878f899dc7c22076219ab740146fbb83"
+				},
+				{
+					"path": "assets/creatures/tripo/Dusky_Moth_Tripo.glb",
+					"bytes": 1608256,
+					"sha256": "95a50a7f66b357db25e63c1c7c988f0d8c6b414f01a6dabf5f9fc195f9637f41"
+				},
+				{
+					"path": "assets/creatures/tripo/Dusky_Moth_Tripo_Color.jpg",
+					"bytes": 186288,
+					"sha256": "79cd10eb4910d07d8bcf356e677e0f546371c835a3d8fedc60c4856ba716f712"
+				},
+				{
+					"path": "assets/creatures/tripo/Gilled_Lurker_Tripo.glb",
+					"bytes": 1844792,
+					"sha256": "b7bb02dfcd289ba8649ffbaccc58ebcf528fd21aefcb55368346ffbb3891010c"
+				},
+				{
+					"path": "assets/creatures/tripo/Gilled_Lurker_Tripo_Color.jpg",
+					"bytes": 142185,
+					"sha256": "341ea97ee1aadbfba5de1ae903c14b4321a60e3f154caf1e0b7b60c71c57a010"
+				},
+				{
+					"path": "assets/creatures/tripo/Gnarled_Doorkeep_Tripo.glb",
+					"bytes": 1856664,
+					"sha256": "dc6a12ec8d681a132cc194af2f37c24b893d8dfee3fb2bd608c4d0d983b9cd7d"
+				},
+				{
+					"path": "assets/creatures/tripo/Gnarled_Doorkeep_Tripo_Image_0.jpg",
+					"bytes": 314823,
+					"sha256": "3b0cddefe97dedfb2ec3ecc8060de6597c1eaddce4953d780d9ca263f15e5fdd"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Gnarled_Doorkeep_Tripo.glb",
+					"bytes": 2461984,
+					"sha256": "79a37718cda4b24150a45d723c599da0c796004874fbee82ea71d5172d2e78d6"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Gnarled_Doorkeep_Tripo_Image_0.jpg",
+					"bytes": 920142,
+					"sha256": "2d8a6deca3d7f0e75f8cd12937881c2157c4284cdf779b101f29317f70ab8d0f"
+				},
+				{
+					"path": "assets/creatures/tripo/Green_Devourer_Tripo.glb",
+					"bytes": 1382700,
+					"sha256": "1be941575482c9c8cf4382c8d1da55ab68cf8e65ce02f5146d7bd3bcacf1c1d6"
+				},
+				{
+					"path": "assets/creatures/tripo/Green_Devourer_Tripo_Color.jpg",
+					"bytes": 153220,
+					"sha256": "99084448326adb8813f3436d29ce23239456b5d912a26a48d582a8a6048a651a"
+				},
+				{
+					"path": "assets/creatures/tripo/Green_Hood_Tripo.glb",
+					"bytes": 1771208,
+					"sha256": "1d000d6a6e0cc91afcbe7ef8e9a5ef07d9728ce5a6ce84bebfbfad359e805628"
+				},
+				{
+					"path": "assets/creatures/tripo/Green_Hood_Tripo_Image_0.jpg",
+					"bytes": 239056,
+					"sha256": "167e49e645226f9b1fc48c73c5e838ecb8d5b57b18e10f370fded3185a89bb21"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Green_Hood_Tripo.glb",
+					"bytes": 2248768,
+					"sha256": "1c40ddfda812dd9578da12f81fe6a4d3b5b3845c3d9884d969ccf78b594fcb33"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Green_Hood_Tripo_Image_0.jpg",
+					"bytes": 716615,
+					"sha256": "ddfc672e0ea62bb67d3101d10d6a83020b3c0d4e3543fb4128cd5d84febf1a5d"
+				},
+				{
+					"path": "assets/creatures/tripo/Green_Hopper_Tripo.glb",
+					"bytes": 1306564,
+					"sha256": "2d3adefb33469fae52695de957f90182246783a94dae9e474787b923974b8602"
+				},
+				{
+					"path": "assets/creatures/tripo/Green_Hopper_Tripo_tc1223-G15-grasshopper_basecolor.jpg",
+					"bytes": 165405,
+					"sha256": "052b17565afaab5f9f60c956aef204feb233346aa1da9e5e28e303a51ebb7178"
+				},
+				{
+					"path": "assets/creatures/tripo/Haughty_Reader_Tripo.glb",
+					"bytes": 1660440,
+					"sha256": "f8b154a5aaa95bf6744dd28d5fa15b670df62657c7af0cb95d2ac36b3d8b4a0b"
+				},
+				{
+					"path": "assets/creatures/tripo/Haughty_Reader_Tripo_Image_0.jpg",
+					"bytes": 251006,
+					"sha256": "f55373c81145e36495fedaf3ea43c16ca1d79040bb6aeccebf698ce6da88e649"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Haughty_Reader_Tripo.glb",
+					"bytes": 2186256,
+					"sha256": "e3ebf760d521a40684336d9060e492dbedeee1cddd7d2d4c22e1ce818204e9a9"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Haughty_Reader_Tripo_Image_0.jpg",
+					"bytes": 776823,
+					"sha256": "0f9f12959f923bf579013483aad81f85a08ac9a8c9ebca7aa767ec8f8f476f4c"
+				},
+				{
+					"path": "assets/creatures/tripo/Headscarf_Stabber_Tripo.glb",
+					"bytes": 1879028,
+					"sha256": "d697c5bcb73ecf12adafd8e9c7f036d0b8a644521122a4ddcfdf306ec1180f5f"
+				},
+				{
+					"path": "assets/creatures/tripo/Headscarf_Stabber_Tripo_Image_0.jpg",
+					"bytes": 289201,
+					"sha256": "712aa9cc913e27bafcba5e12ec2cafddba06b08703371b3213ee8f1f3ba1188e"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Headscarf_Stabber_Tripo.glb",
+					"bytes": 2411536,
+					"sha256": "eaa20611cce780d8fd6161b9ac330163500a2a7aa17a9999b547d0c3407f322e"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Headscarf_Stabber_Tripo_Image_0.jpg",
+					"bytes": 821712,
+					"sha256": "5005ec2d7605d304b229879fdddc85a524637259158035c6aeb10309a258402d"
+				},
+				{
+					"path": "assets/creatures/tripo/Huge_Millipede_Tripo.glb",
+					"bytes": 1407720,
+					"sha256": "021c06bb980c7e0a3e3e30581e35a6502f426f1301ff7cc50c449193d73effeb"
+				},
+				{
+					"path": "assets/creatures/tripo/Huge_Millipede_Tripo_Color.jpg",
+					"bytes": 168562,
+					"sha256": "631c2b29a6271a85a45f6107360938c850bec53ee1bb77f8b914d03654a2819c"
+				},
+				{
+					"path": "assets/creatures/tripo/Hunched_Vulture_Tripo.glb",
+					"bytes": 1251264,
+					"sha256": "a4cb1ef392a1fa53208cac7fd01c7d14ee1bc41adabe744d62bc93d466fba5eb"
+				},
+				{
+					"path": "assets/creatures/tripo/Hunched_Vulture_Tripo_Color.jpg",
+					"bytes": 162519,
+					"sha256": "a927cbbf8b18e406bde1e2c77a0ab91d740b7c124873a1be50feb397f0e47522"
+				},
+				{
+					"path": "assets/creatures/tripo/Lashing_Coils_Tripo.glb",
+					"bytes": 1710180,
+					"sha256": "13fc57ccec57f0d1234b22867819466418e4b334c592b1be0102eb80b4be8f97"
+				},
+				{
+					"path": "assets/creatures/tripo/Lashing_Coils_Tripo_Color.jpg",
+					"bytes": 181706,
+					"sha256": "35d3e23e5a1b68bdd923860ef34e91ede459600a10d762b44e8c105aa2d70484"
+				},
+				{
+					"path": "assets/creatures/tripo/Lupine_Whelp_Tripo.glb",
+					"bytes": 1597588,
+					"sha256": "e3585bbf36fba61a4cc4de65b7791d1dbb29e7afa722832868c18627c71e8ef0"
+				},
+				{
+					"path": "assets/creatures/tripo/Lupine_Whelp_Tripo_Color.jpg",
+					"bytes": 166331,
+					"sha256": "2928bfc618c27d3ce3e1d4d30a59b19bb4db2cbf576d899fc96e498ef8f12fd7"
+				},
+				{
+					"path": "assets/creatures/tripo/Mottled_Crawler_Tripo.glb",
+					"bytes": 940088,
+					"sha256": "3a2eb6011659ced7f2985538c3995f67d378f43e74ce86b40af1275cb4ea445f"
+				},
+				{
+					"path": "assets/creatures/tripo/Mottled_Crawler_Tripo_Color.jpg",
+					"bytes": 122915,
+					"sha256": "2b84b367d1f9c266028e8f72d9b9c2558e9478cc316eaf8b32d5d8b088a44b58"
+				},
+				{
+					"path": "assets/creatures/tripo/Oozing_Tendrils_Tripo.glb",
+					"bytes": 1487780,
+					"sha256": "ab28523625c677b9569cf1d45cb8554963a01516d9cf6cf6ccb11062e89458ad"
+				},
+				{
+					"path": "assets/creatures/tripo/Oozing_Tendrils_Tripo_Color.jpg",
+					"bytes": 108097,
+					"sha256": "8711c4d3d497f99bbd67a64be345bd5a2afab8a619b92f0b4b6fc5d82e24280e"
+				},
+				{
+					"path": "assets/creatures/tripo/Pale_Axolotl_Tripo.glb",
+					"bytes": 1203368,
+					"sha256": "da7b09b260ae7f5cf018b27734f3accadbdafa7702d9dbfe03689a74085b82e1"
+				},
+				{
+					"path": "assets/creatures/tripo/Pale_Axolotl_Tripo_Color.jpg",
+					"bytes": 76949,
+					"sha256": "851a422995019d0870e38c711e0e8681f3b891d32757e016577d8ae848c1a784"
+				},
+				{
+					"path": "assets/creatures/tripo/Pallid_Grub_Tripo.glb",
+					"bytes": 1050764,
+					"sha256": "a8fa9a9219f933a23114ca7a15b0fd754ac2805c152352b375a11969f1fc6e0b"
+				},
+				{
+					"path": "assets/creatures/tripo/Pallid_Grub_Tripo_Color.jpg",
+					"bytes": 113667,
+					"sha256": "7e9a0d2b74882022f1c70b359f977bc057dc09e7583222fefd3915d517c5ba3a"
+				},
+				{
+					"path": "assets/creatures/tripo/Rank_Weeds_Tripo.glb",
+					"bytes": 1956384,
+					"sha256": "fbb34c51c210c6eee37fe3e0adc48e4317def07239e36ffb78c5f2f27696a950"
+				},
+				{
+					"path": "assets/creatures/tripo/Rank_Weeds_Tripo_Color.jpg",
+					"bytes": 163564,
+					"sha256": "6b71d50032effeadd0089c0a4108a4dc1329a9b5198595b77024e5cba67863b7"
+				},
+				{
+					"path": "assets/creatures/tripo/Red_Anthill_Tripo.glb",
+					"bytes": 1597148,
+					"sha256": "618b2bd2790de6cf9dfd02ca72d3b59632c3c70644548d477703837f0c196938"
+				},
+				{
+					"path": "assets/creatures/tripo/Red_Anthill_Tripo_Color.jpg",
+					"bytes": 206899,
+					"sha256": "bab629faab2fb20a86c11f0b598b82f20ee9ebea72dc283c74428545fde4c6ff"
+				},
+				{
+					"path": "assets/creatures/tripo/Rooting_Heap_Tripo.glb",
+					"bytes": 1481880,
+					"sha256": "3901faf70c349cdbddce771a1e67909ef3423d6b1534f666aecc9695d5dc5f41"
+				},
+				{
+					"path": "assets/creatures/tripo/Rooting_Heap_Tripo_Color.jpg",
+					"bytes": 167906,
+					"sha256": "3ff79b1fbdccbf9b25979ce428ab8bf9279ff508dddb96a21e23b1eadd770079"
+				},
+				{
+					"path": "assets/creatures/tripo/Spined_Bramble_Tripo.glb",
+					"bytes": 1697920,
+					"sha256": "1da58f5567aa991e8e9b88692afde66f293085708f57d4e491b10985a850f2b0"
+				},
+				{
+					"path": "assets/creatures/tripo/Spined_Bramble_Tripo_Color.jpg",
+					"bytes": 215379,
+					"sha256": "1d6b451afdca6a019a41b3fc5f57d2113f81eb00e9009642f8795c2803d9094e"
+				},
+				{
+					"path": "assets/creatures/tripo/Spiny_Crab_Tripo.glb",
+					"bytes": 1830512,
+					"sha256": "a0a2f0be3f7668f81b64bd5d117d14c6104c1d869fef393c35ca2a10d91194aa"
+				},
+				{
+					"path": "assets/creatures/tripo/Spiny_Crab_Tripo_tc1223-P13-king-crab_basecolor.jpg",
+					"bytes": 197190,
+					"sha256": "86af91bcb3edaf805559ee31a42f0c7918c7ada5479cefd89885a6319b35a72b"
+				},
+				{
+					"path": "assets/creatures/tripo/Striped_Boarlet_Tripo.glb",
+					"bytes": 1457364,
+					"sha256": "84d72ab438435d03b0c5b70723862f2d8cd8a23b4895695c58745ac94f879cca"
+				},
+				{
+					"path": "assets/creatures/tripo/Striped_Boarlet_Tripo_Color.jpg",
+					"bytes": 141106,
+					"sha256": "5d13f51bfc7d0a09147d2265c17c5c907d0158f2cd8d29fdd967d08e71773ccc"
+				},
+				{
+					"path": "assets/creatures/tripo/Tharbad_Host_Tripo.glb",
+					"bytes": 1937100,
+					"sha256": "da70843331832ab134787c183e1f00585c300ea212bdb05be2d4387e884ba787"
+				},
+				{
+					"path": "assets/creatures/tripo/Tharbad_Host_Tripo_Image_0.jpg",
+					"bytes": 301514,
+					"sha256": "fbd46bf97a7d4183f2fb56c1855ffbb3a67d37f9c398941e015c1ef9be412d97"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Tharbad_Host_Tripo.glb",
+					"bytes": 2477284,
+					"sha256": "2a3479eec284cbbd2556ab60fb778669bbf2a7d8d441c510c77d583a29625c78"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Tharbad_Host_Tripo_Image_0.jpg",
+					"bytes": 841698,
+					"sha256": "dbea8fd0f7b6b699900a8770989c00555b90b093e29cd4ffc750d264de168236"
+				},
+				{
+					"path": "assets/creatures/tripo/Warted_Hopper_Tripo.glb",
+					"bytes": 1436988,
+					"sha256": "67756303e53104d89ed147e1543c45bf8ffcf9af8f2ae027061d0cf126d647a5"
+				},
+				{
+					"path": "assets/creatures/tripo/Warted_Hopper_Tripo_Color.jpg",
+					"bytes": 162448,
+					"sha256": "a1332f187fb7c183b44c199497689be24a9a15ed042467cd1ea9a922e3293997"
+				},
+				{
+					"path": "assets/creatures/tripo/Weary_Thrall_Tripo.glb",
+					"bytes": 2113252,
+					"sha256": "ba79a2d3b6301c14bae235787df830eb8667eb4f9911fe41a5edd522733d2167"
+				},
+				{
+					"path": "assets/creatures/tripo/Weary_Thrall_Tripo_Image_0.jpg",
+					"bytes": 308892,
+					"sha256": "3c8796167e8c31a7f4bd9ed6f7f0b74c4de0634cfc69fa84d1dfb67260d50b0a"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Weary_Thrall_Tripo.glb",
+					"bytes": 2698700,
+					"sha256": "cea770751e97abc13f831b27e0ffed56a7d2539de8e7fee7249389a9b3b29848"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Weary_Thrall_Tripo_Image_0.jpg",
+					"bytes": 894339,
+					"sha256": "4e006b2d301f3096f55e8ed0762bba52b6ed8100c6bb44eb50bd85e8790fba73"
+				},
+				{
+					"path": "assets/creatures/tripo/Wriggling_Tendrils_Tripo.glb",
+					"bytes": 1600128,
+					"sha256": "c23ba58ae9cccb1656e6d5818a03608eba9b6d1cbdc3a1e62b4fe5fc05bf3d25"
+				},
+				{
+					"path": "assets/creatures/tripo/Wriggling_Tendrils_Tripo_Color.jpg",
+					"bytes": 153687,
+					"sha256": "3627a2c61ba2d74ed2503d75b6f6bc764e7690132e50649f53f584e549cb68d6"
+				},
+				{
+					"path": "assets/creatures/tripo/Yellow_Pincer_Tripo.glb",
+					"bytes": 1963328,
+					"sha256": "c9e4d65e6411a37ba0412addbc6ddd5ff6e4d8680c806b5ad1ce7b8d4150e4f3"
+				},
+				{
+					"path": "assets/creatures/tripo/Yellow_Pincer_Tripo_tc1223-P13-king-crab_basecolor.jpg",
+					"bytes": 330008,
+					"sha256": "f504b879e5d964bf1d2cfee8ad4e5128060e8b05506d5db8a201ebf03c4b8c51"
+				}
+			]
+		},
+		{
+			"id": "tripo-outlaws-2026-12-22",
+			"name": "Tripo: outlaws, orcs, trolls and vipers (FEAT.662)",
+			"author": "generated with Tripo (tripo3d.ai) on the user's Studio subscription through the Tripo Studio MCP (picture or four pictures to model, smart_mesh Nexus-v2.0, Tripo's rigs, FBX export) from pictures drawn by the Codex CLI or on the Tripo Studio page from Indemma's prompts",
+			"url": "https://www.tripo3d.ai",
+			"license": "Tripo terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication); clips from the Quaternius animals (CC0) and keyed by our own scripts",
+			"attribution_required": false,
+			"imported": "assets/creatures/tripo, assets/texture_variants/characters/medium/creatures/tripo",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Sources in keep/tripo-studio/tc1222g and tc1222t (finished/ the mended bodies, scripts/ the one-off Blender scripts)."
+			],
+			"files": [
+				{
+					"path": "assets/creatures/tripo/Bark_Prowler_Tripo.glb",
+					"bytes": 2116288,
+					"sha256": "bbaeae2b48343a35d3dfe99578d6fb215d995566910a76c4e902b57f152bad35"
+				},
+				{
+					"path": "assets/creatures/tripo/Bark_Prowler_Tripo_Image_0.jpg",
+					"bytes": 321214,
+					"sha256": "76df4b68c846cb8d8be979cfbc6ee0aea4f17cebafe478529b5b25fcf4c9ccfc"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Bark_Prowler_Tripo.glb",
+					"bytes": 2745256,
+					"sha256": "332a57090b73ef9aa471c95ad54614fbf13ee855c3d06553591c756836d839f6"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Bark_Prowler_Tripo_Image_0.jpg",
+					"bytes": 950184,
+					"sha256": "305cd938ba190afbc0ececbfec6d2b7375dbf032cdd18669c4f8d06233174a5f"
+				},
+				{
+					"path": "assets/creatures/tripo/Coiled_Fang_Green_Tripo.glb",
+					"bytes": 1733832,
+					"sha256": "fcb7968247df1d0c889591f9e033fef54508f6407ca8335ff7a585b0f9d44c70"
+				},
+				{
+					"path": "assets/creatures/tripo/Coiled_Fang_Green_Tripo_Color.jpg",
+					"bytes": 676008,
+					"sha256": "38d8ec5e8c3f4ece4d5c33966735bd55d8de1421509bd390d53e1037270fda5e"
+				},
+				{
+					"path": "assets/creatures/tripo/Coiled_Fang_Tripo.glb",
+					"bytes": 1511612,
+					"sha256": "2703e8b3779338a4f76ea4fcf58e7a7b07c810622ede8af243bada83901123af"
+				},
+				{
+					"path": "assets/creatures/tripo/Coiled_Fang_Tripo_Color.jpg",
+					"bytes": 460707,
+					"sha256": "975a9dacba1a800758153dd09a441c80add2fa06a2762093c41cf042ebbc8263"
+				},
+				{
+					"path": "assets/creatures/tripo/Grey_Shroud_Tripo.glb",
+					"bytes": 1671672,
+					"sha256": "cc17267ba11ab4fb02cf07c1dabc1d26748fd9ecdfbef76e7530e88d8dbcd080"
+				},
+				{
+					"path": "assets/creatures/tripo/Grey_Shroud_Tripo_Image_0.jpg",
+					"bytes": 256334,
+					"sha256": "d3ecb5b4ac3e7f0345cd97bac4c4400c5dd4c2e2aec185c3cf11089af2e463aa"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Grey_Shroud_Tripo.glb",
+					"bytes": 2166168,
+					"sha256": "c3f29a96154938286f03797d5429193837fb12ddca8fa77b04856d05c88e691a"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Grey_Shroud_Tripo_Image_0.jpg",
+					"bytes": 750831,
+					"sha256": "76adf6051fffd5c7ae92f664131ed280a7f8ce2db36b06e386badc47a540cce9"
+				},
+				{
+					"path": "assets/creatures/tripo/Hill_Bellower_Tripo.glb",
+					"bytes": 2145640,
+					"sha256": "4c5fee2d77911b46fc58aca0389aeebda44ad6f889bc556988b95deb20d74963"
+				},
+				{
+					"path": "assets/creatures/tripo/Hill_Bellower_Tripo_Image_0.jpg",
+					"bytes": 333391,
+					"sha256": "43d319651055fb42ce0e28bb762a4a1777857eeb25310c7b68b2d6bdc2e8a315"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hill_Bellower_Tripo.glb",
+					"bytes": 2784272,
+					"sha256": "93dd93af9f889f735e17f41805413bd1ea33d3d1c763d38ac55ab5506b88a6da"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hill_Bellower_Tripo_Image_0.jpg",
+					"bytes": 972021,
+					"sha256": "f755db492a3de5ccba263fe32cd53a0ce7ef8c894f4bec05d7fbf5120a2a372c"
+				},
+				{
+					"path": "assets/creatures/tripo/Night_Ferryman_Moss_Tripo.glb",
+					"bytes": 2007884,
+					"sha256": "aa85635f5d1ac311fba99af1aa5c7b47eebe31e20d6145ceb84ee2e828d86a9e"
+				},
+				{
+					"path": "assets/creatures/tripo/Night_Ferryman_Moss_Tripo_Image_0.jpg",
+					"bytes": 326814,
+					"sha256": "6dcf65c8d881ef15168b60538f8f021c1387b98dc75339ec03ca7d80e8001e90"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Night_Ferryman_Moss_Tripo.glb",
+					"bytes": 2661740,
+					"sha256": "5147dbcda52401398b94f37f62d1b84b9043b3a669628f0a6b4e243f7a953b46"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Night_Ferryman_Moss_Tripo_Image_0.jpg",
+					"bytes": 980672,
+					"sha256": "a4eee86665a5b99dccda587517570362ecfaa675559179ce5fab12c6add64411"
+				},
+				{
+					"path": "assets/creatures/tripo/Night_Ferryman_Tripo.glb",
+					"bytes": 2010212,
+					"sha256": "4f179ce2e156a4e67a38516b52ccb9ff03f60eb24dcf977eb5fc3b8fd5f9d211"
+				},
+				{
+					"path": "assets/creatures/tripo/Night_Ferryman_Tripo_Image_0.jpg",
+					"bytes": 329378,
+					"sha256": "2d272333033f30b13afbf364e83a10f3c9f5365dc698ff80d5e47bcedc645801"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Night_Ferryman_Tripo.glb",
+					"bytes": 2662160,
+					"sha256": "f5c4597a7e319f9a376d15cf7ad6aec3ea4ac58ad55c992123e6875545ea2cf0"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Night_Ferryman_Tripo_Image_0.jpg",
+					"bytes": 981328,
+					"sha256": "2d9c686bea84deedeafb0eeb7532a70540fdfa29bdbd0302219d0f3025920f5f"
+				},
+				{
+					"path": "assets/creatures/tripo/Old_Boatman_Russet_Tripo.glb",
+					"bytes": 1804228,
+					"sha256": "afc7faf0089f9a4912d8c39f1a5dd0182dac625b55a8de0edc5018c46a1097ab"
+				},
+				{
+					"path": "assets/creatures/tripo/Old_Boatman_Russet_Tripo_Image_0.jpg",
+					"bytes": 288537,
+					"sha256": "3dda197e5447c6aaaf9cc7adeef50dfeae25270147efa7f3c38ea5f3c7e72096"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Old_Boatman_Russet_Tripo.glb",
+					"bytes": 2447396,
+					"sha256": "1eb9632579d6376252919177b55806e5081c625d14e4e1a0696103d8b5f5d5f3"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Old_Boatman_Russet_Tripo_Image_0.jpg",
+					"bytes": 931705,
+					"sha256": "bd42effac266a8a0db353837700bb1afdec4e8e1835ab31423fe7b127b9b376f"
+				},
+				{
+					"path": "assets/creatures/tripo/Old_Boatman_Tripo.glb",
+					"bytes": 1806036,
+					"sha256": "8ccbd7768492e6cffb0a3c4664c97118eed4ee6926820ad3f679a6b193068343"
+				},
+				{
+					"path": "assets/creatures/tripo/Old_Boatman_Tripo_Image_0.jpg",
+					"bytes": 290081,
+					"sha256": "cae1fad3f9bfbe9285221ccfba43f2ebf98afb9a85c524994d00501ef00e9b86"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Old_Boatman_Tripo.glb",
+					"bytes": 2451824,
+					"sha256": "ae9846d57a832d0ecdda52121f7fc5f8b04edf5832e9a837156b1ff46bbb3229"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Old_Boatman_Tripo_Image_0.jpg",
+					"bytes": 935870,
+					"sha256": "9a11e1d73e5f0eec6e438052a3dfdab5a45499d7d2f340fd54bfc628ab936bd4"
+				},
+				{
+					"path": "assets/creatures/tripo/Ragged_Gobbo_Tripo.glb",
+					"bytes": 2238832,
+					"sha256": "44d9e325e5ec8dea02a11055c981356f9cb44172fcc4e9e409863758c02901a6"
+				},
+				{
+					"path": "assets/creatures/tripo/Ragged_Gobbo_Tripo_Image_0.jpg",
+					"bytes": 323078,
+					"sha256": "f96936cd59f77946a748e2ac86364c673bc3b469e3e8c763268995d516a4bb54"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Ragged_Gobbo_Tripo.glb",
+					"bytes": 2832012,
+					"sha256": "fa64e7b3e13670c56288a12efe8ef19e7df690c8f2da5287bf7f87c223f669c3"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Ragged_Gobbo_Tripo_Image_0.jpg",
+					"bytes": 916257,
+					"sha256": "ac73bdd45b64bf9d8b5005f8f932150951eab9c92680d05f6c3b9d8af1a1380f"
+				},
+				{
+					"path": "assets/creatures/tripo/Ragged_Idler_Tripo.glb",
+					"bytes": 1931876,
+					"sha256": "fdd74e2bed7ca805796700c180ec8336932b0f73251413da52b60e372b100143"
+				},
+				{
+					"path": "assets/creatures/tripo/Ragged_Idler_Tripo_Image_0.jpg",
+					"bytes": 319044,
+					"sha256": "27a163a1a0ec7151b47b024d83c0640391b6cd18199f5b45a29ed5aa647f16ef"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Ragged_Idler_Tripo.glb",
+					"bytes": 2578908,
+					"sha256": "3060535ba3317c204a6f8c07bc18946457a697711df1730916d4568c87ced4e6"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Ragged_Idler_Tripo_Image_0.jpg",
+					"bytes": 966075,
+					"sha256": "2df3492b8aa66bdb063188cdfb267852878cb6615d81c281a09a67ff371b6860"
+				},
+				{
+					"path": "assets/creatures/tripo/Red_Fist_Tripo.glb",
+					"bytes": 1827392,
+					"sha256": "47ac3a1e6256fe30de4bd4b2b6f09114bba8f6809e867d0938e75db906a247b0"
+				},
+				{
+					"path": "assets/creatures/tripo/Red_Fist_Tripo_Image_0.jpg",
+					"bytes": 281945,
+					"sha256": "4cb0d1f347e56569aba813c7122a6666f1f7c650a298bfba29525cc3e0481f93"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Red_Fist_Tripo.glb",
+					"bytes": 2470056,
+					"sha256": "8264bb33c03ea195ef1d0dcf33d78c766c3a9479e8cc2ab43d3a5d49f54b5104"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Red_Fist_Tripo_Image_0.jpg",
+					"bytes": 924609,
+					"sha256": "5fdfa3e4a75312f13f86de954b55483c1f68c5e9b0d224b8068e0cce0a9cb147"
+				},
+				{
+					"path": "assets/creatures/tripo/River_Master_Tripo.glb",
+					"bytes": 1827208,
+					"sha256": "27484d07da1c5d964af43651d46781db1e28b4cc423382e3d6d4895760c98d60"
+				},
+				{
+					"path": "assets/creatures/tripo/River_Master_Tripo_Image_0.jpg",
+					"bytes": 267063,
+					"sha256": "8550ae9cd21edd618f1287540ed88f9dff60cd02d3c835b50d7a23ade151f097"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/River_Master_Tripo.glb",
+					"bytes": 2390468,
+					"sha256": "b7b4761677f5c7c21a95195aec5c8cca25fd477eea7259ca65ae81a0c7f2a920"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/River_Master_Tripo_Image_0.jpg",
+					"bytes": 830323,
+					"sha256": "3e510192e8db205c405d328e62b2960ab86ada512d0ade816a672d65b77ce0bd"
+				},
+				{
+					"path": "assets/creatures/tripo/Road_Captain_Tripo.glb",
+					"bytes": 1955544,
+					"sha256": "0f60d41c7218d7fb615ffed12273c99fc669c54d1672f499ea374b135d5ffb58"
+				},
+				{
+					"path": "assets/creatures/tripo/Road_Captain_Tripo_Image_0.jpg",
+					"bytes": 323108,
+					"sha256": "aea857e90ea791e12c9e85efb32aa0de7353cddc81f15a7601f988aad79d51d0"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Road_Captain_Tripo.glb",
+					"bytes": 2643080,
+					"sha256": "5e4c1b304cad6b1c394874cf840fcb53a8860e454debfd52108afcf1c532f434"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Road_Captain_Tripo_Image_0.jpg",
+					"bytes": 1010644,
+					"sha256": "faafc3cc971f96375e29a8d8d1d16a52c64bcfb84623dd72ee55800e3726188a"
+				},
+				{
+					"path": "assets/creatures/tripo/Road_Stray_Tripo.glb",
+					"bytes": 1852812,
+					"sha256": "d7b0559ce00ddabc149db4483309029b29fcb3e1c152531fba16fb3dd89eed9f"
+				},
+				{
+					"path": "assets/creatures/tripo/Road_Stray_Tripo_Image_0.jpg",
+					"bytes": 304742,
+					"sha256": "d9d16722c571da0bf331393a22dc46f4f8beccaaaf78c188243db697e2b8cd3d"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Road_Stray_Tripo.glb",
+					"bytes": 2458740,
+					"sha256": "9e7c9a53742a021089176eb04df545ab892b44ce3155481f303e4ef3b417b5aa"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Road_Stray_Tripo_Image_0.jpg",
+					"bytes": 910669,
+					"sha256": "2d1ec7b30d86eb44584814e54b68a2f6518eb36613229aa51eb088bfb7eade2a"
+				},
+				{
+					"path": "assets/creatures/tripo/Scarred_Delver_Tripo.glb",
+					"bytes": 1923336,
+					"sha256": "2219104082bc3606757a4e9e9f8e3a02b990a5c2161d9e0d5a1b996d45203c3d"
+				},
+				{
+					"path": "assets/creatures/tripo/Scarred_Delver_Tripo_Image_0.jpg",
+					"bytes": 335213,
+					"sha256": "70ec0b32b840bdbf6e3c31c1f1e6909a46a2d1c21a8cbf6278ed38d4adaa5264"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Scarred_Delver_Tripo.glb",
+					"bytes": 2568980,
+					"sha256": "2d34124e6a6e738046a075895cc87112b5741dca755c35c89176e7239372ba3a"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Scarred_Delver_Tripo_Image_0.jpg",
+					"bytes": 980857,
+					"sha256": "071db1691be7e93ca277833ce27a0761d6ef295840e76043547085b3c15aa7f9"
+				},
+				{
+					"path": "assets/creatures/tripo/Tavern_Bruiser_Tripo.glb",
+					"bytes": 1820584,
+					"sha256": "87bcee7500773afc51460b330580fcbc136da65fbfced4807d3c09c93fbd3743"
+				},
+				{
+					"path": "assets/creatures/tripo/Tavern_Bruiser_Tripo_Image_0.jpg",
+					"bytes": 321147,
+					"sha256": "23b6b764e1d66d14d984709a804eddb2d0d2d1a95522695c361319f0fe179532"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Tavern_Bruiser_Tripo.glb",
+					"bytes": 2506144,
+					"sha256": "f22b384032a41ac83ebc8bf363b9b38fae3417efbd62c605c06250d2e88af40a"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Tavern_Bruiser_Tripo_Image_0.jpg",
+					"bytes": 1006708,
+					"sha256": "bf2e73f1fd456014e9e4463892af19f423016fc6b542c43759f392fa898c2b27"
+				},
+				{
+					"path": "assets/creatures/tripo/Watchful_Guard_Tripo.glb",
+					"bytes": 1901176,
+					"sha256": "a399d0c6dda739c54f912d67b033bf77c2df2d0d4b2fb96235fb57f94c163315"
+				},
+				{
+					"path": "assets/creatures/tripo/Watchful_Guard_Tripo_Image_0.jpg",
+					"bytes": 304354,
+					"sha256": "ae40ce0e2ffdaed2abc5cd113ea480878fcec0c3f0a6fd29e8569da9786ec6db"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Watchful_Guard_Tripo.glb",
+					"bytes": 2495476,
+					"sha256": "9bc9364d4a4212ab24452428f2b875c78a3fbc92cc3c14beaec94a03faaa444c"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Watchful_Guard_Tripo_Image_0.jpg",
+					"bytes": 898653,
+					"sha256": "e0edec01b41cbfcc7593051488d61070254fafe45c1b523a38bd81af7dcfb8b9"
+				}
+			]
+		},
+		{
+			"id": "tripo-folk-2026-12-22",
+			"name": "Tripo: common folk, hobbits, dwarves and soldiers (FEAT.662)",
+			"author": "generated with Tripo (tripo3d.ai) on the user's Studio subscription through the Tripo Studio MCP (picture or four pictures to model, smart_mesh Nexus-v2.0, Tripo's rigs, FBX export) from pictures drawn by the Codex CLI or on the Tripo Studio page from Indemma's prompts",
+			"url": "https://www.tripo3d.ai",
+			"license": "Tripo terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication); clips from the Quaternius animals (CC0) and keyed by our own scripts",
+			"attribution_required": false,
+			"imported": "assets/creatures/tripo, assets/texture_variants/characters/medium/creatures/tripo",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Sources in keep/tripo-studio/, the batch folders of 2026-12-22."
+			],
+			"files": [
+				{
+					"path": "assets/creatures/tripo/Black_Iron_Captain_Dark_Tripo.glb",
+					"bytes": 1965440,
+					"sha256": "634b5ea737288595e2c2966c6fef0ea3a25c7ddabb4b0c96bc14cf930d8689d6"
+				},
+				{
+					"path": "assets/creatures/tripo/Black_Iron_Captain_Dark_Tripo_Image_0.jpg",
+					"bytes": 307356,
+					"sha256": "910028cb55de881c5cb245cc75f7d2ff81db16f6e8eb170b79a505b45a6f2fb7"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Black_Iron_Captain_Dark_Tripo.glb",
+					"bytes": 2611920,
+					"sha256": "41a2c4378e8fbf6dce2fa63f3fa69484a7676a6c826b5977ae4292b776ec77ff"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Black_Iron_Captain_Dark_Tripo_Image_0.jpg",
+					"bytes": 953835,
+					"sha256": "5ea80208e4225d938b3a35cbcb5edd1fbc93c5aeb0eeb554617bec25b2f69141"
+				},
+				{
+					"path": "assets/creatures/tripo/Black_Iron_Captain_Tripo.glb",
+					"bytes": 1964084,
+					"sha256": "bb69c3f0d1a35b3d1ebfdfb8dd2c8da5a2e02597296f2777654f2728fcdb32fd"
+				},
+				{
+					"path": "assets/creatures/tripo/Black_Iron_Captain_Tripo_Image_0.jpg",
+					"bytes": 306540,
+					"sha256": "58cbacb37cb434c1828b20ea84b09bbc7079290e3d404178944debf0ca9f2141"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Black_Iron_Captain_Tripo.glb",
+					"bytes": 2606128,
+					"sha256": "ab694ed8d98b5b7404dd84f34b99d4fd4462f67b1c82ad3791c9cac30d1f1db4"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Black_Iron_Captain_Tripo_Image_0.jpg",
+					"bytes": 948584,
+					"sha256": "66ef4e03acded343f531c65120701168186f20420044385497b70429a118d018"
+				},
+				{
+					"path": "assets/creatures/tripo/Cave_Drillmaster_Dark_Tripo.glb",
+					"bytes": 1959608,
+					"sha256": "4e4568eaa0418fadd79d6c305169a7b3a25a59425ecc26c08b3a3964f4b43b96"
+				},
+				{
+					"path": "assets/creatures/tripo/Cave_Drillmaster_Dark_Tripo_Image_0.jpg",
+					"bytes": 338900,
+					"sha256": "f229734b5fc1c7a4827c2d023908428db882ea24673f7b0a12b53046efa7ffd2"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Cave_Drillmaster_Dark_Tripo.glb",
+					"bytes": 2637716,
+					"sha256": "80c04647d7eb9d08264a40d352c52c813bba0fd7ddfdbc15a16e55392bc2d66f"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Cave_Drillmaster_Dark_Tripo_Image_0.jpg",
+					"bytes": 1017005,
+					"sha256": "116a71df8e931e346467e5d0b335e3a54ece8c32260b665e28db8b39c2129415"
+				},
+				{
+					"path": "assets/creatures/tripo/Cave_Drillmaster_Tripo.glb",
+					"bytes": 1958772,
+					"sha256": "cfbb8b41173274b6b4c576ee650a5e27d99325ee51933a2032f7af31419fefd1"
+				},
+				{
+					"path": "assets/creatures/tripo/Cave_Drillmaster_Tripo_Image_0.jpg",
+					"bytes": 338475,
+					"sha256": "7b387070a9e68926b91d99104d142c0ae9e6547ec15f30b6e335530e9eb5a983"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Cave_Drillmaster_Tripo.glb",
+					"bytes": 2633720,
+					"sha256": "a546770e4743f21abf871c15f3e3760566909adedbc644094e385926ef07a77c"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Cave_Drillmaster_Tripo_Image_0.jpg",
+					"bytes": 1013424,
+					"sha256": "6a1170e0fe48cd6488f7d0e983f86ece382c331a34313cb888a5c02b501095c3"
+				},
+				{
+					"path": "assets/creatures/tripo/Dwarven_Craftsman_Moss_Tripo.glb",
+					"bytes": 2090292,
+					"sha256": "1e21eaf539f28b4c0b32b0aea838cc6f6d75921b15693828ed246330d5529209"
+				},
+				{
+					"path": "assets/creatures/tripo/Dwarven_Craftsman_Moss_Tripo_Image_0.jpg",
+					"bytes": 316826,
+					"sha256": "dee267137bc86c54aa4f4078fa1bad2499a8a48c5dc0709d7372a74c6f9d08fe"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Moss_Tripo.glb",
+					"bytes": 2755964,
+					"sha256": "3199f962ab80a42c418ce40fbb88a451431c0205d762565ed2eb62a600157e6d"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Moss_Tripo_Image_0.jpg",
+					"bytes": 982500,
+					"sha256": "ae3626345813aaa8e6f2e55b96cdedf28486fbe9c245427382cb4a8161b81841"
+				},
+				{
+					"path": "assets/creatures/tripo/Dwarven_Craftsman_Russet_Tripo.glb",
+					"bytes": 2089028,
+					"sha256": "5a9bfd9ef4d1a30e610d205117388e692f72cf74123c281a707da98304505b66"
+				},
+				{
+					"path": "assets/creatures/tripo/Dwarven_Craftsman_Russet_Tripo_Image_0.jpg",
+					"bytes": 315563,
+					"sha256": "5f40e1352b6b250a8d21711f98ad1ea480d1f5b37e774341e30f1be4ab086867"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Russet_Tripo.glb",
+					"bytes": 2755244,
+					"sha256": "7365363646f13531e8b7c8c904591caf798e7e102f004e90f9edfdf66ff2ed11"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Russet_Tripo_Image_0.jpg",
+					"bytes": 981780,
+					"sha256": "b730931288c75a723fefbfadd79822d55c9f45977663c375ec2a4585ea18e0fb"
+				},
+				{
+					"path": "assets/creatures/tripo/Dwarven_Craftsman_Tripo.glb",
+					"bytes": 2092616,
+					"sha256": "a9e0079d42937432474a910a91c36df897c9b652a2802a1253a1840f3c1b712b"
+				},
+				{
+					"path": "assets/creatures/tripo/Dwarven_Craftsman_Tripo_Image_0.jpg",
+					"bytes": 318842,
+					"sha256": "8293f5589781a448ce417e5ff4812f2a53e619f1336cb77c1099b02890ab1f10"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Tripo.glb",
+					"bytes": 2759388,
+					"sha256": "16d7136f6a6a797d5e3dca700456903e5262d8f63a112d307aa4db5713fa9a9c"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Tripo_Image_0.jpg",
+					"bytes": 985616,
+					"sha256": "5f0752564fda501d965e04062bc216be2b7a8a9a6316cebd0c4ac87ffaead952"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Captain_Tripo.glb",
+					"bytes": 1959044,
+					"sha256": "901d57e354ad249383667250c09da63025f5782aff27a955cd1c9d7e019a2544"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Captain_Tripo_Image_0.jpg",
+					"bytes": 284578,
+					"sha256": "e4628aea7f8dd4997c26bfcbc8eab48014dfed12fa7c093230d3f2ba4829dfd8"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Captain_Tripo.glb",
+					"bytes": 2532316,
+					"sha256": "164b4b2f06e301499c45f1e9cea1c29fdbb61127a60ea2854e0cd888ec742867"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Captain_Tripo_Image_0.jpg",
+					"bytes": 857849,
+					"sha256": "b28cf6f512d3b5680cafa30d6cf72cfb3e583deb4154b5a10c197af4cbeb1712"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Craftsman_Blue_Tripo.glb",
+					"bytes": 1884656,
+					"sha256": "4fe2f72382b086337a8a3e88bb0de031572e738d0bcdcc3007a28cce2818e9b6"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Craftsman_Blue_Tripo_Image_0.jpg",
+					"bytes": 309331,
+					"sha256": "a1283d4505acaadacb109e2aeae6b51ce4145b8a7e8a0fc1dab9612018699878"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Craftsman_Blue_Tripo.glb",
+					"bytes": 2482724,
+					"sha256": "264dd3b6222ece4006d0cc9600f0d5e5534c6df66ce62446ae4e2c76fe865073"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Craftsman_Blue_Tripo_Image_0.jpg",
+					"bytes": 907397,
+					"sha256": "489efd380f480650f6f84544d9a711fd7ded6d36eaccc26f274770c64688a955"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Craftsman_Tripo.glb",
+					"bytes": 1869460,
+					"sha256": "64ea44811677f42be1076e2d0357d16ba2650033f197943b49c58af923a1ea6e"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Craftsman_Tripo_Image_0.jpg",
+					"bytes": 294266,
+					"sha256": "b666537790fdba0414f9e4ecbf431d81b55086d6ea3ec77ca9a5b800954d740a"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Craftsman_Tripo.glb",
+					"bytes": 2445520,
+					"sha256": "7241e042c518f8727a6f98e2f9b3bbdca7e8979b73900f80defbeb581e6a81f8"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Craftsman_Tripo_Image_0.jpg",
+					"bytes": 870327,
+					"sha256": "96658bf6ce624aefec8c5230acfb5fea930c102cfbf66a2ba741956c79738dab"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Loremaster_Tripo.glb",
+					"bytes": 1554448,
+					"sha256": "4c32c40ce82853c2c23e2c11d3f092336196a08a7c03945e78d51b00ee278a6c"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Loremaster_Tripo_Image_0.jpg",
+					"bytes": 266059,
+					"sha256": "a7eab7ef4400d66cdaae6115a04a94cf1c6aadeded36dcb74f8f5f1fb0080677"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Loremaster_Tripo.glb",
+					"bytes": 2070096,
+					"sha256": "36d37a4c6feaa5cee18bebcc84c6487d24aa337bf7e3b9f3f39a6b3fa005a8b7"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Loremaster_Tripo_Image_0.jpg",
+					"bytes": 781706,
+					"sha256": "ea93de9daaf1b0fe3f75f51b78d08a0acd580248887be197c04098f9d2031ccb"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Smith_Blue_Tripo.glb",
+					"bytes": 1840320,
+					"sha256": "ea8f9062500034429f9a475198abcba4b49d9da01d9dfd02368aa7ec3ca2f698"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Smith_Blue_Tripo_Image_0.jpg",
+					"bytes": 325249,
+					"sha256": "8602c2c0afeb36c3d7d51b1dd527ae9b86d370f35997880eb310aaca6c27a362"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Smith_Blue_Tripo.glb",
+					"bytes": 2485892,
+					"sha256": "2b4d788a0331ee73a8d8e6dc8d31a0c0f8c3987a13bccb9e0deb13f44c8ab8c5"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Smith_Blue_Tripo_Image_0.jpg",
+					"bytes": 970824,
+					"sha256": "319f3565f904d02a1f03e20abaa1408437b5500f61039a0e51a14116b0e6f5a5"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Smith_Tripo.glb",
+					"bytes": 1839832,
+					"sha256": "c642785ce38fa3e6e17eb958026231fb6b162d1227106549ef102c2072340a0b"
+				},
+				{
+					"path": "assets/creatures/tripo/Eldar_Smith_Tripo_Image_0.jpg",
+					"bytes": 324805,
+					"sha256": "1ca32c064ba4d2e53b421becb26702eac40dffcf03f970347708e2b6d30aec3d"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Smith_Tripo.glb",
+					"bytes": 2484140,
+					"sha256": "807ee55732e7dd96e7a162524e4f8fc0164498d3a5a8fb0c9c018301f3418cc4"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eldar_Smith_Tripo_Image_0.jpg",
+					"bytes": 969113,
+					"sha256": "0e89299767110c46767e9becb50a49da8fd27e50cf6e204ecd3063a2d12c1fa7"
+				},
+				{
+					"path": "assets/creatures/tripo/Hornbeam_Shepherd_Copper_Tripo.glb",
+					"bytes": 1888856,
+					"sha256": "a1cd292e4df7934de842f0dbf2b31ee79c1c01b354bb0a614274cc4c82ad7a44"
+				},
+				{
+					"path": "assets/creatures/tripo/Hornbeam_Shepherd_Copper_Tripo_Image_0.jpg",
+					"bytes": 355135,
+					"sha256": "ddca103f195f6a22bc94e2fdb000d69c613cf7a18b138055506af434ee915df4"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hornbeam_Shepherd_Copper_Tripo.glb",
+					"bytes": 2541792,
+					"sha256": "7b3c013ba6278879c32f19ec6c41014477fc46795ae460cd86e800a6725db57a"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hornbeam_Shepherd_Copper_Tripo_Image_0.jpg",
+					"bytes": 1008071,
+					"sha256": "ac90acc9d9915870ba6db82c6fcf9f7071126b7d65f4de4ceeecfedde39487b7"
+				},
+				{
+					"path": "assets/creatures/tripo/Hornbeam_Shepherd_Tripo.glb",
+					"bytes": 1881752,
+					"sha256": "01394e8c4841b04f87df5110c422e6514c0339d964c45ed56b73502389d4fbe7"
+				},
+				{
+					"path": "assets/creatures/tripo/Hornbeam_Shepherd_Tripo_Image_0.jpg",
+					"bytes": 347722,
+					"sha256": "e081ed4031221ee5676a3f91d2121575f94c4817b5f2703000bea5256dd4e238"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hornbeam_Shepherd_Tripo.glb",
+					"bytes": 2523648,
+					"sha256": "56e98baa99834302c35b8e575ffbd64735f0576d056592730f5cb99543fa7e3b"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hornbeam_Shepherd_Tripo_Image_0.jpg",
+					"bytes": 989620,
+					"sha256": "4a3a01067c44934f639254d7709db84be596520292009366e801275edea0c08f"
+				},
+				{
+					"path": "assets/creatures/tripo/Shire_Elder_Moss_Tripo.glb",
+					"bytes": 2080084,
+					"sha256": "1426387bc12fa6a210353d37564b7344668c534ae87ac83039ab792e55a63cdd"
+				},
+				{
+					"path": "assets/creatures/tripo/Shire_Elder_Moss_Tripo_Image_0.jpg",
+					"bytes": 364742,
+					"sha256": "dfb9d140b43d9c99e0b558dba7a9dc063d290683970e3c84398d0643e4663548"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Shire_Elder_Moss_Tripo.glb",
+					"bytes": 2844672,
+					"sha256": "76ab20061b3de577ee8d06ed8959144c22396d607b8edd4b9092fbf7c5006705"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Shire_Elder_Moss_Tripo_Image_0.jpg",
+					"bytes": 1129330,
+					"sha256": "3231ca7a3810ec3eb04f7e4639d94082e678035193c99be694013fe454b6f80b"
+				},
+				{
+					"path": "assets/creatures/tripo/Shire_Elder_Tripo.glb",
+					"bytes": 2085448,
+					"sha256": "3bc330959c93999cb3d1b6c356245c883df80ef309f49d20dfb0a52f2c289744"
+				},
+				{
+					"path": "assets/creatures/tripo/Shire_Elder_Tripo_Image_0.jpg",
+					"bytes": 370148,
+					"sha256": "831f5c32a92bdac14604244dbee767d70cf8298100d50e3227894509e04c4a9f"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Shire_Elder_Tripo.glb",
+					"bytes": 2856448,
+					"sha256": "783711ab410c0622d0de875df6853c7aa4cbdaa7c50bf8ed8a4d1d1989aa4e66"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Shire_Elder_Tripo_Image_0.jpg",
+					"bytes": 1141142,
+					"sha256": "c70cd6d77702e9a0d76ce877cbac8ffbadc85ec60ac5de074ac1f4b6b03a2793"
+				},
+				{
+					"path": "assets/creatures/tripo/Town_Blacksmith_Tripo.glb",
+					"bytes": 1822692,
+					"sha256": "ea97b734cacf8203173a4ad1e1db3c4bdfefbb8e06d3d894de251de7629dc158"
+				},
+				{
+					"path": "assets/creatures/tripo/Town_Blacksmith_Tripo_Image_0.jpg",
+					"bytes": 319868,
+					"sha256": "2a68f8c0e4610007919865a518457a375f5191535eb5ed8cc42afc95e93e7891"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Town_Blacksmith_Tripo.glb",
+					"bytes": 2487916,
+					"sha256": "10a0dc5f211e4e3d3bb73bcf18051520efa9c10302313796f393450e4b49a7c6"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Town_Blacksmith_Tripo_Image_0.jpg",
+					"bytes": 985090,
+					"sha256": "373d9dafa8663db4f728abe7da2788ac1b2bbc392b7a372f911cefccd0c0d197"
+				},
+				{
+					"path": "assets/creatures/tripo/Dunland_Chieftain_Tripo.glb",
+					"bytes": 938984,
+					"sha256": "15612bb03a0174245302681e9601a9f6a014ba978cb4f8b1617d7703c3c94cba"
+				},
+				{
+					"path": "assets/creatures/tripo/Dunland_Chieftain_Tripo_Image_0.jpg",
+					"bytes": 349062,
+					"sha256": "72b65e4a74237f72a23c8c12a9e85019dc81e0884984f3e45b54e0164048c3cf"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dunland_Chieftain_Tripo.glb",
+					"bytes": 1737876,
+					"sha256": "ad13230f9c1fec6318b89eeab014e8da9c123531fbc250fe4dce77e9f5e1e551"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dunland_Chieftain_Tripo_Image_0.jpg",
+					"bytes": 1147952,
+					"sha256": "1db3b11f7125bcaf65fdff824e849b58c2f0ccf82eb14949401a75a35ba5d7ce"
+				}
+			]
+		},
+		{
+			"id": "tripo-creatures-2026-12-22",
+			"name": "Tripo: creature bodies, the third batch (FEAT.662)",
+			"author": "generated with Tripo (tripo3d.ai) on the user's Studio subscription through the Tripo Studio MCP (picture or four pictures to model, smart_mesh Nexus-v2.0, Tripo's rigs, FBX export) from pictures drawn by the Codex CLI or on the Tripo Studio page from Indemma's prompts",
+			"url": "https://www.tripo3d.ai",
+			"license": "Tripo terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication); clips from the Quaternius animals (CC0) and keyed by our own scripts",
+			"attribution_required": false,
+			"imported": "assets/creatures/tripo, assets/texture_variants/characters/medium/creatures/tripo",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-22",
+			"notes": [
+				"Sources in keep/tripo-studio/, the batch folders of 2026-12-22."
+			],
+			"files": [
+				{
+					"path": "assets/creatures/tripo/Croft_Terrier_Tripo.glb",
+					"bytes": 2397252,
+					"sha256": "8b5b62155be9b5274e74e23d56226ed6359788681f7237443bc19647b4f1571c"
+				},
+				{
+					"path": "assets/creatures/tripo/Croft_Terrier_Tripo_Color.jpg",
+					"bytes": 535859,
+					"sha256": "7b43e2e877f56fb1ef3d991daa8d4e2a975a4df6c349ed632d0078a9249f9fbc"
+				},
+				{
+					"path": "assets/creatures/tripo/Delver_Youngling_Tripo.glb",
+					"bytes": 2148144,
+					"sha256": "e45a3be5cb2b92cb922e69b523936541a3e93191b9257dec709d1a543661c614"
+				},
+				{
+					"path": "assets/creatures/tripo/Delver_Youngling_Tripo_Image_0.jpg",
+					"bytes": 288071,
+					"sha256": "9987751e2a87f1522467e7c5edeeb3faf01041ba4b6003e26df46a5795dcd14d"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Delver_Youngling_Tripo.glb",
+					"bytes": 2732360,
+					"sha256": "9fcddcf38d6e2650a273751ce1fe3d8bf0dae742994ec6a6231dd90724a87f14"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Delver_Youngling_Tripo_Image_0.jpg",
+					"bytes": 872287,
+					"sha256": "ef6d9df4ee69ebaf8a784518ab073c91b87e5270ebcfee7a36910baea6ec5279"
+				},
+				{
+					"path": "assets/creatures/tripo/Drover_Shagcoat_Tripo.glb",
+					"bytes": 2181492,
+					"sha256": "9942e987d20905c2f0429039fe7d57f2f7dd502a306516ec2fcb23663d4f13dc"
+				},
+				{
+					"path": "assets/creatures/tripo/Drover_Shagcoat_Tripo_Color.jpg",
+					"bytes": 533777,
+					"sha256": "c18bfc266854f398df145b27c742cedf58a840782dd9cba19b2caee50cdbed70"
+				},
+				{
+					"path": "assets/creatures/tripo/Dunland_Stalker_Tripo.glb",
+					"bytes": 2103844,
+					"sha256": "de971f13a02c20d5c0129452be8bb3c5b0c1a26b8a0a5d589b124c75e8fe59b8"
+				},
+				{
+					"path": "assets/creatures/tripo/Dunland_Stalker_Tripo_Image_0.jpg",
+					"bytes": 304499,
+					"sha256": "593773e13727cbf91f7e552f8871cecbdb287b5891e51a5108e75c05c2a432b8"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dunland_Stalker_Tripo.glb",
+					"bytes": 2689108,
+					"sha256": "7a2cfb49fd6faeceb6016c2009e46959517055a8331f2230c9b7be13b0b5b5e0"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Dunland_Stalker_Tripo_Image_0.jpg",
+					"bytes": 889762,
+					"sha256": "e9c9c9457f84e1a50da1dc83b459b9991814b18303a91d80f04664dca472e2fc"
+				},
+				{
+					"path": "assets/creatures/tripo/Gnarled_Frowner_Tripo.glb",
+					"bytes": 1768352,
+					"sha256": "d5dbbf03f04741210c92be6ddb4817ca664d92eea3630403f490a4f9ea6fe713"
+				},
+				{
+					"path": "assets/creatures/tripo/Gnarled_Frowner_Tripo_Image_0.jpg",
+					"bytes": 306534,
+					"sha256": "3a0eac2766205992dc057661710d179ee69be657405de8ea5db0d734b2f918e6"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Gnarled_Frowner_Tripo.glb",
+					"bytes": 2356364,
+					"sha256": "fbdf92264cd0b282a0b5885d361a3d210fda0cac3b44e349a2c454076f476486"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Gnarled_Frowner_Tripo_Image_0.jpg",
+					"bytes": 894547,
+					"sha256": "86c1c64d2b49d4c16d2f5b8019d557dbb0bc8c810ec9c893af5b641ee674e219"
+				},
+				{
+					"path": "assets/creatures/tripo/Great_Evergreen_Tripo.glb",
+					"bytes": 1924480,
+					"sha256": "b224751102e89357a8b43990cf6fde791545cb36afc783891be213725bbfc5ad"
+				},
+				{
+					"path": "assets/creatures/tripo/Great_Evergreen_Tripo_Image_0.jpg",
+					"bytes": 300366,
+					"sha256": "0e9f2e1e9f4b29a8f3343770fe4a881060a90423ead5f2d15534611a56436820"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Great_Evergreen_Tripo.glb",
+					"bytes": 2544832,
+					"sha256": "ac877cddbe2438ef2d740b5f5c9b1118d0bcf48e5fd706940c643fb4493953c3"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Great_Evergreen_Tripo_Image_0.jpg",
+					"bytes": 920719,
+					"sha256": "bd8a4ff769626ba100d741f5e51fba84a5430d37a5a0f84e3a2307dfcbeece28"
+				},
+				{
+					"path": "assets/creatures/tripo/Hoary_Delver_Tripo.glb",
+					"bytes": 2065472,
+					"sha256": "d2954ca048cf15fed9ddfbb90f0130593a828fa2a241f95357ed392de303f1ea"
+				},
+				{
+					"path": "assets/creatures/tripo/Hoary_Delver_Tripo_Image_0.jpg",
+					"bytes": 328339,
+					"sha256": "4d1b149606b18757423beb8c3a95075e154ab83a4354b95699a9ea7783d9632b"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hoary_Delver_Tripo.glb",
+					"bytes": 2746312,
+					"sha256": "132a395f31da962d62d7ee8db6c4bbf053d4328eb2eab33bd9657ab8e4eb286d"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hoary_Delver_Tripo_Image_0.jpg",
+					"bytes": 1009179,
+					"sha256": "8c345ce5cf6aebe58c9e8eb6b1d13c45384781f2865e19c17efdaaa7c6d146e2"
+				},
+				{
+					"path": "assets/creatures/tripo/Pale_Birch_Tripo.glb",
+					"bytes": 2104420,
+					"sha256": "2b974bd8af2fefa8843955e97c1478e073f658b9d0fe784fc591feece30539f8"
+				},
+				{
+					"path": "assets/creatures/tripo/Pale_Birch_Tripo_Image_0.jpg",
+					"bytes": 351226,
+					"sha256": "003f7f7abb05bad0bdbcb3ea4f3778e7f15d64bca4dfa3ab3993bca9cec4df70"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Pale_Birch_Tripo.glb",
+					"bytes": 2712116,
+					"sha256": "2fe1ceb2e0a2de153d33976dace060696881503cffe0ca89f7fe9e078e505bf9"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Pale_Birch_Tripo_Image_0.jpg",
+					"bytes": 958924,
+					"sha256": "7c2ffb303f75d1fea09e24966f7a66ee966dd01625453f94803e7c8e4e792526"
+				},
+				{
+					"path": "assets/creatures/tripo/Roadworn_Wayfarer_Tripo.glb",
+					"bytes": 1924688,
+					"sha256": "c7fa2a882ee8d01787ff251d9aeca714b810fac469bc8704e4bb9836033fc0a1"
+				},
+				{
+					"path": "assets/creatures/tripo/Roadworn_Wayfarer_Tripo_Image_0.jpg",
+					"bytes": 258324,
+					"sha256": "7882995b1a0e88ddde00964794e2e9fc4a2b0929c7f64951a79e90933c36741b"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Roadworn_Wayfarer_Tripo.glb",
+					"bytes": 2476788,
+					"sha256": "be18b90e96934ba3ce33206de2c7dfbab89726f0d40ec1b23918e7a151afce21"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Roadworn_Wayfarer_Tripo_Image_0.jpg",
+					"bytes": 810422,
+					"sha256": "a7fbee1e996be569727aab20c53a4bc78cf9470d8ecb12bafefdae60b13e59b7"
+				},
+				{
+					"path": "assets/creatures/tripo/Shire_Youngling_Tripo.glb",
+					"bytes": 1922900,
+					"sha256": "b5bfcef21d20cdccca65e4e0c8afe06c3327275e925051c9a3f7f3264db63e05"
+				},
+				{
+					"path": "assets/creatures/tripo/Shire_Youngling_Tripo_Image_0.jpg",
+					"bytes": 269185,
+					"sha256": "c4cb846c351b5ee3706c917640b390057afe1796fb731fac4957b3b50e44a77d"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Shire_Youngling_Tripo.glb",
+					"bytes": 2412440,
+					"sha256": "3d4e5c52f0e56cf76e7d3b002e4923735ebf840053b55f9862876950f81d64cd"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Shire_Youngling_Tripo_Image_0.jpg",
+					"bytes": 758728,
+					"sha256": "67d02f6af7b67e5774e4c460b5ffc676e7a3097a8a369bb232234acccacffb17"
+				},
+				{
+					"path": "assets/creatures/tripo/Silvan_Youngling_Tripo.glb",
+					"bytes": 1949988,
+					"sha256": "ae9e40e815cc0756dd3c4145c4579933d073d2f2b53e4e33d2b3a475ebe7dac9"
+				},
+				{
+					"path": "assets/creatures/tripo/Silvan_Youngling_Tripo_Image_0.jpg",
+					"bytes": 243982,
+					"sha256": "2a0588ff4ecfb291794b1c197290ae067dfa2e636ca84d464d04ddb411e170c7"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Silvan_Youngling_Tripo.glb",
+					"bytes": 2394148,
+					"sha256": "35f1f8e31eb50b23eb5850fcbc4efe63a0de9d8c3241ddc51c60469de7e0ef1f"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Silvan_Youngling_Tripo_Image_0.jpg",
+					"bytes": 688143,
+					"sha256": "5938a1c192251e7a22f31501a92d280053ff94a541ddb74c0eac8e1ca010118e"
+				},
+				{
+					"path": "assets/creatures/tripo/Stoor_Riverfolk_Tripo.glb",
+					"bytes": 1982196,
+					"sha256": "62f822a0f266c7b68fec933a4eac516b75afaf3e5e7eb2a0360a2f13ffd2b56b"
+				},
+				{
+					"path": "assets/creatures/tripo/Stoor_Riverfolk_Tripo_Image_0.jpg",
+					"bytes": 295720,
+					"sha256": "c0d8cd9706655b2b59e7cb24cabe3df295c6d21c0fea9293ddc268ff1c629ce8"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Stoor_Riverfolk_Tripo.glb",
+					"bytes": 2616840,
+					"sha256": "d81498db69be451b3218c59345df10d90f74ae602465b2a9b140feb506e5c7ba"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Stoor_Riverfolk_Tripo_Image_0.jpg",
+					"bytes": 930363,
+					"sha256": "c3e7ada8569edef137b070d928cb0863217d37f5e501a992b2df9021a20baae0"
+				}
 			]
 		}
 	],

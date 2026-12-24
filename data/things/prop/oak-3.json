@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:oak-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "oak",
+    "tree"
+   ],
+   "picture": "inventory-1223/grove-2k-oak-round",
+   "shows": "oak with a round crown",
+   "source": "meshy/grove-2k/oak_round",
+   "verdict": "rejected",
+   "why": "the light tree set of the Evolution kit: taken out of the game by the user, 2026-11-28 (data/asset-provenance.json); the Meshy trees of 2026-11-21 replaced it"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:elven-house-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven house",
+    "cottage",
+    "pavilion",
+    "market stall",
+    "elven buildings"
+   ],
+   "picture": "inventory-1223/elven-buildings-small",
+   "shows": "four small elven buildings in one mesh: white frames, grey-blue slate roofs, ivy",
+   "source": "meshy/elven-buildings-small",
+   "verdict": "candidate",
+   "why": "four buildings fused in one sheet mesh of 307k triangles, far over the game cap; split/ holds obj GLBs"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

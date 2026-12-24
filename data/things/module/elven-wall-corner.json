@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-wall-corner",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven wall corner",
+    "wall corner",
+    "garden wall",
+    "corner"
+   ],
+   "picture": "inventory-1223/elven-wall-corner",
+   "shows": "L-shaped corner of pale carved elven stone wall with a corner post",
+   "source": "meshy/elven-wall-corner",
+   "verdict": "candidate",
+   "why": "kept, not used: another stone and pattern than elven-wall, no ivy (House kit, 2026-12-23)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

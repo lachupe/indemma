@@ -494,7 +494,7 @@ func world_sky_checks(world: MapCatalogue, overlay: MapOverlay) -> void:
 	var contradicted: PackedStringArray = []
 	var enclosed: PackedStringArray = []
 	var pocketed: PackedStringArray = []
-	for id: String in world.rooms:
+	for id: String in world.room_table.ids():
 		var sky: String = BakedRooms.sky(world, id)
 		var look: String = BakedRooms.look_sky(world, id)
 		counts[sky] = counts.get(sky, 0) + 1
@@ -511,7 +511,7 @@ func world_sky_checks(world: MapCatalogue, overlay: MapOverlay) -> void:
 			enclosed.append(id)
 		if sky == BakedRooms.OPEN and rule.sealed_by_rock(id):
 			pocketed.append(id)
-	print("Skies over %d rooms: %s" % [world.rooms.size(), counts])
+	print("Skies over %d rooms: %s" % [world.room_table.size(), counts])
 	check(invalid.is_empty(), "Every room has a valid baked sky and look sky: %s" % [invalid])
 	check(contradicted.is_empty(), "The baked sky follows room and region overrides: %s" % [contradicted])
 	check(enclosed.is_empty(), "City or indoor rooms enclosed by rock are under rock: %s" % [enclosed])
@@ -545,23 +545,26 @@ func shadow_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapO
 	check(rising, "perf: the reach never shrinks as the camera pulls back")
 	lighting.frame(20.0)
 	check(not catalogue.layout.ground.relief("12").is_empty(), "perf: the fixture hill has baked relief")
+	var seen: int = 0
 	for id: String in ["1", "2", "3", "4", "12"]:
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.transform = RectIndex.room_transform(catalogue.layout, id)
 		view.build_map_room(catalogue, overlay, id)
 		var floors: Array[Node] = view.find_children("TerrainSurface", "GeometryInstance3D", true, false)
-		check(not floors.is_empty(), "perf: room %s has a floor" % id)
+		check(floors.is_empty() == view.floor_undrawn and view.floor_laid, "perf: room %s has a floor node exactly when its floor is drawn" % id)
+		seen += floors.size()
 		for ground: Node in floors:
 			check((ground as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"perf: the floor of room %s casts no shadow" % id)
 		view.queue_free()
+	check(seen > 0, "perf: at least one floor was seen (%d)" % seen)
 	await process_frame
 
 func world_floor_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void:
 	var hills: Array[String] = []
 	var flat: Array[String] = []
-	for id: String in world.rooms:
+	for id: String in world.room_table.ids():
 		if world.layout.ground.surfaced(id) or BakedRooms.flag(world, id, "bridge"):
 			continue
 		var terrain: String = world.field(id, "terrain", "")
@@ -570,17 +573,20 @@ func world_floor_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void:
 		elif terrain in ["FIELD", "CITY", "ROAD", "FOREST"] and flat.size() < 4:
 			flat.append(id)
 		if hills.size() >= 3 and flat.size() >= 4: break
+	var seen: int = 0
 	for id: String in hills + flat:
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.transform = RectIndex.room_transform(world.layout, id)
 		view.build_map_room(world, world_overlay, id)
 		var floors: Array[Node] = view.find_children("TerrainSurface", "GeometryInstance3D", true, false)
-		check(not floors.is_empty(), "perf: room %s has a floor" % id)
+		check(floors.is_empty() == view.floor_undrawn and view.floor_laid, "perf: room %s has a floor node exactly when its floor is drawn" % id)
+		seen += floors.size()
 		for ground: Node in floors:
 			check((ground as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"perf: the floor of room %s (%s) casts no shadow" % [id, world.field(id, "terrain", "")])
 		view.queue_free()
+	check(seen > 0, "perf: at least one world floor was seen (%d)" % seen)
 	await process_frame
 
 func gloom_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -641,6 +647,15 @@ func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	check(MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, door)
 		and not MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, closed),
 		"house: one roofed room has a door to the open and the other has none")
+	for room: String in [door, closed]:
+		lighting.enter(catalogue, overlay, room, true)
+		lighting.in_instance = false
+		lighting.snap(lighting.sky)
+		var open_sky: Dictionary = lighting.outdoor()
+		var shows_sky: bool = true
+		for key: String in ["background", "zenith", "horizon"]:
+			shows_sky = shows_sky and (lighting.current[key] as Color).is_equal_approx(open_sky[key])
+		check(shows_sky == (room == door), "house: standing in the world, room %s shows the open sky only if a door leads out to it" % room)
 	var direct: Dictionary = {door: house_look(lighting, catalogue, overlay, door), closed: house_look(lighting, catalogue, overlay, closed)}
 	check(differs_in_look(direct[door], direct[closed]), "house: the two rooms are lit differently when entered directly")
 	for way: Array in [[door, closed], [closed, door]]:

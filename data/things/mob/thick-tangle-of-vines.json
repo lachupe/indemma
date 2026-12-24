@@ -106,10 +106,27 @@
  "family": "mob",
  "id": "mob:thick-tangle-of-vines",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Lashing_Coils_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "vines",
+    "tendrils",
+    "creeping vines",
+    "plant"
+   ],
+   "picture": "inventory-1223/lashing-coils-tripo",
+   "shows": "tangle of brown whip-like vines",
+   "source": "tripo-studio/tc1223/finished/F5.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "thick tangle of vines"

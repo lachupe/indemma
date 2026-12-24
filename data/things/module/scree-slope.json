@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:scree-slope",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Scree_Slope.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "scree slope",
+    "rough steps",
+    "rubble"
+   ],
+   "shows": "slope of flat stones bedded in rubble, ragged heaps of broken rock down its sides; it reads as rough steps, so it stands only where the room's words name loose rock",
+   "source": "meshy/way-scree-slope",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

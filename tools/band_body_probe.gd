@@ -82,15 +82,12 @@ func run() -> void:
 			code = stress()
 	quit(code)
 
-## Builds the rooms in steps and keeps copies of their bands' contexts, each made once by GDScript's body on the main
-## thread (filling the kit's table) and kept as the reference.
 func collect(window: MapWindow) -> void:
 	var plans: RoomPlans = window.plans
-	# Nothing goes to the pool: the contexts are this probe's.
 	plans.held_back = true
 	var layout: MapLayout = app.catalogue.layout
 	var ids: Array = []
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if app.catalogue.drawn(id):
 			ids.append(id)
 	ids.sort()
@@ -122,7 +119,6 @@ func collect(window: MapWindow) -> void:
 			var copy: Dictionary = ctx.duplicate(true)
 			copy["kit"] = kit
 			copy["frozen"] = false
-			# SideKindBands.cliff() writes "" over a cliff it falls back from: every run starts from the style given.
 			copy["style_given"] = copy.get("style", "")
 			fresh(copy)
 			var kind_key: String = "%s/%s" % [copy["kind"], copy["style_given"]]
@@ -425,7 +421,6 @@ func stress() -> int:
 	out("stress: done, %d bands differed in all" % bad)
 	return 0 if bad == 0 else 1
 
-## The window relocated to each place and the time until it stands built with every plan laid.
 func fill(window: MapWindow) -> void:
 	window.plans.unlaned = HeadlessWorld.flag("unlaned")
 	var plans: RoomPlans = window.plans
@@ -436,7 +431,7 @@ func fill(window: MapWindow) -> void:
 	for round: int in range(rounds):
 		for name: String in places:
 			var id: String = app.navigator.resolve_reference(str(places[name]))
-			if not app.catalogue.rooms.has(id):
+			if not app.catalogue.room_table.has(id):
 				out("fill %s: no room" % name)
 				continue
 			var t0: int = Time.get_ticks_msec()
@@ -446,7 +441,6 @@ func fill(window: MapWindow) -> void:
 			out("fill %s round %d: %.2f s, %d rooms built, %d laid from a worker's plan, %d finished at once; main-thread frames %.2f s, waiting on workers %.2f s, %d frames"
 				% [name, round + 1, (done - t0) / 1000.0, window.views.size(), plans.laid, plans.finished_at_once,
 				int(split["main"]) / 1000.0, int(split["workers"]) / 1000.0, int(split["frames"])])
-			# Away again, to a place far off, so the next relocation builds its window anew.
 			app.navigator.confirm_room(app.navigator.resolve_reference("local:117089"), true)
 			await settle(window, 180000)
 

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:last-homely-house",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/town/meshy-elven/Rivendell_House.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "last homely house",
+    "rivendell",
+    "elven house"
+   ],
+   "shows": "the Last Homely House on its rock (the town pack's Meshy model, installed 2026-10, the house_model of 8008506): pale stone wings and gables on a grey rock base, modelled round its middle (the client stands it on its lowest point); 1.0 x 0.59 m at scale 1, a part of gem.rivendell-house at its scale (MAPEDIT.903, 2026-11-29)",
+   "source": "meshy/outside-rivendell",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

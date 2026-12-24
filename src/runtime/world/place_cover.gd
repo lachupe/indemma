@@ -96,8 +96,6 @@ func process_frame_work() -> void:
 		rebuild()
 	visible = shown and window.details_shown
 
-## Every room's drawable cover, from the overlay's own room entries: rooms not on the map, of water, or with no drawn
-## `family` (tools/readings_ground.py) left out.
 static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[String, Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
 	if map == null or overlay == null:
@@ -108,7 +106,7 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 		if not entry is Dictionary or not (entry as Dictionary).get("ground_cover") is Dictionary:
 			continue
 		var key: String = str(id)
-		if not map.rooms.has(key) or str(map.field(key, "terrain", "FIELD")) in NO_COVER_TERRAINS:
+		if not map.room_table.has(key) or BakedRooms.water_terrain(map, key, "FIELD") in NO_COVER_TERRAINS:
 			continue
 		var cover: Dictionary = (entry as Dictionary)["ground_cover"]
 		var family: String = str(cover.get("family", ""))
@@ -146,7 +144,6 @@ func built_count(window: MapWindow) -> int:
 			count += 1
 	return count
 
-## Lays the cover of the window's nearest covered rooms as the window stands now.
 func rebuild() -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:
@@ -166,7 +163,7 @@ func rebuild() -> void:
 	_cover_rooms = cover_rooms_of(window.desired)
 	covered.clear()
 	skipped.clear()
-	var here: Vector3 = window.center(window.current) if window.catalogue.rooms.has(window.current) else Vector3.ZERO
+	var here: Vector3 = window.center(window.current) if window.catalogue.room_table.has(window.current) else Vector3.ZERO
 	var near: Array[String] = []
 	for id: String in _cover_rooms:
 		if not policy.mapped(id):

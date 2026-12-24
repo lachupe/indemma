@@ -67,7 +67,14 @@
    "bytes": 2095312,
    "file": "model.glb",
    "job": "amon-sul-rune-stone",
+   "judged_by": "render",
    "md5": "d5d79bead948e82ec64b4e2c12926b46",
+   "names": [
+    "rune stone",
+    "flat stone"
+   ],
+   "shows": "long flat grey stone lying on the ground, meant as Gandalf's rune stone on Weathertop",
+   "source": "meshy/amon-sul-rune-stone",
    "verdict": "rejected",
    "when": "2026-11-07",
    "why": "1,000-triangle try: flat grey slab, the scratches and moss lost (stills); redone at 2,000, the first job is in keep/meshy/rejected/amon-sul-rune-stone-1k"
@@ -85,6 +92,16 @@
    "verdict": "accepted",
    "when": "2026-11-07",
    "why": "2,110 triangles; scratches and moss kept, as the picture (off-screen still); never decimated"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "rune stone",
+    "flat stone"
+   ],
+   "shows": "long flat grey stone lying on the ground, a lower-detail try of Gandalf's rune stone",
+   "source": "meshy/rejected/amon-sul-rune-stone-1k",
+   "verdict": "candidate"
   }
  ],
  "pictures": [

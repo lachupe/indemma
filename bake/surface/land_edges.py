@@ -18,10 +18,12 @@ of land families (land_looks.py, a trial table); `edge` itself is never touched.
 h_rel steps are not an input. Nothing is dropped: every side of every room gets an entry.
 """
 import collections
+import functools
 
 from bake.inputs import readings_sides
 from bake.surface import land_looks
 from bake.surface.land_trench import RIM_LANDFORMS
+from bake.surface.land_hills import HILL_LANDFORMS
 from bake.surface.land_world import HORIZONTAL, LETTER_OF, form
 from bake.shared import lexicon
 
@@ -44,9 +46,10 @@ def bodies_of(doc):
     return out
 
 
-def word_label(room, facts):
+def word_label(room, facts, not_hill=()):
     """The land family the room's own words name (lexicon.family), or None: the name's form, else the land shape. A rim room
-    named for its canyon ("Canyon Trail" on the cliff top) is the land above it: its shape wins over a canyon form of its name."""
+    named for its canyon ("Canyon Trail" on the cliff top) is the land above it: its shape wins over a canyon form of its name. A room of `not_hill`
+    (the hand's, land_hills.members_of()) that its words would make a hill is the ground its reading says, else the hill's foot: low ground."""
     named = (facts.get(str(room.id)) or {}).get('forms')
     if named and form(room) in RIM_LANDFORMS and all(f in lexicon.CANYON_FORMS for f in named):
         named = None
@@ -54,14 +57,18 @@ def word_label(room, facts):
         word = 'hill' if any(f in HILL_FORMS for f in named) else named[0]
     else:
         word = form(room)
+    if str(room.id) in not_hill and word in ('hill',) + HILL_LANDFORMS:
+        word = form(room)
+        if lexicon.family(word) in (None, 'high'):
+            word = 'foot'
     if word is None:
         return None
     return lexicon.family(word) or word, word
 
 
-def compare(a, b, bodies, facts):
+def compare(a, b, bodies, facts, not_hill=()):
     """(same, by, why) for two rooms, by the first level that tells."""
-    la, lb = word_label(a, facts), word_label(b, facts)
+    la, lb = word_label(a, facts, not_hill), word_label(b, facts, not_hill)
     if la is not None and lb is not None:
         return la[0] == lb[0], 'words', '%s (%s) vs %s (%s) (name forms, else land shape)' % (la[1], la[0], lb[1], lb[0])
     ba, bb = bodies.get(a.id, set()), bodies.get(b.id, set())
@@ -103,7 +110,8 @@ def side_exclusion(room, letter):
     return ''
 
 
-def edges_of(room, rooms, layout, bodies, facts, inbound=None):
+def edges_of(room, rooms, layout, bodies, facts, inbound=None, not_hill=()):
+    label = functools.partial(word_label, not_hill=not_hill)
     canyon = any(kind == 'trench' for kind, _ in bodies.get(room.id, ()))
     out = {}
     for letter in HORIZONTAL:
@@ -111,16 +119,16 @@ def edges_of(room, rooms, layout, bodies, facts, inbound=None):
             out[letter] = {'edge': 'walk', 'to': list(room.exs[letter])}
             first = room.exs[letter][0]
             if first in rooms:
-                out[letter].update(land_looks.look_of(room, rooms[first], True, facts, word_label))
+                out[letter].update(land_looks.look_of(room, rooms[first], True, facts, label))
             continue
         nb = neighbour(room, letter, rooms, layout, inbound)
         if nb is None:
             out[letter] = {'edge': 'wall', 'why': 'canyon member, no room across'} if canyon else {'edge': 'open', 'why': 'no neighbour'}
             continue
-        same, by, why = compare(room, rooms[nb], bodies, facts)
+        same, by, why = compare(room, rooms[nb], bodies, facts, not_hill)
         out[letter] = ({'edge': 'smooth', 'by': by, 'nb': nb} if same else {'edge': 'face', 'by': by, 'why': why, 'nb': nb})
         if not same:
-            out[letter].update(land_looks.look_of(room, rooms[nb], False, facts, word_label))
+            out[letter].update(land_looks.look_of(room, rooms[nb], False, facts, label))
             if any(kind == 'hill' for kind, _ in bodies.get(room.id, ())):
                 excluded = side_exclusion(room, letter) or side_exclusion(rooms[nb], OPP[letter])
                 if excluded:

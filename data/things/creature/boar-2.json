@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:boar-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Boar_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "boar",
+    "wild boar",
+    "pig",
+    "swine"
+   ],
+   "picture": "tripo/boar-p1b/model-rendered.webp",
+   "shows": "wild boar with bristle crest and white tusks",
+   "source": "tripo/boar-p1b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

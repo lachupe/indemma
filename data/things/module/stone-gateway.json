@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-gateway",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/mannish/gate.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "stone gateway",
+    "stone arch",
+    "opening"
+   ],
+   "shows": "open round arch in a brown-grey Mannish stone wall",
+   "source": "meshy/kit-mannish/gate",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

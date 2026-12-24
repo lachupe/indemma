@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:grey-havens",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/town/meshy-elven/Grey_Havens_City.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "grey havens",
+    "mithlond",
+    "harbour city"
+   ],
+   "shows": "white elven harbour city with towers and blue-green roofs, the Grey Havens seen from outside",
+   "source": "meshy/outside-grey-havens-city",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -94,7 +94,24 @@
  "family": "mob",
  "id": "mob:falcon",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Falcon_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "falcon",
+    "hawk",
+    "merlin",
+    "bird of prey"
+   ],
+   "picture": "things/mob/falcon-model",
+   "shows": "grey falcon seen from above, wings spread",
+   "source": "tripo-studio/mobs-b-1119/falcon",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "beasts-2",
@@ -105,7 +122,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "falcon"
