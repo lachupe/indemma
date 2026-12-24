@@ -64,3 +64,7 @@ The earlier entry filed the open gap for investigation. Compare 10991 and 10995 
 ## Audit 2026-12-20
 
 Returned from `needs-verification` to `open`: open gap for investigation; no fix commit yet.
+
+## Pictures of main 220527f020, 2026-12-25
+
+r10991-east.png and r10995-west.png in storage/rented/results/tmp-shots-bugfix-main-1224-1224-235450-3940171/pics, doors shut, discovery state not set. From inside the secret side is not an open gap: a plain flat red-brown panel fills the doorway, with two slivers of daylight at its foot. From outside the house model's door shows closed. Still wanted: found and unfound pictures; whether an unfound secret shows a wall or a door is FIX.1211's open question.
