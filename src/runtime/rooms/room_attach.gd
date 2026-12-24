@@ -175,12 +175,10 @@ static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lan
 	return opening
 
 static func open_ground(view: MapRoomView, catalogue: MapCatalogue) -> bool:
-	return not view.bridge and not view.aloft and catalogue != null and catalogue.layout != null and catalogue.rooms.has(view.id) \
-		and BakedRooms.sky(catalogue, view.id) == BakedRooms.OPEN
+	return FloorLook.weathered(catalogue, view.id)
 
 static func open_sky(catalogue: MapCatalogue, id: String) -> bool:
-	return BakedRooms.sky(catalogue, id) == BakedRooms.OPEN and not BakedRooms.flag(catalogue, id, "bridge") \
-		and not BakedRooms.flag(catalogue, id, "aloft")
+	return FloorLook.weathered(catalogue, id)
 
 static func wall_pieces(facts: Dictionary, rect: Rect2, side: int) -> Array[Dictionary]:
 	var walls: Array[Dictionary] = []

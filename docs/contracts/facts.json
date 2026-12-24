@@ -3929,7 +3929,8 @@
    "record": "data/floor_kinds.json",
    "readers": [
     "src/runtime/rooms/room_materials.gd",
-    "bake/rooms/room_floors.py"
+    "bake/rooms/room_floors.py",
+    "src/shared/rooms/floor_look.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -14555,10 +14556,11 @@
    "id": "floor.culture_look",
    "sees": "the picture or pattern a paved room's floor is drawn in: a look the room's materials name (temple, temple_panels, ruby, homes, shrine, market) for a room of any people; else its people's own default (the Elves' paving, the dwarves' grand and common), none for a people with none",
    "stage": "6 game",
-   "owner": "src/runtime/rooms/culture_floors.gd:_row",
-   "record": "data/overlays/layout_hand.json rooms.*.materials.floor_look; data/overlays/readings_materials.json rooms.*.materials.floor_look",
+   "owner": "data/culture_floors.json",
+   "record": "data/culture_floors.json; data/overlays/layout_hand.json rooms.*.materials.floor_look; data/overlays/readings_materials.json rooms.*.materials.floor_look",
    "readers": [
-    "src/runtime/rooms/room_materials.gd"
+    "src/runtime/rooms/room_materials.gd",
+    "src/shared/rooms/floor_look.gd"
    ],
    "mirrors": [],
    "forbid": [],

@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import recipe  # noqa: E402
 from bake.floor_pictures import export, file, kinds, materials, picture, produce, renderer  # noqa: E402
 from bake.floor_pictures.room import Pictures  # noqa: E402
-from bake.shared import game_file  # noqa: E402
+from bake.shared import game_file, piece_runner  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
 GRASS = [0.396, 0.408, 0.353, 1.0]
@@ -157,17 +157,65 @@ class Drawing(Step):
                 self.run_step()
 
 
+HELDS = [road(), road((2576.0, 912.0)), road((2560.0, 912.0), (0.0, 3.6, 0.0, 3.6)), road((2560.0, 928.0), (0.0, 3.6, 0.0, 3.6))]
+
+
+def drawn_pair(index):
+    return Pictures().room(dict(produce.parameters(entry(HELDS[index]))))[:2]
+
+
 class Neighbours(unittest.TestCase):
     def test_pictures_of_neighbours_agree_within_one_step_at_shared_edges(self):
-        pictures = Pictures()
-        centre = pictures.room(dict(produce.parameters(entry(road()))))[:2]
-        east = pictures.room(dict(produce.parameters(entry(road((2576.0, 912.0))))))[:2]
-        south_held = road((2560.0, 928.0), (0.0, 3.6, 0.0, 3.6))
-        north_south = pictures.room(dict(produce.parameters(entry(road((2560.0, 912.0), (0.0, 3.6, 0.0, 3.6))))))[:2]
-        south = pictures.room(dict(produce.parameters(entry(south_held))))[:2]
+        found = {}
+        piece_runner.as_done(drawn_pair, [0, 1, 2, 3], 1, lambda item, value: found.__setitem__(item, value), step="test", isolate=True)
+        centre, east, north_south, south = (found[index] for index in range(4))
         for index in range(2):
             self.assertLessEqual(np.abs(centre[index][:, -1].astype(int) - east[index][:, 0].astype(int)).max(), 1)
             self.assertLessEqual(np.abs(north_south[index][-1].astype(int) - south[index][0].astype(int)).max(), 1)
+
+
+def drawn_planes(index):
+    where, shade, _, _ = Pictures().room(dict(produce.parameters(entry(VARIANTS[index]))))
+    return where, shade
+
+
+def paved(**over):
+    return room(terrain_type=3, ground_color=[0.412, 0.408, 0.439, 1.0], map_origin=[448.0, 784.0], road_widths=[3.6, 0.0, 3.6, 0.0],
+                edge_widths=[3.6, 0.0, 3.6, 0.0], road_styles=[3.0] * 4, road_offsets=[0.0] * 4, **over)
+
+
+VARIANTS = [border(), {**border(), "weathered": True}, paved(), paved(floor_kind=3)]
+
+
+class Worn(unittest.TestCase):
+    def test_a_weathered_room_breaks_the_join_between_its_grounds(self):
+        found = {}
+        piece_runner.as_done(drawn_planes, [0, 1], 1, lambda item, value: found.__setitem__(item, value), step="test", isolate=True)
+        plain_where, worn_where = found[0][0], found[1][0]
+        self.assertGreater(int(np.abs(plain_where[..., 0].astype(int) - worn_where[..., 0].astype(int)).max()), 40)
+
+    def test_a_paved_road_is_drawn_only_where_the_floor_is_no_laid_stone(self):
+        found = {}
+        piece_runner.as_done(drawn_planes, [2, 3], 1, lambda item, value: found.__setitem__(item, value), step="test", isolate=True)
+        self.assertEqual(int(found[2][0][..., 1].max()), 0)
+        self.assertGreater(int(found[3][0][..., 1].max()), 200)
+
+    def test_the_table_rows_follow_the_numbers_the_game_reads(self):
+        table = materials.table()
+        look = materials.Look
+        self.assertEqual(table.own_name(look({"terrain_type": 3})), "paving")
+        self.assertEqual(table.own_name(look({"terrain_type": 3, "floor_kind": 1})), "planks")
+        self.assertEqual(table.own_name(look({"terrain_type": 3, "culture_floor": 2})), "dwarven_tiles")
+        self.assertEqual(table.own_name(look({"terrain_type": 4, "floor_kind": 10})), "wet_gravel")
+        self.assertEqual(table.own_name(look({"terrain_type": 5, "floor_kind": 10})), "marsh")
+        self.assertEqual(table.road_name(3, look({"terrain_type": 3, "floor_kind": 1})), "setts_road")
+        self.assertEqual(table.road_name(3, look({"terrain_type": 0})), "field")
+        self.assertEqual(table.road_name(3, look({"terrain_type": 3, "floor_kind": 0})), "paving")
+        worn = look({"terrain_type": 0, "weathered": True})
+        plain_row, worn_row = table.row("grass", look({"terrain_type": 0})), table.row("grass", worn)
+        self.assertNotEqual(plain_row, worn_row)
+        self.assertEqual(table.row("rock", worn), table.row("rock", look({"terrain_type": 2})))
+        self.assertFalse(look({"terrain_type": 4, "weathered": True}).worn)
 
 
 class Writer(Step):

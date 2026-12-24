@@ -5,7 +5,7 @@ import re
 
 import numpy as np
 
-from bake.floor_pictures import materials, picture
+from bake.floor_pictures import materials, noise_picture, picture
 from bake.floor_pictures.renderer import Renderer
 from bake.shared import common
 
@@ -16,7 +16,7 @@ SUPERSAMPLE = 4
 SIGMA = 0.45
 SLOTS = 26
 BED_SLOT = 25
-AREA_TEXELS = 64
+AREA_TEXELS = 128
 AREA_BOX = (-8, -8, 8, 8)
 
 
@@ -73,6 +73,7 @@ class Pictures:
                     sources.append(handle.read())
             self.programs[name] = gl.program(sources[0], sources[1], name)
             self.defaults[name] = {**defaults_of(sources[0]), **defaults_of(sources[1])}
+        self.noise = gl.texture(noise_picture.picture())
         self.gl = gl
         return gl
 
@@ -94,8 +95,12 @@ class Pictures:
         else:
             g[9:25] = 0
         water = which(p) == "water"
+        look = materials.Look(p)
+        table = self.table
+        own_colour = table.flat(table.own_name(look), own[1:4], look)
         bed_kind = materials.MARSH_KIND if own[0] == 5 else materials.BED_KIND
-        ids = [self.bed(bed_kind)] if water else [own if own[0] in (0, 1, 2, 3) else None]
+        ids = [(bed_kind, *np.round(own_colour, 3))] if water else [own if own[0] in (0, 1, 2, 3) else None]
+        colours = [own_colour if ids[0] is not None else np.full(3, materials.NEUTRAL_FLAT)]
         slot = np.full(SLOTS, -99)
         flat = np.zeros((SLOTS, 3))
         for i, x in enumerate(g):
@@ -105,44 +110,51 @@ class Pictures:
             if k in (4, 6, 7):
                 continue
             srgb = np.round(materials.encode(x[:3]), 3)
-            flat[i] = self.table.flat_ground(k, srgb)
-            if i == (9 if by_rects else 4) and own[0] < 4:
+            is_own = i == (9 if by_rects else 4) and own[0] < 4
+            name = table.own_name(look) if is_own else table.ground_name(k, look)
+            flat[i] = table.flat(name, srgb, look)
+            if is_own:
                 slot[i] = 0
                 continue
-            q = self.bed(k) if self.table.fixed(k) else (k, *srgb)
+            q = (k, *np.round(flat[i], 3)) if table.fixed(name, look) else (k, *srgb)
             if q not in ids:
                 ids.append(q)
+                colours.append(flat[i])
             slot[i] = ids.index(q)
         if water:
-            flat[BED_SLOT] = self.table.flat_ground(bed_kind, (0.0, 0.0, 0.0))
+            flat[BED_SLOT] = own_colour
             slot[BED_SLOT] = 0
-        return ids, slot, flat
-
-    def bed(self, kind):
-        colour = self.table.flat_ground(kind, (0.0, 0.0, 0.0))
-        return (kind, *np.round(colour, 3))
+        return ids, slot, flat, colours
 
     def run(self, p, width, height, rect, mode, grounds, flat, styles, group=0, more=(0, 0), cut_mode=0):
         gl = self.start()
         name = which(p)
         program = self.programs[name]
         x0, z0, x1, z1 = rect
-        ids, slot, fl = grounds
+        ids, slot, fl = grounds[:3]
         values = {**self.defaults[name], **p, "mode_": mode, "cut_mode_": cut_mode, "group_": group, "third_": float(more[0]),
                   "fourth_": float(more[1]), "slot_of_": slot, "flat_ground_": fl, "flat_": flat, "style_c_": styles[0], "has_d_": styles[1],
-                  "span_": [(x1 - x0) / 2, (z1 - z0) / 2], "centre_": [(x0 + x1) / 2, (z0 + z1) / 2]}
+                  "span_": [(x1 - x0) / 2, (z1 - z0) / 2], "centre_": [(x0 + x1) / 2, (z0 + z1) / 2], "sea_noise": self.noise}
         gl.set(program, values)
         return gl.draw(program, width, height)
 
     def slots(self, p):
-        ids, slot, fl = self.grounds(p)
+        ids, slot, fl, colours = self.grounds(p)
         n = len(ids)
         area = np.zeros(max(n, 1))
         base = np.full((4, 3), 0.3)
+        for i in range(min(n, 2)):
+            base[i] = colours[i]
+        deviation = float("inf") if ids[0] is None else 0.0
         for g in range((n + 3) // 4):
-            a = self.run(p, AREA_TEXELS, AREA_TEXELS, AREA_BOX, 1, (ids, slot, fl), base, (0, 0), g)[0]
+            a, b = self.run(p, AREA_TEXELS, AREA_TEXELS, AREA_BOX, 1, (ids, slot, fl, colours), base, (0, 0), g)[:2]
             m = a.reshape(-1, 4).mean(0)
             area[4 * g:4 * g + 4] += m[:len(area[4 * g:4 * g + 4])]
+            if g == 0 and ids[0] is not None:
+                share = a.reshape(-1, 4)[:, :2]
+                other = (share[:, 1] / np.maximum(share.sum(1), 1e-3))[:, None]
+                shown = (base[0] * (1 - other) + base[1] * other) * b.reshape(-1, 4)[:, :3]
+                deviation = float(np.abs(shown - base[0]).max() * 255)
         order = list(np.argsort(-area, kind="stable"))
         if ids[0] is not None:
             order.remove(0)
@@ -163,7 +175,7 @@ class Pictures:
         more = (len(grounds) > 2 and free > 0, len(grounds) > 3 and free > 1)
         if which(p) == "water" and np.any(np.asarray(p.get("land_sides", [0])) != 0):
             more = (False, False)
-        return {"ids": grounds, "area": area[order], "slot": new, "flat": fl, "C": first, "D": second, "more": more}
+        return {"ids": grounds, "colours": [colours[i] for i in order], "area": area[order], "slot": new, "flat": fl, "deviation": deviation, "C": first, "D": second, "more": more}
 
     def room(self, p, texels=128, quality=None):
         q = quality or self.slots(p)
@@ -174,10 +186,12 @@ class Pictures:
 
         nx, nz = count(sx), count(sz)
         flat = np.full((4, 3), 0.3)
+        look = materials.Look(p)
         for i, c in enumerate(q["ids"][:2]):
-            flat[i] = self.table.flat_ground(c[0], c[1:])
-        flat[2] = self.table.flat_road(q["C"])
-        flat[3] = self.table.flat_road(q["D"])
+            if c is not None:
+                flat[i] = q["colours"][i]
+        flat[2] = self.table.flat_road(q["C"], look)
+        flat[3] = self.table.flat_road(q["D"], look)
         k = SUPERSAMPLE
         mx, mz = (nx - 1) * k + 1, (nz - 1) * k + 1
         hx, hz = 8 + 8 / (mx - 1), 8 + 8 / (mz - 1)

@@ -39,6 +39,8 @@ uniform vec2 map_origin = vec2(0.0);
 uniform int terrain_type = 0;
 uniform int floor_kind = 0;
 uniform int culture_floor = 0;
+uniform bool weathered = false;
+uniform sampler2D sea_noise;
 uniform vec4 road_widths = vec4(0.0);
 uniform vec4 edge_widths = vec4(0.0);
 uniform vec4 road_styles = vec4(0.0);
@@ -178,6 +180,16 @@ float bank_along(int side, vec2 local, vec4 middle, vec4 first, vec4 second) {
  float t3 = t2 * t;
  return m * (1.0 - 3.0 * t2 + 2.0 * t3) + end * (3.0 * t2 - 2.0 * t3) + at_middle * (t - 2.0 * t2 + t3) + (end - m) * (t3 - t2);
 }
+const float BROKEN_REACH = 1.8;
+vec4 worn_noise(vec2 uv) {
+ return textureLod(sea_noise, fract(uv), 0.0);
+}
+float ground_lean(int kind) {
+ return kind == 3 ? 0.55 : kind == 2 ? 0.35 : kind == 9 ? 0.3 : kind == 8 ? -0.25 : kind == 0 ? -0.55 : 0.0;
+}
+vec3 srgb_out(vec3 c) {
+ return mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-6)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+}
 float marsh_of(float a) {
  return clamp((a - 6.0) / 0.4, 0.0, 1.0);
 }
@@ -279,15 +291,46 @@ vec3 land_blend(vec2 p, vec2 sp, bool blended, vec2 q, bool by_rects, int own_ki
  vec2 corner = (floor((q + 8.0) / 16.0 + 0.5) * 16.0) - 8.0;
  float soft = 0.3 + pixel * 1.5;
  int count = !blended ? 0 : by_rects ? min(rect_count, 16) : 4;
+ vec4 broad = weathered ? worn_noise(p / 61.0 + vec2(0.17, 0.43)) : vec4(0.5);
+ vec4 tufts = weathered ? worn_noise(vec2(p.x * 0.8 + p.y * 0.6, p.y * 0.8 - p.x * 0.6) / 17.3 + vec2(0.31, 0.77)) : vec4(0.5);
+ float clump = clamp((broad.r - 0.5) * 2.0 + (tufts.r - 0.5) * 4.2 + (tufts.a - 0.5) * 3.0, -2.0, 2.0);
  vec4 ground;
  bool self;
  float nearest = 1e4;
+ float second = 1e4;
+ float peat = 1e4;
+ float made = 1e4;
+ int nearest_kind = -1;
+ float top = -1e5;
  for (int k = 0; k < count; k++) {
   float reach = blend_reach(k, by_rects, q, corner, ground, self);
   if (reach >= 0.0) {
-   nearest = min(nearest, reach);
+   int kind = int(ground.a + 0.5) - 1;
+   if (kind == 5) {
+    peat = min(peat, reach);
+   } else if (kind >= 3) {
+    made = min(made, reach);
+   }
+   top = max(top, ground_lean(kind) * clump - 2.4 * reach / BROKEN_REACH - (kind == 3 ? 1.0 : 0.0));
+   if (reach < nearest) {
+    if (kind != nearest_kind) {
+     second = nearest;
+    }
+    nearest = reach;
+    nearest_kind = kind;
+   } else if (kind != nearest_kind && reach < second) {
+    second = reach;
+   }
   }
  }
+ float crisp = weathered ? 1.0 - smoothstep(BROKEN_REACH, 2.0 * BROKEN_REACH, peat - nearest) : 1.0;
+ bool broken = crisp < 1.0;
+ float grit = 0.0;
+ if (broken) {
+  float join = (nearest_kind >= 3 ? second : made) - nearest;
+  grit = (1.0 - smoothstep(0.0, BROKEN_REACH, join)) * smoothstep(0.38, 0.66, tufts.r * 0.6 + tufts.a * 0.4) * 0.5 * (1.0 - crisp);
+ }
+ vec3 grit_colour = srgb_out(vec3(0.345, 0.30, 0.225) * (0.85 + 0.3 * tufts.a));
  vec3 sum = vec3(0.0);
  float total = 0.0;
  wet = 0.0;
@@ -297,12 +340,20 @@ vec3 land_blend(vec2 p, vec2 sp, bool blended, vec2 q, bool by_rects, int own_ki
   int kind = own_kind;
   float share = marsh;
   float w = 1.0;
+  float ragged = 0.0;
   if (!room) {
    float reach = blend_reach(k, by_rects, q, corner, ground, self);
    if (reach < 0.0) continue;
-   w = 1.0 / (1.0 + pow((reach - nearest) / soft, 4.0));
-   if (w < 0.002) continue;
    kind = int(ground.a + 0.5) - 1;
+   float past = reach - nearest;
+   w = crisp > 0.0 ? 1.0 / (1.0 + pow(past / soft, 4.0)) : 0.0;
+   if (broken) {
+    float behind = top - ground_lean(kind) * clump + 2.4 * reach / BROKEN_REACH;
+    if (past < BROKEN_REACH && behind <= (kind == 3 ? 3.8 : 2.6)) {
+     ragged = exp2(-3.5 * behind) * (1.0 - smoothstep(0.6 * BROKEN_REACH, BROKEN_REACH, past));
+    }
+   }
+   if (w * crisp < 0.002 && ragged <= 0.0) continue;
    share = marsh_of(ground.a);
   }
   int id_ = room ? 0 : by_rects ? 9 + k : blend_cell(k, corner); int slot_ = room ? 0 : slot_of_[id_]; vec3 colour = room ? flat_[0] : slot_ < 2 ? flat_[slot_] : flat_ground_[id_]; bool own_slot_ = slot_ < 2 || (slot_ == 2 && third_ > 0.5) || (slot_ == 3 && fourth_ > 0.5);
@@ -314,7 +365,14 @@ vec3 land_blend(vec2 p, vec2 sp, bool blended, vec2 q, bool by_rects, int own_ki
    own_relief = cell_relief;
    continue;
   }
-  sum += colour * w; { int g_=slot_-group_*4; if(g_>=0&&g_<4) kq_[g_]+=w; if(own_slot_){two_+=colour*w; two_w_+=w;} }
+  vec3 bare = colour;
+  if (broken) {
+   if (kind != 3) {
+    colour = mix(colour, grit_colour, grit);
+   }
+   w = mix(ragged, w, crisp);
+  }
+  sum += colour * w; { int g_=slot_-group_*4; if(g_>=0&&g_<4) kq_[g_]+=w; if(own_slot_){two_+=bare*w; two_w_+=w;} }
   wet += cell_wet * w;
   rocky += kind == 2 ? w : 0.0;
   total += w;

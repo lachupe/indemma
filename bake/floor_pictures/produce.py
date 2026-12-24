@@ -2,21 +2,19 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import multiprocessing
 import os
 import sys
 import time
 
-from bake.floor_pictures import floor_numbers, kinds, materials, picture
-from bake.floor_pictures.renderer import Renderer
-from bake.shared import paths
+from bake.floor_pictures import floor_numbers, kinds, materials, picture, room
+from bake.shared import paths, piece_runner
 from bake.shared.store import Store, canon, store_path
 
 STEP = "floor_pictures"
 WORKERS_MOST = 4
 SEA_BOTTOM = 7
 THREAD_LIMITS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")
-LEAST_BORDER_AREA = 0.005
+LEAST_STEPS = 0.75
 CELLS = 9
 RECTS = 16
 
@@ -44,13 +42,13 @@ def road_styles(p):
 
 
 def stamp_of(p, table, code, mesa):
-    return hashlib.sha256(canon([code, mesa, table.key(ground_kinds(p), road_styles(p))])).hexdigest()
+    return hashlib.sha256(canon([code, mesa, table.key(ground_kinds(p), road_styles(p), materials.Look(p))])).hexdigest()
 
 
 def wanted(tx):
     out = {}
-    for room in tx.keys(kinds.NUMBERS):
-        row = tx.get(kinds.NUMBERS, room)
+    for name in tx.keys(kinds.NUMBERS):
+        row = tx.get(kinds.NUMBERS, name)
         if row is None:
             continue
         for entry in (row, *row.get("others", ())):
@@ -65,39 +63,53 @@ def parameters(entry):
 def needs_a_picture(p, q):
     if p["terrain_type"] >= 4 or any(w > 0 for w in p.get("road_widths", [])):
         return True
-    return len(q["ids"]) > 1 and bool((q["area"][1:] > LEAST_BORDER_AREA).any())
+    return q["deviation"] > LEAST_STEPS
 
 
 _PICTURES = None
 
 
-def draw(task):
+def limit_threads():
+    for name in THREAD_LIMITS:
+        os.environ[name] = "1"
+
+
+def pictures():
     global _PICTURES
-    digest, p, stamp = task
     if _PICTURES is None:
-        from bake.floor_pictures.room import Pictures
-        _PICTURES = Pictures()
-    q = _PICTURES.slots(p)
-    mesa = _PICTURES.mesa
+        limit_threads()
+        _PICTURES = room.Pictures()
+    return _PICTURES
+
+
+def draw(task):
+    digest, p, stamp = task
+    drawer = pictures()
+    q = drawer.slots(p)
+    mesa = drawer.mesa
     if not needs_a_picture(p, q):
         return digest, picture.none_needed(mesa, stamp)
-    where, shade, q, land = _PICTURES.room(p, quality=q)
+    where, shade, q, land = drawer.room(p, quality=q)
     return digest, picture.pack(where, shade, q, land, mesa, stamp)
+
+
+def learn_mesa(_):
+    return pictures().mesa
+
+
+def mesa_version():
+    found = []
+    piece_runner.as_done(learn_mesa, [0], 1, lambda item, value: found.append(value), step=STEP, isolate=True)
+    return found[0]
 
 
 def workers_default():
     return max(1, min(WORKERS_MOST, int(paths.machine("GODOT_SLOTS", "1") or 1)))
 
 
-def pool(count):
-    for name in THREAD_LIMITS:
-        os.environ[name] = "1"
-    return multiprocessing.get_context("spawn").Pool(count)
-
-
 def run(store, workers=1, say=print, limit=None):
     began = time.time()
-    mesa = Renderer().mesa
+    mesa = mesa_version()
     code = kinds.code_key(kinds.code_stamp())
     table = materials.table()
     tx = store.reader()
@@ -119,17 +131,20 @@ def run(store, workers=1, say=print, limit=None):
         todo = todo[:limit]
     say("floor pictures: %d digests wanted, %d to draw, %d sea bottoms need none" % (len(stamps), len(todo), skipped))
     kept, saved = 0, 0
+    def take(task, result):
+        nonlocal kept, saved
+        digest, piece = result
+        with store.tx() as tx:
+            old = tx.get_bytes(kinds.PICTURE, digest)
+            if old is not None and picture.same_within_a_step(old, piece):
+                meta = picture.unpack(piece)[0]
+                piece = picture.with_stamp(old, meta["mesa"], meta["stamp"])
+                kept += 1
+            tx.put_bytes(kinds.PICTURE, digest, piece, STEP)
+        saved += 1
+
     if todo:
-        with pool(workers) as drawers:
-            for digest, piece in drawers.imap_unordered(draw, todo, chunksize=1):
-                with store.tx() as tx:
-                    old = tx.get_bytes(kinds.PICTURE, digest)
-                    if old is not None and picture.same_within_a_step(old, piece):
-                        meta = picture.unpack(piece)[0]
-                        piece = picture.with_stamp(old, meta["mesa"], meta["stamp"])
-                        kept += 1
-                    tx.put_bytes(kinds.PICTURE, digest, piece, STEP)
-                saved += 1
+        piece_runner.as_done(draw, todo, workers, take, step=STEP, isolate=True)
     with store.tx() as tx:
         gone = [digest for digest in tx.keys(kinds.PICTURE) if digest not in stamps]
         for digest in gone:

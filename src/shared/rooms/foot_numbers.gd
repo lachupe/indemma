@@ -77,7 +77,10 @@ static func cell_numbers(catalogue: MapCatalogue, shown: Dictionary, cell: Vecto
 	return {"widths": widths, "styles": styles, "sides": sides, "grounds": grounds, "baked": baked}
 
 static func held_of(shown: Dictionary, cell: Vector3i, numbers: Dictionary) -> Dictionary:
-	return held_with(GroundKinds.TYPES.get(str(shown["terrain"]), 0), shown["tint"], cell, numbers)
+	var held: Dictionary = held_with(GroundKinds.TYPES.get(str(shown["terrain"]), 0), shown["tint"], cell, numbers)
+	if bool(shown.get("blend", false)):
+		held[FloorLook.WEATHERED] = true
+	return held
 
 static func held_with(terrain_type: int, tint: Color, cell: Vector3i, numbers: Dictionary) -> Dictionary:
 	var held: Dictionary = {"key": GroundProducer.LAND if terrain_type < GroundKinds.TYPES["WATER"] else GroundProducer.WATER,

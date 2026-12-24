@@ -73,7 +73,6 @@ static func with_look(catalogue: MapCatalogue, id: String, materials: Dictionary
 const WEARS: String = "_wall_kit"
 const ROOFED: String = "_roofed"
 const LOOK: String = "_look"
-const FLOOR_KINDS_PATH: String = "res://data/floor_kinds.json"
 const TINT: String = "_tint"
 const BY_CULTURE: String = "_by_culture"
 
@@ -105,7 +104,7 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 static func dress_floor(view: MapRoomView, floor: String) -> bool:
 	if floor.is_empty() or not view.floor_laid:
 		return false
-	var kind: int = kind_of_floor(floor)
+	var kind: int = FloorLook.kind_of_floor(floor)
 	var held: int = int(view.floor_inputs.get("terrain_type", 0))
 	var drawn: int = RoomFloors.drawn_kind(held, floor)
 	if drawn != held:
@@ -148,7 +147,7 @@ static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 	return Vector4(sides[0], sides[1], sides[2], sides[3])
 
 static func dress_street(view: MapRoomView, floor: String) -> int:
-	var kind: int = kind_of_floor(floor)
+	var kind: int = FloorLook.kind_of_floor(floor)
 	if kind == 0 or view.sky != BakedRooms.OPEN or view.terrain != "CITY":
 		return 0
 	if not view.floor_laid or int(view.floor_inputs.get("terrain_type", 0)) != GroundKinds.TYPES["CITY"]:
@@ -250,6 +249,3 @@ static func dress_piece(view: MapRoomView, wall: MeshInstance3D, piece: String, 
 	wall.material_override = material
 	wall.set_meta("opaque_material", material)
 	WallPieceFacts.set_look(wall, look if not look.is_empty() else "kit" if in_kit and tint == Color.WHITE else "tint")
-
-static func kind_of_floor(floor: String) -> int:
-	return TypedRead.int_of(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(FLOOR_KINDS_PATH)), "kinds"), floor)

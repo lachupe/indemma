@@ -187,7 +187,7 @@ func on_map(map_path: String) -> void:
 		var inputs: Dictionary = GroundField.inputs_of(creek)
 		var run: Vector4 = inputs.get("pool", Vector4.ZERO)
 		check(run.x >= 1.5, "5939 draws a creek run rather than a round pond")
-		check(creek.floor_inputs.get("floor_kind") == RoomMaterials.kind_of_floor("gravel")
+		check(creek.floor_inputs.get("floor_kind") == FloorLook.kind_of_floor("gravel")
 			and inputs.get("terrain_type") == GroundKinds.TYPES["WATER"], "5939 draws gravel under its water")
 		floor_facts(creek)
 		var kinds: Dictionary = sample_kinds(field, creek)
