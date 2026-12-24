@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "No black slit at 105603's opening"}
+topic_plan: "self"
+fast_check: "a test of the shell mesh's edges"
+deep_check: "bake"
 ---
 
 # FIX.1641 — Dark slits in the rock at the rim of a cave shell's way down (105603)
