@@ -221,6 +221,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Look, view and interface
 
+- [0544 — The prop editor is retired; map edits are requests applied by place_by_hand](0544-the-prop-editor-is-retired-map-edits-are-requests-applied-by-place-by.md) · accepted · editor, props, overlay, tests
 - [0381 — Left drag pans the main view and artwork sits under the minimap](0381-left-drag-pans-the-main-view-and-room-controls-move-under-the-minimap.md) · accepted · ui, camera, hud
 - [0347 — Heard rescue calls and Save's pick are quick action buttons](0347-heard-rescue-calls-and-save-s-pick-are-quick-action-buttons.md) · accepted · hud, input, ui
 - [0250 — Bug tickets carry engine errors and system information; change requests do not](0250-bug-tickets-carry-engine-errors-and-system-information-change-requests.md) · accepted · privacy, ui
@@ -325,6 +326,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150, 0456
 - **edges**: 0461, 0493
+- **editor**: 0544
 - **effects**: 0264, 0268, 0275
 - **elven**: 0174, 0530
 - **entrances**: 0050, 0154, 0158, 0493, 0494, 0496
@@ -373,6 +375,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **native**: 0361, 0470, 0474
 - **network**: 0223
 - **openings**: 0493
+- **overlay**: 0544
 - **overlays**: 0010, 0255, 0471, 0487, 0529
 - **palette**: 0489
 - **pandora**: 0005, 0471
@@ -383,7 +386,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **process**: 0019, 0022, 0051, 0139, 0154, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0365, 0367, 0374, 0386, 0437, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526, 0533
 - **profile**: 0486
 - **project**: 0192
-- **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
+- **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395, 0544
 - **protocol**: 0175, 0184, 0223, 0470, 0473, 0520, 0534
 - **ratchets**: 0518
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
@@ -422,7 +425,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **surface**: 0467
 - **terrain**: 0439
 - **testing**: 0534
-- **tests**: 0173, 0212, 0223, 0450, 0471, 0490, 0513, 0518
+- **tests**: 0173, 0212, 0223, 0450, 0471, 0490, 0513, 0518, 0544
 - **theme**: 0489
 - **tickets**: 0222, 0296, 0365, 0448, 0509, 0511, 0519, 0521, 0522
 - **tooling**: 0022, 0173, 0437, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522, 0537
