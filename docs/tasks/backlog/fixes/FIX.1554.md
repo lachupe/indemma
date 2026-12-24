@@ -10,12 +10,12 @@ verification: {"visual": "Before and after pictures at 117711, 117097, 8778, 117
 topic_plan: "self"
 fast_check: "tests/test_plant_colours.py, plant_colour_smoke"
 deep_check: "cover_plan_smoke, side_draw_smoke, gem_stand_smoke, props_smoke, variance_smoke"
-review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "6dd8390316cb", "verdict": "land", "check": ["plant_colour_smoke", "side_fill_smoke", "test_plant_colours.py"], "source": "storage/topics/bree-finish/1223/plant-review-3.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
-implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 stage: "handed-over"
 branch: "fix/plant-colours-1554-1223"
 worktree: "mume3d-plants1554"
 assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-plants1554", "branch": "fix/plant-colours-1554-1223", "started": "2026-12-23T12:28:19Z"}
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+review: {"reviewer": "Exit line reviewer, wrote no code, 2026-12-24", "model": "sonnet", "day": "2026-12-24", "sha": "d715b9216f49", "verdict": "land", "check": ["plant_colour_smoke", "side_fill_smoke", "test_plant_colours.py"], "source": "<storage>/topics/bree-finish/1223/plant-review-4.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # FIX.1554 — Realistic plant textures are greyed and browned by a filter made for toy-coloured packs
@@ -118,3 +118,14 @@ Vegetation adds the rows for its new small plants and the water lilies to data/r
 ## Note 2026-12-24
 
 2026-12-24 09:25: joined with perf/18-warm-dressing-1224 as 8cf7fe7980 the landing gate PASSED (8 smokes, 30 modules); sent to the coordinator.
+
+## Independent review 2026-12-24 · d715b9216f49 · Exit line reviewer, wrote no code, 2026-12-24
+
+- reviewer: Exit line reviewer, wrote no code, 2026-12-24
+- model: sonnet
+- day: 2026-12-24
+- sha: d715b9216f49
+- verdict: land
+- check: plant_colour_smoke, side_fill_smoke, test_plant_colours.py
+- source: <storage>/topics/bree-finish/1223/plant-review-4.md
+- recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
