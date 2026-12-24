@@ -42,6 +42,7 @@
     "thatch": {"layer": "ThatchedRoof002A", "metres": 3.4, "tint": "ffffff", "rough": 1.0, "bump": 0.8, "coat": 0.4, "courses": true},
     "thatch_comb": {"layer": "ThatchedRoof002A", "metres": 2.6, "tint": "f4ecdc", "rough": 1.0, "bump": 0.9, "coat": 0.4, "courses": true},
     "ashlar": {"layer": "worn_mossy_plasterwall", "metres": 2.4, "tint": "b4ab9a", "rough": 0.95, "bump": 1.2, "coat": 0.3},
+    "ashlar_small": {"layer": "worn_mossy_plasterwall", "metres": 0.8, "tint": "b4ab9a", "rough": 0.95, "bump": 0.8, "coat": 0.45},
     "rock": {"layer": "Rock022", "metres": 3.0, "tint": "f0ece4", "rough": 0.95, "bump": 1.4, "coat": 0.5},
     "earth": {"layer": "Ground103", "metres": 3.0, "tint": "ffffff", "rough": 1.0, "bump": 0.8, "coat": 0.72},
     "clay": {"layer": "worn_mossy_plasterwall", "metres": 2.6, "tint": "d8c298", "rough": 0.96, "bump": 0.9, "coat": 0.35},

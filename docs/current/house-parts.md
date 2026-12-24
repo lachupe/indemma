@@ -104,9 +104,17 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 
 ## Forts and towers of the open land
 
-`data/house_kit/forts.json` holds one entry per place: the room words it is built from (`from`) and its blocks (wall, block, round tower, stump, heap, yard, stair, fountain), in metres. `python3 -m tools.house_lab.forts` builds `data/house_kit/outer/forts.json` from it, `--check` compares.
+`data/house_kit/forts.json` holds one entry per place: the room words it is built from (`from`) and its `shapes`, in metres. `"$BLENDER" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort` (`--only FILE` for one) models each shape stone by stone into one GLB,
+`python3 -m tools.house_lab.forts` then places them with their foundation, panes and door in `data/house_kit/outer/forts.json`; `--check` compares. After a new GLB run both, and `made` of its row in `parts.json` is its size.
 A key is a space, or a space and one way (`space:the-last-bridge-fortress|5567:east`) where a place has more than one outside. A place with `gem` stands on a gem's bed (`GemStand`), and that gem says `plan` in `data/overlays/gems_hand.json` and has no model or curtain wall of its own.
-A row with `level` is drawn near only (`near`) or near and in the middle distance (`middle`); a row without one is drawn at every distance. A gate is always an opening in a block or a wall, a walk's parapet is 0.85 m with merlons up to 1.5 m, and a hidden way is never drawn or written there.
+The stones carry their wear, moss and rust as vertex tones over the scans that `parts.json` names (`fort_*`), and their distance in the tone's alpha: up to 0.5 near only, up to 0.9 also in the middle distance, above that at every distance. The walls behind the facing stones are of the last kind, so a fort keeps its shape and colour far off.
+A gate is always an opening in a block or a wall, and a hidden way is never drawn or written there.
+
+| Shape | Triangles near, middle, far |
+|---|---|
+| `ranger-house` | 10,336, 6,616, 568 |
+| `lone-lands-walls`, `-keep`, `-yard` | 55,778, 28,852, 8,200 together |
+| `river-fort` | 18,036, 9,728, 2,972 |
 
 `tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 740, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).

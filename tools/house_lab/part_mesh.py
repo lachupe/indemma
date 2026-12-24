@@ -10,6 +10,7 @@ import numpy as np
 KINDS = {5121: "<u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 WELD = 1e-4
+BOLD, CORE = 0.5, 0.9
 
 
 def read(path: Path) -> list[dict]:
@@ -69,5 +70,5 @@ def turned_away(surfaces: list[dict]) -> int:
     return wrong
 
 
-def bold(surfaces: list[dict]) -> int:
-    return sum(int((each["tones"][each["triangles"]][:, :, 3].min(axis=1) > 0.5).sum()) for each in surfaces)
+def bold(surfaces: list[dict], over: float = BOLD) -> int:
+    return sum(int((each["tones"][each["triangles"]][:, :, 3].min(axis=1) > over).sum()) for each in surfaces)

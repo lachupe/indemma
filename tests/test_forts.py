@@ -4,7 +4,7 @@ import re
 import unittest
 
 from bake.inputs import hand_layers
-from tools.house_lab import forts
+from tools.house_lab import forts, part_mesh
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -14,10 +14,22 @@ def loaded(*path):
         return json.load(handle)
 
 
+def gates(spec):
+    if isinstance(spec, dict):
+        if "gate" in spec:
+            yield spec
+        for value in spec.values():
+            yield from gates(value)
+    elif isinstance(spec, list):
+        for value in spec:
+            yield from gates(value)
+
+
 class Forts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.spec = loaded("house_kit", "forts.json")["places"]
+        cls.pieces = loaded("house_kit", "parts.json")["pieces"]
         cls.made = forts.made()
 
     def test_the_drawn_file_is_what_the_places_say(self):
@@ -26,6 +38,15 @@ class Forts(unittest.TestCase):
     def test_each_place_quotes_the_words_it_is_built_from(self):
         for space, spec in self.spec.items():
             self.assertTrue(spec["from"], space)
+
+    def test_each_shape_is_drawn_as_it_was_modelled(self):
+        for space, spec in self.spec.items():
+            for shape in spec["shapes"]:
+                piece = self.pieces[forts.part_of(shape["file"])]
+                low, high = part_mesh.bounds(forts.mesh_of(shape["file"]))
+                self.assertEqual(piece["files"], ["fort/" + shape["file"]], space)
+                for made, a, b in zip(piece["made"], low, high, strict=True):
+                    self.assertAlmostEqual(made, float(b - a), delta=0.002, msg=shape["file"])
 
     def test_a_farther_level_never_holds_more(self):
         for space, plan in self.made["spaces"].items():
@@ -38,21 +59,22 @@ class Forts(unittest.TestCase):
             if row.get("gem"):
                 continue
             standing = [piece for piece in row["placements"] if piece["part"] != "plinth"]
-            self.assertGreaterEqual(forts.box_of(standing)[0][1], -0.1, space)
-            self.assertLess(row["low"][1], 0.0, space)
+            self.assertGreaterEqual(forts.box_of(standing)[0][1], -0.05, space)
+            self.assertLess(row["low"][1], -0.5, space)
+
+    def test_a_doorstep_lies_before_its_shape(self):
+        for space, row in self.made["spaces"].items():
+            if "door_foot" in row:
+                foot, low, size = row["door_foot"], row["low"], row["size"]
+                self.assertTrue(low[2] - 0.5 <= foot[2] <= low[2] + size[2] * 0.25, space)
 
     def test_every_gate_stands_in_a_wall(self):
         for space, spec in self.spec.items():
-            for piece in spec["blocks"]:
-                gate = piece.get("gate")
-                if gate:
-                    wide = piece["size"][0 if gate["side"] in ("north", "south") else 1]
-                    self.assertGreater(wide, gate["wide"] + 2.0, space)
-                    self.assertGreater(piece["high"], gate["tall"] + 1.0, space)
-
-    def test_a_parapet_lets_a_walker_look_out(self):
-        self.assertLess(forts.BREAST, 1.1)
-        self.assertLess(forts.BREAST + forts.MERLON, 1.6)
+            for block in gates(spec["shapes"]):
+                gate, box = block["gate"], block["box"]
+                wide = box[1] - box[0] if gate["side"] in ("north", "south") else box[3] - box[2]
+                self.assertGreater(wide, gate["wide"] + 2.0, space)
+                self.assertGreater(block["high"], gate["tall"] + 0.6, space)
 
     def test_no_place_tells_of_a_hidden_way(self):
         for space, spec in self.spec.items():

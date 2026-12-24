@@ -33373,6 +33373,23 @@
 			]
 		},
 		{
+			"id": "house-parts-fort",
+			"name": "The outsides of the forts and towers of the open land: the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/parts.json, pieces fort_*). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort"
+			]
+		},
+		{
 			"id": "house-parts-old-stone",
 			"name": "The old stone of the Dunedain's forts: wall bay, half bay, slit window, broken bay, gate, corner pier, battlement whole and ruined",
 			"author": "modelled by the project with tools/house_lab/old_stone_parts.py",

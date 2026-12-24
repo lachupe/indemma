@@ -165,6 +165,7 @@ func level_keys(bold: int, alone: bool) -> Array:
 			laid.tones.append(Color.WHITE)
 	laid.index = PackedInt32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])
 	laid.bold = laid.index.slice(0, bold)
+	laid.core = laid.bold
 	laid.alone = alone
 	laid.material = "timber"
 	var pour := HouseKitCrown.Pour.new()

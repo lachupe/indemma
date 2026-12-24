@@ -604,8 +604,6 @@ class Pour:
 	extends RefCounted
 
 	var tools: Dictionary[String, SurfaceTool] = {}
-	var close: Dictionary[String, SurfaceTool] = {}
-	var closer: Dictionary[String, SurfaceTool] = {}
 	var plain: Dictionary[String, SurfaceTool] = {}
 	var middle: Dictionary[String, SurfaceTool] = {}
 	var far: Dictionary[String, SurfaceTool] = {}
@@ -641,12 +639,6 @@ class Pour:
 			tool.set_color(Color.WHITE)
 			held[key] = tool
 		return held[key]
-
-	func drawn_to(level: String) -> Dictionary[String, SurfaceTool]:
-		return closer if level == "near" else close if level == "middle" else tools
-
-	func simple(key: String) -> bool:
-		return not (parts.has(key) or plain.has(key) or middle.has(key) or far.has(key) or close.has(key) or closer.has(key))
 
 	func lay(laid: HouseKitParts.Laid) -> void:
 		var key := key_of(laid.material, laid.colour)
@@ -696,7 +688,7 @@ class Sheet:
 	var levels: Dictionary = {}
 
 	func _init(pour: Pour, key: String) -> void:
-		if pour.tools.has(key) and pour.simple(key):
+		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key)):
 			arrays = pour.tools[key].commit_to_arrays()
 		else:
 			layer(pour, key)
@@ -736,10 +728,6 @@ class Sheet:
 		var near := boxes(pour.tools, key)
 		var middle := near.duplicate()
 		var far := near.duplicate()
-		var kept := boxes(pour.close, key)
-		near.append_array(kept)
-		middle.append_array(kept)
-		near.append_array(boxes(pour.closer, key))
 		var held: Array = pour.parts.get(key, [])
 		for laid: HouseKitParts.Laid in held:
 			var from := vertices.size()
@@ -751,8 +739,8 @@ class Sheet:
 				near.append(from + at)
 			for at: int in laid.bold:
 				middle.append(from + at)
-				if laid.alone:
-					far.append(from + at)
+			for at: int in laid.core if laid.alone else PackedInt32Array():
+				far.append(from + at)
 		marks.resize(vertices.size())
 		var simple := boxes(pour.plain, key)
 		middle.append_array(simple)
@@ -854,7 +842,7 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos))
 			continue
 		var pour := foot if part == "plinth" else body
-		var held := pour.drawn_to(TypedRead.text(p, "level"))
+		var held := pour.tools
 		var colour := str(p.get("colour", ""))
 		var pose := Transform3D(Basis.from_euler(rot), pos)
 		if filled.taken.has(at):
