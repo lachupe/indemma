@@ -67,3 +67,7 @@ character_sheet_smoke. Seen 2026-12-24 on origin/main 8cbc59f499, rented machine
 - check: character_sheet_smoke
 - source: <storage>/topics/bugfixing-1223/review-1651.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Cause 2026-12-24
+
+The sheet did not get longer. The loading strip (FIX.1515, 30fd9e4a1a) stays four seconds after loading and holds windows 54 px lower; the smoke measured in that time (558 px of content in 529). The smoke now lets the strip go first; its check is unchanged. In the game the window grows back when the strip goes (by reading: loading_panel.gd queue_layout, hud.gd place_all, window_place.gd fill), except a window the player sized by hand.
