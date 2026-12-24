@@ -5,12 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+owner: "mume-9f"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
 stage: "in-progress"
 branch: "fix/1133-props-shown-one-rule-1224"
 worktree: "mume3d-bf-1133"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1133", "branch": "fix/1133-props-shown-one-rule-1224", "started": "2026-12-24T00:12:02Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1133", "branch": "fix/1133-props-shown-one-rule-1224", "started": "2026-12-24T00:12:02Z"}
 ---
 
 # FIX.1133 — One owner of which props a room shows: overlay_reads.collect_items and room_facts world.items_of repeat the selection
