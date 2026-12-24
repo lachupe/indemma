@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "A landing removes the landed branches from origin and keeps the others; a package skips a removed one"}
+topic_plan: "self"
+fast_check: "test_landing.py, test_land_package.py"
+deep_check: "the first real landing lists the branches it removed"
 ---
 
 # FIX.1618 — Landing deletes the landed branches on GitHub
