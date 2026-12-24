@@ -997,8 +997,8 @@ func house_wall_rule() -> void:
 	check_eq(gable.get_shader_parameter("even"), 0.0, "The rough plaster of other peoples keeps its blotches")
 	var looks := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/house_kit/elven_looks.json")), "looks")
 	for look: String in ["", "white_tile"]:
-		var wall := TypedRead.dict(TypedRead.dict(looks, look), "gable")
-		var plaster := HouseKitCrown.material_for(TypedRead.text(wall, "material"), TypedRead.text(wall, "colour")) as ShaderMaterial
+		var plastered := TypedRead.dict(TypedRead.dict(looks, look), "gable")
+		var plaster := HouseKitCrown.material_for(TypedRead.text(plastered, "material"), TypedRead.text(plastered, "colour")) as ShaderMaterial
 		check(TypedRead.num_of(plaster.get_shader_parameter("even")) > 0.5, "An elven gable is as even as the wall under it: %s" % look)
 
 func roof_ownership_rule() -> void:

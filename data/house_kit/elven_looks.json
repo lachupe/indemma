@@ -34,12 +34,12 @@
     "": {
       "covering": {"material": "slate"},
       "trim": {"material": "carved_wood", "colour": "e4dfd2"},
-      "gable": {"material": "even_plaster", "colour": "d4dbdf"}
+      "gable": {"material": "even_plaster", "colour": "c7cfcf"}
     },
     "white_tile": {
       "covering": {"material": "white_tile", "colour": "dcdedb"},
       "trim": {"material": "carved_wood", "colour": "e4dfd2"},
-      "gable": {"material": "even_plaster", "colour": "e7e4df"}
+      "gable": {"material": "even_plaster", "colour": "e3dfd6"}
     }
   }
 }
