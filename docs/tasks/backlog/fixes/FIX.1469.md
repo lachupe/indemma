@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"visual": "Stone wall tops and courses at 5616, 119746 and 103155 show straight unbroken edges, no comb-like teeth"}
 topic_plan: "self"
 fast_check: "covering test of the changed wall code, once runs reopen"
 deep_check: "look in the game at 5616, 119746, 103155"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1469-torn-wall-edges-1224"
+worktree: "mume3d-refix-d"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/1469-torn-wall-edges-1224", "started": "2026-12-24T18:11:16Z"}
 ---
 
 # FIX.1469 — Comb-like torn edges on stone wall tops and courses (5616, 119746, 103155)
