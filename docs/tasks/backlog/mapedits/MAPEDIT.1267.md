@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1267"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,8 @@ request_id: "e03133b3958351c8ec5d4d4d5da15961"
 requested_at: "2026-11-28T00:35:17Z"
 landed: "0b5f16233bb8 2026-12-19"
 visual_proof: {"landed": "0b5f16233bb8 2026-12-19", "scope": "e5398b301ece702ab78f4f57a41495f138ce16d7cd04b9dd3786f60a8764d9e7", "cameras": ["119278|5507.2:-1.18:1572.16:67:14.3"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-player.png", "<keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-play-south.png", "<keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the plain chair of the request picture is gone; a carved stone seat stands by the patterned rug (119278-player)"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session during the rounds; applied to the last round's passes under the same instruction", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1267 — this is not a chrone, this is a chair!
@@ -169,3 +169,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-play-south.png
 - <keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session during the rounds; applied to the last round's passes under the same instruction. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

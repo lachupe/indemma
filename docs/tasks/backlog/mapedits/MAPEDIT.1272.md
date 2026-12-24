@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1272"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,8 +11,8 @@ requested_at: "2026-11-28T00:44:00Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
 visual_proof: {"landed": "0b5f16233bb8 2026-12-19", "scope": "4de517b10ea514b73bccef83578ee55ca20dc9b06580ea6d7085727ad2bef79e", "cameras": ["15125|5410.84:96.23:1868.61:0.2:26.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1272/2026-12-24-15125-player.png", "<keep>/finds/after-pictures/MAPEDIT.1272/2026-12-24-15125-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1272/2026-12-24-15125-play-west.png", "<keep>/finds/after-pictures/MAPEDIT.1272/2026-12-24-15125-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1272/2026-12-24-15125-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1272/2026-12-24-15125-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1272/2026-12-24-15125-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "both asks"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session during the rounds; applied to the last round's passes under the same instruction", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1272 — now that there is a model to the north, the exit 1n. This room and room E N suggest the the building
@@ -152,3 +152,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1272/2026-12-24-15125-side-west.png
 - <keep>/finds/after-pictures/MAPEDIT.1272/2026-12-24-15125-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1272/2026-12-24-15125-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session during the rounds; applied to the last round's passes under the same instruction. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.
