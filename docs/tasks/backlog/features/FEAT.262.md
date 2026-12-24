@@ -56,3 +56,7 @@ Moria 37364 Subterranean Lakeshore still shows a pale lit patch at the left of t
 the walls", step 0), and the lake is still a walled pond. The step 0 rule stands: underground, no frame-land pixel brighter than the lit
 room floor; first check whether the patch is frame land at all (Moria's frame has no land of the bake's: a frame of underground rooms
 only), else the surround's ground. Noted by UI Fixes with the plan refresh (<storage>/instance-land-1203/PLAN.md).
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
