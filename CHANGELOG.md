@@ -6,6 +6,32 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses drawn on the land.
+
+## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses drawn on the land.
+
+## 2026-12-24 — Grass, plants and stones no longer grow on the floor of small houses drawn on the land.
+
+## 2026-12-24 — Grass, plants and stones no longer show at the wall foot inside small houses drawn on the land.
+
+## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses standing on the land.
+
+## 2026-12-24 — Where a cave stair goes down through a hole in the floor, the hole now shows the stair going down instead of a flat green patch.
+
+## 2026-12-24 — Through the open door of a hut standing on the land, the sky has its daylight colour and no longer shows black.
+
+## 2026-12-24 — The Noon / Clear / Dry buttons under the minimap line up with the place picture beside them.
+
+## 2026-12-24 — A figure walking onto or off a bridge no longer sinks into the deck at its end.
+
 ## 2026-12-24 — The Redhorn Pass check finds the rock screen on the side it hangs.
 
 ## 2026-12-24 — The tent camp in the rolling hills now opens to the west, and the farmyard's back ways show as paths.
@@ -271,29 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-24 — After an update that changes shaders, the next start prepares them before the world opens, and the start after that is quick.
 
 ## 2026-12-24 — The game no longer stops for up to a second at a time while it prepares the walls after the world opens.
-
-## 2026-12-24 — A cavern now counts as ready only when the rock and dark around it stand.
-
-## 2026-12-24 — A town the game has let go of to save memory no longer keeps its walls in memory.
-
-## 2026-12-24 — The forest test no longer fails on a busy machine: it waits until every tree chunk is finished.
-
-## 2026-12-24 — Spider webs, hidden figures, glowing things and social pictures no longer stop the game for a moment the first time they are seen.
-
-## 2026-12-24 — Hiding, sneaking, glowing and tinted figures no longer make the game stop to prepare a shader during play.
-
-## 2026-12-24 — The remains of an inn, and every place without walls of its own, finish drawing instead of staying busy for ever.
-
-## 2026-12-24 — The connection to MUME's wait is told to a text client only when a connect is waiting.
-
-## 2026-12-24 — While the game prepares its shaders it does not connect to MUME yet; it says so and connects by itself when they are ready.
-
-## 2026-12-24 — A game update can now reach Linux, Windows or macOS on its own while the other systems stay on the version they have.
-
-## 2026-12-24 — Releasing the left mouse button always ends a map drag, and clicks still work.
-
-## 2026-12-24 — In first person the bridge and houses above you stay solid when you look up from the water.
-
-## 2026-12-24 — Releasing the left mouse button now always ends a map drag.
-
-## 2026-12-24 — While the game loads, the progress line is a slim line at the top centre and no longer covers the fight buttons or the log.
