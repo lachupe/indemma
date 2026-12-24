@@ -56,3 +56,7 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 The upload half can start: FIX.822 (one reader for the uploads Worker's answers) is done, f689d03870. Only the link-probe half still waits for FEAT.466 (link quality), whose branch has not landed.
+
+## Judged 2026-12-25 by the session that ran the worker
+
+Bugfixing read the whole diff of b6d2e23d32 and would land it. Upload half only: a 2xx answer without ok:true now takes nothing from the outbox and waits; a refusal reason is cut at 200 characters; architecture_smoke's net_edge rule; the net fuzz covers records, picture and registration answers. The live Worker says ok on every success: FIX.822's live evidence of 2026-12-03 shows the version that writes ok into each answer is deployed. Still open here: the link-probe half (rttMs, lost), whose code is not on main; it comes with FEAT.466 and must go behind a TypedRead reader there. So this ticket must not close with this landing, although the commit says Fixes. An independent review is still missing; the record tool refuses this session. No bake.
