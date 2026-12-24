@@ -364,20 +364,31 @@ street already name a sign, since that one stands in the street, or call the hou
 ## Hobbit houses
 
 `tools/house_lab/hobbit_parts.py` makes the hobbit family from `data/house_kit/hobbit_houses.json` into
-`assets/house_parts/hobbit/`: whitewashed or bare stone walls with round corners and sloped feet, a loaf of thatch or turf with a low eave
-that rises over the door, round and round-headed windows, a round door and a carved one with a brass knob in the middle, chimneys, steps, and
-the stone front of a hole that bends back into its bank. A row of `looks` swaps white for bare stone or straw for turf without a new mesh.
-A round doorway is always a frame with its door in a wall; the family has no free-standing arch.
+`assets/house_parts/hobbit/`. Each house is whitewashed or bare stone with round corners and sloped feet, under a loaf of thatch or turf whose low
+eave rises over the door; a `burrow` is a stone front that bends back into its own hill. A row of `looks` swaps white for bare stone or straw for
+turf. A doorway is always a frame with its door in a wall; the family has no free-standing arch.
 
-| Level | What stands |
+| House | What it is |
 |---|---|
-| near | every triangle |
-| middle | the triangles whose vertex alpha is over a half: the frames' single stones and the carving go |
-| far | the one mesh `<house>-far` |
+| `great-house` | the largest: 16 x 32 m, whitewashed, thatched, a wing and a long back, a carved oak door, two great windows in its east side |
+| `stone-hall` | 16 x 8 m, bare stone and thatch, few small windows, a round door at the ground |
+| `stone-cottage` | bare stone and turf, one hearth |
+| `burrow` | a hole in its own hill |
+
+| File | What it holds |
+|---|---|
+| `<house>-walls-near`, `-middle`, `-far` | walls, frames, steps, chimneys; far keeps the steps as one block and the openings as paint |
+| `<house>-roof-near`, `-middle`, `-far` | the covering, its comb and the pots; near a turf roof carries tufts of grass |
+| `<house>-leaf` | the door, one surface with its paint, iron and brass in the vertex tones |
+| `<house>-glass` | the panes the lab shows; a plan lays its own `window_pane` rows |
+| `hedge-run` | two metres of clipped hedge |
+
+The covering's coordinates run down the slope and along the eave, so its material carries `own_grain`.
 
 It is a sample of the lab: no plan and no room uses it yet. See it with `tools/house_lab/ring_view.gd` and
 `--scene=res://tools/house_lab/hobbit_ring_view.json`, a scene `python3 -m tools.house_lab.hobbit_view` writes together with its views; `NAME@2` and
-`NAME@3` in a view ask for a level. `tests/test_hobbit_parts.py` holds the meshes closed, their size, and the scene's openings filled.
+`NAME@3` in a view ask for a level. `tests/test_hobbit_parts.py` holds the meshes closed, their size at each level, their height under a room's
+8.35 m, and every doorway filled.
 
 ## Materials
 

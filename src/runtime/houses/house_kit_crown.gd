@@ -576,6 +576,8 @@ static func _crown_material(kind: String, colour: String) -> Material:
 	var mat := material_for(kind, colour)
 	if TypedRead.flag(TypedRead.dict(TypedRead.dict(_spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
+	if TypedRead.flag(TypedRead.dict(TypedRead.dict(_spec_doc(), "materials"), kind), "own_grain") and mat is ShaderMaterial:
+		(mat as ShaderMaterial).set_shader_parameter("own_grain", true)
 	return mat
 
 

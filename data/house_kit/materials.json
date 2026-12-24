@@ -51,6 +51,8 @@
     "white_tile": {"layer": "roof_slates_03", "metres": 3.0, "tint": "f4f1ea", "gain": 1.3, "rough": 0.75, "bump": 0.8, "coat": 0.85, "courses": true},
     "white_plaster": {"layer": "worn_mossy_plasterwall", "metres": 3.0, "tint": "f0ede6", "rough": 0.9, "bump": 0.2, "coat": 0.96},
     "whitewash": {"layer": "castle_wall_slates", "metres": 2.5, "tint": "f4f0e6", "gain": 1.12, "rough": 0.95, "bump": 0.55, "coat": 0.92},
+    "hobbit_thatch": {"layer": "ThatchedRoof002A", "metres": 2.0, "tint": "f8e0bc", "gain": 1.2, "rough": 1.0, "bump": 1.0, "coat": 0.35, "own_grain": true},
+    "hobbit_door": {"layer": "old_planks_02", "metres": 1.4, "tint": "ffffff", "rough": 0.6, "bump": 0.22, "coat": 0.92},
     "carved_wood": {"layer": "weathered_brown_planks", "metres": 1.8, "tint": "e4dfd2", "rough": 0.8, "bump": 0.5, "coat": 0.6},
     "glass": {"colour": "3a4a58", "rough": 0.08, "metal": 0.2},
     "lead": {"colour": "707880", "rough": 0.6, "metal": 0.3},

@@ -1,54 +1,157 @@
 {
   "schema": "hobbit-houses-1",
   "looks": {
-    "white": {"wall": ["whitewash", "f4f0e6"], "frame": ["stone", ""], "roof": ["thatch", ""], "comb": ["thatch_comb", ""], "timber": ["timber", ""]},
-    "stone": {"wall": ["rubble", ""], "frame": ["stone", ""], "roof": ["turf", ""], "comb": ["turf", ""], "timber": ["timber", ""]},
-    "bank": {"wall": ["rubble", ""], "frame": ["stone", ""], "roof": ["turf", ""], "comb": ["turf", ""], "timber": ["timber", ""]}
+    "white": {
+      "wall": ["whitewash", "f4f0e6"],
+      "frame": ["stone", ""],
+      "roof": ["hobbit_thatch", ""],
+      "comb": ["hobbit_thatch", ""],
+      "timber": ["timber", ""]
+    },
+    "hall": {
+      "wall": ["rubble", ""],
+      "frame": ["stone", ""],
+      "roof": ["hobbit_thatch", ""],
+      "comb": ["hobbit_thatch", ""],
+      "timber": ["timber", ""]
+    },
+    "stone": {
+      "wall": ["rubble", ""],
+      "frame": ["stone", ""],
+      "roof": ["turf", ""],
+      "comb": ["turf", ""],
+      "timber": ["timber", ""]
+    }
   },
   "openings": {
-    "door-round": {"kind": "round", "half": 1.04, "high": 2.0},
-    "door-carved": {"kind": "headed", "half": 1.0, "high": 2.25},
-    "window-round": {"kind": "circle", "half": 0.5, "high": 1.0},
-    "window-headed": {"kind": "headed", "half": 0.46, "high": 1.25}
+    "door-round": {
+      "kind": "round",
+      "half": 1.04,
+      "high": 2.0
+    },
+    "door-carved": {
+      "kind": "headed",
+      "half": 1.0,
+      "high": 2.25
+    },
+    "window-round": {
+      "kind": "circle",
+      "half": 0.5,
+      "high": 1.0
+    },
+    "window-headed": {
+      "kind": "headed",
+      "half": 0.46,
+      "high": 1.25
+    },
+    "window-great": {
+      "kind": "headed",
+      "half": 0.78,
+      "high": 1.75
+    },
+    "window-small": {
+      "kind": "circle",
+      "half": 0.36,
+      "high": 0.72
+    }
   },
   "houses": {
     "great-house": {
       "look": "white",
-      "door": ["timber", "a87650"],
+      "paint": [0.36, 0.16, 0.065],
       "blocks": [
-        {"at": [0.0, 0.0], "half": [7.6, 4.1], "corner": 1.3, "eave": 2.75, "rise": 4.0, "steep_ends": 0.6,
-          "front": [["window-headed", -5.3, 0.85], ["window-headed", -3.4, 0.85], ["door-carved", -0.95, 0.6]],
-          "back": [["window-round", -4.0, 1.35], ["window-round", 0.0, 1.35], ["window-round", 4.0, 1.35]],
-          "west": [["window-round", 0.0, 1.35]],
-          "feet": [["front", -4.35], ["front", -2.45], ["back", -2.0], ["back", 2.0], ["west", -1.7], ["west", 1.7]]},
-        {"at": [5.0, 2.2], "half": [3.2, 4.4], "corner": 1.2, "eave": 2.45, "rise": 3.1, "steep_ends": 0.6,
+        {
+          "at": [0.0, 6.9],
+          "half": [7.2, 6.0],
+          "corner": 1.6,
+          "eave": 2.8,
+          "rise": 4.3,
+          "steep_ends": 0.6,
+          "front": [["window-headed", 0.4, 0.65], ["window-headed", 1.9, 0.65], ["door-carved", 4.0, 0.65]],
+          "east": [["window-great", -2.0, 0.65], ["window-great", 2.0, 0.65]],
+          "west": [["window-round", -3.6, 1.4]],
+          "feet": [["east", 0.0], ["east", -3.8]]
+        },
+        {
+          "at": [-4.2, 9.5],
+          "half": [3.1, 5.0],
+          "corner": 1.35,
+          "eave": 2.45,
+          "rise": 3.0,
+          "steep_ends": 0.6,
           "front": [["window-headed", -1.0, 0.75], ["window-headed", 1.0, 0.75]],
-          "east": [["window-round", 1.6, 1.2], ["window-round", -1.6, 1.2]],
-          "feet": [["front", 0.0], ["east", 0.0]]}
+          "west": [["window-round", -1.7, 1.2], ["window-round", 1.7, 1.2]],
+          "feet": [["front", 0.0], ["west", 0.0]]
+        },
+        {
+          "at": [0.6, -6.5],
+          "half": [4.6, 7.9],
+          "corner": 1.4,
+          "eave": 2.45,
+          "rise": 3.4,
+          "steep_ends": 0.6,
+          "back": [["window-round", -1.7, 1.25], ["window-round", 1.7, 1.25]],
+          "east": [["window-round", 0.0, 1.25]],
+          "west": [["window-round", -1.0, 1.25]],
+          "feet": [["back", 0.0], ["east", -2.0], ["west", -3.0]]
+        }
       ],
       "steps": 4,
-      "chimneys": [[-4.2, -0.9, 7.7], [5.0, 0.6, 6.6]]
+      "chimneys": [[1.8, 5.2, 7.85], [-4.2, 7.2, 7.3], [0.6, -8.0, 7.0]]
+    },
+    "stone-hall": {
+      "look": "hall",
+      "paint": [0.03, 0.07, 0.1],
+      "blocks": [
+        {
+          "at": [0.0, 0.0],
+          "half": [7.2, 3.35],
+          "corner": 1.2,
+          "eave": 2.75,
+          "rise": 3.2,
+          "steep_ends": 0.65,
+          "front": [["window-small", -5.2, 1.35], ["window-small", -3.0, 1.35], ["door-round", 0.0, 0.14], ["window-small", 3.0, 1.35], ["window-small", 5.2, 1.35]],
+          "east": [["window-small", 0.0, 1.35]],
+          "west": [["window-small", 0.0, 1.35]],
+          "feet": [["front", -4.1], ["front", 4.1], ["back", -4.0], ["back", 0.0], ["back", 4.0]]
+        }
+      ],
+      "steps": 1,
+      "chimneys": [[-4.4, -0.8, 6.7]]
     },
     "stone-cottage": {
       "look": "stone",
-      "door": ["shutter", "3f6b3a"],
       "blocks": [
-        {"at": [0.0, 0.0], "half": [5.0, 3.1], "corner": 1.1, "eave": 2.3, "rise": 2.3, "steep_ends": 0.7,
+        {
+          "at": [0.0, 0.0],
+          "half": [5.0, 3.1],
+          "corner": 1.1,
+          "eave": 2.3,
+          "rise": 2.3,
+          "steep_ends": 0.7,
           "front": [["window-round", -3.1, 0.85], ["door-round", 0.0, 0.14], ["window-round", 3.1, 0.85]],
           "back": [["window-round", 0.0, 1.05]],
           "west": [["window-round", 0.0, 1.05]],
-          "feet": [["front", -1.86], ["front", 1.86], ["west", -1.4], ["west", 1.4], ["east", 0.0]]}
+          "feet": [["front", -1.86], ["front", 1.86], ["west", -1.4], ["west", 1.4], ["east", 0.0]]
+        }
       ],
       "steps": 1,
-      "chimneys": [[2.3, -0.7, 5.0]]
+      "chimneys": [[2.3, -0.7, 5.0]],
+      "paint": [0.045, 0.12, 0.04]
     },
-    "smial-front": {
-      "look": "bank",
-      "door": ["shutter", "c89a34"],
-      "bank": {"half": 4.4, "bend": 2.6, "top": 3.0, "foot": 0.75,
-        "front": [["window-round", -2.75, 0.85], ["door-round", 0.0, 0.14], ["window-round", 2.75, 0.85]]},
+    "burrow": {
+      "look": "stone",
+      "paint": [0.5, 0.24, 0.03],
+      "bank": {
+        "half": 4.4,
+        "bend": 2.6,
+        "top": 3.0,
+        "foot": 0.75,
+        "front": [["window-round", -2.75, 0.85], ["door-round", 0.0, 0.14], ["window-round", 2.75, 0.85]],
+        "mound": [13.5, 7.6, 4.6]
+      },
       "steps": 1,
-      "chimneys": [[2.0, -3.6, 4.9]]
+      "chimneys": [[2.0, -4.6, 6.0]]
     }
   }
 }

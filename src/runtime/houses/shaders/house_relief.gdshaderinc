@@ -38,6 +38,7 @@ uniform bool piece_turns = false;
 #endif
 
 uniform bool roof_courses = false;
+uniform bool own_grain = false;
 varying vec3 course_position;
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -148,11 +149,7 @@ void fragment() {
 		vec3 down = cross(eave, n);
 		vec3 along_local = normalize(eave * mat3(MODEL_MATRIX));
 		vec3 down_local = normalize(down * mat3(MODEL_MATRIX));
-#ifdef LAID_COURSES
-		courses = UV;
-#else
 		courses = vec2(dot(course_position, along_local), dot(course_position, down_local));
-#endif
 		vec2 uv = courses / scale_m;
 		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
 		vec2 at = hs_pom(uv, look, pdepth, slice_index);
@@ -160,6 +157,22 @@ void fragment() {
 		m = texture(normal_rough, vec3(at, slice_index));
 		vec3 detail = hs_unpack(m, strength);
 		bent = normalize(eave * detail.x - down * detail.y + n * detail.z);
+	} else if (own_grain) {
+		vec2 uv = UV.yx / scale_m;
+		vec3 step_x = dFdx(world_position);
+		vec3 step_y = dFdy(world_position);
+		vec2 turn_x = dFdx(uv);
+		vec2 turn_y = dFdy(uv);
+		float hand = turn_x.x * turn_y.y - turn_x.y * turn_y.x < 0.0 ? -1.0 : 1.0;
+		vec3 across = (step_x * turn_y.y - step_y * turn_x.y) * hand;
+		vec3 along_grain = (step_y * turn_x.x - step_x * turn_y.x) * hand;
+		across /= max(length(across), 1.0e-9);
+		along_grain /= max(length(along_grain), 1.0e-9);
+		vec2 at = hs_pom(uv, vec2(dot(view_w, across), dot(view_w, along_grain)), pdepth, slice_index);
+		a = textureGrad(albedo_height, vec3(at, slice_index), turn_x, turn_y);
+		m = textureGrad(normal_rough, vec3(at, slice_index), turn_x, turn_y);
+		vec3 detail = hs_unpack(m, strength);
+		bent = normalize(across * detail.x - along_grain * detail.y + n * detail.z);
 	} else {
 		vec2 ux = hs_pom(hs_way(vec2(p.z * sign(n.x), -p.y), turned), hs_way(vec2(view_w.z * sign(n.x), -view_w.y), turned), pdepth, slice_index);
 		vec2 uy = hs_pom(hs_way(vec2(p.x, -p.z * sign(n.y)), turned), hs_way(vec2(view_w.x, -view_w.z * sign(n.y)), turned), pdepth, slice_index);

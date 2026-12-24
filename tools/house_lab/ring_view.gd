@@ -3,7 +3,6 @@ extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const GROUND: Shader = preload("res://tools/house_lab/ring_ground.gdshader")
-const LAID: Shader = preload("res://tools/house_lab/laid_thatch.gdshader")
 const TURF: Shader = preload("res://tools/house_lab/turf.gdshader")
 const SCENE: String = "res://tools/house_lab/bree_ring_view.json"
 const GATES: String = "res://data/props/gate_assembly.json"
@@ -223,9 +222,9 @@ func stand_parts(rows: Array) -> void:
 				push_error("ring_view: no part %s" % file)
 				continue
 			var near := (parts[0] as MeshInstance3D).mesh as ArrayMesh
-			known[file] = [near, bolder(near)]
+			known[file] = [near]
 			held.free()
-			print("CHECK part %s, %d triangles, %d at the middle level" % [file, count_of(near), count_of(known[file][1] as Mesh)])
+			print("CHECK part %s, %d triangles" % [file, count_of(near)])
 		var node := MeshInstance3D.new()
 		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")), triple(row, "at"))
 		stage.add_child(node)
@@ -234,24 +233,6 @@ func stand_parts(rows: Array) -> void:
 
 func count_of(mesh: Mesh) -> int:
 	return floori(mesh.get_faces().size() / 3.0) if mesh.get_surface_count() > 0 else 0
-
-
-func bolder(mesh: ArrayMesh) -> ArrayMesh:
-	var made := ArrayMesh.new()
-	for surface: int in mesh.get_surface_count():
-		var arrays: Array = mesh.surface_get_arrays(surface)
-		var tones: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
-		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		var kept := PackedInt32Array()
-		for at: int in range(0, order.size(), 3):
-			if tones[order[at]].a > 0.5:
-				kept.append_array([order[at], order[at + 1], order[at + 2]])
-		if kept.is_empty():
-			continue
-		arrays[Mesh.ARRAY_INDEX] = kept
-		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		made.surface_set_material(made.get_surface_count() - 1, mesh.surface_get_material(surface))
-	return made
 
 
 func show_levels(view: String, eye: Vector3) -> void:
@@ -267,7 +248,7 @@ func show_levels(view: String, eye: Vector3) -> void:
 		if not node.visible:
 			continue
 		var meshes: Array = part["meshes"]
-		node.mesh = meshes[1 if level == 2 else 0]
+		node.mesh = meshes[0]
 		var look: Dictionary = part["look"]
 		for surface: int in node.mesh.get_surface_count():
 			node.set_surface_override_material(surface, look_for(TypedRead.arr(look, node.mesh.surface_get_material(surface).resource_name)))
@@ -287,9 +268,7 @@ func look_for(said: Array) -> Material:
 				maps[parameter] = load(LandTable.GROUND_MAPS[parameter]) as Texture
 			looks[key] = MaterialLibrary.shaded_with(TURF, maps)
 		else:
-			looks[key] = HouseKitCrown.material_for(kind, paint, LAID)
-			if looks[key] is ShaderMaterial and kind.begins_with("thatch"):
-				(looks[key] as ShaderMaterial).set_shader_parameter("roof_courses", true)
+			looks[key] = HouseKitCrown._crown_material(kind, paint)
 	return looks[key]
 
 

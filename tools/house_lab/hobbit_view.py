@@ -9,32 +9,30 @@ from pathlib import Path
 import numpy as np
 
 from tools.house_lab import hobbit_parts
+from tools.house_lab.hobbit_parts import turned
 
 ROOT = Path(__file__).resolve().parents[2]
 SCENE = ROOT / "tools" / "house_lab" / "hobbit_ring_view.json"
 PARTS = "house_parts/hobbit/"
 EXTENT, SPACING, ROAD = 70.0, 0.5, 2.3
-PLACES = {"great-house": ((-7.0, -11.5), 0.0), "stone-cottage": ((12.5, 9.2), math.pi - 0.12), "smial-front": ((12.0, -10.5), -0.14)}
+PLACES = {"great-house": ((-10.0, -20.4), 0.0), "stone-hall": ((8.0, -9.4), 0.0), "stone-cottage": ((12.5, 9.2), math.pi - 0.12), "burrow": ((24.5, -6.4), -0.14)}
+DOORS = {"great-house": (4.0, 14.6), "stone-hall": (0.0, 3.9), "stone-cottage": (0.0, 3.6), "burrow": (0.0, 0.6)}
 EVENING, NOON, MORNING = -48, 20, 130
 VIEWS = (
-    "street:-22,1.2,6,2.4,-5,%d,0.2" % EVENING,
-    "great-front:-4,5.5,-6,3.2,-11,%d,0.5" % EVENING,
-    "great-door:-5.4,-1.9,-7,2.1,-7.6,%d,0" % EVENING,
-    "great-corner:-22,3,-7,3.0,-11.5,%d,2.4" % EVENING,
-    "smial-front:10.5,0.4,12,1.8,-10.5,%d,0" % EVENING,
-    "smial-door:11.6,-6.1,12.1,1.4,-10.4,%d,0" % EVENING,
-    "cottage-front:8.6,-1.4,12.5,2.0,9.2,%d,0.2" % MORNING,
-    "cottage-near:11.0,2.4,12.6,1.5,6.0,%d,0" % MORNING,
-    "above:-30,26,3,0.5,-3,%d,17" % EVENING,
-    "far:-58,4,0,2.5,-6,%d,2" % EVENING,
-    "old-models:-6,23,-6,2.6,50,%d,0.3" % MORNING,
-    "levels-middle@2:-4,5.5,-6,3.2,-11,%d,0.5" % EVENING,
-    "levels-far@3:-4,5.5,-6,3.2,-11,%d,0.5" % EVENING,
+    "street:-24,1.4,4,2.4,-7,%d,0.2" % EVENING,
+    "great-front:-7,6.5,-9,3.2,-11,%d,0.6" % EVENING,
+    "great-door:-5.2,-2.4,-6.2,2.0,-7.6,%d,0.2" % EVENING,
+    "great-windows:5.5,-16.5,-3,2.4,-14.5,%d,0.4" % 60,
+    "great-above:-34,8,-9,2.0,-19,%d,17" % EVENING,
+    "hall-front:4.5,2.2,8.2,2.4,-8,%d,0" % EVENING,
+    "burrow-front:21.5,4.4,24.4,1.7,-6.5,%d,0" % EVENING,
+    "burrow-door:23.6,-1.9,24.3,1.6,-6.4,%d,0" % EVENING,
+    "burrow-behind:39,-22,24,1.5,-12,%d,4" % NOON,
+    "cottage-near:10.4,1.4,12.6,1.9,6.6,%d,0" % MORNING,
+    "far:-62,8,0,2.5,-9,%d,3" % EVENING,
+    "levels-middle@2:-7,6.5,-9,3.2,-11,%d,0.6" % EVENING,
+    "levels-far@3:-7,6.5,-9,3.2,-11,%d,0.6" % EVENING,
 )
-
-
-def turned(x, z, turn):
-    return x * math.cos(turn) + z * math.sin(turn), -x * math.sin(turn) + z * math.cos(turn)
 
 
 def look_of(table, spec, words):
@@ -42,41 +40,19 @@ def look_of(table, spec, words):
     return {surface: look[word] if isinstance(word, str) else word for surface, word in words.items()}
 
 
-SIDE_TURN = {"front": 0.0, "east": math.pi / 2, "back": math.pi, "west": -math.pi / 2}
-
-
-def openings_of(spec):
-    """Every opening of a house: its name, its middle on the outside of the wall, the way it looks and its sill."""
-    if "bank" in spec:
-        return [(name, (at, sill, 0.0), 0.0) for name, at, sill in spec["bank"]["front"]]
-    found = []
-    for block in spec["blocks"]:
-        a, b = block["half"]
-        for side, turn in SIDE_TURN.items():
-            for name, at, sill in block.get(side, []):
-                x, z = {"front": (at, b), "back": (at, -b), "east": (a, at), "west": (-a, at)}[side]
-                found.append((name, (x + block["at"][0], sill, z + block["at"][1]), turn))
-    return found
-
-
 def house(table, name):
-    """The parts of a house in its own frame, the far one last."""
+    """The parts of a house in its own frame, each row with the levels it is drawn at."""
     spec, rows = table["houses"][name], []
-    def put(file, look, at=(0.0, 0.0, 0.0), turn=0.0, levels=(1, 2)):
-        rows.append({"file": PARTS + file, "at": list(at), "turn": turn, "look": look_of(table, spec, look), "levels": list(levels)})
-    put(name + "-walls", {"body": "wall"})
-    put(name + "-roof", {"body": "roof", "trim": "comb"})
-    for opening, (x, y, z), turn in openings_of(spec):
-        middle = (x, y + table["openings"][opening]["high"] / 2, z)
+    def put(file, look, at=(0.0, 0.0, 0.0), turn=0.0, levels=(1, 2, 3)):
+        rows.append({"file": f"{PARTS}{name}-{file}", "at": list(at), "turn": turn, "look": look_of(table, spec, look), "levels": list(levels)})
+    for number, level in enumerate(hobbit_parts.LEVELS, 1):
+        paint = ["white_plaster", "ffffff"] if level == hobbit_parts.FAR else "timber"
+        put("walls-" + level, {"body": "wall", "trim": "frame", "accent": paint}, levels=(number,))
+        put("roof-" + level, {"body": "roof", "trim": "comb", "accent": ["tile", ""]}, levels=(number,))
+    put("glass", {"body": ["glass", ""]}, levels=(1, 2))
+    for opening, (x, y, z), turn in hobbit_parts.openings_of(spec):
         if opening.startswith("door"):
-            put(opening, {"trim": "frame"}, middle, turn)
-            put(opening.replace("door", "leaf"), {"body": spec["door"], "trim": ["wrought_iron", ""], "accent": ["brass", ""]}, middle, turn)
-            put(name + "-steps", {"trim": "frame"}, (x, 0.0, z), turn)
-        else:
-            put(opening, {"body": "timber", "trim": "frame", "accent": ["glass", ""]}, middle, turn)
-    for i, (x, z, _) in enumerate(spec["chimneys"]):
-        put(f"{name}-chimney-{i + 1}", {"body": "wall", "trim": "frame", "accent": ["tile", ""]}, (x, 0.0, z))
-    put(name + "-far", {"body": "wall", "trim": "roof", "accent": ["white_plaster", "ffffff"]}, levels=(3,))
+            put("leaf", {"body": ["hobbit_door", ""]}, (x, y + table["openings"][opening]["high"] / 2, z), turn, (1, 2))
     return rows
 
 
@@ -89,33 +65,12 @@ def standing(table):
     return rows
 
 
-def bank_high(bank, x, z):
-    """The ground of the hill the hole is cut in: level before the front, the wall's own top behind it."""
-    (px, pz), turn = PLACES["smial-front"]
-    u, v = turned(x - px, z - pz, -turn)
-    reach = bank.spec["half"] + bank.spec["bend"]
-    base, _ = bank.line(min(reach, max(-reach, u)))
-    behind = base[1] - 0.8 - v
-    crown = 4.0 * math.exp(-((u / 10.5) ** 2) - (((v + 7.0) / 7.5) ** 2))
-    if abs(u) < base_reach(bank) and behind <= 0.0:
-        return 0.0
-    if abs(u) >= base_reach(bank):
-        return max(0.0, crown * min(1.0, max(0.0, (-v - 1.6) / 3.0)))
-    top = bank.top(u) + 0.12
-    share = min(1.0, max(0.0, (behind - 0.7) / 3.5))
-    return top * (1.0 - share) + max(crown, top * math.exp(-behind / 9.0)) * share
-
-
-def base_reach(bank):
-    return abs(float(bank.line(bank.spec["half"] + bank.spec["bend"])[0][0]))
-
-
 def soil_at(x, z, lot):
     away = abs(z - 0.5 * math.sin(x / 11.0)) - ROAD
     paths = []
-    for name, front in (("great-house", 5.9), ("stone-cottage", 3.6), ("smial-front", 0.6)):
+    for name, (door, front) in DOORS.items():
         (px, pz), turn = PLACES[name]
-        dx, dz = turned(-0.95 if name == "great-house" else 0.0, front, turn)
+        dx, dz = turned(door, front, turn)
         ax, az, bx, bz = px + dx, pz + dz, px + dx * 1.3, 0.0
         t = min(1.0, max(0.0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / max((bx - ax) ** 2 + (bz - az) ** 2, 1e-6)))
         paths.append(math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t) - 0.75)
@@ -123,12 +78,12 @@ def soil_at(x, z, lot):
 
 
 def garden():
-    """The tended beds the words tell of, a hedge along the lane, from pieces the project has."""
+    """The tended beds the words tell of, from pieces the project has."""
     lot, rows = random.Random("michel-delving"), []
     def thing(piece, x, z, high, turn=None):
         rows.append({"piece": piece, "at": [round(x, 2), 0.0, round(z, 2)], "height": high, "turn": round(lot.uniform(0, math.tau) if turn is None else turn, 3), "tint": "none"})
     flowers = ("towers_primrose_red", "towers_primrose_purple", "towers_wildflower_yellow_orange", "towers_wildflower_red", "forest_flowers_white_leafy")
-    beds = {"great-house": ((-6.6, -2.7, 5.1), (2.0, 8.0, 7.7)), "stone-cottage": ((-4.4, -1.5, 3.95), (1.5, 4.4, 3.95)), "smial-front": ((-4.4, -1.5, 0.95), (1.5, 4.4, 0.95))}
+    beds = {"great-house": ((-6.4, -2.4, 14.95), (-0.3, 2.1, 13.4)), "stone-hall": ((-6.2, -1.7, 3.85), (1.7, 6.2, 3.85)), "stone-cottage": ((-4.4, -1.5, 3.95), (1.5, 4.4, 3.95)), "burrow": ((-4.4, -1.5, 0.95), (1.5, 4.4, 0.95))}
     for name, runs in beds.items():
         (px, pz), turn = PLACES[name]
         for low, high, front in runs:
@@ -137,21 +92,22 @@ def garden():
                 x, z = turned(along, front + lot.uniform(-0.2, 0.25), turn)
                 thing(lot.choice(flowers), px + x, pz + z, lot.uniform(0.32, 0.55))
                 along += lot.uniform(0.2, 0.32)
-    for x in (*np.arange(-23.0, 9.5, 2.1), 17.0, 19.1, 21.2, 23.3):
-        thing("next_hedgerow_run_laid", x, 4.3, 1.0, 0.0)
     for model, x, high in (("Hobbit_Stone_Cottage", -17.0, 7.0), ("Hobbit_Thatched_Cottage", -5.0, 6.0), ("Hobbit_Hole", 6.0, 4.0)):
         thing("props/meshy-houses/" + model, x, 50.0, high, math.pi)
     return rows
 
 
+def hedges():
+    return [{"file": PARTS + "hedge-run", "at": [round(float(x), 2), 0.0, 4.3], "turn": 0.0, "look": {"body": ["turf", ""]}, "levels": [1, 2, 3], "about": [round(float(x), 2), 0.5, 4.3]} for x in (*np.arange(-23.0, 9.5, 2.0), 16.6, 18.6, 20.6, 22.6)]
+
+
 def scene():
     table = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8"))
-    bank = hobbit_parts.Bank(table, table["houses"]["smial-front"]["bank"])
     wide, lot = 2 * round(EXTENT / SPACING) + 1, random.Random("gravel")
     axis = [-EXTENT, SPACING, wide]
     spots = [(-EXTENT + i * SPACING, -EXTENT + j * SPACING) for j in range(wide) for i in range(wide)]
-    return {"origin": [0.0, 0.0], "parts": standing(table), "props": garden(),
-            "land": {"x": axis, "z": axis, "height": [round(100 * bank_high(bank, x, z)) for x, z in spots], "soil": [soil_at(x, z, lot) for x, z in spots]}}
+    return {"origin": [0.0, 0.0], "parts": standing(table) + hedges(), "props": garden(),
+            "land": {"x": axis, "z": axis, "height": [0] * len(spots), "soil": [soil_at(x, z, lot) for x, z in spots]}}
 
 
 def main():
