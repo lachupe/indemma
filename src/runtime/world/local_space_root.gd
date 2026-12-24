@@ -1057,10 +1057,7 @@ func build_ground() -> void:
 		for part: Rect2 in parts + fills:
 			if part.size.x < 0.02 or part.size.y < 0.02:
 				continue
-			var held: Dictionary = FootNumbers.held_of(shown, cell, numbers)
-			if blend:
-				held["weathered"] = true
-			var piece: MeshInstance3D = ground_piece(cell, held, window.plans if window != null else null, catalogue,
+			var piece: MeshInstance3D = ground_piece(cell, FootNumbers.held_of(shown, cell, numbers), window.plans if window != null else null, catalogue,
 				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), rim)
 			piece.position.y += float(record.get("land", 0.0))
 			(under_shell_ground() if part in fills else ground).add_child(piece)
