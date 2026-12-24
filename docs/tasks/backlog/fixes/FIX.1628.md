@@ -12,9 +12,10 @@ fast_check: "tests/test_slot_charge.py"
 deep_check: "tests/test_godot_slot.py"
 review: {"reviewer": "indemma-reviewer", "model": "claude-opus-5-5", "day": "2026-12-24", "sha": "07f86c092b0d", "verdict": "land", "check": ["test_slot_charge.py", "test_godot_slot.py"], "source": "review subagent of session 6d2c645e, 2026-12-24", "topic": {}, "recorded_by": "6d2c645e-82cd-5782-bf61-bb64d6b953c1"}
 implementers: ["6d2c645e-82cd-5782-bf61-bb64d6b953c1", "mume-3b"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/slot-margin-1224@07f86c092b"
 worktree: "mume3d-slot-margin-1224"
+stage_note: "package nb1228"
 assignment: {"session": "6d2c645e-82cd-5782-bf61-bb64d6b953c1", "name": "mume-3b", "machine": "archalpha", "worktree": "mume3d-slot-margin-1224", "branch": "fix/slot-margin-1224@07f86c092b", "started": "2026-12-24T00:32:41Z"}
 ---
 
