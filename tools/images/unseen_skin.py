@@ -19,7 +19,8 @@ NUMBERS = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 
 
 def read_mesh(path):
-    raw = open(path, "rb").read()
+    with open(path, "rb") as body:
+        raw = body.read()
     length = struct.unpack("<I", raw[12:16])[0]
     doc = json.loads(raw[20:20 + length])
     blob = raw[20 + length + 8:]
