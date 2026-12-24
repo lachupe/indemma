@@ -12,17 +12,16 @@ verification: {}
 # FIX.1668 — overlay_keys_smoke is red on main: it reads a made-up map that never went through the bake
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by Bugfixing's review of FIX.1666, 2026-12-24; run alone on main 95d38da78b it is red (rented results main-1224-201541-2898292).
+Outcome: overlay_keys_smoke is green, and what it holds about room keys and fingerprints is still held.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The guard of FIX.1089 (MapBake.UNBAKED_READ) trips on DiscoveryPolicy.faces -> WayRecords.side_row, asked of the smoke's made-up map.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- overlay_keys_smoke passes; its made-up maps go through bake_made_up() (tests/baked_fixture), or the check no longer asks a map for way records it has none of.
+- tests/unbaked_reads_ratchet.json gets no new row.
+- The commit since which it is red is named, with the reason the gate did not select it.
 
 ## Validation
 
