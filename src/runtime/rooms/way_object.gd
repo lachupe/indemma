@@ -873,10 +873,12 @@ func frame_node(ground: Callable) -> void:
 	fade_with_side(node)
 
 func marker() -> Node3D:
+	var view: MapRoomView = room_view()
+	if view != null and view.get_node_or_null(RoomExits.WAY_OUT + direction()) != null:
+		return null
 	var holder := Node3D.new()
 	holder.name = MARKER_NODE
 	add_child(holder)
-	var view: MapRoomView = room_view()
 	RoomExits.way_marker(view, _catalogue, str((row["faces"][face] as Dictionary).get("far", "")), Vector3.UP * (window_size().y * 0.5), holder)
 	return holder
 

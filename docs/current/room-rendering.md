@@ -258,7 +258,8 @@ leaf and "◇ name". With Discovery mode off every door is drawn as found. The l
 nor in a place inside it (the world, an outer place or a neighbouring instance) is named by one arrow and one name
 (`RoomExits.build_way_out_label()`), shown only in the player's own room. A way up or down that already has its drawn arrow
 (`MapRoomView.way_arrow()`) gets the name alone, right beside that arrow; a one-way leaving by a side gets the name alone at its
-floor mark; every other way gets a small arrow-and-name label at its opening. With Discovery mode on it shows only once the room
+floor mark; every other way gets a small arrow-and-name label at its opening. A way drawn over a wall
+(`WayObject.marker()`) adds no marker of its own where this label stands. With Discovery mode on it shows only once the room
 beyond has been visited, and never for a secret way not yet found. A room with no name gets no label, and where the label and
 another exit word or way arrow crowd, the label stacks a line higher (as a crowded figure's name
 does), and gives way only where no line above is free. It is drawn over the walls and posts in front of it, so that it reads whole. A miniature entered from the side is not an instance and has none; one entered

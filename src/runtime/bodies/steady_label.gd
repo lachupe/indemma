@@ -165,4 +165,5 @@ func word_box(camera: Camera3D) -> Rect2:
 	var parent := get_parent() as Node3D
 	var inherited: float = parent.global_transform.basis.get_scale().y if parent != null else 1.0
 	var grow: float = _drawn / maxf(now / maxf(inherited, 0.0001), HIDDEN_SCALE)
-	return Rect2(box.get_center() - box.size * grow * 0.5, box.size * grow)
+	var anchor: Vector2 = camera.unproject_position(global_position)
+	return Rect2(anchor + (box.get_center() - anchor) * grow - box.size * grow * 0.5, box.size * grow)
