@@ -6,11 +6,12 @@ priority: "P2"
 area: "map"
 renamed_from: []
 owner: "Bug fix tickets"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/379-dam-water-step-b-1224"
 worktree: "mume3d-bf-379"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-379", "branch": "fix/379-dam-water-step-b-1224", "started": "2026-12-24T10:50:46Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.379"]
+review: {"reviewer": "fresh reviewer of the dam", "model": "opus", "day": "2026-12-24", "sha": "22cdb4efee38", "verdict": "land", "check": ["test_water_held_updown.py"], "source": "<storage>/topics/bugfixing-1223/review-379.md, three rounds", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.379 — Dam on the Greyflood: up/down and west both lead to water, bridge-and-below heights wrong (MAPEDIT.405)
@@ -79,3 +80,14 @@ Capture lines: `dam:11251:orbit:270:0.5:50`, `falls-ledge:12353:orbit:180:0.5:40
 ## Note 2026-12-24
 
 Review 2026-12-24 at 547ed00c8e: hold. Rework running: 11275 would stand above 11273 downstream; the unmet reading counts the drop less the top's rise; the Naragul pairs (16454-16472, 16473-16474) are streams by their words, no falls; the pool west of the dam (11250) must stand at the dam's height by the user's words. Needs a bake.
+
+## Independent review 2026-12-24 · 22cdb4efee38 · fresh reviewer of the dam
+
+- reviewer: fresh reviewer of the dam
+- model: opus
+- day: 2026-12-24
+- sha: 22cdb4efee38
+- verdict: land
+- check: test_water_held_updown.py
+- source: <storage>/topics/bugfixing-1223/review-379.md, three rounds
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
