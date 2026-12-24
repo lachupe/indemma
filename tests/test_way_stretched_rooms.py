@@ -15,6 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import way_shape as ws  # noqa: E402
 from bake.ways import room_slots as rs  # noqa: E402
+from bake.ways import way_columns  # noqa: E402
 from bake.ways import way_lean  # noqa: E402
 from bake.ways.way_records import RoomFrame  # noqa: E402
 
@@ -85,6 +86,41 @@ class BackOnTheWall(unittest.TestCase):
             spot = rs.place_against("ladder", "up", side, rs.corner_of("up", side), False, DEPTHS)
             same = rs.place_against("ladder", "up", side, rs.corner_of("up", side), False, DEPTHS, RoomFrame((0.0, 0.0)))
             self.assertEqual(spot, same, side)
+
+
+class Stack:
+    rooms = {"low": 1, "high": 1}
+    CELLS = {"low": (0, 0, 0), "high": (0, 0, 1)}
+    DIMS = {"low": (1.0, 1.0), "high": (2.0, 2.0)}
+    CENTRES = {"low": (0.0, 0.0), "high": (0.5, 0.5)}
+
+    def frame_of(self, rid):
+        return "w"
+
+    def cell_of(self, rid):
+        return self.CELLS[rid]
+
+    def dims_of(self, rid):
+        return self.DIMS[rid]
+
+    def centre_of(self, rid):
+        return self.CENTRES[rid]
+
+    def relief_scale(self, rid):
+        return 1.0
+
+    def room_floor(self, rid):
+        return 0.0
+
+
+class ColumnUnder(unittest.TestCase):
+    def test_a_support_carried_to_a_room_of_another_size_stays_the_same_plan_distance_behind_its_way(self):
+        laid = Stack()
+        theirs, mine = {"at": [2.0, 1.0]}, {"at": [1.0, 0.5]}
+        carried = way_columns.support_under(laid, "high", "low", {"kind": "face", "at": [2.0, 1.65]}, theirs, mine)
+        low, high = RoomFrame((0.0, 0.0), (1.0, 1.0)), RoomFrame((0.0, 0.0), (2.0, 2.0))
+        behind = low.in_plan((2.0, 1.65))[1] - low.in_plan((2.0, 1.0))[1]
+        self.assertAlmostEqual(high.in_plan(carried["at"])[1] - high.in_plan(mine["at"])[1], behind, delta=0.02)
 
 
 if __name__ == "__main__":

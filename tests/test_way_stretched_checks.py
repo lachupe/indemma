@@ -89,6 +89,12 @@ class StandAndLean(unittest.TestCase):
         self.assertEqual(way_rules.frame_of(rects["1"]).dims, (1.0, 2.0))
         self.assertEqual(way_rules.stand_faults({"1": {"up": dict(copy.deepcopy(self.END), at=[0.0, self.HALF - 0.05])}}, rects), [])
 
+    def test_a_room_of_a_frame_keeps_the_scale_of_its_row(self):
+        row = [43.8333, -83.5, 0.3334, 0.5, 0, 0.0, 0.33333334, "--kk", "open", "CITY", "", ""]
+        rects = way_rules.rects_of({"frames": {"f": {"rooms": {"1": row}}}}, {"1": (43.0, -83.0)})
+        self.assertAlmostEqual(rects["1"][4], 0.33333334)
+        self.assertEqual(way_rules.frame_of(rects["1"]).dims, (0.3334, 0.5))
+
     def test_a_cell_moved_by_its_scale_is_drawn_that_small(self):
         rects = way_rules.rects_of({"world": {"1": [0.0, 0.0, 1.0, 1.0, 0.0, 0.4375]}}, {"1": (0.5, 0.5)})
         self.assertEqual(way_rules.frame_of(rects["1"]).dims, (0.4375, 0.4375))
