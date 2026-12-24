@@ -108,7 +108,7 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 A key is a space, or a space and one way (`space:the-last-bridge-fortress|5567:east`) where a place has more than one outside. A place with `gem` stands on a gem's bed (`GemStand`), and that gem says `plan` in `data/overlays/gems_hand.json` and has no model or curtain wall of its own.
 A row with `level` is drawn near only (`near`) or near and in the middle distance (`middle`); a row without one is drawn at every distance. A gate is always an opening in a block or a wall, a walk's parapet is 0.85 m with merlons up to 1.5 m, and a hidden way is never drawn or written there.
 
-`tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 724, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
+`tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 784, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
 
 ## The houses of Rivendell and the Grey Havens

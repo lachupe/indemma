@@ -41,7 +41,7 @@ def flat_box(made, low, high, skip=(), soil=0.15):
             made.quad(ring, R.MORTAR, R.BASE, 0.0, soil=soil)
 
 
-def masonry(made, low, high, put, hole=None, top=None, tail=True, start=0, rows=None):
+def masonry(made, low, high, put, hole=None, spans=None, tail=True, start=0, rows=None):
     for i, (y0, y1) in enumerate(rows or course_rows()):
         cuts = R.seams(made.rng, low, high, i + start, WIDE, 0.16)
         for k, (a, b) in enumerate(pairwise(cuts)):
@@ -49,11 +49,15 @@ def masonry(made, low, high, put, hole=None, top=None, tail=True, start=0, rows=
             lot = random.Random("old-stone-joint-%d" % i) if edge else made.rng
             tone, seed, proud = tone_of(lot), lot.uniform(0.0, 8.0), PROUD - (0.03 if edge else made.rng.uniform(0.012, 0.045))
             for x0, x1, v0, v1 in cut_round((a, b, y0, y1), hole):
-                if top is not None and max(v1 - top(x0), v1 - top(x1)) > 0.12:
-                    continue
-                left = 0.0 if edge and k == 0 and x0 == a else R.JOINT
-                right = 0.0 if edge and k == len(cuts) - 2 and x1 == b else R.JOINT
-                made.stone(R.rect(x0 + left, v0 + R.JOINT, x1 - right, v1 - R.JOINT), put, tone, seed, bevel=0.03, proud=proud, rough=0.0 if edge else 0.01)
+                for x2, x3 in [(x0, x1)] if spans is None else within((x0, x1), spans[i]):
+                    left = 0.0 if edge and k == 0 and x2 == a else R.JOINT
+                    right = 0.0 if edge and k == len(cuts) - 2 and x3 == b else R.JOINT
+                    made.stone(R.rect(x2 + left, v0 + R.JOINT, x3 - right, v1 - R.JOINT), put, tone, seed, bevel=0.03, proud=proud, rough=0.0 if edge else 0.01)
+
+
+def within(stone, spans):
+    cut = [(max(stone[0], low), min(stone[1], high)) for low, high in spans]
+    return [(low, high) for low, high in cut if high - low > 0.12]
 
 
 def cut_round(stone, hole):
@@ -115,31 +119,30 @@ def broken_line(points):
 def broken(name, points):
     made, half = R.Part(name), LONG / 2
     made.dirt = R.masonry_dirt(HIGH)
-    top = broken_line(points)
-    rows = course_rows()
-    for low, high in rows:
-        cells = np.linspace(-half, half, 9)
-        run = []
-        for a, b in pairwise(cells):
-            if top((a + b) / 2) >= high - 0.12:
-                run.append((a, b))
-                continue
-            stand(made, run, low, high)
-            run = []
-        stand(made, run, low, high)
-    masonry(made, -half, half, facing(), top=top)
+    top, rows = broken_line(points), course_rows()
+    cells = list(pairwise(np.linspace(-half, half, 9).tolist()))
+    spans = [joined([(a, b) for a, b in cells if top((a + b) / 2) >= high - 0.12]) for _, high in rows]
+    for (low, high), runs in zip(rows, spans, strict=True):
+        for a, b in runs:
+            flat_box(made, (a, low, -CORE), (b, high, 0.0), skip=("under",))
+    masonry(made, -half, half, facing(), spans=spans)
     for _ in range(9):
-        x = made.rng.uniform(-half + 0.35, half - 0.35)
+        x = made.rng.uniform(-half + 0.4, half - 0.4)
         size = made.rng.uniform(0.16, 0.36)
-        z = made.rng.uniform(-CORE + 0.2, -0.25)
-        base = max(low for low, high in [(0.0, 0.0), *[(h, h) for lo, h in rows if top(x) >= h - 0.12]])
-        made.box((x - size, base - 0.03, z - size * 0.6), (x + size, base + size * 0.75, z + size * 0.6), tone_of(made.rng), R.BASE, made.rng.uniform(0, 8), 0.05, 0.3)
+        z = made.rng.uniform(-CORE + 0.24, -0.25)
+        base = max([0.0, *[high for (_, high), runs in zip(rows, spans, strict=True) if any(a <= x - size and x + size <= b for a, b in runs)]])
+        made.box((x - size, base - 0.05, z - size * 0.6), (x + size, base + size * 0.75, z + size * 0.6), tone_of(made.rng), R.BASE, made.rng.uniform(0, 8), 0.05, 0.3)
     return made
 
 
-def stand(made, run, low, high):
-    if run:
-        flat_box(made, (run[0][0], low, -CORE), (run[-1][1], high, 0.0), skip=("under",))
+def joined(cells):
+    out = []
+    for low, high in cells:
+        if out and out[-1][1] == low:
+            out[-1] = (out[-1][0], high)
+        else:
+            out.append((low, high))
+    return out
 
 
 def broken_high(name):
@@ -224,7 +227,7 @@ def merlon_run(name, tops):
     for (a, b), top in zip(MERLONS, tops, strict=True):
         if top <= BREAST + 0.05:
             continue
-        made.box((max(a, -half), BREAST, -RUN_DEEP + 0.03), (min(b, half), top - 0.13, RUN_DEEP - 0.03), tone_of(rng), R.BASE, rng.uniform(0, 8), 0.035, skip=("under",))
+        made.box((max(a, -half), BREAST - 0.05, -RUN_DEEP + 0.03), (min(b, half), top - 0.13, RUN_DEEP - 0.03), tone_of(rng), R.BASE, rng.uniform(0, 8), 0.035, skip=("under",))
         if top > MERLON_TOP - 0.02:
             low, x0, x1, out = top - 0.15, a - 0.04, b + 0.04, RUN_DEEP
             made.hexa([(x0, low, out), (x1, low, out), (x1, low, -out), (x0, low, -out), (x0, top, 0.09), (x1, top, 0.09), (x1, top, -0.09), (x0, top, -0.09)], tone_of(rng), R.BASE, rng.uniform(0, 8), 0.02)
@@ -239,7 +242,7 @@ def battlement_ruined(name):
     made = merlon_run(name, (MERLON_TOP, 1.02))
     for _ in range(4):
         x, size = made.rng.uniform(0.3, 1.8), made.rng.uniform(0.1, 0.2)
-        made.box((x - size, BREAST - 0.02, -0.18), (x + size, BREAST + size, 0.14), tone_of(made.rng), R.BASE, made.rng.uniform(0, 8), 0.04)
+        made.box((x - size, BREAST - 0.06, -0.18), (x + size, BREAST + size, 0.14), tone_of(made.rng), R.BASE, made.rng.uniform(0, 8), 0.04)
     return made
 
 
