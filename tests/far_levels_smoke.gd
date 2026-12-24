@@ -190,6 +190,8 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var box := AABB()
 	var started: bool = false
 	var coarse: int = 0
+	var placed: float = NatureKit.height_of(piece, true)
+	var size: float = NatureMeshes.level_size(Vector3(NatureMeshes.drawn_width_of(piece), placed, NatureMeshes.drawn_depth_of(piece)))
 	for surface: int in range(made.get_surface_count()):
 		for point: Vector3 in NatureMeshes.full_points(GpuReadback.arrays(made, surface)):
 			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
@@ -199,14 +201,13 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 		keys.sort()
 		check(keys.size() == levels.size() - 1, "%s: every further level is there and no other (%d of %d)" % [piece, keys.size(), levels.size() - 1])
 		for index: int in range(mini(keys.size(), NatureMeshes.PIXELS_FROM_MIDDLE.size())):
-			var pixels: float = DrawReach.lod_pixels() * NatureKit.height_of(piece, true) / float(keys[index])
-			check(absf(pixels - NatureMeshes.PIXELS_FROM_MIDDLE[index]) < pixels * 0.02, "%s: the made tree changes at %.0f px of its placed height, not %.1f"
+			var pixels: float = DrawReach.lod_pixels() * size / float(keys[index])
+			check(absf(pixels - NatureMeshes.PIXELS_FROM_MIDDLE[index]) < pixels * 0.02, "%s: the made tree changes at %.0f px of its placed size, not %.1f"
 				% [piece, NatureMeshes.PIXELS_FROM_MIDDLE[index], pixels])
 		coarse += (kept[keys[-1]] as PackedInt32Array).size() / 3
 		check(materials.has(made.surface_get_material(surface)), "%s: the light kit's levels wear the full model's material" % piece)
-	var placed: float = NatureKit.height_of(piece, true)
-	check(absf(box.size.y - placed) < placed * 0.05 and absf(box.position.y) < placed * 0.03,
-		"%s: it stands as tall as the light kit places it (%.2f of %.2f, foot at %.2f)" % [piece, box.size.y, placed, box.position.y])
+	check(absf(box.size.y - placed) < size * 0.05 and absf(box.position.y) < size * 0.03,
+		"%s: it stands as tall as the light kit places it (%.3f of %.3f, foot at %.3f)" % [piece, box.size.y, placed, box.position.y])
 	var wide: float = maxf(box.size.x, box.size.z) * 0.5
 	check(absf(wide - NatureMeshes.drawn_radius_of(piece)) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
 		% [piece, NatureMeshes.drawn_radius_of(piece), wide])
