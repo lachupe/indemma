@@ -18321,6 +18321,43 @@
    "drawn_check": "tests/test_overlay_inheritance.py (PropsShown: the room rules and the paths decide by the one rule)",
    "ticket": "FIX.1133",
    "state": "settled"
+   },
+   {
+   "id": "room.materials",
+   "sees": "a room's floor, state and culture words as the overlay lays them: the highest layer that gives the room a materials row, whole, whichever bake step asks",
+   "stage": "the steps that read a room's floor or state from the layer files: the desolation record, the roads, the room floors, the materials census, the road looks census, the room record",
+   "owner": "bake/inputs/room_materials.py:resolve",
+   "record": "{overlay key: its materials' state, culture, floor and how.floor} read through bake/shared/keyed_table.py in the order of bake/shared/overlay_defaults.py DEFAULTS, so a step is keyed by those fields of each room of each layer it read and by which rooms a layer gives a materials row at all. The game's own merge is the layer and merge_patch functions of src/shared/map/map_overlay.gd.",
+   "readers": [
+    "bake/rooms/room_floors.py",
+    "bake/surface/desolation.py",
+    "bake/surface/road_surfaces.py",
+    "bake/tools/road_looks_census.py",
+    "tools/room_record.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "os\\.path\\.join\\([^)]*readings_materials\\.json",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1569",
+     "sample": [
+      "MATERIALS = os.path.join(ROOT, \"data\", \"overlays\", \"readings_materials.json\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_room_materials.py",
+    "tests/test_keyed_table.py"
+   ],
+   "ticket": "FIX.1569",
+   "state": "open",
+   "drawn_check": "tests/test_room_materials.py (each layer in turn holds the value that must count over every layer below it, and each reader of a floor or a state is asked for it)"
   }
  ],
  "mirror_phrases": {
