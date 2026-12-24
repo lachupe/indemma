@@ -38,7 +38,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 	for floor_row: Variant in layout.ground.land.surface.floor_gems_of(view.id):
 		stand_floor(view, floor_row as Dictionary, layout)
 	var row: Dictionary = layout.ground.land.surface.socket_of(view.id)
-	if not row.is_empty() and not pictured(row):
+	if not row.is_empty() and not pictured(row, catalogue):
 		return null
 	if row.is_empty():
 		return old(view, layout.ground.land.surface.failed_socket_of(view.id), layout.cell_of(view.id))
@@ -197,11 +197,11 @@ static func fronts(layout: MapLayout, space: String) -> bool:
 	if layout == null or layout.ground == null or layout.ground.land.surface == null:
 		return false
 	var row := layout.ground.land.surface.socket_of_space(space)
-	return not row.is_empty() and pictured(row)
+	return not row.is_empty() and pictured(row, layout.catalogue())
 
 
-static func pictured(row: Dictionary) -> bool:
-	return not TypedRead.flag(row, "settlement") or SmallTown.drawable(row)
+static func pictured(row: Dictionary, map: MapCatalogue) -> bool:
+	return not TypedRead.flag(row, "settlement") or SmallTown.drawable(map, row)
 
 ## What way_piece() gives for a way the drawn gem draws itself: no piece stands there.
 const FRONTED: String = "<gem>"

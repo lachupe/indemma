@@ -123,6 +123,7 @@ class SmallTownDataTest(unittest.TestCase):
                              and each["key"].startswith((gate["room"] + ":", gate["to"] + ":"))), None)
                 self.assertIsNotNone(edge, f"{space} {gate['room']}")
                 self.assertFalse(small_rings.covered_face(edge, gate["to"]), f"{space}: the gate {gate['room']} to {gate['to']} stands on a covered face")
+                self.assertTrue(gate["leaf_paint"], space)
                 checked += 1
         self.assertGreater(checked, 0)
 
@@ -135,10 +136,10 @@ class SmallTownDataTest(unittest.TestCase):
         ]
         self.assertEqual(small_rings.covered_ways(frame, table), [["1", "2"]])
 
-    def made_up_gate(self, discovery):
+    def made_up_gate(self, discovery, **more):
         course = ring_course.read(small_rings.OVERLAYS)[small_blocks.FORNOST][0]
         rows = self.rows
-        edge = {"key": "116913:east|900001:west", "kind": "drawn", "discovery": discovery}
+        edge = {"key": "116913:east|900001:west", "kind": "drawn", "discovery": discovery, **more}
         held = {("116913", "east"): [edge]}
         return small_rings.gates_of(course, {"116913": rows["116913"]}, held)
 
@@ -153,6 +154,20 @@ class SmallTownDataTest(unittest.TestCase):
     def test_a_gate_covered_only_on_its_inner_face_is_drawn(self):
         gates = self.made_up_gate({"hidden": True, "secret": True, "covered_a": True, "covered_b": False})
         self.assertEqual(len(gates), 1)
+
+    def test_a_gate_with_a_shut_door_and_a_leaf_to_draw_carries_its_leaf(self):
+        plain = {"hidden": False, "secret": False}
+        gates = self.made_up_gate(plain, closure_a={"door": True}, closure_b={"door": True}, door={"leaf": "iron_gate"})
+        self.assertEqual([gate["leaf"] for gate in gates], ["iron_gate"])
+
+    def test_a_door_no_leaf_can_be_drawn_for_is_a_closed_wall_with_no_gap(self):
+        plain = {"hidden": False, "secret": False}
+        self.assertEqual(self.made_up_gate(plain, closure_a={"door": True}, closure_b={"door": False}, door={"leaf": "none"}), [])
+        self.assertEqual(self.made_up_gate(plain, closure_a={"door": True}, door={}), [])
+
+    def test_a_way_with_no_door_is_an_open_gap(self):
+        gates = self.made_up_gate({"hidden": False, "secret": False}, closure_a={"door": False}, closure_b={"door": False}, door={})
+        self.assertEqual([gate["leaf"] for gate in gates], [""])
 
     def test_a_plain_open_way_is_drawn(self):
         self.assertEqual(len(self.made_up_gate({"hidden": False, "secret": False})), 1)

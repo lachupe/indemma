@@ -26,6 +26,7 @@ func run() -> void:
 	var map: MapCatalogue = laid.catalogue
 	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
 	every_plot_stands(map)
+	drawable_by_its_plans(map)
 	var towns: Array[Dictionary] = []
 	for row: Dictionary in map.layout.ground.land.surface.sockets:
 		if TypedRead.flag(row, "settlement") and TypedRead.flag(row, "drawn"):
@@ -39,6 +40,21 @@ func run() -> void:
 		await through_gem_stand(map, row)
 		await late_arrival(map, row)
 	end_test(1 if failed else 0)
+
+func drawable_by_its_plans(map: MapCatalogue) -> void:
+	check(not SmallTown.drawable(map, {"id": "gem.nowhere", "space": "space:nowhere"}), "a space with no crown and no plot design is not drawable")
+	var seen: Dictionary[String, bool] = {}
+	for plot: Variant in BakedEdges.plots_on(map):
+		var rooms := TypedRead.arr(TypedRead.dict_of(plot), "rooms")
+		if rooms.is_empty() or not map.layout.rooms.has(str(rooms[0])):
+			continue
+		var frame := str(map.layout.frame_of(str(rooms[0])))
+		if not frame.begins_with("space:") or seen.has(frame):
+			continue
+		seen[frame] = true
+		var plans := HouseKitCrown.town_plans(map, StringName(frame))
+		var small := plans.values().any(func(plan: Dictionary) -> bool: return not TypedRead.arr(TypedRead.dict(plan, "small"), "faces").is_empty())
+		check(SmallTown.drawable(map, {"id": "gem.made " + frame, "space": frame}) == small, "%s is drawable exactly when its crowns or plot designs have small forms" % frame)
 
 func every_plot_stands(map: MapCatalogue) -> void:
 	var accepted := BuildingIndex.resolved(map, "crowns")
@@ -60,7 +76,7 @@ func town_rules(map: MapCatalogue, row: Dictionary) -> void:
 	var name := TypedRead.text(row, "id")
 	var began := Time.get_ticks_msec()
 	var crowns := HouseKitCrown.town_plans(map, TypedRead.text(row, "space"))
-	check(SmallTown.drawable(row), "%s has the crowns of its own space" % name)
+	check(SmallTown.drawable(map, row), "%s has the crowns of its own space" % name)
 	var town := SmallTown.new(map, row, crowns)
 	town.settle()
 	var made := town.form()

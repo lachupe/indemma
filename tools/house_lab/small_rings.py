@@ -23,6 +23,8 @@ KINDS = {
 }
 TOWER = {"width": 7.0, "height": 8.5, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]}
 GATE = {"height": 2.8}
+LEAF_PAINT = {"iron_gate": ["stone", "7a766c"]}
+LEAF_WOOD = ["plank", ""]
 
 
 def normal_of(a: list[float], b: list[float]) -> tuple[float, float]:
@@ -91,6 +93,15 @@ def seen_open(edge: dict, outside: str) -> bool:
     return not covered_face(edge, outside)
 
 
+def leaf_of(edge: dict) -> str | None:
+    door = any(edge.get("closure_" + face, {}).get("door", False) for face in ("a", "b"))
+    leaf = str((edge.get("door") or {}).get("leaf", ""))
+    leaf = "" if leaf == "none" else leaf
+    if door and not leaf:
+        return None
+    return leaf
+
+
 def covered_ways(frame_rows: dict[str, list], table: list[dict]) -> list[list[str]]:
     found = []
     for edge in table:
@@ -111,8 +122,9 @@ def gates_of(course: dict, frame_rows: dict[str, list], held: dict[tuple[str, st
                 for edge in held.get((room, side), ()):
                     others = [end.partition(":")[0] for end in edge["key"].split("|")]
                     outside = [other for other in others if other != room]
-                    if edge.get("kind") in WALKED and outside and seen_open(edge, outside[0]):
-                        gates.append({"at": pushed_out(segment, on_line(segment, side, (row[0] + row[2] / 2, row[1] + row[3] / 2))), "side": side, "kind": segment["kind"], "room": room,
+                    leaf = leaf_of(edge)
+                    if edge.get("kind") in WALKED and outside and seen_open(edge, outside[0]) and leaf is not None:
+                        gates.append({"leaf": leaf, "at": pushed_out(segment, on_line(segment, side, (row[0] + row[2] / 2, row[1] + row[3] / 2))), "side": side, "kind": segment["kind"], "room": room,
                                       "to": outside[0], "inside": outside[0] in frame_rows})
     return gates
 
@@ -135,7 +147,7 @@ def ring_of(courses: list[dict], frame_rows: dict[str, list], held: dict, table:
             at = metres(point)
             towers.append({"at": pushed_out(segment_at(course, point), at, TOWER["width"] / 2), **TOWER})
         gates += gates_of(course, frame_rows, held)
-    return {"runs": runs, "towers": towers, "gates": [{**gate, **GATE, "frame": KINDS[gate["kind"]]["frame"]} for gate in gates], "covered_ways": covered_ways(frame_rows, table or [])}
+    return {"runs": runs, "towers": towers, "gates": [{**gate, **GATE, "frame": KINDS[gate["kind"]]["frame"], "leaf_paint": LEAF_PAINT.get(gate["leaf"], LEAF_WOOD)} for gate in gates], "covered_ways": covered_ways(frame_rows, table or [])}
 
 
 def build() -> dict:

@@ -8,6 +8,7 @@ const CAP_HEIGHT: float = 0.9
 const CAP_OVER: float = 0.35
 const POST: float = 1.6
 const LINTEL: float = 1.2
+const LEAF_THICK: float = 0.3
 const MERLON_PITCH: float = 3.0
 const MERLON_SHARE: float = 0.5
 const MOST_GAP: float = 4.5
@@ -247,6 +248,9 @@ func stand_gate(row: Dictionary) -> void:
 		block(at + along * way * (gap + POST * 0.5), post + depth, foot - SINK, shut, frame)
 	var span := (Vector2(gap + POST, 0.0) if across else Vector2(0.0, gap + POST)) + depth
 	block(at, span, shut, shut + tall(LINTEL), frame, true)
+	if not TypedRead.text(row, "leaf").is_empty():
+		var leaf_half := Vector2(gap, LEAF_THICK * 0.5) if across else Vector2(LEAF_THICK * 0.5, gap)
+		block(at, leaf_half, foot - SINK, shut, tone(TypedRead.arr(row, "leaf_paint")))
 	var top := foot + tall(TypedRead.num(nearest(at), "height", 9.0)) - tall(CAP_HEIGHT)
 	if top > shut + tall(LINTEL):
 		block(at, span, shut + tall(LINTEL), top, tone(TypedRead.arr(nearest(at), "paint")))

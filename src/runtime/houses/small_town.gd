@@ -32,6 +32,7 @@ const HIGH_STREET: float = 4.0
 const GATE_SHARE: float = 0.5
 const FACE: float = 6.0
 const DETAIL_REACH: float = 30.0
+const LEAF_STOP: float = 1.5
 const TURF := Color("61703f")
 const FLECK := Color("7b8449")
 const HOME_STONE := Color("85807a")
@@ -200,9 +201,18 @@ var verges := PackedVector2Array()
 var gate_width: float = 0.0
 
 
-static func drawable(row: Dictionary) -> bool:
-	return HouseKitCrown.town_crowns(TypedRead.text(row, "space")).values().any(
-		func(crown: Dictionary) -> bool: return not TypedRead.arr(TypedRead.dict(crown, "small"), "faces").is_empty())
+static func drawable(map: MapCatalogue, row: Dictionary) -> bool:
+	if map == null:
+		return false
+	var key := "small_drawable " + TypedRead.text(row, "id")
+	var kept: Variant = map.derived_get(BuildingIndex.PLANS, key)
+	if kept is bool:
+		var known: bool = kept
+		return known
+	var found := HouseKitCrown.town_plans(map, TypedRead.text(row, "space")).values().any(
+		func(plan: Dictionary) -> bool: return not TypedRead.arr(TypedRead.dict(plan, "small"), "faces").is_empty())
+	map.derived_set(BuildingIndex.PLANS, key, found)
+	return found
 
 
 static func plan_of(map: MapCatalogue, row: Dictionary) -> Plan:
@@ -486,15 +496,22 @@ func lay_roads(row: Dictionary) -> void:
 		var inside := door - out * minf(10.0, absf((door - goal).dot(out)))
 		var turn := inside * out.abs() + goal * across_gate
 		var path: Array[Vector2] = [door, inside, turn, goal]
+		var shut := gate.has("point") and not TypedRead.text(gate, "leaf").is_empty()
+		if shut:
+			path = [door - out * LEAF_STOP, inside, turn, goal]
 		if gate.has("point") and not TypedRead.flag(gate, "inside"):
 			var bed := bed_entry(enclosure, TypedRead.text(gate, "side"), door)
+			var reach := door + out * LEAF_STOP if shut else door
+			var outer: Array[Vector2] = []
 			if bed.is_finite():
-				var elbow := door * across_gate + bed * out.abs()
-				path.push_front(elbow)
-				path.push_front(bed)
+				outer = [bed, door * across_gate + bed * out.abs(), reach]
 			else:
 				var limit := rim.end if out.x + out.y > 0.0 else rim.position
-				path.push_front(door + out * clampf(absf((limit - door).dot(out)) - 0.5, 0.0, VERGE - 1.0))
+				outer = [door + out * clampf(absf((limit - door).dot(out)) - 0.5, 0.0, VERGE - 1.0), reach]
+			if shut:
+				lay_road(outer, HIGH_STREET, true)
+			else:
+				path = outer + path.slice(1)
 		lay_road(path, HIGH_STREET, true)
 		if gate.has("point"):
 			continue
