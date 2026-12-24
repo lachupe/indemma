@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Request, 2026-12-24
 
 The user, 2026-12-24, to House kit: "Start 2 parallel sessions on lorien city and vale city (near beorn) / Oh and one more session on the dol guldurs settlement!" Place: rooms 115477 to 115560, 115605, 115620, 116615. Branch feat/dol-guldur-camp-1224.
+
+## The user on the surroundings, 2026-12-24
+
+"Surrounding terrain must be forest etc": the camp stands in dark forest, in the sample and in the game: trees, undergrowth, stumps and mud up to a cleared strip before the stockade, by the room texts.
