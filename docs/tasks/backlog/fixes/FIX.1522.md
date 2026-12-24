@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "4602 north shows a door in the rock at the foot of the cliff"}
+topic_plan: "self"
+fast_check: "test_edges_door_look.py, test_leaf_seat.py"
+deep_check: "landing gate"
 ---
 
 # FIX.1522 — A hand's rock door between two rooms of the land has no rock face: 4602 In Front of a Big Cliff
