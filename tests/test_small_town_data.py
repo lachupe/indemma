@@ -56,6 +56,14 @@ class SmallTownDataTest(unittest.TestCase):
             reach = max(abs(x) for x, _, _ in corners(crown["small"]))
             self.assertGreater(reach, 7.9)
 
+    def test_every_roofed_part_room_no_house_owns_stands_as_a_block(self):
+        owned = {room for crown in self.fornost["crowns"].values() for room in crown["rooms"]} | {room for plot in self.table["plots"] for room in plot["rooms"]}
+        expected = small_blocks.massing(self.rows, owned)
+        self.assertEqual(read("small_massing.json")["spaces"][small_blocks.FORNOST], expected, "run python3 -m tools.house_lab.small_blocks")
+        self.assertTrue(expected)
+        for room in expected:
+            self.assertLess(min(self.rows[room][2:4]), 1.0)
+
     def test_a_crown_has_an_offset_for_each_room(self):
         for anchor, crown in self.fornost["crowns"].items():
             self.assertEqual(crown["offsets"], small_blocks.offsets_of(crown["rooms"], self.rows), anchor)

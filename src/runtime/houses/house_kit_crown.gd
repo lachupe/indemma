@@ -2,6 +2,7 @@ class_name HouseKitCrown
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
+const MASSING_PATH: String = "res://data/house_kit/small_massing.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
@@ -107,6 +108,11 @@ static func town_plans(map_data: MapCatalogue, space: StringName) -> Dictionary:
 		for room: Variant in TypedRead.arr(TypedRead.dict(plans, anchor), "rooms"):
 			owned[TypedRead.text_of(room)] = true
 	var layout := map_data.layout
+	var massed := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MASSING_PATH)), "spaces"), str(space))
+	for room: String in massed:
+		if not owned.has(room) and layout.rooms.has(room):
+			plans[room] = TypedRead.dict(massed, room)
+			owned[room] = true
 	for row: Variant in BakedEdges.plots_on(map_data):
 		var plot := TypedRead.dict_of(row)
 		var rooms := TypedRead.arr(plot, "rooms")
