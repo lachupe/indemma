@@ -5,17 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"visual": "Relief panels west of 33 and north of 5616 show no speckle"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "texture_imports.py check that murals have mipmaps"
 deep_check: "Pictures of 33 and 5616 after the pack lands"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:29Z"}
 ---
 
 # FIX.1470 — Relief wall panels show black-and-white speckle: the hall wall west of 33 and the north wall of 5616
