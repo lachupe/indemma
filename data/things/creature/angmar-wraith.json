@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:angmar-wraith",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Angmar_Faceless_Warden_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "angmar wraith",
+    "wraith",
+    "angmarian",
+    "soldier",
+    "guard"
+   ],
+   "picture": "inventory-1223/angmar-faceless-warden-tripo",
+   "shows": "hooded warrior in masked helm, mail hauberk and dark cloak",
+   "source": "tripo-studio/tc1222e/finished/E04-angmar-wraith.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

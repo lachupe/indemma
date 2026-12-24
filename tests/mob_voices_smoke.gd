@@ -93,6 +93,19 @@ func shipped_checks() -> void:
 			var kind: String = moment.get_slice(SoundCatalogue.PART, 1)
 			check(own.is_empty() or (own.ends_with(SoundCatalogue.PART + kind) and not sounds.playable(own).is_empty()),
 				"race %s (%s) has a take of its own for %s or none: %s" % [race, voice, moment, own])
+	var wanted: Dictionary[String, Array] = {"troll": ["mob.troll.notice", "mob.troll.idle"], "wolf": ["mob.wolf.notice", "mob.wolf.idle"],
+		"undead": ["mob.undead.notice", "mob.undead.idle"]}
+	for race: String in ["cat", "badger", "animal"]:
+		wanted[race] = ["mob.beast.notice", ""]
+	wanted["bear"] = ["", "mob.beast.idle"]
+	for race: String in ["boar", "rat", "bat", "bird"]:
+		wanted[race] = ["", ""]
+	for race: String in wanted:
+		check(table.has(race), "the table has the race %s" % race)
+		for index: int in 2:
+			var moment: String = [MobVoices.NOTICE, MobVoices.IDLE][index]
+			var own: String = sounds.heard_on(MobVoices.resolve_event(sounds, moment + SoundCatalogue.PART + str(table.get(race, ""))))
+			check(own == wanted[race][index], "%s of %s is '%s', not '%s'" % [moment, race, wanted[race][index], own])
 
 func shot_checks() -> void:
 	var engine := SoundEngine.new(SoundSettings.new(PATH, false), true)

@@ -26,10 +26,35 @@
     "pack": "meshy-community-hobbit-houses-2026-10-10"
    },
    "job": "storage/meshy/remesh-hobbit-mossy-hole",
+   "judged_by": "render",
    "md5": "8b8b296bfe2845bbac7dde20c7ab7777",
+   "names": [
+    "hobbit hole",
+    "hobbit house",
+    "smial",
+    "burrow"
+   ],
+   "picture": "inventory-1223/single-mossy-hobbit-hole",
+   "shows": "moss and flower covered hobbit hole with green door, stone chimney, fence and paved yard",
+   "source": "meshy/remesh-hobbit-mossy-hole",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "hobbit hole",
+    "hobbit house",
+    "smial",
+    "burrow"
+   ],
+   "picture": "inventory-1223/single-mossy-hobbit-hole",
+   "shows": "moss and flower covered hobbit hole with green door, stone chimney, fence and paved yard",
+   "source": "meshy/single-mossy-hobbit-hole",
+   "take_of": "meshy/remesh-hobbit-mossy-hole",
+   "verdict": "candidate",
+   "why": "matched by side-by-side render with the installed model (same shape and details; triangle count differs)"
   }
  ],
  "pictures": [],

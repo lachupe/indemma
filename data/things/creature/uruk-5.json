@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:uruk-5",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "uruk-hai",
+    "orc",
+    "warrior"
+   ],
+   "picture": "inventory-1223/uruk-warrior-male-2-tripo",
+   "shows": "massive bald uruk with white hand mark, mail shoulders",
+   "source": "tripo-studio/player-bodies/pb24",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

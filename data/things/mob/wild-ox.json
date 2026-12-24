@@ -92,7 +92,17 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/wild-ox",
+   "judged_by": "source picture",
    "md5": "321e11dc729d22ae023c6662705c0270",
+   "names": [
+    "ox",
+    "wild ox",
+    "bull",
+    "aurochs"
+   ],
+   "picture": "things/mob/wild-ox-model",
+   "shows": "black wild ox with long horns",
+   "source": "tripo-studio/beasts-1/wild-ox",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on "

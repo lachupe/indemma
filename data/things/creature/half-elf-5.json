@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:half-elf-5",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Half_Elf_Warrior_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "half-elf",
+    "warrior",
+    "woman",
+    "mail"
+   ],
+   "picture": "inventory-1223/half-elf-warrior-female-meshy",
+   "shows": "woman in mail coif and coat with dark green cloak and braid",
+   "source": "meshy/dunedain-figures-half-elf-warrior-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

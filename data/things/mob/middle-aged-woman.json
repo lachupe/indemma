@@ -89,10 +89,41 @@
  "family": "mob",
  "id": "mob:middle-aged-woman",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Caster_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "woman",
+    "man female",
+    "mage"
+   ],
+   "picture": "inventory-1223/man-caster-female-tripo",
+   "shows": "dark-haired woman with bun in slate-blue layered robes",
+   "source": "tripo-studio/player-bodies/pb04",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Mage_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "woman",
+    "man female",
+    "mage"
+   ],
+   "picture": "inventory-1223/man-mage-female-tripo",
+   "shows": "dark-haired woman with bun in slate-blue layered robes",
+   "source": "tripo-studio/player-bodies/pb04",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "middle-aged woman"

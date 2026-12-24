@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:undergrowth",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "undergrowth",
+    "thicket",
+    "bushes",
+    "barrier"
+   ],
+   "picture": "inventory-1223/models1121-037-tangled-undergrowth-barrier",
+   "shows": "dark green undergrowth mass of flat leaf shards",
+   "source": "meshy/models1121-037-tangled-undergrowth-barrier",
+   "take_of": "meshy/models1121-037-tangled-undergrowth-barrier-r3",
+   "verdict": "candidate",
+   "why": "earlier take of meshy/models1121-037-tangled-undergrowth-barrier-r3 (installed)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

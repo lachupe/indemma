@@ -1098,6 +1098,7 @@ func build_ground() -> void:
 				continue
 			var piece: MeshInstance3D = ground_piece(cell, tint, GroundKinds.TYPES.get(terrain, 0), widths, styles,
 				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), sides, rim, grounds)
+			(piece.material_override as ShaderMaterial).set_shader_parameter("weathered", blend)
 			piece.position.y += float(record.get("land", 0.0))
 			(under_shell_ground() if part in fills else ground).add_child(piece)
 	if seated and icon != null and not ModelFooting.applies(self):
@@ -1264,20 +1265,17 @@ static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 static func warm_drawn() -> Array[Dictionary]:
 	var rim := PackedFloat32Array()
 	rim.resize((RIM_STEPS + 1) * (RIM_STEPS + 1))
-	return [{"piece": ground_piece(Vector3i.ZERO, Color.WHITE, 0, Vector4.ZERO, Vector4.ZERO)},
-		{"piece": ground_piece(Vector3i.ZERO, Color.WHITE, 0, Vector4.ZERO, Vector4.ZERO, Rect2(), Vector4.ZERO, rim)}]
+	var drawn: Array[Dictionary] = []
+	for terrain_type: int in RoomAttach.WARM_FLOORS:
+		drawn.append({"piece": ground_piece(Vector3i.ZERO, Color.WHITE, terrain_type, Vector4.ZERO, Vector4.ZERO)})
+		drawn.append({"piece": ground_piece(Vector3i.ZERO, Color.WHITE, terrain_type, Vector4.ZERO, Vector4.ZERO, Rect2(), Vector4.ZERO, rim)})
+	return drawn
 
 static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths: Vector4, styles: Vector4,
 		part: Rect2 = Rect2(), sides: Vector4 = Vector4.ZERO, rim: PackedFloat32Array = PackedFloat32Array(),
 		grounds: PackedColorArray = PackedColorArray()) -> MeshInstance3D:
-	var material := ShaderMaterial.new()
-	material.shader = MapTerrain.GROUND_SHADER
-	material.set_shader_parameter("ground_color", tint)
-	material.set_shader_parameter("map_origin", Vector2(cell.x, -cell.y) * Grid.SIZE)
-	material.set_shader_parameter("terrain_type", terrain_type)
-	material.set_shader_parameter("road_widths", widths)
-	material.set_shader_parameter("edge_widths", widths)
-	material.set_shader_parameter("road_styles", styles)
+	var material := RoomAttach.ground_material(null, {"ground_color": tint, "map_origin": Vector2(cell.x, -cell.y) * Grid.SIZE,
+		"terrain_type": terrain_type, "road_widths": widths, "edge_widths": widths, "road_styles": styles})
 	var view := MeshInstance3D.new()
 	if sides != Vector4.ZERO:
 		material.set_shader_parameter("land_sides", sides)

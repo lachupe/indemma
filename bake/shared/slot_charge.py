@@ -48,7 +48,7 @@ from pathlib import Path
 
 KEPT = 5
 YOUNG_S = 60
-MARGIN = 1.15
+MARGIN = 1.05
 RUN = re.compile(r"^\S+ .*\bcode=0 peak=(?P<peak>\d+)\b.* cmd=(?P<cmd>.*)$")
 
 

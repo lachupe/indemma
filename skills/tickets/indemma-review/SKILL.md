@@ -9,8 +9,8 @@ description: >-
 
 # Independent completion review
 
-Runs in a fresh session outside the implementation. Check `tools/status.py capacity` first. Use an available capable
-model, never Codex (ADR 0455). If none can run, leave the review pending.
+Runs in a fresh session outside the implementation. Use an available capable model, never Codex (ADR 0455).
+If none can run, leave the review pending.
 
 The review happens once, before the landing (ADR 0521). `tools/ticket_review.py closing [ID...]` shows what a ticket lacks.
 

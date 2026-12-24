@@ -93,7 +93,22 @@
  "family": "mob",
  "id": "mob:raccoon",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Masked_Procyon_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "raccoon",
+    "opossum"
+   ],
+   "picture": "things/mob/raccoon-model",
+   "shows": "raccoon with ringed tail",
+   "source": "tripo-studio/beasts-2/raccoon",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "beasts-2",
@@ -104,7 +119,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "raccoon"

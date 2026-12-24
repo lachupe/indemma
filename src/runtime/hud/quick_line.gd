@@ -10,7 +10,6 @@ const FOR_OPTION: String = "-for"
 const PRIORITY_OPTION: String = "-pri"
 const END_OF_OPTIONS: String = "--"
 const HERE: String = "here"
-const ROOM_PREFIXES: PackedStringArray = [RoomKey.SERVER_PREFIX, RoomKey.LINEAGE_PREFIX, RoomKey.LOCAL_PREFIX]
 
 var layer: String = ""
 var place: String = ""
@@ -90,10 +89,7 @@ static func numbered_value(text: String) -> String:
 static func is_room(text: String) -> bool:
 	if "=" in text:
 		return false
-	for prefix: String in ROOM_PREFIXES:
-		if text.begins_with(prefix) and text.length() > prefix.length():
-			return true
-	return text == HERE or (text.is_valid_int() and text[0] >= "0" and text[0] <= "9")
+	return RoomKey.is_room_key(text) or text == HERE or (text.is_valid_int() and text[0] >= "0" and text[0] <= "9")
 
 func take_option() -> bool:
 	var option: String = rest.get_slice(" ", 0)

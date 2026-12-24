@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-doorway",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/elven/gate.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elven doorway",
+    "door",
+    "wall with door"
+   ],
+   "shows": "pale stone elven wall with a closed carved door in a pointed arch",
+   "source": "meshy/elven-doorway",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

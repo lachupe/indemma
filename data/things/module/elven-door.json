@@ -1,0 +1,26 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-door",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven door",
+    "door"
+   ],
+   "picture": "tripo/elven-door-p1/model-rendered.webp",
+   "shows": "pointed-arch white wooden elven door with leaf-shaped iron hinges and ring handle",
+   "source": "tripo/elven-door-p1",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

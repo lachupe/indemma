@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:vines",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Vines_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "vines",
+    "ivy",
+    "creeper",
+    "bush"
+   ],
+   "picture": "creatures/night/vines-b",
+   "shows": "heap of green ivy over roots",
+   "source": "meshy/creatures-night/vines",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

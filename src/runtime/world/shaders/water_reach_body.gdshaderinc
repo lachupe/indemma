@@ -2,7 +2,9 @@ render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled;
 
 #include "res://src/shared/world/shaders/world_surface.gdshaderinc"
 #include "res://src/shared/world/shaders/water.gdshaderinc"
+#include "res://src/runtime/world/shaders/water_waves.gdshaderinc"
 #include "res://src/runtime/world/shaders/loose_stones.gdshaderinc"
+#include "res://src/runtime/world/shaders/atlas_tones.gdshaderinc"
 #ifdef WATER_SSR
 #include "res://src/runtime/world/shaders/water_ssr.gdshaderinc"
 #endif
@@ -88,14 +90,15 @@ float caustics(vec2 bed, float time) {
 
 void fragment() {
 	vec2 p = world_point.xz;
+	float waves_level = wave_tile_level(p);
 	vec2 way = flow * mix(0.25, 1.2, running);
 	float far = length(VERTEX);
 	float near_fade = 1.0 - smoothstep(18.0, 70.0, far);
 	vec3 swell = vec3(0.5, 0.0, 0.0);
 	vec3 chop = vec3(0.0);
 	if (near_fade > 0.0) {
-		swell = flowing(p * 0.4, way * 0.4, 0.25, 3.1, TIME);
-		chop = flowing(p * 0.8 + vec2(5.3, 1.9), way * 0.8, 0.6, 1.7, TIME + 0.4);
+		swell = carried_waves(p * 0.4, way * 0.4, 0.25, 3.1, TIME, waves_level + log2(0.4));
+		chop = carried_waves(p * 0.8 + vec2(5.3, 1.9), way * 0.8, 0.6, 1.7, TIME + 0.4, waves_level + log2(0.8));
 	}
 	vec2 slope = (swell.yz * 0.05 + chop.yz * mix(0.01, 0.025, running)) * near_fade;
 	vec3 lifted = normalize(vec3(-slope.x, 1.0, -slope.y));
@@ -158,7 +161,7 @@ void fragment() {
 	}
 	float shore_foam = 0.0;
 	if (water_detail > 0.5 && far < 120.0 && through < shore_foam_width * 1.25 && marsh < 0.999 && open_sea * sea < 0.999) {
-		vec3 drift = flowing(p * 0.9 + vec2(2.7, 8.1), way * 0.9, 1.1, 2.3, TIME + 1.1);
+		vec3 drift = carried_waves(p * 0.9 + vec2(2.7, 8.1), way * 0.9, 1.1, 2.3, TIME + 1.1, waves_level + log2(0.9));
 		float lap = sin(TIME * 0.7 + dot(p, vec2(0.21, 0.13))) * 0.5 + 0.5;
 		float sea_lap = sin(sea_phase(p, TIME, vec2(0.992, 0.124), 11.0, 0.0, 0.2)) * 0.5 + 0.5;
 		lap = mix(lap, sea_lap, sea);
@@ -185,6 +188,7 @@ void fragment() {
 	if (band != 0.0) {
 		color = mix(color, shallow_here * 0.7, band * 0.5 * (0.75 + 0.25 * noise_d(p * 0.3).x));
 	}
+	color = mix(color, atlas_sheet(color, marsh), atlas_amount);
 	alpha = max(alpha, band * 0.35);
 	alpha = max(alpha, max(foam_here, shore_foam) * 0.85 * smoothstep(0.0, 0.05, through));
 	alpha *= smoothstep(0.0, 0.05, through);

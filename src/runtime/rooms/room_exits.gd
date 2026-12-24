@@ -5,6 +5,31 @@ const WAY_ARROW: String = "WayArrow_"
 const HATCH: String = "Hatch_"
 const HATCH_SWING: float = PI / 2.0 + 0.18
 
+class FoundHatch extends Node:
+	var view: MapRoomView
+	var catalogue: MapCatalogue
+	var hatch: Node3D
+	var entry: Dictionary
+	var direction: String
+	var lid: Dictionary
+
+	func _enter_tree() -> void:
+		DiscoveryPolicy.of(catalogue).secrets_changed.connect(_on_secrets)
+
+	func _exit_tree() -> void:
+		var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+		if policy != null and policy.secrets_changed.is_connected(_on_secrets):
+			policy.secrets_changed.disconnect(_on_secrets)
+
+	func _on_secrets(id: String, way: String) -> void:
+		if id != view.id or way != direction or not is_instance_valid(hatch) or not is_instance_valid(view):
+			return
+		hatch.get_parent().remove_child(hatch)
+		hatch.queue_free()
+		if view.stair_frames.has(direction) and view.stair_frames[direction].get_parent() is Node3D:
+			(view.stair_frames[direction].get_parent() as Node3D).visible = true
+		RoomExits.build_vertical_door(view, catalogue, entry, direction, lid if not lid.is_empty() else {"found": true})
+
 static func build_scramble(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, lift: float) -> void:
 	if not NatureKit.available():
 		return
@@ -481,18 +506,14 @@ static func hang_when_found(view: MapRoomView, catalogue: MapCatalogue, hatch: N
 	var lid: Dictionary = WayLid.lid_of(view, direction)
 	if catalogue == null:
 		return
-	var found_it: Callable = func(id: String, way: String) -> void:
-		if id != view.id or way != direction or not is_instance_valid(hatch) or not is_instance_valid(view):
-			return
-		hatch.get_parent().remove_child(hatch)
-		hatch.queue_free()
-		if view.stair_frames.has(direction) and view.stair_frames[direction].get_parent() is Node3D:
-			(view.stair_frames[direction].get_parent() as Node3D).visible = true
-		build_vertical_door(view, catalogue, entry, direction, lid if not lid.is_empty() else {"found": true})
-	DiscoveryPolicy.of(catalogue).secrets_changed.connect(found_it)
-	hatch.tree_exiting.connect(func() -> void:
-		if DiscoveryPolicy.of(catalogue).secrets_changed.is_connected(found_it):
-			DiscoveryPolicy.of(catalogue).secrets_changed.disconnect(found_it))
+	var watcher := FoundHatch.new()
+	watcher.view = view
+	watcher.catalogue = catalogue
+	watcher.hatch = hatch
+	watcher.entry = entry
+	watcher.direction = direction
+	watcher.lid = lid
+	hatch.add_child(watcher)
 
 static func lid_material(view: MapRoomView, catalogue: MapCatalogue, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
 	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction)))

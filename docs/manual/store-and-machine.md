@@ -154,6 +154,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `CAPTURES` | `ask`\|`ok`: may an agent take off-screen pictures (xvfb, a GPU run) unasked (`ask`: only when requested) |
 | `DISK_FLOOR_GB` | free GB a landing keeps: below it `land.sh` and `land_package.sh` make no new worktree and start no bake, and say so (40; 0 turns it off) |
 | `FAR_TILES` | `on`\|`off`: may the bake's far step (`bake/far/far_levels.py`) draw far tiles here, on a capture-class GPU (`off`); `bake/release.sh --run` refuses at its start where it is `off` |
+| `REHEARSAL_KEEPS` | most kept rehearsal folders in one `--out` folder, for all sessions together (4); at the limit folders without a maker, then those of ended sessions, give way; never the new folder or a red run of a live session, and when nothing may give way the rehearsal is not run, naming the folders |
 | `ROLE` | `integrator`\|`worker`: whether sessions on this machine land and push main (`worker`; no landing script reads it yet, FEAT.449) |
 | `TEST_HOST` | the test machine's ssh name when it is not this one (empty: here) |
 
@@ -181,7 +182,7 @@ tools/godot_slot.sh --exclusive ./run.sh --headless --import        # waits for 
 
 `GODOT_SLOTS` caps how many commands run at once; memory is a separate budget of min(`GODOT_SLOTS`, MemTotal / `GODOT_SLOT_GB`)
 x `GODOT_SLOT_GB` GB (24 GB on a 30 GB machine with 8). Each command is charged its own measured peak: the largest `peak=` of
-its last five passed runs (the script a Godot ran, else the command's first words, as runs.log's `cmd=`), plus 15 %, kept in
+its last five passed runs (the script a Godot ran, else the command's first words, as runs.log's `cmd=`), plus 5 %, kept in
 `<git common dir>/godot-slots/peaks.json` by `bake/shared/slot_charge.py` (godot_slot.sh notes each passed run). A failed or
 cut run never lowers a charge. One that held more than the charge of the passed runs raises it for the command's next five tries
 (`peaks-failed.json` beside it); a try is a run, or a start given up for memory, so the charge falls again even where it lets

@@ -31,7 +31,7 @@ reported. The client invents detail inside a state, never a state.
 | `src/runtime/world/horizon_view.gd` | `HorizonView`: the relief of distant ranges and the landmark meshes, built once per map |
 | `src/runtime/map/horizon_landmarks.gd` | `HorizonLandmarks`: `data/landmarks.json` resolved to cells; which parts a room sees |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map batch, darkened with `set_darkness()` and `set_tint()` (residency is in the world-streaming doc) |
-| `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet over a room under water, shared ripples, the reaches' levels for the land shader |
+| `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water_waves.gdshaderinc`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet over a room under water, the waves of reaches and sheets read from `assets/noise/wave_tile.png` (`tools/fbm_tile.py`; `WaterShaders` binds it), the ripples a room's water floor works out, the reaches' levels for the land shader |
 | `src/runtime/world/shaders/sky.gdshader`, `sky_dome.gdshaderinc` | the dome and its body; colours authored in sRGB, converted once on Forward+ and Mobile |
 | `src/runtime/world/shaders/horizon_relief.gdshader`, `horizon.gdshader` | the horizon's relief and landmarks; the distant map's tiles (`sky_tint`) |
 | `data/landmarks.json` | the horizon's landmarks (`ered_luin`, `fornost`) |
@@ -56,7 +56,7 @@ The water comes from three sources.
      floor draws its own water, so nothing is drawn twice.
    - `publish_levels()` hands the reaches' levels to the land's shader (`water_level.gdshaderinc`), which paints bed
      and wet shore by `ground < level`.
-2. **A room's own water floor** (`MapTerrain`, `terrain.gdshader` with `water.gdshaderinc`). It has ripples, streaks
+2. **A room's own water floor** (`RoomAttach`, `terrain_water.gdshader` with `water.gdshaderinc`). It has ripples, streaks
    and foam carried by the flow. A room at the bottom of water gets a see-through sheet a storey up
    (`build_water_over()`, `water_surface.gdshader`). Over a sea-floor room that sheet takes the open sea's look
    (`sea_color`, the swell).
@@ -144,8 +144,12 @@ tint, exposure, zenith, horizon (`SKIES`).
   `Event.Moon` says rise or set.
 - **Between messages** the clock runs on by itself. The moon's zenith drifts `MOON_DRIFT` a minute (a synodic month
   of 42,524 minutes), and the moon is up 6 hours either side of its zenith.
-- **Outputs**: `phase()`, `daylight()` (an hour-long change at each end), `warmth()`, `sun_arc()`, `moon_arc()`,
-  `moon_fullness()`, `ticks_to_night()`.
+- **Outputs**: `phase()`, `daylight()` (an hour-long change at each end), `twilight()`, `warmth()`, `sun_arc()`,
+  `moon_arc()`, `moon_fullness()`, `ticks_to_night()`.
+- **The blue hour** (ADR 0538). `twilight()` lightens the sky, the ambient light and the distant map for `TWILIGHT_HOURS` = 1.5
+  before the dawn hour and after the dusk hour, by at most `TWILIGHT_SHARE` = 0.25 of the way from night to day, and runs
+  into the dawn and dusk hours without a dip. It adds light only. The sun, the moon, the carried light and the glow of
+  windows and lamps (`night_glow()`) do not follow it, and neither do `phase()` and `ticks_to_night()`: MUME still calls these hours night.
 - **The sky.** `SkyModel` places the sun east to south to west, higher in summer, and turns the same light into a
   blue moon at night. Night stays readable: `AMBIENT_FLOOR` = 0.34.
 

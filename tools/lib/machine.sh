@@ -37,6 +37,8 @@
 #                            ionice -c 3` (never below NICE), else `nice -n NICE`
 #   pressure_ok              fails while the memory pressure (`some avg10` of GODOT_SLOT_PRESSURE, else /proc/pressure/memory)
 #                            is over PRESSURE_MAX percent; no file or PRESSURE_MAX 0: no gate
+#   run_record STATE ...     tells the machine's list of runs what this script does (FEAT.741, tools/status_run_records.py: asked --for=TEXT,
+#                            started, ended; --kind=, --name=, --branch=): 2 s at most, and never a failure
 #   ready_or_stop FILE [WHO] in a worktree: the import cache, the packs and the native libraries must be there, else run
 #                            tools/worktree_setup.sh once, else exit 5 ("NOT READY", not a test failure)
 machine_lib_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -60,7 +62,7 @@ conf_get() {
     END { gsub(/^[ \t"\047]+|[ \t"\047]+$/, "", v); print v }' "$file"
 }
 
-machine_keys="GODOT_SLOTS GODOT_SLOT_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT GATE_JOBS GATE_TOKENS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES FAR_TILES ROLE TEST_HOST"
+machine_keys="GODOT_SLOTS GODOT_SLOT_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT GATE_JOBS GATE_TOKENS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES FAR_TILES ROLE TEST_HOST REHEARSAL_KEEPS"
 machine_default() {
   case "$1" in
     GODOT_SLOTS) echo 2 ;;
@@ -69,6 +71,7 @@ machine_default() {
     FAR_TILES) echo off ;;
     ROLE) echo worker ;;
     PYTHON_JOBS) echo 6 ;;
+    REHEARSAL_KEEPS) echo 4 ;;
     GATE_TOKENS) echo 3 ;;
     GODOT_SLOT_GB) echo 4.5 ;;
     GODOT_SLOT_LOAD) echo 12 ;;
@@ -95,7 +98,7 @@ machine_default() {
 # A value the setting may hold, else its default.
 machine_valid() {
   case "$1" in
-    GODOT_SLOTS|PYTHON_JOBS|GATE_TOKENS) [[ "$2" =~ ^[1-9][0-9]*$ ]] ;;
+    GODOT_SLOTS|PYTHON_JOBS|GATE_TOKENS|REHEARSAL_KEEPS) [[ "$2" =~ ^[1-9][0-9]*$ ]] ;;
     GATE_JOBS|BAKE_WORKERS|BAKE_JOBS) [[ -z "$2" || "$2" =~ ^[1-9][0-9]*$ ]] ;;
     STAGGER|NICE) [[ "$2" =~ ^[0-9]+$ ]] ;;
     PLAYER_NICE) [[ "$2" =~ ^[0-9]+$ ]] && (( $2 <= 19 )) ;;
@@ -189,6 +192,9 @@ require_integrator() {
   exit 5
 }
 
+run_record() {
+  timeout -k 1 2 python3 -I -S "$machine_lib_root/tools/status_run_records.py" "$@" "--pid=$$" < /dev/null > /dev/null 2>&1 || true
+}
 proc_start() {
   local s
   { s="$(< "/proc/$1/stat")"; } 2>/dev/null || return 0

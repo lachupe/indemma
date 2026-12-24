@@ -84,10 +84,28 @@
  "family": "mob",
  "id": "mob:wet",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Gilled_Lurker_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "gilled reptile",
+    "lizard",
+    "newt",
+    "salamander",
+    "monster"
+   ],
+   "picture": "inventory-1223/gilled-lurker-tripo",
+   "shows": "dark green striped amphibian reptile with red gill frills and crested tail",
+   "source": "tripo-studio/tc1223/finished/F18.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a wet, gilled reptile-like creature lurks in the water here"

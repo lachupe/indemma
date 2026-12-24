@@ -82,12 +82,15 @@ if (( run )) && ! refusal="$(python3 -m bake.far.far_levels --machine 2>&1)"; th
 if (( run )) && [[ "${LANDING_QUEUE_HELD:-}" != 1 ]] && busy="$(tools/godot_slot.sh --package-status)"; then
   echo "release.sh: refused, $busy; run it again after the package's ENDED line" >&2; exit 75
 fi
+bake_kind=bake
+(( ! trial )) || bake_kind="trial bake"
 if (( run )) && [[ "${BAKE_LOCK_HELD:-}" != 1 ]]; then
   lock="${BAKE_LOCK:-$(python3 tools/store_paths.py storage)/bake.lock}"
   exec 9>>"$lock" || { echo "release.sh: cannot open the bake lock $lock" >&2; exit 5; }
-  flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs, or a look-ahead copies)"; flock 9; }
+  flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs, or a look-ahead copies)"; run_record asked "--kind=$bake_kind" "--for=the bake lock"; flock 9; }
   export BAKE_LOCK_HELD=1
 fi
+(( ! run )) || run_record started "--kind=$bake_kind"
 (( ! run )) || python3 -m bake.look_ahead stop >&2 || echo "release.sh: the look-ahead was not stopped (above); it can change nothing here" >&2
 if (( run )); then
   ready_or_stop "$SCRATCH/release-ready-$$.txt" release.sh || exit $?
@@ -212,6 +215,8 @@ done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
 if (( verify )); then
   step 3y "verify of the doors: whom each hides from, before the land" python3 -m bake.tools.verify "$(in_of 3y)" --stage=rooms
 else skip 3y "verify of the doors" "--no-verify"; fi
+mapfile -t command < <(python3 -m bake.recipe heights "--map=$map" "--arda=$arda" "--out=$(out_of 5h)")
+step 5h "the heights of the rooms and the coarse land" "${command[@]}"
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "the land, laid once, and the pieces later steps read of it" "${command[@]}"
 step 6e "edges on the land (the edge table's land-dependent sides answered)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested

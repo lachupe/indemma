@@ -104,8 +104,17 @@ func _suboption() -> void:
 static func offer() -> PackedByteArray:
 	return PackedByteArray([IAC, WILL, CHARSET, IAC, WILL, GMCP])
 
+static func strict_json(words: String) -> String:
+	var pieces: PackedStringArray = words.split("\\\\")
+	for at: int in pieces.size():
+		pieces[at] = pieces[at].replace("\\v", "\\u000b")
+	var told: String = "\\\\".join(pieces)
+	for code: int in range(1, 32):
+		told = told.replace(char(code), "\\u%04x" % code)
+	return told
+
 static func message(package: String, payload: Variant) -> PackedByteArray:
-	return PackedByteArray([IAC, SB, GMCP]) + (package + " " + JSON.stringify(payload)).to_utf8_buffer() + PackedByteArray([IAC, SE])
+	return PackedByteArray([IAC, SB, GMCP]) + (package + " " + strict_json(JSON.stringify(payload))).to_utf8_buffer() + PackedByteArray([IAC, SE])
 
 static func hides(on: bool) -> PackedByteArray:
 	return PackedByteArray([IAC, WILL if on else WONT, ECHO])

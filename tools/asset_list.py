@@ -59,7 +59,8 @@ PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
 FAMILIES = "data/props/side_families.json"
 UNUSED = ("rule-only", "unused")
-CATALOGUE_ONLY = frozenset({"model_doors:models", "model_stand_ins:models", "tree_trial:_comment"})
+CATALOGUE_ONLY = frozenset({"model_doors:models", "model_stand_ins:models", "tree_trial:_comment", "library:images"})
+CATALOGUE_FILES = ("data/model_doors.json", "data/render/model_stand_ins.json", "data/images/library.json")
 STATUSES = ("drawn", "may", "named", "rule-only", "unused")
 
 

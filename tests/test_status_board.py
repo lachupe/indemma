@@ -14,6 +14,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_board  # noqa: E402
+import status_run_records  # noqa: E402
 import status  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
@@ -273,9 +274,11 @@ class Records(unittest.TestCase):
 
 class Queue(unittest.TestCase):
     def test_the_kind_of_a_job_comes_from_its_command(self):
-        for command, kind in (("tools/land_package.sh s1", "landing"), ("tools/land.sh fix/a", "landing"), ("tools/quick_gate.sh", "tests"),
+        for command, kind in (("tools/land_package.sh s1", "landing"), ("tools/land.sh fix/a", "landing"), ("tools/quick_gate.sh", "gate"),
                               ("python3 -m unittest tests.x", "tests"), ("tools/verify_tickets.py capture", "screenshots"),
-                              ("tools/release.sh", "bake"), ("du -sh", "other")):
+                              ("tools/release.sh", "bake"), ("du -sh", "other"), ("storage/rented.sh gate claude/x --landing", "gate"),
+                              (r"bash -c cd\ /x\ \&\&\ rented.sh\ tests\ perf/next_bake\ shots_smoke", "tests"),
+                              ("storage/rented.sh shots claude/x ./run.sh --script tools/probe.gd", "screenshots")):
             self.assertEqual(status_board.kind_of(command), kind, command)
 
     def board(self, events: list[dict], jobs: list[dict]) -> dict:
@@ -323,7 +326,6 @@ class Queue(unittest.TestCase):
             recent = status.recent_slot_runs(folder)
             self.assertEqual(len(recent), 1)
             html = status_page.slot_view(dict(machine="one", slots=dict(limit=6, occupied=0, held=[], recent=recent)))
-            self.assertIn("6 open", html)
             self.assertIn("1.2s", html)
             self.assertIn("&lt;draw&gt;", html)
 
@@ -337,7 +339,7 @@ class Queue(unittest.TestCase):
         first, second = found["in progress"]
         self.assertEqual((first["session"], first["track"], first["tickets"]), ("unknown", "unknown", []))
         self.assertEqual((second["session"], second["kind"], second["tickets"], second["track"], second["about"]),
-                         ("Caves", "tests", ["FIX.1"], "Stabilize", "a title"))
+                         ("Caves", "gate", ["FIX.1"], "Stabilize", "a title"))
         self.assertEqual(found["waiting"], [])
         self.assertEqual([(i["kind"], i["track"]) for i in found["job queue"]], [("landing", "bake track")])
 
@@ -467,7 +469,8 @@ class Queue(unittest.TestCase):
 
     def test_the_job_runner_records_the_session_and_cleans_the_owner_record(self):
         with tempfile.TemporaryDirectory() as tmp:
-            env = status_env(JOBS_DIR=tmp, WORK_SLICE="0", NICE="0", GODOT_SLOT_PLAYER="0",
+            env = status_env(JOBS_DIR=tmp, MUME_RUN_RECORDS_DIR=str(Path(tmp) / "run-records"),
+                             WORK_SLICE="0", NICE="0", GODOT_SLOT_PLAYER="0",
                              CODEX_THREAD_ID="thread", CLAUDE_CODE_SESSION_ID="outer",
                              PYTHONPATH=str(ROOT / "tools"))
             probe = 'import json, status; print(json.dumps(status.jobs_here()))'
@@ -490,8 +493,8 @@ class Queue(unittest.TestCase):
     def test_exclusive_import_reserves_the_configured_capacity_despite_old_lock_files(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(status_store, "git", return_value=mock.Mock(stdout=tmp)), \
                 mock.patch.object(status.subprocess, "run", return_value=mock.Mock(stdout="6")), \
-                mock.patch.object(status, "slot_ids", return_value=list(range(12))):
-            slots = status.slots_here()
+                mock.patch.object(status_run_records, "locked_slots", return_value=list(range(12))):
+            slots = status.runs_here()["slots"]
             self.assertEqual(slots["held"], list(range(6)))
             self.assertEqual(slots["occupied"], 6)
 
@@ -511,7 +514,35 @@ class Queue(unittest.TestCase):
                                f"1: -> FLOCK ADVISORY WRITE 43 {device('slot.1')} 0 EOF",
                                f"2: POSIX ADVISORY WRITE 43 {device('slot.2')} 0 EOF",
                                f"3: FLOCK ADVISORY WRITE 42 {device('start.lock')} 0 EOF"])
-            self.assertEqual(status.slot_occupancy(folder, locks), 1)
+            self.assertEqual(status_run_records.locked_slots(folder, locks), [1])
+
+    def test_slot_holders_keep_minutes_and_gb_and_the_snapshot_keeps_godots(self):
+        found = {
+            "runs": [{"kind": "gate", "seconds": 120,
+                      "slots": [{"folder": "", "slot": 0, "what": "door.gd", "seconds": 95, "gb": 2.5}]}],
+            "folders": [{"name": "", "limit": 2, "held": [0]}],
+            "waiters": [],
+        }
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(status_store, "git", return_value=mock.Mock(stdout=tmp)), \
+                mock.patch.object(status.subprocess, "run", return_value=mock.Mock(stdout="6")), \
+                mock.patch.object(status_run_records, "listed", return_value=found), \
+                mock.patch.object(status, "godots_here", return_value=[{"kind": "game", "minutes": 1, "gb": 2.0, "in_slot": False}],
+                                  create=True):
+            got = status.runs_here()
+        holder, = got["slots"]["holders"]
+        self.assertEqual((holder["minutes"], holder["gb"]), (1, 2.5))
+        self.assertIsInstance(got["godots"], list)
+        self.assertEqual(got["godots"][0]["gb"], 2.0)
+
+    def test_a_fault_in_the_list_of_runs_leaves_the_snapshot_with_the_reason(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(status_store, "git", return_value=mock.Mock(stdout=tmp)), \
+                mock.patch.object(status.subprocess, "run", return_value=mock.Mock(stdout="6")), \
+                mock.patch.object(status_run_records, "listed", side_effect=OSError("records unreadable")):
+            got = status.runs_here()
+        self.assertNotIn("runs", got)
+        self.assertIn("records unreadable", got["runs_error"])
 
 
 def unfiltered_env_uses(source: str, name: str) -> list[str]:

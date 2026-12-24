@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:squirrel-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Squirrel_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "squirrel",
+    "red squirrel"
+   ],
+   "picture": "tripo/squirrel-p1b/model-rendered.webp",
+   "shows": "red squirrel with tufted ears and big bushy tail",
+   "source": "tripo/squirrel-p1b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}
