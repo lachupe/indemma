@@ -268,7 +268,7 @@ func settle(name: String, seconds: float) -> void:
 func jump(name: String, reference: String) -> void:
 	phase = name
 	var id: String = app.navigator.resolve_reference(reference) if app.get("navigator") != null else reference.trim_prefix("local:")
-	ev("relocate to %s (%s)" % [id, str(app.catalogue.rooms[id]["name"]) if app.catalogue.rooms.has(id) else "?"])
+	ev("relocate to %s (%s)" % [id, app.catalogue.room_table.name_of(id) if app.catalogue.room_table.has(id) else "?"])
 	for key: StringName in Engine.get_meta_list():
 		if str(key).begins_with("pf_"): Engine.remove_meta(key)
 	var at: int = Time.get_ticks_usec()
@@ -289,7 +289,7 @@ func step_to(name: String, reference: String) -> void:
 	var parts: PackedStringArray = []
 	for key: StringName in Engine.get_meta_list():
 		if str(key).begins_with("pf_"): parts.append("%s=%.0f" % [str(key).trim_prefix("pf_"), int(Engine.get_meta(key)) / 1000.0])
-	ev("step to %s (%s): %s in %.0f ms, storey %d: %s" % [id, str(app.catalogue.rooms[id]["name"]) if app.catalogue.rooms.has(id) else "?", str(ok),
+	ev("step to %s (%s): %s in %.0f ms, storey %d: %s" % [id, app.catalogue.room_table.name_of(id) if app.catalogue.room_table.has(id) else "?", str(ok),
 		(Time.get_ticks_usec() - at) / 1000.0, app.catalogue.layout.storey_of(id), " ".join(parts)])
 	await wait(1.0)
 
@@ -306,7 +306,7 @@ func walk_phase(name: String, steps: int, gap: float, avoid: Array = []) -> void
 		for direction: String in DIRECTIONS:
 			if direction in avoid:
 				continue
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+			for target: String in catalogue.room_table.leads(here, direction):
 				if not catalogue.mapped(target) or MapPresentation.is_deathtrap(catalogue, target):
 					continue
 				var score: int = int(visits.get(target, 0)) * 10 + (0 if direction == heading else 1) + (2 if direction in ["up", "down"] else 0)
@@ -322,7 +322,7 @@ func walk_phase(name: String, steps: int, gap: float, avoid: Array = []) -> void
 			visits[best[1]] = 99
 			continue
 		if ms > 30.0:
-			ev("slow request_room %.1f ms -> %s %s" % [ms, best[1], str(catalogue.rooms[best[1]]["name"])])
+			ev("slow request_room %.1f ms -> %s %s" % [ms, best[1], catalogue.room_table.name_of(best[1])])
 		heading = best[0]
 		here = best[1]
 		visits[here] = int(visits.get(here, 0)) + 1
@@ -520,7 +520,6 @@ func toggles() -> void:
 		await wait(1.0)
 	lighting.set_process(true)
 
-## TODO P.10's views, each held still: SETTLE s to settle (phase <name>_settle), then MEASURE s measured (<name>).
 func igpu_views() -> void:
 	var settle_s: float = float(HeadlessWorld.argument("settle", "5"))
 	var measure_s: float = float(HeadlessWorld.argument("measure", "22"))
@@ -540,7 +539,7 @@ func igpu_views() -> void:
 	app.camera_controller.set_first_person(false)
 	await settle("fps_exit", 2.0)
 	await walk_phase("walk20", 20, 0.7)
-	ev("walk ended in %s (%s)" % [str(app.body_view.current), str(app.catalogue.rooms[str(app.body_view.current)]["name"]) if app.catalogue.rooms.has(str(app.body_view.current)) else "?"])
+	ev("walk ended in %s (%s)" % [str(app.body_view.current), app.catalogue.room_table.name_of(str(app.body_view.current)) if app.catalogue.room_table.has(str(app.body_view.current)) else "?"])
 	await hold("v2_open", settle_s, measure_s)
 	await jump("forest", HeadlessWorld.argument("forest", "local:3162"))
 	await hold("v3_forest", settle_s, measure_s)

@@ -1,0 +1,61 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "One single separate building piece for a game model kit, cut out of the city gate in the reference picture: the same white sea-stained marble, the same dark sea-worn grey stone foot, the same dark oak and black iron and the same colours. ONLY this one piece is shown, nothing else of the gate, and it is LOWER and stockier than in the reference picture, in exactly the proportions given here. A high three-quarter view from the front left, so that the front, the left side and the top are all clearly seen and the true depth can be read; the whole piece in frame and filling it, nothing cut off. Part 7, the fortress gate arch. One thick gate front with a big pointed doorway cut right through it. The whole piece is 8 wide, 9.5 high and 1.6 deep. The doorway is EMPTY, the plain grey background is seen through it; it is 4.4 wide and 6 high. Thick plain stepped mouldings follow the pointed arch. On each side of the doorway stands one short stout buttress of white stone with a small cap, on a sloping battered foot of dark sea-worn stone about 2 high. The top edge swings up in two curves to one small lantern spire on the crown. The left and the right side are cut off straight, flat and upright. NO doors, no towers, no wall beside it, no steps, no threshold. Thick chunky solid parts, no thin sticks, clear edges. Calm Elven harbour work, sea-worn, waves and shells only, no leaf ornament, not a church. Realistic, muted, worn, detailed game art, never low-poly. Even soft light from all sides, no cast shadow. It stands on nothing: no ground, no base plate, no grass. Plain light grey background. No people, no text, no letters, no frame.",
+   "category": "module",
+   "culture": "Elves of the Grey Havens",
+   "look": "white sea-stained marble on a dark sea-worn battered foot, dark oak, black iron; muted, calm",
+   "placement": "Grey Havens, the Forlond gate (FEAT.633): the gate arch of Forlond; walls 6 m high (rooms 1608 to 1611: \"some twenty feet high\")",
+   "provenance": {
+    "request": "FEAT.633",
+    "who": "the user, 2026-12-23: \"Harlond B2, Forlond C1\"",
+    "writer": "claude-sonnet-5-5",
+    "written_on": "2026-12-23"
+   },
+   "tool": "Tripo page / GPT Image 2.5 picture from the reference C; Meshy image-to-3D",
+   "when": "2026-12-23",
+   "why": "the gate arch of Forlond"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:havens-forlond-arch",
+ "jobs": [
+  {
+   "at": "2026-12-23",
+   "credits": 15,
+   "job": "havens-gate-1223-arch-forlond",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a2a2d9-c792-7300-863d-32759571c143",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Havens gate session, off-screen stills and the assembled gate, 2026-12-23",
+   "bytes": 5085616,
+   "file": "arch-forlond.glb",
+   "installed": {
+    "asset": "assets/props/meshy-havens-gate/Havens_Forlond_Arch.glb",
+    "pack": "meshy-havens-gate-1223"
+   },
+   "job": "havens-gate-1223-arch-forlond",
+   "made_with": "Meshy image-to-3D meshy-t2.5 smart topology, meshy-n1 paint, from the picture 7-arch-forlond",
+   "md5": "9f4d84e150c471410d16b08acdf37883",
+   "verdict": "accepted",
+   "when": "2026-12-23",
+   "why": "the gate arch of Forlond; installed unplaced, placing at the Grey Havens later"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

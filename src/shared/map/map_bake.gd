@@ -34,11 +34,11 @@ static func fits(surface: WorldSurfaceScript, catalogue: MapCatalogue) -> bool:
 		var id: String = str(anchor.get("room", ""))
 		var cell := Vector3i(int(anchor.get("x", 0)), int(anchor.get("y", 0)), 0)
 		var name: String = str(anchor.get("name", ""))
-		if catalogue.rooms.has(id) and str(catalogue.rooms[id]["name"]) == name and catalogue.coordinate(id) == cell:
+		if catalogue.room_table.has(id) and catalogue.room_table.name_of(id) == name and catalogue.room_table.coordinate(id) == cell:
 			found += 1
 			continue
 		for other: String in catalogue.layout.rooms_at(MapLayout.WORLD, cell):
-			if str(catalogue.rooms[other]["name"]) == name:
+			if catalogue.room_table.name_of(other) == name:
 				found += 1
 				break
 	return found * 10 >= anchors.size() * 7

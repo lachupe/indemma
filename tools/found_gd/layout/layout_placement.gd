@@ -10,6 +10,7 @@ static func place_spaces(layout: MapLayout) -> void:
 		describe(layout, record)
 		place(layout, record)
 		legend_placed(record)
+		legend_garden(layout, record)
 		take_kind(record, str(record.get("display", "")))
 		var from: String = str(layout.front_way(id).get("room", ""))
 		if not from.is_empty():
@@ -96,7 +97,7 @@ static func stated_fit(layout: MapLayout, entry: Dictionary, front_room: String)
 	stated.erase("cell_at")
 	if stated.has("at"):
 		return stated
-	if layout.rooms.has(front_room):
+	if layout.room_table.has(front_room):
 		var centre: Vector2 = layout.centre_of(front_room)
 		stated["at"] = [(float(at[0]) - float(centre.x)) * Grid.SIZE, (float(at[1]) - float(centre.y)) * Grid.SIZE]
 	return stated
@@ -120,7 +121,7 @@ static func face_taken(layout: MapLayout, front_room: String, side: int, at: Vec
 	var climbed: bool = false
 	for room: Variant in layout.rooms_at(layout.frame_of(front_room), across):
 		var id: String = str(room)
-		if id != front_room and (id in ExitRule.of_room(layout.rooms, front_room, "up") or front_room in ExitRule.of_room(layout.rooms, id, "down")):
+		if id != front_room and (id in layout.room_table.leads(front_room, "up") or front_room in layout.room_table.leads(id, "down")):
 			climbed = true
 	if not climbed:
 		return false
@@ -183,12 +184,12 @@ static func lay_out(layout: MapLayout, record: Dictionary) -> void:
 	var level_links: Dictionary[String, Array] = {}
 	var ways: Array[Array] = []
 	for room: String in counted:
-		var exits: Dictionary = layout.rooms[room]["exits"]
+		var exits: Dictionary = layout.room_table.exits(room)
 		for direction: String in exits:
 			var entry: Dictionary = exits[direction]
 			if not (entry["flags"] as Array).has("EXIT"):
 				continue
-			for target: String in entry["outgoing"]:
+			for target: String in layout.room_table.outgoing(room, direction):
 				if not own.has(target) or target == room:
 					continue
 				if direction in MapLayout.HORIZONTAL:
@@ -376,14 +377,14 @@ static func frame_numbers(layout: MapLayout, record: Dictionary) -> Dictionary:
 			frame["toward"] = cell_from((stored as Dictionary).get("toward", [1, 0, 0]))
 		return frame
 	var seed: String = str(record.get("frame_seed", ""))
-	return seed_frame(layout, record, seed if layout.rooms.has(seed) else SpaceSchema.front_into(record))
+	return seed_frame(layout, record, seed if layout.room_table.has(seed) else SpaceSchema.front_into(record))
 
 static func cell_from(value: Array) -> Vector3i:
 	return Vector3i(int(value[0]), int(value[1]), int(value[2]))
 
 static func seed_frame(layout: MapLayout, record: Dictionary, room: String) -> Dictionary:
 	var members: Array = record.get("members", [])
-	if not layout.rooms.has(room):
+	if not layout.room_table.has(room):
 		if members.is_empty():
 			return {"base": Vector3i.ZERO}
 		room = str(members[0])
@@ -451,16 +452,15 @@ static func describe(layout: MapLayout, record: Dictionary) -> void:
 	var underground: int = 0
 	var dark: bool = false
 	for room: String in record["members"]:
-		var name: String = str(layout.rooms[room].get("name", ""))
+		var name: String = layout.room_table.name_of(room)
 		names[name] = names.get(name, 0) + 1
-		var fields: Dictionary = layout.rooms[room]["fields"]
-		var terrain: String = str(fields["terrain"][0]) if fields.has("terrain") else "FIELD"
+		var terrain: String = layout.room_table.field(room, "terrain", "FIELD")
 		terrains[terrain] = terrains.get(terrain, 0) + 1
 		if terrain in ["TUNNEL", "CAVERN"]:
 			underground += 1
 		var level: int = layout.places.local[room].z
 		levels[level] = levels.get(level, 0) + 1
-		if fields.has("align") and str(fields["align"][0]) == "EVIL":
+		if layout.room_table.field(room, "align") == "EVIL":
 			dark = true
 	record["name"] = str(entry.get("name", most_common(names)))
 	record["terrain"] = most_common(terrains)
@@ -516,7 +516,7 @@ static func describe(layout: MapLayout, record: Dictionary) -> void:
 		record.erase("outside")
 	if SpaceSchema.door_only(record):
 		record["door_look"] = "garden" if forest_says(WordLists.rx("layout_placement.GARDEN_WORDS"), " . ".join(PackedStringArray((record["members"] as Array).map(
-			func(room: Variant) -> String: return str((layout.rooms.get(str(room), {}) as Dictionary).get("name", ""))))).to_lower()) else "house"
+			func(room: Variant) -> String: return layout.room_table.name_of(str(room))))).to_lower()) else "house"
 	else:
 		record.erase("door_look")
 	var hand_ways: Array = SpaceSchema.said_ways(entry)
@@ -547,6 +547,21 @@ static func legend_placed(record: Dictionary) -> void:
 	record["front_fit"] = fit
 	record["footprint_by"] = "none"
 	record["inside"] = true
+
+const PLOT_HOUSES: String = "res://data/house_kit/plot_houses.json"
+
+static func towns() -> Dictionary:
+	var doc: Variant = JsonFile.fixed(PLOT_HOUSES)
+	return TypedRead.dict(TypedRead.dict_of(doc), "towns")
+
+static func legend_garden(layout: MapLayout, record: Dictionary) -> void:
+	record.erase("legend_garden")
+	if not SpaceSchema.legend_house(record) or str(record.get("door_look", "")) != "garden":
+		return
+	var front: String = SpaceSchema.front_room(record)
+	var parent: String = str(layout.frame_of(front)) if not front.is_empty() else str(record.get("parent", MapLayout.WORLD))
+	if towns().has(parent):
+		record["legend_garden"] = true
 
 const FOREST_GROUND: Array[String] = ["FOREST", "BRUSH"]
 
@@ -581,17 +596,17 @@ static func forest_entrance(layout: MapLayout, record: Dictionary, underground: 
 		if str(kind_of["rung"]) in ["legend", "path"] or not SpaceKind.wood_takes(kind_of) or str(front.get("dir", "")) in MapLayout.VERTICAL:
 			return
 		var front_room: String = str(front.get("room", ""))
-		if front_room.is_empty() or not layout.rooms.has(front_room):
+		if front_room.is_empty() or not layout.room_table.has(front_room):
 			return
 		if not layout.terrain_of(front_room) in (["FOREST"] if underground else FOREST_GROUND):
 			return
 		var entrance: String = str(front.get("to", ""))
-		var built: String = RoomWords.normalize(RoomWords.SEAM.join(PackedStringArray([str(record.get("name", "")), space_words(layout, [entrance] if layout.rooms.has(entrance) else [])])))
+		var built: String = RoomWords.normalize(RoomWords.SEAM.join(PackedStringArray([str(record.get("name", "")), space_words(layout, [entrance] if layout.room_table.has(entrance) else [])])))
 		if forest_says(WordLists.rx("layout_placement.BUILT_WORDS"), built):
 			return
 	var names: PackedStringArray = []
 	for room: Variant in members:
-		names.append(str((layout.rooms.get(str(room), {}) as Dictionary).get("name", "")))
+		names.append(layout.room_table.name_of(str(room)))
 	var words: String = space_words(layout, members)
 	var variant: String = forest_variant(str(record.get("terrain", "")), underground, words, " . ".join(names).to_lower())
 	if variant.is_empty():
@@ -623,11 +638,9 @@ static func forest_variant(terrain: String, underground: bool, words: String, na
 static func space_words(layout: MapLayout, members: Array) -> String:
 	var parts: PackedStringArray = []
 	for room: Variant in members:
-		var data: Dictionary = layout.rooms.get(str(room), {})
-		parts.append(str(data.get("name", "")))
-		var fields: Dictionary = data.get("fields", {})
-		if fields.has("description") and not (fields["description"] as Array).is_empty():
-			parts.append(str(fields["description"][0]))
+		parts.append(layout.room_table.name_of(str(room)))
+		if layout.room_table.has_field(str(room), "description"):
+			parts.append(layout.room_table.field(str(room), "description"))
 	return " . ".join(parts).to_lower()
 
 static func forest_says(pattern: RegEx, words: String) -> bool:
@@ -673,7 +686,7 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	var entrance: String = str(front["to"])
 	var door: int = (side + 2) % 4
 	for direction: String in MapLayout.HORIZONTAL:
-		if front_room in ExitRule.of_room(layout.rooms, entrance, direction):
+		if front_room in layout.room_table.leads(entrance, direction):
 			door = MapLayout.HORIZONTAL.find(direction)
 			break
 	set_door(layout, record, door)
@@ -1037,11 +1050,11 @@ static func stands_in_world(layout: MapLayout, record: Dictionary, holder: Dicti
 		var cell: Vector3i = layout.mmapper_cell(room)
 		if layout.places.hand.has(room):
 			return false
-		if cell.z != storey or taken.has(cell) or (layout.cells.get(cell, []) as Array).size() != 1:
+		if cell.z != storey or taken.has(cell) or layout.room_table.rooms_at(cell).size() != 1:
 			return false
 		taken[cell] = true
 		for side: int in range(4):
-			for target: Variant in ExitRule.of_room(layout.rooms, room, MapLayout.HORIZONTAL[side]):
+			for target: Variant in layout.room_table.leads(room, MapLayout.HORIZONTAL[side]):
 				if mine.has(str(target)) and layout.mmapper_cell(str(target)) != cell + Grid.OFFSETS[side]:
 					return false
 	var ground: Dictionary[String, bool] = {entrance: true}
@@ -1049,7 +1062,7 @@ static func stands_in_world(layout: MapLayout, record: Dictionary, holder: Dicti
 	while not reach.is_empty():
 		var at: String = reach.pop_back()
 		for direction: String in MapLayout.HORIZONTAL:
-			for target: Variant in ExitRule.of_room(layout.rooms, at, direction):
+			for target: Variant in layout.room_table.leads(at, direction):
 				if mine.has(str(target)) and not ground.has(str(target)):
 					ground[str(target)] = true
 					reach.append(str(target))
@@ -1063,7 +1076,7 @@ static func stands_in_world(layout: MapLayout, record: Dictionary, holder: Dicti
 		return false
 	for x: int in range(low.x, high.x + 1):
 		for y: int in range(low.y, high.y + 1):
-			for other: Variant in layout.cells.get(Vector3i(x, y, storey), []):
+			for other: Variant in layout.room_table.rooms_at(Vector3i(x, y, storey)):
 				if not mine.has(str(other)):
 					return false
 	return not cave(record)

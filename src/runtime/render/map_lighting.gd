@@ -347,7 +347,7 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 	stepped()
 	var wanted: String = BuildingIndex.sky_over(catalogue, id)
 	var was_inside: bool = in_instance
-	in_instance = catalogue.layout != null and catalogue.rooms.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
+	in_instance = catalogue.layout != null and catalogue.room_table.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
 	if was_inside and not in_instance:
 		keep_outside_light()
 	mouth = mouth_share(catalogue, id) if wanted == BakedRooms.UNDERGROUND else 0.0
@@ -371,19 +371,19 @@ static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
 	if own > 0:
 		return minf(MOUTH_SHARE + (own - 1) * 0.1, 0.6)
 	for direction: String in _WAYS:
-		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
-			if catalogue.rooms.has(other) and other != id and open_mouths(catalogue, other) > 0:
+		for other: String in catalogue.room_table.leads(id, direction):
+			if catalogue.room_table.has(other) and other != id and open_mouths(catalogue, other) > 0:
 				return NEAR_MOUTH_SHARE
 	return 0.0
 
 static func sees_outside(wanted: String, share: float, looks_out: bool, catalogue: MapCatalogue, id: String) -> bool:
 	if wanted == BakedRooms.OPEN or share > 0.0 or looks_out:
 		return true
-	if wanted != BakedRooms.ROOFED or catalogue == null or not catalogue.rooms.has(id):
+	if wanted != BakedRooms.ROOFED or catalogue == null or not catalogue.room_table.has(id):
 		return false
 	for direction: String in _WAYS:
-		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
-			if other != id and catalogue.rooms.has(other) and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
+		for other: String in catalogue.room_table.leads(id, direction):
+			if other != id and catalogue.room_table.has(other) and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
 				return true
 	return false
 
@@ -469,7 +469,7 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 			roof["ambient"] = float(roof["ambient"]) * lerpf(0.8, 1.0, outside)
 			roof["sun_color"] = open_now["sun_color"]
 			roof["tint"] = open_now["tint"]
-			if in_instance and outside_seen:
+			if outside_seen:
 				for key: String in ["background", "zenith", "horizon"]:
 					roof[key] = open_now[key]
 				roof["fog_color"] = open_now["horizon"]

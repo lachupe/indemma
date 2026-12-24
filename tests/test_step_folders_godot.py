@@ -15,6 +15,7 @@ sys.path.insert(0, ROOT)
 
 from bake import recipe, step_folders  # noqa: E402
 from bake.shared import manifest  # noqa: E402
+from tools.python_test_timeout import NoSlot  # noqa: E402
 
 
 @unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
@@ -97,6 +98,8 @@ class ColdGodotUnderBwrap(unittest.TestCase):
                 code = step_folders.run("b", self.work, [self.run_sh, script])
         finally:
             signal.setitimer(signal.ITIMER_REAL, remaining)
+        if code == 75:
+            raise NoSlot("the cold Godot import or run got none, nothing is proved; run it again")
         self.assertEqual(code, 0, self.log("b"))
         self.assertTrue(os.path.isfile(os.path.join(self.project, ".godot", "global_script_class_cache.cfg")))
         with open(os.path.join(self.work, "b", "out", "two.txt")) as handle:

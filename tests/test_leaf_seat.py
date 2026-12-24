@@ -83,6 +83,25 @@ class Seat(unittest.TestCase):
         self.assertEqual(st.seat({"a": "land"}, "b"), "a")
 
 
+class SeatInARingsGate(unittest.TestCase):
+    """A gate between two rooms of one frame is one way of the ring (city_ring `apart` by the way's own key): its leaf's seat is the ring's course."""
+
+    def ring(self, key, gate=True):
+        crow = {"course": True, "gate": gate, "kind": "palisade", "ring_wall": ("palisade-a", 8.0, 5.0, 0.9), "ring_kit": "", "cut": {}, "hung": None}
+        ring = {"apart": {key: "ring:town/a#course.0"}, "plan": {key: crow}, "gate_ways": {}}
+        return dict(passes(held={KEY: "open"}), geos={"ring:town/a#course.0": None}, ring=ring)
+
+    def test_a_gate_the_ring_keeps_by_its_way_stands_in_the_rings_course_on_both_faces(self):
+        for key in (KEY, "a:east|"):
+            with self.subTest(key=key):
+                answers, unseated, unlaid = walls(self.ring(key))
+                self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:palisade", "b": "course:palisade"})
+                self.assertEqual((unseated, unlaid), ([], []))
+
+    def test_a_ring_with_no_gate_there_seats_nothing(self):
+        self.assertEqual(walls(self.ring(KEY, gate=False))[1], [(KEY, "a")])
+
+
 class SeatOfAHalfHiddenDoor(unittest.TestCase):
     """FIX.1508: a leaf hangs once between two rooms of one frame, so a cover on that face left the room that sees the door an empty hole."""
 

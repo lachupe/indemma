@@ -15,6 +15,7 @@ static func terrain_sky(terrain: String) -> String:
 	if terrain == "INDOORS":
 		return ROOFED
 	return OPEN
+const HOUSE_TYPES: String = "res://data/house_kit/house_types.json"
 const WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 const POCKET_ROOMS: int = 6
 const WATER_ROOMS: int = 80
@@ -83,6 +84,18 @@ func every_way(_room: Variant) -> Array:
 func sunlit(room: Variant) -> bool:
 	return reads_sun and sundeath(room) == "SUNDEATH"
 
+static func open_rooms() -> Dictionary:
+	var doc: Variant = JsonFile.fixed(HOUSE_TYPES)
+	return TypedRead.dict(TypedRead.dict_of(doc), "open") if doc is Dictionary else {}
+
+static func open_keys() -> String:
+	var keys: Array = open_rooms().keys()
+	keys.sort()
+	return ",".join(PackedStringArray(keys))
+
+func open_by_hand(_room: Variant) -> bool:
+	return false
+
 func sky_said(room: Variant) -> String:
 	return own_stated(room, "sky") if sunlit(room) else stated_sky(room)
 
@@ -90,6 +103,8 @@ func environment_said(room: Variant) -> String:
 	return own_stated(room, "environment") if sunlit(room) else environment(room)
 
 func look_sky(room: Variant) -> String:
+	if open_by_hand(room):
+		return OPEN
 	var look: String = own_stated(room, "look_sky")
 	if look in SKIES:
 		if sunlit(room):
@@ -99,6 +114,8 @@ func look_sky(room: Variant) -> String:
 	return sky(room)
 
 func sky(room: Variant) -> String:
+	if open_by_hand(room):
+		return OPEN
 	var stated: String = sky_said(room)
 	if stated in SKIES:
 		return stated
@@ -145,6 +162,8 @@ func built_indoor(room: Variant) -> bool:
 	return inside_of(room, false)
 
 func inside_of(room: Variant, with_rock: bool) -> bool:
+	if open_by_hand(room):
+		return false
 	var ground: String = terrain(room)
 	var inside: bool = Vocab.has_terrain("indoor", ground) or (ground == "CITY" and sundeath(room) == "NO_SUNDEATH")
 	if ground == "INDOORS" and deathtrap(room):
@@ -379,6 +398,11 @@ class OnLayout extends SkyRule:
 			_sun[id] = catalogue.field(id, "sundeath", "")
 		return _sun[id]
 
+	func open_by_hand(room: Variant) -> bool:
+		if catalogue == null or not catalogue.room_table.has(str(room)):
+			return false
+		return open_rooms().has(catalogue.stable_key(str(room)))
+
 	func beside_moved() -> bool:
 		var on: MapLayout = layout if layout != null else catalogue.layout if catalogue != null else null
 		var now := PackedInt64Array([on.get_instance_id(), on.version, on.places.version, on.surface_version, on.elevation_version]) \
@@ -389,7 +413,7 @@ class OnLayout extends SkyRule:
 		return true
 
 	func deathtrap(room: Variant) -> bool:
-		return "DEATHTRAP" in (catalogue.rooms[str(room)]["fields"] as Dictionary).get("loadflag", [])
+		return "DEATHTRAP" in catalogue.room_table.values(str(room), "loadflag")
 
 	func words(room: Variant) -> String:
 		var id: String = str(room)
@@ -401,13 +425,13 @@ class OnLayout extends SkyRule:
 	func ways(room: Variant) -> Array:
 		var found: Array = []
 		for direction: String in WAYS:
-			found.append_array(ExitRule.of_room(catalogue.rooms, str(room), direction))
+			found.append_array(catalogue.room_table.leads(str(room), direction))
 		return found
 
 	func every_way(room: Variant) -> Array:
 		var id: String = str(room)
-		var exits: Dictionary = catalogue.exits_of(id) if known_exits else catalogue.rooms[id]["exits"]
+		var exits: Dictionary = catalogue.exits_of(id) if known_exits else catalogue.room_table.exits(id)
 		var found: Array = []
 		for direction: String in exits:
-			found.append_array(ExitRule.of_room(catalogue.rooms, id, direction))
+			found.append_array(catalogue.room_table.leads(id, direction))
 		return found

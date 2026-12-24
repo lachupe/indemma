@@ -72,7 +72,7 @@ func _initialize() -> void:
 	var occupants := RoomOccupants.new()
 	occupants.database = database
 	occupants.appearance_hooks.append(notable_look)
-	print("zone_models: %d rooms; resolving the mobs of each zone ..." % catalogue.rooms.size())
+	print("zone_models: %d rooms; resolving the mobs of each zone ..." % catalogue.room_table.size())
 	var resolve: Callable = func(name: String, line: String, room_key: String) -> String:
 		_room_key = room_key
 		return str(RoomOccupantsBodies.appearance_for(occupants, {"name": name, "desc": line, "type": "npc"}).get("model", ""))
@@ -102,11 +102,7 @@ func notable_look(mob: Dictionary, _identity: String) -> Dictionary:
 	var key: String = str(_notables.call("match_key", mob, _room_key))
 	return _notables.call("look_of", key) if not key.is_empty() else {}
 
-## The seed from a map and the mobs of mobs.json: {about, schema, generated, zones}. `resolve` is
-## func(name, line, room_key) -> the model's path; `notable` func(name, room_key) -> whether the notables' table
-## knows the name (for MOB infomarks the database does not), or left out.
 static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, notable: Callable = Callable()) -> Dictionary:
-	# Each room line to the mob it is of, each name to its mob, and each mob's name for Room.Chars.
 	var by_line: Dictionary[String, String] = {}
 	var by_name: Dictionary[String, String] = {}
 	var names: Dictionary[String, String] = {}
@@ -133,9 +129,8 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 			var reduced: String = MobDatabase.line_key(str(line))
 			if not reduced.is_empty() and not by_line.has(reduced):
 				by_line[reduced] = filed
-	# zone -> model -> {"rooms": {room: true}, "mobs": {name: rooms}}
 	var zones: Dictionary = {}
-	var counts: Dictionary = {"rooms": catalogue.rooms.size(), "rooms_with_area": 0, "lines_read": 0, "lines_matched": 0,
+	var counts: Dictionary = {"rooms": catalogue.room_table.size(), "rooms_with_area": 0, "lines_read": 0, "lines_matched": 0,
 		"lines_without_area": 0, "marks_used": 0, "seen_rooms_used": 0, "mobs": mobs.size(), "mobs_placed": 0}
 	var placed: Dictionary[String, bool] = {}
 	var models: Dictionary[String, String] = {}
@@ -143,9 +138,8 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 		var area: String = catalogue.field(id, "area").strip_edges()
 		if area.is_empty() or name.is_empty():
 			return false
-		var server: String = str(catalogue.rooms[id].get("server_id", ""))
+		var server: String = catalogue.room_table.server_of(id)
 		var room_key: String = "mume:" + server if not server.is_empty() else id
-		# A notable may be one only in its rooms, so the room is part of what a name resolves to.
 		var cache: String = "%s|%s|%s" % [name, line, room_key if notable.is_valid() and notable.call(name, room_key) else ""]
 		if not models.has(cache):
 			models[cache] = str(resolve.call(name, line, room_key))
@@ -160,12 +154,11 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 			record["mobs"][name] = int((record["mobs"] as Dictionary).get(name, 0)) + 1
 		placed[filed] = true
 		return true
-	for id: String in catalogue.rooms:
-		var fields: Dictionary = catalogue.rooms[id].get("fields", {})
+	for id: String in catalogue.room_table.ids():
 		var has_area: bool = not catalogue.field(id, "area").strip_edges().is_empty()
 		if has_area:
 			counts["rooms_with_area"] += 1
-		for text: Variant in fields.get("contents", []):
+		for text: Variant in catalogue.room_table.values(id, "contents"):
 			for line: String in str(text).split("\n", false):
 				counts["lines_read"] += 1
 				var filed: String = str(by_line.get(MobDatabase.line_key(line), ""))
@@ -178,7 +171,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 					add.call(id, filed, names.get(filed, ""), line.strip_edges())
 		for mark: String in catalogue.marks_of(id):
 			var filed: String = str(by_name.get(MobDatabase.key_of(mark), ""))
-			var server: String = str(catalogue.rooms[id].get("server_id", ""))
+			var server: String = catalogue.room_table.server_of(id)
 			if filed.is_empty() and not (notable.is_valid() and notable.call(mark, "mume:" + server if not server.is_empty() else id)):
 				continue
 			if add.call(id, filed if not filed.is_empty() else MobDatabase.key_of(mark),
@@ -192,8 +185,8 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 			for room: Variant in (entry as Dictionary).get("rooms", []):
 				var id: String = str(room)
 				if id.begins_with("mume:"):
-					id = str(catalogue.server_ids.get(id.trim_prefix("mume:"), ""))
-				if catalogue.rooms.has(id) and add.call(id, str(key), names.get(str(key), ""), ""):
+					id = catalogue.room_table.by_server(id.trim_prefix("mume:"))
+				if catalogue.room_table.has(id) and add.call(id, str(key), names.get(str(key), ""), ""):
 					counts["seen_rooms_used"] += 1
 	counts["mobs_placed"] = placed.size()
 	var out: Dictionary = {}

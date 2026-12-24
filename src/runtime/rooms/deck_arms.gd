@@ -43,7 +43,7 @@ static func level_road(catalogue: MapCatalogue, id: String) -> bool:
 	return model.is_empty() or MODEL_LOOKS.has(model)
 
 static func dry(catalogue: MapCatalogue, id: String, other: String) -> bool:
-	return other != id and not catalogue.field(other, "terrain", "") in Vocab.terrain(WET) and not BakedRooms.deathtrap(catalogue, other)
+	return other != id and not BakedRooms.water_terrain(catalogue, other) in Vocab.terrain(WET) and not BakedRooms.deathtrap(catalogue, other)
 
 static func rows(room: MapRoomView, yaw: float) -> Array[Vector3]:
 	var result: Array[Vector3] = []

@@ -182,7 +182,7 @@ static func table_roads(table: GroundTable, hidden: bool = false, visited: Dicti
 
 static func data_roads(catalogue: MapCatalogue) -> Callable:
 	return func(id: String) -> Color:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			return Color(0, 0, 0, 0)
 		var ground: Array = catalogue.layout.room_rows.tile_ground(id)
 		return Color(0, 0, 0, 0) if TypedRead.flag_of(ground[3]) else ground[2]

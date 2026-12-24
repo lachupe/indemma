@@ -16,7 +16,7 @@ var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
 
 func plan(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	_rooms = PackedStringArray(catalogue.rooms.keys())
+	_rooms = PackedStringArray(catalogue.room_table.ids())
 	_rooms.reverse()
 	_catalogue = weakref(catalogue)
 	_overlay = overlay

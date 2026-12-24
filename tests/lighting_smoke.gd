@@ -494,7 +494,7 @@ func world_sky_checks(world: MapCatalogue, overlay: MapOverlay) -> void:
 	var contradicted: PackedStringArray = []
 	var enclosed: PackedStringArray = []
 	var pocketed: PackedStringArray = []
-	for id: String in world.rooms:
+	for id: String in world.room_table.ids():
 		var sky: String = BakedRooms.sky(world, id)
 		var look: String = BakedRooms.look_sky(world, id)
 		counts[sky] = counts.get(sky, 0) + 1
@@ -511,7 +511,7 @@ func world_sky_checks(world: MapCatalogue, overlay: MapOverlay) -> void:
 			enclosed.append(id)
 		if sky == BakedRooms.OPEN and rule.sealed_by_rock(id):
 			pocketed.append(id)
-	print("Skies over %d rooms: %s" % [world.rooms.size(), counts])
+	print("Skies over %d rooms: %s" % [world.room_table.size(), counts])
 	check(invalid.is_empty(), "Every room has a valid baked sky and look sky: %s" % [invalid])
 	check(contradicted.is_empty(), "The baked sky follows room and region overrides: %s" % [contradicted])
 	check(enclosed.is_empty(), "City or indoor rooms enclosed by rock are under rock: %s" % [enclosed])
@@ -564,7 +564,7 @@ func shadow_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapO
 func world_floor_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void:
 	var hills: Array[String] = []
 	var flat: Array[String] = []
-	for id: String in world.rooms:
+	for id: String in world.room_table.ids():
 		if world.layout.ground.surfaced(id) or BakedRooms.flag(world, id, "bridge"):
 			continue
 		var terrain: String = world.field(id, "terrain", "")
@@ -647,6 +647,15 @@ func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	check(MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, door)
 		and not MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, closed),
 		"house: one roofed room has a door to the open and the other has none")
+	for room: String in [door, closed]:
+		lighting.enter(catalogue, overlay, room, true)
+		lighting.in_instance = false
+		lighting.snap(lighting.sky)
+		var open_sky: Dictionary = lighting.outdoor()
+		var shows_sky: bool = true
+		for key: String in ["background", "zenith", "horizon"]:
+			shows_sky = shows_sky and (lighting.current[key] as Color).is_equal_approx(open_sky[key])
+		check(shows_sky == (room == door), "house: standing in the world, room %s shows the open sky only if a door leads out to it" % room)
 	var direct: Dictionary = {door: house_look(lighting, catalogue, overlay, door), closed: house_look(lighting, catalogue, overlay, closed)}
 	check(differs_in_look(direct[door], direct[closed]), "house: the two rooms are lit differently when entered directly")
 	for way: Array in [[door, closed], [closed, door]]:

@@ -158,7 +158,7 @@ func armed_sides(given: Dictionary) -> Array:
 	if given.has("catalogued"):
 		var key: String = catalogued_key(given["catalogued"])
 		check(not key.is_empty(), "the bridge catalogue has a room with %s" % [given["catalogued"]])
-		map.rooms["1"]["server_id"] = RoomKey.server_id_of(key)
+		map.room_table.set_server("1", RoomKey.server_id_of(key))
 	if given.has("arch"):
 		var surface: WorldSurfaceScript = WorldSurfaceScript.new()
 		surface.room_fixed = {"1": {"arch": given["arch"]}}

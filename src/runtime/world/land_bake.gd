@@ -150,7 +150,7 @@ static func way_out(catalogue: MapCatalogue, id: String, most: int = 4000) -> St
 			return at
 		for direction: String in catalogue.exits_of(at):
 			for target: String in catalogue.known_targets(at, direction):
-				if not seen.has(target) and catalogue.rooms.has(target):
+				if not seen.has(target) and catalogue.room_table.has(target):
 					seen[target] = true
 					queue.append(target)
 	return ""

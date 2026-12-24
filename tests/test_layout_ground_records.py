@@ -36,7 +36,7 @@ def world_of(layout):
     def field(rid, key, fallback=""):
         return str(layout.rooms[rid]["fields"].get(key, [fallback])[0])
 
-    return SimpleNamespace(catalogue=SimpleNamespace(field=field))
+    return SimpleNamespace(catalogue=SimpleNamespace(field=field), floors=SimpleNamespace(water_terrain=lambda rid: field(rid, "terrain")))
 
 
 class RecordOrder(unittest.TestCase):

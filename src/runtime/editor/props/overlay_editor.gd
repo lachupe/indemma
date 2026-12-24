@@ -398,7 +398,7 @@ func process_frame_work(_delta: float) -> void:
 		var at: Vector3 = drag["at"] if dragging else WayShape.point(view.anchors[item])
 		var facing: float = float(drag["facing"]) if dragging else facing_of(room, item)
 		marker.show_place(view.to_global(at), Compass.yaw_of(facing))
-	elif ctx.catalogue().rooms.has(room) and ctx.layout().frame_of(room) == ctx.window().active_frame \
+	elif ctx.catalogue().room_table.has(room) and ctx.layout().frame_of(room) == ctx.window().active_frame \
 			and ctx.layout().cell_of(room).z == ctx.window().horizon.level:
 		marker.show_room(ctx.window().center(room))
 	else:
@@ -439,7 +439,7 @@ func edit_room(room: String, label: String, edit: Callable, select_item: String 
 	for field: String in ["props", "hand", "remove", "place", "fingerprints", "add"]:
 		if after.has(field) and (after[field] as Variant).is_empty() and not ctx.overlay().base["rooms"].get(room, {}).has(field):
 			after.erase(field)
-	var server: String = str(ctx.catalogue().rooms[room]["server_id"])
+	var server: String = ctx.catalogue().room_table.server_of(room)
 	if not server.is_empty() and not after.is_empty():
 		after["server_id"] = server
 	commit(room, before, after, label, select_item)
@@ -600,7 +600,7 @@ func remove_item(room: String, item: String) -> void:
 
 func add_prop(prop: String) -> void:
 	var room: String = target_room()
-	if room.is_empty() or not ctx.catalogue().rooms.has(room) or not OverlaySchema.valid_prop(prop):
+	if room.is_empty() or not ctx.catalogue().room_table.has(room) or not OverlaySchema.valid_prop(prop):
 		return
 	var written: Dictionary = {"prop": prop}
 	if str(add_target.get("room", "")) == room:
