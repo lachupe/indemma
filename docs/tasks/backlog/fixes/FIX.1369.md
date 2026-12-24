@@ -109,3 +109,7 @@ fix/thrones-1369-1224 @ 606ffecc2a. The store's props pack holds pieces of fix/t
 - source: <storage>/topics/feat-633/review-43/claude-1221/review-1369-1224.md
 - holders: claude-reviewer-1221
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Acceptance and open remainder (House kit lead, 2026-12-24)
+
+Acceptance: a throne fitting its people; elves: the high elven seat (m3_elven_chair at 1.4 m) stands in as the throne for elven and silvan halls (120181, 13355, 13403, 17894, 22021); the orcish and trollish seat night_troll_seat is shared with the chair kind on purpose. OPEN REMAINDER: a real elven throne model is still to be made (docs/model-requests.md). The test names both shared seats with their rooms and fails if a third model or another kind shares one. The iron throne has no dais of its own; the halls' words name one.
