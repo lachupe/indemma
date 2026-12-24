@@ -240,9 +240,15 @@ def placed_kits(spaces):
     return next((places[space] for space in spaces if space in places), {})
 
 
+def street_kits(spaces):
+    streets = part("streets")
+    return next((streets[space] for space in spaces if space in streets), {})
+
+
 def people_kit(kit):
     outer = outer_kit(kit) or kit
-    return next((str(people) for stands in part("places").values() for people, placed in stands.items() if placed == outer), outer)
+    stands_of = [*part("places").values(), *part("streets").values()]
+    return next((str(people) for stands in stands_of for people, placed in stands.items() if placed == outer), outer)
 
 
 def placed_rail(placed, kit):

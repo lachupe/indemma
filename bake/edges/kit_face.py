@@ -195,7 +195,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
         if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid)) or (walled_arch and (built or p.is_indoor(step, rid)))) or not wall_packs.available(family):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
-    wears = room_wear.of(step, rid, patch, family)
+    wears = room_wear.of(step, rid, patch, family, street_house=built and kind == "stone")
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return model_face(step, rid) if taken_off(step, rid) else {}
     tint = tint_of(step.resolve(wears["from"]).get("materials"), look.read_culture(step.catalogue, step.overlay, step.people, step.sky, wears["from"]))

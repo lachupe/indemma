@@ -10,6 +10,9 @@
 		"space:the-grey-havens": {"elven_house": "havens_house"},
 		"space:the-white-ship-2": {}
 	},
+	"streets": {
+		"space:tharbad": {"numenorean": "tharbad_house"}
+	},
 	"varied_share": 0.35,
 	"whole_files": "../props/meshy-desolation-models/",
 	"leaves": {
@@ -23,7 +26,8 @@
 		"dunland": {"path": "res://assets/props/meshy-next/Dunland_Palisade_Gate.glb", "width": 5.9, "depth": 1.36, "height": 3.2, "name": "PalisadeGateDunland", "opening": 2.8},
 		"bronze": {"path": "res://assets/props/meshy-p1/Dunland_Bronze_Gate.glb", "width": 5.9, "depth": 1.24, "height": 3.2, "name": "PalisadeGateBronze", "opening": 3.8}}},
 	"windows": {"elven_house/wall": 0.4, "elven_house_ruined/wall-window-empty": 0.65,
-		"../house_parts/rivendell/bay-window": 1.02, "../house_parts/rivendell/panel-window": 1.02, "../house_parts/grey_havens/bay-window": 1.02},
+		"../house_parts/rivendell/bay-window": 1.02, "../house_parts/rivendell/panel-window": 1.02, "../house_parts/grey_havens/bay-window": 1.02,
+		"../house_parts/tharbad/street-wall-window": 1.0},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
 	"wide_open_ways": false,
@@ -58,6 +62,16 @@
 			"own_colour": true,
 			"leaf": "stone",
 			"files": {"wall": "../props/meshy-p1/Wall_Ashlar_Straight", "wall_half": "../props/meshy-p1/Wall_Ashlar_Straight", "wall_detail": "../props/meshy-p1/Wall_Ashlar_Straight", "gate": "../props/meshy-p1/Gate_Arch", "corner": "../props/meshy-p1/Wall_Ashlar_Corner"}
+		},
+		"tharbad_house": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/tharbad/street-wall", "wall_half": "../house_parts/tharbad/street-wall-half", "wall_detail": "../house_parts/tharbad/street-wall-window", "corner": "../house_parts/tharbad/street-corner", "gate": "numenorean/gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
 		},
 		"grey-castle": {
 			"dir": "numenorean",

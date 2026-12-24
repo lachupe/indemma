@@ -250,6 +250,46 @@ class APlaceWearsItsOwnKit(unittest.TestCase):
         self.assertEqual(self.kits({"1": {"wall_kit": "elven", "hewn": True}})["1"][0], "elven_house")
 
 
+class AStreetsHouseWallWearsTheTownsKit(unittest.TestCase):
+    TABLE = dict(PLACES, streets={"space:town": {"elven": "white"}})
+
+    def worn(self, patches, space="space:town", round_it=(), street_house=True, **more):
+        w = World(patches, spaces={space: tuple(patches)}, **more)
+        w.layout.around = {space: round_it}
+        w.people = People("elven")
+        with mock.patch.object(wall_kits, "table", return_value=self.TABLE):
+            return {rid: wear.of(w, rid, w.resolve(rid), "worked", street_house=street_house)["kit"] for rid in patches}
+
+    def open_room(self, **more):
+        return dict(terrains={"1": "CITY"}, skies={"1": "open"}, **more)
+
+    def test_an_open_room_takes_the_kit_of_its_town_only_where_a_house_stands_behind(self):
+        patches = {"1": {"wall_kit": "elven"}}
+        self.assertEqual(self.worn(patches, **self.open_room())["1"], "white")
+        self.assertEqual(self.worn(patches, street_house=False, **self.open_room())["1"], "elven")
+
+    def test_a_town_without_a_row_and_a_space_inside_one_with_a_row(self):
+        patches = {"1": {"wall_kit": "elven"}}
+        self.assertEqual(self.worn(patches, "space:elsewhere", **self.open_room())["1"], "elven")
+        self.assertEqual(self.worn(patches, "space:home", ("space:town",), **self.open_room())["1"], "white")
+
+    def test_another_peoples_kit_a_hand_and_hewn_rock_stay(self):
+        self.assertEqual(self.worn({"1": {"wall_kit": "mannish"}}, **self.open_room())["1"], "mannish")
+        self.assertEqual(self.worn({"1": {"wall_kit": "elven"}}, hand={"1": {"wall_kit": "elven"}}, **self.open_room())["1"], "elven")
+        self.assertEqual(self.worn({"1": {"wall_kit": "elven", "hewn": True}}, **self.open_room())["1"], "elven")
+
+    def test_the_shipped_rows_name_one_town_and_a_kit_whose_pieces_exist(self):
+        table = wall_kits.table()
+        self.assertEqual(sorted(table["streets"]), ["space:tharbad"])
+        for people, instead in table["streets"]["space:tharbad"].items():
+            self.assertIn(people, table["kits"])
+            files = table["kits"][instead]["files"]
+            for piece in ("wall", "wall_half", "wall_detail", "corner"):
+                path = wall_kits.kit_path(files[piece]).replace("res://", "")
+                self.assertTrue(os.path.exists(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), path)), path)
+            self.assertEqual(wall_kits.people_kit(instead), people)
+
+
 class EachRoomKeepsItsRoof(unittest.TestCase):
     def test_the_chosen_kit_stands_under_each_rooms_own_roof(self):
         w = World({"1": {"wall_kit": "elven"}, "2": {"wall_kit": "elven"}, "3": {}}, houses=[("1", "2", "3")],

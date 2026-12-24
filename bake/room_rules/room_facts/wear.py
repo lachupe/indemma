@@ -9,7 +9,8 @@ its own (the plain default kit) states nothing and takes the group's. Each room 
 room's roof as wall_kits.under_roof() gives it.
 
 Last, the place: wall_kits.json `places` says which kit stands in for a roofed people's kit in a space and the spaces inside it, the
-nearest space with a row deciding (an empty row keeps the people's kit). A hand's kit, hewn and natural rooms and a room whose own words
+nearest space with a row deciding (an empty row keeps the people's kit). A street's house wall, the side of an open room that a house stands
+behind (kit_face.room_face), takes the people's kit from `streets` in the same way: a town without a row there keeps it. A hand's kit, hewn and natural rooms and a room whose own words
 name another material keep what they have; only its own words count, never a neighbour's or a derived reading.
 Wood in a room's own words is the lining of a place's kit that has an inside partner, unless they say the room or its walls are built of
 it (says_built_of_wood()) and its own terrain is INDOORS, a home and not a room of a larger building: a group whose wear is wood and of whose rooms more than half say so stands in wood outside too."""
@@ -145,19 +146,28 @@ def place_kits(w, rid):
     return wall_kits.placed_kits(w.layout.spaces_round(rid))
 
 
-def of(w, rid, patch, family):
+def street_kits(w, rid):
+    return wall_kits.street_kits(w.layout.spaces_round(rid))
+
+
+def of(w, rid, patch, family, street_house=False):
     wears = in_group(w, rid, patch, family)
-    kit = placed(w, rid, patch, family, wears["kit"], wears["culture"]) if wears["roofed"] else ""
+    if wears["roofed"]:
+        kit = placed(w, rid, patch, family, wears["kit"], wears["culture"])
+    elif street_house:
+        kit = placed(w, rid, patch, family, wears["kit"], wears["culture"], street_kits(w, rid))
+    else:
+        kit = ""
     if not kit or stands_in_wood(w, rid, patch, family):
         return wears
     return dict(wears, kit=kit, look="", walls="")
 
 
-def placed(w, rid, patch, family, kit, culture):
+def placed(w, rid, patch, family, kit, culture, kits=None):
     if family != "worked" or patch.get("hewn", False) or look.hand_kit(w.overlay.data["rooms"].get(rid)):
         return ""
     people = kit or look.under_roof(look.CULTURE_KITS.get(culture, ""))
-    instead = place_kits(w, rid).get(people, "")
+    instead = (place_kits(w, rid) if kits is None else kits).get(people, "")
     return "" if keeps_own_wall(patch, instead) else instead
 
 

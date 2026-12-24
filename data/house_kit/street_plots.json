@@ -1,5 +1,6 @@
 {
   "mume:12905908": {"frame": "space:tharbad", "side": "north", "design": "market_house", "request": "MAPEDIT.1508"},
   "mume:3061762": {"frame": "space:tharbad", "side": "north", "design": "alley_house", "request": "MAPEDIT.1509"},
-  "mume:7826068": {"frame": "space:tharbad", "side": "north", "design": "painted_house", "request": "MAPEDIT.1510"}
+  "mume:7826068": {"frame": "space:tharbad", "side": "north", "design": "painted_house", "request": "MAPEDIT.1510"},
+  "mume:16542074": {"frame": "space:tharbad", "side": "north", "design": "market_house", "request": "Tharbad streets 1224: The Black Blood Alley, 'large, dark buildings loom above you'"}
 }

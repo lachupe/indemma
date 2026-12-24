@@ -148,7 +148,7 @@ class CityCrownsTest(unittest.TestCase):
         with open(os.path.join(ROOT, "data", "house_kit", "street_plots.json"), encoding="utf-8") as handle:
             plots = json.load(handle)
         designs = city_crowns.ring_houses()
-        for key in ("mume:12905908", "mume:3061762", "mume:7826068"):
+        for key in ("mume:12905908", "mume:3061762", "mume:7826068", "mume:16542074"):
             self.assertEqual(plots[key]["side"], "north")
             house = designs[plots[key]["design"]]
             self.assertFalse(house["rooms"])
