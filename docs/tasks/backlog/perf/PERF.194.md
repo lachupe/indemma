@@ -1,13 +1,16 @@
 ---
 id: "PERF.194"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 topic_plan: "docs/plan/shader-track.md"
+landed: "394de09af9be 2026-12-24"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 name the builder with ticket_review.py attribute PERF.194 --session=ID"
 ---
 
 # PERF.194 — Water works out six noises with slopes for its waves: one prepared tiling picture instead
