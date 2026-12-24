@@ -72,8 +72,6 @@ var initial_reference: String = ""
 var search := LineEdit.new()
 var results := OptionButton.new()
 var map_picker := FileDialog.new()
-var overlay_picker := FileDialog.new()
-var save_picker := FileDialog.new()
 var hud := Hud.new()
 var link := MumeLink.new()
 var lifecycle := SessionLifecycle.new()
@@ -125,7 +123,6 @@ var room_context := PopupMenu.new()
 var thing_card := ThingCard.new()
 var ground_loot := GroundLoot.new()
 var examine_popup := ExaminePopup.new()
-var editor := OverlayEditor.new()
 var props_report := AcceptDialog.new()
 
 var features: Array[Node] = []
@@ -303,8 +300,6 @@ func _ready() -> void:
 	ui.results = results
 	ui.search = search
 	ui.map_picker = map_picker
-	ui.overlay_picker = overlay_picker
-	ui.save_picker = save_picker
 	ui.lighting = lighting
 	ui.ground_cover = ground_cover
 	ui.host_remember_settings = remember_settings
@@ -339,7 +334,6 @@ func _ready() -> void:
 	contexts.ui.sound = SoundEngine.new(SoundSettings.new(GraphicsSettings.CFG, persist_settings))
 	contexts.ui.host_flash = flash
 	contexts.ui.host_update_room_details = update_room_details
-	_fill_editor_context(contexts.editor)
 	ExplorerRoot.wire_controllers(self)
 	window.budget.play_source = play_snapshot
 	window.budget.history.source = render_snapshot
@@ -413,9 +407,6 @@ func _ready() -> void:
 	session_controller.setup_link()
 	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, startup_watch.note_session)
 	FrameBudget.end(&"boot.link")
-	editor.bind_contexts(contexts)
-	editor.recovery_path = OverlayEditor.RECOVERY if persist_settings else ""
-	add_child(editor)
 	FrameBudget.begin(&"boot.features")
 	ExplorerRoot.add_features(self)
 	FrameBudget.end(&"boot.features")
@@ -452,47 +443,6 @@ func _ready() -> void:
 	lighting.settings_changed.connect(remember_settings)
 	combat.fx.settings_changed.connect(remember_settings)
 	hud.frame.show_vitals(vitals)
-
-func _fill_editor_context(ed: Contexts.EditorContext) -> void:
-	ed.host_catalogue = func() -> MapCatalogue: return catalogue
-	ed.host_overlay = func() -> MapOverlay: return overlay
-	ed.host_window = func() -> MapWindow: return window
-	ed.host_current = func() -> String: return body_view.current
-	ed.host_body_room = func() -> String: return body_view.body_room
-	ed.host_loading = func() -> bool: return loading
-	ed.host_overlay_path = func() -> String: return overlay_path
-	ed.host_map_path = func() -> String: return map_path
-	ed.host_camera = func() -> Camera3D: return rig.camera if rig != null else null
-	ed.host_room_at_screen = func(point: Vector2) -> String: return room_menu.room_at_screen(point)
-	ed.host_mouse_position = func() -> Vector2: return get_viewport().get_mouse_position()
-	ed.host_developer = func() -> bool: return hud == null or hud.menu == null or hud.menu.registry.developer
-	ed.host_write_notice = func(text: String, colour: String = "") -> void:
-		if console != null:
-			if colour.is_empty():
-				console.write_notice(text)
-			else:
-				console.write_notice(text, colour)
-	ed.host_echo = func(text: String) -> void:
-		if console != null:
-			console.echo(text)
-	ed.host_notice = func() -> String: return contexts.ui.notice()
-	ed.host_set_notice = func(text: String) -> void:
-		contexts.ui.tell(text)
-	ed.host_disk_changed = func() -> Dictionary: return document.disk_changed if document != null else {}
-	ed.host_save_overlay = func(path: String) -> bool: return document.save_overlay(path)
-	ed.host_room_changed = func(id: String) -> void: document.room_changed(id)
-	ed.host_reload_from_disk = func() -> void: document.reload_overlay_from_disk()
-	ed.host_keep_unsaved = func() -> void: document.keep_unsaved_overlay()
-	ed.host_popup_save_picker = func() -> void: save_picker.popup_centered_ratio(0.7)
-	ed.host_can_navigate = func() -> bool: return navigator != null
-	ed.host_request_room = func(id: String, relocate: bool) -> bool: return navigator.request_room(id, relocate)
-	ed.host_focus_room = func() -> void: camera_controller.reset_view()
-	ed.host_show_minimap = func() -> void:
-		var candidates: Array[Dictionary] = StartupWatch.place_candidates(catalogue, LandmarkRegistry.read())
-		take_places(candidates)
-		hud.minimap.show_map(catalogue, overlay, candidates)
-	ed.host_has_session = func() -> bool: return session_controller != null
-	ed.host_run_line = func(text: String, echo_it: bool) -> void: session_controller.run_line(text, echo_it)
 
 func add_feature(node: Node) -> void:
 	if node.has_method("bind_contexts"):
@@ -597,8 +547,6 @@ func set_theory_mobs(on: bool) -> void:
 
 func theory_mobs() -> bool:
 	return window.mobs != null
-
-var document: OverlayDocument = OverlayDocument.new(contexts)
 
 func flash(text: String) -> void:
 	contexts.ui.tell(text)
@@ -874,7 +822,6 @@ func _process(delta: float) -> void:
 
 func process_frame_work(delta: float) -> void:
 	sweep_rock(delta)
-	document.watch_overlay(delta)
 	if loading and worker != null and not worker.is_alive() and startup.may_open_view():
 		var result: Dictionary = worker.wait_to_finish()
 		worker = null
@@ -998,7 +945,6 @@ func setup_ui() -> void:
 	hud.bind_console(func() -> bool: return link.is_open())
 	hud.add_overlay(loading_panel)
 	loading_panel.bind(startup)
-	hud.add_left_panel(editor.panel)
 	hud.windows_resized.connect(remember_settings)
 	hud.view_kept.connect(remember_settings)
 	hud.dock_resized.connect(func(_share: float) -> void: remember_settings())
@@ -1049,22 +995,12 @@ func setup_ui() -> void:
 			DisplayServer.clipboard_set(props_report.dialog_text)
 			flash("The props report is copied."))
 	add_child(props_report)
-	for picker: FileDialog in [map_picker, overlay_picker, save_picker]:
-		picker.access = FileDialog.ACCESS_FILESYSTEM
-		picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-		add_child(picker)
+	map_picker.access = FileDialog.ACCESS_FILESYSTEM
+	add_child(map_picker)
 	var popup: PopupMenu = results.get_popup()
 	popup.window_input.connect(input_controller.popup_input.bind(popup))
 	map_picker.file_mode = FileDialog.FILE_MODE_OPEN_DIR
-	overlay_picker.filters = PackedStringArray(["*.json ; Visual overlay"])
-	save_picker.filters = overlay_picker.filters
-	save_picker.file_mode = FileDialog.FILE_MODE_SAVE_FILE
-	save_picker.current_file = "mume-overlay.json"
-	map_picker.dir_selected.connect(func(path: String) -> void:
-		editor.confirm_discard(func() -> void: startup_watch.begin_load(path, overlay_path), "load another map"))
-	overlay_picker.file_selected.connect(func(path: String) -> void:
-		editor.confirm_discard(func() -> void: document.load_overlay(path), "load another overlay"))
-	save_picker.file_selected.connect(document.save_overlay)
+	map_picker.dir_selected.connect(func(path: String) -> void: startup_watch.begin_load(path, overlay_path))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not _quitting:
@@ -1072,30 +1008,27 @@ func _notification(what: int) -> void:
 		QuitClock.mark_freed(self, "the playground's nodes and data are freed")
 		QuitClock.mark_freed(window, "the window's nodes are freed (the cached frames' among them)")
 		QuitClock.mark_freed(get_tree().root, "the tree is freed")
-		var leave := func() -> void:
-			QuitClock.mark("quit asked (the close handlers have run)")
-			_quitting = true
-			if QuitExit.plan():
-				QuitClock.mark("the quit ends without the free (--verbose or INDEMMA_FREE_AT_EXIT=1 frees everything)")
-			if DisplayServer.get_name() != "headless":
-				get_window().mode = Window.MODE_MINIMIZED
-				DisplayServer.force_process_and_drop_events()
-				QuitClock.mark("the window is minimized (the rest goes on out of sight)")
-			KitLoad.close()
-			while KitLoad.reading():
-				await get_tree().process_frame
-			QuitClock.mark("the model reader stopped")
-			while QuitExit.planned() and startup_watch.warmup.keeps_compiled():
-				await get_tree().process_frame
-			QuitClock.mark("the shader warm-up's pipelines are kept")
-			get_tree().quit()
-		editor.confirm_discard(leave, "quit")
+		QuitClock.mark("quit asked (the close handlers have run)")
+		_quitting = true
+		if QuitExit.plan():
+			QuitClock.mark("the quit ends without the free (--verbose or INDEMMA_FREE_AT_EXIT=1 frees everything)")
+		if DisplayServer.get_name() != "headless":
+			get_window().mode = Window.MODE_MINIMIZED
+			DisplayServer.force_process_and_drop_events()
+			QuitClock.mark("the window is minimized (the rest goes on out of sight)")
+		KitLoad.close()
+		while KitLoad.reading():
+			await get_tree().process_frame
+		QuitClock.mark("the model reader stopped")
+		while QuitExit.planned() and startup_watch.warmup.keeps_compiled():
+			await get_tree().process_frame
+		QuitClock.mark("the shader warm-up's pipelines are kept")
+		get_tree().quit()
 	elif what == NOTIFICATION_PREDELETE:
 		QuitClock.mark("the playground is freed (its nodes go next)")
 		if commands != null: commands.release()
 		if discovery != null: discovery.release()
 		if camera_controller != null: camera_controller.release()
-		if document != null: document.release()
 		if startup_watch != null: startup_watch.release()
 		if profiles_controller != null: profiles_controller.release()
 		if navigator != null: navigator.release()

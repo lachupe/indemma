@@ -44,8 +44,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 
 `run.sh` passes the seed directory from `map.conf` (or `MUME_MAP`). `MapExplorer` uses the shipped
 `res://data/map` if the saved path is not a seed. An explicit `--map=` overrides the selection.
-The file the prop editor opens defaults to `data/world_overlay.json`
-(`OverlaySchema.GAME_OVERLAY`), read from `res://`; it is no layer of the baked world.
+`data/world_overlay.json` (`OverlaySchema.GAME_OVERLAY`) is the default overlay path the game names; it is no layer of the baked world and nothing reads it at load.
 
 `StartupWatch.begin_load()` builds `BakedMapLoad.Options` on the main thread and runs `BakedMapLoad.open_map()` on a
 `Thread`. The stages, in order, each reported to `StartupMonitor` with its id:
@@ -70,10 +69,7 @@ settling stages run over frames: `minimap`, `rooms`, `tiles`, `models`, `distant
 `renderer`. Each start and end is a line in `user://logs/startup.jsonl`, which keeps 200 runs and holds a final
 `settled` line.
 
-A changed layout reaches the game with the next bake. An overlay loaded in place or changed on disk is only noted
-(`OverlayDocument.load_overlay()`, `watch_overlay()`). The prop editor's own edits rebuild the rooms they touch
-(`MapWindow.rebuild_rooms()`), or every room (`reload_visuals()`).
-
+A changed layout reaches the game with the next bake. 
 ## The bake's outputs at runtime
 
 The world bake writes `data/world`. The bake itself is in `bake-pipeline.md`. Its large outputs are the **world pack**.

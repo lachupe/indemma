@@ -7456,7 +7456,6 @@
      ],
      "known": [
       "src/runtime/demo/creature_gallery.gd",
-      "src/runtime/editor/props/overlay_editor.gd",
       "src/runtime/hud/account_screen.gd",
       "src/runtime/hud/fight_keys.gd",
       "src/runtime/hud/inventory_window.gd",
@@ -10311,7 +10310,7 @@
   },
   {
    "id": "overlay.merged",
-   "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: its overlay editor saves the edits into its own layer (OverlayEdits.save) and the map shows that layer after the next bake",
+   "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: it fills its overlay from the baked one",
    "stage": "1-2 hand and found layer",
    "owner": "tools/found_gd/layout/overlay_merge.gd:merge_layer",
    "record": "data/world/overlay.var (bake/layout_py/overlay_bake.py write in the bake's layout step, beside layout.var; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
@@ -10349,7 +10348,7 @@
   },
   {
    "id": "layout.layers",
-   "sees": "which layer files a layout run of the bake reads and in what order: the shipped layers, and the props layer after the sides' readings. A move a person gives stands in one of them, the hand layer (data/overlays/layout_hand.json). data/world_overlay.json, which the game's prop editor opens, is no layer and no step of the bake names it",
+   "sees": "which layer files a layout run of the bake reads and in what order: the shipped layers, and the props layer after the sides' readings. A move a person gives stands in one of them, the hand layer (data/overlays/layout_hand.json). data/world_overlay.json is no layer and no step of the bake names it",
    "stage": "3 bake Python",
    "owner": "bake/layout_py/overlay_load.py:shipped",
    "record": "",
@@ -16787,7 +16786,6 @@
       "src/runtime/bodies/fire_view.gd",
       "src/runtime/bodies/social_billboard.gd",
       "src/runtime/data/creature_catalogue.gd",
-      "src/runtime/editor/selection_marker.gd",
       "src/runtime/features/container_view.gd",
       "src/runtime/ground/palette.gd",
       "src/runtime/render/weather_view.gd",
@@ -16824,7 +16822,6 @@
       "src/runtime/bodies/body_props.gd",
       "src/runtime/bodies/fire_view.gd",
       "src/runtime/bodies/social_billboard.gd",
-      "src/runtime/editor/selection_marker.gd",
       "src/runtime/features/container_view.gd",
       "src/runtime/ground/palette.gd",
       "src/runtime/render/weather_view.gd",
@@ -16888,7 +16885,6 @@
       "src/runtime/bodies/social_billboard.gd",
       "src/runtime/bodies/steady_label.gd",
       "src/runtime/demo/creature_gallery.gd",
-      "src/runtime/editor/selection_marker.gd",
       "src/runtime/rooms/prop_wall_art.gd",
       "src/runtime/world/place_label_view.gd"
      ],

@@ -56,7 +56,6 @@ HELD_ELSEWHERE = {
     "world/side_dial.gd": "declared by SideDraw.warm_drawn",
 }
 NOT_DRAWN = {
-    "editor/selection_marker.gd": "the editor",
     "hud/avatar_portrait.gd": "a 2D canvas shader",
     "render/feature_warm.gd": "the warm-up itself",
     "render/material_library.gd": "the library",

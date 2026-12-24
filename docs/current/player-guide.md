@@ -246,7 +246,7 @@ Indemma. **Settings** has these pages:
 
 Offline, the World menu and the buttons under the minimap set the time, weather and ground.
 
-**Developer options** adds the overlay editor (Ctrl+Shift+E), the sky and weather preview, the mob panel (Ctrl+Shift+B,
+**Developer options** adds the props report of a room, the sky and weather preview, the mob panel (Ctrl+Shift+B,
 with a "Save database" button; the mob database also saves itself) and the demo studio to the Developer page. Another
 map folder is played with `#loadmap` (or `--map=FOLDER` at launch).
 

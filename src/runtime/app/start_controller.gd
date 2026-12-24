@@ -31,7 +31,6 @@ var ports: Contexts
 ## The peers it calls, set by the explorer as it makes them (ExplorerRoot.wire_controllers()).
 var session_controller: SessionController
 var profiles_controller: ProfilesController
-var editor: OverlayEditor
 var loading_panel: LoadingPanel
 var guide: Guide
 
@@ -156,8 +155,6 @@ func open_start(why: String = "") -> void:
 	set_in_game(false)
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)
-	if editor.enabled:
-		editor.set_enabled(false)
 	ports.ui.end_peek()
 	ports.ui.viewport().gui_release_focus()
 	if link_wanted():

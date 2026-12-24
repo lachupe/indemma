@@ -11,7 +11,6 @@ extends RefCounted
 var ports: Contexts
 ## The peers it calls, set once by ExplorerRoot.wire_controllers().
 var walker: Walker
-var editor: OverlayEditor
 var discovery: DiscoveryController
 
 ## The walking letters in third person, and the quarter turns of the orbit camera (FEAT.292).
@@ -38,7 +37,6 @@ func release() -> void:
 	look.allowed = Callable()
 	walker = null
 	third_keys.walker = null
-	editor = null
 	discovery = null
 
 ## The drawn ground at the world's (x, z) for the map camera to keep out of (OrbitRig.land; MAPEDIT.12, FIX.80), for a
@@ -789,8 +787,6 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 			"mode": left}
 	_zoom_shown = ports.body.rig.camera.size
 	if on:
-		if editor.enabled:
-			editor.set_enabled(false)
 		_walls_before_fps = ports.map.window().transparent_walls
 		ports.map.window().transparent_walls = false
 		follow_regime()

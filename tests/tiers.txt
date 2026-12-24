@@ -582,7 +582,6 @@ complex_rule_smoke fast
 dressing_rule_smoke map
 chest_looks_smoke fast
 map_doors_smoke fast
-editor_kind_search_smoke fast
 stones_lean_smoke fast
 instance_hand_floors_smoke map
 typed_read_smoke fast
@@ -828,7 +827,6 @@ house_roof_detail_smoke fast
 named_trees_smoke map
 house_parts_smoke fast own
 small_town_smoke map
-overlay_disk_guard_smoke fast
 client_scripts_smoke fast
 room_table_parts_smoke fast
 room_table_smoke map
