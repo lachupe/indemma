@@ -156,3 +156,7 @@ Look at: room 117661, the whole Open Yard floor and its edge to the street, eye 
 Pictures:
 - <storage>/verify-queue/deepseek-1224/b17/MAPEDIT.1483/117661-player.png
 - <storage>/verify-queue/deepseek-1224/b17/MAPEDIT.1483/117661-overview.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Partly better than the request picture (the yard now has grass texture and dirt patches), but it is still an empty lawn with no planting, path or objects (117661-player). No commit addressed this ticket.
