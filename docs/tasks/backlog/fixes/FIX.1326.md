@@ -10,12 +10,13 @@ verification: {"scenario": "no hand road style of the map draws nothing without 
 topic_plan: "self"
 fast_check: "test_hand_receipts"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1326-hand-road-style-1224"
-worktree: "mume3d-bf-1326"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1326", "branch": "fix/1326-hand-road-style-1224", "started": "2026-12-24T13:26:58Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1326"]
 review: {"reviewer": "fresh reviewer FIX.1326", "day": "2026-12-24", "sha": "fe89a73e2b63", "verdict": "land", "check": ["test_hand_receipts.py"], "source": "<storage>/topics/bugfixing-1223/review-1326.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1326"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
+worktree: "mume3d-bf-1326"
+stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets. Gate on this tip (gate-joint-e.log): 16 of 16 smokes passed; red only test_door_fit (Bree's gate, House kit) and test_gate_lists (red on main too). After the bake: storage/topics/bugfixing-1223/joint-bake-branch.md."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1326", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:31:19Z"}
 ---
 
 # FIX.1326 — A hand's paved road style at 5635 and 5637 draws nothing: no exit of either room is a road
