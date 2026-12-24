@@ -269,3 +269,7 @@ No building or wall-kit copy in this slice.
 ## Landed water authority slice
 
 Water tuple slice 95bfb054ec landed in f2aef37242. Umbrella stays open.
+
+## Note 2026-12-24
+
+Code slice of steps 4 (folk.sizes) and 5 (water tuples) on branch fix/800-copies-1224 @ 0dce709557, pushed, NOT landed, no PLEASE LAND sent. All 6 folk.sizes and 15 water-tuple copies deleted: WallPieces.HEIGHT / bake grid.WALL_HEIGHT (parity line added in tests/test_world_bake.py), water sets read from terrain_kinds.json (no new set, no value changed); known lists emptied in facts.json; facts.py check: no problem. Unrun (user limits): all tests (test_fact_owners, test_vocab_parity, test_world_bake, side and cover tests), GDScript parse and smokes (cave_mouths, props_placed, portal_icons, doors), gate, bake or manifest comparison; Python only ast-parsed. The bake code changes will wake steps. Step 5 room.water entries under FIX.1347 untouched.
