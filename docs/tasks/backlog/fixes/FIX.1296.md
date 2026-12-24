@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "hand_receipts.json after the package bake holds one receipt for every line of the six look fields"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_look_receipts tests.test_way_receipts tests.test_hand_field_answers"
+deep_check: "tests/test_hand_receipts_baked.py after the package bake"
 ---
 
 # FIX.1296 — Door and wall look fields answer in the receipt book: door_looks, door_sizes, door_leaves, one_sided_doors, masonry, materials (FIX.832 child 3)
