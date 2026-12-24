@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no reading is out of date and a map edit that makes one so is red"}
+topic_plan: "self"
+fast_check: "a test for stale readings"
+deep_check: "landing gate"
 ---
 
 # FIX.1634 — A map edit leaves readings out of date and nobody is told: 33 rooms to read again, and the shipped layers differ from a plain run of their tools
