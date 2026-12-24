@@ -462,6 +462,7 @@ func popup_buttons() -> void:
 	var confirmed: Array[int] = [0]
 	dialog.confirmed.connect(func() -> void: confirmed[0] += 1)
 	app.hud.add_child(dialog)
+	var scale_before: float = root.content_scale_factor
 	root.content_scale_factor = 1.25
 	dialog.popup_centered(Vector2i(300, 120))
 	await settle(3)
@@ -480,7 +481,17 @@ func popup_buttons() -> void:
 		await app.game_hands.perform("click", "%d %d" % [at[0], at[1]])
 		await settle(3)
 	check(confirmed[0] == 2, "a click at the told place presses it: %s" % [listed])
-	root.content_scale_factor = 1.0
+	dialog.title = "Probe popup"
+	var registry: WindowRegistry = app.hud.menu.windows
+	registry.add("probe_panel", "Probe panel", Callable(), Callable(), func() -> bool: return true)
+	registry.add("probe_popup", "Probe popup", Callable(), Callable(), func() -> bool: return dialog.visible)
+	dialog.popup_centered(Vector2i(300, 120))
+	await settle(3)
+	var open: Array = (await app.game_hands.perform("windows", "")).get("open", [])
+	check(open.has("probe_panel 'Probe panel'"), "windows names an open registered window: %s" % [open])
+	check(open.filter(func(listed: String) -> bool: return listed.ends_with("'Probe popup'")).size() == 1,
+		"a popup window is named once: %s" % [open])
+	root.content_scale_factor = scale_before
 	dialog.queue_free()
 	await settle(2)
 

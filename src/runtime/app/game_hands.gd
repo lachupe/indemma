@@ -487,8 +487,9 @@ func windows() -> Dictionary:
 			open.append(str(panel.name))
 	var registry: WindowRegistry = ports.ui.hud.menu.windows
 	for id: String in registry.names():
-		if registry.is_open(id):
-			open.append("%s '%s'" % [id, registry.find(id).title])
+		var title: String = registry.find(id).title
+		if registry.is_open(id) and not open.any(func(listed: String) -> bool: return listed.ends_with("'%s'" % title)):
+			open.append("%s '%s'" % [id, title])
 	return {"open": open}
 
 func ways_from(start: String, wanted: Callable, most: int) -> Array[Dictionary]:
