@@ -96,7 +96,7 @@ def ribbon(part, slope, head, foot, rough=0.12, width=0.21, lift=0.055, level=MI
         drop = foot + wave * math.sin(math.pi * x + foot * 5) + rng.uniform(-0.8, 0.8) * rough + (0.4 if i % 2 else -0.4) * rough
         ends = slope.span(head)
         x0 = min(max(x, ends[0]), ends[1])
-        tone = rng.uniform(0.7, 1.0) * bright
+        tone = rng.uniform(0.62, 1.0) * bright
         for s, over, height, shade in ((head, x0, -0.03, 0.62), (drop, x, proud, 1.0), (drop - 0.03, x, proud - thick, 0.42)):
             points.append(slope.at(s, over, height))
             tones.append(tone * shade)
@@ -109,22 +109,22 @@ def ribbon(part, slope, head, foot, rough=0.12, width=0.21, lift=0.055, level=MI
     part.solid(points, faces, "body", level, tones, uvs, rng.choice(STRAW))
 
 
-def wisps(part, slope, count, places, lift=0.085):
+def wisps(part, slope, count, places, lift=0.12):
     rng = part.rng
-    for _ in range(count):
+    for turn in range(count):
         s = rng.choice(places) + rng.uniform(-0.12, 0.16)
         low, high = slope.span(s)
         if high - low < 0.4:
             continue
-        x, wide, sag = rng.uniform(low + 0.12, high - 0.12), rng.uniform(0.045, 0.1), rng.uniform(-0.09, 0.09)
+        x, wide, sag = rng.uniform(low + 0.12, high - 0.12), rng.uniform(0.05, 0.13), rng.uniform(-0.09, 0.09)
         reach = rng.uniform(0.35, 0.75)
         points = [slope.at(s - reach, x + sag, 0.03), slope.at(s - 0.07, x - wide, 0.02), slope.at(s - 0.05, x + wide, 0.02), slope.at(s + rng.uniform(0.06, 0.2), x + sag * 0.5, lift * rng.uniform(0.75, 1.1))]
         tint = MOSS if rng.random() < 0.06 else SOOT if rng.random() < 0.12 else rng.choice(STRAW)
         shift = rng.uniform(0, 3)
-        part.solid(points, [(0, 1, 3), (0, 3, 2), (0, 2, 1), (1, 2, 3)], "body", FINE, [0.75, 0.9, 0.9, 1.0], [(shift, 0), (shift + reach, -wide), (shift + reach, wide), (shift + reach, 0)], tint)
+        part.solid(points, [(0, 1, 3), (0, 3, 2), (0, 2, 1), (1, 2, 3)], "body", MIDDLE if turn % 5 < 2 else FINE, [0.6, 0.85, 0.85, 1.0], [(shift, 0), (shift + reach, -wide), (shift + reach, wide), (shift + reach, 0)], tint)
 
 
-def thatched(part, slope, long, step=0.95, eave_rough=0.13):
+def thatched(part, slope, long, step=0.95, eave_rough=0.18):
     count = max(2, round(long / step))
     for k in range(count):
         last = k == count - 1

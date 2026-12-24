@@ -14,7 +14,6 @@ SIDES = {"zp": 0.0, "xp": 90.0, "zn": 180.0, "xn": 270.0}
 FACING = {"south": 0.0, "east": 90.0, "north": 180.0, "west": 270.0}
 FOOT = 0.44
 SKIN = {"log": 0.1, "board": 0.05, "lap": 0.05}
-PANEL = {"log": 2.2, "board": 2.4, "lap": 2.4}
 RUN = 2.0
 INNER = 1.0
 WINDOW = (1.0, 1.95)
