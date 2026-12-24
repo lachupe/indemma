@@ -164,3 +164,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Partly better than the request picture (the yard now has grass texture and dirt patches), but it is still an empty lawn with no planting, path or objects (117661-player). No commit addressed this ticket.
+
+## Note 2026-12-24
+
+Re-fix 2026-12-24, branch mapedit/refix-a-1224 @ 2c4d3b4f28. Cause: the room's reading gave only a fence and flowers. Change: spec tools/place_by_hand/mapedit_20261224_bree_yard.json (gravel trodden north and south, 17 stone slates, 2 pools, 10 flower beds). NOT APPLIED: layout_hand.json is unchanged; run tools/place_by_hand.py apply on that spec (needs Godot; dry-run passes), then check and commit the layer and applied list. Unchecked: apply, check, gate, pictures. A test_warm_declared run (tiny, python) was made on the held machine by mistake.
