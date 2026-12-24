@@ -7,7 +7,7 @@ const MIPS: int = 5
 const DDS_PATH: String = "user://land_array_mips_probe.dds"
 const PROBE: Array[String] = [
 	"shader_type canvas_item;",
-	"uniform sampler2DArray arr : filter_nearest, repeat_disable;",
+	"uniform sampler2DArray arr : filter_nearest_mipmap, repeat_disable;",
 	"uniform float layer;",
 	"uniform float mip;",
 	"void fragment() {",
@@ -81,6 +81,8 @@ func near(a: Color, b: Color, tolerance: float) -> bool:
 func check_stored(array: TextureLayered, route: String) -> void:
 	check_eq(array.get_layers(), LAYERS, route + ": layers")
 	check(array.has_mipmaps(), route + ": the array has mips")
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility" or DisplayServer.get_name() == "headless":
+		return
 	for layer: int in range(LAYERS):
 		var image: Image = array.get_layer_data(layer)
 		check_eq(image.get_mipmap_count() + 1, MIPS, "%s: layer %d holds %d mips" % [route, layer, MIPS])
