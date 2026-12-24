@@ -263,10 +263,12 @@ The lines are laid round the player's own place, for he is not walked about: hit
 his front line stands before him (`field_by_player()`). A fight he has no part in stands near its fighters, side on to
 him (`field_apart()`). The two front lines stand a weapon's reach apart (`FULL_REACH`, `SADDLE_ROW` round a mounted
 player), the back lines `LINE_GAP` behind, in as many files and ranks as the side needs. On a narrow deck
-(`NARROW_WIDTH`) the lines run across it, one side to each end, at least `LEAST_FILES` abreast, a third side beyond the enemy. Somebody whose line and
-side did not change keeps his place (`keeps()`), so hitting, disengaging and one more coming or leaving move only those
-whose row changed. Every place, and that of the mount, passes `clear_floor()`; when somebody finds none
-(`squeeze_in()`), the whole room is laid at the next level.
+(`NARROW_WIDTH`) the lines run across it, one side to each end, at least `LEAST_FILES` abreast, a third side beyond the
+enemy. A player who is hit at the very end of a deck, with no room for his side behind him, has his line before him; the
+enemy never stands behind him. Somebody whose line and side did not change keeps his place (`keeps()`), so hitting,
+disengaging and one more coming or leaving move only those whose row changed. Every place, and that of the mount, passes
+`clear_floor()`; when somebody finds none (`squeeze_in()`) or would stand before his own front row, the whole room is
+laid at the next level.
 
 While nobody fights, the player's group stands to one side and the followers on the other, marked with a ring
 (`party_places()`); a hand's crowd spot puts them in rings round it (`RING_SLOTS`, `RING_RADIUS`). Heights come from the
