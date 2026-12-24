@@ -268,3 +268,7 @@ The user, 2026-12-24: 'When replacing such models, keep performance in mind. We 
 ## Count of 2026-12-24
 
 storage/topics/untextured-models-1224/census.md, last section first. Side trees and leaf crowns are textured models already. Dungeonkit walls no longer among the 45 most common stored wall pieces; cavekit about 39,000 stored, drawn share not measured again (6,296 on 2026-11-28).
+
+## Note 2026-12-24
+
+Cave walls: the user, 2026-12-24: 'Align with house kit session, this would be its next topic after all the cities'. Read as: House kit takes the old cavekit walls after its cities; first step is to count what is visible. Graphics does not start on it.
