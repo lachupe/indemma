@@ -88,3 +88,7 @@ then bisecting which claim input the far display change reaches); left for a wor
 - check: found_merge_local_smoke
 - source: storage/topics/bugfixing-1223/review-502.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Reviewed LAND 2026-12-24 at fix/502-found-merge-local-1224 @ 478db73fe56d034e49ad1e5dca615126ada66165, for the bake after tonight's, never the code alone: it goes into one branch with FIX.1371, 1453 and before FIX.1367. On the merged tree: tools/found_refresh.sh, review the four changed entries (dark-entryway 10 to 15 rooms, flooded-basement gone, the-last-bridge-fortress 32 to 54, ruined-tower gone), accept, commit; keep RULES_VERSION 16 and recompute RULES_CODE when FIX.1367 joins. Smokes: found_merge_local, found_run_apart, space_schema_predicates, rules_hash, space_rules_cache, then found_fresh with --map and found_equivalence. Look after the bake: 116953 west, 5567 to 5579 and the fortress tower rooms.
