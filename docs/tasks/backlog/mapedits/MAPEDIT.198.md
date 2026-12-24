@@ -121,3 +121,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: 108350's floor is bare rock with a few flat black shapes and one small bone pile. The words say littered with decaying corpses of animals and bones; the user called this very important.
+
+## Note 2026-12-24
+
+Re-fix on mapedit/refix-f-1224 @ 3484a9e105. Cause: the first reading's invented n:4 survived the reread's 'covers', so exactly 4 were drawn; deer/elk corpses drew as human bodies; no bones item. Change: amounts.with_reread drops the kept count for a littered mass; looks.corpse_fits draws animal corpses as carcasses; hand placement of littered bones on 108350 (layout_hand, no bake needed). Unchecked: no tests, bake or screenshot run (machine held); carcasses and the 24-36 pieces show only after the next props bake; no animal skeleton model is installed.
