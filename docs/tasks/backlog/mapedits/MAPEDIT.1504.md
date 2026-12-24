@@ -12,10 +12,11 @@ topic_plan: "docs/plan/house-kit-track.md"
 verification: {"visual": "From 11214 east show a small stone sentry building without a tall pointed tower or outdoor hatch. Inside 93651 show the hidden descent when revealed. Return through the west door."}
 fast_check: "Trace the hand override for 93651 and verify west door ownership and down to 93650."
 deep_check: "Compare the original and east eye views. Check the oak door, four slit openings, enclosed interior and hidden trapdoor from both sides of the threshold."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "cc159cf77cc9 2026-12-22"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["lid_seat_smoke", "kit_load_smoke"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1504 — Well, fuck, again. East is somehow a tower, exit down which is INSIDE the building is out there in t
@@ -185,3 +186,14 @@ afb65a4885 GPU smoke rendered a green hobbit door instead of sentry. KitLoad mis
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the place the words name. 11214-side-east shows the east building is now a low stone sentry box with a single oak door and four slit windows, with no tall pointed tower, and 11214-down shows only the outdoor approach with no outdoor hatch; 11214-player and 11214-overview show the same east box, but no picture goes inside the building 93651 to show the hidden exit down/descent, and the return through the west door is not shown.
 Missing view: room 93651, inside the east sentry building, eye height looking down at the hidden descent/hatch, then back out through the west door
 Capture plan: 2a420743291562b6d644ea833a2bac459b6de251fd7c11d15f1500fc36caec90
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: lid_seat_smoke, kit_load_smoke
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
