@@ -466,7 +466,7 @@ def found_of(facts, leaf, by):
     if kit_walled(facts, "built_kit") and (str(kit.get("family", "")) == "worked" or named_kit):
         by["found_leaf"] = "D4: a secret in a built wall shows its own leaf once found (FIX.512)"
         return {}
-    if (family == "growth" or cover == "curtain" or kind == "hedge") and leaf not in INLAID_LOOKS:
+    if (family == "growth" or cover == "curtain" or kind == "hedge") and leaf != "rockdoor":
         by["found_leaf"] = "D4: cut branches of the growth round it"
         return {"leaf": "branches", "material": "growth"}
     if family == "rock" or cover == "rocks":
