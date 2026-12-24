@@ -83,3 +83,7 @@ State 2026-12-24 02:10, for whoever continues if the laptop is away. Branches, a
 ## Note 2026-12-24
 
 2026-12-24: the user asks to land before the bake. feat/full-detail-animals @ c0884507cf (store 99b2edd0), merged with main 690c33e914; gate next, then PLEASE LAND as no-bake.
+
+## Note 2026-12-24
+
+2026-12-24 03:55: PLEASE LAND feat/full-detail-animals @ b51904bb36, gate --landing PASSED (26 of 26, 29 of 29), no bake, before the bake. Warm list: rebuild only on the rented machine, arch's stale imports miss the new bodies.
