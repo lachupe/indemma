@@ -365,7 +365,6 @@
     "tools/found_gd/rooms/room_props.gd",
     "tools/found_gd/rooms/sky_rule.gd",
     "tools/found_gd/ways/path_rules.gd",
-    "tools/place_culture.py",
     "tools/proofreading_rules_probe.gd",
     "tools/readings_materials.py",
     "tools/relief_read.py",
