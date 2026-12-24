@@ -11,7 +11,7 @@ from bake.room_rules.room_facts.catalogue import SIDES  # noqa: E402
 from tests.test_edges_doors import PAIR, way, world  # noqa: E402
 
 KITS = {
-    "schema": 1, "roofed": {"hall": "hall_roofed"}, "places": {}, "varied_share": 0.5, "windows": {}, "solid_for_art": [], "whole_files": "../whole/", "leaves": {}, "look_leaves": {},
+    "schema": 1, "roofed": {"hall": "hall_roofed"}, "places": {}, "streets": {}, "varied_share": 0.5, "windows": {}, "solid_for_art": [], "whole_files": "../whole/", "leaves": {}, "look_leaves": {},
     "packs": {"natural": "rockpack", "worked": "hallpack"},
     "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
     "look_gates": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {}},
@@ -389,6 +389,32 @@ class AnEasedStep(MadeUpKits):
     def test_is_not_marked_on_a_wall(self):
         for kind in ("closed", "void"):
             self.assertNotIn("eased", self.eased(kind), kind)
+
+
+class AStreetsWallByWhatStandsBehindIt(MadeUpKits):
+    STREETS = {"kits": {"hall": {"house": "hall_house", "wall": "hall_wall"}}, "houses": ["2"]}
+
+    def street_face(self, behind, streets=None, town_side=True):
+        kits = dict(KITS["kits"], hall_house={"base": "worked", "files": {}}, hall_wall={"base": "worked", "files": {}})
+        table = dict(KITS, kits=kits, streets={"": self.STREETS if streets is None else streets})
+        step = world({"1": {}, "2": {}}, PAIR, terrain="CITY", said={"1": "A quiet street."})
+        patch = {"masonry": "worked", "wall_kit": "hall"}
+        with mock.patch.object(wall_kits, "table", return_value=table), mock.patch.object(step, "resolve", return_value=patch), \
+                mock.patch.object(wall_packs, "available", return_value=True), \
+                mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone", "town_side": town_side}), \
+                mock.patch.object(kit_face.p, "walled_building", side_effect=lambda held, rid: rid in behind):
+            return kit_face.room_face(step, "1", SIDES.index("east"), False)
+
+    def test_a_house_the_row_names_gives_its_street_wall_the_house_kit(self):
+        self.assertEqual(self.street_face(("2",))["kit"], "hall_house")
+
+    def test_a_house_the_row_does_not_name_or_the_towns_wall_alone_gives_the_plain_wall_kit(self):
+        self.assertEqual(self.street_face(("2",), dict(self.STREETS, houses=["9"]))["kit"], "hall_wall")
+        self.assertEqual(self.street_face(())["kit"], "hall_wall")
+        self.assertTrue(self.street_face(())["town"])
+
+    def test_a_town_without_a_row_keeps_the_peoples_kit(self):
+        self.assertEqual(self.street_face(("2",), {})["kit"], "hall")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ if not __package__:
 
 from bake.ways import way_records
 
-from tools.house_lab import city_crowns
+from tools.house_lab import bree
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
@@ -196,20 +196,70 @@ def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dic
     return doc
 
 
-def _inner_yard_fixture() -> plan.Fixture:
-    fixture, _origin = city_crowns._build_fixture(
-        "inner_yard", "Tharbad's Inner Yard: the Chief of Thieves' stone house, two storeys, one doorway toward Master Road",
-        [(0, 0)], 2, "x", "gable", "shingle", 40, door_side="north", old=True)
-    return fixture
+YARD_CELL = 16.0
+YARD_WALL_HIGH = 3.9
+YARD_WALL_THICK = 0.5
+YARD_WALL_SINK = 0.4
+MANSION_DEEP = 7.5
+MANSION_LONG = 13.4
+YARD_OPENING = (2.75, 3.4)
+YARD_FOUNTAIN = {"model": "res://assets/props/meshy-ks2/Fountain_White_Carved.glb", "across": 3.2, "deep": 3.2, "tall": 2.6}
 
 
-def stone_house_plan(fixture: plan.Fixture, members: list[str], doorway: tuple[float, float]) -> dict:
-    socket = next(o for o in fixture.openings if o.kind == "door")
-    fitted = replace(socket, opening=P.Opening(q(doorway[0]), q(0), q(doorway[1])))
-    fixture = replace(fixture, openings=tuple(fitted if o is socket else o for o in fixture.openings))
+def _mansion_fixture() -> plan.Fixture:
+    deep, long = q(MANSION_DEEP), q(MANSION_LONG)
+    ground, upper = "mansion-g", "mansion-u"
+    rooms = (room(ground, 0, 0, deep, long, 0, decorative=True), room(upper, 0, 0, deep, long, 1, decorative=True))
+    middle = MANSION_LONG / 2
+    sides = (middle - 3.0, middle + 3.0)
+    openings = (
+        bree._w(ground, "east", middle, "door", source="way:yard"),
+        *(bree._w(upper, side, at, "window", source=f"win:{side}-{at}") for side in ("east", "west") for at in sides),
+    )
+    return bree._fix(
+        "inner_yard", "Tharbad's Inner Yard: the Chief of Thieves' mansion, two storeys of old grey stone under tiles, along the east side of the yard",
+        rooms, (), openings, (deep, long), roof="z", roof_ends="gable", chimney=(q(MANSION_DEEP / 2), q(MANSION_LONG - 4)), stone_to=q(20),
+        look=Look(pitch=40.0, covering="tile"), face=Face(pattern="plain", infill="stone", paint="warm_grey", windows="shuttered"), old=True)
+
+
+def _wall_box(key: str, west: float, east: float, north: float, south: float, low: float, high: float) -> dict:
+    return {
+        "key": "yard/" + key, "part": "yard_wall", "shape": "box", "role": "exterior", "layer": "wall",
+        "origin": [round((west + east) / 2, 4), round((low + high) / 2, 4), round((north + south) / 2, 4)],
+        "size": [round(east - west, 4), round(high - low, 4), round(south - north, 4)],
+        "yaw": 0.0, "pitch": 0.0, "material": "stone",
+    }
+
+
+def _yard_walls(mansion_face: float) -> list[dict]:
+    half = YARD_CELL / 2
+    inner = half - YARD_WALL_THICK
+    low, high = -YARD_WALL_SINK, YARD_WALL_HIGH
+    way, lintel = YARD_OPENING[0] / 2, YARD_OPENING[1]
+    return [
+        _wall_box("west", inner, half, -half, half, low, high),
+        _wall_box("far", mansion_face, half, inner, half, low, high),
+        _wall_box("near-left", -half, -way, -half, -inner, low, high),
+        _wall_box("near-right", way, half, -half, -inner, low, high),
+        _wall_box("lintel", -way, way, -half, -inner, lintel, high),
+    ]
+
+
+def stone_house_plan(fixture: plan.Fixture, members: list[str]) -> dict:
     doc = _extract_outer(fixture, members)
-    doc["door_side"] = socket.side
+    face = -YARD_CELL / 2 + MANSION_DEEP
+    shift = (-YARD_CELL / 2 + MANSION_DEEP / 2, YARD_CELL / 2 - MANSION_LONG / 2)
+    for piece in doc["placements"]:
+        piece["origin"][0] = round(piece["origin"][0] + shift[0], 4)
+        piece["origin"][2] = round(piece["origin"][2] + shift[1], 4)
+        if "pivot" in piece:
+            piece["pivot"][0] = round(piece["pivot"][0] + shift[0], 4)
+            piece["pivot"][2] = round(piece["pivot"][2] + shift[1], 4)
+    doc["placements"] += _yard_walls(face)
+    doc["door_foot"] = [0.0, 0.0, -YARD_CELL / 2]
+    doc["door_side"] = "north"
     doc["leaf_kind"] = "none"
+    doc["props"] = [{**YARD_FOUNTAIN, "at": [round((face + YARD_CELL / 2) / 2, 4), 0.0]}]
     return doc
 
 
@@ -217,7 +267,7 @@ def build_outer_crowns() -> dict:
     rows = way_records.read_sides(way_records.path_in(EDGES_PATH.parent))
     spaces = {
         "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
-        "space:the-inner-yard": stone_house_plan(_inner_yard_fixture(), ["11568"], (2.75, 3.4)),
+        "space:the-inner-yard": stone_house_plan(_mansion_fixture(), ["11568"]),
     }
     return {"schema": "house-kit-outer-1", "spaces": spaces}
 

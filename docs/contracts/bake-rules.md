@@ -268,11 +268,16 @@ its building cluster and lid are dropped and its walls stay, as for a name that 
 *From* FIX.1526, FEAT.633.
 
 **5.14 A place's own house kit is a row of data.** `places` in `data/props/wall_kits.json` names, for a space, the kit that stands in for a roofed people's kit there and in every space inside it. The nearest space with a row decides, and an empty row keeps
-the people's kit. It is applied last: a hand's kit, an open room, hewn rock, another people's kit and a room whose own words name another material stay as they are; a material that was only derived gives way, and wood in the room's own words is the
+the people's kit. It is applied last: a hand's kit, an open room (whose street walls only `streets` below dresses), hewn rock, another people's kit and a room whose own words name another material stay as they are; a material that was only derived gives way, and wood in the room's own words is the
 lining of a kit with an inside partner. But a home (a room whose own terrain is INDOORS; the rooms of a larger building, terrain CITY, stay white) whose own words say that it or its walls are built of wood or of living branches stands in wood outside too: the room must name the material itself (stated or described, never derived) and its description must say it is built of it
 (`data/vocab/room_words.json` material_rule.BUILT_OF_WOOD); panels, a growth over the wall, a colour or furniture do not count. The house decides as one, by the building or space whose wear is voted (fact wall.wears): the vote must be wood and more than half of its rooms must say so, so one wooden room never turns a white house.
 The house of a legend's home seen from the street asks the same rules. No code names a place. What the people's kit decides by its name (ruins, gates, battlements) a place's kit takes from `wall_kits.people_kit()`.
-*Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
+`streets` is the one row an open room has. It dresses only the closed stone side of an open room that something built stands behind (`kit_face.room_face`, cause `building`: a roofed room across the side, or the town's own wall, `town`),
+never a door, gap or opening. A row names, for a space and the spaces inside it (the nearest row decides, a town with no row keeps the people's kit), `kits`: a people's kit to `{house, wall}`, and `houses`: the rooms
+of the town's houses whose street walls may carry windows. A side with one of those rooms across it (or itself one) wears `house`, the kit whose detail piece is a window; every other such side, the town's own wall, a stable, a gate, rock
+or a building the row does not name, wears `wall`, whose pieces carry no window (a window stands for a house behind the wall, never for a wall, rock or another building close behind it), in the stone of the town's wall where the two meet.
+The same guards as `places` apply (a hand's kit, hewn rock, another people's kit, a room whose own words name another material). Nothing else reads the row: the found tool's twin (`tools/found_gd/edges/kit_face.gd`) takes a room's kit from its own words alone and reads neither `places` nor `streets`.
+*Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`, and for `streets` `test_wall_wear.AStreetsWallWearsTheTownsKit`, `test_edges_kits.AStreetsWallByWhatStandsBehindIt`.
 *From* 0174, FEAT.407.
 
 ## 6. Edits made by hand

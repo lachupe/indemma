@@ -84,6 +84,12 @@ def roofed_side(step, rid, beside):
     return p.walled_building(step, rid) or any(other in step.catalogue.rooms and p.walled_building(step, other) for other in beside)
 
 
+def street_of(step, rid, beside):
+    houses = room_wear.street_houses(step, rid)
+    standing = [room for room in (rid, *beside) if room in step.catalogue.rooms and p.walled_building(step, room)]
+    return "house" if any(room in houses for room in standing) else "wall"
+
+
 def open_place(step, rid):
     c = step.catalogue
     if rid not in c.rooms or c.field(rid, "terrain", "") != "CITY" or p.is_indoor(step, rid):
@@ -195,7 +201,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
         if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid)) or (walled_arch and (built or p.is_indoor(step, rid)))) or not wall_packs.available(family):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
-    wears = room_wear.of(step, rid, patch, family, street_house=built and kind == "stone")
+    wears = room_wear.of(step, rid, patch, family, street=street_of(step, rid, beside) if built and kind == "stone" else "")
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return model_face(step, rid) if taken_off(step, rid) else {}
     tint = tint_of(step.resolve(wears["from"]).get("materials"), look.read_culture(step.catalogue, step.overlay, step.people, step.sky, wears["from"]))

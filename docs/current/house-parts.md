@@ -110,6 +110,10 @@ The closed edge of an open room there gets the kit's balustrade (`rail`) where t
 name a railing the rule leaves out (iron, oak) or no place row gives one: `side_kinds` `{"kind": "railing", "make": "rivendell_rail"}` (or `havens_rail`), under a roof too (`kit_face.crest_of()`). Doorways stay the pointed elven gate.
 `pier`, `arch`, `balustrade-post`, `band`, `band-corner` and `eave-strut` are laid by nothing yet: the bake has no fact that says a court's walk is roofed.
 
+## The streets of Tharbad
+
+`streets` in `data/props/wall_kits.json` dresses the closed stone sides of Tharbad's open street rooms by what stands behind them: `tharbad_house` (stone with window pieces) where a house named in the row's `houses` stands beside or across the side, `tharbad_town` (the same stone, no window, tinted to the town wall) everywhere else, so a side that is the town wall, or has open air, rock or another wall behind it, never carries a window. A new house of the town is named in `houses`; nothing else changes. The twin in `found_gd` reads neither table.
+
 Each file carries one material and one picture, like the elven gate: the wall drawer gives a mesh one material, so stone, window oak and pane share the picture. The vine, the leaves and the band of the
 arch are laid out of the kit's own `gate-open`, lightened to the white of the stone, and so is the fine grain of the plain stone; its soft clouds and the wood are drawn by the script. `closed_solids.py` beside it fills faces round holes and turns every solid outward.
 

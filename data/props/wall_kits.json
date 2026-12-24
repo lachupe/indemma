@@ -11,7 +11,10 @@
 		"space:the-white-ship-2": {}
 	},
 	"streets": {
-		"space:tharbad": {"numenorean": "tharbad_house"}
+		"space:tharbad": {
+			"kits": {"numenorean": {"house": "tharbad_house", "wall": "tharbad_town"}},
+			"houses": ["11497", "11550", "11556", "11557", "11560", "11561", "11562", "11566"]
+		}
 	},
 	"varied_share": 0.35,
 	"whole_files": "../props/meshy-desolation-models/",
@@ -70,6 +73,17 @@
 			"leaf": "stone",
 			"files": {"wall": "../house_parts/tharbad/street-wall", "wall_half": "../house_parts/tharbad/street-wall-half", "wall_detail": "../house_parts/tharbad/street-wall-window", "corner": "../house_parts/tharbad/street-corner", "gate": "numenorean/gate"},
 			"detail_share": 0.17,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+		},
+		"tharbad_town": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"tint": [0.907, 0.924, 0.936],
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/tharbad/street-wall", "wall_half": "../house_parts/tharbad/street-wall-half", "wall_detail": "../house_parts/tharbad/street-wall", "corner": "../house_parts/tharbad/street-corner", "gate": "numenorean/gate"},
+			"detail_share": 0,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
 			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
 		},

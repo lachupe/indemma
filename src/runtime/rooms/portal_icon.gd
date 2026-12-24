@@ -241,7 +241,7 @@ func build_entrance(piece: String, record: Dictionary, across: float, deep: floa
 	set_meta("entrance_look", look)
 	return true
 
-func place_model(path: String, across: float, deep: float, tallest: float, aside: float, to_front: bool, label: String) -> bool:
+func place_model(path: String, across: float, deep: float, tallest: float, aside: float, to_front: bool, label: String, shift: Vector2 = Vector2.ZERO, claim: bool = true) -> bool:
 	var scene: PackedScene = KitLoad.scene(path) if ResourceLoader.exists(path) else null
 	if scene == null:
 		push_warning("PortalIcon: the model %s of space %s does not load; its icon is drawn instead" % [path, space])
@@ -265,13 +265,15 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		var room: float = maxf(across - bounds.size.x * fit, 0.0) * 0.5
 		at.x += clampf(aside, -room, room)
 		at.z = -deep * 0.5 - bounds.position.z * fit
+	at += Vector3(shift.x, 0.0, shift.y)
 	var seat := Transform3D(Basis.from_scale(Vector3.ONE * fit), at)
 	for each: Array in found:
 		var piece: MeshInstance3D = add_piece(each[0], seat * (each[1] as Transform3D), model_material(each[2]), label)
 		piece.set_meta("faded_material", MaterialLibrary.see_through(each[2], FADE_OPACITY, true, HouseDoor.of_house(self))); piece.set_meta(HouseDoor.LEAF, each[3])
-	set_meta("model", path)
-	model_path = path
-	model_seat = seat
+	if claim:
+		set_meta("model", path)
+		model_path = path
+		model_seat = seat
 	return true
 
 func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
