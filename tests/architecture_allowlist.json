@@ -677,7 +677,6 @@
 			"res://src/runtime/rooms/map_terrain.gd": "The north-south and east-west word RegExes (made on first use).",
 			"res://src/shared/rooms/nature_kit.gd": "Shared scene resources are the main thread's (architecture rule 6): the meshes, crowns and clumps by model, and the trees present by side (copied to change); made on the main thread, the merged meshes asked from BarrierPreload are thread-safe reads of kept data.",
 			"res://src/runtime/ground/palette.gd": "Shared scene resources are the main thread's (architecture rule 6): the palette materials, their see-through twins, canopies and both-sided copies, by key or instance id; made on the main thread, kept for the process.",
-			"res://src/runtime/rooms/prop_tooltip.gd": "show_scenery, the editor's switch for scenery tooltips (on while the geometry editor is open, where an accent is moved or taken out); main thread, UI.",
 			"res://src/runtime/render/render_path.gd": "The render path method chosen at start, kept for the rest of the process: written once before any window, read after.",
 			"res://src/runtime/render/renderer_choice.gd": "What this start decided about the renderer, in words, for the StartupMonitor's row: written by decide() at start, read after.",
 			"res://src/runtime/bodies/retargeted_body.gd": "Shared scene resources are the main thread's (architecture rule 6): the shared animation library, its source scene and the contacts by body, made on first use (37 ms of every body saved); kept for the process.",
