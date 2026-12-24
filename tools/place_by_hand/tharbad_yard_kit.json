@@ -1,0 +1,14 @@
+{
+	"name": "tharbad-yard-kit",
+	"who": "the user, 2026-12-24, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:11568",
+			"frame": "space:the-inner-yard",
+			"fields": {
+				"wall_kit": "tharbad_court"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-24: the Chief of Thieves' mansion is two storeys of old grey stone, its own wall the only wall between the yard and its door, no timber wall or timber gate in front of it): the mansion's rooms (11568-11572, one house) wear the Tharbad stone kit tharbad_court, whose gate is the square stone street-gate of the mansion's door; the yard keeps its own wall. Undo: drop this line (spec tharbad-yard-kit)."
+		}
+	]
+}

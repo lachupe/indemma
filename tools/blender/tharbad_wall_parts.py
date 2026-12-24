@@ -23,7 +23,9 @@ PLINTH = 0.34
 WINDOW_HALF, WINDOW_SILL, WINDOW_HEAD, REVEAL = 0.5, 1.0, 2.3, 0.1
 FRAME = 0.06
 POST_HALF, POST_DEPTH = 0.53, 0.5
-PARTS = ("street-wall", "street-wall-half", "street-wall-window", "street-corner")
+GATE_HALF, GATE_HEAD = 1.0, 3.0
+PIER_HALF = (R.HALF - GATE_HALF) / 2
+PARTS = ("street-wall", "street-wall-half", "street-wall-window", "street-corner", "street-gate")
 
 
 def layer():
@@ -53,11 +55,17 @@ def stone_patch(picture, wide_metres, high_metres):
     return np.clip(again[:rows, :columns], 0.0, 1.0)
 
 
-def sheet_of(picture, half=False, window=False):
+def sheet_of(picture, half=False, window=False, gate=False):
     sheet = G.Sheet()
     patch = stone_patch(picture, C.WIDE, C.HIGH)
-    sheet.put("stone", patch[:, :patch.shape[1] // 2] if half else patch)
+    if gate:
+        sheet.put("stone", patch[:, :patch.shape[1] // 2])
+        sheet.put("pier", patch[:, :patch.shape[1] // 4])
+    else:
+        sheet.put("stone", patch[:, :patch.shape[1] // 2] if half else patch)
     sheet.put("stone-shade", R.shade(tuple(float(v) * 0.95 for v in patch.mean((0, 1)))))
+    if gate:
+        sheet.put("pier-shade", R.shade(tuple(float(v) * 0.95 for v in patch.mean((0, 1)))))
     if window:
         sheet.put("oak", R.wood((0.3, 0.22, 0.15), 128, 128, 30, 1))
         sheet.put("oak-shade", R.shade((0.3, 0.22, 0.15)))
@@ -70,8 +78,8 @@ def rectangle(half, foot, head):
     return [(-half, foot), (half, foot), (half, head), (-half, head)]
 
 
-def masonry(seat=None, hole=None, half=R.HALF):
-    solid = C.Solid(wide=2 * half)
+def masonry(seat=None, hole=None, half=R.HALF, kind="stone"):
+    solid = C.Solid(kind, wide=2 * half)
     R.strips(solid, R.FOOT, (), (0.94, 1.0, 1.0, 0.92, 0.95, 0.88), half=half)
     R.strips(solid, R.HEAD, (), (0.86, 1.0, 1.0, 1.0, 0.8, 0.8, 1.0, 1.0), half=half)
     solid.fill([(-half, R.FOOT[-1][0]), (half, R.FOOT[-1][0]), (half, R.HEAD[0][0]), (-half, R.HEAD[0][0])], lambda x, y: (x, y, FACE), [seat] if seat else [])
@@ -118,6 +126,28 @@ def wall_window(part):
         C.laid(part, solid, R.about(DEEP))
 
 
+def lintel():
+    solid = C.Solid(wide=2 * GATE_HALF)
+    R.strips(solid, R.HEAD, (), (0.86, 1.0, 1.0, 1.0, 0.8, 0.8, 1.0, 1.0), half=GATE_HALF)
+    top = R.HEAD[0][0]
+    solid.fill(rectangle(GATE_HALF, GATE_HEAD, top), lambda x, y: (x, y, FACE))
+    solid.fill([(-GATE_HALF, FACE), (GATE_HALF, FACE), (GATE_HALF, -DEEP), (-GATE_HALF, -DEEP)], lambda x, z: (x, GATE_HEAD, z))
+    ring = [(FACE, GATE_HEAD), *((z, y) for y, z in R.HEAD), (-DEEP, R.TOP), (-DEEP, GATE_HEAD)]
+    for x in (-GATE_HALF, GATE_HALF):
+        solid.fill(ring, lambda z, y, x=x: (x, y, z))
+    solid.band([(0, (-GATE_HALF, R.TOP, 0.0)), (1, (GATE_HALF, R.TOP, 0.0))], [(0, (-GATE_HALF, R.TOP, -DEEP)), (1, (GATE_HALF, R.TOP, -DEEP))])
+    solid.fill(rectangle(GATE_HALF, GATE_HEAD, R.TOP), lambda x, y: (x, y, -DEEP))
+    return solid
+
+
+def gate(part):
+    about = R.about(DEEP)
+    turn = lambda point: (about(point)[0], about(point)[1], about(point)[2] + DEEP / 2)
+    for side in (-1, 1):
+        C.laid(part, masonry(half=PIER_HALF, kind="pier"), lambda point, side=side: turn((point[0] + side * (GATE_HALF + PIER_HALF), point[1], point[2])))
+    C.laid(part, lintel(), turn)
+
+
 def corner(part):
     foot = C.box((-POST_HALF - 0.03, 0.0, -POST_DEPTH - 0.03), (POST_HALF + 0.03, PLINTH, POST_DEPTH + 0.03), tone=0.94)
     shaft = C.box((-POST_HALF, PLINTH, -POST_DEPTH), (POST_HALF, 4.05, POST_DEPTH))
@@ -126,7 +156,7 @@ def corner(part):
         C.laid(part, solid)
 
 
-BUILD = {"street-wall": (wall, {}), "street-wall-half": (wall_half, {"half": True}), "street-wall-window": (wall_window, {"window": True}), "street-corner": (corner, {})}
+BUILD = {"street-wall": (wall, {}), "street-wall-half": (wall_half, {"half": True}), "street-wall-window": (wall_window, {"window": True}), "street-corner": (corner, {}), "street-gate": (gate, {"gate": True})}
 
 
 def modelled(name, sheet):

@@ -135,6 +135,12 @@
    "shape": "arch",
    "width": 2.8
   },
+  "house_parts/tharbad/street-gate": {
+   "depth": 0.5,
+   "height": 3.0,
+   "shape": "square",
+   "width": 2.0
+  },
   "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
    "depth": 0.8,
    "height": 3.55,

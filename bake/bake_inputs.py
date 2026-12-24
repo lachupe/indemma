@@ -84,7 +84,8 @@ INPUTS = {
     "data/house_kit/house_types.json": "planes",
     "data/house_kit/plain_houses.json": "planes",
     "data/house_kit/plot_houses.json": "planes",
-    "data/house_kit/outer_crowns.json": "planes",
+    "data/house_kit/outer_crowns.json": "read",            # the edges step (release step 3: bake/edges/kit_face.py framed()) and the side pieces step (7s: bake/side_pieces/crown_cells.py) read it;
+                                                           # no stage of the world bake opens it, so the earliest tag: nothing reads it later than `read`
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",
     "data/tree_heights.json": "read",

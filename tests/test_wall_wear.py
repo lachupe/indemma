@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import types
@@ -305,6 +306,36 @@ class AStreetsWallWearsTheTownsKit(unittest.TestCase):
                     self.assertEqual(wall_kits.windowed(instead), street == "house", (space, instead))
                     self.assertEqual(float(table["kits"][instead].get("detail_share", 0)) > 0, street == "house", (space, instead))
                     self.assertEqual(wall_kits.people_kit(instead), people)
+
+
+class TheCourtKit(unittest.TestCase):
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def test_it_is_the_town_kit_with_a_square_stone_gate_the_width_of_the_mansions_door(self):
+        kits = wall_kits.kits()
+        court, town = dict(kits["tharbad_court"]), dict(kits["tharbad_town"])
+        court_files, town_files = dict(court.pop("files")), dict(town.pop("files"))
+        self.assertEqual(court, town)
+        self.assertEqual({piece for piece in court_files if court_files[piece] != town_files.get(piece)}, {"gate"})
+        path = wall_kits.kit_path(court_files["gate"]).replace("res://", "")
+        self.assertTrue(os.path.exists(os.path.join(self.ROOT, path)), path)
+        with open(os.path.join(self.ROOT, "data", "doorway_openings.json"), encoding="utf-8") as handle:
+            opening = json.load(handle)["openings"]["house_parts/tharbad/street-gate"]
+        self.assertEqual((opening["shape"], opening["width"], opening["height"]), ("square", 2.0, 3.0))
+
+    def test_a_hand_kit_names_a_kit_the_table_has(self):
+        with open(os.path.join(self.ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
+            rooms = json.load(handle)["rooms"]
+        named = {key: row["wall_kit"] for key, row in rooms.items() if "wall_kit" in row}
+        self.assertEqual(named, {"mume:1535923": "tharbad_court"})
+        for kit in named.values():
+            self.assertIn(kit, wall_kits.kits())
+
+    def test_a_hand_kit_on_a_house_room_is_worn_by_every_room_of_its_house_and_no_room_outside_it(self):
+        w = World({"1": {"wall_kit": "tharbad_court"}, "2": {}, "3": {}}, houses=[("1", "2")], terrains={"1": "CITY", "2": "CITY", "3": "CITY"})
+        got = worn(w)
+        self.assertEqual((got["1"][0], got["2"][0]), ("tharbad_court", "tharbad_court"))
+        self.assertNotEqual(got["3"][0], "tharbad_court")
 
 
 class EachRoomKeepsItsRoof(unittest.TestCase):

@@ -59,6 +59,7 @@ const FIELDS: Dictionary = {
 	"region": "name",
 	"biome": "name",
 	"masonry": "masonry",
+	"wall_kit": "name",
 	"dressed": "flag",
 	"culture": "culture",
 	"ground_color": "color",

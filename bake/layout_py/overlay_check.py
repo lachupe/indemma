@@ -30,7 +30,7 @@ INT64 = 2 ** 63 - 1
 
 TERRAINS = vocab.terrain("every")
 FIELDS = {
-    "region": "name", "biome": "name", "masonry": "masonry", "dressed": "flag", "culture": "culture", "ground_color": "color", "palette": "color",
+    "region": "name", "biome": "name", "masonry": "masonry", "wall_kit": "name", "dressed": "flag", "culture": "culture", "ground_color": "color", "palette": "color",
     "saturation": "scale", "environment": "environment", "sky": "sky", "look_sky": "sky", "building": "flag", "road_style": "road_style",
     "streets": "streets", "complex": "flag", "boundaries": "boundaries", "town_edge": "town_edge", "elven_roof": "elven_roof",
     "door_leaves": "door_leaves", "door_looks": "door_looks", "door_sizes": "door_sizes", "one_sided_doors": "one_sided_doors",

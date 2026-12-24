@@ -33356,7 +33356,7 @@
 		},
 		{
 			"id": "house-parts-tharbad-street",
-			"name": "Stone street walls of Tharbad: wall, half wall, wall with a shuttered window, corner post",
+			"name": "Stone street walls of Tharbad: wall, half wall, wall with a shuttered window, corner post, square gate",
 			"author": "modelled by the project with tools/blender/tharbad_wall_parts.py (Blender), in the stone picture of the house kit's medieval_blocks_03 layer (Poly Haven, CC0 1.0)",
 			"url": "https://polyhaven.com/a/medieval_blocks_03",
 			"license": "CC0 1.0",
@@ -33368,7 +33368,7 @@
 			],
 			"added": "2026-12-24",
 			"notes": [
-				"Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/tharbad_wall_parts.py -- --out assets/house_parts/tharbad (never over an existing file). Triangles: wall 60, half wall 60, window wall 216, corner 36."
+				"Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/tharbad_wall_parts.py -- --out assets/house_parts/tharbad (never over an existing file; --part street-gate for the gate alone). Triangles: wall 60, half wall 60, window wall 216, corner 36, gate 160 (two piers and a lintel, an opening 2.0 wide and 3.0 high under a flat lintel, the width of the Inner Yard mansion's door)."
 			]
 		},
 		{
