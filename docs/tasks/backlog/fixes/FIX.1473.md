@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+2026-12-24, fixer in mume3d-refix-h: no code change, nothing run (runs and screenshots closed). Read from the FIX.1191 pictures of 2026-12-22 (release v0.3.0, under <keep>/finds/after-pictures/FIX.1191/) and from data. Trunks: most likely by design. Room 1162 Burnt Grass, north of 1378, has cover accent burned_trees few (2 to 5 pieces, data/world/cover.json) with state burnt, from the burned_trees row of data/vocab/desolation_words.json (mark burned plus the word tree). Its words say the remains of a tall tree LIE among the ashes, so whether standing trunks belong there is a design choice; changing the row needs a bake. Not confirmed on screen that the two trunks are these pieces. Shards: cause not found; in the overview they are at the lower right, beside the thin plank near the climb down to 1381; the draw that makes them cannot be identified without a run, and the picture predates the bake of 2026-12-23 and FEAT.717. Next: when runs open, take the stored camera 665.82:21.36:600.54:186.7:18.6 on current main; if the shards remain, find the node that draws them. Route and acceptance bullets were added at pickup.
