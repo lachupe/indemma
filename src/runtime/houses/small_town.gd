@@ -18,6 +18,7 @@ const LIFT: float = 0.03
 const SUNK: float = -0.03
 const LIP: float = 3.6
 const CREST: float = 1.6
+const VERGE: float = 8.0
 const STREET: float = 7.0
 const HIGH_STREET: float = 10.0
 const GATE_SHARE: float = 0.5
@@ -168,6 +169,7 @@ var field := PackedFloat32Array()
 var across: int = 0
 var down: int = 0
 var ring: Dictionary = {}
+var verges: Array[Rect2] = []
 var gate_width: float = 0.0
 
 
@@ -236,6 +238,7 @@ func _init(map: MapCatalogue, row: Dictionary, plans: Dictionary) -> void:
 		return
 	seat(row)
 	lay_roads(row)
+	lay_verges()
 
 
 func settle() -> void:
@@ -434,6 +437,13 @@ func gates_of(enclosure: Dictionary) -> Array[Dictionary]:
 	return found
 
 
+func lay_verges() -> void:
+	for run: Variant in TypedRead.arr(ring, "runs"):
+		var points: Array = TypedRead.arr(TypedRead.dict_of(run), "points")
+		for i: int in range(points.size() - 1):
+			verges.append(Rect2(SmallRing.point_of(points[i]), Vector2.ZERO).expand(SmallRing.point_of(points[i + 1])).grow(VERGE))
+
+
 func lay_mouth(side: int, across_at: float, far: float, near: float, half_far: float, half_near: float) -> void:
 	var mouth := Mouth.new()
 	mouth.side = side
@@ -464,6 +474,8 @@ func lines(axis: int) -> PackedFloat32Array:
 			marks.append_array([low - EDGE, low + EDGE, lerpf(low, high, 0.25), lerpf(low, high, 0.5), lerpf(low, high, 0.75), high - EDGE, high + EDGE])
 	for road: Road in roads:
 		marks.append_array([road.rect.position[axis], road.rect.end[axis]])
+	for verge: Rect2 in verges:
+		marks.append_array([verge.position[axis], verge.end[axis]])
 	marks.sort()
 	var kept := PackedFloat32Array()
 	for mark: float in marks:
@@ -526,6 +538,12 @@ func heights(xs: PackedFloat32Array, zs: PackedFloat32Array) -> PackedFloat32Arr
 	for road: Road in roads:
 		var cols := span(xs, road.rect.position.x, road.rect.end.x)
 		var rows := span(zs, road.rect.position.y, road.rect.end.y)
+		for j: int in range(rows.x, rows.y + 1):
+			for i: int in range(cols.x, cols.y + 1):
+				found[j * wide + i] = maxf(found[j * wide + i], LIFT)
+	for verge: Rect2 in verges:
+		var cols := span(xs, verge.position.x, verge.end.x)
+		var rows := span(zs, verge.position.y, verge.end.y)
 		for j: int in range(rows.x, rows.y + 1):
 			for i: int in range(cols.x, cols.y + 1):
 				found[j * wide + i] = maxf(found[j * wide + i], LIFT)

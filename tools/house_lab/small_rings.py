@@ -22,7 +22,25 @@ KINDS = {
     "palisade": {"height": 4.8, "thick": 0.6, "paint": ["plank", ""], "cap": ["plank", ""]},
 }
 TOWER = {"width": 9.0, "height": 13.5, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]}
+CAP_OVER = 0.35
 GATE = {"height": 5.6, "paint": ["oak", "3b2a1e"], "frame": ["timber", ""]}
+
+
+def normal_of(a: list[float], b: list[float]) -> tuple[float, float]:
+    length = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+    return (b[1] - a[1]) / length, -(b[0] - a[0]) / length
+
+
+def stood_out(points: list[list[float]], reach: float) -> list[list[float]]:
+    lines = []
+    for a, b in zip(points, points[1:], strict=False):
+        n = normal_of(a, b)
+        lines.append(([a[0] + n[0] * reach, a[1] + n[1] * reach], [b[0] + n[0] * reach, b[1] + n[1] * reach], b[0] != a[0]))
+    found = [lines[0][0]]
+    for (_a, b, along_x), (c, _d, next_x) in zip(lines, lines[1:], strict=False):
+        found.append([c[0] if not next_x else b[0], c[1] if next_x else b[1]] if along_x != next_x else b)
+    found.append(lines[-1][1])
+    return [[round(x, 3), round(z, 3)] for x, z in found]
 
 
 def metres(point: tuple[float, float]) -> list[float]:
@@ -32,6 +50,20 @@ def metres(point: tuple[float, float]) -> list[float]:
 def on_line(segment: dict, side: str, middle: tuple[float, float]) -> list[float]:
     line = segment["a"]
     return metres((line[0], middle[1]) if side in ("east", "west") else (middle[0], line[1]))
+
+
+def segment_normal(segment: dict) -> tuple[float, float]:
+    return normal_of(metres(segment["a"]), metres(segment["b"]))
+
+
+def pushed_out(segment: dict, at: list[float], reach: float | None = None) -> list[float]:
+    n = segment_normal(segment)
+    far = KINDS[segment["kind"]]["thick"] / 2 + CAP_OVER if reach is None else reach
+    return [round(at[0] + n[0] * far, 3), round(at[1] + n[1] * far, 3)]
+
+
+def segment_at(course: dict, point: tuple[float, float]) -> dict:
+    return next(segment for segment in ring_course.wall_segments(course) if ring_course.on_side(segment, point))
 
 
 def edges_by_room(edges: list[dict]) -> dict[tuple[str, str], list[dict]]:
@@ -60,7 +92,7 @@ def gates_of(course: dict, frame_rows: dict[str, list], held: dict[tuple[str, st
                     others = [end.partition(":")[0] for end in edge["key"].split("|")]
                     outside = [other for other in others if other != room and other not in frame_rows]
                     if edge.get("kind") in WALKED and outside:
-                        gates.append({"at": on_line(segment, side, (row[0] + row[2] / 2, row[1] + row[3] / 2)), "side": side, "kind": segment["kind"], "room": room,
+                        gates.append({"at": pushed_out(segment, on_line(segment, side, (row[0] + row[2] / 2, row[1] + row[3] / 2))), "side": side, "kind": segment["kind"], "room": room,
                                       "to": outside[0]})
     return gates
 
@@ -70,11 +102,18 @@ def ring_of(courses: list[dict], frame_rows: dict[str, list], held: dict) -> dic
     for course in courses:
         for part in ring_course.parts(course):
             if part.get("kind") in KINDS:
-                runs.append({"kind": part["kind"], "points": [metres(point) for point in ring_course.points(part)], **KINDS[part["kind"]]})
+                spec = KINDS[part["kind"]]
+                points = [metres(point) for point in ring_course.points(part)]
+                runs.append({"kind": part["kind"], "points": stood_out(points, spec["thick"] / 2 + CAP_OVER), **spec})
         for corner in ring_course.corners(course):
             if corner.outer and "stone" in (corner.before["kind"], corner.after["kind"]):
-                towers.append({"at": metres(corner.at), **TOWER})
-        towers += [{"at": metres(point), **TOWER} for point in ring_course.towers(course)]
+                first, second = segment_normal(corner.before), segment_normal(corner.after)
+                at = metres(corner.at)
+                reach = TOWER["width"] / 2
+                towers.append({"at": [round(at[0] + (first[0] + second[0]) * reach, 3), round(at[1] + (first[1] + second[1]) * reach, 3)], **TOWER})
+        for point in ring_course.towers(course):
+            at = metres(point)
+            towers.append({"at": pushed_out(segment_at(course, point), at, TOWER["width"] / 2), **TOWER})
         gates += gates_of(course, frame_rows, held)
     return {"runs": runs, "towers": towers, "gates": [{**gate, **GATE} for gate in gates]}
 
