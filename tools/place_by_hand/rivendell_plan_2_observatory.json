@@ -1,0 +1,39 @@
+{
+	"name": "rivendell-plan-2-observatory",
+	"who": "the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)",
+	"note": "Before / after, one line per room (x, y of the south-west corner, width x depth, cells of 16 m; the plan of 24 Dec 2026, \"The moves in order\"): 8058 Observatory: own place 391, -14 (a miniature entered by the way up from 8050), 1x1 -> 389.5, -28.5, 2x2 | spaces: space:observatory rejected, space:rivendell-2 add map:8058",
+	"rooms": [
+		{
+			"room": "map:8058",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.5,
+				-27.5,
+				0.0
+			],
+			"size": [
+				2.0,
+				2.0
+			],
+			"evidence": "8058 Observatory: own place 391, -14 (a miniature entered by the way up from 8050), 1x1 -> 389.5, -28.5, 2x2 (cells x, y south-west corner, width x depth). A room of the town over the Stairway 8050, the Guest Rooms 8046 and the Grand Hallway 111247. \"takes up most of the top floor of the house\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		}
+	],
+	"spaces": {
+		"space:observatory": {
+			"state": "rejected",
+			"evidence": "The Observatory (8058) is a room of Rivendell over the Stairway, the Guest Rooms and the Grand Hallway, not a place of its own: \"takes up most of the top floor of the house\", \"The ceiling is formed into a dome of a glassy material\" (the user, 2026-12-24: \"go layer by layer, try to align anchors above each other\"). The rules' building of one room is turned down, as for the Entrance rooms of Naril. Undo: drop this line"
+		},
+		"space:rivendell-2": {
+			"add": [
+				"map:8058"
+			],
+			"evidence": "The Observatory (8058) joins Rivendell as a room of the town (the user, 2026-12-24: \"go layer by layer, try to align anchors above each other\"). Undo: drop this line"
+		}
+	},
+	"watch": [
+		8050,
+		8046,
+		111247,
+		8052
+	]
+}
