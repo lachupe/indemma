@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1525.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Triage 2026-12-24 (Mapedits)
+
+Interface, not the map: the picture shows the Noon / Clear / Dry buttons and the place picture under the minimap not lining up with each other or with the minimap's edge. Which buttons is meant is being asked of the user. Owner: the client track (offline_world.gd / sky_preview.gd).
