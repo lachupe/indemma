@@ -1,7 +1,7 @@
 ---
 id: "FIX.1574"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,6 +13,7 @@ deep_check: "bake of the side pieces, picture t11540.png"
 landed: "1efb2b493e5e 2026-12-24"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 review: {"reviewer": "agent a669954669be1d1bd", "day": "2026-12-24", "sha": "b0bf5cc589", "verdict": "land", "check": ["test_model_floor.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md", "landed": "1efb2b493e5e 2026-12-24", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+closed: "2026-12-24"
 ---
 
 # FIX.1574 — Tharbad gatehouse 11540: the model's slabs and the room's cobbles lie at one height and show through each other
