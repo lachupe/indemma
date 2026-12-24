@@ -188,9 +188,9 @@ static func watch_lists(space_watch: Dictionary) -> Dictionary:
 	var watch: Dictionary = {}
 	for id: String in space_watch:
 		for space: StringName in space_watch[id]:
-			if not watch.has(space):
-				watch[space] = PackedStringArray()
-			(watch[space] as PackedStringArray).append(id)
+			var held: PackedStringArray = watch.get(space, PackedStringArray())
+			held.append(id)
+			watch[space] = held
 	return watch
 
 static func foot_rule(layout: MapLayout, space: StringName, cells: Array) -> Dictionary:
