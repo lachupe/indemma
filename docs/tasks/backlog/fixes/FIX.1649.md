@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 track: "House kit track"
 verification: {"visual": "From Tharbad's outside views no old zigzag wall stands where the cut-stone ring stands, and the three gems show the new stone"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Python test names not decided; HouseScans.piece_material in GemStand and placed props"
 deep_check: "Bake and before/after pictures of the three gems and of the western entrance 11598, 11599, 11262, 11591"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/tharbad-rest-1224"
+worktree: "mume3d-tharbad-rest"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); in work"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-tharbad-rest", "branch": "feat/tharbad-rest-1224", "started": "2026-12-24T21:54:26Z"}
 ---
 
 # FIX.1649 — Tharbad's old zigzag wall in 28 hand-placed pieces and three gems still wear the old module and its smeared stone
