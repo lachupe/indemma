@@ -419,9 +419,10 @@ func worn_rows_follow_the_fact() -> void:
 		check(TypedRead.dict(TypedRead.dict(table, "materials"), row).has("mean"), "the worn row %s has its mean" % row)
 	var earth: Dictionary = {"terrain_type": 3, "floor_kind": 2, "culture_floor": 0, "ground_color": Color(0.5, 0.43, 0.31), "weathered": true}
 	check_eq(first_slot(RoomAttach.ground_material(null, earth), &"slot_tile").w, stain_of("earth_worn"), "an earth floor is worn too")
-	var gravel: Dictionary = earth.merged({"floor_kind": 10})
+	var gravel: Dictionary = earth.merged({"floor_kind": 10}, true)
 	check_eq(first_slot(RoomAttach.ground_material(null, gravel), &"slot_tile").w, stain_of("gravel_worn"), "and a gravel floor")
-	var street: Dictionary = earth.merged({"floor_kind": 0})
+	check_eq(first_slot(RoomAttach.ground_material(null, gravel), &"slot_tile").x, float(TypedRead.int_of(TypedRead.dict(TypedRead.dict(table, "materials"), "gravel_worn"), "layer")), "with gravel's own stones")
+	var street: Dictionary = earth.merged({"floor_kind": 0}, true)
 	check_eq(first_slot(RoomAttach.ground_material(null, street), &"slot_tile").w, stain_of("paving"), "a street floor keeps its paving")
 
 func attach_and_free(picture: FloorPicture) -> WeakRef:
