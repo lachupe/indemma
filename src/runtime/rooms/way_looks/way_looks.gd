@@ -480,14 +480,11 @@ static func cloth_wall_faces(view: MapRoomView, side: int, kit_family: String, o
 const WEB_PIXELS := 512
 const WEB_SPOKES := 13
 const WEB_RINGS := 8
-static var _strands: ImageTexture
 
 static func web_strands() -> ImageTexture:
-	if _strands == null:
-		var image: Image = web_strands_image()
-		image.generate_mipmaps()
-		_strands = ImageTexture.create_from_image(image)
-	return _strands
+	var image: Image = web_strands_image()
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 static func web_strands_image() -> Image:
 	var image := Image.create(WEB_PIXELS, WEB_PIXELS, false, Image.FORMAT_RGBA8)

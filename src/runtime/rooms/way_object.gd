@@ -1503,13 +1503,14 @@ static func web_material() -> StandardMaterial3D:
 		_web.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_web.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_web.roughness = 1.0
+		_web.set_meta(&"strands", WayLooks.web_strands())
 		dress_web()
 	return _web
 
 static func dress_web() -> void:
 	var web: StandardMaterial3D = web_material()
 	web.albedo_color = SpiderComfort.MIST_COLOUR if SpiderComfort.ladybirds else Color(WEB_COLOUR, WEB_ALPHA)
-	web.albedo_texture = null if SpiderComfort.ladybirds else WayLooks.web_strands()
+	web.albedo_texture = null if SpiderComfort.ladybirds else web.get_meta(&"strands") as Texture2D
 
 static func woven_source() -> StandardMaterial3D:
 	if _woven != null:

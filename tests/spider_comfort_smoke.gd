@@ -143,7 +143,7 @@ func prop_checks() -> void:
 	root.add_child(trunks)
 	check(trunks.multimesh.mesh == TerrainDressing.web_mesh(), "off: the woods' webs are webs")
 	check(WayObject.web_material().albedo_color.is_equal_approx(Color(WayObject.WEB_COLOUR, WayObject.WEB_ALPHA)), "off: a web across a way is the web's grey")
-	check(WayObject.web_material().albedo_texture == WayLooks.web_strands(), "off: a web across a way is drawn in strands")
+	check(WayObject.web_material().albedo_texture == WayObject.web_material().get_meta(&"strands"), "off: a web across a way is drawn in strands")
 	check(clear_share(WayLooks.web_strands_image()) > 0.6, "off: one sees between the web's strands, never a plain sheet")
 	ProfilesController.switch_spiders(true, self, null)
 	check(first_colour(web).is_equal_approx(SpiderComfort.VINE_COLOUR), "on: the cobweb is vines")
