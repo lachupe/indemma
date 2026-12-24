@@ -23,10 +23,10 @@ func joined(id: String, terrain: String, position: Array, exits: Dictionary, sun
 			"door_flags": [], "fields": {}, "attributes": {"dir": direction}}
 	return entry
 
-func casters_over(view: MapRoomView) -> int:
+func casters_over(view: MapRoomView, catalogue: MapCatalogue) -> int:
 	var from: Vector3 = view.global_transform * Vector3(0.0, 0.1, 0.0)
 	var way: Vector3 = TOWARDS_SUN.normalized()
-	var top: float = RoomCeiling.edge_of(view) + view.global_position.y
+	var top: float = RoomCeiling.edge_of(view, catalogue) + view.global_position.y
 	var found: int = 0
 	for node: Node in view.find_children("*", "MeshInstance3D", true, false):
 		var piece := node as MeshInstance3D
@@ -45,28 +45,47 @@ func check_rooms(window: MapWindow, when: String) -> void:
 	for id: String in ["10", "11"]:
 		var view: MapRoomView = window.views[id]
 		check(view.sky == BakedRooms.ROOFED, "Room %s is roofed (%s)" % [id, when])
-		check(casters_over(view) > 0, "The sun is kept off the floor of roofed room %s (%s)" % [id, when])
-	check(casters_over(window.views["20"]) == 0, "and not off the floor of the room under the open sky (%s)" % when)
+		check(casters_over(view, window.catalogue) > 0, "The sun is kept off the floor of roofed room %s (%s)" % [id, when])
+	check(casters_over(window.views["20"], window.catalogue) == 0, "and not off the floor of the room under the open sky (%s)" % when)
+
+func check_footprint(window: MapWindow) -> void:
+	for id: String in ["10", "11"]:
+		var view: MapRoomView = window.views[id]
+		var sheet := view.get_node_or_null(MapRoomView.SHADE) as MeshInstance3D
+		check(sheet != null, "Room %s has its shade" % id)
+		if sheet == null:
+			continue
+		var cell: Rect2 = window.catalogue.layout.rect_of(id)
+		var bounds := Rect2(view.position.x - cell.size.x * Grid.SIZE * 0.5, view.position.z - cell.size.y * Grid.SIZE * 0.5,
+			cell.size.x * Grid.SIZE, cell.size.y * Grid.SIZE).grow(0.05)
+		var drawn: AABB = view.transform * sheet.transform * sheet.mesh.get_aabb()
+		check(bounds.encloses(Rect2(drawn.position.x, drawn.position.z, drawn.size.x, drawn.size.z)),
+			"The shade of room %s lies within its own rectangle: %s in %s" % [id, drawn, bounds])
+		check(absf(drawn.size.x - cell.size.x * Grid.SIZE) < 0.1 and absf(drawn.size.z - cell.size.y * Grid.SIZE) < 0.1,
+			"and covers it, no more and no less: %s" % drawn.size)
+	check(window.views["20"].get_node_or_null(MapRoomView.SHADE) == null, "The room under the open sky has none")
 
 func run() -> void:
 	var map := MapCatalogue.new()
 	map.index_room(joined("10", "INDOORS", [0, 0, 0], {"east": "11"}))
-	map.index_room(joined("11", "INDOORS", [1, 0, 0], {"up": "12", "west": "10", "east": "20"}))
-	map.index_room(joined("12", "INDOORS", [1, 0, 1], {"down": "11"}))
+	map.index_room(joined("11", "INDOORS", [1, 0, 0], {"west": "10", "east": "20"}))
 	map.index_room(joined("20", "FIELD", [2, 0, 0], {"west": "11"}, "SUNDEATH"))
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {"10": {"scale": 0.5}})
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("20", {"vegetation": 0.0})
 	bake_made_up(map, overlay)
 	var window := MapWindow.new()
 	root.add_child(window)
+	window.radius = 30
 	window.configure(map, overlay, "10")
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	window.build_all_pending()
 	window.update_boundaries()
-	check(window.views.has("10") and window.views.has("11") and window.views.has("20"), "The window built the rooms")
-	if window.views.size() < 3:
+	check(window.views.has("10") and window.views.has("11") and window.views.has("20"), "The window built the rooms: %s" % [window.views.keys()])
+	if not (window.views.has("10") and window.views.has("11") and window.views.has("20")):
 		end_test(1)
 		return
+	check_footprint(window)
 	window.roofing.set_ceilings(false)
 	var camera := Camera3D.new()
 	window.add_child(camera)
