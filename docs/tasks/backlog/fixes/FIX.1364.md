@@ -78,3 +78,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Note 2026-12-24
+
+fix/1364-whole-cell-model-1224 @ 7532988f35, pushed, not landed. Cause: hand_front() (space_doors.py, space_entries.gd) dropped a size of a cell or more. Changed: size carried; front layer no longer cuts it to the side, along_of and the window handle it (building_fronts.window(), seat_census); house-15120 -> Dunland_Longhouse 2x1 over 15120+15121; made-up 2x1 rule test. UNRUN: all tests, gate, bake, pictures. To check after bake: the grown fronts (24 by the edges scan, incl. legend homes house_waves wrote as [1,1]); whether 648 S and 1358 W [2,1] seat.
