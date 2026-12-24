@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no menu line, key, window or command opens an editor"}
+topic_plan: "self"
+fast_check: "architecture_smoke, scripts_compile_smoke"
+deep_check: "landing gate"
 ---
 
 # FEAT.765 — Retire the prop editor and remove all its tests
