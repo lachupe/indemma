@@ -65,7 +65,7 @@ class Carried(unittest.TestCase):
         self.assertEqual(drifted("res://a/hut.glb"), ["k"])
 
     def test_a_ring_gate_may_write_only_its_own_cut_and_frame(self):
-        def drifted(change=None, by=way_records.RING_GATE_BY):
+        def drifted(change=None, by=way_records.COURSE_GATE_BY):
             decided = dict(self.ROW, by={"window": "the doorway piece's opening"}, frame={"kind": "gate_towers", "file": "", "piece": "low"})
             row = json.loads(json.dumps(decided))
             row.update(by={"ring_gate": by}, opening={"width": 4.0, "height": 6.0}, frame={"kind": "none", "file": "", "piece": ""})
