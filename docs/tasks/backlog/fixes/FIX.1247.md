@@ -83,3 +83,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b07/FIX.1247/11593-up.png
 - <storage>/verify-queue/deepseek-1224/b07/FIX.1247/11593-down.png
 - <storage>/verify-queue/deepseek-1224/b07/FIX.1247/11593-overview.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: the dark tent from the room below no longer tears through 115506. Still wrong: a dark tree crown fills the back left of the upper room, inside its walls and over the floor (115506-player, 115506-down), in the place it had in the request picture.
