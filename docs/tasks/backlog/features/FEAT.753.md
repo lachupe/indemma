@@ -60,3 +60,7 @@ The user, 2026-12-24, to House kit: "Start 2 parallel sessions on lorien city an
 ## The user on the surroundings, 2026-12-24
 
 "Surrounding terrain must be forest etc": the camp stands in dark forest, in the sample and in the game: trees, undergrowth, stumps and mud up to a cleared strip before the stockade, by the room texts.
+
+## Round 4, 2026-12-24
+
+Sample on feat/dol-guldur-camp-1224 @ 9c31e58e73, nothing placed; waits for the user's look. Must not be baked without FEAT.769.
