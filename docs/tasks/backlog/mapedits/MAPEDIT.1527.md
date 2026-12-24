@@ -16,6 +16,8 @@ worktree: "mume3d-gatehouse-1574"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "Rivendell plan", "machine": "archalpha", "worktree": "mume3d-gatehouse-1574", "branch": "feat/rivendell-town-plan-1224", "started": "2026-12-24T14:06:43Z"}
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "Rivendell plan"]
 review: {"reviewer": "claude-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "4da3b460338f", "verdict": "land", "check": ["test_hand_exits_meet.py"], "remaining": "pictures after bake; ledge stairs own ticket; FIX.1672 open", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-rivendell-hillside-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+requests: []
+dropped_requests: ["FEAT.633"]
 ---
 
 # MAPEDIT.1527 — Rivendell town layout: the agreed plan of 24 Dec 2026 built as map edits
@@ -94,3 +96,7 @@ The user, asked whether to build the twelve ledge rooms (104152 to 111189, 11119
 - remaining: pictures after bake; ledge stairs own ticket; FIX.1672 open
 - source: <storage>/topics/feat-633/review-43/claude-1221/review-rivendell-hillside-1224.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Request link 2026-12-24
+
+FEAT.633 is the topic, not a request of its own; the user's words stand in MAPEDIT.1527 (requests none. dropped FEAT.633, which held requests of its own that are not settled there)
