@@ -4,7 +4,8 @@ land. A town without one is not read here at all.
 
   under a room  the slope's own room has its floor for land, one that climbs apart from it (`ramps`) and one the ground runs under (`over`)
                 the lower of floor and slope; every other room keeps the land it has, so nothing is covered
-  open ground   the higher of the slope and the land the other rooms spread, with grass on it
+  open ground   the higher of the slope and the land the other rooms spread, with grass on it; where the slope lies below its storey's own
+                floor, the slope
   storeys       the slope is the land of the storey it is measured from, however high it stands: the game cuts it with that storey"""
 from __future__ import annotations
 
@@ -43,6 +44,7 @@ def lay(hill, order, tops, owner, open_kind, kind, water, height, px, py):
         height[here] = np.minimum(floor, slope)[here]
         laid |= here
     ground = hill.fallen(x, y) + zero + surface_rank.offset("frame_land")
-    raised = (kind == open_kind) & (water == 0) & (owner < 0) & (hill.inside(x, y) & (ground >= height) | (ground > height))
-    height[raised] = ground[raised]
-    return laid | raised
+    inside = hill.inside(x, y)
+    takes = (kind == open_kind) & (water == 0) & (owner < 0) & (inside & ((ground >= height) | (slope < zero)) | (ground > height))
+    height[takes] = ground[takes]
+    return laid | takes

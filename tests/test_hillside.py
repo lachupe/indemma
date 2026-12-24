@@ -188,6 +188,16 @@ class Land(unittest.TestCase):
         there, _px, _py = points(plain, self.rows["square"])
         self.assertTrue(np.array_equal(self.land.height[here], plain.height[there]))
 
+    def test_a_ledge_below_the_storey_has_its_ground_at_its_own_height(self):
+        falls = [[-3.5, -6.0], [-0.5, 0.0], [0.5, 0.0], [5.5, 10.0]]
+        below = hillside_spec.Hillside(statement(area=[-0.5, -3.5, 3.5, 6.5], lines=[{"x": 0.0, "points": falls}], rooms=["lane", "top", "ledge"]))
+        rooms = dict(self.rows, ledge=row(0.5, -2.5, 1.0, 1.0, storey=-1, floor=0.6))
+        land = made(rooms, below)
+        here, _px, _py = points(land, row(-0.5, -3.0, 4.0, 2.0))
+        _x, y = np.meshgrid(_px[here[1].ravel()] - 0.5, _py[here[0].ravel()] - 0.5)
+        ground = np.interp(y, [-3.5, -0.5], [-6.0, 0.0])
+        self.assertTrue(np.allclose(land.height[here], ground, atol=0.2))
+
     def test_the_walls_ground_of_the_lane_slopes_with_it(self):
         rooms = {rid: {"rect": fl.lattice_rect(self.rows[rid]), "floor": self.rows[rid][5]} for rid in ("square", "lane", "top")}
         ground = side_frames.flat_ground(rooms, 0, self.land, 0)
