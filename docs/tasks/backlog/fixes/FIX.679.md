@@ -61,3 +61,7 @@ FIX.655 (closed 2026-12-11 in the bulk close, not re-verified) changed 110035 an
 FIX.816's verifier looked at 110036 on 2026-12-07 ("natural caves, as their names say") without naming wings, but was not asked to look
 for them. Not judgeable from code: picture wanted on today's main, 110036 overview and play-south (the two views where the 11-28 verifier
 saw the dark flat slabs west of the shell), noon. If they are still there, find their drawer from the picture's node dump.
+
+## Pictures of main 220527f020, 2026-12-25
+
+The two views asked for on 2026-12-17 (overview and play view of 110036, noon: r110036-over.png, r110036-play.png in storage/rented/results/tmp-shots-bugfix-main-1224-1224-235450-3940171/pics) show no dark flat wings and no outside water. The worker also found, checked by Bugfixing in world_terrain.gd, that the outdoor world is hidden while a space's frame is drawn, so the stream of 6326 cannot be drawn there. No code changed. Not photographed: 110035 and the look from the west. Proposed: close as no longer seen; needs someone other than Bugfixing to confirm.
