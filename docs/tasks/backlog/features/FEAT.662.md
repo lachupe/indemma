@@ -79,3 +79,7 @@ State 2026-12-24 02:10, for whoever continues if the laptop is away. Branches, a
 ## Note 2026-12-24
 
 2026-12-24 02:45, replaces the landing order of the note before: ONE branch, feat/full-detail-animals @ f5bc8895cc (store a0520bee), holds the bodies, the faces, the inventory (FEAT.746) and the 14 animals. One gate: job gate-full-detail-animals on arch, after looks-new. Before PLEASE LAND read the speed of looks-new (new animals) against looks-old (old ones).
+
+## Note 2026-12-24
+
+2026-12-24: the user asks to land before the bake. feat/full-detail-animals @ c0884507cf (store 99b2edd0), merged with main 690c33e914; gate next, then PLEASE LAND as no-bake.
