@@ -100,7 +100,8 @@ class RoadInLine(unittest.TestCase):
         room = {"fields": {"terrain": ["ROAD"]}, "exits": {}}
         known = GodotObject("", {"rooms": {"1": room, "2": room}})
         overlay = mock.Mock(**{"resolve.return_value": {}})
-        ctx = GodotObject("", {"catalogue": known, "layout": known, "overlay": overlay})
+        over = mock.Mock(**{"path_course.return_value": {}})
+        ctx = GodotObject("", {"catalogue": known, "layout": known, "overlay": overlay, "over": over})
         through = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]
         with mock.patch.object(path_rules.ml, "storey_of", return_value=0):
             made = path_rules.record(ctx, path_rules.W, "1", "east", "2", through[1:2], path_rules.NO_PIVOT, through, 0.0, False)
