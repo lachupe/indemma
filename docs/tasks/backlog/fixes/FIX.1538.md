@@ -57,3 +57,7 @@ The user in play, 2026-12-22, version 0.3.0, at Harry's Manor (117691), verbatim
 Capture rooms: 117691
 
 Done when: the wall foot stays steady while the camera moves.
+
+## Note 2026-12-24
+
+Already fixed: 3b876e5973 and ff13971c6c (2026-12-22, merge 37f41803ae), in v0.3.1 and main, not in v0.3.0 which the user played. Cause, by reading: the stone foundation's top lay at exactly the floor's height in a 0.5 m strip along the wall; it is now 0.04 m under the floor. Checked on the commits by Graphics 2026-12-24; not yet confirmed in play. Study: storage/topics/manor-foot-1538/cause.md.
