@@ -109,6 +109,32 @@ class Designs(unittest.TestCase):
         self.assertLessEqual({"sill", "head", "reveal"}, east)
         self.assertEqual(len([row for row in rows if row["key"].startswith("head/east")]), 2)
 
+    def test_the_cottage_keeps_the_walkers_spot_and_the_way_in_free_of_table_beams_and_the_door_leaf(self):
+        rows = stored("ruin-stone-cottage-0.0.front")["placements"]
+        leaf = next(row for row in rows if row["part"] == "door_leaf")
+        door_x, door_z = leaf["origin"][0], leaf["origin"][2]
+        wide = leaf["size"][0] / 2 + 0.6
+
+        def samples(row):
+            ox, oy, oz = row["origin"]
+            points = [(x + ox, y + oy, z + oz) for x, y, z in row["points"]]
+            half = len(points) // 2
+            ends = [tuple(sum(p[i] for p in group) / len(group) for i in range(3)) for group in (points[:half], points[half:])]
+            return [tuple(ends[0][i] + (ends[1][i] - ends[0][i]) * k / 12 for i in range(3)) for k in range(13)] + points
+
+        for row in rows:
+            if row["key"].startswith(("table/", "timber/")) and row["key"].split("/")[1] != "purlin":
+                for x, y, z in samples(row):
+                    if row["key"].startswith("table/"):
+                        self.assertGreater(math.hypot(x, z), 0.65 if y < 1.0 else 0.0, row["key"])
+                    elif y < 2.0:
+                        self.assertGreater(math.hypot(x, z), 0.7, row["key"])
+                    if y < 2.0 and row["key"].split("/")[0] in ("table", "timber"):
+                        inside = leaf["origin"][2] - z
+                        self.assertFalse(abs(x - door_x) < wide and 0.0 < inside < 2.8, row["key"])
+        table = [row for row in rows if row["key"].startswith("table/top")][0]
+        self.assertGreater(math.hypot(*[sum(p[i] for p in table["points"]) / len(table["points"]) + table["origin"][i] for i in (0, 2)]), 1.2)
+
     def test_the_cottage_leaves_a_strip_of_plaster_and_a_roof_timber_in_its_gable(self):
         keys = {row["key"].split("/")[0] + "/" + row["key"].split("/")[1] for row in stored("ruin-stone-cottage-0.0.front")["placements"]}
         self.assertTrue(any(key.startswith("plaster/") for key in keys))

@@ -17535,6 +17535,34 @@
    "state": "settled"
   },
   {
+   "id": "house.detail_level",
+   "sees": "which of a plain house's rows are drawn at which distance: a row's `detail` names near (the near level only), middle (near and middle) or whole (all three, the default); the levels' numbers are written once in the record, read by the house lab (tools/house_lab/ruins.py) and by the crown (HouseKitCrown.detail_levels), and the engine's own mesh levels do the switching",
+   "stage": "drawing",
+   "owner": "data/house_kit/detail_levels.json",
+   "record": "data/house_kit/detail_levels.json",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd",
+    "tools/house_lab/ruins.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+)?DETAIL_(NEAR|MIDDLE|WHOLE)\\b",
+     "allow": [],
+     "known": [],
+     "sample": ["const DETAIL_NEAR: int = 0"],
+     "removed_by": "MAPEDIT.1466 (the levels' numbers live in data/house_kit/detail_levels.json only)"
+    }
+   ],
+   "guards": [
+    "tests/test_kit_house.py",
+    "tests/house_parts_smoke.gd"
+   ],
+   "drawn_check": "tests/house_parts_smoke.gd lays a design's rows at each level and counts what the mesh holds at near, middle and far, and builds an ordinary house door's leaf with the several-surface path",
+   "ticket": "MAPEDIT.1466",
+   "state": "settled"
+  },
+  {
    "id": "building.edge_past_wall",
    "sees": "whether a house's eave, gable or roof boards and timbers may pass its wall beside a higher room: not where they would come between that room's floor and the top of its walls; tiles hanging higher, over a hill path or a neighbour's roof, stay; a plot house carries the higher floor of each side in its design name",
    "stage": "house kit export",

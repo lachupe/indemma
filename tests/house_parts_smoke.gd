@@ -20,6 +20,8 @@ class Held:
 func run() -> void:
 	late_parts()
 	levels()
+	detail_rows()
+	leaf_surfaces()
 	floor_line()
 	slices()
 	bays()
@@ -153,6 +155,56 @@ func levels() -> void:
 	check_eq(level_keys(12, true), [], "A level that draws as much as the near crown is left out")
 	check_eq(level_keys(6, false), [6, 3], "A smaller level is made, down to the empty one")
 	check_eq(level_keys(6, true), [6], "A further level no smaller than the one before is left out")
+
+
+func cube(key: String, at: Vector3, extra: Dictionary) -> Dictionary:
+	var corners: Array = []
+	for y: float in [0.0, 1.0]:
+		for corner: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+			corners.append([corner.x, y, corner.y])
+	var faces: Array = [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]
+	var made := row(key, "wall", at, Vector3.ONE, {"shape": "hull", "points": corners, "faces": faces, "material": "stone", "colour": "c9c1b0"})
+	made.merge(extra, true)
+	return made
+
+
+func detail_rows() -> void:
+	var levels := HouseKitCrown.detail_levels()
+	check_eq([TypedRead.int_of(levels, "near"), TypedRead.int_of(levels, "middle"), TypedRead.int_of(levels, "whole")], [0, 1, 2], "The levels of detail are the record's own")
+	var rows: Array = [cube("a", Vector3.ZERO, {}), cube("b", Vector3(2, 0, 0), {"detail": levels["middle"]}), cube("c", Vector3(4, 0, 0), {"detail": levels["near"]})]
+	var counts := PackedInt32Array()
+	for node: MeshInstance3D in poured({"placements": rows}):
+		counts.append((GpuReadback.arrays(node.mesh, 0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
+		var held: Array = node.mesh.get_meta(GpuReadback.WHOLE, [{}])
+		var own: Dictionary = held[0]
+		var keys := own.keys()
+		keys.sort()
+		check_eq(keys.size(), 2, "Rows that name their detail give a middle and a far level")
+		for key: float in keys:
+			counts.append((own[key] as PackedInt32Array).size() / 3)
+		node.free()
+	check_eq(counts, PackedInt32Array([36, 24, 12]), "A row of near detail is only in the near level, a middle row in near and middle, an unnamed row in all three")
+
+
+func leaf_surfaces() -> void:
+	var kit := HouseKitParts.table()
+	var size := Vector3(1.5, 2.7, 0.1)
+	var plank := {"material": "oak", "colour": "6b5138"}
+	var plain := HouseKitParts.leaf(row("d", "door_leaf", Vector3.ZERO, size, plank), size, true, kit)
+	check_eq(plain.size(), 1, "An ordinary house door's leaf is one surface")
+	check(plain.size() == 1 and plain[0].material == "oak" and plain[0].colour == "6b5138", "An ordinary leaf keeps the finish of its row")
+	var worn := HouseKitParts.leaf(row("d", "door_leaf", Vector3.ZERO, size, plank.merged({"role": "ruined"})), size, true, kit)
+	var finishes: Array = worn.map(func(laid: HouseKitParts.Laid) -> String: return laid.material)
+	finishes.sort()
+	check_eq(finishes, ["brass", "oak"], "A leaf of several surfaces gives each its own finish")
+	var src := {"leaf_kind": "plank"}
+	var piece := row("d", "door_leaf", Vector3.ZERO, size, plank.merged({"pivot": [-0.75, 0.0, 0.0], "axis": 1.0}))
+	var pose := Transform3D(Basis.IDENTITY, Vector3(0, 1.35, 0))
+	var drawn := HouseKitCrown.leaf_parts(src, piece, size, pose)
+	check(not drawn.is_empty() and drawn.all(func(part: Array) -> bool: return (part[0] as Mesh).get_surface_count() > 0), "An ordinary house door's leaf is drawn through the several-surface path")
+	piece["role"] = "ruined"
+	var gilded := HouseKitCrown.leaf_parts(src, piece, size, pose)
+	check(gilded.size() > drawn.size(), "A leaf with a metal handle is drawn as one mesh per surface")
 
 
 func level_keys(bold: int, alone: bool) -> Array:
