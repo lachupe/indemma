@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.229"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "d79937eab822a5dce88711f7051e3cb0"
 requested_at: "2026-10-31T14:31:58Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.229 — actually if possible place like L shaped house in the norther west corner of the room? wide one west
@@ -111,3 +109,19 @@ Verdict c (failed verification, still open): No commit; acceptance 2026-11-28 br
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: room 113720 is still the single default stable barn filling the room (cobblestone floor, stalls and trough in 113720-close.png and 113720-overview.png); no L-shaped house stands in the north-west corner. The west side is a closed stall wall (113720-side-west.png), not an entrance, and the only roofed buildings sit beside the stable to the north/east (113720-play-north.png, 113720-play-west.png), not an L-shaped house taking the W/NW/N sides.
+
+Look at: room 113720, the north-west corner and west side (113720-overview.png, 113720-side-west.png)
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.229/113720-play-west.png
+- <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.229/113720-play-north.png
+- <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.229/113720-side-west.png
+- <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.229/113720-side-north.png
+- <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.229/113720-overview.png
+- <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.229/113720-close.png

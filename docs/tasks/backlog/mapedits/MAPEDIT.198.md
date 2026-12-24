@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.198"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "929c3dc503faa04cfcc28707ad1d40f5"
 requested_at: "2026-10-31T12:23:32Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.198 — The room description literally says- LITTERED with decaying corpses of animals and bones etc. We hav
@@ -100,3 +98,17 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 - Importance: P3
 
 Waits on model: prop:skeleton-animal-lying
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 108350-close.png shows the Bear Hideaway floor as mostly bare rock with only a few flat black shapes and one small pale bone pile near the bottom wall; it is not littered with decaying corpses of animals and bones, and the few shapes are not properly drawn. The dim overview/play pictures show the same sparse scatter, not litter.
+
+Look at: room 108350, the room floor (108350-close.png; 108350-overview.png)
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.198/108350-play-north.png
+- <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.198/108350-play-south.png
+- <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.198/108350-overview.png
+- <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.198/108350-close.png
