@@ -58,3 +58,7 @@ Decided by Fable (the one judge), from two independent designs: no painter ships
 ## The user 2026-12-24, afternoon
 
 "I am getting lost in the amount of shaders we have to do one and the same thing, it feels like. I also feel like we were talking about this same shader at the very beginning"; then "Well, keep working. Same prio 0. This got to get sane." Names from now on: room floors and land. End state: one shader for room floors, one for land (two close variants each), materials from one shared set of pictures.
+
+## The user on the first pictures 2026-12-24
+
+"The roads lost some darker segments or stains" (overview_live1). The build waits until they are back in the pictures.
