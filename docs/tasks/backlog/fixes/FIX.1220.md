@@ -71,3 +71,7 @@ Still there: r104303-ne.png and r104303-over.png in storage/rented/results/tmp-s
 ## The user's decision 2026-12-25
 
 Asked: should the water run on along the painted river (recommended) or fade out into it? The user: 'yes', taken as the recommended choice: the water runs on along the painted river.
+
+## Waits for FEAT.197
+
+Design finished 2026-12-25, no code. The user's choice (the water runs on along the painted river) is step 4 of FEAT.197: rivers past the courses drawn as water. The Lhun's course RV.12 is proposed as its first river; this ticket closes with it.
