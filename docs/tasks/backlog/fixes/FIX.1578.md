@@ -1,7 +1,7 @@
 ---
 id: "FIX.1578"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "The dry run on the committed map of moved paths exit
 topic_plan: "self"
 fast_check: "test_move_paths.py"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "DeepSeek worker of the Bugfixing session", "mume-9f"]
 landed: "408d875c8414 2026-12-24"
 landed_work: "914a8cad9430"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "f80a6d1f1d10", "verdict": "land", "check": ["test_move_paths.py"], "source": "<storage>/topics/bugfixing-1223/review-small2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "408d875c8414 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged f80a6d1f1d10, the work is 914a8cad9430) \u00b7 planned: scenario \u00b7 The dry run on the committed map of moved paths exits 0"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "DeepSeek worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "bd5239482593", "verdict": "land", "check": ["test_move_paths.py"], "source": "<storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session", "landed": "408d875c8414 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-24"
 ---
 
 # FIX.1578 — move_paths.py --dry-run stops on the real map: 175 old entries name files that no longer exist
@@ -62,4 +61,15 @@ Blockers / unverified: <explicit, or none>
 - verdict: land
 - check: test_move_paths.py
 - source: <storage>/topics/bugfixing-1223/review-small2.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-24 · bd5239482593 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: bd5239482593
+- verdict: land
+- check: test_move_paths.py
+- source: <storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
