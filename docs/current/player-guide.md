@@ -244,7 +244,7 @@ Indemma. **Settings** has these pages:
 | Log & Transcript | What the Log and the transcript show |
 | Developer | One switch, Developer options, off as shipped; the page's other rows show once it is ticked |
 
-Offline, the World menu and the buttons under the minimap set the time, weather and ground.
+Offline, the World menu and the buttons under the minimap set the time, weather and ground. A click on Time, Weather or Ground (marked with ▾) opens its list with the present choice ticked. The small button at the row's end pauses the world at a clear, dry noon with the hour standing still and no weather changes; a press again goes on.
 
 **Developer options** adds the props report of a room, the sky and weather preview, the mob panel (Ctrl+Shift+B,
 with a "Save database" button; the mob database also saves itself) and the demo studio to the Developer page. Another
