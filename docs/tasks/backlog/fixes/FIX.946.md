@@ -1,7 +1,7 @@
 ---
 id: "FIX.946"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,6 +9,7 @@ owner: "unassigned"
 landed: "26aacfad8089 2026-12-18"
 implementers: ["the session of 2026-12-17"]
 review: {"reviewer": "fresh reviewer 2026-12-24", "day": "2026-12-24", "sha": "26aacfad8089", "verdict": "land", "check": ["test_world_bake.py"], "source": "<storage>/topics/bugfixing-1223/review-946.md", "landed": "26aacfad8089 2026-12-18", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-24"
 ---
 
 # FIX.946 — A hand lift pins a room before the step clamps; apply it after them
