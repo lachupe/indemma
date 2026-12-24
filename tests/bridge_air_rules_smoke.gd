@@ -236,9 +236,9 @@ func check_chasm_wells() -> void:
 	ChasmWell.build(land, lone)
 	check(well_vertices(land).is_empty(), "a room that is no bridge draws no well")
 	land.free()
-	var twins: Array[String] = [servers[0], servers[1]] if servers.size() > 1 else []
-	if twins.is_empty():
+	if servers.size() < 2:
 		return
+	var twins: Array[String] = [servers[0], servers[1]]
 	var pair: MapCatalogue = made_map(twins)
 	var joined: int = -1
 	for side: int in range(4):
