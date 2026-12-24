@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ed7966f6c531 2026-12-17"
+stage: "shots"
 ---
 
 # FIX.812 — MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the real user config (~/.config/MUME); a test must not
