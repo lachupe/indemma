@@ -153,6 +153,7 @@ static func on_bash(dir: CombatDirector, event: Dictionary) -> void:
 	if attacker != null and attacker == dir.actor and (target == null or target == dir.actor) and dir.occupants != null:
 		target_id = dir.targets.opponent_id()
 		target = dir.occupants.view_of(target_id)
+	dir.engage_hint(attacker, target, dir.figure_id_of(attacker_name, target_name))
 	CombatBlows.face_off(dir, attacker, target)
 	lunge(dir, attacker, "lunge", dir.figure_id_of(attacker_name, target_name))
 	# A bash landing on the player jolts the view, as a hard blow does (FIX.16.4); the player's own bash
@@ -195,6 +196,7 @@ static func on_bash_dodged(dir: CombatDirector, attacker: String, target: String
 	var fallen: EntityView = dir.figure(attacker, target)
 	var dodger: EntityView = dir.figure(target, attacker)
 	var fallen_id: int = dir.figure_id_of(attacker, target)
+	dir.engage_hint(fallen, dodger, fallen_id)
 	CombatBlows.face_off(dir, fallen, dodger)
 	if fallen != null and fallen.actions.act("lunge") and dir.is_inside_tree():
 		Later.after(fallen, CombatDirector.LUNGE_FALL_SECONDS, func() -> void:
@@ -231,8 +233,10 @@ static func on_backstab(dir: CombatDirector, event: Dictionary) -> void:
 	if target_name.is_empty():
 		target_name = "you"
 	var attacker: EntityView = dir.figure(attacker_name, target_name)
-	dir.acts.on_stab(attacker, dir.acts.stabbed_by(attacker, target_name, dir.figure(target_name, attacker_name)),
-		dir.figure_id_of(attacker_name, target_name))
+	var victim: EntityView = dir.acts.stabbed_by(attacker, target_name, dir.figure(target_name, attacker_name))
+	var attacker_id: int = dir.figure_id_of(attacker_name, target_name)
+	dir.engage_hint(attacker, victim, attacker_id)
+	dir.acts.on_stab(attacker, victim, attacker_id)
 
 static func on_backstab_setup(dir: CombatDirector, phase: String, attacker: String, target: String, event: Dictionary) -> void:
 	match phase:

@@ -22,8 +22,6 @@ var _struck_by: Dictionary[int, int] = {}
 var _stale: Dictionary[int, int] = {}
 var _rescued: Dictionary[int, bool] = {}
 var _taken_part: Dictionary[int, bool] = {}
-var _turned: Dictionary[int, bool] = {}
-var _against: Dictionary[int, int] = {}
 var _fought_until: int = 0
 var _fighting: bool = false
 var _due: int = 0
@@ -65,8 +63,6 @@ func end() -> void:
 	_struck_by.clear()
 	_rescued.clear()
 	_taken_part.clear()
-	_turned.clear()
-	_against.clear()
 	_fighting = false
 	_fought_until = 0
 	_due = 0
@@ -217,7 +213,7 @@ func is_company(occ: RoomOccupants, unit: int) -> bool:
 func known(occ: RoomOccupants, unit: int) -> Camp:
 	if is_company(occ, unit):
 		return Camp.OURS
-	if _turned.has(unit) or not sides.is_valid():
+	if not sides.is_valid():
 		return Camp.NONE
 	var id: int = _riders.get(unit, unit)
 	if not _whose.has(id):
@@ -230,57 +226,118 @@ func known(occ: RoomOccupants, unit: int) -> Camp:
 	return Camp.NONE
 
 func take_sides(occ: RoomOccupants, living: Dictionary[int, bool], blows: Array[Vector2i]) -> void:
+	var links: Dictionary[int, Array] = {}
 	for blow: Vector2i in blows:
-		var own: Camp = known(occ, blow.x)
-		if own != Camp.NONE and own == known(occ, blow.y):
-			if not is_company(occ, blow.x):
-				_turned[blow.x] = true
-			elif not is_company(occ, blow.y):
-				_turned[blow.y] = true
-	for blow: Vector2i in blows:
-		for unit: int in [blow.x, blow.y]:
-			_taken_part[unit] = true
-			var side: Camp = known(occ, unit)
-			if side != Camp.NONE:
-				camps[unit] = side
-	for turn: int in range(SETTLE_TURNS):
-		var changed: bool = false
-		for blow: Vector2i in blows:
-			changed = oppose(occ, blow.x, blow.y) or changed
-			changed = oppose(occ, blow.y, blow.x) or changed
-		if not changed and not open_sides(blows):
-			break
+		_taken_part[blow.x] = true
+		_taken_part[blow.y] = true
+		link(links, blow.x, blow.y)
+		link(links, blow.y, blow.x)
+	var seen: Dictionary[int, bool] = {}
+	var units: Array = links.keys()
+	units.sort()
+	for unit: int in units:
+		if not seen.has(unit):
+			settle(occ, strand(links, unit, seen), links, blows)
 	join_sides(occ, living)
-	close_up(Camp.THEIRS, Camp.OURS)
-	close_up(Camp.OURS, Camp.THEIRS)
+	close_up(Camp.THEIRS)
+	close_up(Camp.OURS)
 
-func oppose(occ: RoomOccupants, unit: int, other: int) -> bool:
-	if not camps.has(other) or known(occ, unit) != Camp.NONE:
-		return false
-	var was: Camp = camp_of(unit)
-	if was == Camp.THIRD:
-		return false
-	if camps[other] == Camp.THIRD:
-		if was == Camp.NONE:
-			camps[unit] = Camp.THEIRS
-			return true
-		return false
-	_against[unit] = int(_against.get(unit, 0)) | (1 << int(camps[other]))
-	var ours: bool = (_against[unit] & (1 << int(Camp.OURS))) != 0
-	var theirs: bool = (_against[unit] & (1 << int(Camp.THEIRS))) != 0
-	var side: Camp = Camp.THIRD if ours and theirs else (Camp.THEIRS if ours else Camp.OURS)
-	camps[unit] = side
-	return side != was
+func link(links: Dictionary[int, Array], from: int, to: int) -> void:
+	var near: Array = links.get(from, [])
+	if not to in near:
+		near.append(to)
+	links[from] = near
 
-func open_sides(blows: Array[Vector2i]) -> bool:
-	for blow: Vector2i in blows:
-		if camps.has(blow.x) or camps.has(blow.y):
+func strand(links: Dictionary[int, Array], start: int, seen: Dictionary[int, bool]) -> Array[int]:
+	var found: Array[int] = [start]
+	seen[start] = true
+	var at: int = 0
+	while at < found.size():
+		var near: Array = links[found[at]]
+		at += 1
+		for other: int in near:
+			if not seen.has(other):
+				seen[other] = true
+				found.append(other)
+	found.sort()
+	return found
+
+func settle(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array], blows: Array[Vector2i]) -> void:
+	var fixed: Dictionary[int, Camp] = {}
+	for unit: int in group:
+		if is_company(occ, unit):
+			fixed[unit] = Camp.OURS
+	if fixed.is_empty():
+		fixed = by_facts(occ, group, links)
+	if fixed.is_empty():
+		for unit: int in group:
+			if camps.has(unit):
+				fixed[unit] = camps[unit]
+	if fixed.is_empty():
+		fixed = provisional(group, blows)
+	var masks: Dictionary[int, int] = {}
+	for unit: int in fixed:
+		masks[unit] = 1 << int(fixed[unit])
+	for turn: int in range(SETTLE_TURNS):
+		var grown: Dictionary[int, int] = {}
+		for unit: int in group:
+			if fixed.has(unit):
+				continue
+			var mask: int = masks.get(unit, 0)
+			var near: Array = links[unit]
+			for other: int in near:
+				if masks.has(other):
+					mask |= 1 << int(opposite(occ, unit, other, side_of(masks[other])))
+			if mask != masks.get(unit, 0):
+				grown[unit] = mask
+		if grown.is_empty():
+			break
+		masks.merge(grown, true)
+	for unit: int in group:
+		camps[unit] = side_of(masks.get(unit, 0))
+
+func by_facts(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]) -> Dictionary[int, Camp]:
+	var found: Dictionary[int, Camp] = {}
+	for unit: int in group:
+		var side: Camp = known(occ, unit)
+		if side == Camp.NONE:
 			continue
-		var theirs: int = blow.y if _riders.has(blow.y) and not _riders.has(blow.x) else blow.x
-		camps[theirs] = Camp.THEIRS
-		camps[blow.y if theirs == blow.x else blow.x] = Camp.OURS
-		return true
-	return false
+		var flank: bool = false
+		var near: Array = links[unit]
+		for other: int in near:
+			flank = flank or (other < unit and known(occ, other) == side)
+		found[unit] = Camp.THIRD if flank else side
+	return found
+
+func provisional(group: Array[int], blows: Array[Vector2i]) -> Dictionary[int, Camp]:
+	var first: Vector2i = Vector2i.ZERO
+	var chosen: bool = false
+	for blow: Vector2i in blows:
+		if group.has(blow.x) and (not chosen or blow.x < first.x or (blow.x == first.x and blow.y < first.y)):
+			first = blow
+			chosen = true
+	var theirs: int = first.y if _riders.has(first.y) and not _riders.has(first.x) else first.x
+	var found: Dictionary[int, Camp] = {}
+	found[theirs] = Camp.THEIRS
+	found[first.y if theirs == first.x else first.x] = Camp.OURS
+	return found
+
+func opposite(occ: RoomOccupants, unit: int, other: int, other_side: Camp) -> Camp:
+	var mine: Camp = known(occ, unit)
+	if mine != Camp.NONE and mine != known(occ, other):
+		return mine
+	return Camp.OURS if other_side == Camp.THEIRS else Camp.THEIRS
+
+func side_of(mask: int) -> Camp:
+	var ours: bool = (mask & (1 << int(Camp.OURS))) != 0
+	var theirs: bool = (mask & (1 << int(Camp.THEIRS))) != 0
+	if ours and theirs:
+		return Camp.THIRD
+	if ours:
+		return Camp.OURS
+	if theirs:
+		return Camp.THEIRS
+	return Camp.THIRD if (mask & (1 << int(Camp.THIRD))) != 0 else Camp.NONE
 
 func join_sides(occ: RoomOccupants, living: Dictionary[int, bool]) -> void:
 	var open: Dictionary[Camp, bool] = {}
@@ -292,24 +349,25 @@ func join_sides(occ: RoomOccupants, living: Dictionary[int, bool]) -> void:
 		if not camps.has(unit) and open.has(known(occ, unit)):
 			camps[unit] = known(occ, unit)
 
-func close_up(empty: Camp, other: Camp) -> void:
+func close_up(empty: Camp) -> void:
 	if camps.values().has(empty):
 		return
 	for unit: int in camps:
 		if camps[unit] == Camp.THIRD:
 			camps[unit] = empty
-			_against[unit] = 1 << int(other)
 
 func take_lines(living: Dictionary[int, bool], blows: Array[Vector2i]) -> void:
 	fronts.clear()
-	var held: Dictionary[Camp, bool] = {}
+	var last: Dictionary[Camp, int] = {}
 	for unit: int in living:
 		if camps.has(unit) and _hit_until.has(unit):
 			fronts[unit] = true
-			held[camps[unit]] = true
+			var side: Camp = camps[unit]
+			if not last.has(side) or hit_later(unit, last[side], side):
+				last[side] = unit
 	for side: Camp in [Camp.OURS, Camp.THEIRS, Camp.THIRD]:
-		if held.has(side):
-			leads.erase(side)
+		if last.has(side):
+			leads[side] = last[side]
 			continue
 		var lead: int = leads.get(side, NOBODY)
 		if lead == NOBODY or camp_of(lead) != side or _rescued.has(lead):
@@ -318,6 +376,14 @@ func take_lines(living: Dictionary[int, bool], blows: Array[Vector2i]) -> void:
 			leads.erase(side)
 		else:
 			leads[side] = lead
+
+func hit_later(unit: int, other: int, side: Camp) -> bool:
+	if _hit_until[unit] != _hit_until[other]:
+		return _hit_until[unit] > _hit_until[other]
+	var kept: int = leads.get(side, NOBODY)
+	if unit == kept or other == kept:
+		return unit == kept
+	return unit < other
 
 func first_of(side: Camp, living: Dictionary[int, bool], blows: Array[Vector2i]) -> int:
 	if side == camp_of(PLAYER) and _taken_part.has(PLAYER) and not _rescued.has(PLAYER):
