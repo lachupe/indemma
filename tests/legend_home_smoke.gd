@@ -15,6 +15,42 @@ func both(map: MapCatalogue, a: String, direction: String, b: String, door: bool
 	map.rooms[a]["exits"][direction] = {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [b]}
 	map.rooms[b]["exits"][MapPresentation.opposite(direction)] = {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [a]}
 
+func lids_of(place: Node) -> Array:
+	return place.get_children().filter(func(child: Node) -> bool: return child is MapRoof)
+
+func the_planned_roof_of_a_home(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var homes := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "homes")
+	var full: Array = homes.values().filter(func(plan: Dictionary) -> bool:
+		return not TypedRead.arr(plan, "placements").is_empty() and TypedRead.dict(plan, "beside").is_empty() and HouseKitRoofs.span_of(plan) == Vector2.ONE)
+	check(not full.is_empty(), "a player's home of an elven town has a planned roof")
+	if full.is_empty():
+		return
+	var plan: Dictionary = TypedRead.dict_of(full[0]).duplicate(true)
+	plan.erase("alone")
+	plan["frame"] = str(map.layout.space(&"house:test:river").get("parent", ""))
+	plan["block"] = "10"
+	homes["10"] = plan
+	var under_plan := LocalSpaceRoot.new()
+	under_plan.configure(map, overlay, &"house:test:river", null, Vector3i.ZERO)
+	var lids := lids_of(under_plan)
+	check(lids.size() == 1 and under_plan.roofs.get("10") == lids[0], "the lid of a planned home is one the window lifts and fades: %s" % [under_plan.roofs])
+	check(lids.size() == 1 and HouseKitRoofs.over(lids[0] as MapRoof).size() == 1, "and it is drawn from its plan")
+	under_plan.free()
+	plan["placements"] = []
+	var open_top := LocalSpaceRoot.new()
+	open_top.configure(map, overlay, &"house:test:river", null, Vector3i.ZERO)
+	var walls: Node = open_top.get_node_or_null(LegendHouse.NODE)
+	check(lids_of(open_top).is_empty() and walls != null and walls.get_child_count() > 0, "a home planned without a roof stands with its walls alone")
+	open_top.free()
+	plan["frame"] = "space:elsewhere"
+	var other := LocalSpaceRoot.new()
+	other.configure(map, overlay, &"house:test:river", null, Vector3i.ZERO)
+	check(lids_of(other).size() == 1, "a plan of another place is not drawn: the older lid stays")
+	other.free()
+	homes.erase("10")
+	check(HouseReach.house_place(map, &"house:test:river") and not HouseReach.house_place(map, &"house:test:tiny"),
+		"a home that is a house is seen from beside, one that is its door alone is not")
+
 func run() -> void:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), "CITY", "The River House")
@@ -117,6 +153,7 @@ func run() -> void:
 		else:
 			check(root.icon == null and root.get_child_count() == 0, "%s: its root builds no model and no ground (%d children)" % [id, root.get_child_count()])
 		root.free()
+	the_planned_roof_of_a_home(map, overlay)
 	check(layout.door_only("1", west) == &"house:test:river" and layout.door_only("2", west) == &"house:test:river",
 		"the anchor's side and the side entrance's are the river house's doors: %s %s" % [layout.door_only("1", west), layout.door_only("2", west)])
 	check(layout.door_only("1", north).is_empty() and layout.side_door("2", west).is_empty(), "no other side is, and no side door's model stands at the entrance")
