@@ -15,7 +15,7 @@ func plans() -> Dictionary[String, RoofWalk]:
 
 func highest(view: Node3D, at: Vector2) -> float:
 	var best := -INF
-	for label: String in [RoofWalk.NODE, "BrickCap"]:
+	for label: String in [RoofWalk.NODE, "Bricks"]:
 		var part := view.get_node_or_null(label) as MeshInstance3D
 		if part == null:
 			continue

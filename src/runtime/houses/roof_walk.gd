@@ -171,10 +171,12 @@ static func boards(st: SurfaceTool) -> void:
 		GroundWayBuilder.box(st, Vector3(0.0, LIFT, z), Vector3.BACK, Vector3(Grid.SIZE, LAP, PLANK - 0.02), tint)
 
 func tower(view: Node3D, planks: SurfaceTool) -> void:
-	var drum := stand(view, ShapeLibrary.make_cylinder(HALF, HALF, Grid.LEVEL_HEIGHT, RADIAL, 1), "BrickDrum", "red_brick")
-	drum.position.y = LIFT - Grid.LEVEL_HEIGHT * 0.5
-	var slope := stand(view, ShapeLibrary.make_cylinder(HALF, CAP_RADIUS, rise, RADIAL, 1), "BrickCap", "red_brick")
-	slope.position.y = LIFT + rise * 0.5
+	var bricks := surface()
+	GpuReadback.append(bricks, ShapeLibrary.make_cylinder(HALF, HALF, Grid.LEVEL_HEIGHT, RADIAL, 1), 0,
+			Transform3D(Basis.IDENTITY, Vector3.UP * (LIFT - Grid.LEVEL_HEIGHT * 0.5)))
+	GpuReadback.append(bricks, ShapeLibrary.make_cylinder(HALF, CAP_RADIUS, rise, RADIAL, 1), 0,
+			Transform3D(Basis.IDENTITY, Vector3.UP * (LIFT + rise * 0.5)))
+	stand(view, GpuReadback.made(bricks), "Bricks", "red_brick")
 	var wide := CAP_RADIUS / 6.0
 	for i: int in range(12):
 		var z := (i - 5.5) * wide

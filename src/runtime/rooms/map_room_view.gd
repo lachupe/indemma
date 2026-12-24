@@ -623,7 +623,7 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	var anchor: Dictionary = anchors["exit:" + direction]
 	well.transform = WayShape.frame(direction, anchor)
 	if roof_walk != null:
-		well.position.y += roof_walk.height(well.position)
+		Placement.settle(well, roof_walk.height(well.position), well.position.y)
 	ground.add_child(well)
 	var stairs := Node3D.new()
 	stairs.name = "Pieces"
