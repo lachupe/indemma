@@ -116,6 +116,14 @@ func closed_checks(what: String, kit: String, mesh: ArrayMesh, m: RoomWaysBuilde
 	for point: Vector3 in core_points:
 		core_x = maxf(core_x, absf(point.x))
 	check(core_x * 2.0 >= size.x - 0.05, "%s: the stone core fills the way from cheek to cheek" % what)
+	var drawn := GpuReadback.arrays(mesh, 0)
+	var seen: PackedVector3Array = drawn[Mesh.ARRAY_VERTEX]
+	var used: PackedInt32Array = drawn[Mesh.ARRAY_INDEX] if drawn[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	var corner := Vector3(core_x, m.height, KitStair.start_of(size, true) + KitStair.run_of(size, true))
+	var reached := false
+	for at: int in (used if not used.is_empty() else PackedInt32Array(range(seen.size()))):
+		reached = reached or seen[at].distance_to(corner) < 0.01
+	check(reached, "%s: the core's back corner is in the drawn triangles of the laid stair, not left out of its index" % what)
 	var run := KitStair.run_of(size, true)
 	var start := KitStair.start_of(size, true)
 	var count := KitStair.steps(m.height, run)
