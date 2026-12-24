@@ -69,3 +69,7 @@ Capture rooms: 7991
 ## Note 2026-12-24
 
 Branch fix/1553-doorway-shelf-1224 @ 36f7979798, pushed, not offered for landing. Cause: owners_before() lends 7991:east's whole line to 7990's portal side because covered() counts the gate's opening as closed. Change (cure 1, user's word on the cure still pending): side_pieces.walls_back() keys (full-size, lone face, kit, no exit, not low/row, lending to a side with an opening) lay their own whole wall set back behind side_kits.SET_BACK=0.85; applies to every such side, not only 7991; the memo's given records the set-back. Unrun: no tests, gate, bake, import or pictures; T8/T10/T3 on the set-back wall unproved. Open: prop placement assumes a wall face 0.5 from the line (prop_plan.WALL_FACE), so the baked bread shelf (about 0.5 to 2.1 inside the line) will clip a wall reaching about 1.35 in; needs a set-back channel to the game and prop bake before this can land. Steps woken per the PORTAL-BEHIND study: 7s, 7sy, 7k, 8s, 8w, 8, 8o, 8i, 8f, 8t, 8c and followers.
+
+## Note 2026-12-24, the user's word
+
+Asked whether a closed side may lay its own wall behind a neighbour's gate (exception to ADR 0505), the user answered: "Align with house kit session". House kit asked over the board; its answer decides the cure. Not in the bake of 12-24.
