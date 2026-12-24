@@ -13,7 +13,7 @@ from bake.room_rules.room_facts import words
 
 def clear_elevation(layout):
     land = layout.land
-    for name in ("elevation", "elevation_records", "border_ways", "ledge_rooms"):
+    for name in ("elevation", "elevation_records", "border_ways", "ledge_rooms", "hand_stands"):
         land.props[name].clear()
     layout.elevation_groups.clear()
     put(layout, "elevation_counts", {})
@@ -243,6 +243,8 @@ def apply_elevation(layout, solved):
     for key, value in bridge_ways(layout).items():
         if key not in land.border_ways:
             land.border_ways[key] = value
+    land.hand_stands.clear()
+    land.hand_stands.update(solved.get("hand_stands", {}))
     land.ledge_rooms.clear()
     for key in land.border_ways:
         if bool(land.border_ways[key].get("ledge", False)) or bool(land.border_ways[key].get("eased", False)):

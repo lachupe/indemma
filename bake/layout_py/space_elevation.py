@@ -184,6 +184,7 @@ class Solver:
         self.counts = {}
         self.climbs = {}
         self.climb_pairs = {}
+        self.hand_stands = {}
         self.climbed = frozenset(way_shape.names("climbed"))
 
     def of_room(self, rid, direction):
@@ -211,6 +212,7 @@ class Solver:
             self.solve_group(group, heights, records)
         self.raise_decks(groups, heights, records)
         self.apply_hand(heights, records)
+        self.stand_climbs(heights)
         ways = self.border_ways(pairs, heights)
         low = self.under_drawn_step(pairs, heights)
         counts = self.counts
@@ -228,7 +230,13 @@ class Solver:
         counts["rooms_off_level"] = len(heights)
         counts["border_ways"] = len(ways)
         counts["ms"] = 0
-        return {"heights": heights, "records": records, "groups": groups, "ways": ways, "counts": counts}
+        return {"heights": heights, "records": records, "groups": groups, "ways": ways, "counts": counts, "hand_stands": self.hand_stands}
+
+    def stand_climbs(self, heights):
+        for key, low in self.climb_pairs.items():
+            high = next(rid for rid in key.split("|") if rid != low)
+            rise = self.ground_under(high) + float(heights.get(high, 0.0)) - self.ground_under(low) - float(heights.get(low, 0.0))
+            self.hand_stands.setdefault(low, {})["climb"] = godot_math.snappedf(rise, 0.01)
 
     def under_drawn_step(self, pairs, heights):
         found = []
@@ -958,7 +966,9 @@ class Solver:
                 record["evidence"] = "kept on its level by hand in the overlay (elevation: null)%s" % (
                     "; the words and rules gave %.2f" % derived if abs(derived) > SAME else "")
             else:
-                height = instance_grade(self.layout, rid, entry) + clampf(float(value), -HAND_REACH, HAND_REACH)
+                lift = clampf(float(value), -HAND_REACH, HAND_REACH)
+                self.hand_stands.setdefault(rid, {})["elevation"] = lift
+                height = instance_grade(self.layout, rid, entry) + lift
                 if abs(height) > 0.0001:
                     heights[rid] = height
                 else:

@@ -262,7 +262,7 @@ class Records(unittest.TestCase):
         from bake.inputs import hand_receipts
         from bake.shared import godot_variant
         from bake.shared.store import Store
-        from bake.ways import way_export, way_pieces, way_receipts
+        from bake.ways import frame_receipts, way_export, way_pieces, way_receipts
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         store_path = os.path.join(folder.name, "pieces.sqlite")
@@ -272,6 +272,7 @@ class Records(unittest.TestCase):
             way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}})
             tx.set_step(way_pieces.BY, "ran")
             tx.put(way_receipts.SEAT_FIELD, way_receipts.PATHS, {}, "test")
+            tx.put(way_receipts.SEAT_FIELD, frame_receipts.LAND, {"hand_stands": {}}, "test")
         hand_receipts.put_book(store, hand_receipts.new_book(), hand_receipts.SIDES)
         out_dir = os.path.join(folder.name, "out")
         with contextlib.redirect_stdout(io.StringIO()):

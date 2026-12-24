@@ -543,7 +543,7 @@ def room_lifts():
 
 def land_state():
     return _object("LandState", ("under", {}), ("sampler", NULL_CALLABLE), ("decks", {}), ("bridges", {}), ("elevation", {}),
-                   ("elevation_records", {}), ("border_ways", {}), ("ledge_rooms", {}), ("under_paths", {}), ("river_cells", {}),
+                   ("elevation_records", {}), ("border_ways", {}), ("ledge_rooms", {}), ("hand_stands", {}), ("under_paths", {}), ("river_cells", {}),
                    ("bank_words", None), ("way_words", None))
 
 
