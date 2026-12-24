@@ -1520,7 +1520,7 @@ LAND_FACES = {
 LAND_FACE_UP = 6.4
 LAND_FACE_ALONG = 12.8
 LAND_CROP_TINT = (1.10, 1.04, 0.84)
-LAND_CROP_SPACING = 1.6
+LAND_CROP_SPACING = cover._CROP_ROWS["crop_grain"][0]
 LAND_TURN = 0
 FACE_FAMILIES = ("rock", "clay", "sandstone", "ice", "bank", "chalk")
 
