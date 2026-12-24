@@ -99,7 +99,7 @@ class BakedSides(unittest.TestCase):
         from bake.side_pieces import side_pieces_file
         head = {"schema": side_pieces_file.SCHEMA, "edges": ["116659:north|", "200:south|201:north"], "meshes": ["rock", "steep_hillside"],
                 "held": held}
-        rec = np.array([(m, 0x80, x, 10, 0, 0, 100, 100, (0, 0, 0), e, 0) for m, x, e in pieces], dtype=side_pieces_file.RECORD)
+        rec = np.array([(0, 0x80, x, 10, 0, 0, 100, 100, (0, 0, 0), e, m) for m, x, e in pieces], dtype=side_pieces_file.RECORD)
         return head, rec
 
     def test_sides_command_reads_the_baked_pieces_without_a_python_path(self):
