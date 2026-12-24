@@ -25,37 +25,39 @@ Outcome: no wall is built from separate drawn stones any more, in towns and in f
 Depends on: the coming bake (merge/next-bake-1224-housekit); lands with the bake after it
 Constraints: ADR 0331 (the bake names the model, the game only draws it), ADR 0454 (muted, worn), docs/contracts/bake-rules.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new: which model a side's piece is stays with data/props/side_families.json and bake/side_pieces/side_stones.py (ADR 0331); the schema number of side_pieces.bin stays with side_pieces_file.py
 
 ## Acceptance
 
-- Pictures of 11502, 11503 and 11576 show a textured stone wall, no smooth coloured blocks.
-- A rule test: the bake lays no `block` stones for a dry-stone or ruined wall, and what it lays shuts the same line and leaves the same openings.
-- Triangles and instances of the walls, before and after, are recorded.
+- Pictures of 11502, 11503 and 11576 show a textured stone wall, no smooth coloured blocks. NOT DONE: needs the trial bake.
+- A rule test: the bake lays no `block` stones for a dry-stone or ruined wall, and what it lays shuts the same line and leaves the same openings. DONE: tests/test_wall_slopes.py (closed on slopes 0.2 to 0.8 and steps, no bramble, no stone in an entrance's gap), tests/test_side_stones.py, tests/test_old_side_bake.py.
+- Triangles and instances of the walls, before and after, are recorded. DONE for near triangles and instances (Decisions and evidence); far levels and draw calls need Godot.
 
 Capture rooms: 11502, 11503, 11576
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Python only, no Godot, no bake, on branch fix/field-wall-model-1632-1224 @ 75d7492374 (one module at a time): tests.test_wall_slopes, test_side_stones, test_side_pieces, test_closed_sides_look, test_side_sparse, test_side_compose, test_side_kinds, test_side_variants, test_side_families, test_side_frame, test_side_rim, test_side_houses_held, test_face_cover, test_old_side_bake, test_file_sizes, test_tools_conventions, test_fact_owners, test_side_chunks, test_side_rows, test_asset_list, test_room_changes: all OK.
+Replay of the real ground under 392 old sound walls (rows of the old bake, one side each, the code's own course, stand and close_side): wall-model share under 0.8 on 0 sides (before 27), zero on 0 (before 6), bramble on 0 sides; 14930 south 0.40 to 0.94, 547 south 0.00 to 0.86, 16440 south 0.00 to 0.86, 123120 west 0.82 to 0.88, 610 east 1.00 to 1.00.
+Not run: pictures of 11502, 11503, 11576, the trial bake, the game's draw smokes (side_draw_smoke needs side_pieces.bin re-baked), frame times, far-level triangles (made by Godot at load).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Long module sinks at most a third of its height (SINK_MOST, side_pieces.py); short pieces keep the spec's 0.6. A failing stretch is laid again in short pieces at their own heights; rubble only where even a short piece cannot stand; drystone is never bramble, a ruin keeps the old bramble in the last two attempts only (the old code did the same). Decided by the Graphics fixer on the reviewer's brief (review.md, LAND AFTER).
+- A stretch too short for a piece reaches into the wall beside it (lay_stone_wall beside), rubble only where neither neighbour is wall. In the real side plan the main-kind slivers are 15 across 490 dry-stone sides, all at a side's end beside a secondary of another kind; the reviewer's about 400 need the real side_pieces stage, which needs a baked piece store and was not run. After the change the replay lays 8 heaps in 2 sound sides, all from close_side's last fallback where even short pieces fail their footing.
+- An old side_pieces.bin that names the block wall is refused by its schema number (side_pieces_file.SCHEMA and SidePieces.SCHEMA, both 3): no fallback drawing. Its two import sidecars for the short models were rewritten; they are in the asset store, not in git, and need a store push.
+- New count, replay over 1690 old stone sides with the real block ground (long sides cut at 60 m): old 99,581 stone instances at about 48 triangles each (the figure of the earlier count) is 4.8M near triangles; new 10,235 instances (4,664 long at 3,059 triangles, 5,530 short at about 850, 41 heaps) is about 19.0M near triangles, 4.0 times, not the 2.1 times of the earlier count; instances 10 times fewer. Far levels (FarLevels) and draw calls not measurable here.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-24 UTC
+Commit: fix/field-wall-model-1632-1224 @ 75d7492374 (the ticket text itself is a records commit)
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: the bake names the wall model; slopes in short pieces, slivers into the wall beside, old bake refused by schema 3
+Validation: python tests green at 75d7492374; see Validation
+Next action: the caller lands the branch; the model store pushes the two short .import files; trial bake pictures
+Blockers / unverified: pictures, far levels, draw calls, the reviewer's about 400 slivers (need a baked piece store), frame time
 
 ## Request and first findings, 2026-12-24
 
