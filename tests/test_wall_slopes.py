@@ -1,0 +1,89 @@
+"""FIX.1632: a dry-stone or ruined wall on a slope or a step steps down it in short pieces, each at its own height, and is never thicket."""
+import random
+import unittest
+from collections import Counter
+
+from bake.side_pieces import gap_rule
+from bake.side_pieces import side_pieces as sp
+from tests.test_side_pieces import land, side_geo
+
+LENGTH = 16.0
+WALL_MESHES = ("field_wall", "field_wall_short")
+SLOPES = (0.2, 0.35, 0.5, 0.8)
+ENOUGH = {0.2: 0.9, 0.35: 0.9, 0.5: 0.9, 0.8: 0.6}
+
+
+def ground_of(shape, rise):
+    if shape == "step":
+        return land(lambda X, Y: 10.0 + rise * (X > LENGTH / 2.0))
+    return land(lambda X, Y: 10.0 + rise * X)
+
+
+def closed_side(kind, shape, rise, seed):
+    g, rng, ground = side_geo(LENGTH), random.Random(seed), ground_of(shape, rise)
+    ps, _ = sp.stand(ground, sp.lay_course(g, rng, kind, 0.0, LENGTH))
+    return sp.close_side(g, rng, kind, ps, ground, [], Counter())
+
+
+def share(ps, meshes):
+    spans = sorted((p.u - p.ar, p.u + p.ar) for p in ps if p.mesh in meshes)
+    total, edge = 0.0, 0.0
+    for a, b in spans:
+        a, b = max(a, edge, 0.0), min(b, LENGTH)
+        if b > a:
+            total += b - a
+            edge = b
+    return total / LENGTH
+
+
+class DryStoneOnASlope(unittest.TestCase):
+    def test_it_is_never_thicket_and_the_side_is_closed(self):
+        for rise in SLOPES:
+            for seed in range(6):
+                with self.subTest(slope=rise, seed=seed):
+                    ps, left = closed_side("drystone_wall", "slope", rise, seed)
+                    self.assertEqual([p for p in ps if p.kind == "bramble"], [])
+                    self.assertLess(left, gap_rule.GAP_MOST)
+
+    def test_most_of_the_line_stays_wall_model_and_less_only_on_the_steepest(self):
+        for rise, floor in ENOUGH.items():
+            for seed in range(6):
+                with self.subTest(slope=rise, seed=seed):
+                    ps, _ = closed_side("drystone_wall", "slope", rise, seed)
+                    self.assertGreaterEqual(share(ps, WALL_MESHES), floor)
+
+    def test_a_step_is_walled_on_both_sides_of_it(self):
+        for rise in (1.5, 3.0):
+            for seed in range(6):
+                with self.subTest(step=rise, seed=seed):
+                    ps, left = closed_side("drystone_wall", "step", rise, seed)
+                    self.assertEqual([p for p in ps if p.kind == "bramble"], [])
+                    self.assertLess(left, gap_rule.GAP_MOST)
+                    self.assertGreaterEqual(share(ps, WALL_MESHES), 0.6)
+
+    def test_where_a_long_module_fails_the_stretch_is_short_pieces_at_their_own_heights(self):
+        ps, _ = closed_side("drystone_wall", "slope", 0.5, 3)
+        shorts = [p for p in ps if p.mesh == "field_wall_short"]
+        self.assertTrue(shorts)
+        self.assertGreater(len({round(p.z, 1) for p in shorts}), 1)
+
+    def test_a_long_module_may_not_sink_past_a_third_of_its_height_a_short_one_may_not_past_the_spec(self):
+        g = side_geo(LENGTH)
+        long_piece = sp.Piece(g, "field_wall", "core", 4.0, 0.0, 3.0, 3.0, 1.95, 0.0, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=3.0)
+        short_piece = sp.Piece(g, "field_wall_short", "core", 4.0, 0.0, 1.0, 1.0, 1.95, 0.0, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=1.0)
+        cols = sp.columns([long_piece, short_piece])
+        self.assertLessEqual(cols["bhi"][0], 0.34)
+        self.assertEqual(cols["bhi"][1], 0.6)
+
+
+class RuinOnASlope(unittest.TestCase):
+    def test_it_is_not_thicket_up_to_a_slope_of_one_half(self):
+        for rise in SLOPES[:3]:
+            for seed in range(6):
+                with self.subTest(slope=rise, seed=seed):
+                    ps, _ = closed_side("ruined_wall", "slope", rise, seed)
+                    self.assertEqual([p for p in ps if p.kind == "bramble"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

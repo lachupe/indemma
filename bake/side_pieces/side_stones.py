@@ -106,7 +106,7 @@ def short_run(sp, g, rng, kind, role, short, u, end, tall):
     return out
 
 
-def model_run(sp, g, rng, kind, role, mesh, u, end, tall):
+def model_run(sp, g, rng, kind, role, mesh, u, end, tall, short=False):
     """A stretch [u, end] as modules of family `mesh`'s model: n = round(length / its length at the height scale), each `tall` high. Where one module
     would be squeezed under SQUASH of its length at that scale, the stretch is short pieces (short_run(), the family's `short`, a hand line's pair);
     rubble where the family has none."""
@@ -114,11 +114,11 @@ def model_run(sp, g, rng, kind, role, mesh, u, end, tall):
     module = natural(mesh, kind, key, max(tall, sp.gap_rule.CLOSE_H + RISEN), sp.PLACES)
     n = max(1, int(round((end - u) / module)))
     step = (end - u) / n
-    if step < SQUASH * module:
-        short = side_variants.short_mesh(mesh, key, sp.PLACES)
-        if not short:
+    if short or step < SQUASH * module:
+        small = side_variants.short_mesh(mesh, key, sp.PLACES)
+        if not small:
             return rubble_run(sp, g, rng, kind, role, u, end, tall)
-        return short_run(sp, g, rng, kind, role, short, u, end, tall)
+        return short_run(sp, g, rng, kind, role, small, u, end, tall)
     blo, bhi = sp.SPEC[kind][3:5]
     out = []
     for i in range(n):
@@ -162,11 +162,12 @@ def plan_sections(sp, rng, u0, u1, ruin):
     return secs
 
 
-def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core", tall=None):
+def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core", tall=None, short=False):
     """A dry-stone wall over [u0, u1] as modules of the field wall model (side_rise.wall_tall() high). A ruin wall is the same in stretches (plan_sections,
     FIX.439: one long standing stretch of RUIN_TALL, stubs and heaps as rubble, heaps beside standing stretches), its standing stretches in the ruin
     model of the side's people else the broken field wall, and stones lie fallen beside the run. `tall`: the wall's top where it must meet a wall
-    beside it (a cover across a doorway, FIX.1199), held for the whole run; else drawn from the kind's range."""
+    beside it (a cover across a doorway, FIX.1199), held for the whole run; else drawn from the kind's range. `short`: every standing stretch in short pieces
+    (model_run())."""
     ruin = kind == "ruined_wall"
     out = []
     lo, hi = sp.RUIN_TALL if ruin else sp.rise.wall_tall(sp, g, kind)
@@ -180,7 +181,7 @@ def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core", tall=None):
             if ruin:
                 made = ruin_stretch(sp, g, rng, kind, role, u, end, tall, sp.SPEC[kind][6], role == "enclosure" and u <= u0 + 1e-6 and u0 > 0.5,
                                     role == "enclosure" and end >= u1 - 1e-6 and u1 < g.L - 0.5)
-            out.extend(made or model_run(sp, g, rng, kind, role, BROKEN_MESH if ruin else WALL_MESH, u, end, top))
+            out.extend(made or model_run(sp, g, rng, kind, role, BROKEN_MESH if ruin else WALL_MESH, u, end, top, short))
         else:
             out.extend(rubble_run(sp, g, rng, kind, role, u, end))
         if ruin and mode != "heap":

@@ -137,6 +137,7 @@ WALL_BESIDE = 2.0
 WALL_RUBBLE = (1.5, 1.9)
 NAMED_RUBBLE = (gap_rule.CLOSE_H + 0.05, gap_rule.CLOSE_H + 0.4)
 WALL_BOX_KINDS = ("drystone_wall", "ruined_wall")
+SINK_MOST = {"field_wall": 1.0 / 3.0}
 ALONG_MESHES = ("field_wall", "field_wall_short", "wall_broken")
 LONG_MESHES = ("wall", "field_wall", "field_wall_short", "fence", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 DESOLATION: dict = {}
@@ -327,7 +328,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut", "most", "deep", "held_up", "moved")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "k", "shut", "most", "deep", "held_up", "moved")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -389,9 +390,10 @@ def dress(g, rng, kind, core, role="small"):
     return out
 
 
-def lay_stone_wall(g, rng, kind, u0, u1, role="core", tall=None):
-    """A dry-stone or ruin wall's base course over [u0, u1] (FIX.396: bake/side_pieces/side_stones.py); `tall` its top where it must meet one."""
-    return ss.lay_stone_wall(sys.modules[__name__], g, rng, kind, u0, u1, role, tall)
+def lay_stone_wall(g, rng, kind, u0, u1, role="core", tall=None, short=False):
+    """A dry-stone or ruin wall's base course over [u0, u1] (FIX.396: bake/side_pieces/side_stones.py); `tall` its top where it must meet one; `short`:
+    in short pieces where the family has them (FIX.1632: a stretch whose modules failed their footing)."""
+    return ss.lay_stone_wall(sys.modules[__name__], g, rng, kind, u0, u1, role, tall, short)
 
 
 def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
@@ -587,7 +589,7 @@ def corridors_near(index, x0, y0, x1, y1):
 
 def columns(ps):
     return {"x": np.array([p.x for p in ps]), "y": np.array([p.y for p in ps]), "r": np.array([p.r for p in ps]), "h": np.array([p.h for p in ps]),
-            "blo": np.array([p.blo for p in ps]), "bhi": np.array([p.bhi for p in ps]), "lift": np.array([p.lift for p in ps]),
+            "blo": np.array([p.blo for p in ps]), "bhi": np.array([min(p.bhi, SINK_MOST.get(p.mesh, p.bhi)) for p in ps]), "lift": np.array([p.lift for p in ps]),
             "grow": np.array([GROW.get(p.mesh, 3.0) for p in ps]), "most": np.array([p.most for p in ps]),
             "yaw": np.array([p.yaw for p in ps]), "along": np.array([p.mesh in ALONG_MESHES for p in ps], bool)}
 
@@ -837,13 +839,13 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
         if not wide and not bridge:
             return ps, left
         counts["filler_clusters"] += len(wide) + bool(bridge)
-        fk = kind if attempt < 2 or SPEC[kind][5] is False or (kind == "ruined_wall" and attempt < FILL_ROUNDS - 2) else DEFAULT_KIND
+        fk = kind if attempt < 2 or SPEC[kind][5] is False or kind == "drystone_wall" or (kind == "ruined_wall" and attempt < FILL_ROUNDS - 2) else DEFAULT_KIND
         add = [off_ways(g, ground, clear, make(g, rng, fk if fk not in WALL_BOX_KINDS else DEFAULT_KIND, "filler", u, max(0.5, small), sw.dry_v(g, ground, u, v))) for u, v in bridge]
         for piece in add:
             piece.h = max(piece.h, FILL_H)
         for a, b in wide:
-            if fk in WALL_BOX_KINDS and (attempt == 0 or fk == "drystone_wall"):
-                add.extend(rubble_of(g, rng, p) if fk == "ruined_wall" else p for p in lay_stone_wall(g, rng, fk, a, b, "filler"))
+            if fk in WALL_BOX_KINDS and attempt < 2:
+                add.extend(rubble_of(g, rng, p) if fk == "ruined_wall" else p for p in lay_stone_wall(g, rng, fk, a, b, "filler", short=attempt == 1))
                 continue
             n = max(1, int(math.ceil((b - a) / (1.6 * small))))
             step = (b - a) / n
@@ -851,7 +853,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
                 uc = a + step * (i + 0.5)
                 piece = off_ways(g, ground, clear, inside_gap(g, make(g, rng, fk, "filler", uc, max(0.35, step + 0.6 * small), sw.dry_v(g, ground, uc, line(band, kind, uc))), a, b))
                 piece.h = max(piece.h, FILL_H)
-                add.append(rubble_of(g, rng, piece) if fk == "ruined_wall" else piece)
+                add.append(rubble_of(g, rng, piece) if fk in WALL_BOX_KINDS else piece)
         add, _ = clear_ways(rim.grown(sys.modules[__name__], g, add, ground if support is None else support), ways, ground)
         add, _ = stand_across(g, ground if support is None else support, sw.over_water(add, ground), steep=attempt >= FILL_ROUNDS - 3)
         for p in add:
@@ -1529,7 +1531,7 @@ def flat(result):
         ps.extend(result["pieces"][k])
         ek.extend([i] * len(result["pieces"][k]))
     cols = {"x": np.array([p.x for p in ps]), "y": np.array([p.y for p in ps]), "z": np.array([p.z for p in ps]), "r": np.array([p.r for p in ps]), "wr": np.array([p.wr for p in ps]),
-            "h": np.array([p.h for p in ps]), "bhi": np.array([p.bhi for p in ps]), "lift": np.array([p.lift for p in ps]),
+            "h": np.array([p.h for p in ps]), "bhi": np.array([min(p.bhi, SINK_MOST.get(p.mesh, p.bhi)) for p in ps]), "lift": np.array([p.lift for p in ps]),
             "hero": np.array([p.role == "hero" for p in ps], bool), "edge": np.array(ek, np.int64), "yaw": np.array([p.yaw for p in ps]),
             "mesh": sk.mesh_index(ps, MESHES), "role": np.array([ROLES.index(p.role) for p in ps], np.uint8), "closes": np.array([census.far(sys.modules[__name__], p) for p in ps], bool),
             "tint": np.array([p.tint for p in ps], np.int64), "deep": np.array([p.deep for p in ps])}
