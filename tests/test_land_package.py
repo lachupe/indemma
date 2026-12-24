@@ -227,6 +227,21 @@ class LandPackage(unittest.TestCase):
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertEqual(steps.count("RESUME at "), 1, "the hand-over to the merged tree's tool is no new attempt")
 
+    def test_a_resume_reruns_the_failed_tests_alone_and_a_start_runs_them_all(self):
+        self.put(self.home, "tools/land.sh", '#!/usr/bin/env bash\necho "land $*" >> "$CALLS"\n[[ " $* " == *" --retest "* ]]\n')
+        self.commit(self.home, "land.sh says its options")
+        git(self.home, "push", "-q", "origin", "HEAD:main")
+        self.branch("feat/a", **{"notes.md": "n\n"})
+        done, calls = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("--retest", " ".join(calls))
+        done, calls = self.run_package("--resume", "pkg", "--all-tests")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("--retest", " ".join(calls))
+        done, calls = self.run_package("--resume", "pkg", "--postpone=b_smoke:FIX.1", "--tests=c_smoke")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("--gate --retest --postpone=b_smoke:FIX.1 --tests=c_smoke", " ".join(calls))
+
     def test_no_slot_in_the_import_the_found_run_the_preflight_or_the_landing_is_no_failure_and_a_resume_lands(self):
         for n, (stub, phase) in enumerate((("STUB_SYNC", "sync"), ("STUB_FOUND", "found"), ("STUB_PREFLIGHT", "preflight"), ("STUB_LAND", "land"))):
             with self.subTest(phase=phase):

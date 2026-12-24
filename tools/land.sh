@@ -16,6 +16,10 @@
 # without one (the user, 2026-12-13, for bake-code branches during UI work): it records what needs baking in data/world/bake_pending.json
 # (bake/needs.py --defer); a later landing whose differences are all recorded there lands without a bake, and the next landing with
 # --bake makes them and removes the file.
+# THE TESTS THAT FAILED, ALONE (the user, 2026-12-24: "All tests. Then we see which tests failed, we fix them once by one ... Then we
+# rerun SINGLE TESTS and land it"): `--gate --retest`, when no bake is needed and a whole gate of this same world finished in this
+# branch's history, reruns only what failed there and has not passed since (tools/gate_retest.py), plus `--tests=a,b`; then it lands.
+# `--postpone=TEST:TICKET,...` lands with that test red, by the user's word. Without such a gate, or after a bake, every test runs.
 # WHILE A PACKAGE IS LIVE ONLY TEXT TAKES THE LANDING QUEUE (R2 of Fable's exits3 review, 2026-12-04; the starvation of 11-15,
 # 11-16, 11-29 and 12-04: a single gated landing held the queue while its tests crawled behind every worktree's gate, and the
 # package's own land.sh waited 49 min behind three of them). A landing that is not the package's own (tools/godot_slot.sh
@@ -83,7 +87,7 @@ land_began=$EPOCHSECONDS
 source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE_JOBS (tools/machine.sh)
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
-changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 defer_bake=0 allow_stale=0 bake_resume="" bake_from="" bake_manual="" bake_record=""
+changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 defer_bake=0 allow_stale=0 bake_resume="" bake_from="" bake_manual="" bake_record="" retest=0 postpone=""
 land_sha="" land_name="" passed=() checkout_behind="" after_package_min=""
 remote="${LAND_REMOTE:-origin}"
 for argument in "$@"; do
@@ -99,6 +103,8 @@ for argument in "$@"; do
     --no-tests) notests=1 ;;
     --all-fast) allfast=1 ;;
     --gate) gate=1 ;;
+    --retest) retest=1 ;;
+    --postpone=*) postpone="${argument#--postpone=}" ;;
     --bake) bake=1 ;;
     --defer-bake) defer_bake=1 ;;
     --bake-resume=*) bake_resume="$(realpath -m "${argument#--bake-resume=}")" ;;
@@ -116,7 +122,7 @@ for argument in "$@"; do
     --mmapper=*) mmapper_flag="${argument#--mmapper=}" ;;
     --cleanup|--remove-worktree) cleanup=1 ;;
     # A value option written with a space (`--sha d8380d815`; FIX.856, land-847c) is named as such, not as "unknown".
-    --sha|--name|--session|--tests|--wait|--queue-wait|--after-package|--changelog|--changelog-file|--mmapper|--bake-resume|--bake-from|--bake-record)
+    --sha|--name|--session|--tests|--wait|--queue-wait|--after-package|--changelog|--changelog-file|--mmapper|--bake-resume|--bake-from|--bake-record|--postpone)
       echo "land.sh: $argument takes its value as $argument=VALUE (one word; quote the whole: \"$argument=two words\")" >&2; exit 5 ;;
     *) echo "land.sh: unknown argument $argument" >&2; exit 5 ;;
   esac
@@ -125,6 +131,8 @@ done
 [[ -z "$bake_resume$bake_from$bake_record" ]] || (( bake )) || { echo "land.sh: --bake-resume, --bake-from and --bake-record go with --bake" >&2; exit 5; }
 [[ -z "$bake_manual" || -n "$bake_from" ]] || { echo "land.sh: --bake-manual goes with --bake-resume=DIR --bake-from=TAG" >&2; exit 5; }
 [[ -z "$bake_from" || -n "$bake_resume" ]] || { echo "land.sh: --bake-from=TAG goes with --bake-resume=DIR" >&2; exit 5; }
+(( ! retest || gate )) || { echo "land.sh: --retest goes with --gate" >&2; exit 5; }
+[[ -z "$postpone" ]] || (( retest )) || { echo "land.sh: --postpone=TEST:TICKET goes with --retest" >&2; exit 5; }
 [[ -z "$changelog_file" || -f "$changelog_file" ]] || { echo "land.sh: --changelog-file=$changelog_file: no such file" >&2; exit 5; }
 [[ -z "$changelog_file" ]] || changelog_file="$(realpath "$changelog_file")"
 if (( full + notests + allfast + gate > 1 || (${#tests} > 0 && full + notests > 0) )); then
@@ -583,8 +591,30 @@ quick_gate() {
   return "$code"
 }
 
+retest_gate() {
+  local -a names=()
+  local said code name
+  said="$(python3 tools/gate_retest.py --names "--postpone=$postpone")"; code=$?
+  if (( code == 3 )); then
+    [[ -z "$postpone" ]] || { note "nothing can be postponed before a whole gate has run" >&2; return 5; }
+    note "no finished gate of this world yet: every test runs"
+    quick_gate "$1"; return
+  fi
+  (( code == 0 )) || return 5
+  mapfile -t names < <(printf '%s\n' "$said" ${tests//,/ } | awk 'NF && !seen[$0]++')
+  result="${#names[@]} test(s) again, the others passed in the whole gate"
+  if (( ${#names[@]} )); then
+    note "tests only, no bake: ${names[*]}"
+    GATE_MAIN_REF="$1" tools/quick_gate.sh "--base=$1" "${names[@]}" 8>&- 9>&- || return "$?"
+  fi
+  said="$(python3 tools/gate_retest.py "--postpone=$postpone")"; code=$?
+  while IFS= read -r name; do note "$name"; done <<< "$said"
+  return "$code"
+}
+
 run_tests() {
-  if (( full )); then tests/run_all.sh --tier=all --no-cache 8>&- 9>&-
+  if (( retest && ! ${gated_before_bake:-0} )) && [[ -z "${GATE_PHASE:-}" ]]; then retest_gate "$1"
+  elif (( full )); then tests/run_all.sh --tier=all --no-cache 8>&- 9>&-
   elif (( gate )); then quick_gate "$1"
   elif (( ! notests )); then
     if (( allfast )); then
@@ -702,7 +732,7 @@ for round in 1 2 3; do
       stop_on "$?" "$result" "tests failed ($result); nothing pushed"
     fi
   elif (( gate )); then
-    quick_gate "$base"
+    if (( retest )); then retest_gate "$base"; else quick_gate "$base"; fi
     stop_on "$?" "the quick gate on the moved main" "the quick gate failed after merging the moved main; nothing pushed"
   elif (( ! notests )); then
     if (( allfast )); then

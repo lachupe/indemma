@@ -130,6 +130,14 @@ is dropped from `tests/tiers.txt` whatever the folder holds, and one tracked but
 reads only `docs/contracts/facts.json` and the page, so it has no such choice. A generator that fails stops the landing (land.sh exit 1,
 before any lock or push; a package fails, naming the generator and `regenerate.log`). It prints one line when it committed.
 
+**After the bake: every test once, then the failed ones alone** (the user, 2026-12-24: "We do bake, we run tests. All tests. Then we see
+which tests failed, we fix them once by one, see if this is a small fix, neglectible or may be postponed. Then we rerun SINGLE TESTS and
+land it"; the checks before the bake stay as they are). A package whose tests failed names them and stops; nothing restarts by itself. Fix
+each, then `tools/land_package.sh --resume NAME fix/BRANCH`: when no bake is needed, `land.sh --gate --retest` reruns only the tests
+that failed in the last whole gate of this same baked world and have not passed since (`tools/gate_retest.py` names them), and lands. `--tests=a,b`
+adds some, `--all-tests` runs every one, `--postpone=TEST:TICKET,...` lands with that test red, only by the user's word. A new bake, or a gate that did not
+finish, means every test again.
+
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
 from main: `origin/main` (when it moved) is merged first, then the listed branches' new commits (the fixes); the shared lists (`tests/tiers.txt`, the facts table) are regenerated after every merge (FIX.1212), and the run starts at the first phase not done
