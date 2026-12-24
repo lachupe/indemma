@@ -1249,7 +1249,6 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.58 L15 (the user, 2026-10-17, K15/round 4 item 5); the size its position's evidence gives (tools/place_by_hand.py, layout-batch)", "origin": "hand"}
 		},
 		"mume:10551803": {
-			"environment": "interior",
 			"suppress": ["palisade", "timber_outlook"],
 			"wall_kit": "orc_watch"
 		},
@@ -1428,7 +1427,6 @@
 			"local": {"at": [351.0, -49.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [356.0, -46.0, 0.0]}
 		},
 		"mume:10820456": {
-			"environment": "interior",
 			"suppress": ["fence_run"],
 			"wall_kit": "orc_logs"
 		},
@@ -3250,7 +3248,6 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A045 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:13028473": {
-			"environment": "interior",
 			"suppress": ["palisade"],
 			"wall_kit": "orc_watch"
 		},
@@ -9619,7 +9616,6 @@
 		},
 		"mume:6619344": {
 			"boundaries": {"east": "stone", "north": "stone"},
-			"environment": "interior",
 			"materials": {"evidence": "reading (Y.21): floor earth (implied) ground dirt: \"patch of ground in the\"; FEAT.753: A small canopy shields a pile of wood and branches from the weather; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "earth", "how": {"floor": "implied", "roof": "implied"}, "roof": "hide"},
 			"wall_kit": "orc_hides"
 		},

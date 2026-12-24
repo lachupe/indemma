@@ -350,7 +350,7 @@ def enclosure_name(name):
 
 
 def walled_building(w, rid):
-    return is_indoor(w, rid) or roofless_building(w, rid)
+    return is_indoor(w, rid) or roofless_building(w, rid) or bool(look.hand_kit(w.overlay.data["rooms"].get(rid)))
 
 
 def stated_kind(w, rid):

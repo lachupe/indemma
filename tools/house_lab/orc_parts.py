@@ -12,7 +12,7 @@ from tools.house_lab.ring_parts import BASE, FRAME, OUTER, TURNED, Part, bark_wa
 RUN_LONG = 8.0
 DECK = 4.9
 OPEN_HALF = 2.2
-GATE_CLEAR = 4.07
+GATE_HEAD = 4.07
 EAST = (1.0, 0.0, 0.0)
 UP = (0.0, 1.0, 0.0)
 OUT = (0.0, 0.0, 1.0)

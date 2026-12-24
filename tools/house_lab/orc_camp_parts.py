@@ -8,7 +8,7 @@ from itertools import pairwise
 import numpy as np
 
 from tools.house_lab import orc_parts as op
-from tools.house_lab.orc_parts import DECK, EAST, GATE_CLEAR, MUD, OUT, SOOT, UP, mix, own, shade
+from tools.house_lab.orc_parts import DECK, EAST, GATE_HEAD, MUD, OUT, SOOT, UP, mix, own, shade
 from tools.house_lab.ring_parts import BASE, FRAME, OUTER, TURNED, foot_dirt, glb, unit
 
 RUN = op.RUN_LONG
@@ -80,12 +80,12 @@ def frame(name):
     rng = made.rng
     for way in (1, -1):
         x = (POST_IN + 0.42) * way
-        op.hewn(made, (x, 0.0, -0.32), (x, GATE_CLEAR + 0.5, -0.32), EAST, OUT, 0.4, 0.25, op.browned(rng), BASE, 6, 0.06, 0.03, 0.1)
+        op.hewn(made, (x, 0.0, -0.32), (x, GATE_HEAD + 0.5, -0.32), EAST, OUT, 0.4, 0.25, op.browned(rng), BASE, 6, 0.06, 0.03, 0.1)
         for y in (0.8, 2.3, 3.6):
             made.box((x - 0.43, y, -0.6), (x + 0.43, y + 0.16, -0.06), op.iron(rng), OUTER, y, 0.01)
             for dx in (-0.25, 0.0, 0.25):
                 op.rivet(made, (x + dx, y + 0.08, -0.6), -1, 0.036, op.rust(rng))
-    op.hewn(made, (-4.0, GATE_CLEAR + 0.27, -0.32), (4.0, GATE_CLEAR + 0.22, -0.32), OUT, UP, 0.27, 0.28, op.weathered(rng), TURNED, 7, 0.06, 0.03)
+    op.hewn(made, (-4.0, GATE_HEAD + 0.27, -0.32), (4.0, GATE_HEAD + 0.22, -0.32), OUT, UP, 0.27, 0.28, op.weathered(rng), TURNED, 7, 0.06, 0.03)
     made.box((-2.2, 0.0, -0.58), (2.2, 0.06, -0.1), (0.7, 0.66, 0.6), FRAME, 2.0, 0.02)
     edge = -4.05
     while edge < 4.05:
@@ -93,9 +93,9 @@ def frame(name):
         x = edge + radius - 0.04
         over = abs(x) < 2.8
         top = DECK + 0.45 if 1.2 < abs(x) < 2.0 else STAKES_HIGH + rng.uniform(-0.45, 0.4)
-        op.log(made, (x, GATE_CLEAR + 0.18 if over else 0.0, 0.0), (x + rng.uniform(-0.05, 0.05), top, 0.0), radius, op.timber(rng), rng.uniform(0.45, 1.0), 8, 1.0)
+        op.log(made, (x, GATE_HEAD + 0.18 if over else 0.0, 0.0), (x + rng.uniform(-0.05, 0.05), top, 0.0), radius, op.timber(rng), rng.uniform(0.45, 1.0), 8, 1.0)
         edge = x + radius
-    op.screen(made, -2.7, 2.7, lambda x: DECK + 0.3 if 1.0 < abs(x) < 2.2 else STAKES_HIGH - 0.25, GATE_CLEAR + 0.4)
+    op.screen(made, -2.7, 2.7, lambda x: DECK + 0.3 if 1.0 < abs(x) < 2.2 else STAKES_HIGH - 0.25, GATE_HEAD + 0.4)
     for way in (1, -1):
         op.screen(made, min(3.1 * way, 3.95 * way), max(3.1 * way, 3.95 * way), STAKES_HIGH - 0.25, 0.0)
     for k in range(6):

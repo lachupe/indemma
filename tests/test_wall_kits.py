@@ -4,11 +4,14 @@ import os
 import re
 import sys
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.rooms import transform_rooms
 from bake.room_rules import wall_kits
+from bake.room_rules.room_facts import presentation
 from bake.shared import hand_layer_files, keyed_table, manifest  # noqa: E402
 
 FLAT_PICTURE = 10.0
@@ -95,6 +98,12 @@ class TheHandsKits(unittest.TestCase):
             named = {row["wall_kit"] for row in json.load(handle)["rooms"].values() if "wall_kit" in row}
         self.assertTrue(named)
         self.assertEqual(named - set(wall_kits.kits()), set())
+
+    def test_a_room_a_hand_gives_a_wall_kit_is_a_walled_building_under_any_sky(self):
+        rooms = {"1": {"wall_kit": "orc_logs"}, "2": {"note": "none"}}
+        world = SimpleNamespace(overlay=SimpleNamespace(data={"rooms": rooms}))
+        with mock.patch.multiple(presentation, is_indoor=lambda w, rid: False, roofless_building=lambda w, rid: False):
+            self.assertEqual([presentation.walled_building(world, rid) for rid in ("1", "2", "3")], [True, False, False])
 
 
 class TheKitsSurface(unittest.TestCase):

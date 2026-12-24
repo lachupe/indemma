@@ -9,7 +9,6 @@ const PIECES: String = "res://data/props/imported_pieces.json"
 const CROWNS: String = "res://data/house_kit/bree_crowns.json"
 const LOOK: Array = ["", -1.0, "", [1.0, 1.0, 1.0]]
 const SHADE: int = 2
-const CELL: float = 16.0
 const EYE: float = 1.7
 
 var stage := Node3D.new()
@@ -192,7 +191,7 @@ func stand_growth(rows: Array, said_tone: Dictionary) -> void:
 		var row := TypedRead.dict_of(said)
 		var kind := TypedRead.text(row, "kind")
 		var at := triple(row, "at")
-		var key: String = "%s:%d:%d" % [kind, floori(at.x / CELL), floori(at.z / CELL)]
+		var key: String = "%s:%d:%d" % [kind, floori(at.x / Grid.SIZE), floori(at.z / Grid.SIZE)]
 		if not laid.has(key):
 			laid[key] = []
 		var tall: float = TypedRead.num(row, "height") / NatureKit.height_of(kind)
