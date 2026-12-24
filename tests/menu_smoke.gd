@@ -665,6 +665,8 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(runs(registry, &"project.report", func() -> void: hud.menu.report_button.pressed.emit()), "the report flag is Report a map problem…")
 	check(hud.menu.report_button.tooltip_text.contains("#createticket"), "and its tooltip names #createticket: %s" % hud.menu.report_button.tooltip_text)
 	app.commands.prompt.cancel()
+	app.commands.run_typed("#createticket the door is missing")
+	check("\n".join(app.console.lines_of("log")).contains("#createticket: "), "the answer to #createticket is in the Log")
 	var page_entry: MenuRegistry.Entry = registry.find(&"help.map_requests")
 	check(page_entry != null and page_entry.path == SettingsWindow.PATH + "/" + SettingsWindow.DATA and page_entry.label == MapRequestsPage.MENU_WORDS,
 		"How map requests work… is in Settings › Profiles & Data")
