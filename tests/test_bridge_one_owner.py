@@ -175,7 +175,8 @@ class Laid:
 
 def world_of(rooms):
     return SimpleNamespace(catalogue=Catalogue(rooms), overlay=object(), sky=SimpleNamespace(indoor=lambda rid: bool(rooms[rid].get("indoor"))),
-                           resolve=lambda rid: {"waterfront": rooms[rid].get("waterfront", {})})
+                           resolve=lambda rid: {"waterfront": rooms[rid].get("waterfront", {})},
+                           floors=SimpleNamespace(water_terrain=lambda rid: rooms[rid].get("terrain", "")))
 
 
 def height_of(spec):
