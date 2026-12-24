@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"measurement": "Places with level doors more than 2.4 m apart fall from 34 of 110, and every one left has a slope its rooms' words or the land name"}
 topic_plan: "self"
 fast_check: "Unit test: two doors of one place on level ground solve to within the land's slope of each other"
 deep_check: "Solve the whole map and count places whose level doors stand more than 2.4 m apart, before and after"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1619-refix-1224"
+worktree: "mume3d-refix-b"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "fix/1619-refix-1224", "started": "2026-12-24T18:29:53Z"}
 ---
 
 # FIX.1619 — The height solver ties no two doors of one place to each other
