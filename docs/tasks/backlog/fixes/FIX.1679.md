@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "At 34459 south and 34457 north the shut rock covers the whole archway; opened the archway shows; unseen a plain wall"}
+topic_plan: "self"
+fast_check: "test_doorway_openings"
+deep_check: "after-bake pictures of 34459 south and 34457 north"
 ---
 
 # FIX.1679 — A hidden way's rock covers the whole archway while it is shut, carved frame included
