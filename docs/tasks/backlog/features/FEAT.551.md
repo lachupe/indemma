@@ -5,13 +5,14 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-d5"
 landed: "d651911cf177 2026-12-24"
-landed_work: "d651911cf177"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-review: {"reviewer": "independent Opus reviewer", "day": "2026-12-24", "sha": "3321cc405695", "verdict": "land", "check": ["mob_voices_smoke", "fight_sounds_smoke"], "remaining": "special attacks, own heavy-hurt takes, other players' voices, notice and idle for kinds without takes", "source": "<storage>/sounds-1222/review-recordings.md", "landed": "d651911cf177 2026-12-24", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
-stage: "live"
-stage_note: "Missing to close: finished work (status open); the rest of the work: special attacks, own heavy-hurt takes, other players' voices, notice and idle for kinds without takes; a review of what landed (1 commit(s) with changes after the judged 3321cc405695)"
+stage: "in-progress"
+branch: "feat/special-attack-sounds-1224"
+worktree: "mume3d-sound"
+stage_note: "special attacks first: which typed events exist"
+assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/special-attack-sounds-1224", "started": "2026-12-24T09:15:21Z"}
 ---
 
 # FEAT.551 — Mob voices: each mob sounds by its race when it notices you, attacks, is hurt, dies, idles, and in its special attacks
