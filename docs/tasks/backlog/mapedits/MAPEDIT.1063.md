@@ -8,11 +8,12 @@ renamed_from: []
 owner: "Mapedits"
 request_id: "85c7504fd6add3495bfcf90753131fbe"
 requested_at: "2026-11-19T00:38:04Z"
-implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "Mapedits"]
+implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 stage: "in-progress"
-branch: "claude/me-open-sides-e31a04"
-worktree: "me-open-sides-e31a04"
-assignment: {"session": "13927d6c-bc79-4fc5-b259-a0a893c88531", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-open-sides-e31a04", "branch": "claude/me-open-sides-e31a04", "started": "2026-12-23T22:26:47Z"}
+branch: "mapedit/after-housekit-1224"
+worktree: "mume3d-take-ticket"
+stage_note: "Joined 2026-12-24 with the other three into mapedit/after-housekit-1224; redone on main after House kit lands; session archived, report in storage/mapedit-batch/1223/reports"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/after-housekit-1224", "started": "2026-12-24T09:50:14Z"}
 ---
 
 # MAPEDIT.1063 — totally missing the door and blocked exit here. rocks are not representing enough
