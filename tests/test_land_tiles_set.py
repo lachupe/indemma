@@ -1,5 +1,5 @@
 # tier: fast
-# guards: tools/land_tiles_set.py tools/land_tiles_rows.py tools/land_tiles.py bake/land_painter/stone_tile.gdshader
+# guards: src/runtime/world/land_materials.gd tools/land_tiles_set.py tools/land_tiles_rows.py tools/land_tiles.py bake/land_painter/stone_tile.gdshader
 """The land's whole material set (PERF.216, package 2 rework, contract section 3) on made-up drawings: the layers and their mips, the rows of
 land_tiles.json, the two faults of today's painter kept in one place each, and the shader text the stone drawing patches. The real drawing needs
 the graphics chip and is run by hand.
@@ -60,6 +60,14 @@ class Set(unittest.TestCase):
             self.assertEqual([a.shape[0] for a in look], [SIZE >> m for m in range(6)])
             self.assertEqual([a.shape[0] for a in slope], [SIZE >> m for m in range(6)])
             self.assertEqual(look[0].dtype, np.uint8)
+
+    def test_the_rock_row_is_the_one_land_materials_names(self):
+        import re
+        source = open(os.path.join(ROOT, "src/runtime/world/land_materials.gd"), encoding="utf-8").read()
+        named = int(re.search(r"^const ROCK_TILE: int = (\d+)$", source, re.M).group(1))
+        self.assertEqual(named, self.land.rock)
+        self.assertEqual(named, made.GROUND_ROWS + len(cc.CROP_KINDS))
+        self.assertEqual([len(self.tables[k]) for k in ("tiles", "means", "spots", "ways", "bases", "flat")], [64, 64, 75, 360, 6, 2])
 
     def test_grounds_keep_mean_one_at_every_mip(self):
         for n in range(len(made.KEPT)):

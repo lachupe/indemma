@@ -1,5 +1,5 @@
 # tier: fast
-# guards: tools/floor_tiles.py data/render/floor_tiles.json assets/floors/* src/runtime/world/land_materials.gd
+# guards: tools/floor_tiles.py data/render/floor_tiles.json assets/floors/*
 """The land's materials (PERF.216, package 2): the key `land` of data/render/floor_tiles.json names, for every ground, road surface and face
 family, a layer of the floors' pictures and the colours the painter drew it with; the pictures cut from the ground pack tile without a seam.
 
@@ -7,7 +7,6 @@ family, a layer of the floors' pictures and the colours the painter drew it with
 """
 import json
 import os
-import re
 import sys
 import unittest
 
@@ -139,18 +138,6 @@ class Seams(Pictures):
                         across = np.abs(first - last).mean()
                         within = np.abs(np.diff(layer, axis=axis)).mean()
                         self.assertLessEqual(across, max(floor_tiles.SEAM_LIMIT * within, 2.0))
-
-
-class Script(unittest.TestCase):
-    def test_the_offsets_are_the_layout_of_the_rows(self):
-        source = read("src/runtime/world/land_materials.gd")
-        found = {name: int(value) for name, value in re.findall(r"^const (\w+): int = (\d+)$", source, re.M)}
-        land = json.loads(read(floor_tiles.TABLE))["land"]
-        self.assertEqual(found["GROUNDS"], 0)
-        self.assertEqual(found["ROADS"], len(land["grounds"]))
-        self.assertEqual(found["FACES"], found["ROADS"] + len(land["roads"]))
-        self.assertEqual(found["ROWS"], found["FACES"] + len(land["faces"]))
-        self.assertEqual(found["WEAR_ROWS"], len(land["wear"]))
 
 
 if __name__ == "__main__":
