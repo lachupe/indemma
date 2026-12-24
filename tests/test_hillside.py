@@ -101,6 +101,11 @@ class Floors(unittest.TestCase):
         self.assertAlmostEqual(town_hill.middle_height(self.layout, "lane"), 5.0)
         self.assertAlmostEqual(town_hill.middle_height(self.layout, "arch"), 6.9 - LEVEL_HEIGHT)
 
+    def test_the_way_to_a_home_leaves_the_floor_at_its_own_edge(self):
+        self.assertAlmostEqual(town_hill.height_toward(self.layout, "lane", (3.0, 2.0)), 3.0)
+        self.assertAlmostEqual(town_hill.height_toward(self.layout, "lane", (0.0, 9.0)), 10.0)
+        self.assertIsNone(town_hill.height_toward(self.layout, "square", (0.0, 0.0)))
+
     def test_only_a_named_room_of_the_space_stands_on_it(self):
         self.assertEqual([rid for rid in self.layout.rooms if town_hill.stands(self.layout, rid)], ["lane", "top", "arch"])
         self.layout.frames.frame_of["lane"] = "space:flat"

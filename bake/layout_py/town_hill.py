@@ -54,6 +54,14 @@ def middle_height(layout, rid):
     return None if heights is None else heights[0]
 
 
+def height_toward(layout, rid, point):
+    """The height of the room's floor at its own point nearest to `point`: where the way to a home beside it leaves the floor."""
+    rect = map_layout.rect_of(layout, rid)
+    end = v32.end(rect)
+    heights = heights_at(layout, rid, [(min(max(point[0], rect[0]), end[0]), min(max(point[1], rect[1]), end[1]))])
+    return None if heights is None else heights[0]
+
+
 def floor_grid(layout, rid, floor):
     """The room's floor as the grid of heights a room of the land has (GRID_COUNT each way over its own square), over `floor`."""
     cell = map_layout.cell_of(layout, rid)

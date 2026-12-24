@@ -335,9 +335,9 @@ def stand(layout, record, ground=None):
     elif not ml.miniature_space(layout, record["parent"]):
         land = ground_choice.room_floor(layout, front_room)
     relief = 0.0
-    slope = town_hill.heights_at(layout, front_room, [record["front_fit"]["at"]]) if ground is not None else None
+    slope = town_hill.height_toward(layout, front_room, record["front_fit"]["at"]) if ground is not None else None
     if slope is not None:
-        relief = slope[0] - land
+        relief = slope - land
     elif bool(level["on_ground"]) and ground is not None and not ml.miniature_space(layout, record["parent"]):
         relief = float(ground(front_room, gm.neg2(record["front_fit"]["toward"])))
     record["land"] = land
