@@ -5,12 +5,8 @@ status: "open"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.295"
-owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
+owner: "unassigned"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-stage: "in-progress"
-branch: "fix/295-1225"
-worktree: "mume3d-refix-e"
-assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "fix/295-1225", "started": "2026-12-24T23:14:33Z"}
 ---
 
 # FIX.295 — Curve in the River 110836: the water's outlines wander like a shore, no cell corners or stacked flat rectangles
