@@ -18,6 +18,7 @@ const NO_BACKS: Array[float] = [0.0, 0.0, 0.0, 0.0]
 const OPENING_HALF: float = 2.2
 const WALL_SLOTS: Array[float] = [-5.6, -3.6, 3.6, 5.6]
 const MARGIN: float = 0.15
+const COURSE_TOUCH: float = 0.3
 const WALL_DEPTH: float = 0.6
 const EDGE_TRIES: int = 24
 
@@ -301,8 +302,14 @@ static func floor_order(place: String, spec: Dictionary, radius: float, sides: A
 static func area_key(area: ActiveArea) -> Array:
 	return [area.indoor, area.stand, area.reach, area.play_scale, area.ways, area.zone, area.swings]
 
+static func in_course(point: Vector3, course: Array[Vector3]) -> bool:
+	for piece: Vector3 in course:
+		if Vector2(point.x, point.z).distance_to(Vector2(piece.x, piece.y)) < piece.z - COURSE_TOUCH:
+			return true
+	return false
+
 static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveArea, taken: Array[Vector3],
-		rng: RandomNumberGenerator, faces: Array[float] = UNIT_FACES) -> Dictionary:
+		rng: RandomNumberGenerator, faces: Array[float] = UNIT_FACES, course: Array[Vector3] = []) -> Dictionary:
 	var place: String = str(spec.get("place", "edge"))
 	var radius: float = float(spec.get("footprint", 0.5))
 	var choices: Array[Dictionary] = []
@@ -315,6 +322,7 @@ static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveAr
 		choices = floor_order(place, spec, radius, sides, {}, rng)
 	var blocked: Array[Vector3] = []
 	var lane: bool = place in NamedTrees.PLACES
+	var standing: bool = not course.is_empty() and not hangs(spec)
 	for slot: Dictionary in choices:
 		if unchecked and not NamedTrees.stands_clear(area, sides, slot["position"], radius):
 			continue
@@ -324,6 +332,9 @@ static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveAr
 		for circle: Vector3 in footprints(spec, slot):
 			var point := Vector3(circle.x, 0.0, circle.y)
 			if not fits_floor(point, circle.z):
+				allowed = false
+				break
+			if standing and in_course(point, course):
 				allowed = false
 				break
 			if not clear_lane(area, point, circle.z, bool(slot.get("lane_ok", false))):

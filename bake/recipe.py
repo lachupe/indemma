@@ -169,7 +169,7 @@ ROOM_TILE_PIECES = tuple(("store", kind) for kind in (room_tiles_kinds.IN, *room
 ROOM_TILES_READS = world_files((
     "classes.bin", "cover.bin", "cuts.bin", "edges.var", "faces.bin", "frame_land.bin", "ground_field.bin", "height.bin",
     "height_fine.bin", "heights.var", "land_cells.bin", "massifs.var", "mouth_seats.var", "play_zones.var", "sea_mask.bin",
-    "sea_mask.var", "side_banks.var", "surface_mask.bin", "surface.var", "water.bin", "water_sheet.bin", "water.var", "world.var")) + (
+    "sea_mask.var", "side_banks.var", "side_pieces.bin", "surface_mask.bin", "surface.var", "water.bin", "water_sheet.bin", "water.var", "world.var")) + (
     ("8x", "layout.var"), ("8x", "room_rows.bin"), ("8", "overlay.var"), ("3r", "rooms.var"), ("8w", "ways.var"),
     ("data", "data/world/features.json.gz")) + tuple(("store", kind) for kind in room_tiles_producer.INPUTS)
 

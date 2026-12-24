@@ -8191,6 +8191,23 @@
    "state": "settled"
   },
   {
+   "id": "prop.side_course",
+   "sees": "how far into a side's hedge, rock or fence course a standing prop may stand: its centre no deeper than COURSE_TOUCH inside a closing piece's footprint; what hangs on a wall keeps to the wall's line and is not asked. The circles come from the side pieces the room owns (SidePieces.course_circles), never from a second copy of the side's geometry",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/prop_plan.gd:in_course",
+   "record": "data/world/room_tiles.bin",
+   "readers": [
+    "bake/room_tiles/room_emit.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd"
+   ],
+   "ticket": "FIX.1456",
+   "state": "settled"
+  },
+  {
    "id": "prop.wall_seat",
    "sees": "where a thing at a wall stands in a cave shell's room: on its rock, its keep off it, or nowhere where the rock fills the wall's line (never inside the rock); a set of columns the words lay out (MapProps.arrange()) is drawn back towards the room's middle until it stands clear (CaveRoomField.clear_of_rock())",
    "stage": "runtime props",

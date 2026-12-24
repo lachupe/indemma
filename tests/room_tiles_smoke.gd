@@ -483,6 +483,28 @@ func check_slots(plan: Dictionary, id: String) -> void:
 	view.free()
 	check_resolved_poses()
 	check_hand_pose()
+	check_course_rule()
+
+func check_course_rule() -> void:
+	var view := MapRoomView.new()
+	view.cave_sides.assign(["", "", "", ""])
+	var sides: Array[Dictionary] = []
+	for side: int in range(4):
+		sides.append({"kind": "none", "opening": false})
+	var area: ActiveArea = RoomArea.dressing_of(view)
+	var spec: Dictionary = {"place": "edge", "footprint": 0.45}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 91
+	var free: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], rng)
+	check(not free.is_empty(), "course: an edge prop finds a place with no course")
+	var at: Vector3 = free["slot"]["position"]
+	var course: Array[Vector3] = [Vector3(at.x, at.z, 2.0)]
+	rng.seed = 91
+	var moved: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], rng, PropPlan.UNIT_FACES, course)
+	check(moved.is_empty() or not PropPlan.in_course(moved["slot"]["position"], course), "course: a standing prop is not set in a side course")
+	check(PropPlan.in_course(at, course), "course: the first place is inside the course")
+	check(not PropPlan.in_course(Vector3(at.x + 1.8, 0.0, at.z), course), "course: a touch at the course's rim is allowed")
+	view.free()
 
 func check_hand_pose() -> void:
 	var view := MapRoomView.new()
