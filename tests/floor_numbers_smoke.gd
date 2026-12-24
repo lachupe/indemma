@@ -203,7 +203,8 @@ func another_answer_can_change_the_numbers() -> void:
 	var held: Dictionary = RoomEmit.floor_numbers(catalogue, overlay, SECRET_MIDDLE, ground, asks, "")
 	var others: Array = held.get("others", [])
 	var changed: int = 0
-	for ask: Array in asks:
+	var open_asks: Array = asks.filter(func(ask: Array) -> bool: return RoomEmit.can_differ(catalogue, ask))
+	for ask: Array in open_asks:
 		var flipped: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, FlippedKnowledge.of(ask)), "")
 		if flipped.is_empty() or str(flipped["digest"]) == str(made["digest"]):
 			continue
@@ -211,7 +212,7 @@ func another_answer_can_change_the_numbers() -> void:
 		check(others.any(func(other: Dictionary) -> bool: return str(other["digest"]) == str(flipped["digest"])), "a flipped answer's digest is written to others")
 	check(changed >= 1, "a flipped answer gives another digest")
 	check(not others.is_empty(), "others holds the other digests")
-	print("floor_numbers_smoke: %d asks, %d change the numbers" % [asks.size(), changed])
+	print("floor_numbers_smoke: %d asks, %d of them can be answered otherwise, %d change the numbers" % [asks.size(), open_asks.size(), changed])
 
 func two_asks_give_every_combination() -> void:
 	var first: Array = [RecordingKnowledge.UNKNOWN, false, "east", "a", ""]
@@ -227,7 +228,9 @@ func two_asks_give_every_combination() -> void:
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, recording)
 	var asks: Array = recording.peek()
 	var held: Dictionary = RoomEmit.floor_numbers(catalogue, overlay, SECRET_MIDDLE, ground, asks, "")
+	asks = asks.filter(func(ask: Array) -> bool: return RoomEmit.can_differ(catalogue, ask))
 	check(int(held["asked"]) >= asks.size(), "the most asks of the room count the ground's own")
+	check(int(held["asked"]) <= recording.peek().size(), "an exit that is no secret is never flipped")
 	if asks.size() >= 2:
 		var both: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, SECRET_MIDDLE, FlippedKnowledge.of_all([asks[0], asks[1]])), "")
 		var digests: Dictionary = {str(held["digest"]): true}

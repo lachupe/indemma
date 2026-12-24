@@ -391,12 +391,12 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 			continue
 		var hides := false
 		for side: int in range(4):
-			if not DiscoveryPolicy.secret_of(map, id, Grid.SIDES[side]):
+			if not KnownWays.secret_of(map, id, Grid.SIDES[side]):
 				continue
 			hides = true
 			var back := (side + 2) % 4
 			for other: String in map.layout.beside(id, side):
-				if BakedRooms.sky(map, other) == BakedRooms.OPEN and not DiscoveryPolicy.secret_of(map, other, Grid.SIDES[back]) \
+				if BakedRooms.sky(map, other) == BakedRooms.OPEN and not KnownWays.secret_of(map, other, Grid.SIDES[back]) \
 						and KnownExits.closure_on(map, other, back)["kind"] != "none" and not far.has(other):
 					far.append(other)
 		if map.field(id, "terrain", "") == "CITY" and BakedRooms.sky(map, id) == BakedRooms.OPEN:
@@ -453,9 +453,9 @@ func check_wear_of(view: MapRoomView, map: MapCatalogue, houses: Array[Array], s
 		var half: float = (site["entry_half_widths"] as Vector4)[side]
 		if half > 0.0:
 			seen["fans"] += 1
-		var own := DiscoveryPolicy.secret_of(map, view.id, Grid.SIDES[side])
+		var own := KnownWays.secret_of(map, view.id, Grid.SIDES[side])
 		var across := map.layout.beside(view.id, side).any(func(other: String) -> bool:
-			return DiscoveryPolicy.secret_of(map, other, Grid.SIDES[(side + 2) % 4]))
+			return KnownWays.secret_of(map, other, Grid.SIDES[(side + 2) % 4]))
 		if own or across:
 			seen["secret" if own else "far secret"] += 1
 			check(half == 0.0, "Room %s side %d gives no secret door away, from whichever face it is secret" % [view.id, side])

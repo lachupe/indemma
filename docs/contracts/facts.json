@@ -12840,7 +12840,7 @@
    "sees": "whether a way is a secret one, and whether the player knows it: a secret not known is concealed (its cover, no exit, no label, no far room), a known one is the door it is. With Discovery off every secret is known (the user, 2026-12-09: \"secrets system misbehaving?\"; a cartographer sees the doors as they are, only Discovery mode conceals); with it on a secret is known once found from either of its faces",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:secret_known",
-   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret (the side row's face, WayRecords.side_row()); for a way up or down data/world/edges.json.gz#exit_doors `secret` (BakedEdges.secret_exit()); DiscoveryPolicy.secret_of() is the one read of both, secret_either() the same asked of both ends of a side, secret_known() / way_unknown() / row_known() the one answer whether it is known; the finds are the profile's (ProfileKnowledge.record_secret())",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret (the side row's face, WayRecords.side_row()); for a way up or down data/world/edges.json.gz#exit_doors `secret` (BakedEdges.secret_exit()); KnownWays.secret_of() is the one read of both, secret_either() the same asked of both ends of a side, secret_known() / way_unknown() / row_known() the one answer whether it is known; the finds are the profile's (ProfileKnowledge.record_secret())",
    "readers": [
     "src/runtime/rooms/way_object.gd",
     "src/runtime/rooms/room_exits.gd",
@@ -12874,7 +12874,7 @@
       "src/runtime/profile/discovery_policy.gd"
      ],
      "known": [],
-     "removed_by": "hunt/ways 2026-12-09: nine game readers asked the exit_doors table whether a way is secret, beside the side row's face the policy reads (two tables of one fact); every reader asks DiscoveryPolicy.secret_of()"
+     "removed_by": "hunt/ways 2026-12-09: nine game readers asked the exit_doors table whether a way is secret, beside the side row's face the policy reads (two tables of one fact); every reader asks KnownWays.secret_of()"
     },
     {
      "pattern": "policy\\.secrets\\b|\\.secrets\\.(has|get)\\(|TypedRead\\.dict\\(secrets\\b",

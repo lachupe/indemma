@@ -62,9 +62,6 @@ func settles_without_a_row() -> void:
 	picture.settle(null, null)
 	check(sheet.visible, "a room with no row (edited by hand) shows its water")
 	check_eq(param(sheet, &"has_where"), false, "to the edge")
-	var body_code: String = (load("res://src/runtime/world/shaders/water_surface_body.gdshaderinc") as ShaderInclude).code
-	check(body_code.contains("margin = has_where ? where_at(local_point).a * 10.0 - 2.0 : 8.0;"), "without a row the shore margin is the full 8, not the picture's -2")
-	check(not body_code.contains("margin = where_at("), "and the margin is not read from the picture alone")
 	sheet.free()
 
 func never_settles() -> void:

@@ -110,9 +110,8 @@ func check_ground_edges() -> void:
 	else:
 		check(floor_view != null, "The field has a ground")
 	if floor_view != null:
-		var material := floor_view.material_override as ShaderMaterial
-		check(bool(material.get_shader_parameter("cell_blend")) and (material.get_shader_parameter("cell_grounds") as PackedColorArray).size() == 9,
-			"and its ground shader blends it into the wood's")
+		var grounds: PackedColorArray = view.floor_inputs.get("cell_grounds", PackedColorArray())
+		check(bool(view.floor_inputs.get("cell_blend", false)) and grounds.size() == 9, "and its floor blends it into the wood's")
 	for id: String in ids:
 		if app.catalogue.field(id, "terrain", "") == "CITY":
 			check(app.catalogue.layout.ground.cell_grounds(id).is_empty(), "A street keeps its edge: %s" % id)

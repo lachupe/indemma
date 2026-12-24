@@ -379,7 +379,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		if not text.is_empty():
 			var top: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) \
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
-			marker_label(text, top, Color("aad6d5") if DiscoveryPolicy.secret_of(catalogue, view.id, direction) else Color("d0c9ae"), hatch)
+			marker_label(text, top, Color("aad6d5") if KnownWays.secret_of(catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
 	if anchor.has("ground_way"):
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, WayShape.exit_turn(direction, anchor)), WayShape.point(anchor))
@@ -395,7 +395,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		hang_when_found(view, catalogue, hatch, entry, direction)
 		return
 	var on_land: bool = WayModel.is_way(view, direction)
-	var secret: bool = DiscoveryPolicy.secret_of(catalogue, view.id, direction)
+	var secret: bool = KnownWays.secret_of(catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]

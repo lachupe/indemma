@@ -43,6 +43,14 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 		made["numbers"] = held
 	return made
 
+static func can_differ(catalogue: MapCatalogue, ask: Array) -> bool:
+	match int(ask[0]):
+		RecordingKnowledge.UNKNOWN:
+			return KnownWays.secret_of(catalogue, str(ask[3]), str(ask[2]))
+		RecordingKnowledge.SHOWN:
+			return true
+	return false
+
 static func floor_numbers(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor, ground_asks: Array, floor_name: String) -> Dictionary:
 	var held: Dictionary = FloorNumbers.entry(ground, floor_name)
 	if held.is_empty():
@@ -53,15 +61,16 @@ static func floor_numbers(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 	var tried: Dictionary = {"": true}
 	var queue: Array = [[]]
 	var at: int = 0
-	var asked: int = ground_asks.size()
+	var open_asks: Callable = func(ask: Array) -> bool: return can_differ(catalogue, ask)
+	var asked: int = 0
 	while at < queue.size():
 		var flips: Array = queue[at]
 		at += 1
-		var raised: Array = ground_asks
+		var raised: Array = ground_asks.filter(open_asks)
 		if not flips.is_empty():
 			var knowledge: FlippedKnowledge = FlippedKnowledge.of_all(flips)
 			var other: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, id, knowledge), floor_name)
-			raised = knowledge.peek()
+			raised = knowledge.peek().filter(open_asks)
 			if not other.is_empty() and not told.has(other["digest"]):
 				told[other["digest"]] = true
 				other["asks"] = flips
