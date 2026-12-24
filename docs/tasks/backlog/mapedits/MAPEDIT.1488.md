@@ -14,9 +14,9 @@ fast_check: "Compare 119367 east and 119462 west with actual baked wall holders 
 deep_check: "Revisit 117710 at the reported camera and from adjacent rooms after exit and return. Both sides of the lane show the appropriate houses enclosing their doors. No isolated leaf or uncovered interior remains when seen from the road."
 landed: "cc159cf77cc9 2026-12-22"
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_bree_crowns.py", "structure_dial_smoke"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "shots"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1488 --session=NAME); the picture check (the request stores a camera)"
 implementers: ["House kit"]
+asked_user: "2026-12-24 cc159cf77cc9 417f0f8aeb54a5dc the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1488 — Just a door, no house - something is still very wrong with the house handling
