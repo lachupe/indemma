@@ -11,7 +11,7 @@ metadata={
 
 [deps]
 
-source_file="res://assets/house_parts/lorien/mallorn-mallorn-leaves.png"
+source_file="res://assets/house_parts/lorien/mallorn-leaves.png"
 dest_files=["res://.godot/imported/mallorn-leaves.png-70654a509ac8ab8a0358ccbbb61d1d98.s3tc.ctex"]
 
 [params]

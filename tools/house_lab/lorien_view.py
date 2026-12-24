@@ -26,6 +26,8 @@ SLOPE_FROM, SLOPE_TO, FOREST_FLOOR = 97.0, 172.0, -30.0
 FOREST_FROM, FOREST_TO, PICTURES_TO, FOREST_GAP, OUTER = 124.0, 292.0, 1080.0, 15.0, 9000.0
 RIVER = ((-3600.0, 760.0), (-2000.0, 900.0), (-1000.0, 590.0), (-430.0, 440.0), (-60.0, 520.0), (300.0, 560.0), (560.0, 780.0), (900.0, 1400.0), (1700.0, 2300.0), (3400.0, 3600.0))
 RIVER_HALF, RIVER_LEVEL = 38.0, -46.0
+MEADOW_TURN, MEADOW_WIDE, LANE_WIDE = 0.215, 0.23, 7.5
+LANE = ((6.9, -12.5), (62.0, 240.0))
 REACH, SPACING = 170.0, 1.7
 VIEWS = (
     "deck:5.8,-22.6,-0.6,19.6,-6.5,110,18.0",
@@ -123,12 +125,12 @@ def land_level(x, z):
 
 
 def flet_sets():
-    near = [piece("mallorn-bole", (0, -0.1, 0), TREE_TURN), piece("mallorn-crown", (0, -0.1, 0), TREE_TURN, wear="core"), piece("mallorn-sprays", (0, -0.1, 0), TREE_TURN, wear="sprays"),
-            piece("flet-limbs", (0, HIGH, 0)), piece("flet-boughs", (0, HIGH, 0)), piece("flet-deck", DECK), piece("flet-gallery", (0, HIGH, 0))] + stairs() + rails()
+    near = [piece("mallorn-bole", (0, -0.1, 0), TREE_TURN), piece("mallorn-crown", (0, -0.1, 0), TREE_TURN, wear="sprays"), piece("mallorn-sprays", (0, -0.1, 0), TREE_TURN, wear="sprays"),
+            piece("flet-limbs", (0, HIGH, 0)), piece("flet-boughs", (0, HIGH, 0)), piece("flet-bough-sprays", (0, HIGH, 0), wear="sprays"), piece("flet-deck", DECK), piece("flet-gallery", (0, HIGH, 0))] + stairs() + rails()
     for i, spot in enumerate(parts.bough_points()):
         p = (spot[0], spot[1] + HIGH - 0.05, spot[2])
         near += [piece("flet-lamp", p), piece("flet-crystal", p, wear="crystal")] if i < 2 else [piece("flet-chime", p)]
-    whole = {kind: [piece("flet-" + kind, (0, HIGH, 0)), piece("mallorn-crown-" + kind, (0, -0.1, 0), TREE_TURN, wear="leaves")] for kind in ("mid", "far")}
+    whole = {kind: [piece("flet-" + kind, (0, HIGH, 0)), piece("mallorn-crown-" + kind, (0, -0.1, 0), TREE_TURN, wear=wear)] for kind, wear in (("mid", "mass"), ("far", "mallorn"))}
     return {"near": near, **whole, "near_to": NEAR_TO, "mid_to": MID_TO, "stand": [[x, round(land_level(x, z), 3), z, turn, size] for x, z, turn, size in FLETS]}
 
 
@@ -173,12 +175,19 @@ def river_off(x, z, line):
     return best
 
 
+def meadow(x, z, start=205.0):
+    """The open meadow that falls from the foot of the hill to the river, as seen from the deck: 1 inside, 0 outside."""
+    far = np.hypot(x, z)
+    away = np.abs(np.arctan2(x, z) - MEADOW_TURN) + 0.03 * np.sin(far / 31.0) + 0.02 * np.sin(far / 13.0 + 1.0)
+    return ease(MEADOW_WIDE - away, 0.0, 0.07) * ease(far, start, start + 85.0) * (1.0 - ease(far, 640, 760))
+
+
 def valley(x, z, off):
     far = np.hypot(x, z)
     rolls = 7.0 * np.sin(x / 113 + 1.3) * np.sin(z / 141 + 0.4) + 5.0 * np.sin((0.8 * x + 0.6 * z) / 71 + 2.0) + 11.0 * np.sin(x / 330 + 0.5) * np.cos(z / 290 + 0.9) - 4.0
     hills = 34.0 * np.sin(x / 1130 + 2.1) * np.sin(z / 960 + 0.7) + 16.0 * np.sin((x - 0.7 * z) / 520)
     ground = FOREST_FLOOR + rolls * ease(far, 225, 460) + hills * ease(far, 900, 2300)
-    share = np.exp(-(off / 190.0) ** 2) * ease(far, 250, 420)
+    share = np.maximum(np.exp(-(off / 190.0) ** 2) * ease(far, 250, 420), 0.92 * meadow(x, z))
     return ground * (1 - share) + (RIVER_LEVEL - 1.5 + 3.0 * np.minimum(off / 62.0, 3.0)) * share
 
 
@@ -195,6 +204,7 @@ def forest(line):
     far = np.hypot(x, z)
     off = river_off(x, z, line)
     stay = (far > FOREST_FROM + 16 * rng.random(far.size)) & (far < PICTURES_TO) & (off > RIVER_HALF + 14 + 26 * rng.random(far.size)) & ((far < 620) | (rng.random(far.size) < 0.8))
+    stay &= np.random.default_rng(7).random(far.size) > 0.97 * meadow(x, z, 60.0)
     x, z, far, off = x[stay], z[stay], far[stay], off[stay]
     size = np.where(far < 165, rng.uniform(0.42, 0.62, far.size), rng.uniform(0.6, 0.98, far.size)) * np.where(far > 620, 1.1, 1.0)
     inner = np.array([land_level(a, b) for a, b in zip(x[far < 172], z[far < 172], strict=True)])
@@ -206,7 +216,9 @@ def forest(line):
     groups = []
     for name, held in (("1", near), ("2", middle)):
         for wear, low, high in (("mallorn", 0.0, 0.5), ("mallorn_deep", 0.5, 0.78), ("mallorn_green", 0.78, 1.01)):
-            groups.append({"file": "props/meshy-trees-1119/Tree_Mallorn_LOD" + name, "wear": wear, "rows": packed(rows[held & (tone >= low) & (tone < high)])})
+            chosen = packed(rows[held & (tone >= low) & (tone < high)])
+            worn = (("mallorn-wood-trunk", "mallorn"), ("mallorn-wood-crown", wear.replace("mallorn", "mass"))) if name == "1" else ()
+            groups += [{"file": FOLDER + file, "wear": own, "rows": chosen} for file, own in worn] or [{"file": "props/meshy-trees-1119/Tree_Mallorn_LOD2", "wear": wear, "rows": chosen}]
     return {"groups": groups, "pictures": packed(rows[far >= FOREST_TO]), "picture": FOLDER + "mallorn-far"}
 
 
@@ -244,17 +256,22 @@ def free_spots(rng, count, reach, taken, gap):
 
 def grove(rng):
     taken = [(x, z, 13.0 * size + 3.0) for x, z, _, size in FLETS] + [(x - 16 * size * math.sin(turn), z - 16 * size * math.cos(turn), 9.0 * size + 4.0) for x, z, turn, size in FLETS] + [(14.0, -58.0, 8.0), (6.0, -40.0, 9.0), (3.0, -50.0, 9.0), (8.0, -68.0, 9.0)]
-    known, pieces = [], []
+    near, far = [], []
     for x, z in free_spots(rng, 34, (18.0, 62.0), taken, 8.0):
         ahead = z < -12.0
         size = rng.uniform(0.3, 0.56) if ahead or rng.random() < 0.3 else rng.uniform(0.6, 0.95)
+        lane = np.array(LANE)
+        way = (lane[1] - lane[0]) / np.linalg.norm(lane[1] - lane[0])
+        open_ = abs((x - lane[0, 0]) * way[1] - (z - lane[0, 1]) * way[0]) < LANE_WIDE and z > lane[0, 1]
         at, turn = [round(x, 2), round(land_level(x, z) - 0.15, 3), round(z, 2)], round(rng.uniform(0, math.tau), 3)
-        if math.hypot(x, z + 34.0) < 34.0:
-            known.append({"piece": "trees_1119_mallorn", "at": at, "turn": turn, "size": round(size, 3)})
+        if open_:
+            continue
+        if math.hypot(x, z + 34.0) < 38.0:
+            near.append((at, turn, size))
         else:
-            pieces.append({"file": "props/meshy-trees-1119/Tree_Mallorn_LOD1", "at": at, "turn": turn, "mid": [0.0, 0.0, 0.0], "scale": [round(size * rng.uniform(0.92, 1.18), 3), round(size, 3), round(size * rng.uniform(0.92, 1.18), 3)],
-                           "wear": rng.choice(("mallorn", "mallorn", "mallorn_deep", "mallorn_green"))})
-    return known, pieces
+            far.append((at, turn, size))
+    kinds = (("mallorn-grove-trunk", "mallorn"), ("mallorn-grove-crown", "mass"), ("mallorn-grove-sprays", "sprays")), (("mallorn-wood-trunk", "mallorn"), ("mallorn-wood-crown", "mass"))
+    return [piece(name, at, turn, (size, size, size), wear=wear) for spots, worn in zip((near, far), kinds, strict=True) for name, wear in worn for at, turn, size in spots]
 
 
 def flowers(rng):
@@ -302,7 +319,7 @@ def trodden(x, z):
 
 
 def leaves_view():
-    rows, _ = parts.sprays(parts.crown()[2])
+    rows, _ = parts.sprays(parts.shrunk(15.0, 0.93))
     c, s = math.cos(TREE_TURN), math.sin(TREE_TURN)
     spots = np.stack([rows[:, 0] * c + rows[:, 2] * s, rows[:, 1] - 0.1, -rows[:, 0] * s + rows[:, 2] * c], axis=1)
     best = None
@@ -310,7 +327,7 @@ def leaves_view():
         turn = -math.radians(50.0) - k * parts.STEP_TURN
         eye = np.array((3.6 * math.sin(turn), HIGH + k * parts.STEP_RISE + 1.7, -3.6 * math.cos(turn)))
         away = np.linalg.norm(spots - eye, axis=1)
-        near = spots[(away > 1.6) & (away < 4.2)]
+        near = spots[(away > 1.6) & (away < 4.2) & (spots[:, 1] > eye[1] + 0.4)]
         if len(near) and (best is None or len(near) > best[0]):
             best = (len(near), eye, near.mean(0))
     _, eye, to = best
@@ -321,8 +338,8 @@ def leaves_view():
 def scene():
     rng = random.Random("caras-galadhon")
     line = river_line()
-    known, pieces = grove(rng)
-    known += flowers(rng)
+    pieces = grove(rng)
+    known = flowers(rng)
     known += [{"piece": "m3_elven_table", "at": [-3.2, HIGH, -19.6], "turn": 0.5, "size": 1.0}]
     known += [{"piece": "m3_elven_chair", "at": [x, HIGH, z], "turn": turn, "size": 1.0} for x, z, turn in ((-3.9, -20.6, 0.4), (-2.4, -20.0, 0.2), (-4.0, -19.1, 3.5), (-2.5, -18.4, 3.9))]
     figures = [{"file": "creatures/meshy/Elf_Ranger_Male_Meshy", "at": [1.9, HIGH, -15.2], "turn": 2.5}, {"file": "creatures/meshy/Elf_Ranger_Male_Meshy", "at": [9.0, land_level(9.0, -20.0), -20.0], "turn": 0.8},

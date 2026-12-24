@@ -14857,7 +14857,7 @@
 		},
 		"lorien_mallorn_crown": {
 			"path": "res://assets/house_parts/lorien/mallorn-crown.glb",
-			"width": 30.79,
+			"width": 30.787,
 			"depth": 23.104,
 			"height": 25.726,
 			"centre": false,
@@ -14899,7 +14899,7 @@
 			"path": "res://assets/house_parts/lorien/rampart-blades-b.glb",
 			"width": 16.481,
 			"depth": 28.316,
-			"height": 12.34,
+			"height": 12.337,
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 16,
@@ -14929,7 +14929,7 @@
 			"path": "res://assets/house_parts/lorien/mallorn-crown-mid.glb",
 			"width": 31.72,
 			"depth": 24.596,
-			"height": 48.035,
+			"height": 26.278,
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 20,
@@ -14939,7 +14939,7 @@
 			"path": "res://assets/house_parts/lorien/mallorn-crown-far.glb",
 			"width": 31.631,
 			"depth": 24.765,
-			"height": 48.41,
+			"height": 26.424,
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 21,
@@ -14947,9 +14947,9 @@
 		},
 		"lorien_mallorn_sprays": {
 			"path": "res://assets/house_parts/lorien/mallorn-sprays.glb",
-			"width": 32.283,
-			"depth": 25.484,
-			"height": 26.919,
+			"width": 31.818,
+			"depth": 25.165,
+			"height": 27.508,
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 22,
@@ -15064,6 +15064,66 @@
 			"kit": "lorien-flet-1224",
 			"item": 33,
 			"what": "the wall of shape d, seen from 75 m"
+		},
+		"lorien_flet_bough_sprays": {
+			"path": "res://assets/house_parts/lorien/flet-bough-sprays.glb",
+			"width": 10.898,
+			"depth": 11.637,
+			"height": 2.644,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 34,
+			"what": "the leaves on the two boughs beside the deck"
+		},
+		"lorien_mallorn_grove_trunk": {
+			"path": "res://assets/house_parts/lorien/mallorn-grove-trunk.glb",
+			"width": 12.714,
+			"depth": 9.297,
+			"height": 28.107,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 35,
+			"what": "the trunk of a mallorn of the grove, 30 m, with grey bark"
+		},
+		"lorien_mallorn_grove_crown": {
+			"path": "res://assets/house_parts/lorien/mallorn-grove-crown.glb",
+			"width": 19.841,
+			"depth": 15.054,
+			"height": 16.239,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 36,
+			"what": "the crown of a mallorn of the grove, in the tileable leaf picture"
+		},
+		"lorien_mallorn_grove_sprays": {
+			"path": "res://assets/house_parts/lorien/mallorn-grove-sprays.glb",
+			"width": 20.25,
+			"depth": 16.68,
+			"height": 16.988,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 37,
+			"what": "the leaf sprays round the crown of a mallorn of the grove"
+		},
+		"lorien_mallorn_wood_trunk": {
+			"path": "res://assets/house_parts/lorien/mallorn-wood-trunk.glb",
+			"width": 10.872,
+			"depth": 9.583,
+			"height": 25.956,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 38,
+			"what": "the trunk of a mallorn of the wood, seen from 38 m"
+		},
+		"lorien_mallorn_wood_crown": {
+			"path": "res://assets/house_parts/lorien/mallorn-wood-crown.glb",
+			"width": 19.825,
+			"depth": 15.373,
+			"height": 16.424,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 39,
+			"what": "the crown of a mallorn of the wood, seen from 38 m"
 		}
 	}
 }

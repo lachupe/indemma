@@ -25,7 +25,7 @@ void vertex() {
 	VERTEX = root + across * (UV.x - 0.5) * span.x * INSTANCE_CUSTOM.y * 1.08 + vec3(0.0, (1.0 - UV.y) * span.y * INSTANCE_CUSTOM.y, 0.0);
 	at = VERTEX;
 	float tone = INSTANCE_CUSTOM.z;
-	tint = tone < 0.5 ? vec3(1.06, 1.03, 0.9) : (tone < 0.78 ? vec3(1.1, 0.95, 0.7) : vec3(0.82, 0.95, 0.78));
+	tint = tone < 0.5 ? vec3(1.06, 1.03, 0.9) : (tone < 0.78 ? vec3(1.07, 0.97, 0.79) : vec3(0.82, 0.95, 0.78));
 	tint *= 0.92 + 0.2 * fract(tone * 37.0);
 }
 
@@ -37,8 +37,10 @@ void fragment() {
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 	vec3 facing = texture(facings, uv).xyz * 2.0 - 1.0;
 	float veil = veil_at(length(at - CAMERA_POSITION_WORLD));
-	ALBEDO = seen.rgb * tint * (1.0 - veil);
+	float leafy = smoothstep(0.1, 0.3, max(seen.r, max(seen.g, seen.b)) - min(seen.r, min(seen.g, seen.b)));
+	ALBEDO = seen.rgb * mix(vec3(1.0), tint, leafy) * (1.0 - veil);
 	EMISSION = haze * veil;
+	BACKLIGHT = vec3(0.30, 0.32, 0.20) * (1.0 - veil);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.15;
 	NORMAL = normalize((VIEW_MATRIX * vec4(across * facing.x + vec3(0.0, facing.y, 0.0) + ahead * facing.z, 0.0)).xyz);

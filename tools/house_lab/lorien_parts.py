@@ -8,13 +8,16 @@ from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageFilter
 
 from tools.house_lab import part_mesh
 from tools.house_lab.ring_parts import BASE, OUTER, TURNED, Part, glb, unit
 
 FLET, BARK, TURF, BLADES, LEAVES = "lorien_flet", "lorien_mallorn", "lorien_turf", "lorien_blades", "lorien_leaves"
 TREE = Path("assets/props/meshy-trees-1119/Tree_Mallorn.glb")
-TREE_PICTURE = "../../props/meshy-trees-1119/Tree_Mallorn_Image_0.jpg"
+PICTURE = TREE.with_name("Tree_Mallorn_Image_0.jpg")
+TREE_PICTURE, MASS_PICTURE, SPRAY_PICTURE = "mallorn-tree.jpg", "mallorn-mass.png", "mallorn-leaves.png"
+MASS_SPAN = 2.4
 TREE_SCALE = 1.6
 TREE_AXIS = (0.6, -0.6)
 BOLE_HIGH, BOLE_WIDE = (0.0, 1.6, 3.4, 6.0, 12.0, 22.0, 34.0), (3.9, 3.3, 2.95, 2.8, 2.65, 2.5, 0.0)
@@ -29,7 +32,8 @@ PROFILE = ((-9.2, -0.2), (-9.0, 0.03), (-7.2, 0.03), (-6.2, 0.12), (-5.7, 0.6), 
            (1.25, 7.55), (1.5, 8.05), (1.8, 8.36), (2.2, 8.42), (2.6, 8.25), (2.9, 7.75), (3.2, 7.0), (4.0, 4.8), (4.8, 2.6), (5.4, 0.95), (5.85, 0.3), (6.6, 0.08), (7.3, -0.15),
            (7.9, -0.9), (8.7, -2.1), (9.5, -3.0), (10.2, -3.4), (11.4, -3.55), (12.6, -3.4), (13.3, -3.0), (14.2, -1.9), (15.0, -0.75), (15.7, -0.12), (16.6, 0.03), (18.4, 0.03), (18.6, -0.2))
 WATER_LEVEL = -3.22
-CORE, SPRAYS, SPRAY_LONG = 0.8, 4600, (1.25, 1.9)
+CORE, SPRAYS, SPRAY_LONG = 0.8, 5600, (1.0, 1.65)
+GROVE_SPRAYS, GROVE_LONG = 800, (1.1, 1.8)
 
 
 def pale(rng, light=0.95, spread=0.07):
@@ -227,9 +231,11 @@ def bough_points():
 def boughs(name):
     made = Fine(name)
     rng = made.rng
+    made.twigs = []
     tone = (0.95, 0.95, 0.95)
     for side in (-1, 1):
         path = bough_path(side)
+        made.twigs.append(path[-4:])
         fine = [path[0] + (path[1] - path[0]) * i / 5 for i in range(5)] + path[1:]
         plain = [0.36] * 5 + [0.36 * (1.0 - i / 10.0) ** 0.8 + 0.025 for i in range(1, 11)]
         made.round([(p, r, [rng.uniform(0.93, 1.07) for _ in range(10)]) for p, r in zip(fine, collar(fine, plain, 0.4), strict=True)], tone, BASE, rng.uniform(0, 9), 10, capped=True)
@@ -242,6 +248,7 @@ def boughs(name):
                 twig.append(twig[-1] + way * (0.95 - 0.05 * i))
                 way = unit(way + np.array((rng.uniform(-0.3, 0.3), 0.22, -0.15)))
             made.curve(twig, [thick, thick * 0.75, thick * 0.5, thick * 0.3, 0.008], tone, BASE, rng.uniform(0, 9), 6)
+            made.twigs.append(twig[1:])
     return made
 
 
@@ -412,7 +419,7 @@ def rampart(name, columns=52, step=0.8):
             normal = unit(np.cross(grid[i, min(j + 1, len(line) - 1)] - grid[i, max(j - 1, 0)], after - before))
             worn = max(0.0, 1.0 - abs(z + 0.35 + 0.3 * lumps(tables[0], grid[i, j, 0], 60.0, 5.0)) / 1.25)
             bed = max(0.0, 1.0 - abs(z - 11.4) / 1.9)
-            bare = max(0.0, 1.7 * lumps(tables[1], grid[i, j, 0], along[j], 2.3) - 0.75) if 0.3 < y < 7.0 or y < -0.6 else 0.0
+            bare = max(0.0, 1.7 * lumps(tables[1], grid[i, j, 0], along[j], 2.3) - 0.95) if 0.3 < y < 7.0 or y < -0.6 else 0.0
             ids[i, j] = made.vertex(grid[i, j], normal, (min(1.0, 1.1 * worn + 0.9 * bed + bare), min(1.0, 1.2 * bed), max(0.0, min(1.0, max(EDGE_IN + 1.0 - z, z - EDGE_OUT + 1.0)))), BASE, 0.0)
     for i in range(columns):
         for j in range(len(line) - 1):
@@ -549,47 +556,87 @@ def rounded(made, longest):
     made.rows = [(*row[:3], *n, *row[6:]) for row, n in zip(made.rows, soft, strict=True)]
 
 
-def crown():
-    points, normals, coords, faces, owner, wood = tree()
-    rows, order, skin = [], [], []
+def shells(least):
+    points, _, _, faces, owner, wood = tree()
+    out = []
     for shell in sorted(set(owner.tolist()) - {wood}):
-        used, own = np.unique(faces[owner == shell], return_inverse=True)
-        spots = points[used]
-        if spots[:, 1].min() <= 15.0:
-            continue
-        heart = (spots.min(0) + spots.max(0)) / 2
-        first = sum(len(r) for r in rows)
-        rows.append(np.concatenate([(spots - heart) * CORE + heart, normals[used], np.ones((len(used), 4)), coords[used]], axis=1))
-        order.append(own.reshape(-1, 3) + first)
-        skin.append(((spots - heart) * 0.93 + heart)[own.reshape(-1, 3)])
-    return np.concatenate(rows).astype(np.float32), np.concatenate(order).astype(np.uint32), np.concatenate(skin)
+        corners = points[faces[owner == shell]]
+        if corners[:, :, 1].min() > least:
+            out.append((corners, (corners.reshape(-1, 3).min(0) + corners.reshape(-1, 3).max(0)) / 2))
+    return out
 
 
-def sprays(skin):
+def shrunk(least, size):
+    return np.concatenate([(corners - heart) * size + heart for corners, heart in shells(least)])
+
+
+def mass(corners, tone=1.0):
+    """Leaf surfaces that wear the tileable leaf picture in metres, lit as one soft crown."""
+    across = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    face = across / np.maximum(np.linalg.norm(across, axis=1), 1e-9)[:, None]
+    flat = np.array(((2, 1), (0, 2), (0, 1)))[np.abs(face).argmax(1)]
+    coords = np.take_along_axis(corners, flat[:, None, :].repeat(3, 1), 2) / MASS_SPAN
+    _, spot = np.unique(np.round(corners.reshape(-1, 3), 3), axis=0, return_inverse=True)
+    soft = np.zeros((spot.max() + 1, 3))
+    np.add.at(soft, spot.ravel(), across.repeat(3, 0))
+    soft /= np.maximum(np.linalg.norm(soft, axis=1), 1e-9)[:, None]
+    out = corners.reshape(-1, 3) * (1.0, 0.0, 1.0)
+    out /= np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None]
+    normals = 0.6 * soft[spot.ravel()] + 0.35 * out + np.array((0.0, 0.5, 0.0))
+    normals /= np.maximum(np.linalg.norm(normals, axis=1), 1e-9)[:, None]
+    rows = np.concatenate([corners.reshape(-1, 3), normals, np.full((len(normals), 3), tone), np.ones((len(normals), 1)), coords.reshape(-1, 2)], axis=1)
+    kept, order = np.unique(np.round(rows, 4), axis=0, return_inverse=True)
+    return kept.astype(np.float32), order.reshape(-1, 3).astype(np.uint32)
+
+
+def card(rows, order, rng, at, ahead, lean, long, heavy=0.16):
+    ahead = unit(ahead - lean * float(ahead @ lean))
+    side = np.cross(ahead, lean)
+    cell = rng.integers(0, 4)
+    u0, v0 = 0.5 * (cell % 2), 0.5 * (cell // 2)
+    tone = rng.uniform(0.84, 1.1) * np.array((1.0, 1.0, 1.0) if rng.random() < 0.72 else (0.8, 0.94, 0.8))
+    lit = np.array((at[0], 0.0, at[2]))
+    lit = 0.35 * lit / max(1.0, float(np.linalg.norm(lit))) + (0.0, 0.45, 0.0)
+    first = len(rows)
+    for v, drop in ((0.0, 0.0), (1.0, -heavy)):
+        for u, fold in ((0.0, -0.13), (0.5, 0.0), (1.0, -0.13)):
+            p = at + ahead * long * v + side * long * (u - 0.5) + lean * long * (fold + drop)
+            normal = unit(0.6 * lean + side * (u - 0.5) * 0.6 + lit)
+            rows.append((*p, *normal, *np.minimum(tone, 1.0), 1.0, u0 + 0.5 * u, v0 + 0.5 * (1.0 - v)))
+    order += [(first + q, first + p, first + t) for q, p, t in ((0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4))]
+
+
+def sprays(skin, count=SPRAYS, span=SPRAY_LONG):
     rng = np.random.default_rng(1224)
     across = np.cross(skin[:, 1] - skin[:, 0], skin[:, 2] - skin[:, 0])
     size = np.linalg.norm(across, axis=1)
     rows, order = [], []
-    for k in np.searchsorted(np.cumsum(size) / size.sum(), rng.random(SPRAYS)):
+    for k in np.searchsorted(np.cumsum(size) / size.sum(), rng.random(count)):
         a, b = sorted(rng.random(2))
         at = skin[k, 0] * a + skin[k, 1] * (b - a) + skin[k, 2] * (1 - b)
         face = across[k] / size[k]
         out = unit(np.array((at[0], 0.0, at[2])) + rng.normal(0, 5.0, 3) * (1, 0, 1))
-        lean = unit(face * 0.55 + np.array((0.0, 0.75 if face[1] > -0.25 else -0.35, 0.0)) + rng.normal(0, 0.28, 3))
+        lean = unit(face * 0.55 + np.array((0.0, 0.75, 0.0)) * (1.0 if face[1] > -0.25 else 0.45) + rng.normal(0, 0.28, 3))
         ahead = unit(out + np.array((0.0, -0.3 + rng.normal(0, 0.18), 0.0)))
-        ahead = unit(ahead - lean * float(ahead @ lean))
-        side = np.cross(ahead, lean)
-        long = rng.uniform(*SPRAY_LONG)
-        cell = rng.integers(0, 4)
-        u0, v0 = 0.5 * (cell % 2), 0.5 * (cell // 2)
-        tone = rng.uniform(0.84, 1.1) * np.array((1.0, 1.0, 1.0) if rng.random() < 0.72 else (0.8, 0.94, 0.8))
-        first = len(rows)
-        for v, drop in ((0.0, 0.0), (1.0, -0.16)):
-            for u, fold in ((0.0, -0.13), (0.5, 0.0), (1.0, -0.13)):
-                p = at + ahead * long * (v - 0.35) + side * long * (u - 0.5) + lean * long * (fold + drop)
-                normal = unit(lean + side * (u - 0.5) * 0.7 + face * 0.4)
-                rows.append((*p, *normal, *np.minimum(tone, 1.0), 1.0, u0 + 0.5 * u, v0 + 0.5 * (1.0 - v)))
-        order += [(first + q, first + p, first + t) for q, p, t in ((0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4))]
+        long = rng.uniform(*span)
+        card(rows, order, rng, at - ahead * long * 0.35, ahead, lean, long)
+    return np.array(rows, np.float32), np.array(order, np.uint32)
+
+
+def bough_sprays():
+    rng = np.random.default_rng(751)
+    rows, order = [], []
+    for twig in boughs("flet-boughs").twigs:
+        line = np.array(twig)
+        for i in range(9):
+            t = (i + rng.random()) / 9 * (len(line) - 1)
+            k = min(int(t), len(line) - 2)
+            along = unit(line[k + 1] - line[k])
+            side = unit(np.cross(along, (0.0, 1.0, 0.0))) * (1 if i % 2 else -1)
+            ahead = unit(along * rng.uniform(0.5, 1.0) + side * rng.uniform(0.35, 0.9) + (0.0, rng.uniform(-0.35, 0.05), 0.0))
+            lean = unit(np.array((0.0, 1.0, 0.0)) + rng.normal(0, 0.25, 3))
+            card(rows, order, rng, line[k] + (line[k + 1] - line[k]) * (t - k), ahead, lean, rng.uniform(0.75, 1.15), 0.3)
+        card(rows, order, rng, line[-1] - 0.1 * unit(line[-1] - line[-2]), unit(line[-1] - line[-2]), np.array((0.0, 1.0, 0.0)), 1.0, 0.3)
     return np.array(rows, np.float32), np.array(order, np.uint32)
 
 
@@ -672,11 +719,49 @@ def flet(name):
     return made
 
 
-def far_crown(name):
-    whole = part_mesh.read(TREE.with_name("Tree_Mallorn_LOD%d.glb" % (1 if name.endswith("mid") else 2)))[0]
-    points = (whole["vertices"].astype(float) - np.array((TREE_AXIS[0], 0.0, TREE_AXIS[1]))) * TREE_SCALE
-    rows = np.concatenate([points, whole["normals"], np.ones((len(points), 4)), whole["coords"]], axis=1).astype(np.float32)
-    return rows, whole["triangles"].astype(np.uint32)
+def bark_seen(coords):
+    """How grey the tree's own picture is where these coordinates read it: 1 bark, 0 leaves."""
+    picture = np.asarray(Image.open(PICTURE).convert("RGB").filter(ImageFilter.BoxBlur(2)), float)
+    tall, wide = picture.shape[:2]
+    seen = picture[(coords[..., 1] % 1.0 * tall).astype(int) % tall, (coords[..., 0] % 1.0 * wide).astype(int) % wide]
+    return 1.0 - np.clip(((seen.max(-1) - seen.min(-1)) / seen.max(-1) - 0.22) / 0.16, 0.0, 1.0)
+
+
+def far_tree(level):
+    whole = part_mesh.read(TREE.with_name("Tree_Mallorn_LOD%d.glb" % level))[0]
+    points = whole["vertices"].astype(float) - np.array((TREE_AXIS[0], 0.0, TREE_AXIS[1]))
+    faces, coords = whole["triangles"], whole["coords"].astype(float)
+    corners = coords[faces]
+    spots = np.stack([np.tensordot(corners, np.array(w), (1, 0)) for w in ((1, 1, 1), (4, 1, 1), (1, 4, 1), (1, 1, 4))], axis=1)
+    spots /= np.array((3.0, 6.0, 6.0, 6.0))[None, :, None]
+    middle = points[faces].mean(1)
+    wood = (bark_seen(spots).mean(1) > 0.5) | (middle[:, 1] < 7.0)
+    return points, whole["normals"].astype(float), coords, faces, wood
+
+
+def own_wear(points, normals, coords, faces):
+    used, order = np.unique(faces, return_inverse=True)
+    rows = np.concatenate([points[used], normals[used], np.ones((len(used), 4)), coords[used]], axis=1)
+    return rows.astype(np.float32), order.reshape(-1, 3).astype(np.uint32)
+
+
+def far_crown(level):
+    points, normals, coords, faces, wood = far_tree(level)
+    return own_wear(points * TREE_SCALE, normals, coords, faces[~wood])
+
+
+def grove_trunk():
+    points, normals, coords, faces, owner, wood = tree()
+    return own_wear(points / TREE_SCALE, normals, coords, faces[owner == wood])
+
+
+def leafy_parts():
+    grove = np.concatenate([corners for corners, _ in shells(8.0)]) / TREE_SCALE
+    points, normals, coords, faces, wood = far_tree(1)
+    return {"mallorn-crown": (*mass(shrunk(15.0, CORE), 0.86), MASS_PICTURE), "mallorn-sprays": (*sprays(shrunk(15.0, 0.93)), SPRAY_PICTURE), "flet-bough-sprays": (*bough_sprays(), SPRAY_PICTURE),
+            "mallorn-crown-mid": (*mass(points[faces[~wood]] * TREE_SCALE), MASS_PICTURE), "mallorn-crown-far": (*far_crown(2), TREE_PICTURE),
+            "mallorn-grove-trunk": (*grove_trunk(), TREE_PICTURE), "mallorn-grove-crown": (*mass(grove), MASS_PICTURE), "mallorn-grove-sprays": (*sprays(grove, GROVE_SPRAYS, GROVE_LONG), SPRAY_PICTURE),
+            "mallorn-wood-trunk": (*own_wear(points, normals, coords, faces[wood]), TREE_PICTURE), "mallorn-wood-crown": (*mass(points[faces[~wood]]), MASS_PICTURE)}
 
 
 RAMPARTS = ("rampart-a", "rampart-b", "rampart-c", "rampart-d")
@@ -711,12 +796,9 @@ def main():
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
             handle.write(glb(name, finish, rows, order))
         print("lorien_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
-    rows, order, skin = crown()
-    leafy = {"mallorn-crown": (rows, order), "mallorn-sprays": sprays(skin), "mallorn-crown-mid": far_crown("mallorn-crown-mid"), "mallorn-crown-far": far_crown("mallorn-crown-far")}
-    for name, (rows, order) in leafy.items():
-        own = name == "mallorn-sprays"
+    for name, (rows, order, picture) in leafy_parts().items():
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
-            handle.write(leaf_glb(name, rows, order, "mallorn-leaves.png" if own else TREE_PICTURE, own))
+            handle.write(leaf_glb(name, rows, order, picture, picture != TREE_PICTURE))
         print("lorien_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
 
 

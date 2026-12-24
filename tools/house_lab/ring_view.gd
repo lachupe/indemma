@@ -13,10 +13,10 @@ const EYE: float = 1.7
 const RingForest = preload("res://tools/house_lab/ring_forest.gd")
 const BLADES: Shader = preload("res://tools/house_lab/ring_blades.gdshader")
 const TREE_TINT := Color(1.06, 1.03, 0.9)
-const TREE_TINTS: Dictionary[String, Color] = {"mallorn": TREE_TINT, "mallorn_deep": Color(1.1, 0.95, 0.7), "mallorn_green": Color(0.82, 0.95, 0.78)}
-const CORE_TINT := Color(0.8, 0.76, 0.55)
+const TREE_TINTS: Dictionary[String, Color] = {"mallorn": TREE_TINT, "mallorn_deep": Color(1.07, 0.97, 0.79), "mallorn_green": Color(0.82, 0.95, 0.78)}
+const MASS_TINTS: Dictionary[String, Color] = {"mass": Color(1.07, 1.09, 1.2), "mass_deep": Color(1.1, 1.04, 1.05), "mass_green": Color(0.86, 1.02, 1.03)}
+const TREE_PICTURE: Texture2D = preload("res://assets/house_parts/lorien/mallorn-tree.jpg")
 const MANY_FLETS: int = 20
-const LEAF_TINT := Color(1.14, 1.09, 0.82)
 const CRYSTAL := Color(0.86, 0.94, 1.0)
 const LEVEL_DISTANCES: Array[float] = [6.0, 20.0, 45.0, 90.0, 180.0]
 
@@ -304,14 +304,13 @@ func bent(mesh: Mesh, radius: float) -> ArrayMesh:
 
 
 func worn_material(mesh: Mesh, wear: String) -> Material:
-	if wear == "leaves":
-		return leaf_material(mesh, LEAF_TINT)
-	if wear == "core":
-		return leaf_material(mesh, CORE_TINT)
-	if wear == "sprays":
-		return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color.WHITE, 1.0)
+	if wear == "sprays" or MASS_TINTS.has(wear):
+		return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, MASS_TINTS[wear] if MASS_TINTS.has(wear) else Color.WHITE, 1.0)
 	if TREE_TINTS.has(wear):
-		return leaf_material(NatureMeshes.mesh("trees_1119_mallorn"), TREE_TINTS[wear])
+		var bark := StandardMaterial3D.new()
+		bark.resource_name = "mallorn"
+		bark.albedo_texture = TREE_PICTURE
+		return Palette.crowned(Palette.canopy(Palette.shade(bark, TREE_TINTS[wear], 1.0)), NatureMeshes.mesh("trees_1119_mallorn"), 0)
 	if wear == "blades":
 		return MaterialLibrary.shaded_with(BLADES, {})
 	if wear == "turf":
