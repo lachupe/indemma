@@ -46,7 +46,7 @@ func floor_at(local: Vector3) -> float:
 func cell() -> Vector3i:
 	if ground_facts.has_cell():
 		return ground_facts.cell()
-	if catalogue != null and catalogue.layout != null and catalogue.rooms.has(id):
+	if catalogue != null and catalogue.layout != null and catalogue.room_table.has(id):
 		return catalogue.layout.cell_of(id)
 	return Vector3i.ZERO
 

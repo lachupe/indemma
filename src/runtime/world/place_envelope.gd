@@ -138,7 +138,6 @@ func finish() -> void:
 	_jobs.drain()
 	_jobs.poll(1 << 30)
 
-## Every room's envelope in the overlay, by room id.
 static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[String, Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
 	if map == null or overlay == null:
@@ -149,7 +148,7 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 		if not entry is Dictionary or not (entry as Dictionary).get("envelope") is Dictionary:
 			continue
 		var envelope: Dictionary = (entry as Dictionary)["envelope"]
-		if map.rooms.has(str(id)) and OverlaySchema.valid_envelope(envelope):
+		if map.room_table.has(str(id)) and OverlaySchema.valid_envelope(envelope):
 			found[str(id)] = envelope
 	return found
 

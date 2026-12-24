@@ -1,0 +1,49 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "The gate's frame, made in Blender from the leaf's own side timber and hinge plates: two posts, a head beam, a stop strip behind each hinge gap, iron plates on the posts; the leaf's scale and paint; origin the middle of the opening at ground level.",
+   "category": "prop",
+   "culture": "Dunedain of the North",
+   "look": "as the leaf",
+   "placement": "Fornost palisade gate, room 3902 (FEAT.633): the posts the leaves hang on",
+   "provenance": {
+    "request": "FEAT.633",
+    "who": "the user, 2026-12-23",
+    "writer": "claude-sonnet-5-5",
+    "written_on": "2026-12-23"
+   },
+   "tool": "Blender (repair/frame.py), no credits",
+   "when": "2026-12-23",
+   "why": "the user on the first trial picture: the gate (doors) are not attached anywhere"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:fornost-gate-frame",
+ "jobs": [],
+ "models": [
+  {
+   "by": "the gate session, 2026-12-23",
+   "bytes": 6088224,
+   "file": "frame.glb",
+   "installed": {
+    "asset": "assets/props/meshy-fornost-gate/Gate_Frame.glb",
+    "pack": "meshy-fornost-gate-1223"
+   },
+   "made_with": "Blender from the leaf, no credits",
+   "md5": "5b43f7618e065cff8bccf39cbbba4d47",
+   "verdict": "accepted",
+   "when": "2026-12-23",
+   "why": "the leaves hang on its hinge plates; installed unplaced"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

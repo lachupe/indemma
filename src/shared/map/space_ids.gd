@@ -8,6 +8,9 @@ const REJECTED: String = "rejected"
 
 const PREFIX: String = "space:"
 
+static func names_space(value: Variant) -> bool:
+	return value is String and (value as String).begins_with(PREFIX)
+
 static func is_rejected(entry: Variant) -> bool:
 	return entry is Dictionary and str((entry as Dictionary).get("state", "")) == REJECTED
 

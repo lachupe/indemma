@@ -204,21 +204,21 @@ func real_map(map_path: String) -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var count: int = 0
 	var all_round_not_random: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if MazeMist.random_all_round(catalogue, id):
 			count += 1
 			if not MazeMist.has_random(catalogue, id):
 				all_round_not_random.append(id)
 	var any_random: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if MazeMist.has_random(catalogue, id):
 			any_random += 1
 	print("Rooms that lead at random all round: %d, with any random exit: %d" % [count, any_random])
 	check(count > 0, "The map has rooms that lead at random all round: %d" % count)
 	check(any_random >= count, "Every room that leads at random all round has a random exit: %d of %d, not: %s" % [count, any_random, all_round_not_random.slice(0, 8)])
 	var room: String = "17328"
-	check(catalogue.rooms.has(room), "The Old Forest's Wandering Path 17328 is in the map")
-	if not catalogue.rooms.has(room):
+	check(catalogue.room_table.has(room), "The Old Forest's Wandering Path 17328 is in the map")
+	if not catalogue.room_table.has(room):
 		return
 	app.navigator.request_room(room, true)
 	await await_frames_until(func() -> bool: return app.window.drawn_whole() and app.window.current == room)

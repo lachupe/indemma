@@ -45,11 +45,9 @@ static func wander(upright: bool, line: int, along: int, row: int) -> float:
 	rng.seed = hash([upright, line, along, row])
 	return rng.randf_range(-1.0, 1.0)
 
-## Hangs the curtain of `side` of `view` (a room built with its map), in the side's ground holder, where its face
-## stands. Nothing where span() gives none.
 static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	var catalogue: MapCatalogue = view._catalogue
-	if catalogue == null or view.miniature or view.id.is_empty() or not catalogue.rooms.has(view.id):
+	if catalogue == null or view.miniature or view.id.is_empty() or not catalogue.room_table.has(view.id):
 		return
 	var layout: MapLayout = catalogue.layout
 	var heights: Vector2 = span(layout, view.id, side)
@@ -61,11 +59,9 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var plane: Vector3 = normal * Grid.SIZE / 2.0
 	var upright: bool = side % 2 == 0
-	# The cell line it hangs under, and where the side's middle lies along it, in the map's units.
 	var half: int = int(Grid.SIZE / 2.0)
 	var line: int = (cell.x * int(Grid.SIZE) + int(normal.x) * half) if upright else (-cell.y * int(Grid.SIZE) + int(normal.z) * half)
 	var middle: int = (-cell.y * int(Grid.SIZE)) if upright else (cell.x * int(Grid.SIZE))
-	# The rows: the top, every DOWN of the frame's own heights between, the foot.
 	var levels: Array[float] = [heights.x]
 	var row: int = floori(heights.x / DOWN)
 	while row * DOWN > heights.y + 0.4:
@@ -86,7 +82,6 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 		columns.append(column)
 	for level: float in levels:
 		shades.append(lerpf(SHADE_FOOT, SHADE_TOP, clampf((level - heights.y) / maxf(heights.x - heights.y, 0.001), 0.0, 1.0)))
-	# A return into the rock at each end, so that no slit opens where two curtains meet at a corner of the void.
 	for end: int in [0, columns.size() - 1]:
 		var back: Array[Vector3] = []
 		for point: Vector3 in columns[end]:
@@ -99,7 +94,6 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var made: int = 0
 	for c: int in range(columns.size() - 1):
-		# The returns look along the side, outward; the sheet looks at the void.
 		var outward: Vector3 = normal
 		if c == 0:
 			outward = -tangent
@@ -127,7 +121,6 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 					s1 = s2
 					s2 = swap_shade
 				var facet: Vector3 = (p2 - p0).cross(p1 - p0).normalized()
-				# Facet by facet a little lighter or darker, as a face's rock is.
 				var tone: float = 0.88 + 0.12 * wander(upright, line + 7919, c * 31 + r, made)
 				tool.set_normal(RoomWaysBuilder.lit_normal(facet))
 				for corner: Array in [[p0, s0], [p1, s1], [p2, s2]]:

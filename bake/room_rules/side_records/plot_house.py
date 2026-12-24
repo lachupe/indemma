@@ -170,6 +170,10 @@ def asked(w, rooms):
     if said.type not in {*table()["types"], house_type.RUIN} or not stands_alone(w, rooms, said):
         return {}
     ways = [way for way in kit_house.exit_ways(w, rooms) if way[2] in w.catalogue.rooms]
+    record, entrance, _front = legend_home(w, rooms)
+    if record:
+        home = set(w.layout.frame_rooms(w.layout.frame_of(entrance)))
+        ways = [way for way in ways if way[2] not in home]
     ground = kit_house.ground_rooms(w, rooms, ways)
     if slivers(w, ground):
         return {}
@@ -203,11 +207,67 @@ def fronts_of(w, rooms, kind, ways):
             for room, side, to in sorted(out, key=lambda way: way[:2] != (facing.get("room"), facing.get("dir")))]
 
 
-def part(w, rooms):
-    rooms = own_rooms(w, rooms)
-    found = asked(w, rooms)
-    if found.get("footing") != PLOT:
+def legend_record(w, frame):
+    if not frame or frame == WORLD or not hasattr(w.layout, "space"):
         return {}
+    record = w.layout.space(frame)
+    return record if record and record.get("legend_house") else {}
+
+
+def record_front(record):
+    return str(record.get("front_to", "")), str(record.get("front", ""))
+
+
+def legend_home(w, rooms):
+    for room in rooms:
+        record = legend_record(w, w.layout.frame_of(room))
+        if not record:
+            continue
+        entrance, front = record_front(record)
+        if entrance in rooms:
+            return record, entrance, front
+    return {}, "", ""
+
+
+def legend_setup(w, rooms):
+    record, _entrance, front = legend_home(w, rooms)
+    if not record:
+        return None
+    parent = w.layout.frame_of(front) if front else str(record.get("parent", WORLD))
+    town = table()["towns"].get(parent)
+    return (record, town) if town else None
+
+
+def legend_part(w, rooms, setup):
+    record, town = setup
+    _record, entrance, front = legend_home(w, rooms)
+    ground = [entrance]
+    home = w.layout.frame_rooms(w.layout.frame_of(entrance))
+    said = kit_house.told_by(w, ground)
+    if bool(record.get("legend_garden", False)):
+        return {}
+    kind = "barn" if said.type == "barn" else "house"
+    built_kind = "barn" if kind == "barn" else "farmhouse"
+    people = builders_of(w, ground)
+    if people not in table()["peoples"] and front in w.catalogue.rooms:
+        people = builders_of(w, [front])
+    if people not in table()["peoples"]:
+        return {}
+    ways = [way for way in kit_house.exit_ways(w, ground) if way[2] in w.catalogue.rooms and way[2] not in home]
+    read = {fact for room in ground for fact, value in (w.resolve(room).get("materials") or {}).items() if value}
+    wall = table()["types"][kind].get("wall") or ("walls" not in read and town.get("wall")) or kit_house.wall_of(w, ground, built_kind)
+    state = ("state" not in read and town.get("state")) or kit_house.state_of(w, ground, built_kind)
+    roof = kit_house.roof_over(w, ground)
+    frame = w.layout.frame_of(ground[0])
+    return {"rooms": ground, "over_or_under": [], "kind": kind, "wall": table()["dresses"][people].get("walls", {}).get(wall, wall),
+            "state": state, "people": people, "storeys": max(stacked(w, home, ground), town.get("storeys", 1)), "key": w.catalogue.keys[ground[0]],
+            "fronts": fronts_of(w, ground, kind, ways),
+            "windowless": [room for room in ground if kit_house.says(kit_house.said_by(w, room), table()["windowless"])],
+            "legend": {"frame": frame, "inside": [room for room in w.layout.frame_rooms(frame) if room not in ground]},
+            **({"roof": roof} if roof in (kit_house.HOLED, kit_house.HALF) else {})}
+
+
+def plot_part(w, rooms, found):
     ground = sorted(found["rooms"], key=lambda room: (len(room), room))
     kind = kit_house.kind_of(w, rooms, [])
     said = kit_house.told_by(w, rooms)
@@ -222,3 +282,22 @@ def part(w, rooms):
             "windowless": [room for room in ground if kit_house.says(kit_house.said_by(w, room), table()["windowless"])],
             **({"roof": roof} if roof in (kit_house.HOLED, kit_house.HALF) else {}),
             **({"joined": True} if joined_row(w, rooms) else {})}
+
+
+def part(w, rooms):
+    setup = legend_setup(w, rooms)
+    if setup:
+        _record, entrance, _front = legend_home(w, rooms)
+        frame = w.layout.frame_of(entrance)
+        ordinary = own_rooms(w, [entrance])
+        found = asked(w, ordinary)
+        made = plot_part(w, ordinary, found) if found.get("footing") == PLOT else legend_part(w, [entrance], setup)
+        if not made:
+            return {}
+        made["rooms"] = [entrance]
+        made["over_or_under"] = []
+        made["legend"] = {"frame": frame, "inside": [room for room in w.layout.frame_rooms(frame) if room != entrance]}
+        return made
+    rooms = own_rooms(w, rooms)
+    found = asked(w, rooms)
+    return plot_part(w, rooms, found) if found.get("footing") == PLOT else {}

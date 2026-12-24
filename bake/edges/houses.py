@@ -32,7 +32,8 @@ def part(step, rid):
     key = step.layout.house_key(rid)
     record = record_of(step, rid)
     if not key and not record:
-        return {}
+        plot = plot_house.part(step, [rid]) if plot_house.legend_setup(step, [rid]) else {}
+        return {"key": "", "record": {}, "inside": [], "plot": plot} if plot else {}
     found = {"key": key, "record": record, "inside": [room for room in record.get("rooms", ()) if step.layout.keeps_inside(room)]}
     plot = {} if record else plot_house.part(step, step.layout.house(rid))
     return {**found, "plot": plot} if plot else found

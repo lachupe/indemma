@@ -5,7 +5,7 @@ const ACROSS: Array[float] = [-1.0, -0.5, 0.0, 0.5, 1.0]
 const UP: Array[float] = [0.1, 0.5, 0.95]
 
 static func over(catalogue: MapCatalogue, room: String, opening: Vector2) -> float:
-	var deck_room: String = deck_room_over(catalogue, room) if catalogue != null and catalogue.rooms.has(room) else ""
+	var deck_room: String = deck_room_over(catalogue, room) if catalogue != null and catalogue.room_table.has(room) else ""
 	if deck_room.is_empty():
 		return BridgeAbutment.DEPTH
 	var deck: Node3D = deck_of(catalogue, deck_room)

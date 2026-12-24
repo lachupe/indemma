@@ -188,8 +188,8 @@ func belongs() -> bool:
 		return false
 	var server: int = -1
 	var catalogue: MapCatalogue = ctx.map.catalogue()
-	if catalogue != null and catalogue.rooms.has(room):
-		var said: String = str(catalogue.rooms[room].get("server_id", ""))
+	if catalogue != null and catalogue.room_table.has(room):
+		var said: String = catalogue.room_table.server_of(room)
 		server = int(said) if said.is_valid_int() else -1
 	return contents.is_for_room(server)
 
@@ -426,7 +426,7 @@ func _viewpoint(view: Node3D) -> Array[Vector3]:
 func _boundary(side: int) -> Dictionary:
 	var catalogue: MapCatalogue = ctx.map.catalogue() if ctx != null else null
 	var overlay: MapOverlay = ctx.map.overlay() if ctx != null else null
-	if catalogue == null or overlay == null or not catalogue.rooms.has(shown_room):
+	if catalogue == null or overlay == null or not catalogue.room_table.has(shown_room):
 		return {"kind": "stone", "opening": false}
 	return KnownExits.closure_on(catalogue, shown_room, side)
 

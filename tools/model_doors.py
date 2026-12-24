@@ -41,6 +41,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [HERE]
 
+from bake.room_rules.model_doors import SHELLS  # noqa: E402
 from bake.room_rules.side_records import kit_house  # noqa: E402
 from tools import doorway_openings  # noqa: E402  (the glb reader and the leaf outline measure: one measurer of a leaf's form)
 
@@ -144,10 +145,11 @@ def table(root=HERE):
     models = {name: measure(os.path.join(root, "assets", name + ".glb"), recorded.get(name, ())) for name in names(root)}
     with open(os.path.join(root, "data", "house_kit", "standing.json")) as handle:
         models.update(json.load(handle))
-    for path in sorted(glob.glob(os.path.join(root, "data", "house_kit", "plain", "*.json"))):
-        with open(path) as handle:
-            plan = json.load(handle)
-        models[kit_house.FOLDER + os.path.basename(path)] = {key: plan[key] for key in ("size", "faces", "doorways")}
+    for folder in (kit_house.FOLDER, SHELLS):
+        for path in sorted(glob.glob(os.path.join(root, folder.removeprefix("res://"), "*.json"))):
+            with open(path) as handle:
+                plan = json.load(handle)
+            models[folder + os.path.basename(path)] = {key: plan[key] for key in ("size", "faces", "doorways")}
     return models
 
 

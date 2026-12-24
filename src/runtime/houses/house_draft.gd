@@ -36,6 +36,13 @@ static func wanted(roof: MapRoof) -> HouseDraft:
 	return HouseDraft.new(HouseKitRoofs.block_of(over, roof.anchor_id), plans, true) if not plans.is_empty() else null
 
 
+static func of_shell(path: String, name: String) -> HouseDraft:
+	var none: Array[Dictionary] = []
+	var made := HouseDraft.new(name, none, false)
+	made.fitted = path
+	return made
+
+
 static func ready_for(held: HouseDraft, name: String, plans: Array[Dictionary], shown: bool) -> HouseDraft:
 	if held != null and held.ready() and held.anchor == name and held.only_shown == shown and held.targets == plans:
 		return held

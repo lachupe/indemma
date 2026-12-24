@@ -99,7 +99,7 @@ static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	return ""
 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	return ExitRule.far(catalogue.exits_of(id).get(direction, {}), id, direction, catalogue.rooms)
+	return ExitRule.far(catalogue.room_table, catalogue.known_targets(id, direction), id, direction)
 
 static func ends_of(catalogue: MapCatalogue, id: String, direction: String) -> Array[Dictionary]:
 	var own: Dictionary = {"room": id, "direction": direction, "entry": catalogue.exits_of(id).get(direction, {})}
@@ -235,10 +235,9 @@ static func better(a: Dictionary, b: Dictionary) -> bool:
 	return str(a["sentence"]) < str(b["sentence"])
 
 static func gather(catalogue: MapCatalogue, id: String, direction: String, into: Array[Dictionary]) -> void:
-	var room: Dictionary = catalogue.rooms[id]
-	var other_way: bool = MapPresentation.visible_exit(room["exits"].get(MapPresentation.opposite(direction), {}))
+	var other_way: bool = MapPresentation.visible_exit(catalogue.room_table.exit_of(id, MapPresentation.opposite(direction)))
 	for where: String in ["name", "description"]:
-		var text: String = str(room.get("name", "")) if where == "name" else catalogue.field(id, "description", "")
+		var text: String = catalogue.room_table.name_of(id) if where == "name" else catalogue.field(id, "description", "")
 		for sentence: String in sentences(text):
 			var said: String = RoomWords.normalize(sentence)
 			var says_up: bool = _up_words.search(said) != null
@@ -316,7 +315,7 @@ static func built_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, d
 		return ""
 	var found: String = ""
 	for room: String in [id, far_end(catalogue, id, direction)]:
-		if room.is_empty() or not catalogue.rooms.has(room):
+		if room.is_empty() or not catalogue.room_table.has(room):
 			continue
 		var resolved: Dictionary = overlay.resolve(catalogue, room)
 		var materials: Variant = resolved.get("materials")
@@ -540,7 +539,7 @@ static func deck_mode(catalogue: MapCatalogue, overlay: MapOverlay, river: Strin
 	var named: Array[String] = []
 	for end: Array in [[river, "up"], [bridge, "down"]]:
 		var id: String = str(end[0])
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		var way: Dictionary = way_of(catalogue, overlay, id, str(end[1]))
 		var said: String = (str(derived_way(catalogue, id, str(end[1]), overlay).get("sentence", "")) + " " + str(way.get("evidence", ""))).to_lower()

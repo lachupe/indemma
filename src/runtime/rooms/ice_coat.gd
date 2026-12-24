@@ -41,12 +41,12 @@ static func space_of(catalogue: MapCatalogue) -> StringName:
 	return catalogue.layout.frame_of(top) if not top.is_empty() else &""
 
 static func kind_of(catalogue: MapCatalogue, id: String) -> String:
-	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(id):
+	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id):
 		return ""
 	return str(WORDS.get(SpaceRead.key_of(catalogue.layout, id), ""))
 
 static func amount_of(catalogue: MapCatalogue, id: String) -> float:
-	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(id):
+	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id):
 		return 0.0
 	var layout: MapLayout = catalogue.layout
 	var space: StringName = space_of(catalogue)

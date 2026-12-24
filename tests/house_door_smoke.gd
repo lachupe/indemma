@@ -25,9 +25,7 @@ func run() -> void:
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"north": "2", "east": "2", "west": "3"})
 	LayoutOrder.add_room(map, "3", Vector3i(-1, 0, 0), "INDOORS", {"east": "1"})
 	for pair: Array in [["1", "north"], ["2", "south"]]:
-		var entry: Dictionary = map.rooms[pair[0]]["exits"][pair[1]]
-		entry["flags"] = ["EXIT", "DOOR"]
-		entry["door_flags"] = ["HIDDEN"]
+		map.room_table.change_exit(pair[0], pair[1], {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"]})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and way rows are baked")
 	check(WayRecords.shuts(WayRecords.side_row(map, "1", "north")) and not WayRecords.side_row(map, "1", "west").is_empty() \
@@ -111,8 +109,8 @@ func check_front_of_a_place(map: MapCatalogue, view: MapRoomView) -> void:
 
 func check_one_state_from_both_rooms(map: MapCatalogue, view: MapRoomView) -> void:
 	const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
-	map.rooms["1"]["server_id"] = "101"
-	map.rooms["2"]["server_id"] = "102"
+	map.room_table.set_server("1", "101")
+	map.room_table.set_server("2", "102")
 	DiscoveryPolicy.of(map).enabled = false
 	var doors: Node = DoorStateScript.new()
 	root.add_child(doors)

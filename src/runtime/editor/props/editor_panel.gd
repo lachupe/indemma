@@ -369,7 +369,7 @@ func refresh() -> void:
 	show_disk_change(not ctx.disk_changed().is_empty())
 	warning.text = ""
 	var room: String = editor.target_room()
-	var ready: bool = editor.ready_to_edit() and ctx.catalogue().rooms.has(room)
+	var ready: bool = editor.ready_to_edit() and ctx.catalogue().room_table.has(room)
 	contents.clear()
 	_rows.clear()
 	if not ready:
@@ -382,8 +382,8 @@ func refresh() -> void:
 		hide_empty()
 		_refreshing = false
 		return
-	var server: String = str(ctx.catalogue().rooms[room]["server_id"])
-	room_label.text = "%s · %s" % [str(ctx.catalogue().rooms[room]["name"]).left(60), RoomKey.server(server) if not server.is_empty() else "local " + room]
+	var server: String = ctx.catalogue().room_table.server_of(room)
+	room_label.text = "%s · %s" % [ctx.catalogue().room_table.name_of(room).left(60), RoomKey.server(server) if not server.is_empty() else "local " + room]
 	var built: bool = ctx.window().views.has(room)
 	room_state.text = ("" if built else "Not built in detail from here. Go there to see and move its props.\n") \
 		+ ("Its overlay entry has changes of the file's own." if ctx.overlay().edits_room(room) else "Nothing about it in the file being edited.")
