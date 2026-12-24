@@ -43,6 +43,10 @@ class Tiles:
         self.level = []
 
         def add(name, ratio, lean, height, period, lift=2.0):
+            less = ratio.shape[0] // SIZE
+            if less > 1:
+                small = lambda a: a.reshape(SIZE, less, SIZE, less, -1).mean((1, 3))
+                ratio, lean, height = small(ratio), small(lean), small(height)[..., 0]
             self.names.append(name)
             look.append(np.dstack([np.clip(ratio * 127.5, 0, 255), np.clip(height * 255, 0, 255)]).round().astype(np.uint8))
             slope.append(np.dstack([np.clip(lean / 6.4 * 255 + 127.5, 0, 255), ratio[..., 0] * 0]).round().astype(np.uint8)[..., [0, 1, 2, 2]])
