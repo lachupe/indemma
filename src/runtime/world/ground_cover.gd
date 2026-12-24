@@ -24,7 +24,7 @@ const SEASON_SNOW: Dictionary = {"winter": 1.0, "autumn": 0.5, "spring": 0.5, "s
 const SEASON_UNKNOWN: float = 0.5
 const FALLING_SNOW: float = 0.5
 const HIGH_TOPS: Vector2 = Vector2(125.0, 150.0)
-const SNOW_WORDS: Array[String] = ["snow", "ice"]
+const SNOW_WORDS: String = "snow"
 const WEATHER_TOP: float = 0.49
 const CLIMATE_BASE: float = 0.51
 
@@ -291,7 +291,8 @@ func unreported_snow(id: String, cell: Vector3i, body: Vector3i, body_frame: Str
 			if catalogue.field(other, "area", "") != area:
 				weight *= OTHER_AREA
 			snow = maxf(snow, cold * weight)
-	snow *= lying_share(id)
+	if snow > 0.0:
+		snow *= lying_share(id)
 	if falling > 0.0 and catalogue.rooms.has(body_room) and frame == body_frame and absi(cell.z - body.z) <= 1 \
 			and (maxi(absi(cell.x - body.x), absi(cell.y - body.y)) <= SPREAD or area == catalogue.field(body_room, "area", "")):
 		snow = maxf(snow, falling * FALLING_SNOW)
@@ -313,7 +314,7 @@ var _climate: Dictionary = {}
 
 func lying_share(id: String) -> float:
 	var words: Variant = window.overlay.resolve(catalogue, id).get("ground_cover") if window != null and window.overlay != null else null
-	if words is Dictionary and str((words as Dictionary).get("family", "")) in SNOW_WORDS:
+	if words is Dictionary and str((words as Dictionary).get("family", "")) == SNOW_WORDS:
 		return 1.0
 	if catalogue.layout.ground == null:
 		return 0.0
