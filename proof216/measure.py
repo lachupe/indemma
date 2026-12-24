@@ -136,4 +136,4 @@ for name in names:
         row["lines today"] = {u: lines(old, s, u) for u in (1, 2, 16)}
         table["%s %s" % (name, scale)] = row
         print(name, scale, json.dumps(row), flush=True)
-json.dump(table, open(os.path.join(d, "measured.json"), "w"), indent=1)
+json.dump(table, open(os.path.join(d, "measured_%s.json" % "_".join(names)), "w"), indent=1)

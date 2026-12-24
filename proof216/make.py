@@ -19,11 +19,11 @@ PAINTER, DISPLAY = S + "world_terrain_bake.gdshader", "src/runtime/world/shaders
 TOLD = """	vec3 told = bake_pass == 5 ? vec3(gp.light, cover.hold, max(cover.litter, wood_blend)) : bake_pass == 6 ? vec3(mountain_says.x, mountain, max(cover.sandy, shore_share))
 		: bake_pass == 7 ? vec3(under_water ? 1.0 : 0.0, max(cover.muddy, marsh_share), wood_blend) : bake_pass == 8 ? vec3(smoothstep(0.25, 0.6, kind.g) * (1.0 - cover.hold), shore_sand * (1.0 - sea), mp.scree * (1.0 - rocky))
 		: vec3(road_pool, sea, river);
-	if (bake_pass == 11 || bake_pass == 12 || bake_pass == 15 || bake_pass == 16) {
+	if ((bake_pass >= 20 && bake_pass < 28)) {
 		told = vec3(0.0);
 		for (int k_acc = 0; k_acc < 4; k_acc++) {
 			for (int j_acc = 0; j_acc < 3; j_acc++) {
-				told[j_acc] += cover.accents[k_acc] > 0 && cover.accents[k_acc] == told_kinds[j_acc + (bake_pass > 14 ? bake_pass - 13 : bake_pass - 11) * 3] ? cover.shares[k_acc] : 0.0;
+				told[j_acc] += cover.accents[k_acc] > 0 && cover.accents[k_acc] == told_kinds[j_acc + (bake_pass - 20) * 3] ? cover.shares[k_acc] : 0.0;
 			}
 		}
 	}
@@ -46,14 +46,15 @@ TOLD = """	vec3 told = bake_pass == 5 ? vec3(gp.light, cover.hold, max(cover.lit
 		vec4 pic_cal = gs_road(gp, world_xz, kind_cal != ROAD_STONES_NONE ? ROAD_STONES_GRAIN_LAYER : int(road_row(cal_way.x, 0)),
 			kind_cal != ROAD_STONES_NONE ? ROAD_STONES_GRAIN_SCALE : road_row(cal_way.x, 7), road_row(cal_way.x, 12) > 0.5, s_cal);
 		vec4 look_cal = road_stones(world_xz, kind_cal, cal_way.x, cal_way.y, 0.03125 * 1.4142, s_cal);
-		told = 0.25 * (kind_cal != ROAD_STONES_NONE ? mix(vec3(1.0), pic_cal.rgb, ROAD_STONES_GRAIN) * look_cal.rgb : pic_cal.rgb);
+		told = 0.25 * (kind_cal != ROAD_STONES_NONE ? mix(vec3(1.0), pic_cal.rgb, ROAD_STONES_GRAIN) * look_cal.rgb
+			: pic_cal.rgb * (road_row(cal_way.x, 12) > 0.5 ? mix(1.0, mix(0.6, 1.08, pic_cal.a), 0.45 + 0.5 * road_land.near) : 1.0));
 		if (cal_way.x == COVER_ROAD_FLAGSTONES || cal_way.x == COVER_ROAD_SETTS) { told = 0.25 * look_cal.rgb; }
 		if (cal_way.x == COVER_ROAD_DWARVEN_TILES) { told = 0.25 * mix(vec3(1.0), look_cal.rgb, 0.55); }
 	}
 	if (bake_pass > 4) { ALBEDO = to_output(told); ALPHA = 1.0; }
 """
 painter = glsl.program(g, PAINTER, [
-    (r"uniform int bake_pass = 0;", "uniform int bake_pass = 0;\nuniform float land_tone = 0.0;\nuniform ivec2 cal_way = ivec2(0);\nuniform int told_kinds[12];"),
+    (r"uniform int bake_pass = 0;", "uniform int bake_pass = 0;\nuniform float land_tone = 0.0;\nuniform ivec2 cal_way = ivec2(0);\nuniform int told_kinds[24];"),
     (r"(float mask = smoothstep\(cut - COVER_MASK_EDGE, cut \+ COVER_MASK_EDGE, n\));", "float mask = smoothstep(cut - COVER_MASK_EDGE, cut + COVER_MASK_EDGE, n) * (1.0 - accents_off);"),
     (r"(vec3 cover_accents\(vec3 c, CoverMix m, vec2 xz\) \{)", "uniform float crowns_flat = 0.0;\nuniform float hollow_flat = -1.0;\nuniform float accents_off = 0.0;\nuniform float accents_probe = 0.0;\nvec3 cover_accents(vec3 c, CoverMix m, vec2 xz) {\n\tif (accents_probe > 0.5) { return c * 0.5; }"),
     (r"float crowns = texture\(noise_map, world_xz / 11\.0\)\.g;", "float crowns = crowns_flat > 0.0 ? crowns_flat : texture(noise_map, world_xz / 11.0).g;"),
@@ -177,7 +178,7 @@ def place(name):
         seen = np.round(shot(14, True)[..., :3] * 32).astype(int)
         count = np.bincount(seen.ravel(), minlength=32) + np.bincount(np.round(shot(17, True)[..., 0] * 32).astype(int).ravel(), minlength=32)
         count[0] = 0
-        acc = [int(k) for k in np.argsort(-count)[:12]]
+        acc = [int(k) for k in np.argsort(-count)[:24]]
         acc = [k if count[k] else 0 for k in acc]
         put = lambda k, **more: glsl.draw(g, painter, dict(here, bake_pass=k, land_tone=1.0, told_kinds=acc, **more), p0, fine, part=256)[0][..., :3]
         bare = put(0, accents_off=1.0, crowns_flat=CROWN, hollow_flat=HOLLOW)
@@ -189,8 +190,7 @@ def place(name):
         reach, reach_close = shows(put(0, accents_probe=1.0, crowns_flat=CROWN, hollow_flat=HOLLOW), bare), shows(close(accents_probe=1.0, crowns_flat=CROWN, hollow_flat=HOLLOW), bare_close)
         state = put(13)
         side = lambda k, more: np.dstack([box(put(k), 4), box(more[..., None], 4)])
-        acc_tex = np.stack([side(11, reach_close * state[..., 0]), side(12, state[..., 1]), side(15, reach * state[..., 0]), side(16, crown)])
-        lost_accents = round(float(np.sort(count)[::-1][12:].sum() / max(count.sum(), 1)), 4)
+        acc_tex = np.stack([side(20 + k, x) for k, x in enumerate((reach_close * state[..., 0], state[..., 1], reach * state[..., 0], crown, crown, crown, crown, crown))])
         rows = flat[ACC + 7 * np.array(acc)[:, None] + np.arange(7)]
         stone = [(*cover_colour(int(r[0])), cover_colour(int(r[0])) @ tiles.LUMA) if r[0] >= 0 and k else (0, 0, 0, 0) for r, k in zip(rows, acc)]
     apart = np.abs(box(tone[..., :3], 64) - box(unseen[..., :3], 64)).max(-1) * 255
@@ -215,7 +215,7 @@ def place(name):
         ton = np.stack([flat_tone(tone if v.startswith("spec") else bare_close if live else tone_close), flat_tone(bare if live else tone)])
         setups[v] = dict(here, **FIXED, place_window=(*p0, 1), place_kinds=kinds, place_shares=g.tex(byte(pic.reshape(span, span, 3, 4).transpose(2, 0, 1, 3)), **edge),
                          place_tone=g.tex(ton, **edge), place_facts=facts_tex, floor_look=m.tex, land_tile=pad(m.rows, 64),
-                         accents_live=float(live), ground_seep=8.0 if v.startswith("edge") else 1.5, crowns_mean=CROWN_MEAN, hollow_mean=HOLLOW, accent_kinds=acc if live else [0] * 12, accent_stone=stone if live else [(0, 0, 0, 0)] * 12,
+                         accents_live=float(live), ground_seep=8.0 if v.startswith("edge") else 1.5, crowns_mean=CROWN_MEAN, hollow_mean=HOLLOW, accent_kinds=acc if live else [0] * 24, accent_stone=stone if live else [(0, 0, 0, 0)] * 24,
                          place_accents=g.tex(byte(acc_tex), **edge) if live else facts_tex, way_gain=GAINS, way_tile=[m.way[s] for s in range(15)] + [0], face_tile=m.names.index("rock face"))
     size = {s: int(round((2 * SIDE if s > 0.2 and SIDE >= 96 else SIDE) / s)) for s in SCALES}
     for s in SCALES:

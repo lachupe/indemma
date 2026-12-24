@@ -2,6 +2,7 @@ shader_type spatial;
 #include "res://src/shared/world/shaders/land_vertex.gdshaderinc"
 #include "res://src/shared/world/shaders/cover_codecs.gdshaderinc"
 #include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/slope_light.gdshaderinc"
 const vec3 COVER_LUMA = vec3(0.2126, 0.7152, 0.0722);
 uniform sampler2D world_paint : filter_linear, repeat_disable;
 uniform sampler2DArray room_fields : filter_nearest, repeat_disable;
@@ -26,8 +27,8 @@ uniform int face_tile;
 uniform float crowns_mean = 0.5;
 uniform float hollow_mean = 0.5;
 uniform float accents_live = 0.0;
-uniform int accent_kinds[12];
-uniform vec4 accent_stone[12];
+uniform int accent_kinds[24];
+uniform vec4 accent_stone[24];
 uniform sampler2DArray place_accents : filter_linear, repeat_disable;
 uniform float ways_shown = 1.0;
 const float SEEP = 1.5;
@@ -63,20 +64,19 @@ vec3 accents_laid(vec3 c, vec2 absolute, vec2 at, float pixel) {
 	vec4 one = textureLod(place_accents, vec3(at, 0.0), 0.0);
 	vec4 two = textureLod(place_accents, vec3(at, 1.0), 0.0);
 	vec4 three = textureLod(place_accents, vec3(at, 2.0), 0.0);
-	vec4 four = textureLod(place_accents, vec3(at, 3.0), 0.0);
 	one.w = mix(one.w, three.w, smoothstep(0.1, 0.35, pixel));
-	float share[12] = float[12](one.x, one.y, one.z, two.x, two.y, two.z, three.x, three.y, three.z, four.x, four.y, four.z);
 	vec3 was = c;
-	for (int k = 0; k < 12; k++) {
+	for (int k = 0; k < 24 + int(min(crowns_mean, 0.0)); k++) {
 		int kind = accent_kinds[k];
-		if (kind <= 0 || share[k] < 0.004) {
+		float share = textureLod(place_accents, vec3(at, float(k / 3)), 0.0)[k % 3];
+		if (kind <= 0 || share < 0.004) {
 			continue;
 		}
 		int row = kind * COVER_ACCENT_WIDTH;
 		float scale = cover_table(COVER_ACCENT_ROW, row + 5);
 		vec2 seed = vec2(float(kind) * 0.137, float(kind) * 0.291);
 		float n = texture(noise_map, absolute / (scale * 2.2) + seed).r * 0.62 + texture(noise_map, absolute / (scale * 0.8) + seed.yx).r * 0.38;
-		float open = clamp(1.0 - share[k], 0.02, 0.98);
+		float open = clamp(1.0 - share, 0.02, 0.98);
 		float cut = 0.5 + COVER_NOISE_SD * log(open / (1.0 - open)) / 1.702;
 		float mask = smoothstep(cut - COVER_MASK_EDGE, cut + COVER_MASK_EDGE, n);
 		if (mask <= 0.0) {
@@ -150,10 +150,16 @@ vec4 way_look(int s, int c, vec2 xz, vec2 dx, vec2 dy, Bed b, out float stone) {
 	float gauge = 0.42 + (b.nA.g - 0.5) * 0.08;
 	float rut_w = ruts > 1.5 ? 0.17 : 0.12;
 	if (ruts > 0.5) {
+		bool deep_ruts = ruts > 1.5;
 		float deep = mix(0.45, 1.0, smoothstep(0.3, 0.7, b.nA.b));
 		float off = abs(u - gauge);
-		look *= mix(vec3(1.0), ruts > 1.5 ? vec3(0.55, 0.53, 0.51) : vec3(0.76, 0.74, 0.72), (1.0 - smoothstep(rut_w * 0.35, rut_w, off)) * deep);
-		look *= 1.0 + (1.0 - smoothstep(0.0, gauge * 0.55, u)) * (ruts > 1.5 ? 0.07 : 0.04);
+		float sun = dot(b.across, normalize(SLOPE_LIGHT_FROM.xz));
+		look *= mix(vec3(1.0), deep_ruts ? vec3(0.62, 0.6, 0.58) : vec3(0.8, 0.78, 0.76), (1.0 - smoothstep(rut_w * 0.35, rut_w, off)) * deep);
+		look *= 1.0 - smoothstep(rut_w * 0.2, rut_w * 0.6, off) * (1.0 - smoothstep(rut_w * 0.6, rut_w * 1.1, off)) * deep * (deep_ruts ? 0.22 : 0.12) * smoothstep(-0.2, 0.6, -sun * sign(u - gauge));
+		look *= 1.0 - (1.0 - smoothstep(0.0, rut_w * 0.45, off)) * deep * (deep_ruts ? 0.14 : 0.08);
+		look *= 1.0 + smoothstep(rut_w * 0.9, rut_w * 1.15, off) * (1.0 - smoothstep(rut_w * 1.3, rut_w * 2.0, off)) * step(gauge, u) * deep * 0.07;
+		look *= 1.0 + smoothstep(gauge * 0.3, gauge - rut_w * 0.5, u) * (1.0 - smoothstep(gauge - rut_w * 0.5, gauge - rut_w * 0.2, u)) * clamp(sun * 1.5, -1.0, 1.0) * (deep_ruts ? 0.16 : 0.1);
+		look *= 1.0 + (1.0 - smoothstep(0.0, gauge * 0.55, u)) * (deep_ruts ? 0.07 : 0.04);
 	}
 	float gaps = road_table(s, 11) + wear_table(c, 3) * (paved ? 1.0 : 0.4);
 	float loose = road_table(s, 6);
