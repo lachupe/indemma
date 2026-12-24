@@ -82,3 +82,8 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-834 gone (2026-12-01)
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): DeepSeek's 'no wheel' is wrong: the building west of the player is the watermill (stone base, timber upper storey, shingle roof) with its paddle wheel on its west wall, seen edge-on (16947-close left edge, 16947-play-west), and the ground around it reads as a smooth dirt pad (16947-close). But the only eye-height picture, 16947-side-west, is dark (mean 26) and pressed against the door, so the mill cannot be seen whole at eye height and the user's 'ground is broken' cannot be checked there; no picture shows where the border of 16946 and 16947 runs
+Missing view: room 16947 at eye height facing west from the room's east half, lit, showing the whole mill with its wheel and the ground at its foot; also room 16946 facing east

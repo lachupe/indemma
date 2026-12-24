@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.690"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,7 +9,6 @@ owner: "unassigned"
 request_id: "817f90391f8d7df0bbdfe1a70c330e78"
 requested_at: "2026-11-13T21:27:50Z"
 landed: "5c5d872761 2026-12-03"
-stage: "shots"
 ---
 
 # MAPEDIT.690 — south here is NOT AN EXIT. looks very sloppy and easylly walkable
@@ -144,3 +143,19 @@ Landed and never pictured: is it right when you look at room 5245 in the game? (
 ## Audit 2026-12-20
 
 Recorded verified ancestor `5c5d872761` (5245 south hand face line in `sides_hand.json`) and staged `shots` for picture verification.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: south of 5245 is still a ragged row of separate boulders about head high on the rim, with a clear gap in the middle through which the dome and trees beyond show (5245-side-south centre; 5245-close, 5245-play-south). The landed cliff face line (sides_hand mapedit690-5245-south, FIX.615) does not read as a cut face: no drop is seen, only the same boulder row the 2026-11-22 verifier failed. The room east of 5245 (the user's 'eastern room') is still not pictured
+
+Look at: room 5245 at eye height facing south (centre gap), and the room east of 5245 at eye height facing south
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b28/MAPEDIT.690/5245-play-south.png
+- <storage>/verify-queue/deepseek-1224/b28/MAPEDIT.690/5245-play-east.png
+- <storage>/verify-queue/deepseek-1224/b28/MAPEDIT.690/5245-side-south.png
+- <storage>/verify-queue/deepseek-1224/b28/MAPEDIT.690/5245-side-east.png
+- <storage>/verify-queue/deepseek-1224/b28/MAPEDIT.690/5245-overview.png
+- <storage>/verify-queue/deepseek-1224/b28/MAPEDIT.690/5245-close.png
