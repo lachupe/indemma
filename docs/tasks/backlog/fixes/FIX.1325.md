@@ -15,7 +15,7 @@ branch: "fix/1183-1325-client-1223"
 worktree: "mume3d-bf-tasks"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tasks", "branch": "fix/1183-1325-client-1223", "started": "2026-12-23T20:03:04Z"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session", "worker FIX.1325"]
-review: {"reviewer": "fresh reviewer of the ramp's speed", "model": "opus", "day": "2026-12-24", "sha": "35e54070dd21", "verdict": "land", "check": ["under_bridge_smoke", "bridge_arch_smoke"], "remaining": "rooms finished at once: FIX.1636", "source": "<storage>/topics/bugfixing-1223/review-1325-c.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+review: {"reviewer": "fresh reviewer of the ramp's speed", "model": "opus", "day": "2026-12-24", "sha": "35e54070dd21", "verdict": "land", "check": ["under_bridge_smoke", "bridge_arch_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1325-c.md; rooms finished at once are a ticket of their own, FIX.1636", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1325 — Bridge deck 5110 (arched model) has no arm to its exit east: DrawnGround.deck_lift only knows the position along the span
@@ -87,4 +87,15 @@ The user, 2026-12-24, on the before/after pictures: "On the screenshots the brid
 - check: under_bridge_smoke, bridge_arch_smoke
 - remaining: rooms finished at once: FIX.1636
 - source: <storage>/topics/bugfixing-1223/review-1325-c.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-24 · 35e54070dd21 · fresh reviewer of the ramp's speed
+
+- reviewer: fresh reviewer of the ramp's speed
+- model: opus
+- day: 2026-12-24
+- sha: 35e54070dd21
+- verdict: land
+- check: under_bridge_smoke, bridge_arch_smoke
+- source: <storage>/topics/bugfixing-1223/review-1325-c.md; rooms finished at once are a ticket of their own, FIX.1636
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
