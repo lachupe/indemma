@@ -870,4 +870,5 @@ drag_release_smoke fast
 capture_setup_smoke fast
 window_light_smoke map
 body_fade_steps_smoke fast
+client_columns_smoke fast
 quit_pool_smoke fast timeout=120
