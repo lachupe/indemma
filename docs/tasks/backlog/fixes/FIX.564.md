@@ -5,8 +5,14 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 track: "House kit track"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/tharbad-rest-1224"
+worktree: "mume3d-tharbad-rest"
+stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-tharbad-rest", "branch": "feat/tharbad-rest-1224", "started": "2026-12-24T21:47:26Z"}
 ---
 
 # FIX.564 — A hand open_water side kind draws boulders and land where no water room lies beyond (Tharbad docks 119659 south)
