@@ -34,7 +34,7 @@ Other trees the rooms name: 117631 Mason Road and 117728 Western Square (a state
 | 6 | Ground | Dirt along walls, worn paths, wheel marks, no straight edge between rooms. Shader only, no bake | FEAT.716 | **landed** 2026-12-24 on the user's "sure, land" |
 | 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates. Runtime, no bake to see it | FEAT.717 | **handed over**, `feat/named-trees-717-bake2v` @ 9c174d8e91, in package `bake2`, not landed on 2026-12-23 09:05. No picture taken. Bushes and their greens: Vegetation session, FEAT.113 |
 | 8 | Evening | Warm windows and lamps, cool street | FEAT.749 | windows by floor, use and hour: user "I do not see any difference, really. Land it" (2026-12-24), handed over @ bf5722229a. Door light and the lamp shadow trial not started: wait for the user, and must be visible at a glance |
-| 9 | The whole town | The street's standard on every Bree street, checked by a walk | after the user approves the street | |
+| 9 | The whole town | The street's standard on every Bree street, checked by a walk | | **postponed** by the user, 2026-12-24: "Ow, step 9 seems like something we will postpone for now." Not started again without the user's word |
 
 The user looks three times: at the light (step 1), at the finished street (after step 6) and at the town (step 9).
 
@@ -63,6 +63,16 @@ This replaces the ticket states of the handover below where they differ. Session
 - For the bake after it: FIX.1546 named trees @ 520f12416b, BAKE.186 atlas roads and marsh @ e85c5c84b8.
 - The user, 2026-12-24: spend less, finish what is in hand, start no new tickets.
 - Next, proposed: once House Kit's houses and the coming bake are on main, one set of day pictures of the finished street with a character in it, for the look the user is owed after step 6. The largest visible gap there decides the next step.
+
+## State, 2026-12-24 evening
+
+This replaces the state of 09:40 where they differ. nb1233 is on main with House Kit's new Bree houses.
+
+- Step 9 is postponed (the user, see the table). The plan ends for now with the user's look at the street, the square and the oak crossing, and the cure of the largest faults seen there.
+- Bree's gate posts and beams (FEAT.660) stay, as a ticket of their own, not as part of step 9.
+- Waiting to land, no bake: FIX.1467 and FIX.1607 (`fix/flat-surfaces-1467-1224`), FIX.1554 (`fix/plant-colours-1554-1223`), FEAT.749 (`feat/evening-windows-749-1224`).
+- For a coming bake: FIX.1546, BAKE.186, FIX.1632 (the modelled field wall).
+- Pictures for the user's look: branch `shots/bree-day-1224`, ordered on the rented machine.
 
 ## Handover, 2026-12-23 09:05
 
