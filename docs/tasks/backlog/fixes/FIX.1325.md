@@ -14,8 +14,8 @@ stage: "in-progress"
 branch: "fix/1183-1325-client-1223"
 worktree: "mume3d-bf-tasks"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tasks", "branch": "fix/1183-1325-client-1223", "started": "2026-12-23T20:03:04Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "a89bd6cd3124", "verdict": "land", "check": ["bridge_arch_smoke"], "source": "<storage>/topics/bugfixing-1223/review-tasks2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session", "worker FIX.1325"]
+review: {"reviewer": "fresh reviewer of the ramp's speed", "model": "opus", "day": "2026-12-24", "sha": "35e54070dd21", "verdict": "land", "check": ["under_bridge_smoke", "bridge_arch_smoke"], "remaining": "rooms finished at once: FIX.1636", "source": "<storage>/topics/bugfixing-1223/review-1325-c.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1325 — Bridge deck 5110 (arched model) has no arm to its exit east: DrawnGround.deck_lift only knows the position along the span
@@ -76,3 +76,15 @@ The user, 2026-12-24, on the before/after pictures: "On the screenshots the brid
 ## Note 2026-12-24
 
 2026-12-24: reworked at fix/1325-ramp-of-the-bridge-1224 @ d666919b39100f446b3be21da9ce6e72b69aeb8f (the ramp is half of the bridge's own model); review LAND (review-1325.md), rented gate PASSED 108 s. HELD by the lead: BridgeModel.make() takes about 180 ms on the main thread at every build of 5110 with the ramp (0.1 ms without; rented machine, probe/1325-cost-1224). To be cured before it lands. The user's look is asked.
+
+## Independent review 2026-12-24 · 35e54070dd21 · fresh reviewer of the ramp's speed
+
+- reviewer: fresh reviewer of the ramp's speed
+- model: opus
+- day: 2026-12-24
+- sha: 35e54070dd21
+- verdict: land
+- check: under_bridge_smoke, bridge_arch_smoke
+- remaining: rooms finished at once: FIX.1636
+- source: <storage>/topics/bugfixing-1223/review-1325-c.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
