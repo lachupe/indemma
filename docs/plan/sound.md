@@ -1,6 +1,6 @@
 # Sound review and work queue
 
-[Sound goal](goals.md) · 15 December 2026 · FEAT.454 sound concept
+[Sound goal](goals.md) · 15 December 2026 · FEAT.454 sound concept · state and next steps: [handover of 24 December](sound-handover-1224.md)
 
 > Review our sound system design. Check how the sounds are integrated into the world. How the system is built.
 > How the sounds are designed and inserted into the combat system, UI, spellcasting.
@@ -174,34 +174,27 @@ The full route measured −32.9 LUFS with a −16.3 dBTP maximum. This one route
 
 ## Recordings still needed (2026-12-17)
 
-The content slice of 17 December (branch `feat/sound-content-1217`) wired what the installed sounds pack already holds
-for FEAT.550, 551, 553, 564 and 584. No audio was made or cut for it. The sounds below have no take in the installed
-pack. Each is named by the catalogue id it has or will have. Ids already in the catalogue (`note.coins`, `note.door`, `fight.fall`, `fight.death_you`, `pt.frogs`, the five new `place.*`) stay `wanted` and silent until a take is chosen; the others are added with their take. Where a CC0 recording already lies in
-`keep/audio-libraries` it is named as a candidate. Cut it with `tools/sound_loops.py` and put it on a listening page for
-the user before it ships. Every one plays at its source except the interface and notification sounds.
+Brought up to date on 24 December 2026. Every row of the first list that is gone from here has a take the user kept: items, coins,
+doors by kind, falls, level gained, the deathtrap scream (`fight.death_you`), creatures' notice and idle cries, owl, frogs, stable,
+barracks, guild, docks, graveyard, and an arrow in flight and striking. How to make and judge a take:
+[handover](sound-handover-1224.md#making-a-sound).
 
-| Sound (id) | Trigger | Where it plays | Recording needed | Candidate in keep |
+| Sound (id) | Trigger | Where it plays | Recording needed | Ticket |
 |---|---|---|---|---|
-| Item picked up, dropped (`item.get.<kind>`, `item.drop.<kind>`) | MUME's get and drop lines, typed by mumetext (CharItems.item_event) | at the figure that does it | short handling takes by kind: light, metal, cloth, coins | kenney/rpg-audio `cloth*`, `metalClick`, `handleCoins*`, `dropLeather` |
-| Worn, wielded, removed (`item.wear.<kind>`) | wear, wield, remove lines | at the figure | a blade drawn, cloth, mail settling | kenney/rpg-audio `drawKnife*`, `clothBelt*`, `beltHandle*` |
-| Buy and sell (`note.coins`) | the shop's buy and sell lines | at the player (notification) | a few coins counted on a counter | kenney/rpg-audio `handleCoins*` |
-| Door by kind (`note.door` → `door.<kind>.open`/`close`) | MUME's door lines and the door state | at the door | wood door open and close, iron gate, portcullis, secret stone door grinding | kenney/rpg-audio `doorOpen_*`, `doorClose_*`, `creak*`; opengameart `chain-winch-sounds` (portcullis) |
-| Deathtrap scream (`you.fall_scream`) | falling into a room flagged DEATHTRAP | from your body, with the room's echo, fading as you fall, then a thud | a long falling scream, CC0, Wilhelm-like (never the Warner recording) | none fitting: `voice/man_scream_*` are short hit screams |
-| A body falling (`fight.fall`, `fight.death_you`) | death staged, bashed down | at the body | heavy fall on the ground | opengameart `5-hit-sounds-dying`, `37-hitspunches` |
-| Mob notices you (`mob.<voice>.notice`) | a mob's first move on you | at the mob | war cry, growl, hiss, screech by voice | opengameart `orc-voice`, `16-monster-growls`, `bear-growls`, `monster-snarls` |
-| Mob idle (`mob.<voice>.idle`) | now and then while a voiced mob stands near | at the mob | quiet growl, snort, buzz, undead moan | opengameart `undead-moans`, `hungry-ghoul`, `ghost-monster-voice-moaning-growling`, `dog-growl` |
-| Mob heavy hurt (`mob.<voice>.hurt.heavy`, event `mob.hurt.<voice>.heavy`) | a blow at the hard-blow threshold | at the mob | a stronger pain cry per voice (until then the hurt cry plays louder and lower) | opengameart `grunts-male-death-and-pain`, `80-cc0-creature-sfx` |
-| Mob special attacks (breath, poison bite, web, fear roar, trample, howl, undead drain) | needs typed kinds in mumetext first | at the mob | one take each | `wolf-monster-sound` (howl); the rest none checked |
-| Owl at night (`pt.owl` stinger) | forest, field and hills beds at night | random bearing 10–30 m | an owl hoot | none CC0: only CC-BY / CC-BY-SA owls were seen (SOURCES.md) |
-| Frogs (`pt.frogs` stinger, marsh by night) | marsh bed, night, spring to autumn | random bearing 4–15 m | a frog chorus burst | none: `opengameart/frogs` holds pictures only |
-| Stable (`place.stable`) | rooms named or read as stables, STABLE and PET_SHOP flags | the room's place bed | horses snorting, shifting on straw, a whinny | opengameart `horse-trotting` (hooves only); no snort found |
-| Barracks (`place.barracks`) | barracks, guardrooms | place bed | mail clinking, a bench, low talk, a far order | opengameart `crowd-shoutingspeaking-ambience` (talk), `metal-interactions` |
-| Guild hall (`place.guild`) | guild rooms by words and guild flags | place bed | a quiet hall: a page, a practice blow, low talk | kenney/rpg-audio `bookFlip*`; `background-voices` |
-| Quay (`place.docks`) | quays, piers, docks, FERRY rooms | place bed | water knocking on piles and hulls, a rope creaking, far gulls | `sea-and-river-wave-sounds`, `tree-creaking` |
-| Graveyard (`place.graveyard`) | cemeteries, burial grounds | place bed | still air, wind in grass, no voices | `windy-ambient-noise`, `crow-caw` |
-| Kick (`blow.hit.natural.kick`) | a kick landing | at the one kicked | a dull foot thud (it now plays the blunt hit) | opengameart `37-hitspunches` |
-| Arrow in flight and landing (`fight.arrow.fly`, `fight.arrow.land`) | a missile blow: between the shooter and the target; a miss lands in the ground | moving from the shooter to the target; at the target | an arrow whistling past, an arrow thudding into wood or earth | opengameart `air-whoosh`, `swishes-sound-pack` (whoosh only) |
-| Sneak (`skill.sneak`) | none: MUME sends no line when one starts sneaking (a mode, StepSounds silences the steps) | — | none needed until a typed event exists | — |
+| Mob special attacks (breath, poison bite, web, fear roar, trample, howl, undead drain) | needs typed kinds in mumetext first | at the mob | one take each | FEAT.551 |
+| Mob heavy hurt (`mob.<voice>.hurt.heavy`) | a blow at the hard-blow threshold | at the mob | a stronger pain cry per voice; until then the hurt cry plays louder and lower | FEAT.551 |
+| Notice for bear, boar, rat, bat, bird; idle for boar, rat, bat, bird, cat and the small animals | built; no reactions line, so silent | at the mob | cries that fit; the user dropped every one "like a cat" | FEAT.551 |
+| Arrow on mail | a missile hit on armour; no typed fact yet | at the target | a clink with weight: the sound model's had "too little impact" | FEAT.584 |
+| Arrow that misses | a missile miss | the ground or wood beyond the target | a thud into earth or wood | FEAT.584 |
+| Kick (`blow.hit.natural.kick`) | a kick landing | at the one kicked | a dull foot thud; it plays the blunt hit | FEAT.584 |
+| Sneak (`skill.sneak`) | none: MUME sends no line when one starts sneaking | not decided | none until a typed event exists | FEAT.584 |
+| Own locking of a door (`door.lock`) | MMapper must mark the player's own *click* | at the door | none: the takes are in the game | FEAT.550 |
+| Mount, dismount, climbing, a splash into deep water | to be wired | at the figure | one or two takes each | FEAT.550 |
+| Affects (`note.good_up`, `good_down`, `bad_up`, `bad_down`, `affect_refresh`) | an affect taking hold or wearing off | at the player | short tones | FEAT.550 |
+| Room words (`pt.animals`, `echoes`, `hum`, `leaves`, `snoring`, `whispers`, `wings`) | the words of a room | the place the words name | one take each; echoes may be the reverb's job | FEAT.531 (done; a new ticket if wanted) |
+
+Ten more ids are `wanted` but heard through a fallback: the forest, hills and marsh night beds, the elven forest, inn, mine, shore and
+town beds, and `pt.torch` and `pt.spray`.
 
 ## Reliability and maintenance
 
