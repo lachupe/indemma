@@ -78,3 +78,7 @@ Blockers / unverified: see the proof levels under Cause
 ## Note 2026-12-24
 
 Branch fix/1369-iron-throne-1224 @ 1bda9f5dfa, pushed, not offered for landing (no gate, no review). Cause (read): the throne kind's default pieces in data/props/rules.json were the chair kind's models plus a banner pole. Change: the default is bmh_obsidian_throne at 2.2 (the throne placed by hand at 119278); the banner pole is dropped (it would stand inside the dais); rule test added in tests/test_props_registry.py. 119278's hand row is untouched, so it looks as before until that line is dropped. Unrun: the new test, all tests, imports, gate, bake, pictures. For the user: the iron throne (Way_Iron_Throne_Raised_Dais) stays reserved; say whether it should replace the obsidian one as the default. prop:wooden-throne and prop:goblin-chieftain-throne stay model requests.
+
+## Note 2026-12-24
+
+The user to the verification session, 2026-12-24, on the obsidian-or-iron throne question: "Assign to house kit as well". House kit decides the default. Work so far: fix/1369-iron-throne-1224 @ 1bda9f5dfa (obsidian default at 2.2, banner pole dropped, unrun); the iron throne stays reserved until decided.
