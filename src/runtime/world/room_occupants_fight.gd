@@ -24,7 +24,8 @@ const DENSE_COST: float = 0.05
 const INF_ACROSS: float = 100.0
 const REACH_ASIDE: float = 0.4
 const MOST_ASIDE: float = 0.75
-const STAY_REACH: float = 1.5
+const STAY_NEAR: float = 0.9
+const STAY_FAR: float = 1.5
 const WRONG_HALF: float = 100.0
 const DECK_EDGE: float = 0.2
 
@@ -438,6 +439,7 @@ static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: S
 	slots.fold(player_circle(occ), foe_room if camp != Camp.OURS else 0.0)
 	for unit: int in stand.points:
 		slots.fold(circle_of(stand.points[unit], stand.rooms[unit]), foe_room if stand.camps[unit] != camp else 0.0)
+	var in_rows: bool = dense or (field.deck != null and people.size() > 1)
 	var waiting: Array[int] = []
 	for unit: int in people:
 		var held: RoomOccupants.FightPlace = occ._fight_held.get(unit) if ideal != null else null
@@ -451,14 +453,14 @@ static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: S
 		var room: float = occ.fight_rooms[unit]
 		var partner: Vector3 = partner_point(occ, muster, field, stand, unit)
 		var want: float = 0.0
-		if dense:
+		if in_rows:
 			want = -INF_ACROSS
 		elif first and partner.is_finite():
 			want = field.across(partner)
 		var fits := Callable()
 		if fighting_rider(occ, unit) >= 0:
 			fits = func(at: Vector3) -> bool: return body_stands(occ, unit, at + field.faces(camp, at), at)
-		var index: int = slots.best(room, minf(room, foe_room), want, DENSE_COST if dense else ACROSS_COST, fits)
+		var index: int = slots.best(room, minf(room, foe_room), want, DENSE_COST if in_rows else ACROSS_COST, fits)
 		if index < 0:
 			stand.missing.append(unit)
 			continue
@@ -491,8 +493,9 @@ static func keeps(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand
 	var partner: Vector3 = partner_point(occ, muster, field, stand, unit)
 	if not held.first or not partner.is_finite() or depth >= 0.6 * occ.spacing():
 		return true
-	if absf(field.across(held.point) - field.across(partner)) > REACH_ASIDE * s:
-		return RoomOccupants.flat_distance(held.point, partner) < STAY_REACH * reach_to(occ, muster, field, unit, partner)
+	var apart: float = RoomOccupants.flat_distance(held.point, partner) / reach_to(occ, muster, field, unit, partner)
+	if apart > STAY_NEAR and apart < STAY_FAR:
+		return true
 	return RoomOccupants.flat_distance(in_reach(occ, muster, field, stand, unit, held.camp, held.point, partner), held.point) < 0.1 * s
 
 static func partner_point(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, unit: int) -> Vector3:
