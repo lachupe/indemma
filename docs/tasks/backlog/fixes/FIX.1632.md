@@ -80,3 +80,7 @@ House kit's choice for Tharbad, 25 sides (counted in side_pieces.bin, mesh block
 ## House kit's choice for Tharbad 2026-12-24
 
 Board ea85004c9047. (1) No low wall on 19 sides whose block a street house closes on all faces, by rule from street_plots.json, ring_houses.json and street_widths.json fronts, not a list; the side stays closed. A: 11504 north, 11502 west, 11515 south, 11516 east. B: 11506 north, 11508 east, 11513 south, 11516 west. C: 11514 north, 11522 east, 11524 south. D: 11499 west, 11515 north, 11525 south. E: 11511 east, 11518 east, 11512 west, 11517 west, 11520 south: House kit's house for it comes on feat/tharbad-finish-1224, both in the same bake. (2) Cut-stone low wall on 11564 south, 11574 north and east, 11602 east and west, 119659 west: House kit's model, planned assets/house_parts/tharbad/low-wall.glb, 4.0 long, 1.2 high, 0.5 deep (coping 0.6), origin mid foot, length along x.
+
+## Note 2026-12-24
+
+2026-12-24, lead's check of 54030d2765: bake lays the model, ground followed along its length, distance levels proved (3059 to 475 triangles). Open before review: (1) runs under about 3 m become rubble heaps; in the stored layout 1,406 of 3,136 runs are under 3.15 m (493 under 0.6 m, 329 from 0.6 to 1.5, 449 from 1.5 to 3.15), so a short wall piece is needed; cutting one from the same model needs the user's exception to 'never cut', a new one needs the user's word on credits. (2) Tharbad's 19 sides: house data asked from House kit. Near triangles about 2.1 times the old stones, instances about 20 times fewer.
