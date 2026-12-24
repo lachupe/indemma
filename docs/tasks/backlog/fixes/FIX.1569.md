@@ -10,12 +10,13 @@ verification: {"scenario": "every reader answers the hand value for a room that 
 topic_plan: "self"
 fast_check: "the layer rule test"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1569-hand-values-count-1224"
-worktree: "mume3d-bf-1569"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1569", "branch": "fix/1569-hand-values-count-1224", "started": "2026-12-24T12:12:50Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1569"]
 review: {"reviewer": "fresh reviewer hand values", "day": "2026-12-24", "sha": "694ad32b46e2", "verdict": "land", "check": ["test_room_materials.py", "test_keyed_table.py", "test_road_surfaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1569.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1569"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
+worktree: "mume3d-bf-1569"
+stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets. Gate on this tip (gate-joint-e.log): 16 of 16 smokes passed; red only test_door_fit (Bree's gate, House kit) and test_gate_lists (red on main too). After the bake: storage/topics/bugfixing-1223/joint-bake-branch.md."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1569", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:30:46Z"}
 ---
 
 # FIX.1569 — A hand value for a room's floor or state is lost: bake readers take it from different overlay layers
