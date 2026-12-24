@@ -12,8 +12,8 @@ verification: {}
 # FIX.1671 — Grey Havens: the spiral stairs at 1642, 1611 and 5615 are drawn black
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: seen in the pictures after the bake nb1233, 2026-12-24 (House kit); see Origin below.
+Outcome: A stone spiral stair is lit like the stone around it, whichever way it turns.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause of the black stairs at 1642, 1611 and 5615 (Grey Havens) is proven, not guessed.
+- A winding stair that turns left and one that turns right both have their faces and normals outward; a test fails without the fix.
+- Every other place drawn by the same rule is counted.
 
 ## Validation
 

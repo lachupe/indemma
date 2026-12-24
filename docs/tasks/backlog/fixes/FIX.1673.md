@@ -12,8 +12,8 @@ verification: {}
 # FIX.1673 — 107107 and 108048: blue-black stepped ground under the web tunnels
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: seen in the pictures after the bake nb1233, 2026-12-24 (House kit); see Origin below.
+Outcome: The ground under the web tunnels at 107107 and 108048 is no blue-black stepped void.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause at 107107 and 108048 is proven, and the other rooms with the same cause are counted.
+- The ground there is drawn with the floor its room should have; the web floor the user said to keep stays as it is.
 
 ## Validation
 
