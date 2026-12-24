@@ -341,7 +341,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 static func spiral_mesh(whole: Mesh, angle: float, mirror: bool) -> Mesh:
 	if not mirror:
 		return turned(whole, angle)
-	return turned(SideKitDraw.mirrored(whole), angle + PI)
+	return turned(ModelMeshes.mirrored(whole), angle + PI)
 
 static func turned(whole: Mesh, angle: float) -> ArrayMesh:
 	var turn := Basis(Vector3.UP, angle)
