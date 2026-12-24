@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"visual": "13133 shows rubble and broken wood of a ruined house, its ways clear"}
 topic_plan: "self"
 fast_check: "ruined-house rule tests"
 deep_check: "bake verification of the landing package"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "claude/me-546-ruin-a78657"
+worktree: "me-546-ruin-a78657"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-546-ruin-a78657", "branch": "claude/me-546-ruin-a78657", "started": "2026-12-24T01:34:14Z"}
 ---
 
 # FIX.1358 — A ruined house has whole furniture and no ruin props
