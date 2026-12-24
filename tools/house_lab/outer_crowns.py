@@ -11,6 +11,7 @@ if not __package__:
 
 from bake.ways import way_records
 
+from tools.house_lab import city_crowns
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
@@ -195,10 +196,28 @@ def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dic
     return doc
 
 
+def _inner_yard_fixture() -> plan.Fixture:
+    fixture, _origin = city_crowns._build_fixture(
+        "inner_yard", "Tharbad's Inner Yard: the Chief of Thieves' stone house, two storeys, one doorway toward Master Road",
+        [(0, 0)], 2, "x", "gable", "shingle", 40, door_side="south", old=True)
+    return fixture
+
+
+def stone_house_plan(fixture: plan.Fixture, members: list[str], doorway: tuple[float, float]) -> dict:
+    socket = next(o for o in fixture.openings if o.kind == "door")
+    fitted = replace(socket, opening=P.Opening(q(doorway[0]), q(0), q(doorway[1])))
+    fixture = replace(fixture, openings=tuple(fitted if o is socket else o for o in fixture.openings))
+    doc = _extract_outer(fixture, members)
+    doc["door_side"] = socket.side
+    doc["leaf_kind"] = "none"
+    return doc
+
+
 def build_outer_crowns() -> dict:
     rows = way_records.read_sides(way_records.path_in(EDGES_PATH.parent))
     spaces = {
         "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
+        "space:the-inner-yard": stone_house_plan(_inner_yard_fixture(), ["11568"], (2.75, 3.4)),
     }
     return {"schema": "house-kit-outer-1", "spaces": spaces}
 

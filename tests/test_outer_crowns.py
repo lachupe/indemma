@@ -89,6 +89,25 @@ class OuterCrownsTest(unittest.TestCase):
                 self.assertIn("points", p)
                 self.assertIn("faces", p)
 
+    def test_inner_yard_house_is_stone_with_one_open_doorway_and_stays_in_its_cell(self) -> None:
+        with open(OUTER_PATH, encoding="utf-8") as handle:
+            doc = json.load(handle)
+        house = doc["spaces"]["space:the-inner-yard"]
+        self.assertNotIn("way", house)
+        self.assertEqual(house["leaf_kind"], "none")
+        self.assertEqual(house["door_side"], "south")
+        placements = house["placements"]
+        stone = [p for p in placements if p.get("material") == "stone"]
+        self.assertGreater(len(stone), len(placements) // 2)
+        self.assertTrue(any(p["part"] == "roof_plane" for p in placements))
+        door, = [p for p in placements if p["part"] == "door_leaf"]
+        self.assertEqual(door["size"][:2], [2.75, 3.4])
+        for p in placements:
+            if p["part"] in ("plinth", "roof_plane"):
+                continue
+            self.assertLessEqual(abs(p["origin"][0]), 8.5)
+            self.assertLessEqual(abs(p["origin"][2]), 8.7)
+
 
 if __name__ == "__main__":
     unittest.main()
