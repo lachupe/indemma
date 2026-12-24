@@ -112,7 +112,8 @@ func kinds_held(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	if table == null:
 		return
 	var kinds: Dictionary[int, int] = {}
-	for kind: int in table.kinds:
+	for code: int in table.kinds:
+		var kind: int = code & GroundTable.KIND_MASK
 		kinds[kind] = int(kinds.get(kind, 0)) + 1
 	var roads: int = 0
 	for widths: Color in table.roads:

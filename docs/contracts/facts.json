@@ -14236,7 +14236,7 @@
   },
   {
    "id": "land.far_texels",
-   "sees": "the land past the near levels (2, 8 and 32 units a texel): colour, bump and water, cover, with marsh and mountain shares in the alpha, drawn once in the bake by the land producer (everything owned, no sight, fixed light) and shipped; the kept drawn tile is the canon (a tile is drawn again only when its inputs or the code move), its alpha shares copies of the classes and country for the far pixel, not a second source near the camera",
+   "sees": "the land past the near levels (2, 8 and 32 units a texel): colour, bump and water, cover, with the marsh, mountain and open-water shares in the three passes' alpha, drawn once in the bake by the land producer (everything owned, no sight, fixed light) and shipped; the kept drawn tile is the canon (a tile is drawn again only when its inputs or the code move), its alpha shares copies of the classes and country for the far pixel, not a second source near the camera",
    "stage": "3 bake GPU step",
    "owner": "bake/far/far_levels.py:build",
    "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/shared/bc3.py); exported to far_levels.<n>.bin",
@@ -14253,6 +14253,31 @@
    "drawn_check": "tests/test_far_levels.py (a far tile's cover is the field at the far fade on its own texel middles; a warm run starts no drawing and an edit redraws only the tiles its window reaches; the packed tiles read back through the format)",
    "ticket": "PERF.62 (ADR 0312)",
    "state": "open"
+  },
+  {
+   "id": "land.marshiness",
+   "sees": "how much of a shallow room is marsh rather than a stream, 0 to 1, by the room's own words; the game's floor and wading, and in tenths over the kind in the land's grounds raster, from which the land shader works out the open-water share the atlas draws marsh by",
+   "stage": "5 land",
+   "owner": "bake/water/marsh.py:marshiness",
+   "record": "heights.json marshiness {room id: 0 to 1} for every shallow room; mh in the baked layout's ground records",
+   "readers": [
+    "bake/layout_py/ground_records.py",
+    "bake/steps/far_rasters.gd",
+    "src/shared/map/height/ground_height.gd",
+    "src/shared/map/ground_table.gd",
+    "src/runtime/world/map_horizon.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_marsh.py",
+    "tests/test_layout_ground_records.py",
+    "tests/test_atlas_wood_cue.py",
+    "tests/far_ground_secrets_smoke.gd"
+   ],
+   "drawn_check": "tests/test_atlas_wood_cue.py (the Midgewater reads as marsh and the rivers beside a marsh as open water on every far level, worked out from the shader's own functions)",
+   "ticket": "BAKE.5, BAKE.186",
+   "state": "settled"
   },
   {
    "id": "land.country",

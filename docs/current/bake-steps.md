@@ -570,13 +570,22 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 ### 8g and 8f: the far levels
 
 - **8g** (`bake/far/far_rasters.py`, `bake/steps/far_rasters.gd`): runs the game's `GroundRaster` and cover cells once and
-  stores the shader-ready rasters as pieces.
+  stores the shader-ready rasters as pieces. A shallow's marshiness (`heights.json`) goes in tenths over its kind in the
+  grounds raster's alpha (`GroundTable.kind_code`, `GroundRaster.kind_byte`).
 - **8f** (`bake/far/far_levels.py`, `bake/steps/far_tiles.gd`): draws the land past the near levels with the game's own land
   shader into BC3 tiles (2, 8 and 32 units a texel), in four parts under 95 MB each (ADR 0312).
 - **8f's parts**: the pool (`bake/shared/piece_runner.py`) works out the cover field of every tile to draw, in blocks of
   2,048 points (`cover_field.BLOCK`, which 7c uses too); Godot and the card draw the tiles; the pool compresses and packs
   them. The parent hands out, collects and writes the store. The log gives each part its own seconds and units; only the
   line of Godot and the card says "drew". A field made to compare a tile is the one the tile is drawn with.
+- **8f's roads**: a map road is one class texel wide in `classes.bin`, so its share thins between two texels and on coarse
+  levels. The land shader (`world_terrain_body.gdshaderinc`, `far_road`) compares a point's share with the highest one
+  round it (`far_road_crest`), only where a texel is over `FAR_ROAD_TEXEL`: the line stays whole and narrow on all three
+  levels, and the near levels keep their own limits (`near_road`; `tests/test_far_roads.py`, BAKE.186). `ROAD_CREST` in
+  `far_levels.py` is that reach in a tile's key.
+- **8f's open water**: the alpha of the cover pass is the share of a texel that is open water: the sea, a river, a pool, a
+  water room, and a shallow as far as it is not marsh. The atlas draws the rest of a texel's water as marsh. A river's
+  room counts more than its share (`RIVER_PULL`), so it stays blue beside a marsh (`tests/test_atlas_wood_cue.py`).
 - **8f's reach**: the 17 scripts that `FarTilesReach` (`tests/test_step_folders.py`) names, and no table; one more is red. What
   asks a map's catalogue for its bake lives in `MapBake` (`src/shared/map/map_bake.gd`), which the drawing does not reach.
 - **Hard part**: change detection (ADR 0350). A tile is keyed by the exact bytes of every texture it binds, cut to its
