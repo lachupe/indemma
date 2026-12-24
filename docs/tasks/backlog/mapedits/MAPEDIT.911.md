@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "dabbf0ac3e654ab343f79a9ac9782453"
 requested_at: "2026-11-17T14:01:13Z"
 verification: {"visual": "The rampart west of Ruined Park 3851 stays outside buildings and leaves the Tranquil Garden door to 119733 usable. Preserve the existing exterior at 3373."}
@@ -13,10 +13,13 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check the split west gate and south return against the occupied footprints and west aperture at 3851."
 deep_check: "Orbit from 3851 and 3853, approach the west threshold and return. Check neighbouring roof edges and compare the exterior from 3373."
 landed: "89cca6448a11 2026-12-22"
-landed_work: "e545d9f8942c"
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_city_ring.py"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "89cca6448a11 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 track: "House kit track"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+stage: "in-progress"
+branch: "merge/bake-night-1224"
+worktree: "indemma-landing"
+stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "indemma-landing", "branch": "merge/bake-night-1224", "started": "2026-12-24T21:47:38Z"}
 ---
 
 # MAPEDIT.911 — west of here the city wall goes through the buildings
