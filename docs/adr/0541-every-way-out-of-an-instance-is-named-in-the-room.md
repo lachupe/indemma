@@ -16,7 +16,7 @@ neighbouring instance) carries a small "→ name of the room beyond" label at it
 With Discovery mode on, it shows only once that room has been visited, and never for a secret way not yet found (0011).
 
 ## Unseen details, settled in the work
-A room with no name gets no label. Where the label and another exit word crowd, the label gives way, so that a warning stays.
+A room with no name gets no label. Where the label and another exit word or way arrow crowd, the label stacks a line higher, so that a warning keeps its place and the name is still read; it gives way only where no line above is free.
 
 ## Why
 Not recorded.
