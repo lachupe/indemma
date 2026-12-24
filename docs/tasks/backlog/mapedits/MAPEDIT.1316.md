@@ -106,3 +106,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 It waits for a decision of the user. 3930: "something, unseen mobs, need an extra model". Question: "Shall every unseen mob be one dim, shapeless, shrouded figure?" Recommended: yes. Then it is a small code ticket: `data/mobs/mobs.json` has the entry "something" with no names and no model.
+
+## User's decision 2026-12-24
+
+Asked: "Shall every 'Something' be drawn as one dim, see-through grey figure?" The user: "Yes, grey figure, but quality one".
