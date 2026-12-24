@@ -123,7 +123,7 @@ arch are laid out of the kit's own `gate-open`, lightened to the white of the st
 | `panel`, `panel-window` | 4.0 x 4.15 x 0.15 | the lining of the room's face, seen from -Z; the second leaves the window free |
 | `gate` | 4.4 x 4.15 x 1.4 | on the wall's middle line, clear 1.7 x 3.6, pointed; its field lies 2 mm behind the bays', so the two never fight where they overlap |
 | `door-leaf` | 0.82 x 3.6 x 0.12 | the right one of a pair, hinged on its +X edge, mirrored for the left; oak in Rivendell, silver-grey in the Havens |
-| `corner` | 1.3 x 4.3 x 1.3 | on the corner at -0.5, -0.5, as the kit `elven` has it |
+| `corner` | 1.3 x 4.15 x 1.3 | on the corner at -0.5, -0.5, as the kit `elven` has it, no higher than the walls: a roof is seated on the highest piece of its sides, and a taller post would lift it off them |
 | `pillar-foot`, `pillar-shaft`, `pillar-head` | 0.75, 2.0 and 0.9 high, shaft 0.72 thick | stacked, the shaft stretched to the ceiling |
 | `pier` | 0.6 x 0.6 x 4.15 | on its own axis, on every joint of the 4 m grid. Above 2.20 a core that the arches cover, seen only at corners and ends |
 | `arch` | 4.0 x 2.32 x 0.6, from 1.83 to 4.15 high | on its own axis, from pier to pier. Clear 2.8, springing at 2.20 on corbels, crown at 3.60 |
