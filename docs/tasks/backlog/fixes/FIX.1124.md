@@ -6,12 +6,13 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bug fix tickets"
-stage: "in-progress"
-branch: "fix/1124-first-start-dirs-1224"
-worktree: "mume3d-bf-1124"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1124", "branch": "fix/1124-first-start-dirs-1224", "started": "2026-12-24T11:41:58Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1124"]
 review: {"reviewer": "fresh reviewer first start", "day": "2026-12-24", "sha": "f4dc39ee0da3", "verdict": "land", "check": ["config_include_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1124.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1124"]
+stage: "handed-over"
+branch: "fix/1124-first-start-dirs-b-1224@f4dc39ee0da39ed870eb55bfafd2f1380b171a77"
+worktree: "mume3d-bf-1124"
+stage_note: "Main cured it in 91001b94b6; the branch adds the check that holds it. A real headless first start on empty user folders logged no Couldn't open directory line; without the guard the check fails. Gate 4 of 4, 10 Python modules; review LAND."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1124", "branch": "fix/1124-first-start-dirs-b-1224@f4dc39ee0da39ed870eb55bfafd2f1380b171a77", "started": "2026-12-24T12:09:16Z"}
 ---
 
 # FIX.1124 — First start logs 'Couldn't open directory' for user://config/system and user://config/templates
