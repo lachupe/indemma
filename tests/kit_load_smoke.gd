@@ -344,7 +344,7 @@ func facts_from_stand_in(learnt: Dictionary) -> Dictionary:
 	var path: String = unread_model()
 	var held: Dictionary = {"path": path, "cache": {}}
 	if path.is_empty():
-		skip("every model with a stand-in is in already")
+		check(false, "no model is unread to learn a fact from a stand-in")
 		return held
 	var cache: Dictionary = held["cache"]
 	var key: String = "fact|" + path

@@ -155,7 +155,7 @@ func late_model_facts() -> void:
 				kind = piece
 				break
 	if kind.is_empty():
-		skip("every piece model is in already: no stand-in to learn from")
+		check(false, "no piece model is unread to learn a fact from a stand-in")
 		KitLoad.mode = KitLoad.Mode.OFFLINE
 		KitLoad.reader = was
 		return

@@ -435,6 +435,15 @@ func late_model_equals_early() -> void:
 	filler.build_all(window)
 	var standing: int = ModelMeshes.waiting()
 	check(standing > 0, "the chunk was first drawn with stand-ins: %d meshes wait for their model" % standing)
+	var all: Array = filler.chunks.keys()
+	all.sort()
+	for at: int in range(1, all.size(), 2):
+		filler.free_chunk(all[at])
+	filler.forget_asked()
+	filler.threaded = true
+	filler.set_process(false)
+	filler.build_near(window, 1 << 20, false)
+	check(filler.building(), "chunks without their model were asked on a worker before it came")
 	held.done = true
 	var polls: int = 0
 	while (ModelMeshes.waiting() > 0 or KitLoad.pending() > 0 or KitLoad.in_flight() > 0) and polls < POLLS_MOST:
@@ -442,6 +451,10 @@ func late_model_equals_early() -> void:
 		await process_frame
 		polls += 1
 	check_eq(ModelMeshes.waiting(), 0, "every model came")
+	filler.set_process(true)
+	var drawn_all: bool = await await_frames_until(func() -> bool: return not filler.building() and filler.chunks.size() == all.size())
+	check(drawn_all, "every chunk was drawn again after its model came: %d of %d" % [filler.chunks.size(), all.size()])
+	filler.threaded = false
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
 	var late: PackedStringArray = layer_lines(filler)
