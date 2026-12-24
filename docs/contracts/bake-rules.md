@@ -275,12 +275,12 @@ The house of a legend's home seen from the street asks the same rules. No code n
 *Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
 *From* 0174, FEAT.407.
 
-**5.15 A city in a wood stands on grass.** A space with three or more CITY rooms and more FOREST than CITY rooms is a city in a wood (`bake/shared/wood_city.py`). Its CITY rooms are laid as FIELD: no cobbles, no town sides, no ring.
+**5.18 A city in a wood stands on grass.** A space with three or more CITY rooms and more FOREST than CITY rooms is a city in a wood (`bake/shared/wood_city.py`). Its CITY rooms are laid as FIELD: no cobbles, no town sides, no ring.
 A room whose name says gate, bridge, tower, platform, hall, talan or flet stays built; the top of a wall is grass. The room rules and the side step both ask this one module, `found` its mirror in `place_floor.gd`. No code names a place.
 *Held by* `tests/test_laid_floors.py`, `tests/test_city_ring.py`.
 *From* 0505, FEAT.751.
 
-**5.16 A flet of the city's kit gets no canopy.** The side step lays no leaves and no limb at the sides of a room listed under `flets` in `data/house_kit/mallorn_frames.json`: the game draws its deck, arms and rail.
+**5.19 A flet of the city's kit gets no canopy.** The side step lays no leaves and no limb at the sides of a room listed under `flets` in `data/house_kit/mallorn_frames.json`: the game draws its deck, arms and rail.
 *Held by* `tests/test_aloft_tree.py`.
 *From* 0505, FEAT.751.
 
