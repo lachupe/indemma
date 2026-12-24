@@ -79,3 +79,7 @@ Capture lines: `dreadful-door:116313:side:west`, `log-yard-door:118096:orbit:0:0
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 500da91e07b5ff42e699e5d73165e07d, d5423a592a21c2812b19ed30a8d07b7e, 6402bcaca501594f1a495b2b44a01bf8, 373abcb6758d3a9cb2a4f83206dcaab7)
+
+## Verification 2026-12-24: failed (the user)
+
+The user, 2026-12-24, on the off-screen picture 116313-side-west.png (main 8cbc59f499, <storage>/verify-queue/plan-1224): "This screen shows 1 failure and one possible failure: The rock is kinda small for a door, does not cover most of the opening. May be the opening is too big". The square shape of the opening is the separate ticket on natural cave openings.
