@@ -124,8 +124,8 @@ def well_clear(direction, placed, other_direction, other, depths, doorways, fram
             continue
         normal = rs.NORMALS[side]
         deep = (depths[side] + WELL_LANE) / 2.0
-        across = deep if normal[0] != 0.0 else rs.SIDE_CLEAR
-        along = deep if normal[1] != 0.0 else rs.SIDE_CLEAR
+        across = F(frame.along(0, deep)) if normal[0] != 0.0 else rs.SIDE_CLEAR
+        along = F(frame.along(1, deep)) if normal[1] != 0.0 else rs.SIDE_CLEAR
         middle = (normal[0] * F(frame.along(0, half - deep)), -normal[1] * F(frame.along(1, half - deep)))
         lane = ws.rect_grow_individual((middle[0], middle[1], F(0.0), F(0.0)), across, along, across, along)
         if ws.rect_intersects(rect, lane):
@@ -141,7 +141,7 @@ def slid_south(direction, moving, corner, other_rect, depths, doorways, frame=rs
     if not ws.rect_intersects(rect, other_rect):
         return {}
     shift = math.ceil((float(other_rect[1] + other_rect[3]) - float(rect[1])) * 100.0) / 100.0 + 0.01
-    result["at"] = [float(result["at"][0]), snapped(float(result["at"][1]) - shift, 0.01)]
+    result["at"] = [float(result["at"][0]), snapped(float(result["at"][1]) - frame.from_shape((0.0, shift))[1], 0.01)]
     rect = ws.stairwell_rect(direction, result, frame=frame)
     if ws.rect_intersects(rect, other_rect) or ws.rect_center(rect)[1] > 0.0 or not rs.fits(rect, depths, frame):
         return {}

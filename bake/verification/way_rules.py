@@ -67,6 +67,12 @@ def frame_of(rect):
     return way_records.RoomFrame(((west + wide / 2.0) * CELL_UNITS, (south + deep / 2.0) * CELL_UNITS), (wide * scale, deep * scale), scale)
 
 
+def local_frame(rect):
+    """The room's frame about its own centre, what a spot and a shape are read through where only their offsets from the room matter."""
+    drawn = frame_of(rect)
+    return way_records.RoomFrame((0.0, 0.0), drawn.dims, drawn.scale)
+
+
 def record_faults(ends, exits):
     """A way up or down of the map with no record, or whose record names another far room than the exit's."""
     out = []
@@ -148,17 +154,19 @@ def ground_faults(ends, rects, land_at, surfaces=None):
     return out
 
 
-def stand_faults(ends):
+def stand_faults(ends, rects=None):
     """A way drawn in its room whose spot or floor leaves the room, or whose foot and reach put it on no storey."""
     out = []
     for room, direction, end in rows(ends):
         if end.get("ground") or end.get("arrow"):
             continue
         name, at = "%s %s" % (room, direction), end.get("at") or (0.0, 0.0)
-        box = way_records.piece_box(direction, way_records.anchor_of(end), ORIGIN) or (0.0,)
+        own = local_frame((rects or {})[room]) if (rects or {}).get(room) else ORIGIN
+        box = way_records.piece_box(direction, way_records.anchor_of(end), own) or (0.0, 0.0, 0.0, 0.0)
+        reach_of = [HALF * own.dims[0] + SNAP, HALF * own.dims[1] + SNAP]
         if max(abs(float(v)) for v in at[:2]) > HALF + SNAP:
             out.append("%s: stands at %s, past its room's line" % (name, [round(float(v), 2) for v in at[:2]]))
-        elif max(abs(v) for v in box) > HALF + SNAP:
+        elif any(abs(v) > reach_of[i % 2] for i, v in enumerate(box)):
             out.append("%s: its floor runs past its room's line" % name)
         by, reach = end.get("foot_by"), end.get("reach")
         if by not in FEET or (by == BY_PLANE and float(end.get("floor_rise", 0.0)) != 0.0):
@@ -248,8 +256,7 @@ def lean_faults(ends, rects=None):
         name, way, branch = "%s %s" % (room, direction), end.get("way"), end.get("branch")
         support = end.get("support") or {}
         kind = support.get("kind")
-        rect = (rects or {}).get(room)
-        own = way_records.RoomFrame((0.0, 0.0), (float(rect[2]), float(rect[3])), float(rect[4])) if rect else ORIGIN
+        own = local_frame((rects or {})[room]) if (rects or {}).get(room) else ORIGIN
         if way in CLIMBS or branch in ("no support", FREE):
             alone = branch == FREE or (kind == NO_SUPPORT and support.get("column"))
             if alone and (way not in CLIMBS or kind != NO_SUPPORT):
