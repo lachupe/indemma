@@ -51,6 +51,25 @@ def landings(rows: list[dict]) -> dict[str, dict]:
     return found
 
 
+MEASURE_BEFORE = re.compile(r"(?:\b(?!(?:MUME|ROOM|ROOMS|DOWN|NORTH|SOUTH|EAST|WEST|NORTHEAST|NORTHWEST|SOUTHEAST|SOUTHWEST)\s)[A-Z]{3,}\s+|"
+                            r"(?:(?<![-=])[><]=?|[<>]=|~|(?<![<>])=)\s*|\d\s+of\s+|\b(?:no|all|within|against|its)\s+)$")
+MEASURE_AFTER = re.compile(r"\s*x\s*\d|\.\d|\s*(?:ms|s|px|MB|GB|KB|fps|Hz|%|frames|bytes|points|cuts|tests|tickets)(?!\w)")
+NUMBER_RUN = re.compile(accept.NO_ROOM_BEFORE + r"(\d+(?:,\d+)*)(?!\w)")
+
+
+def title_rooms(title: str, names: dict[str, str] | None) -> list[str]:
+    """The bare numbers of a title that are rooms: a run joined by commas only when every number in it is a 4-6 digit
+    room of the map; none where a measure stands before or after it."""
+    found = []
+    for run in NUMBER_RUN.finditer(title):
+        parts = run[1].split(",")
+        if (all(re.fullmatch(r"\d{4,6}", p) and not (len(p) == 4 and p.startswith("20")) and accept.is_room(p, "", names)
+                for p in parts)
+                and not MEASURE_BEFORE.search(title[:run.start()]) and not MEASURE_AFTER.match(title[run.end():])):
+            found += parts
+    return found
+
+
 def rooms_of(text: str, names: dict[str, str] | None = None) -> list[str]:
     ctx = re.search(r"```json\n(.*?)\n```", text, re.S)
     out: list[str] = []
@@ -63,8 +82,7 @@ def rooms_of(text: str, names: dict[str, str] | None = None) -> list[str]:
             pass
     title = re.sub(r"^\S+\s*", "", re.search(r"^# (.+)$", text, re.M)[1])
     out += accept.rooms_in_text(title, names)
-    out += [n for n in re.findall(accept.NO_ROOM_BEFORE + r"(\d{4,6})\b", title)
-            if (not n.startswith("20") or len(n) != 4) and accept.is_room(n, "", names)]
+    out += title_rooms(title, names)
     seen = []
     for r in out:
         if r not in seen:
