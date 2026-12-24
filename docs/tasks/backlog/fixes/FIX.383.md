@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer FIX.383"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "fixer FIX.383"]
+stage: "in-progress"
+branch: "fix/383-refix-1224"
+worktree: "mume3d-refix-a"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "fixer FIX.383", "machine": "archalpha", "worktree": "mume3d-refix-a", "branch": "fix/383-refix-1224", "started": "2026-12-24T18:27:28Z"}
 ---
 
 # FIX.383 — Tests: rewrite the remaining map-pinning tests as rules (room_mobs, redhorn_pass, notables, stairs/height_invariants pins, place_reading list, ways_ends)
