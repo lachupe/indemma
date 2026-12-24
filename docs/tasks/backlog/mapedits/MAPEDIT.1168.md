@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1168"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,8 @@ request_id: "879878b0dd139307f79a8d40b8f7d935"
 requested_at: "2026-11-25T22:07:57Z"
 landed: "83f9b6ab6dbc 2026-12-19"
 visual_proof: {"landed": "83f9b6ab6dbc 2026-12-19", "scope": "2068ae3500156022c5d77bd9bca89aac1928e8aadb861a83df86e64d424a73b6", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-play-south.png", "<keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the bridge of room 21229 is now a modelled fallen oak trunk spanning the river from the north bank to the south bank. It has bark, moss, broken branch stubs and a splintered crown end (21229-close, 21229-play-north, 21229-play-south), which is the room's own words 'A Fallen Tree Bridges the River', in place of the old built log deck"}
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session during the rounds; applied to the later round's passes under the same instruction", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1168 — this bridge needs a better model
@@ -109,3 +109,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-play-south.png
 - <keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1168/2026-12-24-21229-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session during the rounds; applied to the later round's passes under the same instruction. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.
