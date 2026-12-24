@@ -65,11 +65,11 @@ class Rows(unittest.TestCase):
                 row = json.load(file)["pieces"]["t_oak"]
         self.assertEqual((row["lod"], row["height"]), (levels, 5.0))
 
-    def test_a_piece_registered_again_keeps_the_height_it_is_drawn_at(self):
+    def test_a_piece_registered_again_keeps_the_height_it_is_drawn_at_and_its_base(self):
         item = {"name": "Reed", "piece": "reed", "what": "a reed", "target": [{"none": "a test"}]}
         with tempfile.TemporaryDirectory() as tmp:
             pieces, rules, kit = (os.path.join(tmp, name) for name in ("pieces.json", "rules.json", "kit.json"))
-            for path, value in ((pieces, {"pieces": {"t_reed": {"drawn": 1.5, "plant": True}}}), (rules, {"kinds": {}}),
+            for path, value in ((pieces, {"pieces": {"t_reed": {"drawn": 1.5, "plant": True, "base": 0.3}}}), (rules, {"kinds": {}}),
                                 (kit, {"kit": "t", "piece_prefix": "t_", "dest": "pack", "items": {"1": item}, "assign": {}})):
                 with open(path, "w", encoding="utf-8") as file:
                     json.dump(value, file)
@@ -81,7 +81,7 @@ class Rows(unittest.TestCase):
                 install.main()
             with open(pieces, encoding="utf-8") as file:
                 row = json.load(file)["pieces"]["t_reed"]
-        self.assertEqual((row["drawn"], row["plant"], row["height"]), (1.5, True, 5.0))
+        self.assertEqual((row["drawn"], row["plant"], row["base"], row["height"]), (1.5, True, 0.3, 5.0))
 
 
 KINDS = {"ruins": {}, "table": {}}
