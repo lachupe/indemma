@@ -62,3 +62,7 @@ Blockers / unverified: pictures not redrawn; README numbers of other topics not 
 - remaining: F5: extra() still runs one git log per open ticket branch on a cache miss (now at most once per 5 minutes); not measured
 - source: review of f3c1c87f21..9b6fb9c06e, 85 tests pass
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Landed, 2026-12-24
+
+On main as 7202cb304f, live on the board. The remaining point F5 is measured: the whole page builds in 18.4 s against 15.2 s before, on the real store; accepted. Later: a run's end and exit, the start of a dependency wait.
