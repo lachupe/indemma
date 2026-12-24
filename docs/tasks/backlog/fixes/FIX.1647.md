@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "play testing"
 verification: {"scenario": "The same header as before the drop."}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
+implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "play testing"]
+stage: "in-progress"
+branch: "fix/1647-reconnect-header-1224"
+worktree: "mume3d-f1647"
+assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "play testing", "machine": "archalpha", "worktree": "mume3d-f1647", "branch": "fix/1647-reconnect-header-1224", "started": "2026-12-24T12:55:35Z"}
 ---
 
 # FIX.1647 — After a reconnect the room header loses the room number and copy button until a move
