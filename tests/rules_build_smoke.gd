@@ -218,6 +218,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 					and maxf(box.size.x, box.size.z) <= ModelFooting.OFF_WATER_LARGEST and ModelFooting.wet_points(layout, box, placed, Vector3i.ZERO) > 0 and not icon.has_meta("off_water") \
 					and not icon.has_meta(BuildingFront.ON_WATER) \
 					and not CaveMouth.at_water(icon) \
+					and not under_the_surface(layout, root_node, icon, placed * box) \
 					and not (icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, root_node.record, root_node.entry) in CaveMouth.SEATED):
 				wet.append(name)
 			var wild: bool = icon.kind in ["house", "hut"] and icon.wild(root_node.record) and not icon.has_meta("smial_home") \
@@ -348,3 +349,10 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout)
 	print("rules_build: %d up/down pairs between neighbouring cells, %d not towards the other room: %s" % [pairs, astray.size(), astray])
 	check(pairs > 500, "The ways between neighbouring cells are found: %d" % pairs)
 	check(astray.size() <= 5, "A way between neighbouring rooms stands towards the other room: %s" % [astray])
+
+func under_the_surface(layout: MapLayout, stood: LocalSpaceRoot, icon: PortalIcon, box: AABB) -> bool:
+	if layout.terrain_of(stood.outside_room()) != "UNDERWATER":
+		return false
+	var water: float = ModelFooting.door_floor(stood, Vector3i.ZERO)
+	var sill: float = (stood.transform * icon.transform).origin.y
+	return box.end.y <= (water if water - sill >= ModelFooting.SUBMERGED_DEPTH_LEAST else water + MapTerrain.WATER_OVER)
