@@ -1,7 +1,7 @@
 ---
 id: "FIX.1251"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,6 @@ fast_check: "Focused cave shell material consistency rule test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
 landed: "30d5847bcc40 2026-12-19"
-stage: "shots"
-branch: "fix/1251-cave-junction-materials-1219@30d5847bcc40b18792d0ec754e560a34418e7b0e"
-stage_note: "Verifier \u00b7 visual \u00b7 Cave junction shell at 60833 renders in one consistent rock material instead of five patched materials \u00b7 capture --queue"
 requests: ["4598f21b3d050e13d40302ef7f9716a5"]
 ---
 
@@ -61,3 +58,15 @@ Blockers / unverified: the pictures only; nothing measured yet.
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 4598f21b3d050e13d40302ef7f9716a5)
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 60833-player shows the junction's floor and near walls now in one grey rock, but the north side is still a patchwork: a tall speckled blue-black wall with a flat black sheet hanging over it beside the grey rock, and a bright white patch at the top right, the same pieces at the same places as in the request picture; they meet at hard seams, no blend
+
+Look at: room 60833, north side behind the DEATH and DEATH-FALL marks (60833-player centre and top right)
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b08/FIX.1251/60833-player.png
+- <storage>/verify-queue/deepseek-1224/b08/FIX.1251/60833-overview.png

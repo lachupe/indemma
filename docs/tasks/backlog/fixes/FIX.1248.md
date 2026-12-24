@@ -77,3 +77,9 @@ Reopened 2026-12-22: request camera in request 680ce309e92b31aedd22e55b0da7dc03 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 680ce309e92b31aedd22e55b0da7dc03, ab56e06e6b77f9cd6539f116db46e23d)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the ladder half is met: 8537-player and 8537-player2 show the whole ladder hanging from the bridge's east end against free air down to the rock and water, no longer sunk into the rock. The second ask ("When coming from down, the char floats in the air") is not shown: every picture has the figure at the deck's centre, the room's own spot, none after climbing up the ladder.
+Missing view: room 8537, the request camera of ab56e06e (pose 6896.79:92.24:179.53:334.8:29), taken right after going up from the room below, the figure at the ladder head
+Capture plan: 1bdd7b8d859c73712cf0cda0db7c7f275e4b887642ede6e3dac818e917a221cb

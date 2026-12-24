@@ -78,3 +78,9 @@ Reopened 2026-12-22: request camera in request b4f37c372eb13f813dcfa2ed43b9ef63 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests b4f37c372eb13f813dcfa2ed43b9ef63)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: no picture shows the lower-right effect-notification area or an effect being cast on the player; 117080-player and 117080-overview only show the room and contain no UI overlay
+Missing view: room 117080, the lower-right effect-notification overlay while an effect is cast on the player, at eye height/play time
+Capture plan: 9059f62a03d1f4191f728f3c2f2c5ef41a934c4ac1e2c42bea44d95434ed78bf

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1271"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "1f02f842c234 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer d1ee9da6 (Antigravity subagent)", "day": "2026-12-18", "sha": "1f02f842c2", "verdict": "land", "check": ["lighting_smoke"], "source": "reviewer's own transcript, Antigravity session d1ee9da6 (verdict PASS at 1f02f842c2)", "landed": "1f02f842c234 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["b4cbf15e11c68b5846249a9bccc636b4"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+visual_proof: {"landed": "1f02f842c234 2026-12-19", "scope": "1547a3522ec1a0b419053bf8a8f1ff747e69ec80fa70a3fa5f0fb611f85e08b0", "cameras": ["120219|3532.31:16.69:1284.39:1.9:38.1"], "pictures": ["<keep>/finds/after-pictures/FIX.1271/15f04ee8fd0b357503f1246e90730414c56b7741bfdbed240cba3b7df99a507b-2026-12-24-120219-player.png", "<keep>/finds/after-pictures/FIX.1271/e22401dd977090e5b3c8f0e4af3cbc1aa3fd61127c00e438da949d0c813dec4a-2026-12-24-120219-overview.png"], "condition": "Mob and prop shadows at East Gate of Bree (120219) render cleanly without stippled diagonal artifacts", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: in 120219-player the mob shadows (Gatekeeper, guards, player, squirrel) are smooth soft dark shapes with no stippled/dithered diagonal dot pattern; the dithered artifacts visible in the request picture are gone (120219-overview shows no artifacts)"}
+closed: "2026-12-24"
 ---
 
 # FIX.1271 — Mob and prop shadows render with strange stippled/dithered artifacts
@@ -84,3 +84,9 @@ Reopened 2026-12-22: request camera in request b4cbf15e11c68b5846249a9bccc636b4 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests b4cbf15e11c68b5846249a9bccc636b4)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1271/15f04ee8fd0b357503f1246e90730414c56b7741bfdbed240cba3b7df99a507b-2026-12-24-120219-player.png
+- <keep>/finds/after-pictures/FIX.1271/e22401dd977090e5b3c8f0e4af3cbc1aa3fd61127c00e438da949d0c813dec4a-2026-12-24-120219-overview.png
