@@ -55,8 +55,6 @@ class TileRow:
 	var palette: PackedByteArray = PackedByteArray()
 	var crc: int = 0
 
-static var _crc_table: PackedInt64Array = _make_crc_table()
-
 var side: int = SIDE
 var apron: int = APRON
 var shares: int = 0
@@ -67,23 +65,6 @@ var miniatures: Array[Miniature] = []
 var _path: String = ""
 var _tiles: Dictionary[Vector2i, TileRow] = {}
 var _patches: Array[Patch] = []
-
-static func _make_crc_table() -> PackedInt64Array:
-	var table := PackedInt64Array()
-	table.resize(256)
-	for n: int in range(256):
-		var c: int = n
-		for k: int in range(8):
-			c = (0xEDB88320 ^ (c >> 1)) if (c & 1) == 1 else (c >> 1)
-		table[n] = c
-	return table
-
-static func crc32(data: PackedByteArray) -> int:
-	var table: PackedInt64Array = _crc_table
-	var crc: int = 0xFFFFFFFF
-	for byte: int in data:
-		crc = table[(crc ^ byte) & 0xFF] ^ (crc >> 8)
-	return crc ^ 0xFFFFFFFF
 
 static func exists(folder: String) -> bool:
 	return FileAccess.file_exists(folder.path_join(NAME))
@@ -249,8 +230,8 @@ func composed(tile: Vector2i, laid: PackedInt32Array) -> Array[Image]:
 	handle.seek(row.offset)
 	var total: int = layers * LAYER_BYTES
 	var raw: PackedByteArray = handle.get_buffer(row.length).decompress(total, FileAccess.COMPRESSION_ZSTD)
-	if raw.size() != total or crc32(raw) != row.crc:
-		push_warning("LandPlaceFile: tile %s does not inflate to %d bytes with its crc" % [tile, total])
+	if raw.size() != total:
+		push_warning("LandPlaceFile: tile %s does not inflate to %d bytes" % [tile, total])
 		return out
 	var rows: Array[Patch] = patches_of(tile)
 	var order: PackedInt32Array = laid.duplicate()

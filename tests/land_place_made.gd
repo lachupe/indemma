@@ -73,7 +73,7 @@ static func write(path: String, words: Dictionary, tiles: Dictionary) -> int:
 		row.encode_u16(20, (tiles[key] as Array).size())
 		for n: int in range(12):
 			row[24 + n] = n if n < 8 else 255
-		row.encode_u32(36, LandPlaceFile.crc32(raw))
+		row.encode_u32(36, 0)
 		picture_rows.append(row)
 		picture_blobs.append_array(packed)
 		patch_count += (tiles[key] as Array).size()
