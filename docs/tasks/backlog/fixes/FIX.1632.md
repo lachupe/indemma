@@ -12,17 +12,18 @@ verification: {}
 # FIX.1632 — The code-made low wall of smooth round stones (drystone_wall) still stands, round Tharbad's houses and elsewhere: replace it everywhere with a modelled, textured wall
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-24, on a Tharbad picture, sent by House kit on the board (266e905e8c8d): "On you last screenshot - I thought we got rid of this procedural wall! Assign this to graphics session" and "i always thought we wanted to replace it with better (even existing) models"
+Outcome: no wall is built from separate drawn stones any more, in towns and in fields; the bake lays the installed textured wall model in its place. Line, height, openings, hidden ways and the give-way in side view stay
+Depends on: the coming bake (merge/next-bake-1224-housekit); lands with the bake after it
+Constraints: ADR 0331 (the bake names the model, the game only draws it), ADR 0454 (muted, worn), docs/contracts/bake-rules.md
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Pictures of 11502, 11503 and 11576 show a textured stone wall, no smooth coloured blocks.
+- A rule test: the bake lays no `block` stones for a dry-stone or ruined wall, and what it lays shuts the same line and leaves the same openings.
+- Triangles and instances of the walls, before and after, are recorded.
 
 ## Validation
 
