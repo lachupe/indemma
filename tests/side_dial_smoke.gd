@@ -42,8 +42,9 @@ func drawn_y(dial: Dictionary, t: float, pose: Transform3D, custom: Color, y: fl
 
 func run() -> void:
 	late_model_facts()
-	again_cap()
 	await late_tile()
+	NatureMeshes.forget_made()   # the late tile's failed model leaves its stand-in in the shared meshes
+	again_cap()
 	var dial: Dictionary = DistanceDial.numbers()
 	var far: float = DistanceDial.size_far(dial, DistanceDial.LINE)
 	check(far > 0.0 and far <= 1.0, "a LINE piece gets lower, never cut and never taller (size_far %.2f)" % far)
