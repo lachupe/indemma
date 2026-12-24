@@ -4,6 +4,8 @@ extends "res://tests/test_support.gd"
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 
 const HOLDER: String = "ExitWayOut_"
+const ARROWS: String = "↑↗→↘↓↙←↖"
+const SIX: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
 var failed: bool = false
 var app: MapExplorer
@@ -32,9 +34,14 @@ func made_up_overlay() -> MapOverlay:
 	add_room("3", "The Far Field", Vector3i(3, 0, 0), {"west": "61"})
 	add_room("4", "The Back Lane", Vector3i(2, 1, 0), {"south": "61"}, ["south"])
 	add_room("5", "An Open Hill", Vector3i(1, 0, 1), {"down": "60"})
+	add_room("90", "Crossing Cave", Vector3i(10, 0, 0), {"north": "91", "east": "92", "south": "93", "west": "94", "up": "95", "down": "96"})
+	for side: Array in [["91", "south", 10, 1, 0], ["92", "west", 11, 0, 0], ["93", "north", 10, -1, 0], ["94", "east", 9, 0, 0],
+			["95", "down", 10, 0, 1], ["96", "up", 10, 0, -1]]:
+		add_room(str(side[0]), "Out " + str(side[0]), Vector3i(int(side[2]), int(side[3]), int(side[4])), {str(side[1]): "90"})
 	var path: String = "user://way-out-labels-%d.json" % OS.get_process_id()
 	check(AtomicFile.write_text(path, OverlayIO.layout(SpaceFixture.file({
 		"cave:test": {"rooms": ["60", "61"], "front": "1 east", "origin": "hand", "display": "instance"},
+		"cross:test": {"rooms": ["90"], "front": "93 north", "origin": "hand", "display": "instance"},
 		"den:test": {"rooms": ["80"], "front": "8 west", "origin": "hand", "display": "instance"},
 		"pit:test": {"rooms": ["70"], "front": "61 down", "origin": "hand", "display": "instance"}}))) == OK, "the overlay is written")
 	var overlay := MapOverlay.new()
@@ -43,11 +50,47 @@ func made_up_overlay() -> MapOverlay:
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	return overlay
 
+func turn(degrees: float) -> void:
+	app.rig.yaw = deg_to_rad(degrees)
+	app.rig.update_camera()
+	for frame: int in range(3):
+		await process_frame
+
+func arrows_read(view: MapRoomView, wanted: String, what: String) -> void:
+	for index: int in SIX.size():
+		var label: SteadyLabel = exit_label(view, HOLDER + SIX[index])
+		check(label != null, "the way %s is named" % SIX[index])
+		if label != null:
+			check_eq(label.text, "%s Out %d" % [wanted[index], 91 + index], "%s: the way %s" % [what, SIX[index]])
+
+func check_arrows() -> void:
+	var font: Font = ThemeDB.get_project_theme().default_font
+	for arrow: String in ARROWS:
+		check(font.has_char(arrow.unicode_at(0)), "the labels' font holds " + arrow)
+	var view: MapRoomView = await go("90")
+	await turn(0.0)
+	arrows_read(view, "↑→↓←↑↓", "seen from the south")
+	var north: SteadyLabel = exit_label(view, HOLDER + "north")
+	if north == null:
+		return
+	var held: Array = [north.position, north.offset, north.horizontal_alignment]
+	check(north.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT, "the name ends at a fixed place, whatever the arrow's width")
+	await turn(90.0)
+	arrows_read(view, "→↓←↑↑↓", "seen from the east")
+	await turn(180.0)
+	arrows_read(view, "↓←↑→↑↓", "seen from the north")
+	check_eq([north.position, north.offset, north.horizontal_alignment], held, "and the name has not moved")
+	for step: Array in [[0.0, "↑"], [26.0, "↑"], [31.0, "↗"], [20.0, "↗"], [14.0, "↑"]]:
+		await turn(float(step[0]))
+		check_eq(north.text.left(1), str(step[1]), "turned to %.0f the north arrow holds near a boundary" % float(step[0]))
+	await turn(0.0)
+
 func go(id: String) -> MapRoomView:
 	app.navigator.confirm_room(id, true)
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(8):
 		await process_frame
+	await turn(0.0)
 	return app.window.views.get(id)
 
 func said() -> Array[String]:
@@ -106,8 +149,8 @@ func run() -> void:
 	app.window.configure(map, overlay, "60")
 	app.body_view.place_synced(MapMatch.CONFIRMED)
 
-	var hall: Array[String] = ["60 south → The Deep Shaft", "60 up → An Open Hill", "60 west → A Hidden Trail"]
-	var far: Array[String] = ["61 east → The Far Field", "61 north → The Back Lane", "61 up → The Den"]
+	var hall: Array[String] = ["60 south ↓ The Deep Shaft", "60 up ↑ An Open Hill", "60 west ← A Hidden Trail"]
+	var far: Array[String] = ["61 east → The Far Field", "61 north ↑ The Back Lane", "61 up ↑ The Den"]
 	var nothing: Array[String] = []
 	await standing("60", hall, "Discovery off: each way out of the room stood in names what is outside, and no other room's")
 	var hall_view: MapRoomView = await go("60")
@@ -115,8 +158,9 @@ func run() -> void:
 	check(named != null and named.no_depth_test, "no wall or door post cuts the name of a way out")
 	warning_outranks("60", "south")
 	await standing("61", far, "walked on, the next room's ways out are named and the first's are gone")
-	await standing("70", ["70 up → Far Hall"] as Array[String], "an instance inside another names its way out to the outer place")
-	await standing("80", ["80 down → Far Hall", "80 east → The Moor"] as Array[String], "an instance beside another names its way straight into it")
+	await standing("70", ["70 up ↑ Far Hall"] as Array[String], "an instance inside another names its way out to the outer place")
+	await standing("80", ["80 down ↓ Far Hall", "80 east → The Moor"] as Array[String], "an instance beside another names its way straight into it")
+	await check_arrows()
 	await standing("1", nothing, "a room of the world names no way out")
 
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
@@ -124,16 +168,16 @@ func run() -> void:
 	for id: String in ["1", "60", "61", "70"]:
 		policy.visit(id)
 	app.window.rebuild_rooms(["60", "61", "70", "80"])
-	await standing("60", ["60 west → A Hidden Trail"] as Array[String], "Discovery on: an unvisited place outside is not named")
+	await standing("60", ["60 west ← A Hidden Trail"] as Array[String], "Discovery on: an unvisited place outside is not named")
 	await standing("61", nothing, "nor is any of the far room's")
 	policy.visit("3")
 	policy.visit("4")
 	policy.visit("80")
-	await standing("60", ["60 west → A Hidden Trail"] as Array[String], "back in the first room")
-	await standing("61", ["61 east → The Far Field", "61 up → The Den"] as Array[String], "once visited it is named, and a secret way out not yet found is not")
+	await standing("60", ["60 west ← A Hidden Trail"] as Array[String], "back in the first room")
+	await standing("61", ["61 east → The Far Field", "61 up ↑ The Den"] as Array[String], "once visited it is named, and a secret way out not yet found is not")
 	check(policy.way_unknown(map, "61", "north"), "the way north is still unknown")
 	policy.learn("61", "north")
-	await standing("60", ["60 west → A Hidden Trail"] as Array[String], "away from it")
+	await standing("60", ["60 west ← A Hidden Trail"] as Array[String], "away from it")
 	await standing("61", far, "found, the secret way out is named")
 	print("Way out labels smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
