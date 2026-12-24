@@ -2,7 +2,7 @@
   "schema": "house-kit-elven-2",
   "places": {
     "space:the-grey-havens": {},
-    "space:rivendell-2": {"shape": "broad", "wears": {"white_tile": "weathered_shingle"}, "own": {"mume:10213067": ""}}
+    "space:rivendell-2": {"shape": "broad", "wears": {"white_tile": "weathered_shingle"}, "own": {"mume:10213067": "", "mume:15871453": "white_tile", "mume:11934536": "white_tile", "mume:6656530": "white_tile"}}
   },
   "shape": "gentle",
   "homes": {"forms": ["street", "front", "wing", "hipped"], "rises": [0.68, 0.8, 0.9]},
@@ -54,8 +54,8 @@
       "gable": {"material": "even_plaster", "colour": "e3dfd6"}
     },
     "weathered_shingle": {
-      "covering": {"material": "weathered_shingle", "colour": "b0d8b4", "tones": ["b0d8b4", "a6d0b2", "bcd9ae", "a9cbab"]},
-      "trim": {"material": "carved_wood", "colour": "d8ccae"},
+      "covering": {"material": "weathered_shingle", "colour": "c5ecd6", "tones": ["c5ecd6", "bbe4d4", "cdead2", "c0dfce"]},
+      "trim": {"material": "carved_wood", "colour": "efe2c6"},
       "gable": {"material": "even_plaster", "colour": "efdfbf"},
       "patina": {"material": "patina_wood", "colour": "56664f"},
       "made_of": {
@@ -71,8 +71,8 @@
         "posts": [[1.6, 4.3], [2.3, 4.6]],
         "sizes": {"crest": [3.0, 0.46, 0.34], "finial": [0.5, 2.0, 0.5], "strut": [0.16, 1.7, 1.75]},
         "struts": [-7.6, -4.0, 4.0, 7.6],
-        "gable": {"deep": 1.6, "deck": 0.23, "outer": 6.6, "arch": 1.4, "inset": 0.25, "rail_half": 6.8, "rails": 6},
-        "arcade": {"columns": [2.3, 4.1, 7.75], "foot": 0.45, "arch": [1.7, 2.5]}
+        "gable": {"deep": 1.6, "deck": 0.23, "out": 0.62, "arch": 1.4, "inset": 0.25, "rail_half": 6.8, "rails": 6},
+        "arcade": {"columns": [2.3, 4.1, 7.75], "foot": 0.45, "out": 0.36, "wall": "elven_house", "arch": [1.7, 2.5]}
       }
     }
   }

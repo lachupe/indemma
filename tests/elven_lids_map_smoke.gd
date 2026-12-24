@@ -21,6 +21,12 @@ func the_homes(laid: BakedMapLoad.Loaded) -> void:
 		place.free()
 	check(not homes.is_empty() and wrong.is_empty(), "every player's home of an elven town wears its planned roof: %d of %d do not: %s" % [wrong.size(), homes.size(), wrong])
 
+func the_place_wears_its_look(laid: BakedMapLoad.Loaded) -> void:
+	var asked: Dictionary = {"7990": "weathered_shingle", "103023": "weathered_shingle", "116465": "weathered_shingle", "111186": "white_tile", "13307": "white_tile", "95144": ""}
+	for room: String in asked:
+		check(MapRoof.look_of_place(room, "white_tile", laid.catalogue) == str(asked[room]), "a lid over room %s wears %s: %s"
+			% [room, asked[room], MapRoof.look_of_place(room, "white_tile", laid.catalogue)])
+
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -82,5 +88,6 @@ func run() -> void:
 	check(not plans.is_empty() and missed.is_empty(), "every room with a planned roof draws it: %d of %d do not: %s" % [missed.size(), plans.size(), missed])
 	check(parted.is_empty(), "with everything known, every room of a joined house draws its share of the one roof: %s" % [parted])
 	the_homes(laid)
+	the_place_wears_its_look(laid)
 	holder.queue_free()
 	end_test(1 if failed else 0)

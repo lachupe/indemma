@@ -26,6 +26,7 @@ class Front(NamedTuple):
 class Wearer:
     name: str = ""
     fronts: tuple[Front, ...] = ()
+    walls: frozenset[tuple[str, str]] = frozenset()
 
 
 def along_of(side: str, spot: list[float]) -> float:
@@ -44,6 +45,16 @@ def fronts_of(ways: list[dict]) -> dict[str, tuple[Front, ...]]:
             if face.get("exit") and face.get("dir") in B.SIDES and window.get("at"):
                 found.setdefault(str(face["room"]), set()).add(Front(face["dir"], along_of(face["dir"], window["at"])))
     return {room: tuple(sorted(held)) for room, held in found.items()}
+
+
+def walls_of(edges: list[dict]) -> dict[str, frozenset[tuple[str, str]]]:
+    found: dict[str, set[tuple[str, str]]] = {}
+    for edge in edges:
+        for end in ("a", "b"):
+            kit = (edge.get(f"kit_{end}") or {}).get("kit")
+            if kit and edge.get(end) and edge.get(f"dir_{end}") in B.SIDES:
+                found.setdefault(str(edge[end]), set()).add((edge[f"dir_{end}"], kit))
+    return {room: frozenset(held) for room, held in found.items()}
 
 
 def pick(name: str, what: str, options: list):
@@ -198,15 +209,15 @@ class Dress:
                 spots = self.plain.spots(fall, t0, t1)
                 self.back_wall(f"back/{side}-{fall}-{i}", side, spots, reach - said["deep"])
         deck = top + said["deck"]
-        wide = 2 * (self.half - 0.12)
-        self.put(f"deck/{side}", "gable_deck", side, 0.0, top + said["deck"] / 2 - 0.02, reach - said["deep"] / 2 + 0.1, (wide, said["deck"] + 0.04, said["deep"] + 0.24))
+        wide, out = 2 * (self.half - 0.12), said["out"]
+        self.put(f"deck/{side}", "gable_deck", side, 0.0, top + said["deck"] / 2 - 0.02, reach + (out - said["deep"]) / 2, (wide, said["deck"] + 0.04, said["deep"] + out))
         posts = self.choice("posts")
         line, tie = reach + 0.02, posts[-1] + 0.2
         beam = self.under(tie) - 0.14
         self.put(f"tie/{side}", "gable_tie", side, 0.0, beam - 0.1, line, (2 * tie, 0.2, 0.2))
         stands = sorted({*posts, *(-spot for spot in posts)})
-        for i, along in enumerate([-said["outer"], *stands, said["outer"]]):
-            head = beam - 0.18 if abs(along) < said["outer"] else self.under(along + math.copysign(0.14, along))
+        head = beam - 0.18
+        for i, along in enumerate(stands):
             self.put(f"post/{side}-{i}", "gable_post", side, along, (deck + head) / 2, line, (0.5, head - deck, 0.5), (0.14, head - deck, 0.14))
         for i, (a, b) in enumerate(itertools.pairwise(stands)):
             size = (b - a, said["arch"], 0.12)
@@ -215,7 +226,7 @@ class Dress:
         count = said["rails"]
         run = 2 * said["rail_half"] / count
         for i in range(count):
-            self.put(f"rail/{side}-{i}", "gable_rail", side, (i + 0.5) * run - said["rail_half"], deck + 0.5, line + 0.12, (run, 1.0, 0.16), (run, 0.1, 0.1), (0.0, 0.44, 0.0))
+            self.put(f"rail/{side}-{i}", "gable_rail", side, (i + 0.5) * run - said["rail_half"], deck + 0.5, reach + out - 0.12, (run, 1.0, 0.16), (run, 0.1, 0.1), (0.0, 0.44, 0.0))
         self.put(f"lantern/{side}", "gable_lantern", side, 0.0, beam - 0.9, reach - 0.6, (0.48, 1.2, 0.42), (0.2, 0.3, 0.2), (0.0, -0.3, 0.0))
         self.arcade(side, self.door(side) or 0.0)
 
@@ -246,18 +257,18 @@ class Dress:
 
     def arcade(self, side: str, door: float) -> None:
         said, reach = self.said["arcade"], self.cover.cell.reach(side)
-        if abs(door) > CENTRED:
+        if abs(door) > CENTRED or (side, said["wall"]) not in self.wearer.walls:
             return
-        spots, foot = said["columns"], said["foot"]
+        spots, foot, out = said["columns"], said["foot"], reach + said["out"]
         top = self.profile.wall_top
         for i, along in enumerate([-spot for spot in reversed(spots)] + spots):
-            self.put(f"column/{side}-{i}", "leaf_column", side, along, (top - foot) / 2, reach + 0.1, (0.64, top + foot, 0.64), (0.26, top + foot, 0.26))
+            self.put(f"column/{side}-{i}", "leaf_column", side, along, (top - foot) / 2, out, (0.64, top + foot, 0.64), (0.26, top + foot, 0.26))
         for i, (a, b) in enumerate(itertools.pairwise(spots)):
             low, most = said["arch"]
             high = min(most, max(low, 0.8 * (b - a)))
             for hand in (-1, 1):
                 size = (b - a - 0.16, high, 0.22)
-                self.put(f"front/{side}-{i}{'l' if hand < 0 else 'r'}", "front_arch", side, hand * (a + b) / 2, top - 0.08 - high / 2, reach + 0.12, size,
+                self.put(f"front/{side}-{i}{'l' if hand < 0 else 'r'}", "front_arch", side, hand * (a + b) / 2, top - 0.08 - high / 2, out + 0.02, size,
                          (b - a, 0.16, 0.14), (0.0, high / 2 - 0.08, 0.0))
 
 

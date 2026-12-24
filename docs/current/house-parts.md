@@ -195,12 +195,12 @@ those houses: `test_house_drawers_ratchet` plans them anew and names every room 
 `HouseKitRoofs.over()` draws a lid from it when every open room of the building stands in the plan's `frame`, with the plan's size and neighbours, and leaves the older lid otherwise. Each building draws its own
 share of the block, so entering one house opens only its part.
 A lid the plan leaves out keeps its older model (`MapRoof.LID_KITS`), but its white tile wears the light and dark of that model in the slates' own mean colour, read from the same two tables
-(`MapRoof.slate_tone`), so an old lid never stands beige beside the planned roofs. A pavilion's dark wood stays wood.
+(`MapRoof.slate_tone`), so an old lid never stands beige beside the planned roofs. It wears what its place wears (`MapRoof.look_of_place` reads `places`, up the parents of the room's space, and a room's `own`). A pavilion's dark wood stays wood.
 
 **Rivendell's dress.** A look with a `dress` gives each house more than a covering (`tools/house_lab/elven_dress.py`, parts from `tools/blender/rivendell_look.py`): a crest along the ridge, a finial, struts under eaves and
 verges, and an open gable. The rules read the house's own plan and ways, never a room number. A gable opens only on a whole cell, over free ground, on a side with a way everybody sees; a side with a hidden way keeps the
 same shut gable with a triple window as a side with none, so the roof tells nothing. The open gable has its wall set back 1.6 m, a deck with a branch rail, slim posts, small arches under a tie beam, a tracery in the triangle and
-one lantern that glows at night (`lantern` in the parts table). Where the way stands in the middle of that side, leaf columns and slim arches stand against the wall on both sides of it; the doorway itself stays free.
+one lantern that glows at night (`lantern` in the parts table). Where the way stands in the middle of that side and the wall is Rivendell's own stone (`arcade.wall`), leaf columns and slim arches stand against it on both sides; the doorway itself stays free. A home of planks or grey stone gets none.
 Crest, finial, tracery, post spacing and one of four shingle tones follow from the stable key of the block, so houses differ and a new bake changes none. Eaves reach 1.9 m, or 1.3 m (`narrow`) where another house stands too close for two wide ones.
 `made_of` names the finish of each part; keep them few, for each finish is one more surface a house draws. A dressed house has at most 20,000 triangles near by and its dress at most 1,500 from afar (`tests/test_elven_dress.py`).
 
