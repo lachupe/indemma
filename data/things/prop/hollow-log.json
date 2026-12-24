@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:hollow-log",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "hollow log",
+    "log",
+    "stump"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-hollow-root",
+   "shows": "hollow trunk lying on its side with root arms",
+   "source": "meshy/shortlist-2026-10-07/hollow-root",
+   "verdict": "candidate",
+   "why": "raw download of 0.8 million triangles (SHORTLIST.md)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

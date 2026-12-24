@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-023-elven-house-wall-ruined",
+   "judged_by": "render",
    "md5": "157d73757f8d6ca97cd9de78d68ac9d5",
+   "names": [
+    "ruined elven house wall",
+    "ruined wall",
+    "wall"
+   ],
+   "shows": "white plastered elven house wall, top broken, scorched, with a hole near the floor",
+   "source": "meshy/ks2-023-elven-house-wall-ruined",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed scaled uniformly by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

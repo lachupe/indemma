@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:ranger",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Ranger_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ranger",
+    "dunadan",
+    "woman"
+   ],
+   "picture": "inventory-1223/man-ranger-female-meshy",
+   "shows": "woman ranger with long dark green cloak, leather jerkin, pouches",
+   "source": "meshy/dunedain-figures-man-ranger-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

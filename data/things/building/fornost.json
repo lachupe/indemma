@@ -1,0 +1,47 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:fornost",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "fornost",
+    "town",
+    "city",
+    "castle",
+    "ruins",
+    "map tile"
+   ],
+   "picture": "inventory-1223/fornost-v30-2to1",
+   "shows": "rectangular diorama tile of a ruined walled town with towers and keep (Fornost)",
+   "source": "hi3d/fornost-v30-2to1",
+   "verdict": "rejected",
+   "why": "Fornost tile, retired by the user (data/things/building/fornost-tile.json): \"It looks real crappy\", \"does not look like it has proper size\""
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "fornost",
+    "rivendell",
+    "map tile",
+    "town",
+    "valley"
+   ],
+   "picture": "inventory-1223/worktree-copies-2026-10-30",
+   "shows": "old worktree copies of three tiles: two of Fornost, one of the Rivendell valley",
+   "source": "hi3d/worktree-copies-2026-10-30",
+   "take_of": "hi3d/fornost-v30-2to1",
+   "verdict": "candidate",
+   "why": "duplicates: Fornost_Tile = hi3d/fornost-v30-remesh50k-2to1-tex4k, Fornost_Tile_Full = hi3d/fornost-v30-2to1, Rivendell_Valley_Full = hi3d/rivendell-valley/v21-views3-squared (same md5); not in the game"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

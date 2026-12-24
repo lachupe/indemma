@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-8",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Troll_Stone_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "stone troll",
+    "cave troll"
+   ],
+   "picture": "inventory-1223/troll-stone-male-meshy",
+   "shows": "dark grey troll with a fur over one shoulder and chain belt, front and back views",
+   "source": "meshy/troll-figures-troll-stone-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

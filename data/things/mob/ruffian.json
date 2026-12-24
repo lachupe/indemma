@@ -124,10 +124,28 @@
  "family": "mob",
  "id": "mob:ruffian",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Ragged_Idler_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ruffian",
+    "idler",
+    "man",
+    "beggar",
+    "vagrant"
+   ],
+   "picture": "inventory-1223/ragged-idler-tripo",
+   "shows": "thin fair-haired youth in torn green shirt and sackcloth shawl",
+   "source": "tripo-studio/tc1222g/finished/G02-ragged-idler.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "ruffian"

@@ -1,7 +1,7 @@
 """Installs a picture batch's sorted Tripo Studio bodies and pins them on mobs (after tools/images/tripo_sort.py).
 
     python3 tools/images/tripo_install.py body BATCH SLUG [NAME] --mob KEY [--mob KEY ...] [--notable KEY ...]
-            [--said WORDS] [--pack ID] [--request THING] [--class big|player]
+            --shows WORDS [--names WORD,WORD] [--said WORDS] [--pack ID] [--request THING] [--class big|player]
         (arch: Blender) keep/tripo-studio/BATCH/SLUG/SLUG-rigged.zip -> assets/creatures/tripo/NAME_Tripo.glb: the FBX
         to a GLB, finished smooth at 4K (meshy_finish.py) and installed with its texture tiers
         (tools/meshy/character_tiers.py); refused without a rig. The mobs (or notables) it was made for are bound to it
@@ -10,7 +10,7 @@
         slug form (grey-wolf).
     python3 tools/images/tripo_install.py body BATCH SLUG NAME --glb BATCH/finished/SLUG.glb --notable KEY
         the same from a rigged GLB mended in Blender (its path under keep/tripo-studio) in place of Tripo's zip.
-    python3 tools/images/tripo_install.py beast NAME BATCH/finished/SLUG.glb --mob KEY [--mob KEY ...]
+    python3 tools/images/tripo_install.py beast NAME BATCH/finished/SLUG.glb --mob KEY [--mob KEY ...] --shows WORDS
         a beast finished with its own clips (tools/blender/tripo_quadruped_retarget.py, tripo_body_clips.py; the path
         under keep/tripo-studio) as assets/creatures/tripo/NAME_Tripo.glb, with no texture tiers, bound to its mobs; a NAME
         already installed is replaced with the pictures Godot took out of it, and keeps its name even with a pool word in it (Fell_Drake).
@@ -20,7 +20,7 @@
     python3 tools/images/tripo_install.py body BATCH SLUG NAME --proportions snaga [--proportions arms=1.3]
         the same body with other proportions (tools/blender/reproportion.py: presets snaga, uruk, brute, olog, child,
         cub, or group=factor), the rig the same rig.
-    python3 tools/images/tripo_install.py variant SOURCE.glb NAME [--proportions ...] [--recolour ...]
+    python3 tools/images/tripo_install.py variant SOURCE.glb NAME --shows WORDS --names WORD,WORD [--proportions ...] [--recolour ...]
         a variant of a body already installed (a beast, whose own clips come along): SOURCE.glb, reshaped and/or
         recoloured, as assets/creatures/tripo/NAME_Tripo.glb, with no texture tiers (a beast has none). The wolf cub
         from the grey wolf: variant assets/creatures/tripo/Grey_Lupus_Tripo.glb Grey_Lupus_Whelp --proportions cub,
@@ -32,6 +32,11 @@
         and writes in each mob's hand entry, today, the looks that set it apart from others on the same body (CreatureCatalogue.with_choice()): a tint
         multiplied into its colours, a girth, a size times the catalogue's height or a height in metres, and
         accessories (BodyProps.KINDS: staff, hat, light, crown, circlet, cloak).
+
+--shows says in plain words what the body really looks like ("brown trout, side view") and --names the ordinary words somebody
+would search ("trout,fish"; the mobs it is made for are added). Both go into the things database with its job
+(tools/thingsdb/core.py record_body) in the same step, and an install without them is refused before any work: the file's
+name cannot say it, since NAME must avoid the pool words, so the record does (ADR 0540; tools/assets.py find WORDS).
 
 NAME must avoid every archetype's pool words (data/creature_catalogue.json `models`: orc, troll, man, soldier...), or
 the body joins that archetype's pool and turns up on unbound mobs too (orcs-trolls-1: Ork_Sentry, Granite_Hulk); the
@@ -61,6 +66,7 @@ sys.path.insert(0, os.path.join(HERE, "..", ".."))  # the project, for the packa
 from bake.shared import paths as store_paths  # noqa: E402
 from texture_imports import compress_pictures  # noqa: E402
 import made_for  # noqa: E402
+from thingsdb import core  # noqa: E402
 
 MOBS = os.path.join(ROOT, "data", "mobs", "mobs.json")
 NOTABLES = os.path.join(ROOT, "data", "mobs", "notables.json")
@@ -78,6 +84,20 @@ def clashes(name):
     parts = {p.lower() for chunk in name.split("_") for p in re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+", chunk)}
     parts |= {chunk.lower() for chunk in name.split("_")}
     return sorted(parts & pool_words())
+
+
+def refuse_pool_words(name):
+    bad = clashes(name)
+    if bad:
+        sys.exit("tripo_install.py: %s holds the pool word(s) %s; choose another file name, the plain words go in --names" % (name, ", ".join(bad)))
+
+
+def names_of(args, keys=()):
+    """The body's search names; stops the install when it does not say what it shows."""
+    try:
+        return core.body_names(args.shows, (args.names or "").split(","), keys)
+    except ValueError as lacking:
+        sys.exit("tripo_install.py: %s" % lacking)
 
 
 def blender(script, tag, *args):
@@ -122,14 +142,14 @@ def ascii_of(text):
 
 def body(args):
     keys, nkeys = target(args)
+    names = names_of(args, keys + nkeys)
     if not args.name:
         args.name = made_for.model_name((nkeys or keys)[0], () if args.pool else pool_words())
         if not args.name:
             sys.exit("tripo_install.py: %r is one pool word: give NAME, or --pool for a body meant for that pool" %
                      (nkeys or keys)[0])
-    bad = clashes(args.name)
-    if bad and not args.pool:
-        sys.exit("tripo_install.py: %s holds the pool word(s) %s; choose another name" % (args.name, ", ".join(bad)))
+    if not args.pool:
+        refuse_pool_words(args.name)
     converted, bones = rigged(args)
     source, changes = reshaped(args, converted)
     full = os.path.join(store_paths.scratch(), "%s_full.glb" % args.name)
@@ -150,7 +170,9 @@ def body(args):
         os.remove(source)
     made_for.bind(ROOT, "res://" + path, mobs=keys, notables=nkeys, said=args.said or "", pack=args.pack or "",
                   request=args.request or "")
-    print("BODY " + json.dumps({"slug": args.slug, "model": path, "bones": bones, "turn": turn,
+    record = core.record_body(path, args.shows, names, mobs=keys, request=args.request or "",
+                              source="tripo-studio/" + (args.glb or "%s/%s" % (args.batch, args.slug)))
+    print("BODY " + json.dumps({"slug": args.slug, "model": path, "bones": bones, "turn": turn, "record": record,
                                 "tris": finished.get("tris"),
                                 "made_for": keys + ["notable " + k for k in nkeys], **changes}))
 
@@ -189,9 +211,9 @@ def rigged(args):
 def beast(args):
     args.slug = args.name
     keys, nkeys = target(args)
-    bad = clashes(args.name)
-    if bad and not os.path.exists(os.path.join(ROOT, TRIPO % args.name)):
-        sys.exit("tripo_install.py: %s holds the pool word(s) %s; choose another name" % (args.name, ", ".join(bad)))
+    names = names_of(args, keys + nkeys)
+    if not os.path.exists(os.path.join(ROOT, TRIPO % args.name)):
+        refuse_pool_words(args.name)
     source = studio_file(args.source)
     path = TRIPO % args.name
     whole = os.path.join(ROOT, path)
@@ -202,7 +224,8 @@ def beast(args):
     compress_pictures(pathlib.Path(whole))
     made_for.bind(ROOT, "res://" + path, mobs=keys, notables=nkeys, said=args.said or "", pack=args.pack or "",
                   request=args.request or "")
-    print("BEAST " + json.dumps({"from": args.source, "model": path, "made_for": keys + ["notable " + k for k in nkeys]}))
+    record = core.record_body(path, args.shows, names, source="tripo-studio/" + args.source, mobs=keys, request=args.request or "")
+    print("BEAST " + json.dumps({"from": args.source, "model": path, "record": record, "made_for": keys + ["notable " + k for k in nkeys]}))
 
 
 def reshaped(args, source):
@@ -231,9 +254,8 @@ def reshaped(args, source):
 
 
 def variant(args):
-    bad = clashes(args.name)
-    if bad:
-        sys.exit("tripo_install.py: %s holds the pool word(s) %s; choose another name" % (args.name, ", ".join(bad)))
+    refuse_pool_words(args.name)
+    names = names_of(args)
     if not (args.recolour or args.proportions):
         sys.exit("tripo_install.py: a variant needs --proportions or --recolour")
     original = os.path.join(ROOT, args.source) if not os.path.isabs(args.source) else args.source
@@ -243,13 +265,13 @@ def variant(args):
     path = TRIPO % args.name
     os.replace(source, os.path.join(ROOT, path))
     compress_pictures(pathlib.Path(ROOT, path))  # FEAT.148: the rule for every model picture
-    print("VARIANT " + json.dumps({"from": args.source, "model": path, **changes}))
+    parent = core.owner(core.records(), os.path.relpath(original, ROOT), "")[1] or {}
+    record = core.record_body(path, args.shows, names, source=parent.get("source", ""))
+    print("VARIANT " + json.dumps({"from": args.source, "model": path, "record": record, **changes}))
 
 
 def pin(args):
-    bad = clashes(args.name)
-    if bad:
-        sys.exit("tripo_install.py: %s holds the pool word(s) %s" % (args.name, ", ".join(bad)))
+    refuse_pool_words(args.name)
     if not os.path.exists(os.path.join(ROOT, TRIPO % args.name)):
         sys.exit("tripo_install.py: no %s (install the body first)" % (TRIPO % args.name))
     text = open(MOBS, encoding="utf-8").read()
@@ -309,6 +331,9 @@ def main():
     three = sub.add_parser("variant")
     three.add_argument("source", help="an installed body, assets/creatures/...glb")
     three.add_argument("name", help="the variant's stem before _Tripo.glb, free of pool words")
+    for parser in (one, four, three):
+        parser.add_argument("--shows", help="what the body really shows, in plain words (required)")
+        parser.add_argument("--names", help="the ordinary names somebody would search, comma-separated; the mobs' names are added")
     for parser in (one, three):
         parser.add_argument("--recolour", action="append", help="FROM:TO=HUE in degrees (repeatable)")
         parser.add_argument("--sat", type=float, default=1.0, help="with --recolour: the moved texels' saturation x")

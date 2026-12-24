@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:arwen",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Arwen_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "arwen",
+    "elf",
+    "elf woman",
+    "lady",
+    "undomiel"
+   ],
+   "picture": "inventory-1223/arwen-tripo",
+   "shows": "elf woman, long dark hair with circlet, blue-grey gown with pale hanging sleeves",
+   "source": "tripo-studio/tc1221/finished/009-arwen-undomiel.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

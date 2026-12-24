@@ -82,10 +82,28 @@
  "family": "mob",
  "id": "mob:huge-millipede",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Huge_Millipede_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "millipede",
+    "centipede",
+    "insect",
+    "bug",
+    "crawler"
+   ],
+   "picture": "inventory-1223/huge-millipede-tripo",
+   "shows": "long brown segmented millipede with many pale legs",
+   "source": "tripo-studio/tc1223/finished/F16.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "huge millipede"

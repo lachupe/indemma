@@ -16,7 +16,19 @@
     "pack": "meshy-community-imports-2026-10-10"
    },
    "job": "meshy-community (the user's download, 2026-10-10)",
+   "judged_by": "render",
    "md5": "c6582a0334bef213056524d376f35973",
+   "names": [
+    "skull",
+    "skull pole",
+    "deathtrap",
+    "warning marker",
+    "stake"
+   ],
+   "note": "matched by side-by-side render with the installed model (same shape and details; triangle count differs)",
+   "picture": "inventory-1223/remesh-deathtrap-skull-pole",
+   "shows": "human skull on a pole stuck in a small rock heap",
+   "source": "meshy/remesh-deathtrap-skull-pole",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "The warning post at a way to death (RoomExits.death_post()); the user, 2026-10-10: \"better death trap sign\"."

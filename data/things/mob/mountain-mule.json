@@ -105,7 +105,16 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/mountain-mule",
+   "judged_by": "source picture",
    "md5": "e4a8d1008c383dd8d8081ba5fd1e93a0",
+   "names": [
+    "mule",
+    "pack mule",
+    "donkey"
+   ],
+   "picture": "things/mob/mountain-mule-model",
+   "shows": "mule with pack saddle and rolled packs",
+   "source": "tripo-studio/beasts-1/mountain-mule",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on "

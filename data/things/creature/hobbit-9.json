@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-9",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Hobbit_Warrior_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "halfling",
+    "hobbit woman",
+    "warrior"
+   ],
+   "picture": "inventory-1223/hobbit-warrior-female-meshy",
+   "shows": "hobbit woman in a brown hooded capelet and belted green tunic, front and back views",
+   "source": "meshy/hobbit-figures-hobbit-warrior-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

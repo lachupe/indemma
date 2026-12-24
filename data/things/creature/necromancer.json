@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:necromancer",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "necromancer",
+    "sorcerer",
+    "dark priest",
+    "man"
+   ],
+   "picture": "inventory-1223/necromancer-sorcerer-male-meshy",
+   "shows": "grey-skinned hooded sorcerer with bone and skull belt, ragged robes, bare feet",
+   "source": "meshy/dol-guldur-figures-necromancer-sorcerer-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

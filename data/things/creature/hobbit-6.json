@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-6",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Hobbit_Caster_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "halfling",
+    "hobbit man",
+    "caster",
+    "scholar"
+   ],
+   "picture": "inventory-1223/hobbit-caster-male-meshy",
+   "shows": "hobbit man in a long olive coat, green waistcoat, satchel, front and back views",
+   "source": "meshy/hobbit-figures-hobbit-caster-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

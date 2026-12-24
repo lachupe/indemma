@@ -44,7 +44,7 @@ func fallback_checks() -> void:
 	# A body with its clips falls by them, not over.
 	var knight := EntityView.new()
 	root.add_child(knight)
-	knight.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb", "height": 1.7}, "")
+	knight.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb", "height": 1.7}, "")
 	if knight.fader.can_lie("die"):
 		knight.set_pose("dead")
 		await create_timer(BodyFade.TOPPLE_SECONDS + 0.15).timeout

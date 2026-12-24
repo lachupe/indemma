@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:soldier",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Soldier_Guard_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "soldier",
+    "guard",
+    "woman",
+    "watchman"
+   ],
+   "picture": "inventory-1223/man-soldier-guard-female-meshy",
+   "shows": "woman in iron cap, mail, rust-red tabard, greaves",
+   "source": "meshy/bree-figures-man-soldier-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

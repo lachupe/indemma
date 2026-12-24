@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:slug-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "slug",
+    "brown slug",
+    "red slug"
+   ],
+   "picture": "tripo/slug-p1b/model-rendered.webp",
+   "shows": "reddish-brown slug with eye stalks",
+   "source": "tripo/slug-p1b",
+   "verdict": "candidate"
+  },
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "slug",
+    "failed model"
+   ],
+   "picture": "inventory-1223/slug-p1",
+   "shows": "no slug: a brown perforated bent sheet",
+   "take_of": "tripo/slug-p1b",
+   "verdict": "deleted",
+   "was": "tripo/slug-p1",
+   "why": "broken in model.glb and rigged.glb; redone as tripo/slug-p1b"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}
