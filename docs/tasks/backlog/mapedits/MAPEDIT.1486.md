@@ -12,10 +12,11 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check current frame membership, the north exit and reciprocal route before changing layout."
 deep_check: "Revisit 117712 at the reported camera and from adjacent rooms after exit and return. The north way reaches an adjacent house entrance without a remote arrow. Preserve the route to 117717 through the requested instance."
-implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "3695962465 2026-12-21"
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "remaining": "no arrow seen in pictures", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "3695962465 2026-12-21", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 Check every requested change in the reported room and inspect the whole room \u00b7 capture --queue"
+stage_note: "Missing to close: the rest of the work: no arrow seen in pictures; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1486 — Why is exit north jumping somewhere with an arrow connection? This should about never be the case. I
@@ -180,3 +181,14 @@ Cold start directly in 117717 also passed 30 checks. West and return arch both a
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): three asks are visible, the fourth is not: 117712-player and 117712-play-north show a small cream house with an arched door standing at the north end of the cobbled yard, and no exit arrow jumps off north any more (the request showed an arrow line to a far room); 117712-close shows the house's door from above. No picture goes inside the house, so whether it is an instance (117717) cannot be seen; 117712-side-north is only a blind close-up of the door.
 Missing view: enter north from 117712: room 117717 at eye height looking south from inside the instance toward the return door, then the return to 117712 at player height facing north
 Capture plan: 27bb52d46d954264ba95934c8e628b25466bf555a341e515df7693cc1a658713
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- remaining: no arrow seen in pictures
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
