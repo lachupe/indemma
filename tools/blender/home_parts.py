@@ -118,10 +118,23 @@ def wisps(part, slope, count, places, lift=0.12):
             continue
         x, wide, sag = rng.uniform(low + 0.12, high - 0.12), rng.uniform(0.05, 0.13), rng.uniform(-0.09, 0.09)
         reach = rng.uniform(0.35, 0.75)
-        points = [slope.at(s - reach, x + sag, 0.03), slope.at(s - 0.07, x - wide, 0.02), slope.at(s - 0.05, x + wide, 0.02), slope.at(s + rng.uniform(0.06, 0.2), x + sag * 0.5, lift * rng.uniform(0.75, 1.1))]
+        points = [
+            slope.at(s - reach, x + sag, 0.03),
+            slope.at(s - 0.07, x - wide, 0.02),
+            slope.at(s - 0.05, x + wide, 0.02),
+            slope.at(s + rng.uniform(0.06, 0.2), x + sag * 0.5, lift * rng.uniform(0.75, 1.1)),
+        ]
         tint = MOSS if rng.random() < 0.06 else SOOT if rng.random() < 0.12 else rng.choice(STRAW)
         shift = rng.uniform(0, 3)
-        part.solid(points, [(0, 1, 3), (0, 3, 2), (0, 2, 1), (1, 2, 3)], "body", MIDDLE if turn % 5 < 2 else FINE, [0.6, 0.85, 0.85, 1.0], [(shift, 0), (shift + reach, -wide), (shift + reach, wide), (shift + reach, 0)], tint)
+        part.solid(
+            points,
+            [(0, 1, 3), (0, 3, 2), (0, 2, 1), (1, 2, 3)],
+            "body",
+            MIDDLE if turn % 5 < 2 else FINE,
+            [0.6, 0.85, 0.85, 1.0],
+            [(shift, 0), (shift + reach, -wide), (shift + reach, wide), (shift + reach, 0)],
+            tint,
+        )
 
 
 def thatched(part, slope, long, step=0.95, eave_rough=0.18):
