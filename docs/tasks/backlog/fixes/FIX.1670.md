@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "106417 draws the remains of the ceiling on the east and north walls"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Tests not named, not decided"
+deep_check: "Look at 106417 after the bake"
 ---
 
 # FIX.1670 — 106417: what is left of the ceiling is not drawn on the east and north walls
