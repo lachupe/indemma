@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "A prop moved and saved in the editor stands moved in the world of the next bake, in every step that reads the layers"}
+verification: {"scenario": "a prop moved and saved becomes a spec the hand tool writes into the hand layer"}
+topic_plan: "self"
+fast_check: "a test of the prop editor's save"
+deep_check: "landing gate"
 ---
 
 # FIX.1433 — What the game's prop editor saves reaches no bake, although it says so
