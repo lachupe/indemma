@@ -174,6 +174,22 @@ func run() -> void:
 	check(points.size() > 4 and points[points.size() - 1].y - points[0].y > 10.0,
 		"the walk climbs over the course: %d points, from %.1f to %.1f" % [points.size(), points[0].y if not points.is_empty() else 0.0,
 		points[points.size() - 1].y if not points.is_empty() else 0.0])
+	var held: Dictionary = layout.ground.path_climbs("500")[0]["way"]
+	var chosen: String = str(held["piece"])
+	held["piece"] = "ladder"
+	var drawn: Array = []
+	for local: Vector3 in WayShape.local_points(layout, "500", WayShape.walked(held)):
+		drawn.append(app.window.center("500") + local)
+	for from: String in ["500", "501"]:
+		var climbing: PackedVector3Array = walker.path_points(steep, from, app.window.center(from))["points"]
+		var at: int = climbing.find(drawn[0] if from == "500" else drawn[drawn.size() - 1])
+		var along: bool = at >= 0
+		for n: int in range(drawn.size()):
+			var want: int = at + n
+			var k: int = n if from == "500" else drawn.size() - 1 - n
+			along = along and want < climbing.size() and climbing[want].is_equal_approx(drawn[k])
+		check(along, "a drawn climb is walked over its own line from %s: %s" % [from, climbing])
+	held["piece"] = chosen
 	check(walker.step_way("520", "521") == "down" and walker.path_record("520", "521") == sideways and walker.path_record("521", "520") == sideways,
 		"the sideways climb's step walks its course both ways")
 
