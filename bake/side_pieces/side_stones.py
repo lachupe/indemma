@@ -48,13 +48,17 @@ def course_key(g):
     return g.key.split("#")[0]
 
 
-def rubble_run(sp, g, rng, kind, role, u, end):
-    """A stretch [u, end] as overlapping heaps of rubble, 1.0 wide at most 0.9 apart, which close it."""
+def rubble_run(sp, g, rng, kind, role, u, end, tall=None):
+    """A stretch [u, end] as overlapping heaps of rubble, 1.0 wide at most 0.9 apart, which close it; with `tall` (a short wall run) the heaps are no taller
+    than the wall."""
     n = max(1, int(math.ceil((end - u) / 0.9)))
     out = []
     for i in range(n):
         uc = u + (end - u) * (i + 0.5) / n
-        out.append(sp.rubble_of(g, rng, sp.make(g, rng, kind, role, uc, 1.1, sp.line(g, kind, uc))))
+        heap = sp.rubble_of(g, rng, sp.make(g, rng, kind, role, uc, 1.1, sp.line(g, kind, uc)))
+        if tall is not None:
+            heap.h = min(heap.h, tall)
+        out.append(heap)
     return out
 
 
@@ -66,7 +70,7 @@ def model_run(sp, g, rng, kind, role, mesh, u, end, tall):
     n = max(1, int(round((end - u) / module)))
     step = (end - u) / n
     if step < SQUASH * module:
-        return rubble_run(sp, g, rng, kind, role, u, end)
+        return rubble_run(sp, g, rng, kind, role, u, end, tall)
     blo, bhi = sp.SPEC[kind][3:5]
     out = []
     for i in range(n):

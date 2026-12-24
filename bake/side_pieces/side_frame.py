@@ -290,7 +290,8 @@ def frame_pieces(sp, g, rng, rec, fam_kind):
                 add("post", "frame", uc + s * (w / 2 + 0.3), v0, 0.28, PALISADE_POST_H)
         elif family in STONE_GATE:
             for s in (-1, 1):
-                add("rock", "frame", uc + s * (w / 2 + 0.5), v0, 0.5, FIELD_GATE_H, 0.1, 0.3, yaw=rng.uniform(0, 6.28))
+                stone = sp.SPEC.get(fam_kind, sp.SPEC["drystone_wall"])[6]
+                out.append(sp.Piece(g, "rock", "frame", uc + s * (w / 2 + 0.5), v0, 0.5, 0.5, FIELD_GATE_H, rng.uniform(0, 6.28), wall_tint(stone, rng), 0.1, 0.3, fam_kind))
         else:
             posts(FIELD_GATE_H)
         tags.append("field_gate")

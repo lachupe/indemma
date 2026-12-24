@@ -136,6 +136,7 @@ WALL_BESIDE = 2.0
 WALL_RUBBLE = (1.5, 1.9)
 NAMED_RUBBLE = (gap_rule.CLOSE_H + 0.05, gap_rule.CLOSE_H + 0.4)
 WALL_BOX_KINDS = ("drystone_wall", "ruined_wall")
+ALONG_MESHES = ("field_wall", "wall_broken")
 LONG_MESHES = ("wall", "field_wall", "fence", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 DESOLATION: dict = {}
 RUIN_MAKE: dict = {}
@@ -586,7 +587,8 @@ def corridors_near(index, x0, y0, x1, y1):
 def columns(ps):
     return {"x": np.array([p.x for p in ps]), "y": np.array([p.y for p in ps]), "r": np.array([p.r for p in ps]), "h": np.array([p.h for p in ps]),
             "blo": np.array([p.blo for p in ps]), "bhi": np.array([p.bhi for p in ps]), "lift": np.array([p.lift for p in ps]),
-            "grow": np.array([GROW.get(p.mesh, 3.0) for p in ps]), "most": np.array([p.most for p in ps])}
+            "grow": np.array([GROW.get(p.mesh, 3.0) for p in ps]), "most": np.array([p.most for p in ps]),
+            "yaw": np.array([p.yaw for p in ps]), "along": np.array([p.mesh in ALONG_MESHES for p in ps], bool)}
 
 
 def stand(ground, ps, on_cut=False, fell=None, steep=False):
@@ -596,10 +598,14 @@ def stand(ground, ps, on_cut=False, fell=None, steep=False):
     if not ps:
         return [], 0
     c = columns(ps)
-    z, r, h, ok = piece_footing.footing(ground, c["x"], c["y"], c["r"], c["h"], c["blo"], c["bhi"], c["lift"], c["grow"], c["most"], steep=steep)
+    z, r, h, ok = piece_footing.footing(ground, c["x"], c["y"], c["r"], c["h"], c["blo"], c["bhi"], c["lift"], c["grow"], c["most"], steep=steep, YAW=c["yaw"], ALONG=c["along"])
     if ground.cuts is not None or ground.closed is not None:
         ring_x = c["x"][:, None] + (0.0 if on_cut else c["r"][:, None]) * piece_footing.RING_X[None, :]
         ring_y = c["y"][:, None] + (0.0 if on_cut else c["r"][:, None]) * piece_footing.RING_Y[None, :]
+        if not on_cut and c["along"].any():
+            t = c["r"][c["along"], None] * piece_footing.RING_X[None, :]
+            ring_x[c["along"]] = c["x"][c["along"], None] + t * np.cos(c["yaw"][c["along"]])[:, None]
+            ring_y[c["along"]] = c["y"][c["along"], None] + t * np.sin(c["yaw"][c["along"]])[:, None]
         ok &= ~(gap_rule.sheer(ground, ring_x, ring_y) | sw.over_pit(ground, ring_x, ring_y)).any(axis=1) | np.array([p.kind == "canopy" for p in ps], bool)
     keep = []
     for i, p in enumerate(ps):
@@ -1555,7 +1561,7 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
             fails.setdefault("T11", []).append((key, why))
     if len(ps):
         off, hero, hang = piece_footing.check_footing(ground if support is None else support, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
-                                            np.array([p.role.startswith("kit_") for p in ps], bool))
+                                            np.array([p.role.startswith("kit_") or p.mesh in ALONG_MESHES for p in ps], bool))
         for name, idx in (("band", off), ("hero_bury", hero), ("overhang", hang)):
             for i in idx:
                 fails["T1"].append((keys[c["edge"][i]], name))
@@ -1991,7 +1997,7 @@ def tall_piece(g, width, beside, center=0.0):
 
 def course_stones(kind, width, top, key, f, beside=None, span=None):
     """FIX.1199: the pieces that continue course `kind` across a window `width` wide, laid by the course's own laying (lay_course(), a
-    dry-stone wall's lay_stone_wall() and stack_walls() to `top`, the course's height beside the window) on a straight side through the window,
+    dry-stone wall's lay_stone_wall() to `top`, the course's height beside the window) on a straight side through the window,
     so the cover is the same stones, sizes and tints as the course it closes. A course of growth or rock whose tallest piece `beside` the window
     (lower_beside(): the lower of the two sides') stands over that laying gets one more piece as wide, as high and as deep in the ground as
     that one (tall_piece(), FIX.1517), and one lower than that laying lowers it: the cover stands out from neither neighbour. Only with `span` (a concealed way's frame gap, covered_span(), FIX.1519) does the cover run across that
