@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1260"
 kind: "mapedit"
-status: "blocked"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -152,3 +152,7 @@ No change from this session: FIX.1381 covers this room (it quotes this ticket an
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1381 (a pit always in the corner).
+
+## Outcome 2026-12-24: met
+
+Not reproducible on main: the arrow in 118893 is seen from all 24 turns (FIX.1381). Needs a picture: 118893 down.
