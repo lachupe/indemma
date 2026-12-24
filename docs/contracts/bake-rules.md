@@ -171,7 +171,7 @@ the format of a named file, or it goes. *From* 0525.
 
 **4.4 What ran is recorded, not typed.** For Python the run itself notes its code. No run can do that for Godot, so there everything counts that
 the step's scripts can reach: the scripts, the data files they name, `run.sh`, the engine, and for `8f` the shader with all its includes. For
-`8f` a test names the 17 scripts that draw a far tile; one more, or a data table, makes it fail. A tool that says what a change wakes asks
+`8f` a test names the 18 scripts that draw a far tile; one more, or a data table, makes it fail. A tool that says what a change wakes asks
 the same keys and has no list of its own.
 *Held in part by* `test_code_ran.Record`, `test_step_folders.FarTilesReach`,
 `test_godot_reach.Reach.test_every_script_shader_and_include_of_a_step_wakes_the_bake`,
