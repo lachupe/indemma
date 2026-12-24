@@ -1,61 +1,35 @@
 """The byte layout of floor_pictures.bin (PERF.214, contract point 7), held by data/floor_pictures_layout.json alone.
 
-The game reads that file's numbers (FloorPictures); the bake step's writer must take them from the same file. The row
-packer below is the reference: a writer that packs differently fails the same checks."""
+The game reads that file's numbers (FloorPictures); the bake step's writer (bake/floor_pictures/file.py) takes them from the same file,
+and these checks run on that one writer."""
 import json
 import os
 import struct
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.floor_pictures import file  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 with open(os.path.join(ROOT, "data", "floor_pictures_layout.json"), encoding="utf-8") as handle:
     LAYOUT = json.load(handle)
 
 
-def pack_row(digest: bytes, offset: int, length: int, width: int, height: int, flags: int, mips: int, slots) -> bytes:
-    row = bytearray(LAYOUT["row_size"])
-    at = LAYOUT["row"]
-    row[at["digest"]:at["digest"] + LAYOUT["digest_bytes"]] = digest
-    struct.pack_into("<II", row, at["offset"], offset, length)
-    struct.pack_into("<HHHB", row, at["width"], width, height, flags, mips)
-    for index, (kind, colour) in enumerate(slots):
-        base = at["slots"] + index * LAYOUT["slot_size"]
-        struct.pack_into("<h", row, base + LAYOUT["slot"]["kind"], kind)
-        row[base + LAYOUT["slot"]["colour"]:base + LAYOUT["slot"]["colour"] + 4] = bytes(colour)
-    return bytes(row)
+def pack_row(digest, offset, length, width, height, flags, mips, slots):
+    return file.pack_row(LAYOUT, digest, offset, length, width, height, flags, mips, slots)
 
 
-def pack_file(rows, pictures) -> bytes:
-    ordered = sorted(zip(rows, pictures), key=lambda pair: pair[0][0])
-    table_end = LAYOUT["header_size"] + len(ordered) * LAYOUT["row_size"]
-    table = b""
-    blobs = b""
-    for (digest, width, height, flags, mips, slots), blob in ordered:
-        table += pack_row(digest, table_end + len(blobs) if blob else 0, len(blob), width, height, flags, mips, slots)
-        blobs += blob
-    head = LAYOUT["magic"].encode("ascii") + struct.pack("<II", LAYOUT["version"], len(ordered))
-    return head + table + blobs
+def pack_file(rows, pictures):
+    return file.pack_file(rows, pictures, LAYOUT)
 
 
-def unpack_row(row: bytes) -> dict:
-    at = LAYOUT["row"]
-    offset, length = struct.unpack_from("<II", row, at["offset"])
-    width, height, flags, mips = struct.unpack_from("<HHHB", row, at["width"])
-    slots = []
-    for index in range(LAYOUT["slot_count"]):
-        base = at["slots"] + index * LAYOUT["slot_size"]
-        kind, = struct.unpack_from("<h", row, base + LAYOUT["slot"]["kind"])
-        colour = tuple(row[base + LAYOUT["slot"]["colour"]:base + LAYOUT["slot"]["colour"] + 4])
-        slots.append((kind, colour))
-    return {"digest": row[:LAYOUT["digest_bytes"]], "offset": offset, "length": length, "width": width, "height": height,
-            "flags": flags, "mips": mips, "slots": slots}
+def unpack_row(row):
+    return file.unpack_row(LAYOUT, row)
 
 
-def levels(width: int, height: int, least_side: int):
-    out = [(width, height)]
-    while min(out[-1]) // 2 >= least_side:
-        out.append((max(1, out[-1][0] // 2), max(1, out[-1][1] // 2)))
-    return out
+def levels(width, height, least_side):
+    return file.levels(width, height, least_side)
 
 
 class TheLayout(unittest.TestCase):
@@ -67,8 +41,7 @@ class TheLayout(unittest.TestCase):
         self.assertEqual(LAYOUT["slot_size"], 12)
         self.assertEqual(LAYOUT["slot_count"], 4)
         self.assertEqual(LAYOUT["kind_none"], -1)
-        self.assertEqual(LAYOUT["flags"], {"where": 1, "shade": 2, "where_gb_are_grounds": 4, "where_a_is_land_share": 8,
-                                           "where_b_is_land_share": 16})
+        self.assertEqual(LAYOUT["flags"], {"where": 1, "shade": 2, "where_gb_are_grounds": 4, "where_a_is_land_share": 8, "where_b_is_land_share": 16})
 
     def test_the_fields_fill_a_row_without_overlap(self):
         at = LAYOUT["row"]

@@ -10,7 +10,6 @@ import time
 from contextlib import nullcontext
 
 from bake.room_tiles import kinds, table_versions
-from bake.rooms import room_floors
 from bake.shared import code_ran, game_file, keyed_table, manifest, paths, reads, step_record
 from bake.shared.store import Store, canon, store_path
 
@@ -21,7 +20,7 @@ POLL_S = 1.0
 
 FACT = "room_fact"
 ROW = "room_encoded"
-FLOOR = room_floors.KIND
+FLOOR = "room_floor"
 FEET = "shard_0.feet"
 FEET_LIST = "feet"
 INPUTS = (FACT, ROW, FLOOR, "room", "exit")

@@ -424,6 +424,8 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 5 7 7c 7s 7k 8w 8 8x, features.json.gz; store 3r | 6 kinds | 177.0 s |
 | 8tp | the room tiles packed where a room changed | Python | store 3 | 3 kinds | 38.4 s |
 | 8te | room_tiles.bin from the store | Python | store 4 | room_tiles.bin | 0.7 s |
+| 8u | the floor pictures of the rooms with a road, a border or a shore, drawn offline | Python (Mesa) | store 1 | 1 kind | not timed |
+| 8ue | floor_pictures.bin from the store | Python | store 1 | floor_pictures.bin | not timed |
 | 9 | the release's manifest and the game's binary twins of its JSON files | Python | every release file | manifest.json | 6.8 s |
 | 10 | verify the release: the far levels and the manifest; every earlier verdict read back | Python | every release file, 9; store 3 3y 7y 7sy 7ky 8s 8 8x 8f 8y | verified.json | 18 s before its checks moved |
 
