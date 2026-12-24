@@ -48,14 +48,32 @@ void fragment() {
 	float loose = 0.5 * grain(on / 3.1) + 0.3 * grain(on / 0.9) + 0.2 * grain(on / 0.3) - 0.5;
 	float soil = smoothstep(0.3, 0.62, COLOR.r + 0.35 * (earth.a - grass.a) + 0.9 * loose);
 	if (turf) {
-		grass.rgb = mix(grass.rgb, picture(gs_albedo_map, 2.0, patch_).rgb * 1.15, 0.55 * grain(on / 3.7 + 9.0));
+		grass.rgb = mix(grass.rgb, picture(gs_albedo_map, 2.0, patch_).rgb * 1.15, 0.55 * grain(on / 3.7 + 9.0) * (1.0 - COLOR.b));
 		earth.rgb = mix(earth.rgb, picture(gs_albedo_map, 8.0, patch_).rgb, COLOR.g);
 	}
 	float paved = 0.0;
 	if (road.y > 0.0) {
-		float reach = length(at.xz) + 0.5 * (grain(on / 0.8) - 0.5) + 0.3 * (grain(on / 0.25) - 0.5);
-		paved = smoothstep(road.x - 0.12, road.x + 0.12, reach) * (1.0 - smoothstep(road.y - 0.12, road.y + 0.12, reach));
-		earth.rgb = mix(earth.rgb, vec3(0.86, 0.83, 0.76) * (0.45 + 1.5 * dot(picture(gs_albedo_map, 8.0, patch_).rgb, vec3(0.33))), paved);
+		float reach = length(at.xz) + 0.7 * (grain(on / 1.9) - 0.5);
+		paved = smoothstep(road.x - 0.3, road.x + 0.3, reach) * (1.0 - smoothstep(road.y - 0.3, road.y + 0.3, reach));
+		vec2 stones = on / 0.42;
+		vec2 cell = floor(stones);
+		vec2 near = vec2(9.0);
+		float tone = 0.0;
+		for (int j = -1; j <= 1; j++) {
+			for (int i = -1; i <= 1; i++) {
+				ivec2 c = ivec2(cell) + ivec2(i, j);
+				float d = length(stones - vec2(c) - 0.15 - 0.7 * vec2(lot(c), lot(c + ivec2(57, 13))));
+				if (d < near.x) {
+					near = vec2(d, near.x);
+					tone = lot(c + ivec2(5, 91));
+				} else {
+					near.y = min(near.y, d);
+				}
+			}
+		}
+		float joint = mix(smoothstep(0.03, 0.16, near.y - near.x), 0.85, smoothstep(0.3, 1.2, length(fwidth(stones))));
+		vec3 stone = vec3(0.98, 0.95, 0.88) * (0.72 + 0.28 * tone) * (0.7 + 0.8 * dot(picture(gs_albedo_map, 8.0, patch_).rgb, vec3(0.33)));
+		earth.rgb = mix(earth.rgb, mix(mix(grass.rgb, earth.rgb, 0.6), stone, joint), paved);
 		soil = max(soil, paved);
 	}
 	vec3 bump = mix(picture(gs_normal_map, 1.0, patch_), picture(gs_normal_map, 6.0, patch_), soil).rgb;

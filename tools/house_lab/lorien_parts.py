@@ -29,6 +29,7 @@ PROFILE = ((-9.2, -0.14), (-7.2, 0.0), (-6.2, 0.12), (-5.7, 0.6), (-4.9, 2.3), (
            (1.25, 7.55), (1.5, 8.05), (1.8, 8.36), (2.2, 8.42), (2.6, 8.25), (2.9, 7.75), (3.2, 7.0), (4.0, 4.8), (4.8, 2.6), (5.4, 0.95), (5.85, 0.3), (6.6, 0.08), (7.3, -0.15),
            (7.9, -0.9), (8.7, -2.1), (9.5, -3.0), (10.2, -3.4), (11.4, -3.55), (12.6, -3.4), (13.3, -3.0), (14.2, -1.9), (15.0, -0.75), (15.7, -0.12), (16.6, 0.0), (18.6, -0.14))
 WATER_LEVEL = -3.22
+SPRAYS = (0.66, 0.55, 0.45)
 
 
 def pale(rng, light=0.95, spread=0.07):
@@ -190,7 +191,7 @@ def limbs(name):
     made = Fine(name)
     rng = made.rng
     for x, z, low in ((-4.6, -12.2, -5.2), (4.6, -12.2, -5.8), (-4.9, -19.6, -4.0), (4.9, -19.6, -4.4)):
-        start = np.array((x * 0.33, low, -2.0))
+        start = np.array((x * 0.2, low - 0.5, -1.0))
         end = np.array((x, -0.5, z))
         path = []
         for t in np.linspace(0.0, 1.0, 9):
@@ -198,10 +199,38 @@ def limbs(name):
             at[1] = low + (-0.5 - low) * (1.0 - (1.0 - t) ** 1.7)
             at[0] += 0.22 * math.sin(5.0 * t + x)
             path.append(at)
-        wave = [[rng.uniform(0.86, 1.14) for _ in range(9)] for _ in path]
-        made.round([(p, 0.52 - 0.3 * t, w) for p, t, w in zip(path, np.linspace(0.0, 1.0, 9), wave, strict=True)], (0.95, 0.95, 0.95), BASE, rng.uniform(0, 9), 9)
-        tip = path[-1] + unit(path[-1] - path[-2]) * np.array((3.4, 5.0, 3.0))
-        made.curve([path[-1], (path[-1] + tip) / 2 + (0.0, -0.15, 0.0), tip], [0.22, 0.14, 0.05], (0.95, 0.95, 0.95), BASE, rng.uniform(0, 9), 6)
+        wave = [[rng.uniform(0.92, 1.08) for _ in range(12)] for _ in path]
+        made.round([(p, 0.62 - 0.42 * t ** 0.7, w) for p, t, w in zip(path, np.linspace(0.0, 1.0, 9), wave, strict=True)], (0.95, 0.95, 0.95), BASE, rng.uniform(0, 9), 12, capped=True)
+    return made
+
+
+def bough_path(side):
+    out = []
+    for t in np.linspace(0.0, 1.0, 11):
+        out.append(np.array((side * (0.5 + 3.4 * t ** 1.2 + 0.25 * math.sin(6.0 * t + side)), 2.2 + 4.5 * math.sin(1.9 * t ** 0.8) * (1.0 if side > 0 else 0.92) - 1.1 * t * t, -0.9 - (16.2 if side > 0 else 13.7) * t)))
+    return out
+
+
+def bough_points():
+    return [bough_path(1)[7], bough_path(-1)[8], bough_path(-1)[5], bough_path(1)[9]]
+
+
+def boughs(name):
+    made = Fine(name)
+    rng = made.rng
+    tone = (0.95, 0.95, 0.95)
+    for side in (-1, 1):
+        path = bough_path(side)
+        made.round([(p, 0.36 * (1.0 - i / 10.0) ** 0.8 + 0.025 + 0.3 * max(0.0, 1.0 - i / 2.5), [rng.uniform(0.9, 1.1) for _ in range(8)]) for i, p in enumerate(path)], tone, BASE, rng.uniform(0, 9), 8, capped=True)
+        for i, turn in ((4, -1), (6, 1), (7, -1), (8, 1)):
+            thick = 0.36 * (1.0 - i / 10.0) ** 0.8 * 0.6
+            ahead = unit(path[i + 1] - path[i])
+            twig = [path[i]]
+            way = unit(ahead + np.array((turn * 0.9, 0.35, 0.0)))
+            for _ in range(4):
+                twig.append(twig[-1] + way * (0.95 - 0.05 * i))
+                way = unit(way + np.array((rng.uniform(-0.3, 0.3), 0.22, -0.15)))
+            made.curve(twig, [thick, thick * 0.75, thick * 0.5, thick * 0.3, 0.008], tone, BASE, rng.uniform(0, 9), 6)
     return made
 
 
@@ -232,7 +261,7 @@ def rail_post(name):
     made = Fine(name)
     rng = made.rng
     tone = pale(rng, 1.0, 0.02)
-    made.round([((0.0, y, 0.0), r, [1.0] * 8) for y, r in ((-0.02, 0.078), (0.1, 0.07), (0.16, 0.05), (0.55, 0.043), (0.82, 0.05), (0.9, 0.068), (0.95, 0.068))], tone, BASE, 1.0, 8)
+    made.round([((0.0, y, 0.0), r, [1.0] * 8) for y, r in ((-0.02, 0.078), (0.1, 0.07), (0.16, 0.05), (0.55, 0.043), (0.82, 0.05), (0.9, 0.068), (0.95, 0.068), (0.953, 0.02))], tone, BASE, 1.0, 8)
     for y in (0.17, 0.8):
         made.round([((0.0, y, 0.0), 0.056, [1.0] * 8), ((0.0, y + 0.022, 0.0), 0.056, [1.0] * 8)], silver(rng), OUTER, 0.4, 8, capped=True)
     made.round([((0.0, y, 0.0), r, [1.0] * 8) for y, r in ((0.95, 0.03), (0.99, 0.052), (1.05, 0.046), (1.14, 0.0))], silver(rng), OUTER, 0.4, 8)
@@ -307,8 +336,8 @@ def chime(name):
     return made
 
 
-def cyclic(rng, waves, count):
-    return [(rng.randint(1, waves), rng.uniform(-1.6, 1.6), rng.uniform(0, math.tau), rng.uniform(0.4, 1.0)) for _ in range(count)]
+def cyclic(rng, waves, count, climb=1.3):
+    return [(rng.randint(-waves, waves), rng.uniform(0.25, 1.0) * climb, rng.uniform(0, math.tau), rng.uniform(0.4, 1.0)) for _ in range(count)]
 
 
 def lumps(tables, x, s):
@@ -324,7 +353,7 @@ def crest_drop(x, dips):
 
 def rampart_point(x, z, y, s, tables, dips, slope):
     keep = min(1.0, (z - EDGE_IN) / 0.9, (EDGE_OUT - z) / 0.9)
-    swell = (0.2 * lumps(tables[0], x, s) + 0.06 * lumps(tables[1], x, s * 2.7)) * max(0.0, keep)
+    swell = (0.2 * lumps(tables[0], x, s) + 0.09 * lumps(tables[1], x, s)) * max(0.0, keep)
     if 7.56 < y and 1.2 < z < 3.0:
         y -= crest_drop(x, dips) * min(1.0, (y - 7.45) / 0.5)
         swell *= 0.8
@@ -335,14 +364,14 @@ def rampart(name):
     made = Fine(name)
     rng = made.rng
     shared = random.Random("rampart-ends")
-    tables = ((cyclic(rng, 5, 7), cyclic(shared, 5, 7)), (cyclic(rng, 20, 9), cyclic(shared, 20, 9)))
+    tables = ((cyclic(rng, 4, 7), cyclic(shared, 4, 7)), (cyclic(rng, 9, 12, 2.4), cyclic(shared, 9, 12, 2.4)))
     dips, at = [], rng.uniform(1.2, 2.2)
-    while at < WALL_LONG - 1.1:
-        dips.append((at, rng.uniform(0.42, 0.62), rng.uniform(0.42, 0.62)))
-        at += rng.uniform(2.3, 3.4)
+    while at < WALL_LONG - 1.6:
+        dips.append((at, rng.uniform(0.6, 1.5), rng.uniform(0.12, 0.5)))
+        at += rng.uniform(3.2, 7.0)
     line = []
     for (z0, y0), (z1, y1) in pairwise(PROFILE):
-        parts = max(1, round(math.hypot(z1 - z0, y1 - y0) / 1.15))
+        parts = max(1, round(math.hypot(z1 - z0, y1 - y0) / 0.8))
         line += [(z0 + (z1 - z0) * i / parts, y0 + (y1 - y0) * i / parts) for i in range(parts)]
     line.append(PROFILE[-1])
     along = [0.0]
@@ -364,8 +393,8 @@ def rampart(name):
             normal = unit(np.cross(grid[i, min(j + 1, len(line) - 1)] - grid[i, max(j - 1, 0)], after - before))
             worn = max(0.0, 1.0 - abs(z + 0.35 + 0.25 * lumps(tables[0], grid[i, j, 0], 0.0)) / 1.25)
             bed = max(0.0, 1.0 - abs(z - 11.4) / 1.9)
-            bare = max(0.0, 0.35 * lumps(tables[1], grid[i, j, 0], along[j] * 1.6) * 1.6 - 0.35) if 0.3 < y < 7.0 or y < -0.6 else 0.0
-            ids[i, j] = made.vertex(grid[i, j], normal, (min(1.0, 1.1 * worn + 0.9 * bed + bare), min(1.0, 1.2 * bed), 0.0), BASE, 0.0)
+            bare = max(0.0, 0.35 * lumps(tables[1], grid[i, j, 0], along[j]) * 1.6 - 0.35) if 0.3 < y < 7.0 or y < -0.6 else 0.0
+            ids[i, j] = made.vertex(grid[i, j], normal, (min(1.0, 1.1 * worn + 0.9 * bed + bare), min(1.0, 1.2 * bed), max(0.0, min(1.0, max(EDGE_IN + 1.0 - z, z - EDGE_OUT + 1.0)))), BASE, 0.0)
     for i in range(columns):
         for j in range(len(line) - 1):
             a, b, c, d = ids[i, j], ids[i + 1, j], ids[i + 1, j + 1], ids[i, j + 1]
@@ -397,7 +426,7 @@ def blades(name, count=5200):
             root = p + np.array((rng.gauss(0, 0.07), 0.0, rng.gauss(0, 0.07)))
             root = root - out * float((root - p) @ out) - out * 0.02
             lean = unit(out * 0.55 + np.array((rng.uniform(-0.6, 0.6), 0.8, rng.uniform(-0.6, 0.6))))
-            side = unit(np.cross(lean, (rng.uniform(-1, 1), 0.1, rng.uniform(-1, 1)))) * rng.uniform(0.016, 0.03)
+            side = unit(np.cross(lean, (rng.uniform(-1, 1), 0.1, rng.uniform(-1, 1)))) * rng.uniform(0.018, 0.038)
             tip = root + lean * tall * rng.uniform(0.7, 1.2) + np.array((rng.uniform(-1, 1), -0.4, rng.uniform(-1, 1))) * tall * 0.3
             made.faces.append(tuple(made.vertex(q, out + lean * 0.4, tone * lit, BASE, 0.0) for q, lit in ((root - side, 0.75), (root + side, 0.75), (tip, 1.35))))
             left -= 1
@@ -499,14 +528,26 @@ def rounded(made, longest):
 
 def crown():
     points, normals, coords, faces, owner, wood = tree()
-    kept = faces[(owner != wood) & (points[faces][:, :, 1].min(axis=1) > 15.0)]
-    used, order = np.unique(kept, return_inverse=True)
-    rows = np.concatenate([points[used], normals[used], np.ones((len(used), 4)), coords[used]], axis=1).astype(np.float32)
-    return rows, order.reshape(-1, 3).astype(np.uint32)
+    rng = random.Random("mallorn-crown")
+    rows, order = [], []
+    for shell in sorted(set(owner.tolist()) - {wood}):
+        used, own = np.unique(faces[owner == shell], return_inverse=True)
+        spots = points[used]
+        if spots[:, 1].min() <= 15.0:
+            continue
+        heart, half = (spots.min(0) + spots.max(0)) / 2, (spots.max(0) - spots.min(0)) / 2
+        for share in SPRAYS:
+            turn = rng.uniform(-0.9, 0.9)
+            about = np.array(((math.cos(turn), 0.0, math.sin(turn)), (0.0, 1.0, 0.0), (-math.sin(turn), 0.0, math.cos(turn))))
+            put = heart + half * np.array((rng.uniform(-0.6, 0.6), rng.uniform(-0.2, 0.75), rng.uniform(-0.6, 0.6)))
+            first = sum(len(r) for r in rows)
+            rows.append(np.concatenate([(spots - heart) * share @ about.T + put, normals[used] @ about.T, np.ones((len(used), 4)), coords[used]], axis=1))
+            order.append(own.reshape(-1, 3) + first)
+    return np.concatenate(rows).astype(np.float32), np.concatenate(order).astype(np.uint32)
 
 
 PARTS = {"flet-deck": (deck, FLET), "flet-gallery": (gallery, FLET), "flet-rail": (rail, FLET), "flet-rail-post": (rail_post, FLET), "flet-step": (step, FLET), "flet-step-straight": (step_straight, FLET),
-         "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-limbs": (limbs, BARK), "mallorn-bole": (bole, BARK),
+         "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-limbs": (limbs, BARK), "flet-boughs": (boughs, BARK), "mallorn-bole": (bole, BARK),
          "rampart-a": (rampart, TURF), "rampart-b": (rampart, TURF), "rampart-blades-a": (blades, BLADES), "rampart-blades-b": (blades, BLADES)}
 
 

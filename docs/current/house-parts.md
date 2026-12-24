@@ -100,6 +100,13 @@ Such a leaf may list `finishes`, a colour for each metal it can be made of. The 
 the House of the Mirdain has a bronze and a silver pair of one model. A metal it does not list changes nothing, and no other leaf lists any. A secret door wears its finish like any other door; one without a finish keeps the grey of a secret leaf.
 Until it is found, the covered side shows the wall. Where the leaf itself is the cover, it is drawn without its finish.
 
+## The flets and the rampart of Caras Galadhon
+
+`tools/house_lab/lorien_parts.py` builds the parts in `assets/house_parts/lorien/` without Blender (FEAT.751): `python3 -B -m tools.house_lab.lorien_parts --out assets/house_parts/lorien`. They are a sample: no rule of the game lays them yet.
+The bole and the crown are cut from the installed mallorn, 1.6 times as large; the bole is thicker and rounder up to 26 m. The deck stands beside the bole, one room of 16 m, and the gallery joins them. A step rises 0.18 and turns 4.5 degrees.
+The rampart is a stretch of 16 m with its foot on Y = 0 and the outside at +Z: walk at 7.3, crest at 8.4, bed of the fosse at -3.55, water at -3.22. Stretches a and b share the shape of their ends, so any order closes.
+`tools/house_lab/lorien_view.py` writes `lorien_ring_view.json`, the scene that `ring_view.gd` draws. There the rampart is bent into a ring, and the canopy to the horizon is made by `ring_view.gd` itself.
+
 ## The houses of Rivendell and the Grey Havens
 
 `tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. With `--finish havens` it makes the bays and the balustrade of the two Grey Havens into `assets/house_parts/grey_havens/`: cooler, more worn stone, silver-grey window wood, waves for leaves.

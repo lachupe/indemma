@@ -58,7 +58,7 @@ void fragment() {
 		float middle = river + 70.0 * sin(at.x / 260.0) + 35.0 * sin(at.x / 97.0 + 1.0);
 		water = 1.0 - smoothstep(river_wide * 0.5 - 5.0, river_wide * 0.5 + 5.0, abs(at.z - middle) + 14.0 * (grain(at.xz / 30.0) - 0.5));
 	}
-	float veil = haze_cap * (1.0 - exp(-max(far - 200.0, 0.0) / haze_distance));
+	float veil = mix(haze_cap * (1.0 - exp(-max(far - 200.0, 0.0) / haze_distance)), 1.0, smoothstep(2500.0, 7500.0, far));
 	vec3 silver = mix(haze, vec3(1.0), 0.55);
 	ALBEDO = crown * (1.0 - veil) * (1.0 - water);
 	EMISSION = mix(haze * veil, silver, water * (1.0 - 0.4 * veil));

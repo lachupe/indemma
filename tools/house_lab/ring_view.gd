@@ -11,9 +11,12 @@ const LOOK: Array = ["", -1.0, "", [1.0, 1.0, 1.0]]
 const SHADE: int = 2
 const EYE: float = 1.7
 const CANOPY: Shader = preload("res://tools/house_lab/ring_canopy.gdshader")
+const BLADES: Shader = preload("res://tools/house_lab/ring_blades.gdshader")
+const TREE_TINT := Color(1.06, 1.03, 0.9)
+const DOMES_TO: float = 480.0
 const SECTORS: int = 12
 const SHEET_FROM: float = 760.0
-const SHEET_RINGS: int = 26
+const SHEET_RINGS: int = 34
 const LEAF_TINT := Color(1.12, 1.06, 0.72)
 const CRYSTAL := Color(0.86, 0.94, 1.0)
 const LEVEL_DISTANCES: Array[float] = [6.0, 20.0, 45.0, 90.0, 180.0]
@@ -23,6 +26,8 @@ var land: Dictionary = {}
 var draw := SideKitDraw.new()
 var triangles: int = 0
 var stood: Dictionary[String, GeometryInstance3D] = {}
+var slots: bool = false
+var canopy: ShaderMaterial
 var unbent: Dictionary[String, Mesh] = {}
 
 
@@ -46,6 +51,7 @@ func run() -> void:
 	var lighting := MapLighting.new()
 	stage.add_child(lighting)
 	land = TypedRead.dict(doc, "land")
+	slots = TypedRead.flag(doc, "slots")
 	lay_land()
 	stand_pieces(TypedRead.arr(doc, "pieces"))
 	hang_leaves(TypedRead.arr(doc, "leaves"))
@@ -54,19 +60,21 @@ func run() -> void:
 	stand_figures(TypedRead.arr(doc, "figures"))
 	hang_lights(TypedRead.arr(doc, "lights"))
 	lay_water(TypedRead.arr(doc, "water"))
-	lay_forest(TypedRead.dict(doc, "forest"), lighting)
+	lay_forest(TypedRead.dict(doc, "forest"))
 	if doc.has("focus"):
 		RenderingServer.global_shader_parameter_set(&"focus_point", triple(doc, "focus"))
 	print("CHECK ring_view triangles %d" % triangles)
 	var camera := Camera3D.new()
 	camera.fov = 52.0
-	camera.far = 3600.0 if doc.has("forest") else 900.0
+	camera.far = 12000.0 if doc.has("forest") else 900.0
 	stage.add_child(camera)
 	camera.current = true
 	lighting.frame(20.0, 25.0, true)
 	for _frame: int in 30:
 		await process_frame
 	lighting.process_mode = Node.PROCESS_MODE_DISABLED
+	if canopy != null:
+		canopy.set_shader_parameter("haze", lighting.shown.get("horizon", SkyModel.DAY_HORIZON))
 	for view: String in HeadlessWorld.values("view"):
 		var said: PackedFloat64Array = view.get_slice(":", 1).split_floats(",")
 		var turned: float = said[5] if said.size() > 5 else 0.0
@@ -183,6 +191,8 @@ func stand_pieces(rows: Array) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
 		node.material_override = worn_material(mesh, wears[name]) if not wears[name].is_empty() else draw.material_of(mesh, name, LOOK, SHADE, facts[name])
+		if slots and wears[name].is_empty():
+			(node.material_override as ShaderMaterial).shader = Palette.HOUSE_WALL
 		stage.add_child(node)
 		stood[name] = node
 		var each: int = floori(mesh.get_faces().size() / 3.0)
@@ -212,19 +222,17 @@ func bent(mesh: Mesh, radius: float) -> ArrayMesh:
 
 func worn_material(mesh: Mesh, wear: String) -> Material:
 	if wear == "leaves":
-		return leaf_material(mesh)
+		return leaf_material(mesh, LEAF_TINT)
+	if wear == "mallorn":
+		return leaf_material(NatureMeshes.mesh("trees_1119_mallorn"), TREE_TINT)
+	if wear == "blades":
+		return MaterialLibrary.shaded_with(BLADES, {})
 	if wear == "turf":
 		var maps: Dictionary = {"turf": true}
 		for parameter: String in LandTable.GROUND_MAPS:
 			maps[parameter] = load(LandTable.GROUND_MAPS[parameter]) as Texture
 		return MaterialLibrary.shaded_with(GROUND, maps)
 	var plain := StandardMaterial3D.new()
-	if wear == "blades":
-		plain.vertex_color_use_as_albedo = true
-		plain.vertex_color_is_srgb = true
-		plain.cull_mode = BaseMaterial3D.CULL_DISABLED
-		plain.roughness = 0.9
-		return plain
 	plain.albedo_color = CRYSTAL
 	plain.roughness = 0.1
 	plain.emission_enabled = true
@@ -233,8 +241,8 @@ func worn_material(mesh: Mesh, wear: String) -> Material:
 	return plain
 
 
-func leaf_material(mesh: Mesh) -> Material:
-	return Palette.crowned(Palette.canopy(Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, LEAF_TINT, 1.0)), mesh, 0)
+func leaf_material(mesh: Mesh, tint: Color) -> Material:
+	return Palette.crowned(Palette.canopy(Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, tint, 1.0)), mesh, 0)
 
 
 func stand_known(rows: Array) -> void:
@@ -248,7 +256,7 @@ func stand_known(rows: Array) -> void:
 			continue
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
-		node.material_override = leaf_material(mesh) if TypedRead.flag(TypedRead.dict(known, piece), "tree") \
+		node.material_override = leaf_material(mesh, TREE_TINT) if TypedRead.flag(TypedRead.dict(known, piece), "tree") \
 				else Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color.WHITE, 1.0)
 		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")).scaled(Vector3.ONE * TypedRead.num(row, "size")), triple(row, "at"))
 		stage.add_child(node)
@@ -313,7 +321,7 @@ func crown_spot(i: int, j: int, gap: float) -> Vector3:
 	return Vector3((i + 0.5 * posmod(j, 2) + 0.34 * ((lot & 255) / 255.0 - 0.5)) * gap, ((lot >> 16) & 255) / 255.0, (j * 0.866 + 0.34 * (((lot >> 8) & 255) / 255.0 - 0.5)) * gap)
 
 
-func lay_forest(said: Dictionary, lighting: MapLighting) -> void:
+func lay_forest(said: Dictionary) -> void:
 	if said.is_empty():
 		return
 	var inner: float = TypedRead.num(said, "inner")
@@ -361,12 +369,24 @@ func lay_forest(said: Dictionary, lighting: MapLighting) -> void:
 				var rim: Vector3 = (heart + one + two) / 3.0
 				rim.y = 0.0
 				var out: Vector3 = (rim - Vector3(heart.x, 0.0, heart.z)).normalized()
+				var next: int = (k + 1) % 6
+				var domed: bool = far < DOMES_TO
 				tool.set_color(Color(tone, 0.0, 0.0, 0.0))
 				tool.set_normal((out + Vector3.UP * 0.35).normalized())
-				tool.add_vertex(Vector3(rim.x, high - 0.42 * gap, rim.z))
-				for corner: int in [first, first + 1 + (k + 1) % 6, first + 1 + k]:
-					tool.add_index(corner)
-			counts[sector] += 7
+				tool.add_vertex(Vector3(rim.x, high - 0.4 * gap, rim.z))
+				if domed:
+					var bulge: float = 0.6 + 0.16 * (crown_spot(i * 7 + k, j, gap).y - 0.5)
+					tool.set_color(Color(tone, 0.0, 0.0, 0.75))
+					tool.set_normal((out * 0.75 + Vector3.UP).normalized())
+					tool.add_vertex(Vector3(heart.x, 0.0, heart.z).lerp(rim, bulge) + Vector3.UP * (high - 0.09 * gap))
+				var ways: Array[int] = [1 + k, 1 + next]
+				if domed:
+					ways = [2 + 2 * k, 2 + 2 * next]
+					for corner: int in [2 + 2 * k, 1 + 2 * k, 1 + 2 * next, 2 + 2 * k, 1 + 2 * next, 2 + 2 * next]:
+						tool.add_index(first + corner)
+				for corner: int in [0, ways[0], ways[1]]:
+					tool.add_index(first + corner)
+			counts[sector] += 13 if far < DOMES_TO else 7
 	var span: int = 12
 	for sector: int in SECTORS:
 		var tool: SurfaceTool = tools[SECTORS + sector]
@@ -377,17 +397,17 @@ func lay_forest(said: Dictionary, lighting: MapLighting) -> void:
 				var spot := Vector3(sin(way) * reach, 0.0, cos(way) * reach)
 				tool.set_color(Color(0.5, 1.0, 0.0, 1.0))
 				tool.set_normal(Vector3.UP)
-				tool.add_vertex(spot + Vector3.UP * (top - 2.5 + 5.0 * swell.get_noise_2d(spot.x, spot.z)))
+				tool.add_vertex(spot + Vector3.UP * (top - 2.5 + 5.0 * swell.get_noise_2d(spot.x, spot.z) + 60.0 * pow(reach / outer, 2.0)))
 				if ring > 0 and step > 0:
 					var at: int = ring * (span + 1) + step
-					for corner: int in [at - span - 2, at, at - span - 1, at - span - 2, at - 1, at]:
+					for corner: int in [at - span - 2, at - span - 1, at, at - span - 2, at, at - 1]:
 						tool.add_index(corner)
-	var shaded: ShaderMaterial = MaterialLibrary.shaded_with(CANOPY, {"river": TypedRead.num(said, "river"), "haze": lighting.shown.get("horizon", SkyModel.DAY_HORIZON)})
+	canopy = MaterialLibrary.shaded_with(CANOPY, {"river": TypedRead.num(said, "river")})
 	var spent: int = 0
 	for index: int in tools.size():
 		var node := MeshInstance3D.new()
 		node.mesh = tools[index].commit()
-		node.material_override = shaded
+		node.material_override = canopy
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		stage.add_child(node)
 		var faces: int = floori(node.mesh.get_faces().size() / 3.0)

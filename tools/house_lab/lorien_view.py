@@ -31,7 +31,7 @@ VIEWS = (
     "deck-river:6.9,-12.5,42,11,240,60,18.0",
     "stair:9.6,-3.2,0.4,17.0,-3.4,120,18.0",
     "ground-far:14,-58,-1,17,-8,150,0",
-    "wall-outside:-13,-103,3,2.6,-74,110,0",
+    "wall-outside:-21,-91.5,6,0.2,-80,110,0",
     "wall-out:0,-73.6,-38,1.5,-190,110,1.2",
     "wall-top:8,-73.4,-9,7.4,-76,110,1.2",
     "above:-34,-128,4,8,14,110,72",
@@ -101,21 +101,6 @@ def rails():
     return out
 
 
-def hang_points(count):
-    rows, _ = parts.bole("mallorn-bole").arrays()
-    c, s = math.cos(TREE_TURN), math.sin(TREE_TURN)
-    x, y, z = rows[:, 0], rows[:, 1], rows[:, 2]
-    laid = np.stack([x * c + z * s, y, -x * s + z * c], axis=1)
-    over = laid[(np.abs(laid[:, 0]) < 7.0) & (laid[:, 2] < -7.0) & (laid[:, 2] > -23.0) & (laid[:, 1] < 30.0)]
-    chosen = []
-    for p in sorted(over.tolist(), key=lambda q: q[1]):
-        if all(math.hypot(p[0] - q[0], p[2] - q[2]) > 1.5 for q in chosen):
-            chosen.append(p)
-        if len(chosen) == count:
-            break
-    return chosen
-
-
 def wall_level(z):
     line = parts.PROFILE
     return float(np.interp(z, [p[0] for p in line], [p[1] for p in line]))
@@ -134,7 +119,7 @@ def land_level(x, z):
 
 
 def great_tree():
-    pieces = [piece("mallorn-bole", (0, -0.1, 0), TREE_TURN), piece("mallorn-crown", (0, -0.1, 0), TREE_TURN, wear="leaves"), piece("flet-limbs", (0, HIGH, 0)),
+    pieces = [piece("mallorn-bole", (0, -0.1, 0), TREE_TURN), piece("mallorn-crown", (0, -0.1, 0), TREE_TURN, wear="leaves"), piece("flet-limbs", (0, HIGH, 0)), piece("flet-boughs", (0, HIGH, 0)),
               piece("flet-deck", DECK), piece("flet-gallery", (0, HIGH, 0))]
     return pieces + stairs() + rails()
 
@@ -173,7 +158,7 @@ def forest(rng):
             size = rng.uniform(0.62, 0.95) if far > 165.0 else rng.uniform(0.42, 0.62)
             level = land_level(x, z) - 0.2
             out.append({"file": "props/meshy-trees-1119/Tree_Mallorn_LOD%d" % (1 if far < 190.0 else 2), "at": [round(x, 2), round(level, 2), round(z, 2)], "turn": round(rng.uniform(0, math.tau), 2),
-                        "mid": [0.0, 0.0, 0.0], "scale": [round(size * rng.uniform(1.0, 1.2), 3), round(size, 3), round(size * rng.uniform(1.0, 1.2), 3)], "wear": "leaves"})
+                        "mid": [0.0, 0.0, 0.0], "scale": [round(size * rng.uniform(1.0, 1.2), 3), round(size, 3), round(size * rng.uniform(1.0, 1.2), 3)], "wear": "mallorn"})
     return out
 
 
@@ -204,7 +189,8 @@ def scene():
     x, z = NEIGHBOUR_AT
     pieces = great + moved(great, (x, land_level(x, z), z), NEIGHBOUR_TURN, NEIGHBOUR_SIZE)
     lights = []
-    for i, p in enumerate(hang_points(4)):
+    for i, spot in enumerate(parts.bough_points()):
+        p = (spot[0], spot[1] + HIGH - 0.05, spot[2])
         if i < 2:
             pieces += [piece("flet-lamp", p), piece("flet-crystal", p, wear="crystal")]
             lights.append([p[0], p[1] - 0.65, p[2]])
@@ -225,8 +211,8 @@ def scene():
             soil.append(round(9 * min(1.0, trodden(x, z))))
     return {"origin": [0.0, 0.0], "pieces": pieces, "leaves": [], "houses": [], "known": known, "figures": figures, "lights": lights, "focus": [DECK[0], HIGH, DECK[2]],
             "water": [{"level": parts.WATER_LEVEL, "ring": [round(WALL_AT + 9.3, 2), round(WALL_AT + 13.5, 2)]}],
-            "forest": {"inner": FOREST_TO - 10.0, "outer": 3000.0, "floor": FOREST_FLOOR, "top": FOREST_FLOOR + 23.0, "gap": FOREST_GAP, "river": 900.0},
-            "land": {"x": [-REACH, SPACING, wide], "z": [-REACH, SPACING, wide], "height": height, "soil": soil, "road": list(ROAD)}}
+            "forest": {"inner": FOREST_TO - 10.0, "outer": 9000.0, "floor": FOREST_FLOOR, "top": FOREST_FLOOR + 23.0, "gap": FOREST_GAP, "river": 900.0},
+            "slots": True, "land": {"x": [-REACH, SPACING, wide], "z": [-REACH, SPACING, wide], "height": height, "soil": soil, "road": list(ROAD)}}
 
 
 def main():
