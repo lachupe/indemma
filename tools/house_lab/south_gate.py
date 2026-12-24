@@ -9,7 +9,8 @@ from tools.house_lab.city_stone import JOINT, main, tone_of
 from tools.house_lab.city_towers import DARK, STONE, Coursed, masonry_damp
 from tools.house_lab.ring_parts import BASE, FRAME, OUTER, iron_tone, oak
 
-HALF, SPRING = 2.1, 3.4
+HALF, SPRING = 2.0, 3.5
+LEAF_AT = 1.4
 CROWN = SPRING + HALF
 NEAR, FAR = -1.7, 5.2
 INNER, OUTERX = HALF, 7.1
@@ -206,6 +207,23 @@ def bridge(made):
     made.stone([tuple(p) for p in inner], lambda u, v, d: (u, v, FAR + 0.2 + d), tone_of(rng, 0.84, 0.03), rng.uniform(0, 8), bevel=0.03, proud=0.1, rough=0.004)
 
 
+def tympanum(made):
+    rng = made.rng
+    count = 12
+    wide = 2 * (HALF - 0.03) / count
+    for k in range(count):
+        a = -(HALF - 0.03) + wide * k
+        b = a + wide - 0.012
+        top = SPRING + math.sqrt(max(HALF * HALF - max(abs(a), abs(b)) ** 2, 0.0)) - 0.03
+        tone = tuple(v * rng.uniform(0.9, 1.08) for v in oak(rng))
+        made.box((a, SPRING - 0.02, LEAF_AT - 0.08), (b, top, LEAF_AT + 0.08), tone, FRAME, rng.uniform(0, 8), 0.012)
+    for radius in (0.75, 1.4):
+        for a, b in pairwise([math.pi * k / 12 for k in range(13)]):
+            (xa, ya), (xb, yb) = arch_point(a, radius), arch_point(b, radius)
+            made.box((min(xa, xb) - 0.04, min(ya, yb) - 0.04, LEAF_AT + 0.07), (max(xa, xb) + 0.04, max(ya, yb) + 0.04, LEAF_AT + 0.12), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.008)
+    made.box((-HALF + 0.03, SPRING - 0.1, LEAF_AT - 0.1), (HALF - 0.03, SPRING + 0.08, LEAF_AT + 0.12), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.012)
+
+
 def gatehouse(name):
     made = Coursed(name)
     made.weather = True
@@ -216,11 +234,12 @@ def gatehouse(name):
     vault(made)
     rib(made)
     bridge(made)
+    tympanum(made)
     return made
 
 
 def leaf_edge(x):
-    return SPRING + math.sqrt(max(HALF * HALF - x * x, 0.0)) if abs(x) < HALF else SPRING
+    return SPRING - 0.12
 
 
 def leaf(name, hand):
@@ -241,7 +260,7 @@ def leaf(name, hand):
         a, b = sorted((hand * (x - 0.05), hand * (x + 0.05)))
         high = leaf_edge(abs(x)) - 0.14
         made.box((a, 0.05, LEAF_THICK / 2 - 0.01), (b, high, LEAF_THICK / 2 + 0.04), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.01)
-    for y in (0.3, 1.2, 2.35, 3.5):
+    for y in (0.3, 1.2, 2.35, 3.2):
         for x in (0.45, 0.9, 1.35, 1.8):
             if y > 3.0 and x > 1.2:
                 continue

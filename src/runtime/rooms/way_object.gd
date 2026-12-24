@@ -774,15 +774,16 @@ static func gatehouse_node(part: String) -> Node3D:
 func great_leaves(node: Node3D, leaves: Dictionary) -> void:
 	var half: float = TypedRead.num(leaves, "half")
 	var high: float = TypedRead.num(leaves, "high")
+	var plane := Transform3D(Basis(), Vector3(0.0, 0.0, TypedRead.num(leaves, "at")))
 	for hand: float in [-1.0, 1.0]:
 		var piece := part_piece(TypedRead.text(leaves, "left" if hand < 0.0 else "right"), "LeafPiece")
 		if piece == null:
 			continue
 		node.add_child(piece)
 		var hinge := Vector3(hand * half, 0.0, 0.0)
-		WayLid.hang_leaf(room_view(), piece, Transform3D.IDENTITY, Vector3.DOWN if hand > 0.0 else Vector3.UP, hinge, Vector3.ONE,
+		WayLid.hang_leaf(room_view(), piece, plane, Vector3.DOWN if hand > 0.0 else Vector3.UP, hinge, Vector3.ONE,
 			Transform3D(Basis(), -hinge), WayLid.DOOR_SWING)
-	node.add_child(collider(Vector3(half * 2.0, high, 0.3), Vector3(0.0, high * 0.5, 0.0)))
+	node.add_child(collider(Vector3(half * 2.0, high, 0.3), Vector3(0.0, high * 0.5, plane.origin.z)))
 
 const GATE_TOWER: float = 6.5
 const GATE_TOWER_OUT: float = 2.6

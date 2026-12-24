@@ -1010,7 +1010,7 @@ static func way_roads(catalogue: MapCatalogue, file: FrameLandFile, space: Strin
 			if not WAY_ROAD_LOOKS.has(style):
 				continue
 			var strip := way_strip(SurroundMesh.window_rect(layout.rect_of(room), origin), side,
-				TypedRead.num_of(road["width"]), first, last, TypedRead.num(road, "offset"))
+				TypedRead.num(road, "width"), first, last, TypedRead.num(road, "offset"))
 			if strip.has_area():
 				var look: Vector4 = WAY_ROAD_LOOKS[style]
 				var sample := RoomAttach.floor_sample(int(look.x))

@@ -20,7 +20,7 @@ const MapSource = preload("res://tests/map_source.gd")
 
 ## The user's places: 8209 High Pass, 114495 Road to the Grey Havens, a town (11602 Outside the South Gate of Tharbad), a forest
 ## (114296 Densely Forested Corner), a swamp (12407 Marshy Ground).
-const PLACES: Array[String] = ["8209", "114495", "11602", "114296", "12407"]
+const PLACES: Array[String] = ["8209", "114495", "11602", "114296", "12407", "11597"]
 const TOLERANCE: float = 0.05
 const GAP: float = GrowthBarrier.EXIT_GAP.x * 0.5 - TOLERANCE
 ## The openings whose pieces lie in the way, walked over.
@@ -44,6 +44,8 @@ var bad: Array[String] = []
 ## room holds is built by that room alone, RoomSides.build_side()).
 var stood: Dictionary = {}
 var waiting: Array[Array] = []
+
+const WATER_WITH_DOCK_ACROSS: String = "11597"
 
 func _initialize() -> void: call_deferred("run")
 
@@ -101,6 +103,8 @@ func visit(room: String) -> void:
 		var view: MapRoomView = window.views[id]
 		if view == null or not is_instance_valid(view) or not view.surfaced or not view.is_visible_in_tree() or seen.has(id):
 			continue
+		if id == WATER_WITH_DOCK_ACROSS:
+			check(not RoomBorders.land_across(view, Grid.SIDES.find("north")), "A water room lays no rock border toward the waterfront dock that faces it")
 		if view.segment != Transform3D.IDENTITY or view.miniature or RoomBorders.border_place(view, 0, app.catalogue).is_empty():
 			continue
 		seen[id] = true
