@@ -10,8 +10,8 @@ stage: "in-progress"
 branch: "claude/feat-325-way-labels-466ed2"
 worktree: "feat-325-way-labels-466ed2"
 assignment: {"session": "ac7b675e-7371-4a46-bb32-2f5e4b57dea3", "name": "feat325-way-labels", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-325-way-labels-466ed2", "branch": "claude/feat-325-way-labels-466ed2", "started": "2026-12-23T20:47:40Z"}
-implementers: ["ac7b675e-7371-4a46-bb32-2f5e4b57dea3", "feat325-way-labels"]
-review: {"reviewer": "independent Opus review, two rounds", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "3a81eac24722", "verdict": "land", "check": ["way_out_labels_smoke"], "remaining": "gate, pictures shown to the user", "source": "<storage>/mapedit-batch/1223/reports/review-feat325.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+implementers: ["FEAT.325 session", "ac7b675e-7371-4a46-bb32-2f5e4b57dea3", "feat325-way-labels"]
+review: {"reviewer": "independent reviewer", "model": "Opus 5.6", "day": "2026-12-24", "sha": "a27e38081f", "verdict": "land", "check": ["way_out_labels_smoke", "way_object_smoke"], "remaining": "none", "source": "<storage>/mapedit-batch/1223/reports/review-325-final.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # FEAT.325 — Ways out of a place marked inside: an archway in the wall and a small label naming where it leads (MAPEDIT.487, 491, 908)
@@ -92,3 +92,15 @@ claude/feat-325-fact-owner @ a64abab5c2: the way-out arrow turns with the camera
 ## User's correction
 
 2026-12-24, after "Yes, land them": "One correction, the double labels are not needed. If there is an arrow down already to down exit, annotate this arrow". So a way that already has a drawn arrow gets its name on that arrow, no second arrow. a64abab5c2 does not land as is.
+
+## Independent review 2026-12-24 · a27e38081f · independent reviewer
+
+- reviewer: independent reviewer
+- model: Opus 5.6
+- day: 2026-12-24
+- sha: a27e38081f
+- verdict: land
+- check: way_out_labels_smoke, way_object_smoke
+- remaining: none
+- source: <storage>/mapedit-batch/1223/reports/review-325-final.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
