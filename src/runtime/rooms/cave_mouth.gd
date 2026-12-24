@@ -174,10 +174,6 @@ const KNOB: StringName = &"knob"
 
 ## The frame models that are a whole rock with a hole through it, which may stand free as a knob (data/props/mouth_frames.json ids).
 const KNOB_FRAMES: Array[String] = ["urgent_cave_mouth_overhang_rock", "opening_rockface_cleft_mouth", "p1_natural_rock_arch", "next_cave_mouth_rock_shoulder"]
-static func knob_most() -> Vector3:
-	var table: Dictionary = JsonFile.cached(MouthFrame.FREE_MOUTHS)
-	var most: Array = TypedRead.arr(table, "knob_most")
-	return Vector3(float(most[0]), float(most[1]), float(most[2]))
 
 ## The knob's rock against the country's tint: the grey of the boulders along the rooms' sides (PortalIcon.build_cave_mouth()).
 const KNOB_TONE := Color(0.86, 0.85, 0.84)
@@ -229,7 +225,7 @@ static func knob_frame(seed: int, free: bool = false, hand: String = "") -> Dict
 	for axis: int in range(3):
 		var span: Array = bounds.get(["x", "y", "z"][axis], [0.0, 1.0])
 		size[axis] = maxf(float(span[1]) - float(span[0]), 0.01)
-	var most: Vector3 = KNOB_FREE if free else knob_most()
+	var most: Vector3 = KNOB_FREE if free else MouthFrame.knob_most()
 	var fit: float = minf(most.x / size.x, most.y / size.y)
 	if free:
 		fit = minf(fit, KNOB_FREE_GROW)

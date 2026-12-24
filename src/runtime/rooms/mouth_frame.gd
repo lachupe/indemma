@@ -52,6 +52,11 @@ static func row_of(id: String) -> Dictionary:
 			return row
 	return {}
 
+static func knob_most() -> Vector3:
+	var table: Dictionary = JsonFile.cached(FREE_MOUTHS)
+	var most: Array = TypedRead.arr(table, "knob_most")
+	return Vector3(float(most[0]), float(most[1]), float(most[2]))
+
 ## The id of the mouth model whose file is `path` (a row of MOUTH_FRAMES or FREE_MOUTHS, by its `path`), "" where none: such a file is
 ## drawn only as a mouth, by its row (build(): its turn, its dark, its scale), never as a raw model of the place (FIX.548, 106051 W: a
 ## hand's Rock_Entrance_Free_Dark drawn raw over its footprint stood as a big arch turned sideways, the forest seen straight through it).
