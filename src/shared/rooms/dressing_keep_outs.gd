@@ -23,7 +23,8 @@ static func of(catalogue: MapCatalogue, id: String, kept: Array[Rect2], room_roa
 		out.roofed = roofed_near(catalogue, id)
 		for other: String in roofed_rooms(catalogue, id):
 			out.roofed_spans.append(span_of(catalogue.layout, other))
-		out.floor_height = height_of(catalogue.layout, id)
+		if not out.roofed.is_empty():
+			out.floor_height = height_of(catalogue.layout, id)
 	return out
 
 static func roofed_near(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
