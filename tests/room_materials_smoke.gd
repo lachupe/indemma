@@ -695,7 +695,7 @@ func ground_param(view: MapRoomView, name: String) -> Variant:
 	return material.get_shader_parameter(name) if material != null else null
 
 func ground_fact(view: MapRoomView, name: String) -> Variant:
-	var surface := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
+	var surface := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
 	var material := surface.material_override as ShaderMaterial if surface != null else null
 	return TypedRead.dict_of(material.get_meta(FloorSlots.FACTS_META, {})).get(name) if material != null else null
 
