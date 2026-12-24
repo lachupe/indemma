@@ -5,17 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "House Kit"
+owner: "House kit"
 verification: {"visual": "The replacement occupies the existing socket once and aligns to the entrance. No stray platform, hidden route or terrain clash. Keep the existing icon when a fit is unproved."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Measure transformed mesh bounds, entry, scale and terrain against the original socket including a steep valley rejection."
 deep_check: "After approval compare approach, selection, entry and return at Bree. Assess Rivendell independently before any switch."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit"]
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit"]
 stage: "in-progress"
-branch: "feat/kit-fornost-wear-1221"
-worktree: "mume3d-fornost-tharbad"
-stage_note: "Readiness audit and prototype only. Trace the actual exterior owner and both approaches. Inventory ordinary standalone sites before any replacement. Preserve special and cultural models."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House Kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T01:56:24Z"}
+branch: "feat/city-miniatures-1224"
+worktree: "mume3d-bree-line-1223"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-bree-line-1223", "branch": "feat/city-miniatures-1224", "started": "2026-12-24T10:34:54Z"}
 ---
 
 # FEAT.691 — Fit city miniatures to existing entrances and local terrain
