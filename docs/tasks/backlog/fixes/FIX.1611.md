@@ -5,16 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "Bug fix tickets"
 verification: {"scenario": "no cut of an escaped character shows the account name"}
 topic_plan: "self"
 fast_check: "inspector_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1611-wire-name-cut-1224"
 worktree: "mume3d-bf-1611"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1611", "branch": "fix/1611-wire-name-cut-1224", "started": "2026-12-24T09:58:44Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1611", "branch": "fix/1611-wire-name-cut-1224", "started": "2026-12-24T09:58:44Z"}
 ---
 
 # FIX.1611 — An escaped character cut right before the account name lets the live flow show the name, and an emptied piece logs an engine error on save
