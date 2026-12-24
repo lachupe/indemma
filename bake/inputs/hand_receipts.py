@@ -16,7 +16,8 @@ fields with the receipts. The book is a plain dict kept in the story (bake/land/
 The way lines (FIX.1297) are noted at release step 8w from the finished records (bake/ways/way_receipts.py): an incremental bake decides only the
 woken rooms, the book answers every line. A `way_models` line is `taken` where its way stands and carries it; whether the model is drawn is
 the game's choice (tests/hand_edits_hold_smoke.gd looks at the drawn world). The door and wall look lines (FIX.1296) are noted at the same step
-from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py).
+from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py). The prop and place lines (FIX.1300) are noted
+there too, from the props pieces and the way records (bake/props/prop_receipts.py).
 
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
@@ -38,7 +39,8 @@ ROOM_FILES = tuple(hand_layer_files.LAYERS[layer][0] for layer in ROOM_LAYERS) +
 HOLD_SMOKE = "tests/hand_edits_hold_smoke.gd"
 WAY_RECEIPTS = "bake/ways/way_receipts.py"
 LOOK_RECEIPTS = "bake/edges/look_receipts.py"
-HOUSES, SPACES, LOOKS, LAND, PROPS = "FIX.1295", "FIX.1301", "FIX.1298", "FIX.1299", "FIX.1300"
+PROP_RECEIPTS = "bake/props/prop_receipts.py"
+HOUSES, SPACES, LOOKS, LAND = "FIX.1295", "FIX.1301", "FIX.1298", "FIX.1299"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
@@ -61,7 +63,7 @@ ROOM_FIELD_ANSWERS = {
     **{field: ("open", LAND) for field in ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler",
                                            "snow", "land", "relief_scale", "scale", "water_pace", "waterfall", "waterfront",
                                            "town_edge", "envelope")},
-    **{field: ("open", PROPS) for field in ("props", "add", "baked_props", "remove", "accents", "place", "landmark")},
+    **{field: ("receipt", PROP_RECEIPTS) for field in ("props", "add", "baked_props", "remove", "accents", "place", "landmark")},
 }
 TOLERANCE = 0.05                # a floor this close to what the line asks is taken as written (the story's STORY_LEVEL_TOLERANCE is wider)
 
@@ -113,7 +115,7 @@ def book_kind(stage):
 
 def put_book(store, book, stage):
     """The book as one piece, for the step that answers the next lines in it: the story's of world bake stage `stage` for release step 7s, the
-    one with the sides answered (SIDES) for step 8w, which answers the ways and the door and wall looks and writes the file."""
+    one with the sides answered (SIDES) for step 8w, which answers the ways, the door and wall looks and the props and writes the file."""
     with store.tx() as tx:
         tx.put(book_kind(stage), "book", book, "land." + stage)
 
