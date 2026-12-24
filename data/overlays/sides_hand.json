@@ -661,6 +661,30 @@
    ],
    "origin": "hand",
    "evidence": "98768: \"the strong hedges of thornbushes that protected the fields to the north and east\"; 98784: \"To the south is a hedge of dense bushes\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
+  },
+  "orc-camp-approach-wood": {
+   "kind": "growth",
+   "sides": [
+    "115248 east",
+    "115248 west",
+    "115250 south",
+    "115250 west",
+    "115252 east",
+    "115252 south"
+   ],
+   "origin": "hand",
+   "evidence": "115249: \"a dark road winding through the forest\"; 115250: \"Surrounded on the west and south by dense forest flatland\"; the way to the orc camp runs through the wood, no field wall and no bare hillside stands beside it. FEAT.753 (the user, 2026-12-24: \"Surrounding terrain must be forest etc\"). Undo: drop this line."
+  },
+  "orc-camp-cleared-strip": {
+   "kind": "thorns",
+   "sides": [
+    "115250 north",
+    "115251 east",
+    "115251 west",
+    "115252 north"
+   ],
+   "origin": "hand",
+   "evidence": "115515, the cleared land before the same stockade: \"There is some twisted and thorny undergrowth left, and the land here resembles more a barren field now than a forest\"; no field wall and no bare hillside stands beside the trail to the gate. FEAT.753 (the user, 2026-12-24: \"the orc camp may be built\"). Undo: drop this line."
   }
  }
 }

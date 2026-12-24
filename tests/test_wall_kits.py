@@ -1,4 +1,5 @@
 import glob
+import json
 import os
 import re
 import sys
@@ -8,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.rooms import transform_rooms
 from bake.room_rules import wall_kits
-from bake.shared import keyed_table, manifest  # noqa: E402
+from bake.shared import hand_layer_files, keyed_table, manifest  # noqa: E402
 
 FLAT_PICTURE = 10.0
 
@@ -86,6 +87,14 @@ class TheKitTable(unittest.TestCase):
 
     def test_an_unknown_kit_has_nothing(self):
         self.assertEqual((wall_kits.base("no_such"), wall_kits.has_piece("no_such", "wall"), wall_kits.leaf_of("no_such")), ("", False, None))
+
+
+class TheHandsKits(unittest.TestCase):
+    def test_every_kit_a_hand_names_for_a_room_is_a_row_of_the_table(self):
+        with open(hand_layer_files.path_of("layout"), encoding="utf-8") as handle:
+            named = {row["wall_kit"] for row in json.load(handle)["rooms"].values() if "wall_kit" in row}
+        self.assertTrue(named)
+        self.assertEqual(named - set(wall_kits.kits()), set())
 
 
 class TheKitsSurface(unittest.TestCase):

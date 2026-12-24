@@ -34,7 +34,7 @@ FIELDS = {
     "saturation": "scale", "environment": "environment", "sky": "sky", "look_sky": "sky", "building": "flag", "road_style": "road_style",
     "streets": "streets", "complex": "flag", "boundaries": "boundaries", "town_edge": "town_edge", "elven_roof": "elven_roof",
     "door_leaves": "door_leaves", "door_looks": "door_looks", "door_sizes": "door_sizes", "one_sided_doors": "one_sided_doors",
-    "doorway_kits": "doorway_kits",
+    "doorway_kits": "doorway_kits", "wall_kit": "name",
     "side_kinds": "side_kinds", "tree_scale": "scale", "vegetation": "scale", "variant": "variant", "canopy": "scale",
     "tree_height": "span", "dead_trees": "scale", "cobwebs": "variant", "eyes": "scale", "gloom": "scale", "filler": "filler",
     "snow": "scale", "land": "land", "suppress": "names", "accents": "names", "props": "props", "add": "props",

@@ -46,6 +46,7 @@ ROOM_FIELD_ANSWERS = {
                                              "complex")},
     **{field: ("open", DOORS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials")},
     "dressed": ("held", "tests/test_dressed_rooms_baked.py"),
+    "wall_kit": ("held", "tests/test_hand_wall_kits_baked.py"),
     "doorway_kits": ("held", "tests/test_doorway_kits_baked.py"),
     "roof_state": ("held", "tests/test_hand_roofs.py"),
     "climb": ("open", SPACES),

@@ -29,7 +29,7 @@ def fitted_leaf(kind, opening, owns):
 OPENINGS = {"opening_of": doorway_openings.of, "drawn_file": doorway_openings.drawn_file, "leaf_models": doorway_openings.leaves}
 FITTING = {"model_fits": way_opening.model_fits, "fitted_leaf": fitted_leaf}
 RINGS = {"ring_gate_model": door_models.ring_gate_model}
-HELPERS = {"table", "kits", "row", "part", "part_token", "kit_token", "read_back", "leaf_from", "simplified", "snapped", "document", "model_name", "listed_window", "outer_kit", "pair_mismatch", "people_kit", "placed_kits", "placed_rail", "standing_face"}
+HELPERS = {"table", "made_of", "kits", "row", "part", "part_token", "kit_token", "read_back", "leaf_from", "simplified", "snapped", "document", "model_name", "listed_window", "outer_kit", "pair_mismatch", "people_kit", "placed_kits", "placed_rail", "standing_face"}
 
 
 def reader(ask):

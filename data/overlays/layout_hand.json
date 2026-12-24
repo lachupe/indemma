@@ -928,7 +928,9 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:10140509": {
-			"local": {"at": [515.0, -166.0, 1.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): Guard Tower right above Under a Guard Tower (115505); its house miniature turned down (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [515.0, -166.0, 1.0]}
+			"local": {"at": [515.0, -166.0, 1.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): Guard Tower right above Under a Guard Tower (115505); its house miniature turned down (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [515.0, -166.0, 1.0]},
+			"materials": {"evidence": "reading (Y.21): roof stone (implied, its own words); FEAT.753: the top of a guard tower; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "how": {"roof": "implied"}, "roof": "hide"},
+			"wall_kit": "orc_watch"
 		},
 		"mume:10140944": {"side_kinds": {"south": {"kind": "railing", "make": "rivendell_rail", "evidence": "111191, the words: \"meeting a railing that runs along a ledge overlooking the Bruinen\": built, on the ledge's open side: Rivendell's balustrade. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}}},
 		"mume:10141": {
@@ -1111,7 +1113,9 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
 		},
 		"mume:10377333": {
-			"suppress": ["altar"]
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): built by orcish (implied) \"altar of worship at the northern end\"; roof timber (implied, its own words); FEAT.753: a windowless hut; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "how": {"culture": "implied", "roof": "implied"}, "roof": "hide"},
+			"suppress": ["altar"],
+			"wall_kit": "orc_hides"
 		},
 		"mume:10377954": {
 			"dressed": true,
@@ -1244,6 +1248,11 @@
 			"position": {"at": [383, -155.25, 0.0], "evidence": "MAPEDIT.58 L15 (the user, 2026-10-17, K15/round 4 item 5): \"16346 into the south half of 16255's cell [383,-155] (16255 the north half); 16256's cave portal in the hollow's east wall beside 16346; the old cell [383,-156] land\": Precipitous Gathering of Moraine 16346 squeezed into the south half of 16255's cell; the cave 16256 is entered by its east side, in the hollow's east wall; its old cell (383,-156) is land (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)", "origin": "hand", "was": [383.0, -156.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.58 L15 (the user, 2026-10-17, K15/round 4 item 5); the size its position's evidence gives (tools/place_by_hand.py, layout-batch)", "origin": "hand"}
 		},
+		"mume:10551803": {
+			"environment": "interior",
+			"suppress": ["palisade", "timber_outlook"],
+			"wall_kit": "orc_watch"
+		},
 		"mume:10554640": {
 			"local": {"at": [392.0, -25.0, -2.0], "evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before (the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\") (tools/place_by_hand.py, rivendell-compact)", "origin": "hand", "space": "space:rivendell-2", "was": [389.0, -21.0, -2.0]}
 		},
@@ -1286,6 +1295,10 @@
 		},
 		"mume:10608069": {
 			"local": {"at": [380.0, -136.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1268 (the user, 2026-11-28: \"this 3 rooms, move them next (up of) the actual room 1d\"): Branching Tunnel 119135 from (369,-134) to (380,-136), south of Stone Staircase 119136 and now right under its way up, Sloped Tunnel 119137 (380,-136). Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [370.0, -134.0, -1.0]}
+		},
+		"mume:10623485": {
+			"materials": {"culture": "numenorean", "evidence": "reading (Y.21): walls timber (building) as Hidden Cache, 1 step away, bare wood: \"The walls are bare wood\"; floor planks (building) as Hidden Cache, 1 step away, ground planks: \"sturdy planks\"; built by numenorean (implied) \"does not belong to an orc\"; roof stone (implied, its own words); FEAT.753: the stone guard house's study; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"culture": "implied", "floor": "building", "roof": "implied"}, "roof": "hide"},
+			"wall_kit": "orc_stone"
 		},
 		"mume:10638113": {
 			"position": {"at": [457.0, -58.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On a Mountainside (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [457.0, -62.0, 0.0]}
@@ -1371,12 +1384,19 @@
 		},
 		"mume:10742512": {
 			"accents": [],
+			"boundaries": {"south": "stone"},
 			"canopy": 0.0,
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
+			"hand": [
+				{"anchor": "floor", "at": [-3.4, -6.3], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Along the wall to the south, a few carcasses, some animal, some humanoid, hang upside down. Below the carcasses there are pots for collecting the dripping blood\". Undo: drop this line", "facing": 0.0, "height": 2.77, "pieces": ["orc_meat_rail"], "prop": "hanged", "tint": "none"},
+				{"anchor": "floor", "at": [3.2, -6.4], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Along the wall to the south, a few carcasses, some animal, some humanoid, hang upside down. Below the carcasses there are pots for collecting the dripping blood\". Undo: drop this line", "facing": 180.0, "height": 2.77, "pieces": ["orc_meat_rail"], "prop": "hanged", "tint": "none"},
+				{"anchor": "floor", "at": [-1.2, -5.4], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Along the wall to the south, a few carcasses, some animal, some humanoid, hang upside down. Below the carcasses there are pots for collecting the dripping blood\". Undo: drop this line", "facing": 40.0, "height": 0.8, "pieces": ["orc_cauldron"], "prop": "cauldron", "tint": "none"}
+			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"side_kinds": {"south": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Along the wall to the south, a few carcasses ... hang upside down\": a lashed rail parts the alley and the pit. Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}}
 		},
 		"mume:10743946": {
 			"position": {"at": [396.0, -57.0, 0.0], "evidence": "Rocky and Foggy Path (7543) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [397.0, -57.0, 0.0]}
@@ -1406,6 +1426,11 @@
 		},
 		"mume:10816725": {
 			"local": {"at": [351.0, -49.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [356.0, -46.0, 0.0]}
+		},
+		"mume:10820456": {
+			"environment": "interior",
+			"suppress": ["fence_run"],
+			"wall_kit": "orc_logs"
 		},
 		"mume:1083392": {
 			"elevation": -6.7,
@@ -1462,7 +1487,8 @@
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"quite hard, packed down from the tread of boot and hoof\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["archway", "palisade"]
 		},
 		"mume:10893253": {
 			"local": {"at": [350.0, -33.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [353.0, -18.0, -3.0]}
@@ -1476,7 +1502,10 @@
 			"position": {"at": [405.0, -60.0, 0.0], "evidence": "Bend in the Trail (7681) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -60.0, 0.0]}
 		},
 		"mume:10904069": {
-			"local": {"at": [512.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [512.0, -173.0, 1.0]}
+			"boundaries": {"north": "stone", "south": "stone"},
+			"local": {"at": [512.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [512.0, -173.0, 1.0]},
+			"side_kinds": {"north": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the walk's edge, \"fence built on the edges\". Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}, "south": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the walk's edge, \"fence built on the edges\". Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}},
+			"suppress": ["fence_run"]
 		},
 		"mume:10906842": {
 			"local": {"at": [384.0, -125.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -125.0, -1.0]}
@@ -1536,12 +1565,14 @@
 		},
 		"mume:10979760": {
 			"accents": [],
+			"boundaries": {"south": "none"},
 			"canopy": 0.0,
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["timber_outlook"]
 		},
 		"mume:10979848": {
 			"local": {"at": [333.0, -162.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Burned Workshop 13405 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-160) to (333,-162), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -160.0, -1.0]},
@@ -1842,6 +1873,9 @@
 		"mume:11368118": {
 			"local": {"at": [354.0, -24.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -12.0, -2.0]}
 		},
+		"mume:113719": {
+			"local": {"at": [513.0, -175.0, 0.0], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the approach stands straight before the gate it leads to (115251 \"a broad, grim gate\"; 115477 \"There is a broad gate to the south\"), so that the way through it crosses the stockade; the five rooms moved as one piece, their places among each other unchanged. Undo: drop these five lines together", "origin": "hand", "space": "space:trail-in-the-camp", "was": [512.0, -154.0, 0.0]}
+		},
 		"mume:11374343": {
 			"position": {"at": [216.0, -54.25, 0.0], "evidence": "arrow census A053 (2026-10-10): 119653 squashed into the south half of 119647's cell [216, -54, 0] (as 7515/7516 share (398,-62)) [arrow:A053, squash; removes 2 arrows (116818 north->119653, 119653 south->116818); undo: take the lines tagged arrow:A053 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [214.0, -54.0, 1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A053 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
@@ -1981,6 +2015,10 @@
 			"position": {"at": [352.0, -170.0, 0.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1277 (the user, 2026-11-28, at Misty Mountains 14645: \"move the rooms 1U and 1uw of this room to the actual S and SE of this room\"): High Mountain Peak 14673 (14645's way up; \"the southern river in the valley below originates from here\") from (351,-167) to the cell south-east of 14645 (352,-170), east of Out on a Ledge 14672 (its way west). Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "was": [351.0, -167.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand"}
 		},
+		"mume:11551010": {
+			"materials": {"evidence": "reading (Y.21): walls timber (stated) timber: \"the wooden walls and lack\"; floor planks (implied) a timber building (walls timber (stated) timber: \"the wooden walls and lack\"); worn (implied) \"a bit dirty, guardhouse\"; roof timber (implied, its own words); FEAT.753: the wooden walls and lack; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"floor": "implied", "roof": "implied", "state": "implied"}, "roof": "hide", "state": "worn"},
+			"wall_kit": "orc_logs"
+		},
 		"mume:11551754": {
 			"position": {"at": [445.0, -60.0, 0.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Misty Mountains (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [446.0, -60.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
@@ -2056,6 +2094,9 @@
 		},
 		"mume:11617171": {
 			"local": {"at": [393.0, -25.0, -1.0], "evidence": "8061 The Council Chamber 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -25.0, -1.0]}
+		},
+		"mume:11617832": {
+			"local": {"at": [512.0, -176.0, 0.0], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the approach stands straight before the gate it leads to (115251 \"a broad, grim gate\"; 115477 \"There is a broad gate to the south\"), so that the way through it crosses the stockade; the five rooms moved as one piece, their places among each other unchanged. Undo: drop these five lines together", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -155.0, 0.0]}
 		},
 		"mume:11622118": {
 			"dressed": true,
@@ -2344,7 +2385,8 @@
 				{"anchor": "floor", "at": [5.1, -5.2], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\". Undo: drop this line", "facing": 190.0, "height": 0.6, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "#3b3532"}
 			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["palisade"]
 		},
 		"mume:11975354": {
 			"position": {"at": [467.0, -60.0, -1.0], "evidence": "MAPEDIT.75 round 2 (the user, 2026-10-20: \"8349 really bad place, at least one west one south would be great. 8429 - not a miniature, just a room with storey room below. Or instance room, if needed. 8290 may pretty well be placed like north of 8298. 8346 should probably be an instance ... a small hovel with rock in the mountain leading to some shallow path etc. Just 8346 and one room to the south of it.\"): A Pit (95121), the storey straight under Rocky Plains (8429), its way up", "origin": "hand", "was": [467.0, -59.0, -1.0]}
@@ -2831,7 +2873,9 @@
 			"local": {"at": [370.0, -134.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [371.0, -134.0, -1.0]}
 		},
 		"mume:12568613": {
-			"local": {"at": [509.0, -166.0, 1.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): In a Broad Guard Tower right above Fenced Duelling Yard (115513); its house miniature turned down (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -166.0, 1.0]}
+			"local": {"at": [509.0, -166.0, 1.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): In a Broad Guard Tower right above Fenced Duelling Yard (115513); its house miniature turned down (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -166.0, 1.0]},
+			"materials": {"evidence": "reading (Y.21): worn (stated) \"heavily scarred and dented\"; roof stone (implied, its own words); FEAT.753: the top of the broad guard tower; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "how": {"roof": "implied", "state": "stated"}, "roof": "hide", "state": "worn"},
+			"wall_kit": "orc_watch"
 		},
 		"mume:12574319": {
 			"elevation": 0.7,
@@ -3024,7 +3068,8 @@
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["palisade", "timber_outlook"]
 		},
 		"mume:128088": {
 			"local": {"at": [428.0, -142.0, 1.0], "evidence": "FIX.212: the Eastern Wall (22037) on its own cell of the city's ring (MMapper's 428,-142), a storey up on the green earth wall, not stacked over the city room under it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [427.0, -142.0, 1.0]}
@@ -3143,6 +3188,11 @@
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
+		"mume:12932787": {
+			"materials": {"evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"sturdy stone guard house\"; floor planks (building) as Hidden Cache, 2 steps away, ground planks: \"sturdy planks\"; FEAT.753: sturdy stone guard house; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "family": "worked", "floor": "planks", "how": {"floor": "building", "roof": "implied"}, "roof": "hide"},
+			"suppress": ["archway"],
+			"wall_kit": "orc_stone"
+		},
 		"mume:12938685": {
 			"position": {"at": [202.0, -95.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [180.0, -124.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -3198,6 +3248,11 @@
 		"mume:13016231": {
 			"position": {"at": [535.25, -83.0, 0.0], "evidence": "arrow census A045 (2026-10-10): 106029 squashed into the east half of 106078's cell [535, -83, 0] (as 7515/7516 share (398,-62)) [arrow:A045, squash; removes 2 arrows (106028 west->106029, 106029 east->106028); undo: take the lines tagged arrow:A045 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [534.0, -86.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A045 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
+		},
+		"mume:13028473": {
+			"environment": "interior",
+			"suppress": ["palisade"],
+			"wall_kit": "orc_watch"
 		},
 		"mume:13029169": {
 			"local": {"at": [363.0, -139.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [364.0, -139.0, -1.0]}
@@ -3338,7 +3393,10 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.540/541 (the user at 13282; the size its position's evidence gives (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "in": "local", "origin": "hand"}
 		},
 		"mume:13174440": {
-			"local": {"at": [509.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -173.0, 1.0]}
+			"local": {"at": [509.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -173.0, 1.0]},
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): walls timber (building) as Ground Floor of a Guard Tower, 1 step away, timber and hides: \"Hides were used to shield\"; floor planks (building) as Wooden Platform, 2 steps away, ground planks: \"wooden platform offers a good\"; built by orcish (implied) \"cruelly spiked wooden palisade\"; roof stone (implied, its own words); FEAT.753: the top of a guard tower; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"culture": "implied", "floor": "building", "roof": "implied"}, "roof": "hide"},
+			"suppress": ["palisade"],
+			"wall_kit": "orc_watch"
 		},
 		"mume:13178805": {
 			"local": {"at": [455.0, -63.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Dark Cave (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [455.0, -67.0, 0.0]}
@@ -3474,6 +3532,11 @@
 		"mume:13392970": {
 			"position": {"at": [198.0, -77.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [175.0, -104.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:13396045": {
+			"materials": {"evidence": "reading (Y.21): walls timber (building) as Armoury, 1 step away, timber: \"This wooden shed has been\"; floor planks (building) as Armoury, 1 step away, ground planks: \"squeaky wooden planks\"; roof timber (building, the rooms of its building); FEAT.753: the armoury's forge; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"floor": "building", "roof": "implied"}, "roof": "hide"},
+			"suppress": ["archway"],
+			"wall_kit": "orc_logs"
 		},
 		"mume:13399257": {
 			"position": {"at": [197.0, -76.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [174.0, -103.0, 0.0]},
@@ -4045,6 +4108,10 @@
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "33271d",
+			"hand": [
+				{"anchor": "floor", "at": [-4.6, 2.2], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"A few discarded bones lying against the wall indicate that this must be where food is served\". Undo: drop this line", "facing": 15.0, "height": 1.1, "pieces": ["orc_cauldron"], "prop": "cauldron", "tint": "none"},
+				{"anchor": "floor", "at": [-6.4, -2.6], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"A few discarded bones lying against the wall indicate that this must be where food is served\". Undo: drop this line", "facing": 130.0, "height": 0.5, "pieces": ["single_bones_heap"], "prop": "bones", "tint": "none"}
+			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"very muddy here with deep, thick boot prints\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt"
 		},
@@ -4294,6 +4361,10 @@
 		},
 		"mume:14551021": {
 			"elevation": -1.0
+		},
+		"mume:1455405": {
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): floor rushes (stated) ground straw: \"a mix of muck and hay\"; built by orcish (implied) \"Uruk-rogtar of the Morgundul\"; neglected (stated) \"serious need of a\"; roof timber (implied, its own words); FEAT.753: the stables' second room; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "rushes", "how": {"culture": "implied", "floor": "stated", "roof": "implied", "state": "stated"}, "roof": "hide", "state": "neglected"},
+			"wall_kit": "orc_logs"
 		},
 		"mume:1456144": {
 			"local": {"at": [157.0, -65.0, 0.0], "space": "space:white-square", "was": [157.0, -63.0, 0.0]}
@@ -4893,6 +4964,11 @@
 			"dead_trees": 0.0,
 			"gloom": 0.5,
 			"ground_color": "2a2521",
+			"hand": [
+				{"anchor": "floor", "at": [-6.1, 4.6], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"a broad, grim gate, consisting of two spiked metal wings\"; a camp of this kind marks its gate. Undo: drop this line", "facing": 8.0, "height": 5.2, "pieces": ["orc_skull_pole"], "prop": "bones", "tint": "none"},
+				{"anchor": "floor", "at": [6.3, 5.4], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"a broad, grim gate, consisting of two spiked metal wings\"; a camp of this kind marks its gate. Undo: drop this line", "facing": -12.0, "height": 4.6, "pieces": ["orc_skull_pole"], "prop": "bones", "tint": "none"}
+			],
+			"local": {"at": [512.0, -174.0, 0.0], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the approach stands straight before the gate it leads to (115251 \"a broad, grim gate\"; 115477 \"There is a broad gate to the south\"), so that the way through it crosses the stockade; the five rooms moved as one piece, their places among each other unchanged. Undo: drop these five lines together", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -153.0, 0.0]},
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: the trodden ground before the gate; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt"
 		},
@@ -5056,7 +5132,8 @@
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["palisade"]
 		},
 		"mume:15492865": {
 			"accents": ["stump"],
@@ -5065,7 +5142,8 @@
 			"gloom": 0.5,
 			"ground_color": "463a2c",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"all the trees have been cut down here\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["palisade"]
 		},
 		"mume:15496063": {
 			"elevation": 2.0
@@ -5336,6 +5414,10 @@
 		"mume:15852753": {
 			"position": {"at": [543.0, -74.0, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; Stony Hills, east of the Steep Hillside, the hills' row a cell north of the ravine's head; storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [544.0, -69.0, 0.0]}
 		},
+		"mume:1585473": {
+			"materials": {"evidence": "reading (Y.21): walls timber (stated) timber: \"large wooden building\"; floor planks (implied) a timber building (walls timber (stated) timber: \"large wooden building\"); roof timber (implied, its own words); FEAT.753: large wooden building; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"floor": "implied", "roof": "implied"}, "roof": "hide"},
+			"wall_kit": "orc_logs"
+		},
 		"mume:15856178": {
 			"position": {"at": [404.0, -46.0, 0.0], "evidence": "Broken Forest (7984) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [405.0, -46.0, 0.0]}
 		},
@@ -5362,6 +5444,7 @@
 		},
 		"mume:15899885": {
 			"accents": [],
+			"boundaries": {"west": "stone"},
 			"canopy": 0.0,
 			"dead_trees": 0.0,
 			"gloom": 0.35,
@@ -5376,7 +5459,9 @@
 				{"anchor": "floor", "at": [2.7, -0.7], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"with just a few roots winding across like snakes\". Undo: drop this line", "facing": 160.0, "height": 0.22, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "none"}
 			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"side_kinds": {"west": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): no way lies here; a lashed rail parts the two trails. Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}},
+			"suppress": ["palisade"]
 		},
 		"mume:15906380": {
 			"local": {"at": [356.0, -37.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage stands with 109714 over 109713, its way down, and 109718 straight north of 109746, its way south, one piece with the warrens. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [356.0, -37.0, -4.0]}
@@ -5486,12 +5571,14 @@
 		},
 		"mume:16052553": {
 			"accents": [],
+			"boundaries": {"west": "stone"},
 			"canopy": 0.0,
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"side_kinds": {"west": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): no way lies here; a lashed rail parts the trail and the path to the tower. Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}}
 		},
 		"mume:1605287": {
 			"local": {"at": [350.0, -188.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Entrance to a Small Cavern (MMapper 60193): west of the Pathway: \"to the west the entrance of a small natural cavern\" (as today)", "origin": "hand", "space": "space:dunland"}
@@ -5519,6 +5606,10 @@
 		"mume:16091918": {
 			"local": {"at": [445.5, -34.0, 0.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): the tunnel west of 8625, against it; its way up leads to 8627. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
+		},
+		"mume:16095241": {
+			"materials": {"evidence": "reading (Y.21): walls hewn_rock (building) as Abandoned Stone Cellar, 1 step away, \"against the stone wall\"; neglected (stated) \"barely\"; roof timber (building, the rooms of its building); FEAT.753: the guardhouse's entrance; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "family": "worked", "how": {"roof": "implied", "state": "stated"}, "roof": "hide", "state": "neglected"},
+			"wall_kit": "orc_logs"
 		},
 		"mume:1610297": {
 			"position": {"at": [428.0, -52.0, 0.0], "evidence": "TRIAL 2026-10-08 (MAPEDIT.19; the user: \"Move the climb one north\"): 7648 Climbing one row north of MMapper's cell, so that a free row lies between the climb and the river and the land carries the slope", "origin": "hand"}
@@ -5989,7 +6080,8 @@
 				{"anchor": "floor", "at": [6.6, -6.4], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Rough weeds grow at the base of the wall\". Undo: drop this line", "facing": 90.0, "height": 0.7, "pieces": ["m1121_dock_weeds", "m1121_bracken"], "prop": "bracken", "tint": "none"}
 			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"smooth earth packed down\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["archway", "palisade"]
 		},
 		"mume:16731636": {
 			"local": {"at": [333.0, -158.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Entrance of the Friendship Hall 13410 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-156) to (333,-158), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -156.0, -1.0]},
@@ -6012,7 +6104,9 @@
 			"local": {"at": [366.0, -127.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -127.0, -2.0]}
 		},
 		"mume:16767404": {
-			"local": {"at": [511.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -173.0, 1.0]}
+			"boundaries": {"north": "stone", "south": "stone"},
+			"local": {"at": [511.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -173.0, 1.0]},
+			"side_kinds": {"north": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the walk's edge, \"fence built on the edges\". Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}, "south": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the walk's edge, \"fence built on the edges\". Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}}
 		},
 		"mume:16769044": {
 			"local": {"at": [350.0, -31.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [353.0, -16.0, -3.0]}
@@ -6113,6 +6207,11 @@
 		},
 		"mume:1810333": {
 			"local": {"at": [236.0, -81.0, 0.0], "evidence": "MAPEDIT.725 (the user, 2026-11-14, at Crypts of a Citadel 4599: \"move this room E N, together with rooms E and E N of it\"): Deep inside the Crypts 4601, east and north of 4599, moved with it one cell east and one north (235,-82 to 236,-81). Undo: drop this line (the user, 2026-11-14 (mapedit request 725 at the Cellar of a Citadel; batch mreq-1114)) (tools/place_by_hand.py, hand-20261114-mreq-citadel-crypts)", "origin": "hand", "space": "space:cellar-of-a-citadel", "was": [235.0, -82.0, 0.0]}
+		},
+		"mume:1823052": {
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): walls timber (stated) timber: \"This wooden shed has been\"; floor planks (stated) ground planks: \"squeaky wooden planks\"; built by orcish (implied) \"cruel weapons and armour pieces\"; roof timber (desc, its own words); FEAT.753: This wooden shed has been; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"culture": "implied", "floor": "stated", "roof": "implied"}, "roof": "hide"},
+			"suppress": ["archway"],
+			"wall_kit": "orc_logs"
 		},
 		"mume:1828878": {
 			"elevation": 4.6,
@@ -6933,6 +7032,10 @@
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
+			"hand": [
+				{"anchor": "floor", "at": [-5.4, 4.1], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Bones lay forgotten around the area, maybe left around as feed for the wargs of the camp\". Undo: drop this line", "facing": 10.0, "height": 0.6, "pieces": ["single_bones_heap"], "prop": "bones", "tint": "none"},
+				{"anchor": "floor", "at": [5.2, -4.8], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"Bones lay forgotten around the area, maybe left around as feed for the wargs of the camp\". Undo: drop this line", "facing": 160.0, "height": 0.5, "pieces": ["single_bones_heap"], "prop": "bones", "tint": "none"}
+			],
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt"
 		},
@@ -6986,12 +7089,15 @@
 		},
 		"mume:315190": {
 			"accents": [],
+			"boundaries": {"east": "stone"},
 			"canopy": 0.0,
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"side_kinds": {"east": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): no way lies here; a lashed rail parts the trail and the path to the tower. Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}},
+			"suppress": ["palisade"]
 		},
 		"mume:3153083": {
 			"local": {"at": [211.0, -196.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [211.0, -197.0, 0.0]}
@@ -7450,7 +7556,8 @@
 			"gloom": 0.5,
 			"ground_color": "2a2521",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the forest has been cut and burned back all around the tower and many charred stumps dot the ground\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["palisade"]
 		},
 		"mume:3717915": {
 			"position": {"at": [579.0, -87.0, 1.0], "evidence": "MAPEDIT.1084 (as above): Tree-top Nest 111781 a storey over Stygian Depths 111779, its way down, which moved with the block. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [579.0, -90.0, 0.0]}
@@ -7468,6 +7575,14 @@
 			"elevation": 5.2,
 			"position": {"at": [449.0, -53.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): Bend in the Trail a storey up, its way down to 8258 below it (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [449.0, -52.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
+		},
+		"mume:3730992": {
+			"hand": [
+				{"anchor": "floor", "at": [-4.2, -3.8], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"it is in fact not made of earth, but of a mixture of ash, bones, gravel, and plain junk\". Undo: drop this line", "facing": 25.0, "height": 1.3, "pieces": ["orc_junk_heap"], "prop": "rubble", "tint": "none"},
+				{"anchor": "floor", "at": [4.6, 3.1], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"it is in fact not made of earth, but of a mixture of ash, bones, gravel, and plain junk\". Undo: drop this line", "facing": 200.0, "height": 1.0, "pieces": ["orc_junk_heap"], "prop": "rubble", "tint": "none"},
+				{"anchor": "floor", "at": [4.4, -4.6], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): \"it is in fact not made of earth, but of a mixture of ash, bones, gravel, and plain junk\". Undo: drop this line", "facing": 70.0, "height": 0.6, "pieces": ["single_bones_heap"], "prop": "bones", "tint": "none"}
+			],
+			"local": {"at": [511.0, -175.0, 0.0], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the approach stands straight before the gate it leads to (115251 \"a broad, grim gate\"; 115477 \"There is a broad gate to the south\"), so that the way through it crosses the stockade; the five rooms moved as one piece, their places among each other unchanged. Undo: drop these five lines together", "origin": "hand", "space": "space:trail-in-the-camp", "was": [510.0, -154.0, 0.0]}
 		},
 		"mume:3739665": {
 			"local": {"at": [403.0, -29.0, 0.0], "evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395 (the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\") (tools/place_by_hand.py, rivendell-compact)", "origin": "hand", "space": "space:rivendell-2", "was": [406.0, -29.0, 0.0]}
@@ -7607,6 +7722,11 @@
 		},
 		"mume:3884836": {
 			"local": {"at": [384.0, -118.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -121.0, -1.0]}
+		},
+		"mume:3899858": {
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): built by orcish (implied) \"the orkish guards\"; worn (implied) \"drink their brains into oblivion\"; FEAT.753: 115504 \"A large, wooden barracks stands to the west\"; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "how": {"culture": "implied", "roof": "implied", "state": "implied"}, "roof": "hide", "state": "worn"},
+			"suppress": ["archway"],
+			"wall_kit": "orc_logs"
 		},
 		"mume:3900487": {
 			"local": {"at": [538.5, -88.0, 0.0], "evidence": "MAPEDIT.63 item 3 (the user, 2026-10-18: \"110086 and 110087 should be an instance, though if possible turned a bit to the west, while the exit leads to 107960, as oneway\"): Avenue of Black, Wild Willows (110087) half a cell west of 110086 in the instance's own frame: the avenue turned a bit to the west, its sides still meeting (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "space": "space:avenue-of-black-wild-willows", "was": [539.0, -88.0, 0.0]}
@@ -7748,6 +7868,9 @@
 		"mume:4130455": {
 			"position": {"at": [406.5, -58, 0.0], "evidence": "Base of a Cliff (7626) in the row east of Base of a Cliff (7624), two thirds of a cell, in the two free cells (406,-58) and (407,-58) (the user, 2026-10-08: \"Then rooms 7625, 7626 and 7627 should fit and not land in the stream\", and on 7627 landing in the stream: \"squash the 3 rooms a bit, 7625 and 7626 may be put a bit tighter to each other\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [409.0, -55.0, 0.0]},
 			"size": {"cells": [0.666, 1.0], "evidence": "Base of a Cliff (7626) in the row east of Base of a Cliff (7624), two thirds of a cell, in the two free cells (406,-58) and (407,-58) (the user, 2026-10-08; the size its position's evidence gives (tools/place_by_hand.py, bruinen-shift)", "origin": "hand"}
+		},
+		"mume:4135139": {
+			"local": {"at": [512.0, -175.0, 0.0], "evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the approach stands straight before the gate it leads to (115251 \"a broad, grim gate\"; 115477 \"There is a broad gate to the south\"), so that the way through it crosses the stockade; the five rooms moved as one piece, their places among each other unchanged. Undo: drop these five lines together", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -154.0, 0.0]}
 		},
 		"mume:4135931": {"side_kinds": {"west": {"kind": "railing", "make": "rivendell_rail", "evidence": "97485, the words name a \"delicately ornated iron railing\": Rivendell's balustrade stands in for now, nearer the words than loose stones; missing: an iron railing. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}, "east": {"kind": "railing", "make": "rivendell_rail", "evidence": "97485, the words name a \"delicately ornated iron railing\": Rivendell's balustrade stands in for now, nearer the words than loose stones; missing: an iron railing. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}, "south": {"kind": "railing", "make": "rivendell_rail", "evidence": "97485, the words name a \"delicately ornated iron railing\": Rivendell's balustrade stands in for now, nearer the words than loose stones; missing: an iron railing. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}}},
 		"mume:4139476": {
@@ -8111,7 +8234,9 @@
 			"position": {"at": [402.0, -60.0, 0.0], "evidence": "Tributary of the Bruinen (7688) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [403.0, -60.0, 0.0]}
 		},
 		"mume:463783": {
-			"local": {"at": [510.0, -173.0, 0.0], "evidence": "MAPEDIT.73 F (\"Why are 115527 and 115528 miniature squeezed in one room? One south of 115481 and west of them is free\"): Pungent Stable a whole cell south of At a Scarred Palisade (115481), west of the kennels (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [510.0, -173.0, 0.0]}
+			"local": {"at": [510.0, -173.0, 0.0], "evidence": "MAPEDIT.73 F (\"Why are 115527 and 115528 miniature squeezed in one room? One south of 115481 and west of them is free\"): Pungent Stable a whole cell south of At a Scarred Palisade (115481), west of the kennels (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [510.0, -173.0, 0.0]},
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): walls timber (building) as Warg Kennels, 1 step away, planks and hardened earth: \"reinforced with wooden planks\"; floor earth (stated) ground mud: \"wet goo covers the floor\"; built by orcish (implied) \"wolves and wargs\"; defiled (stated) \"a mess of blood and wet\"; roof timber (implied, its own words); FEAT.753: the kennels' second room; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "earth", "how": {"culture": "implied", "floor": "stated", "roof": "implied", "state": "stated"}, "roof": "hide", "state": "defiled"},
+			"wall_kit": "orc_logs"
 		},
 		"mume:4641297": {
 			"position": {"at": [375.0, -143.0, 0.0], "evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): Rising Mountains west of 119159 (its east exit). The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit138-141-caradhras)", "origin": "hand", "was": [381.0, -138.0, 0.0]}
@@ -8203,6 +8328,10 @@
 		"mume:4786276": {
 			"position": {"at": [471.0, -138.25, 0.0], "evidence": "arrow census A057 (2026-10-10): 98914 squashed into the north half of 98918's cell [471, -138, 0] (as 7515/7516 share (398,-62)) [arrow:A057, squash; removes 2 arrows (98912 south->98914, 98914 north->98912); undo: take the lines tagged arrow:A057 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [471.0, -138.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A057 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
+		},
+		"mume:4787375": {
+			"materials": {"evidence": "reading (Y.21): walls timber (building) as Entrance to a Guardhouse, 1 step away, timber: \"the wooden walls and lack\"; floor planks (implied) a timber building (walls timber (building) as Entrance to a Guardhouse, 1 step away, timber: \"the wooden walls and lack\"); neglected (stated) \"the filth and garbage laying\"; roof timber (desc, its own words); FEAT.753: the guardhouse's middle room; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"floor": "implied", "roof": "implied", "state": "stated"}, "roof": "hide", "state": "neglected"},
+			"wall_kit": "orc_logs"
 		},
 		"mume:4790553": {
 			"local": {"at": [396, -5.25, 0.0], "evidence": "FIX.52 S: An Overgrown Archway keeps the south half of its cell; Enclosed in the Vinework north of it takes the north half (the cell north is In the Pavilion Gardens) (the user, 2026-10-03) (tools/place_by_hand.py, rivendell)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [396.0, -5.0, 0.0]},
@@ -8362,8 +8491,15 @@
 		"mume:5029165": {
 			"position": {"at": [298.0, -82.0, 0.0], "evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): Stony Plateau 5411, west of Rocky Slope 5412; the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec hand-20261114-hollow-ridge) (the user, 2026-11-13 (mapedit batch 6 of 2026-11-14, caves and the stoor village)) (tools/place_by_hand.py, hand-20261114-hollow-ridge)", "origin": "hand", "was": [300.0, -85.0, 0.0]}
 		},
+		"mume:5046285": {
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): walls timber (stated) timber: \"The wooden walls are\"; floor planks (implied) a timber building (walls timber (stated) timber: \"The wooden walls are\"); built by orcish (implied) \"This crude structure is\"; neglected (implied) \"not well-built\"; roof timber (implied, its own words); FEAT.753: This crude shelter; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied", "state": "implied"}, "roof": "hide", "state": "neglected"},
+			"wall_kit": "orc_hides"
+		},
 		"mume:505520": {
-			"local": {"at": [509.0, -173.0, 0.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): the guard tower's ground floor at its MMapper cell, south of Path to the Guard Tower (115516) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -173.0, 0.0]}
+			"local": {"at": [509.0, -173.0, 0.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): the guard tower's ground floor at its MMapper cell, south of Path to the Guard Tower (115516) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -173.0, 0.0]},
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): walls timber (stated) timber and hides: \"Hides were used to shield\"; floor planks (building) as Wooden Platform, 3 steps away, ground planks: \"wooden platform offers a good\"; built by orcish (implied) \"cruel weapons are\"; roof stone (implied, its own words); FEAT.753: Hides were used to shield; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"culture": "implied", "floor": "building", "roof": "implied"}, "roof": "hide"},
+			"suppress": ["palisade"],
+			"wall_kit": "orc_hides"
 		},
 		"mume:5065170": {
 			"local": {"at": [584.0, -58.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Rough-hewn Tunnel 112333 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -58.0, -1.0]}
@@ -8448,6 +8584,10 @@
 		"mume:5155209": {
 			"position": {"at": [203.0, -95.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [181.0, -124.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:5159842": {
+			"materials": {"evidence": "reading (Y.21): walls timber (building) as Butchery, 1 step away, timber: \"large wooden building\"; floor planks (implied) a timber building (walls timber (building) as Butchery, 1 step away, timber: \"large wooden building\"); neglected (implied) \"leftover food, pieces of bones\"; roof timber (building, the rooms of its building); FEAT.753: the butchery's second room; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"floor": "implied", "roof": "implied", "state": "implied"}, "roof": "hide", "state": "neglected"},
+			"wall_kit": "orc_logs"
 		},
 		"mume:516666": {
 			"position": {"at": [582.0, -86.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111770 two cells north (582,-86). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [582.0, -88.0, 0.0]}
@@ -9146,6 +9286,10 @@
 			"local": {"at": [298.0, -199.75, -2.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Depot, north half of its cell, north of 13294 (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [298.0, -197.0, -2.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.540/541 (the user at 13282; the size its position's evidence gives (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "in": "local", "origin": "hand"}
 		},
+		"mume:6125571": {
+			"materials": {"evidence": "reading (Y.21): walls timber (building) as Shabby Building, 1 step away, timber: \"The wooden walls are\"; floor earth (stated) ground dirt: \"The dirt floor is\"; neglected (implied) \"stairs there may have been\"; roof timber (desc, its own words); FEAT.753: the shabby building's second room; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "earth", "how": {"floor": "stated", "roof": "implied", "state": "implied"}, "roof": "hide", "state": "neglected"},
+			"wall_kit": "orc_hides"
+		},
 		"mume:6129391": {
 			"elevation": 0.0,
 			"local": {"at": [240.8125, -119.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further west, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -119.0, 0.0]},
@@ -9355,12 +9499,15 @@
 		},
 		"mume:6452676": {
 			"accents": [],
+			"boundaries": {"north": "stone"},
 			"canopy": 0.0,
 			"dead_trees": 0.0,
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"side_kinds": {"north": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): a lashed rail parts the alley and the pit. Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}},
+			"suppress": ["fence_run"]
 		},
 		"mume:6460537": {
 			"local": {"at": [508.0, -64.0, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 115029 in the farmstead instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-farmstead", "was": [508.0, -64.0, 0.0]}
@@ -9469,6 +9616,12 @@
 			"elevation": 2.3,
 			"local": {"at": [93.0, -192.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (93, -192.5) at -9.2 to (93, -192.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:22177]", "origin": "reading", "space": "space:moria", "was": [93.0, -192.5, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:6619344": {
+			"boundaries": {"east": "stone", "north": "stone"},
+			"environment": "interior",
+			"materials": {"evidence": "reading (Y.21): floor earth (implied) ground dirt: \"patch of ground in the\"; FEAT.753: A small canopy shields a pile of wood and branches from the weather; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "earth", "how": {"floor": "implied", "roof": "implied"}, "roof": "hide"},
+			"wall_kit": "orc_hides"
 		},
 		"mume:6621143": {
 			"position": {"at": [249.0, -67.25, 0.0], "evidence": "MAPEDIT.755 (the user, 2026-11-14, at Hilltop 4735: \"this and eastern rooms may be squeezed into the southern rooms, to make place for the northern rooms\"): Hilltop 4735 squeezed into the south half of its cell, over Gentle Slope 4711 (its way south) and beside Hilltop 5380 east. Undo: drop this line (the user, 2026-11-14 and 2026-11-17 (MAPEDIT.755, 925, 926, 928, 929; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand", "was": [249.0, -67.0, 0.0]},
@@ -10034,7 +10187,8 @@
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["palisade"]
 		},
 		"mume:7466362": {
 			"position": {"at": [199.0, -84.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [199.0, -82.0, 0.0]},
@@ -10270,12 +10424,15 @@
 		},
 		"mume:7756947": {
 			"accents": ["stump"],
+			"boundaries": {"east": "stone"},
 			"canopy": 0.0,
 			"dead_trees": 0.0,
 			"gloom": 0.5,
 			"ground_color": "463a2c",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"side_kinds": {"east": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): no way lies here; a lashed rail parts the two trails. Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}},
+			"suppress": ["archway", "palisade"]
 		},
 		"mume:7762862": {
 			"local": {"at": [62.0, -89.0, 0.0], "evidence": "MAPEDIT.255 (the user, 2026-11-15, acceptance: \"110540 and 110541 got to swap places. They are in incorrect positions\"): in the kitchen miniature the Whitewashed Kitchen 110540 takes the west cell (62,-89), the Large Garden 110541 the east cell (63,-89, its storey 1 kept), so the kitchen's way east meets the garden and its way west meets Path by a Back Door 110539. Undo: drop this line (the user, 2026-11-15 (acceptance of 02:08 and mapedit requests; batch mapedit/trivial-1115)) (tools/place_by_hand.py, hand-20261115-trivial)", "origin": "hand", "space": "space:whitewashed-kitchen", "was": [63.0, -89.0, 0.0]},
@@ -10333,6 +10490,10 @@
 		},
 		"mume:7830074": {
 			"local": {"at": [423.0, -139.0, 1.0], "evidence": "FIX.212: A Small Treehouse (22030) straight over 21987, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [423.0, -136.0, 1.0]}
+		},
+		"mume:7835664": {
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): floor earth (stated) ground earth: \"The earthen floor has been\"; built by orcish (implied) \"otherwise filthy camp\"; roof timber (implied, its own words); FEAT.753: robust, made from good quality, thick lumber; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "earth", "how": {"culture": "implied", "floor": "stated", "roof": "implied"}, "roof": "hide"},
+			"wall_kit": "orc_logs"
 		},
 		"mume:7842652": {
 			"position": {"at": [75.0, -64.0, 1.0], "evidence": "arrow census A022 (2026-10-10): the part shifted by [1, -5, 1] into free cells [arrow:A022, move; removes 3 arrows (1055 up->17221, 17221 down->1055, 17804 down->1054); undo: take the lines tagged arrow:A022 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [74.0, -59.0, 0.0]}
@@ -10475,7 +10636,9 @@
 			"local": {"at": [455.0, -57.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): A Shallow Cave (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "space": "space:filthy-cave-2", "was": [455.0, -58.0, 0.0]}
 		},
 		"mume:8000701": {
-			"local": {"at": [510.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [510.0, -173.0, 1.0]}
+			"boundaries": {"north": "stone", "south": "stone"},
+			"local": {"at": [510.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [510.0, -173.0, 1.0]},
+			"side_kinds": {"north": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the walk's edge, \"fence built on the edges\". Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}, "south": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the walk's edge, \"fence built on the edges\". Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}}
 		},
 		"mume:8000789": {
 			"elevation": 2.001,
@@ -10879,7 +11042,9 @@
 			"note": "from ways reading S07 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:8569214": {
-			"local": {"at": [514.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [514.0, -173.0, 1.0]}
+			"local": {"at": [514.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [514.0, -173.0, 1.0]},
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): walls timber (building) as Wooden Platform, 1 step away, rough planks: \"rough wooden planks that creak\"; floor planks (stated) ground planks: \"squeaky floor plank\"; built by orcish (implied) \"A crude rack for bows\"; roof timber (desc, its own words); FEAT.753: the top of a guard tower; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"culture": "implied", "floor": "stated", "roof": "implied"}, "roof": "hide"},
+			"wall_kit": "orc_watch"
 		},
 		"mume:8579348": {
 			"accents": [],
@@ -10888,7 +11053,8 @@
 			"gloom": 0.35,
 			"ground_color": "33271d",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the trail has seen a lot of traffic here, leaving the ground muddy and slippery\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["archway"]
 		},
 		"mume:8582754": {
 			"elevation": 0.0,
@@ -11156,6 +11322,10 @@
 			"local": {"at": [340.75, -185.0, 0.0], "evidence": "MAPEDIT.551 (\"i assume we need to squeeze this and eastern room together\"; the user, 2026-11-09, at the Private Corral 13235): the corral and the Storage Hut 13234 east of it share one cell, the corral its west half, east of the Animal Pen 13236 it is east of, so the hut's way south meets the Chieftain's Quarters 13233 moved one west (MAPEDIT.549). Undo: drop this line (spec hand-20261110-dunland-b3) (the user, 2026-11-09 (mapedit requests 549, 550, 551; batch B3 of 2026-11-10)) (tools/place_by_hand.py, hand-20261110-dunland-b3)", "origin": "hand", "space": "space:dunlending-hut", "was": [341.0, -185.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.551 (\"i assume we need to squeeze this and eastern room together\"; the user, 2026-11-09, at the Private Corral 13235); the size its position's evidence gives (tools/place_by_hand.py, hand-20261110-dunland-b3)", "in": "local", "origin": "hand"}
 		},
+		"mume:8937065": {
+			"materials": {"evidence": "reading (Y.21): walls timber (building) as Hidden Cache, 2 steps away, bare wood: \"The walls are bare wood\"; floor carpet (desc) \"rugs\"; roof stone (implied, its own words); FEAT.753: the stone guard house's upper room; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "carpet", "how": {"floor": "desc", "roof": "implied"}, "roof": "hide"},
+			"wall_kit": "orc_stone"
+		},
 		"mume:8937068": {
 			"note": "Among the Ruins (5705), by hand (the user, 2026-10-07 (docs/tasks/mapedit-block-2026-10-07, item 1)): its way down to Forest under the Ridge (5706) at the south end of its east side, where that room's way up was moved to (\"The UP exit should be moved to the S W corner of the room\"). Its way north is the temple's old front door (the user, 2026-12-10); formerly the hut of The Entrance Hall of the Temple (5704), the small room moved into this one (the user, 2026-10-08: \"The hut should be for the room s e n, a small room, which we moved\"), stands in its north-east quarter (exit:north); the castle stands north of it, on the cell the hall left.",
 			"place": {"exit:down": {"at": [6.2, -5.0]}}
@@ -11166,6 +11336,7 @@
 		},
 		"mume:8941476": {
 			"accents": [],
+			"boundaries": {"north": "none"},
 			"canopy": 0.0,
 			"dead_trees": 0.0,
 			"gloom": 0.35,
@@ -11228,7 +11399,9 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.78; the size its position's evidence gives (tools/place_by_hand.py, grey-havens-city)", "in": "local", "origin": "hand"}
 		},
 		"mume:9038079": {
-			"local": {"at": [515.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [515.0, -173.0, 1.0]}
+			"local": {"at": [515.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [515.0, -173.0, 1.0]},
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): walls timber (stated) timber: \"This wooden guard tower rises\"; floor planks (building) as Inside a Wooden Guard Tower, 1 step away, ground planks: \"squeaky floor plank\"; built by orcish (implied) \"thatched roof of leather\"; neglected (stated) \"less than waterproof\"; roof timber (desc, its own words); FEAT.753: This wooden guard tower rises; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "planks", "how": {"culture": "implied", "floor": "building", "roof": "implied", "state": "stated"}, "roof": "hide", "state": "neglected"},
+			"wall_kit": "orc_watch"
 		},
 		"mume:9039728": {
 			"local": {"at": [521.0, -89.0, 1.0], "evidence": "MAPEDIT.1053 (the user, 2026-11-18, at Inside a Dark Trunk 106928: \"at least this room may be placed S E i think. north / south connection os solid here\"): Inside a Dark Trunk 106928 a cell south and east, straight south of Inside a Dark Trunk 106925, its way north (its way east to 106924 stays a cell off). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "space": "space:inside-a-dark-trunk", "was": [520.0, -88.0, 1.0]}
@@ -11270,6 +11443,10 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"The granite walls stand like curtains between sets of large carved columns\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mume:907534": {
+			"materials": {"evidence": "reading (Y.21): worn (implied) \"bare, filthy floor\"; FEAT.753: the barracks' second room; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "how": {"roof": "implied", "state": "implied"}, "roof": "hide", "state": "worn"},
+			"wall_kit": "orc_logs"
 		},
 		"mume:9079284": {
 			"position": {"at": [250.0, -65.75, 0.0], "evidence": "MAPEDIT.314 (the user, 2026-11-01, \"User layout for 314/316\"): On a Ridge 17763 stays in its cell (250,-66), the north half, 17764 in the south half. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [253.0, -63.0, 0.0]},
@@ -11513,7 +11690,9 @@
 			"local": {"at": [393.0, -27.0, -1.0], "evidence": "8052 Grand Hallway 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -27.0, -1.0]}
 		},
 		"mume:9385902": {
-			"local": {"at": [513.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [513.0, -173.0, 1.0]}
+			"boundaries": {"north": "stone", "south": "stone"},
+			"local": {"at": [513.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [513.0, -173.0, 1.0]},
+			"side_kinds": {"north": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the walk's edge, \"fence built on the edges\". Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}, "south": {"evidence": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"): the walk's edge, \"fence built on the edges\". Undo: drop this side here and in boundaries", "kind": "railing", "make": "orc_rail"}}
 		},
 		"mume:938608": {
 			"local": {"at": [44.0, -84.25, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): An Old Statue's (108329) way south, out of the Elven Village, ran across the north wall of the Home of the Old Elven Mage (1621), which has no exit (over_ways 1621:north over 108329:south). The Home drawn half a cell deep in the south half of its cell (y -84.5..-84): its only way, east into the Small Cobblestone Street (1615), kept; the statue's way south now leaves over the free half cell, the Home's north wall half a cell from it. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -84.0, 0.0]},
@@ -11642,7 +11821,9 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1065 (the user, 2026-11-18, at In a Narrow Ravine 107791; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand"}
 		},
 		"mume:9549724": {
-			"local": {"at": [511.0, -173.0, 0.0], "evidence": "MAPEDIT.73 F (\"Why are 115527 and 115528 miniature squeezed in one room? One south of 115481 and west of them is free\"): Warg Kennels a whole cell south of Rough Trail in the Camp (115480), its MMapper cell (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -173.0, 0.0]}
+			"local": {"at": [511.0, -173.0, 0.0], "evidence": "MAPEDIT.73 F (\"Why are 115527 and 115528 miniature squeezed in one room? One south of 115481 and west of them is free\"): Warg Kennels a whole cell south of Rough Trail in the Camp (115480), its MMapper cell (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -173.0, 0.0]},
+			"materials": {"culture": "orcish", "evidence": "reading (Y.21): walls timber (stated) planks and hardened earth: \"reinforced with wooden planks\"; floor earth (stated) ground earth: \"hardened earth\"; built by orcish (implied) \"rusted shackles\"; defiled (stated) \"The stench of rotten flesh\"; roof timber (desc, its own words); FEAT.753: reinforced with wooden planks; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "floor": "earth", "how": {"culture": "implied", "floor": "stated", "roof": "implied", "state": "stated"}, "roof": "hide", "state": "defiled"},
+			"wall_kit": "orc_logs"
 		},
 		"mume:9553324": {
 			"climb": {"evidence": "MAPEDIT.697 (the user, 2026-11-13, at A Stone Staircase 5424: \"why is there open walls to the west and south? Add all this rooms to the instance up. THis and all rooms down\"); MAPEDIT.698 (the user, 2026-11-13, at A Stone Staircase 5425: \"also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.e. U E, U E, U E from each other\"): A Stone Staircase 5424, the first flight down from Cave in the Hillside 5400 (its way down), beside 5400 one cell west and 3 units under it, so 5400 is up and east; its way up stairs along its flank (\"Carved crudely out of the stone, this staircase descends precipitously\") Undo: drop this line (spec hand-20261114-hollow-ridge)", "kind": "stairs", "origin": "hand", "rise": 3.0},
@@ -11761,7 +11942,8 @@
 			"gloom": 0.35,
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
-			"road_style": "dirt"
+			"road_style": "dirt",
+			"suppress": ["palisade"]
 		},
 		"mume:9732316": {
 			"position": {"at": [516.0, -153.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the Dead-end, the free cell south of the bridge; replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "was": [516.0, -145.0, 0.0]},
@@ -21426,7 +21608,8 @@
 			"evidence": "MAPEDIT.994 (the user, 2026-11-18, at Trail to a Camp 115248: \"I do not quite like the idea, but lets add this room, rooms NW, NE, NN to the instance of the camp, instance NNN. This will allow us to place the other piece of the puzzle into the world\"): Trail to a Camp 115248, Blackened Trail near a Camp 115249 (N, the way between), Burning Knoll 115250 (NW), Small Knoll 115252 (NE) and Trail before a Bloody Gate 115251 (NN) are rooms of the orc camp's instance; its way in is now north from Road before a Large Camp 115247. It keeps MAPEDIT.73 G's walled-town icon (the user, 2026-10-18: \"Both icons on fifth screenshot should be actual towers,city or village - city better\"). Undo: drop this line (and put back the MAPEDIT.73 G entry: icon town) (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)",
 			"front": "mume:6557031 north",
 			"icon": "town",
-			"origin": "hand"
+			"origin": "hand",
+			"ring_course": [{"parts": [{"assembly": "orc-camp", "kind": "palisade", "points": [[508.5, -173.5], [508.5, -165.5], [510.0, -165.5]], "reason": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"). 115515: \"There is a crude but effective palisade built to the west of here\"; 115480: \"A crude palisade wall rises from the ground here, its sharpened tips burnt and blackened to fire-hardened points\""}, {"assembly": "orc-camp-patched", "kind": "palisade", "points": [[510.0, -165.5], [510.5, -165.5]], "reason": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"). 115511 stands at a partly broken stretch of the palisade, mended with what lay about"}, {"assembly": "orc-camp", "kind": "palisade", "points": [[510.5, -165.5], [515.5, -165.5], [515.5, -173.5], [508.5, -173.5]], "reason": "FEAT.753 (the user, 2026-12-24, on the orc camp sample: \"the orc camp may be built: In general, yes\"). 115488: \"a crude but effective palisade has been built to the north, shielding the camp from outside attacks\"; 115498: \"A tall wooden palisade to the east separates the camp from the wild\"; 115477: \"There is a broad gate to the south\", \"A palisade has been built on both sides of the trail\""}]}]
 		},
 		"space:trail-to-a-farm-2": {
 			"display": "instance",

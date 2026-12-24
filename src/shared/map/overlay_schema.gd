@@ -79,6 +79,7 @@ const FIELDS: Dictionary = {
 	"door_sizes": "door_sizes",
 	"one_sided_doors": "one_sided_doors",
 	"doorway_kits": "doorway_kits",
+	"wall_kit": "name",
 	"side_kinds": "side_kinds",
 	"tree_scale": "scale",
 	"vegetation": "scale",
