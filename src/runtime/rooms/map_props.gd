@@ -482,7 +482,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var plan: Dictionary = PropArrangement.read(text) if set_of.is_empty() \
 		else PropArrangement.read(text, str(set_of["words"]), str(set_of["plural"]))
 	if not told.strip_edges().is_empty():
-		var placed_by: Dictionary = PropArrangement.place_of(told)
+		var placed_by: Dictionary = PropArrangement.place_of(told, true)
 		if not str(placed_by["kind"]).is_empty():
 			plan["kind"] = placed_by["kind"]
 			plan["toward"] = placed_by["toward"]
@@ -1080,16 +1080,16 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 	if piece.has("height"):
 		scale = NatureKit.scale_for(name, float(piece["height"]))
 	elif piece.has("width"):
-		var reach: float = NatureKit.radius_of(name)
+		var reach: float = NatureMeshes.drawn_radius_of(name)
 		scale = (float(piece["width"]) * 0.5) / reach if reach > 0.0 else 1.0
 	var widest: float = float((piece.get("widest_of", {}) as Dictionary).get(name, piece.get("widest", 0.0)))
-	if widest > 0.0 and NatureKit.radius_of(name) > 0.0:
-		scale = minf(scale, (widest * 0.5) / NatureKit.radius_of(name))
+	if widest > 0.0 and NatureMeshes.drawn_radius_of(name) > 0.0:
+		scale = minf(scale, (widest * 0.5) / NatureMeshes.drawn_radius_of(name))
 	var hung: bool = piece.has("hang") and PropSlots.model_hangs(name)
 	if hung and piece.has("drop"):
 		scale = NatureKit.scale_for(name, float(piece["drop"]))
-		if widest > 0.0 and NatureKit.radius_of(name) > 0.0:
-			scale = minf(scale, (widest * 0.5) / NatureKit.radius_of(name))
+		if widest > 0.0 and NatureMeshes.drawn_radius_of(name) > 0.0:
+			scale = minf(scale, (widest * 0.5) / NatureMeshes.drawn_radius_of(name))
 	if piece.has("tallest") and NatureKit.height_of(name) > 0.0 and not hung:
 		scale = minf(scale, float(piece["tallest"]) / NatureKit.height_of(name))
 	var node := MeshInstance3D.new()
@@ -1103,7 +1103,8 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		node.set_meta("hung", maxf(hung_box.size.x, hung_box.size.z) * scale * 0.5 + PropSlots.HANG_GAP)
 		node.set_meta("hung_top", top)
 	if room != null:
-		var dye: Color = Color(str(piece["tint"])) if piece.get("tint") is String else Color.WHITE
+		var dyed: bool = piece.get("tint") is String and PlantColours.takes_dye(mesh.surface_get_material(0) as StandardMaterial3D)
+		var dye: Color = Color(str(piece["tint"])) if dyed else Color.WHITE
 		var tint: Color = room.kit_tint * dye
 		var saturation: float = room.kit_saturation
 		if piece.get("ground") is String:
@@ -1121,7 +1122,8 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 				node.set_surface_override_material(surface, TreeStand.crown_material(room.kit_surface_material(mesh, surface), str(piece["crown"]), mesh, surface))
 				continue
 			node.set_surface_override_material(surface, room.kit_surface_material(mesh, surface) if tint == room.kit_tint and saturation == room.kit_saturation
-				else Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, tint, saturation))
+				else Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D,
+					PlantColours.lean(mesh.surface_get_material(surface) as StandardMaterial3D, tint, RegionTint.of(room.region)), saturation))
 	var burns: Variant = FIRE_PIECES.get(name, NatureKit.entry_of(name).get("fire"))
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()

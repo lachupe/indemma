@@ -27,6 +27,8 @@ func frames(count: int) -> void:
 
 func run() -> void:
 	families()
+	patches_face_up()
+	coats_are_light()
 	shipped()
 	await window_rooms()
 	print("Place cover smoke: " + ("FAILED" if failed else "ok"))
@@ -51,6 +53,22 @@ func families() -> void:
 	var air: Dictionary = PlaceParticles.entries_of(map, overlay)
 	check(cover.keys() == ["1"] and str(cover["1"]["family"]) == "snow" and air.keys() == ["1"],
 		"The baked family is drawn; a kind with no family is not: %s %s" % [cover, air])
+
+func patches_face_up() -> void:
+	var arrays: Array = PlaceCover.patch_mesh().surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var away: int = 0
+	for k: int in range(0, indices.size(), 3):
+		var first: Vector3 = points[indices[k]]
+		if (points[indices[k + 1]] - first).cross(points[indices[k + 2]] - first).y >= 0.0:
+			away += 1
+	check(away == 0, "Every triangle of a ground patch faces the sky, or the camera never sees it: %d of %d face down" % [away, indices.size() / 3])
+
+func coats_are_light() -> void:
+	for family: String in ["snow", "frost"]:
+		var alpha: float = PlaceCover.FAMILIES[family]["alpha"]
+		check(alpha <= 0.4, "A coat of %s lies lightly, never an opaque sheet: alpha %.2f" % [family, alpha])
 
 ## Whether a kind's words name a family of the vocabulary (tools/readings_ground.py family_in(), the one sorting): a kind that
 ## does and has no family in its entry was withheld, one that names none is a word the vocabulary does not know.

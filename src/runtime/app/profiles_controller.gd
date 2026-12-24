@@ -15,7 +15,6 @@ var discovery: DiscoveryController
 var main_menu: MainMenu
 var navigator: Navigator
 var camera_controller: CameraController
-var editor: OverlayEditor
 var commands: CommandRunner
 var loading_panel: LoadingPanel
 var settings: Settings
@@ -32,7 +31,6 @@ func release() -> void:
 	main_menu = null
 	navigator = null
 	camera_controller = null
-	editor = null
 	commands = null
 	loading_panel = null
 	ports = null
@@ -131,8 +129,6 @@ func open_profiles() -> void:
 		ports.ui.profile_screen().visibility_changed.connect(session_controller.update_account_hold)
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)
-	if editor.enabled:
-		editor.set_enabled(false)
 	navigator.end_peek()
 	ports.ui.viewport().gui_release_focus()
 	ports.ui.profile_screen().active_slug = str(ports.session.profile().get("slug", ""))
@@ -148,7 +144,7 @@ var _pending_play: Dictionary = {}
 const SEXES: PackedStringArray = ["male", "female"]
 const NEW_SEX: String = "male"
 const OUT_OF_GAME: PackedStringArray = ["menu", "rented", "quit"]
-const MADE_LINE: String = "Made the profile %s from what MUME says of the character. Game › Profile… changes its looks and chooses its keys and aliases."
+const MADE_LINE: String = "Made the profile %s from what MUME says of the character. The Profile button at the bottom right changes its looks and chooses its keys and aliases."
 
 func mume_facts(race_word: String, subrace_word: String, class_id: String, kept_race: String = "", sex_word: String = "") -> Dictionary:
 	var table: ProfileRacesScript = ports.session.race_table()
@@ -320,7 +316,6 @@ func apply_profile(chosen: Dictionary) -> void:
 	ports.ui.viewport().get_window().title = "%s · %s" % [str(ProjectSettings.get_setting("application/config/name", "MUME")), ProfileStore.label_of(ports.session.profile())]
 	main_menu.keys_for_profile()
 	check_observed()
-	ports.ui.tell("Playing as %s." % ProfileStore.label_of(ports.session.profile()))
 
 func on_profile_edited(saved: Dictionary) -> void:
 	if saved.get("slug", "") != ports.session.profile().get("slug", ""):

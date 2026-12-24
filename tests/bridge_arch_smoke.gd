@@ -22,6 +22,7 @@ func run() -> void:
 	arch_checks()
 	imported_profile()
 	high_span()
+	side_ways()
 	mud_crossing()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
@@ -288,6 +289,206 @@ func high_span() -> void:
 	bridge.add_child(span)
 	check(WindowRoofs.shells_of(room).is_empty(), "A high bridge with deep piers is never cut open as a building")
 	room.free()
+
+func side_ways() -> void:
+	const PIECE: String = "br1219_stone_arch"
+	var half: float = TypedRead.num(BridgeModel.walk_of(PIECE), "width") / 2.0
+	var edge: float = ObjectBridges.DECK_LENGTH / 2.0
+	for middles: PackedVector2Array in [PackedVector2Array([Vector2(0.0, 1.0)]),
+			PackedVector2Array([Vector2(0.0, 1.0), Vector2(0.0, -1.0)]), PackedVector2Array([Vector2(3.5, -1.0)])] as Array[PackedVector2Array]:
+		var openings: Array[Vector3] = []
+		for middle: Vector2 in middles:
+			openings.append(Vector3(middle.x - half, middle.x + half, middle.y * edge))
+		var name: String = "An arched deck with ways aside at %s" % [middles]
+		var map: MapCatalogue = made_up_catalogue({"1": {"terrain": "ROAD"}})
+		map.layout = MapLayout.new(map)
+		var room := MapRoomView.new()
+		room.id = "1"
+		root.add_child(room)
+		room.position = Vector3(100.0, 7.0, -40.0)
+		var props := Node3D.new()
+		props.name = "Props"
+		room.add_child(props)
+		var holder := Node3D.new()
+		holder.name = "bridge"
+		holder.rotation.y = PI / 2.0
+		props.add_child(holder)
+		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [], openings)
+		carved_once(PIECE, openings, deck, name)
+		holder.add_child(deck)
+		BridgeArch.settle(room, map)
+		var river := MapRoomView.new()
+		root.add_child(river)
+		river.position = Vector3(103.0, 1.0, -44.0)
+		river.scale = Vector3(1.25, 1.0, 0.8)
+		BridgeArch.link(room, river)
+		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE, PackedFloat32Array())
+		check(deck.get_child_count() == 1 + middles.size() and profile.size() == BridgeModel.INTERVALS + 1 and profile[16] > 1.0,
+			"%s: has its arms and its arched road" % name)
+		if profile.is_empty():
+			room.free()
+			river.free()
+			continue
+		var pieces: Array[Array] = drawn_pieces(deck)
+		for middle: Vector2 in middles:
+			var at_crown: bool = middle.x == 0.0
+			built_like_the_deck(deck, middle, at_crown, name)
+			var worst: float = -INF
+			var where: String = ""
+			var apart: float = 0.0
+			var step: float = 0.0
+			for across: float in ([-1.3, -0.75, -0.4, 0.02, 0.4, 0.75, 1.3] if at_crown else [-0.75, -0.4, 0.02, 0.4, 0.75]) as Array[float]:
+				var x: float = middle.x + across
+				var previous: float = DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)
+				for n: int in range(33):
+					var out: float = lerpf(half - 0.4, edge - 0.05, n / 32.0)
+					if not at_crown and absf(out - half + 0.03) < 0.05:
+						continue
+					var at := Vector3(x, 0.0, out * middle.y)
+					var world: Vector3 = deck.global_transform * at
+					var walked: float = DrawnGround.deck_lift(room, world)
+					var allowed: float = 0.05
+					if at_crown and out > edge * 0.8:
+						var same := Vector3((out - half) / (edge - half) * edge, 0.0, -across * middle.y)
+						allowed = maxf(allowed, absf(drawn_top(pieces, same) - DrawnGround.road_lift(profile, same.x / ObjectBridges.DECK_LENGTH + 0.5)) + 0.01)
+					var off: float = drawn_top(pieces, at) - walked
+					if absf(off) - allowed > worst:
+						worst = absf(off) - allowed
+						where = "%.3f at %.2f across, %.2f out" % [off, across, out]
+					apart = maxf(apart, absf(DrawnGround.deck_lift(river, world) - walked))
+					step = maxf(step, absf(walked - previous))
+					previous = walked
+				check(absf(previous) < (0.03 if at_crown else 0.01), "%s: the arm ends at the room's own level: %.3f" % [name, previous])
+				if at_crown and absf(across) < 1.0:
+					seam_is_level(pieces, Vector3(x, 0.0, half * middle.y), name)
+			if at_crown:
+				for corner: float in [-half, half] as Array[float]:
+					corner_is_closed(pieces, Vector3(middle.x + corner, profile[16] - BridgeModel.SINK, half * middle.y), Vector3(signf(corner), 0.0, middle.y), name)
+				var halfway := Vector3(middle.x, 0.0, (half + edge) * 0.5 * middle.y)
+				check(absf(DrawnGround.deck_lift(room, deck.global_transform * halfway) - DrawnGround.road_lift(profile, 0.75)) < 0.001, "%s: the arm is walked on the model's own road" % name)
+			check(worst <= 0.0, "%s: a figure stands on the road and the arm drawn, no parapet in the mouth: %s" % [name, where])
+			check(step < 0.15, "%s: from the road out to the side there is no step: %.3f in a fifth of a metre" % [name, step])
+			check(apart < 0.001, "%s: seen from the river's room it is as high: %.3f apart" % [name, apart])
+		for x: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
+			var walked: float = DrawnGround.deck_lift(room, deck.global_transform * Vector3(x, 0.0, half - 0.6))
+			check(absf(walked - DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)) < 0.001, "%s: the span keeps its road at %.0f" % [name, x])
+		room.free()
+		river.free()
+
+func reads_of_a_build(source: Mesh, build: Callable) -> int:
+	var arrays: Variant = TypedRead.meta(source, GpuReadback.KEPT)
+	source.remove_meta(GpuReadback.KEPT)
+	build.call()
+	var read: Array = source.get_meta(GpuReadback.KEPT, [])
+	source.set_meta(GpuReadback.KEPT, arrays)
+	return read.filter(func(surface: Variant) -> bool: return surface is Array).size()
+
+func new_meshes(deck: Node3D, known: Array[Mesh]) -> int:
+	var drawn: Array[Mesh] = [(deck.get_child(0) as MeshInstance3D).mesh]
+	for node: Node in deck.get_children():
+		if node is MeshInstance3D and (node as MeshInstance3D).mesh not in drawn:
+			drawn.append((node as MeshInstance3D).mesh)
+	return drawn.filter(func(mesh: Mesh) -> bool: return mesh not in known).size()
+
+func carved_once(piece: String, openings: Array[Vector3], first: Node3D, name: String) -> void:
+	var source: Mesh = NatureMeshes.mesh(piece)
+	var known: Array[Mesh] = []
+	for node: Node in first.get_children():
+		if node is MeshInstance3D:
+			known.append((node as MeshInstance3D).mesh)
+	var built: Array[Node3D] = []
+	var build: Callable = func() -> void: built.append(BridgeModel.make(piece, 1.0, 0.0, true, 0.0, [], openings))
+	var reads: int = reads_of_a_build(source, build)
+	check(reads == 0, "%s: a second build does not read the model to carve it again (%d surfaces read)" % [name, reads])
+	check(new_meshes(built[0], known) == 0, "%s: a second build draws the first one's meshes (%d new)" % [name, new_meshes(built[0], known)])
+	var kept: Variant = source.get_meta(DeckJob.KEPT)
+	source.remove_meta(DeckJob.KEPT)
+	var job := DeckJob.of(source, BridgeModel.walk_of(piece), 1.0, 0.0, true, openings)
+	job.prepare({})
+	job.compute(true)
+	check(job.usable() and job.made[0] not in known, "%s: the worker's job carves the deck" % name)
+	job.lay(null, 0)
+	reads = reads_of_a_build(source, build)
+	check(reads == 0, "%s: a deck the worker carved is only put up (%d surfaces read)" % [name, reads])
+	check(new_meshes(built[1], job.made) == 0, "%s: it draws the worker's meshes (%d new)" % [name, new_meshes(built[1], job.made)])
+	for deck: Node3D in built:
+		deck.free()
+	source.set_meta(DeckJob.KEPT, kept)
+
+func built_like_the_deck(deck: Node3D, middle: Vector2, at_crown: bool, name: String) -> void:
+	var span := deck.get_node("BridgeModel") as MeshInstance3D
+	var arms: Array[Node] = deck.get_children().filter(func(child: Node) -> bool: return child != span)
+	for arm: Node in arms:
+		if not at_crown:
+			check(arm is RoomObjectView, "%s: away from the crown at %.1f the arm is the bent one" % [name, middle.x])
+			continue
+		var drawn := arm as MeshInstance3D
+		check(drawn != null, "%s: the arm is a piece of the bridge's own model" % name)
+		if drawn == null:
+			continue
+		for surface: int in range(drawn.mesh.get_surface_count()):
+			check(drawn.mesh.surface_get_material(surface) != null and drawn.mesh.surface_get_material(surface) == span.mesh.surface_get_material(surface),
+				"%s: the arm carries the deck's own material" % name)
+
+func seam_is_level(pieces: Array[Array], seam: Vector3, name: String) -> void:
+	var before: float = NAN
+	var jump: float = 0.0
+	for n: int in range(-15, 16):
+		var top: float = drawn_top(pieces, seam + Vector3.BACK * signf(seam.z) * (n * 0.02 + 0.005))
+		jump = jump if is_nan(before) else maxf(jump, absf(top - before))
+		before = top
+	check(jump < 0.04, "%s: at %.2f the arm's road goes on from the deck's: %.3f in two centimetres" % [name, seam.x, jump])
+
+func corner_is_closed(pieces: Array[Array], foot: Vector3, outward: Vector3, name: String) -> void:
+	var open: int = 0
+	var met: int = 0
+	for level: int in range(1, 17):
+		for beside: int in range(20):
+			var point: Vector3 = foot + Vector3.UP * (level * 0.02) + outward * (0.01 + beside * 0.03)
+			for turn: int in range(8):
+				for up: float in [0.25, 1.0] as Array[float]:
+					var look: Vector3 = Vector3(cos(turn * PI / 4.0 + 0.2), up, sin(turn * PI / 4.0 + 0.2)).normalized() * 3.0
+					var facing: float = first_facing(pieces, point + look, point - look)
+					met += 1 if facing != 0.0 else 0
+					open += 1 if facing < 0.0 else 0
+	check(met > 4000 and open <= 10, "%s: the walls of arm and deck close their corner at %.2f: %d of %d looks go in between them" % [name, foot.x, open, met])
+
+func first_facing(pieces: Array[Array], from: Vector3, to: Vector3) -> float:
+	var nearest: float = INF
+	var facing: float = 0.0
+	for piece: Array in pieces:
+		var surface: TriangleMesh = piece[0]
+		var frame: Transform3D = piece[1]
+		var back: Transform3D = frame.affine_inverse()
+		var hit: Dictionary = surface.intersect_segment(back * from, back * to)
+		if hit.is_empty():
+			continue
+		var point: Vector3 = hit["position"]
+		var normal: Vector3 = hit["normal"]
+		var away: float = from.distance_to(frame * point)
+		if away < nearest:
+			nearest = away
+			facing = signf(normal.dot(back.basis * (from - to)))
+	return facing
+
+func drawn_pieces(deck: Node3D) -> Array[Array]:
+	var pieces: Array[Array] = []
+	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var piece := found as MeshInstance3D
+		pieces.append([GpuReadback.triangles(piece.mesh), BridgeArch.within(piece, deck)])
+	return pieces
+
+func drawn_top(pieces: Array[Array], at: Vector3) -> float:
+	var top: float = -INF
+	for piece: Array in pieces:
+		var surface: TriangleMesh = piece[0]
+		var frame: Transform3D = piece[1]
+		var back: Transform3D = frame.affine_inverse()
+		var hit: Dictionary = surface.intersect_segment(back * (at + Vector3.UP * 5.0), back * (at + Vector3.DOWN * 3.0))
+		if not hit.is_empty():
+			var point: Vector3 = hit["position"]
+			top = maxf(top, (frame * point).y)
+	return top
 
 func mud_crossing() -> void:
 	var slot := {}

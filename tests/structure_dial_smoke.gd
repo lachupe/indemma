@@ -1188,6 +1188,8 @@ func check_plates() -> void:
 	var lane := Vector4(3.5, 5.5, 0.0, 1.0)
 	var bare := {"axis": "ew", "centre": 5.5}
 	var north := signf(RectIndex.side_normal(Grid.SIDES.find("north")).z)
+	var north_side := Grid.SIDES.find("north")
+	var straight := Vector2.ZERO
 	var south := signf(RectIndex.side_normal(Grid.SIDES.find("south")).z)
 	var ordinary := StreetDressing.ordinary_edge(1.0)
 	check(StreetDressing.is_plated(lane, 1.0), "A road of 5.5 m in a 16 m room leaves a plate between its kerb and the wall")
@@ -1196,20 +1198,25 @@ func check_plates() -> void:
 	check(StreetDressing.keeps_width(bare, lane, 2, north, 1.0) and StreetDressing.keeps_width(bare, lane, 2, south, 1.0), "Both flanks without a house keep the ordinary strip")
 	var housed := {"axis": "ew", "centre": 5.5, "fronts": {"north": "house"}}
 	check(not StreetDressing.keeps_width(housed, lane, 2, north, 1.0) and StreetDressing.keeps_width(housed, lane, 2, south, 1.0), "A flank with a house at the lane follows the lane, the other keeps the strip")
-	check(is_equal_approx(StreetDressing.flank_edge(bare, lane, 2, north, 0.0, 1.0), ordinary), "The kept kerb stands where the ordinary one does, mid room")
-	check(is_equal_approx(StreetDressing.flank_edge(bare, lane, 2, north, -8.0, 1.0), ordinary) and is_equal_approx(StreetDressing.flank_edge(bare, lane, 2, north, 8.0, 1.0), ordinary), "and at both ends")
-	check(is_equal_approx(StreetDressing.flank_edge(housed, lane, 2, north, 0.0, 1.0), 2.75), "A housed flank keeps the lane's own edge")
+	check(is_equal_approx(StreetDressing.flank_edge(bare, lane, straight, north_side, 0.0, Vector2.ONE), ordinary), "The kept kerb stands where the ordinary one does, mid room")
+	check(is_equal_approx(StreetDressing.flank_edge(bare, lane, straight, north_side, -8.0, Vector2.ONE), ordinary) and is_equal_approx(StreetDressing.flank_edge(bare, lane, straight, north_side, 8.0, Vector2.ONE), ordinary), "and at both ends")
+	check(is_equal_approx(StreetDressing.flank_edge(housed, lane, straight, north_side, 0.0, Vector2.ONE), 2.75), "A housed flank keeps the lane's own edge")
+	var bent := Vector2(3.0, -3.0)
+	for along: float in [-8.0, -4.0, 0.0, 4.0, 8.0]:
+		var bend_edge := StreetDressing.bent_edge(lane, bent, north_side, along, Vector2.ONE)
+		check(is_equal_approx(StreetDressing.flank_edge(bare, lane, bent, north_side, along, Vector2.ONE), maxf(bend_edge, ordinary)), "A kept strip is the larger of the bent lane's kerb and the ordinary one at %.0f" % along)
+		check(is_equal_approx(StreetDressing.flank_edge(housed, lane, bent, north_side, along, Vector2.ONE), bend_edge), "A housed flank follows the bent lane at %.0f" % along)
 	var flat := func(_point: Vector3) -> float: return 0.0
 	var at := Vector3(-3.0, 0.0, 8.0 * north)
 	var inward := Vector3(0.0, 0.0, -north)
-	var kept := StreetDressing.shape(Vector2.ONE, lane, bare, false, at, inward, true, flat)
-	var followed := StreetDressing.shape(Vector2.ONE, lane, housed, false, at, inward, true, flat)
+	var kept := StreetDressing.shape(Vector2.ONE, lane, straight, bare, false, at, inward, true, flat)
+	var followed := StreetDressing.shape(Vector2.ONE, lane, straight, housed, false, at, inward, true, flat)
 	check(is_equal_approx(absf(kept[5].z), ordinary) and is_equal_approx(absf(kept[2].z), ordinary + StreetDressing.CURB_WIDTH), "A kept strip is the ordinary 1.65 m wide and 0.14 m kerb deep")
 	check(absf(followed[5].z) < 4.0, "A strip beside a housed lane runs to the lane's kerb")
 	check(kept[0].y == 0.0 and is_equal_approx(kept[1].y, StreetDressing.SIDEWALK_HEIGHT) and is_equal_approx(kept[2].y, StreetDressing.SIDEWALK_HEIGHT), "A kept strip lies flat on level ground")
-	var lamp := StreetDressing.lamp_edge(bare, lane, Grid.SIDES.find("north"), 0.0, 0.3 / 16.0, 1.0)
+	var lamp := StreetDressing.lamp_edge(bare, lane, straight, north_side, 0.0, 0.3 / 16.0, Vector2.ONE)
 	check(is_equal_approx(lamp, ordinary), "A lamp beside a kept strip stands by the ordinary kerb")
-	check(is_equal_approx(StreetDressing.lamp_edge(bare, Vector4.ZERO, Grid.SIDES.find("north"), 0.0, 0.0, 1.0), ordinary), "A room with no lane has the ordinary kerb for a lamp")
+	check(is_equal_approx(StreetDressing.lamp_edge(bare, Vector4.ZERO, straight, north_side, 0.0, 0.0, Vector2.ONE), ordinary), "A room with no lane has the ordinary kerb for a lamp")
 
 func front_walks() -> void:
 	for room: String in ["117620", "117629", "117666", "3918", "3921", "11552"]:
@@ -1238,6 +1245,18 @@ func front_walks() -> void:
 			var design := TypedRead.dict(designs, TypedRead.text(fronts, direction))
 			check(not design.is_empty() and TypedRead.arr(design, "rooms").is_empty(), "No extra playable room in " + id)
 			check(not RoomTown.alley_plot(lane, (side + 1) % 4).has_area(), "Through route stays open in " + id)
+	var alley := Vector4(2.5, 1.85, 2.5, 0.0)
+	for bend: Vector2 in [Vector2(4.0, -4.0), Vector2(-4.0, 4.0), Vector2(4.0, 0.0), Vector2(0.0, -4.0)]:
+		for side: int in [0, 2]:
+			var plot := RoomTown.alley_plot(alley, side, bend)
+			check(plot.size.y == RoomTown.alley_plot(alley, side).size.y and absf(plot.get_center().y) + plot.size.y * 0.5 <= StreetDressing.HALF + 0.001, "A bent lane keeps its houses: %s" % plot)
+			var front := -plot.end.x if side == 0 else plot.position.x
+			for step: int in range(33):
+				var at := plot.position.y + plot.size.y * step / 32.0
+				check(front > StreetDressing.bent_edge(alley, bend, side, at) + StreetDressing.CURB_WIDTH, "No house stands in the bend of a lane: %s at %.2f" % [bend, at])
+	for side: int in [0, 2]:
+		for along: float in [-8.0, -3.0, 0.0, 5.0, 8.0]:
+			check_eq(StreetDressing.bent_edge(alley, Vector2.ZERO, side, along), StreetDressing.lane_edge(alley, along), "A lane whose ways stand in its middle runs straight")
 	check(TypedRead.dict(HouseKitCrown.street_profile("117621"), "fronts").is_empty(), "Keep the broad approach open")
 	check_plates()
 	var north := HouseKitCrown.street_widths("117077")

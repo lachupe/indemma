@@ -878,10 +878,12 @@ func frame_node(ground: Callable) -> void:
 	fade_with_side(node)
 
 func marker() -> Node3D:
+	var view: MapRoomView = room_view()
+	if view != null and view.get_node_or_null(RoomExits.WAY_OUT + direction()) != null:
+		return null
 	var holder := Node3D.new()
 	holder.name = MARKER_NODE
 	add_child(holder)
-	var view: MapRoomView = room_view()
 	RoomExits.way_marker(view, _catalogue, str((row["faces"][face] as Dictionary).get("far", "")), Vector3.UP * (window_size().y * 0.5), holder)
 	return holder
 
@@ -1107,7 +1109,7 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 	if not ring.is_empty():
 		ring_cut(ring)
 		var bay: Dictionary = TypedRead.dict(ring, "bay")
-		if WallKits.available(TypedRead.text(bay, "family")):
+		if not bay.is_empty() and WallKits.available(TypedRead.text(bay, "family")):
 			cover_cut(row_in, f, bay, bay_size(bay))
 	var leaf: Dictionary = seated_leaf(row_in, f)
 	var kind: String = str(leaf.get("kind", ""))
