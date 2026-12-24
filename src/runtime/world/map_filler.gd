@@ -257,7 +257,7 @@ func chunk_origin(chunk: Vector2i) -> Vector3:
 	return Vector3((chunk.x * CHUNK - _origin.x) * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, -(chunk.y * CHUNK - _origin.y) * Grid.SIZE)
 
 func player_cell(window: MapWindow) -> Vector2:
-	if not window.catalogue.rooms.has(window.current):
+	if not window.catalogue.room_table.has(window.current):
 		return Vector2(_origin.x, _origin.y)
 	var here: Vector3 = window.center(window.current)
 	return Vector2(here.x / Grid.SIZE + _origin.x, -here.z / Grid.SIZE + _origin.y)
@@ -456,7 +456,7 @@ static func is_dead(kind: String) -> bool:
 
 func seed_name(seed: Vector2i) -> String:
 	var ids: Array = band.seed_ids(seed)
-	return str((_catalogue.rooms.get(str(ids[0]), {}) as Dictionary).get("name", "")) if not ids.is_empty() else ""
+	return _catalogue.room_table.name_of(str(ids[0])) if not ids.is_empty() else ""
 
 func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 	_pieces[chunk] = posed["pieces"]

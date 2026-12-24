@@ -282,7 +282,7 @@ func bake_entry(catalogue: MapCatalogue, id: String) -> Dictionary:
 		entry["variant"] = patch["variant"]
 	if entry.is_empty():
 		return entry
-	var server: String = str(catalogue.rooms[id]["server_id"])
+	var server: String = catalogue.room_table.server_of(id)
 	if not server.is_empty():
 		entry["server_id"] = server
 	return entry
@@ -469,7 +469,7 @@ func stale_edits(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 func check_edits(catalogue: MapCatalogue) -> Dictionary:
 	var report: Dictionary = {"checked": 0, "missing": 0, "changed": 0, "rooms": []}
 	for id: String in data["rooms"]:
-		if not catalogue.rooms.has(id) or (data["rooms"][id] as Dictionary).get("fingerprints", {}).is_empty():
+		if not catalogue.room_table.has(id) or (data["rooms"][id] as Dictionary).get("fingerprints", {}).is_empty():
 			continue
 		report["checked"] += 1
 		var stale: Array[Dictionary] = stale_edits(catalogue, id)
@@ -540,7 +540,7 @@ func house_models(catalogue: MapCatalogue) -> Dictionary:
 		var path: Variant = (entry as Dictionary).get("house_model", "")
 		if path is String and (path as String).begins_with("res://") and ResourceLoader.exists(path as String):
 			result[str(id)] = path
-		elif (entry as Dictionary).has("house_in_place") and catalogue != null and catalogue.rooms.has(str(id)):
+		elif (entry as Dictionary).has("house_in_place") and catalogue != null and catalogue.room_table.has(str(id)):
 			result[str(id)] = IN_PLACE
 	return result
 

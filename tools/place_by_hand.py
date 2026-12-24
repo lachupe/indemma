@@ -640,6 +640,18 @@ def named(value, found):
     return found
 
 
+def probed(command):
+    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    if done.returncode == 75:
+        print("NO SLOT for place_by_hand_probe (neither pass nor failure; run it again): %s" % done.stderr[-2000:], file=sys.stderr)
+        sys.exit(75)
+    if done.returncode != 0:
+        sys.exit("place_by_hand_probe failed: %s" % done.stderr[-2000:])
+    # The game's own lines ("Map: N rooms from ...") precede the probe's answer: it starts at the first line opening it.
+    at = 0 if done.stdout.startswith("{") else done.stdout.find("\n{") + 1
+    return json.loads(done.stdout[at:])
+
+
 def stable_keys(ids):
     """{map id: the key the overlay files name it by} (bake/shared/map_seed.py)."""
     if not ids:
@@ -978,10 +990,7 @@ def probe(ids):
     """The layout of the shipped layers for these rooms (tools/place_by_hand_probe.gd)."""
     command = ["nice", "-n", store_paths.nice(), os.path.join(ROOT, "run.sh"), "--headless", "--no-header", "--script",
                "tools/place_by_hand_probe.gd", "--", "--map=" + MAP] + sorted(ids, key=int)
-    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-    if done.returncode != 0:
-        sys.exit("place_by_hand_probe failed: %s" % done.stderr[-2000:])
-    return json.loads(done.stdout)
+    return probed(command)
 
 
 def room_id(value):
@@ -1236,6 +1245,11 @@ def changed_specs(base, head="HEAD", root=ROOT):
     return out
 
 
+def ends_the_apply(stop):
+    """A signal (128 and over) or no slot (75) says nothing of the spec at hand."""
+    return isinstance(stop, SystemExit) and isinstance(stop.code, int) and (stop.code == 75 or stop.code >= 128)
+
+
 def why_not_held(spec, overlay, layout):
     """"" where the layer holds all `spec` states, on the places its rooms have now, so that an apply would write nothing; else the reason.
     `layout()` is what the probe says of the layer as it stands. A fault while judging is a reason too: the file is applied, and stops there if it must."""
@@ -1252,7 +1266,7 @@ def why_not_held(spec, overlay, layout):
             if not held_ok(spec, load_layer(), stable_keys(spec_references(spec)), layout()):
                 return "a room it names has another base or frame now, or a lost, dead or clashing line"
     except (SystemExit, Exception) as stop:
-        if isinstance(stop, SystemExit) and isinstance(stop.code, int) and stop.code >= 128:
+        if ends_the_apply(stop):
             raise
         return "not judged: %s" % (str(stop).split("\n")[0][:200] or type(stop).__name__)
     return ""
@@ -1275,7 +1289,7 @@ def apply_files(paths, overlay="", dry_run=False, force=False):
 
     def failed(path, stop):
         global APPLIED
-        if isinstance(stop, SystemExit) and isinstance(stop.code, int) and stop.code >= 128:
+        if ends_the_apply(stop):
             raise stop
         if not faults:
             shutil.copyfile(LAYER, trial_path())
@@ -1287,6 +1301,10 @@ def apply_files(paths, overlay="", dry_run=False, force=False):
 
     try:
         apply_each(paths, overlay, force, faults, failed)
+    except SystemExit as stop:
+        if stop.code != 75 or not faults:
+            raise
+        print("no slot for the specs after it: not tried", flush=True)
     finally:
         if faults:
             shutil.rmtree(APPLIED, ignore_errors=True)

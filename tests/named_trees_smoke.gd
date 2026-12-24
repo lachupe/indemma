@@ -145,7 +145,7 @@ func height_of(holder: Node3D) -> float:
 func rooms_where(rule: Callable) -> Array[String]:
 	var found: Array[String] = []
 	for id: String in overlay.data["rooms"]:
-		if not catalogue.rooms.has(id) or not catalogue.drawn(id):
+		if not catalogue.room_table.has(id) or not catalogue.drawn(id):
 			continue
 		for item: Dictionary in (overlay.data["rooms"][id] as Dictionary).get("baked_props", []):
 			if TreeWords.is_one(item) and bool(rule.call(id, item)):
@@ -205,7 +205,7 @@ func check_hollows() -> void:
 			"%s: the room inside a massive tree does not cut its crown: %s" % [id, heights])
 		if not stood.is_empty():
 			stood[0].get_parent().get_parent().queue_free()
-	var bridges: Array = catalogue.rooms.keys().filter(func(id: String) -> bool:
+	var bridges: Array = catalogue.room_table.ids().filter(func(id: String) -> bool:
 		return BakedRooms.flag(catalogue, id, "bridge") and not BakedRooms.flag(catalogue, id, "aloft") and TreeStand.held_by_tree(catalogue, id))
 	check(bridges.is_empty(), "A bridge between trees keeps the crowns under it: %s" % [bridges])
 

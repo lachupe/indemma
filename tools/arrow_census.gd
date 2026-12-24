@@ -33,20 +33,20 @@ static func make(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String)
 	MazeRule.of(catalogue).adopt(overlay)
 	var rooms: Dictionary = {}
 	var arrows: int = 0
-	for key: Variant in catalogue.rooms:
+	for key: Variant in catalogue.room_table.ids():
 		var id: String = str(key)
 		var drawn: Dictionary = {}
 		for way: Dictionary in lines.jumps_of(id):
 			drawn["%s|%s" % [way["direction"], way["to"]]] = true
 		var frame: StringName = layout.frame_of(id)
 		var ways: Array = []
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		for direction: String in exits:
 			if not ExitLines.OPPOSITE.has(direction):
 				continue
 			var flags: Array = (exits[direction] as Dictionary).get("flags", [])
-			for to: String in (exits[direction] as Dictionary).get("outgoing", []):
-				if to == id or not catalogue.rooms.has(to):
+			for to: String in catalogue.room_table.outgoing(id, direction):
+				if to == id or not catalogue.room_table.has(to):
 					continue
 				var how: String = "touch"
 				if drawn.has("%s|%s" % [direction, to]):
@@ -67,9 +67,9 @@ static func make(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String)
 						how = "path"
 				ways.append([direction, to, how, flags])
 		var cell: Vector3i = layout.cell_of(id)
-		rooms[id] = {"name": str(catalogue.rooms[id].get("name", "")), "key": SpaceRead.key_of(layout, id),
+		rooms[id] = {"name": catalogue.room_table.name_of(id), "key": SpaceRead.key_of(layout, id),
 			"area": catalogue.field(id, "area", ""), "terrain": catalogue.field(id, "terrain", ""),
-			"mm": catalogue.rooms[id].get("map_position_enu", []), "cell": [cell.x, cell.y, cell.z],
+			"mm": catalogue.room_table.position(id), "cell": [cell.x, cell.y, cell.z],
 			"frame": str(frame), "space": str(layout.space_of(id)), "maze": MazeRule.of(catalogue).is_maze(id), "ways": ways,
 			"at": _v(RectIndex.room_transform(layout, id, frame).origin), "rect": [layout.rect_of(id).position.x, layout.rect_of(id).position.y, layout.rect_of(id).size.x, layout.rect_of(id).size.y],
 			"scale": layout.scale_of(id), "realised": layout.realised(id), "sis": layout.storey_in_space(id), "lift": layout.ground.band_lift(id),

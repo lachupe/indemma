@@ -23,7 +23,7 @@ func run() -> void:
 	var ids: Array[String] = []
 	var named: PackedStringArray = HeadlessWorld.values("room")
 	if named.is_empty():
-		var every: Array = catalogue.rooms.keys()
+		var every: Array = catalogue.room_table.ids()
 		every.sort()
 		for id: Variant in every:
 			ids.append(str(id))

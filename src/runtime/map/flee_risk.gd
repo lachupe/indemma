@@ -19,10 +19,9 @@ const SHUT: PackedStringArray = ["closed", "locked", "iced", "blocked", "molten"
 const WATER: PackedStringArray = ["WATER", "RAPIDS", "UNDERWATER"]
 const FLAG_RISKS: Dictionary = {"GUARDED": "guarded", "FALL": "fall", "CLIMB": "climb", "DAMAGE": "damage"}
 
-## The risks of fleeing from `room` towards `direction`; empty for a way with none, or that the character does not know.
 static func of(map: MapCatalogue, room: String, direction: String, doors: Object = null) -> PackedStringArray:
 	var risks: PackedStringArray = []
-	if map == null or not map.rooms.has(room):
+	if map == null or not map.room_table.has(room):
 		return risks
 	var exit: Dictionary = map.exits_of(room).get(direction, {})
 	if exit.is_empty():
@@ -49,10 +48,9 @@ static func of(map: MapCatalogue, room: String, direction: String, doors: Object
 			risks.append(risk)
 	return risks
 
-## Every way out of `room` that risks anything, with its risks.
 static func room(map: MapCatalogue, at: String, doors: Object = null) -> Dictionary:
 	var out: Dictionary = {}
-	if map == null or not map.rooms.has(at):
+	if map == null or not map.room_table.has(at):
 		return out
 	for direction: Variant in map.exits_of(at):
 		var risks: PackedStringArray = of(map, at, str(direction), doors)

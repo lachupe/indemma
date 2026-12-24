@@ -4,15 +4,15 @@ extends RefCounted
 
 static func room_rows(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> RoomRowsFile:
 	var roads: Dictionary = road_records(catalogue, layout)
-	var behind: Dictionary[String, bool] = behind_rooms(catalogue.rooms)
+	var behind: Dictionary[String, bool] = behind_rooms(catalogue.room_table)
 	var rooms: Dictionary = {}
 	var rank: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var record: Dictionary = {RoomRowsFile.RANK: rank}
 		rank += 1
 		if behind.has(id):
 			record[RoomRowsFile.BEHIND] = true
-		if layout.rooms.has(id):
+		if layout.room_table.has(id):
 			record.merge(tile_record(catalogue, overlay.data, id))
 			record.merge(roads.get(id, {}))
 			var storey: int = listed_storey(layout, id)
@@ -53,7 +53,7 @@ static func feet(catalogue: MapCatalogue, layout: MapLayout, behind: Dictionary[
 static func foot_hidden(catalogue: MapCatalogue, layout: MapLayout, space: StringName, behind: Dictionary[String, bool]) -> bool:
 	var front: Dictionary = layout.front_way(space)
 	var from: String = str(front.get("room", ""))
-	if from.is_empty() or not catalogue.rooms.has(from):
+	if from.is_empty() or not catalogue.room_table.has(from):
 		return TypedRead.arr(layout.space(space), "members").all(func(id: Variant) -> bool: return behind.has(str(id)))
 	if behind.has(from):
 		return true
@@ -63,29 +63,29 @@ static func foot_hidden(catalogue: MapCatalogue, layout: MapLayout, space: Strin
 	if direction.is_empty():
 		return true
 	var to: String = str(front.get("to", ""))
-	if to in ExitRule.of_room(catalogue.rooms, from, direction):
-		return MapPresentation.secret_door((catalogue.rooms[from]["exits"] as Dictionary).get(direction, {}))
+	if to in catalogue.room_table.leads(from, direction):
+		return MapPresentation.secret_door(catalogue.room_table.exit_of(from, direction))
 	return to.is_empty() or behind.has(to)
 
-static func behind_rooms(rooms: Dictionary) -> Dictionary[String, bool]:
+static func behind_rooms(rooms: RoomTable) -> Dictionary[String, bool]:
 	var part: Dictionary[String, int] = {}
 	var sizes: Array[int] = []
 	var firsts: Array[String] = []
 	var open_ways: Dictionary[String, Array] = {}
 	var secret_ways: Array[PackedStringArray] = []
-	for id: String in rooms:
+	var ids: Array[String] = rooms.ids()
+	for id: String in ids:
 		open_ways[id] = []
-	for id: String in rooms:
-		var exits: Dictionary = (rooms[id] as Dictionary).get("exits", {})
+	for id: String in ids:
+		var exits: Dictionary = rooms.exits(id)
 		for direction: String in exits:
 			var secret: bool = MapPresentation.secret_door(exits[direction])
-			for target: String in ExitRule.of_room(rooms, id, direction):
+			for target: String in rooms.leads(id, direction):
 				if secret:
 					secret_ways.append(PackedStringArray([id, target]))
 				else:
 					open_ways[id].append(target)
 					open_ways[target].append(id)
-	var ids: Array = rooms.keys()
 	ids.sort()
 	for id: String in ids:
 		if part.has(id):
@@ -173,7 +173,7 @@ static func spaces_index(catalogue: MapCatalogue) -> Array:
 		var front: Dictionary = layout.front_way(space)
 		var from: String = str(front.get("room", ""))
 		var watched: Array = [from, str(front.get("to", ""))]
-		if from.is_empty() or not catalogue.rooms.has(from):
+		if from.is_empty() or not catalogue.room_table.has(from):
 			watched.append_array(layout.space(space).get("members", []))
 		for id: Variant in watched:
 			if str(id).is_empty():
@@ -212,11 +212,11 @@ static func path_rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[Dicti
 		seen[record] = true
 		if record.river or record.cells.is_empty() or record.crossings.size() != record.cells.size() + 1:
 			continue
-		if not catalogue.rooms.has(record.from) or not catalogue.rooms.has(record.to) \
+		if not catalogue.room_table.has(record.from) or not catalogue.room_table.has(record.to) \
 				or listed_storey(layout, record.from) != 0 or listed_storey(layout, record.to) != 0:
 			continue
 		var doors: Array = []
-		if MapPresentation.secret_door((catalogue.rooms[record.from]["exits"] as Dictionary).get(record.dir, {})):
+		if MapPresentation.secret_door(catalogue.room_table.exit_of(record.from, record.dir)):
 			doors.append([record.from, record.dir])
 		var cells: Array[Vector2i] = []
 		var roads := PackedColorArray()
@@ -290,8 +290,8 @@ static func tile_record(catalogue: MapCatalogue, data: Dictionary, id: String) -
 
 static func road_rooms(catalogue: MapCatalogue, layout: MapLayout) -> PackedStringArray:
 	var found: PackedStringArray = []
-	for id: String in catalogue.rooms:
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+	for id: String in catalogue.room_table.ids():
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		var any: bool = false
 		var road: int = -1
 		for side: String in RoadOffsets.SIDES:
@@ -351,24 +351,24 @@ static func room_ground(catalogue: MapCatalogue, data: Dictionary, key: String) 
 	var tint := Color(str(colour))
 	var widths := Color(0, 0, 0, 0)
 	var secret_road: bool = false
-	var exits: Dictionary = catalogue.rooms[key]["exits"]
+	var exits: Dictionary = catalogue.room_table.exits(key)
 	for side: int in range(4):
 		var entry: Dictionary = exits.get(Grid.SIDES[side], {})
 		if entry.is_empty() or (terrain != "ROAD" and not (entry.get("flags", []) as Array).has("ROAD")):
 			continue
-		var width: float = road_width(catalogue, terrain, entry, style, styled)
+		var width: float = road_width(catalogue, terrain, entry, catalogue.room_table.outgoing(key, Grid.SIDES[side]), style, styled)
 		if is_nan(width) or width >= 0.0:
 			widths[side] = width
 			secret_road = secret_road or MapPresentation.secret_door(entry)
 	return [tint, int(GroundKinds.TYPES.get(terrain, 0)), widths, secret_road]
 
-static func road_width(catalogue: MapCatalogue, terrain: String, entry: Dictionary, style: Variant, styled: bool) -> float:
+static func road_width(catalogue: MapCatalogue, terrain: String, entry: Dictionary, leads: Array[String], style: Variant, styled: bool) -> float:
 	if not MapPresentation.visible_exit(entry):
 		return -1.0
 	var road_to_road: bool = false
 	if terrain == "ROAD":
-		for target: Variant in entry["outgoing"]:
-			if catalogue.rooms.has(str(target)) and catalogue.field(str(target), "terrain") == "ROAD":
+		for target: String in leads:
+			if catalogue.room_table.field(target, "terrain") == "ROAD":
 				road_to_road = true
 	if not road_to_road and not "ROAD" in entry["flags"]:
 		return -1.0
@@ -384,7 +384,7 @@ static func road_width(catalogue: MapCatalogue, terrain: String, entry: Dictiona
 	return float(MapPresentation.ROAD_WIDTH[name])
 
 static func secret_sides(catalogue: MapCatalogue, id: String) -> int:
-	var exits: Dictionary = catalogue.rooms[id]["exits"]
+	var exits: Dictionary = catalogue.room_table.exits(id)
 	var bits: int = 0
 	for side: int in range(4):
 		if MapPresentation.secret_door(exits.get(Grid.SIDES[side], {})):

@@ -52,6 +52,11 @@ static func row_of(id: String) -> Dictionary:
 			return row
 	return {}
 
+static func knob_most() -> Vector3:
+	var table: Dictionary = JsonFile.cached(FREE_MOUTHS)
+	var most: Array = TypedRead.arr(table, "knob_most")
+	return Vector3(float(most[0]), float(most[1]), float(most[2]))
+
 ## The id of the mouth model whose file is `path` (a row of MOUTH_FRAMES or FREE_MOUTHS, by its `path`), "" where none: such a file is
 ## drawn only as a mouth, by its row (build(): its turn, its dark, its scale), never as a raw model of the place (FIX.548, 106051 W: a
 ## hand's Rock_Entrance_Free_Dark drawn raw over its footprint stood as a big arch turned sideways, the forest seen straight through it).
@@ -72,17 +77,13 @@ static func mouth_model(path: String) -> bool:
 ## The kind of the frame models of dressed stone (bake/planes/mouth_frames.py DWARVEN_KIND): drawn in the rock's colour whatever face they are set in.
 const DRESSED_KIND: String = "dwarven"
 
-## The colour a mouth's frame and its dark are drawn in: the rock of the place (the region's, MapOverlay.land_of() "rock",
-## FEAT.91 package 14, else ROCK_TONE), or the pale stone of a chalk or ice face (`frame`'s "family", CaveMouth.frame_of(): heights.json
-## `faces` of the room outside at the way's side); a dressed frame (DRESSED_KIND) always the rock. Never past MUTED_MOST. An earth body's
-## mouth (`_rocky` false) has the same rock round its opening: the frame model is rock.
 static func tone_of(frame: Dictionary, _rocky: bool, catalogue: MapCatalogue, overlay: MapOverlay) -> Color:
 	var family: String = str(frame.get("family", ""))
 	if DRESSED_KIND in (row_of(str(frame.get("model", ""))).get("kinds", []) as Array):
 		family = "rock"     # dressed granite stays stone grey on a bank or a sandstone knoll (71268 W came out orange)
 	var tone: Color = PALE_TONES.get(family, ROCK_TONE)
 	var room: String = str(frame.get("room", ""))
-	if not PALE_TONES.has(family) and catalogue != null and overlay != null and catalogue.rooms.has(room):
+	if not PALE_TONES.has(family) and catalogue != null and overlay != null and catalogue.room_table.has(room):
 		var land: Dictionary = overlay.land_of(catalogue, room)
 		if land.has("rock"):
 			tone = Color.html(str(land["rock"]))

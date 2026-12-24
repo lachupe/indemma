@@ -70,12 +70,10 @@ func run() -> void:
 	minimap.show_map(catalogue, loaded["overlay"], StartupWatch.place_candidates(catalogue, LandmarkRegistry.read()))
 	backdrop.color = minimap.ink(&"map_ground")
 	font = minimap.get_theme_default_font()
-	# The legend's grounds: a field's, a forest's and a town street's squares as the minimap colours them.
 	for id: String in ["118020", "118127", "110720"]:
-		grounds.append(minimap.look(id)["colour"] if catalogue.rooms.has(id) else minimap.ink(&"map_ground"))
+		grounds.append(minimap.look(id)["colour"] if catalogue.room_table.has(id) else minimap.ink(&"map_ground"))
 	var overlay := Node2D.new()
 	root.add_child(overlay)
-	# The legends.
 	minimap.visible = false
 	overlay.draw.connect(func() -> void: draw_legend_glyphs(overlay))
 	await shot(overlay, Rect2(Vector2.ZERO, Vector2(1640, 1210)), "legend-glyphs.png")
@@ -83,7 +81,6 @@ func run() -> void:
 	overlay.draw.connect(func() -> void: draw_legend_walls(overlay))
 	await shot(overlay, Rect2(Vector2.ZERO, Vector2(1640, 600)), "legend-walls-rooms.png")
 	overlay.draw.disconnect(overlay.draw.get_connections()[0]["callable"])
-	# The map pictures.
 	minimap.visible = true
 	overlay.draw.connect(func() -> void: draw_info(overlay))
 	for place: Array in [["bree", "118000"], ["havens", "110720"]]:
@@ -189,30 +186,26 @@ func draw_legend_walls(canvas: CanvasItem) -> void:
 				x += 10.0
 		y += 56.0
 
-## Map info over the minimap in sight, in the candidate `current`: room marks, exit walls, then glyphs; on the large
-## map the herbs' names and the notes' first lines too, a word not written where it would cover another.
 func draw_info(canvas: CanvasItem) -> void:
 	var step: float = minimap.cell_size()
 	var view := Rect2(Vector2.ZERO, minimap.size)
-	var level: int = catalogue.coordinate(minimap.centre).z
+	var level: int = catalogue.room_table.coordinate(minimap.centre).z
 	var style: MapInfoGlyphs.Style = SETS[current][0]
 	var words: Array[Dictionary] = []
 	var glyphs: Array[Array] = []
-	for id: String in catalogue.rooms:
-		if catalogue.coordinate(id).z != level:
+	for id: String in catalogue.room_table.ids():
+		if catalogue.room_table.coordinate(id).z != level:
 			continue
 		var box: Rect2 = minimap.square(id)
 		if not view.intersects(box):
 			continue
-		var room: Dictionary = catalogue.rooms[id]
-		var fields: Dictionary = room.get("fields", {})
-		var first: Callable = func(key: String) -> String: return str((fields.get(key, [""]) as Array)[0]) if not (fields.get(key, []) as Array).is_empty() else ""
+		var first: Callable = func(key: String) -> String: return catalogue.room_table.field(id, key)
 		var tint: StringName = MapInfoGlyphs.room_tint(first.call("light") == "DARK", first.call("sundeath") == "NO_SUNDEATH")
 		if tint != &"":
 			MapInfoGlyphs.draw_room_mark(canvas, box, tint, SETS[current][2], minimap.ink, minimap.look(id)["colour"])
 		if first.call("ridable") == "NOT_RIDABLE":
 			MapInfoGlyphs.draw_room_mark(canvas, box, &"noride", SETS[current][2], minimap.ink, Color.WHITE)
-		var exits: Dictionary = room.get("exits", {})
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		for side: String in SIDES:
 			var kind: StringName = &""
 			for flag: String in (exits.get(side, {}) as Dictionary).get("flags", []):
@@ -224,8 +217,8 @@ func draw_info(canvas: CanvasItem) -> void:
 			MapInfoGlyphs.draw_exit_wall(canvas, corners[SIDES[side]], corners[(SIDES[side] + 1) % 4], kind, SETS[current][1],
 				maxf(1.5, step * 0.13), minimap.ink)
 		var note: String = first.call("note").strip_edges()
-		var loads: Array = fields.get("loadflag", [])
-		var mobs: Array = fields.get("mobflag", [])
+		var loads: Array = catalogue.room_table.values(id, "loadflag")
+		var mobs: Array = catalogue.room_table.values(id, "mobflag")
 		var herb: String = ""
 		if note.begins_with("Herb:"):
 			herb = note.trim_prefix("Herb:").strip_edges().replace("\n", ", ")

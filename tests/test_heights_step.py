@@ -16,6 +16,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from bake import recipe  # noqa: E402
+from bake.inputs import hand_receipts  # noqa: E402
 from bake.land import heights_pieces as pieces  # noqa: E402
 from bake.land import heights_step, landform_field  # noqa: E402
 from bake.land.held import NotHeld  # noqa: E402
@@ -38,7 +39,8 @@ def story():
             "statements": [{"id": "HS.2", "kind": "above", "rooms": ["21", "20"]}, {"id": "HS.1", "kind": "level", "rooms": ["3", "20"]}],
             "statement_edges": [("20", "21", 3.0, "HS.2"), ("20", "21", 1.0, "HS.2")], "unions": [["3", "20"]], "links": [["20", "21", "up"]],
             "enforced": [{"upper": "21", "lower": "20", "z": 1, "a": 2}], "cycle": {("3", "20"), ("20", "21")}, "guarantees": [["fall", "20", "3", 2.0]],
-            "elevation_outcomes": [], "unpaired": ["40"], "dropped": [], "squeezed": [], "occupied": [], "water_falls": [{"room": "3", "why": "test"}],
+            "elevation_outcomes": [], "dry_lines": [["readings_water.json", "mume:3", "bed", "3"], ["readings_water.json", "mume:9", "land", None]],
+            "unpaired": ["40"], "dropped": [], "squeezed": [], "occupied": [], "water_falls": [{"room": "3", "why": "test"}],
             "clues": 4, "stacked_links": 2, "elevation_zero": 0.25, "world": {"20", "3", "40", "7"}, "solved": {"20": 1.5, "3": 1.0, "21": 5.5, "22": 8.5},
             "held_why": {"3": "anchor"}, "cluster_of": {"20": 9, "21": 9, "3": 4}}
 
@@ -98,7 +100,7 @@ class HandedOn(unittest.TestCase):
 
     def test_the_story_of_stacked_rooms_comes_back_whole(self):
         want, got = story(), self.taken().story
-        for name in ("storeys", "world", "solved", "held_why", "cycle", "statements", "statement_edges", "unions", "links", "enforced", "guarantees", "unpaired",
+        for name in ("storeys", "world", "solved", "held_why", "cycle", "statements", "statement_edges", "unions", "links", "enforced", "guarantees", "unpaired", "dry_lines",
                      "water_falls", "clues", "stacked_links", "elevation_zero"):
             self.assertEqual(got[name], want[name], name)
         self.assertEqual(list(got["storeys"]), ["22", "21"])
@@ -106,6 +108,11 @@ class HandedOn(unittest.TestCase):
         self.assertEqual(got["needs"], {("20", "21"): {"need": 4.5, "origin": "word", "words": ["a ladder"]}, ("21", "22"): {"need": 3.0}})
         self.assertEqual(got["cluster_of"], {"20": "20", "21": "20", "3": "3"})
         self.assertNotIn("21", got["world"])
+
+    def test_the_dry_lines_handed_on_are_answered(self):
+        book = hand_receipts.new_book()
+        hand_receipts.dry_receipts(book, self.taken().story["dry_lines"], {"3": {"terrain": "FIELD", "dry_ground": "bed"}})
+        self.assertEqual({row["row"]: row["verdict"] for row in hand_receipts.receipts(book)}, {"mume:3": "taken", "mume:9": "waiting"})
 
     def test_a_part_that_is_not_handed_on_stops_with_its_name(self):
         got = self.taken()
