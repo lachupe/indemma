@@ -12,6 +12,8 @@ landed_work: "a4b8f7e515bd"
 review: {"reviewer": "fresh reviewer of the staircase hole", "model": "opus", "day": "2026-12-24", "sha": "3412b878cded", "verdict": "land", "check": ["land_holes_smoke"], "source": "<storage>/topics/bugfixing-1223/review-859.md, second look", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "a4b8f7e515bd 2026-12-24"}
 stage: "live"
 stage_note: "Missing to close: camera unclear: the text of FIX.859 names FIX.795; say whose request it is with task_index.py set FIX.859 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+requests: []
+dropped_requests: ["FIX.795"]
 ---
 
 # FIX.859 — Natural Staircase 105603: the cavern below shows through a wide gap in the floor, its stair to 105602 not drawn from above
@@ -69,3 +71,7 @@ Pictures of main 4dcbcb31f4 looked at 2026-12-24 (storage/rented/results/picture
 - check: land_holes_smoke
 - source: <storage>/topics/bugfixing-1223/review-859.md, second look
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Request link 2026-12-24
+
+FIX.795 is only quoted as the trial in which this was found; the hole over the staircase is this ticket's own find (requests none. dropped FIX.795, which held requests of its own that are not settled there)
