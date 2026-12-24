@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "15258, 15266 and 15267 north and 15276 west draw no wall block"}
+topic_plan: "self"
+fast_check: "Python rule test of the side pieces"
+deep_check: "whole-map count before and after; pictures after the bake"
 ---
 
 # FIX.1371 — Wall blocks named by one edge spread to the natural sides of the same run
