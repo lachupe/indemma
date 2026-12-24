@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "In the open vineyard room 101335 in Rivendell, seen from 34 m, the upper gable windows of the middle house keep their pointed arch and dark opening"}
 worker_size: "small"
-fast_check: "A house parts test checks that the middle and far form of the gable light are not the bare box of the plan"
-deep_check: "Pictures of vineyard room 101335 from 16 m and from 34 m show the same arched windows"
 requests: ["MAPEDIT.1444"]
+verification: {"visual": "In vineyard 101335 seen from 34 m the gable windows keep their pointed arch"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "tests/test_house_parts.py; tests/house_parts_smoke.gd"
+deep_check: "Pictures of 101335 from 16 m and 34 m"
 ---
 
 # FIX.1623 — Elven gable windows turn into plain grey boards from a short distance
@@ -31,6 +32,8 @@ Fact and owner: house parts levels (tools/facts.py who house_kit_parts.gd)
 ## Validation
 
 tests/test_house_parts.py (a gable light keeps its window at the far level); tests/house_parts_smoke.gd; pictures of 101335 from 16 m and 34 m on the rented machine.
+
+Capture rooms: 101335
 
 ## Decisions and evidence
 
