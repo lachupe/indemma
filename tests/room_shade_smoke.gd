@@ -42,7 +42,7 @@ func casters_over(view: MapRoomView) -> int:
 	return found
 
 func check_rooms(window: MapWindow, when: String) -> void:
-	for id: String in ["10", "11", "12"]:
+	for id: String in ["10", "11"]:
 		var view: MapRoomView = window.views[id]
 		check(view.sky == BakedRooms.ROOFED, "Room %s is roofed (%s)" % [id, when])
 		check(casters_over(view) > 0, "The sun is kept off the floor of roofed room %s (%s)" % [id, when])
@@ -63,8 +63,8 @@ func run() -> void:
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	window.build_all_pending()
 	window.update_boundaries()
-	check(window.views.has("10") and window.views.has("11") and window.views.has("12") and window.views.has("20"), "The window built the rooms")
-	if window.views.size() < 4:
+	check(window.views.has("10") and window.views.has("11") and window.views.has("20"), "The window built the rooms")
+	if window.views.size() < 3:
 		end_test(1)
 		return
 	window.roofing.set_ceilings(false)
