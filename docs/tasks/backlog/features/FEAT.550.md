@@ -5,13 +5,13 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-d5"
 landed: "80d5387e1789 2026-12-24"
-landed_work: "80d5387e1789"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-review: {"reviewer": "independent Opus and Sonnet reviewers", "day": "2026-12-24", "sha": "80d5387e1789", "verdict": "land", "check": ["thing_sounds_smoke", "fight_sounds_smoke", "test_sound_catalogue.py"], "remaining": "own locking of a door, mount and dismount, climbing, deep-water splash, affect tones; deathtrap scream unproven live", "source": "<storage>/sounds-1222/review-recordings.md, review-model.md", "landed": "80d5387e1789 2026-12-24", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
-stage: "live"
-stage_note: "Missing to close: finished work (status open); the rest of the work: own locking of a door, mount and dismount, climbing, deep-water splash, affect tones; deathtrap scream unproven live"
+stage: "in-progress"
+branch: "feat/special-attack-sounds-1224"
+worktree: "mume3d-sound"
+assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/special-attack-sounds-1224", "started": "2026-12-24T10:51:04Z"}
 ---
 
 # FEAT.550 — Action sounds: footsteps by ground, water and riding, items and shop, doors, character moments and UI, each group with its own switch
