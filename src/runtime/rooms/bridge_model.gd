@@ -8,7 +8,8 @@ const HIGH := "high_masonry_span"
 const HighBridge = preload("res://src/runtime/rooms/high_bridge.gd")
 const SINK: float = 0.03
 const WALK: String = "walk"
-const CORNER_PIECES: Array[String] = ["ks2_dwarven_causeway_corner"]
+const CORNER_PIECES: Array[String] = ["ks2_dwarven_causeway_corner", "dwarven_causeway_bend"]
+const JUNCTION_PIECES: Array[String] = ["dwarven_causeway_tee"]
 const FIT_ARCH: String = "arch_span"
 const PROFILE: StringName = &"bridge_road_profile"
 const INTERVALS := 32
@@ -30,6 +31,8 @@ static func stands(appearance: String, slot: Dictionary) -> bool:
 	var piece: String = piece_of(appearance)
 	if (turn != 0) != (piece in CORNER_PIECES):
 		return false
+	if piece in JUNCTION_PIECES and arms_of(TypedRead.arr(slot, "openings")).size() != 1:
+		return false
 	if not piece.is_empty():
 		if piece in [HIGH, BOARDWALK]:
 			return true
@@ -40,6 +43,7 @@ static func stand(appearance: String, holder: Node3D, turn: int = 0, fit: Dictio
 	if piece_of(appearance).is_empty():
 		return RopeBridgeModel.make()
 	var deck: Node3D = make_corner(piece_of(appearance), turn) if piece_of(appearance) in CORNER_PIECES \
+			else make_junction(piece_of(appearance), TypedRead.arr(fit, "openings")) if piece_of(appearance) in JUNCTION_PIECES \
 			else make(piece_of(appearance), float(fit.get(FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(FIT_YAW, 0.0))), bool(fit.get(FIT_ARCH, false)), float(fit.get("bed_drop", 0.0)), TypedRead.arr(fit, "landings"), TypedRead.arr(fit, "openings"))
 	holder.set_meta(ObjectBridges.WIDTH_META, deck.get_meta(ObjectBridges.WIDTH_META))
 	holder.set_meta(OPENINGS, TypedRead.arr(fit, "openings"))
@@ -105,6 +109,30 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 		var from: float = (drawn.transform.basis * (along_axis * float(level[0]))).x
 		var to: float = (drawn.transform.basis * (along_axis * float(level[1]))).x
 		deck.set_meta(ObjectBridges.RECT_META, Rect2(minf(from, to), -width / 2.0, absf(to - from), width))
+	return deck
+
+static func arms_of(openings: Array) -> Array[Vector3]:
+	var arms: Array[Vector3] = []
+	for row: Vector3 in openings:
+		if DeckSpans.is_arm(row):
+			arms.append(row)
+	return arms
+
+static func make_junction(piece: String, openings: Array) -> Node3D:
+	var mesh: Mesh = NatureMeshes.mesh(piece)
+	var arms: Array[Vector3] = arms_of(openings)
+	if mesh == null or arms.size() != 1:
+		return null
+	var drawn := MeshInstance3D.new()
+	drawn.name = "BridgeModel"
+	drawn.mesh = mesh
+	drawn.rotation.y = 0.0 if arms[0].z > 0.0 else PI
+	drawn.position.y = -(mesh.get_aabb().position.y + TypedRead.num(walk_of(piece), "top")) - SINK
+	var deck := Node3D.new()
+	deck.name = NODE
+	deck.add_child(drawn)
+	deck.set_meta(ObjectBridges.WIDTH_META, TypedRead.num(walk_of(piece), "width"))
+	deck.set_meta(OPENINGS, openings)
 	return deck
 
 static func make_corner(piece: String, turn: int) -> Node3D:

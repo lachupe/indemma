@@ -6859,6 +6859,85 @@
 			"item": 2,
 			"what": "a hanging trade sign: a wrought-iron arm about 1.2 m long on a wall plate with a blank wooden board hanging from it"
 		},
+		"dwarven_causeway_tee": {
+			"path": "res://assets/house_parts/dwarven/causeway-tee.glb",
+			"lod": [
+				"res://assets/house_parts/dwarven/causeway-tee_LOD1.glb",
+				"res://assets/house_parts/dwarven/causeway-tee_LOD2.glb"
+			],
+			"width": 16.0,
+			"depth": 11.5,
+			"height": 14.23,
+			"centre": false,
+			"kit": "house-parts-dwarven",
+			"what": "a three-way junction of a solid dwarven causeway: level paving with a low worn kerb, dust and rubble at its edges, sheer masonry sides that go black 14 below; the way along X from -8 to 8, the arm to z 8, origin on the deck's middle",
+			"walk": {
+				"width": 6.64,
+				"across": -2.25,
+				"top": 14.0,
+				"level": [
+					-7.92,
+					7.92
+				],
+				"profile": [
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0
+				]
+			}
+		},
+		"dwarven_causeway_bend": {
+			"path": "res://assets/house_parts/dwarven/causeway-bend.glb",
+			"lod": [
+				"res://assets/house_parts/dwarven/causeway-bend_LOD1.glb",
+				"res://assets/house_parts/dwarven/causeway-bend_LOD2.glb"
+			],
+			"width": 11.5,
+			"depth": 11.5,
+			"height": 14.23,
+			"centre": false,
+			"kit": "house-parts-dwarven",
+			"what": "a bend of the solid dwarven causeway: the long arm from x -8, the short arm to z 8, origin on the deck's middle",
+			"walk": {
+				"width": 11.12,
+				"across": -0.01,
+				"top": 14.0,
+				"level": [
+					-5.693,
+					5.693
+				],
+				"profile": [
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.017
+				]
+			}
+		},
+		"white_rock_blade": {
+			"path": "res://assets/house_parts/dwarven/white-rock.glb",
+			"lod": [
+				"res://assets/house_parts/dwarven/white-rock_LOD1.glb",
+				"res://assets/house_parts/dwarven/white-rock_LOD2.glb"
+			],
+			"width": 0.66,
+			"depth": 3.76,
+			"height": 1.495,
+			"centre": false,
+			"kit": "house-parts-dwarven",
+			"what": "a pale rock that juts out of a wall like a sword, chunks missing from its edges; the wall at z 0, its point to z 3.5"
+		},
 		"ks2_dwarven_causeway_corner": {
 			"path": "res://assets/props/meshy-ks2/Dwarven_Causeway_Corner.glb",
 			"width": 11.65,

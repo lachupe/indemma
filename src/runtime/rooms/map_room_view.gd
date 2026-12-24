@@ -280,6 +280,7 @@ func take_side(side: int, closed: Dictionary) -> void:
 func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	FrameBudget.begin(&"room.tail")
 	RoomCliffs.build_corner_masses(self)
+	ChasmWell.build(self, catalogue)
 	RoomPlinths.build_terrace(self, catalogue, overlay)
 	FrameBudget.begin(&"room.soil")
 	SoilSkirt.build(self, catalogue, overlay)

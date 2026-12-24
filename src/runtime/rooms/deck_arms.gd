@@ -41,7 +41,7 @@ static func level_road(catalogue: MapCatalogue, id: String) -> bool:
 		return false
 	var key: String = OverlayKeys.stable_key(catalogue, id)
 	var model: String = PropLooks.bridge_model(key)
-	return model.is_empty() or (MODEL_LOOKS.has(model) and not PropLooks.bridge_fit(key).has(BridgeModel.FIT_ARCH))
+	return model.is_empty() or model in BridgeModel.JUNCTION_PIECES or (MODEL_LOOKS.has(model) and not PropLooks.bridge_fit(key).has(BridgeModel.FIT_ARCH))
 
 static func dry(catalogue: MapCatalogue, id: String, other: String) -> bool:
 	return other != id and not BakedRooms.water_terrain(catalogue, other) in Vocab.terrain(WET) and not BakedRooms.deathtrap(catalogue, other)

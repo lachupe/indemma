@@ -5421,6 +5421,12 @@
    "builder": "props",
    "words_fill": false
   },
+  "wall_blade_rock": {
+   "decision": "draw",
+   "kind": "wall_blade_rock",
+   "builder": "props",
+   "words_fill": false
+  },
   "wall_lantern": {
    "decision": "draw",
    "kind": "wall_lantern",

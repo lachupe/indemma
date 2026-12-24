@@ -142,6 +142,9 @@ func ground() -> void:
 			return
 		if bed == Bed.EXISTING:
 			return
+		if bed == Bed.DRY and BridgeCatalogue.over_chasm(catalogue, id):
+			lay(Color.BLACK, GroundKinds.TYPES.get(terrain, 2), -CHASM_DROP, false)
+			return
 		var water := bed == Bed.WATER
 		var level: float = layout.deck_water(id)
 		var deck_floor: float = layout.ground.room_floor(id)
@@ -406,6 +409,7 @@ const WATER: String = GroundProducer.WATER
 const WATERFRONT_DROP: float = GroundKinds.SEA_DROP
 const DECK_WATER: Color = Color("425154")
 const DRY_BRIDGE_DROP: float = 4.5
+const CHASM_DROP: float = 14.0
 const BRIDGE_SHEET: float = 0.6
 const NATURAL_LAND: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD"]
 const MARSH_STREAM: float = 0.6

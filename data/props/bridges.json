@@ -3,9 +3,22 @@
   "FEAT.124 step 1, 2026-10-27: every bridge room of the map read from its words into a kind (the hand reading, claude-opus-5-5). `rooms`: the rooms on a deck, keyed as the overlays key a room (mume:<server id>, else fp:<fingerprint>; MapOverlay), with the map id and name for people: every room of the 158 named for a bridge that is on its deck, and every room a reading puts a bridge in (data/overlays/readings.json).",
   "`role`: span (the deck crosses the room), junction (bridges meet, bridge_cross), platform (a platform or branch a bridge leaves from), spur (a deck ending in the air), stub (a broken span's end). `material`, `rails`, `arch`, `condition`, `width`: what the words say, 'unstated' where they say nothing. `today`: the reading's token, else the rules. `said`: the room's own sentence. `not_decks`: the rooms named for a bridge that stand under, beside or near one, or are named for the land.",
   "`kinds`: what each kind is drawn with today (builds in src/placement/object_bridges.gd, models), whether that covers the words, and its data/things/prop entries (lore, rooms, why, a generation brief where no model fits: Meshy/Tripo only with the user's yes on list and price).",
+  "`under` on a room: `chasm` where its words or a hand put a chasm under the deck, drawn deep and black (ChasmWell); else the bed is as the land gives it.",
   "`placeholder` on a kind: the procedural stand-in it is drawn with until a model replaces it (ObjectBridges.PLACEHOLDERS, PropLooks.catalogue_look(); the user, 2026-10-27); its things have the decision 'placeholder' (tools/things.py placeholders)."
  ],
  "kinds": {
+  "causeway": {
+   "title": "Solid causeway",
+   "rooms": 3,
+   "builds": [],
+   "models": [
+    "dwarven_causeway_tee",
+    "dwarven_causeway_bend"
+   ],
+   "covered": "yes",
+   "gap": "",
+   "things": []
+  },
   "plank": {
    "title": "Plank bridge",
    "rooms": 33,
@@ -1025,6 +1038,67 @@
    ],
    "said": "A model of functionality, this simple bridge is constructed of several giant weathered timbers lashed together with thick rope and covered with sturdy planks.",
    "today": "bridge@east"
+  },
+  "mume:7200729": {
+   "map_id": 118667,
+   "name": "Ancient Stone Walkway",
+   "kind": "causeway",
+   "role": "junction",
+   "material": "stone",
+   "rails": "kerb",
+   "arch": "none",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "paths branch off east, north and south",
+    "dust and rubble swept to the edges"
+   ],
+   "said": "A stone causeway perfectly level and smooth has been laid here.",
+   "today": "bridge",
+   "under": "chasm",
+   "model": "dwarven_causeway_tee",
+   "model_origin": "MAPEDIT.1236, 2026-12-24: a solid causeway of the dwarven kit's stone, made with tools/blender/dwarven_causeway.py, no arch and no opening through it",
+   "note": "The room the user named. The causeway stands on the lead's reading of the user's words of 2026-12-24 at 118667: \"The room must have, i guess, dwarven causeway (not sure about dwarven) with darkness chasm around it.\""
+  },
+  "mume:11852267": {
+   "map_id": 118668,
+   "name": "Ancient Stone Walkway",
+   "kind": "causeway",
+   "role": "junction",
+   "material": "stone",
+   "rails": "kerb",
+   "arch": "none",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "leads north, west and south"
+   ],
+   "said": "Rocks and rubble line the sides of the walkway.",
+   "today": "bridge",
+   "under": "chasm",
+   "model": "dwarven_causeway_tee",
+   "model_origin": "MAPEDIT.1236, 2026-12-24: a solid causeway of the dwarven kit's stone, made with tools/blender/dwarven_causeway.py, no arch and no opening through it",
+   "note": "Joined to 118667 by the lead, not by the user. The causeway stands on the lead's reading of the user's words of 2026-12-24 at 118667: \"The room must have, i guess, dwarven causeway (not sure about dwarven) with darkness chasm around it.\""
+  },
+  "mume:13278431": {
+   "map_id": 118675,
+   "name": "Ancient Stone Walkway",
+   "kind": "causeway",
+   "role": "junction",
+   "material": "stone",
+   "rails": "kerb",
+   "arch": "none",
+   "condition": "worn",
+   "width": "",
+   "features": [
+    "turns from south to west"
+   ],
+   "said": "The walkway makes a sharp bend from south to west.",
+   "today": "bridge",
+   "under": "chasm",
+   "model": "dwarven_causeway_bend",
+   "model_origin": "MAPEDIT.1236, 2026-12-24: a solid causeway of the dwarven kit's stone, made with tools/blender/dwarven_causeway.py, no arch and no opening through it",
+   "note": "Joined to 118667 by the lead, not by the user. The causeway stands on the lead's reading of the user's words of 2026-12-24 at 118667: \"The room must have, i guess, dwarven causeway (not sure about dwarven) with darkness chasm around it.\""
   },
   "mume:190577": {
    "map_id": 12132,

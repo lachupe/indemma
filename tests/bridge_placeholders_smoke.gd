@@ -323,6 +323,24 @@ func check_corner_model() -> void:
 	check(BridgeModel.stands(span, {"turn": 0}) and not BridgeModel.stands(span, {"turn": 1}), "the span's model is the deck of a straight room, not a turning one")
 	var deck: Node3D = BridgeModel.stand(corner, Node3D.new(), -1)
 	check(deck != null and absf((deck.get_child(0) as Node3D).scale.z + 1.0) < 0.001, "a turn of -1 stands the corner mirrored across Z")
+	for piece: String in BridgeModel.JUNCTION_PIECES:
+		check_junction_model(BridgeModel.LOOK + piece)
+
+func check_junction_model(look: String) -> void:
+	var half: float = WayShape.deck_width() / 2.0
+	check(not BridgeModel.stands(look, {"openings": []}), "%s is no deck for a room without a side arm" % look)
+	for reach: float in [-Grid.SIZE / 2.0, Grid.SIZE / 2.0]:
+		var openings: Array = [Vector3(-half, half, reach)]
+		check(BridgeModel.stands(look, {"openings": openings}), "%s is the deck of a room with one side arm" % look)
+		check(not BridgeModel.stands(look, {"openings": openings, "turn": 1}), "%s is no deck for a turning room" % look)
+		var holder := Node3D.new()
+		var deck: Node3D = BridgeModel.stand(look, holder, 0, {"openings": openings})
+		var drawn := deck.get_child(0) as MeshInstance3D
+		var box: AABB = drawn.transform * drawn.mesh.get_aabb()
+		check(absf((box.end.z if reach > 0.0 else -box.position.z) - Grid.SIZE / 2.0) < 0.01, "%s: its arm reaches the side the way leaves by: %s" % [look, box])
+		check(absf(box.position.x + Grid.SIZE / 2.0) < 0.01 and absf(box.end.x - Grid.SIZE / 2.0) < 0.01, "%s: it crosses the whole room: %s" % [look, box])
+		deck.free()
+		holder.free()
 
 func check_model_walks() -> void:
 	var walks: Dictionary = ImportedPieces.column(BridgeModel.WALK)
