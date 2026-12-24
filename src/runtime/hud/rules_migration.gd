@@ -44,7 +44,7 @@ static func command_of(id: String) -> String:
 		"first_person": "#view first", "view.turn_left": "#turn left", "view.turn_right": "#turn right",
 		"large_map": "#window map", "large_transcript": "#cycle view", "inventory": "#window inventory",
 		"character_sheet": "#window sheet", "skills": "#window skills", "room_grid": "#window grid",
-		"overlay_editor": "#dev editor", "mob_panel": "#dev mobs",
+		"mob_panel": "#dev mobs",
 		"collector": "#dev collector", "assist": "#assist", "rescue": "#rescue", "save": "#rescue worst",
 		"order.hit": "order $follower hit $target", "order.kill": "order $follower kill $target",
 		"order.bash": "order $follower bash $target", "order.rescue": "order $follower rescue $me",
