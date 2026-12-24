@@ -224,6 +224,7 @@ found_equivalence_smoke nightly
 found_fresh_smoke map
 block_batch_smoke fast
 warmup_default_smoke fast
+no_early_open_smoke fast
 land_signatures_smoke fast
 relief_scale_smoke fast own
 quick_strip_smoke fast
@@ -403,6 +404,7 @@ ground_field_smoke map
 ground_height_smoke map
 ground_model_smoke nightly
 hooks_smoke fast
+hooks_rest_smoke fast
 horizon_smoke map
 hud_smoke fast
 hut_frontage_smoke map
@@ -566,6 +568,7 @@ side_dressing_wood_smoke fast
 deck_one_walk_smoke fast
 land_way_out_smoke fast
 arrival_spots_smoke fast
+arrival_off_wells_smoke fast
 gem_leaves_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
@@ -839,9 +842,14 @@ body_ties_worker_smoke fast
 round_segments_smoke fast
 broken_roof_board_smoke fast
 face_rows_smoke map
+link_waits_smoke fast
 filler_idle_smoke fast
 wall_idle_smoke fast
 land_idle_smoke fast
 thing_sounds_smoke fast
 room_around_smoke fast
 rules_roundtrip_smoke fast
+figure_states_smoke fast
+drag_release_smoke fast
+capture_setup_smoke fast
+fill_facts_wait_smoke fast

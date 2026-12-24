@@ -199,9 +199,7 @@ func layer() -> Material:
 			return combo
 		return shell
 	if _overlay == null:
-		_overlay = StandardMaterial3D.new()
-		_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_overlay = tint_material()
 	_overlay.albedo_color = colour
 	if shell != null and _hover != null:
 		var layered_raw: Variant = shell.duplicate()
@@ -214,6 +212,12 @@ func layer() -> Material:
 	else:
 		_overlay.next_pass = shell if shell != null else _hover
 	return _overlay
+
+static func tint_material() -> StandardMaterial3D:
+	var made := StandardMaterial3D.new()
+	made.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	made.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return made
 
 func refresh_overlay() -> void:
 	var drawn: Material = layer()
@@ -338,4 +342,5 @@ func overlaid() -> bool:
 
 static func warm_drawn() -> Array[Dictionary]:
 	return [{"material": MaterialLibrary.shaded(EntityView.SPIRIT_SHADER), "on": [ShaderWarmup.ON_FIGURES]},
-		{"material": MaterialLibrary.shaded(SHELL_SHADER), "on": [ShaderWarmup.ON_FIGURES]}]
+		{"material": MaterialLibrary.shaded(SHELL_SHADER), "on": [ShaderWarmup.ON_FIGURES]},
+		{"material": tint_material(), "on": [ShaderWarmup.ON_FIGURES]}]
