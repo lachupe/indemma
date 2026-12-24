@@ -761,7 +761,7 @@ static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 static func roof_of(materials: Variant) -> Array:
 	if not materials is Dictionary:
 		return ["", false]
-	var roof: String = {"timber": TIMBER, "stone": VAULT}.get(str(materials.get("roof", "")), "")
+	var roof: String = {"timber": TIMBER, "hide": TIMBER, "stone": VAULT}.get(str(materials.get("roof", "")), "")
 	var how: Variant = materials.get("how", {})
 	return [roof, how is Dictionary and str((how as Dictionary).get("roof", "")) in ROOF_SAID]
 

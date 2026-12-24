@@ -148,7 +148,7 @@ const MATERIAL_CULTURES: Array[String] = ["dwarven", "numenorean", "elven", "sil
 	"orcish", "trollish"]
 const MATERIAL_STATES: Array[String] = ["ruined", "forgotten", "abandoned", "neglected", "worn", "defiled"]
 const MATERIAL_BASES: Array[String] = ["stated", "implied", "lore", "desc", "building", "region", "road"]
-const MATERIAL_ROOFS: Array[String] = ["timber", "stone"]
+const MATERIAL_ROOFS: Array[String] = ["timber", "stone", "hide"]
 const ENVIRONMENTS: Array[String] = ["interior", "outdoor"]
 const SKY_NAMES: Array[String] = ["open", "roofed", "underground"]
 const ROAD_STYLES: Array[String] = ["trail", "dirt", "gravel", "paved"]
@@ -161,7 +161,7 @@ const ELVEN_ROOFS: Array[String] = ["white_tile"]
 const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone"]
 const SIDE_KINDS: Array[String] = ["sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence",
 	"bank", "hedge", "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing"]
-const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail"]
+const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "orc_rail"]
 const SIDE_HEIGHTS: Array[String] = ["low", "high"]
 const SIDE_ALONG: Array[String] = ["west half", "east half", "north half", "south half", "west end", "east end",
 	"north end", "south end"]

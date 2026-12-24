@@ -37,6 +37,22 @@
    "wall": {"piece": "bree_palisade", "others": ["bree_palisade_b"], "length": 7.93, "handed": "plain"},
    "parts": {"frame": {"piece": "bree_gate_frame", "position": [0.0, 0.0, 0.3]}, "post_left": {"piece": "bree_timber_post", "position": [-3.85, 0.0, 0.0]}, "post_right": {"piece": "bree_timber_post", "position": [3.85, 0.0, 0.0]}},
    "leaves": {"piece": "bree_gate_leaf", "offset": [1.342, 0.0, 0.0], "left": {"hinge": [-2.698, 0.0, 0.3], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.698, 0.0, 0.3], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
+  },
+  "orc-camp": {
+   "opening": {"width": 4.4, "height": 4.07},
+   "wall": {"piece": "orc_stockade_a", "others": ["orc_stockade_b"], "length": 8.0, "handed": "plain"},
+   "tower": {"piece": "orc_stockade_corner"},
+   "corners": "outer",
+   "parts": {"frame": {"piece": "orc_camp_gate_frame", "position": [0.0, 0.0, -0.371]}, "pillar_left": {"piece": "orc_camp_gate_pillar_left", "position": [-3.56, 0.0, -0.154]}, "pillar_right": {"piece": "orc_camp_gate_pillar_right", "position": [3.56, 0.0, -0.075]}},
+   "leaves": {"piece": "orc_camp_gate_leaf", "offset": [0.0, 0.0, 0.0], "left": {"hinge": [-2.23, 0.0, -0.6], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.23, 0.0, -0.6], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
+  },
+  "orc-camp-patched": {
+   "opening": {"width": 4.4, "height": 4.07},
+   "wall": {"piece": "orc_stockade_patched", "length": 8.0, "handed": "plain"},
+   "tower": {"piece": "orc_stockade_corner"},
+   "corners": "outer",
+   "parts": {"frame": {"piece": "orc_camp_gate_frame", "position": [0.0, 0.0, -0.371]}, "pillar_left": {"piece": "orc_camp_gate_pillar_left", "position": [-3.56, 0.0, -0.154]}, "pillar_right": {"piece": "orc_camp_gate_pillar_right", "position": [3.56, 0.0, -0.075]}},
+   "leaves": {"piece": "orc_camp_gate_leaf", "offset": [0.0, 0.0, 0.0], "left": {"hinge": [-2.23, 0.0, -0.6], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.23, 0.0, -0.6], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
   }
  }
 }

@@ -245,6 +245,43 @@
 			"own_leaf": {"file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
 			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
 		},
+		"orc_logs": {
+			"dir": "orcish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/orc_camp/bay-logs", "wall_half": "../house_parts/orc_camp/bay-logs-half", "wall_detail": "../house_parts/orc_camp/bay-logs-mended", "gate": "../house_parts/orc_camp/gate-way-logs"},
+			"detail_share": 0.3,
+			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
+		},
+		"orc_hides": {
+			"dir": "orcish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/orc_camp/bay-hide", "wall_half": "../house_parts/orc_camp/bay-hide-half", "wall_detail": "../house_parts/orc_camp/bay-hide", "gate": "../house_parts/orc_camp/gate-way-logs"},
+			"detail_share": 0,
+			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
+		},
+		"orc_watch": {
+			"dir": "orcish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"rail": "orc_rail",
+			"files": {"wall": "../house_parts/orc_camp/bay-watch", "wall_half": "../house_parts/orc_camp/bay-watch-half", "wall_detail": "../house_parts/orc_camp/bay-watch", "gate": "../house_parts/orc_camp/gate-way-logs"},
+			"detail_share": 0,
+			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
+		},
+		"orc_stone": {
+			"dir": "orcish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/orc_camp/bay-stone", "wall_half": "../house_parts/orc_camp/bay-stone-half", "wall_detail": "../house_parts/orc_camp/bay-stone-slit", "gate": "../house_parts/orc_camp/gate-way-stone"},
+			"detail_share": 0.3,
+			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
+		},
 		"cut_rock": {
 			"stone": "hewn",
 			"dir": "hewn",

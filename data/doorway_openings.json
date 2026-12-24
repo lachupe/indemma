@@ -43,6 +43,18 @@
    "shape": "arch",
    "width": 1.4
   },
+  "house_parts/orc_camp/camp-gate-leaf": {
+   "depth": 0.72,
+   "height": 5.2,
+   "shape": "arch",
+   "width": 2.26
+  },
+  "house_parts/orc_camp/door-leaf": {
+   "depth": 0.21,
+   "height": 3.4,
+   "shape": "square",
+   "width": 2.75
+  },
   "wallkits/dwarven/door-leaf": {
    "depth": 0.25,
    "height": 2.69,
@@ -133,6 +145,18 @@
    "depth": 1.2,
    "height": 3.6,
    "shape": "arch",
+   "width": 2.8
+  },
+  "house_parts/orc_camp/gate-way-logs": {
+   "depth": 0.84,
+   "height": 3.4,
+   "shape": "square",
+   "width": 2.8
+  },
+  "house_parts/orc_camp/gate-way-stone": {
+   "depth": 0.8,
+   "height": 3.4,
+   "shape": "square",
    "width": 2.8
   },
   "props/meshy-desolation-models/Ruin_Doorway_Mannish": {

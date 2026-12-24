@@ -34,6 +34,7 @@ const STONE_DECK_HEIGHT: float = 0.28
 const STONE_PARAPET_HEIGHT: float = 0.85
 const STONE_PARAPET_THICK: float = 0.45
 const STONE_CORNICE: float = 0.22
+const HIDE_COVERING: Dictionary = {"tint": Color(0.5, 0.42, 0.34), "detail": 2, "rise": Vector2(3.4, 4.2)}
 const ELVEN: Dictionary = {"tint": Color(0.95, 1.0, 1.12), "detail": 4, "rise": Vector2(4.6, 5.2)}
 const ELVEN_LOOKS: Dictionary = {
 	"white_tile": {"tint": Color(1.6, 1.6, 1.6), "detail": 4, "rise": Vector2(4.6, 5.2)},
@@ -58,6 +59,12 @@ const LID_KITS: Dictionary = {
 		"span": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
 		"end": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
 		"single": {"piece": "rv1129_pavilion_roof_square", "ridge_share": 0.73},
+	},
+	"hide": {
+		"own_colour": true, "saturation": 1.0,
+		"span": {"piece": "orc_lid_span", "ridge_share": 0.89},
+		"end": {"piece": "orc_lid_end", "ridge_share": 0.89, "out": 1},
+		"single": {"piece": "orc_lid_single", "ridge_share": 0.74},
 	},
 }
 const KIT_SHADE: float = 0.2
@@ -201,6 +208,8 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 func lid_kit() -> String:
 	if covering == "elven":
 		return elven_look if LID_KITS.has(elven_look) else ""
+	if covering == "hide":
+		return covering
 	return "town" if COVERINGS.has(covering) else ""
 
 func drawn_eaves(catalogue: MapCatalogue, room: String, cell: Vector3i,
@@ -785,7 +794,8 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		var built: ArrayMesh = GpuReadback.made(surfaces[piece])
 		if built == null or built.get_surface_count() == 0:
 			continue
-		add_mesh(built, kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
+		var scanned := HouseKitCrown.piece_material(meshes[piece])
+		add_mesh(built, scanned if scanned != null else kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
 			float(slots.get("saturation", -1.0)) if own_colour else -1.0), "Roof")
 	if pieces.is_empty():
 		return false
@@ -827,6 +837,11 @@ func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapO
 		var steep: Vector2 = covering_kind()["rise"]
 		rise = snappedf(rng.randf_range(steep.x, steep.y), 0.05)
 		return
+	if cluster_is_hide(cluster, catalogue, overlay):
+		covering = "hide"
+		var pitch: Vector2 = HIDE_COVERING["rise"]
+		rise = snappedf(rng.randf_range(pitch.x, pitch.y), 0.05)
+		return
 	if cluster_is_stone(cluster, catalogue, overlay):
 		covering = "stone"
 		rise = STONE_PARAPET_HEIGHT
@@ -864,7 +879,19 @@ func covering_kind() -> Dictionary:
 		return ELVEN_LOOKS.get(elven_look, ELVEN)
 	if covering == "stone":
 		return STONE_COVERING
+	if covering == "hide":
+		return HIDE_COVERING
 	return COVERINGS.get(covering, COVERINGS["thatch"])
+
+static func cluster_is_hide(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
+	if catalogue == null or overlay == null or (not overlay.looks.is_valid() and not overlay.look_rule.is_valid()):
+		return false
+	var hides: int = 0
+	var rooms_read: Array = cluster.get("rooms", [])
+	for room: Variant in rooms_read:
+		if catalogue.room_table.has(str(room)):
+			hides += int(TypedRead.text(TypedRead.dict(overlay.resolve(catalogue, str(room)), "materials"), "roof") == "hide")
+	return hides > 0 and hides * 2 >= rooms_read.size()
 
 static func cluster_is_stone(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
 	if not TypedRead.arr_of((cluster.get("roof", {}) as Dictionary).get("domes", [])).is_empty():
@@ -950,7 +977,7 @@ func weathering() -> Color:
 	return steps[absi(("weather:" + anchor_id).hash()) % steps.size()]
 
 func add_chimney(covered: Array, anchor: Vector3i, ridge_x: bool, eaves: Dictionary[Vector3i, Array]) -> void:
-	if covering == "slate" or covering == "elven" or rooms.size() > 3 or pieces.is_empty() or covered.is_empty():
+	if covering in ["slate", "elven", "hide"] or rooms.size() > 3 or pieces.is_empty() or covered.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("chimney:" + anchor_id).hash()
