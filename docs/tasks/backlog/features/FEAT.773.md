@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"test": "Pause gives a still noon, clear sky, dry ground, no fog or Darkness, and nothing changes; pressing again runs day and weather on. A click on Time, Weather or Ground opens its list with the present one ticked and changes nothing by itself"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "offline_world_smoke"
 deep_check: "none: client HUD only"
+implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
+stage: "in-progress"
+branch: "feat/773-offline-buttons-1225"
+worktree: "mume3d-offline-buttons"
+assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-offline-buttons", "branch": "feat/773-offline-buttons-1225", "started": "2026-12-24T23:27:56Z"}
 ---
 
 # FEAT.773 — Offline world buttons: a pause and go-on button, and buttons that open their list
