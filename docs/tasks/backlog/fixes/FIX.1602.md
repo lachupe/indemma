@@ -64,3 +64,7 @@ Found in the review of the plant colours (FIX.1554). 1156 of 30057 rooms have no
 ## State 2026-12-24
 
 Built, reviewed LAND, gate passed: fix/rooms-without-region-1602-1223 @ 5ff1540251. Waits for the user's yes (it changes what is seen in 78 rooms: canopy, gloom, trees, rock); missed the bake of the night for that. Before its bake: the found refresh. After it: pictures of 111352, 112361 (doubtful canopy), 120168, 3290.
+
+## The user's decision 2026-12-24
+
+The user, 2026-12-24 about 01:20, on 'May the 78 rooms get their region?' (told: canopy, gloom, cobwebs, dead trees in 22 Mirkwood rooms; colours, trees and rock elsewhere): 'yes'.
