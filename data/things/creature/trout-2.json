@@ -1,0 +1,46 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:trout-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Fish_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "trout",
+    "brown trout",
+    "fish",
+    "river fish"
+   ],
+   "picture": "tripo/fish-p1b/model-rendered.webp",
+   "shows": "brown trout: olive back with many black spots, faint pink flank stripe, orange-tinged fins, side view",
+   "source": "tripo/fish-p1b",
+   "verdict": "accepted"
+  },
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "fish",
+    "trout",
+    "failed model"
+   ],
+   "picture": "inventory-1223/fish-p1",
+   "shows": "no fish: a shattered bent sheet of fragments with fish-skin colours",
+   "take_of": "tripo/fish-p1b",
+   "verdict": "deleted",
+   "was": "tripo/fish-p1",
+   "why": "broken in model.glb and rigged.glb; redone as tripo/fish-p1b"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

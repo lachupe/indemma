@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:round-house",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Dunland_Round.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "round house",
+    "dunlending house",
+    "hut"
+   ],
+   "shows": "a Dunlending round house of daub on a stone footing under thatch, a plank door",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:tussock",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tussock",
+    "grass",
+    "plant tuft"
+   ],
+   "picture": "inventory-1223/models1121-013-light-tussock",
+   "shows": "crude tuft of broad green-yellow blades",
+   "source": "meshy/models1121-013-light-tussock",
+   "verdict": "candidate",
+   "why": "very crude"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

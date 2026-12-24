@@ -126,7 +126,23 @@
  "family": "mob",
  "id": "mob:dwarven-cityguard",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Iron_Cap_Warden_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "dwarf",
+    "dwarven guard",
+    "city guard"
+   ],
+   "picture": "things/mob/dwarven-cityguard-model",
+   "shows": "dwarf city guard, red beard, blue and leather tunic, iron cap",
+   "source": "tripo-studio/people-2/dwarven-cityguard",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-2",
@@ -144,7 +160,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dwarven cityguard"

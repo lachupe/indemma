@@ -1,0 +1,34 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:half-elf-7",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Half_Elf_Mage_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "half-elf",
+    "elf",
+    "mage",
+    "wizard",
+    "man",
+    "player body",
+    "robe"
+   ],
+   "picture": "inventory-1223/half-elf-mage-male-tripo",
+   "shows": "half-elf man mage, long dark hair in a knot, long dark blue robe, green sash",
+   "source": "tripo-studio/player-bodies/pb37",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

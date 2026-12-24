@@ -1,0 +1,46 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:uruk-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Uruk_Caster_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "shaman",
+    "orc woman",
+    "mage"
+   ],
+   "picture": "inventory-1223/uruk-caster-female-tripo",
+   "shows": "uruk woman shaman, bald, rags and hides with bones",
+   "source": "tripo-studio/player-bodies/pb26",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Uruk_Shaman_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "shaman",
+    "orc woman"
+   ],
+   "picture": "inventory-1223/uruk-shaman-female-tripo",
+   "shows": "uruk woman shaman, bald, rags and hides with bones",
+   "source": "tripo-studio/player-bodies/pb26",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

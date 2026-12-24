@@ -117,7 +117,24 @@
  "family": "mob",
  "id": "mob:guard",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Town_Watch_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "guard",
+    "town guard",
+    "watchman",
+    "man"
+   ],
+   "picture": "things/mob/guard-model",
+   "shows": "town guard man, brown padded tunic, short hood",
+   "source": "tripo-studio/people-1/guard",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-1",
@@ -128,7 +145,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "guard"

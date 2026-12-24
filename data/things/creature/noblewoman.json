@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:noblewoman",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Noble_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "noblewoman",
+    "noble lady",
+    "dunadan",
+    "woman"
+   ],
+   "picture": "inventory-1223/man-noble-female-meshy",
+   "shows": "woman in grey veil and fur-edged mantle over dark blue gown, circlet",
+   "source": "meshy/dunedain-figures-man-noble-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

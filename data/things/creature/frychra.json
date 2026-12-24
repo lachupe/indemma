@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:frychra",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Frychra_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "frychra",
+    "pale spider",
+    "white spider",
+    "spider",
+    "giant spider"
+   ],
+   "picture": "inventory-1223/frychra-tripo",
+   "shows": "huge pale bristly spider with big round abdomen",
+   "source": "tripo-studio/tc1221/finished/054-frychra.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

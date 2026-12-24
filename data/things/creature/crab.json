@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:crab",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Yellow_Pincer_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "crab",
+    "yellow crab",
+    "king crab",
+    "spider crab"
+   ],
+   "picture": "inventory-1223/yellow-pincer-tripo",
+   "shows": "king crab, pale yellow, spiny legs",
+   "source": "tripo-studio/tc1223/finished/P13-yellow.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

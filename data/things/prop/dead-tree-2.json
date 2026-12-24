@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:dead-tree-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "dead tree",
+    "huorn",
+    "poplar"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-a-petrified-poplar-tr",
+   "shows": "thick gnarled dead poplar trunk with knot-holes like a face, pale boughs",
+   "source": "meshy/shortlist-2026-10-07/a-petrified-poplar-tr",
+   "take_of": "meshy/single-petrified-poplar",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

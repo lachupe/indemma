@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-wall-7",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/wall.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarven wall",
+    "stone wall",
+    "wall"
+   ],
+   "shows": "grey dwarven wall of large square-cut blocks with a plinth and a cornice",
+   "source": "meshy/moria/walls/dwarven-wall",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

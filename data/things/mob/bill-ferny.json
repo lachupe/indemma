@@ -109,10 +109,26 @@
  "family": "mob",
  "id": "mob:bill-ferny",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Bill_Ferny_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bill ferny",
+    "man",
+    "ruffian"
+   ],
+   "picture": "inventory-1223/bill-ferny-tripo",
+   "shows": "shifty dark-haired man in ragged hooded cloak",
+   "source": "tripo-studio/mobs-e-1119/010-bill-ferny",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "bill ferny"

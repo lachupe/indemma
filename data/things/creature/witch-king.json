@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:witch-king",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Witch_King_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "witch-king",
+    "nazgul",
+    "ringwraith",
+    "wraith",
+    "angmar"
+   ],
+   "picture": "inventory-1223/witch-king-tripo",
+   "shows": "black-robed wraith king with iron crown, empty dark hood, mail",
+   "source": "tripo-studio/tc1222d/finished/witch-king.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

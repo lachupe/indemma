@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:uruk-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Uruk_Captain_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "orc",
+    "captain",
+    "uruk captain",
+    "commander"
+   ],
+   "picture": "inventory-1223/uruk-captain-meshy",
+   "shows": "tall uruk in crested helm, dark armour and cloak, front and back views",
+   "source": "meshy/orc-figures-uruk-captain",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

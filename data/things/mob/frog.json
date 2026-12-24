@@ -91,10 +91,26 @@
  "family": "mob",
  "id": "mob:frog",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Bullfrog_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "frog",
+    "bullfrog",
+    "toad"
+   ],
+   "picture": "tripo-studio/mobs-b-1119/frog/frog-render-front.png",
+   "shows": "green bullfrog sitting",
+   "source": "tripo-studio/mobs-b-1119/frog",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "frog"

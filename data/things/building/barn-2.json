@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:barn-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Barn.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "barn",
+    "thatched barn"
+   ],
+   "shows": "a neat timber barn under thatch on a fieldstone footing, double doors in its gable end",
+   "source": "meshy/houses-1123/barn.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

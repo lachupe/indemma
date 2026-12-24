@@ -1,0 +1,41 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-wall",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "dwarven wall",
+    "defiled niche",
+    "wall"
+   ],
+   "picture": "inventory-1223/kit-dwarven-wall-defiled-niche",
+   "shows": "grey dwarven wall with a defiled niche: smashed statue, blood and skulls on spikes",
+   "source": "meshy/kit-dwarven/wall-defiled-niche",
+   "verdict": "candidate"
+  },
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven_defiled/wall-niche.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "defiled wall",
+    "wall niche",
+    "wall"
+   ],
+   "shows": "grey dwarven wall with an arched niche, soot-stained and daubed by orcs",
+   "source": "meshy/kit-dwarven/wall-defiled-niche-latest",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

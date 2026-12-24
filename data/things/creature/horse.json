@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:horse",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Sable_Steed_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "horse",
+    "steed",
+    "black numenorean horse",
+    "sable steed"
+   ],
+   "picture": "inventory-1223/sable-steed-tripo",
+   "shows": "grey-brown (dark grey dun) horse with dark mane and tail, no saddle",
+   "source": "tripo-studio/beasts-1/black-numenorean-horse",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}
