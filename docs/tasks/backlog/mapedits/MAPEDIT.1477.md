@@ -15,8 +15,8 @@ deep_check: "Inspect 117097 east and 117063 west, both transitions and return at
 landed: "cc159cf77cc9 2026-12-22"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_lab_bree.py", "small_town_smoke"], "remaining": "117063 side has no picture", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "shots"
-stage_note: "Missing to close: the rest of the work: 117063 side has no picture; the picture check (the request stores a camera)"
+asked_user: "2026-12-24 cc159cf77cc9 e48341fdc53873ca the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1477 — I like the miniature, but it seems to be at the wrong place? And the eastern one takes space as well
