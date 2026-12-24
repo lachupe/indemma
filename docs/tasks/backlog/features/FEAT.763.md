@@ -14,23 +14,27 @@ requests: ["MAPEDIT.1527"]
 # FEAT.763 — Ground inside a town can slope as a hillside: Rivendell's vineyard lane rises above the great house
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-24: "I like the idea of raising that ground. Please try to slope it. Try to find a solution for this." No steps in the lane.
+Outcome: a town may state a `hillside` (points x, y, height; the rooms that stand on it). Its outdoor rooms, the land round them, their fences and rails, the home doors and the drawn storeys read that one height. First use: the vineyard lane of Rivendell. Not in scope: the ledge below the house, the bridge, the river, 8045.
+Depends on: MAPEDIT.1527 (the town plan, the branch this one starts from)
+Constraints: ADR 0018 (outdoor heights are land or hand elevation, never storeys), ADR 0180 (a village on a slope steps with the land), ADR 0212 (one writer a fact)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: space.hillside, owner bake/inputs/hillside_spec.py
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Two rooms that stand on the hillside have one height along their shared line: no step, no trough.
+- No path of the hillside is steeper than 17 percent.
+- The bank between lane and house is planted slope, under 30 degrees outside the home plots; no sheer wall.
+- A town that states no hillside is byte for byte as before; Bree and Moria by name.
+- On the lane every storey of the great house and the northern part is drawn.
+- A walker finds the floor from end to end of the long climbs.
+- The ways 105212-105219, 115621-105227-105225 and 8020-101335 meet where their floors meet.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_hillside.py. Deeper: tests/town_hillside_smoke.gd, tests/test_frame_land.py, tests/test_layout_elevation.py, tests/test_bree_hill_slope.py, tests/test_relief_height.py, tests/test_hand_exits_meet.py.
+Pictures after the bake: from the lane at the small park to the south, from the courtyard to the north, both turns, up the west climb.
 
 ## Decisions and evidence
 
