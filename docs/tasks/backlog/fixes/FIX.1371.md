@@ -89,3 +89,7 @@ Blockers / unverified: see the proof levels under Cause
 ## Note 2026-12-24
 
 Reviewed LAND at 28759f7002. Waits for tonight's bake: then one branch with FIX.1453 from the new main (conflict in side_compose.py: keep both model_bodies() and closes_corner()), one gate, next bake. The review's one bad case: 571 south loses 6 units of fence beside the gate at 573 west; a hand line cures it. House kit asked about the 193 building openings.
+
+## Note 2026-12-24
+
+House kit, 2026-12-24 (9ff3d8fcfdb7): no clash, take all 193. Conditions: merge main after feat/house-kit-all-1223 landed (conflict in side_compose.py) and make the list again; send them any room of Fornost, Grey Havens, Rivendell, Bree or Tharbad on it; after the bake look at 15120 (wears their crown) and the building_back ones 103416, 514, 86.
