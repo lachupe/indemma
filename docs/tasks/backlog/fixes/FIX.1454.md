@@ -60,3 +60,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-22 (Big Stabilization)
 
 Left out of FIX.1354 on purpose (no room under them to measure from). From ADVICE2.md.
+
+## Note 2026-12-24
+
+2026-12-24, reading only, nothing built (storage/topics/bugfixing-1223/b6-1454-findings.md). 21924 stands right in heights.json (13.94 between banks 15.87 and 13.48); only its `fixed` height and surface plate are stale (11.34, settled at storey 0), a deck-end fault held in count_bands.json. Whether the game draws the bridge by the row or by the plate is not proven. 108052, 109137 and 12932 stand right. 106065 (6.1 drop to 106063) and 109014 (4.5 drop to 109015) are a ridge stacked by hand lines HS.25 and HS.26 and want hand heights. Both halves need what FIX.1663 needs: a storey room's floor written back into `fixed` and its plate after seating. Parked with it. The check named above (test_ground_model) is wrong: the owner of room.floor is bake/land/story.py.
