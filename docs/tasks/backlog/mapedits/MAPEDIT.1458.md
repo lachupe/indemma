@@ -140,3 +140,9 @@ Outcome / batch / undo / visual acceptance: pending.
 <keep>/finds/request-pictures/MAPEDIT.1458.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
 
 Cones in this picture: FIX.1204 (the horse is this map edit).
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the place of the asks: the fix (95d3cceb36) keeps the wrecked wagon as a cart without its horse, yet no cart is in any picture, so where the horse stood is not shown; 120512-player looks north along the road at a row of large standing rocks, and the cones were the shrubs of the brush rooms beside the road (FIX.1204: 120789, 120788, 120845), which no picture shows at eye height; 120512-overview is too high to tell a horse or shrub kinds
+Missing view: room 120512 at eye height looking east toward the cart (the place of the old horse) and the brush field beside it (rooms 120789, 120788, 120845), daylight
+Capture plan: d1a5060f43a781cf0ecf9a8c5fd66cb234d7919003546d0ed5b23659424cc1af

@@ -134,3 +134,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1461.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows all three instances: 2430-player.png and 2430-overview.png show only room 2430, whose inside is now a clean room with paneled walls and a brick floor instead of the broken miniature, while rooms 2429 (Tembur's Quality Pet Store) and 2431 (A Comfortable Smial) are in no picture, so the second ask 'Make all three instances inside' is not answered.
+Missing view: rooms 2429 (Tembur's Quality Pet Store) and 2431 (A Comfortable Smial), eye height inside each, and the north side of Small Street (rooms 2426/2427/2428) from street eye height showing all three hobbit-house instances
+Capture plan: 308a250d37a7a7943367eb53205dbf6205861598a284bbf886f4528823a46a06

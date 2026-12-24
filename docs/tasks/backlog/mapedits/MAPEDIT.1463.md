@@ -14,9 +14,9 @@ fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "68715f704e61 2026-12-20"
-stage: "shots"
-branch: "fix/1463-heights-5705-1219"
-stage_note: "Verifier \u00b7 visual \u00b7 Second hill layer removed at 5705 and north icon/room aligned \u00b7 capture --queue"
+visual_proof: {"landed": "68715f704e61 2026-12-20", "scope": "21ccd2fd70129cb3f37461508960027f2e8b0436c0c9d9a36a7b978dbac3eea9", "cameras": ["5705|4833.06:19.75:658.97:294.1:8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1463/51e8b010d2ea4bcbda206fc455a07b1216430a2ebedc0b71d5091b1a96e845f0-2026-12-24-5705-player.png", "<keep>/finds/after-pictures/MAPEDIT.1463/491f0076d6bdcf2186624c63c212fcf447cfd9634e223b9407e2625a7a39dad4-2026-12-24-5705-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1463/ccf6180982d51e01235c82e99ecc06222b0b720208c22f570d5732dfff5e6f18-2026-12-24-5705-overview.png"], "condition": "Second hill layer removed at 5705 and north icon/room aligned", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: both asks hold \u2014 the tall second stone tier of the hill above the cave is removed and the north icon/room is raised level with room 5705 (5705-player.png, 5705-side-north.png, 5705-overview.png)."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1463 — This whole second layer of the hill is NOT needed. THe icon to the north and room to the north shoul
@@ -145,3 +145,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1349 (A house's opening is levelled to its room's own floor, not to the ground room it stands on), and this ticket waits for it.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1463/51e8b010d2ea4bcbda206fc455a07b1216430a2ebedc0b71d5091b1a96e845f0-2026-12-24-5705-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1463/491f0076d6bdcf2186624c63c212fcf447cfd9634e223b9407e2625a7a39dad4-2026-12-24-5705-side-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1463/ccf6180982d51e01235c82e99ecc06222b0b720208c22f570d5732dfff5e6f18-2026-12-24-5705-overview.png

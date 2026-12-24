@@ -15,9 +15,9 @@ fast_check: "unit/smoke tests for portal/entrance icon selection"
 deep_check: "visual capture of room 6559 looking north after bake"
 implementers: ["agy-ca702afd"]
 landed: "fd6251fcd701 2026-12-20"
-stage: "shots"
-branch: "fix/1457-fortress-gate-entrance-6559-1219"
-stage_note: "Verifier \u00b7 visual \u00b7 Entrance north from room 6559 renders as a proper fortress/tower entrance instead of a mismatched gate \u00b7 capture --queue"
+visual_proof: {"landed": "fd6251fcd701 2026-12-20", "scope": "c91e1c0634c590cfa548b12086677b77008f9a5875e07b770a5669ff9f7cbca8", "cameras": ["6559|5416.02:33.86:483.27:348.2:27.2"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1457/bb7eb0574fcdbc730db15b1534ba62d5fee78778fa61daaa9689615b4e01a30f-2026-12-24-6559-player.png", "<keep>/finds/after-pictures/MAPEDIT.1457/d025010086463949c7251265c46ccd01cea13a136cd4ac24329651d0658f0e90-2026-12-24-6559-overview.png"], "condition": "Entrance north from room 6559 renders as a proper fortress/tower entrance instead of a mismatched gate", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the lone stone arch/gate from the request is replaced by a proper stone tower entrance \u2014 6559-player.png shows a tall grey stone keep with an arched doorway, windows and ivy on the north side of the clearing, and 6559-overview.png shows the tower standing in the clearing centre."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1457 — WTF is this gate as an entrance??
@@ -138,3 +138,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1457.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1457/bb7eb0574fcdbc730db15b1534ba62d5fee78778fa61daaa9689615b4e01a30f-2026-12-24-6559-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1457/d025010086463949c7251265c46ccd01cea13a136cd4ac24329651d0658f0e90-2026-12-24-6559-overview.png

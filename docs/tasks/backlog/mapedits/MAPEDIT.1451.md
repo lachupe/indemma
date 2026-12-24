@@ -15,8 +15,9 @@ deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["Mapedits", "Mapedits batch processing", "agy-ca702afd", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "b38fc745f364 2026-12-22"
 review: {"reviewer": "bake1300-two-heights-review", "model": "opus", "day": "2026-12-22", "sha": "b38fc745f364", "verdict": "land", "check": ["test_house_waves.py", "test_mouth_off_line.py"], "remaining": "Pictures after the bake at 1940 and 3233, 3248, 17330 and the rooms named in the layout note", "source": "arch: storage/mapedit-batch/1221/bake1300-fix/REVIEW.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "landed": "b38fc745f364 2026-12-22"}
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the answer to its open question; the rest of the work: Pictures after the bake at 1940 and 3233, 3248, 17330 and the rooms named in the layout note; the picture check (the request stores a camera)"
+visual_proof: {"landed": "b38fc745f364 2026-12-22", "scope": "1f98240caca2c8a1393acd5d381a9ba9d96dbee325f16b133c38c61b78170cb3", "cameras": ["1940|2743.74:58.88:671.38:352.7:57.9"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1451/a688e66c81c768cf46a6a8444edae37aa89130e3404b875696294be4ec34998d-2026-12-24-1940-player.png", "<keep>/finds/after-pictures/MAPEDIT.1451/5c993a23dd9de7bdadf5f60cefa8850e2ad8cfea0db71a25c54a69df45b8a1e6-2026-12-24-1940-side-south.png", "<keep>/finds/after-pictures/MAPEDIT.1451/3a7e8f2db81faa7c8ad8becf4b572e4985c6f8c8868397352131b196e068c47e-2026-12-24-1940-up.png", "<keep>/finds/after-pictures/MAPEDIT.1451/9725945d3d282e424bfd93cb1f95a5feebaed052dfdc8d3404102474fbe5b3d9-2026-12-24-1940-overview.png"], "condition": "Room 1940 and room up re-laid out cleanly", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the room up (3233, On Top of a Sloping Bank) stands directly south (1S) of room 1940 across the road, and the moved Old Forest/Barrow-downs block is re-laid out south of the Old East Road with hills, paths and woods in place."}
+stage: "live"
+stage_note: "Missing to close: the answer to its open question; the rest of the work: Pictures after the bake at 1940 and 3233, 3248, 17330 and the rooms named in the layout note"
 ---
 
 # MAPEDIT.1451 — the room up is literally 1S of this room. Try to re-layout
@@ -164,3 +165,11 @@ The block fits; 3233 comes to (197,-76), one cell south of 1940. Of two layouts 
 ## Bake 2026-12-22, two repairs
 
 Step 7y stopped on 3248: 17330 Inside of an Ancient Tree kept its map cell when its house moved and lay on the hilltop. fix/bake1300-two-heights-1222 @ b38fc745f3: a house's inside rooms follow its moved front room (17330, 17336, 3304), and a cave mouth's face is judged on the stored land (118049 south). Land check green on step 5's output. Left, found by the review: solve_stage.py takes main_body() before held() moves the rooms, so 17336 and 3304 get no solved floor of their own; their front rooms 3273 and 3275 stand at 6.20 and 5.70. Look at both houses in the pictures.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1451/a688e66c81c768cf46a6a8444edae37aa89130e3404b875696294be4ec34998d-2026-12-24-1940-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1451/5c993a23dd9de7bdadf5f60cefa8850e2ad8cfea0db71a25c54a69df45b8a1e6-2026-12-24-1940-side-south.png
+- <keep>/finds/after-pictures/MAPEDIT.1451/3a7e8f2db81faa7c8ad8becf4b572e4985c6f8c8868397352131b196e068c47e-2026-12-24-1940-up.png
+- <keep>/finds/after-pictures/MAPEDIT.1451/9725945d3d282e424bfd93cb1f95a5feebaed052dfdc8d3404102474fbe5b3d9-2026-12-24-1940-overview.png

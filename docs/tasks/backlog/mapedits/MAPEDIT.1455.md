@@ -15,9 +15,9 @@ fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "0a09419d7406 2026-12-20"
-stage: "shots"
-branch: "mapedit/dec17-batch-a-1219"
-stage_note: "Verifier \u00b7 visual \u00b7 House at 3029 sized appropriately \u00b7 capture --queue"
+visual_proof: {"landed": "0a09419d7406 2026-12-20", "scope": "14b64d8a4a9b78b16871aecec419e0e02d56783e9e4eb8dd7a7349bf4f687648", "cameras": ["3029|2549.8:6.92:692.66:208.8:14.3"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1455/8d2b5e236c0367144bc8207fdbb61c89faef569fd5756e80208d23cf0c895f4b-2026-12-24-3029-player.png", "<keep>/finds/after-pictures/MAPEDIT.1455/7096527850f593cacf3bcc08c7603e97522b02793818573b00f81c4cf463dd8b-2026-12-24-3029-overview.png"], "condition": "House at 3029 sized appropriately", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the farm house at 3029 is now at full size \u2014 3029-player.png (same pose as the request) shows the thatched cottage much wider than before, about 1.7 times its old width and taller than the player, and 3029-overview.png shows the enlarged house in its farm plot."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1455 — The house is too small
@@ -136,3 +136,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1455.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1455/8d2b5e236c0367144bc8207fdbb61c89faef569fd5756e80208d23cf0c895f4b-2026-12-24-3029-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1455/7096527850f593cacf3bcc08c7603e97522b02793818573b00f81c4cf463dd8b-2026-12-24-3029-overview.png
