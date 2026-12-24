@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Views of a swamp and a river trail show the cattail plant along the borders with no gap"}
+topic_plan: "self"
+fast_check: "test_side_families and side_draw_smoke"
+deep_check: "captures of rooms 112897 and 8081 and frame_cost_probe"
 ---
 
 # FIX.1633 — Reeds on room borders are flat green blades made in code; draw them as the same reed plant as inside rooms
