@@ -137,27 +137,87 @@ def kit_sides(folder):
     return out
 
 
-class CityArches(unittest.TestCase):
-    """The words pick the small or the carved arch of a city's wall kit, and the kit falls back to the plain open gate."""
+def real_words(*ids):
+    """The description of each room id, as data/map/rooms holds it."""
+    found, taken = {}, None
+    folder = os.path.join(ROOT, "data", "map", "rooms")
+    for name in sorted(os.listdir(folder)):
+        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+            reading = False
+            for line in handle:
+                line = line.rstrip("\n")
+                if line.startswith("id "):
+                    taken = line[3:].strip() if line[3:].strip() in ids else None
+                    reading = False
+                elif line == "description":
+                    reading = taken is not None
+                elif reading and line.startswith("|"):
+                    found[taken] = found.get(taken, "") + " " + line[1:]
+                elif not line.startswith("|"):
+                    reading = False
+    return found
 
-    def facts(self, text, kit):
-        return {"kit": kit, "family": "worked", "city": True, "rooms": [{"wet": False, "text": text, "side": "a"}]}
+
+class CityArches(unittest.TestCase):
+    """The words pick the small or the carved arch of a city's wall kit, once, where the arch is made."""
 
     def test_the_words_give_the_form(self):
-        self.assertEqual(door_look.arch_form(self.facts("A small arch leads on.", "havens_wall"), "havens_wall"), "small")
-        self.assertEqual(door_look.arch_form(self.facts("A low archway leads on.", "havens_wall"), "havens_wall"), "small")
-        self.assertEqual(door_look.arch_form(self.facts("An archway with leaf carvings.", "rivendell_wall"), "rivendell_wall"), "carved")
-        self.assertEqual(door_look.arch_form(self.facts("A plain archway.", "rivendell_wall"), "rivendell_wall"), "")
+        self.assertEqual(door_look.arch_form(["A small arch leads on."]), "small")
+        self.assertEqual(door_look.arch_form(["A low archway leads on."]), "small")
+        self.assertEqual(door_look.arch_form(["", "An archway with leaf carvings."]), "carved")
+        self.assertEqual(door_look.arch_form(["A plain archway."]), "")
 
-    def test_a_kit_without_the_part_has_no_form(self):
-        self.assertEqual(door_look.arch_form(self.facts("A small arch.", "havens_wall"), "elven"), "")
-        self.assertEqual(door_look.arch_form(self.facts("An archway with carvings.", "havens_wall"), "havens_wall"), "")
+    def test_the_form_is_set_on_an_open_elven_arch_only_and_once(self):
+        self.assertEqual(door_look.with_form({"kind": "elven_open", "kit": "elven"}, ["A small arch."])["form"], "small")
+        self.assertEqual(door_look.with_form({"kind": "elven_open", "kit": "elven", "form": "carved"}, ["A small arch."])["form"], "carved")
+        self.assertNotIn("form", door_look.with_form({"kind": "timber", "kit": "timber"}, ["A small arch."]))
+        self.assertEqual(door_look.with_form({}, ["A small arch."]), {})
 
     def test_the_form_picks_the_piece_and_falls_back(self):
         self.assertEqual(kit_face.wanted_pieces({"arch": {"form": "small"}}, "gate_open"), ("gate_small", "gate_open"))
         self.assertEqual(kit_face.wanted_pieces({"arch": {}}, "gate_open"), ("gate_open",))
         self.assertEqual(kit_face.wanted_pieces({"arch": {"form": "small"}}, "gate"), ("gate",))
         self.assertEqual(kit_face.wanted_pieces({}, "gate_rock"), ("gate_rock", "gate"))
+
+
+class CityArchChain(unittest.TestCase):
+    """The real words of the two named archways, through the edge step, the place rule and the doorway, to the piece laid."""
+
+    WORDS = real_words("1685", "1686", "8050", "105212", "8045", "8013")
+
+    def laid(self, first, second, direction, space, culture="elven"):
+        import types
+        from bake.room_rules.room_facts import wear
+        from bake.room_rules.room_facts.people import People
+        from tests.test_edges_doors import emitted, piece, way, world
+        back = {"north": "south", "south": "north", "east": "west", "west": "east"}[direction]
+        rooms = {first: {direction: way([second])}, second: {back: way([first])}}
+        step = world(rooms, [(first, direction, second)], said={first: self.WORDS[first], second: self.WORDS[second]}, terrain="CITY")
+        for rid in (first, second):
+            piece(step, rid)["space"] = space
+        step.people = People({first: [culture, "test"], second: [culture, "test"]})
+        made = emitted(step)
+        record = made.get("%s:%s|%s:%s" % (first, direction, second, back)) or made["%s:%s|%s:%s" % (second, back, first, direction)]
+        kit = wear.placed(types.SimpleNamespace(overlay=step.overlay, layout=step.layout), first, {}, "worked", "", culture, False)
+        for name in ("kit_a", "kit_b"):
+            record[name].update(kit=kit, face_kit=kit)
+        record["side_kit"] = kit
+        return record, kit_face.doorway(record)
+
+    def test_crab_lane_to_the_back_yard_lays_the_small_havens_arch(self):
+        record, doorway = self.laid("1685", "1686", "north", "space:the-grey-havens")
+        self.assertEqual(record["arch"]["form"], "small")
+        self.assertEqual((doorway["kit"], doorway["file"]), ("havens_wall", "house_parts/grey_havens/gate-small"))
+
+    def test_the_stairway_to_the_graceful_archway_lays_the_carved_rivendell_arch(self):
+        record, doorway = self.laid("8050", "105212", "north", "space:rivendell-2")
+        self.assertEqual(record["arch"]["form"], "carved")
+        self.assertEqual((doorway["kit"], doorway["file"]), ("rivendell_wall", "house_parts/rivendell/gate-carved"))
+
+    def test_a_small_arch_of_rivendell_keeps_the_plain_open_gate(self):
+        record, doorway = self.laid("8045", "8013", "west", "space:rivendell-2")
+        self.assertEqual(record["arch"]["form"], "small")
+        self.assertEqual((doorway["kit"], doorway["file"]), ("rivendell_wall", "house_parts/rivendell/gate"))
 
 
 class CityKitRows(unittest.TestCase):

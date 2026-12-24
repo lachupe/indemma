@@ -719,6 +719,7 @@ class Doors:
         return {}
 
     def lay_looks(self, edge):
+        from bake.edges import door_look
         if edge["dir_a"] not in SIDES:
             return
         for rid, direction, leads, closure in ((edge["a"], edge["dir_a"], edge["exit_a"], edge["closure_a"]),
@@ -732,6 +733,7 @@ class Doors:
                 edge["arch"] = self.arch_way(edge, rid, side, closure)
         if not edge["arch"]:
             edge["arch"] = self.elven_open(edge)
+        door_look.with_form(edge["arch"], [self.step.catalogue.field(rid, "description", "") for rid in (edge["a"], edge["b"]) if rid])
 
     def vertical(self, edge):
         from bake.edges import door_look
