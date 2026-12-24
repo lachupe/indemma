@@ -116,3 +116,7 @@ Local 1cd2c7a5eb joins the two halves of the measured garden threshold across a 
 ## Note 2026-12-24
 
 The user to the verification session, 2026-12-24, asked whether to reopen it: "Actually send it to the house kit session, this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something".
+
+## House kit, 24 December: what tonight's bake should change
+
+The home west of 3851 is the Tranquil Garden 119733, a legend home, cell (214,-12). Tonight's bake (package land/housekit-1224, FIX.1614) sets the High Cliff as the town's west edge at x 213.5 from y -13.5 to -10.5, WEST of the garden's cell: by the plan (storage/topics/feat-633/review-43/claude-1221/fornost-cliff-1224.md) the garden then lies inside the town, between park and cliff, and no city wall crosses it. Not seen yet. First thing after the bake: pictures from 3851 west, 3851 from above, 119733 inside, 3373 outside. If wall or cliff still cuts the home, or it stands outside, it moves into the western third of 3851's room, inside the wall (the user: 'let it take its 1/3 of the room within the city or something').
