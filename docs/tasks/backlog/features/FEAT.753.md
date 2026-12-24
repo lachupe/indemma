@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"judgement": "a reader and the user accept the sample pictures of the orc gate, walk and tower"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_model_stand_ins tests.test_assets_tool tests.test_house_pack"
 deep_check: "sample pictures judged"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/dol-guldur-camp-1224"
+worktree: "mume3d-dol-guldur"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-dol-guldur", "branch": "feat/dol-guldur-camp-1224", "started": "2026-12-24T09:35:09Z"}
 ---
 
 # FEAT.753 — The orc camp before Dol Guldur on the house kit: palisade, gate, guard towers, barracks, huts
