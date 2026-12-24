@@ -62,7 +62,7 @@ Everything is one ordered record. Each line says who it is `from`:
 
 | from | what |
 |---|---|
-| `mume`, `client` | the bytes on the wire, as text, GMCP or telnet options |
+| `mume`, `client` | what passed on the wire, made readable: text, GMCP or telnet options. The bytes themselves are beside it, below |
 | `core` | one package of MMapper's core as it reaches the client's gate: kept, or dropped and why, and in `changed` the state its readers changed, old and new value. `wire` is the number of MUME's line it came from; `after` the last line before it, where the core made it from text |
 | `engine` | state the client changed without a package (its clock, a finished walk) |
 | `guard`, `server`, `test`, `note`, `reaction` | what the relay refused, the session itself, the plan's steps, remarks, reactions |
@@ -75,6 +75,21 @@ Everything is one ordered record. Each line says who it is `from`:
 - Change it: `set PATH VALUE`, `call PATH [ARGUMENTS]`, `feed PACKAGE JSON` (read as if the core had made it, marked `by_hand`).
   These reach the client alone; what the client then sends to MUME still passes the relay.
 - Stop it: `hold` keeps the packages before the readers, `step [N]` lets N frames' worth through, `go` runs on.
+- MUME's own bytes: `bytes.jsonl` in the session's folder holds what the play server heard and sent, `bytes-game.jsonl` what the game's core did,
+  one piece a line in the same form: `from` (`mume` came from MUME, `sent` went to it), `at` (the piece's place in that direction since the connection or
+  since listening began, so a missing piece shows), `t`, `bytes` (base64). They are exact, with telnet, GMCP, XML and broken letters as they came. MUME's compression is
+  undone in the game's own; the relay to mume.org refuses it, the stand-in uses it. A piece that held the pass phrase or the account's name is `masked`
+  and says its true `size`; the start of either at the end of a piece waits for the bytes after it, and
+  is dropped when listening stops. As in `wire.jsonl`, the relay masks the account's
+  name only until the character is in the game, the pass phrase always. `wire [SECONDS]` spells the game's bytes out; `exact` compares the last connection in both files byte for byte
+  (stand-in only) and says how much it could not compare because both sides masked it.
+- Trace one line: `trace WORDS` finds the newest text on the screen that holds the words (or `trace #N` an entry, `trace byte N` a byte of
+  MUME's) and tells its whole way in `way`, a time on every step: each read of the socket it came in with its part of the line, the joint, the original
+  with its colour codes and line ending, every package the core made from those bytes, what the Log's rules and the actions did with it, and each
+  place it reached (terminal tab and line number, notice, banner, floating message, sound). The same in fields: `reads`, `line`, `made`. A read is what the game took from
+  the socket at once, about every millisecond; two network packets that came closer together are one read, and TLS hides where they were cut.
+  `told WORDS` checks in a plan that the last trace says something. What a timer or the client itself caused says so instead of naming bytes. It needs the built-in core and only knows what the record still holds.
+  A saved moment is traced without the game: `./run.sh --headless --script tools/trace_moment.gd -- --record=FOLDER/wire.jsonl "--find=WORDS"`.
 - React: `react NAME from=core /PATTERN/ do COMMAND`, at most once a second and 50 times. On the real MUME a reaction only
   watches (note, state, look, picture, hold): a character that answers by itself is a robot.
 
@@ -88,7 +103,7 @@ For "something is wrong right now": a session connects to the player's own runni
 2. `tools/play_server.py join` (`--port=N` where the setting has another number), then `do --name=joined COMMAND ...`. `stop`
    leaves; the game plays on. One client at a time: the player's own text client leaves first.
 
-- Look: `about`, `state`, `errors`, `frames`, `dialogs [NAME]`, `story [SECONDS]`, `find WORD`, `look PATH`, `rooms WORDS`, and `watch`
+- Look: `about`, `state`, `errors`, `frames`, `dialogs [NAME]`, `story [SECONDS]`, `trace WORDS`, `find WORD`, `look PATH`, `rooms WORDS`, and `watch`
   from the moment of joining. What happened before is in `story`.
 - Keep: `moment NAME` holds the ten minutes before now, `save NAME` writes them with the state beside the game's own data.
 - Act: `send`, `typed`, `press`, `hold` and the like. The player sees a line in the terminal for every such command, cut after 200
@@ -100,7 +115,9 @@ For "something is wrong right now": a session connects to the player's own runni
 - Every one of these is a command of the client: `#inspect WHAT` reads, `#drive WHAT` acts, typed by hand in the game or in a text
   client (from a key, alias, action or timer only with Player scripts on). A
   tool sends them beside the text, as GMCP `Indemma.Do {"id", "word", "rest"}`, and gets `Indemma.Answer` with the same id, so it also
-  asks while MUME hides what is typed; `flow on` brings `Indemma.Flow` for everything that passes.
+  asks while MUME hides what is typed. `flow on` brings `Indemma.Flow` for each package and what it changed, `flow mume` brings `Indemma.Wire`,
+  MUME's bytes in the form above before the client reads them, `flow all` both in order, `flow off` neither. The bytes need MMapper's built-in core: a
+  game connected to a separate MMapper says so. `join` asks for both and reads the bytes into the record as `mume` and `client`.
 - This is the player's own character on the real MUME, without the relay's guard. Send only while the player is there and asked for it;
   never a loop or a reaction that sends. `login`, `enter` and `world` are refused.
 
@@ -139,6 +156,6 @@ The login file is `<storage>/play-test/login.env` (`account=`, `password=`); nev
 
 ## What is kept
 
-`<storage>/play-server/<time>-<name>/`: `wire.jsonl` (both sides, in order; account name and pass phrase replaced),
+`<storage>/play-server/<time>-<name>/`: `wire.jsonl` (both sides, in order; account name and pass phrase replaced), `bytes.jsonl` and `bytes-game.jsonl`,
 `client.log`, `server.log`, `shots/`. A live recording holds other players' names and the hosts in the account list: keep it
 there, quote nothing of that from it.

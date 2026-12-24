@@ -5844,7 +5844,7 @@
   },
   {
    "id": "client.inspector",
-   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737)",
+   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes, MUME's own bytes in it, runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737, FEAT.744)",
    "stage": "game runtime",
    "owner": "src/runtime/app/game_hands.gd:GameHands",
    "record": "",
@@ -6111,6 +6111,26 @@
    ],
    "drawn_check": "tests/protocol_decoder_smoke.gd (a flood through both transports: at most a frame's budget a frame, every known package in order, the queue bounded)",
    "ticket": "FIX.824",
+   "state": "settled"
+  },
+  {
+   "id": "link.origin",
+   "sees": "which of MUME's bytes a package was made from: the cause and the places the core gives with each package while the bytes are kept (indemma-libs mumecore/src/global/MudOrigin.h), never guessed from content or time; the trace of one line puts them together with the reads, the rules and the screen (FEAT.747)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/mume_link.gd:MumeLink",
+   "record": "",
+   "readers": [
+    "src/runtime/app/inspector.gd",
+    "src/runtime/app/line_trace.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/mumecore_godot_smoke.gd",
+    "tests/inspector_smoke.gd"
+   ],
+   "drawn_check": "tests/mumecore_godot_smoke.gd (each Log line's places hold its own words)",
+   "ticket": "FEAT.747",
    "state": "settled"
   },
   {

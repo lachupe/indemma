@@ -1,6 +1,8 @@
 class_name HighlightNotice
 extends Control
 
+signal told(words: String, colour: String)
+
 # The notice of a level-3 Highlight (FEAT.43; a mark of attention 3, ImportantLog.noticed): the line said for a few seconds beside the
 # player's frame, top left, so a tell, a PANIC, a bash or a poison is not missed while the eyes are on the world. A
 # short row each, newest on top, in the Highlight's colour after a thin bar of it, with the HUD's soft shadow; each
@@ -32,6 +34,7 @@ func add(text: String, colour: String = "") -> void:
 	var words: String = text.strip_edges()
 	if words.is_empty():
 		return
+	told.emit(words, colour)
 	if words.length() > LONGEST:
 		words = words.substr(0, LONGEST - 1).strip_edges() + "…"
 	var shade: Color = Color.from_string(colour, HudStyle.ink(null, &"text")) if not colour.is_empty() else HudStyle.ink(null, &"text")
