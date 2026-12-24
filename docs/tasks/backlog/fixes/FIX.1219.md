@@ -61,3 +61,7 @@ Validation: census above
 Next action: for two river-on-river pairs, compare the two rooms' wet columns at the shared side and find the stage that
 draws each room's band; read the Swanfleet and Gladden rooms' words for the second kind.
 Blockers / unverified: no picture yet of any residue pair.
+
+## Capture rooms
+
+Capture rooms: 104398 104399 11890 11909
