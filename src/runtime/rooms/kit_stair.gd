@@ -99,12 +99,12 @@ static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: 
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	lay_steps(tool, parts[0], up, reach, size)
-	if up and with_core:
-		lay_core(tool, kit, reach, size)
 	if closed_sides(size, up):
 		lay_cheeks(tool, parts[1], reach, size)
 		lay_piers(tool, parts[0], parts[1], reach, size)
 		lay_newels(tool, parts[2], size)
+	if up and with_core:
+		lay_core(tool, kit, reach, size)
 	return GpuReadback.made(tool)
 
 static func core_width(size: Vector2) -> float:
@@ -234,6 +234,7 @@ static func lay_core(tool: SurfaceTool, kit: String, reach: float, size: Vector2
 	var points: PackedVector3Array = held["points"]
 	var normals: PackedVector3Array = held["normals"]
 	var uvs: PackedVector2Array = held["uvs"]
+	tool.deindex()
 	for at: int in held["order"]:
 		tool.set_normal(normals[at])
 		tool.set_uv(uvs[at])
