@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+Left over from FIX.1667, filed by Bugfixing 2026-12-25. 1,823 rooms are roofed; 1,103 carry NO_SUNDEATH and are shaded by FIX.1667 @ 8741807a34; 720 carry no flag and are left alone, since some are partly open (101639 Partly Roofless, 101442 Ivy Covered Portico) and must not be darkened on a guess. The bake already reads broken roofs (named_ruin and roof_state: whole, holed, half, gone), but writes no such fact per room for the game. Wanted: one per-room roof fact from that same reader, read by MapRoomView.build_shade(); no word list in the game. Needs a bake. Depends on FIX.1667. Capture rooms: 101639, 101442
