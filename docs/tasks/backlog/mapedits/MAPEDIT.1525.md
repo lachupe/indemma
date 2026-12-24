@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1821a9ee501adf42ab037a5faf47dfb9"
 requested_at: "2026-12-23T23:09:37Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1442"
+verification: {"visual": "Offline, the Noon / Clear / Dry row and the place picture share top and bottom edge"}
+topic_plan: "self"
+fast_check: "offline_world_smoke"
+deep_check: "quick_gate --landing"
 ---
 
 # MAPEDIT.1525 — align the buttons
@@ -115,7 +118,8 @@ _Read at intake on 2026-12-24 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The Noon / Clear / Dry row and the place picture under the minimap share one top edge and one bottom edge.
+- With no picture shown, the row ends at the minimap's right edge, with the same gap below the minimap.
 
 ## Processing and acceptance
 
