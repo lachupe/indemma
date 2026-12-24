@@ -168,3 +168,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: south of 5245 is a row of separate head-high boulders on flat ground with slits between them, no drop or cut face (5245-side-south). The eastern room the user named was not pictured: picture it with the fix.
+
+## Note 2026-12-24
+
+2026-12-24 re-fix on mapedit/refix-i-1224 @ a10ebf993d: cause, bake/planes/word_cliffs.py skipped the 5245 south cut ('a walk or water beyond', share 0.17), so only boulders lay on a ramp. Hand face lines now stand with walks kept (also lays 13 others once skipped: 5555 n, 6981 e, 11781 w, 15177 e, 112026 w, 112027 e, 112730 s, 113034 n+s, 113035 s, 118729 w, 120472 e, 120481 e). Added 5278 south (the eastern room) to the line. Unchecked: no bake, tests or pictures (machine held). Bake: steps 3 and 5 wake, and what reads them. Picture must show a cut rock face dropping south of 5245 and of 5278, walks on 5257/5274 intact.
