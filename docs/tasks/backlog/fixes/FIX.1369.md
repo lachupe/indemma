@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "119278 without its hand row and another throne room with no named look show a throne, not a chair, on pictures after the bake"}
+topic_plan: "self"
+fast_check: "rule test in tests/test_props_registry.py: a throne with no named look draws no chair"
+deep_check: "pictures of the rooms after the bake"
 ---
 
 # FIX.1369 — An iron throne lies unused, and every throne with no named look is a chair
