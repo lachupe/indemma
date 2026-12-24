@@ -476,7 +476,8 @@ func lay_roads(row: Dictionary) -> void:
 		var turn := inside * out.abs() + goal * across_gate
 		var path: Array[Vector2] = [door, inside, turn, goal]
 		if gate.has("point") and not TypedRead.flag(gate, "inside"):
-			path.push_front(door + out * (VERGE - 1.0))
+			var limit := rim.end if out.x + out.y > 0.0 else rim.position
+			path.push_front(door + out * clampf(absf((limit - door).dot(out)) - 0.5, 0.0, VERGE - 1.0))
 		lay_road(path, HIGH_STREET, true)
 		if gate.has("point"):
 			continue
