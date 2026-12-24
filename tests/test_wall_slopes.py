@@ -110,5 +110,32 @@ class TheOpeningsStayWhereTheyWere(unittest.TestCase):
                             self.assertEqual(inside, [])
 
 
+class ASliverBesideWall(unittest.TestCase):
+    def laid(self, beside, kind="drystone_wall"):
+        return sp.lay_stone_wall(side_geo(LENGTH), random.Random(1), kind, 8.0, 8.5, "filler", beside=beside)
+
+    def test_it_reaches_into_the_wall_on_the_side_that_has_one_and_never_the_other_way(self):
+        right = self.laid((False, True))
+        self.assertEqual([p.mesh for p in right], ["field_wall_short"])
+        self.assertAlmostEqual(right[0].u - right[0].ar, 8.0, delta=0.01)
+        self.assertGreaterEqual(right[0].u + right[0].ar, 8.5)
+        left = self.laid((True, False))
+        self.assertAlmostEqual(left[0].u + left[0].ar, 8.5, delta=0.01)
+        self.assertLessEqual(left[0].u - left[0].ar, 8.0)
+
+    def test_it_is_rubble_only_where_neither_neighbour_is_wall(self):
+        self.assertEqual({p.mesh for p in self.laid((False, False))}, {"rubble"})
+
+    def test_a_gap_between_two_standing_modules_is_closed_by_a_short_piece(self):
+        g, rng, ground = side_geo(LENGTH), random.Random(2), land(lambda X, Y: 10.0 + 0 * X)
+        ps = [sp.make(g, rng, "drystone_wall", "core", 3.0, 6.0, 0.0), sp.make(g, rng, "drystone_wall", "core", 3.0 + 3.0 + 0.92 + 3.0, 6.0, 0.0)]
+        ps, _ = sp.stand(ground, ps)
+        for p in ps:
+            p.mesh = "field_wall"
+        out, left = sp.close_side(g, rng, "drystone_wall", ps, ground, [], Counter())
+        self.assertEqual([p for p in out if p.mesh == "rubble"], [])
+        self.assertLess(left, gap_rule.GAP_MOST)
+
+
 if __name__ == "__main__":
     unittest.main()

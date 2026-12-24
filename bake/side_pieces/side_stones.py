@@ -73,11 +73,12 @@ def natural(mesh, kind, key, tall, places, model=None):
     return width * tall / height
 
 
-def short_run(sp, g, rng, kind, role, short, u, end, tall):
+def short_run(sp, g, rng, kind, role, short, u, end, tall, beside=(False, False)):
     """A stretch [u, end] too short for a module as n pieces of family `short`, n = round(length / their mean length at the height scale), at least 1,
     each squeezed no more than SQUASH of its longest model, neighbours turned the opposite way. Where even one piece would be squeezed under SQUASH: a
     side's end lets one piece of SQUASH of its length reach past the end (into the neighbour or the way's jamb, so no opening narrows), and anywhere
-    else the stretch is rubble."""
+    else it reaches into the wall beside it where `beside` (wall on the left, wall on the right) says there is one, and is rubble only where neither
+    neighbour is wall."""
     key = course_key(g)
     high = max(tall, sp.gap_rule.CLOSE_H + RISEN)
     nats = [natural(short, kind, key, high, sp.PLACES, model=side_variants.families()[short]["models"].index(m))
@@ -91,6 +92,10 @@ def short_run(sp, g, rng, kind, role, short, u, end, tall):
         if end >= g.L - 0.05:
             spans = [(u, u + reach)]
         elif u <= 0.05:
+            spans = [(end - reach, end)]
+        elif beside[1]:
+            spans = [(u, u + reach)]
+        elif beside[0]:
             spans = [(end - reach, end)]
         else:
             return rubble_run(sp, g, rng, kind, role, u, end, tall)
@@ -106,7 +111,7 @@ def short_run(sp, g, rng, kind, role, short, u, end, tall):
     return out
 
 
-def model_run(sp, g, rng, kind, role, mesh, u, end, tall, short=False):
+def model_run(sp, g, rng, kind, role, mesh, u, end, tall, short=False, beside=(False, False)):
     """A stretch [u, end] as modules of family `mesh`'s model: n = round(length / its length at the height scale), each `tall` high. Where one module
     would be squeezed under SQUASH of its length at that scale, the stretch is short pieces (short_run(), the family's `short`, a hand line's pair);
     rubble where the family has none."""
@@ -118,7 +123,7 @@ def model_run(sp, g, rng, kind, role, mesh, u, end, tall, short=False):
         small = side_variants.short_mesh(mesh, key, sp.PLACES)
         if not small:
             return rubble_run(sp, g, rng, kind, role, u, end, tall)
-        return short_run(sp, g, rng, kind, role, small, u, end, tall)
+        return short_run(sp, g, rng, kind, role, small, u, end, tall, beside)
     blo, bhi = sp.SPEC[kind][3:5]
     out = []
     for i in range(n):
@@ -162,12 +167,12 @@ def plan_sections(sp, rng, u0, u1, ruin):
     return secs
 
 
-def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core", tall=None, short=False):
+def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core", tall=None, short=False, beside=(False, False)):
     """A dry-stone wall over [u0, u1] as modules of the field wall model (side_rise.wall_tall() high). A ruin wall is the same in stretches (plan_sections,
     FIX.439: one long standing stretch of RUIN_TALL, stubs and heaps as rubble, heaps beside standing stretches), its standing stretches in the ruin
     model of the side's people else the broken field wall, and stones lie fallen beside the run. `tall`: the wall's top where it must meet a wall
     beside it (a cover across a doorway, FIX.1199), held for the whole run; else drawn from the kind's range. `short`: every standing stretch in short pieces
-    (model_run())."""
+    (model_run()). `beside`: whether wall stands on the left and on the right of the run, for a stretch too short for a piece (short_run())."""
     ruin = kind == "ruined_wall"
     out = []
     lo, hi = sp.RUIN_TALL if ruin else sp.rise.wall_tall(sp, g, kind)
@@ -181,7 +186,7 @@ def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core", tall=None, short=False
             if ruin:
                 made = ruin_stretch(sp, g, rng, kind, role, u, end, tall, sp.SPEC[kind][6], role == "enclosure" and u <= u0 + 1e-6 and u0 > 0.5,
                                     role == "enclosure" and end >= u1 - 1e-6 and u1 < g.L - 0.5)
-            out.extend(made or model_run(sp, g, rng, kind, role, BROKEN_MESH if ruin else WALL_MESH, u, end, top, short))
+            out.extend(made or model_run(sp, g, rng, kind, role, BROKEN_MESH if ruin else WALL_MESH, u, end, top, short, (beside[0] and u <= u0 + 1e-6, beside[1] and end >= u1 - 1e-6)))
         else:
             out.extend(rubble_run(sp, g, rng, kind, role, u, end))
         if ruin and mode != "heap":

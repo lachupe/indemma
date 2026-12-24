@@ -390,21 +390,22 @@ def dress(g, rng, kind, core, role="small"):
     return out
 
 
-def lay_stone_wall(g, rng, kind, u0, u1, role="core", tall=None, short=False):
+def lay_stone_wall(g, rng, kind, u0, u1, role="core", tall=None, short=False, beside=(False, False)):
     """A dry-stone or ruin wall's base course over [u0, u1] (FIX.396: bake/side_pieces/side_stones.py); `tall` its top where it must meet one; `short`:
-    in short pieces where the family has them (FIX.1632: a stretch whose modules failed their footing)."""
-    return ss.lay_stone_wall(sys.modules[__name__], g, rng, kind, u0, u1, role, tall, short)
+    in short pieces where the family has them (FIX.1632: a stretch whose modules failed their footing); `beside`: wall on its left and right."""
+    return ss.lay_stone_wall(sys.modules[__name__], g, rng, kind, u0, u1, role, tall, short, beside)
 
 
-def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
+def lay_course(g, rng, kind, u0, u1, role="core", raw=False, beside=(False, False)):
     """Clusters along [u0, u1] of the side, then a cover row behind every gap. Returns the pieces (core, cover, dressing). A see-through or low kind is
-    closed by its closer with its own look as dressing (bake/side_pieces/side_sparse.py, FIX.496b, FIX.375) unless `raw` (a marsh's pools behind its closing line)."""
+    closed by its closer with its own look as dressing (bake/side_pieces/side_sparse.py, FIX.496b, FIX.375) unless `raw` (a marsh's pools behind its closing line).
+    `beside`: whether wall stands on the left and the right of the stretch (a stone wall's sliver reaches into it, lay_stone_wall())."""
     if not raw and (kind in sparse.KINDS or (kind in sparse.LOW and role != "small")):
         return sparse.lay(sys.modules[__name__], g, rng, kind, u0, u1, role)
     if not raw and role != "small" and rise.screened(g, kind):
         return rise.lay_screened(sys.modules[__name__], g, rng, kind, u0, u1, role)
     if kind in WALL_BOX_KINDS:
-        return lay_stone_wall(g, rng, kind, u0, u1, role) if u1 - u0 >= 0.3 else []
+        return lay_stone_wall(g, rng, kind, u0, u1, role, beside=beside) if u1 - u0 >= 0.3 else []
     if kind == "palisade":
         return sb.lay_palisade(sys.modules[__name__], g, rng, None, u0, u1, role) if u1 - u0 >= 0.3 else []
     mesh, wm, hm, blo, bhi, linear, *_ = SPEC.get(kind, SPEC[DEFAULT_KIND])
@@ -502,14 +503,14 @@ def lay_side(g, rng, rec, plain_joins=False):
     main = rec["blocker"]
     sec = [dict(s, **{"from": max(0.0, s["from"]), "to": min(g.L, s["to"])}) for s in rec.get("secondary") or ()]
     sec = sorted((s for s in sec if s["to"] > s["from"]), key=lambda s: s["from"])
-    out, at = [], 0.0
-    for s in sec:
+    out, at, last = [], 0.0, None
+    for i, s in enumerate(sec):
         if s["from"] > at:
-            out.extend(lay_course(g, rng, main, at, s["from"]))
+            out.extend(lay_course(g, rng, main, at, s["from"], beside=(last in WALL_BOX_KINDS, s["kind"] in WALL_BOX_KINDS)))
         out.extend(sparse.stretch(sys.modules[__name__], g, rng, main, s))
-        at = s["to"]
+        at, last = s["to"], s["kind"]
     if at < g.L:
-        out.extend(lay_course(g, rng, main, at, g.L))
+        out.extend(lay_course(g, rng, main, at, g.L, beside=(last in WALL_BOX_KINDS, False)))
     for j in rec.get("joins") or ():
         c = plan_to_world(j["corner"])
         near_p = math.hypot(c[0] - g.px, c[1] - g.py) < math.hypot(c[0] - g.xy(g.L, 0)[0], c[1] - g.xy(g.L, 0)[1])
@@ -825,6 +826,13 @@ def inside_gap(g, p, a, b):
     return p
 
 
+def wall_beside(ps, a, b):
+    """(wall ends at `a`, wall begins at `b`): whether a standing wall piece reaches the left end and the right end of the gap [a, b]."""
+    stone = [p for p in ps if p.mesh in ALONG_MESHES]
+    return (any(abs(p.u + p.ar - a) < 0.3 or p.u - p.ar < a < p.u + p.ar for p in stone),
+            any(abs(p.u - p.ar - b) < 0.3 or p.u - p.ar < b < p.u + p.ar for p in stone))
+
+
 def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, support=None, over=None, beside=()):
     """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times, stood on `support` (else `ground`), eye high over the room's floor `over`
     (side_rise.raised()). `beside`: other rooms' ways this side's course does not clear (side_small.in_way()): no filler goes into one while there is
@@ -845,7 +853,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
             piece.h = max(piece.h, FILL_H)
         for a, b in wide:
             if fk in WALL_BOX_KINDS and attempt < 2:
-                add.extend(rubble_of(g, rng, p) if fk == "ruined_wall" else p for p in lay_stone_wall(g, rng, fk, a, b, "filler", short=attempt == 1))
+                add.extend(rubble_of(g, rng, p) if fk == "ruined_wall" else p for p in lay_stone_wall(g, rng, fk, a, b, "filler", short=attempt == 1, beside=wall_beside(ps, a, b)))
                 continue
             n = max(1, int(math.ceil((b - a) / (1.6 * small))))
             step = (b - a) / n
