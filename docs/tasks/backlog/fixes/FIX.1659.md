@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+The user, 2026-12-24: 'Create a ticket, assign to house kit session. Continue to landing.' Found by the after-bake tests of package nb1233: tests/room_materials_smoke.gd counts doorway openings that miss their path. Passage 3894/3918 (a narrow alley in Fornost) is one; the path runs beside the opening. The test names it as a known passage until this is fixed; remove the name with the fix. Route: House kit session.
