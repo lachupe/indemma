@@ -1403,7 +1403,8 @@ static func way_fits(src: Dictionary, row: Dictionary, space_id: String, catalog
 		var face := TypedRead.dict(faces, key)
 		if TypedRead.arr(src, "rooms").has(face.get("room")):
 			inside = face.get("dir") == src["door_side"] and TypedRead.flag(face, "exit")
-		var opening := WayObject.opening_of(row, key, catalogue)
+		var in_the_house: bool = src.get("stands_in", "") == face.get("room")
+		var opening := TypedRead.dict(face, "window") if in_the_house else WayObject.opening_of(row, key, catalogue)
 		if not is_equal_approx(TypedRead.num_of(planned[0]), _as_float(opening.get("width"))) or not is_equal_approx(TypedRead.num_of(planned[1]), _as_float(opening.get("height"))):
 			return false
 	return inside and faces.size() == 2
