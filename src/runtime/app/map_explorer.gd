@@ -962,6 +962,8 @@ func _exit_tree() -> void:
 	if not KitLoad.close():
 		push_warning("KitLoad: the model reader was still in a read at exit; it is left to end with the process")
 	zones.finish()
+	if not QuitExit.planned():
+		Workers.end_all()
 	if _error_ring_added:
 		OS.remove_logger(error_ring)
 		_error_ring_added = false
