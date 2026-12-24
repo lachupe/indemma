@@ -5,12 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "The figure follows the drawn climb 8695-8749 both ways"}
 topic_plan: "self"
 fast_check: "a smoke of the walked line"
 deep_check: "path_walk_smoke"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "98eadd96-ad25-5797-8023-ee0843e66119", "Bug fix tickets", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1411-refix-1224"
+worktree: "mume3d-refix-f"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1411-refix-1224", "started": "2026-12-24T18:40:11Z"}
 ---
 
 # FIX.1411 — A steep-path climb drawn as a ledge or ladder is not walked: the figure goes straight up the path's line (8695 to 8749)
