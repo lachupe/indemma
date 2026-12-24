@@ -10,12 +10,13 @@ verification: {"measurement": "ways leaned on a wall of a stretched room and the
 topic_plan: "self"
 fast_check: "test_way_lean"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/906-ways-in-stretched-rooms-1224"
-worktree: "mume3d-bf-906"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-906", "branch": "fix/906-ways-in-stretched-rooms-1224", "started": "2026-12-24T18:49:21Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
 review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "64ea2aefd7d8", "verdict": "land", "check": ["test_way_stretched_checks.py"], "remaining": "after the bake: look at 37839 37443 3932 3191 109516; read ways_stand, ways_on_ground, ways_lean and the lid note", "source": "storage/topics/bugfixing-1223/review-906.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
+stage: "handed-over"
+branch: "fix/906-ways-in-stretched-rooms-1224@64ea2aefd7d8904d74447d66b00adc1d558b7d6f"
+worktree: "mume3d-bf-906"
+stage_note: "Review LAND; on top of fix/bugfixing-bake-b-1224, its gate shows only that branch's two known reds. Needs a bake; better not tonight's."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-906", "branch": "fix/906-ways-in-stretched-rooms-1224@64ea2aefd7d8904d74447d66b00adc1d558b7d6f", "started": "2026-12-24T19:55:51Z"}
 ---
 
 # FIX.906 — WayRules places a way in a stretched room as if its shape units were room units (side_support, the against-the-wall spots); the sides rows' window at may be the same class
