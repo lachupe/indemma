@@ -14,7 +14,7 @@ func playing() -> void:
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
 
 func told_room(id: String) -> void:
-	var position: Dictionary = position_at(app.catalogue, id, str(app.catalogue.rooms[id]["name"]))
+	var position: Dictionary = position_at(app.catalogue, id, app.catalogue.room_table.name_of(id))
 	link.feed([[Protocol.ROOM_INFO, {"id": position["serverId"], "name": position["name"], "exits": {}}]])
 
 func header_names(info: InfoBar, id: String) -> bool:
@@ -37,7 +37,7 @@ func run() -> void:
 	link.set_state("connected")
 	playing()
 	told_room("5")
-	app.session_controller.on_remote_position(position_at(app.catalogue, "5", str(app.catalogue.rooms["5"]["name"])))
+	app.session_controller.on_remote_position(position_at(app.catalogue, "5", app.catalogue.room_table.name_of("5")))
 	await settle(5)
 	check(app.body_view.body_room == "5" and app.body_view.body_confirmed, "MMapper puts the body in room 5: %s" % app.body_view.body_room)
 	check(header_names(info, "5"), "the header names the map's room and offers its copy: '%s'" % info.room_id_label.text)
@@ -51,12 +51,12 @@ func run() -> void:
 	check(not app.body_view.body_placed() and info.room_id_copied().is_empty() and not info.copy_id.visible,
 		"connected again and not yet placed, the panel shows MUME's room with no map number: '%s'" % info.room_id_copied())
 
-	app.session_controller.on_remote_position(position_at(app.catalogue, "5", str(app.catalogue.rooms["5"]["name"])))
+	app.session_controller.on_remote_position(position_at(app.catalogue, "5", app.catalogue.room_table.name_of("5")))
 	await settle(5)
 	check(app.body_view.body_room == "5" and app.body_view.body_confirmed, "MMapper places the body again in the same room")
 	check(header_names(info, "5"), "the header names the map's room again, with its copy, without a step: '%s'" % info.room_id_label.text)
 
-	app.session_controller.on_remote_position(position_at(app.catalogue, "1", str(app.catalogue.rooms["1"]["name"])))
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1", app.catalogue.room_table.name_of("1")))
 	await settle(5)
 	check(header_names(info, "1"), "and a step still moves it: '%s'" % info.room_id_label.text)
 
