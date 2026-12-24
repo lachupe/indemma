@@ -39,6 +39,8 @@ var warmup := ShaderWarmup.new()
 var models_ahead := ModelPreload.new()
 
 var _distant_note: String = ""
+var mask_wait_most_ms: int = 90000
+var _mask_since_ms: int = 0
 var _load_held: bool = false
 var warm_wanted: Callable = ShaderWarmup.wanted
 var _load_decided: bool = false
@@ -303,6 +305,8 @@ func begin_settling() -> void:
 	ports.ui.hud.minimap.prepare_map()
 	startup.begin("rooms")
 	startup.begin("tiles")
+	_mask_since_ms = 0
+	ready_land_base()
 	startup.begin("distant")
 	_distant_note = "" if ports.map.window().horizon.building else "the level drawn made at once with the view"
 	if ports.map.horizon_view.building:
@@ -312,10 +316,32 @@ func begin_settling() -> void:
 	else:
 		startup.skip("horizon", "no landmarks to draw")
 
+func ready_land_base() -> void:
+	var window: MapWindow = ports.map.window()
+	if not window.horizon.prefetch(ports.map.catalogue(), ports.map.overlay(), window.origin, 0):
+		ports.map.terrain.prepare_base(ports.map.catalogue(), window)
+
+func follow_mask_stage() -> void:
+	var waits: Vector2i = ports.map.terrain.progress()
+	match startup.state_of("mask"):
+		"running":
+			if _mask_since_ms == 0:
+				_mask_since_ms = Time.get_ticks_msec()
+			if waits.y == 0:
+				startup.end("mask")
+			elif Time.get_ticks_msec() - _mask_since_ms >= mask_wait_most_ms:
+				startup.skip("mask", "not ready in %d s: the land shows no rooms until it is" % (mask_wait_most_ms / 1000))
+			else:
+				startup.count("mask", waits.x, waits.y)
+		"waiting":
+			if waits.y > 0:
+				startup.begin("mask")
+			elif startup.state_of("distant") in ["done", "skipped"]:
+				startup.skip("mask", mask_skipped())
+
 func distant_level_made(made_frame: StringName, made_level: int) -> void:
 	if ports.map.catalogue() == null or ports.body_view.current.is_empty() or made_frame != MapLayout.WORLD:
 		return
-	ports.map.terrain.defer_base()
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
 	if made_level == 0:
 		ports.map.terrain.prepare_base(ports.map.catalogue(), ports.map.window())
@@ -381,16 +407,7 @@ func watch_startup() -> void:
 						_distant_note += ("; " if not _distant_note.is_empty() else "") + "the ground floor made ahead"
 				elif not ports.map.window().horizon.building and ports.map.window().pending.is_empty() and ports.map.window().retiring.is_empty():
 					startup.end("distant", {"note": _distant_note})
-			match startup.state_of("mask"):
-				"running":
-					var mask: Vector2i = ports.map.terrain.progress()
-					if mask.y > 0:
-						startup.count("mask", mask.x, mask.y)
-					else:
-						startup.end("mask")
-				"waiting":
-					if startup.state_of("distant") in ["done", "skipped"]:
-						startup.skip("mask", mask_skipped())
+			follow_mask_stage()
 			if startup.state_of("horizon") == "running" and not ports.map.horizon_view.building:
 				startup.end("horizon", {"note": "" if ports.map.horizon_view.built else "not built"})
 			startup.settle_if_done()
