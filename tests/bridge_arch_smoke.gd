@@ -314,6 +314,7 @@ func side_ways() -> void:
 		holder.rotation.y = PI / 2.0
 		props.add_child(holder)
 		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [], openings)
+		carved_once(PIECE, openings, deck, name)
 		holder.add_child(deck)
 		BridgeArch.settle(room, map)
 		var river := MapRoomView.new()
@@ -373,6 +374,27 @@ func side_ways() -> void:
 			check(absf(walked - DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)) < 0.001, "%s: the span keeps its road at %.0f" % [name, x])
 		room.free()
 		river.free()
+
+func carved_once(piece: String, openings: Array[Vector3], first: Node3D, name: String) -> void:
+	var before: int = MeshCarve.carvings
+	var second: Node3D = BridgeModel.make(piece, 1.0, 0.0, true, 0.0, [], openings)
+	check(MeshCarve.carvings == before, "%s: a second build carves nothing (%d carvings)" % [name, MeshCarve.carvings - before])
+	check((second.get_child(0) as MeshInstance3D).mesh == (first.get_child(0) as MeshInstance3D).mesh, "%s: a second build draws the first one's mesh" % name)
+	second.free()
+	var source: Mesh = NatureMeshes.mesh(piece)
+	var kept: Variant = source.get_meta(DeckJob.KEPT)
+	source.remove_meta(DeckJob.KEPT)
+	var job := DeckJob.of(source, BridgeModel.walk_of(piece), 1.0, 0.0, true, openings)
+	job.prepare({})
+	job.compute(true)
+	check(MeshCarve.carvings > before and job.usable(), "%s: the worker's job carves the deck" % name)
+	job.lay(null, 0)
+	before = MeshCarve.carvings
+	var third: Node3D = BridgeModel.make(piece, 1.0, 0.0, true, 0.0, [], openings)
+	check(MeshCarve.carvings == before, "%s: a deck the worker carved is only put up (%d carvings)" % [name, MeshCarve.carvings - before])
+	check((third.get_child(0) as MeshInstance3D).mesh == job.made[0], "%s: it draws the worker's mesh" % name)
+	third.free()
+	source.set_meta(DeckJob.KEPT, kept)
 
 func built_like_the_deck(deck: Node3D, middle: Vector2, at_crown: bool, name: String) -> void:
 	var span := deck.get_node("BridgeModel") as MeshInstance3D

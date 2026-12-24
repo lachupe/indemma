@@ -290,6 +290,7 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	build_lamp()
 	if not miniature:
 		build_mouth_lights()
+	DeckJob.plan(self, catalogue, overlay)
 	FrameBudget.end(&"room.tail")
 	if phases != null: phases.lap(RoomPhases.TAIL)
 

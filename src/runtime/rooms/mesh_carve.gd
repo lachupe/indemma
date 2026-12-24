@@ -4,57 +4,101 @@ extends RefCounted
 const EDGE: float = 1e-4
 const LIP_SLANT: float = 0.2
 
+const MASKED: int = 62
+
+static var carvings: int = 0
+
 static func carve(mesh: Mesh, xform: Transform3D, volumes: Array[Array], splits: Array[Plane] = [], lip: float = 0.0) -> Mesh:
-	var result := ArrayMesh.new()
+	var carved: ArrayMesh = carve_surfaces(surfaces(mesh), xform, volumes, splits, lip)
+	return carved if carved != null else mesh
+
+static func surfaces(mesh: Mesh) -> Array[Array]:
+	var found: Array[Array] = []
 	for surface: int in range(mesh.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(mesh, surface)
 		if arrays.is_empty() or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 			continue
-		var primitive: int = Mesh.PRIMITIVE_TRIANGLES
-		if mesh is ArrayMesh:
-			primitive = (mesh as ArrayMesh).surface_get_primitive_type(surface)
-		var out: Array = arrays
+		var made := mesh as ArrayMesh
+		found.append([arrays, made.surface_get_primitive_type(surface) if made != null else Mesh.PRIMITIVE_TRIANGLES,
+			mesh.surface_get_material(surface), made.surface_get_name(surface) if made != null else ""])
+	return found
+
+static func carve_surfaces(given: Array[Array], xform: Transform3D, volumes: Array[Array], splits: Array[Plane] = [], lip: float = 0.0) -> ArrayMesh:
+	carvings += 1
+	var result := ArrayMesh.new()
+	for surface: Array in given:
+		var out: Array = surface[0]
+		var primitive: int = surface[1]
 		if primitive == Mesh.PRIMITIVE_TRIANGLES:
-			out = _carved(arrays, xform, volumes, splits, lip)
+			out = _carved(out, xform, volumes, splits, lip)
 			if (out[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
 				continue
 		GpuReadback.add_held(result, primitive, out)
-		var material: Material = mesh.surface_get_material(surface)
+		var material: Material = surface[2]
 		if material != null:
 			result.surface_set_material(result.get_surface_count() - 1, material)
-		if mesh is ArrayMesh:
-			var surface_name: String = (mesh as ArrayMesh).surface_get_name(surface)
-			if not surface_name.is_empty():
-				result.surface_set_name(result.get_surface_count() - 1, surface_name)
-	return result if result.get_surface_count() > 0 else mesh
+		var surface_name: String = surface[3]
+		if not surface_name.is_empty():
+			result.surface_set_name(result.get_surface_count() - 1, surface_name)
+	return result if result.get_surface_count() > 0 else null
 
 static func _carved(arrays: Array, xform: Transform3D, volumes: Array[Array], splits: Array[Plane], lip: float) -> Array:
 	var out: Array = arrays.duplicate(true)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var placed: PackedVector3Array = xform * vertices
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
-	var count: int = indices.size() if not indices.is_empty() else vertices.size()
+	var indexed: bool = not indices.is_empty()
+	var count: int = indices.size() if indexed else vertices.size()
 	var kept := PackedInt32Array()
 	var channels: Array[int] = []
 	for channel: int in range(Mesh.ARRAY_MAX):
 		if channel != Mesh.ARRAY_INDEX and arrays[channel] != null:
 			channels.append(channel)
+	var masks: PackedInt64Array = _volume_masks(volumes)
+	var planes: Array[Plane] = _all_planes(volumes, splits)
+	var masked: bool = planes.size() <= MASKED
+	var of_volumes: int = 0
+	for mask: int in masks:
+		of_volumes |= mask
+	var sides: Array[PackedInt64Array] = _sides(placed, planes)
+	var over: PackedInt64Array = sides[0]
+	var under: PackedInt64Array = sides[1]
+	var near: PackedInt64Array = sides[2]
 	for i: int in range(0, count - 2, 3):
-		var ia: int = indices[i] if not indices.is_empty() else i
-		var ib: int = indices[i + 1] if not indices.is_empty() else i + 1
-		var ic: int = indices[i + 2] if not indices.is_empty() else i + 2
-		var pa: Vector3 = vertices[ia]
-		var pb: Vector3 = vertices[ib]
-		var pc: Vector3 = vertices[ic]
-		var da: Vector3 = xform * pa
-		var db: Vector3 = xform * pb
-		var dc: Vector3 = xform * pc
+		var ia: int = indices[i] if indexed else i
+		var ib: int = indices[i + 1] if indexed else i + 1
+		var ic: int = indices[i + 2] if indexed else i + 2
+		var da: Vector3 = placed[ia]
+		var db: Vector3 = placed[ib]
+		var dc: Vector3 = placed[ic]
+		if masked:
+			var some: int = over[ia] | over[ib] | over[ic]
+			var every: int = over[ia] & over[ib] & over[ic]
+			var crossed: bool = (some & (under[ia] | under[ib] | under[ic]) & ~of_volumes) != 0
+			var hidden: bool = false
+			for mask: int in masks:
+				if some & mask == mask:
+					crossed = true
+					hidden = hidden or every & mask == mask
+			if hidden:
+				continue
+			if not crossed:
+				if da.distance_squared_to(db) <= 1e-12 or db.distance_squared_to(dc) <= 1e-12 or dc.distance_squared_to(da) <= 1e-12:
+					continue
+				if (db - da).cross(dc - da).length() * 0.5 > 1e-10:
+					kept.append(ia)
+					kept.append(ib)
+					kept.append(ic)
+				if lip > 0.0 and ((near[ia] & near[ib]) | (near[ib] & near[ic]) | (near[ic] & near[ia])) & of_volumes != 0:
+					_turn_in(out, channels, kept, [ia, ib, ic], xform, volumes, (dc - da).cross(db - da).normalized() * lip)
+				continue
 		for polygon: Array in _pieces(volumes, splits, da, db, dc):
 			var cleaned: Array = _clean_polygon(polygon, da, db, dc)
 			if cleaned.size() < 3:
 				continue
 			var chain: Array[int] = []
 			for weights: Variant in cleaned:
-				chain.append(_vertex_index(out, arrays, channels, weights, ia, ib, ic, pa, pb, pc))
+				chain.append(_vertex_index(out, arrays, channels, weights, ia, ib, ic, vertices[ia], vertices[ib], vertices[ic]))
 			for k: int in range(1, cleaned.size() - 1):
 				var w0: Vector3 = cleaned[0]
 				var w1: Vector3 = cleaned[k]
@@ -68,6 +112,42 @@ static func _carved(arrays: Array, xform: Transform3D, volumes: Array[Array], sp
 				_turn_in(out, channels, kept, chain, xform, volumes, (dc - da).cross(db - da).normalized() * lip)
 	out[Mesh.ARRAY_INDEX] = kept
 	return out
+
+static func _all_planes(volumes: Array[Array], splits: Array[Plane]) -> Array[Plane]:
+	var planes: Array[Plane] = []
+	for volume: Array in volumes:
+		for plane: Plane in volume:
+			planes.append(plane)
+	planes.append_array(splits)
+	return planes
+
+static func _volume_masks(volumes: Array[Array]) -> PackedInt64Array:
+	var masks := PackedInt64Array()
+	var first: int = 0
+	for volume: Array in volumes:
+		masks.append(((1 << volume.size()) - 1) << first)
+		first += volume.size()
+	return masks
+
+static func _sides(points: PackedVector3Array, planes: Array[Plane]) -> Array[PackedInt64Array]:
+	var over := PackedInt64Array()
+	var under := PackedInt64Array()
+	var near := PackedInt64Array()
+	over.resize(points.size())
+	under.resize(points.size())
+	near.resize(points.size())
+	for k: int in range(mini(planes.size(), MASKED)):
+		var plane: Plane = planes[k]
+		var bit: int = 1 << k
+		for i: int in range(points.size()):
+			var distance: float = plane.distance_to(points[i])
+			if distance > 0.0:
+				over[i] |= bit
+			elif distance < 0.0:
+				under[i] |= bit
+			if absf(distance) <= EDGE:
+				near[i] |= bit
+	return [over, under, near]
 
 static func _turn_in(out: Array, channels: Array[int], kept: PackedInt32Array, chain: Array[int], xform: Transform3D, volumes: Array[Array], depth: Vector3) -> void:
 	var vertices: PackedVector3Array = out[Mesh.ARRAY_VERTEX]

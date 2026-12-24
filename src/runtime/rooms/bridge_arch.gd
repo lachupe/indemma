@@ -175,6 +175,16 @@ static func cut(mesh: Mesh, frame: Transform3D, both_ways: bool = false) -> Mesh
 		return copy
 	return mesh
 
+static func used_vertices(arrays: Array, count: int) -> PackedByteArray:
+	var used := PackedByteArray()
+	used.resize(count)
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	if order.is_empty():
+		used.fill(1)
+	for index: int in order:
+		used[index] = 1
+	return used
+
 static func bent_mesh(mesh: Mesh, frame: Transform3D, lift: Callable, steep: Callable) -> ArrayMesh:
 	var result := ArrayMesh.new()
 	var back: Transform3D = frame.affine_inverse()
@@ -185,7 +195,10 @@ static func bent_mesh(mesh: Mesh, frame: Transform3D, lift: Callable, steep: Cal
 			continue
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+		var used: PackedByteArray = used_vertices(arrays, vertices.size())
 		for i: int in range(vertices.size()):
+			if used[i] == 0:
+				continue
 			var at: Vector3 = frame * vertices[i]
 			var rise: float = lift.call(at.x, at.z)
 			vertices[i] = back * (at + Vector3.UP * rise)

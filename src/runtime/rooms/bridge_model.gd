@@ -68,56 +68,36 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 	var walk: Dictionary = walk_of(piece)
 	if mesh == null or walk.is_empty():
 		return null
-	var box: AABB = mesh.get_aabb()
+	var job := DeckJob.of(mesh, walk, grown, yaw, arch, openings)
+	var shapes: Array[Mesh] = job.shapes()
 	var drawn := MeshInstance3D.new()
 	drawn.name = "BridgeModel"
-	drawn.mesh = mesh
-	var along_z: bool = box.size.z > box.size.x
-	var along_axis: Vector3 = Vector3.BACK if along_z else Vector3.RIGHT
-	var across_axis: Vector3 = Vector3.RIGHT if along_z else Vector3.BACK
-	drawn.rotation.y = (PI / 2 if along_z else 0.0) + yaw
-	drawn.scale = Vector3.ONE * grown
+	drawn.mesh = shapes[0]
+	drawn.transform = job.placed
+	var width: float = job.width
+	var profile: PackedFloat32Array = job.profile
 	var deck := Node3D.new()
-	var profile := road_profile(mesh) if arch and grown == 1.0 and yaw == 0.0 else PackedFloat32Array()
-	var seat: float
-	if profile.is_empty():
-		seat = (box.position.y + TypedRead.num(walk, "top")) * grown
-	else:
-		var factor := ObjectBridges.DECK_LENGTH / (ROAD_SHARE * maxf(box.size.x, box.size.z))
-		drawn.scale = Vector3(1, 1, factor) if along_z else Vector3(factor, 1, 1)
-		seat = (profile[0] + profile[-1]) * 0.5
-		profile = profile.duplicate()
-		for i: int in profile.size():
-			profile[i] -= seat
+	if not profile.is_empty():
 		deck.set_meta(PROFILE, profile)
-	var road: Vector3 = drawn.transform.basis * (box.get_center() + across_axis * TypedRead.num(walk, "across"))
-	drawn.position = Vector3(-road.x, -seat - SINK, -road.z)
-	var width: float = TypedRead.num(walk, "width") * grown
-	var halves: Array[Rect2] = BridgeHalf.arms_at_crown(openings, width, profile)
-	var others: Array = openings.filter(func(row: Vector3) -> bool: return BridgeHalf.arms_at_crown([row], width, profile).is_empty())
-	var mouths: Array[Array] = []
-	for row: Vector3 in others:
-		for mouth: Vector3 in DeckSpans.edge_openings([row], width):
-			mouths.append(mouth_volume(mouth, width * 0.5 - 0.05, profile if DeckSpans.is_arm(row) else PackedFloat32Array()))
-	for arm: Rect2 in halves:
-		mouths.append(BridgeHalf.mouth(arm, profile))
-	if not mouths.is_empty():
-		drawn.mesh = MeshCarve.carve(mesh, drawn.transform, mouths, [], 0.0 if halves.is_empty() else BridgeHalf.LIP)
 	deck.name = NODE
 	deck.add_child(drawn)
-	for arm: Rect2 in halves:
-		deck.add_child(BridgeHalf.make(mesh, drawn.transform, arm, profile))
-	DeckSpans.build_arms(deck, str(DeckArms.MODEL_LOOKS.get(piece, "stone")), others, width)
+	for index: int in range(job.halves.size()):
+		deck.add_child(BridgeHalf.node(shapes[index + 1], BridgeHalf.placed(job.halves[index], job.placed)))
+	DeckSpans.build_arms(deck, str(DeckArms.MODEL_LOOKS.get(piece, "stone")), job.others, width)
 	deck.set_meta(OPENINGS, openings)
 	deck.set_meta(ObjectBridges.WIDTH_META, width)
 	if not profile.is_empty():
 		BridgeArch.bend_arms(deck, profile)
 	var level: Array = walk.get("level", []) as Array
 	if level.size() == 2:
+		var along_axis: Vector3 = Vector3.BACK if along_z(mesh.get_aabb()) else Vector3.RIGHT
 		var from: float = (drawn.transform.basis * (along_axis * float(level[0]))).x
 		var to: float = (drawn.transform.basis * (along_axis * float(level[1]))).x
 		deck.set_meta(ObjectBridges.RECT_META, Rect2(minf(from, to), -width / 2.0, absf(to - from), width))
 	return deck
+
+static func along_z(box: AABB) -> bool:
+	return box.size.z > box.size.x
 
 static func make_corner(piece: String, turn: int) -> Node3D:
 	var mesh: Mesh = NatureMeshes.mesh(piece)

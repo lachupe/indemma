@@ -105,11 +105,14 @@ static func half_lift(profile: PackedFloat32Array, arm: Rect2, z: float) -> floa
 	return road_lift(profile, 0.5 + 0.5 * clampf(arm_out(arm, z), 0.0, 1.0))
 
 static func arm_lift(profile: PackedFloat32Array, arm: Rect2, at: Vector2, span: float) -> float:
+	if arm_out(arm, at.y) > 0.0 and not arm_at_crown(profile, arm, span):
+		return road_lift(profile, at.x / span + 0.5) * arm_share(arm, at.y)
+	return crown_lift(profile, arm, at, span)
+
+static func crown_lift(profile: PackedFloat32Array, arm: Rect2, at: Vector2, span: float) -> float:
 	var road: float = road_lift(profile, at.x / span + 0.5)
 	if arm_out(arm, at.y) <= 0.0:
 		return road
-	if not arm_at_crown(profile, arm, span):
-		return road * arm_share(arm, at.y)
 	return half_lift(profile, arm, at.y) + (road - road_lift(profile, 0.5)) * arm_share(arm, at.y)
 
 static func deck_lift(view: Node3D, point: Vector3) -> float:

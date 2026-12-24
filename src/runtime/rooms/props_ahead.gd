@@ -7,6 +7,7 @@ var _to_make: Array = []
 var instances: int = 0
 var _kinds_seen: Dictionary[String, bool] = {}
 var _models: Dictionary[String, bool] = {}
+var _arched: Dictionary[String, bool] = {}
 var _to_model: PackedStringArray = []
 var _houses: Dictionary[String, Callable] = {}
 var _to_house: Array[Callable] = []
@@ -59,6 +60,8 @@ func prepare_some(until: int) -> bool:
 		if mesh != null:
 			models_made += 1
 			FloorClear.tops(mesh)
+			if _arched.has(model):
+				BridgeModel.road_profile(mesh)
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			prefabs.preparing = false
 			return false
@@ -118,6 +121,8 @@ func _bridge_look(catalogue: MapCatalogue, id: String, kind: String, said: Strin
 		model = RopeBridgeModel.PIECE
 	if not model.is_empty() and NatureKit.has(model):
 		_models[model] = true
+		if bool(PropLooks.bridge_fit(OverlayKeys.stable_key(catalogue, id)).get(BridgeModel.FIT_ARCH, false)):
+			_arched[model] = true
 	return look
 
 func _name_models(value: Variant) -> void:

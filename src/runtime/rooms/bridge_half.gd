@@ -27,23 +27,31 @@ static func mouth(arm: Rect2, profile: PackedFloat32Array) -> Array[Plane]:
 static func mitre(arm: Rect2, across: float) -> Plane:
 	return Plane(Vector3(across, 0.0, -signf(arm.get_center().y)).normalized(), Vector3(arm.get_center().x, 0.0, 0.0))
 
-static func make(mesh: Mesh, seated: Transform3D, arm: Rect2, profile: PackedFloat32Array) -> MeshInstance3D:
-	var half: float = arm.size.x * 0.5
+static func placed(arm: Rect2, seated: Transform3D) -> Transform3D:
 	var side: float = signf(arm.get_center().y)
 	var along := Basis(Vector3.UP, -side * PI / 2.0) * Basis.from_scale(Vector3(arm.size.y / (ObjectBridges.DECK_LENGTH * 0.5), 1.0, 1.0))
-	var drawn := MeshInstance3D.new()
-	drawn.name = NODE
-	drawn.transform = Transform3D(along, Vector3(arm.get_center().x, 0.0, side * half)) * seated
-	var carved: Mesh = MeshCarve.carve(mesh, drawn.transform, hidden(arm, DrawnGround.road_lift(profile, 0.5) - BridgeModel.SINK), knots(arm, profile), LIP)
+	return Transform3D(along, Vector3(arm.get_center().x, 0.0, side * arm.size.x * 0.5)) * seated
+
+static func shape(surfaces: Array[Array], stood: Transform3D, arm: Rect2, profile: PackedFloat32Array) -> ArrayMesh:
+	var half: float = arm.size.x * 0.5
+	var side: float = signf(arm.get_center().y)
 	var crown: float = DrawnGround.road_lift(profile, 0.5)
+	var carved: ArrayMesh = MeshCarve.carve_surfaces(surfaces, stood, hidden(arm, crown - BridgeModel.SINK), knots(arm, profile), LIP)
+	if carved == null:
+		return null
 	var lift: Callable = func(x: float, z: float) -> float:
-		var rise: float = DrawnGround.arm_lift(profile, arm, Vector2(x, z), ObjectBridges.DECK_LENGTH) - DrawnGround.half_lift(profile, arm, z)
+		var rise: float = DrawnGround.crown_lift(profile, arm, Vector2(x, z), ObjectBridges.DECK_LENGTH) - DrawnGround.half_lift(profile, arm, z)
 		var beside: float = absf(x - arm.get_center().x)
 		if beside > half:
 			rise += (crown - DrawnGround.half_lift(profile, arm, side * beside)) * DrawnGround.arm_share(arm, z)
 		return rise
-	var bent: ArrayMesh = BridgeArch.bent_mesh(carved, drawn.transform, lift, BridgeArch.steep_of(lift))
-	drawn.mesh = bent if bent != null else carved
+	return BridgeArch.bent_mesh(carved, stood, lift, BridgeArch.steep_of(lift))
+
+static func node(mesh: Mesh, stood: Transform3D) -> MeshInstance3D:
+	var drawn := MeshInstance3D.new()
+	drawn.name = NODE
+	drawn.transform = stood
+	drawn.mesh = mesh
 	return drawn
 
 static func hidden(arm: Rect2, crown: float) -> Array[Array]:
