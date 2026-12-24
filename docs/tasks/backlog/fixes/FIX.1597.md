@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "a room stale for its side and for a second reason is still built again after the side is no longer wanted"}
 topic_plan: "self"
 fast_check: "room_ladder_smoke"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1597-rebuild-owed-1224"
+worktree: "mume3d-bf-1597"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1597", "branch": "fix/1597-rebuild-owed-1224", "started": "2026-12-24T09:59:39Z"}
 ---
 
 # FIX.1597 — A room rebuild owed for another reason is lost when its changed side is no longer wanted
