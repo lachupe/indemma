@@ -6,7 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Tickets Verification"
-worker_size: "small"
 verification: {"visual": "3852 shows a pond at the cliff's foot with the stream falling into it, and its ways stay dry"}
 topic_plan: "self"
 fast_check: "a unit test of pool_shape() for a town room named a pond"
@@ -16,6 +15,7 @@ stage: "in-progress"
 branch: "fix/1652-refix-1224"
 worktree: "mume3d-refix-i"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "fix/1652-refix-1224", "started": "2026-12-24T18:30:22Z"}
+worker_size: "large"
 ---
 
 # FIX.1652 — 3852 Small Pond under the Cliff (Fornost) draws no pond: its floor is dry paving with a puddle under the stream
