@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Request 2026-12-24
 
 The user, 2026-12-24, on 'Land painter (world_terrain_bake): 82,241 instructions, 43 s. It paints the outdoor ground pictures while you play, so every player has to compile it.': "ow, hell. Throw your best agents at it! How may it be so big? You know what to do, you know what we need." Goal: one small shader per picture pass, patterns read from prepared pictures (as PERF.214), no visible loss. Covers PERF.193's outdoor cobbled roads.
+
+## Design chosen 2026-12-24
+
+Decided by Fable (the one judge), from two independent designs: no painter ships. Today's painter moves into the bake unchanged in look and draws place tiles (tone, shares of repeating materials, facts, way offsets); the land's display shader reads them. Gates: 0 painter shaders shipped, land and land_lit 6,000 instructions and 1.0 s each. A look proof at six places comes first and the user sees it before the build. Settles FIX.1642 and FIX.1481 on the same branch. Judgement: <storage>/topics/shaders-1221/land-painter/judgement.md; designs A/design.md and B/design.md, census.md beside it.
