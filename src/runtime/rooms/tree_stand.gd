@@ -144,51 +144,20 @@ func moved_from(asked: Dictionary, given: Dictionary, slot: Dictionary, toward: 
 		return "no free place for its whole length, it lies %.1f long and not %.1f" % [given["length"], asked["length"]]
 	return ""
 
-func piece_named(piece: Dictionary, slot: Dictionary) -> String:
-	if piece.get("any") is Array:
-		return PropLooks.any_piece(piece["any"], "%s|%s|0" % [room.id, str(slot["position"])], room.banned_styles)
-	return str(piece["piece"])
-
-static func drawn_of(piece: Dictionary, name: String, size: float) -> Dictionary:
-	var tall: float = minf(float(piece["height"]), NatureKit.height_of(name, false) * float(TreeWords.table()["true_height"]))
-	return {"tall": tall, "drawn": minf(tall / NatureKit.height_of(name), float(piece["widest"]) / NatureKit.width_of(name)) * size}
-
-func standing_height(spec: Dictionary, slot: Dictionary, size: float) -> float:
-	var piece: Dictionary = spec["pieces"][0]
-	var name: String = piece_named(piece, slot)
-	var held: Dictionary = drawn_of(piece, name, size)
-	var ordinary: float = float(NamedTrees.size_row(TreeWords.NORMAL)["height"])
-	return minf(float(held["tall"]), maxf(headroom(slot["position"], NatureKit.width_of(name) * 0.5 * float(held["drawn"])), ordinary))
-
-func roomier(spec: Dictionary, slot: Dictionary, taken: Array[Vector3], size: float) -> Dictionary:
-	if spec[NamedTrees.STATE] == TreeWords.LYING or not str(spec["size"]) in TreeWords.TALL or str(spec["place"]) != "corner" or slot.is_empty():
-		return slot
-	var wanted: float = float(NamedTrees.size_row(str(spec["size"]))["height"])
-	var best: Dictionary = slot
-	var most: float = standing_height(spec, slot, size)
-	var kept: Array[Vector3] = around(taken, spec)
-	for candidate: Dictionary in PropSlots.floor_order("corner", spec, float(spec["footprint"]), sides, room.anchors, seeded(hash(room.id))):
-		if most >= wanted:
-			break
-		var height: float = standing_height(spec, candidate, size)
-		if height > most and PropSlots.usable(room, candidate, spec, kept):
-			best = candidate.duplicate()
-			most = height
-	return best
-
 func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dictionary:
 	var result: Dictionary = spec.duplicate(true)
 	var piece: Dictionary = result["pieces"][0]
-	piece["piece"] = piece_named(piece, slot)
-	piece.erase("any")
+	if piece.get("any") is Array:
+		piece["piece"] = PropLooks.any_piece(piece["any"], "%s|%s|0" % [room.id, str(slot["position"])], room.banned_styles)
+		piece.erase("any")
 	if spec[NamedTrees.STATE] == TreeWords.LYING:
 		return result
 	piece["crown"] = "above" if opens_from_above() else "sight"
 	var name: String = str(piece["piece"])
-	var held: Dictionary = drawn_of(piece, name, size)
-	var tall: float = float(held["tall"])
+	var native: float = NatureKit.height_of(name)
+	var tall: float = minf(float(piece["height"]), NatureKit.height_of(name, false) * float(TreeWords.table()["true_height"]))
 	var widest: float = float(piece["widest"])
-	var drawn: float = float(held["drawn"])
+	var drawn: float = minf(tall / native, widest / NatureKit.width_of(name)) * size
 	var ordinary: float = float(NamedTrees.size_row(TreeWords.NORMAL)["height"])
 	if tall > ordinary:
 		var most: float = maxf(headroom(slot["position"], NatureKit.width_of(name) * 0.5 * drawn), ordinary)

@@ -279,8 +279,6 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot["deck_level"] = deck_level(catalogue, room.id)
 		if tree:
 			place_kind = str(spec["place"])
-			if not fixed and on_host.is_empty():
-				slot = stand.roomier(spec, slot, taken, size)
 			var why: String = stand.moved_from(asked_at, spec, slot, toward, item.has("flank")) if not fixed else ""
 			if not why.is_empty():
 				moved[str(item["id"])] = why
