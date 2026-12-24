@@ -389,7 +389,8 @@ static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: 
 		for index: int in range(slots.points.size()):
 			if slots.depth[index] < edge + LINE_GAP * occ.spacing():
 				slots.taken[index] = 1
-	var behind: float = 0.0 if muster.members(camp, true).is_empty() or muster.members(camp, false).is_empty() else 0.5 * occ.spacing()
+	var led: bool = (camp == Camp.OURS and field.player_first) or not muster.members(camp, true).is_empty()
+	var behind: float = ROW_APART * occ.spacing() if led and not muster.members(camp, false).is_empty() else 0.0
 	return (packed(occ, slots, muster.of_camp(camp), edge) + behind) * towards
 
 static func packed(occ: RoomOccupants, slots: Slots, people: Array[int], from: float) -> float:
