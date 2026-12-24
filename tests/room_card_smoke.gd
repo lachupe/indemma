@@ -811,7 +811,7 @@ func undrawn_checks(info: InfoBar) -> void:
 	app.occupants.drawn_most = people.size() - 8
 	link.feed([[Protocol.ROOM_CHARS_SET, people]])
 	await settle(3)
-	check(info.undrawn_label.is_visible_in_tree() and info.undrawn_label.text == "+8 more" and app.occupants.undrawn() == 8,
+	check(info.undrawn_label.is_visible_in_tree() and info.undrawn_label.text == "+8 more" and RoomOccupantsDrawn.undrawn(app.occupants) == 8,
 		"eight without a figure are said: %s" % info.undrawn_label.text)
 	check(info.words_rect().encloses(info.undrawn_label.get_global_rect().intersection(info.words_rect()))
 		and info.undrawn_label.global_position.y >= info.people_list.get_global_rect().end.y, "under the people")
@@ -819,7 +819,7 @@ func undrawn_checks(info: InfoBar) -> void:
 	check(info.undrawn_label.text == "+7 more", "one leaves and one fewer is missing: %s" % info.undrawn_label.text)
 	for id: int in range(102, 109):
 		link.feed([[Protocol.ROOM_CHARS_REMOVE, id]])
-	check(not info.undrawn_label.visible and app.occupants.undrawn() == 0, "all drawn, nothing said")
+	check(not info.undrawn_label.visible and RoomOccupantsDrawn.undrawn(app.occupants) == 0, "all drawn, nothing said")
 	app.occupants.drawn_most = most
 
 ## The id's copy icon, with the developer options on (FEAT.27): right after the number on the name's line and short of

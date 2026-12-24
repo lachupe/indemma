@@ -840,7 +840,7 @@ func refresh_present() -> void:
 		for name: String in room_objects.items:
 			objects.append({"name": name})
 	hud.info.show_present_entries(people, room_objects.fixed.without_inert(objects), true, contents == null or contents.seen)
-	hud.info.show_undrawn(occupants.undrawn())
+	hud.info.show_undrawn(RoomOccupantsDrawn.undrawn(occupants))
 
 func keeper_role(id: int, mob: Dictionary) -> String:
 	var roles: Array[String] = keeper_roles(id, mob)

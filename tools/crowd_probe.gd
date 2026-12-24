@@ -149,7 +149,7 @@ func close(occupants: RoomOccupants) -> void:
 	chars.free()
 
 const LIMITS: Array[int] = [36, 52]
-const ROUNDS: int = 3
+const ROUNDS: int = 10
 
 func limits() -> void:
 	if DisplayServer.get_name() != "headless":

@@ -212,7 +212,7 @@ At most `RoomOccupants.DRAWN_MOST` figures are drawn. `RoomOccupantsDrawn` alone
 arrival, change, departure and restated Set, and gives whoever is listed and has no figure one as soon as there is room.
 When not all fit, `chosen()` takes the player's own mount and whoever fights the player, then their riders or
 mounts, then those already drawn, then MUME's order, a rider with its mount. A newcomer walks in; one drawn late
-fades in at its place (`figure_drawn`), and one that makes room fades out. `RoomOccupants.undrawn()` counts those listed
+fades in at its place (`figure_drawn`), and one that makes room fades out. `undrawn()` counts those listed
 without a figure, and the room card says it under the people ("+8 more", `InfoBar.show_undrawn()`) until all are drawn.
 
 A keeper stands on his role's spot (`NotableMobs.default_spots()`, `RoomSpots.keeper_spot()`): in front of his

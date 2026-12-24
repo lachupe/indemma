@@ -421,9 +421,6 @@ func bind(source: RoomChars) -> void:
 		mark_all()
 		FrameBudget.end(&"crowd"))
 
-func undrawn() -> int:
-	return RoomOccupantsDrawn.undrawn(self)
-
 ## FEAT.125: whether `mob` is a creature nobody has examined yet -- no description in any source of the mob database --
 ## which its nameplate and its row in the room panel mark with a small muted dot, for players to hunt down. Never a
 ## player; nothing without a database.
