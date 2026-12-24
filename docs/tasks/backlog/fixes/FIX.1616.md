@@ -7,7 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {"scenario": "A knowledge change or closing the map during the faces task leaves no stale face and no task running on freed data"}
+topic_plan: "self"
 fast_check: "unit test of RoomFill's faces task with a held pool"
+deep_check: "landing gate"
 ---
 
 # FIX.1616 — The room fill's faces task reads discovery knowledge while the main loop writes it, and is not waited for at teardown
