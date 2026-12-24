@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "117660 shows four wide windows"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Tests not named, not decided"
+deep_check: "Look at 117660 after the bake"
 ---
 
 # FIX.1627 — Dainty Home 117660 tells of four wide windows, the house kit draws two gable windows
