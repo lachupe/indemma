@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Branch fix/1300-prop-receipts-1224 @ 6ac69a46e7 (stacked on the unlanded fix/1296-look-receipts-1224), pushed. Change: bake/props/prop_receipts.py answers props, add, baked_props, remove, place, accents, landmark at step 8w; level exit and spot places, accents and landmark are 'waiting' with the reader named; no bake step or game reader takes a landmark line. bake/folders.json also gains the missing step 'ways' import of look_receipts (FIX.1296). Unrun: all of it (no tests, gate, Godot, bake or screenshots, by the session's limits). Needs: the fast tests of the route, then the package bake and tests/test_hand_receipts_baked.py. NEEDS BAKE.
