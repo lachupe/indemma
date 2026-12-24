@@ -48,3 +48,7 @@ Blockers / unverified: whether the start's first AntiAliasing.lay runs before th
 ## Note 2026-12-22
 
 Fresh reader of PERF.176's merge (F1, <storage>/topics/shaders-1221/176-merge-look.md): render.anti_aliasing's forbid allows only anti_aliasing.gd to write screen_space_aa/use_debanding, so once FeatureGroups writes them that row goes red. This ticket also moves that row's allow to feature_groups.gd, or narrows render.anti_aliasing to owning the choice (Auto, Off, FXAA, SMAA). Until then a branch that edits anti_aliasing.gd:21-22 is refused by the handover check naming feature_groups.gd; a Duplicate-touched: trailer lets it through.
+
+## The user asked for this 2026-12-24
+
+The user: "Would it be possible to reapply shader warm-up after graphics settings change? When user actively changes them. Warn, run warmup." FeatureWarm does it for water, atmosphere, terrain lighting, ambient occlusion and reflections; this row is one of the two known gaps. Do PERF.200 and PERF.207 together, after PERF.216's land shader.
