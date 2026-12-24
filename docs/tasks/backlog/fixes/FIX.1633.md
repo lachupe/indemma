@@ -38,3 +38,12 @@ test_side_families, side_draw_smoke, side_fill_smoke, side_dressing_wood_smoke, 
 ## Decisions and evidence
 
 Numbers: <storage>/vegetation-1222/border-reeds.md. The target "near triangles at most 2x" cannot be met: the lowest cattail level is 296 triangles against about 70 for a tuft. Vegetation chose: reduced start, every row drawn, no thinning; the bake's height and width kept.
+
+## Handoff / resume
+
+Updated: 2026-12-24 CET
+Commit: 395398c8d6 on feat/border-reeds-1224 (on top of feat/113-small-plants-b-1224 447ae42b40), pushed
+Implemented: the side mesh `reed` draws tevy_cattail_clump_sparse from its first lower level; code-made blades removed.
+Validation: smokes on the test machine pass except stand_ins_smoke (5 meshy-rivendell-roofs rows; test_model_stand_ins fails on the same files at 447ae42b40); pictures of 112897, 8081, 12037, 7538; frame cost no measurable difference. No gate, no bake, no landing.
+Next action: review, then land with FEAT.113.
+Blockers / unverified: data/props/side_families.json is an input of bake step 7s, so a landing will count it as bake-affecting. Short reed rows are miniature cattails; a sedge variant for them needs the bake.
