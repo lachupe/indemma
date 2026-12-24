@@ -5244,7 +5244,7 @@
   },
   {
    "id": "mesh.levels",
-   "sees": "which drawn meshes carry lighter levels for the distance (Godot's levels of detail, FarLevels' vertex clustering): every mesh made of a model file, as the memo hands it out (of(), keep(), derived(), adopt(), and a worker's own hand-over through leveled()), a copy keeping its source's levels (GpuReadback.copy()) or getting its own (a turned, mirrored or stretched one); never at the cost of a GPU read back (GpuReadback.at_hand()), never for a stand-in. What has none, and why, is FarLevels.WITHOUT, told for a mesh by FarLevels.without()",
+   "sees": "which drawn meshes carry lighter levels for the distance (Godot's levels of detail, FarLevels' vertex clustering): every mesh made of a model file, as the memo hands it out (of(), keep(), derived(), adopt(), and a worker's own hand-over through leveled()), a copy keeping its source's levels (GpuReadback.copy(), ModelMeshes.mirrored() with the winding of each level turned, a turned spiral) or getting its own (a stretched one); never at the cost of a GPU read back (GpuReadback.at_hand()), never for a stand-in. What has none, and why, is FarLevels.WITHOUT, told for a mesh by FarLevels.without()",
    "stage": "game runtime",
    "owner": "src/runtime/render/model_meshes.gd:leveled",
    "record": "",

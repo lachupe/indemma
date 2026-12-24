@@ -117,20 +117,16 @@ static func named_as(source: Mesh, made: ArrayMesh) -> ArrayMesh:
 static func mirrored(source: Mesh) -> Mesh:
 	if source == null:
 		return null
+	var flip := Transform3D(Basis.from_scale(Vector3(-1.0, 1.0, 1.0)), Vector3.ZERO)
 	var made := ArrayMesh.new()
 	for surface: int in range(source.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(source, surface)
 		if arrays.is_empty():
 			continue
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i: int in range(vertices.size()):
-			vertices[i].x = -vertices[i].x
-		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_VERTEX] = flip * vertices
 		if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
-			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-			for i: int in range(normals.size()):
-				normals[i].x = -normals[i].x
-			arrays[Mesh.ARRAY_NORMAL] = normals
+			arrays[Mesh.ARRAY_NORMAL] = flip * (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)
 		if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
 			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
 			for i: int in range(0, tangents.size(), 4):
@@ -141,18 +137,26 @@ static func mirrored(source: Mesh) -> Mesh:
 		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
 			index = arrays[Mesh.ARRAY_INDEX]
 		else:
-			index = PackedInt32Array()
-			index.resize(vertices.size())
-			for i: int in range(vertices.size()):
-				index[i] = i
-		for i: int in range(0, index.size() - 2, 3):
-			var keep: int = index[i + 1]
-			index[i + 1] = index[i + 2]
-			index[i + 2] = keep
-		arrays[Mesh.ARRAY_INDEX] = index
-		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+			index = PackedInt32Array(range(vertices.size()))
+		arrays[Mesh.ARRAY_INDEX] = wound_again(index)
+		var lods: Dictionary = {}
+		var own: Dictionary = FarLevels.own_levels(source, surface)
+		for edge: float in own:
+			var level: PackedInt32Array = own[edge]
+			lods[edge] = wound_again(level)
+		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
 		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
-	return named_as(source, made)
+	named_as(source, made)
+	if source.has_meta(FarLevels.MADE):
+		made.set_meta(FarLevels.MADE, source.get_meta(FarLevels.MADE))
+	return made
+
+static func wound_again(index: PackedInt32Array) -> PackedInt32Array:
+	var turned: PackedInt32Array = index.duplicate()
+	for i: int in range(0, index.size() - 2, 3):
+		turned[i + 1] = index[i + 2]
+		turned[i + 2] = index[i + 1]
+	return turned
 
 const LOCAL_RENEWAL: StringName = &"local_mesh_renewal"
 
