@@ -204,5 +204,6 @@ static func keep_true(roof: MapRoof, targets: Array[Dictionary]) -> void:
 	if targets.is_empty():
 		return
 	var span := span_of(TypedRead.dict(targets[0], "crown"))
+	roof.own_measure = Vector3(1.0 / span.x, 1.0, 1.0 / span.y)
 	for piece: MeshInstance3D in roof.pieces:
-		piece.scale = Vector3(1.0 / span.x, 1.0, 1.0 / span.y)
+		piece.scale = roof.own_measure
