@@ -5,12 +5,8 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-stage: "in-progress"
-branch: "fix/534-refix-1224"
-worktree: "mume3d-refix-e"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "fix/534-refix-1224", "started": "2026-12-24T18:32:54Z"}
 ---
 
 # FIX.534 — Wall follow-ups after FIX.532
