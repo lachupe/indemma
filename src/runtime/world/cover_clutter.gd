@@ -286,7 +286,33 @@ static func roofed_floor(catalogue: MapCatalogue, id: String) -> Rect2:
 	if catalogue == null or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
 		return Rect2()
 	var size: Vector2 = catalogue.layout.dims_of(id) * Grid.SIZE
-	return Rect2(-size * 0.5, size)
+	return walled(Rect2(-size * 0.5, size), wall_outsides(catalogue, id))
+
+static func walled(floor_rect: Rect2, outsides: Array[float]) -> Rect2:
+	var low := Vector2.ZERO
+	var high := Vector2.ZERO
+	for side: int in range(mini(outsides.size(), Grid.SIDES.size())):
+		var normal: Vector3 = RectIndex.side_normal(side)
+		var reach: float = outsides[side]
+		if normal.x > 0.0:
+			high.x = reach
+		elif normal.x < 0.0:
+			low.x = reach
+		elif normal.z > 0.0:
+			high.y = reach
+		else:
+			low.y = reach
+	return Rect2(floor_rect.position - low, floor_rect.size + low + high)
+
+static func wall_outsides(catalogue: MapCatalogue, id: String) -> Array[float]:
+	var outsides: Array[float] = []
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	var scale: float = MapLayout.room_scale(catalogue.layout, id)
+	for side: int in range(Grid.SIDES.size()):
+		var depths: Vector2 = pieces.wall_face_depths(ways, id, side, RectIndex.side_normal(side)) if pieces != null else Vector2(-1.0, -1.0)
+		outsides.append(maxf(depths.y, 0.0) * scale)
+	return outsides
 
 static func under_roof(area: ActiveArea, floor_rect: Rect2) -> ActiveArea:
 	if not floor_rect.has_area():

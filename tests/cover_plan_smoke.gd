@@ -320,21 +320,26 @@ func check_clear(src: CoverPlan.Source) -> void:
 func check_roofed(src: CoverPlan.Source, dial: Dictionary) -> void:
 	var c := Vector2i(1, 1)
 	var middle: Vector2 = CoverPlan.cell_middle(src, c)
-	var roof := Rect2(-3.0, -3.0, 6.0, 6.0)
+	var floor_rect := Rect2(-3.0, -3.0, 6.0, 6.0)
+	var roof: Rect2 = CoverClutterScript.walled(floor_rect, [0.5, 0.5, 0.5, 0.5] as Array[float])
+	check_eq(CoverClutterScript.walled(floor_rect, [1.0, 2.0, 3.0, 4.0] as Array[float]), Rect2(-4.0, -5.0, 10.0, 12.0),
+		"each wall's outer face lies out from its own side of the floor")
 	var under: Callable = func(r: Array) -> bool: return roof.has_point((r[1] as Vector2) - middle)
+	var wall_foot: Callable = func(r: Array) -> bool: return under.call(r) and not floor_rect.has_point((r[1] as Vector2) - middle)
 	var open_clear: PiecePlacer.Clear = PiecePlacer.clear_of(RoomArea.plain(), middle)
 	var roofed_clear: PiecePlacer.Clear = PiecePlacer.clear_of(CoverClutterScript.under_roof(RoomArea.plain(), roof), middle)
 	var detail: Dictionary = CoverPlan.DETAIL["normal"]
 	var bare: Array = CoverPlan.plan_grass_cell(src, c, detail, dial, [open_clear])
 	var held: Array = CoverPlan.plan_grass_cell(src, c, detail, dial, [roofed_clear])
+	var outside: Callable = func(r: Array) -> bool: return not under.call(r)
 	check(bare.filter(under).size() > 0, "grass stands in the square when no roof is drawn (%d)" % bare.filter(under).size())
-	check_eq(held.filter(under).size(), 0, "no grass stands under a roofed room's floor")
-	check(held == bare.filter(func(r: Array) -> bool: return not under.call(r)), "the grass round the roofed floor is as it grew")
+	check(bare.filter(wall_foot).size() > 0, "grass stands at the wall foot when no roof is drawn (%d)" % bare.filter(wall_foot).size())
+	check_eq(held.filter(under).size(), 0, "no grass stands under a roofed room's floor or at its wall foot")
+	check(held.filter(outside) == bare.filter(outside), "the grass outside the outer faces is as it grew")
 	var plants: Array = CoverPlan.plan_cell(src, c, detail, dial, [open_clear])
 	var kept: Array = CoverPlan.plan_cell(src, c, detail, dial, [roofed_clear])
-	check_eq(kept.filter(under).size(), 0, "no plant or stone stands under a roofed room's floor")
-	check(kept.size() <= plants.size() and kept.size() >= plants.filter(func(r: Array) -> bool: return not under.call(r)).size(),
-		"the plants round the roofed floor stay (%d of %d)" % [kept.size(), plants.size()])
+	check_eq(kept.filter(under).size(), 0, "no plant or stone stands under a roofed room's floor or at its wall foot")
+	check(kept.filter(outside) == plants.filter(outside), "the plants outside the outer faces stay (%d of %d)" % [kept.size(), plants.size()])
 	check(CoverClutterScript.under_roof(RoomArea.plain(), Rect2()) is ActiveArea and not (CoverClutterScript.under_roof(RoomArea.plain(), Rect2()) is CoverClutterScript.RoofedArea),
 		"a room with no roof keeps its own area")
 
