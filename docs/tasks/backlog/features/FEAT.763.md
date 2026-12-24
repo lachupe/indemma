@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 worker_size: "large"
 requests: ["MAPEDIT.1527"]
 verification: {"scenario": "two hillside rooms share one height along their line, land and fences follow it, and every other frame is byte for byte as before"}
 topic_plan: "self"
 fast_check: "tests/test_hillside.py"
 deep_check: "tests/town_hillside_smoke.gd; pictures after the bake"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/town-hillside-1224"
+worktree: "mume3d-hillside"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-hillside", "branch": "feat/town-hillside-1224", "started": "2026-12-24T15:20:07Z"}
 ---
 
 # FEAT.763 — Ground inside a town can slope as a hillside: Rivendell's vineyard lane rises above the great house
