@@ -8,12 +8,11 @@ renamed_from: []
 owner: "Mapedits"
 request_id: "0f2b0c9024f1bdb4de68794ec61c77bd"
 requested_at: "2026-11-29T11:40:02Z"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "dca08138-426f-4641-b46f-a10c7f579837"]
 stage: "in-progress"
-branch: "feat/take-ticket-skill"
-worktree: "mume3d-take-ticket"
-stage_note: "The user 2026-12-24: \"Pick up the last 3 mapedits?\"; the look of the figure is asked, then built as a small code change"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "feat/take-ticket-skill", "started": "2026-12-24T08:25:19Z"}
+branch: "claude/me-1316-something-acf373"
+worktree: "tests-role-0992ac"
+assignment: {"session": "dca08138-426f-4641-b46f-a10c7f579837", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "tests-role-0992ac", "branch": "claude/me-1316-something-acf373", "started": "2026-12-24T09:27:37Z"}
 ---
 
 # MAPEDIT.1316 — something, unseen mobs, need an extra model
