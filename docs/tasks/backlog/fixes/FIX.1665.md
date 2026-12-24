@@ -10,11 +10,12 @@ verification: {"test": "play_updates_smoke passes"}
 topic_plan: "self"
 fast_check: "play_updates_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1665-play-updates-orc-1224"
 worktree: "mume3d-bf-1665"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1665", "branch": "fix/1665-play-updates-orc-1224", "started": "2026-12-24T17:52:07Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing session"]
+review: {"reviewer": "fresh reviewer FIX.1665", "day": "2026-12-24", "sha": "fcd28eba5ea7", "verdict": "land", "check": ["play_updates_smoke"], "source": "storage/topics/bugfixing-1223/review-1665.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1665 — play_updates_smoke is red on main: its made-up orc has a made-for body since the new creature bodies
@@ -50,3 +51,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-24 · fcd28eba5ea7 · fresh reviewer FIX.1665
+
+- reviewer: fresh reviewer FIX.1665
+- day: 2026-12-24
+- sha: fcd28eba5ea7
+- verdict: land
+- check: play_updates_smoke
+- source: storage/topics/bugfixing-1223/review-1665.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
