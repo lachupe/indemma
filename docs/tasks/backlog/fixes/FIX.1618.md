@@ -1,22 +1,22 @@
 ---
 id: "FIX.1618"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Disk space usage across two machines"
+owner: "unassigned"
 verification: {"test": "A landing removes the landed branches from origin and keeps the others; a package skips a removed one"}
 topic_plan: "self"
 fast_check: "test_landing.py, test_land_package.py"
 deep_check: "the first real landing lists the branches it removed"
-review: {"reviewer": "Claude-reviewer-FIX.1618", "model": "claude-opus-5-6", "day": "2026-12-24", "sha": "269142a535db", "verdict": "land", "check": ["test_landing.py", "test_land_package.py"], "source": "docs/tasks/backlog/fixes/FIX.1618.md", "topic": {}, "recorded_by": "0cab8a80-39b1-46a4-b475-99c8d1f648cd"}
 implementers: ["0cab8a80-39b1-46a4-b475-99c8d1f648cd", "Disk space usage across two machines", "claude-sonnet-5-6"]
-stage: "baking"
-branch: "fix/delete-landed-branches@269142a535"
-worktree: "mume3d"
-stage_note: "package tool1224"
-assignment: {"session": "0cab8a80-39b1-46a4-b475-99c8d1f648cd", "name": "Disk space usage across two machines", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/delete-landed-branches@269142a535", "started": "2026-12-24T01:34:33Z"}
+landed: "c01de76f7b0b 2026-12-24"
+landed_work: "269142a535db"
+review: {"reviewer": "Claude-reviewer-FIX.1618", "model": "claude-opus-5-6", "day": "2026-12-24", "sha": "269142a535db", "verdict": "land", "check": ["test_landing.py", "test_land_package.py"], "source": "docs/tasks/backlog/fixes/FIX.1618.md", "topic": {}, "recorded_by": "0cab8a80-39b1-46a4-b475-99c8d1f648cd", "landed": "c01de76f7b0b 2026-12-24"}
+proven: "cc374730b11d 2026-12-24 test_landing.py"
+proof_landing: "c01de76f7b0b 2026-12-24"
+closed: "2026-12-24"
 ---
 
 # FIX.1618 — Landing deletes the landed branches on GitHub
