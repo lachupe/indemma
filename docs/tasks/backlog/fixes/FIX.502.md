@@ -73,3 +73,7 @@ index as root; space indices follow the order spaces are made, which a hand disp
 changed id, not the reported split of the keep into a cave rule space (S-8), which happens before S-18 (the claims). The cause
 needs the reproduction the ticket names (found_refresh.sh --dry-run with the pin taken out on a scratch copy of the hand layer,
 then bisecting which claim input the far display change reaches); left for a worker with a Godot slot for full-map runs.
+
+## Note 2026-12-24
+
+2026-12-24: the triage hint (index order in merge_one_places) is refuted by reading; display is read by no rule. Candidates left: S-18's apart set, emit()'s minting order with FoundMatch.match_ids, the hand rooms section reaching _stated. Next: full-map dry runs and a bisect of the hand edits. Findings: storage topics/bugfixing-1223/b5-502-findings.md.
