@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "105212 has white carved stone east and the white kit south"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Tests not named, not decided"
+deep_check: "Pictures after a bake of 105212, 105219, 8050"
 ---
 
 # FIX.1672 — Rivendell 105212: a black timber gate wall in the east and an old grey town gate in the south, where the text has white carved stone
