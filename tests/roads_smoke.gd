@@ -24,6 +24,7 @@ func run() -> void:
 	users_case()
 	one_way()
 	row_of_three()
+	framed_road()
 	lines()
 	shifts()
 	await walks_the_crossing()
@@ -141,6 +142,35 @@ func one_way() -> void:
 		check(absf(-marker.position.z / Grid.SIZE - (crossing.y - layout.rect_of("10").get_center().y)) <= MEET,
 			"The one-way exit's marker stands in line with the crossing: %s, %s" % [marker.position, crossing])
 	print("Roads smoke: the one-way exit's marker %s" % ("checked" if marker != null else "not built"))
+	free_all(views)
+
+func framed_road() -> void:
+	var map := MapCatalogue.new()
+	for x: int in range(8):
+		var exits: Dictionary = {}
+		if x > 0: exits["west"] = str(30 + x - 1)
+		if x < 7: exits["east"] = str(30 + x + 1)
+		LayoutOrder.add_room(map, str(30 + x), Vector3i(x, 0, 0), "ROAD", exits)
+	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var layout: MapLayout = map.layout
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
+	var a: String = ""
+	for x: int in range(7):
+		var at: Vector2 = RectIndex.way_crossing(layout, str(30 + x), str(31 + x))
+		if absf(at.y - layout.rect_of(str(30 + x)).get_center().y) * Grid.SIZE > SHIFT_TOLERANCE:
+			a = str(30 + x)
+			break
+	check(not a.is_empty(), "A road of eight rooms has a crossing off its side's middle")
+	if a.is_empty():
+		return
+	var b: String = str(int(a) + 1)
+	layout.framed_sides = {a: 1 << EAST}
+	var views: Dictionary = build(map, overlay, [a, b])
+	meets(layout, views, a, EAST, b, "A road through a framed side")
+	var end: Dictionary = drawn_end(layout, views[a], EAST)
+	check(not end.is_empty() and absf((end["point"] as Vector2).y - layout.rect_of(a).get_center().y) <= MEET,
+		"A framed side's road is drawn through the middle of the side: %s" % [end])
 	free_all(views)
 
 func row_of_three() -> void:
