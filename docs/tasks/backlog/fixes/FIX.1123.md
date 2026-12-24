@@ -236,3 +236,7 @@ other 8 have one set for both (herbs, trough and hay, banner, mailbox).
 ## State 2026-12-22
 
 Read against main f8f05de054: only the sky and water part is on main (ported as 57d8f55b0a and e203d3e3cb). Still missing: hanging versus floor formations (stalactites alias to stalagmites) and 85 corrected room readings; the ford landmark rule and six sky requests are open. The old branch (a6086e13ea) does not merge (5 content conflicts, 3 modify/delete): retire it and finish the rest on a new branch from main. FIX.1118 and FIX.1131 do not cover it.
+
+## Note 2026-12-24
+
+Branch fix/1123-refix-1224 @ eec265b3a2 (from main 95d38da78b), pushed, not landed; no gate, no PLEASE LAND. Changed: stalactites and icicles no longer alias to stalagmites (none, queued for hanging models); stalagmite word rules match stalagmites only; 85 rr-7 readings from a6086e13ea applied (main had not changed them); ford marked a landmark, with a test and the prop.room row updated. Unrun: tests, gate, bake, screenshots. tests/test_props_seen_beyond_layer.py now counts fords and may fail until the props are rebaked. Still open: the six sky requests for the found-layer owner; after a bake check that 116472 lost ford@south and Rocky Hills has no crystals. mume:2190589 p1 (kind stalagmites, note hanging stalactites, verdict mismap) was not among the 85 and is unchanged.
