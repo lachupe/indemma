@@ -1500,11 +1500,16 @@
     "bake.far.far_levels_file",
     "bake.far.far_packed",
     "bake.far.far_rasters",
-    "bake.far.far_world"
+    "bake.far.far_world",
+    "bake.far.land_place",
+    "bake.far.land_place_check",
+    "bake.far.land_place_file"
    ],
    "imports": {
     "bake.land_inputs.land_inputs": "far draws the land's pictures from the land inputs' pieces, read back through the owner's from_pieces and file_bytes",
+    "bake.layout.baked_layout": "far reads the miniatures' footprints from the layout's pieces through the layout's own reader of them",
     "bake.layout.room_rows": "far reads the layout's room rows piece through the layout's own reader of it",
+    "bake.paint.secret_walks": "the secret walks' patches are read back through the paint step's own reader of its pieces",
     "bake.surface.cover_field": "far draws the ground field's own rule at the far fade (at_points, Window): one rule for the near field and the far pictures",
     "bake.surface.land_table": "the land shader's binding table (the far fade, the ground maps, the far bindings) is one table for the near and far pictures"
    },
@@ -1517,6 +1522,11 @@
     "far_rasters": {
      "python": [
       "bake.far.far_rasters"
+     ]
+    },
+    "land_place": {
+     "python": [
+      "bake.far.land_place"
      ]
     }
    },
@@ -1548,6 +1558,9 @@
      "godot": [
       "bake/steps/far_rasters.gd"
      ]
+    },
+    "land_place": {
+     "code": "land_place"
     }
    }
   },

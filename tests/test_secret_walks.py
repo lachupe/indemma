@@ -100,22 +100,23 @@ class Laid(unittest.TestCase):
         self.assertTrue(np.array_equal(painted([route(line, cuts), road], frozenset([NORTH_SOUTH, SOUTH_ON])), painted([route(line), road])))
 
 
-class Patches(unittest.TestCase):
-    CROSSED = [route(straight((32, 4), (32, 60), 113), [(0, 56, NORTH_SOUTH), (56, 112, SOUTH_ON)]),
-               route(straight((4, 30), (60, 34), 113), [(0, 112, ("5", "6"))], kind=0.65),
-               route(straight((8, 8), (56, 50), 113), kind=0.4)]
+CROSSED = (route(straight((32, 4), (32, 60), 113), [(0, 56, NORTH_SOUTH), (56, 112, SOUTH_ON)]),
+           route(straight((4, 30), (60, 34), 113), [(0, 112, ("5", "6"))], kind=0.65),
+           route(straight((8, 8), (56, 50), 113), kind=0.4))
 
+
+class Patches(unittest.TestCase):
     def test_all_laid_equals_every_walk_in(self):
-        base, secrets = apart(self.CROSSED)
-        whole = painted([{**path, "cuts": []} for path in self.CROSSED])
+        base, secrets = apart(CROSSED)
+        whole = painted([{**path, "cuts": []} for path in CROSSED])
         self.assertEqual(sorted(secrets), [NORTH_SOUTH, SOUTH_ON, ("5", "6")])
         self.assertTrue(np.array_equal(laid(base, secrets.values()), whole))
         self.assertTrue(np.array_equal(laid(base, list(secrets.values())[::-1]), whole))
 
     def test_a_lone_pair_laid_is_the_paint_with_its_walk_in(self):
-        base, secrets = apart(self.CROSSED)
+        base, secrets = apart(CROSSED)
         for pair, patch in secrets.items():
-            self.assertTrue(np.array_equal(laid(base, [patch]), painted(self.CROSSED, frozenset([pair]))), pair)
+            self.assertTrue(np.array_equal(laid(base, [patch]), painted(CROSSED, frozenset([pair]))), pair)
 
     def test_a_pair_that_changes_nothing_has_no_patch(self):
         road = route(straight((32, 4), (32, 60), 113), kind=0.65)
@@ -142,13 +143,13 @@ class Patches(unittest.TestCase):
             secret_walks.patches((0, 1, 0, 1), base, [NORTH_SOUTH, SOUTH_ON], [one, two], whole)
 
     def test_a_kept_tile_gives_its_patches_back(self):
-        base, secrets = apart(self.CROSSED)
+        base, secrets = apart(CROSSED)
         raw = zlib.decompress(paint_tiles.tile_bytes(base[..., :4], base[..., 4:], list(secrets.values())))
         for patch in paint_tiles.secrets_of(raw[base.size:]):
             self.same(patch, secrets[patch.pair])
 
     def test_the_piece_holds_the_patch_and_the_exits_of_its_pair(self):
-        base, secrets = apart(self.CROSSED)
+        base, secrets = apart(CROSSED)
         exits = [("1", "south", True), ("2", "north", False)]
         patch, said = secret_walks.unpack("1/2", secret_walks.pack(secrets[NORTH_SOUTH], exits))
         self.same(patch, secrets[NORTH_SOUTH])
@@ -168,13 +169,14 @@ class Patches(unittest.TestCase):
         self.assertTrue(np.array_equal(patch.points, other.points) and np.array_equal(patch.rank, other.rank))
 
 
-class Rule(unittest.TestCase):
-    ROOMS = {"9": {"exits": [("north", ["10"], []), ("down", ["11"], [])]},
-             "10": {"exits": [("south", ["9"], []), ("east", ["11"], ["NO_EXIT"])]},
-             "11": {"exits": [("up", ["9"], [])]}}
+ROOMS = {"9": {"exits": [("north", ["10"], []), ("down", ["11"], [])]},
+         "10": {"exits": [("south", ["9"], []), ("east", ["11"], ["NO_EXIT"])]},
+         "11": {"exits": [("up", ["9"], [])]}}
 
+
+class Rule(unittest.TestCase):
     def pairs(self, faces, doors):
-        return secret_walks.secret_pairs(secret_walks.secret_answers(faces, doors), self.ROOMS)
+        return secret_walks.secret_pairs(secret_walks.secret_answers(faces, doors), ROOMS)
 
     def test_the_face_of_a_side_answers_before_the_door(self):
         self.assertEqual(self.pairs({("9", "north"): False}, {("9", "north"): True}), {})
