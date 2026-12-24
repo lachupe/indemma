@@ -5,7 +5,7 @@ status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"judgement": "The user says yes to one picture at 101448: floor and walls within about three body lengths read clearly, the backdrop stays darker"}
 topic_plan: "self"
 fast_check: "rule test on the light values"
@@ -13,10 +13,6 @@ deep_check: "one picture for the user"
 requests: ["MAPEDIT.1257"]
 landed: "00fee9da0fae 2026-12-22"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Mapedits", "Tickets Verification", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-stage: "in-progress"
-branch: "fix/1379-lantern-1224"
-worktree: "mume3d-refix-c"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1379-lantern-1224", "started": "2026-12-24T21:31:33Z"}
 ---
 
 # FIX.1379 — The light the player carries is too weak under rock
