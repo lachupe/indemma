@@ -32,13 +32,14 @@ class Today(unittest.TestCase):
                 for name, face in row["faces"].items():
                     self.assertEqual([face["window"][side] for side in ("width", "height")], [own[name]["window"][side] for side in ("width", "height")], (key, name))
 
-    def test_only_a_model_that_is_gone_gives_its_door_up(self):
-        for stands, wide in (("old.json", 1.5), ("new.json", 2.75), ("", 2.75)):
-            faces = {"a": {"room": "1", "model": {"file": "old.json"}, "window": {"width": 1.5, "height": 2.7}}, "b": {"room": "2", "window": {"width": 1.5, "height": 2.7}}}
+    def test_only_a_kit_house_that_is_gone_gives_its_door_up(self):
+        old, new = (laid_town.kit_house.FOLDER + name for name in ("old.json", "new.json"))
+        for drawn, stands, wide in ((old, old, 1.5), (old, new, 2.75), (old, "", 2.75), ("res://assets/gate.glb", "", 1.5), ("res://assets/portal.glb", new, 1.5)):
+            faces = {"a": {"room": "1", "model": {"file": drawn}, "window": {"width": 1.5, "height": 2.7}}, "b": {"room": "2", "window": {"width": 1.5, "height": 2.7}}}
             sides = {"way": {"faces": faces}}
             with mock.patch.object(laid_town.houses, "record_of", lambda _step, room, stands=stands: {"model": stands} if room == "2" and stands else {}):
                 laid_town.own_doorways(None, {"way": {"doorway": {"opening": {"width": 2.75, "height": 3.4}}}}, sides)
-            self.assertEqual([face["window"]["width"] for face in faces.values()], [wide, wide], stands)
+            self.assertEqual([face["window"]["width"] for face in faces.values()], [wide, wide], (drawn, stands))
 
 
 if __name__ == "__main__":

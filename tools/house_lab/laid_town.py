@@ -19,6 +19,7 @@ from bake.edges import step as edge_step
 from bake.layout_py import map_layout
 from bake.layout_rooms import solve
 from bake.room_rules.room_facts.layout import Layout
+from bake.room_rules.side_records import kit_house
 from bake.shared import paths
 from bake.ways import way_records
 from tools import street_fronts
@@ -77,9 +78,9 @@ def read_again(sides: dict, held: records.Records) -> None:
 
 
 def model_gone(step, face: dict, rooms: set[str]) -> bool:
-    """Whether the last bake cut this face to a house model that none of the way's `rooms` stands under now."""
+    """Whether the last bake cut this face to a kit house that none of the way's `rooms` stands under now; a gate's or a portal's model is no house."""
     file = str((face.get("model") or {}).get("file", ""))
-    return bool(file) and all(houses.record_of(step, room).get("model") != file for room in rooms)
+    return file.startswith(kit_house.FOLDER) and all(houses.record_of(step, room).get("model") != file for room in rooms)
 
 
 def own_doorways(step, edges: dict, sides: dict) -> None:
