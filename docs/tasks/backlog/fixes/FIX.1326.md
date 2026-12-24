@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: The hand's paved road style at 5635 and 5637 either shows or is gone, by what the hand and the words meant.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- It is known who wrote the two lines, for which request, and what the rooms' words say.
+- The lines mean something the map draws, or they are removed with the reason; the receipt no longer reads waiting.
 
 ## Validation
 

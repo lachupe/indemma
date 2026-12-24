@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: No crown of a tree outside stands inside a roofed room; trees outside stay.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Hut 104736 has no leaves inside its walls, seen to the north.
+- The placer that sets the tree is named, and the rule holds for every house drawn on the land; the trees that move or go are counted.
 
 ## Validation
 

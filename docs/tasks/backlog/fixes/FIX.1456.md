@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: The prop step knows what stands on a room's sides: no prop is set where a side's hedge, fence or rocks stand.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The 29 places are listed with the prop, the side's piece and what happens to each: moved or left out.
+- No prop of the map stands in a side piece deeper than a stated small touch; the count before and after over the whole map.
+- 98679 south: its words say a grey wall of fine set stones; the hedge there is explained or corrected.
 
 ## Validation
 
