@@ -49,3 +49,7 @@ Blockers / unverified: none
 ## Capture
 
 Capture rooms: 8778
+
+## Note 2026-12-24
+
+Branch fix/1489-refix-1224 @ e1039bb87d, pushed, not handed over for landing (no gate record). Changed: sight_cleared(), the house opening (palette_both, bayer4 removed) and the cave shell's cut use the crowns' leaves_out(), moved to palette.gdshaderinc; no 4x4 pattern left in them. Unrun: everything - shader compile, shader_compile_smoke, foliage_clear_rules_smoke, closer_sight_smoke, landscape_view_rules_smoke, gate, pictures of 8778 at 100 and 75 percent, GPU time. To look at: share left out at cone edges is only approximately as before; 0.3 m gap size on walls and trunks; cost of the noise on every palette shader. Likely merge contact: fix/1247 (palette_canopy), fix/1445 and fix/1251 (cave_shell_top). The record's next action said to build when the Bree plan allows; built on the coordinator's assignment.
