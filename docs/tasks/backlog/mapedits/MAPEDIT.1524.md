@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "69cd50f9fd64fc34c3e7588dc6707c53"
 requested_at: "2026-12-23T20:44:50Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "119318 reads as a glacier's mouth, with ice on the floor"}
+topic_plan: "self"
+fast_check: "place_cover_smoke"
+deep_check: "quick_gate --landing"
 ---
 
 # MAPEDIT.1524 — Mmmm, why is terrain like this in the mountains? What is it?
@@ -113,7 +116,9 @@ _Read at intake on 2026-12-24 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- 119318 reads as the mouth of a glacier: pale ice lies on the rock floor, lightly and graded, never an opaque sheet.
+- Ground patches (ice, snow, mud, moss and the rest) are seen from above wherever a room's words lay them.
+- The user has seen pictures of it before it lands.
 
 ## Processing and acceptance
 
