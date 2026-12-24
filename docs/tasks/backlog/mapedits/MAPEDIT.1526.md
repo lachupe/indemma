@@ -13,48 +13,52 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Request: "We have an issue with lorien that there is like no place for the city cell and miniature." Of the city in the middle of its four
+fosse rooms: "Go for it" (the user, 2026-12-24, through the coordinator of FEAT.751).
+Rooms / stable keys: 21829, 21830, 21823, 21824 A Deep Fosse; 22495 A White Stone Road; 21821 End of a Forest Road (not moved).
+Expected result: the city stands in the middle of the 2 x 2 cells, the four fosse rooms are its moat, no other room moves.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- From End of a Forest Road (21821) the city stands north across a strip of fosse, about one and a half times as large as before.
+- Walking 21829, 21830, 21823, 21824 goes once round the city; every way leads where it led.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 21821 north, 21800 south, 21825 east, and 21823 along the strip.
+`tests/test_city_fosse_ring.py`: the ring lies round the bed without a gap, no room stands on the bed, every way meets, the way in crosses one strip.
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
+Batch / shared handoff: FEAT.751, branch `feat/lorien-city-1224`.
+Fact and owner: room.hand_position and the space's front portal: `tools/place_by_hand.py`, spec `hand_mapedit.1526_caras_galadhon_fosse.json`.
 
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+| Room | Before: middle, size | After: middle, size |
+|---|---|---|
+| 21829 A Deep Fosse | 440, -156.25; 16 x 8 m | 440.375, -155.875; 28 x 4 m (north strip) |
+| 21830 A Deep Fosse | 441, -156; 16 x 16 m | 441.375, -156.5; 4 x 24 m (east strip) |
+| 21823 A Deep Fosse | 441, -157; 16 x 16 m | 440.625, -157.375; 28 x 4 m (south strip) |
+| 21824 A Deep Fosse | 440, -156.625; 16 x 4 m | 439.625, -156.75; 4 x 24 m (west strip) |
+| 22495 A White Stone Road | 440, -155.75; 16 x 8 m | 440, -155.625; 16 x 4 m |
+| the city, `space:lorien` | 440, -157.125; 16 x 12 m | 440.5, -156.625; 24 x 20 m |
+
+| Room | Ways after the edit (all side by side) |
+|---|---|
+| 21829 | north 22495, east 21830, south 21824 |
+| 21830 | west 21829, south 21823, east 21798 |
+| 21823 | north 21830, west 21824, south 21822, east 21797 |
+| 21824 | north 21829, east 21823, west 21825 |
+| 22495 | north 21801, west 21828, south 21829 |
+| 21821 | west 21820, east 21822, south 21816; north 21954: the city's own entrance (another frame, as before), over the strip 21823 |
+
+Undo: take the spec's lines out; the older lines are in `arrows.json` (A004), `hand_20261118_lorien_room.json` and MAPEDIT.906.
+Dependencies: the city's own small form (FEAT.691) takes the present model's place later.
 
 ## Result and handoff
 
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Geometry acceptance: met in the Python layout; no lost line, no clash, no parted way.
+Found refresh: pending (the hand layer changed), by its designated writer, before the bake.
+Visual acceptance: not inspected; it shows only after a bake.
+Branch / SHA: `feat/lorien-city-1224` @ 40dcaf480e.
+Not checked: the Godot probe of `place_by_hand.py check` (run through the Python layout instead), the bake, a walk along the strips.
+The white bridge in front of the city is not drawn by this edit, and the present model has its gate lane in its middle, 8 m east of the road's middle.
