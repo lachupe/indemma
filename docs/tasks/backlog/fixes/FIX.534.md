@@ -7,7 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-blocked_on: "user"
 ---
 
 # FIX.534 — Wall follow-ups after FIX.532
