@@ -10,8 +10,8 @@ request_id: "426e15251987c904893ab5d24bf8e7e7"
 requested_at: "2026-11-18T22:28:08Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-24 0b5f16233bb8 a0dddf66cd01abaf the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1000 — countless bones and skills, moaaar!

@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "ef716c952f0c55f028fff0ef731a9af5"
 requested_at: "2026-11-14T23:43:51Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-24 0b5f16233bb8 669c3c72617c710d the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.776 — why isn't 1n also a house?

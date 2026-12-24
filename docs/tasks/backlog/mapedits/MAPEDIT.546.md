@@ -10,8 +10,8 @@ request_id: "9637b369eac80f8c38f5f4999354f6a0"
 requested_at: "2026-11-09T23:01:29Z"
 implementers: ["64dfbb69-b41f-4636-b974-8cd4f224a9dc", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits"]
 landed: "9b32ae4627dc 2026-12-24"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+asked_user: "2026-12-24 9b32ae4627dc 17d5008967aba69e the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.546 — this room needs more props of a ruined house and room below is a cellar, not a cave

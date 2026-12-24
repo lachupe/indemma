@@ -7,8 +7,8 @@ area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 landed: "1bc7c073af01 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+asked_user: "2026-12-24 1bc7c073af01 59ecb9ecfe915c3d the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1364 — 4602 In Front of a Big Cliff: no cliff; the road above is lower; the hidden north door drawn as a thicket

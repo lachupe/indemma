@@ -12,8 +12,8 @@ implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session"
 landed: "65474de0b2ad 2026-12-24"
 landed_work: "65474de0b2ad"
 review: {"reviewer": "wave 3 reviewer (fresh read-only agent)", "model": "Sonnet 5.6", "day": "2026-12-24", "sha": "65474de0b2ad", "verdict": "land", "check": ["test_camp_way.py"], "remaining": "Picture of 1581 north after the bake; the user's word on a men's camp model at an elven camp.", "source": "<storage>/mapedit-batch/1223/reports/review-wave3.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "65474de0b2ad 2026-12-24"}
-stage: "shots"
-stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Picture of 1581 north after the bake; the user's word on a men's camp model at an elven camp.; the picture check (the request stores a camera)"
+asked_user: "2026-12-24 65474de0b2ad ab458290c6b7181d the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1449 — Not sure if duplicate - the village to the north is missing, no icon, no entrance

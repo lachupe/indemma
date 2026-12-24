@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "9c96b9d2d4821750b1675ff69f555f16"
 requested_at: "2026-11-07T00:37:40Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-24 0b5f16233bb8 7308fcfb03e9c135 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.362 — and again, to the south ius not a cottage, but a small village or city like settlement

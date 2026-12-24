@@ -11,8 +11,8 @@ requested_at: "2026-10-31T12:18:22Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+asked_user: "2026-12-24 65489570f3c4 2d1467ff93b262ef the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.195 — Room 554 may be an instance: its room name says 'in a tree'. Give it a proper model as an instance e

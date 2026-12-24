@@ -12,8 +12,8 @@ implementers: ["426e9bd6-253d-46f2-a8c4-108215e52207", "920c6d17-8ad0-4929-8bcc-
 landed: "fc4958d1341c 2026-12-24"
 landed_work: "fc4958d1341c"
 review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "b9a8766d3c", "verdict": "land", "check": ["test_side_small.py"], "remaining": "Its one finding, four doubled sides (106628 E, 111354 W, 115363 E, 14674 E), is met in fc4958d134, read by the lead; no other side changes against b9a8766d3c. Pictures after the bake.", "source": "<storage>/mapedit-batch/1223/reports/review-wave2b.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "fc4958d1341c 2026-12-24"}
-stage: "shots"
-stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Its one finding, four doubled sides (106628 E, 111354 W, 115363 E, 14674 E), is met in fc4958d134, read by the lead; no other side changes against b9a8766d3c. Pictures after the bake.; a review of what landed (1 commit(s) with changes after the judged b9a8766d3c); the picture check (the request stores a camera)"
+asked_user: "2026-12-24 fc4958d1341c 80739843ab22c33c the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1324 — Still no walls covering space left and right from this entrance into the cave

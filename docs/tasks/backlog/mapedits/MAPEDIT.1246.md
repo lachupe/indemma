@@ -12,8 +12,8 @@ implementers: ["205ca015-f25c-4f32-b490-3234ef155d95", "920c6d17-8ad0-4929-8bcc-
 landed: "516108910cb1 2026-12-24"
 landed_work: "fd3899faa2c9"
 review: {"reviewer": "independent Opus review, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "516108910cb1", "verdict": "land", "check": ["test_overlay_check.py"], "remaining": "bake, then a picture: one rock with two openings, as the user asked", "source": "<storage>/mapedit-batch/1223/sessions/review-c.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "516108910cb1 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: bake, then a picture: one rock with two openings, as the user asked; a review of what landed (14 commit(s) with changes after the judged 516108910cb1)"
+asked_user: "2026-12-24 516108910cb1 47d3e926dcfdb616 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1246 — wrong cave used for the entrance - it should be that one cave with two openings

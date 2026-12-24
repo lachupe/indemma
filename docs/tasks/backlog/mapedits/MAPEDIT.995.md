@@ -11,8 +11,8 @@ requested_at: "2026-11-18T22:12:15Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+asked_user: "2026-12-24 65489570f3c4 717d4916195df5ed the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.995 — this "plane" may go back into the world. Needs proper baking, hills on the southern side, etc. With 

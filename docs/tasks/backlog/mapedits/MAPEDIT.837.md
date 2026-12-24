@@ -7,8 +7,8 @@ area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-24 0b5f16233bb8 f70e54f602cc449f the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.837 — 16947 west: the mill, use the mill model on the border of its two entrance rooms

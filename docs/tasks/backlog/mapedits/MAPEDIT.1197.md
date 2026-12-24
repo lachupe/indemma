@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "505b619ff335cddfab519cf67f1d766c"
 requested_at: "2026-11-25T22:45:06Z"
 landed: "982c0ce6798b 2026-12-21"
-stage: "live"
-stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
+asked_user: "2026-12-24 982c0ce6798b ea419a82b83e3c3a the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1197 — hmmm, gravel! we missed this floor type

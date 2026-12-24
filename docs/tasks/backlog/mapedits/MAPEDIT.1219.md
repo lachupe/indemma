@@ -9,9 +9,8 @@ owner: "unassigned"
 request_id: "9a6c63c7fbbae1af8ff2b9dd97cbe1f4"
 requested_at: "2026-11-25T23:30:55Z"
 landed: "83f9b6ab6dbc 2026-12-19"
-stage: "shots"
-branch: "models/bridges-1219@83f9b6ab6d"
-stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-24 83f9b6ab6dbc 601b7ebbd25bc31a the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1219 — we need better, much better models of the cobwebs

@@ -11,8 +11,8 @@ requested_at: "2026-11-14T15:30:31Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "b446d415-911a-46d9-82ec-4f1f56cff2ff"]
 landed: "f11de92fdf61 2026-12-24"
 landed_work: "e9c17b066986"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+asked_user: "2026-12-24 f11de92fdf61 b26470ec23c9e512 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.719 — we need a path or a valley leading to a proper icon of a village on the other side, replacing curren

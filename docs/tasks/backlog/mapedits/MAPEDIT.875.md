@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "4647897e03ae9e21b0d437511d631865"
 requested_at: "2026-11-16T21:06:50Z"
 landed: "65489570f3c4 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+asked_user: "2026-12-24 65489570f3c4 0a818e645fddc7bf the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.875 — why is north some strange model?

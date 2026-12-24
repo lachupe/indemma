@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "c24f1a4de2bcbb0d2bf48a0bed7ab48c"
 requested_at: "2026-11-14T16:15:41Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-24 0b5f16233bb8 19c89c2075051d1b the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.739 — Hmm, room name suggests the hobbit settlement is down there, below. Place an icon of the hobbit vill

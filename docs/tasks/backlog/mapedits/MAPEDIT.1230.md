@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "846b6a6412a57e477e8cdc15ce8f33d7"
 requested_at: "2026-11-25T23:49:32Z"
 landed: "65489570f3c4 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+asked_user: "2026-12-24 65489570f3c4 ac410b7d7d905236 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1230 — the house here is not proper thing, this are ruins. add some rubble and ruined walls or something li

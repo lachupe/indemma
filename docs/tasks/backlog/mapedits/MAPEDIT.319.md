@@ -9,8 +9,8 @@ owner: "unassigned"
 implementers: ["5bc737cf-c625-47d2-a772-5654c3b5afdc", "Mapedits"]
 landed: "fb7375b9462f 2026-12-24"
 landed_work: "bb2bcc57de04"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+asked_user: "2026-12-24 fb7375b9462f 0642c14b47528423 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.319 — Door of 3166 Inside a Pond stands far from its water: read the room text, then lower the door or keep it under water

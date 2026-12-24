@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "22325971e99c2d7cee2cc281eb15369b"
 requested_at: "2026-11-25T22:34:16Z"
 landed: "369596246582 2026-12-21"
-stage: "shots"
-stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-24 369596246582 c4dcadf708c2cd21 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1186 — i guess the hills may be a bit lower. like twice lower.

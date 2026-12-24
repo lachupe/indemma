@@ -11,8 +11,8 @@ requested_at: "2026-11-07T01:12:47Z"
 covered_by: "FIX.375"
 landed: "be9342e04fb9 2026-12-23"
 landed_work: "1df67937b98f"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+asked_user: "2026-12-24 be9342e04fb9 3b94221e7e581230 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.406 — no exits south !

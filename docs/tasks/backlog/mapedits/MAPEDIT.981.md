@@ -12,8 +12,8 @@ implementers: ["37f7f222-2881-44e8-99bb-5bc440550733", "920c6d17-8ad0-4929-8bcc-
 landed: "8cc60566ed1a 2026-12-24"
 landed_work: "fd3899faa2c9"
 review: {"reviewer": "independent Opus review, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "8cc60566ed1a", "verdict": "land", "check": ["way_records_smoke"], "remaining": "bake, then a picture of 17932 east: one door, the castle's own", "source": "<storage>/mapedit-batch/1223/sessions/review-c.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "8cc60566ed1a 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: bake, then a picture of 17932 east: one door, the castle's own; a review of what landed (11 commit(s) with changes after the judged 8cc60566ed1a)"
+asked_user: "2026-12-24 8cc60566ed1a 6ef6bae39484326a the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.981 — there should be no second entrance, this house entrance may go
