@@ -10,11 +10,12 @@ verification: {"scenario": "in the game with the baked world, rooms 111352, 1122
 topic_plan: "self"
 fast_check: "python3 tests/test_rooms_without_region.py"
 deep_check: "bake with the entries, then before and after pictures"
-implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 stage: "in-progress"
 branch: "fix/rooms-without-region-1602-1223"
 worktree: "mume3d-land1567"
 assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-land1567", "branch": "fix/rooms-without-region-1602-1223", "started": "2026-12-23T22:13:04Z"}
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "5ff154025122", "verdict": "land", "check": ["test_rooms_without_region.py"], "remaining": "The bake with a found refresh; pictures of 112361 and 120168 after it", "source": "storage/topics/bree-finish/1223/rooms-without-region-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # FIX.1602 — Rooms of the map without an area have no region and are drawn in ordinary country colours
@@ -68,3 +69,14 @@ Built, reviewed LAND, gate passed: fix/rooms-without-region-1602-1223 @ 5ff15402
 ## The user's decision 2026-12-24
 
 The user, 2026-12-24 about 01:20, on 'May the 78 rooms get their region?' (told: canopy, gloom, cobwebs, dead trees in 22 Mirkwood rooms; colours, trees and rock elsewhere): 'yes'.
+
+## Independent review 2026-12-23 · 5ff154025122 · fresh indemma-reviewer subagent, wrote no code
+
+- reviewer: fresh indemma-reviewer subagent, wrote no code
+- day: 2026-12-23
+- sha: 5ff154025122
+- verdict: land
+- check: test_rooms_without_region.py
+- remaining: The bake with a found refresh; pictures of 112361 and 120168 after it
+- source: storage/topics/bree-finish/1223/rooms-without-region-review.md
+- recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
