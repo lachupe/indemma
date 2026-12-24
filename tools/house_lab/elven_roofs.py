@@ -39,8 +39,8 @@ class Names(NamedTuple):
     fronts: dict[str, tuple[elven_dress.Front, ...]] = {}
     walls: dict[str, frozenset[tuple[str, str]]] = {}
 
-    def wearer(self, block: str, room: str) -> elven_dress.Wearer:
-        return elven_dress.Wearer(self.stable.get(block, block), self.fronts.get(room, ()), self.walls.get(room, frozenset()))
+    def wearer(self, block: str, room: str, backed: frozenset[str] = frozenset()) -> elven_dress.Wearer:
+        return elven_dress.Wearer(self.stable.get(block, block), self.fronts.get(room, ()), self.walls.get(room, frozenset()), backed)
 
 
 def read(path: Path):
@@ -200,6 +200,11 @@ def bare_roof(frame: str, row: list, room: str, profile: B.Profile, finish: dict
             "wall_head": {**finish["gable"], "deep": profile.gable}, "placements": []}
 
 
+def backed_by(cover: B.Cover, mates: dict[tuple[float, float], B.Cover]) -> frozenset[str]:
+    beside = {side: mates.get(B.beside(cover.cell, side)) for side in cover.gables}
+    return frozenset(side for side, mate in beside.items() if mate and B.FACING[side] in mate.gables)
+
+
 def profile_beside(rows: dict, cells: list[B.Cell], profile: B.Profile, look: dict) -> B.Profile:
     return elven_dress.reach_of(rows, cells, profile, look["dress"]["narrow"]) if "dress" in look else profile
 
@@ -231,11 +236,12 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", homes: 
         under.update({cover.cell.key: (cover, profiles[cover.cell.key]) for cover in covers})
         inner, blocks = B.inner_corners(covers), blocks_of(covers)
         at = {(cover.cell.x, cover.cell.y): cover.cell.key for cover in covers}
+        mates = {(cover.cell.x, cover.cell.y): cover for cover in covers}
         for cover in covers:
             cell, finish = cover.cell, finish_of(looks, shape, held[cover.cell.key]["look"])
             beside = {side: at[B.beside(cell, side)] for side in cover.ridge + cover.gutters}
             out[cell.key] = {**bare_roof(frame, rows[cell.key], blocks[cell.key], profile, finish), "beside": beside,
-                             "placements": elven_dress.rows_of(cover, profiles[cell.key], finish, inner[cell.key], names.wearer(blocks[cell.key], cell.key))}
+                             "placements": elven_dress.rows_of(cover, profiles[cell.key], finish, inner[cell.key], names.wearer(blocks[cell.key], cell.key, backed_by(cover, mates)))}
     return out
 
 

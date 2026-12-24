@@ -27,6 +27,7 @@ class Wearer:
     name: str = ""
     fronts: tuple[Front, ...] = ()
     walls: frozenset[tuple[str, str]] = frozenset()
+    backed: frozenset[str] = frozenset()
 
 
 def along_of(side: str, spot: list[float]) -> float:
@@ -135,6 +136,8 @@ class Dress:
             if side in self.cover.over:
                 self.finial(side)
                 self.verge_struts(side)
+            elif self.cover.cell.whole and self.half == CELL_UNITS / 2.0 and side not in self.wearer.backed:
+                self.blind_gable(side)
         if not self.cover.ridge and not any(side in self.cover.over for side in self.cover.gables):
             self.top_finial()
         for side in opened:
@@ -142,6 +145,8 @@ class Dress:
         for side in self.cover.over:
             if side not in self.cover.gables:
                 self.eave_struts(side)
+        for row in self.rows:
+            row["part"] = self.said["own_parts"].get(row["part"], row["part"])
         return self.rows
 
     def door(self, side: str) -> float | None:
@@ -168,7 +173,7 @@ class Dress:
             step = reach / count
             for i in range(count):
                 size = (step + 0.05, high, deep)
-                self.put(f"ridge/{side}-{i}", self.choice("crest"), side, 0.0, self.height(0.0) + 0.12, (i + 0.5) * step, size, (size[0], 0.2, 0.3), (0.0, -0.12, 0.0), 90.0)
+                self.put(f"ridge/{side}-{i}", self.choice("crest"), side, 0.0, self.height(0.0) + high / 2 - 0.11, (i + 0.5) * step, size, (size[0], 0.45, 0.16), (0.0, -0.2, 0.0), 90.0)
 
     def finial(self, side: str) -> None:
         self.rows[:] = [row for row in self.rows if row["key"] != f"spire/{side}/anchor"]
@@ -179,7 +184,7 @@ class Dress:
 
     def stand_finial(self, key: str, side: str, out: float) -> None:
         wide, high, deep = self.said["sizes"]["finial"]
-        self.put(key, self.choice("finial"), side, 0.0, self.height(0.0) + high / 2 - 0.05, out, (wide, high, deep), (0.1, high * 0.8, 0.1), (0.0, -high * 0.1, 0.0))
+        self.put(key, self.choice("finial"), side, 0.0, self.height(0.0) + high / 2 - 0.05, out, (wide, high, deep), (0.18, high * 0.8, 0.18), (0.0, -high * 0.1, 0.0))
 
     def strut(self, key: str, side: str, along: float, top: float, out: float, deep: float) -> None:
         wide, high, long = self.said["sizes"]["strut"]
@@ -229,6 +234,22 @@ class Dress:
             self.put(f"rail/{side}-{i}", "gable_rail", side, (i + 0.5) * run - said["rail_half"], deck + 0.5, reach + out - 0.12, (run, 1.0, 0.16), (run, 0.1, 0.1), (0.0, 0.44, 0.0))
         self.put(f"lantern/{side}", "gable_lantern", side, 0.0, beam - 0.9, reach - 0.6, (0.48, 1.2, 0.42), (0.2, 0.3, 0.2), (0.0, -0.3, 0.0))
         self.arcade(side, self.door(side) or 0.0)
+
+    def blind_gable(self, side: str) -> None:
+        line = self.cover.cell.reach(side) + self.said["gable"]["blind"]
+        size, seat = self.look["sizes"]["verge_run"], self.look["seat"]["verge_run"]
+        d = B.SIDES[side]
+        self.plain.rows = []
+        for fall in B.ACROSS["x" if side in ("east", "west") else "z"]:
+            f = B.SIDES[fall]
+            for i, (t0, t1) in enumerate(itertools.pairwise(self.plain.breaks)):
+                ends = [(d[0] * line + f[0] * t, self.height(t), d[1] * line + f[1] * t) for t in (t0, t1)]
+                self.plain.chord(f"verge/{side}-{fall}-{i}", self.look["verge"], *ends, seat, size[1], size[2], out=d, extra=0.06)
+        self.rows += self.plain.rows
+        tie = self.choice("posts")[-1] + 0.2
+        beam = self.under(tie) - 0.14
+        self.put(f"tie/{side}", "gable_tie", side, 0.0, beam - 0.1, line, (2 * tie, 0.2, 0.12))
+        self.tracery(side, beam, line, tie)
 
     def of_front(self, row: dict, side: str) -> bool:
         kind, _, rest = row["key"].partition("/")
