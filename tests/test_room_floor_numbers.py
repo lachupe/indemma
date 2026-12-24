@@ -5,7 +5,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import recipe  # noqa: E402
@@ -101,21 +100,17 @@ class FootprintNumbers(unittest.TestCase):
 
     def test_layout_or_room_rows_alone_move_the_global_key_and_the_run_is_global(self):
         files = {"layout.var": "a", "room_rows.bin": "b", "rooms.var": "r", "data/world/features.json.gz": "f"}
-        read = self.store.reader()
-        with patch.object(produce.step_record, "input_sums", return_value=files):
-            first = produce.proof(read, "unused", CODE, DATA)
+        first = produce.proof(files, CODE, DATA)
+        with self.store.tx() as tx:
+            produce.finish(tx, produce.STEP, first, tx.seq_now(), True)
+        for name in ("layout.var", "room_rows.bin"):
+            key = produce.proof(dict(files, **{name: "changed"}), CODE, DATA)
+            self.assertNotEqual(key.partition(":")[0], first.partition(":")[0])
+            self.assertEqual(key.partition(":")[2], first.partition(":")[2])
             with self.store.tx() as tx:
-                produce.finish(tx, produce.STEP, first, tx.seq_now(), True)
-            for name in ("layout.var", "room_rows.bin"):
-                moved = dict(files, **{name: "changed"})
-                with patch.object(produce.step_record, "input_sums", return_value=moved):
-                    key = produce.proof(read, "unused", CODE, DATA)
-                self.assertNotEqual(key.partition(":")[0], first.partition(":")[0])
-                self.assertEqual(key.partition(":")[2], first.partition(":")[2])
-                with self.store.tx() as tx:
-                    self.assertEqual(produce.select(tx, produce.STEP, key), (None, "producer, tables or global world input changed"))
-            with self.store.tx() as tx:
-                self.assertEqual(produce.select(tx, produce.STEP, first), (set(), "no input changed"))
+                self.assertEqual(produce.select(tx, produce.STEP, key), (None, "producer, tables or global world input changed"))
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, first), (set(), "no input changed"))
 
 
 class FloorNumbersRecipe(unittest.TestCase):

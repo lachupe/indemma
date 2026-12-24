@@ -13,6 +13,7 @@ TREES = "room_tiles.trees"
 PROPS = "room_tiles.props"
 PAYLOADS = (GROUND, TREES, PROPS)
 FILE = "room_tiles.file"
+HELD = "room_tiles.held"
 TILE = "room_tiles.tile"
 TILE_OF = "room_tiles.tile_of"
 EXPORT = "room_tiles.export"

@@ -11,8 +11,51 @@ const MAKE_USEC: int = 6000
 const START_USEC: int = 90000
 const CLOSE_LEAST: int = 8
 const CLOSE_MOST: int = 512
+const CLOSE_FRAMED: int = 128
 const TAGS: Array[int] = [TileStore.GEOMETRY]
 const PLACED: StringName = &"placed"
+
+class FactsBatch:
+	extends RefCounted
+	var ids: Array[String] = []
+	var made: Array[RoomWalls] = []
+	var group: int = -1
+	var kept: int = 0
+	var _make: Callable
+	var _lock := Mutex.new()
+	var _idle := Semaphore.new()
+	var _running: int = 0
+	var _halted: bool = false
+
+	func _init(rooms: Array[String], make_of: Callable) -> void:
+		ids = rooms
+		made.resize(rooms.size())
+		_make = make_of
+
+	func make(k: int) -> void:
+		_lock.lock()
+		var task: Callable = _make
+		if not _halted:
+			_running += 1
+		_lock.unlock()
+		if not task.is_valid():
+			return
+		var walls: RoomWalls = task.call(ids[k])
+		made[k] = walls
+		_lock.lock()
+		_running -= 1
+		if _halted and _running == 0:
+			_idle.post()
+		_lock.unlock()
+
+	func halt() -> void:
+		_lock.lock()
+		_halted = true
+		_make = Callable()
+		var busy: bool = _running > 0
+		_lock.unlock()
+		if busy:
+			_idle.wait()
 
 var store: TileStore = null
 var stage: int = IDLE
@@ -70,11 +113,13 @@ var _to_close: Array[String] = []
 var _closed_at: int = -1
 var _closed_configured: int = -1
 var _closed_version: int = -1
+var _facts: FactsBatch = null
+var _closing: FactsBatch = null
+var _dropped := PackedInt64Array()
 var _buildings: WeakRef = null
 var closures_made: int = 0
 var closures_used: int = 0
 var closures_produced: int = 0
-var _close_usec: float = 1000.0
 var read_ms: int = -1
 var slices: int = 0
 var kit_waits: int = 0
@@ -85,11 +130,27 @@ static func of(catalogue: Object) -> RoomFill:
 	if catalogue == null:
 		return RoomFill.new()
 	var tiles: TileStore = RoomTiles.of(catalogue)
-	if not catalogue.has_meta(META) or (catalogue.get_meta(META) as RoomFill).store != tiles:
+	var old: RoomFill = kept_on(catalogue)
+	if old == null or old.store != tiles:
+		if old != null:
+			old.end_facts()
 		var fill := RoomFill.new()
 		fill.store = tiles
 		catalogue.set_meta(META, fill)
 	return catalogue.get_meta(META) as RoomFill
+
+static func kept_on(catalogue: Object) -> RoomFill:
+	return catalogue.get_meta(META) as RoomFill if catalogue != null and catalogue.has_meta(META) else null
+
+static func halt_on(catalogue: Object) -> void:
+	var fill: RoomFill = kept_on(catalogue)
+	if fill != null:
+		fill.halt_facts()
+
+static func end_on(catalogue: Object) -> void:
+	var fill: RoomFill = kept_on(catalogue)
+	if fill != null:
+		fill.end_facts()
 
 func tile_count() -> int:
 	return store.tile_rows.size() / TileStore.TILE_ROW if store != null else 0
@@ -105,7 +166,7 @@ func progress() -> Vector2i:
 		return Vector2i(0, tile_count())
 	var done: int = floors_made + looks_made + shells_made + closures_made + pieces_made
 	if stage == MAKING:
-		return Vector2i(done, done + _to_make.size() + _to_look.size() + _to_shell.size() + _to_close.size() + _to_piece.size())
+		return Vector2i(done, done + _to_make.size() + _to_look.size() + _to_shell.size() + _to_close.size() + _facts_left() + _to_piece.size())
 	return Vector2i(done, done)
 
 func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings: BuildingIndex = null) -> void:
@@ -266,11 +327,9 @@ func step(until: int, block: bool = false) -> void:
 		_spend(&"props", at)
 		return
 	at = _spend(&"props", at)
-	while not _to_close.is_empty() and catalogue != null:
-		close_some(catalogue, until)
-		if until >= 0 and Time.get_ticks_usec() >= until:
-			_spend(&"facts", at)
-			return
+	if not close_some(catalogue, until, block):
+		_spend(&"facts", at)
+		return
 	at = _spend(&"facts", at)
 	if _face_task >= 0:
 		if not block and not FanOut.finished(_face_task):
@@ -375,25 +434,74 @@ func _spend(part: StringName, at: int) -> int:
 func held_buildings() -> BuildingIndex:
 	return _buildings.get_ref() as BuildingIndex if _buildings != null else null
 
-func close_some(catalogue: MapCatalogue, until: int) -> void:
-	settle_knowledge(catalogue)
-	var at: int = Time.get_ticks_usec()
-	var most: int = CLOSE_MOST if until < 0 else clampi(int((until - at) / _close_usec), CLOSE_LEAST, CLOSE_MOST)
+func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
+	_reap(block)
+	while catalogue != null and not (_to_close.is_empty() and _facts == null and _closing == null):
+		settle_knowledge(catalogue)
+		if _closing == null:
+			if _facts == null:
+				_facts = _start_facts(catalogue, block)
+				continue
+			if not block and not FanOut.finished(_facts.group):
+				return false
+			FanOut.wait(_facts.group)
+			_closing = _facts
+			_facts = _start_facts(catalogue, block)
+		while _closing.kept < _closing.ids.size():
+			var id: String = _closing.ids[_closing.kept]
+			if not _walls.has(id):
+				_walls.keep(id, _closing.made[_closing.kept])
+				closures_made += 1
+			_closing.kept += 1
+			if until >= 0 and Time.get_ticks_usec() >= until:
+				return false
+		_closing = null
+	return _dropped.is_empty()
+
+func _start_facts(catalogue: MapCatalogue, block: bool) -> FactsBatch:
+	var most: int = CLOSE_LEAST if not FanOut.may_fan_out() else CLOSE_MOST if block else CLOSE_FRAMED
 	var ids: Array[String] = []
 	while not _to_close.is_empty() and ids.size() < most:
 		var id: String = _to_close.pop_back()
 		if catalogue.drawn(id) and not _walls.has(id):
 			ids.append(id)
-	var made: Array[RoomWalls] = []
-	made.resize(ids.size())
+	if ids.is_empty():
+		return null
 	var overlay: MapOverlay = _overlay
 	var buildings: BuildingIndex = held_buildings()
-	FanOut.run(func(k: int) -> void: made[k] = ShellFacts.of(catalogue, overlay, ids[k], buildings), ids.size(), "RoomFill.facts")
-	for k: int in ids.size():
-		_walls.keep(ids[k], made[k])
-	if not ids.is_empty():
-		_close_usec = maxf(1.0, float(Time.get_ticks_usec() - at) / ids.size())
-	closures_made += ids.size()
+	var batch := FactsBatch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
+	batch.make(0)
+	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
+	return batch
+
+func _facts_left() -> int:
+	var left: int = _facts.ids.size() if _facts != null else 0
+	return left + (_closing.ids.size() - _closing.kept if _closing != null else 0)
+
+func halt_facts() -> void:
+	if _facts != null:
+		_drop(_facts)
+		if _facts.group >= 0:
+			_dropped.append(_facts.group)
+		_facts = null
+	if _closing != null:
+		_drop(_closing)
+		_closing = null
+
+func _drop(batch: FactsBatch) -> void:
+	batch.halt()
+	for k: int in range(batch.ids.size() - 1, batch.kept - 1, -1):
+		_to_close.append(batch.ids[k])
+
+func _reap(block: bool) -> void:
+	for k: int in range(_dropped.size() - 1, -1, -1):
+		if block or FanOut.finished(_dropped[k]):
+			FanOut.wait(_dropped[k])
+			_dropped.remove_at(k)
+
+func end_facts() -> void:
+	halt_facts()
+	_reap(true)
 
 func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: BuildingIndex) -> RoomWalls:
 	var listed: Array[bool] = ShellFacts.listed_of(id)
@@ -413,6 +521,7 @@ func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, build
 func settle_knowledge(catalogue: MapCatalogue) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if _closed_configured != policy.configured_at or _closed_version != catalogue.layout.version:
+		halt_facts()
 		_walls.lay_out(catalogue.rooms)
 		_closed_configured = policy.configured_at
 		_closed_version = catalogue.layout.version
@@ -420,6 +529,8 @@ func settle_knowledge(catalogue: MapCatalogue) -> void:
 		_catalogue = weakref(catalogue)
 		if not policy.secrets_changed.is_connected(_secret_found):
 			policy.secrets_changed.connect(_secret_found)
+		if not policy.changing.is_connected(halt_facts):
+			policy.changing.connect(halt_facts)
 		return
 	if _closed_at == policy.map_revision:
 		return

@@ -294,11 +294,15 @@ over it.
 
 8.7 **The loading panel's place**: one line at the very bottom edge of the screen, full width less 12
 either side, 28 high: `[title · percent] [bar, expanding] [what is compiling, dim] [seconds] [Details]`. It is not a
-window and never stands over one. In play ("Settling · you can move") it is the same one line, at most 560 wide, over
-the action block (never over the bar or the lower right), gone 4 s after it is ready (ADR 0227); which form shows is
-`LoadingPanel.in_play()`, decided again at every placing. In both forms it reports its band, from its top to the
-bottom edge (`WindowPlace.set_bottom_band()`), and every window region stops above it (`Hud.window_floor()`): no
-window lies under the line, before play or in play (the verdict of 2026-12-03). Window regions also keep clear of the
+window and never stands over one. Before play it reports its band, from its top to the bottom edge
+(`WindowPlace.set_bottom_band()`), and every window region stops above it (`Hud.window_floor()`). In play ("Settling ·
+you can move") it is a slim line, at most 560 wide, at the top centre right under the status strip and beside the
+minimap (`Hud.loading_slot()`; the user, 2026-12-22: "well, ok"), over nothing that can be clicked or read, gone 4 s
+after it is ready (ADR 0227); it takes no band at the bottom then and reports its foot at the top
+(`WindowPlace.set_top_band()`), and every window region, the unread banner and the transcript log start under it
+(`Hud.window_top()`, `Hud.below_line()`). A group roster running across the top moves down under the
+line while it shows; a roster standing left moves the line's left edge right of it. Which form shows is
+`LoadingPanel.in_play()`, decided again at every placing; before play nothing moves. Window regions also keep clear of the
 minimap (`Hud.clear_of_map()`: left of it where the window fits, else from under its foot). Details opens the step list upward as its own
 Compact window in the middle, on request only. Why a step is slow is one dim line inside Details, not on the bar.
 With ADR 0209's logo screen the same bar is the logo screen's bar; there is one bar, not two.
@@ -349,6 +353,8 @@ figures right-aligned over or beside it ("94 / 120") and its state word after ("
 moves, experience and travel points to the next level, a skill's knowledge, a trophy's knowledge, the burden, the
 start-up bar. One component in windows (`Meter.new(fill_token)`, `set_value(now, most, word)`, `set_percent(percent)`); the frame's
 `VitalBar` draws the same bar.
+The own health bar takes a colour per level (`VitalBar.TIER_INKS`) and a dark plate behind its figures, so that they read on
+the green and the yellow.
 
 10.3 **A headline figure is a tile**: the figure at TITLE bold over its name at TINY `text_dim`, 64 wide, in a row
 (OB, DB, PB, Armour; the seven abilities). A figure that moved since the last reading flashes (6.6) and shows the
@@ -474,7 +480,7 @@ names those parts. tests/inventory_layout_smoke.gd holds it.
 
 `tests/window_frame_smoke.gd` (8.1), `tests/window_fit_smoke.gd` and `tests/window_region_smoke.gd` (8.2-8.4, 8.7:
 no window's rows or primary under the loading band), `tests/startup_in_game_smoke.gd` (8.7 in play: no window under
-the line or on the minimap, the line over no part of the action block), `tests/hud_targets_smoke.gd` (5.7), `tests/hud_corners_smoke.gd`
+the line or on the minimap, the line at the top centre over no panel or button), `tests/hud_targets_smoke.gd` (5.7), `tests/hud_corners_smoke.gd`
 (13), `tests/action_receipt_smoke.gd` (6.2), `tests/inventory_layout_smoke.gd` (the doll always shown),
 `tests/tooltips_smoke.gd` *(new, 7.4)*, `tests/list_row_smoke.gd` *(new, 9.1-9.3: every list window's rows come from
 the one component, one row preselected)*, `tests/test_hud_style_contract.py` *(new, ratchets to 0: colour literals,
@@ -492,4 +498,4 @@ The interface review decisions are recorded in FEAT.475 and the linked ADRs. Lat
 | Q3 tooltips in play | allowed, to name only (7.2); never help | [0488](../adr/0488-plain-controls-tooltips-only-name-game-information-hovers-explain-and.md) (supersedes 0115 in part) |
 | Q4 which highlight | the default mark: the primary's standing `focus` edge on every dialog's default (5 intro; amended by the user 2026-12-03); the hover as 5.1 | [0227](../adr/0227-one-highlight-character-list-columns-one-loading-line.md) |
 | Q5 the character list's columns | Name, Class and level, Race, Last on, Status; MUME's "retired" shown as its word, not dimmed or sorted last (a rent state; read again 2026-12-03) | [0227](../adr/0227-one-highlight-character-list-columns-one-loading-line.md) |
-| Q6 the loading bar in play | one line, 560 wide over the action block, gone 4 s after ready | 0227 |
+| Q6 the loading bar in play | one slim line, 560 wide, top centre under the status strip (2026-12-22), gone 4 s after ready | 0227 |

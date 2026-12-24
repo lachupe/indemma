@@ -206,6 +206,13 @@ func settle(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await process_frame
 
+func settle_reads_at_once(reads: QuietRead) -> void:
+	var at: Array[float] = [0.0]
+	reads.clock = func() -> float:
+		if reads.out.is_empty():
+			at[0] += QuietRead.SETTLE_SECONDS
+		return at[0]
+
 const _MAP_SOURCE = preload("res://tests/map_source.gd")
 
 func real_map_path() -> String:

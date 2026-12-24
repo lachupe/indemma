@@ -137,6 +137,32 @@ func plans() -> void:
 	var stray: ReleaseManifest = manifest([entry("props", "props-9", "packs/props.pck")], "r9", "r0")
 	var ignored: LauncherPlan = LauncherPlan.make(installed, base_release(), stray, PLATFORM, false, all_there)
 	check(ignored.fetches.is_empty() and ignored.notes.size() == 1, "a delta for another base is ignored and said")
+	var elsewhere: ReleaseManifest = ReleaseManifest.parse(JSON.stringify({"schema": 1, "release": "r2", "base": "r1",
+		"kind": "delta", "platforms": ["macos.universal", "windows.x86_64"],
+		"packs": [entry("props", "props-2", "packs/props.pck")]}))
+	var other_platform: LauncherPlan = LauncherPlan.make(installed, base_release(), elsewhere, PLATFORM, false, all_there)
+	check(other_platform.fetches.is_empty() and ("not " + PLATFORM) in "; ".join(other_platform.notes),
+		"a delta for other platforms is ignored and said: %s" % "; ".join(other_platform.notes))
+	var here: ReleaseManifest = ReleaseManifest.parse(JSON.stringify({"schema": 1, "release": "r2", "base": "r1",
+		"kind": "delta", "platforms": [PLATFORM], "packs": [entry("props", "props-2", "packs/props.pck")]}))
+	check_eq(fetched(LauncherPlan.make(installed, base_release(), here, PLATFORM, false, all_there)),
+		["packs/props.pck"], "a delta naming this platform is laid over the base")
+	check(not ReleaseManifest.parse("{\"schema\": 1, \"platforms\": \"linux.x86_64\"}").problems.is_empty(),
+		"platforms that are not a list are a problem of the manifest")
+	check_eq(LauncherPlan.delta_manifest(PLATFORM), "manifest-linux.x86_64.json", "each platform reads its own delta")
+	var refresh: ReleaseManifest = ReleaseManifest.parse(JSON.stringify({"schema": 1, "release": "r1", "base": "r1",
+		"kind": "delta", "serial": 20, "platforms": [PLATFORM, "windows.x86_64"], "launcher_refresh": true,
+		"packs": [entry("launcher", "launcher-2", "launcher.pck")]}))
+	var refreshed: LauncherPlan = LauncherPlan.make(installed, base_release(), refresh, PLATFORM, false, all_there)
+	check(fetched(refreshed) == ["launcher.pck"] and refreshed.restart and str(refreshed.manifest["release"]) == "r1",
+		"a launcher refresh fetches the launcher alone, restarts it and keeps the release: %s" % str(fetched(refreshed)))
+	var after_refresh := ReleaseManifest.parse(JSON.stringify(refreshed.manifest))
+	var partial: ReleaseManifest = ReleaseManifest.parse(JSON.stringify({"schema": 1, "release": "r2", "base": "r1",
+		"kind": "delta", "serial": 20, "platforms": [PLATFORM], "packs": [entry("launcher", "launcher-2",
+		"launcher.pck"), entry("props", "props-2", "packs/props.pck")]}))
+	var next: LauncherPlan = LauncherPlan.make(after_refresh, base_release(), partial, PLATFORM, false, all_there)
+	check(fetched(next) == ["packs/props.pck"] and not next.held and str(next.manifest["release"]) == "r2",
+		"then its platform's delta of the same serial installs: %s; %s" % [str(fetched(next)), "; ".join(next.notes)])
 	var engine_delta: ReleaseManifest = manifest([entry("launcher", "launcher-2", "launcher.pck"),
 		entry("props", "props-2", "packs/props.pck")], "r2", "r1")
 	var program: LauncherPlan = LauncherPlan.make(installed, base_release(), engine_delta, PLATFORM, true, all_there)
@@ -261,12 +287,14 @@ func write_release(folder: String, release: String, base: String, files: Diction
 	if serial > 0:
 		data["serial"] = serial
 		data["kind"] = "delta" if not base.is_empty() else "base"
-	write_manifest(folder, JSON.stringify(data), sign, signed_with)
+	write_manifest(folder, JSON.stringify(data), sign, signed_with,
+		LauncherPlan.MANIFEST if base.is_empty() else LauncherPlan.delta_manifest(PLATFORM))
 
 
-func write_manifest(folder: String, text: String, sign: bool = true, signed_with: CryptoKey = null) -> void:
-	write(folder.path_join(LauncherPlan.MANIFEST), text)
-	var signature: String = folder.path_join(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX)
+func write_manifest(folder: String, text: String, sign: bool = true, signed_with: CryptoKey = null,
+		name: String = LauncherPlan.MANIFEST) -> void:
+	write(folder.path_join(name), text)
+	var signature: String = folder.path_join(name + LauncherSignature.SUFFIX)
 	DirAccess.remove_absolute(signature)
 	if sign:
 		var out: FileAccess = FileAccess.open(signature, FileAccess.WRITE)
@@ -324,6 +352,17 @@ func installs_end_to_end() -> void:
 	check(not DirAccess.dir_exists_absolute(install.path_join("packs/.update")), "nothing is staged among the packs")
 	check(not FileAccess.file_exists(install.path_join(".update/lock")), "the lock is let go")
 
+	var legacy: String = releases.path_join("d-legacy")
+	write_release(legacy, "r2", "r1", {"props": "props of a delta for launchers from before"})
+	DirAccess.rename_absolute(legacy.path_join(LauncherPlan.delta_manifest(PLATFORM)),
+		legacy.path_join(LauncherPlan.MANIFEST))
+	DirAccess.rename_absolute(legacy.path_join(LauncherPlan.delta_manifest(PLATFORM) + LauncherSignature.SUFFIX),
+		legacy.path_join(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX))
+	var old_name: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(base),
+		LauncherFolderSource.new(legacy), PLATFORM, false)
+	check(old_name.ok and old_name.fetched.is_empty() and ReleaseManifest.read(install).release == "r1",
+		"a delta only under manifest.json (for launchers from before) is not this launcher's: %s"
+		% "; ".join(old_name.refused))
 	var delta: String = releases.path_join("d2")
 	write_release(delta, "r2", "r1", {"props": long_props})
 	var second: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(base),
@@ -371,7 +410,7 @@ func installs_end_to_end() -> void:
 	check_eq(ReleaseManifest.read(install).release, "r4", "and the install stays on the delta's release")
 	check_eq(installed_text(install, "packs/props.pck"), long_props.reverse(), "with the delta's pack")
 	var garbled: String = releases.path_join("d-garbled")
-	write_manifest(garbled, "{\"schema\": 1, \"packs\": 7}")
+	write_manifest(garbled, "{\"schema\": 1, \"packs\": 7}", true, null, LauncherPlan.delta_manifest(PLATFORM))
 	var unparsed: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(base),
 		LauncherFolderSource.new(garbled), PLATFORM, false)
 	check(not unparsed.ok and unparsed.fetched.is_empty(), "a delta that does not parse changes nothing either")

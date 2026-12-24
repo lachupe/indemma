@@ -5,16 +5,22 @@ questions, the land stage's layout (LandLayout), the cave shell's rooms and the 
 A room's ways as the layout asks them (RoomLayout.placed_ways, room_ways): the rules' with the step's front stairs (`front`) laid over
 them, or the way records alone (`ends`) where they are this map's (WayRecords.ours, records_apply).
 
-The ground ways (a way laid over the land between its two rooms) come from `ground`: ground.placed(ways, rid, direction, far, way,
-laid_model, deck, point, doorways) answers the room's end of a ground way, a side passage or a climb at the side, or {} for none."""
+The ground ways (a way laid over the land between its two rooms) come from `ground`: ground.planned() plans one before any way is placed,
+kept once a run (ground_plan()), and ground.placed(ways, rid, direction, far, way, deck, plan, doorways) answers the room's end of a ground
+way, a side passage or a climb at the side, or {} for none.
+
+in_passage() is the one rule of which spots a side passage leaves free: the corner (shell_ways.py), the well (well_ways.py) and the lean
+(way_lean.py) take no spot it names. A way that still stands in one when all are done has no free corner: its record says `in_passage`, the
+room whose passage it is, and the bake refuses it (way_refusals.py)."""
 from __future__ import annotations
 
 import math
+from types import SimpleNamespace
 
 from bake.room_rules.room_facts import presentation, reads
 from bake.shared import exit_rule, grid, ground_reach, way_shape as ws
 from bake.shared.way_shape import F, fposmod, snapped
-from bake.ways import (deck_ends, inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
+from bake.ways import (deck_ends, ground_passage, inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
                        spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, way_records, well_ways)
 
 SIDES = presentation.SIDES
@@ -89,7 +95,7 @@ class Ways:
         if ends is not None:
             check_records(ends, w.catalogue, "way records", allow_empty=False)
         self.ends = ends
-        self._own, self._pairs, self._depths = {}, {}, {}
+        self._own, self._pairs, self._depths, self._plans = {}, {}, {}, {}
 
     def rooms(self):
         return self.w.catalogue.rooms
@@ -172,29 +178,64 @@ class Ways:
     def open_deathtrap(self, rid, far):
         return bool(far) and far in self.rooms() and self.w.catalogue.deathtrap(far) and not presentation.is_indoor(self.w, rid)
 
+    def told(self, rid, direction):
+        w, laid = self.w, self.laid
+        far = self.far(rid, direction)
+        hand = (w.resolve(rid).get("place") or {}) if rid in self.rooms() else {}
+        handed, modelled = "exit:" + direction in hand, self.modelled(rid, direction)
+        deck = deck_ends.deck_of(w, laid, rid, far, direction)
+        return SimpleNamespace(far=far, hand=hand, handed=handed, modelled=modelled, deck=deck,
+                               way=self.aloft_climb(rid, direction, far, self.way_of(rid, direction)),
+                               over=not deck and columns.stacked(laid, rid, far, direction),
+                               death_open=self.open_deathtrap(rid, far) and not handed and not modelled)
+
+    def ground_plan(self, rid, direction):
+        return reads.memo(self._plans, (rid, direction), lambda: self._ground_plan(rid, direction))
+
+    def _ground_plan(self, rid, direction):
+        told = self.told(rid, direction)
+        laid_model = self.laid_model(rid, told.far, direction)
+        point = bare_point(told.hand, direction)
+        handed_away = told.handed and not self.hand_toward(told.hand, direction, rid, told.far) and not (told.deck and point is not None)
+        if told.death_open or handed_away or (told.modelled and not laid_model) or told.over \
+                or not ground_reach.applies(self.laid, rid, told.far, bool(laid_model), told.deck):
+            return ()
+        return self.ground.planned(self, rid, direction, told.far, told.way, laid_model, told.deck, point)
+
+    def passage(self, rid, direction):
+        if rid not in self.rooms() or not shell_ways.shell_owns(self, rid) or not presentation.visible_exit(self.exits_of(rid).get(direction, {})):
+            return {}
+        plan = self.ground_plan(rid, direction)
+        return plan[0] if plan and not math.isnan(plan[3]) else {}
+
+    def in_passage(self, rid, direction, anchor):
+        far, crossing = self.far(rid, direction), [(rid, opposite(direction))]
+        if direction == "up" and (columns.stacked(self.laid, rid, far, direction) or shell_ways.shell_stacked(self.laid, rid, far, direction)):
+            crossing.append((far, direction))
+        for room, onward in crossing:
+            way = self.passage(room, onward)
+            if way:
+                box = tuple(F(part * grid.CELL_UNITS) for part in room_clear.piece_rect(self.laid, rid, direction, anchor))
+                if ground_passage.climbs_through(way, box, self.laid.stand_height(room)):
+                    return room
+        return ""
+
     def _placed_own(self, rid, directions, exits):
         laid, w = self.laid, self.w
         result = {}
         depths = self.depths(rid)
         doorways = [presentation.visible_exit(exits.get(side, {})) for side in SIDES]
-        hand = (w.resolve(rid).get("place") or {}) if rid in self.rooms() else {}
         depths_of, fars = {}, {}
         for direction in directions:
-            far = self.far(rid, direction)
+            told = self.told(rid, direction)
+            far, way, hand, handed, modelled = told.far, told.way, told.hand, told.handed, told.modelled
+            over, death_open = told.over, told.death_open
             fars[direction] = far
-            way = self.aloft_climb(rid, direction, far, self.way_of(rid, direction))
             kind = str(way["kind"])
             anchor = dict(ws.exit_place(direction))
-            deck = deck_ends.deck_of(w, laid, rid, far, direction)
-            over = not deck and columns.stacked(laid, rid, far, direction)
-            modelled = self.modelled(rid, direction)
-            laid_model = self.laid_model(rid, far, direction)
-            point = bare_point(hand, direction)
-            handed = "exit:" + direction in hand
-            death_open = self.open_deathtrap(rid, far) and not handed and not modelled
-            if not death_open and (not handed or self.hand_toward(hand, direction, rid, far) or (deck and point is not None)) \
-                    and (not modelled or laid_model) and not over and ground_reach.applies(laid, rid, far, bool(laid_model), deck):
-                placed = self.ground.placed(self, rid, direction, far, way, laid_model, deck, point, doorways)
+            plan = self.ground_plan(rid, direction)
+            if plan:
+                placed = self.ground.placed(self, rid, direction, far, way, told.deck, plan, doorways)
                 if placed:
                     result[direction] = placed
                     depths_of[direction] = depths
@@ -267,12 +308,17 @@ class Ways:
             shell_pair = shell_ways.shelled(result["up"]) or shell_ways.shelled(result["down"])
             if not shell_pair or ws.rect_intersects(ws.rect_grow(ws.stairwell_rect("up", result["up"]), rs.WAY_CLEARANCE),
                                                     ws.stairwell_rect("down", result["down"])):
-                well_ways.arrange(result, depths_of, doorways, (KEEP, KEEP) if laid.land_holds(rid) else None)
+                well_ways.arrange(result, depths_of, doorways, lambda direction, placed: not self.in_passage(rid, direction, placed),
+                                  (KEEP, KEEP) if laid.land_holds(rid) else None)
         room_clear.clear_of_rooms(laid, rid, result, depths_of, doorways, fars)
         way_lean.lean(self, rid, result, depths_of, doorways)
         down = result.get("down")
         if down and not ws.arrow_only(down) and plate_fit.over_channel(laid, rid, down):
             down.update(fit_plate=True, plate_fit=plate_fit.NOWHERE)
+        for direction, anchor in result.items():
+            room = "" if "ground_way" in anchor or ws.arrow_only(anchor) else self.in_passage(rid, direction, anchor)
+            if room:
+                anchor["in_passage"] = room
         return result
 
     def drawer_rank(self, rid, direction, anchor):
