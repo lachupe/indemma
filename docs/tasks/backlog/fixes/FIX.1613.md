@@ -70,3 +70,7 @@ Both homes are baked with `lh` culture elven and kit mannish. data/world/people.
 - check: test_folk_people.py
 - source: storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## One more room of the same kind
+
+115199 in Rivendell also wears the kit of Men, like 103306 and 103307 (found by the Rivendell look work, FEAT.766, 24 December 2026).
