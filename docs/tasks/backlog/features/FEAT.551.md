@@ -7,11 +7,12 @@ area: "feature"
 renamed_from: []
 owner: "mume-d5"
 landed: "d651911cf177 2026-12-24"
-implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
 stage: "handed-over"
 branch: "feat/special-attack-sounds-1224"
 worktree: "mume3d-sound"
 assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/special-attack-sounds-1224", "started": "2026-12-24T09:15:21Z"}
+implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
+review: {"reviewer": "claude-reviewer", "day": "2026-12-24", "sha": "5a766bb330", "verdict": "land", "check": ["mob_voices_smoke"], "source": "storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
 ---
 
 # FEAT.551 — Mob voices: each mob sounds by its race when it notices you, attacks, is hurt, dies, idles, and in its special attacks
@@ -134,4 +135,14 @@ The triggers of 2a4e1e1af6 are on main. Reopened: the work named under 'Left' ab
 - check: mob_voices_smoke, fight_sounds_smoke
 - remaining: special attacks, own heavy-hurt takes, other players' voices, notice and idle for kinds without takes
 - source: <storage>/sounds-1222/review-recordings.md
+- recorded_by: fdac586b-80ce-54e8-b504-721b8751231e
+
+## Independent review 2026-12-24 · 5a766bb330 · claude-reviewer
+
+- reviewer: claude-reviewer
+- day: 2026-12-24
+- sha: 5a766bb330
+- verdict: land
+- check: mob_voices_smoke
+- source: storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)
 - recorded_by: fdac586b-80ce-54e8-b504-721b8751231e
