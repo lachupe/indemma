@@ -12,28 +12,29 @@ verification: {}
 # FIX.1634 — A map edit leaves readings out of date and nobody is told: 33 rooms to read again, and the shipped layers differ from a plain run of their tools
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-24, on the outdated readings FIX.1328 found: "How is that possible?"
+Outcome: a map edit that leaves a reading out of date is told at once, the outdated rooms are read again, and each shipped readings layer is what a plain run of its tool writes.
+Depends on: FIX.1328 (four rooms read again, the check for readings_ground.json).
+Constraints: a reading is used only while its `text_hash` matches the room (docs/current/map-knowledge.md); a hash is set by the tool after a real comparison, never only restamped.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `bake/inputs/room_reading.py:text_hash`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `python3 tools/room_reading.py stale --map data/map data/world/readings/*.jsonl.gz` prints 0 stale.
+- A map edit that changes a room's text, doors, exits or neighbours' names without a new reading makes a named check red.
+- A plain run of each readings tool equals its shipped file, or the difference is explained room by room; a check holds it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A Python test for stale readings and one per layer, on the pattern of tests/test_readings_ground.py (Shipped).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Cause: the readings are of October and November; map edits of 2026-12-05 (49bc72a80d), the import of 2026-12-11 (5c29780699) and the door edits of 2026-12-16 (f37f704791, FIX.928) came later. The tools skip an outdated reading and only count it.
+- 33 rooms remain after FIX.1328, listed in <storage>/topics/bugfixing-1223/b6-1328-findings.md: 7 through FIX.928's doors, 26 not yet explained.
+- Shipped layers against a plain run (measured on the next bake's branch, 2026-12-24): materials differs in 24 rooms, water 205, mist 95, skies 133, climbs 36. The causes are not known; regenerating them blindly would change those rooms.
+- A plain run today would drop mm:113317's blue light and mm:113334's sky (up a tree).
 
 ## Handoff / resume
 
