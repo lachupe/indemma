@@ -49,3 +49,7 @@ Room: unknown, ask the ticket's owner (the Halls of Mandos is not in the map yet
 - remaining: the map source for the missing rooms (the user's decision)
 - source: storage/topics/bugfixing-1223/review-1132.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Part one landed 2026-12-24 (9f574f199c): the client lists every room it cannot find in the map, once, in user://unknown_rooms.json on the player's machine (server id, name, day). Open, the user's decision and not urgent: which map source gives the missing rooms; look at the list after some play first.
