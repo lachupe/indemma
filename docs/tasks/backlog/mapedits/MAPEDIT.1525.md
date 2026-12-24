@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "1821a9ee501adf42ab037a5faf47dfb9"
 requested_at: "2026-12-23T23:09:37Z"
 follows: "MAPEDIT.1442"
@@ -13,6 +13,11 @@ verification: {"visual": "Offline, the Noon / Clear / Dry row and the place pict
 topic_plan: "self"
 fast_check: "offline_world_smoke"
 deep_check: "quick_gate --landing"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "fix/me-1525-button-row"
+worktree: "mume3d-me1525"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1525", "branch": "fix/me-1525-button-row", "started": "2026-12-24T00:56:09Z"}
 ---
 
 # MAPEDIT.1525 — align the buttons
