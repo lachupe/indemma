@@ -706,7 +706,7 @@ func compact(i: int) -> bool:
 ## piece keeps its record, so that the found tool's matcher gives the place its id; the others' rooms move to it, and
 ## the spaces nested in them nest in it (the anchors are chosen again after). A place over `settings.place_cap` rooms, or over `settings.place_storey_cap` on
 ## one storey, is left in its pieces and flagged "one place too large". `apart` holds the spaces a hand keeps as they
-## are (turned down, or rooms moved by hand): they are never a piece. Runs after the claims and a first choice of anchors.
+## are (turned down, or rooms listed or cut by hand): they are never a piece. Runs after the claims and a first choice of anchors.
 func merge_one_places(apart: Dictionary[int, bool]) -> void:
 	var piece: Dictionary[int, bool] = {}
 	for index: int in range(_spaces.size()):

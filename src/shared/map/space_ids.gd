@@ -11,8 +11,8 @@ const PREFIX: String = "space:"
 static func is_rejected(entry: Variant) -> bool:
 	return entry is Dictionary and str((entry as Dictionary).get("state", "")) == REJECTED
 
-static func names_members(entry: Variant) -> bool:
-	return entry is Dictionary and ((entry as Dictionary).has("rooms") or (entry as Dictionary).has("add") or (entry as Dictionary).has("remove"))
+static func holds_apart(entry: Variant) -> bool:
+	return is_rejected(entry) or entry is Dictionary and ((entry as Dictionary).has("rooms") or (entry as Dictionary).has("remove"))
 
 static func hand_owned(entry: Variant, id: String, stored: Variant) -> bool:
 	return entry is Dictionary and (entry as Dictionary).has("rooms") and not is_rejected(entry) \
