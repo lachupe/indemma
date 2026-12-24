@@ -163,3 +163,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked by the verification session on main 8cbc59f499. Right now: the ruin is over the exit down, the foliage door is there and the hole is dark. Still wrong: no down arrow points towards the opening.
+
+## Note 2026-12-24
+
+Branch mapedit/refix-c-1224 @0bc5fe5862. Cause (read from code, not rendered): the down arrow and the foliage door's name stand on one screen spot as the same word kind, so crowding hid the arrow. Now the arrow ranks after the name and lifts above it. Unchecked: nothing run or rendered (machine held for a bake), including the new case in tests/readable_size_smoke.gd. A picture must show a down arrow one line above '<> foliage', over the ruin's dark hole (13189).
