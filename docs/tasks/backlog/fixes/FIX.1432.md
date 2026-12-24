@@ -60,3 +60,7 @@ code's own function). Deep: one Mobile start on the test machine at the smallest
 Updated: 2026-12-22
 Next action: choose between a minimum window and fewer glow levels at tiny sizes; read where the window size is set.
 Blockers / unverified: the main-window failure is read from the code, not yet seen in a log.
+
+## Fix on fix/1432-refix-1224, 2026-12-24
+
+af9597be84, pushed, not landed. Chosen: draw no glow level the 3D size cannot hold (GraphicsSettings.fit_glow, called by MapLighting before each frame); levels return when the size grows; unchanged at 256 px and above. Not a minimum window: it misses a render scale under 0.5 from command line or file, and tiling window managers ignore it. Both dev probes size their views with glow_fit. Rule test: fitted_glow_pass in tests/subviewport_jobs_smoke.gd. Below 16 px of 3D size no level is left, untried. Unrun: everything (no Godot, tests, gate, shots, Mobile start); the test does not cover MapLighting's per-frame call. Before PLEASE LAND: gate, independent review, the Mobile start at the smallest window. The handoff line below about choosing an option is superseded.
