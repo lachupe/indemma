@@ -361,6 +361,18 @@ A room of an upper storey takes the roof off the house under it when it is known
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
 street already name a sign, since that one stands in the street, or call the house inconspicuous. A house of stone or brick carries no jetty.
 
+## Homes of Men in the open land
+
+`data/house_kit/homes.json` lists six types (hut, cabin, cottage, farmhouse, barn, byre) with the lengths, depths, walls, roof ends, chimneys and extras each may
+have. `tools/house_lab/homes.py` picks among them by a hash of the space, so a home never changes from run to run; the room's words outrank the pick (split logs, red, freshly painted).
+`tools/blender/home_parts.py` makes the parts in `assets/house_parts/home`. `python3 -m tools.house_lab.outer_crowns` writes the homes named in its `HOMES` into `outer_crowns.json`:
+the door on the side of the way, windows on the front and on sides where neither land nor another building stands within 3 m.
+
+- The door is as large as the type says (2.1 m for a home, 2.7 by 2.6 for a barn). The way keeps its own opening, held as `way_opening`, which `portal_fits()` compares with the way's record.
+- The stone foot goes 1.4 m below the floor. It is drawn with the ground stones, so it does not lift the house.
+- A corner's alpha says how far a part is seen: 0 near only, 0.7 middle distance too, 1 at every distance.
+- `own_grain` in `materials.json` lays the scan by the part's own coordinates, in metres along the grain.
+
 ## Materials
 
 `data/house_kit/materials.json` holds them, `assets/house_materials/README.md` the pictures and how each is made. A row says its layer, metres a tile, tint,

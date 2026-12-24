@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+import json
+import math
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from tools.house_lab import homes, part_mesh
+
+ROOT = Path(__file__).resolve().parents[1]
+PIECES = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))["pieces"]
+MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
+GROUND = {"home_foot", "home_foot_corner", "home_wood_stack"}
+OUT = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}
+SEEDS = [f"space:house-{at}" for at in range(24)]
+
+
+def piece_of(row: dict) -> dict:
+    spec, = [spec for spec in PIECES.values() if row["part"] in spec.get("takes", [])]
+    return spec
+
+
+def corners_of(row: dict, spec: dict, file: str) -> np.ndarray:
+    points = np.vstack([each["vertices"] for each in part_mesh.read(ROOT / "assets" / "house_parts" / f"{file}.glb")])
+    want = np.array([size or made for size, made in zip(row["size"], spec["made"], strict=True)])
+    points = points * want / np.array(spec["made"])
+    roll, yaw = math.radians(row.get("roll", 0.0)), math.radians(row["yaw"])
+    x, y = points[:, 0] * math.cos(roll) - points[:, 1] * math.sin(roll), points[:, 0] * math.sin(roll) + points[:, 1] * math.cos(roll)
+    return np.stack([x * math.cos(yaw) + points[:, 2] * math.sin(yaw), y, points[:, 2] * math.cos(yaw) - x * math.sin(yaw)], axis=1) + row["origin"]
+
+
+class HomesTest(unittest.TestCase):
+    def test_one_seed_makes_one_home_and_many_seeds_make_several(self):
+        for kind in homes.TABLE["types"]:
+            found = {json.dumps(homes.plan(kind, seed, "south")["placements"]).replace(seed.rpartition(":")[2], "") for seed in SEEDS}
+            self.assertGreaterEqual(len(found), 3, kind)
+            self.assertEqual(homes.plan(kind, SEEDS[0], "south"), homes.plan(kind, SEEDS[0], "south"))
+
+    def test_every_row_finds_its_part_and_material(self):
+        for kind in homes.TABLE["types"]:
+            for seed in SEEDS:
+                keys = set()
+                for row in homes.plan(kind, seed, "west")["placements"]:
+                    self.assertNotIn(row["key"], keys)
+                    keys.add(row["key"])
+                    self.assertIn(row["material"], MATERIALS)
+                    if row["shape"] != "anchor":
+                        continue
+                    low, high = piece_of(row)["size"]
+                    want = [size or made for size, made in zip(row["size"], piece_of(row)["made"], strict=True)]
+                    self.assertTrue(all(a <= b <= c for a, b, c in zip(low, want, high, strict=True)), (kind, seed, row["part"], want))
+
+    def test_the_door_and_its_leaf_face_the_way(self):
+        for kind in homes.TABLE["types"]:
+            for side, (x, z) in OUT.items():
+                doc = homes.plan(kind, SEEDS[0], side)
+                leaf, = [row for row in doc["placements"] if row["part"] == "door_leaf"]
+                self.assertGreater(doc["door_foot"][0] * x + doc["door_foot"][2] * z, 1.5)
+                self.assertAlmostEqual(leaf["origin"][1], leaf["size"][1] / 2)
+                self.assertEqual([round(math.sin(math.radians(leaf["yaw"]))), round(math.cos(math.radians(leaf["yaw"])))], [x, z])
+
+    def test_a_closed_side_has_no_window(self):
+        for kind in homes.TABLE["types"]:
+            for seed in SEEDS:
+                rows = homes.plan(kind, seed, "south", "", ())["placements"]
+                for row in rows:
+                    if row["part"] == "home_window":
+                        self.assertEqual(row["yaw"], 0.0, (kind, seed))
+
+    def test_only_the_foot_reaches_below_the_floor_and_it_goes_deep(self):
+        for kind in homes.TABLE["types"]:
+            for seed in SEEDS[:6]:
+                deep = {}
+                for row in homes.plan(kind, seed, "south")["placements"]:
+                    if row["shape"] != "anchor":
+                        continue
+                    spec = piece_of(row)
+                    low = min(float(corners_of(row, spec, file)[:, 1].min()) for file in spec["files"])
+                    deep[row["part"]] = min(low, deep.get(row["part"], low))
+                self.assertLessEqual(deep["home_foot"], -1.2)
+                for part, low in deep.items():
+                    stone = piece_of({"part": part}).get("surfaces", {}).get("trim", {}).get("material") == "home_stone" or part == "home_chimney" or part == "home_porch"
+                    if part not in GROUND and not stone:
+                        self.assertGreaterEqual(low, 0.0, (kind, seed, part))
+
+
+if __name__ == "__main__":
+    unittest.main()

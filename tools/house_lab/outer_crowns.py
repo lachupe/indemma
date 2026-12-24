@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import sys
-from fractions import Fraction
 from dataclasses import replace
 from pathlib import Path
 
@@ -10,11 +9,14 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+import numpy as np
+
 from bake.room_rules.side_records import kit_house
 from bake.ways import way_records
 
+from tools import see_through
 from tools.house_lab import parts as P
-from tools.house_lab import plain_houses, plan
+from tools.house_lab import homes, plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
 OUT_PATH = ROOT / "data" / "house_kit" / "outer_crowns.json"
@@ -28,8 +30,11 @@ CROWN_PARTS = frozenset((
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
 PLINTH_TOP = 0.25
 PLINTH_DEPTH = 5.60
-PLAIN_SPACES = ("space:house-11404", "space:inside-the-hut", "space:house-1152")
-FACE_OF = {side: face for face, side in plain_houses.WALL_OF.items()}
+HOMES = ("space:house-11404", "space:inside-the-hut", "space:house-1152")
+OUTWARD = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
+CELL = float(P.CELL)
+SIGHT = 3.0
+FACE_HIGH = 1.0
 
 q = P.q
 
@@ -208,68 +213,67 @@ def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dic
     return doc
 
 
-def plain_kind(kind: str, area: float, names: list[str]) -> str:
-    table = kit_house.kinds()["outer"]
-    for word, built in table["named"].items():
-        if any(kit_house.says(name.lower(), HOUSE_TYPES["types"][word]) for name in names):
-            return built
-    larger = table["larger"].get(kind)
-    return larger["kind"] if larger and area >= larger["from"] else table["kinds"][kind]
+def home_kind(names: list[str], kind: str) -> str:
+    table = homes.TABLE
+    named = next((built for word, built in table["named"].items() if any(word in name for name in names)), "")
+    return named or table["kinds"].get(kind, "")
 
 
-def plain_portal_plan(kind: str, wall: str, state: str, footprint: tuple[float, float], space: str, members: list[str], rows: dict) -> dict:
+def home_plan(kind: str, seed: str, text: str, open_sides: tuple[str, ...], old: bool, space: str, members: list[str], rows: dict) -> dict:
     key, face, row, size = _entry_of(space, members, rows)
-    side = face["dir"]
-    across, deep = footprint
-    plan_size = (across, deep) if side in ("north", "south") else (deep, across)
-    body = tuple(plain_houses.snapped(Fraction(min(v, float(P.CELL))).limit_denominator(100)) for v in plan_size)
-    cells = {(0, 0): (FACE_OF[side],)}
-    design = kit_house.Design(kind, wall, state, cells, frozenset(), frozenset())
-    along_x = side in ("north", "south")
-    ridge = ("x" if along_x else "z") if kit_house.kinds()["types"][kind]["ridge"] == "across" else ("z" if along_x else "x")
-    aperture = P.Opening(q(size[0]), q(0), q(size[1]))
-    fixture = plain_houses.fixture_of(design, body, aperture, ridge)
-    doc = plain_houses.built_of(design, fixture)
-    middle = tuple(float(v) / 2 for v in fixture.size)
-    door, = [d for d in plan.build(fixture, 0)["doors"] if d["exterior"]]
-    foot = [round(door["foot"][0] - middle[0], 4), door["foot"][1], round(door["foot"][2] - middle[1], 4)]
-    return {
-        "key": doc["key"],
-        "family": fixture.family,
-        "old": doc["old"],
-        "rooms": members,
-        "door_foot": foot,
-        "placements": doc["placements"],
-        "way": key,
-        "door_side": side,
-        "leaf_kind": row["leaf"]["kind"],
-    }
+    doc = homes.plan(kind, seed, face["dir"], text, open_sides)
+    return doc | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
-def plain_candidates(world, spaces: tuple[str, ...]) -> list[dict]:
+def beside(centre: tuple[float, float], out: tuple[float, float], look: homes.Look) -> dict[str, np.ndarray]:
+    deep, wide = (look.depth, look.length) if look.front == "long" else (look.length, look.depth)
+    right = (-out[1], out[0])
+    reach, across = np.meshgrid(np.linspace(0.6, SIGHT, 5), np.linspace(-0.45, 0.45, 9))
+    found = {}
+    for side, (way, along, half, long) in {"back": ((-out[0], -out[1]), right, deep / 2, wide), "right": (right, out, wide / 2, deep), "left": ((-right[0], -right[1]), out, wide / 2, deep)}.items():
+        found[side] = np.stack([centre[axis] + way[axis] * (half + reach) + along[axis] * across * long for axis in (0, 1)], axis=-1).reshape(-1, 2)
+    return found
+
+
+def open_sides(world, space: str, face_dir: str, look: homes.Look) -> tuple[str, ...]:
+    record = world.spaces[space]
+    fit, out = record["front_fit"], OUTWARD[face_dir]
+    deep = look.depth if look.front == "long" else look.length
+    half = fit["size"][0 if out[0] else 1] / 2 * CELL
+    door = (fit["at"][0] * CELL + out[0] * half, -fit["at"][1] * CELL + out[1] * half)
+    centre = (door[0] - out[0] * deep / 2, door[1] - out[1] * deep / 2)
+    others = [held["front_fit"] for key, held in world.spaces.items() if key != space and held.get("front_fit") and held.get("display") == "portal"]
+    found = []
+    for side, spots in beside(centre, out, look).items():
+        land = see_through.land_height(spots[:, 0], spots[:, 1])
+        built = any(np.any((abs(spots[:, 0] - fit["at"][0] * CELL) < fit["size"][0] * CELL / 2) & (abs(spots[:, 1] + fit["at"][1] * CELL) < fit["size"][1] * CELL / 2)) for fit in others)
+        if float(np.percentile(land, 75)) < record["land"] + FACE_HIGH and not built:
+            found.append(side)
+    return tuple(sorted(found))
+
+
+def home_plans(world, spaces: tuple[str, ...], rows: dict) -> dict[str, dict]:
     import house_census
 
-    found = []
+    see_through.W.update(see_through.load_world(str(EDGES_PATH.parent)))
+    found = {}
     for space in spaces:
         record = world.spaces[space]
         members = [str(room) for room in record.get("claimed") or record["members"]]
-        texts = [world.rooms[room]["text"].partition(" . ") for room in members]
-        kind = house_census.kind_of([name for name, _, _ in texts], [])
-        kind = kind if kind != "other" else house_census.kind_of([], [text for _, _, text in texts])
-        if record.get("display") != "portal" or record.get("icon") not in ("house", "hut") or kind not in kit_house.kinds()["outer"]["kinds"]:
-            raise ValueError(f"{space}: not a house the kit builds outside ({record.get('display')}, {record.get('icon')}, {kind})")
-        size = record["front_fit"]["size"]
-        turned = round(record["front_fit"]["facing"] / 90.0) % 2 == 1
-        footprint = tuple(float(v) * float(P.CELL) for v in ((size[1], size[0]) if turned else size))
-        names = [name for name, _, _ in texts]
-        built = plain_kind(kind, footprint[0] * footprint[1], names)
+        texts = {room: world.rooms[room]["text"].partition(" . ") for room in members}
+        names = [name for name, _, _ in texts.values()]
+        kind = house_census.kind_of(names, [])
+        kind = home_kind(names, kind if kind != "other" else house_census.kind_of([], [text for _, _, text in texts.values()]))
+        if record.get("display") != "portal" or record.get("icon") not in ("house", "hut") or kind not in homes.TABLE["types"]:
+            raise ValueError(f"{space}: not a home of the open land ({record.get('display')}, {record.get('icon')}, {kind})")
+        _, face, _, _ = _entry_of(space, members, rows)
         read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in members}
-        said = " ".join(text for _, _, text in texts)
-        wall = kit_house.wall_named(built, said, [r.get("walls") for r in read.values()], "")
-        state = kit_house.state_named(built, {room: r.get("state") for room, r in read.items()},
-                                      {room: kit_house.old_named(name) for room, (name, _, _) in zip(members, texts, strict=True)},
-                                      {room: kit_house.falling_named(name, text) for room, (name, _, text) in zip(members, texts, strict=True)})
-        found.append({"space": space, "members": members, "kind": built, "wall": wall, "state": state, "footprint": footprint})
+        state = kit_house.state_named("cottage", {room: r.get("state") for room, r in read.items()},
+                                      {room: kit_house.old_named(texts[room][0]) for room in members},
+                                      {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in members})
+        text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
+        sides = open_sides(world, space, face["dir"], homes.look_of(kind, space, text))
+        found[space] = home_plan(kind, space, text, sides, state != "kept", space, members, rows)
     return found
 
 
@@ -281,8 +285,7 @@ def build_outer_crowns() -> dict:
     spaces = {
         "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
     }
-    for held in plain_candidates(house_drawers.Baked(str(ROOT)), PLAIN_SPACES):
-        spaces[held["space"]] = plain_portal_plan(held["kind"], held["wall"], held["state"], held["footprint"], held["space"], held["members"], rows)
+    spaces |= home_plans(house_drawers.Baked(str(ROOT)), HOMES, rows)
     return {"schema": "house-kit-outer-1", "spaces": spaces}
 
 

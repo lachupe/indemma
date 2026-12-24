@@ -38,10 +38,5 @@
   "names": ["shack", "shanty", "hovel"],
   "words": ["ramshackle", "rickety", "tumbledown", "tumble-down", "dilapidated", "run-?down", "decrepit", "leans?(?!-to)", "leaning", "haphazard", "decaying", "deteriorating", "sagging", "patchy", "gaping holes?", "falling apart", "about to collapse", "barely standing"],
   "house": ["hut", "cabin", "shack", "shanty", "hovel", "shed", "cottage", "farmhouse", "house", "barn", "stable", "structure", "building", "walls?", "roof", "beams"]
- },
- "outer": {
-  "kinds": {"farm": "farmhouse", "hut": "hut", "house": "cottage"},
-  "named": {"barn": "barn"},
-  "larger": {"hut": {"from": 100.0, "kind": "cabin"}, "house": {"from": 150.0, "kind": "farmhouse"}}
  }
 }

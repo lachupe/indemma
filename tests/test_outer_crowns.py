@@ -5,6 +5,7 @@ import os
 import unittest
 from dataclasses import replace
 
+from tools.house_lab import homes
 from tools.house_lab import outer_crowns as outer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -97,47 +98,37 @@ class OuterCrownsTest(unittest.TestCase):
             "b": {"room": "in", "dir": side, "exit": True, "window": dict(window)}}}
         return {"way": row}
 
-    def test_plain_house_stands_on_its_footprint_with_the_recorded_door(self):
-        away = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
-        for kind in ("barn", "hut", "cottage", "farmhouse", "cabin"):
-            for side, (nx, nz) in away.items():
-                across, deep = 7.0, 11.0
-                doc = outer.plain_portal_plan(kind, "plank", "kept", (across, deep), "test", ["in"], self.entrance_rows(side))
-                half = (across / 2, deep / 2) if nx == 0 else (deep / 2, across / 2)
-                self.assertEqual(doc["door_side"], side)
-                self.assertAlmostEqual(abs(doc["door_foot"][0]) if nx else abs(doc["door_foot"][2]), half[0] if nx else half[1], delta=0.7)
-                self.assertGreater(doc["door_foot"][0] * nx + doc["door_foot"][2] * nz, 0.0)
+    def test_a_home_stands_at_the_way_with_a_door_of_its_own_size(self):
+        for kind in homes.TABLE["types"]:
+            for side in ("north", "south", "east", "west"):
+                doc = outer.home_plan(kind, "test", "", ("back",), False, "test", ["in"], self.entrance_rows(side))
                 leaf, = [p for p in doc["placements"] if p["part"] == "door_leaf"]
-                self.assertEqual(leaf["size"][:2], [2.95, 3.5])
-                walls = [p for p in doc["placements"] if p["part"] in ("wall", "wall_half", "plain_end")]
-                for at, held in zip((0, 2), half, strict=True):
-                    self.assertAlmostEqual(max(abs(p["origin"][at]) for p in walls), held, delta=0.7)
+                self.assertEqual(leaf["size"][:2], homes.TABLE["doors"][homes.TABLE["types"][kind]["door"]])
+                self.assertEqual(doc["door_side"], side)
+                self.assertEqual(doc["way_opening"], [2.95, 3.5])
+                self.assertEqual(doc["leaf_kind"], "plank")
 
-    def test_plain_house_refuses_a_door_it_cannot_fit(self):
+    def test_a_home_refuses_a_way_whose_faces_disagree(self):
+        rows = self.entrance_rows("south")
+        rows["way"]["faces"]["a"]["window"]["width"] = 1.0
         with self.assertRaisesRegex(ValueError, "incompatible"):
-            rows = self.entrance_rows("south")
-            rows["way"]["faces"]["a"]["window"]["width"] = 1.0
-            outer.plain_portal_plan("hut", "plank", "kept", (8.0, 11.0), "test", ["in"], rows)
-        with self.assertRaises(ValueError):
-            outer.plain_portal_plan("hut", "plank", "kept", (8.0, 6.0), "test", ["in"], self.entrance_rows("south"))
+            outer.home_plan("hut", "test", "", (), False, "test", ["in"], rows)
 
-    def test_kind_follows_size_and_the_words(self):
-        self.assertEqual(outer.plain_kind("house", 80.0, ["a small house"]), "cottage")
-        self.assertEqual(outer.plain_kind("house", 200.0, ["a big house"]), "farmhouse")
-        self.assertEqual(outer.plain_kind("hut", 60.0, ["a hut"]), "hut")
-        self.assertEqual(outer.plain_kind("hut", 110.0, ["a hut"]), "cabin")
-        self.assertEqual(outer.plain_kind("farm", 90.0, ["inside the barn"]), "barn")
-        self.assertEqual(outer.plain_kind("farm", 90.0, ["a farm"]), "farmhouse")
+    def test_the_name_decides_the_home_before_the_kind(self):
+        self.assertEqual(outer.home_kind(["inside the barn"], "farm"), "barn")
+        self.assertEqual(outer.home_kind(["a hut"], "hut"), "hut")
+        self.assertEqual(outer.home_kind(["a farm"], "farm"), "farmhouse")
+        self.assertEqual(outer.home_kind(["a hole"], "hobbit hole"), "")
 
-    def test_the_stored_plain_houses_keep_one_door_of_the_way(self):
+    def test_the_stored_homes_are_what_the_rule_makes(self):
         with open(OUTER_PATH, encoding="utf-8") as handle:
             spaces = json.load(handle)["spaces"]
-        for space in outer.PLAIN_SPACES:
+        for space in outer.HOMES:
             held = spaces[space]
-            leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
-            self.assertEqual(leaf["size"][:2], [2.95, 3.5])
-            self.assertEqual(held["leaf_kind"], "plank")
-            self.assertIn(held["door_side"], ("north", "south", "east", "west"))
+            look = held["look"]
+            made = homes.laid(homes.Look(**{key: tuple(value) if isinstance(value, list) else value for key, value in look.items() if key != "seed"}), look["seed"], held["door_side"])
+            self.assertEqual(json.loads(json.dumps(made["placements"])), held["placements"])
+            self.assertEqual(held["way_opening"], [2.95, 3.5])
 
 
 if __name__ == "__main__":
