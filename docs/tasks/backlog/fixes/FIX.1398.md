@@ -1,7 +1,7 @@
 ---
 id: "FIX.1398"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,11 +11,10 @@ topic_plan: "self"
 fast_check: "tests/unit_frame_smoke.gd or the vital bar's own smoke"
 deep_check: "tools/quick_gate.sh --landing"
 verification: {"scenario": "Each health level has its own colour in every palette, the same on the frame and the fight bar; the enemy bar stays red"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits", "mume-9f"]
 landed: "7b5b5bfcce8b 2026-12-24"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "642968fd0485", "verdict": "land", "check": ["unit_frame_smoke"], "source": "<storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b5b5bfcce8b 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 642968fd0485) \u00b7 planned: scenario \u00b7 Each health level has its own colour in every palette, the same on the frame and the fight bar; the enemy bar stays red"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "0786aa6219ee", "verdict": "land", "check": ["unit_frame_smoke"], "source": "<storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session", "landed": "7b5b5bfcce8b 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-24"
 ---
 
 # FIX.1398 — Health bars: one colour per health level, never back to normal red near death, on the frame and the fight bar
@@ -68,4 +67,15 @@ Read on origin/main 4b883223d7 by a laptop session that then left the ticket to 
 - verdict: land
 - check: unit_frame_smoke
 - source: <storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-24 · 0786aa6219ee · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: 0786aa6219ee
+- verdict: land
+- check: unit_frame_smoke
+- source: <storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
