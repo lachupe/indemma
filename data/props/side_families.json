@@ -148,7 +148,8 @@
   },
   "field_wall": {
    "models": [
-    "urgent_dry_stone_field_wall_run"
+    "urgent_dry_stone_field_wall_run",
+    "tharbad_low_wall"
    ],
    "linear": true,
    "rule": "field_wall",
@@ -157,11 +158,14 @@
   "field_wall_short": {
    "models": [
     "urgent_dry_stone_field_wall_short_a",
-    "urgent_dry_stone_field_wall_short_b"
+    "urgent_dry_stone_field_wall_short_b",
+    "tharbad_low_wall_short"
    ],
    "linear": true,
    "rule": "place",
-   "pairs": {}
+   "pairs": {
+    "tharbad_low_wall": "tharbad_low_wall_short"
+   }
   },
   "wall_broken": {
    "models": [

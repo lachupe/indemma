@@ -708,6 +708,20 @@
    "origin": "hand",
    "held_by": "house",
    "evidence": "Tharbad block D: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
+  },
+  "tharbad-cut-stone-low-walls": {
+   "kind": "wall",
+   "model": "tharbad_low_wall",
+   "sides": [
+    "11564 south",
+    "11574 north",
+    "11574 east",
+    "11602 east",
+    "11602 west",
+    "119659 west"
+   ],
+   "origin": "hand",
+   "evidence": "Tharbad's low walls are modelled cut stone, 4 m long with a 1.5 m short beside it (House kit, tharbad-finish, FIX.1632); these six sides stand the model in place of the field wall. No exit or door is on any of them."
   }
  }
 }
