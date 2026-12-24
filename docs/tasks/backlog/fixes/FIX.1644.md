@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Online testing"
 verification: {"scenario": "Each automatic command gets its own reply."}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
+implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "Online testing"]
+stage: "in-progress"
+branch: "fix/1644-auto-reply-1224"
+worktree: "mume3d-f1644"
+assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "Online testing", "machine": "archalpha", "worktree": "mume3d-f1644", "branch": "fix/1644-auto-reply-1224", "started": "2026-12-24T12:09:22Z"}
 ---
 
 # FIX.1644 — An automatic equipment request right after prac takes the practice table as its reply
