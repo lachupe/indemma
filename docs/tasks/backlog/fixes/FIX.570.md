@@ -81,3 +81,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: the dark flat slabs are gone; the north heap is a real pile of boulders. Still wrong: tall pale pointed boulders stand along the cliff behind and beside the heap (15257-side-north), and there is one fir where the words say haggard firs dot the view (the panel itself says 'Missing: haggard firs').
+
+## Note 2026-12-24
+
+Re-fix 2026-12-24, fix/570-refix-1224 @ b73be214ea. Cause of the tall pale pointed stones: way_looks.gd hang_rock_screen() (the secret door's cover on 15257 north) still stretched kit boulders to 3.4-4.2 m; it now uses BarrierRocks meshes unstretched, 2.5-3.4 m, barrier material and shades. NOT done: the haggard firs. readings.json mume:16224941 suppresses the tree (FIX.596: it hung 1.76 over the slope); restoring firs needs placements on flat ground, a bake and redhorn_pass_smoke, all closed. The panel's 'Missing: haggard firs' stays. Unrun: Godot, tests (outdoor_doors_smoke, barrier_rocks_smoke, redhorn_pass_smoke), gate, bake, screenshots. A picture must show: from 15257 north, a knee-to-head bank of rounded/chipped rock matching the barrier beside it, no thin pointed spires, and no view through to 15279.
