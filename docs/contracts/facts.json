@@ -5102,7 +5102,7 @@
   },
   {
    "id": "cover.bunch",
-   "sees": "how many plants of the ground cover stand where the plan places one: a cover row's `bunch` (least, most, apart, shape: a ring round the first, or a disc filled out from it for a drift), for a model much narrower than a patch; only the accents read it",
+   "sees": "how many plants of the ground cover stand where the plan places one: a cover row's `bunch` (least, most, apart, shape: a ring round the first, or a disc filled out from it for a drift), for a model much narrower than a patch; the accents and the ground's tufts read it",
    "stage": "game runtime",
    "owner": "src/runtime/world/cover_plan.gd:bunched",
    "record": "data/render/piece_kinds.json cover.kinds.*.bunch",

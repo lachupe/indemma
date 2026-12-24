@@ -695,8 +695,9 @@ static func plan_tufts(src: Source, c: Vector2i, share: float, dial: Dictionary,
 			return 0.0 if float(e["field"]) > 0.5 or float(e["total"]) <= 0.0 else float((e["w"] as Dictionary).get(name, 0.0)) / float(e["total"]))
 		area.by_share = true
 		var step: float = sqrt(100.0 / float(TUFTS[name][1])) * CoverCodecs.LAND_DETAIL_SCALE
-		for pose: Array in PiecePlacer.place(area, clear, row_of(piece, step, share, dial), PiecePlacer.amount(PiecePlacer.WHOLE),
-				TUFTS.keys().find(name) * 3 + 40):
+		var poses: Array = PiecePlacer.place(area, clear, row_of(piece, step, share, dial), PiecePlacer.amount(PiecePlacer.WHOLE),
+				TUFTS.keys().find(name) * 3 + 40)
+		for pose: Array in bunched(poses, PiecePlacer.kind_row(piece).get("bunch", {}) as Dictionary, area, clear):
 			add_poses(out, piece, [pose], state_tint(ground.at(pose[0]), name))
 
 static func grass_share(e: Dictionary) -> float:
