@@ -39,7 +39,7 @@ Fact and owner: no new fact; the ring is `ring_course` (layout), the gate `data/
 
 ## Validation
 
-Fast: tests/test_vale_parts.py, tests/test_log_houses.py, tests/test_gate_assembly.py, tests/test_plot_houses.py.
+Fast: tests/test_vale_parts.py, tests/test_log_houses.py, tests/test_gate_assembly.py, tests/test_house_lab.py.
 Deep: the package's bake with the ring round `space:homestead-road`, then the pictures of the village in the game.
 Visual: pictures of the lab scene in the topic's folder feat-633/review-43/claude-1221/vale-pics.
 
