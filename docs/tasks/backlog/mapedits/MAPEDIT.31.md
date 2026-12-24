@@ -86,3 +86,7 @@ The obsidian pillars and the statue fountain are on main (readings.json 37246-37
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked (status unchanged, in verification). Pillars and fountain are on main. Stage 1a: one picture from 37248 towards 37252. The hall's height waits for stage 6. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
