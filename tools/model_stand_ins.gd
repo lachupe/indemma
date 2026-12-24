@@ -16,7 +16,7 @@ const WORDS: Array[Array] = [
 	[["pine", "fir", "spruce", "conifer", "cedar", "larch", "yew"], "conifer"],
 	[["tree", "oak", "birch", "willow", "ash", "elm", "beech", "maple", "mallorn", "trunk"], "broadleaf"],
 	[["bush", "shrub", "hedge", "bramble", "thicket"], "bush"],
-	[["grass", "tuft", "flower", "herb", "fern", "reed", "plant", "mushroom", "fungus", "weed", "clover", "lily", "rosette", "plantain", "thistle", "nettle", "heather"], "tuft"],
+	[["grass", "tuft", "flower", "herb", "fern", "reed", "plant", "mushroom", "fungus", "weed", "clover", "lily", "rosette", "plantain", "thistle", "nettle", "heather", "cattail", "sedge"], "tuft"],
 	[["smial", "barrow", "mound", "burrow"], "mound"],
 	[["rock", "stone", "boulder", "cliff", "crag", "pebble", "cairn"], "rock"],
 	[["log", "stump", "branch", "driftwood", "root"], "log"],

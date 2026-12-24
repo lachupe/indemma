@@ -2,12 +2,9 @@ class_name RoomAttach
 extends RefCounted
 
 const GROUND_NODE: String = "TerrainSurface"
-const LAND_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_land.gdshader")
-const WATER_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_water.gdshader")
-const BOTTOM_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_bottom.gdshader")
-const FLOOR_NOISE: Texture2D = preload("res://assets/noise/fbm_tile.png")
-const FLOOR_NOISE_PARAM: StringName = &"fbm_tile"
-const WARM_FLOORS: Array[int] = [0, GroundKinds.TYPES["WATER"], GroundKinds.TYPES["UNDERWATER"]]
+const LAND_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor.gdshader")
+const LAND_CUT_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor_cut.gdshader")
+const WARM_FLOORS: Array[int] = [0]
 
 const FLOOR_MAPS: StringName = &"room_floor_maps"
 
@@ -144,7 +141,9 @@ static func way_opening(catalogue: MapCatalogue, id: String, side: int, lane: Ve
 	var scale := MapLayout.room_scale(catalogue.layout, id)
 	var opening := face_opening(face, side, catalogue.layout.rect_of(id).size, scale)
 	if lane.y > 0.0 and side % 2 != int(lane.w) and opening.y > 0.0:
-		return clipped_opening(opening, StreetDressing.open_edge(lane, side, StreetDressing.breadth(catalogue, id)[1 - side % 2]) * scale)
+		var middle := Vector2(StreetDressing.lane_bend(catalogue, id)[side / 2] * scale, 0.0)
+		var clipped := clipped_opening(opening - middle, StreetDressing.open_edge(lane, side, StreetDressing.breadth(catalogue, id)[1 - side % 2]) * scale)
+		return clipped + middle if clipped.y > 0.0 else clipped
 	return opening
 
 static func unframed(catalogue: MapCatalogue, id: String, side: int) -> bool:
@@ -157,7 +156,10 @@ static func passage(search: WallSearch, side: int, lane: Vector4, opening: Vecto
 	var beyond := HouseKitCrown.street_widths(far)
 	if (lane.y > 0.0 and beyond.y > 0.0) or (lane.y == 0.0 and beyond.y == 0.0 and not search.closes(side)):
 		return Vector2(opening.x, -opening.y)
-	var across := way_opening(search.catalogue, far, (side + 2) % 4, beyond)
+	var back := (side + 2) % 4
+	if DiscoveryPolicy.secret_either(search.catalogue, far, back, search.catalogue.layout.beside(far, back)):
+		return Vector2.ZERO
+	var across := way_opening(search.catalogue, far, back, beyond)
 	if across.y == 0.0:
 		return opening
 	var axis := 1 - side % 2
@@ -168,7 +170,10 @@ static func passage(search: WallSearch, side: int, lane: Vector4, opening: Vecto
 	return Vector2((low + high) * 0.5, (high - low) * 0.5) if high > low else Vector2(opening.x, -opening.y)
 
 static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lane: Vector4) -> Vector2:
-	var opening := passage(search, side, lane, way_opening(search.catalogue, search.id, side, lane))
+	var way := way_opening(search.catalogue, search.id, side, lane)
+	var opening := passage(search, side, lane, way)
+	if way.y != 0.0 and opening.y == 0.0:
+		return Vector2.ZERO
 	for wall: Dictionary in walls:
 		if opening.y == 0.0 and wall["half"] != 0.0:
 			var span: Vector2 = wall["span"]
@@ -178,12 +183,10 @@ static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lan
 	return opening
 
 static func open_ground(view: MapRoomView, catalogue: MapCatalogue) -> bool:
-	return not view.bridge and not view.aloft and catalogue != null and catalogue.layout != null and catalogue.room_table.has(view.id) \
-		and BakedRooms.sky(catalogue, view.id) == BakedRooms.OPEN
+	return FloorLook.weathered(catalogue, view.id)
 
 static func open_sky(catalogue: MapCatalogue, id: String) -> bool:
-	return BakedRooms.sky(catalogue, id) == BakedRooms.OPEN and not BakedRooms.flag(catalogue, id, "bridge") \
-		and not BakedRooms.flag(catalogue, id, "aloft")
+	return FloorLook.weathered(catalogue, id)
 
 static func wall_pieces(facts: Dictionary, rect: Rect2, side: int) -> Array[Dictionary]:
 	var walls: Array[Dictionary] = []
@@ -262,41 +265,52 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
 	if street.y > 0.0:
 		params["street_widths"] = street
+		params["street_bend"] = StreetDressing.lane_bend(search.catalogue, view.id)
 	return params
 
-static func floor_shader(terrain_type: int) -> Shader:
-	if terrain_type == GroundKinds.TYPES["UNDERWATER"]:
-		return BOTTOM_FLOOR
-	return WATER_FLOOR if terrain_type >= GroundKinds.TYPES["WATER"] else LAND_FLOOR
+static func floor_shader(cut: bool = false) -> Shader:
+	return LAND_CUT_FLOOR if cut else LAND_FLOOR
 
-static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false) -> ShaderMaterial:
-	var shader := floor_shader(int(params.get("terrain_type", 0)))
-	if catalogue != null and shader == LAND_FLOOR:
+static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false, picture: FloorPicture = null) -> ShaderMaterial:
+	var shader := floor_shader(params.get("land_sides", Vector4.ZERO) != Vector4.ZERO)
+	if catalogue != null:
 		var maps: Variant = catalogue.derived_get(FLOOR_MAPS, GroundProducer.LAND)
 		if maps is Dictionary:
 			params = params.merged(maps)
 			if yard and RenderPath.method() != "gl_compatibility":
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
-	var made := MaterialLibrary.of_shader(shader, params) as ShaderMaterial
-	made.set_shader_parameter(FLOOR_NOISE_PARAM, FLOOR_NOISE)
-	return made
+	var land := MaterialLibrary.of_shader(shader, FloorSlots.inputs_for(params, picture)) as ShaderMaterial
+	land.set_meta(FloorSlots.FACTS_META, FloorSlots.facts_of(params))
+	if picture != null:
+		picture.attach(land)
+	return land
+
+static func set_land_fact(material: ShaderMaterial, inputs: Dictionary, name: String) -> void:
+	if StringName(name) in FloorSlots.FITTED:
+		FloorSlots.set_fact(material, StringName(name), inputs[name])
+	elif StringName(name) in FloorSlots.PASSED:
+		material.set_shader_parameter(name, inputs[name])
 
 static func warm_drawn() -> Array[Dictionary]:
 	var lifted := PackedFloat32Array()
 	lifted.resize(ReliefMaths.LIFT_AT + 10)
-	var drawn: Array[Dictionary] = []
+	var warm: Array[Dictionary] = []
 	for terrain_type: int in WARM_FLOORS:
+		warm.append({"terrain_type": terrain_type})
+	warm.append({"terrain_type": 0, "land_sides": Vector4(1.0, 0.0, 0.0, 0.0)})
+	var drawn: Array[Dictionary] = []
+	for params: Dictionary in warm:
 		for arrays: Array in [GroundProducer.flat_arrays([Rect2(0.0, 0.0, 1.0, 1.0)], 0.0),
 				GroundProducer.relief_arrays(lifted, [], 0.0, PackedFloat32Array(), PackedFloat32Array())]:
 			var mesh := ArrayMesh.new()
 			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 			var piece := MeshInstance3D.new()
 			piece.mesh = mesh
-			piece.material_override = ground_material(null, {"terrain_type": terrain_type})
+			piece.material_override = ground_material(null, params)
 			drawn.append({"piece": piece})
 	return drawn
 
-static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
+static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture: FloorPicture = null) -> void:
 	var ground_batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
 	if ground_batches.is_empty():
 		return
@@ -311,6 +325,8 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 			var search := WallSearch.new(catalogue, view.id)
 			params = params.merged(frontage(view, search))
 			yard = view.terrain == "FIELD" and search.houses.any(func(spans: Array) -> bool: return not spans.is_empty())
+			if yard:
+				params = params.merged({"has_frontage": true})
 	var transform: Transform3D = record.get("transform", Transform3D.IDENTITY)
 	var undrawn: bool = bool(record.get("hidden", false)) or view.has_meta(CaveRoomField.META)
 	view.floor_inputs = params.duplicate()
@@ -329,7 +345,7 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 	node.name = GROUND_NODE
 	node.transform = transform
 	node.mesh = mesh
-	node.material_override = ground_material(catalogue, params, yard)
+	node.material_override = ground_material(catalogue, params, yard, picture)
 	DrawReach.none(node)
 	for told: Signal in [node.visibility_changed, node.tree_entered, node.tree_exited]:
 		told.connect(view.floor_changed.emit)
@@ -341,9 +357,12 @@ static func floor_material(view: MapRoomView) -> ShaderMaterial:
 
 static func set_floor_fact(view: MapRoomView, name: String, value: Variant) -> void:
 	view.floor_inputs[name] = value
+	if name in ["terrain_type", "floor_kind"]:
+		MapTerrain.refresh_sheet(view)
 	var material: ShaderMaterial = floor_material(view)
-	if material != null:
-		material.set_shader_parameter(name, value)
+	if material == null:
+		return
+	set_land_fact(material, view.floor_inputs, name)
 
 static func ground_mesh(batch: Dictionary, plans: RoomPlans) -> ArrayMesh:
 	if not RoomSink.whole(batch) and plans != null:

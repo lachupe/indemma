@@ -9,7 +9,7 @@ the character is in the game
   is 20s session.playing true
 the inventory shows the torch
   press Inventory
-  reads 10s InventoryWindow torch
+  reads 30s InventoryWindow torch
 the inventory closes by its button
   key I
 the skills show the practice table

@@ -93,9 +93,10 @@ var _own_ids: Dictionary = {}
 var apart_by_stored_id: Array[String] = []
 
 ## The ids of the overlay's space entries that S-18 never merges: those turned down (`state: rejected`) and those whose
-## rooms a hand chose (`rooms`, `add`, `remove`). Not in fingerprint(): a hand's new rejection would otherwise send every
-## load of an edited overlay down the live-area path; the found tool reads the shipped layers' at its next run, and
-## until then a load reads found.json, where the space is as the last run left it.
+## rooms a hand lists or cuts (`rooms`, `remove`). An `add` only says more rooms belong, so its place still merges
+## (SpaceIds.holds_apart()). Not in fingerprint(): a hand's new rejection would otherwise send every load of an edited
+## overlay down the live-area path; the found tool reads the shipped layers' at its next run, and until then a load
+## reads found.json, where the space is as the last run left it.
 static func apart_ids(data: Dictionary) -> Dictionary[String, bool]:
 	var ids: Dictionary[String, bool] = {}
 	var section: Variant = data.get("spaces", {})
@@ -103,7 +104,7 @@ static func apart_ids(data: Dictionary) -> Dictionary[String, bool]:
 		return ids
 	for id: Variant in section:
 		var entry: Variant = section[id]
-		if SpaceIds.is_rejected(entry) or SpaceIds.names_members(entry):
+		if SpaceIds.holds_apart(entry):
 			ids[str(id)] = true
 	return ids
 

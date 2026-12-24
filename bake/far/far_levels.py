@@ -31,6 +31,7 @@ MARGIN_TEXELS = 2
 HEIGHT_RING = 204.0
 CLASS_WANDER = 9.5
 CLASS_WANDER_STEP = 19.0
+ROAD_CREST = 4.0
 FACES_WOBBLE = 15.0
 LAND_REACH = 27.0
 OWNED_REACH = 8.0
@@ -133,7 +134,7 @@ def reaches(level, grids):
     if "classes" in grids:
         g = grids["classes"]
         unit = CELL / g.per_cell
-        out["classes"] = CLASS_WANDER + mip_reach(unit, implicit_lod(unit, t, CLASS_WANDER_STEP), g.array.shape[:2])
+        out["classes"] = CLASS_WANDER + max(ROAD_CREST, t) + mip_reach(unit, implicit_lod(unit, t, CLASS_WANDER_STEP), g.array.shape[:2])
     if "sea" in grids:
         g = grids["sea"]
         unit = CELL / g.per_cell

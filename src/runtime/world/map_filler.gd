@@ -136,14 +136,13 @@ func refresh(window: MapWindow) -> void:
 		if policy.enabled:
 			grown(lit(entered_seeds(policy)))
 	var wanted: String = _detail_word()
-	var kit: String = str(GraphicsSettings.room_build()["trees"])
-	var trees: String = kit + "|" + shadows_now()
+	var trees: String = NatureMeshes.made_for() + "|" + shadows_now()
 	var dial: Dictionary = DistanceDial.numbers(window.catalogue)
 	if wanted != _detail_seen or trees != _trees_seen or not is_same(dial, _dial):
 		_detail_seen = wanted
 		_dial = dial
 		if trees != _trees_seen:
-			NatureMeshes.follow_kit(kit)
+			NatureMeshes.follow_build()
 			_trees_seen = trees
 			_looks = NatureKit.trial_looks()
 			_shadows = shadows_now()
@@ -327,6 +326,10 @@ func took(posed: Dictionary, chunk: Vector2i) -> void:
 		if wanted_now(chunk) or _renewing.has(chunk):
 			ask_chunk(chunk, detail_now())
 		return
+	if _posed_from_old_facts(posed):
+		if wanted_now(chunk) or _renewing.has(chunk):
+			ask_chunk(chunk, detail_now())
+		return
 	if _renewing.has(chunk):
 		_renewing.erase(chunk)
 		if not chunks.has(chunk):
@@ -336,6 +339,21 @@ func took(posed: Dictionary, chunk: Vector2i) -> void:
 		return
 	if wanted_now(chunk):
 		take_chunk(chunk, posed, detail_now())
+
+func _posed_from_old_facts(posed: Dictionary) -> bool:
+	var palettes: Dictionary = posed.get("palettes", {})
+	var gone: PackedStringArray = []
+	for key: String in palettes:
+		if not _facts.has(key):
+			gone.append(key)
+	if not gone.is_empty():
+		FrameBudget.begin(&"map_filler.learn")
+		learn(gone)
+		FrameBudget.end(&"map_filler.learn")
+	for key: String in palettes:
+		if bool((_facts[key] as Dictionary)["palette"]) != bool(palettes[key]):
+			return true
+	return false
 
 func take_posed() -> void:
 	var budget: FrameBudget = FrameBudget.shared()
@@ -360,6 +378,9 @@ func forget_asked() -> void:
 func forget_meshes() -> void:
 	_meshes.clear()
 	_facts.clear()
+	for layer: MultiMeshInstance3D in shadow_layers.values():
+		layer.queue_free()
+	shadow_layers.clear()
 	forget_asked()
 
 func building() -> bool:
@@ -412,7 +433,7 @@ func learn(names: PackedStringArray) -> void:
 			continue
 		if fact.begins_with(FillerPose.FACT_KIND):
 			var kind: String = fact.trim_prefix(FillerPose.FACT_KIND)
-			_facts[fact] = {"height": NatureKit.height_of(kind), "radius": NatureKit.radius_of(kind) if NatureKit.has(kind) else 0.5}
+			_facts[fact] = {"height": NatureKit.height_of(kind), "radius": NatureMeshes.drawn_radius_of(kind) if NatureKit.has(kind) else 0.5}
 		else:
 			_facts[fact] = {"palette": DialRanks.palette_drawn(mesh_for(fact), null)}
 
@@ -557,21 +578,25 @@ func make_layer(key: String, largest_scale: float, dial: bool = false) -> MultiM
 	return layer
 
 func mesh_for(key: String) -> Mesh:
-	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key))
+	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key), _forget_fact)
+
+func _forget_fact(key: String) -> void:
+	_facts.erase(key)
 
 func _make_mesh(key: String) -> Mesh:
 	var region: String = key.get_slice("|", 0)
-	var kind: String = key.get_slice("|", 1)
-	var source: Mesh = TerrainDressing.mesh_for(kind)
 	var patch: Dictionary = (_overlay.regions() as Dictionary).get(region, {})
-	var colours: Array = Palette.for_room(patch)
 	var canopy: bool = bool((band.specs.get(region, {}) as Dictionary).get("canopy", false))
+	return dressed(key.get_slice("|", 1), region, patch, canopy)
+
+static func dressed(kind: String, region: String, patch: Dictionary, canopy: bool) -> Mesh:
+	var source: Mesh = TerrainDressing.mesh_for(kind)
 	var copy: Mesh = GpuReadback.copy(source)
 	for surface: int in range(copy.get_surface_count()):
 		var own := source.surface_get_material(surface) as StandardMaterial3D
 		if own == null:
 			continue
-		var shaded: ShaderMaterial = Palette.shade(own, colours[0], float(colours[1]))
+		var shaded: ShaderMaterial = RegionTint.shade_for(own, patch, region)
 		if canopy and not is_dead(kind):
 			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(shaded), source, surface))
 		else:

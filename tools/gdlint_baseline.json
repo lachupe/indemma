@@ -29,18 +29,6 @@
   "src/runtime/bodies/retargeted_body.gd": {
    "unused-argument": 1
   },
-  "src/runtime/editor/editor_help.gd": {
-   "max-line-length": 2
-  },
-  "src/runtime/editor/editor_panel.gd": {
-   "max-line-length": 1
-  },
-  "src/runtime/editor/geometry_fields.gd": {
-   "unused-argument": 1
-  },
-  "src/runtime/editor/pointer_drop.gd": {
-   "unused-argument": 1
-  },
   "src/runtime/features/console_panel.gd": {
    "max-line-length": 1
   },

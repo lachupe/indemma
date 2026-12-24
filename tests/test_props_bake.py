@@ -74,6 +74,26 @@ class Regions(unittest.TestCase):
         self.assertNotIn('chimney_tower', self.baked(''))
 
 
+class NoTrees(unittest.TestCase):
+    """A vegetation row whose words say there is no tree, or barely one, bakes no tree row (FIX.1546); the game reads the same
+    words from data/props/named_trees.json."""
+
+    def trees(self, said, tree='trees'):
+        return [n for n in names(bake(features=[['vegetation', 'trees', said, 'stated', tree]], terrain='FOREST')[0])
+                if pb.kind_of(n) == 'tree']
+
+    def test_none_and_barely_a_tree_bake_no_tree(self):
+        for said in ('none', 'no trees', 'no tree', 'barely a tree or bush'):
+            self.assertEqual(self.trees(said), [], said)
+
+    def test_the_pattern_is_the_games(self):
+        with open(os.path.join(ROOT, 'data', 'props', 'named_trees.json'), encoding='utf-8') as f:
+            self.assertEqual(pb.NO_TREES.pattern, json.load(f)['states']['none'])
+
+    def test_a_real_tree_row_still_bakes(self):
+        self.assertTrue(self.trees('a few oaks'))
+
+
 class Precedence(unittest.TestCase):
     def test_the_reading_wins_and_carries_what_it_says(self):
         entry, _, _ = bake(props=[prop('archway', 'natural archway of living rock stands to the east',

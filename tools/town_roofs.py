@@ -5,8 +5,7 @@ data/overlays/readings.json as hand entries, `environment: "interior"` per room.
 A CITY room with no sun flag falls to the open sky (SkyRule.indoor() roofs a CITY room only when MMapper flags it
 NO_SUNDEATH), so in the Grey Havens 112 of its 113 CITY rooms drew open, every shop, inn and house among them. The
 user, 2026-10-03: "most rooms lack roofs", and the roofs to be applied literally per room as data, not as a new rule.
-`environment: "interior"` is what the editor's own indoor toggle writes (OverlayDocument.cycle_environment()) and
-what a NO_SUNDEATH CITY room gets from the rule (SkyRule.indoor()), the way Bree's houses are roofed: indoor() and
+`environment: "interior"` is what a NO_SUNDEATH CITY room gets from the rule (SkyRule.indoor()), the way Bree's houses are roofed: indoor() and
 the sky (roofed) follow it, and with them the building's walls and lid (MapBuildings.encloses()), its ceiling and its
 indoor light. Where the rule would still put the building under rock (its town-under-rock branches, FIX.51 and the
 proofreading's B3) and the reading says roofed, the entry also says `sky: "roofed"` (ROOFED_SKY below).

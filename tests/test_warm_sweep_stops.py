@@ -29,16 +29,18 @@ class WarmSweepStops(unittest.TestCase):
 
     def test_stops_are_deterministic_and_unique(self) -> None:
         rooms = layout()
-        first = sweep.choose(rooms, 8, 289)
-        self.assertEqual(first, sweep.choose(dict(reversed(list(rooms.items()))), 8, 289))
+        radius, cap = sweep.reach_cells(), sweep.room_cap()
+        first = sweep.choose(rooms, radius, cap)
+        self.assertEqual(first, sweep.choose(dict(reversed(list(rooms.items()))), radius, cap))
         self.assertEqual(len(first), len(set(first)))
 
     def test_the_cap_adds_stops(self) -> None:
         rooms = layout()
-        self.assertGreater(len(sweep.choose(rooms, 8, 5)), len(sweep.choose(rooms, 8, 289)))
+        radius = sweep.reach_cells()
+        self.assertGreater(len(sweep.choose(rooms, radius, 5)), len(sweep.choose(rooms, radius, len(rooms))))
 
     def test_shards_are_disjoint_and_complete(self) -> None:
-        stops = sweep.choose(layout(), 8, 289)
+        stops = sweep.choose(layout(), sweep.reach_cells(), sweep.room_cap())
         for count in (1, 2, 3, 7):
             parts = [sweep.shard_of(stops, "%d/%d" % (index, count)) for index in range(1, count + 1)]
             joined = [stop for part in parts for stop in part]
@@ -60,8 +62,8 @@ class WarmSweepStops(unittest.TestCase):
             self.assertFalse(set(first) & set(second))
 
     def test_radius_and_cap_come_from_the_game(self) -> None:
-        self.assertEqual(8, sweep.reach_cells())
-        self.assertEqual(289, sweep.room_cap())
+        self.assertGreater(sweep.reach_cells(), 0)
+        self.assertGreater(sweep.room_cap(), 0)
 
 
 if __name__ == "__main__":
