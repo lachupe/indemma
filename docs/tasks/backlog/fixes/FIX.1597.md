@@ -10,11 +10,12 @@ verification: {"scenario": "a room stale for its side and for a second reason is
 topic_plan: "self"
 fast_check: "room_ladder_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1597-rebuild-owed-1224"
 worktree: "mume3d-bf-1597"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1597", "branch": "fix/1597-rebuild-owed-1224", "started": "2026-12-24T09:59:39Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "worker FIX.1597"]
+review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "194178507df7", "verdict": "land", "check": ["room_ladder_smoke"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1597 — A room rebuild owed for another reason is lost when its changed side is no longer wanted
@@ -57,3 +58,13 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-23
 
 From the review of FIX.1498, by reading, not seen in play; older than FIX.1498. wants_build() in src/runtime/world/map_window.gd (about lines 1575-1578 at 30c69bac44): when _side_stale holds the room and the side is no longer wanted, it erases both _side_stale and _stale. _stale may stand for another reason as well, and that rebuild is then lost: the room keeps an old look until something else marks it. Needs: which writers of _stale can meet a side mark, a failing test, then erase _stale only when the side was its only reason.
+
+## Independent review 2026-12-24 · 194178507df7 · fresh reviewer b6-small
+
+- reviewer: fresh reviewer b6-small
+- day: 2026-12-24
+- sha: 194178507df7
+- verdict: land
+- check: room_ladder_smoke
+- source: storage/topics/bugfixing-1223/review-b6-small.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
