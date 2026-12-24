@@ -30,7 +30,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 ## Acceptance
 
 - At 11781 west and 2162 east the room's floor holds its level up to the side's line, so a course on the rim can show.
-- The drop beyond the side stays: the rooms across keep their lower level.
+- The drop beyond the side stays: the land past the line (no room is across either side) keeps its lower level.
 
 ## Validation
 
@@ -57,3 +57,17 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-22 (Big Stabilization)
 
 Found with FIX.1350: the drop starts inside the room, so no course can stand on its rim. Owner: the land stage.
+
+## Diagnosis 2026-12-24 (from code and shipped data; no bake, no pictures)
+
+Both sides have no room across. Two rules centre such a drop's slope on the side line, so half of it lies inside the room:
+
+- `bake/surface/surface_plates.py` plate_rule(): the flat plate's radius is `HALF - (drop / G[class]) / 2`, within R_MIN..R0, at least MOB_RING. Hills: at most 4.5 of the 8 units to the line. 2162 east (floor 12.19, land beyond 8.4) gives about 3.8; 11781 west (floor 7.45, beyond -0.3) gives 3.0.
+- `bake/land/fine.py` side_kinds() and fine_field(): a side with no room across is never a cliff, so it gets a 4-unit ramp inside the block toward the mid height `(floor + land beyond) / 2`.
+
+Shipped `height_fine.bin`, units inside the line:
+
+- 2162 east: 12.0 at 7, about 11 at 5, 9.7 at 3, 8.5 at 1 (beyond 8.4). The fine ramp alone would give 10.7 at 1; the planes solve between the plate's edge and the land beyond lowers it further.
+- 11781 west: 7.2 at 3, 4.6 at 1 (beyond -0.3). The fine ramp predicts 4.35 plus detail at 1; which pass writes the exact point is not proven without a bake.
+
+So the land stage is only half of it: the planes stage's plate ends inside the room too. Neither rule is a slip: changing either moves the foot of the drop outward, and changing it for every drop redraws the land all over the map. No code changed.
