@@ -12,7 +12,7 @@ topic_plan: "self"
 fast_check: "start_screen_smoke"
 deep_check: "menu_smoke"
 implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/774-mmapper-address-1225"
 worktree: "mume3d-mmapper-address"
 assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "machine": "archalpha", "worktree": "mume3d-mmapper-address", "branch": "feat/774-mmapper-address-1225", "started": "2026-12-24T23:27:59Z"}
