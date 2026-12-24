@@ -266,6 +266,27 @@ class ApplyTest(Records):
         with mock.patch.dict("os.environ", {"MUME_STORAGE": str(self.root)}):
             self.assertEqual(verify_tickets.storage_path(self.root / "shots/FIX.2/a.png"), "<storage>/shots/FIX.2/a.png")
 
+    def test_night_in_a_process_phrase_sets_no_hour(self):
+        for words in ("the night plan's 1891 N", "from last night", "after the night run", "the night's taste calls"):
+            self.assertEqual(verify_tickets.setups_of("", words), [[]], words)
+        for words in ("too dark at night", "the night sky", "the gate at dusk"):
+            self.assertEqual(verify_tickets.setups_of("", words), [["#hour 22"]], words)
+
+    def test_the_judge_is_given_the_newest_check_of_a_ticket(self):
+        write_record(self.root, "FIX.6", "fix", status="needs-verification", stage="shots",
+                     body="## Goal and scope\n\nNo door at 6919 west.\n\nCapture room: 6919\n\n"
+                          "## State 2026-12-10\n\nOld state.\n\n## Checked 2026-12-19\n\nThe door seen is the next one.\n")
+        folder = self.root / "storage/room-changes"
+        folder.mkdir(parents=True)
+        (folder / "FIX.6.json").write_text(json.dumps({"landed": "abc", "changed": False, "rooms": {"6919": False}}))
+        verify_tickets.plan_capture(["FIX.6"], None, self.out, self.root)
+        brief = verify_tickets.judge(self.out)
+        for text in (brief, (self.out / "FIX.6/ticket.md").read_text()):
+            self.assertIn("> The door seen is the next one.", text)
+            self.assertNotIn("Old state.", text)
+        self.assertIn("so a pass is refused", brief)
+        self.assertNotIn("fail, 'unchanged room'", brief)
+
     def test_an_unchanged_room_cannot_pass(self):
         # FIX.791 step 5: the landing printed MAPEDIT.1's rooms before and after and they were the same.
         folder = self.root / "storage/room-changes"
