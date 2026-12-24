@@ -159,3 +159,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: from 117075 the land beyond the town and to the south east is bare smeared brown and green, no fields, trees or paths. No commit addressed this ticket.
+
+## Note 2026-12-24
+
+Re-fix 2026-12-24, branch mapedit/refix-a-1224 @ 2c4d3b4f28. Cause: the land round the Bree frame is frame land, which gets soil noise only and no scatter. Change: src/runtime/world/frame_fields.gd adds field parcels (tints), hedges and trees where at least a quarter of nearby rooms are FIELD. No paths added. UNVERIFIED: GDScript not parsed or run; no gate, tests (frame_land, warm) or pictures.
