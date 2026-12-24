@@ -807,14 +807,13 @@ static func picture_aspect(piece: String) -> float:
 
 static func art_material(source: StandardMaterial3D, strength: float = 1.0) -> StandardMaterial3D:
 	var material := source.duplicate() as StandardMaterial3D
-	material.albedo_color = Color(1.0, 1.0, 1.0, strength)
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if strength < 1.0 else BaseMaterial3D.TRANSPARENCY_DISABLED
+	material.albedo_color = Color.WHITE
 	material.roughness = 1.0
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	material.texture_repeat = false
 	material.uv1_scale = Vector3.ONE
 	material.uv1_offset = Vector3.ZERO
-	return material
+	return MaterialLibrary.see_through(material, strength) as StandardMaterial3D if strength < 1.0 else material
 
 static func warm_drawn() -> Array[Dictionary]:
 	var art := MeshInstance3D.new()
