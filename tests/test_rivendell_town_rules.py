@@ -1,8 +1,8 @@
 """Rules of the Rivendell town (MAPEDIT.1527, 2026-12-24), read from the shipped hand layer data/overlays/layout_hand.json:
 
   a bridge deck is not much longer than the water under it;
-  an ordinary way between two rooms of one town frame meets in place and in height (side by side on one storey),
-  held to the ceiling of tests/rivendell_ways_ratchet.json, which only falls.
+  an ordinary way between a hand-placed room and any other room of one town frame meets in place and in height (side by
+  side on one storey, or one storey apart one over the other), held to the ceiling of tests/rivendell_ways_ratchet.json, which only falls.
 
     python3 -m unittest tests.test_rivendell_town_rules
 """
@@ -22,31 +22,45 @@ RATCHET = os.path.join(ROOT, "tests", "rivendell_ways_ratchet.json")
 BRIDGES = os.path.join(ROOT, "data", "props", "bridges.json")
 
 
-def town_spots(rooms, layer, members):
+def town_spots(rooms, layer, members, with_cells=False):
     lines = layer.get("rooms", {})
     found = {}
     for room in rooms.values():
         here = meet.spot(room, lines.get(room.key), members)
-        if here is not None and here.held is not None and len(here.frames) == 1 and next(iter(here.frames)) in TOWN_FRAMES:
+        if here is None or len(here.frames) != 1 or next(iter(here.frames)) not in TOWN_FRAMES:
+            continue
+        if here.held is not None:
             found[room.id] = (next(iter(here.frames)), here.held)
+        elif with_cells and here.moved is not None:
+            found[room.id] = (next(iter(here.frames)), here.moved)
     return found
 
 
 def ordinary_gaps(rooms, layer, members):
-    spots = town_spots(rooms, layer, members)
+    """Every exit, level or up and down, between a hand-placed room of a town frame and any other room of the same frame
+    (one with no line stands on its map cell) whose two places do not meet: side by side on one storey, or one storey apart
+    one over the other."""
+    spots = town_spots(rooms, layer, members, True)
+    held = set(town_spots(rooms, layer, members))
     found = set()
     for room in rooms.values():
         if room.id not in spots:
             continue
         for direction, targets in room.exits:
-            if direction not in meet.LEVEL:
+            if direction not in meet.LEVEL and direction not in meet.VERTICAL:
                 continue
             for target in targets:
                 if target not in spots or spots[target][0] != spots[room.id][0]:
                     continue
+                if room.id not in held and target not in held:
+                    continue
                 if not meet.meets(spots[room.id][1], spots[target][1], direction):
                     found.add(meet.pair(room, rooms[target], direction))
     return sorted(found, key=lambda item: (int(item[0]), int(item[1]), item[2]))
+
+
+def named(gap):
+    return "%s %s %s" % (gap[0], gap[2], gap[1])
 
 
 def deck_over_water(rooms, layer, members, bridges, not_decks):
@@ -117,8 +131,10 @@ class ShippedTown(unittest.TestCase):
     def test_ordinary_ways_of_the_town_meet_in_place_and_height(self):
         with open(RATCHET) as handle:
             ceiling = json.load(handle)
-        gaps = ordinary_gaps(self.rooms, self.layer, self.members)
-        self.assertLessEqual(len(gaps), ceiling["gaps"], "ordinary ways of Rivendell that do not meet: %s" % gaps)
+        gaps = [named(gap) for gap in ordinary_gaps(self.rooms, self.layer, self.members)]
+        unseen = ceiling["not_seen_by_the_test"]
+        self.assertLessEqual(len(gaps) + len(unseen), ceiling["gaps"], "ordinary ways of Rivendell that do not meet: %s" % gaps)
+        self.assertEqual([gap for gap in gaps if gap not in ceiling["pairs"]], [], "a way not named in the ratchet")
 
 
 if __name__ == "__main__":
