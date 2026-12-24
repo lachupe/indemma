@@ -116,3 +116,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: the trail in 115023 is a short two-rut stub that starts and stops in grass and joins neither the second stub nor The Lost Trail; the ground is short grass and dirt, not overgrown.
+
+## Note 2026-12-24
+
+Re-fix, mapedit/refix-j-1224 @ 89ae94ff20 (pushed, not landed). Cause: surface_paint way_of ignored the hand trodden sides, so only trail-named pairs were painted. Now painted; readings.json entries for the trail 101323-4927-115023-4919-4918-4920; growth_hand.json gains 'ground', 115023 has tall grass and bush patches. UNCHECKED: tests (incl. the new one), gate, bake, pictures. A picture must show a continuous trail from 101323 through 115023 to A Trail along the Hills, and 115023 overgrown.
