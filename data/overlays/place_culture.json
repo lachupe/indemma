@@ -1,7 +1,8 @@
 {
  "_comment": [
   "Kept by hand; no tool writes it. A room that reads a culture marks its whole place (the settlement space it belongs to, else the connected run of built rooms round it, stopping at fields, roads, water and rock); and a walled room whose reading names its builders strongly (stated or implied, or its own words, or its place), with its `materials` as the materials layer has them plus the builder; per room `culture` and why in `note`. A room's own reading wins and is not written here. A SHIPPED layer (MapOverlay.DEFAULTS) under readings.json and every hand layer, over the readings' materials. Edit a row here, with its evidence.",
-  "Rooms written: 1711."
+  "The rule for a new row (the user, 2026-11-11: a kit worn only where a room's own words name its builders would be a patchwork; 2026-11-12: \"if there is a strong indication of room or ruins or building origins, use the proper kit\"). A place is of a culture when some of its rooms read it and no other culture outnumbers them; a tie is no place. Its built rooms without a reading of their own then get `culture`; fields, woods, hills, water and rock do not, nor a room two places of different cultures claim. A walled room's own builder counts when the reading states or implies it, or the room's name or words name the people, or its place reads the same; a guess, a neighbour's row or lore alone does not.",
+  "To add a room: one entry under its stable key (as in readings_materials.json) with `culture`, `materials` where the reading gives any, and `note` saying which place or words carry it."
  ],
  "areas": {},
  "regions": {},
