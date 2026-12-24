@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.908"
 kind: "mapedit"
-status: "blocked"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -119,3 +119,7 @@ FEAT.325 builds the label at each way out (the user's yes of 2026-12-23)
 ## User 2026-12-23: labels
 
 Asked whether ways out of a place should carry a small '→ A Hidden Trail' label, the user answered: "Yes, add labels". Built under FEAT.325 by the session feat-325-way-labels (branch claude/feat-325-way-labels-466ed2), not in this ticket's branch.
+
+## Outcome 2026-12-24: met
+
+The label at a way out is FEAT.325, on main as 95d38da78b. On main since b0bf5cc589 or later (checked 2026-12-24). Waits for a picture of this place.
