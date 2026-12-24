@@ -375,25 +375,44 @@ func side_ways() -> void:
 		room.free()
 		river.free()
 
+func reads_of_a_build(source: Mesh, build: Callable) -> int:
+	var arrays: Variant = source.get_meta(GpuReadback.KEPT, null)
+	source.remove_meta(GpuReadback.KEPT)
+	build.call()
+	var read: Array = source.get_meta(GpuReadback.KEPT, [])
+	source.set_meta(GpuReadback.KEPT, arrays)
+	return read.filter(func(surface: Variant) -> bool: return surface is Array).size()
+
+func new_meshes(deck: Node3D, known: Array[Mesh]) -> int:
+	var drawn: Array[Mesh] = [(deck.get_child(0) as MeshInstance3D).mesh]
+	for node: Node in deck.get_children():
+		if node is MeshInstance3D and (node as MeshInstance3D).mesh not in drawn:
+			drawn.append((node as MeshInstance3D).mesh)
+	return drawn.filter(func(mesh: Mesh) -> bool: return mesh not in known).size()
+
 func carved_once(piece: String, openings: Array[Vector3], first: Node3D, name: String) -> void:
-	var before: int = MeshCarve.carvings
-	var second: Node3D = BridgeModel.make(piece, 1.0, 0.0, true, 0.0, [], openings)
-	check(MeshCarve.carvings == before, "%s: a second build carves nothing (%d carvings)" % [name, MeshCarve.carvings - before])
-	check((second.get_child(0) as MeshInstance3D).mesh == (first.get_child(0) as MeshInstance3D).mesh, "%s: a second build draws the first one's mesh" % name)
-	second.free()
 	var source: Mesh = NatureMeshes.mesh(piece)
+	var known: Array[Mesh] = []
+	for node: Node in first.get_children():
+		if node is MeshInstance3D:
+			known.append((node as MeshInstance3D).mesh)
+	var built: Array[Node3D] = []
+	var build: Callable = func() -> void: built.append(BridgeModel.make(piece, 1.0, 0.0, true, 0.0, [], openings))
+	var reads: int = reads_of_a_build(source, build)
+	check(reads == 0, "%s: a second build does not read the model to carve it again (%d surfaces read)" % [name, reads])
+	check(new_meshes(built[0], known) == 0, "%s: a second build draws the first one's meshes (%d new)" % [name, new_meshes(built[0], known)])
 	var kept: Variant = source.get_meta(DeckJob.KEPT)
 	source.remove_meta(DeckJob.KEPT)
 	var job := DeckJob.of(source, BridgeModel.walk_of(piece), 1.0, 0.0, true, openings)
 	job.prepare({})
 	job.compute(true)
-	check(MeshCarve.carvings > before and job.usable(), "%s: the worker's job carves the deck" % name)
+	check(job.usable() and job.made[0] not in known, "%s: the worker's job carves the deck" % name)
 	job.lay(null, 0)
-	before = MeshCarve.carvings
-	var third: Node3D = BridgeModel.make(piece, 1.0, 0.0, true, 0.0, [], openings)
-	check(MeshCarve.carvings == before, "%s: a deck the worker carved is only put up (%d carvings)" % [name, MeshCarve.carvings - before])
-	check((third.get_child(0) as MeshInstance3D).mesh == job.made[0], "%s: it draws the worker's mesh" % name)
-	third.free()
+	reads = reads_of_a_build(source, build)
+	check(reads == 0, "%s: a deck the worker carved is only put up (%d surfaces read)" % [name, reads])
+	check(new_meshes(built[1], job.made) == 0, "%s: it draws the worker's meshes (%d new)" % [name, new_meshes(built[1], job.made)])
+	for deck: Node3D in built:
+		deck.free()
 	source.set_meta(DeckJob.KEPT, kept)
 
 func built_like_the_deck(deck: Node3D, middle: Vector2, at_crown: bool, name: String) -> void:

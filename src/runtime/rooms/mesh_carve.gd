@@ -6,8 +6,6 @@ const LIP_SLANT: float = 0.2
 
 const MASKED: int = 62
 
-static var carvings: int = 0
-
 static func carve(mesh: Mesh, xform: Transform3D, volumes: Array[Array], splits: Array[Plane] = [], lip: float = 0.0) -> Mesh:
 	var carved: ArrayMesh = carve_surfaces(surfaces(mesh), xform, volumes, splits, lip)
 	return carved if carved != null else mesh
@@ -24,7 +22,6 @@ static func surfaces(mesh: Mesh) -> Array[Array]:
 	return found
 
 static func carve_surfaces(given: Array[Array], xform: Transform3D, volumes: Array[Array], splits: Array[Plane] = [], lip: float = 0.0) -> ArrayMesh:
-	carvings += 1
 	var result := ArrayMesh.new()
 	for surface: Array in given:
 		var out: Array = surface[0]

@@ -56,7 +56,8 @@ func _seat(walk: Dictionary, grown: float, yaw: float, arch: bool) -> void:
 	var size: Vector3 = Vector3.ONE * grown
 	var seat: float = (box.position.y + TypedRead.num(walk, "top")) * grown
 	if arch and grown == 1.0 and yaw == 0.0:
-		profile = BridgeModel.road_profile(mesh).duplicate()
+		profile = BridgeModel.road_profile(mesh)
+		profile = profile.duplicate()
 	if not profile.is_empty():
 		var factor: float = ObjectBridges.DECK_LENGTH / (BridgeModel.ROAD_SHARE * maxf(box.size.x, box.size.z))
 		size = Vector3(1, 1, factor) if along_z else Vector3(factor, 1, 1)
