@@ -67,9 +67,6 @@ const FRAME_SOIL := preload("res://src/runtime/world/shaders/frame_soil.gdshader
 const WAY_ROAD_UNDER: float = 1.0
 const WAY_ROAD_LOOKS: Dictionary = {
 	"paved": Vector4(CoverCodecs.LAYER_FLAGSTONES, 3.4, 0.12, 0.81),
-	"gravel": Vector4(CoverCodecs.LAYER_GRAVEL, 2.2, 0.45, 0.81),
-	"dirt": Vector4(CoverCodecs.LAYER_PACKED_EARTH, 2.6, 0.55, 1.0),
-	"trail": Vector4(CoverCodecs.LAYER_PACKED_EARTH, 2.6, 0.45, 1.0),
 }
 
 static func warm_drawn() -> Array[Dictionary]:

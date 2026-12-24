@@ -7,7 +7,8 @@ import numpy as np
 
 from tools.house_lab import city_stone, part_mesh, south_gate
 
-FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "tharbad"
+ROOT = Path(__file__).resolve().parents[1]
+FOLDER = ROOT / "assets" / "house_parts" / "tharbad"
 MOST = {"south-gatehouse": 7500, "south-gate-leaf-left": 1500, "south-gate-leaf-right": 1500}
 
 
@@ -39,7 +40,7 @@ class SouthGate(unittest.TestCase):
         for name, hand in (("south-gate-leaf-left", -1), ("south-gate-leaf-right", 1)):
             low, high = part_mesh.bounds(part_mesh.read(FOLDER / f"{name}.glb"))
             self.assertLessEqual(float(high[1]), south_gate.SPRING)
-            self.assertLess(abs(float(low[0] if hand < 0 else high[0])), south_gate.HALF - 0.02)
+            self.assertLessEqual(abs(float(low[0] if hand < 0 else high[0])), south_gate.HALF)
             self.assertLess(float(high[2] - low[2]), 0.4)
             self.assertGreater(float(abs(high[0] - low[0])), south_gate.HALF - 0.1)
 
@@ -49,6 +50,22 @@ class SouthGate(unittest.TestCase):
         head = points[(abs(points[:, 2] - south_gate.LEAF_AT) < 0.2) & (points[:, 1] > south_gate.SPRING) & (abs(points[:, 0]) < south_gate.HALF)]
         self.assertGreater(len(head), 100)
         self.assertGreater(float(head[:, 1].max()), south_gate.CROWN - 0.3)
+
+
+    def test_the_ring_leaves_the_gap_the_passage_has(self):
+        import json
+
+        from bake.side_pieces import city_ring
+
+        with open(ROOT / "data" / "house_kit" / "bree_crowns.json", encoding="utf-8") as handle:
+            rows = json.load(handle)["gate_models"]
+        self.assertLessEqual(set(city_ring.HAND_GATEHOUSE), set(rows))
+        for key, gap in city_ring.HAND_GATEHOUSE.items():
+            self.assertEqual(gap, rows[key]["leaves"]["ring_gap"])
+            self.assertGreaterEqual(gap, 2 * south_gate.HALF)
+            self.assertLessEqual(gap, 2 * south_gate.HALF + 0.4)
+            model = city_ring.course_gate_model({}, {"key": key}, None)
+            self.assertTrue(model["clear"] and "path" not in model and model["width"] == gap)
 
 
 if __name__ == "__main__":

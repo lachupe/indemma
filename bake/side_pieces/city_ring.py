@@ -663,9 +663,14 @@ def free_spans(length, gaps):
     return out
 
 
+HAND_GATEHOUSE = {"11507:south|11602:north": 4.2}
+
+
 def course_gate_model(world, e, spec):
     if (e.get("door") or {}).get("leaf") == "palisade_gate":
         return palisade_gate_model()
+    if e.get("key") in HAND_GATEHOUSE:
+        return {"width": HAND_GATEHOUSE[e["key"]], "clear": True}
     if spec and arch_way(world, e):
         return curtain_gate(spec)
     return None
@@ -946,6 +951,8 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                     height = way_face_height(world, e, edge_room, edge_side)
                     opening_h = min(tall, height) if height > 0.0 else tall
                     low = opening_h + SINK
+                    if gate_model and gate_model.get("clear"):
+                        opening_h, low = tall, tall
                 if low < tall - 0.01:
                     parts = max(1, math.ceil((hi - lo) / module_len - 1e-6))
                     each = (hi - lo) / parts

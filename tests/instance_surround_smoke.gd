@@ -295,6 +295,7 @@ func check_way_roads() -> void:
 	check(is_equal_approx(west.position.x, first.x) and west.end.x > room.position.x and is_equal_approx(west.size.y, 1.6), "A west road runs to the land's west edge")
 	check(not InstanceSurround.way_strip(room, "up", 3.8, first, last).has_area(), "A way up or down has no road strip")
 	check(InstanceSurround.road_texture([]) == null, "No roads, no texture")
+	check(InstanceSurround.WAY_ROAD_LOOKS.keys() == ["paved"], "Only a paved road is carried out: a dirt road's ruts are not drawn on the land yet")
 
 func check_schema() -> void:
 	check(OverlaySchema.valid_value("looks_out", {"side": "east"}), "A room may look out to the east")

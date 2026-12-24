@@ -20,7 +20,7 @@ BRIDGE, BRIDGE_PARAPET = 7.8, 8.7
 CORNICE = 0.3
 VOUSSOIRS, VOUSSOIR = 15, 0.62
 LEAF_THICK = 0.18
-LEAF_GAP = 0.03
+LEAF_GAP = 0.01
 BANDS = (0.55, 1.75, 2.95)
 PLANKS = 6
 
@@ -210,18 +210,19 @@ def bridge(made):
 def tympanum(made):
     rng = made.rng
     count = 12
-    wide = 2 * (HALF - 0.03) / count
+    wide = 2 * (HALF + 0.03) / count
     for k in range(count):
-        a = -(HALF - 0.03) + wide * k
-        b = a + wide - 0.012
-        top = SPRING + math.sqrt(max(HALF * HALF - max(abs(a), abs(b)) ** 2, 0.0)) - 0.03
+        a = -(HALF + 0.03) + wide * k
+        b = a + wide + 0.01
+        inner = 0.0 if a < 0.0 < b else min(abs(a), abs(b))
+        top = SPRING + math.sqrt(max(HALF * HALF - inner * inner, 0.0)) + 0.04
         tone = tuple(v * rng.uniform(0.9, 1.08) for v in oak(rng))
-        made.box((a, SPRING - 0.02, LEAF_AT - 0.08), (b, top, LEAF_AT + 0.08), tone, FRAME, rng.uniform(0, 8), 0.012)
+        made.box((a, SPRING - 0.2, LEAF_AT - 0.08 + (0.012 if k % 2 else 0.0)), (b, top, LEAF_AT + 0.08), tone, FRAME, rng.uniform(0, 8), 0.004)
     for radius in (0.75, 1.4):
         for a, b in pairwise([math.pi * k / 12 for k in range(13)]):
             (xa, ya), (xb, yb) = arch_point(a, radius), arch_point(b, radius)
             made.box((min(xa, xb) - 0.04, min(ya, yb) - 0.04, LEAF_AT + 0.07), (max(xa, xb) + 0.04, max(ya, yb) + 0.04, LEAF_AT + 0.12), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.008)
-    made.box((-HALF + 0.03, SPRING - 0.1, LEAF_AT - 0.1), (HALF - 0.03, SPRING + 0.08, LEAF_AT + 0.12), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.012)
+    made.box((-HALF - 0.03, SPRING - 0.2, LEAF_AT - 0.1), (HALF + 0.03, SPRING - 0.02, LEAF_AT + 0.12), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.012)
 
 
 def gatehouse(name):
@@ -239,7 +240,7 @@ def gatehouse(name):
 
 
 def leaf_edge(x):
-    return SPRING - 0.12
+    return SPRING - 0.16
 
 
 def leaf(name, hand):
@@ -248,10 +249,16 @@ def leaf(name, hand):
     reach = HALF - LEAF_GAP
     wide = reach / PLANKS
     for k in range(PLANKS):
-        a, b = sorted((hand * (0.02 + wide * k), hand * (0.02 + wide * (k + 1) - 0.012)))
-        high = leaf_edge(max(abs(a), abs(b)) + 0.02) - 0.08
+        a, b = sorted((hand * wide * k, hand * (wide * (k + 1) - 0.01)))
+        high = leaf_edge(0.0)
         tone = tuple(v * rng.uniform(0.9, 1.08) for v in oak(rng))
-        made.box((a, 0.02, -LEAF_THICK / 2), (b, high, LEAF_THICK / 2), tone, FRAME, rng.uniform(0, 8), 0.012)
+        made.box((a, 0.02, -LEAF_THICK / 2), (b, high, LEAF_THICK / 2), tone, FRAME, rng.uniform(0, 8), 0.004)
+    x0, x1 = sorted((0.0, hand * reach))
+    made.box((x0, 0.0, -LEAF_THICK / 2 + 0.03), (x1, leaf_edge(0.0), LEAF_THICK / 2 - 0.03), oak(rng), FRAME, rng.uniform(0, 8), 0.004)
+    if hand > 0:
+        for face in (1, -1):
+            z0, z1 = sorted((face * (LEAF_THICK / 2 + 0.005), face * (LEAF_THICK / 2 + 0.05)))
+            made.box((-0.1, 0.0, z0), (0.05, leaf_edge(0.0), z1), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.006)
     for y in BANDS:
         x0, x1 = sorted((hand * 0.03, hand * (reach - 0.02)))
         made.box((x0, y - 0.09, LEAF_THICK / 2 - 0.01), (x1, y + 0.09, LEAF_THICK / 2 + 0.045), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.01)
