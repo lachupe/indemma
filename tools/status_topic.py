@@ -3,26 +3,13 @@ import re
 from collections import defaultdict
 
 import status_board
+import status_timeline
+import status_timeline_view
 import status_overview
 import status_priority
 import status_work
 import status_worker_ui
 from status_overview import e
-
-
-def history(board: dict):
-    dates = defaultdict(set)
-    for ident, timestamp in board.get("created", {}).items():
-        dates[ident].add(datetime.datetime.fromtimestamp(timestamp, datetime.timezone.utc).date())
-    for event in board["events"]:
-        if event["kind"] in ("stage", "status", "ticket") and event.get("ticket") and (at := status_board.valid_day(event["at"][:10])):
-            dates[event["ticket"]].add(at)
-    for ticket in board["records"]:
-        for field in ("landed", "proven"):
-            match = re.search(r"\b\d{4}-\d\d-\d\d\b", str(ticket.get(field, "")))
-            if match and (at := status_board.valid_day(match[0])):
-                dates[ticket["id"]].add(at)
-    return dates
 
 
 def group(ticket):
@@ -48,32 +35,6 @@ def effort(items, field):
     return f"{hours(sum(values))} · {len(values)}/{len(items)} tickets"
 
 
-def calendar(items, dates, today):
-    days = {today}
-    for ticket in items:
-        days.update(dates[ticket["id"]])
-        days.update(status_board.valid_day(d) for d in ticket.get("schedule", ()))
-    start = min(min(days), today - datetime.timedelta(days=6))
-    end = max(days)
-    span = (end - start).days + 1
-    def position(d):
-        return 100 * (d - start).days / span
-    def bar(kind, first, last):
-        label = f"{kind} · {first}" + (f" to {last}" if first != last else "")
-        return (f'<span class="period {kind}" role="img" aria-label="{label}" title="{label}" '
-                f'style="left:{position(first):.3f}%;width:{100 * ((last - first).days + 1) / span:.3f}%"></span>')
-    def lane(ticket):
-        seen = sorted(dates[ticket["id"]])
-        plan = ticket.get("schedule")
-        bars = bar("scheduled", *map(status_board.valid_day, plan)) if plan else ""
-        if seen:
-            bars += bar("recorded", seen[0], seen[-1])
-        return (f'<div class="periods" style="--today:{position(today):.3f}%">{bars or "No dates"}</div>')
-    ticks = [start + datetime.timedelta(days=round((span - 1) * n / 4)) for n in range(5)]
-    axis = '<div class="topic-axis">' + "".join(f'<small>{tick:%d %b}</small>' for tick in ticks) + '</div>'
-    return f"{start:%d %b %Y} – {end:%d %b %Y}", lane, axis
-
-
 def dependency(ticket, records, ids, prefix):
     links = []
     for ident in ticket.get("depends", []):
@@ -87,7 +48,7 @@ def dependency(ticket, records, ids, prefix):
 
 
 def details(board, now, live):
-    dates = history(board)
+    index = status_timeline.build_index(board["events"])
     records = {t["id"]: t for t in board["records"]}
     branches = status_board.slices(board["events"])
     runtimes = defaultdict(int)
@@ -133,25 +94,22 @@ def details(board, now, live):
         if not items:
             out.append('<p>No tickets linked to this topic in the goals list.</p></section>')
             continue
-        limits, lane, axis = calendar(items, dates, now.date())
+        timeline = status_timeline.rows(items, board["events"], board.get("created", {}), now, records, index)
         linked = {name for name, branch in branches.items() if ids.intersection(branch.get("tickets", []))}
         seconds = sum(runtimes[name] for name in linked)
         out.append(f'<div class="effort"><b>Planned</b> {effort(items, "planned")} · <b>Spent</b> {effort(items, "spent")}')
         if seconds:
             out.append(f' · Gate runtime on linked branches {int(seconds // 60)}m {int(seconds % 60)}s')
-        out.append('</div><h3>Ticket timeline</h3>'
-                   f'<p class="dim">{limits} · UTC · <b class="history-key">━</b> First to last record · '
-                   '<b class="plan-key">┄</b> Scheduled · Vertical line marks today. Bars show calendar spans. Hours use explicit records or managed worker estimates and elapsed run time.</p>')
+        out.append('</div>' + status_timeline_view.section(prefix, timeline, now))
+        out.append('<p class="dim">Hours use explicit records or managed worker estimates and elapsed run time.</p>')
         for label in ("In progress", "To verify", "On hold", "Backlog", "Done / Archive"):
             rows = groups[label]
             if not rows:
                 continue
-            out.append(f'<div class="topic-group" id="{prefix}-group-{label.split()[0]}"><h3>{label} · {len(rows)}</h3>{axis}</div>')
+            out.append(f'<div class="topic-group" id="{prefix}-group-{label.split()[0]}"><h3>{label} · {len(rows)}</h3></div>')
             for t in sorted(rows, key=lambda x: x.get("priority") or "Z"):
                 ident = t["id"]
                 state = t.get("status", "unknown") if t["column"] in ("closed", "open") else status_board.stage_label(t["column"])
-                seen = sorted(dates[ident])
-                span = f'{seen[0]} – {seen[-1]}' if len(seen) > 1 else str(seen[0]) if seen else ""
                 plan = " – ".join(t.get("schedule", ()))
                 control = status_work.control(board, row["name"], live, ident) if t["column"] not in ("closed", "unknown") else ""
                 check, reason = board.get("ticket_checks", {}).get(ident, ("", ""))
@@ -161,7 +119,7 @@ def details(board, now, live):
                 out.append(f'<article class="topic-row" id="{prefix}-{ident}"><div><b>{ident}</b> {e(status_board.ticket_title(t) or "Not on main")}'
                            f'<div class="dim">{e(state)} · {e(t.get("owner") or "unassigned")}</div>{dependency(t, records, ids, prefix)}</div>'
                            f'<div>{status_priority.control(t, live and t["column"] not in ("closed", "unknown"))}{control}</div>'
-                           f'<div>{lane(t)}<small>{span}{" · Plan " + plan if plan else ""}</small></div>'
-                           f'<div>Planned {hours(t.get("planned"))}<br>Spent {hours(t.get("spent"))}</div></article>')
+                           f'<div>Planned {hours(t.get("planned"))}<br>Spent {hours(t.get("spent"))}'
+                           f'{"<br><small>Plan " + plan + "</small>" if plan else ""}</div></article>')
         out.append("</section>")
     return "".join(out)

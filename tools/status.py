@@ -10,6 +10,8 @@
                                       machine, topic, ticket and backlog
     tools/status.py page [--port=N] [--bind=ADDRESS] [--out=FILE]
                                       the board as a page: served on this machine (127.0.0.1:8583), or written once
+    tools/status.py timeline --topic=NAME [--days=N] [--no-fetch]
+                                      the topic's tickets as steps on a time line, in text of at most 100 columns
     tools/status.py open [--port=N] [--browser]
                                       the page, served in the background when it is not running: prints the URL, and
                                       opens a window only with --browser
@@ -882,6 +884,27 @@ def board(named: dict, only_lost: bool = False) -> int:
     return 0
 
 
+def timeline(named: dict) -> int:
+    import status_board
+    import status_timeline
+    topic = field(named, "topic")
+    days = int(named["days"]) if isinstance(named.get("days"), str) and named["days"].isdigit() and 0 < int(named["days"]) <= 60 else 3
+    if not topic:
+        print("usage: tools/status.py timeline --topic=NAME [--days=N] [--no-fetch]", file=sys.stderr)
+        return 2
+    board = status_board.collect(fetch=not named.get("no-fetch"))
+    now = store.now()
+    found = [row for row in status_board.topic_reports(board, now) if status_board.plain(row["name"]) == status_board.plain(topic)]
+    found = found or [row for row in status_board.topic_reports(board, now) if status_board.plain(topic) in status_board.plain(row["name"])]
+    if not found:
+        print(f"status: no topic named {topic}", file=sys.stderr)
+        return 1
+    lookup = {record["id"]: record for record in board["records"]}
+    rows = status_timeline.rows(found[0]["tickets"], board["events"], board.get("created", {}), now, lookup)
+    print(status_timeline.text(rows, now, days, found[0]["name"]))
+    return 0
+
+
 def page(named: dict) -> int:
     import status_accept
     import status_board
@@ -1073,6 +1096,8 @@ def main(argv: list[str]) -> int:
         return setup(named)
     if command == "page":
         return page(named)
+    if command == "timeline":
+        return timeline(named)
     if command in ("board", "lost"):
         return board(named, only_lost=command == "lost")
     print(__doc__, file=sys.stderr)

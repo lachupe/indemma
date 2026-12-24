@@ -52,15 +52,16 @@ class TopicDetail(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertNotEqual(status_overview.key("focus", "A/B"), status_overview.key("focus", "A B"))
 
-    def test_observations_stop_at_last_record(self):
+    def test_timeline_stops_at_last_record(self):
         self.ticket["schedule"] = ("2026-12-17", "2026-12-20")
         self.board["created"] = {"FIX.2": status_store.moment("2026-12-01T10:00:00Z").timestamp()}
         self.board["events"] = [dict(kind="status", at="2026-12-06T10:00:00Z", ticket="FIX.2", branch="branch", status="done"),
                                 dict(kind="stage", at="2026-12-06T11:00:00Z", ticket="FIX.1", branch="branch", stage="gate"),
                                 dict(kind="gate", at="2026-12-06T11:05:00Z", branch="branch", seconds="120")]
         text = status_topic.details(self.board, self.now, False)
-        self.assertIn('recorded · 2026-12-01 to 2026-12-06', text)
-        self.assertIn('scheduled · 2026-12-17 to 2026-12-20', text)
+        self.assertIn('Plan · 01 Dec 10:00 to 06 Dec 10:00 UTC', text)
+        self.assertIn('Plan 2026-12-17 – 2026-12-20', text)
+        self.assertIn('Landed in this window · 1', text)
         self.assertIn('Gate runtime on linked branches 2m 0s', text)
         self.assertIn('Spent</b> Unreported', text)
         self.assertNotIn('data-prio=', text)

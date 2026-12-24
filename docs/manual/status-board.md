@@ -129,10 +129,19 @@ leaves jobs already running intact. Withdraw the existing next ticket before sel
 The coordinator reports pickup or a blocker and verifies pickup before marking the request handled.
 Handling a request leaves ticket completion and landing checks to the usual workflow.
 
-The timeline uses a shared UTC calendar. A solid bar spans the first and last dated records
-(creation, ticket, status, stage, landing or proof). A single observation occupies one day. Dashed
-bars show the schedule. The vertical line marks today. A dependency links to its row if the ticket is
-in this topic. Outside dependencies show the recorded status when known. A mention alone is not a dependency.
+The topic page opens with a timeline (FEAT.771), drawn only from ticket records and board events. One row per open
+ticket, closest to landing first: the plain title, the id small, and bars on a UTC axis (last 3 days or last 2 weeks,
+two days ahead; the switch needs no script). A solid bar is a step: Plan (record created to first pick-up), Build
+(pick-up to the first gate run, review or hand-over; a HOLD or a refused hand-over starts it again, so every round is
+drawn), Review, Gate (first to last run, a run starting `seconds` before its event), Bake and landing (hand-over to the
+landed event of the package holding the branch) and Check (landed to done). A striped bar is waiting since a known
+time, with its reason in this order: an open question to the user, an unfinished dependency, a queued run, a hand-over
+planned with a bake, a hand-over alone. A `?` lists what no record gives; the row stays empty there, nothing is guessed.
+Hover a bar for its times and the event it comes from. Tickets landed inside the window fold into one line, and rows
+past the first twelve fold. `tools/status.py timeline --topic=NAME [--days=N]` prints the same rows as text of at
+most 100 columns. `tools/status_timeline.py` holds the rule.
+A dependency links to its row if the ticket is in this topic. Outside dependencies show the recorded status when
+known. A mention alone is not a dependency.
 
 Ticket owners can add these optional lines to a ticket body, one per field. Hours are cumulative decimal
 hours for the ticket. Update the existing value as work proceeds. Dates are inclusive.
