@@ -333,6 +333,7 @@ func side_ways() -> void:
 			var at_crown: bool = middle.x == 0.0
 			built_like_the_deck(deck, middle, at_crown, name)
 			var worst: float = -INF
+			var where: String = ""
 			var apart: float = 0.0
 			var step: float = 0.0
 			for across: float in ([-1.3, -0.75, -0.4, 0.0, 0.4, 0.75, 1.3] if at_crown else [-0.75, -0.4, 0.0, 0.4, 0.75]) as Array[float]:
@@ -349,7 +350,10 @@ func side_ways() -> void:
 					if at_crown and out > edge * 0.8:
 						var same := Vector3((out - half) / (edge - half) * edge, 0.0, -across * middle.y)
 						allowed = maxf(allowed, absf(drawn_top(pieces, same) - DrawnGround.road_lift(profile, same.x / ObjectBridges.DECK_LENGTH + 0.5)) + 0.01)
-					worst = maxf(worst, absf(drawn_top(pieces, at) - walked) - allowed)
+					var off: float = drawn_top(pieces, at) - walked
+					if absf(off) - allowed > worst:
+						worst = absf(off) - allowed
+						where = "%.3f at %.2f across, %.2f out" % [off, across, out]
 					apart = maxf(apart, absf(DrawnGround.deck_lift(river, world) - walked))
 					step = maxf(step, absf(walked - previous))
 					previous = walked
@@ -361,7 +365,7 @@ func side_ways() -> void:
 					corner_is_closed(pieces, Vector3(middle.x + corner, profile[16] - BridgeModel.SINK, half * middle.y), Vector3(signf(corner), 0.0, middle.y), name)
 				var halfway := Vector3(middle.x, 0.0, (half + edge) * 0.5 * middle.y)
 				check(absf(DrawnGround.deck_lift(room, deck.global_transform * halfway) - DrawnGround.road_lift(profile, 0.75)) < 0.001, "%s: the arm is walked on the model's own road" % name)
-			check(worst <= 0.0, "%s: a figure stands on the road and the arm drawn, no parapet in the mouth: %.3f over the allowance" % [name, worst])
+			check(worst <= 0.0, "%s: a figure stands on the road and the arm drawn, no parapet in the mouth: %s" % [name, where])
 			check(step < 0.15, "%s: from the road out to the side there is no step: %.3f in a fifth of a metre" % [name, step])
 			check(apart < 0.001, "%s: seen from the river's room it is as high: %.3f apart" % [name, apart])
 		for x: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
