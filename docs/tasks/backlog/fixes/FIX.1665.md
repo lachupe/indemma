@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "play_updates_smoke passes"}
+topic_plan: "self"
+fast_check: "play_updates_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1665 — play_updates_smoke is red on main: its made-up orc has a made-for body since the new creature bodies
