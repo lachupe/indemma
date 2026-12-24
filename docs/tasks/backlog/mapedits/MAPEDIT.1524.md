@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "69cd50f9fd64fc34c3e7588dc6707c53"
 requested_at: "2026-12-23T20:44:50Z"
 verification: {"visual": "119318 reads as a glacier's mouth, with ice on the floor"}
 topic_plan: "self"
 fast_check: "place_cover_smoke"
 deep_check: "quick_gate --landing"
+implementers: ["Mapedits", "ef7026b0-e5cf-4325-81eb-8e74d7d84378"]
+stage: "in-progress"
+branch: "claude/me-1524-glacier-265a41"
+worktree: "me-1524-glacier-265a41"
+assignment: {"session": "ef7026b0-e5cf-4325-81eb-8e74d7d84378", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1524-glacier-265a41", "branch": "claude/me-1524-glacier-265a41", "started": "2026-12-24T01:01:22Z"}
 ---
 
 # MAPEDIT.1524 — Mmmm, why is terrain like this in the mountains? What is it?
