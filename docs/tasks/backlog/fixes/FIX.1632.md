@@ -96,3 +96,7 @@ The user, 2026-12-24, on cutting a short piece from the wall model against the r
 ## Note 2026-12-24
 
 The user, 2026-12-24, on the short pieces' picture (storage/topics/drystone-wall-1224/short/look.png): 'Looks very good to me, we should use your blender skills more'.
+
+## Note 2026-12-24
+
+2026-12-24: built in full, fix/field-wall-model-1632-1224 @ fae4e810cb, in review. From the stored layout: 3,680 pieces for 102,218 stones; near triangles about 8.0M against 4.9M over the world. Needs the props pack with the two short pieces, and a bake.
