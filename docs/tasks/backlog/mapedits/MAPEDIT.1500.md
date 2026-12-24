@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1500"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "33ecb4d49f9f18d9fb63bf318079fe3e"
 requested_at: "2026-12-19T23:48:03Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -14,10 +14,6 @@ fast_check: "Compare half-width bounds to the west wall and fade state."
 deep_check: "Revisit 103261 at the reported camera and from adjacent rooms after exit and return. The west wall encloses the back room."
 landed: "cc159cf77cc9 2026-12-22"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "7c4a451e-0873-4d92-a545-1ee16629f816", "House kit", "Mapedits"]
-stage: "in-progress"
-branch: "claude/me-failed-three-059ab7"
-worktree: "me-failed-three-059ab7"
-assignment: {"session": "7c4a451e-0873-4d92-a545-1ee16629f816", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-failed-three-059ab7", "branch": "claude/me-failed-three-059ab7", "started": "2026-12-23T22:28:08Z"}
 ---
 
 # MAPEDIT.1500 — The wall to the west disappeared
@@ -161,3 +157,7 @@ Cause found 2026-12-22, storage topics/feat-633/review-43/claude-1221/partial-re
 ## Verification 2026-12-22: failed
 
 The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (103261) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1500): an unchanged room cannot pass, so it is open again.
+
+## Outcome 2026-12-24: met
+
+On main since 2026-12-21 (27d3a91d84) and 2026-12-22 (8da7e2c83b). Needs a picture: 103261 west.
