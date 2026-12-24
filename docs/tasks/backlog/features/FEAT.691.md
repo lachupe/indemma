@@ -55,3 +55,7 @@ The user reaffirmed external views and fixing ordinary buildings everywhere as c
 ## All cities, 24 December 2026
 
 The user: "What about the cities miniatures outside? walls, buildings?" State read from data/overlays/gems_hand.json, layout_hand.json and the crowns: only Bree's miniature is drawn from its own houses (47 of 47 crowns carry a small form; Fornost 0 of 15). Its enclosure there is the general hedge; the stone and timber walls beside the two gates (FEAT.739) are not confirmed in it. Fornost and Tharbad are composed of general pieces, Grey Havens, Caras Galadhon and Ost-in-Edhil are one bought model each, the Beorning village and the orc camp a stock icon. Plan of House kit: each city gets its real houses and its real wall, gates and towers in small, Fornost first after the bake of 24 December, the others as the last step of their own work. Entrances stay where they are.
+
+## Note 2026-12-24
+
+Later, not in this branch: a house level of detail for the miniatures. The far step saves only 9 to 22 percent of triangles because houses are 80 to 90 percent of them. A far house form (walls and roof only, no timber, quoins or marks) past the draw reach is the next saving. Measure Bree and Fornost before and after.
