@@ -15,7 +15,7 @@ branch: "feat/border-reeds-1224"
 worktree: "mume3d-borderreeds"
 assignment: {"session": "17b171e7-3661-40a1-8b39-4734e9f4cfaa", "name": "Vegetation", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-borderreeds", "branch": "feat/border-reeds-1224", "started": "2026-12-24T09:28:29Z"}
 implementers: ["17b171e7-3661-40a1-8b39-4734e9f4cfaa", "Vegetation"]
-review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-24", "sha": "395398c8d6", "verdict": "land", "check": ["test_side_families.py", "side_draw_smoke"], "source": "storage/topics/vegetation-1221/review-border-reeds.md", "topic": {}, "recorded_by": "75206043-e4f5-53a8-be5c-65f53e58dfd9"}
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-24", "sha": "b4da168601", "verdict": "land", "check": ["test_side_families.py", "side_draw_smoke"], "source": "storage/topics/vegetation-1221/review-merge-plants.md", "topic": {}, "recorded_by": "75206043-e4f5-53a8-be5c-65f53e58dfd9"}
 ---
 
 # FIX.1633 — Reeds on room borders are flat green blades made in code; draw them as the same reed plant as inside rooms
@@ -63,3 +63,14 @@ Blockers / unverified: data/props/side_families.json is an input of bake step 7s
 ## Review follow-up
 
 The 5.5k to 30k (play) and 83k (close) triangle figures are calculated (rows x level triangles), not measured; the frame probe does not show the rise and shows no frame loss. Bake (rules part 8.5): step 7s runs once, side_pieces outputs stay equal, no game data changes. 17ef906278 adds a test-only assert (the reed family starts at a lower level) on top of the reviewed 395398c8d6; not yet run, the landing gate runs it.
+
+## Independent review 2026-12-24 · b4da168601 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: opus
+- day: 2026-12-24
+- sha: b4da168601
+- verdict: land
+- check: test_side_families.py, side_draw_smoke
+- source: storage/topics/vegetation-1221/review-merge-plants.md
+- recorded_by: 75206043-e4f5-53a8-be5c-65f53e58dfd9
