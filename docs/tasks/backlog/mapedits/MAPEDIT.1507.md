@@ -174,3 +174,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: the gatehouse, which the user likes: keep its silhouette. Still wrong: its arch holds only a small plain dark wicket, and the paved forecourt ends in open grass with no road (11602-player, 11602-overview).
+
+## Note 2026-12-24
+
+Branch mapedit/refix-c-1224 @0bc5fe5862. Gate door: the gatehouse's oak leaves, iron and lintel were buried inside the 1.1 m wall; they now stand proud of the outer face as a great plank gate with iron bands and a boarded arch, and the plank wicket sits flush in it. Towers and arch unchanged. NOT DONE: the road south of the forecourt. The space:tharbad view has no room south of 11602 and 11602's south exit carries no road (11603's north exit does: paved, 3.8); drawing one needs new ground-road work and a render to seat it. Unchecked: nothing run or rendered, including tests/way_object_smoke.gd; wicket swing through the wall with it open. A picture (11602-player) must show the arch filled by the oak gate, the same silhouette; the road complaint will still show.
