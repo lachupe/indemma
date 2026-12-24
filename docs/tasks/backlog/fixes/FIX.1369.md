@@ -5,16 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "fixer-1369"
+owner: "House kit"
 verification: {"visual": "119278 without its hand row and another throne room with no named look show a throne, not a chair, on pictures after the bake"}
 topic_plan: "self"
 fast_check: "rule test in tests/test_props_registry.py: a throne with no named look draws no chair"
 deep_check: "pictures of the rooms after the bake"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "fixer-1369"]
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House kit", "fixer-1369"]
 stage: "in-progress"
-branch: "fix/1369-iron-throne-1224"
-worktree: "mume3d-refix-e"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "fixer-1369", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "fix/1369-iron-throne-1224", "started": "2026-12-24T18:12:23Z"}
+branch: "fix/thrones-1369-1224"
+worktree: "mume3d-thrones"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-thrones", "branch": "fix/thrones-1369-1224", "started": "2026-12-24T20:57:32Z"}
 ---
 
 # FIX.1369 — An iron throne lies unused, and every throne with no named look is a chair
