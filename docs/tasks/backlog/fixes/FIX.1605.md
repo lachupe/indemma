@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A shell room beside a built room 4.6 m higher climbs to its floor and the built side lies level"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Tests not named, not decided"
+deep_check: "Cave shell bake and pictures"
 ---
 
 # FIX.1605 — Twelve falling sides of 4.5 or more in built rooms need the cave shell cut again (after flat floors, FIX.1585)
