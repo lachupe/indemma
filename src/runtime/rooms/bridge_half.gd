@@ -2,7 +2,7 @@ class_name BridgeHalf
 extends RefCounted
 
 const NODE: String = "BridgeModelArm"
-const KERB: float = 0.12
+const KERB: float = 0.2
 const WALL_INNER: float = 0.08
 const COPING_INNER: float = 0.01
 const COPING_OUTER: float = 0.49

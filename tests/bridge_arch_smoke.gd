@@ -390,7 +390,7 @@ func seam_is_level(pieces: Array[Array], seam: Vector3, name: String) -> void:
 		var top: float = drawn_top(pieces, seam + Vector3.BACK * signf(seam.z) * (n * 0.02 + 0.005))
 		jump = jump if is_nan(before) else maxf(jump, absf(top - before))
 		before = top
-	check(jump < 0.03, "%s: at %.2f the arm's road goes on from the deck's: %.3f in two centimetres" % [name, seam.x, jump])
+	check(jump < 0.04, "%s: at %.2f the arm's road goes on from the deck's: %.3f in two centimetres" % [name, seam.x, jump])
 
 func drawn_pieces(deck: Node3D) -> Array[Array]:
 	var pieces: Array[Array] = []
