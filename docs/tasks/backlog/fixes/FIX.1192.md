@@ -151,3 +151,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b05/FIX.1192/5615-up.png
 - <storage>/verify-queue/deepseek-1224/b05/FIX.1192/5615-down.png
 - <storage>/verify-queue/deepseek-1224/b05/FIX.1192/5615-overview.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: 102652 (wooden stair), 5615 (a spiral stair, drawn almost black: not a fault of this ticket's kind, though it reads badly). The tan slab in 106590 is the found side door, FIX.1199, not a way up or down. Still wrong: 104838 and 6859 show only the down arrow over the floor, no hole, hatch, ladder or stair; 117087 shows no way object. These are arrow-only ends, the same class as FIX.1233: fix both as one.
