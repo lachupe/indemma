@@ -160,6 +160,7 @@ static func add_piece(into: Array, shape: Array, pose: Transform3D, foot: Color,
 	var ramp: PackedFloat32Array = shape[6]
 	var reach: float = float(shape[7]) * pose.basis.get_scale().y / CaveFormations.ROOT
 	var low: float = CaveFormations.LOW_SHADE if reach < CaveFormations.LOW_REACH else 1.0
+	## A loose stone has no root in the floor, and the root tone is far darker than the floor it lies on: full alpha, never the root.
 	var lies_loose: bool = shape.size() > 9 and bool(shape[9])
 	var colours := PackedColorArray()
 	colours.resize(ramp.size())

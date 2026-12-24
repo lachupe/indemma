@@ -41,4 +41,12 @@ func run() -> void:
 		else:
 			check(least < 0.01, "%s: a grown piece keeps its dark root at the foot" % KINDS[at])
 		first += counts[at]
+	for kind: String in CaveFormations.LOOSE:
+		var uvs: PackedVector2Array = CaveFormations.make(kind)[5]
+		var blank: bool = not uvs.is_empty()
+		for uv: Vector2 in uvs:
+			blank = blank and uv.x > 0.75 and uv.y > 0.75
+		check(blank, "%s: its picture lies in the blank cell" % kind)
+	for kind: String in CaveFormations.MODELS:
+		check_eq(int(CaveFormations.MODELS[kind][1]) != CaveFormations.BLANK, true, "%s: a model's cell is not the blank cell" % kind)
 	end_test(0)
