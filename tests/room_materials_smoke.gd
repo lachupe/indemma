@@ -683,7 +683,7 @@ func streets_drawn(map: MapCatalogue, overlay: MapOverlay, paving: String, wante
 		view.build_map_room(map, overlay, id)
 		RoomMaterials.dress(view, map, overlay)
 		check(maxi(floor_kind(view), 0) == int(row[3]), "and its floor is drawn as kind %d: %d" % [int(row[3]), floor_kind(view)])
-		check(ground_param(view, "weathered") == true, "and the open sky weathers it")
+		check(ground_fact(view, "weathered") == true, "and the open sky weathers it")
 		if blends.has(id):
 			check(GroundEdges.blend_kind(map, overlay, id) == int(blends[id]),
 				"and the grounds round it lay it as kind %d: %d" % [int(blends[id]), GroundEdges.blend_kind(map, overlay, id)])
@@ -693,6 +693,11 @@ func ground_param(view: MapRoomView, name: String) -> Variant:
 	var surface := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
 	var material := surface.material_override as ShaderMaterial if surface != null else null
 	return material.get_shader_parameter(name) if material != null else null
+
+func ground_fact(view: MapRoomView, name: String) -> Variant:
+	var surface := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
+	var material := surface.material_override as ShaderMaterial if surface != null else null
+	return TypedRead.dict_of(material.get_meta(FloorSlots.FACTS_META, {})).get(name) if material != null else null
 
 func beds_drawn(map: MapCatalogue, overlay: MapOverlay, beds: Dictionary) -> void:
 	for id: String in beds:
@@ -714,7 +719,7 @@ func rooms_dressed(map: MapCatalogue, overlay: MapOverlay) -> void:
 		views[id] = view
 	var before: Array = wall_state(views["9"])
 	for id: String in views:
-		check(ground_param(views[id], "weathered") != true and ground_param(views[id], "has_frontage") != true,
+		check(ground_fact(views[id], "weathered") != true and ground_param(views[id], "has_frontage") != true,
 			"Indoor room %s keeps an unweathered floor" % id)
 	for id: String in views:
 		RoomMaterials.dress(views[id], map, overlay)
