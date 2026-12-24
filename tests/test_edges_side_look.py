@@ -70,6 +70,20 @@ class TheLookOfADoorOnASide(unittest.TestCase):
             kind = "rock" if look == "rock" else "stone"
             self.assertEqual(self.faces(step), (kind, kind), room)
 
+    def test_a_rock_look_a_hand_states_puts_the_front_on_the_room_that_states_it(self):
+        rooms = {"1": {"east": door(["2"], "bushes", ["HIDDEN"])}, "2": {"west": door(["1"], "bushes", ["HIDDEN"])}}
+        for room, direction, face in (("1", "east", "a"), ("2", "west", "b")):
+            step = world(rooms, {"1": "HILLS", "2": "HILLS"}, hand={room: {"door_looks": {direction: "rockdoor"}}})
+            held, _ = decided(step)
+            self.assertEqual(held.doors.door("1", "east")["face"], face, room)
+            self.assertEqual(held.doors.door("2", "west")["face"], face, room)
+
+    def test_a_growth_word_does_not_take_a_hands_rock_look_from_the_door(self):
+        rooms = {"1": {"east": door(["2"], "bushes", ["HIDDEN"])}, "2": {"west": door(["1"], "bushes", ["HIDDEN"])}}
+        step = world(rooms, {"1": "HILLS", "2": "HILLS"}, hand={"2": {"door_looks": {"west": "rockdoor"}}})
+        held, _ = decided(step)
+        self.assertEqual(held.doors.door("1", "east")["look"], "rockdoor")
+
 
 if __name__ == "__main__":
     unittest.main()

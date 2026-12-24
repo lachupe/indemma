@@ -441,6 +441,15 @@ class Fronts(unittest.TestCase):
         got = [(f["room"], f["side"], f["piece"]) for f in bf.fronts_of(edges)]
         self.assertEqual(got, [("1", "e", "tower"), ("5", "w", "town")])
 
+    def test_a_rock_door_front_belongs_to_the_room_that_states_the_look(self):
+        for face, room, side in (("a", "1", "n"), ("b", "2", "s")):
+            edge = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "door",
+                    "door": {"face": face, "look": "rockdoor", "size": 1.0}}
+            front = bf.fronts_of([edge])[0]
+            self.assertEqual((front["room"], front["side"], front["piece"]), (room, side, bf.ROCK_DOOR))
+            self.assertTrue(bf.rock_laid(edge, {(room, side): {(0, 0)}}))
+            self.assertFalse(bf.rock_laid(edge, {("2" if room == "1" else "1", side): {(0, 0)}}))
+
     def test_a_hand_size_and_place_reach_the_drawn_front(self):
         # MAPEDIT.623: the hand's smaller tower, moved, never showed; every front the bake draws takes the hand's size and `along`
         edges = [{"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",

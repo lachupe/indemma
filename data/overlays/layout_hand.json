@@ -4420,6 +4420,7 @@
 			"materials": {"evidence": "MAPEDIT.1176 (the user, 2026-11-25: \"this room somehow is still rocking old cave walls\"): 5595 \"The ceiling here is very low, and the black granite walls curve inwards slightly below it, just short of forming an arched roof or a dome\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "roof": "stated", "walls": "stated"}, "roof": "stone", "tone": "dark", "walls": "hewn_rock"}
 		},
 		"mume:14807536": {
+			"door_looks": {"north": "rockdoor"},
 			"position": {"at": [243.0, -80.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): In Front of a Big Cliff 4602 one north (243,-81) to (243,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [243.0, -81.0, 0.0]}
 		},
 		"mume:14809304": {

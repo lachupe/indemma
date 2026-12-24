@@ -205,6 +205,12 @@ def beyond(e, room):
     return fronts[0]
 
 
+def rock_laid(e, laid):
+    """True when way `e` is a door in the rock whose face the planes step laid (`laid`: side_small.building_laid_of()), from either of its rooms."""
+    fronts = fronts_of([e])
+    return bool(fronts) and fronts[0]["piece"] == ROCK_DOOR and (fronts[0]["room"], fronts[0]["side"]) in (laid or {})
+
+
 def size_of(m):
     """(width, depth) units of a front `m` before the land has its say: the hand's (fronts_of() `hand`, both or neither), else its kind's
     (SIZES). A hand's size always wins over the kind's (MAPEDIT.623: the user's smaller tower never showed)."""
