@@ -121,6 +121,21 @@ class Frames(unittest.TestCase):
         for key in (e["key"] for e in table["edges"]):
             self.assertEqual({p.mesh for f in framed for p in f["result"]["pieces"].get(key, ())}, {wall}, key)
 
+    def test_a_walked_roof_has_no_wall_and_its_neighbour_keeps_its_own(self):
+        table, facts = frame_table(n=3, storeys=(0,))
+        wall = tk.stone("building", "dwarven")
+        for e in table["edges"]:
+            e.update(kit_a=wall, side_kit="dwarven", outside_kit="dwarven")
+        base = pw.make_world(facts)
+        walled = {k for f in sf.lay_frames(dict(base), table) for k, ps in f["result"]["pieces"].items() if ps}
+        self.assertEqual(walled, {e["key"] for e in table["edges"]})
+        framed = sf.lay_frames(dict(base, roof_walks=["s0r1"]), table)
+        self.assertEqual(sf.failures(framed), [])
+        self.assertEqual(sf.unproven_holds({}, framed, table["edges"]), {})
+        roof = {"s0r1:north|", "s0r1:south|"}
+        self.assertEqual({k for f in framed for k, ps in f["result"]["pieces"].items() if ps}, walled - roof)
+        self.assertEqual({k: v for f in framed for k, v in f["result"]["held"].items()}, dict.fromkeys(roof, sf.DROP))
+
     def test_a_room_a_hair_off_the_line_leaves_the_rests_beside_it(self):
         for gap, rested in ((0.0, True), (0.0002, True), (-0.0002, True), (0.01, False)):
             here = {"a": {"rect": (0, 0, 1, 1), "floor": 0.0}, "b": {"rect": (0.25, -0.5 - gap, 0.75, -gap), "floor": 0.0, "scale": 0.5}}

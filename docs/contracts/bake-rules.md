@@ -286,6 +286,9 @@ reads ways or secrets, so no window tells of a hidden one.
 
 **5.16 A house under a walked roof is a plot house only by name.** A house with an open room over it gets no plot house (`plot_house.walked_over`), unless `walked` in `data/house_kit/plot_houses.json` names one of its rooms.
 The row gives the roof (`walkhip` or `walkplanks`), the design's name carries it, and it stands before the roof the room's words ask for. The game draws the walked surface over it from `data/house_kit/roof_walks.json`.
+A side whose every room of its storey is in that file gets no wall, gate or parapet: the header says `drop`. The street's own wall below keeps its pieces.
+*Held by* `test_roof_walk.RoofWalkTest.test_the_kit_roof_lies_under_the_walk` and `test_side_frames.Frames.test_a_walked_roof_has_no_wall_and_its_neighbour_keeps_its_own`.
+*From* FEAT.692, the user's layout of 2026-12-21.
 
 ## 6. Edits made by hand
 

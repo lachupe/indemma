@@ -302,6 +302,7 @@ A roof the player walks is a room of its own over the house. `data/house_kit/roo
 (the storey its plain walls start at, so a cell without a house is not hollow), `beams` (a side with a timber crossing over a street), `ladder`, and `ways` (where the arrow of a way beside the roof stands).
 `RoofWalk` (`src/runtime/houses/roof_walk.gd`) draws it and gives its height and its routes; figures, ghosts and the ground query ask it. The house below takes its roof from `walked` in `plot_houses.json`:
 `walkhip` (slate at the kit's lowest pitch, hipped) or `walkplanks` (flat, no parapet), with no chimney and no dormer, always under the walked surface (`tests/test_roof_walk.py`). Its lid stays while a walker stands on it.
+The bake lays no wall, gate or parapet on the sides of these rooms (`side_frames.on_walked_roof`), so an edge the text lets you fall from is open.
 A roofed house under an open room that no `walked` row names still gets no plot house.
 
 Rooms of a town that are one house by their words stand under one roof only by a row of `joined`: its rooms, its source and its reason. They cover at most two cells and

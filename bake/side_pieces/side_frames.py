@@ -43,6 +43,7 @@ from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid, meet, side_key
+from bake.shared.common import PROJECT
 from bake.side_pieces import side_city
 from bake.room_rules.side_records.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
@@ -66,6 +67,7 @@ DROP = "drop"
 GATE_TOWER = "gate_tower"
 COURSE_WALL = "course_wall"
 DIKE_SAMPLES = 32
+ROOF_WALKS = "data/house_kit/roof_walks.json"
 LAID = (COURSE, ALOFT)
 FULL = 0.999
 PER = grid.FINE
@@ -297,6 +299,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
                  gate_assemblies=base.get("gate_assemblies"),
                  town_hedges=base.get("town_hedges") or {},
                  legend_homes=base.get("legend_homes") or {},
+                 roof_walks=base.get("roof_walks") or (),
                  open_world=bool(base.get("open_world")),
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))
     if base.get("city_rooms") is None:
@@ -465,6 +468,16 @@ def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None, land=
     return out
 
 
+def roof_walks():
+    with open(os.path.join(PROJECT, ROOF_WALKS), encoding="utf-8") as fh:
+        return sorted(row["room"] for row in json.load(fh)["rooms"].values())
+
+
+def on_walked_roof(key, here, roofs):
+    rooms = [room for room in side_key.rooms_of(key) if room in here]
+    return bool(rooms) and all(room in roofs for room in rooms)
+
+
 def under(here, rid, e):
     """Whether edge `e` on the line of a side of `rid` is another room's wall alone (no room across: a face the table paired with nobody) whose floor
     lies more than half a storey under rid's: its wall stands on its own floor and tops out under rid's, so rid's side is open there and lays its
@@ -569,7 +582,9 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     edge_of = {e["key"]: e for e in chosen}
     drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"], land)
     near = drops & (side_city.near_keys(world, chosen) - side_city.city_keys(world, chosen))
-    result["interface"], drops = list(result["interface"]) + sorted(near), drops - near
+    bare = {key for key in kept if on_walked_roof(key, here, world["roof_walks"])}
+    result["interface"] = [key for key in list(result["interface"]) + sorted(near) if key not in bare]
+    drops = drops - near | bare
     walled = {k for k in kept if k in edge_of and city_ring.rail_on_course_wall(world, edge_of[k])}
     result["pieces"] = {k: ps for k, ps in result["pieces"].items() if (k in kept or k.startswith("ring:")) and k not in drops | near | walled}
     for key in city_ring.course_way_edges(world, chosen):
@@ -658,6 +673,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["gate_assemblies"] = gate_assembly.read(sk.box)
     base["town_hedges"] = town_hedge.read(overlays_dir)
     base["legend_homes"] = legend_home_cells(table)
+    base["roof_walks"] = roof_walks()
     from bake.shared import world_io
     sockets = ((world_io.surface_of(land_dir) or {}).get("sockets") or {}).get("list") or () if land_dir is not None else ()
     base["gem_walls"] = side_city.gem_walls(sockets)
