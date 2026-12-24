@@ -855,3 +855,4 @@ drag_release_smoke fast
 capture_setup_smoke fast
 fill_facts_wait_smoke fast
 body_fade_steps_smoke fast
+way_rules_smoke fast
