@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "Walls of 118667 and 118668 are drawn, 118675 has no slits, exits to caves are not square holes"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Smokes after f99b58ae30 (names not decided)"
 deep_check: "Cave shell bake step and before/after pictures of 118667, 118668, 118675, 118683"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/cave-joins-1676-1224"
+worktree: "mume3d-cave-joins"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); in work"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-cave-joins", "branch": "fix/cave-joins-1676-1224", "started": "2026-12-24T21:54:42Z"}
 ---
 
 # FIX.1676 — Ancient Broken Road: 118667's west wall and 118668's east wall are not drawn from inside; gaps between the wall pieces of 118675
