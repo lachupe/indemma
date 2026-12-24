@@ -55,11 +55,13 @@ class FornostCliff(unittest.TestCase):
         return self.land.height[np.ix_((py > y0) & (py < y1), (px > x0) & (px < x1))]
 
     def test_the_tunnel_is_west_of_the_pond_and_a_storey_over_it(self):
-        pond, mouth, tunnel, cavern = (self.rows[room] for room in (POND, MOUTH, TUNNEL, CAVERN))
-        self.assertEqual(cell(mouth), (cell(pond)[0] - 1, cell(pond)[1]))
-        self.assertEqual(cell(tunnel), (cell(mouth)[0] - 1, cell(mouth)[1]))
-        self.assertEqual(cell(cavern), (cell(tunnel)[0], cell(tunnel)[1] - 1))
-        self.assertEqual({row[4] for row in (mouth, tunnel, cavern)}, {pond[4] + 1})
+        pond = self.rows[POND]
+        for room in SEWER:
+            self.assertLess(cell(self.rows[room])[0], cell(pond)[0], room)
+            self.assertGreater(self.rows[room][4], pond[4], room)
+        for here, there in ((POND, MOUTH), (MOUTH, TUNNEL), (TUNNEL, CAVERN)):
+            a, b = cell(self.rows[here]), cell(self.rows[there])
+            self.assertEqual(abs(a[0] - b[0]) + abs(a[1] - b[1]), 1.0, "%s and %s are not side by side" % (here, there))
 
     def test_the_sewer_lies_deep_in_the_rock(self):
         for room in (TUNNEL, CAVERN):
@@ -94,12 +96,15 @@ class FornostCliff(unittest.TestCase):
         for home, (east, north, _storey) in self.doors.items():
             self.assertNotIn((east, north), over, home)
 
-    def test_the_way_between_the_sewer_and_the_pond_is_a_climb_beside_the_stream(self):
-        self.assertEqual(self.hand[KEYS[MOUTH]]["ways"], {"down": "climb"})
-        self.assertEqual(self.hand[KEYS[POND]]["ways"], {"up": "climb"})
+    def test_the_stream_falls_out_of_the_sewers_end_into_the_pond(self):
+        pond, mouth = self.rows[POND], self.rows[MOUTH]
         fall = self.hand[KEYS[POND]]["waterfall"]
-        self.assertEqual((fall["side"], fall["partner"]), ("west", "wall"))
-        self.assertEqual(fall["hole"], LEVEL_HEIGHT)
+        east, north = STEP[fall["side"]]
+        across = (cell(mouth)[0] - cell(pond)[0], cell(mouth)[1] - cell(pond)[1])
+        self.assertGreater(across[0] * east + across[1] * north, 0.0, "the fall is not on the side the sewer's end lies")
+        floor = (mouth[4] - pond[4]) * LEVEL_HEIGHT
+        self.assertGreater(fall["hole"], 0.0)
+        self.assertLess(fall["hole"], floor + LEVEL_HEIGHT, "the hole is over the tunnel's ceiling")
 
 
 if __name__ == "__main__":

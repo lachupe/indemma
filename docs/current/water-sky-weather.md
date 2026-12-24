@@ -65,6 +65,7 @@ The water comes from three sources.
    - "wall": the stream comes out of the closed side itself and falls into the room. `hole` (metres over the foot)
      states the height of the hole it leaves by, drawn as a dark hole in
      the rock of the frame's land past that side; with no such rock there the fall is an ordinary one.
+     A climb laid on that side stands close beside the hole (`HOLE_ASIDE`, bake/ways/ground_placed.py), not a cell away.
    - No fall under `MIN_DROP`. None where neither room is water and no stream channel is painted at the side.
    - A fall to a storey not drawn hangs a storey down. The spray stands only where the foot is drawn.
    - Built only for the window's rooms, and only rebuilt when the rooms change (`stale()`). There are caps on
