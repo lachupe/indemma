@@ -69,8 +69,10 @@ const float SHADE_SPAN = 255.0 / 128.0;
 const float STONE_DEPTH = 0.045;
 const float FINE_REACH = 30.0;
 const vec3 BARE = vec3(0.133, 0.121, 0.1);
+#ifdef FLOOR_CUT
 const float LAND_FADE = 4.0;
-const float LAND_WANDER = 1.5;
+const float LAND_WANDER = 1.8;
+#endif
 
 void vertex() {
 	local_point = VERTEX.xz;

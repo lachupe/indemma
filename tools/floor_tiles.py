@@ -959,6 +959,7 @@ def line(layer, stain, base=None, tint=None, scale=1.0, slope_scale=1.0, wet=Non
 RIVER_BED_FIT = np.array([0.8176, 0.8296, 0.7711])
 G_, S_, D_, K_ = "stain_ground", "stain_stone", "stain_dwarven", "stain_track"
 WG_, WE_ = "stain_worn_grass", "stain_worn_earth"
+WORN_STEADY = 0.98
 RAW = {
     "street_flags": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",)), march=1.0),
     "paving": line("street_flags", "stain_street", tint=part(0, (0.455, 0.442, 0.41), (), ("stain_street",)), march=1.0),
@@ -988,12 +989,13 @@ RAW = {
     "marsh": line("grass", "stain_grass", tint=part(0, (0.29, 0.32, 0.235), (), ("stain_grass",))),
     "bottom_pebbles": line("bottom_pebbles", "stain_bottom", base=part(0, (0.25, 0.245, 0.2), (), ("stain_bottom",)), tint=part(0, (0.29, 0.285, 0.26))),
     "grass_worn": line("grass", WG_, tint=part(1.0, (0, 0, 0), (WG_,), ())),
-    "earth_worn": line("earth", WE_, base=part(0.45, (0, 0, 0), (WE_,), ()), tint=part(0, np.array([0.495, 0.435, 0.345]) * 0.55, (), (WE_,))),
-    "sand_worn": line("sand", WE_, base=part(0.5, (0, 0, 0), (WE_,), ()), tint=part(0, np.array([0.585, 0.545, 0.44]) * 0.5, (), (WE_,))),
-    "gravel_worn": line("gravel", WE_, base=part(0.45, (0, 0, 0), (WE_,), ()), tint=part(0, (0.517, 0.507, 0.488), (), (WE_,))),
+    "earth_worn": line("earth", WE_, base=part(0.45 * WORN_STEADY, (0, 0, 0), (WE_,), ()), tint=part(0, np.array([0.495, 0.435, 0.345]) * 0.55, (), (WE_,))),
+    "sand_worn": line("sand", WE_, base=part(0.5 * WORN_STEADY, (0, 0, 0), (WE_,), ()), tint=part(0, np.array([0.585, 0.545, 0.44]) * 0.5, (), (WE_,))),
+    "gravel_worn": line("gravel", WE_, base=part(0.45 * WORN_STEADY, (0, 0, 0), (WE_,), ()), tint=part(0, (0.517, 0.507, 0.488), (), (WE_,))),
 }
 WORN = {"grass": "grass_worn", "earth": "earth_worn", "sand": "sand_worn", "gravel": "gravel_worn"}
 PER_CHANNEL = (WG_, WE_)
+FITTED_ROWS = ("grass_worn",)
 RAW_STAINS = ("stain_feet",)
 
 KINDS = {0: "grass", 1: "forest", 2: "rock", 3: "street_flags", 4: "river_bed", 5: "marsh", 8: "earth", 9: "sand"}
@@ -1027,8 +1029,18 @@ def folded(entry):
     return out
 
 
-def lines():
-    return {name: folded(entry) for name, entry in RAW.items()}
+def lines(albedo=None, normals=None):
+    rows = {name: folded(entry) for name, entry in RAW.items()}
+    if albedo is not None:
+        for name in FITTED_ROWS:
+            have = means(albedo, normals, {name: rows[name]})[name]["ground"]
+            scale = stain_population(WG_) / np.array(have)
+            for key in ("base", "tint"):
+                part = rows[name][key]
+                grounds = part["ground"] if isinstance(part["ground"], list) else [part["ground"]] * 3
+                part["ground"] = [round(float(g * s), 4) for g, s in zip(grounds, scale)]
+                part["colour"] = [round(float(c * s), 5) for c, s in zip(part["colour"], scale)]
+    return rows
 
 
 def population_mean(name, windows=3, texels=TEXELS):
@@ -1172,9 +1184,8 @@ WORN_BROAD = (0.17, 0.43)
 WORN_TUFTS = (0.31, 0.77)
 WORN_CELL = 16.0
 WORN_SHEAR = 0.25
-WORN_STEADY = 0.98
-GRASS_REF = np.array([0.32, 0.40, 0.23])
-EARTH_REF = np.array([0.54, 0.49, 0.37])
+GRASS_REF = np.array([0.4157, 0.451, 0.3412])
+EARTH_REF = np.array([0.52, 0.48, 0.40])
 SCUFF_GRASS = np.array([0.41, 0.365, 0.285])
 SCUFF_EARTH = np.array([0.385, 0.385, 0.29])
 
@@ -1210,7 +1221,7 @@ def stain_worn_earth(sp, x, y, pixel):
     worn = smoothstep(0.55, 0.70, tread)
     factor = lerp3((1.0, 1.0, 1.0), (1.10, 1.09, 1.06), dry) * lerp3((1.0, 1.0, 1.0), (0.80, 0.785, 0.76), damp)
     factor = mix(factor, SCUFF_EARTH / EARTH_REF * crumb[..., None], (worn * 0.5)[..., None])
-    return factor * (WORN_STEADY * (0.935 + fine * 0.13))[..., None], np.zeros(x.shape)
+    return factor * (0.935 + fine * 0.13)[..., None], np.zeros(x.shape)
 
 
 def stain_feet(sp, x, y, pixel):
@@ -1367,7 +1378,7 @@ def means(albedo, normals, rows):
 
 def table(albedo, normals):
     names = list(MATERIALS)
-    rows = lines()
+    rows = lines(albedo, normals)
     held = means(albedo, normals, rows)
     levels = [level_of(unpack(albedo, i, TEXELS)[..., 3] / 255.0) for i in range(len(names))]
     stains = list(STAINS)
