@@ -56,3 +56,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Measured exactly on the baked data 2026-12-24: 74 of 2686 framed ways stand off their path, 31 of them by more than half the opening, the ticket's 31. Decision (Bugfixing): the frame goes to the crossing the walk uses, through the same crossing_shift; no layout field, no GDScript. Left as they are: 4815/4816, 4598/4599 and 123175/123176, whose sides do not face each other (joining them needs a new piece of ground).
