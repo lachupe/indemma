@@ -145,7 +145,7 @@ func word_box(camera: Camera3D) -> Rect2:
 		return Rect2()
 	var box: Rect2 = LabelKinds.screen_box(camera, self)
 	if liftable and box.has_area():
-		box.position.y += offset.y * LabelKinds.pixels_per_unit(camera, self)
+		box = Rect2(box.position + Vector2(0.0, offset.y * LabelKinds.pixels_per_unit(camera, self)), box.size)
 	# Measured at the scale it is drawn at now: brought to the one without the crowding.
 	var now: float = maxf(global_transform.basis.get_scale().y, HIDDEN_SCALE)
 	var parent := get_parent() as Node3D

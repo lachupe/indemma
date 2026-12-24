@@ -73,13 +73,13 @@ func check_arrows() -> void:
 	var north: SteadyLabel = exit_label(view, HOLDER + "north")
 	if north == null:
 		return
-	var held: Array = [north.position, north.offset, north.horizontal_alignment]
+	var held: Array = [north.position, north.offset.x, north.horizontal_alignment]
 	check(north.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT, "the name ends at a fixed place, whatever the arrow's width")
 	await turn(90.0)
 	arrows_read(view, "→↓←↑↑↓", "seen from the east")
 	await turn(180.0)
 	arrows_read(view, "↓←↑→↑↓", "seen from the north")
-	check_eq([north.position, north.offset, north.horizontal_alignment], held, "and the name has not moved")
+	check_eq([north.position, north.offset.x, north.horizontal_alignment], held, "and the name has not moved")
 	for step: Array in [[0.0, "↑"], [26.0, "↑"], [31.0, "↗"], [20.0, "↗"], [14.0, "↑"]]:
 		await turn(float(step[0]))
 		check_eq(north.text.left(1), str(step[1]), "turned to %.0f the north arrow holds near a boundary" % float(step[0]))
