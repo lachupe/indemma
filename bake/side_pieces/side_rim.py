@@ -219,24 +219,43 @@ def open_record(key, kind, length):
             "seed": sc.seed_of(key, kind), "secondary": [], "i": 0, "fallback": False}
 
 
-def shut_already(P, g, floor, ps):
-    near = [p for p in ps if abs(float(g.uv(p.x, p.y)[1])) <= DEEPEST]
-    spans = []
-    for p, u in ((p, float(g.uv(p.x, p.y)[0])) for p in near):
-        if p.z + p.h >= floor - RIM and p.role not in P.NONBLOCK_ROLES:
-            spans.append((u - p.wr, u + p.wr))
-    return gap_rule.widest(gap_rule.gaps(spans, 0.0, g.L)) < gap_rule.GAP_MOST
+class Standing:
+    def __init__(self, P, pieces):
+        self.hidden, self.cells = P.NONBLOCK_ROLES, {}
+        for key, ps in pieces.items():
+            self.add(key, ps)
+
+    def add(self, key, ps):
+        for p in ps:
+            if p.role not in self.hidden and p.role != "small":
+                self.cells.setdefault((math.floor(p.x / CELL), math.floor(p.y / CELL)), []).append((key, p))
+
+    def spans(self, key, g, floor):
+        ends = [g.xy(0.0, 0.0), g.xy(g.L, 0.0)]
+        west, south = (math.floor((min(float(e[k]) for e in ends) - CELL) / CELL) for k in (0, 1))
+        east, north = (math.floor((max(float(e[k]) for e in ends) + CELL) / CELL) for k in (0, 1))
+        found = []
+        for i in range(west, east + 1):
+            for j in range(south, north + 1):
+                for other, p in self.cells.get((i, j), ()):
+                    if other == key or p.z + p.h < floor - RIM:
+                        continue
+                    u, v = (float(t) for t in g.uv(p.x, p.y))
+                    if abs(v) <= DEEPEST and -p.wr < u < g.L + p.wr:
+                        found.append((max(u - p.wr, 0.0), min(u + p.wr, g.L)))
+        return gap_rule.merge(found)
 
 
-def leave_shut(P, c):
-    for key in sorted(c.rims):
-        if not c.sides[key].get("rest"):
-            continue
-        others = [p for k, ps in c.pieces.items() if k != key and not c.sides.get(k, {}).get("rest") for p in ps]
-        if shut_already(P, c.geos[key], c.rims[key]["floor"], others):
-            c.pieces[key], c.held[key] = [], "wall"
-            del c.rims[key]
-            c.counts["open_sides_shut_already"] += 1
+def lay_open(P, c, key, first, standing, given):
+    g = c.geos[key]
+    taken = standing.spans(key, g, c.rims[key]["floor"]) if key in c.rims else []
+    if taken and gap_rule.widest(gap_rule.gaps(taken, 0.0, g.L)) < gap_rule.GAP_MOST:
+        c.pieces[key], c.held[key] = [], "wall"
+        del c.rims[key]
+        c.counts["open_sides_shut_already"] += 1
+        return
+    P.commit(c, key, P.candidates(c, key, list(given) + taken) if taken else first)
+    standing.add(key, c.pieces.get(key) or ())
 
 
 def wanted(P, world, e, rec, g, ground, lines):
