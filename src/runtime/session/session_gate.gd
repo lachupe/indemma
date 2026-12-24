@@ -59,6 +59,7 @@ var playing_source: Callable
 ## () -> bool: whether MUME has answered with a prompt every command sent to it (ExamineCapture.idle()); true where
 ## nothing counts them.
 var answered_source: Callable
+var reading_source: Callable
 ## The seconds auto_wait() waits for (QUIET_SECONDS; set_quiet_seconds() keeps it at MIN_QUIET_SECONDS or more).
 var quiet_seconds: float = QUIET_SECONDS
 ## Seconds, from a clock that only goes forward; the tests give their own.
@@ -149,9 +150,16 @@ func vitals_known() -> bool:
 	var vitals: CharVitals = said
 	return not (vitals.vitals.is_empty() and vitals.status.is_empty())
 
-## "" when a command the client sends by itself may go now, else why not (see the header). Out of the game (the
-## account menu) only why_not(ASK) applies: no fight and nothing to wait for there.
 func auto_wait() -> String:
+	var why: String = read_wait()
+	if why.is_empty() and reading():
+		return UNANSWERED
+	return why
+
+func reading() -> bool:
+	return reading_source.is_valid() and bool(reading_source.call())
+
+func read_wait() -> String:
 	if in_game:
 		sample()
 	var why: String = why_not(ASK)

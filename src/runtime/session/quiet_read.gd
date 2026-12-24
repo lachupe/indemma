@@ -141,9 +141,11 @@ func take_over(request: Dictionary) -> bool:
 					end_unsent(owed, "stopped", "asked by the player", false)
 	return taken
 
-## Whether an automatic read may go now (SessionGate.auto_wait()).
 func gate_open() -> bool:
-	return gate == null or gate.auto_wait().is_empty()
+	return gate == null or gate.read_wait().is_empty()
+
+func reading() -> bool:
+	return not out.is_empty()
 
 func allowed() -> bool:
 	return not may_send.is_valid() or bool(may_send.call())
