@@ -85,3 +85,7 @@ Blockers / unverified: see the proof levels under Cause
 - remaining: pictures of 15267 north, 15279 north and 12848 south after the bake
 - source: <storage>/topics/bugfixing-1223/review-1371.md; review started by the Bugfixing session
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Reviewed LAND at 28759f7002. Waits for tonight's bake: then one branch with FIX.1453 from the new main (conflict in side_compose.py: keep both model_bodies() and closes_corner()), one gate, next bake. The review's one bad case: 571 south loses 6 units of fence beside the gate at 573 west; a hand line cures it. House kit asked about the 193 building openings.
