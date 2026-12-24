@@ -16,8 +16,9 @@ PITCH = 48.0
 THICK = 0.3
 NARROW, WIDE = 4.4, 5.8
 EAVE = 0.45
-STRAW = ((1.0, 0.9, 0.7), (0.97, 0.86, 0.64), (0.92, 0.82, 0.63), (0.95, 0.84, 0.6))
-MOSS = (0.62, 0.72, 0.42)
+STRAW = ((1.0, 0.96, 0.88), (0.86, 0.82, 0.75), (0.74, 0.71, 0.66), (0.95, 0.88, 0.76))
+SOOT = (0.55, 0.52, 0.48)
+MOSS = (0.6, 0.68, 0.45)
 STONES = ((1.0, 0.97, 0.9), (0.86, 0.85, 0.82), (0.95, 0.86, 0.74), (0.78, 0.76, 0.72))
 OUT = Vector((0.0, 0.0, 1.0))
 
@@ -80,7 +81,7 @@ class Slope:
         return self.top + self.down * s + self.across * x + self.out * lift
 
 
-def ribbon(part, slope, head, foot, rough=0.12, width=0.29, lift=0.055, level=MIDDLE, thick=0.09, bright=1.0, wave=0.07):
+def ribbon(part, slope, head, foot, rough=0.12, width=0.21, lift=0.055, level=MIDDLE, thick=0.09, bright=1.0, wave=0.07):
     low, high = slope.span(foot)
     if high - low < 0.25:
         return
@@ -92,46 +93,46 @@ def ribbon(part, slope, head, foot, rough=0.12, width=0.29, lift=0.055, level=MI
     drift = rng.uniform(0, 3)
     for i, x in enumerate(marks):
         proud = lift * (rng.uniform(1.0, 1.7) if i % 2 else rng.uniform(0.6, 1.0)) * (0.3 if i in (0, count) else 1.0)
-        drop = foot + wave * math.sin(math.pi * x + foot * 5) + rng.uniform(-0.9, 0.9) * rough + (0.35 if i % 2 else -0.35) * rough
+        drop = foot + wave * math.sin(math.pi * x + foot * 5) + rng.uniform(-0.8, 0.8) * rough + (0.4 if i % 2 else -0.4) * rough
         ends = slope.span(head)
         x0 = min(max(x, ends[0]), ends[1])
-        tone = rng.uniform(0.86, 1.0) * bright
-        middle = (head + drop) / 2
-        for s, over, height, shade in ((head, x0, -0.03, 0.5), (middle, (x + x0) / 2, proud * 0.72, 0.86), (drop, x, proud, 1.0), (drop - 0.03, x, proud - thick, 0.42)):
+        tone = rng.uniform(0.7, 1.0) * bright
+        for s, over, height, shade in ((head, x0, -0.03, 0.62), (drop, x, proud, 1.0), (drop - 0.03, x, proud - thick, 0.42)):
             points.append(slope.at(s, over, height))
             tones.append(tone * shade)
             uvs.append((s + drift, over + height))
     faces = []
     for i in range(count):
-        a, b = i * 4, i * 4 + 4
-        faces += [(a, b, b + 1, a + 1), (a + 1, b + 1, b + 2, a + 2), (a + 2, b + 2, b + 3, a + 3), (a + 3, b + 3, b, a)]
-    faces += [(0, 1, 2, 3), tuple(reversed(range(count * 4, count * 4 + 4)))]
+        a, b = i * 3, i * 3 + 3
+        faces += [(a, b, b + 1, a + 1), (a + 1, b + 1, b + 2, a + 2), (a + 2, b + 2, b, a)]
+    faces += [(0, 1, 2), tuple(reversed(range(count * 3, count * 3 + 3)))]
     part.solid(points, faces, "body", level, tones, uvs, rng.choice(STRAW))
 
 
-def wisps(part, slope, long, count, lift=0.075):
+def wisps(part, slope, count, places, lift=0.085):
     rng = part.rng
     for _ in range(count):
-        s = rng.uniform(0.5, long)
+        s = rng.choice(places) + rng.uniform(-0.12, 0.16)
         low, high = slope.span(s)
         if high - low < 0.4:
             continue
-        x, wide, sag = rng.uniform(low + 0.12, high - 0.12), rng.uniform(0.06, 0.13), rng.uniform(-0.05, 0.05)
-        reach = rng.uniform(0.3, 0.55)
-        points = [slope.at(s - reach, x + sag, 0.03), slope.at(s - 0.07, x - wide, 0.02), slope.at(s - 0.05, x + wide, 0.02), slope.at(s + rng.uniform(0.05, 0.14), x + sag * 0.5, lift * rng.uniform(0.75, 1.1))]
-        tint = MOSS if rng.random() < 0.07 else rng.choice(STRAW)
+        x, wide, sag = rng.uniform(low + 0.12, high - 0.12), rng.uniform(0.045, 0.1), rng.uniform(-0.09, 0.09)
+        reach = rng.uniform(0.35, 0.75)
+        points = [slope.at(s - reach, x + sag, 0.03), slope.at(s - 0.07, x - wide, 0.02), slope.at(s - 0.05, x + wide, 0.02), slope.at(s + rng.uniform(0.06, 0.2), x + sag * 0.5, lift * rng.uniform(0.75, 1.1))]
+        tint = MOSS if rng.random() < 0.06 else SOOT if rng.random() < 0.12 else rng.choice(STRAW)
         shift = rng.uniform(0, 3)
         part.solid(points, [(0, 1, 3), (0, 3, 2), (0, 2, 1), (1, 2, 3)], "body", FINE, [0.75, 0.9, 0.9, 1.0], [(shift, 0), (shift + reach, -wide), (shift + reach, wide), (shift + reach, 0)], tint)
 
 
-def thatched(part, slope, long, step=0.95, eave_rough=0.14):
+def thatched(part, slope, long, step=0.95, eave_rough=0.13):
     count = max(2, round(long / step))
     for k in range(count):
         last = k == count - 1
         foot = long * (k + 1) / count + (0.1 if last else 0.0)
-        ribbon(part, slope, max(0.0, foot - long / count * 1.35), foot, eave_rough if last else 0.13, thick=0.3 if last else 0.09, lift=0.05 if last else 0.06)
+        ribbon(part, slope, max(0.0, foot - long / count * 1.35), foot, eave_rough if last else 0.14, thick=0.3 if last else 0.09, lift=0.05 if last else 0.06)
     area = sum(max(0.0, slope.span(long * f)[1] - slope.span(long * f)[0]) for f in (0.3, 0.6, 0.9)) / 3 * long
-    wisps(part, slope, long + 0.05, round(area * 4.5))
+    feet = [long * (k + 1) / count for k in range(count)]
+    wisps(part, slope, round(area * 6.5), [*feet, feet[-1], *(foot - long / count / 2 for foot in feet)])
 
 
 class Roof:
@@ -185,7 +186,7 @@ class Roof:
             part.fine.append(CORE)
             side = abs(face.normal.x) > 0.6
             part.uvs.append([(v.co.x, v.co.y + v.co.z) if side else (-v.co.y / math.sin(self.angle), v.co.x) for v in face.verts])
-            part.tones.append([(0.42, 0.37, 0.28) if under else (0.86, 0.76, 0.56)] * len(face.verts))
+            part.tones.append([(0.4, 0.37, 0.32) if under else (0.8, 0.76, 0.68)] * len(face.verts))
         bm.free()
 
     def slopes(self, span):
@@ -201,7 +202,7 @@ def crest_roll(part, roof, x0, x1, bound=True, size=1.0):
     for i in range(rings + 1):
         x = x0 + (x1 - x0) * i / rings
         edge = i in (0, rings)
-        radius = size * (0.25 if edge else rng.uniform(0.22, 0.29))
+        radius = size * (0.25 if edge else rng.uniform(0.2, 0.32))
         for k in range(sides):
             turn = 2 * math.pi * k / sides
             points.append((x, roof.crest - 0.1 + math.cos(turn) * radius * 0.85, math.sin(turn) * radius * 1.2))
@@ -265,7 +266,7 @@ def thatch_end(name, depth, hip=None, past=0.5, inner=1.0, seed=1, eave=EAVE, th
     face = Slope((crest_x, roof.crest - 0.05, 0.0), (math.cos(lean), -math.sin(lean), 0.0), normal, long, lambda s: (-wide(s), wide(s)))
     plate = [face.at(0.05, 0.0, -0.02), face.at(long, -wide(long), -0.02), face.at(long, wide(long), -0.02)]
     deep = [face.at(0.35, 0.0, -thick), face.at(long, -wide(long) + 0.25, -thick), face.at(long, wide(long) - 0.25, -thick)]
-    part.solid(plate + deep, [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], "body", CORE, None, [(p.y * 1.2, p.z) for p in plate + deep], (0.86, 0.76, 0.56))
+    part.solid(plate + deep, [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], "body", CORE, None, [(p.y * 1.2, p.z) for p in plate + deep], (0.8, 0.76, 0.68))
     thatched(part, face, long)
     return part
 
