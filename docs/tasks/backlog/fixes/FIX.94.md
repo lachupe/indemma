@@ -133,3 +133,8 @@ Missing view: room 1607, the east gate, close at eye height from inside on the g
 ## Independent review
 
 Reviewer: a fresh reviewer, third round, 2026-12-17. Judged SHA: 3704ec55af. It contains the landed commit d10b4f1471. Verdict: LAND. Original: <storage>/ticket-analysis-1216/gate-94-r3-review.md.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): No picture shows the elven gate's right jamb close at eye height: 1607-play-north, 1607-play-south, 1607-overview and 1607-close are all high aerial/overhead views of the town, and 1607-close only shows the dark gate/wall from above at the right edge, not the jamb close-up from inside or outside that the previous retake asked for. The angular shard at the elven gate's right jamb cannot be judged from these views.
+Missing view: room 1607, the east gate, close at eye height from inside on the gate's right jamb, and the same jamb from outside

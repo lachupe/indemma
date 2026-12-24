@@ -112,3 +112,8 @@ Recorded verified ancestor `f14cde95f6` (on `origin/main` in `bake1218b`) and st
 ## Request link 2026-12-22
 
 found by a census while building FIX.951; no player reported it (requests none. dropped FIX.951, which held camera unclear: the text of FIX.951 names FIX.922; say whose request it is with task_index.py set FIX.951 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): Room 6169's four pictures are all too dark to judge its sides (mean brightness 6-20 of 255): play-north, play-south and overview are almost black with only the lit floor patch faintly readable, and close crops off the south wall and is still dim. No eye-height views from inside any of the three rooms' sides were supplied (all pictures are overhead/play/overview/close shots), and the fix note itself asks for 6169:eyes:0, 14411:eyes:0 and 17768:eyes:0. 14411 and 17768 look enclosed from above, but 6169 cannot be judged and the whole-room eye-height views are missing.
+Missing view: rooms 6169, 14411 and 17768, all sides at eye height from inside, in full light: 6169:eyes:0 (cellar, bright enough to read the walls), 14411:eyes:0 (tower) and 17768:eyes:0 (storey)

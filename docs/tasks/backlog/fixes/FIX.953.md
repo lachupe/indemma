@@ -7,9 +7,11 @@ area: "houses/models"
 renamed_from: []
 owner: "unassigned"
 landed: "a233975447 2026-12-06"
-stage: "shots"
 requests: []
 dropped_requests: ["FIX.922", "FIX.934"]
+visual_proof: {"landed": "a233975447 2026-12-06", "scope": "e9fa48183ea03f5769683f0fc259aed77345c3cf03aed1ffd674341f3eceb2d1", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.953/2026-12-24-105224-play-north.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-105224-side-north.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-105224-overview.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-105224-close.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-110118-play-north.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-110118-side-north.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-110118-overview.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-110118-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: no bare brown box stands behind 105224's north arch any more, and 110118 is drawn as a building: 105224-play-north (high orbit over the north side) shows plain grass behind the whole north wall with nothing box-like, and 105224-side-north (eye height toward north) shows the elven wall with the closed elven gate and open sky above it; 110118 Chamber of Lightning is drawn with its elven kit walls, plank floor, coffered ceiling, rug, chest and bed (110118-close, 110118-side-north), standing on its own (110118-overview), not as a mass with an olive top."}
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.953 — Legend home 110118 (Chamber of Lightning) drawn as a bare brown box behind 105224's north arch
@@ -76,3 +78,15 @@ a session found this fault in its own pictures while checking FIX.922; no player
 ## Request link 2026-12-22
 
 FIX.934 is the other ticket the session was checking when it found this fault (requests none. dropped FIX.934, which held camera unclear: the text of FIX.934 names FIX.922; say whose request it is with task_index.py set FIX.934 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.953/2026-12-24-105224-play-north.png
+- <keep>/finds/after-pictures/FIX.953/2026-12-24-105224-side-north.png
+- <keep>/finds/after-pictures/FIX.953/2026-12-24-105224-overview.png
+- <keep>/finds/after-pictures/FIX.953/2026-12-24-105224-close.png
+- <keep>/finds/after-pictures/FIX.953/2026-12-24-110118-play-north.png
+- <keep>/finds/after-pictures/FIX.953/2026-12-24-110118-side-north.png
+- <keep>/finds/after-pictures/FIX.953/2026-12-24-110118-overview.png
+- <keep>/finds/after-pictures/FIX.953/2026-12-24-110118-close.png
